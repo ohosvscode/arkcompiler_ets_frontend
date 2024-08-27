@@ -140,7 +140,8 @@ DEFAULT_MERGE_ABC_BINARY = os.path.join(DEFAULT_ARK_DIR, "merge_abc")
 ARK_ARCH_LIST = [
     "x64",
     "aarch64",
-    "arm"
+    "arm",
+    "loongarch64"
 ]
 
 DEFAULT_ARK_ARCH = ARK_ARCH_LIST[0]
