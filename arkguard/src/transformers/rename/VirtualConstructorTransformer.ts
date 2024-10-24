@@ -36,8 +36,9 @@ import type {TransformPlugin} from '../TransformPlugin';
 import {TransformerOrder} from '../TransformPlugin';
 import type {IOptions} from '../../configs/IOptions';
 import {NodeUtils} from '../../utils/NodeUtils';
-import {performancePrinter} from '../../ArkObfuscator';
 import {EventList} from '../../utils/PrinterUtils';
+import {ArkObfuscator, performancePrinter} from '../../ArkObfuscator';
+import {MemoryDottingDefine} from '../../utils/MemoryDottingDefine';
 
 namespace secharmony {
   export let transformerPlugin: TransformPlugin = {
@@ -55,12 +56,14 @@ function virtualConstructorTransformer(node: SourceFile, context: Transformation
   if (!NodeUtils.isDETSFile(node)) {
     return node;
   }
+  const recordInfo = ArkObfuscator.recordStage(MemoryDottingDefine.VIRTUAL_OBFUSCATION);
   performancePrinter?.singleFilePrinter?.startEvent(EventList.VIRTUAL_CONSTRUCTOR_OBFUSCATION,
       performancePrinter.timeSumPrinter);
   let astWithoutVirtualConstructor = removeVirtualConstructor(node, context);
   let parentNodes = setParentRecursive(astWithoutVirtualConstructor, true);
   performancePrinter?.singleFilePrinter?.endEvent(EventList.VIRTUAL_CONSTRUCTOR_OBFUSCATION,
       performancePrinter.timeSumPrinter);
+  ArkObfuscator.stopRecordStage(recordInfo);
   return parentNodes;
 }
 
