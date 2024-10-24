@@ -30,11 +30,13 @@ import {
   renameFileNameModule,
   separateUniversalReservedItem,
   wildcardTransformer,
+  ArkObfuscator,
 } from '../ArkObfuscator';
 
 import { isDebug, isFileExist, sortAndDeduplicateStringArr } from './utils';
 import { nameCacheMap, yellow } from './CommonObject';
 import { ListUtil } from '../utils/ListUtil';
+import { MemoryDottingDefine } from '../utils/MemoryDottingDefine';
 
 enum OptionType {
   NONE,
@@ -229,9 +231,11 @@ export class ObConfigResolver {
       if (isFileExist(systemApiCachePath)) {
         this.getSystemApiConfigsByCache(mergedConfigs, systemApiCachePath);
       } else {
+        const recordInfo = ArkObfuscator.recordStage(MemoryDottingDefine.SCAN_SYS_API);
         performancePrinter?.iniPrinter?.startEvent('  Scan system api');
         this.getSystemApiCache(mergedConfigs, systemApiCachePath);
         performancePrinter?.iniPrinter?.endEvent('  Scan system api');
+        ArkObfuscator.stopRecordStage(recordInfo);
       }
     }
 
