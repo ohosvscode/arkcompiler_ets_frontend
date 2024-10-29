@@ -45,6 +45,8 @@ import {
   writeObfuscationNameCache,
   writeUnobfuscationContent,
   unobfuscationNamesObj,
+  ProjectCollections,
+  FileUtils,
 } from '../../../src/ArkObfuscator'; 
 
 import {
@@ -64,6 +66,7 @@ import {
 import { LocalVariableCollections } from '../../../src/utils/CommonCollections';
 import { FilePathObj } from '../../../src/common/type';
 import { historyAllUnobfuscatedNamesMap } from '../../../src/initialization/Initializer';
+import path from 'path';
 
 describe('Tester Cases for <ArkObfuscator>', function () {
   let obfuscator: ArkObfuscator;
@@ -155,6 +158,66 @@ export declare function findElement<T>(arr: T[], callback: (item: T) => boolean)
       const actualContent = textWriter.getText();
       const expectContent = `function subtract(a, b) {return a - b;}`;
       expect(actualContent === expectContent).to.be.true;
+    });
+
+    it('should not init incremental cache when enableIncrementalCache is false', () => {
+      const config: IOptions = {
+        mNameObfuscation: {
+          mEnable: true,
+          mRenameProperties: true,
+          mReservedProperties: [],
+          mEnableAtKeep: true
+        },
+        mCompact: true,
+        mEnableSourceMap: true,
+        mRemoveComments: true
+      };
+      const cachePath = 'test/ut/utils/obfuscation';
+      obfuscator.enableIncrementalCache = false; 
+      obfuscator.init(config, cachePath);
+      expect(obfuscator.fileContentManager).to.be.undefined;
+      expect(obfuscator.filePathManager).to.be.undefined;
+      expect(ProjectCollections.projectWhiteListManager).to.be.undefined;
+    });
+    it('should init incremental cache when enableIncrementalCache is true', () => {
+      const config: IOptions = {
+        mNameObfuscation: {
+          mEnable: true,
+          mRenameProperties: true,
+          mReservedProperties: [],
+          mEnableAtKeep: true
+        },
+        mCompact: true,
+        mEnableSourceMap: true,
+        mRemoveComments: true
+      };
+      const cachePath = 'test/ut/utils/obfuscation';
+      obfuscator.enableIncrementalCache = true; 
+      obfuscator.init(config, cachePath);
+      expect(obfuscator.fileContentManager).to.not.be.undefined;
+      expect(obfuscator.filePathManager).to.not.be.undefined;
+      expect(ProjectCollections.projectWhiteListManager).to.not.be.undefined;
+    });
+    it('should set is incremental flag if is incremental', () => {
+      const config: IOptions = {
+        mNameObfuscation: {
+          mEnable: true,
+          mRenameProperties: true,
+          mReservedProperties: [],
+          mEnableAtKeep: true
+        },
+        mCompact: true,
+        mEnableSourceMap: true,
+        mRemoveComments: true
+      };
+      const cachePath = 'test/ut/utils/obfuscation';
+      const filePathsCache = path.join(cachePath, ProjectCollections.SOURCE_FILE_PATHS);
+      let content = 'hello';
+      FileUtils.writeFile(filePathsCache, content);
+      obfuscator.enableIncrementalCache = true; 
+      obfuscator.init(config, cachePath);
+      expect(obfuscator.isIncremental).to.be.true;
+      FileUtils.deleteFile(filePathsCache);
     });
   });
 

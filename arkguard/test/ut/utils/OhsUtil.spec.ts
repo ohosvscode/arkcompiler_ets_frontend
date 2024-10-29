@@ -23,8 +23,16 @@ import {
   getInterfaceProperties,
   getClassProperties,
   getEnumProperties,
-  getObjectProperties
+  getObjectProperties,
+  getViewPUClassProperties
 } from '../../../src/utils/OhsUtil';
+import {
+  ProjectCollections,
+  UnobfuscationCollections
+} from '../../../src/utils/CommonCollections';
+import {
+  IOptions
+} from '../../../src/configs/IOptions';
 import { describe, it } from 'mocha';
 import { expect } from 'chai';
 import * as ts from 'typescript';
@@ -293,6 +301,37 @@ describe('unit test for OhsUtil.ts', function () {
         getObjectProperties(objNode, propertySet);
         expect(propertySet.has('key')).to.be.true;
         expect(propertySet.has('objKey')).to.be.true;
+      });
+    })
+
+    describe('test for getViewPUClassProperties function', function () {
+      it('should collectReservedStruct', () => {
+        const fileContent = `
+              class A {
+              ["name1"] = "aa";
+              "name2" = 2;
+              name3 = 3;
+              }
+            `;
+        let config: IOptions = {
+          mNameObfuscation : {
+            mEnable: true,
+            mRenameProperties: true,
+            mReservedProperties: [],
+            mEnableAtKeep: true
+          }
+        };
+        let cachePath = 'test/ut/utils/obfuscation';
+        const sourceFile: ts.SourceFile = ts.createSourceFile('demo.ts', fileContent, ts.ScriptTarget.ES2015, true);
+        UnobfuscationCollections.reservedStruct.clear();
+        ProjectCollections.projectWhiteListManager = new ProjectCollections.ProjectWhiteListManager(cachePath, false, config);
+        getViewPUClassProperties(sourceFile.statements[0] as ts.ClassDeclaration);
+        expect(UnobfuscationCollections.reservedStruct.has("name1")).to.be.true;
+        expect(UnobfuscationCollections.reservedStruct.has("name2")).to.be.true;
+        expect(UnobfuscationCollections.reservedStruct.has("name3")).to.be.true;
+        expect(ProjectCollections.projectWhiteListManager.fileWhiteListTemp.fileKeepInfo.structProperties.has("name1")).to.be.true;
+        expect(ProjectCollections.projectWhiteListManager.fileWhiteListTemp.fileKeepInfo.structProperties.has("name2")).to.be.true;
+        expect(ProjectCollections.projectWhiteListManager.fileWhiteListTemp.fileKeepInfo.structProperties.has("name3")).to.be.true;
       });
     })
   })
