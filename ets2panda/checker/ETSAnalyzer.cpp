@@ -2604,7 +2604,7 @@ checker::Type *ETSAnalyzer::Check(ir::SwitchStatement *st) const
 
     for (auto &it : st->Cases()) {
         checker->Context().EnterPath();
-        it->CheckAndTestCase(checker, comparedExprType, unboxedDiscType, st->Discriminant(), hasDefaultCase);
+        it->CheckAndTestCase(checker, comparedExprType, unboxedDiscType, hasDefaultCase);
         bool const caseTerminated = checker->Context().ExitPath();
 
         if (it != st->Cases().back()) {
@@ -2631,7 +2631,7 @@ checker::Type *ETSAnalyzer::Check(ir::SwitchStatement *st) const
     // Combine smart casts from all [non-terminated] case blocks with 'break'
     checker->Context().CombineBreakSmartCasts(st);
 
-    checker->CheckForSameSwitchCases(st->Cases());
+    checker->CheckItemCasesDuplicate(st->Cases());
     return ReturnTypeForStatement(st);
 }
 

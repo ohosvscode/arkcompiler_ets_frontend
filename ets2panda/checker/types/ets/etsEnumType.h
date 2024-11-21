@@ -80,6 +80,8 @@ public:
     [[nodiscard]] ETSFunctionType *LookupMethod(ETSChecker *checker, const ir::Expression *expression,
                                                 const ir::Identifier *prop) const;
 
+    [[nodiscard]] ir::TSEnumMember *LookupIntConstant(Type *type) const;
+
     [[nodiscard]] bool IsLiteralType() const noexcept;
 
     [[nodiscard]] bool IsSameEnumType(const ETSEnumType *const other) const noexcept;
@@ -173,7 +175,9 @@ private:
     Method boxedFromIntMethod_ {};
     Method unboxMethod_ {};
 
-    [[nodiscard]] ir::TSEnumMember *FindMember(const util::StringView &name) const noexcept;
+    [[nodiscard]] ir::TSEnumMember *FindMemberByKey(const util::StringView &name) const noexcept;
+
+    [[nodiscard]] ir::TSEnumMember *FindMemberByIntValue(const int32_t value) const;
 
     [[nodiscard]] ETSFunctionType *LookupConstantMethod(ETSChecker *checker, const ir::Identifier *prop) const;
 

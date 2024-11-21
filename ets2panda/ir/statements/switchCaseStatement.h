@@ -60,7 +60,7 @@ public:
     checker::VerifiedType Check(checker::ETSChecker *checker) override;
 
     void CheckAndTestCase(checker::ETSChecker *checker, checker::Type *comparedExprType, checker::Type *unboxedDiscType,
-                          ir::Expression *node, bool &isDefaultCase);
+                          bool &isDefaultCase);
 
     void Accept(ASTVisitorT *v) override
     {

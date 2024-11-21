@@ -83,8 +83,15 @@ void ETSEnumType::AssignmentTarget(TypeRelation *const relation, Type *const sou
     relation->Result(false);
     if (unboxedSource->IsETSEnumType()) {
         relation->Result(IsSameEnumType(unboxedSource->AsETSEnumType()));
-    } else if (unboxedSource->IsETSStringType()) {
+    } else if (unboxedSource->IsETSStringEnumType()) {
         relation->Result(IsSameEnumType(unboxedSource->AsETSStringEnumType()));
+    } else if (unboxedSource->HasTypeFlag(TypeFlag::ETS_NUMERIC) && IsETSIntEnumType()) {
+        relation->Result(true);
+        if (!IsLiteralType()) {
+            relation->GetNode()->AddBoxingUnboxingFlags(ir::BoxingUnboxingFlags::BOX_TO_ENUM);
+            // For later lowering purpose
+            relation->GetNode()->SetVariable(this->Variable());
+        }
     }
 }
 
@@ -186,6 +193,16 @@ ETSEnumType::UType ETSEnumType::GetOrdinal() const noexcept
     return ordinal_;
 }
 
+ir::TSEnumMember *ETSEnumType::LookupIntConstant(Type *const type) const
+{
+    assert(IsETSIntEnumType());
+
+    int32_t intValue = type->AsIntType()->GetValue();
+    auto *const member = FindMemberByIntValue(intValue);
+
+    return member;
+}
+
 ETSEnumType *ETSEnumType::LookupConstant(ETSChecker *const checker, const ir::Expression *const expression,
                                          const ir::Identifier *const prop) const
 {
@@ -201,7 +218,7 @@ ETSEnumType *ETSEnumType::LookupConstant(ETSChecker *const checker, const ir::Ex
         return nullptr;
     }
 
-    auto *const member = FindMember(prop->Name());
+    auto *const member = FindMemberByKey(prop->Name());
     if (member == nullptr) {
         checker->LogTypeError({"No enum constant named '", prop->Name(), "' in enum '", this, "'"}, prop->Start());
         return nullptr;
@@ -335,12 +352,26 @@ bool ETSEnumType::IsLiteralType() const noexcept
     return member_ != nullptr;
 }
 
-ir::TSEnumMember *ETSEnumType::FindMember(const util::StringView &name) const noexcept
+ir::TSEnumMember *ETSEnumType::FindMemberByKey(const util::StringView &name) const noexcept
 {
     ASSERT(!IsLiteralType());
     const auto &members = GetMembers();
     auto memberIt = std::find_if(members.begin(), members.end(), [name](const ir::AstNode *const node) {
         return node->AsTSEnumMember()->Key()->AsIdentifier()->Name() == name;
+    });
+    if (memberIt != members.end()) {
+        return (*memberIt)->AsTSEnumMember();
+    }
+
+    return nullptr;
+}
+
+ir::TSEnumMember *ETSEnumType::FindMemberByIntValue(const int32_t value) const
+{
+    ASSERT(!IsLiteralType());
+    const auto &members = GetMembers();
+    auto memberIt = std::find_if(members.begin(), members.end(), [value](const ir::AstNode *const node) {
+        return node->AsTSEnumMember()->Init()->AsNumberLiteral()->Number().GetInt() == value;
     });
     if (memberIt != members.end()) {
         return (*memberIt)->AsTSEnumMember();

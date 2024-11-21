@@ -297,7 +297,7 @@ void EnumLoweringPhase::CreateEnumIntClassFromEnumDeclaration(ir::TSEnumDeclarat
 
     CreateEnumGetNameMethod(enumDecl, enumClass, namesArrayIdent);
 
-    CreateEnumGetValueOfMethod(enumDecl, enumClass, namesArrayIdent);
+    CreateEnumGetValueOfMethod(enumDecl, enumClass, namesArrayIdent, itemsArrayIdent);
 
     CreateEnumValueOfMethod(enumDecl, enumClass, valuesArrayIdent);
 
@@ -337,7 +337,7 @@ void EnumLoweringPhase::CreateEnumStringClassFromEnumDeclaration(ir::TSEnumDecla
 
     CreateEnumGetNameMethod(enumDecl, enumClass, namesArrayIdent);
 
-    CreateEnumGetValueOfMethod(enumDecl, enumClass, namesArrayIdent);
+    CreateEnumGetValueOfMethod(enumDecl, enumClass, namesArrayIdent, itemsArrayIdent);
 
     CreateEnumToStringMethod(enumDecl, enumClass, stringValuesArrayIdent);
 
@@ -723,8 +723,8 @@ ir::UpdateExpression *CreateForLoopUpdate(checker::ETSChecker *checker, ir::Iden
     return incrementExpr;
 }
 
-ir::IfStatement *CreateIf(checker::ETSChecker *checker, const ir::TSEnumDeclaration *const enumDecl,
-                          ir::MemberExpression *propertyAccessExpr, ir::Identifier *const loopIdentifier,
+ir::IfStatement *CreateIf(checker::ETSChecker *checker, ir::MemberExpression *propertyAccessExpr,
+                          ir::MemberExpression *itemAccessExpr, ir::Identifier *const loopIdentifier,
                           ir::ETSParameterExpression *const parameter)
 {
     auto *const forLoopIdentClone1 = loopIdentifier->Clone(checker->Allocator(), nullptr);
@@ -735,11 +735,12 @@ ir::IfStatement *CreateIf(checker::ETSChecker *checker, const ir::TSEnumDeclarat
     auto *const namesEqualExpr = checker->AllocNode<ir::BinaryExpression>(paramRefIdent, namesArrayElementExpr,
                                                                           lexer::TokenType::PUNCTUATOR_EQUAL);
     paramRefIdent->SetParent(namesEqualExpr);
-    auto *const forLoopIdentClone2 = loopIdentifier->Clone(checker->Allocator(), nullptr);
-    auto *const enumTypeAnnotation = MakeTypeReference(checker, enumDecl->Key()->Name());
-    auto asExpression = checker->AllocNode<ir::TSAsExpression>(forLoopIdentClone2, enumTypeAnnotation, false);
 
-    auto *const returnStmt = checker->AllocNode<ir::ReturnStatement>(asExpression);
+    auto *const forLoopIdentClone2 = loopIdentifier->Clone(checker->Allocator(), nullptr);
+    auto *const itemsArrayElementExpr = checker->AllocNode<ir::MemberExpression>(
+        itemAccessExpr, forLoopIdentClone2, ir::MemberExpressionKind::ELEMENT_ACCESS, true, false);
+
+    auto *const returnStmt = checker->AllocNode<ir::ReturnStatement>(itemsArrayElementExpr);
     return checker->AllocNode<ir::IfStatement>(namesEqualExpr, returnStmt, nullptr);
 }
 
@@ -747,7 +748,8 @@ ir::IfStatement *CreateIf(checker::ETSChecker *checker, const ir::TSEnumDeclarat
 
 void EnumLoweringPhase::CreateEnumGetValueOfMethod(const ir::TSEnumDeclaration *const enumDecl,
                                                    ir::ClassDefinition *const enumClass,
-                                                   ir::Identifier *const namesArrayIdent)
+                                                   ir::Identifier *const namesArrayIdent,
+                                                   ir::Identifier *const itemsArrayIdent)
 {
     auto *const forLoopIIdent = checker_->AllocNode<ir::Identifier>("i", checker_->Allocator());
     auto *const forLoopInitVarDecl = CreateForLoopInitVariableDeclaration(checker_, forLoopIIdent);
@@ -756,8 +758,9 @@ void EnumLoweringPhase::CreateEnumGetValueOfMethod(const ir::TSEnumDeclaration *
     auto *const stringTypeAnnotation = MakeTypeReference(checker_, "String");  // NOTE String -> Builtin?
     auto *const inputNameIdent = MakeFunctionParam(checker_, "name", stringTypeAnnotation);
     auto *const ifStmt =
-        CreateIf(checker_, enumDecl, CreateStaticAccessMemberExpression(checker_, enumClass->Ident(), namesArrayIdent),
-                 forLoopIIdent, inputNameIdent);
+        CreateIf(checker_, CreateStaticAccessMemberExpression(checker_, enumClass->Ident(), namesArrayIdent),
+                 CreateStaticAccessMemberExpression(checker_, enumClass->Ident(), itemsArrayIdent), forLoopIIdent,
+                 inputNameIdent);
 
     auto *const forLoop =
         checker_->AllocNode<ir::ForUpdateStatement>(forLoopInitVarDecl, forLoopTest, forLoopUpdate, ifStmt);

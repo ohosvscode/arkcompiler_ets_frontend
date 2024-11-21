@@ -12,12 +12,13 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
- 
-/*
- * Can not moved into ast/parser while #19557 isn't resolved
- */ 
 
-enum ArkColor {
-  Gray = "#ff808080",
-  Grey = "#ff808080"
+enum Color {
+    RED=100,
+    BLUE=200
 }
+function main() {
+    let a : Color = 12;
+}
+
+/* @@? 21:21 Error TypeError: No enum constant with the given value in Color */

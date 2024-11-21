@@ -13,14 +13,8 @@
  * limitations under the License.
  */
 
-enum Color { Red, Green, Blue }
-
-function main(): void {
-	switch (Color.Red) {
-        case /* @@ label */0: break;
-		default:
-			break;
-	}
+enum InvalidInitTypeEnum {
+    Red,
+    Green = -1,
+    Blue = 0xFFFFFFFF
 }
-
-/* @@@ label Error TypeError: Switch case type 'int' is not comparable to discriminant type 'Color'  */

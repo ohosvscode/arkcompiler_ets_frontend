@@ -57,11 +57,6 @@ void IntType::Cast(TypeRelation *const relation, Type *const target)
         return;
     }
 
-    if (target->IsETSEnumType()) {
-        relation->Result(true);
-        return;
-    }
-
     if (target->HasTypeFlag(TypeFlag::BYTE | TypeFlag::SHORT | TypeFlag::CHAR)) {
         conversion::NarrowingPrimitive(relation, this, target);
         return;

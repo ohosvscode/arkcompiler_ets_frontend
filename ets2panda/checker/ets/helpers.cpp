@@ -1677,12 +1677,6 @@ Type *ETSChecker::MaybeUnboxExpression(ir::Expression *expr)
     return primitive;
 }
 
-void ETSChecker::CheckForSameSwitchCases(ArenaVector<ir::SwitchCaseStatement *> const &cases)
-{
-    CheckItemCasesConstant(cases);
-    CheckItemCasesDuplicate(cases);
-}
-
 std::string ETSChecker::GetStringFromIdentifierValue(checker::Type *caseType) const
 {
     const auto identifierTypeKind = ETSChecker::TypeKind(caseType);
@@ -1729,30 +1723,26 @@ bool IsConstantMemberOrIdentifierExpression(ir::Expression *expression)
     return false;
 }
 
-void ETSChecker::CheckItemCasesConstant(ArenaVector<ir::SwitchCaseStatement *> const &cases)
+void ETSChecker::CheckItemCasesConstant(ir::SwitchCaseStatement *switchCase)
 {
-    for (auto &it : cases) {
-        auto *caseTest = it->Test();
-        if (caseTest == nullptr) {
-            continue;
-        }
-        auto *caseType = caseTest->TsType();
-        if (caseTest->TsType()->IsETSEnumType()) {
-            continue;
-        }
+    auto *caseTest = switchCase->Test();
+    if (caseTest == nullptr) {
+        return;
+    }
+    auto *caseType = caseTest->TsType();
+    if (caseTest->TsType()->IsETSEnumType() || caseTest->TsType()->IsETSStringType()) {
+        return;
+    }
 
-        if (caseTest->IsIdentifier() || caseTest->IsMemberExpression()) {
-            if (!IsConstantMemberOrIdentifierExpression(caseTest)) {
-                LogTypeError("Constant expression required", it->Start());
-                continue;
-            }
-
-            if (!caseType->HasTypeFlag(checker::TypeFlag::VALID_SWITCH_TYPE)) {
-                LogTypeError("Unexpected type " + caseType->ToString(), it->Start());
-                continue;
-            }
-            continue;
+    if (caseTest->IsIdentifier() || caseTest->IsMemberExpression()) {
+        if (!IsConstantMemberOrIdentifierExpression(caseTest)) {
+            LogTypeError("Constant expression required", switchCase->Start());
+            return;
         }
+    }
+
+    if (!caseType->HasTypeFlag(checker::TypeFlag::VALID_SWITCH_TYPE)) {
+        LogTypeError("Unexpected type " + caseType->ToString(), switchCase->Start());
     }
 }
 

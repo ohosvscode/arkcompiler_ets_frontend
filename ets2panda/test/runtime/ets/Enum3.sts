@@ -46,19 +46,4 @@ function main(): void {
   } catch (e: Exception) {
     assert (e as Object).toString().startsWith("No enum constant Color.Yellow");
   } catch (e) {}
-
-  let one: int = 1;
-  let green = one as Color;
-  assert green == Color.Green;
-
-  try {
-    let x = 5 as Color;
-    assert false;
-  } catch (e: Exception) {
-    assert (e as Object).toString().startsWith("No enum constant in Color with ordinal value 5");
-  }
-
-  assert 2 as Color as int == 2;
-  assert Color.Blue as int as Color == Color.Blue;
-  assert (Color.Red as int + 1) as Color == (Color.Blue as int - 1) as Color;
 }

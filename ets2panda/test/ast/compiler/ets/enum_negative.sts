@@ -12,18 +12,21 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
- 
-/*
- * Can not moved into ast/parser while #19557 isn't resolved
- */ 
 
-enum Enum {e1 = "A", e2 = "B", e3 = "C"} 
+enum Color { Red, Green, Blue }
 
 function main() {
-  let v = Enum.e3
-  switch (v) {
-    case Enum.e2: assert false; break;
-    case Enum.e1: assert false; break;
-    case Enum.e3:  break;
-  }
+    let one: int = 1;
+    let green = one as Color;
+    assert green == Color.Green;
+    let x = 5 as Color;
+    assert Color.Blue as int as Color == Color.Blue;
+    assert (Color.Red as int + 1) as Color == (Color.Blue as int - 1) as Color;
 }
+
+
+/* @@? 20:17 Error TypeError: Cannot cast type 'int' to 'Color' */
+/* @@? 22:13 Error TypeError: Cannot cast type 'int' to 'Color' */
+/* @@? 23:12 Error TypeError: Cannot cast type 'int' to 'Color' */
+/* @@? 24:12 Error TypeError: Cannot cast type 'int' to 'Color' */
+/* @@? 24:47 Error TypeError: Cannot cast type 'int' to 'Color' */
