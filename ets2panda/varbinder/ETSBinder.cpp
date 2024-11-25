@@ -111,7 +111,7 @@ void ETSBinder::LookupTypeReference(ir::Identifier *ident, bool allowDynamicName
     auto *iter = GetScope();
 
     while (iter != nullptr) {
-        auto res = iter->Find(name, ResolveBindingOptions::DECLARATION | ResolveBindingOptions::TYPE_ALIASES);
+        auto res = iter->Find(name, ResolveBindingOptions::DECLARATION | ResolveBindingOptions::TYPE_ALIASES | ResolveBindingOptions::STATIC_DECLARATION);
         if (res.variable == nullptr) {
             break;
         }

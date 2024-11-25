@@ -1,0 +1,55 @@
+/*
+ * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+namespace MySpace {
+    let privateVariable = 123;
+
+    function foo(){}
+
+    interface myInterface{}
+
+    class innerClass implements myInterface{} //ok visible
+
+    enum Color{RED, BLUE, GREEN}
+
+    @interface Anno{
+        color :Color
+    }
+
+    console.log(privateVariable) //ok visible
+    new innerClass() //ok visible
+    
+    @Anno(Color.RED)  //ok visible
+    class C{}
+}
+
+class A implements MySpace.myInterface{} // CTE
+
+new MySpace.innerClass()  // CTE
+
+@MySpace.Anno(MySpace.Color.RED) // CTE
+class C{}
+
+MySpace.privateVariable = 456; // CTE
+
+
+
+/* @@? 40:13 Error TypeError: Property 'innerClass' is not visible here.  */
+/* @@? 45:9 Error TypeError: Property privateVariable is not visible here.  */
+/* @@? 38:28 Error TypeError: Property 'myInterface' is not visible here.  */
+/* @@? 42:10 Error TypeError: Property 'Anno' is not visible here.  */
+/* @@? 42:23 Error TypeError: Property Color is not visible here.  */
+/* @@? 42:15 Error TypeError: Property 'RED' does not exist on type '*TYPE_ERROR*'  */
+/* @@? 42:15 Error TypeError: Invalid value for annotation field, expected a constant literal.  */

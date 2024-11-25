@@ -103,6 +103,16 @@ checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::ETSReExportDeclaration *e
     UNREACHABLE();
 }
 
+checker::Type *ETSAnalyzer::Check([[maybe_unused]]ir::ETSNamespace *st) const
+{
+    UNREACHABLE();
+}
+
+checker::Type *ETSAnalyzer::Check([[maybe_unused]]ir::ETSModule *st) const
+{
+    UNREACHABLE();
+}
+
 checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::DirectEvalExpression *expr) const
 {
     UNREACHABLE();

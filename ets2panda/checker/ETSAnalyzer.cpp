@@ -23,7 +23,7 @@
 #include "checker/types/ets/etsTupleType.h"
 #include "checker/types/ets/etsAsyncFuncReturnType.h"
 #include "evaluate/scopedDebugInfoPlugin.h"
-#include "ir/statements/namespaceDeclaration.h"
+#include "ir/statements/etsNamespace.h"
 
 namespace ark::es2panda::checker {
 
@@ -2033,18 +2033,6 @@ checker::Type *ETSAnalyzer::Check(ir::NullLiteral *expr) const
     return expr->TsType();
 }
 
-checker::Type *ETSAnalyzer::Check(ir::NamespaceDeclaration *st) const
-{
-    ETSChecker *checker = GetETSChecker();
-    st->Definition()->Check(checker);
-    return nullptr;
-}
-
-checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::NamespaceDefinition *st) const
-{
-    return nullptr;
-}
-
 checker::Type *ETSAnalyzer::Check(ir::NumberLiteral *expr) const
 {
     ETSChecker *checker = GetETSChecker();
@@ -2905,6 +2893,10 @@ checker::Type *ETSAnalyzer::Check(ir::TSQualifiedName *expr) const
         varbinder::Variable *prop =
             baseType->AsETSObjectType()->GetProperty(searchName, checker::PropertySearchFlags::SEARCH_DECL);
         // NOTE(dslynko): in debugger evaluation mode must lazily generate module's properties here.
+
+        if (prop != nullptr && prop->Declaration()->Node()->IsPrivate()) {
+            checker->LogTypeError({"Property '", prop->Name() ,"' is not visible here."}, expr->Right()->Start());
+        }
 
         if (prop == nullptr) {
             checker->LogTypeError({"'", expr->Right()->Name(), "' type does not exist."}, expr->Right()->Start());
