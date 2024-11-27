@@ -1981,7 +1981,7 @@ describe('test for ConfigResolve', function() {
          const reservedSdkApiForProp = UnobfuscationCollections.reservedSdkApiForProp;
          const reservedSdkApiForGlobal = UnobfuscationCollections.reservedSdkApiForGlobal;
      
-         expect(reservedSdkApiForProp.size == 8).to.be.true;
+         expect(reservedSdkApiForProp.size == 12).to.be.true;
          expect(reservedSdkApiForProp.has('TestClass')).to.be.true;
          expect(reservedSdkApiForProp.has('para1')).to.be.true;
          expect(reservedSdkApiForProp.has('para2')).to.be.true;
@@ -1997,7 +1997,7 @@ describe('test for ConfigResolve', function() {
          const data = fs.readFileSync(systemApiPath, 'utf8');
          const systemApiContent = JSON.parse(data);
      
-         expect(systemApiContent.ReservedPropertyNames.length == 8).to.be.true;
+         expect(systemApiContent.ReservedPropertyNames.length == 12).to.be.true;
          expect(systemApiContent.ReservedPropertyNames.includes('TestClass')).to.be.true;
          expect(systemApiContent.ReservedPropertyNames.includes('para1')).to.be.true;
          expect(systemApiContent.ReservedPropertyNames.includes('para2')).to.be.true;

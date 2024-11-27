@@ -70,20 +70,6 @@ type SystemApiContent = {
   ReservedLocalNames?: string[];
 };
 
-/* ObConfig's properties:
- *   ruleOptions: {
- *    enable: boolean
- *    rules: string[]
- *   }
- *   consumerRules: string[]
- *
- * ObfuscationConfig's properties:
- *   selfConfig: ObConfig
- *   dependencies: { libraries: ObConfig[], hars: string[] }
- *   sdkApis: string[]
- *   obfuscationCacheDir: string
- *   exportRulePath: string
- */
 class ObOptions {
   disableObfuscation: boolean = false;
   enablePropertyObfuscation: boolean = false;
@@ -225,8 +211,8 @@ export class ObConfigResolver {
     const dependencyMaxLength: number = Math.max(
       sourceObConfig.dependencies.libraries.length,
       sourceObConfig.dependencies.hars.length,
-      sourceObConfig.dependencies.hsps.length,
-      sourceObConfig.dependencies.hspLibraries.length
+      sourceObConfig.dependencies.hsps?.length || 0,
+      sourceObConfig.dependencies.hspLibraries?.length || 0
     );
     if (needDependencyConfigs && dependencyMaxLength > 0) {
       dependencyConfigs = new MergedConfig();
@@ -651,11 +637,13 @@ export class ObConfigResolver {
   private getDependencyConfigs(sourceObConfig: sourceObConfig, dependencyConfigs: MergedConfig): void {
     for (const lib of sourceObConfig.dependencies.libraries || []) {
       if (lib.consumerRules && lib.consumerRules.length > 0) {
-        for (const path of lib.consumerRules) {
-          const thisLibConfigs = new MergedConfig();
-          this.getConfigByPath(path, thisLibConfigs);
-          dependencyConfigs.merge(thisLibConfigs);
-        }
+        this.mergeDependencyConfigsByPath(lib.consumerRules, dependencyConfigs);
+      }
+    }
+
+    for (const lib of sourceObConfig.dependencies.hspLibraries || []) {
+      if(lib.consumerRules && lib.consumerRules.length > 0 ) {
+        this.mergeDependencyConfigsByPath(lib.consumerRules, dependencyConfigs);
       }
     }
 
@@ -664,33 +652,23 @@ export class ObConfigResolver {
       sourceObConfig.dependencies.hars &&
       sourceObConfig.dependencies.hars.length > 0
     ) {
-      for (const path of sourceObConfig.dependencies.hars) {
-        const thisHarConfigs = new MergedConfig();
-        this.getConfigByPath(path, thisHarConfigs);
-        dependencyConfigs.merge(thisHarConfigs);
-      }
+      this.mergeDependencyConfigsByPath(sourceObConfig.dependencies.hars, dependencyConfigs);
     }
 
     if(
       sourceObConfig.dependencies &&
       sourceObConfig.dependencies.hsps &&
-      sourceObConfig.dependencies.hsps.length > 0
+      sourceObConfig.dependencies.hsps?.length > 0
     ){
-      for (const path of sourceObConfig.dependencies.hsps){
-        const thisHspConfigs = new MergedConfig();
-        this.getConfigByPath(path,thisHspConfigs);
-        dependencyConfigs.merge(thisHspConfigs);
-      }
+      this.mergeDependencyConfigsByPath(sourceObConfig.dependencies.hsps, dependencyConfigs);
     }
+  }
 
-    for (const lib of sourceObConfig.dependencies.hspLibraries || []) {
-      if(lib.consumerRules && lib.consumerRules.length > 0 ) {
-        for (const path of lib.consumerRules) {
-          const thisHspLibConfigs = new MergedConfig();
-          this.getConfigByPath(path, thisHspLibConfigs);
-          dependencyConfigs.merge(thisHspLibConfigs);
-        }
-      }
+  private mergeDependencyConfigsByPath(paths: string[], dependencyConfigs: MergedConfig): void {
+    for (const path of paths) {
+      const thisConfig = new MergedConfig();
+      this.getConfigByPath(path, thisConfig);
+      dependencyConfigs.merge(thisConfig);
     }
   }
 
@@ -746,7 +724,7 @@ export class ObConfigResolver {
     selfConsumerConfig: MergedConfig,
     dependencyConfigs: MergedConfig,
   ): void {
-    if(this.isHarCompiled){
+    if (this.isHarCompiled) {
       selfConsumerConfig.merge(dependencyConfigs);
     }
     selfConsumerConfig.sortAndDeduplicate();
@@ -1197,12 +1175,12 @@ export function getRelativeSourcePath(
 /**
  * selfConfig: {ruleOptions：{enable:true, rules:[Array]},consumerRules:[]}
  * sdkApis:   
- * 'D:\\Program Files\\DevEco Studio\\sdk\\default\\openharmony\\ets\\api',
- * 'D:\\Program Files\\DevEco Studio\\sdk\\default\\openharmony\\ets\\arkts',
- * 'D:\\Program Files\\DevEco Studio\\sdk\\default\\openharmony\\ets\\kits',
- * 'D:\\Program Files\\DevEco Studio\\sdk\\default\\hms\\ets\\api',
- * 'D:\\Program Files\\DevEco Studio\\sdk\\default\\hms\\ets\\kits',
- * 'D:\\Program Files\\DevEco Studio\\sdk\\default\\openharmony\\ets\\api'
+ * 'sdk\\default\\openharmony\\ets\\api',
+ * 'sdk\\default\\openharmony\\ets\\arkts',
+ * '\sdk\\default\\openharmony\\ets\\kits',
+ * 'sdk\\default\\hms\\ets\\api',
+ * 'sdk\\default\\hms\\ets\\kits',
+ * 'sdk\\default\\openharmony\\ets\\api'
  * obfuscationCacheDir: D:\\program\\DevEcoProgram\\MyApplication7\\entry\\build\\default\\cache\\default\\default@CompileArkTS\\esmodule\\release\\obfuscation
  * exportRulePath: D:\\program\\DevEcoProgram\\MyApplication7\\entry\\build\\default\\intermediates\\obfuscation\\default\\obfuscation.txt
  * dependencies: { libraries: [], hars: [], hsps: [], hspLibraries: [] }
@@ -1216,17 +1194,17 @@ export interface sourceObConfig {
   dependencies: ObfuscationDependencies;
 }
 
-export interface Obfuscation{
+export interface Obfuscation {
   ruleOptions?: RuleOptions; 
-  consumerRules?: string[]; //absolutePath
-  consumerFiles?: string|string[];
+  consumerRules?: string[];  //absolute path of consumer-rules.txt
+  consumerFiles?: string|string[];  //relative path of consumer-rules.txt
   libDir?: string;
 }
 
-export interface RuleOptions{
+export interface RuleOptions {
   enable?: boolean;
-  files?: string | string[];
-  rules?: string[]; //build-profile.json 'files' path
+  files?: string | string[]; //should be relative path of obfuscation-rules.txt, but undefined now
+  rules?: string[];  //absolute path of obfuscation-rules.txt
 }
 
 export interface ObfuscationDependencies {
