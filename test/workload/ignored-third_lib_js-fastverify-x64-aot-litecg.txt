@@ -4,3 +4,6 @@ jBox2d_test
 
 #19353
 Matrix_test
+
+#19251
+pdfview_test
