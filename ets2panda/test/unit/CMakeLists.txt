@@ -53,3 +53,7 @@ add_subdirectory(ets_specific_optimizer)
 ets2panda_add_gtest(es2panda_checker_tests
     CPP_SOURCES checker_test.cpp
 )
+
+ets2panda_add_gtest(es2panda_options_tests
+    CPP_SOURCES options_test.cpp
+)
