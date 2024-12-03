@@ -323,6 +323,11 @@ struct AllArgs {
         sourceFile = inputFile.GetValue();
         if (compilationMode == CompilationMode::SINGLE_FILE) {
             sourceFile = os::GetAbsolutePath(inputFile.GetValue());
+            if (sourceFile.empty()) {
+                errorMsg = "Failed to resolve path: " + inputFile.GetValue();
+                return false;
+            }
+
             std::ifstream inputStream(sourceFile.c_str());
             if (inputStream.fail()) {
                 errorMsg = "Failed to open file: ";
