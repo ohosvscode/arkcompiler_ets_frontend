@@ -60,6 +60,9 @@ void ETSChecker::ValidatePropertyAccess(varbinder::Variable *var, ETSObjectType 
     }
 
     if (var->HasFlag(varbinder::VariableFlags::PRIVATE) || var->HasFlag(varbinder::VariableFlags::PROTECTED)) {
+        if ((Context().Status() & CheckerStatus::IN_NAMESPACE) != 0U) {
+            return;
+        }
         if ((Context().ContainingClass() == obj ||
              Context().ContainingClass()->GetOriginalBaseType() == obj->GetOriginalBaseType()) &&
             obj->IsPropertyInherited(var)) {

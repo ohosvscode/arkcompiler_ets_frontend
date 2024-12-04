@@ -1025,31 +1025,35 @@ void ETSChecker::CheckClassDefinition(ir::ClassDefinition *classDef)
         classType->SuperType()->GetDeclNode()->Check(this);
     }
 
-    auto newStatus = checker::CheckerStatus::IN_CLASS;
+    auto newStatus = CheckerStatus::IN_CLASS;
     if (Context().ContainingClass() != classType) {
         classType->SetEnclosingType(Context().ContainingClass());
     }
 
-    if (classDef->IsInner()) {
-        newStatus |= CheckerStatus::INNER_CLASS;
-        classType->AddObjectFlag(checker::ETSObjectFlags::INNER);
+    if (classDef->IsNamespaceTransformed() || HasStatus(CheckerStatus::IN_NAMESPACE)) {
+        newStatus |= CheckerStatus::IN_NAMESPACE;
     }
 
-    classDef->IsGlobal() ? classType->AddObjectFlag(checker::ETSObjectFlags::GLOBAL)
+    if (classDef->IsInner()) {
+        newStatus |= CheckerStatus::INNER_CLASS;
+        classType->AddObjectFlag(ETSObjectFlags::INNER);
+    }
+
+    classDef->IsGlobal() ? classType->AddObjectFlag(ETSObjectFlags::GLOBAL)
                          : CheckLocalClass(classDef, newStatus);
 
-    checker::ScopeContext scopeCtx(this, classDef->Scope());
+    ScopeContext scopeCtx(this, classDef->Scope());
     auto savedContext = SavedCheckerContext(this, newStatus, classType);
 
     ResolveDeclaredMembersOfObject(classType);
 
     if (classDef->IsAbstract()) {
-        AddStatus(checker::CheckerStatus::IN_ABSTRACT);
-        classType->AddObjectFlag(checker::ETSObjectFlags::ABSTRACT);
+        AddStatus(CheckerStatus::IN_ABSTRACT);
+        classType->AddObjectFlag(ETSObjectFlags::ABSTRACT);
     }
 
     if (classDef->IsStatic() && !Context().ContainingClass()->HasObjectFlag(ETSObjectFlags::GLOBAL)) {
-        AddStatus(checker::CheckerStatus::IN_STATIC_CONTEXT);
+        AddStatus(CheckerStatus::IN_STATIC_CONTEXT);
     }
 
     // NOTE(gogabr): temporary, until we have proper bridges, see #16485
@@ -1502,7 +1506,7 @@ ETSObjectType *ETSChecker::CheckThisOrSuperAccess(ir::Expression *node, ETSObjec
         }
     }
 
-    if (HasStatus(checker::CheckerStatus::IN_STATIC_CONTEXT)) {
+    if (HasStatus(checker::CheckerStatus::IN_STATIC_CONTEXT) && !HasStatus(CheckerStatus::IN_NAMESPACE)) {
         LogTypeError({"'", msg, "' cannot be referenced from a static context"}, node->Start());
         return classType;
     }

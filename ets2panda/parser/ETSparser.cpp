@@ -34,7 +34,6 @@
 #include "ir/base/scriptFunction.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/base/spreadElement.h"
-#include "ir/statements/namespaceDeclaration.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/functionExpression.h"
 #include "ir/expressions/dummyNode.h"
@@ -456,9 +455,6 @@ ir::AstNode *ETSParser::ParseInnerTypeDeclaration(ir::ModifierFlags memberModifi
 ir::AstNode *ETSParser::ParseInnerConstructorDeclaration(ir::ModifierFlags memberModifiers,
                                                          const lexer::SourcePosition &startLoc)
 {
-    if ((GetContext().Status() & ParserStatus::IN_NAMESPACE) != 0) {
-        ThrowSyntaxError({"Namespaces should not have a constructor"});
-    }
     if ((memberModifiers & (~(ir::ModifierFlags::ACCESS | ir::ModifierFlags::DECLARE))) != 0) {
         ThrowSyntaxError(
             {"The modifier for a constructor should be limited to access modifiers(private, internal, protected, "
@@ -824,15 +820,6 @@ ir::Statement *ETSParser::ParseTypeDeclaration(bool allowStatic)
         }
         case lexer::TokenType::KEYW_INTERFACE: {
             return ParseInterfaceDeclaration(false);
-        }
-        case lexer::TokenType::KEYW_NAMESPACE: {
-            if (!InAmbientContext()) {
-                ThrowSyntaxError("Namespaces are declare only");
-            }
-            GetContext().Status() |= ParserStatus::IN_NAMESPACE;
-            auto *ns = ParseNamespaceDeclaration(ir::ModifierFlags::DECLARE | ir::ModifierFlags::EXPORT);
-            GetContext().Status() &= ~ParserStatus::IN_NAMESPACE;
-            return ns;
         }
         case lexer::TokenType::KEYW_CLASS: {
             return ParseClassDeclaration(modifiers);

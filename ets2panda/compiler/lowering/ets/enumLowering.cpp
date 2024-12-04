@@ -134,25 +134,28 @@ ir::Identifier *EnumLoweringPhase::CreateEnumNamesArray(const ir::TSEnumDeclarat
     // clang-format on
 }
 
-ir::ClassDeclaration *EnumLoweringPhase::CreateClass(ir::TSEnumDeclaration *const enumDecl)
+ir::ClassDeclaration *EnumLoweringPhase::CreateClass(ir::TSEnumDeclaration *const enumDecl, const DeclarationFlags flags)
 {
     auto *ident = Allocator()->New<ir::Identifier>(GetEnumClassName(checker_, enumDecl).View(), Allocator());
-
-    bool localDeclaration = (enumDecl->Parent() != nullptr && enumDecl->Parent()->IsBlockStatement());
     auto *classDef = checker_->AllocNode<ir::ClassDefinition>(
         Allocator(), ident,
-        localDeclaration ? ir::ClassDefinitionModifiers::CLASS_DECL | ir::ClassDefinitionModifiers::LOCAL
+        flags.isLocal ? ir::ClassDefinitionModifiers::CLASS_DECL | ir::ClassDefinitionModifiers::LOCAL
                          : ir::ClassDefinitionModifiers::CLASS_DECL,
         enumDecl->IsDeclare() ? ir::ModifierFlags::DECLARE : ir::ModifierFlags::NONE, Language(Language::Id::ETS));
 
     auto *classDecl = checker_->AllocNode<ir::ClassDeclaration>(classDef, Allocator());
 
-    if (localDeclaration) {
+    if (flags.isLocal) {
         enumDecl->Parent()->AsBlockStatement()->Statements().push_back(classDecl);
         classDecl->SetParent(enumDecl->Parent());
-    } else {
+    } else if (flags.isNamespace) {
+        enumDecl->Parent()->AsClassDefinition()->Body().push_back(classDecl);
+        classDecl->SetParent(enumDecl->Parent());
+    } else if(flags.isTopLevel) {
         program_->Ast()->Statements().push_back(classDecl);
         classDecl->SetParent(program_->Ast());
+    }else {  // Maybe support local enums in the future
+        UNREACHABLE();
     }
 
     classDef->SetOrigEnumDecl(enumDecl);
@@ -260,7 +263,13 @@ void EnumLoweringPhase::CreateCtorForEnumClass(ir::ClassDefinition *const enumCl
 
 void EnumLoweringPhase::CreateEnumIntClassFromEnumDeclaration(ir::TSEnumDeclaration *const enumDecl)
 {
-    auto *const enumClassDecl = CreateClass(enumDecl);
+    DeclarationFlags flags = {
+        enumDecl->Parent() != nullptr && enumDecl->Parent()->IsETSScript(),
+        enumDecl->Parent() != nullptr && enumDecl->Parent()->IsBlockStatement(),
+        enumDecl->Parent() != nullptr && enumDecl->Parent()->IsClassDefinition() &&
+            enumDecl->Parent()->AsClassDefinition()->IsNamespaceTransformed()
+    };
+    auto *const enumClassDecl = CreateClass(enumDecl, flags);
     auto *const enumClass = enumClassDecl->Definition();
 
     auto *const namesArrayIdent = CreateEnumNamesArray(enumDecl, enumClass);
@@ -287,21 +296,35 @@ void EnumLoweringPhase::CreateEnumIntClassFromEnumDeclaration(ir::TSEnumDeclarat
     CreateEnumFromIntMethod(enumDecl, enumClass, boxedItemsArrayIdent, checker::ETSEnumType::BOXED_FROM_INT_METHOD_NAME,
                             GetEnumClassName(checker_, enumDecl).View());
 
-    if (enumDecl->Parent() != nullptr && enumDecl->Parent()->IsBlockStatement()) {
+    if (flags.isLocal) {
         auto localCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(varbinder_, NearestScope(enumDecl->Parent()));
         InitScopesPhaseETS::RunExternalNode(enumClassDecl, varbinder_);
-    } else {
+    } else if (flags.isNamespace) {
+        auto localCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(varbinder_, enumDecl->Parent()->Scope());
+        InitScopesPhaseETS::RunExternalNode(enumClassDecl, varbinder_);
+        auto *ident = enumClass->Ident();
+        auto *var = varbinder_->GetScope()->FindLocal(ident->Name(), varbinder::ResolveBindingOptions::DECLARATION);
+        ident->SetVariable(var);
+    } else if (flags.isTopLevel) {
         auto localCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(varbinder_, program_->GlobalScope());
         InitScopesPhaseETS::RunExternalNode(enumClassDecl, varbinder_);
         auto *ident = enumClass->Ident();
         auto *var = varbinder_->GetScope()->FindLocal(ident->Name(), varbinder::ResolveBindingOptions::BINDINGS);
         ident->SetVariable(var);
+    } else {  // Maybe support local enums in the future
+        UNREACHABLE();
     }
 }
 
 void EnumLoweringPhase::CreateEnumStringClassFromEnumDeclaration(ir::TSEnumDeclaration *const enumDecl)
 {
-    auto *const enumClassDecl = CreateClass(enumDecl);
+    DeclarationFlags flags = {
+        enumDecl->Parent() != nullptr && enumDecl->Parent()->IsETSScript(),
+        enumDecl->Parent() != nullptr && enumDecl->Parent()->IsBlockStatement(),
+        enumDecl->Parent() != nullptr && enumDecl->Parent()->IsClassDefinition() &&
+            enumDecl->Parent()->AsClassDefinition()->IsNamespaceTransformed()
+    };
+    auto *const enumClassDecl = CreateClass(enumDecl, flags);
     auto *const enumClass = enumClassDecl->Definition();
 
     auto *const namesArrayIdent = CreateEnumNamesArray(enumDecl, enumClass);

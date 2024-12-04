@@ -23,6 +23,12 @@ namespace ark::es2panda::compiler {
 
 class EnumLoweringPhase : public Phase {
 public:
+    struct DeclarationFlags {
+        bool isTopLevel;
+        bool isLocal;
+        bool isNamespace;
+    };
+
     EnumLoweringPhase() noexcept = default;
     std::string_view Name() const override
     {
@@ -50,7 +56,7 @@ private:
     };
 
     [[nodiscard]] ir::ScriptFunction *MakeFunction(FunctionInfo &&functionInfo);
-    ir::ClassDeclaration *CreateClass(ir::TSEnumDeclaration *const enumDecl);
+    ir::ClassDeclaration *CreateClass(ir::TSEnumDeclaration *const enumDecl, const DeclarationFlags flags);
     ir::ClassProperty *CreateOrdinalField(ir::ClassDefinition *const enumClass);
     void CreateCCtorForEnumClass(ir::ClassDefinition *const enumClass);
     void CreateCtorForEnumClass(ir::ClassDefinition *const enumClass);

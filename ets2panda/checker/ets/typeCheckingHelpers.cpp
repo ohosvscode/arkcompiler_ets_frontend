@@ -691,8 +691,13 @@ Type *ETSChecker::GetTypeFromClassReference(varbinder::Variable *var)
     if (var->TsType() != nullptr) {
         return var->TsType();
     }
+    auto classDef = var->Declaration()->Node()->AsClassDefinition();
+    if (classDef->IsNamespaceTransformed()) {
+        LogTypeError("Namespace cannot be used as a type.", classDef->Start());
+        return GlobalTypeError();
+    }
 
-    auto *classType = BuildBasicClassProperties(var->Declaration()->Node()->AsClassDefinition());
+    auto *classType = BuildBasicClassProperties(classDef);
     var->SetTsType(classType);
     return classType;
 }
