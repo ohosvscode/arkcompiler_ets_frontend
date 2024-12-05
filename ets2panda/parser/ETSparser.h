@@ -266,6 +266,8 @@ private:
     ir::ExportNamedDeclaration *ParseSingleExport(ir::ModifierFlags modifiers);
     ArenaVector<ir::ETSImportDeclaration *> ParseImportDeclarations();
     parser::Program *ParseSource(const SourceFile &sourceFile);
+    util::StringView HandleClashingModuleName(Program::ExternalSource &extSources, const Program *newProg,
+                                              const util::StringView &moduleName);
     void AddExternalSource(const std::vector<Program *> &programs);
     ir::ETSScript *ParseETSGlobalScript(lexer::SourcePosition startLoc, ArenaVector<ir::Statement *> &statements);
     ir::AstNode *ParseImportDefaultSpecifier(ArenaVector<ir::AstNode *> *specifiers) override;
