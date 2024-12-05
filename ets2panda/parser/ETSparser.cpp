@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -150,14 +150,32 @@ ir::ETSScript *ETSParser::ParseETSGlobalScript(lexer::SourcePosition startLoc, A
     return etsScript;
 }
 
+util::StringView ETSParser::GetUniqueModuleName(Program::ExternalSource &extSources, const util::StringView &moduleName)
+{
+    for (uint32_t clashingModuleCounter = 0; clashingModuleCounter < extSources.size(); ++clashingModuleCounter) {
+        const auto newModuleName =
+            util::UString(moduleName.Mutf8() + std::to_string(clashingModuleCounter), Allocator()).View();
+        if (extSources.count(newModuleName) == 0) {
+            extSources.try_emplace(newModuleName, Allocator()->Adapter());
+            return newModuleName;
+        }
+    }
+
+    UNREACHABLE();
+}
+
 void ETSParser::AddExternalSource(const std::vector<Program *> &programs)
 {
     auto &extSources = globalProgram_->ExternalSources();
 
-    for (auto *newProg : programs) {
-        const util::StringView moduleName = newProg->ModuleName();
+    for (auto *const newProg : programs) {
+        util::StringView moduleName = newProg->ModuleName();
         if (extSources.count(moduleName) == 0) {
             extSources.try_emplace(moduleName, Allocator()->Adapter());
+        } else if (!newProg->IsPackageModule() || !extSources.at(moduleName).front()->IsPackageModule()) {
+            // If there are two files which is in the same module, but one of them isn't a package module, then it's
+            // filename may clashes with a package name, or another filename, so generate a new unique name for it
+            moduleName = GetUniqueModuleName(extSources, moduleName);
         }
 
         extSources.at(moduleName).emplace_back(newProg);
