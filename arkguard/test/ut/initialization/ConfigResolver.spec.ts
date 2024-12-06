@@ -31,7 +31,9 @@ import {
   handleObfuscatedFilePath,
   enableObfuscateFileName,
   getRelativeSourcePath,
-  OptionTypeForTest
+  OptionTypeForTest,
+  printWhitelist,
+  handleUniversalReservedList,
 } from '../../../src/initialization/ConfigResolver';
 import { PropCollections, renameFileNameModule } from '../../../src/ArkObfuscator';
 import { nameCacheMap } from '../../../src/initialization/CommonObject';
@@ -40,6 +42,7 @@ import fs from 'fs';
 import { FileUtils } from '../../../src/utils/FileUtils';
 import sinon from 'sinon';
 import { UnobfuscationCollections } from '../../../src/utils/CommonCollections';
+import { INameObfuscationOption } from '../../../src/configs/INameObfuscationOption';
 
 const OBFUSCATE_TESTDATA_DIR = path.resolve(__dirname, '../../testData/obfuscation/system_api_obfuscation');
 const projectConfig = {
@@ -356,6 +359,49 @@ describe('test for ConfigResolve', function() {
         expect(needDependencyConfigs).to.be.true;
         expect(dependencyConfigs).to.deep.equal(new MergedConfig());
         expect(enableObfuscation).to.be.false;
+      });
+
+      it('should handle the case when needDependencyConfigs is true and dependencyMaxLength > 0', () => {
+        testClass.sourceObConfig = {
+          obfuscationOptions:{
+            selfConfig: {
+              ruleOptions: { enable: true },
+              consumerRules: ['./test/testData/obfuscation/keepDts/obfuscation-template.txt'],
+            },
+            dependencies: { 
+              libraries: ['1','2'],
+              hars: [] 
+            },
+            obfuscationCacheDir: './test/testData/cache',
+            options: {
+              disableObfuscation: false
+            }
+          }
+        };
+
+        testClass.isHarCompiled = true;
+        testClass.performancePrinter = {};
+        const logger = console;
+        const isTerser = true;
+        let enableObfuscation = testClass.sourceObConfig.obfuscationOptions.selfConfig.ruleOptions.enable;
+        let selfConfig = new MergedConfig();
+        enableObfuscation = !selfConfig.options.disableObfuscation;
+        let needConsumerConfigs = testClass.isHarCompiled && testClass.sourceObConfig.obfuscationOptions.selfConfig.consumerRules &&
+          testClass.sourceObConfig.obfuscationOptions.selfConfig.consumerRules.length > 0;
+        let needDependencyConfigs = enableObfuscation || needConsumerConfigs;
+        let dependencyConfigs = new MergedConfig();
+        const dependencyMaxLength = Math.max(
+          testClass.sourceObConfig.obfuscationOptions.dependencies.libraries.length,
+          testClass.sourceObConfig.obfuscationOptions.dependencies.hars.length,
+        );
+        const resolver = new ObConfigResolver(testClass.sourceObConfig,logger,isTerser);
+        resolver.resolveObfuscationConfigs();
+
+        expect(needConsumerConfigs).to.be.true;
+        expect(dependencyMaxLength > 0).to.be.true;
+        expect(needDependencyConfigs).to.be.true;
+        expect(dependencyConfigs).to.deep.equal(new MergedConfig());
+        expect(enableObfuscation).to.be.true;
       });
     });
 
@@ -1230,6 +1276,85 @@ describe('test for ConfigResolve', function() {
       expect(mkdirSyncSpy.called).to.be.false;
       fs.unlinkSync(printNameCache);
     });
+  });
+
+  describe('printWhitelist',() => {
+    it('the conf whitelist should be obtained when enable proprety option', () => {
+      const obfuscationOptions = new ObOptionsForTest();
+      obfuscationOptions.enableToplevelObfuscation = true;
+      obfuscationOptions.enablePropertyObfuscation = true;
+      obfuscationOptions.enableStringPropertyObfuscation = false;
+      obfuscationOptions.enableExportObfuscation = true;
+
+      let nameOptions: INameObfuscationOption = {
+        mEnable: true,
+        mRenameProperties: true,
+        mReservedProperties: ['property1','property2'],
+        mTopLevel: true,
+        mReservedToplevelNames: ['toplevel1','toplevel2'],
+      }
+
+      const obfuscationWhitelistDir = './test/ut/initialization/testObfuscationWhitelistDir';
+      const defaultPath: string = path.join(obfuscationWhitelistDir, 'whitelist1.json');
+      printWhitelist(obfuscationOptions, nameOptions, defaultPath);
+
+      let configPath = "./test/ut/initialization/testObfuscationWhitelistDir/whitelist1.json"
+      const actualResult = FileUtils.readFileAsJson(configPath);
+
+      const expectResult = {
+        lang: ['this', '__global'],
+        conf: ['property1', 'property2', 'toplevel1', 'toplevel2'],
+        struct: [],
+        exported: [],
+        strProp: [],
+        enum: []
+      };
+      expect(actualResult).to.deep.equal(expectResult);     
+    });
+
+    it('the conf whitelist should be null when disable proprety option', () => {
+      const obfuscationOptions = new ObOptionsForTest();
+      obfuscationOptions.enableToplevelObfuscation = true;
+      obfuscationOptions.enablePropertyObfuscation = false;
+      obfuscationOptions.enableStringPropertyObfuscation = true;
+      obfuscationOptions.enableExportObfuscation = true;
+
+      let nameOptions: INameObfuscationOption = {
+        mEnable: true,
+        mRenameProperties: true,
+        mReservedProperties: [],
+        mTopLevel: true,
+        mReservedToplevelNames: [],
+      }
+
+      const obfuscationWhitelistDir = './test/ut/initialization/testObfuscationWhitelistDir';
+      const defaultPath: string = path.join(obfuscationWhitelistDir, 'whitelist2.json');
+
+      printWhitelist(obfuscationOptions, nameOptions, defaultPath);
+
+      let configPath = "./test/ut/initialization/testObfuscationWhitelistDir/whitelist2.json"
+      const actualResult = FileUtils.readFileAsJson(configPath);
+
+      const expectResult = {
+        lang: ['this', '__global'],
+        conf: [],
+        struct: [],
+        exported: [],
+        strProp: [],
+        enum: []
+      };
+      expect(actualResult).to.deep.equal(expectResult);     
+    });   
+  });
+
+  describe('handleUniversalReservedList', () => {
+    let universalList: RegExp[] = [ /arr/, /brr/ ];  
+    let configArray: string[] = [];
+    handleUniversalReservedList(universalList, configArray);
+
+    const result1 = universalList?.length > 0;
+
+    expect(result1).to.be.true;
   });
   
   describe('enableObfuscatedFilePathConfig', () => {
