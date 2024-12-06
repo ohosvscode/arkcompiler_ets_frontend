@@ -1,0 +1,2 @@
+import { __memo_context_type } from "../b/mem";
+export function Index(__memo_context: __memo_context_type) { }

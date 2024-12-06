@@ -150,14 +150,35 @@ ir::ETSScript *ETSParser::ParseETSGlobalScript(lexer::SourcePosition startLoc, A
     return etsScript;
 }
 
+util::StringView ETSParser::HandleClashingModuleName(Program::ExternalSource &extSources, const Program *const newProg,
+                                                     const util::StringView &moduleName)
+{
+    uint32_t clashingModuleCounter = 1;
+
+    while (true) {
+        const auto newModuleName =
+            util::UString(moduleName.Mutf8() + std::to_string(clashingModuleCounter), Allocator()).View();
+
+        if (extSources.count(newModuleName) == 0) {
+            extSources.try_emplace(newModuleName, Allocator()->Adapter());
+            return newModuleName;
+        }
+
+        ++clashingModuleCounter;
+    }
+}
+
 void ETSParser::AddExternalSource(const std::vector<Program *> &programs)
 {
     auto &extSources = globalProgram_->ExternalSources();
 
-    for (auto *newProg : programs) {
-        const util::StringView moduleName = newProg->ModuleName();
+    for (auto *const newProg : programs) {
+        util::StringView moduleName = newProg->ModuleName();
+
         if (extSources.count(moduleName) == 0) {
             extSources.try_emplace(moduleName, Allocator()->Adapter());
+        } else if (newProg->SourceFileFolder() != extSources.at(moduleName).front()->SourceFileFolder()) {
+            moduleName = HandleClashingModuleName(extSources, newProg, moduleName);
         }
 
         extSources.at(moduleName).emplace_back(newProg);
