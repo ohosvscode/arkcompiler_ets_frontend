@@ -161,7 +161,8 @@ bool ETSParser::IsStringEnum()
     // Get the underlying type of enum (number or string). It is defined from the first element ONLY!
     Lexer()->NextToken();
     auto tokenType = Lexer()->GetToken().Type();
-    while (tokenType != lexer::TokenType::PUNCTUATOR_RIGHT_BRACE && tokenType != lexer::TokenType::PUNCTUATOR_COMMA) {
+    while (tokenType != lexer::TokenType::PUNCTUATOR_RIGHT_BRACE && tokenType != lexer::TokenType::PUNCTUATOR_COMMA &&
+           tokenType != lexer::TokenType::EOS) {
         if (tokenType == lexer::TokenType::PUNCTUATOR_SUBSTITUTION) {
             Lexer()->NextToken();
             if (Lexer()->GetToken().Type() == lexer::TokenType::LITERAL_STRING) {
@@ -316,6 +317,9 @@ void ETSParser::ParseNumberEnum(ArenaVector<ir::AstNode *> &members)
         }
         parseMember();
     }
+    if (Lexer()->GetToken().Type() == lexer::TokenType::EOS) {
+        LogExpectedToken(lexer::TokenType::PUNCTUATOR_RIGHT_BRACE);
+    }
 }
 
 void ETSParser::ParseStringEnum(ArenaVector<ir::AstNode *> &members)
@@ -380,6 +384,9 @@ void ETSParser::ParseStringEnum(ArenaVector<ir::AstNode *> &members)
         }
 
         parseMember();
+    }
+    if (Lexer()->GetToken().Type() == lexer::TokenType::EOS) {
+        LogExpectedToken(lexer::TokenType::PUNCTUATOR_RIGHT_BRACE);
     }
 }
 
