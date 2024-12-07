@@ -19,3 +19,4 @@ function identity<Type>(arg: Type): Type {
 let output = identity<string>"hehe"
 
 /* @@? 19:30 Error SyntaxError: Unexpected token, expected: '('.  */
+/* @@? 23:1 Error SyntaxError: Unexpected token, expected: ')'.  */
