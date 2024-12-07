@@ -174,8 +174,6 @@ public:
     static bool IsUseShared(const ir::Statement *statement);
     static const ir::ClassDefinition *GetContainingSendableClass(const ir::AstNode *node);
     static bool IsSpecialScopeName(const util::StringView &str);
-    static bool BelongingToRecords(const std::string &name, const std::unordered_set<std::string> &retainRecordSet,
-                                   const std::string &delimiter = std::string(DOT));
     static void RemoveProgramsRedundantData(std::map<std::string, panda::es2panda::util::ProgramCache*> &progsInfo,
         const std::map<std::string, std::unordered_set<std::string>> &resolveDepsRelation);
     static bool IsDefaultApiVersion(int apiVersion, std::string subApiVersion);

@@ -16,6 +16,7 @@
 #include "resolveDepsRelation.h"
 
 #include <util/commonUtil.h>
+#include "utils/error_code.h"
 
 namespace panda::es2panda::aot {
 
@@ -108,7 +109,8 @@ bool DepsRelationResolver::Resolve()
             }
             const auto progItr = progsInfo_.find(progkeyItr->second);
             if (progItr == progsInfo_.end()) {
-                std::cerr << "Failed to find program for file: " << progkeyItr->second << std::endl;
+                std::string errMsg {"Failed to find program for file: " + progkeyItr->second};
+                std::clog << ErrorMessage {Subsystem::ES2ABC, panda::ErrorType::INTERNAL_ERROR, errMsg};
                 return false;
             }
             resolvedDepsRelation_[progkeyItr->second].insert(record);

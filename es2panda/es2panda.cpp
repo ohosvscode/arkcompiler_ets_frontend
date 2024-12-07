@@ -17,6 +17,7 @@
 
 #include <iostream>
 
+#include "utils/error_code.h"
 #include "utils/timers.h"
 
 #include <compiler/core/compileQueue.h>
@@ -93,8 +94,9 @@ panda::pandasm::Program *Compiler::CompileAbcFile(const std::string &fname, cons
         CheckOptionsAndFileForAbcInput(fname, options);
         return abcToAsmCompiler_->CompileAbcFile();
     } catch (const class Error &e) {
-        std::cerr << e.TypeString() << ": " << e.Message();
-        std::cerr << " [" << fname << "]" << std::endl;
+        std::stringstream ss;
+        ss << e.TypeString() << ": " << e.Message() << " [" << fname << "]";
+        std::clog << BytecodeHarError {ss.str()};
         throw;
     }
 }
@@ -106,8 +108,9 @@ void Compiler::CompileAbcFileInParallel(SourceFile *src, const CompilerOptions &
     try {
         CheckOptionsAndFileForAbcInput(src->fileName, options);
     } catch (const class Error &e) {
-        std::cerr << e.TypeString() << ": " << e.Message();
-        std::cerr << " [" << src->fileName << "]" << std::endl;
+        std::stringstream ss;
+        ss << e.TypeString() << ": " << e.Message() << " [" << src->fileName << "]";
+        std::clog << BytecodeHarError {ss.str()};
         throw;
     }
     if (options.compileContextInfo.needModifyRecord) {
@@ -230,7 +233,6 @@ int Compiler::CompileFiles(CompilerOptions &options,
         symbolTable = new util::SymbolTable(options.patchFixOptions.symbolTable,
             options.patchFixOptions.dumpSymbolTable);
         if (!symbolTable->Initialize(options.targetApiVersion, options.targetApiSubVersion)) {
-            std::cerr << "Failed to initialize for Hotfix." << std::endl;
             return 1;
         }
     }
@@ -245,9 +247,6 @@ int Compiler::CompileFiles(CompilerOptions &options,
         queue->Consume();
         queue->Wait();
     } catch (const class Error &e) {
-        if (!e.Reported()) {
-            std::cerr << e.TypeString() << ": " << e.Message() << std::endl;
-        }
         failed = true;
     }
 
@@ -289,9 +288,10 @@ panda::pandasm::Program *Compiler::CompileFile(const CompilerOptions &options, S
             return nullptr;
         }
 
-        std::cerr << err.TypeString() << ": " << err.Message();
-        std::cerr << " [" << util::Helpers::BaseName(src->fileName) << ":"
-                  << err.Line() << ":" << err.Col() << "]" << std::endl;
+        std::stringstream ss;
+        ss << err.TypeString() << ": " << err.Message() <<
+            " [" << util::Helpers::BaseName(src->fileName) << ":" << err.Line() << ":" << err.Col() << "]";
+        std::clog << ErrorMessage {Subsystem::ES2ABC, panda::ErrorType::SYNTAX_ERROR, ss.str()};
         err.SetReported(true);
 
         throw err;

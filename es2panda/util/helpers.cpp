@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#include "utils/error_code.h"
+
 #include "helpers.h"
 
 #include <binder/scope.h>
@@ -165,15 +167,19 @@ void Helpers::GetScientificNotationForDouble(double number, uint32_t significand
                                              char *significandArray, char *sciNotationArray, uint32_t size)
 {
     if (size < MAX_DOUBLE_DIGIT) {
-        std::cerr << "Failed to set the size of buffer, the buffer size provided (" << size
-                  << ") is less than the required minimum size (" << MAX_DOUBLE_DIGIT
-                  << ") for formatting the number in scientific notation." << std::endl;
+        std::stringstream ss;
+        ss << "Failed to set the size of buffer, the buffer size provided (" << size <<
+            ") is less than the required minimum size (" << MAX_DOUBLE_DIGIT <<
+            ") for formatting the number in scientific notation.";
+        std::clog << ErrorMessage {Subsystem::ES2ABC, panda::ErrorType::OUT_OF_SPECIFICATION, ss.str()};
         return;
     }
     if (snprintf_s(sciNotationArray, size, size - 1, "%.*e", significandBitCount - 1, number) == FAIL_SNPRINTF_S) {
-        std::cerr << "Failed to format the number " << number
-                  << " into scientific notation using snprintf_s. Please check if the buffer size (" << size
-                  << ") and significand bit count (" << significandBitCount << ") are appropriate." << std::endl;
+        std::stringstream ss;
+        ss << "Failed to format the number " << number <<
+            " into scientific notation using snprintf_s. Please check if the buffer size (" << size <<
+            ") and significand bit count (" << significandBitCount << ") are appropriate.";
+        std::clog << ErrorMessage {Subsystem::ES2ABC, panda::ErrorType::OUT_OF_SPECIFICATION, ss.str()};
         return;
     }
 
@@ -806,9 +812,7 @@ bool Helpers::ReadFileToBuffer(const std::string &file, std::stringstream &ss)
     std::ifstream inputStream = Helpers::FileStream<std::ifstream>(
         panda::os::file::File::GetExtendedFilePath(file), std::ios::binary);
     if (inputStream.fail()) {
-        std::cerr << "Failed to read file to buffer: " << file << std::endl <<
-                     "Solutions: > Check whether the above file exists." <<
-                     "> Check whether you have the correct access permissions for the file.";
+        std::clog << FileOpeningError {std::string {"Failed to read file: '" + file + "' to buffer."}};
         return false;
     }
     ss << inputStream.rdbuf();
@@ -895,7 +899,8 @@ std::wstring Helpers::Utf8ToUtf16(const std::string &utf8)
     }
 
     if (utf8.length() > static_cast<size_t>(std::numeric_limits<int>::max())) {
-        std::cerr << "Length of filename: " << utf8 << " is too long" << std::endl;
+        std::clog << ErrorMessage {Subsystem::ES2ABC, panda::ErrorType::OUT_OF_SPECIFICATION, 
+                                   std::string {"Length of filename: '" + utf8 + "' is too long"}};
         return utf16;
     }
 
@@ -903,7 +908,8 @@ std::wstring Helpers::Utf8ToUtf16(const std::string &utf8)
     constexpr DWORD kFlags = MB_ERR_INVALID_CHARS;
     const int utf16Length = MultiByteToWideChar(CP_UTF8, kFlags, utf8.data(), utf8Length, nullptr, 0);
     if (utf16Length == 0) {
-        std::cerr << "The filename: " << utf8 << " is not a valid utf8 encoding string" << std::endl;
+        std::clog << ErrorMessage {Subsystem::ES2ABC, panda::ErrorType::OUT_OF_SPECIFICATION, 
+                                   std::string {"The filename: '" + utf8 + "' is not a valid utf8 encoding string"}};
         return utf16;
     }
 
@@ -952,20 +958,6 @@ bool Helpers::IsSpecialScopeName(const util::StringView &name)
 {
     return name.Find(Helpers::DOT.data()) != std::string::npos ||
            name.Find(Helpers::BACKSLASH.data()) != std::string::npos;
-}
-
-bool Helpers::BelongingToRecords(const std::string &name, const std::unordered_set<std::string> &retainRecordSet,
-                                 const std::string &delimiter)
-{
-    size_t pos = name.rfind(delimiter);
-    if (pos == std::string::npos) {
-        std::cerr << "The input name: " << name << " is illegal, it should contain the delimiter character '" <<
-                     delimiter << "'" << std::endl;
-        return false;
-    }
-
-    auto recordName = name.substr(0, pos);
-    return retainRecordSet.find(recordName) != retainRecordSet.end();
 }
 
 void Helpers::RemoveProgramsRedundantData(std::map<std::string, panda::es2panda::util::ProgramCache*> &progsInfo,

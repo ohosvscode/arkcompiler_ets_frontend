@@ -20,6 +20,7 @@
 #include <assembly-emitter.h>
 #include <mem/arena_allocator.h>
 #include <mem/pool_manager.h>
+#include "utils/error_code.h"
 #include "utils/timers.h"
 
 #include <emitFiles.h>
@@ -129,7 +130,7 @@ static bool GenerateProgramsByWorkers(const std::map<std::string, panda::es2pand
         queue->Wait();
     } catch (const class Error &e) {
         emitResult = false;
-        std::cerr << e.Message() << std::endl;
+        std::clog << ErrorMessage {Subsystem::ES2ABC, panda::ErrorType::INTERNAL_ERROR, e.Message()};
     }
 
     delete queue;
@@ -229,8 +230,9 @@ static bool CheckMergeModeConsistency(bool mergeAbc,
 
         if (mergeAbc) {
             if (recordName == util::GLOBAL_TYPE_NAME) {
-                std::cerr << "Current compile mode is merge-abc, all input abc files must be merged mode. "
-                          << "But file '" << abcFileName << "' is not a merged abc." << std::endl;
+                std::string errMsg {"Current compile mode is merge-abc, all input abc files must be merged mode. "\
+                                    "But file '" + abcFileName + "' is not a merged abc."};
+                std::clog << BytecodeHarError {errMsg};
                 return false;
             }
         } else {
@@ -245,8 +247,9 @@ static bool CheckMergeModeConsistency(bool mergeAbc,
     if (!mergeAbc) {
         for (auto &[abcFileName, recordNameSet] : recordNameMap) {
             if (!recordNameSet.count(util::GLOBAL_TYPE_NAME)) {
-                std::cerr << "Current compile mode is non merge-abc, all input abc files must be unmerged mode. "
-                          << "But file '" << abcFileName << "' is a merged abc." << std::endl;
+                std::string errMsg {"Current compile mode non merge-abc, all input abc files must be unmerged mode. "\
+                                    "But file '" + abcFileName + "' is a merged abc."};
+                std::clog << BytecodeHarError {errMsg};
                 return false;
             }
         }
@@ -260,13 +263,14 @@ static bool GenerateAbcFiles(std::map<std::string, panda::es2panda::util::Progra
                              const std::map<std::string, std::unordered_set<std::string>> &resolvedDepsRelation)
 {
     if (programsInfo.size() != expectedProgsCount) {
-        std::cerr << "The size of programs is expected to be " << expectedProgsCount
-                  << ", but is " << programsInfo.size() << std::endl;
+        std::stringstream ss;
+        ss << "The size of programs is expected to be " << expectedProgsCount << ", but is " << programsInfo.size();
+        std::clog << ErrorMessage {Subsystem::ES2ABC, panda::ErrorType::INTERNAL_ERROR, ss.str()};
         return false;
     }
 
     if (!GenerateProgram(programsInfo, options, resolvedDepsRelation)) {
-        std::cerr << "GenerateProgram Failed!" << std::endl;
+        std::clog << ErrorMessage {Subsystem::ES2ABC, panda::ErrorType::INTERNAL_ERROR, "GenerateProgram Failed!"};
         return false;
     }
 
@@ -307,7 +311,9 @@ int Run(int argc, const char **argv)
 {
     auto options = std::make_unique<Options>();
     if (!options->Parse(argc, argv)) {
-        std::cerr << options->ErrorMsg() << std::endl;
+        if (!options->ErrorMsg().empty()) {
+            std::clog << ErrorMessage {Subsystem::ES2ABC, panda::ErrorType::ARGUMENTS_ERROR, options->ErrorMsg()};
+        }
         return 1;
     }
 
