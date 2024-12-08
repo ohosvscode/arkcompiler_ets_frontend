@@ -275,7 +275,14 @@ export class ObConfigResolver {
     try {
       fileContent = fs.readFileSync(path, 'utf-8');
     } catch (err) {
-      this.logger.error(`Failed to open ${path}. Error message: ${err}`);
+      const errorInfo: any = {
+        code: '10804001',
+        description: 'ArkTS compiler Error',
+        cause: `Failed to open obfuscation config file from ${path}. Error message: ${err}`,
+        position: path,
+        solutions: ['Please check whether ${path} exists.'],
+      };
+      this.logger.printError(errorInfo);
       throw err;
     }
     this.handleConfigContent(fileContent, configs, path);
@@ -739,10 +746,16 @@ export class ObConfigResolver {
   }
 
   private determineNameCachePath(nameCachePath: string, configPath: string): void {
-    if (!fs.existsSync(nameCachePath)) {
-      throw new Error(`The applied namecache file '${nameCachePath}' configured by '${configPath}' does not exist.`);
-    }
-  }
+    //const logger = this.share.getHvigorConsoleLogger(SubSystemEnm.108);使用方通过rollup任务里的this.share共享变量获取logger对象，传入子系统编号
+    const errorInfo: any = {
+      code: '10804004',
+      description: 'ArkTS compiler Error',
+      cause: `The applied namecache file '${nameCachePath}' configured by '${configPath}' does not exist.`,
+      position: nameCachePath,
+      solutions: ['Please check obfuscation-rules.txt and make sure the file configured by -apply-namecache exists'],
+    };
+    this.logger.printError(errorInfo);
+  };
 }
 
 /**
@@ -829,7 +842,15 @@ export function readNameCache(nameCachePath: string, logger: any): void {
       nameCacheMap.set(key, rest[key]);
     });
   } catch (err) {
-    logger.error(`Failed to open ${nameCachePath}. Error message: ${err}`);
+    const errorInfo: any = {
+      code: '10804002',
+      description: 'ArkTS compiler Error',
+      cause: `Failed to open namecache file from ${nameCachePath}, Error message: ${err}`,
+      position: nameCachePath,
+      solutions: ['Please check ${nameCachePath} as error message suggested.'],
+    };
+    this.logger.printError(errorInfo);
+    throw err;
   }
 }
 

@@ -151,6 +151,14 @@ function readUnobfuscationContent(defaultUnobfuscationPath: string, logger: any)
       historyAllUnobfuscatedNamesMap.set(key, rest[key]);
     });
   } catch (err) {
-    logger.error(`Failed to open ${defaultUnobfuscationPath}. Error message: ${err}`);
+      const errorInfo: any = {
+        code: '10804003',
+        description: 'ArkTS compiler Error',
+        cause: `Failed to open keptNames.json from ${defaultUnobfuscationPath}`,
+        position: defaultUnobfuscationPath,
+        solutions: ['Please check ${defaultUnobfuscationPath} as error message suggested.'],
+      };
+      this.logger.printError(errorInfo);
+      throw err;
   }
 }
