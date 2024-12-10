@@ -152,7 +152,7 @@ def save_tsc_summary(log_dir: Path, test_names: list) -> Path:
 
 def update_tsc_interface(repo_path: Path) -> None:
     logger.info("Updating interface")
-    config_file = repo_path / "tests/dets/tsconfig.json"
+    config_file = repo_path / "tests" / "dets" / "tsconfig.json"
 
     with fileinput.FileInput(config_file, inplace=True) as f:
         for line in f:
@@ -168,6 +168,13 @@ def test_tsc() -> Path | None:
         logger.error(f"{repo_dir} does not exist. Skip tsc tests")
         return None
 
+    try:
+        repo_tools.apply_diff(repo_dir, root_dir / "diffs" / "arkTSTest.diff")
+        logger.info(f"Applied diff to {repo_dir}")
+    except Exception as e:
+        msg = f"Error applying diff to repo: {repo_dir}, error: {e}"
+        logger.error(msg)
+        raise RuntimeError(msg)
     update_tsc_interface(repo_dir)
 
     log_dir = root_dir / "result" / "tsc_logs"
@@ -271,11 +278,16 @@ def test_arktstest() -> Path | None:
         logger.error("Failed to run install_commands. Skip arkTSTest tests")
         return None
 
-    tasks = ["v1.0", "v1.1"]
+    tasks = ["v1.0", "v1.1", "tsimportets"]
 
     for test_name in tasks:
-        logger.info(f"Running node run.js -D -{test_name}")
-        test_result = run_command(f"node run.js -D -{test_name}", arktstest_dir)
+        test_command = (
+            f"node run.js -D -{test_name}"
+            if test_name != "tsimportets"
+            else "node run.js -D -v1.1 -tsImportSendableEnable -P:testcase/test-ts-import-ets/"
+        )
+        logger.info(f"Running {test_command}")
+        test_result = run_command(test_command, arktstest_dir)
         with open(log_dir / f"arktstest_{test_name}.log", "w") as f:
             f.write(test_result.stdout)
 
@@ -471,11 +483,12 @@ def sdk_test() -> tuple:
             tar_file = Path(sdk_file)
             if tar_file.exists():
                 tar_file.unlink()
+                logger.info(f"tar file {sdk_file} has been deleted")
         else:
             cookbook_summary = None
             libs_verification_summary = None
 
-        return sdk_generated_time, cookbook_summary, libs_verification_summary
+        return sdk_generated_time, cookbook_summary, libs_verification_summary, sdk_file
 
 
 def run_tests(root: Path) -> None:
@@ -488,18 +501,29 @@ def run_tests(root: Path) -> None:
         # clone repositories
         repo_tools.clone_repos(repo_file, extern_dir)
 
-        with concurrent.futures.ThreadPoolExecutor() as executor:
-            future_rt = executor.submit(test_rt)
-            future_tsc = executor.submit(test_tsc)
-            future_sdk_test = executor.submit(sdk_test)
-            tsc_summary = future_tsc.result()
-            future_arktstest = executor.submit(test_arktstest)
+        sdk_generated_time = None
+        cookbook_summary = None
+        libs_verification_summary = None
+        sdk_file = None
+        try:
+            with concurrent.futures.ThreadPoolExecutor() as executor:
+                future_rt = executor.submit(test_rt)
+                future_tsc = executor.submit(test_tsc)
+                future_sdk_test = executor.submit(sdk_test)
+                tsc_summary = future_tsc.result()
+                future_arktstest = executor.submit(test_arktstest)
 
-            rt_summary = future_rt.result()
-            arktstest_summary = future_arktstest.result()
-            sdk_generated_time, cookbook_summary, libs_verification_summary = (
-                future_sdk_test.result()
-            )
+                rt_summary = future_rt.result()
+                arktstest_summary = future_arktstest.result()
+                sdk_generated_time, cookbook_summary, libs_verification_summary, sdk_file = (
+                    future_sdk_test.result()
+                )
+        except Exception as e:
+            logger.error(f"Failed to run tests: {e}")
+        finally:
+            if sdk_file is not None and Path(sdk_file).exists():
+                Path(sdk_file).unlink()
+                logger.info(f"tar file {sdk_file} has been deleted")
 
         email_template = root_dir / "resources" / "email_template.html"
         with open(email_template, encoding="utf-8") as f:
@@ -523,45 +547,58 @@ def run_tests(root: Path) -> None:
         logger.error(f"Failed to run tests: {e}")
 
 
-def test_tsc_by_pr(pr_url: str, ci_id: str, extern_dir: Path) -> None:
+def test_tsc_by_pr(pr_url: str, ci_id: str, root: Path) -> None:
     logger.info("Testing TSC by PR")
+    global extern_dir
+    extern_dir = root / "extern"
     extern_dir.mkdir(parents=True, exist_ok=True)
-    # ci_sdk_file = utils.find_sdk(days=30)
     owner, repo, pr_number = repo_tools.parse_pr_link(pr_url)
-    Repo.clone_from(f"https://gitee.com/{owner}/{repo}.git", extern_dir / repo)
     pr_info = repo_tools.get_pr_info(owner, repo, pr_number)
-    repo_dir = extern_dir / repo
-    repo_tools.clone_and_update_repo(pr_info, repo_dir)
+    base_branch = pr_info["base"]["ref"]
+    if base_branch != "master":
+        extension = base_branch.replace("OpenHarmony-", "_")
+    else:
+        extension = ""
+    Repo.clone_from(f"https://gitee.com/{owner}/{repo}.git", extern_dir / repo)
+    repo_tools.clone_and_update_repo(pr_info, extern_dir / repo)
     if repo == "third_party_typescript":
         Repo.clone_from(
             "https://gitee.com/openharmony/interface_sdk-js.git",
             extern_dir / "interface_sdk-js",
         )
-        # tsc_summary = test_tsc(extern_dir)
-        # arkts_summary = test_arktstest(extern_dir)
         with concurrent.futures.ThreadPoolExecutor() as executor:
-            future_daily_sdk = executor.submit(utils.find_sdk(days=30))
-            future_pr_sdk = executor.submit(utils.find_sdk_by_ci_id(ci_id))
+            """
+            Execute the test suite and download the SDK concurrently.
+            """
+            future_tsc = executor.submit(test_tsc)
+            future_daily_sdk = executor.submit(
+                utils.find_sdk, 30
+            )  # 在30天的范围内寻找最近一次构建成功的SDK
+            future_pr_sdk = executor.submit(utils.find_sdk_by_ci_id, ci_id, extension)
+            tsc_summary = future_tsc.result()
+            future_arktstest = executor.submit(test_arktstest)
+            arktstest_summary = future_arktstest.result()
             daily_sdk = future_daily_sdk.result()
             pr_sdk_file = future_pr_sdk.result()
-        if daily_sdk:
-            daily_libs_verification_summary = test_verify_3rd_libs(daily_sdk)
-            print(daily_libs_verification_summary)
-            tar_file = Path(daily_sdk)
-            if tar_file.exists():
-                tar_file.unlink()
-        if pr_sdk_file:
-            with concurrent.futures.ThreadPoolExecutor() as executor:
+            print(tsc_summary)
+            print(arktstest_summary)
+        with concurrent.futures.ThreadPoolExecutor() as executor:
+            if daily_sdk:
+                future_daily_libs_verification = executor.submit(
+                    test_verify_3rd_libs, daily_sdk
+                )
+            if pr_sdk_file:
                 future_cookbook = executor.submit(test_cookbook, pr_sdk_file)
-                future_pr_libs_verification = executor.submit(test_verify_3rd_libs, pr_sdk_file)
-                cookbook_summary = future_cookbook.result()
+                future_pr_libs_verification = executor.submit(
+                    test_verify_3rd_libs, pr_sdk_file
+                )
+            if daily_sdk:
+                daily_libs_verification_summary = (
+                    future_daily_libs_verification.result()
+                )
+                print(daily_libs_verification_summary)
+            if pr_sdk_file:
                 libs_verification_summary = future_pr_libs_verification.result()
+                cookbook_summary = future_cookbook.result()
                 print(cookbook_summary)
                 print(libs_verification_summary)
-                tar_file = Path(pr_sdk_file)
-                if tar_file.exists():
-                    tar_file.unlink()
-        # deveco_test(extern_dir.parent)
-    # elif repo == "arkcompiler_ets_frontend":
-    #     # summary_file = test_rt(extern_dir)
-    #     print("...")

@@ -68,6 +68,11 @@ def clone_repos(repo_file_path: Path, extern_dir_path: Path) -> None:
             )
 
 
+def apply_diff(repo_dir: Path, diff_file: Path) -> None:
+    repo = Repo(repo_dir)
+    repo.git.apply(diff_file)
+
+
 def parse_pr_link(pr_link: str) -> tuple:
     match = re.match(r"https://gitee.com/([^/]+)/([^/]+)/pulls/(\d+)", pr_link)
     if match:

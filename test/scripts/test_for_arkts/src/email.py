@@ -186,6 +186,13 @@ def add_arktstest_result(summary_file: Path | None, html_body: str) -> str:
             f"<li>{failure}</li>" for failure in arkts_1_1_failures
         ])
 
+        arkts_tsimportets_test = content["arktstest_tsimportets"]
+        arkts_tsimportets_flag = arkts_tsimportets_test["overall_result"]
+        arkts_tsimportets_failures = arkts_tsimportets_test["failures"]
+        arkts_tsimportets_failures_html = "".join([
+            f"<li>{failure}</li>" for failure in arkts_tsimportets_failures
+        ])
+
         html = f"""
         <h3>arkTSTest Test Result</h3>
         <p><strong>arktstest_v1.0_result:</strong> {result_with_style(arkts_1_0_flag, len(arkts_1_0_failures))}</p>
@@ -195,6 +202,10 @@ def add_arktstest_result(summary_file: Path | None, html_body: str) -> str:
         <p><strong>arktstest_v1.1_result:</strong> {result_with_style(arkts_1_1_flag, len(arkts_1_1_failures))}</p>
         <ul>
         {arkts_1_1_failures_html}
+        </ul>
+        <p><strong>arktstest_tsimportets_result:</strong> {result_with_style(arkts_tsimportets_flag, len(arkts_tsimportets_failures))}</p>
+        <ul>
+        {arkts_tsimportets_failures_html}
         </ul>
         <hr>
         """

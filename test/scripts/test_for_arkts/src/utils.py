@@ -210,12 +210,15 @@ def pr_ci_request(ci_id: str) -> dict | None:
     return None
 
 
-def find_sdk_by_ci_id(ci_id: str) -> tuple[str | None, datetime | None]:
+def find_sdk_by_ci_id(ci_id: str, extension: str) -> tuple[str | None, datetime | None]:
+    """
+    Provide the build artifact extension if not on the master branch.
+    """
     res = pr_ci_request(ci_id)
     if res is not None:
         build_list = res["data"]["builds"]
         for build in build_list:
-            if build["buildTarget"] != "ohos-sdk":
+            if build["buildTarget"] != f"ohos-sdk{extension}":
                 continue
             if build["debug"]["result"] != "success":
                 return None
@@ -228,11 +231,12 @@ def find_sdk_by_ci_id(ci_id: str) -> tuple[str | None, datetime | None]:
             ) as tmp_file:
                 download_success = download_file(download_url, tmp_file.name)
                 if download_success:
-                    print(f"File {download_url} has been downloaded to {tmp_file.name}")
+                    logger.info(f"File {download_url} has been downloaded to {tmp_file.name}")
                     return tmp_file.name
             break
-
+    logger.error("Full SDK not found")
     return None
+
 
 def download_file(url: str, dest_path: str) -> bool:
     logger.info(f"Downloading file {url} to {dest_path}")
@@ -249,6 +253,11 @@ def download_file(url: str, dest_path: str) -> bool:
 
 
 def extract_sdk(tar_path: Path, dest_dir: Path) -> None:
+    """
+    Extract SDK to the target path.
+    Tools used: tarfile, shutil, unzip.
+    Use 'unzip' to preserve file permissions and link information correctly during extraction.
+    """
     bak_path = dest_dir.parent / (dest_dir.name + "_bak")
     dest_dir.rename(bak_path)
     logger.info(f"Directory {dest_dir} has been renamed to {bak_path}")
@@ -277,8 +286,11 @@ def extract_sdk(tar_path: Path, dest_dir: Path) -> None:
             logger.info(f"File {file} has been deleted")
 
 
-# 默认找当天的构建，可以传递参数 days 找过去的构建
 def find_sdk(days: int = 0) -> tuple[str | None, datetime | None]:
+    """
+    Fetch SDK from CI.
+    Default to find today's build. 'days' specifies how many days back to search.
+    """
     for i in range(0, days + 1):
         res = ci_build_request(i)
         generated_time = None
@@ -287,8 +299,12 @@ def find_sdk(days: int = 0) -> tuple[str | None, datetime | None]:
             for data in data_list:
                 if data["component"] == "ohos-sdk-full" and data["obsPath"]:
                     latest_time = datetime.strptime(data["latestTime"], "%Y%m%d%H%M%S")
-                    generated_time = latest_time + timedelta(seconds=int(data["duration"]))
-                    download_url = f"https://cidownload.openharmony.cn/{data['obsPath']}"
+                    generated_time = latest_time + timedelta(
+                        seconds=int(data["duration"])
+                    )
+                    download_url = (
+                        f"https://cidownload.openharmony.cn/{data['obsPath']}"
+                    )
                     with tempfile.NamedTemporaryFile(
                         delete=False, suffix=".tar.gz"
                     ) as tmp_file:
@@ -301,17 +317,23 @@ def find_sdk(days: int = 0) -> tuple[str | None, datetime | None]:
     return None, None
 
 
-def change_api_version(sdk_path: Path) -> None:
+def change_api_version(sdk_path: Path, target_version: int) -> None:
+    """
+    Change API version of all components in the SDK.
+    API version must match the test project version; otherwise, compilation won't start.
+    """
     logger.info("Changing API version")
     for component_dir in sdk_path.iterdir():
         package_json = component_dir / "oh-uni-package.json"
         if package_json.exists() and package_json.is_file():
             with open(package_json) as f:
                 package_data = json.load(f)
-            package_data["apiVersion"] = 12
+            package_data["apiVersion"] = target_version
             with open(package_json, "w") as f:
                 json.dump(package_data, f, indent=2)
-            logger.info(f"API version of {component_dir} has been changed to 12")
+            logger.info(
+                f"API version of {component_dir} has been changed to {target_version}"
+            )
 
 
 def add_executable_permission(file_path: Path) -> None:
@@ -333,7 +355,7 @@ def replace_sdk(sdk_file: Path, dest_dir: Path) -> None:
         logger.error(f"Directory {dest_dir} does not exist")
         return
     extract_sdk(sdk_file, dest_dir)
-    change_api_version(dest_dir)
+    change_api_version(dest_dir, target_version=12)
 
 
 def restore_sdk(sdk_path: Path) -> None:
