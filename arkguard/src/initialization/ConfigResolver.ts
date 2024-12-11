@@ -283,7 +283,6 @@ export class ObConfigResolver {
         solutions: ['Please check whether ${path} exists.'],
       };
       this.logger.printError(errorInfo);
-      throw err;
     }
     this.handleConfigContent(fileContent, configs, path);
   }
@@ -746,7 +745,6 @@ export class ObConfigResolver {
   }
 
   private determineNameCachePath(nameCachePath: string, configPath: string): void {
-    //const logger = this.share.getHvigorConsoleLogger(SubSystemEnm.108);使用方通过rollup任务里的this.share共享变量获取logger对象，传入子系统编号
     const errorInfo: any = {
       code: '10804004',
       description: 'ArkTS compiler Error',
@@ -850,7 +848,6 @@ export function readNameCache(nameCachePath: string, logger: any): void {
       solutions: ['Please check ${nameCachePath} as error message suggested.'],
     };
     this.logger.printError(errorInfo);
-    throw err;
   }
 }
 

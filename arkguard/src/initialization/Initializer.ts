@@ -158,7 +158,6 @@ function readUnobfuscationContent(defaultUnobfuscationPath: string, logger: any)
         position: defaultUnobfuscationPath,
         solutions: ['Please check ${defaultUnobfuscationPath} as error message suggested.'],
       };
-      this.logger.printError(errorInfo);
-      throw err;
+      logger.printError(errorInfo);
   }
 }
