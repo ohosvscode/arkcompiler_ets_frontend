@@ -156,7 +156,7 @@ function readUnobfuscationContent(defaultUnobfuscationPath: string, logger: any)
         description: 'ArkTS compiler Error',
         cause: `Failed to open keptNames.json from ${defaultUnobfuscationPath}`,
         position: defaultUnobfuscationPath,
-        solutions: ['Please check ${defaultUnobfuscationPath} as error message suggested.'],
+        solutions: [`Please check ${defaultUnobfuscationPath} as error message suggested.`],
       };
       logger.printError(errorInfo);
   }

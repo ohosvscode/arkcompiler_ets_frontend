@@ -280,7 +280,7 @@ export class ObConfigResolver {
         description: 'ArkTS compiler Error',
         cause: `Failed to open obfuscation config file from ${path}. Error message: ${err}`,
         position: path,
-        solutions: ['Please check whether ${path} exists.'],
+        solutions: [`Please check whether ${path} exists.`],
       };
       this.logger.printError(errorInfo);
     }
@@ -750,7 +750,7 @@ export class ObConfigResolver {
       description: 'ArkTS compiler Error',
       cause: `The applied namecache file '${nameCachePath}' configured by '${configPath}' does not exist.`,
       position: nameCachePath,
-      solutions: ['Please check obfuscation-rules.txt and make sure the file configured by -apply-namecache exists'],
+      solutions: [`Please check obfuscation-rules.txt and make sure the file configured by -apply-namecache exists`],
     };
     this.logger.printError(errorInfo);
   };
@@ -845,7 +845,7 @@ export function readNameCache(nameCachePath: string, logger: any): void {
       description: 'ArkTS compiler Error',
       cause: `Failed to open namecache file from ${nameCachePath}, Error message: ${err}`,
       position: nameCachePath,
-      solutions: ['Please check ${nameCachePath} as error message suggested.'],
+      solutions: [`Please check ${nameCachePath} as error message suggested.`],
     };
     this.logger.printError(errorInfo);
   }
