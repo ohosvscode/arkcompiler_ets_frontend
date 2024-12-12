@@ -133,6 +133,7 @@ export enum FaultID {
   OptionalMethod,
   ImportType,
   DynamicCtorCall,
+  SendableStaticPropInitialize,
   // this should always be last enum
   LAST_ID
 }
