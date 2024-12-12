@@ -15,7 +15,7 @@
 
 enum InvalidInitTypeEnum {
   Red,
-  Green = 0xFFFFFFFFF/* @@ label */,
+  Green = /* @@ label */0xFFFFFFFFF,
   Blue
 }
 
