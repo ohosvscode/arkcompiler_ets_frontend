@@ -117,11 +117,11 @@ static void DumpPandaFileSizePctStatistic(std::map<std::string, size_t> &stat)
     std::cout << "total: " << totalSize << std::endl;
 }
 
-static bool GenerateProgramsByWorkers(const std::map<std::string, panda::es2panda::util::ProgramCache*> &programsInfo,
+static bool GenerateProgramsByWorkers(
+    const std::map<std::string, std::shared_ptr<panda::es2panda::util::ProgramCache>> &programsInfo,
     const std::unique_ptr<panda::es2panda::aot::Options> &options, std::map<std::string, size_t> *statp)
 {
-    panda::ArenaAllocator allocator(SpaceType::SPACE_TYPE_COMPILER, nullptr, true);
-    auto queue = new panda::es2panda::aot::EmitFileQueue(options, statp, programsInfo, &allocator);
+    auto queue = new panda::es2panda::aot::EmitFileQueue(options, statp, programsInfo);
 
     bool emitResult = true;
     try {
@@ -139,7 +139,7 @@ static bool GenerateProgramsByWorkers(const std::map<std::string, panda::es2pand
     return emitResult;
 }
 
-static void DumpProgramInfos(const std::map<std::string, panda::es2panda::util::ProgramCache*> &programsInfo,
+static void DumpProgramInfos(const std::map<std::string, std::shared_ptr<panda::es2panda::util::ProgramCache>> &programsInfo,
     const std::unique_ptr<panda::es2panda::aot::Options> &options)
 {
     const es2panda::CompilerOptions &compilerOptions = options->CompilerOptions();
@@ -167,7 +167,7 @@ static void DumpProgramInfos(const std::map<std::string, panda::es2panda::util::
     }
 }
 
-static bool GenerateProgram(std::map<std::string, panda::es2panda::util::ProgramCache*> &programsInfo,
+static bool GenerateProgram(std::map<std::string, std::shared_ptr<panda::es2panda::util::ProgramCache>> &programsInfo,
                             const std::unique_ptr<panda::es2panda::aot::Options> &options,
                             const std::map<std::string, std::unordered_set<std::string>> &resolvedDepsRelation)
 {
@@ -214,7 +214,7 @@ static bool GenerateProgram(std::map<std::string, panda::es2panda::util::Program
 }
 
 static bool CheckMergeModeConsistency(bool mergeAbc,
-                                      std::map<std::string, panda::es2panda::util::ProgramCache*> programsInfo)
+    std::map<std::string, std::shared_ptr<panda::es2panda::util::ProgramCache>> programsInfo)
 {
     std::unordered_map<std::string, std::unordered_set<std::string>> recordNameMap;
 
@@ -256,7 +256,7 @@ static bool CheckMergeModeConsistency(bool mergeAbc,
     return true;
 }
 
-static bool GenerateAbcFiles(std::map<std::string, panda::es2panda::util::ProgramCache*> &programsInfo,
+static bool GenerateAbcFiles(std::map<std::string, std::shared_ptr<panda::es2panda::util::ProgramCache>> &programsInfo,
                              const std::unique_ptr<panda::es2panda::aot::Options> &options, size_t expectedProgsCount,
                              const std::map<std::string, std::unordered_set<std::string>> &resolvedDepsRelation)
 {
@@ -274,16 +274,18 @@ static bool GenerateAbcFiles(std::map<std::string, panda::es2panda::util::Progra
     return true;
 }
 
-static bool ResolveDepsRelations(const std::map<std::string, panda::es2panda::util::ProgramCache *> &programsInfo,
-                                 const std::unique_ptr<panda::es2panda::aot::Options> &options,
-                                 std::map<std::string, std::unordered_set<std::string>> &resolvedDepsRelation)
+static bool ResolveDepsRelations(
+    const std::map<std::string, std::shared_ptr<panda::es2panda::util::ProgramCache>> &programsInfo,
+    const std::unique_ptr<panda::es2panda::aot::Options> &options,
+    std::map<std::string, std::unordered_set<std::string>> &resolvedDepsRelation)
 {
     panda::es2panda::aot::DepsRelationResolver depsRelationResolver(programsInfo, options, resolvedDepsRelation);
     return depsRelationResolver.Resolve();
 }
 
-static bool ResolveAndGenerate(std::map<std::string, panda::es2panda::util::ProgramCache*> &programsInfo,
-                               const std::unique_ptr<panda::es2panda::aot::Options> &options)
+static bool ResolveAndGenerate(
+    std::map<std::string, std::shared_ptr<panda::es2panda::util::ProgramCache>> &programsInfo,
+    const std::unique_ptr<panda::es2panda::aot::Options> &options)
 {
     panda::Timer::timerStart(panda::EVENT_RESOLVE_DEPS, "");
     // A mapping of program to its records which are resolved and collected as valid dependencies.
@@ -328,7 +330,7 @@ int Run(int argc, const char **argv)
         return 0;
     }
 
-    std::map<std::string, panda::es2panda::util::ProgramCache*> programsInfo;
+    std::map<std::string, std::shared_ptr<panda::es2panda::util::ProgramCache>> programsInfo;
     panda::ArenaAllocator allocator(panda::SpaceType::SPACE_TYPE_COMPILER, nullptr, true);
 
     Compiler::SetExpectedProgsCount(options->CompilerOptions().sourceFiles.size());
