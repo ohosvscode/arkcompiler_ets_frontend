@@ -75,7 +75,7 @@ private:
 class CompileFileJob : public util::WorkerJob {
 public:
     explicit CompileFileJob(es2panda::SourceFile *src, es2panda::CompilerOptions *options,
-                            std::map<std::string, panda::es2panda::util::ProgramCache*> &progsInfo,
+                            std::map<std::string, std::shared_ptr<panda::es2panda::util::ProgramCache>> &progsInfo,
                             std::unordered_set<std::string> &optimizationPendingProgs,
                             util::SymbolTable *symbolTable, panda::ArenaAllocator *allocator)
         : src_(src), options_(options), progsInfo_(progsInfo), optimizationPendingProgs_(optimizationPendingProgs),
@@ -92,12 +92,12 @@ private:
     void OptimizeAndCacheProgram(panda::pandasm::Program *prog);
     bool RetrieveProgramFromCacheFiles(const std::string &buffer, bool isAbcFile = false);
     void InsertAbcCachePrograms(uint32_t hashCode,
-                                std::map<std::string, panda::es2panda::util::ProgramCache *> &abcProgramsInfo);
+        std::map<std::string, std::shared_ptr<panda::es2panda::util::ProgramCache>> &abcProgramsInfo);
 
     static std::mutex globalMutex_;
     es2panda::SourceFile *src_;
     es2panda::CompilerOptions *options_;
-    std::map<std::string, panda::es2panda::util::ProgramCache*> &progsInfo_;
+    std::map<std::string, std::shared_ptr<panda::es2panda::util::ProgramCache>> &progsInfo_;
     std::unordered_set<std::string> &optimizationPendingProgs_;
     util::SymbolTable *symbolTable_;
     panda::ArenaAllocator *allocator_;
@@ -108,12 +108,11 @@ public:
     explicit CompileAbcClassJob(es2panda::SourceFile *src, const uint32_t classId,
                                 const es2panda::CompilerOptions &options,
                                 abc2program::Abc2ProgramCompiler &compiler,
-                                std::map<std::string, panda::es2panda::util::ProgramCache*> &progsInfo,
-                                panda::ArenaAllocator *allocator,
+                                std::map<std::string, std::shared_ptr<panda::es2panda::util::ProgramCache>> &progsInfo,
                                 std::string abcPkgName,
                                 bool pkgVersionUpdateRequiredInAbc = true)
         : src_(src), classId_(classId), options_(options), compiler_(compiler), progsInfo_(progsInfo),
-          allocator_(allocator), abcPkgName_(abcPkgName),
+          abcPkgName_(abcPkgName),
           pkgVersionUpdateRequiredInAbc_(pkgVersionUpdateRequiredInAbc) {};
 
     void SetOhmurlBeenChanged(bool hasOhmurlBeenChanged)
@@ -139,8 +138,7 @@ private:
     const uint32_t classId_;
     const es2panda::CompilerOptions &options_;
     abc2program::Abc2ProgramCompiler &compiler_;
-    std::map<std::string, panda::es2panda::util::ProgramCache*> &progsInfo_;
-    panda::ArenaAllocator *allocator_;
+    std::map<std::string, std::shared_ptr<panda::es2panda::util::ProgramCache>> &progsInfo_;
     std::string abcPkgName_;
     bool pkgVersionUpdateRequiredInAbc_;
     bool hasOhmurlBeenChanged_ {false};
@@ -179,7 +177,7 @@ private:
 class CompileFileQueue : public util::WorkerQueue {
 public:
     explicit CompileFileQueue(size_t threadCount, es2panda::CompilerOptions *options,
-                              std::map<std::string, panda::es2panda::util::ProgramCache*> &progsInfo,
+                              std::map<std::string, std::shared_ptr<panda::es2panda::util::ProgramCache>> &progsInfo,
                               std::unordered_set<std::string> &optimizationPendingProgs,
                               util::SymbolTable *symbolTable, panda::ArenaAllocator *allocator)
         : util::WorkerQueue(threadCount), options_(options), progsInfo_(progsInfo),
@@ -194,7 +192,7 @@ public:
 
 private:
     es2panda::CompilerOptions *options_;
-    std::map<std::string, panda::es2panda::util::ProgramCache*> &progsInfo_;
+    std::map<std::string, std::shared_ptr<panda::es2panda::util::ProgramCache>> &progsInfo_;
     std::unordered_set<std::string> &optimizationPendingProgs_;
     util::SymbolTable *symbolTable_;
     panda::ArenaAllocator *allocator_;
@@ -205,11 +203,10 @@ public:
     explicit CompileAbcClassQueue(size_t threadCount,
                                   const es2panda::CompilerOptions &options,
                                   abc2program::Abc2ProgramCompiler &compiler,
-                                  std::map<std::string, panda::es2panda::util::ProgramCache*> &progsInfo,
-                                  panda::ArenaAllocator *allocator,
+                                  std::map<std::string, std::shared_ptr<panda::es2panda::util::ProgramCache>> &progsInfo,
                                   es2panda::SourceFile *src)
         : util::WorkerQueue(threadCount), options_(options), compiler_(compiler), progsInfo_(progsInfo),
-          allocator_(allocator), src_(src) {}
+          src_(src) {}
 
     NO_COPY_SEMANTIC(CompileAbcClassQueue);
     NO_MOVE_SEMANTIC(CompileAbcClassQueue);
@@ -223,16 +220,15 @@ private:
     static std::mutex globalMutex_;
     const es2panda::CompilerOptions &options_;
     abc2program::Abc2ProgramCompiler &compiler_;
-    std::map<std::string, panda::es2panda::util::ProgramCache*> &progsInfo_;
-    panda::ArenaAllocator *allocator_;
+    std::map<std::string, std::shared_ptr<panda::es2panda::util::ProgramCache>> &progsInfo_;
     es2panda::SourceFile *src_;
 };
 
 class PostAnalysisOptimizeFileQueue : public util::WorkerQueue {
 public:
     explicit PostAnalysisOptimizeFileQueue(size_t threadCount,
-                                           std::map<std::string, panda::es2panda::util::ProgramCache*> &progsInfo,
-                                           std::unordered_set<std::string> &optimizationPendingProgs)
+        std::map<std::string, std::shared_ptr<panda::es2panda::util::ProgramCache>> &progsInfo,
+        std::unordered_set<std::string> &optimizationPendingProgs)
         : util::WorkerQueue(threadCount), progsInfo_(progsInfo), optimizationPendingProgs_(optimizationPendingProgs) {}
 
     NO_COPY_SEMANTIC(PostAnalysisOptimizeFileQueue);
@@ -242,7 +238,7 @@ public:
     void Schedule() override;
 
 private:
-    std::map<std::string, panda::es2panda::util::ProgramCache*> &progsInfo_;
+    std::map<std::string, std::shared_ptr<panda::es2panda::util::ProgramCache>> &progsInfo_;
     std::unordered_set<std::string> &optimizationPendingProgs_;
 };
 

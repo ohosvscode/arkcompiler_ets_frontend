@@ -26,7 +26,7 @@
 namespace panda::es2panda::aot {
 void EmitFileQueue::ScheduleEmitCacheJobs(EmitMergedAbcJob *emitMergedAbcJob)
 {
-    std::unordered_map<std::string, util::AbcProgramsCache *> abcProgsCacheMap {};
+    std::unordered_map<std::string, std::shared_ptr<util::AbcProgramsCache>> abcProgsCacheMap {};
     /**
      * The programKey is usually the fileName of the source file. If the program generated from the abc file,
      * the programKey format is the abc filePath + verticalLine + recordName.
@@ -52,7 +52,7 @@ void EmitFileQueue::ScheduleEmitCacheJobs(EmitMergedAbcJob *emitMergedAbcJob)
             jobsCount_++;
         }
     }
-    for (const auto &info: abcProgsCacheMap) {
+    for (auto &info: abcProgsCacheMap) {
         // Cache programs from the same abc file into a protobin file
         auto outputCacheIter = options_->CompilerOptions().cacheFiles.find(info.first);
         auto emitAbcProtoJob = new EmitAbcCacheJob(outputCacheIter->second, info.second);
@@ -62,8 +62,9 @@ void EmitFileQueue::ScheduleEmitCacheJobs(EmitMergedAbcJob *emitMergedAbcJob)
     }
 }
 
-void EmitFileQueue::FillAbcProgramsMap(std::unordered_map<std::string, util::AbcProgramsCache *> &abcprogsCacheMap,
-                                       std::string progKey, panda::es2panda::util::ProgramCache *progCache)
+void EmitFileQueue::FillAbcProgramsMap(
+    std::unordered_map<std::string,  std::shared_ptr<util::AbcProgramsCache>> &abcprogsCacheMap,
+    std::string progKey, std::shared_ptr<panda::es2panda::util::ProgramCache> progCache)
 {
     constexpr size_t ABC_FILE_PATH_POS = 0;
     std::vector<std::string> items = util::Split(progKey, util::CHAR_VERTICAL_LINE);
@@ -72,10 +73,10 @@ void EmitFileQueue::FillAbcProgramsMap(std::unordered_map<std::string, util::Abc
     if (outputCacheIter != options_->CompilerOptions().cacheFiles.end()) {
         auto iter = abcprogsCacheMap.find(abcFilePath);
         if (iter == abcprogsCacheMap.end()) {
-            std::map<std::string, util::ProgramCache *> abcProgramsInfo {};
+            std::map<std::string, std::shared_ptr<util::ProgramCache>> abcProgramsInfo {};
             abcProgramsInfo.insert({progKey, progCache});
-            auto *cache = allocator_->New<panda::es2panda::util::AbcProgramsCache>(progCache->hashCode,
-                                                                                   abcProgramsInfo);
+            auto cache = std::make_shared<panda::es2panda::util::AbcProgramsCache>(progCache->hashCode,
+                                                                                    abcProgramsInfo);
             abcprogsCacheMap.insert({abcFilePath, cache});
         } else {
             iter->second->programsCache.insert({progKey, progCache});

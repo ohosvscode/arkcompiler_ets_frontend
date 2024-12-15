@@ -100,8 +100,8 @@ panda::pandasm::Program *Compiler::CompileAbcFile(const std::string &fname, cons
 }
 
 void Compiler::CompileAbcFileInParallel(SourceFile *src, const CompilerOptions &options,
-                                        std::map<std::string, panda::es2panda::util::ProgramCache*> &progsInfo,
-                                        panda::ArenaAllocator *allocator)
+    std::map<std::string, std::shared_ptr<panda::es2panda::util::ProgramCache>> &progsInfo,
+    panda::ArenaAllocator *allocator)
 {
     try {
         CheckOptionsAndFileForAbcInput(src->fileName, options);
@@ -118,7 +118,6 @@ void Compiler::CompileAbcFileInParallel(SourceFile *src, const CompilerOptions &
                                                                     options,
                                                                     *abcToAsmCompiler_,
                                                                     progsInfo,
-                                                                    allocator,
                                                                     src);
     try {
         compileAbcClassQueue->Schedule();
@@ -223,7 +222,8 @@ void Compiler::DumpAsm(const panda::pandasm::Program *prog)
 }
 
 int Compiler::CompileFiles(CompilerOptions &options,
-    std::map<std::string, panda::es2panda::util::ProgramCache*> &progsInfo, panda::ArenaAllocator *allocator)
+    std::map<std::string, std::shared_ptr<panda::es2panda::util::ProgramCache>> &progsInfo,
+    panda::ArenaAllocator *allocator)
 {
     util::SymbolTable *symbolTable = nullptr;
     if (!options.patchFixOptions.symbolTable.empty() || !options.patchFixOptions.dumpSymbolTable.empty()) {
