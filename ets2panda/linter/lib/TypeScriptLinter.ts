@@ -805,6 +805,13 @@ export class TypeScriptLinter {
     if (!this.tsUtils.isSendableTypeNode(typeNode)) {
       this.incrementCounters(node, FaultID.SendablePropType);
     }
+    const isStatic = node.modifiers?.some(
+      (item) => item.kind === ts.SyntaxKind.StaticKeyword
+    );
+
+    if (isStatic && !node.initializer) {
+      this.incrementCounters(node, FaultID.SendableStaticPropInitialize);
+    }
   }
 
   private handlePropertyAssignment(node: ts.PropertyAssignment): void {
