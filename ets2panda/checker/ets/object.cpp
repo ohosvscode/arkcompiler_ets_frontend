@@ -1113,6 +1113,9 @@ void ETSChecker::CheckConstructors(ir::ClassDefinition *classDef, ETSObjectType 
 {
     if (!classDef->IsDeclare()) {
         for (auto *it : classType->ConstructSignatures()) {
+            if (it->Function()->Body() == nullptr) {
+                continue;
+            }
             CheckCyclicConstructorCall(it);
             CheckImplicitSuper(classType, it);
             CheckThisOrSuperCallInConstructor(classType, it);
@@ -1162,6 +1165,8 @@ void ETSChecker::CreateAsyncProxyMethods(ir::ClassDefinition *classDef)
 
 void ETSChecker::CheckImplicitSuper(ETSObjectType *classType, Signature *ctorSig)
 {
+    ASSERT(ctorSig->Function()->Body() != nullptr);
+
     if (classType == GlobalETSObjectType()) {
         return;
     }
@@ -1200,6 +1205,8 @@ void ETSChecker::CheckImplicitSuper(ETSObjectType *classType, Signature *ctorSig
 
 void ETSChecker::CheckThisOrSuperCallInConstructor(ETSObjectType *classType, Signature *ctorSig)
 {
+    ASSERT(ctorSig->Function()->Body() != nullptr);
+
     if (classType == GlobalETSObjectType()) {
         return;
     }
@@ -1534,8 +1541,9 @@ ETSObjectType *ETSChecker::CheckThisOrSuperAccess(ir::Expression *node, ETSObjec
 void ETSChecker::CheckCyclicConstructorCall(Signature *signature)
 {
     ASSERT(signature->Function());
+    ASSERT(signature->Function()->Body() != nullptr);
 
-    if (signature->Function()->Body() == nullptr || signature->Function()->IsExternal()) {
+    if (signature->Function()->IsExternal()) {
         return;
     }
 
