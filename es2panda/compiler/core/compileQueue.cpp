@@ -88,18 +88,17 @@ bool CompileFileJob::RetrieveProgramFromCacheFiles(const std::string &buffer, bo
         ArenaAllocator allocator(SpaceType::SPACE_TYPE_COMPILER, nullptr, true);
         if (!isAbcFile) {
             src_->hash = GetHash32String(reinterpret_cast<const uint8_t *>(bufToHash.c_str()));
-            auto *cacheProgramInfo = proto::ProtobufSnapshotGenerator::GetCacheContext(cacheFileIter->second,
-                                                                                       &allocator);
+            auto cacheProgramInfo = proto::ProtobufSnapshotGenerator::GetCacheContext(cacheFileIter->second,
+                                                                                      &allocator);
             if (cacheProgramInfo != nullptr && cacheProgramInfo->hashCode == src_->hash) {
                 std::unique_lock<std::mutex> lock(globalMutex_);
-                auto *cache = allocator_->New<util::ProgramCache>(src_->hash, std::move(cacheProgramInfo->program));
-                progsInfo_.insert({src_->fileName, cache});
+                progsInfo_.insert({src_->fileName, cacheProgramInfo});
                 return true;
             }
         } else {
             // An ABC file starts with '\0', but the 'GetHash32String' method does not support this format.
             src_->hash = GetHash32(reinterpret_cast<const uint8_t *>(bufToHash.c_str()), bufToHash.size());
-            auto *cacheAbcProgramsInfo = proto::ProtobufSnapshotGenerator::GetAbcInputCacheContext(
+            auto cacheAbcProgramsInfo = proto::ProtobufSnapshotGenerator::GetAbcInputCacheContext(
                 cacheFileIter->second, &allocator);
             if (cacheAbcProgramsInfo != nullptr && cacheAbcProgramsInfo->hashCode == src_->hash) {
                 InsertAbcCachePrograms(src_->hash, cacheAbcProgramsInfo->programsCache);
@@ -111,14 +110,13 @@ bool CompileFileJob::RetrieveProgramFromCacheFiles(const std::string &buffer, bo
 }
 
 void CompileFileJob::InsertAbcCachePrograms(uint32_t hashCode,
-    std::map<std::string, panda::es2panda::util::ProgramCache *> &abcProgramsInfo)
+    std::map<std::string, std::shared_ptr<panda::es2panda::util::ProgramCache>> &abcProgramsInfo)
 {
     std::unique_lock<std::mutex> lock(globalMutex_);
     Compiler::SetExpectedProgsCount(Compiler::GetExpectedProgsCount() + abcProgramsInfo.size() - 1);
     for (auto pair : abcProgramsInfo) {
         ASSERT(progsInfo_.find(pair.first) == progsInfo_.end());
-        auto *cache = allocator_->New<util::ProgramCache>(hashCode, std::move(pair.second->program), false);
-        progsInfo_.insert({pair.first, cache});
+        progsInfo_.insert({pair.first, pair.second});
     }
 }
 
@@ -191,7 +189,7 @@ void CompileFileJob::OptimizeAndCacheProgram(panda::pandasm::Program *prog)
 
     {
         std::unique_lock<std::mutex> lock(globalMutex_);
-        auto *cache = allocator_->New<util::ProgramCache>(src_->hash, std::move(*prog), src_->isSourceMode);
+        auto cache = std::make_shared<util::ProgramCache>(src_->hash, std::move(*prog), src_->isSourceMode);
         progsInfo_.insert({src_->fileName, cache});
         if (requireOptimizationAfterAnalysis) {
             optimizationPendingProgs_.insert(src_->fileName);
@@ -232,7 +230,7 @@ void CompileAbcClassJob::Run()
         ASSERT(util::RecordNotGeneratedFromBytecode(program->record_table.begin()->first));
         auto name = compiler_.GetAbcFile().GetFilename();
         name += util::CHAR_VERTICAL_LINE + program->record_table.begin()->first;
-        auto *cache = allocator_->New<util::ProgramCache>(src_->hash, std::move(*program), true);
+        auto cache = std::make_shared<util::ProgramCache>(src_->hash, std::move(*program), true);
         progsInfo_.emplace(name, cache);
     }
     panda::Timer::timerEnd(panda::EVENT_UPDATE_ABC_PROG_CACHE, record_name);
@@ -367,7 +365,7 @@ void CompileAbcClassQueue::Schedule()
             continue;
         }
 
-        auto *abcClassJob = new CompileAbcClassJob(src_, classIds[i], options_, compiler_, progsInfo_, allocator_,
+        auto *abcClassJob = new CompileAbcClassJob(src_, classIds[i], options_, compiler_, progsInfo_,
                                                    src_->pkgName, needUpdateVersion);
 
         jobs_.push_back(abcClassJob);
