@@ -16,6 +16,7 @@
 import {
   forEachChild,
   getModifiers,
+  getOriginalNode,
   isCatchClause,
   isClassDeclaration,
   isConstructorDeclaration,
@@ -23,6 +24,7 @@ import {
   isFunctionLike,
   isIdentifier,
   isMethodDeclaration,
+  isPropertyName,
   SyntaxKind,
   isVariableDeclaration,
   isFunctionExpression,
@@ -30,7 +32,7 @@ import {
   isGetAccessor,
   isSetAccessor,
   isPropertyDeclaration,
-  getOriginalNode
+  symbolName
 } from 'typescript';
 
 import type {
@@ -73,6 +75,10 @@ namespace secharmony {
   type ForLikeStatement = ForStatement | ForInOrOfStatement;
   type ClassLikeDeclaration = ClassDeclaration | ClassExpression;
   export const noSymbolIdentifier: Set<string> = new Set();
+  /**
+   * Records of nodes with corresponding symbol
+   */
+  export const nodeSymbolMap: Map<Node, Symbol> = new Map();
 
   /**
    * type of scope
@@ -465,11 +471,13 @@ namespace secharmony {
           if (!propertySymbol) {
             noSymbolIdentifier.add(propetyNameNode.text);
           } else {
+            nodeSymbolMap.set(propetyNameNode, propertySymbol);
             current.addDefinition(propertySymbol);
           }
 
           const nameSymbol = checker.getSymbolAtLocation(node.name);
           if (nameSymbol) {
+            nodeSymbolMap.set(node.name, nameSymbol);
             current.addDefinition(nameSymbol);
           }
         } else {
@@ -538,6 +546,8 @@ namespace secharmony {
         let propertySymbol = checker.getSymbolAtLocation(propetyNameNode);
         if (!propertySymbol) {
           noSymbolIdentifier.add(propetyNameNode.text);
+        } else {
+          nodeSymbolMap.set(propetyNameNode, propertySymbol);
         }
       }
       forEachChild(node, analyzeScope);
@@ -550,6 +560,7 @@ namespace secharmony {
 
       let symbol = checker.getSymbolAtLocation(node.name);
       if (symbol) {
+        nodeSymbolMap.set(node.name, symbol);
         current.addDefinition(symbol, true);
       }
     }
@@ -723,13 +734,16 @@ namespace secharmony {
       }
 
       let symbol: Symbol;
+      let nameNode: Node;
       if ((isFunctionExpression(node) || isArrowFunction(node)) && isVariableDeclaration(node.parent)) {
-        symbol = checker.getSymbolAtLocation(node.name ? node.name : node.parent.name);
+        nameNode = node.name ? node.name : node.parent.name;
+        symbol = checker.getSymbolAtLocation(nameNode);
       } else {
+        nameNode = node.name;
         if (isFunctionDeclaration(node)) {
-          symbol = NodeUtils.findSymbolOfIdentifier(checker, node.name);
+          symbol = NodeUtils.findSymbolOfIdentifier(checker, nameNode as Identifier);
         } else {
-          symbol = checker.getSymbolAtLocation(node.name);
+          symbol = checker.getSymbolAtLocation(nameNode);
         }
       }
       if (symbol) {
@@ -894,6 +908,8 @@ namespace secharmony {
         return;
       }
 
+      nodeSymbolMap.set(node, symbol);
+
       // add def symbol that don't found in current defs.
       addSymbolIntoDefsIfNeeded(node, symbol, current.defs);
     }
@@ -940,6 +956,8 @@ namespace secharmony {
         return undefined;
       }
 
+      nodeSymbolMap.set(node, sym);
+
       for (const scope of scopes) {
         if (scope?.defs.has(sym)) {
           return scope;
@@ -964,6 +982,7 @@ namespace secharmony {
         root.fileExportNames.add(node.name.text);
         let sym: Symbol | undefined = checker.getSymbolAtLocation(node.name);
         if (sym) {
+          nodeSymbolMap.set(node.name, sym);
           current.addDefinition(sym, true);
         }
       }
@@ -983,6 +1002,8 @@ namespace secharmony {
       const sym: Symbol | undefined = checker.getSymbolAtLocation(node);
       if (!sym) {
         current.mangledNames.add((node as Identifier).text);
+      } else {
+        nodeSymbolMap.set(node, sym);
       }
     }
 

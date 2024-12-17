@@ -648,11 +648,12 @@ export namespace ApiExtractor {
         mCurrentExportNameSet.clear();
         if (fileName.endsWith('.d.ts') || fileName.endsWith('.d.ets')) {
           forEachChild(sourceFile, visitChildNode);
+        } else {
+          let isRemoteHarFile = isRemoteHar(fileName);
+          forEachChild(sourceFile, node => visitProjectExport(node, isRemoteHarFile));
+          forEachChild(sourceFile, visitProjectNode);
         }
 
-        let isRemoteHarFile = isRemoteHar(fileName);
-        forEachChild(sourceFile, node => visitProjectExport(node, isRemoteHarFile));
-        forEachChild(sourceFile, visitProjectNode);
         mCurrentExportedPropertySet = handleWhiteListWhenExportObfs(fileName, mCurrentExportedPropertySet);
         mCurrentExportNameSet = handleWhiteListWhenExportObfs(fileName, mCurrentExportNameSet);
         break;
