@@ -667,7 +667,8 @@ export class ObConfigResolver {
     let existPreDefineFilePath: string = '';
     let existArkUIWhitelistPath: string = '';
     for (let apiPath of sdkApis) {
-      this.collectSdkApiWhitelist(apiPath);
+      const scannedComponent: Set<string> = new Set();
+      this.collectSdkApiWhitelist(apiPath, scannedComponent);
       const preDefineFilePath: string = path.join(apiPath, '../build-tools/ets-loader/lib/pre_define.js');
       if (fs.existsSync(preDefineFilePath)) {
         existPreDefineFilePath = preDefineFilePath;
@@ -707,10 +708,11 @@ export class ObConfigResolver {
     return this.collectSystemApiWhitelist(config, systemApiCachePath);
   }
 
-  private collectSdkApiWhitelist(sdkApiPath: string): void {
+  private collectSdkApiWhitelist(sdkApiPath: string, scannedComponent: Set<string>): void {
     ApiExtractor.traverseApiFiles(sdkApiPath, ApiExtractor.ApiType.API);
     const componentPath: string = path.join(sdkApiPath, '../component');
-    if (fs.existsSync(componentPath)) {
+    if (!scannedComponent.has(componentPath) && fs.existsSync(componentPath)) {
+      scannedComponent.add(componentPath);
       ApiExtractor.traverseApiFiles(componentPath, ApiExtractor.ApiType.COMPONENT);
     }
   }
