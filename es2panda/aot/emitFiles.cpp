@@ -142,6 +142,9 @@ void EmitMergedAbcJob::Run()
     std::vector<panda::pandasm::Program*> progs;
     progs.reserve(progsInfo_.size());
     for (const auto &info: progsInfo_) {
+        if (!util::RecordNotGeneratedFromBytecode(info.first)) {
+            info.second->program.isSourceCompile = false;
+        }
         progs.push_back(&(info.second->program));
     }
 
