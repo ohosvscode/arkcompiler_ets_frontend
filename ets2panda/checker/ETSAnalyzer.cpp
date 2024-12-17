@@ -952,6 +952,17 @@ checker::Type *ETSAnalyzer::Check(ir::AssignmentExpression *const expr) const
         checker->WarnForEndlessLoopInGetterSetter(expr->Left()->AsMemberExpression());
     }
     auto const leftType = expr->Left()->Check(checker);
+    if (leftType->IsETSFunctionType()) {
+        /*
+          Possible cases for function types are: functional interfaces, setters and regular function names.
+          Only first two of them are valid lvalues.
+          Functional interfaces are returned as ETSObject, setters - as deduced type to what they are set to,
+          so every ETSFunction returned is an error, because it can't be lvalue
+        */
+        checker->LogTypeError("Invalid left-hand side of assignment expression", expr->Left()->Start());
+        expr->SetTsType(checker->GlobalTypeError());
+        return expr->TsType();
+    }
 
     if (IsInvalidArrayMemberAssignment(expr, checker)) {
         expr->SetTsType(checker->GlobalTypeError());
