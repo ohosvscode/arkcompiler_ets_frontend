@@ -1031,7 +1031,7 @@ export function printWhitelist(obfuscationOptions: ObOptions, nameOptions: IName
   fs.writeFileSync(defaultPath, whitelistContent);
 }
 
-function handleUniversalReservedList(universalList: RegExp[] | undefined, configArray: string[]): void {
+export function handleUniversalReservedList(universalList: RegExp[] | undefined, configArray: string[]): void {
   if (universalList?.length > 0) {
     universalList.forEach((value) => {
       const originalString = UnobfuscationCollections.reservedWildcardMap.get(value);
