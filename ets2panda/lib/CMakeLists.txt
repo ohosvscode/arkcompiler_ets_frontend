@@ -14,6 +14,7 @@
 set(ES2PANDA_LIB_SRC
   demo.cpp
   definition.cpp
+  hover.cpp
   AST.cpp
 )
 
