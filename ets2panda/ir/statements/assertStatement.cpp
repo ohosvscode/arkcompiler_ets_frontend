@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -97,6 +97,7 @@ AssertStatement *AssertStatement::Clone(ArenaAllocator *const allocator, AstNode
     ir::AssertStatement *clone = allocator->New<ir::AssertStatement>(test_, second_);
     if (clone == nullptr) {
         LOG(FATAL, ES2PANDA) << "Failed to allocate memory for AssertStatement node";
+        return nullptr;
     }
 
     clone->SetParent(parent);

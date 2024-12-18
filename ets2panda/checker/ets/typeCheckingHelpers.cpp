@@ -1010,7 +1010,7 @@ Type *ETSChecker::MaybeUnboxConditionalInRelation(Type *const objectType)
         return objectType;
     }
 
-    if ((objectType == nullptr) || !objectType->IsConditionalExprType()) {
+    if (objectType == nullptr || !objectType->IsConditionalExprType()) {
         return nullptr;
     }
 

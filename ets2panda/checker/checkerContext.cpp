@@ -94,9 +94,9 @@ void CheckerContext::RemoveSmartCasts(SmartCastArray const &otherSmartCasts) noe
     if (!smartCasts_.empty()) {
         auto it = smartCasts_.begin();
         while (it != smartCasts_.end()) {
-            if (std::find_if(otherSmartCasts.begin(), otherSmartCasts.end(), [&it](auto const &item) -> bool {
-                    return item.first == it->first;
-                }) == otherSmartCasts.end()) {
+            auto foundSmartCast = std::find_if(otherSmartCasts.begin(), otherSmartCasts.end(),
+                                               [&it](auto const &item) -> bool { return item.first == it->first; });
+            if (foundSmartCast == otherSmartCasts.end()) {
                 it = smartCasts_.erase(it);
             } else {
                 ++it;

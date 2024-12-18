@@ -618,6 +618,8 @@ public:
                                               const varbinder::ResolveBindingOptions options);
     varbinder::Variable *ExtraCheckForResolvedError(ir::Identifier *ident);
     void ValidateResolvedIdentifier(ir::Identifier *ident);
+    void ValidateResolvedIdentifierByIdentType(ir::Identifier *const ident, Type *const resolvedType,
+                                               varbinder::Variable *const resolved);
     static bool IsVariableStatic(const varbinder::Variable *var);
     static bool IsVariableGetterSetter(const varbinder::Variable *var);
     bool IsSameDeclarationType(varbinder::LocalVariable *target, varbinder::LocalVariable *compare);
