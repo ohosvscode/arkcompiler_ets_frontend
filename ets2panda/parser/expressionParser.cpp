@@ -1583,7 +1583,8 @@ ir::Expression *ParserImpl::ParsePostPrimaryExpression(ir::Expression *primaryEx
                                                        bool ignoreCallExpression, bool *isChainExpression)
 {
     ir::Expression *returnExpr = primaryExpr;
-    while (true) {
+    bool exitLoop = false;
+    do {
         switch (lexer_->GetToken().Type()) {
             case lexer::TokenType::PUNCTUATOR_LEFT_SQUARE_BRACKET: {
                 returnExpr = ParseElementAccess(returnExpr);
@@ -1593,6 +1594,7 @@ ir::Expression *ParserImpl::ParsePostPrimaryExpression(ir::Expression *primaryEx
                 if (auto *asExpression = ParsePotentialAsExpression(returnExpr); asExpression != nullptr) {
                     return asExpression;
                 }
+                exitLoop = true;
                 break;
             }
             case lexer::TokenType::PUNCTUATOR_LEFT_SHIFT:
@@ -1623,12 +1625,10 @@ ir::Expression *ParserImpl::ParsePostPrimaryExpression(ir::Expression *primaryEx
                 auto tmp = ParsePostPrimaryExpressionDot(returnExpr, lexer_->GetToken().Type(), isChainExpression);
                 if (tmp != nullptr) {
                     returnExpr = tmp;
-                    continue;
                 }
             }
         }
-        break;
-    }
+    } while (!exitLoop);
     return returnExpr;
 }
 
@@ -1778,7 +1778,9 @@ ir::Expression *ParserImpl::ParsePatternElement(ExpressionParseFlags flags, bool
         }
         case lexer::TokenType::LITERAL_IDENT: {
             returnNode = AllocNode<ir::Identifier>(lexer_->GetToken().Ident(), Allocator());
-            returnNode->SetRange(lexer_->GetToken().Loc());
+            if (returnNode != nullptr) {
+                returnNode->SetRange(lexer_->GetToken().Loc());
+            }
             lexer_->NextToken();
             break;
         }

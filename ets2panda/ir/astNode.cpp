@@ -29,6 +29,7 @@ AstNode::AstNode(AstNode const &other)
     }
     flags_ = other.flags_;
     astNodeFlags_ = other.astNodeFlags_;
+    transformedNode_ = other.transformedNode_;
     // boxing_unboxing_flags_ {};  leave default value!
 }
 

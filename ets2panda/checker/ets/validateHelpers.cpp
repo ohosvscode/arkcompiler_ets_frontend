@@ -96,7 +96,7 @@ void ETSChecker::ValidateMemberIdentifier(ir::Identifier *const ident)
 {
     auto const resolved = ident->Variable();
     // Handles Enum[enumVar] MemberExpression
-    if (resolved->Declaration()->Node()->IsClassDefinition() &&
+    if (resolved != nullptr && resolved->Declaration()->Node()->IsClassDefinition() &&
         resolved->Declaration()->Node()->AsClassDefinition()->TsType()->IsETSEnumType() &&
         ident->Parent()->AsMemberExpression()->HasMemberKind(ir::MemberExpressionKind::ELEMENT_ACCESS)) {
         return;
@@ -143,7 +143,7 @@ bool ETSChecker::ValidateBinaryExpressionIdentifier(ir::Identifier *const ident,
 void ETSChecker::ValidateResolvedIdentifier(ir::Identifier *const ident)
 {
     varbinder::Variable *const resolved = ident->Variable();
-    if (resolved->Declaration()->IsAnnotationDecl() && !ident->IsAnnotationUsage()) {
+    if (resolved != nullptr && resolved->Declaration()->IsAnnotationDecl() && !ident->IsAnnotationUsage()) {
         LogError(diagnostic::ANNOT_WITHOUT_AT, {}, ident->Start());
     }
 
@@ -151,6 +151,12 @@ void ETSChecker::ValidateResolvedIdentifier(ir::Identifier *const ident)
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto *const resolvedType = GetApparentType(smartType != nullptr ? smartType : GetTypeOfVariable(resolved));
 
+    ValidateResolvedIdentifierByIdentType(ident, resolvedType, resolved);
+}
+
+void ETSChecker::ValidateResolvedIdentifierByIdentType(ir::Identifier *const ident, Type *const resolvedType,
+                                                       varbinder::Variable *const resolved)
+{
     switch (ident->Parent()->Type()) {
         case ir::AstNodeType::CALL_EXPRESSION:
             // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)

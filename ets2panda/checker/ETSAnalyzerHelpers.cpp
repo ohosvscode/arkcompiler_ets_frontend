@@ -329,6 +329,7 @@ void CheckIteratorMethodReturnType(ETSChecker *checker, ir::ScriptFunction *scri
         return;
     }
 
+    ASSERT(returnType != nullptr);
     if (returnType->IsETSTypeParameter()) {
         returnType = checker->GetApparentType(returnType->AsETSTypeParameter()->GetConstraintType());
     }

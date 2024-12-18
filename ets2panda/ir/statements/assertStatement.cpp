@@ -97,6 +97,7 @@ AssertStatement *AssertStatement::Clone(ArenaAllocator *const allocator, AstNode
     ir::AssertStatement *clone = allocator->New<ir::AssertStatement>(test_, second_);
     if (clone == nullptr) {
         LOG(FATAL, ES2PANDA) << "Failed to allocate memory for AssertStatement node";
+        return nullptr;
     }
 
     clone->SetParent(parent);
