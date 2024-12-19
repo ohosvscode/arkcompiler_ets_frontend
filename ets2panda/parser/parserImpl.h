@@ -75,8 +75,6 @@ public:
 
     void ParseScript(const SourceFile &sourceFile, bool genStdLib);
 
-    ScriptExtension Extension() const;
-
     [[nodiscard]] virtual bool IsETSParser() const noexcept
     {
         return false;
@@ -203,7 +201,7 @@ protected:
     // Error handling
     ir::Statement *AllocEmptyStatement();
     ir::Statement *AllocBrokenStatement(const lexer::SourcePosition &pos);
-    ir::Statement *AllocBrokenStatement(const lexer::SourceRange &pos);
+    ir::Statement *AllocBrokenStatement(const lexer::SourceRange &range);
     bool IsBrokenStatement(ir::Statement *st);
 
     template <typename T, typename... Args>

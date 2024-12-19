@@ -1427,6 +1427,7 @@ bool ETSChecker::TypeInference(Signature *signature, const ArenaVector<ir::Expre
             rc = false;
         } else if (lambda->Signature() && !lambda->HasReturnStatement()) {
             //  Need to check void return type here if there are no return statement(s) in the body.
+            // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
             if (!AssignmentContext(Relation(), AllocNode<ir::Identifier>(Allocator()), GlobalVoidType(),
                                    lambda->Signature()->ReturnType(), lambda->Start(), {},
                                    checker::TypeRelationFlag::DIRECT_RETURN | checker::TypeRelationFlag::NO_THROW)
