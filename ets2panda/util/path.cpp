@@ -94,8 +94,8 @@ void Path::InitializeFileExtension()
         return;
     }
 
-    for (auto &extension : SUPPORTED_EXTENSIONS) {
-        if (EndsWith(path_.Mutf8(), extension)) {
+    for (auto extension : SUPPORTED_EXTENSIONS) {
+        if (EndsWith(path_.Utf8(), extension)) {
             fileExtension_ = util::UString(extension, allocator_).View();
             return;
         }
