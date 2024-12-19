@@ -23,12 +23,12 @@ namespace ark::es2panda::compiler {
 
 // NOLINTBEGIN(modernize-avoid-c-arrays)
 static constexpr char const FORMAT_NEW_MULTI_DIM_ARRAY_EXPRESSION[] =
-    "let @@I1: @@T2 = (@@E3);"
+    "const @@I1: @@T2 = (@@E3);"
     "if (!isSafeInteger(@@I4)) {"
     "  throw new TypeError(\"Fractional part of index expression should be zero.\");"
     "};";
 static constexpr char const FORMAT_NEW_ARRAY_EXPRESSION[] =
-    "let @@I1: @@T2 = (@@E3);"
+    "const @@I1: @@T2 = (@@E3);"
     "if (!isSafeInteger(@@I4)) {"
     "  throw new TypeError(\"Fractional part of index expression should be zero.\");"
     "};"
@@ -37,9 +37,8 @@ static constexpr char const CAST_NEW_DIMENSION_EXPRESSION[] = "@@I1 as int";
 static constexpr char const CAST_OLD_DIMENSION_EXPRESSION[] = "(@@E1) as int";
 // NOLINTEND(modernize-avoid-c-arrays)
 
-ir::Expression *ExpandBracketsPhase::ProcessNewArrayInstanceExpression(
-    parser::ETSParser *parser, checker::ETSChecker *checker,
-    ir::ETSNewArrayInstanceExpression *newInstanceExpression) const
+static ir::Expression *ProcessNewArrayInstanceExpression(parser::ETSParser *parser, checker::ETSChecker *checker,
+                                                         ir::ETSNewArrayInstanceExpression *newInstanceExpression)
 {
     auto *dimension = newInstanceExpression->Dimension();
     auto *dimType = dimension->TsType();
@@ -76,9 +75,24 @@ ir::Expression *ExpandBracketsPhase::ProcessNewArrayInstanceExpression(
     return blockExpression;
 }
 
-ir::Expression *ExpandBracketsPhase::ProcessNewMultiDimArrayInstanceExpression(
+static ir::Expression *CreateNewMultiDimArrayInstanceExpression(
+    checker::ETSChecker *checker, ir::ETSNewMultiDimArrayInstanceExpression *newInstanceExpression,
+    ir::BlockExpression *blockExpression)
+{
+    blockExpression->SetParent(newInstanceExpression->Parent());
+    newInstanceExpression->SetTsType(nullptr);
+    blockExpression->AddStatement(checker->AllocNode<ir::ExpressionStatement>(newInstanceExpression));
+
+    InitScopesPhaseETS::RunExternalNode(blockExpression, checker->VarBinder());
+    checker->VarBinder()->AsETSBinder()->ResolveReferencesForScope(blockExpression, NearestScope(blockExpression));
+    blockExpression->Check(checker);
+
+    return blockExpression;
+}
+
+static ir::Expression *ProcessNewMultiDimArrayInstanceExpression(
     parser::ETSParser *parser, checker::ETSChecker *checker,
-    ir::ETSNewMultiDimArrayInstanceExpression *newInstanceExpression) const
+    ir::ETSNewMultiDimArrayInstanceExpression *newInstanceExpression)
 {
     ir::BlockExpression *returnExpression = nullptr;
 
@@ -101,6 +115,7 @@ ir::Expression *ExpandBracketsPhase::ProcessNewMultiDimArrayInstanceExpression(
 
         if (dimension->IsNumberLiteral()) {
             auto *castedDimension = parser->CreateFormattedExpression(CAST_OLD_DIMENSION_EXPRESSION, dimension);
+            castedDimension->Check(checker);
             castedDimension->SetParent(newInstanceExpression);
             newInstanceExpression->Dimensions()[i] = castedDimension;
         } else {
@@ -131,20 +146,56 @@ ir::Expression *ExpandBracketsPhase::ProcessNewMultiDimArrayInstanceExpression(
     return newInstanceExpression;
 }
 
-//  NOTE: Just to reduce the size of 'ProcessNewMultiDimArrayInstanceExpression' method
-ir::Expression *ExpandBracketsPhase::CreateNewMultiDimArrayInstanceExpression(
-    checker::ETSChecker *checker, ir::ETSNewMultiDimArrayInstanceExpression *newInstanceExpression,
-    ir::BlockExpression *blockExpression) const
+static ir::Expression *ProcessMemberExpression(parser::ETSParser *parser, checker::ETSChecker *checker,
+                                               ir::MemberExpression *memberExpression)
 {
-    blockExpression->SetParent(newInstanceExpression->Parent());
-    newInstanceExpression->SetTsType(nullptr);
-    blockExpression->AddStatement(checker->AllocNode<ir::ExpressionStatement>(newInstanceExpression));
+    if (!memberExpression->IsComputed()) {
+        return memberExpression;
+    }
+    auto *index = memberExpression->Property();
+    auto *indexType = index->TsType();
+    if (auto unboxed = checker->MaybeUnboxType(indexType); unboxed->IsETSPrimitiveType()) {
+        indexType = unboxed;
+    }
+    if (!indexType->HasTypeFlag(checker::TypeFlag::ETS_FLOATING_POINT)) {
+        return memberExpression;
+    }
 
-    InitScopesPhaseETS::RunExternalNode(blockExpression, checker->VarBinder());
-    checker->VarBinder()->AsETSBinder()->ResolveReferencesForScope(blockExpression, NearestScope(blockExpression));
-    blockExpression->Check(checker);
+    bool skipRuntimeCheck = false;  // NOTE: workaround, should be deleted
+    auto *parent = memberExpression->Parent();
+    if (parent->IsAssignmentExpression() && parent->AsAssignmentExpression()->Left() == memberExpression) {
+        skipRuntimeCheck = true;
+    }
+    if (index->IsNumberLiteral() || skipRuntimeCheck) {
+        auto *castedIndex = parser->CreateFormattedExpression("(@@E1) as int", index);
+        castedIndex->Check(checker);
+        memberExpression->SetProperty(castedIndex);
+        return memberExpression;
+    }
 
-    return blockExpression;
+    auto *scope = NearestScope(memberExpression);
+    if (scope == nullptr) {
+        scope = checker->VarBinder()->VarScope() != nullptr ? checker->VarBinder()->VarScope()
+                                                            : checker->VarBinder()->TopScope();
+    }
+    auto expressionCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(checker->VarBinder(), scope);
+    auto *const allocator = checker->Allocator();
+    auto *ident = Gensym(allocator);
+    auto *object = memberExpression->Object();
+    auto *exprType = checker->AllocNode<ir::OpaqueTypeNode>(indexType, allocator);
+    auto *sequenceExpr = parser->CreateFormattedExpression(
+        "const @@I1 = (@@E2) as @@T3;"
+        "if (!isSafeInteger(@@I4)) {"
+        "  throw new TypeError(\"Index fractional part should not be different from 0.0\");"
+        "};"
+        "@@E5[@@I6 as int];",
+        ident, index, exprType, ident->Clone(allocator, nullptr), object, ident->Clone(allocator, nullptr));
+    sequenceExpr->SetParent(memberExpression->Parent());
+    SetSourceRangesRecursively(sequenceExpr, memberExpression->Range());
+    InitScopesPhaseETS::RunExternalNode(sequenceExpr, checker->VarBinder());
+    checker->VarBinder()->AsETSBinder()->ResolveReferencesForScope(sequenceExpr, NearestScope(sequenceExpr));
+    sequenceExpr->Check(checker);
+    return sequenceExpr;
 }
 
 bool ExpandBracketsPhase::PerformForModule(public_lib::Context *ctx, parser::Program *program)
@@ -156,7 +207,7 @@ bool ExpandBracketsPhase::PerformForModule(public_lib::Context *ctx, parser::Pro
 
     program->Ast()->TransformChildrenRecursively(
         // CC-OFFNXT(G.FMT.14-CPP) project code style
-        [this, parser, checker](ir::AstNode *const ast) -> ir::AstNode * {
+        [parser, checker](ir::AstNode *const ast) -> ir::AstNode * {
             if (ast->IsETSNewArrayInstanceExpression()) {
                 return ProcessNewArrayInstanceExpression(parser, checker, ast->AsETSNewArrayInstanceExpression());
             }
@@ -164,6 +215,10 @@ bool ExpandBracketsPhase::PerformForModule(public_lib::Context *ctx, parser::Pro
             if (ast->IsETSNewMultiDimArrayInstanceExpression()) {
                 return ProcessNewMultiDimArrayInstanceExpression(parser, checker,
                                                                  ast->AsETSNewMultiDimArrayInstanceExpression());
+            }
+
+            if (ast->IsMemberExpression()) {
+                return ProcessMemberExpression(parser, checker, ast->AsMemberExpression());
             }
 
             return ast;

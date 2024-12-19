@@ -941,7 +941,7 @@ semantic:
 
 - name: INVALID_INDEX_TYPE
   id: 236
-  message: "Type '{}' cannot be used as an index type. Only primitive or unboxable integral types can be used as index."
+  message: "Type '{}' cannot be used as an index type. Only primitive or unboxable byte, short, int, float, double can be used as index."
 
 - name: INFER_FAIL_ON_LAMBDA
   id: 237
@@ -1142,3 +1142,7 @@ semantic:
 - name: TYPE_FROM_STRING_LITERAL_TYPE_UNSUPPORTED
   id: 287
   message: "Acquiring types for string literal types is not supported."
+
+- name: INDEX_OUT_OF_INT_RANGE
+  id: 288
+  message: "Index cannot be narrowed to integer type."

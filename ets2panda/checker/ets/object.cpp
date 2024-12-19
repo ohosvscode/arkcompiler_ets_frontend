@@ -644,43 +644,6 @@ void ETSChecker::ResolveDeclaredMembersOfObject(const Type *type)
     ResolveDeclaredMethodsOfObject(this, objectType, scope->AsClassScope());
 }
 
-bool ETSChecker::HasETSFunctionType(ir::TypeNode *typeAnnotation)
-{
-    if (typeAnnotation->IsETSFunctionType()) {
-        return true;
-    }
-    std::unordered_set<ir::TypeNode *> childrenSet;
-
-    if (!typeAnnotation->IsETSTypeReference()) {
-        return false;
-    }
-
-    auto const addTypeAlias = [&childrenSet, &typeAnnotation](varbinder::Decl *typeDecl) {
-        typeAnnotation = typeDecl->Node()->AsTSTypeAliasDeclaration()->TypeAnnotation();
-        if (!typeAnnotation->IsETSUnionType()) {
-            childrenSet.insert(typeAnnotation);
-            return;
-        }
-        for (auto *type : typeAnnotation->AsETSUnionType()->Types()) {
-            if (type->IsETSTypeReference()) {
-                childrenSet.insert(type);
-            }
-        }
-    };
-
-    auto *typeDecl = typeAnnotation->AsETSTypeReference()->Part()->GetIdent()->Variable()->Declaration();
-    if (typeDecl != nullptr && typeDecl->IsTypeAliasDecl()) {
-        addTypeAlias(typeDecl);
-    }
-
-    for (auto *child : childrenSet) {
-        if (HasETSFunctionType(child)) {
-            return true;
-        }
-    }
-    return false;
-}
-
 std::vector<Signature *> ETSChecker::CollectAbstractSignaturesFromObject(const ETSObjectType *objType)
 {
     std::vector<Signature *> abstracts;
@@ -1463,7 +1426,7 @@ void ETSChecker::CheckInnerClassMembers(const ETSObjectType *classType)
     }
 }
 
-bool ETSChecker::ValidateArrayIndex(ir::Expression *const expr, bool relaxed)
+bool ETSChecker::ValidateArrayIndex(ir::Expression *const expr)
 {
     auto const expressionType = expr->Check(this);
     if (expressionType->IsTypeError()) {
@@ -1476,28 +1439,41 @@ bool ETSChecker::ValidateArrayIndex(ir::Expression *const expr, bool relaxed)
     }
 
     Type const *const indexType = ApplyUnaryOperatorPromotion(expressionType);
-    if (relaxed && indexType != nullptr && indexType->HasTypeFlag(TypeFlag::ETS_FLOATING_POINT)) {
-        if (!expr->IsNumberLiteral()) {
-            return true;
-        }
+    if (indexType == nullptr || !indexType->HasTypeFlag(TypeFlag::ETS_ARRAY_INDEX)) {
+        std::stringstream message("");
+        expressionType->ToString(message);
+        LogError(diagnostic::INVALID_INDEX_TYPE, {message.str()}, expr->Start());
+        return false;
+    }
 
-        auto num = expr->AsNumberLiteral()->Number();
-        ES2PANDA_ASSERT(num.IsReal());
-        double value = num.GetDouble();
+    if ((expr->IsNumberLiteral() || expressionType->IsConstantType()) &&
+        expressionType->HasTypeFlag(TypeFlag::ETS_FLOATING_POINT)) {
+        double value;
+        if (expr->IsNumberLiteral()) {
+            value = expr->AsNumberLiteral()->Number().GetDouble();
+        } else {
+            ES2PANDA_ASSERT(expressionType->IsConstantType());
+            TypeFlag typeKind = ETSType(expressionType);
+            switch (typeKind) {
+                case TypeFlag::FLOAT:
+                    value = expressionType->AsFloatType()->GetValue();
+                    break;
+                case TypeFlag::DOUBLE:
+                    value = expressionType->AsDoubleType()->GetValue();
+                    break;
+                default:
+                    ES2PANDA_UNREACHABLE();
+            }
+        }
+        if (value <= std::numeric_limits<int>::min() || value >= std::numeric_limits<int>::max()) {
+            LogError(diagnostic::INDEX_OUT_OF_INT_RANGE, {}, expr->Start());
+            return false;
+        }
         double intpart;
         if (std::modf(value, &intpart) != 0.0) {
             LogError(diagnostic::INDEX_NONINTEGRAL_FLOAT, {}, expr->Start());
             return false;
         }
-        return true;
-    }
-
-    if (indexType == nullptr || !indexType->HasTypeFlag(TypeFlag::ETS_ARRAY_INDEX)) {
-        std::stringstream message("");
-        expressionType->ToString(message);
-
-        LogError(diagnostic::INVALID_INDEX_TYPE, {message.str()}, expr->Start());
-        return false;
     }
 
     return true;
@@ -1553,7 +1529,7 @@ bool ETSChecker::ValidateTupleIndex(const ETSTupleType *const tuple, ir::MemberE
         return false;
     }
 
-    if (!exprType->HasTypeFlag(TypeFlag::ETS_ARRAY_INDEX | TypeFlag::LONG)) {
+    if (!exprType->HasTypeFlag(TypeFlag::ETS_INTEGRAL_NUMERIC)) {
         if (reportError) {
             LogError(diagnostic::TUPLE_INDEX_NOT_INT, {}, expr->Property()->Start());
         }
@@ -1585,7 +1561,7 @@ bool ETSChecker::ValidateTupleIndexFromEtsObject(const ETSTupleType *const tuple
         return false;
     }
 
-    if (!exprType->HasTypeFlag(TypeFlag::ETS_ARRAY_INDEX | TypeFlag::LONG)) {
+    if (!exprType->HasTypeFlag(TypeFlag::ETS_INTEGRAL_NUMERIC)) {
         LogError(diagnostic::TUPLE_INDEX_NOT_INT, {}, expr->Property()->Start());
         return false;
     }
