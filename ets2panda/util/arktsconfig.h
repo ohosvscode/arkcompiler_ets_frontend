@@ -92,21 +92,21 @@ public:
 
     class DynamicImportData {
     public:
-        explicit DynamicImportData(Language lang, bool hasDecl) : lang_(lang), hasDecl_(hasDecl) {}
+        explicit DynamicImportData(Language lang, std::string declPath) : lang_(lang), declPath_(std::move(declPath)) {}
 
         Language GetLanguage() const
         {
             return lang_;
         }
 
-        bool HasDecl() const
+        std::string_view DeclPath() const
         {
-            return hasDecl_;
+            return declPath_;
         }
 
     private:
         Language lang_;
-        bool hasDecl_;
+        std::string declPath_ {};
     };
 
     explicit ArkTsConfig(std::string_view configPath, util::DiagnosticEngine &de)

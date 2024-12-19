@@ -16,7 +16,6 @@
 #include "ETSparser.h"
 #include "ETSNolintParser.h"
 #include <utility>
-#include "generated/diagnostic.h"
 #include "macros.h"
 #include "parser/parserFlags.h"
 #include "parser/parserStatusContext.h"

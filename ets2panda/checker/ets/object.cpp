@@ -1801,7 +1801,7 @@ static bool ShouldRemoveStaticSearchFlag(const ir::MemberExpression *const membe
         if (object->IsMemberExpression()) {
             object = object->AsMemberExpression()->Property();
         }
-        if (!object->IsIdentifier() || !object->AsIdentifier()->Variable() ||
+        if (!object->IsIdentifier() || (object->AsIdentifier()->Variable() == nullptr) ||
             object->AsIdentifier()->Variable()->HasFlag(varbinder::VariableFlags::INITIALIZED)) {
             return true;
         }
