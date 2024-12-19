@@ -38,14 +38,14 @@ public:
         return source_->Language();
     }
 
-    bool HasDecl() const
+    std::string DeclPath() const
     {
-        return source_->HasDecl();
+        return source_->DeclPath();
     }
 
     bool IsPureDynamic() const
     {
-        return !HasDecl() && Language().IsDynamic();
+        return DeclPath().empty() && Language().IsDynamic();
     }
 
     util::StringView &AssemblerName()
