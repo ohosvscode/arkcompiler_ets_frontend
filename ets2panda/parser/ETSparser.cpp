@@ -288,7 +288,7 @@ parser::Program *ETSParser::ParseSource(const SourceFile &sourceFile)
         statements.emplace_back(decl);
     }
 
-    auto script = LookupAst(sourceFile.resolvedPath);
+    auto script = LookupAst(sourceFile.filePath);
     if (script == nullptr) {
         if (!util::Helpers::IsStdLib(program)) {
             GetContext().Status() |= ParserStatus::SKIP_FUNCTION_BODY;
