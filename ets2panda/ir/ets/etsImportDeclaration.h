@@ -78,6 +78,8 @@ public:
         v->Accept(this);
     }
 
+    AstNode *Clone(ArenaAllocator *const allocator, AstNode *const parent) override;
+
 private:
     ImportSource *source_;
     util::StringView assemblerName_ {};

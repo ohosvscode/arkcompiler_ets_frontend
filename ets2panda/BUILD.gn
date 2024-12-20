@@ -279,6 +279,7 @@ libes2panda_sources = [
   "ir/base/tsSignatureDeclaration.cpp",
   "ir/ets/etsClassLiteral.cpp",
   "ir/ets/etsFunctionType.cpp",
+  "ir/ets/etsImportDeclaration.cpp",
   "ir/ets/etsImportSource.cpp",
   "ir/ets/etsLaunchExpression.cpp",
   "ir/ets/etsNeverType.cpp",
