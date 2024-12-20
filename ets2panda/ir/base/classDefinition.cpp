@@ -265,6 +265,43 @@ checker::Type *ClassDefinition::Check(checker::ETSChecker *checker)
     return checker->GetAnalyzer()->Check(this);
 }
 
+AstNode *ClassDefinition::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    auto privateId = util::UString {privateId_, allocator}.View();
+    auto ident = ident_ == nullptr ? nullptr : ident_->Clone(allocator, parent)->AsIdentifier();
+    auto typeParams =
+        typeParams_ == nullptr ? nullptr : typeParams_->Clone(allocator, parent)->AsTSTypeParameterDeclaration();
+    auto superTypeParams = superTypeParams_ == nullptr
+                               ? nullptr
+                               : superTypeParams_->Clone(allocator, parent)->AsTSTypeParameterInstantiation();
+
+    ArenaVector<TSClassImplements *> implements(allocator->Adapter());
+    for (auto implement : this->implements_) {
+        implements.push_back(implement->Clone(allocator, parent)->AsTSClassImplements());
+    }
+
+    auto ctor = ctor_ == nullptr ? nullptr : ctor_->Clone(allocator, parent)->AsMethodDefinition();
+    auto superClass = superClass_ == nullptr ? nullptr : superClass_->Clone(allocator, parent)->AsExpression();
+
+    ArenaVector<AstNode *> body(allocator->Adapter());
+    for (auto node : this->body_) {
+        body.push_back(node->Clone(allocator, parent));
+    }
+
+    if (auto clone =
+            allocator->New<ClassDefinition>(privateId, ident, typeParams, superTypeParams, std::move(implements), ctor,
+                                            superClass, std::move(body), modifiers_, flags_, lang_);
+        clone != nullptr) {
+        if (parent != nullptr) {
+            clone->SetParent(parent);
+        }
+
+        return clone;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
+
 int ClassDefinition::classCounter_ = 0;
 
 }  // namespace ark::es2panda::ir

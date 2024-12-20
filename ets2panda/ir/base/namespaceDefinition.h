@@ -152,6 +152,8 @@ public:
         v->Accept(this);
     }
 
+    AstNode *Clone(ArenaAllocator *const allocator, AstNode *const parent) override;
+
 private:
     varbinder::LocalScope *scope_ {nullptr};
     util::StringView privateId_ {};

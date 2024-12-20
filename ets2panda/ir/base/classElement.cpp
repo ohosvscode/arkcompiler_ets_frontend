@@ -15,6 +15,7 @@
 
 #include "classElement.h"
 
+#include "ir/base/decorator.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/expressions/identifier.h"
 
@@ -45,5 +46,28 @@ bool ClassElement::IsPrivateElement() const noexcept
     }
 
     return key_->IsIdentifier() && key_->AsIdentifier()->IsPrivateIdent();
+}
+
+AstNode *ClassElement::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    auto value = value_ == nullptr ? nullptr : value_->Clone(allocator, parent)->AsExpression();
+    auto key = key_ == nullptr ? nullptr : key_->Clone(allocator, parent)->AsExpression();
+
+    if (auto clone = allocator->New<ClassElement>(type_, key, value, flags_, allocator, isComputed_);
+        clone != nullptr) {
+        if (parent != nullptr) {
+            clone->SetParent(parent);
+        }
+
+        ArenaVector<Decorator *> decorators(allocator->Adapter());
+        for (auto decorator : this->decorators_) {
+            decorators.push_back(decorator->Clone(allocator, parent)->AsDecorator());
+        }
+        clone->AddDecorators(std::move(decorators));
+
+        return clone;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

@@ -97,4 +97,20 @@ checker::Type *CatchClause::Check(checker::ETSChecker *checker)
 {
     return checker->GetAnalyzer()->Check(this);
 }
+
+AstNode *CatchClause::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    auto param = param_ == nullptr ? nullptr : param_->Clone(allocator, parent)->AsExpression();
+    auto body = body_ == nullptr ? nullptr : body_->Clone(allocator, parent)->AsBlockStatement();
+
+    if (auto clone = allocator->New<CatchClause>(param, body); clone != nullptr) {
+        if (parent != nullptr) {
+            clone->SetParent(parent);
+        }
+
+        return clone;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::ir

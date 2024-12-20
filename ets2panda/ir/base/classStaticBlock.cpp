@@ -86,4 +86,24 @@ const util::StringView &ClassStaticBlock::Name() const
     return Function()->Id()->Name();
 }
 
+AstNode *ClassStaticBlock::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    auto value = value_ == nullptr ? nullptr : value_->Clone(allocator, parent)->AsExpression();
+
+    if (auto clone = allocator->New<ClassStaticBlock>(value, allocator); clone != nullptr) {
+        if (parent != nullptr) {
+            clone->SetParent(parent);
+        }
+
+        ArenaVector<Decorator *> decorators(allocator->Adapter());
+        for (auto decorator : this->decorators_) {
+            decorators.push_back(decorator->Clone(allocator, parent)->AsDecorator());
+        }
+        clone->AddDecorators(std::move(decorators));
+
+        return clone;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::ir

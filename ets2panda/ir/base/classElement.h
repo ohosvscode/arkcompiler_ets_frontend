@@ -100,7 +100,53 @@ public:
         return true;
     }
 
-    [[nodiscard]] virtual PrivateFieldKind ToPrivateFieldKind(bool isStatic) const = 0;
+    [[nodiscard]] virtual PrivateFieldKind ToPrivateFieldKind([[maybe_unused]] bool isStatic) const
+    {
+        UNREACHABLE();
+    }
+
+    void TransformChildren([[maybe_unused]] const NodeTransformer &cb,
+                           [[maybe_unused]] std::string_view transformationName) override
+    {
+        UNREACHABLE();
+    }
+
+    void Iterate([[maybe_unused]] const NodeTraverser &cb) const override
+    {
+        UNREACHABLE();
+    }
+
+    void Dump([[maybe_unused]] ir::AstDumper *dumper) const override
+    {
+        UNREACHABLE();
+    }
+
+    void Dump([[maybe_unused]] ir::SrcDumper *dumper) const override
+    {
+        UNREACHABLE();
+    }
+
+    void Compile([[maybe_unused]] compiler::PandaGen *pg) const override
+    {
+        UNREACHABLE();
+    }
+
+    checker::Type *Check([[maybe_unused]] checker::TSChecker *checker) override
+    {
+        UNREACHABLE();
+    }
+
+    checker::Type *Check([[maybe_unused]] checker::ETSChecker *checker) override
+    {
+        UNREACHABLE();
+    }
+
+    void Accept([[maybe_unused]] ASTVisitorT *v) override
+    {
+        UNREACHABLE();
+    }
+
+    AstNode *Clone(ArenaAllocator *const allocator, AstNode *const parent) override;
 
 protected:
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)

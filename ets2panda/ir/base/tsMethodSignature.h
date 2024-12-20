@@ -128,6 +128,8 @@ public:
         v->Accept(this);
     }
 
+    AstNode *Clone(ArenaAllocator *const allocator, AstNode *const parent) override;
+
 private:
     varbinder::Scope *scope_ {nullptr};
     Expression *key_;

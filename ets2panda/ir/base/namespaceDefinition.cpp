@@ -26,6 +26,7 @@
 #include "ir/base/scriptFunction.h"
 #include "ir/expressions/identifier.h"
 #include "ir/ts/tsClassImplements.h"
+#include "util/ustring.h"
 
 namespace ark::es2panda::ir {
 const FunctionExpression *NamespaceDefinition::Ctor() const
@@ -119,4 +120,29 @@ checker::Type *NamespaceDefinition::Check(checker::ETSChecker *checker)
     return checker->GetAnalyzer()->Check(this);
 }
 
+AstNode *NamespaceDefinition::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    auto ident = ident_ == nullptr ? nullptr : ident_->Clone(allocator, parent)->AsIdentifier();
+    auto ctor = ctor_ == nullptr ? nullptr : ctor_->Clone(allocator, parent)->AsMethodDefinition();
+
+    ArenaVector<AstNode *> body(allocator->Adapter());
+    for (auto node : this->body_) {
+        body.push_back(node->Clone(allocator, parent));
+    }
+
+    if (auto clone = allocator->New<NamespaceDefinition>(ident, std::move(body), ctor, flags_, lang_);
+        clone != nullptr) {
+        if (parent != nullptr) {
+            clone->SetParent(parent);
+        }
+
+        if (!privateId_.Empty()) {
+            clone->privateId_ = util::UString {privateId_, allocator}.View();
+        }
+
+        return clone;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::ir
