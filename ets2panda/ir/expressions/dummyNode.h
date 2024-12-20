@@ -107,6 +107,8 @@ public:
         v->Accept(this);
     }
 
+    AstNode *Clone(ArenaAllocator *const allocator, AstNode *const parent) override;
+
 private:
     util::StringView name_;
     util::StringView indexName_;
