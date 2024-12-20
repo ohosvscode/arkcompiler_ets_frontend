@@ -333,6 +333,14 @@ static pandasm::Program *CreateCompiler(const CompilationUnit &unit, const Phase
     }
 #endif
 
+    for (auto &[name, extPrograms] : program.ExternalSources()) {
+        for (auto extProgram : extPrograms) {
+            if (parser.LookupAst(extProgram->SourceFile().GetAbsolutePath()) == nullptr) {
+                parser.CacheAst(extProgram->SourceFile().GetAbsolutePath(), extProgram->Ast());
+            }
+        }
+    }
+
     emitter.GenAnnotation();
     util::PerfRecord _ {"Emit"};
     return compilerImpl->Emit(&context);
