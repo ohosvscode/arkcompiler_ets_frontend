@@ -9,6 +9,7 @@
 #include "ir/statement.h"
 #include "definition.h"
 #include "AST.h"
+#include "diagnostic.h"
 
 #include <iostream>
 #include <memory>
@@ -63,8 +64,17 @@ static int Run(Span<const char *const> args)
         std::cout << "targetToken end line = " << ast.Tokens()[tokenIndex].End().line << std::endl;
         std::cout << "targetToken end index = " << ast.Tokens()[tokenIndex].End().index << std::endl;
     }
-    Definition definition(&program);
-    definition.getDefinitionAtPosition("1.sts", 10);
+    // Definition definition(&program);
+    // definition.getDefinitionAtPosition("1.sts", 10);
+
+    Position startPos(5, 10);
+    Position endPos(5, 15);
+
+    Range range(startPos, endPos);
+    Diagnostic diagnostic(range, DiagnosticSeverity::Error, 404, "Syntax error");
+
+    // Print the diagnostic
+    diagnostic.print();
     return 0;
 }
 }  // namespace ark::es2panda::demo

@@ -15,6 +15,7 @@ set(ES2PANDA_LIB_SRC
   demo.cpp
   definition.cpp
   AST.cpp
+  diagnostic.cpp
 )
 
 panda_add_executable(demo ${ES2PANDA_LIB_SRC})
