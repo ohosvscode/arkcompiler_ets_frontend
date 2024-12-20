@@ -119,4 +119,34 @@ checker::Type *TryStatement::Check([[maybe_unused]] checker::ETSChecker *checker
     return checker->GetAnalyzer()->Check(this);
 }
 
+AstNode *TryStatement::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    auto block = block_ == nullptr ? nullptr : block_->Clone(allocator, parent)->AsBlockStatement();
+    auto finalizer = finalizer_ == nullptr ? nullptr : finalizer_->Clone(allocator, parent)->AsBlockStatement();
+
+    ArenaVector<CatchClause *> catchClauses(allocator->Adapter());
+    for (auto catchClause : this->catchClauses_) {
+        catchClauses.push_back(catchClause->Clone(allocator, parent)->AsCatchClause());
+    }
+
+    ArenaVector<std::pair<compiler::LabelPair, const Statement *>> finalizerInsertions(allocator->Adapter());
+    for (auto finalizerInsertion : this->finalizerInsertions_) {
+        finalizerInsertions.push_back(std::make_pair(
+            finalizerInsertion.first,
+            const_cast<Statement *>(finalizerInsertion.second)->Clone(allocator, parent)->AsStatement()));
+    }
+
+    if (auto clone = allocator->New<TryStatement>(block, std::move(catchClauses), finalizer, finalizerInsertions);
+        clone != nullptr) {
+        if (parent != nullptr) {
+            clone->SetParent(parent);
+        }
+
+        clone->SetFinallyCanCompleteNormally(finallyCanCompleteNormally_);
+
+        return clone;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::ir

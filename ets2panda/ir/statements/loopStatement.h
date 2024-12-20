@@ -28,6 +28,8 @@ public:
     NO_COPY_SEMANTIC(LoopStatement);
     NO_MOVE_SEMANTIC(LoopStatement);
 
+    explicit LoopStatement(AstNodeType type) : Statement(type) {}
+
     [[nodiscard]] bool IsScopeBearer() const noexcept override
     {
         return true;
@@ -65,6 +67,11 @@ public:
         UNREACHABLE();
     }
 
+    void Dump([[maybe_unused]] SrcDumper *dumper) const override
+    {
+        UNREACHABLE();
+    }
+
     void Compile([[maybe_unused]] compiler::PandaGen *pg) const override
     {
         UNREACHABLE();
@@ -82,8 +89,12 @@ public:
         return nullptr;
     }
 
-protected:
-    explicit LoopStatement(AstNodeType type) : Statement(type) {}
+    void Accept([[maybe_unused]] ASTVisitorT *v) override
+    {
+        UNREACHABLE();
+    }
+
+    AstNode *Clone(ArenaAllocator *const allocator, AstNode *const parent) override;
 
 private:
     varbinder::LoopScope *scope_ {nullptr};

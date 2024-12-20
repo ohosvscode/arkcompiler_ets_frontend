@@ -79,4 +79,25 @@ checker::Type *ClassDeclaration::Check(checker::ETSChecker *checker)
 {
     return checker->GetAnalyzer()->Check(this);
 }
+
+AstNode *ClassDeclaration::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    auto def = def_ == nullptr ? nullptr : def_->Clone(allocator, parent)->AsClassDefinition();
+
+    if (auto clone = allocator->New<ClassDeclaration>(def, allocator); clone != nullptr) {
+        if (parent != nullptr) {
+            clone->SetParent(parent);
+        }
+
+        ArenaVector<Decorator *> decorators(allocator->Adapter());
+        for (auto decorator : this->decorators_) {
+            decorators.push_back(decorator->Clone(allocator, parent)->AsDecorator());
+        }
+        clone->AddDecorators(std::move(decorators));
+
+        return clone;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::ir

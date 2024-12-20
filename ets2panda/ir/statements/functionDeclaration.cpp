@@ -134,4 +134,31 @@ checker::Type *FunctionDeclaration::Check(checker::ETSChecker *checker)
 {
     return checker->GetAnalyzer()->Check(this);
 }
+
+AstNode *FunctionDeclaration::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    auto func = func_ == nullptr ? nullptr : func_->Clone(allocator, parent)->AsScriptFunction();
+
+    ArenaVector<AnnotationUsage *> annotations(allocator->Adapter());
+    for (auto annotation : this->annotations_) {
+        annotations.push_back(annotation->Clone(allocator, parent)->AsAnnotationUsage());
+    }
+
+    if (auto clone = allocator->New<FunctionDeclaration>(allocator, func, std::move(annotations), isAnonymous_);
+        clone != nullptr) {
+        if (parent != nullptr) {
+            clone->SetParent(parent);
+        }
+
+        ArenaVector<Decorator *> decorators(allocator->Adapter());
+        for (auto decorator : this->decorators_) {
+            decorators.push_back(decorator->Clone(allocator, parent)->AsDecorator());
+        }
+        clone->AddDecorators(std::move(decorators));
+
+        return clone;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::ir

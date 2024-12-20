@@ -58,4 +58,17 @@ checker::Type *EmptyStatement::Check(checker::ETSChecker *checker)
 {
     return checker->GetAnalyzer()->Check(this);
 }
+
+AstNode *EmptyStatement::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    if (auto clone = allocator->New<EmptyStatement>(); clone != nullptr) {
+        if (parent != nullptr) {
+            clone->SetParent(parent);
+        }
+
+        return clone;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::ir

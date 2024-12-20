@@ -55,4 +55,19 @@ checker::Type *NamespaceDeclaration::Check(checker::ETSChecker *checker)
 {
     return checker->GetAnalyzer()->Check(this);
 }
+
+AstNode *NamespaceDeclaration::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    auto def = def_ == nullptr ? nullptr : def_->Clone(allocator, parent)->AsNamespaceDefinition();
+
+    if (auto clone = allocator->New<NamespaceDeclaration>(def); clone != nullptr) {
+        if (parent != nullptr) {
+            clone->SetParent(parent);
+        }
+
+        return clone;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::ir

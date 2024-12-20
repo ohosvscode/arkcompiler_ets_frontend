@@ -79,4 +79,21 @@ checker::Type *ForInStatement::Check(checker::ETSChecker *checker)
 {
     return checker->GetAnalyzer()->Check(this);
 }
+
+AstNode *ForInStatement::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    auto left = left_ == nullptr ? nullptr : left_->Clone(allocator, parent);
+    auto right = right_ == nullptr ? nullptr : right_->Clone(allocator, parent)->AsExpression();
+    auto body = body_ == nullptr ? nullptr : body_->Clone(allocator, parent)->AsStatement();
+
+    if (auto clone = allocator->New<ForInStatement>(left, right, body); clone != nullptr) {
+        if (parent != nullptr) {
+            clone->SetParent(parent);
+        }
+
+        return clone;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::ir

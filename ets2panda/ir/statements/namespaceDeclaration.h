@@ -58,6 +58,8 @@ public:
         v->Accept(this);
     }
 
+    AstNode *Clone(ArenaAllocator *const allocator, AstNode *const parent) override;
+
 private:
     NamespaceDefinition *def_;
 };

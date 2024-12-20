@@ -143,4 +143,24 @@ void SwitchCaseStatement::CheckAndTestCase(checker::ETSChecker *checker, checker
         caseStmt->Check(checker);
     }
 }
+
+AstNode *SwitchCaseStatement::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    auto test = test_ == nullptr ? nullptr : test_->Clone(allocator, parent)->AsExpression();
+
+    ArenaVector<Statement *> consequent(allocator->Adapter());
+    for (auto statement : this->consequent_) {
+        consequent.push_back(statement->Clone(allocator, parent)->AsStatement());
+    }
+
+    if (auto clone = allocator->New<SwitchCaseStatement>(test, std::move(consequent)); clone != nullptr) {
+        if (parent != nullptr) {
+            clone->SetParent(parent);
+        }
+
+        return clone;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::ir
