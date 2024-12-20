@@ -70,6 +70,8 @@ public:
         return importKind_ == ImportKinds::TYPE;
     }
 
+    AstNode *Clone(ArenaAllocator *const allocator, AstNode *const parent) override;
+
 private:
     StringLiteral *source_;
     ArenaVector<AstNode *> specifiers_;

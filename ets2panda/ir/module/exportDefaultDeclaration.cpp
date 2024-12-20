@@ -65,4 +65,19 @@ checker::Type *ExportDefaultDeclaration::Check(checker::ETSChecker *checker)
 {
     return checker->GetAnalyzer()->Check(this);
 }
+
+AstNode *ExportDefaultDeclaration::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    auto decl = decl_ == nullptr ? nullptr : decl_->Clone(allocator, parent);
+
+    if (auto clone = allocator->New<ExportDefaultDeclaration>(decl, exportEquals_); clone != nullptr) {
+        if (parent != nullptr) {
+            clone->SetParent(parent);
+        }
+
+        return clone;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::ir

@@ -113,4 +113,33 @@ checker::Type *ExportNamedDeclaration::Check(checker::ETSChecker *checker)
 {
     return checker->GetAnalyzer()->Check(this);
 }
+
+AstNode *ExportNamedDeclaration::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    auto source = source_ == nullptr ? nullptr : source_->Clone(allocator, parent)->AsStringLiteral();
+
+    ArenaVector<ExportSpecifier *> specifiers(allocator->Adapter());
+    for (auto specifier : this->specifiers_) {
+        specifiers.push_back(specifier->Clone(allocator, parent)->AsExportSpecifier());
+    }
+
+    if (auto clone = allocator->New<ExportNamedDeclaration>(allocator, source, std::move(specifiers));
+        clone != nullptr) {
+        if (parent != nullptr) {
+            clone->SetParent(parent);
+        }
+
+        ArenaVector<Decorator *> decorators(allocator->Adapter());
+        for (auto decorator : this->decorators_) {
+            decorators.push_back(decorator->Clone(allocator, parent)->AsDecorator());
+        }
+        clone->AddDecorators(std::move(decorators));
+
+        clone->decl_ = decl_ == nullptr ? nullptr : decl_->Clone(allocator, parent);
+
+        return clone;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::ir

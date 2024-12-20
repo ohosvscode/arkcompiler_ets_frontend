@@ -64,4 +64,19 @@ checker::Type *ImportDefaultSpecifier::Check(checker::ETSChecker *checker)
 {
     return checker->GetAnalyzer()->Check(this);
 }
+
+AstNode *ImportDefaultSpecifier::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    auto local = local_ == nullptr ? nullptr : local_->Clone(allocator, parent)->AsIdentifier();
+
+    if (auto clone = allocator->New<ImportDefaultSpecifier>(local); clone != nullptr) {
+        if (parent != nullptr) {
+            clone->SetParent(parent);
+        }
+
+        return clone;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::ir
