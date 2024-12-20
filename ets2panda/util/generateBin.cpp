@@ -19,6 +19,8 @@
 #include "compiler/compiler_logger.h"
 #include "compiler/compiler_options.h"
 
+#include "util/perf.h"
+
 namespace ark::es2panda::util {
 
 [[maybe_unused]] static void InitializeLogging(const util::Options *options)
@@ -108,14 +110,19 @@ int GenerateProgram(ark::pandasm::Program *prog, const util::Options *options, c
     ark::pandasm::AsmEmitter::PandaFileToPandaAsmMaps *mapsp = options->OptLevel() != 0 ? &maps : nullptr;
 
 #ifdef PANDA_WITH_BYTECODE_OPTIMIZER
-    if (OptimizeBytecode(prog, options, reporter, statp, mapsp) != 0) {
-        return 1;
+    {
+        util::PerfRecord _ {"OptimizeBytecode"};
+        if (OptimizeBytecode(prog, options, reporter, statp, mapsp) != 0) {
+            return 1;
+        }
     }
 #endif
-    if (GenerateProgramImpl(prog, options, reporter, statp, mapsp) != 0) {
-        return 1;
+    {
+        util::PerfRecord _ {"GenerateProgramImpl"};
+        if (GenerateProgramImpl(prog, options, reporter, statp, mapsp) != 0) {
+            return 1;
+        }
     }
-
     return 0;
 }
 

@@ -41,12 +41,6 @@ namespace ark::es2panda::compiler {
 static constexpr std::size_t const WHILE_LOOP_POSITION = 2U;
 static constexpr std::size_t const WHILE_LOOP_SIZE = 2U;
 
-std::string_view ObjectIteratorLowering::Name() const
-{
-    static std::string const NAME = "ObjectIteratorLowering";
-    return NAME;
-}
-
 void ObjectIteratorLowering::TransferForOfLoopBody(ir::Statement *const forBody, ir::BlockStatement *const whileBody,
                                                    bool const needCleaning) const noexcept
 {
