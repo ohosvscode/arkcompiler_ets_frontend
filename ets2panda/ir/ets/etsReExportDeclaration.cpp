@@ -51,4 +51,27 @@ void ETSReExportDeclaration::Dump(ir::AstDumper *dumper) const
     dumper->Add({{"type", "ETSReExportDeclaration"}, {"ets_import_declarations", etsImportDeclarations_}});
 }
 
+AstNode *ETSReExportDeclaration::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    auto etsImportDeclarations = etsImportDeclarations_ == nullptr
+                                     ? nullptr
+                                     : etsImportDeclarations_->Clone(allocator, parent)->AsETSImportDeclaration();
+    auto programPath = util::UString {programPath_, allocator}.View();
+
+    if (auto clone = allocator->New<ETSReExportDeclaration>(etsImportDeclarations, std::vector<std::string> {},
+                                                            programPath, allocator);
+        clone != nullptr) {
+        if (parent != nullptr) {
+            clone->SetParent(parent);
+        }
+
+        for (const auto &path : userPaths_) {
+            clone->userPaths_.emplace_back(util::UString(path, allocator).View());
+        }
+
+        return clone;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::ir
