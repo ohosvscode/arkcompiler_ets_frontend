@@ -287,7 +287,12 @@ parser::Program *ETSParser::ParseSource(const SourceFile &sourceFile)
     if (decl != nullptr) {
         statements.emplace_back(decl);
     }
+
+    if (!util::Helpers::IsStdLib(program)) {
+        GetContext().Status() |= ParserStatus::SKIP_FUNCTION_BODY;
+    }
     auto script = ParseETSGlobalScript(startLoc, statements);
+    GetContext().Status() &= ~ParserStatus::SKIP_FUNCTION_BODY;
     program->SetAst(script);
     GetProgram()->SetDeclarationModuleInfo();
     return program;
