@@ -62,6 +62,8 @@ public:
         v->Accept(this);
     }
 
+    AstNode *Clone(ArenaAllocator *const allocator, AstNode *const parent) override;
+
 private:
     Expression *expression_;
     TSTypeParameterInstantiation *typeParameters_ {};

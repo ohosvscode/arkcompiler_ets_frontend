@@ -73,4 +73,22 @@ checker::Type *TSClassImplements::Check([[maybe_unused]] checker::ETSChecker *ch
 {
     return checker->GetAnalyzer()->Check(this);
 }
+
+AstNode *TSClassImplements::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    auto expression = expression_ == nullptr ? nullptr : expression_->Clone(allocator, parent)->AsExpression();
+    auto typeParameters = typeParameters_ == nullptr
+                              ? nullptr
+                              : typeParameters_->Clone(allocator, parent)->AsTSTypeParameterInstantiation();
+
+    if (auto clone = allocator->New<TSClassImplements>(expression, typeParameters); clone != nullptr) {
+        if (parent != nullptr) {
+            clone->SetParent(parent);
+        }
+
+        return clone;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::ir

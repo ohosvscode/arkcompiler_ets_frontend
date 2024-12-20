@@ -86,4 +86,20 @@ checker::Type *TSEnumMember::Check(checker::ETSChecker *checker)
 {
     return checker->GetAnalyzer()->Check(this);
 }
+
+AstNode *TSEnumMember::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    auto key = key_ == nullptr ? nullptr : key_->Clone(allocator, parent)->AsExpression();
+    auto init = init_ == nullptr ? nullptr : init_->Clone(allocator, parent)->AsExpression();
+
+    if (auto clone = allocator->New<TSEnumMember>(key, init); clone != nullptr) {
+        if (parent != nullptr) {
+            clone->SetParent(parent);
+        }
+
+        return clone;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::ir
