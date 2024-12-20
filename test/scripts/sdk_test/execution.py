@@ -141,6 +141,79 @@ class FullTest:
             else:
                 info.result = options.TaskResult.failed
                 info.error_message = f'Har was not properly packaged into module abc'
+    
+    @staticmethod
+    def compile_full_tshar(task, is_debug):
+        if is_debug:
+            return
+        test_name = 'tshar_full'
+        clean_compile(task)
+        full_task = FullTest.prepare_full_task(task, test_name)
+        info = full_task.debug_info if is_debug else full_task.release_info
+        logging.info(f"==========> Running {test_name} for task: {task.name}")
+
+        with modify_build_profile(task):
+            with ts_har_config(task):
+                build_passed, build_time = is_build_module_successful(task, is_debug, info, 'TsHar')
+                if not build_passed:
+                    info.result = options.TaskResult.failed
+                    logging.error(f'Test：{test_name} failed,due to full tshar compilation failed')
+                    return
+        info.result = options.TaskResult.passed
+        info.time = build_time
+
+    @staticmethod
+    def compile_full_har_tshar(task, is_debug):
+        if is_debug:
+            return
+        test_name = 'har_full_tshar'
+        clean_compile(task)
+        full_task = FullTest.prepare_full_task(task, test_name)
+        info = full_task.debug_info if is_debug else full_task.release_info
+        logging.info(f"==========> Running {test_name} for task: {task.name}")
+
+        with modify_build_profile(task):
+            build_passed, build_time = is_build_module_successful(task, is_debug, info, 'Har')
+            if not build_passed:
+                info.result = options.TaskResult.failed
+                logging.error(f'Test：{test_name} failed,due to full har compilation failed')
+                return
+            with ts_har_config(task):
+                build_passed, build_time = is_build_module_successful(task, is_debug, info, 'TsHar')
+                if not build_passed:
+                    info.result = options.TaskResult.failed
+                    logging.error(f'Test：{test_name} failed,due to full har and tshar compilation failed')
+                    return
+        info.result = options.TaskResult.passed
+        info.time = build_time
+
+    @staticmethod
+    def compile_full_har_sendable(task, is_debug):
+        test_name = 'tshar_full_hap'
+        clean_compile(task)
+        full_task = FullTest.prepare_full_task(task, test_name)
+        info = full_task.debug_info if is_debug else full_task.release_info
+        logging.info(f"==========> Running {test_name} for task: {task.name}")
+
+        with modify_build_profile(task):
+            with ts_har_config(task):
+                cmd = get_hvigor_compile_cmd(task, False, 'TsHar')
+                [stdout, stderr] = compile_project(task, False, cmd)
+                [is_success, time_string] = is_compile_success(stdout)
+                if not is_success:
+                    info.result = options.TaskResult.failed
+                    logging.info(f"==========> compile sendable har failed!")
+                    return
+                set_sendable(task)
+                build_passed, build_time = is_build_module_successful(task, is_debug, info, '',
+                                                                              f'full_compile_{test_name}')
+                remove_sendable(task)
+                if not build_passed:
+                    info.result = options.TaskResult.failed
+                    logging.error(f'Test：{test_name} failed,use tshar sendable har failed')
+                    return
+        info.result = options.TaskResult.passed
+        info.time = build_time
 
     @staticmethod
     def compile_full_import_share_library(task, is_debug):
@@ -264,6 +337,75 @@ class FullTest:
             sync_project(task)
 
 
+class MockTest:
+    @staticmethod
+    def prepare_mock_task(task, test_name):
+        if test_name in task.mock_compilation_info:
+            mock_task = task.mock_compilation_info[test_name]
+        else:
+            mock_task = options.MockComplicationInfo()
+            mock_task.name = test_name
+            task.mock_compilation_info[test_name] = mock_task
+        return mock_task
+
+    @staticmethod
+    def compile_full_mock_har(task, is_debug):
+        test_name = 'mock_har'
+        clean_compile(task)
+        mock_task = MockTest.prepare_mock_task(task, test_name)
+        info = mock_task.debug_info if is_debug else mock_task.release_info
+        logging.info(f"==========> Running {test_name} for task: {task.name}")
+
+        with create_mock_ets(task, 'staticlibrary'):
+            build_passed, build_time = is_build_module_successful(task, is_debug, info, '',
+                                                                  f'full_compile_{test_name}')
+            if not build_passed:
+                info.result = options.TaskResult.failed
+                logging.error(f'Test：{test_name} failed,due to mock har failed')
+                return
+        info.result = options.TaskResult.passed
+        info.time = build_time
+
+    @staticmethod
+    def compile_full_mock_hsp(task, is_debug):
+        test_name = 'mock_hsp'
+        clean_compile(task)
+        mock_task = MockTest.prepare_mock_task(task, test_name)
+        info = mock_task.debug_info if is_debug else mock_task.release_info
+        logging.info(f"==========> Running {test_name} for task: {task.name}")
+
+        with create_mock_ets(task, 'hsp'):
+            build_passed, build_time = is_build_module_successful(task, is_debug, info, '',
+                                                                  f'full_compile_{test_name}')
+            if not build_passed:
+                info.result = options.TaskResult.failed
+                logging.error(f'Test：{test_name} failed,due to mock hsp failed')
+                return
+        info.result = options.TaskResult.passed
+        info.time = build_time
+
+    @staticmethod
+    def compile_full_mock_byte_code_har(task, is_debug):
+        test_name = 'mock_bytecodehar'
+        clean_compile(task)
+        mock_task = MockTest.prepare_mock_task(task, test_name)
+        info = mock_task.debug_info if is_debug else mock_task.release_info
+        logging.info(f"==========> Running {test_name} for task: {task.name}")
+
+        with create_mock_ets(task, 'staticlibrary'):
+            modify_bytecode_har_config(task, 1)
+            with manage_bytecode_har_dependency(task, is_debug, info, "Har"):
+                build_passed, build_time = is_build_module_successful(task, is_debug, info, '',
+                                                                        f'full_compile_{test_name}')
+                if not build_passed:
+                    info.result = options.TaskResult.failed
+                    logging.error(f'Test：{test_name} failed,due to mock bytecode har failed')
+                    return
+            modify_bytecode_har_config(task, 0)
+        info.result = options.TaskResult.passed
+        info.time = build_time
+
+        
 class IncrementalTest:
     @staticmethod
     def validate_module_name_change(task, inc_task, is_debug, stdout, stderr, new_module_name):
@@ -1716,18 +1858,31 @@ def validate_compile_file_bytecode_har(task, info, module):
 def validate_compile_file_har(task, info, module):
     module_path = utils.get_module_path(task, module)
     uncompressed_path = get_output_uncompressed_file(task, info, module, options.OutputType.har)
-    is_success = find_file_by_suffix(['.d.ets', '.js'], uncompressed_path,
-                                     'Index.ets', '')
+    if module == 'Har':
+        is_success = find_file_by_suffix(['.d.ets', '.js'], uncompressed_path, 'Index.ets', '')
+    elif module == 'TsHar':
+        is_success = find_file_by_suffix(['.d.ets', '.ts'], uncompressed_path, 'Index.ets', '')
     if not is_success:
         return False
     ets_path = os.path.join(task.path, *module_path, 'src', 'main', 'ets')
     for root, dirs, files in os.walk(ets_path):
         relative_path = os.path.relpath(root, os.path.join(task.path, *module_path))
         for file in files:
-            if file.endswith('.ets'):
-                extension_list = ['.d.ets', '.js']
+            if file.endswith('.d.ets'):
+                if module == "Har":
+                    extension_list = ['.d.ets']
+                else:
+                    continue
+            elif file.endswith('.ets'):
+                if module == "TsHar":
+                    extension_list = ['.d.ets', '.ts']
+                elif module == "Har":
+                    extension_list = ['.d.ets', '.js']
             elif file.endswith('.ts'):
-                extension_list = ['.d.ts', '.js']
+                if module == "TsHar":
+                    extension_list = ['.d.ts', '.ts']
+                elif module == "Har":
+                    extension_list = ['.d.ts', '.js']
             elif file.endswith('.js'):
                 extension_list = ['.js']
             else:
@@ -1741,7 +1896,10 @@ def validate_compile_file_har(task, info, module):
 def find_file_by_suffix(extension_list, uncompressed_path, filename, relative_path):
     origin_extension = os.path.splitext(filename)[-1]
     for extension in extension_list:
-        new_filename = filename.replace(origin_extension, extension)
+        if filename.endswith('.d.ets'):
+            new_filename = filename
+        else:
+            new_filename = filename.replace(origin_extension, extension)
         new_filepath = os.path.join(uncompressed_path, relative_path, new_filename)
         if not os.path.exists(new_filepath):
             return False
@@ -1759,7 +1917,7 @@ def validate_compile_output(info, task, is_debug, output_file='', module=''):
         if is_debug:
             return True
         return validate_compile_file_bytecode_har(task, info, module)
-    if module == 'Har':
+    if module in ['Har', 'TsHar']:
         if is_debug:
             return True
         return validate_compile_file_har(task, info, module)
@@ -1797,6 +1955,35 @@ def validate_compile_output(info, task, is_debug, output_file='', module=''):
 
     return passed
 
+
+def validate_compile_mock(task, mode):
+    with localUnitTest(task, mode):
+        hvigorw = os.path.join(options.configs.get('deveco_path'), 'tools', 'hvigor', 'bin', 'hvigorw.js')
+        node = os.path.join(options.configs.get('deveco_path'), 'tools', 'node', 'node.exe')
+        cmd = [node, hvigorw, 'test', '-p', 'module=entry', '-p', 'scope=localUnitTest#assertEqual']
+        try:
+            process = subprocess.Popen(cmd, shell=False, cwd=task.path, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            stdout, stderr = process.communicate(timeout=options.arguments.compile_timeout)
+            logging.debug(f"cmd stdout: {stdout.decode("utf-8", errors="ignore")}")
+            logging.debug(f"cmd stderr: {stderr.decode("utf-8", errors="ignore")}")
+        except Exception as e:
+            logging.debug(f"cmd stderr: mock localunittest process Error")
+    test_result = os.path.join(task.path, 'entry', 'src', 'test', 'result.txt')
+    if not os.path.exists(test_result):
+        logging.debug(f"localunittest execute failed: No test_result file")
+        return False
+    try:
+        with open(test_result, 'r') as f:
+            res_data = f.readlines()
+        os.remove(test_result)
+        if res_data[0] == 'True':
+            return True
+        else:
+            return False
+    except Exception as e:
+        logging.debug(f"verify localunittest result failed,open result file error!")
+        return False
+    
 
 def run_compile_output(info, task, is_debug, picture_name='', module=''):
     hsp_output_path = task.backup_info.hsp_signed_output_debug if is_debug \
@@ -1891,7 +2078,7 @@ def get_hvigor_compile_cmd(task, is_debug, module='', module_name='', module_tar
     build_mode = 'debug' if is_debug else 'release'
     if not module:
         module = 'Hap'
-    if module == 'BytecodeHar':
+    if module in ['BytecodeHar', 'TsHar']:
         module = 'Har'
     if not module_name:
         module_name = utils.get_module_name(task, module)
@@ -2007,6 +2194,9 @@ def compile_full(task, is_debug):
     FullTest.compile_full_has_syntax_error_in_js(task, is_debug)
     FullTest.compile_full_use_normalize_ohmurl(task, is_debug)
     FullTest.compile_full_module_name_is_inconsistent(task, is_debug)
+    FullTest.compile_full_tshar(task, is_debug)
+    FullTest.compile_full_har_tshar(task, is_debug)
+    FullTest.compile_full_har_sendable(task, is_debug)
 
     return True
 
@@ -2056,6 +2246,15 @@ def compile_incremental(task, is_debug):
     IncrementalTest.compile_incremental_reverse_hap_mode(task, is_debug)
     IncrementalTest.compile_incremental_modify_module_name(task, is_debug)
     IncrementalTest.compile_incremental_build_modify_sdk_version(task, is_debug)
+
+
+def compile_mock(task, is_debug):
+    logging.info(f"==========> Running task: {task.name} in bytecode har compilation")
+    clean_compile(task)
+
+    MockTest.compile_full_mock_har(task, is_debug)
+    MockTest.compile_full_mock_hsp(task, is_debug)
+    MockTest.compile_full_mock_byte_code_har(task, is_debug)
 
 
 def compile_bytecode_har(task, is_debug):
@@ -2276,6 +2475,17 @@ def execute_full_compile(task):
     return passed
 
 
+def execute_mock_compile(task):
+    logging.info(
+        f"==========> Running task: {task.name} in mock compilation")
+    if options.arguments.hap_mode in ['all', 'release']:
+        compile_mock(task, False)
+        clean_compile(task)
+    if options.arguments.hap_mode in ['all', 'debug']:
+        compile_mock(task, True)
+        clean_compile(task)
+
+        
 def execute_incremental_compile(task):
     logging.info(
         f"==========> Running task: {task.name} in incremental compilation")
@@ -2332,8 +2542,14 @@ def is_build_module_successful(task, is_debug, info, module='', picture_name='')
         info.error_message = f'Compile failed due to build {module_name} module.'
         logging.error(f'build {module_name} failed')
         return False, ''
-
-    passed = validate_compile_output(info, task, is_debug, '', module)
+    if module == 'TsHar':
+        output_file = get_compile_output_file_path(task, "Har", options.OutputType.har)
+    else:
+        output_file = ''
+    if picture_name in ["full_compile_mock_har", "full_compile_mock_hsp", "full_compile_mock_bytecodehar"]:
+        passed = validate_compile_mock(task, picture_name.replace("full_compile_mock_", ""))
+    else:
+        passed = validate_compile_output(info, task, is_debug, output_file, module)
 
     if options.arguments.run_haps and picture_name:
         runtime_passed = run_compile_output(info, task, is_debug, picture_name)
@@ -2371,6 +2587,113 @@ def is_build_ohos_test_successful(task, info):
 
     time_string = collect_compile_time(time_string)
     return True, time_string
+
+
+@contextmanager
+def modify_build_profile(task):
+    build_profile = os.path.join(task.path, task.har_module, 'build-profile.json5')
+    file_backup = build_profile + ".bak"
+    shutil.copy(build_profile, file_backup)
+    with open(build_profile, 'r') as f:
+        datas = json5.load(f)
+        # set obfuscation
+        obfuscation = datas['buildOptionSet'][0]['arkOptions']['obfuscation']
+        if obfuscation['ruleOptions']['enable'] == False:
+            obfuscation['ruleOptions']['enable'] = True
+            obfuscation['ruleOptions']['files'] = []
+            with open(build_profile, 'w') as f:
+                json5.dump(datas, f)
+    try:
+        yield
+    finally:
+        shutil.move(file_backup, build_profile)
+
+
+@contextmanager
+def ts_har_config(task):
+    module_json5 = os.path.join(task.path, task.har_module, 'src', 'main', 'module.json5')
+    module_json5_backup = module_json5 + '.bak'
+    shutil.copy(module_json5, module_json5_backup)
+    with open(module_json5, 'r+') as f:
+        config_data = json5.load(f)
+        config_data['module']['metadata'] = [{'name': 'UseTsHar', 'value': 'true'}]
+        f.seek(0)
+        f.truncate(0)
+        json5.dump(config_data, f)
+    try:
+        yield
+    finally:
+        shutil.move(module_json5_backup, module_json5)
+
+
+@contextmanager
+def create_mock_ets(task, mode):
+    file = os.path.join(task.path, task.hap_module, 'src', 'mock', 'mock.ets')
+    mock_config = os.path.join(task.path, task.hap_module, 'src', 'mock', 'mock-config.json5')
+    mock_config_backup = mock_config + ".bak"
+    shutil.copy(mock_config, mock_config_backup)
+    mock_ets_content = (options.configs.get('patch_content').get('patch_new_file_mock')).get('content')
+    with open(file, 'w') as f:
+        f.write(mock_ets_content)
+    with open(mock_config, 'w') as config:
+        if mode == 'bytehar':
+            mock_config_data = {"staticlibrary": {"source": "src/mock/mock.ets"}}
+        else:
+            mock_config_data = {mode: {"source": "src/mock/mock.ets"}}
+        json5.dump(mock_config_data, config)
+    try:
+        yield
+    finally:
+        shutil.move(mock_config_backup, mock_config)
+        if os.path.exists(file):
+            os.remove(file)
+
+
+@contextmanager
+def localUnitTest(task, mode):
+    localUnitTest = os.path.join(task.path, task.hap_module, *task.local_unit_test)
+    localUnitTest_backup = localUnitTest + '.bak'
+    shutil.copy(localUnitTest, localUnitTest_backup)
+    test_content = options.configs.get('patch_content').get('localunit_test')
+    content1 = test_content.get('head')
+    content2 = test_content.get('body')
+    content3 = test_content.get('tail')
+
+    with open(localUnitTest, 'w', encoding='utf-8') as f:
+        f.write(content1)
+        f.write("import {a} from '" + mode + "'\n")
+        f.write(content2)
+        result_path = os.path.join(task.path, task.hap_module, 'src', 'test', 'result.txt').replace('\\', '\\\\')
+        f.write('let file=fs.openSync("' + result_path + '",fs.OpenMode.READ_WRITE | fs.OpenMode.CREATE);\n')
+        f.write(content3)
+    sync_project(task)
+
+    try:
+        yield
+    finally:
+        shutil.move(localUnitTest_backup, localUnitTest)
+
+
+def set_sendable(task):
+    hap_entry_index = os.path.join(task.path, *task.inc_modify_file) 
+    hap_entry_index_backup = hap_entry_index + '.bak'
+    shutil.copyfile(hap_entry_index, hap_entry_index_backup)
+    path_content = options.configs.get('patch_content').get('sendable_tshar')
+    ets_contents = path_content.get("contents")
+    with open(hap_entry_index, 'w', encoding='utf-8') as file:
+        file.write(ets_contents)
+    
+
+def remove_sendable(task):
+    hap_entry_index = os.path.join(task.path, *task.inc_modify_file)
+    hap_entry_index_backup = hap_entry_index + '.bak'
+    if os.path.exists(hap_entry_index):
+        try:
+            shutil.move(hap_entry_index_backup, hap_entry_index)
+        except Exception as e:
+            logging.error(f'Failed to remove sendable from index: {e}')    
+    else:
+        logging.error(f'Page {hap_entry_index} not found in the project')
 
 
 def modify_main_pages_json(task, page_path, reverse):
@@ -2459,7 +2782,6 @@ def modify_normalize_ohmurl_options(task, reverse):
         if 'strictMode' not in build_option:
             build_option['strictMode'] = {}
         strict_mode = build_option['strictMode']
-        # if 'useNormalizedOHMUrl' not in products:
         if reverse:
             strict_mode['useNormalizedOHMUrl'] = True
         else:
@@ -2601,7 +2923,7 @@ def get_output_uncompressed_file(task, info, module, output_type=options.OutputT
             f"uncompressed output file for task {task.name} failed. output file: {output_file}")
         info.result = options.TaskResult.failed
         return ''
-    if module == 'Har' or module == 'BytecodeHar':
+    if module in ['Har', 'BytecodeHar', 'TsHar']:
         uncompressed_output_file = os.path.join(uncompressed_output_file, 'package')
     return uncompressed_output_file
 
@@ -2731,6 +3053,9 @@ def execute(test_tasks):
                 if not execute_full_compile(task):
                     logging.info("Full compile failed, skip other tests!")
                     continue
+            
+            if options.arguments.compile_mode in ['all', 'mock']:
+                execute_mock_compile(task)
 
             if options.arguments.compile_mode in ['all', 'incremental']:
                 execute_incremental_compile(task)

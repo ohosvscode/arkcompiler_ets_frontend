@@ -61,6 +61,13 @@ class FullCompilationInfo:
         self.name = ''
 
 
+class MockComplicationInfo:
+    def __init__(self):
+        self.debug_info = CompilationInfo()
+        self.release_info = CompilationInfo()
+        self.name = ''
+
+
 class IncCompilationInfo:
     def __init__(self):
         self.debug_info = CompilationInfo()
@@ -107,8 +114,10 @@ class TestTask:
         self.output_hap_path_signed = ''
         self.output_app_path = ''
         self.inc_modify_file = []
+        self.local_unit_test = []
 
         self.full_compilation_info = {}
+        self.mock_compilation_info = {}
         self.incre_compilation_info = {}
         self.bytecode_har_compilation_info = {}
         self.external_compilation_info = {}
@@ -229,6 +238,7 @@ def create_test_tasks(haps_list):
             task.cpp_modify_file = hap['cpp_modify_file']
             task.backup_info.cache_path = os.path.join(task.path, 'test_suite_cache')
             task.ark_disasm_path = get_ark_disasm_path(task.path)
+            task.local_unit_test = hap['local_unit_test']
 
             task_list.append(task)
 
