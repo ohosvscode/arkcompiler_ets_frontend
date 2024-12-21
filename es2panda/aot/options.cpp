@@ -29,6 +29,7 @@
 #include "bytecode_optimizer/bytecodeopt_options.h"
 #include "compiler_options.h"
 #include "os/file.h"
+#include "utils/error_code.h"
 #include "utils/pandargs.h"
 #include "utils/timers.h"
 
@@ -154,11 +155,12 @@ bool Options::CheckFilesValidity(const std::string &input, const std::vector<std
     // For compatibility, only throw error when item list's size is bigger than given size.
     if ((compilerOptions_.mergeAbc && itemList.size() > ITEM_COUNT_MERGE) ||
         (!compilerOptions_.mergeAbc && itemList.size() > ITEM_COUNT_NOT_MERGE) || itemList.empty()) {
-        std::cerr << "Failed to parse line " << line << " of the input file: '"
-            << input << "'." << std::endl
+        std::stringstream ss;
+        ss << "Failed to parse line " << line << " of the input file: '" << input << "'."
             << "Expected " << (compilerOptions_.mergeAbc ? ITEM_COUNT_MERGE : ITEM_COUNT_NOT_MERGE)
-            << " items per line, but found " << itemList.size() << " items." << std::endl
-            << "Please check the file format and content for correctness." << std::endl;
+            << " items per line, but found " << itemList.size() << " items."
+            << "Please check the file format and content for correctness.";
+        std::clog << ErrorMessage {Subsystem::ES2ABC, panda::ErrorType::CONFIG_ERROR, ss.str()};
         return false;
     }
     return true;
@@ -176,9 +178,8 @@ bool Options::CollectInputFilesFromFileList(const std::string &input, const std:
     std::string line;
     ifs.open(panda::os::file::File::GetExtendedFilePath(input));
     if (!ifs.is_open()) {
-        std::cerr << "Failed to open source list file '" << input << "' during input file collection." << std::endl
-                  << "Please check if the file exists or the path is correct, "
-                  << "and you have the necessary permissions to access it." << std::endl;
+        std::string errMsg {"Failed to open source list file '" + input + "' during input file collection."};
+        std::clog << FileOpeningError {errMsg};
         return false;
     }
 
@@ -223,9 +224,8 @@ void Options::ParseCacheFileOption(const std::string &cacheInput)
     std::string line;
     ifs.open(panda::os::file::File::GetExtendedFilePath(cacheInput.substr(1)));
     if (!ifs.is_open()) {
-        std::cerr << "Failed to open cache file list from the provided path: '" << cacheInput << "'." << std::endl
-                  << "Please check if the file exists or the path is correct, "
-                  << "and you have the necessary permissions to read the file." << std::endl;
+        std::string errMsg {"Failed to open cache file list from the provided path: '" + cacheInput + "'."};
+        std::clog << FileOpeningError(errMsg);
         return;
     }
 
@@ -246,8 +246,9 @@ void Options::ParseUpdateVersionInfo(nlohmann::json &compileContextInfoJson)
         std::unordered_map<std::string, std::unordered_map<std::string, PkgInfo>> updateVersionInfo {};
         for (const auto& [abcName, versionInfo] : compileContextInfoJson["updateVersionInfo"].items()) {
             if (!versionInfo.is_object()) {
-                std::cerr << "The input file '" << compilerOptions_.compileContextInfoPath
-                          << "' is incomplete format of json" << std::endl;
+                std::string errMsg {"The input file '" + compilerOptions_.compileContextInfoPath +
+                                    "' is incomplete format of json"};
+                std::clog << ErrorMessage {Subsystem::ES2ABC, panda::ErrorType::CONFIG_ERROR, errMsg};
             }
             std::unordered_map<std::string, PkgInfo> pkgContextMap {};
             for (const auto& [pkgName, version] : versionInfo.items()) {
@@ -267,12 +268,14 @@ void Options::ParseUpdateVersionInfo(nlohmann::json &compileContextInfoJson)
             if (pkgContextInfo.contains("version") && pkgContextInfo["version"].is_string()) {
                 pkgInfo.version = pkgContextInfo["version"];
             } else {
-                std::cerr << "Failed to get version from pkgContextInfo."  << std::endl;
+                std::clog << ErrorMessage {Subsystem::ES2ABC, panda::ErrorType::CONFIG_ERROR,
+                    "Failed to get version from pkgContextInfo."};
             }
             if (pkgContextInfo.contains("packageName") && pkgContextInfo["packageName"].is_string()) {
                 pkgInfo.packageName = pkgContextInfo["packageName"];
             } else {
-                std::cerr << "Failed to get package name from pkgContextInfo."  << std::endl;
+                std::clog << ErrorMessage {Subsystem::ES2ABC, panda::ErrorType::CONFIG_ERROR,
+                    "Failed to get package name from pkgContextInfo."};
             }
             pkgContextMap[pkgName] = pkgInfo;
         }
@@ -292,17 +295,20 @@ void Options::ParseCompileContextInfo(const std::string compileContextInfoPath)
 
     buffer = ss.str();
     if (buffer.empty() || !nlohmann::json::accept(buffer)) {
-        std::cerr << "The input file '" << compileContextInfoPath <<"' is incomplete format of json" << std::endl;
+        std::string errMsg {"The input file '" + compileContextInfoPath + "' is incomplete format of json"};
+        std::clog << ErrorMessage {Subsystem::ES2ABC, panda::ErrorType::CONFIG_ERROR, errMsg};
         return;
     }
     // Parser compile context info base on the input json file.
     nlohmann::json compileContextInfoJson = nlohmann::json::parse(buffer);
     if (!compileContextInfoJson.contains("compileEntries") || !compileContextInfoJson.contains("hspPkgNames")) {
-        std::cerr << "The input json file '" << compileContextInfoPath << "' content format is incorrect" << std::endl;
+        std::string errMsg {"The input json file '" + compileContextInfoPath + "' content format is incorrect"};
+        std::clog << ErrorMessage {Subsystem::ES2ABC, panda::ErrorType::CONFIG_ERROR, errMsg};
         return;
     }
     if (!compileContextInfoJson["compileEntries"].is_array() || !compileContextInfoJson["hspPkgNames"].is_array()) {
-        std::cerr << "The input json file '" << compileContextInfoPath << "' content type is incorrect" << std::endl;
+        std::string errMsg {"The input json file '" + compileContextInfoPath + "' content type is incorrect"};
+        std::clog << ErrorMessage {Subsystem::ES2ABC, panda::ErrorType::CONFIG_ERROR, errMsg};
         return;
     }
     if (compileContextInfoJson.contains("needModifyRecord") &&
@@ -621,9 +627,8 @@ bool Options::Parse(int argc, const char **argv)
         // common mode
         auto inputAbs = panda::os::file::File::GetAbsolutePath(sourceFile_);
         if (!inputAbs) {
-            std::cerr << "Failed to find file '" << sourceFile_ << "' during input file resolution" << std::endl
-                      << "Please check if the file name is correct, the file exists at the specified path, "
-                      << "and your project has the necessary permissions to access it." << std::endl;
+            std::string errMsg {"Failed to find file '" + sourceFile_ + "' during input file resolution."};
+            std::clog << FileNotFindError(errMsg);
             return false;
         }
 
@@ -748,9 +753,8 @@ bool Options::Parse(int argc, const char **argv)
         // check file exist or not
         auto transformLibAbs = panda::os::file::File::GetAbsolutePath(libName);
         if (!transformLibAbs) {
-            std::cerr << "Failed to find file '" << libName << "' during transformLib file resolution" << std::endl
-                      << "Please check if the file name is correct, the file exists at the specified path, "
-                      << "and your project has the necessary permissions to access it." << std::endl;
+            std::string errMsg {"Failed to find file '" + libName + "' during transformLib file resolution"};
+            std::clog << FileNotFindError {errMsg};
             return false;
         }
         compilerOptions_.transformLib = transformLibAbs.Value();
