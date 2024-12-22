@@ -968,7 +968,8 @@ bool Helpers::BelongingToRecords(const std::string &name, const std::unordered_s
     return retainRecordSet.find(recordName) != retainRecordSet.end();
 }
 
-void Helpers::RemoveProgramsRedundantData(std::map<std::string, panda::es2panda::util::ProgramCache*> &progsInfo,
+void Helpers::RemoveProgramsRedundantData(
+    std::map<std::string, std::shared_ptr<panda::es2panda::util::ProgramCache>> &progsInfo,
     const std::map<std::string, std::unordered_set<std::string>> &resolvedDepsRelation)
 {
     auto progInfoIter = progsInfo.begin();

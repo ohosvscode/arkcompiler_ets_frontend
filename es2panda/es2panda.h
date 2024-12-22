@@ -220,7 +220,8 @@ public:
                                          util::SymbolTable *symbolTable);
     void ProcessAstForTS(parser::Program *ast, const es2panda::CompilerOptions &options);
     static int CompileFiles(CompilerOptions &options,
-        std::map<std::string, panda::es2panda::util::ProgramCache*> &progsInfo, panda::ArenaAllocator *allocator);
+        std::map<std::string, std::shared_ptr<panda::es2panda::util::ProgramCache>> &progsInfo,
+        panda::ArenaAllocator *allocator);
 
     inline panda::pandasm::Program *Compile(const SourceFile &input)
     {
@@ -239,8 +240,8 @@ public:
     panda::pandasm::Program *CompileAbcFile(const std::string &fname, const CompilerOptions &options);
 
     void CompileAbcFileInParallel(SourceFile *src, const CompilerOptions &options,
-                                  std::map<std::string, panda::es2panda::util::ProgramCache*> &progsInfo,
-                                  panda::ArenaAllocator *allocator);
+        std::map<std::string, std::shared_ptr<panda::es2panda::util::ProgramCache>> &progsInfo,
+        panda::ArenaAllocator *allocator);
 
     static size_t GetExpectedProgsCount()
     {

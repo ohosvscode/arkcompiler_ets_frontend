@@ -25,7 +25,8 @@ namespace panda::es2panda::util {
 class ModuleHelpers {
 public:
     static void CompileNpmModuleEntryList(const std::string &entriesInfo, panda::es2panda::CompilerOptions &options,
-        std::map<std::string, panda::es2panda::util::ProgramCache*> &progsInfo, panda::ArenaAllocator *allocator);
+        std::map<std::string, std::shared_ptr<panda::es2panda::util::ProgramCache>> &progsInfo,
+        panda::ArenaAllocator *allocator);
 };
 } // panda::es2panda::util
 
