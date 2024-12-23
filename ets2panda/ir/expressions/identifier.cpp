@@ -26,7 +26,7 @@ namespace ark::es2panda::ir {
 Identifier::Identifier([[maybe_unused]] Tag const tag, Identifier const &other, ArenaAllocator *const allocator)
     : AnnotatedExpression(static_cast<AnnotatedExpression const &>(other), allocator), decorators_(allocator->Adapter())
 {
-    name_ = other.name_;
+    name_ = util::UString {other.name_, allocator}.View();
     flags_ = other.flags_;
 
     for (auto *decorator : other.decorators_) {

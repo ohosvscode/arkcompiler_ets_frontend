@@ -88,6 +88,14 @@ AstNode *ImportSpecifier::Clone(ArenaAllocator *const allocator, AstNode *const 
             clone->SetParent(parent);
         }
 
+        if (imported != nullptr) {
+            imported->SetParent(clone);
+        }
+
+        if (local != nullptr) {
+            local->SetParent(clone);
+        }
+
         return clone;
     }
 

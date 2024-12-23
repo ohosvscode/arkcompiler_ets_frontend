@@ -159,7 +159,13 @@ AstNode *TSInterfaceDeclaration::Clone(ArenaAllocator *const allocator, AstNode 
         extends.push_back(extend->Clone(allocator, parent)->AsTSInterfaceHeritage());
     }
 
-    ConstructorData data {id_, typeParams_, body_, isStatic_, isExternal_, lang_};
+    ConstructorData data {
+        id_ == nullptr ? nullptr : id_->Clone(allocator, parent)->AsIdentifier(),
+        typeParams_ == nullptr ? nullptr : typeParams_->Clone(allocator, parent)->AsTSTypeParameterDeclaration(),
+        body_ == nullptr ? nullptr : body_->Clone(allocator, parent)->AsTSInterfaceBody(),
+        isStatic_,
+        isExternal_,
+        lang_};
 
     if (auto clone = allocator->New<TSInterfaceDeclaration>(allocator, std::move(extends), std::move(data));
         clone != nullptr) {

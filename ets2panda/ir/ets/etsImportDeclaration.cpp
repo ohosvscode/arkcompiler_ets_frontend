@@ -20,8 +20,16 @@
 namespace ark::es2panda::ir {
 AstNode *ETSImportDeclaration::Clone(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto source = allocator->New<ImportSource>(source_->Source(), source_->ResolvedSource(), source_->Language(),
-                                               source_->HasDecl());
+    auto source =
+        source_ == nullptr
+            ? nullptr
+            : allocator->New<ImportSource>(source_->Source() == nullptr
+                                               ? nullptr
+                                               : source_->Source()->Clone(allocator, parent)->AsStringLiteral(),
+                                           source_->ResolvedSource() == nullptr
+                                               ? nullptr
+                                               : source_->ResolvedSource()->Clone(allocator, parent)->AsStringLiteral(),
+                                           source_->Language(), source_->HasDecl());
     ArenaVector<AstNode *> specifiers(allocator->Adapter());
     for (auto specifier : this->Specifiers()) {
         specifiers.push_back(specifier->Clone(allocator, parent));
@@ -30,6 +38,18 @@ AstNode *ETSImportDeclaration::Clone(ArenaAllocator *const allocator, AstNode *c
     if (auto clone = allocator->New<ETSImportDeclaration>(source, specifiers, ImportKind()); clone != nullptr) {
         if (parent != nullptr) {
             clone->SetParent(parent);
+        }
+
+        for (auto specifier : Specifiers()) {
+            specifier->SetParent(clone);
+        }
+
+        if (source->Source() != nullptr) {
+            source->Source()->SetParent(clone);
+        }
+
+        if (source->ResolvedSource() != nullptr) {
+            source->ResolvedSource()->SetParent(clone);
         }
 
         return clone;
