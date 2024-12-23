@@ -29,9 +29,10 @@ namespace panda::es2panda::aot {
 
 class DepsRelationResolver {
 public:
-    explicit DepsRelationResolver(const std::map<std::string, panda::es2panda::util::ProgramCache *> &progsInfo,
-                                  const std::unique_ptr<panda::es2panda::aot::Options> &options,
-                                  std::map<std::string, std::unordered_set<std::string>> &resolvedDepsRelation)
+    explicit DepsRelationResolver(
+        const std::map<std::string, std::shared_ptr<panda::es2panda::util::ProgramCache>> &progsInfo,
+        const std::unique_ptr<panda::es2panda::aot::Options> &options,
+        std::map<std::string, std::unordered_set<std::string>> &resolvedDepsRelation)
         : progsInfo_(progsInfo), resolvedDepsRelation_(resolvedDepsRelation),
         compileContextInfo_(options->CompilerOptions().compileContextInfo),
         dumpDepsInfo_(options->CompilerOptions().dumpDepsInfo)
@@ -50,7 +51,7 @@ private:
     void CollectDepsIfNeeded(const std::string &ohmurl);
     void DumpDepsRelations();
 
-    const std::map<std::string, panda::es2panda::util::ProgramCache *> &progsInfo_;
+    const std::map<std::string, std::shared_ptr<panda::es2panda::util::ProgramCache>> &progsInfo_;
     std::map<std::string, std::unordered_set<std::string>> &resolvedDepsRelation_;
     CompileContextInfo &compileContextInfo_;
     std::queue<std::string> depsToBeResolved_ {};

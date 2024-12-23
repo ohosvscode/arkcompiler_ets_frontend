@@ -26,13 +26,13 @@ public:
     static void GenerateSnapshot(const panda::pandasm::Program &program, const std::string &outputName);
     static void GenerateProgram(const std::string &inputName, panda::pandasm::Program &prog,
                                 panda::ArenaAllocator *allocator);
-    static panda::es2panda::util::ProgramCache *GetCacheContext(const std::string &cacheFilePath,
+    static std::shared_ptr<panda::es2panda::util::ProgramCache> GetCacheContext(const std::string &cacheFilePath,
         panda::ArenaAllocator *allocator);
-    static void UpdateCacheFile(const panda::es2panda::util::ProgramCache *programCache,
+    static void UpdateCacheFile(const std::shared_ptr<panda::es2panda::util::ProgramCache> programCache,
         const std::string &cacheFilePath);
-    static panda::es2panda::util::AbcProgramsCache *GetAbcInputCacheContext(const std::string &cacheFilePath,
-        panda::ArenaAllocator *allocator);
-    static void UpdateAbcCacheFile(const panda::es2panda::util::AbcProgramsCache *abcProgramsCache,
+    static std::shared_ptr<panda::es2panda::util::AbcProgramsCache> GetAbcInputCacheContext(
+        const std::string &cacheFilePath, panda::ArenaAllocator *allocator);
+    static void UpdateAbcCacheFile(std::shared_ptr<panda::es2panda::util::AbcProgramsCache> abcProgramsCache,
         const std::string &cacheFilePath);
 
     template<class T>
