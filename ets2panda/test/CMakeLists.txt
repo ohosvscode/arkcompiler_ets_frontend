@@ -52,6 +52,7 @@ function(ets2panda_add_gtest TARGET)
             LIBRARIES
                 es2panda-public
                 es2panda-lib
+                es2panda-lsp
                 arkassembler
                 arkbytecodeopt
             INCLUDE_DIRS
@@ -75,3 +76,4 @@ endif()
 add_subdirectory(tsconfig)
 add_subdirectory(options)
 add_subdirectory(unit)
+add_subdirectory(lsp)
