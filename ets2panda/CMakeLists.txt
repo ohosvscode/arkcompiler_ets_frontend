@@ -629,6 +629,7 @@ add_subdirectory(${ES2PANDA_LIB_DIR})
 
 add_subdirectory(aot)
 add_subdirectory(declgen_ets2ts)
+add_subdirectory(lsp)
 
 if(PANDA_WITH_TESTS)
   add_subdirectory(test)
