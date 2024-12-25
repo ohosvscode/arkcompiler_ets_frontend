@@ -959,7 +959,10 @@ namespace secharmony {
       // process a new def not in currentDefs
       let isSameName: boolean = false;
       for (const def of currentDefs) {
-        if (def.name === node.text) {
+        if (
+          def.name === node.text &&
+          def.valueDeclaration?.parent === symbol.valueDeclaration?.parent
+        ) {
           isSameName = true;
           break;
         }
