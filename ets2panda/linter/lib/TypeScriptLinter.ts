@@ -2134,7 +2134,6 @@ export class TypeScriptLinter {
       this.handleGenericCallWithNoTypeArgs(tsNewExpr, callSignature);
     }
     this.handleSendableGenericTypes(tsNewExpr);
-    this.handleLibraryTypeCall(tsNewExpr);
   }
 
   private handleSendableGenericTypes(node: ts.NewExpression): void {

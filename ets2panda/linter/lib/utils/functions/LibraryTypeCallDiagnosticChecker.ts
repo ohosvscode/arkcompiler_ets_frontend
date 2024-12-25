@@ -168,7 +168,7 @@ export class LibraryTypeCallDiagnosticChecker {
           return;
         }
 
-        hasFiltered = true;
+        hasFiltered = false;
         filterHandle(diagnostic, errorType);
       }
     );

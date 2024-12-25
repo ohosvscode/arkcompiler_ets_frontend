@@ -21,7 +21,8 @@
             "endColumn": 11,
             "problem": "LocalFunction",
             "suggest": "",
-            "rule": "Nested functions are not supported (arkts-no-nested-funcs)"
+            "rule": "Nested functions are not supported (arkts-no-nested-funcs)",
+            "severity": "ERROR"
         },
         {
             "line": 20,
@@ -30,7 +31,8 @@
             "endColumn": 18,
             "problem": "AnyType",
             "suggest": "",
-            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)"
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
         },
         {
             "line": 20,
@@ -39,7 +41,8 @@
             "endColumn": 24,
             "problem": "AnyType",
             "suggest": "",
-            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)"
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
         },
         {
             "line": 29,
@@ -48,7 +51,8 @@
             "endColumn": 4,
             "problem": "GeneratorFunction",
             "suggest": "",
-            "rule": "Generator functions are not supported (arkts-no-generators)"
+            "rule": "Generator functions are not supported (arkts-no-generators)",
+            "severity": "ERROR"
         },
         {
             "line": 33,
@@ -57,7 +61,8 @@
             "endColumn": 18,
             "problem": "YieldExpression",
             "suggest": "",
-            "rule": "Generator functions are not supported (arkts-no-generators)"
+            "rule": "Generator functions are not supported (arkts-no-generators)",
+            "severity": "ERROR"
         },
         {
             "line": 53,
@@ -66,7 +71,8 @@
             "endColumn": 20,
             "problem": "AnyType",
             "suggest": "",
-            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)"
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
         },
         {
             "line": 55,
@@ -75,7 +81,8 @@
             "endColumn": 18,
             "problem": "AnyType",
             "suggest": "",
-            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)"
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
         },
         {
             "line": 58,
@@ -84,7 +91,8 @@
             "endColumn": 28,
             "problem": "AnyType",
             "suggest": "",
-            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)"
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
         },
         {
             "line": 64,
@@ -93,7 +101,8 @@
             "endColumn": 7,
             "problem": "FunctionContainsThis",
             "suggest": "",
-            "rule": "Using \"this\" inside stand-alone functions is not supported (arkts-no-standalone-this)"
+            "rule": "Using \"this\" inside stand-alone functions is not supported (arkts-no-standalone-this)",
+            "severity": "ERROR"
         },
         {
             "line": 67,
@@ -102,7 +111,8 @@
             "endColumn": 4,
             "problem": "StrictDiagnostic",
             "suggest": "Property 'c' has no initializer and is not definitely assigned in the constructor.",
-            "rule": "Property 'c' has no initializer and is not definitely assigned in the constructor."
+            "rule": "Property 'c' has no initializer and is not definitely assigned in the constructor.",
+            "severity": "ERROR"
         },
         {
             "line": 93,
@@ -111,7 +121,8 @@
             "endColumn": 11,
             "problem": "StrictDiagnostic",
             "suggest": "Argument of type 'null' is not assignable to parameter of type 'string'.",
-            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'."
+            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'.",
+            "severity": "ERROR"
         },
         {
             "line": 97,
@@ -120,7 +131,8 @@
             "endColumn": 9,
             "problem": "StrictDiagnostic",
             "suggest": "Argument of type 'null' is not assignable to parameter of type 'string'.",
-            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'."
+            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'.",
+            "severity": "ERROR"
         },
         {
             "line": 101,
@@ -129,7 +141,8 @@
             "endColumn": 9,
             "problem": "StrictDiagnostic",
             "suggest": "Argument of type 'null' is not assignable to parameter of type 'string'.",
-            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'."
+            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'.",
+            "severity": "ERROR"
         },
         {
             "line": 102,
@@ -138,7 +151,8 @@
             "endColumn": 16,
             "problem": "StrictDiagnostic",
             "suggest": "Argument of type 'null' is not assignable to parameter of type 'string'.",
-            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'."
+            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'.",
+            "severity": "ERROR"
         },
         {
             "line": 106,
@@ -147,7 +161,8 @@
             "endColumn": 11,
             "problem": "StrictDiagnostic",
             "suggest": "Argument of type 'null' is not assignable to parameter of type 'string'.",
-            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'."
+            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'.",
+            "severity": "ERROR"
         },
         {
             "line": 107,
@@ -156,7 +171,8 @@
             "endColumn": 18,
             "problem": "StrictDiagnostic",
             "suggest": "Argument of type 'null' is not assignable to parameter of type 'string'.",
-            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'."
+            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'.",
+            "severity": "ERROR"
         },
         {
             "line": 108,
@@ -165,7 +181,8 @@
             "endColumn": 20,
             "problem": "StrictDiagnostic",
             "suggest": "Argument of type 'null' is not assignable to parameter of type 'string'.",
-            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'."
+            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'.",
+            "severity": "ERROR"
         },
         {
             "line": 116,
@@ -174,7 +191,8 @@
             "endColumn": 9,
             "problem": "StrictDiagnostic",
             "suggest": "Argument of type 'null' is not assignable to parameter of type 'string'.",
-            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'."
+            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'.",
+            "severity": "ERROR"
         },
         {
             "line": 118,
@@ -183,7 +201,8 @@
             "endColumn": 11,
             "problem": "StrictDiagnostic",
             "suggest": "Argument of type 'null' is not assignable to parameter of type 'string'.",
-            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'."
+            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'.",
+            "severity": "ERROR"
         },
         {
             "line": 120,
@@ -192,7 +211,8 @@
             "endColumn": 15,
             "problem": "StrictDiagnostic",
             "suggest": "Argument of type 'null' is not assignable to parameter of type 'string'.",
-            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'."
+            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'.",
+            "severity": "ERROR"
         },
         {
             "line": 122,
@@ -201,7 +221,8 @@
             "endColumn": 15,
             "problem": "StrictDiagnostic",
             "suggest": "Argument of type 'null' is not assignable to parameter of type 'string'.",
-            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'."
+            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'.",
+            "severity": "ERROR"
         },
         {
             "line": 129,
@@ -210,7 +231,8 @@
             "endColumn": 15,
             "problem": "StrictDiagnostic",
             "suggest": "Argument of type 'null' is not assignable to parameter of type 'string'.",
-            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'."
+            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'.",
+            "severity": "ERROR"
         },
         {
             "line": 130,
@@ -219,7 +241,8 @@
             "endColumn": 13,
             "problem": "StrictDiagnostic",
             "suggest": "Argument of type 'null' is not assignable to parameter of type '() => void'.",
-            "rule": "Argument of type 'null' is not assignable to parameter of type '() => void'."
+            "rule": "Argument of type 'null' is not assignable to parameter of type '() => void'.",
+            "severity": "WARNING"
         },
         {
             "line": 132,
@@ -228,7 +251,8 @@
             "endColumn": 9,
             "problem": "StrictDiagnostic",
             "suggest": "Argument of type 'null' is not assignable to parameter of type 'string'.",
-            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'."
+            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'.",
+            "severity": "ERROR"
         },
         {
             "line": 135,
@@ -237,7 +261,18 @@
             "endColumn": 22,
             "problem": "StrictDiagnostic",
             "suggest": "Argument of type 'null' is not assignable to parameter of type 'string'.",
-            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'."
+            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'.",
+            "severity": "ERROR"
+        },
+        {
+            "line": 136,
+            "column": 16,
+            "endLine": 136,
+            "endColumn": 20,
+            "problem": "StrictDiagnostic",
+            "suggest": "Argument of type 'null' is not assignable to parameter of type '() => void'.",
+            "rule": "Argument of type 'null' is not assignable to parameter of type '() => void'.",
+            "severity": "ERROR"
         },
         {
             "line": 138,
@@ -246,7 +281,8 @@
             "endColumn": 9,
             "problem": "StrictDiagnostic",
             "suggest": "Argument of type 'null' is not assignable to parameter of type 'string'.",
-            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'."
+            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'.",
+            "severity": "ERROR"
         },
         {
             "line": 141,
@@ -255,7 +291,8 @@
             "endColumn": 26,
             "problem": "StrictDiagnostic",
             "suggest": "Argument of type 'null' is not assignable to parameter of type 'string'.",
-            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'."
+            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'.",
+            "severity": "ERROR"
         },
         {
             "line": 142,
@@ -264,7 +301,8 @@
             "endColumn": 24,
             "problem": "StrictDiagnostic",
             "suggest": "Argument of type 'null' is not assignable to parameter of type '() => void'.",
-            "rule": "Argument of type 'null' is not assignable to parameter of type '() => void'."
+            "rule": "Argument of type 'null' is not assignable to parameter of type '() => void'.",
+            "severity": "ERROR"
         },
         {
             "line": 144,
@@ -273,7 +311,8 @@
             "endColumn": 9,
             "problem": "StrictDiagnostic",
             "suggest": "Argument of type 'null' is not assignable to parameter of type 'string'.",
-            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'."
+            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'.",
+            "severity": "ERROR"
         },
         {
             "line": 148,
@@ -282,7 +321,8 @@
             "endColumn": 9,
             "problem": "StrictDiagnostic",
             "suggest": "Argument of type 'null' is not assignable to parameter of type 'string'.",
-            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'."
+            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'.",
+            "severity": "ERROR"
         },
         {
             "line": 149,
@@ -291,7 +331,8 @@
             "endColumn": 8,
             "problem": "StrictDiagnostic",
             "suggest": "Argument of type 'null' is not assignable to parameter of type 'number'.",
-            "rule": "Argument of type 'null' is not assignable to parameter of type 'number'."
+            "rule": "Argument of type 'null' is not assignable to parameter of type 'number'.",
+            "severity": "WARNING"
         },
         {
             "line": 149,
@@ -300,7 +341,8 @@
             "endColumn": 16,
             "problem": "StrictDiagnostic",
             "suggest": "Argument of type 'null' is not assignable to parameter of type 'string'.",
-            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'."
+            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'.",
+            "severity": "ERROR"
         },
         {
             "line": 152,
@@ -309,7 +351,8 @@
             "endColumn": 11,
             "problem": "StrictDiagnostic",
             "suggest": "Argument of type 'null' is not assignable to parameter of type 'string'.",
-            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'."
+            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'.",
+            "severity": "ERROR"
         },
         {
             "line": 153,
@@ -318,7 +361,8 @@
             "endColumn": 10,
             "problem": "StrictDiagnostic",
             "suggest": "Argument of type 'null' is not assignable to parameter of type 'number'.",
-            "rule": "Argument of type 'null' is not assignable to parameter of type 'number'."
+            "rule": "Argument of type 'null' is not assignable to parameter of type 'number'.",
+            "severity": "WARNING"
         },
         {
             "line": 153,
@@ -327,7 +371,8 @@
             "endColumn": 18,
             "problem": "StrictDiagnostic",
             "suggest": "Argument of type 'null' is not assignable to parameter of type 'string'.",
-            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'."
+            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'.",
+            "severity": "ERROR"
         },
         {
             "line": 154,
@@ -336,7 +381,8 @@
             "endColumn": 8,
             "problem": "StrictDiagnostic",
             "suggest": "Argument of type 'null' is not assignable to parameter of type 'number'.",
-            "rule": "Argument of type 'null' is not assignable to parameter of type 'number'."
+            "rule": "Argument of type 'null' is not assignable to parameter of type 'number'.",
+            "severity": "WARNING"
         },
         {
             "line": 154,
@@ -345,7 +391,8 @@
             "endColumn": 24,
             "problem": "StrictDiagnostic",
             "suggest": "Argument of type 'null' is not assignable to parameter of type 'string'.",
-            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'."
+            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'.",
+            "severity": "ERROR"
         },
         {
             "line": 157,
@@ -354,7 +401,18 @@
             "endColumn": 9,
             "problem": "StrictDiagnostic",
             "suggest": "Argument of type 'null' is not assignable to parameter of type 'string'.",
-            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'."
+            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'.",
+            "severity": "ERROR"
+        },
+        {
+            "line": 158,
+            "column": 4,
+            "endLine": 158,
+            "endColumn": 8,
+            "problem": "StrictDiagnostic",
+            "suggest": "Argument of type 'null' is not assignable to parameter of type 'number'.",
+            "rule": "Argument of type 'null' is not assignable to parameter of type 'number'.",
+            "severity": "ERROR"
         },
         {
             "line": 158,
@@ -363,7 +421,8 @@
             "endColumn": 16,
             "problem": "StrictDiagnostic",
             "suggest": "Argument of type 'null' is not assignable to parameter of type 'string'.",
-            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'."
+            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'.",
+            "severity": "ERROR"
         },
         {
             "line": 161,
@@ -372,7 +431,18 @@
             "endColumn": 11,
             "problem": "StrictDiagnostic",
             "suggest": "Argument of type 'null' is not assignable to parameter of type 'string'.",
-            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'."
+            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'.",
+            "severity": "ERROR"
+        },
+        {
+            "line": 162,
+            "column": 6,
+            "endLine": 162,
+            "endColumn": 10,
+            "problem": "StrictDiagnostic",
+            "suggest": "Argument of type 'null' is not assignable to parameter of type 'number'.",
+            "rule": "Argument of type 'null' is not assignable to parameter of type 'number'.",
+            "severity": "ERROR"
         },
         {
             "line": 162,
@@ -381,7 +451,18 @@
             "endColumn": 18,
             "problem": "StrictDiagnostic",
             "suggest": "Argument of type 'null' is not assignable to parameter of type 'string'.",
-            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'."
+            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'.",
+            "severity": "ERROR"
+        },
+        {
+            "line": 163,
+            "column": 4,
+            "endLine": 163,
+            "endColumn": 8,
+            "problem": "StrictDiagnostic",
+            "suggest": "Argument of type 'null' is not assignable to parameter of type 'number'.",
+            "rule": "Argument of type 'null' is not assignable to parameter of type 'number'.",
+            "severity": "ERROR"
         },
         {
             "line": 163,
@@ -390,7 +471,8 @@
             "endColumn": 20,
             "problem": "StrictDiagnostic",
             "suggest": "Argument of type 'null' is not assignable to parameter of type 'string'.",
-            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'."
+            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'.",
+            "severity": "ERROR"
         },
         {
             "line": 166,
@@ -399,7 +481,8 @@
             "endColumn": 9,
             "problem": "StrictDiagnostic",
             "suggest": "Argument of type 'null' is not assignable to parameter of type 'string'.",
-            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'."
+            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'.",
+            "severity": "ERROR"
         },
         {
             "line": 167,
@@ -408,7 +491,8 @@
             "endColumn": 8,
             "problem": "StrictDiagnostic",
             "suggest": "Argument of type 'null' is not assignable to parameter of type 'number'.",
-            "rule": "Argument of type 'null' is not assignable to parameter of type 'number'."
+            "rule": "Argument of type 'null' is not assignable to parameter of type 'number'.",
+            "severity": "ERROR"
         },
         {
             "line": 167,
@@ -417,7 +501,8 @@
             "endColumn": 16,
             "problem": "StrictDiagnostic",
             "suggest": "Argument of type 'null' is not assignable to parameter of type 'string'.",
-            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'."
+            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'.",
+            "severity": "ERROR"
         },
         {
             "line": 170,
@@ -426,7 +511,8 @@
             "endColumn": 11,
             "problem": "StrictDiagnostic",
             "suggest": "Argument of type 'null' is not assignable to parameter of type 'string'.",
-            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'."
+            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'.",
+            "severity": "ERROR"
         },
         {
             "line": 171,
@@ -435,7 +521,8 @@
             "endColumn": 10,
             "problem": "StrictDiagnostic",
             "suggest": "Argument of type 'null' is not assignable to parameter of type 'number'.",
-            "rule": "Argument of type 'null' is not assignable to parameter of type 'number'."
+            "rule": "Argument of type 'null' is not assignable to parameter of type 'number'.",
+            "severity": "ERROR"
         },
         {
             "line": 171,
@@ -444,7 +531,8 @@
             "endColumn": 18,
             "problem": "StrictDiagnostic",
             "suggest": "Argument of type 'null' is not assignable to parameter of type 'string'.",
-            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'."
+            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'.",
+            "severity": "ERROR"
         },
         {
             "line": 172,
@@ -453,7 +541,8 @@
             "endColumn": 8,
             "problem": "StrictDiagnostic",
             "suggest": "Argument of type 'null' is not assignable to parameter of type 'number'.",
-            "rule": "Argument of type 'null' is not assignable to parameter of type 'number'."
+            "rule": "Argument of type 'null' is not assignable to parameter of type 'number'.",
+            "severity": "ERROR"
         },
         {
             "line": 172,
@@ -462,7 +551,8 @@
             "endColumn": 24,
             "problem": "StrictDiagnostic",
             "suggest": "Argument of type 'null' is not assignable to parameter of type 'string'.",
-            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'."
+            "rule": "Argument of type 'null' is not assignable to parameter of type 'string'.",
+            "severity": "ERROR"
         }
     ]
 }
