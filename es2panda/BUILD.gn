@@ -396,19 +396,15 @@ ohos_static_library("es2panda_lib") {
 
   include_dirs = [
     "${target_out_dir}",
-    "//third_party/icu/icu4c/source/common",
-    "//third_party/icu/icu4c/source/i18n",
-    "//third_party/icu/icu4c/source",
   ]
 
   deps = [
     ":gen_isa_headers",
     ":gen_keywords_headers",
-    "$ark_third_party_root/icu/icu4c:static_icuuc",
     "../merge_abc:panda_assembly_proto_static",
   ]
 
-  external_deps = []
+  external_deps = [ "icu:static_icuuc", "protobuf:protoc_static_lib", ]
   if (!is_arkui_x) {
     external_deps += [
       "json:nlohmann_json_static",
@@ -445,6 +441,7 @@ ohos_static_library("es2panda_lib") {
   cflags = [
     "-Wno-c++20-designator",
     "-Wno-implicit-fallthrough",
+    "-Wunused-variable"
   ]
 
   part_name = "ets_frontend"
@@ -476,7 +473,7 @@ ohos_executable("es2panda") {
     "//arkcompiler/ets_frontend/merge_abc:panda_assembly_proto_static",
   ]
 
-  external_deps = [ "zlib:libz" ]
+  external_deps = [ "zlib:libz", "protobuf:protoc_static_lib" ]
 
   ldflags = []
   if (is_linux) {
