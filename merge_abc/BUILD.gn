@@ -12,8 +12,7 @@
 # limitations under the License.
 
 import("//arkcompiler/ets_frontend/ets_frontend_config.gni")
-import("//arkcompiler/runtime_core/ark_config.gni")
-
+import("//build/config/components/ets_frontend/ets_frontend_config.gni")
 THIRDPARTY_PROTOBUF_SUBSYS_NAME = "thirdparty"
 THIRDPARTY_PROTOBUF_PART_NAME = "protobuf"
 
@@ -46,9 +45,6 @@ config("panda_assembly_proto_public_config") {
     "$ark_root",
     "src",
     "$proto_out_dir",
-    "//third_party/protobuf/src",
-    "//third_party/protobuf/src/google",
-    "//third_party/protobuf/src/google/protobuf",
     "../es2panda",
     "../es2panda/util",
   ]
@@ -58,9 +54,6 @@ assembly_proto_configs = [
   sdk_libc_secshared_config,
   "$ark_root:ark_config",
   ":panda_assembly_proto_public_config",
-  "$ark_root/assembler:arkassembler_public_config",
-  "$ark_root/libpandabase:arkbase_public_config",
-  "$ark_root/libpandafile:arkfile_public_config",
 ]
 
 proto_file_defines = [
@@ -113,7 +106,7 @@ if (!ark_standalone_build) {
 }
 
 action("arkcompiler_generate_proto") {
-  deps = [ "$ark_third_party_root/protobuf:protoc($host_toolchain)" ]
+  external_deps = [ "protobuf:protoc($host_toolchain)" ]
   args = []
   sources = []
   outputs = proto_generated_header + proto_generated_source
@@ -142,13 +135,16 @@ config("proto_file_cpp_config") {
 ohos_source_set("assembly_proto_static") {
   cflags = [ "-Wno-error=zero-length-array" ]
 
-  deps = [
-    ":arkcompiler_generate_proto",
-    "$ark_third_party_root/protobuf:protobuf_lite_static",
-    "$ark_third_party_root/protobuf:protobuf_static",
-  ]
+  deps = [ ":arkcompiler_generate_proto" ]
 
-  external_deps = []
+  external_deps = [
+    "protobuf:protobuf_lite_static",
+    "protobuf:protobuf_static",
+    "protobuf:protoc_static_lib",
+    "runtime_core:libarkassembler_static",
+    "runtime_core:libarkbase_static",
+    "runtime_core:libarkfile_static",
+  ]
   if (!is_arkui_x) {
     external_deps += [
       "runtime_core:libarkassembler_frontend_static",
@@ -192,20 +188,22 @@ ohos_executable("merge_abc") {
     sdk_libc_secshared_config,
     "$ark_root:ark_config",
     ":panda_assembly_proto_public_config",
-    "$ark_root/assembler:arkassembler_public_config",
-    "$ark_root/libpandabase:arkbase_public_config",
-    "$ark_root/libpandafile:arkfile_public_config",
     ":proto_file_cpp_config",
   ]
 
   deps = [
     ":panda_assembly_proto_static",
-    "$ark_third_party_root/icu/icu4c:static_icuuc",
     "../es2panda:es2panda_lib",
   ]
-
+  external_deps = [
+    "icu:static_icuuc",
+    "protobuf:protoc_static_lib",
+    "runtime_core:libarkassembler_static",
+    "runtime_core:libarkbase_static",
+    "runtime_core:libarkfile_static",
+  ]
   if (!is_arkui_x) {
-    external_deps = [ "runtime_core:libarkziparchive_frontend_static" ]
+    external_deps += [ "runtime_core:libarkziparchive_frontend_static" ]
   } else {
     deps += [ "$ark_root/libziparchive:libarkziparchive_frontend_static" ]
   }
