@@ -1172,7 +1172,7 @@ export function printUnobfuscationReasons(configPath: string, defaultPath: strin
 }
 
 
-export function generateConsumerObConfigFile(obfuscationOptions: any, logger: any): void {
+export function generateConsumerObConfigFile(obfuscationOptions: ObOptions, logger: any): void {
   const projectConfig = { obfuscationOptions, compileHar: true };
   const obConfig: ObConfigResolver = new ObConfigResolver(projectConfig, logger);
   obConfig.resolveObfuscationConfigs();
