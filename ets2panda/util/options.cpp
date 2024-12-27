@@ -215,6 +215,7 @@ struct AllArgs {
     ark::PandArg<bool> opDumpDebugInfo {"dump-debug-info", false, "Dump debug info"};
     ark::PandArg<int> opOptLevel {"opt-level", 0, "Compiler optimization level (options: 0 | 1 | 2)", 0, MAX_OPT_LEVEL};
     ark::PandArg<bool> opEtsModule {"ets-module", false, "Compile the input as ets-module"};
+    ark::PandArg<bool> opExportAll {"export-all", false, "Export all top-level symbols"};
 
     // ETS-warnings
     ark::PandArg<bool> opEtsEnableAll {"ets-warnings-all", false, "Show performance-related ets-warnings"};
@@ -370,6 +371,7 @@ struct AllArgs {
         argparser.Add(&opThreadCount);
         argparser.Add(&opSizeStat);
         argparser.Add(&opListFiles);
+        argparser.Add(&opExportAll);
 
         argparser.Add(&inputExtension);
         argparser.Add(&outputFile);
@@ -630,6 +632,7 @@ bool Options::Parse(int argc, const char **argv)
     threadCount_ = allArgs.opThreadCount.GetValue();
     listFiles_ = allArgs.opListFiles.GetValue();
     listPhases_ = allArgs.opListPhases.GetValue();
+    exportAll_ = allArgs.opExportAll.GetValue();
 
     return true;
 }

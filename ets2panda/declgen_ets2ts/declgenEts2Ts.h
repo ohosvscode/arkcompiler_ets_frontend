@@ -24,12 +24,12 @@ namespace ark::es2panda::declgen_ets2ts {
 
 // Consume program after checker stage and generate out_path typescript file with declarations
 bool GenerateTsDeclarations(checker::ETSChecker *checker, const ark::es2panda::parser::Program *program,
-                            const std::string &outPath);
+                            const std::string &outPath, bool exportAll = false);
 
 class TSDeclGen {
 public:
-    TSDeclGen(checker::ETSChecker *checker, const ark::es2panda::parser::Program *program)
-        : checker_(checker), program_(program)
+    TSDeclGen(checker::ETSChecker *checker, const ark::es2panda::parser::Program *program, bool exportAll)
+        : checker_(checker), program_(program), exportAll_(exportAll)
     {
     }
 
@@ -41,6 +41,7 @@ public:
     void Generate();
 
     static constexpr std::string_view INDENT = "    ";
+    static constexpr std::string_view INIT_FUNC = "_$init$_";
 
 private:
     void ThrowError(std::string_view message, const lexer::SourcePosition &pos);
@@ -71,6 +72,7 @@ private:
     void GenExport(const ir::Identifier *symbol, const std::string &alias);
     void GenDefaultExport(const ir::Identifier *symbol);
     void ExportIfNeeded(const ir::Identifier *symbol);
+    bool PrecheckExport(const ir::Identifier *symbol);
 
     template <class T, class CB>
     void GenSeparated(const T &container, const CB &cb, const char *separator = ", ");
@@ -102,6 +104,7 @@ private:
     std::stringstream output_ {};
     checker::ETSChecker *checker_ {};
     const ark::es2panda::parser::Program *program_ {};
+    bool exportAll_ {false};
 };
 }  // namespace ark::es2panda::declgen_ets2ts
 
