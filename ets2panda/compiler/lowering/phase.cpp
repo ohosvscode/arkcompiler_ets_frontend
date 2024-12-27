@@ -21,6 +21,7 @@
 #include "compiler/lowering/checkerPhase.h"
 #include "compiler/lowering/ets/stringConstantsLowering.h"
 #include "compiler/lowering/ets/constantExpressionLowering.h"
+#include "compiler/lowering/ets/constIntToEnumLowering.h"
 #include "compiler/lowering/ets/constStringToCharLowering.h"
 #include "compiler/lowering/ets/defaultParameterLowering.h"
 #include "compiler/lowering/ets/expandBrackets.h"
@@ -65,6 +66,7 @@ static AmbientLowering g_ambientLowering;
 static BigIntLowering g_bigintLowering;
 static StringConstructorLowering g_stringConstructorLowering;
 static ConstantExpressionLowering g_constantExpressionLowering;
+static ConstIntToEnumLowering g_constIntToEnumLowering;
 static ConstStringToCharLowering g_constStringToCharLowering;
 static InterfacePropertyDeclarationsPhase g_interfacePropDeclPhase;
 static EnumLoweringPhase g_enumLoweringPhase;
@@ -140,6 +142,7 @@ std::vector<Phase *> GetETSPhaseList()
         &g_capturedVariables,
         &g_checkerPhase,        // please DO NOT change order of these two phases: checkerPhase and pluginsAfterCheck
         &g_pluginsAfterCheck,   // pluginsAfterCheck has to go right after checkerPhase, nothing should be between them
+        &g_constIntToEnumLowering,
         &g_enumPostCheckLoweringPhase,
         &g_spreadConstructionPhase,
         &g_bigintLowering,

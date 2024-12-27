@@ -100,12 +100,13 @@ checker::VerifiedType SwitchCaseStatement::Check(checker::ETSChecker *checker)
 
 // Auxilary function extracted from the 'Check' method for 'SwitchStatement' to reduce function's size.
 void SwitchCaseStatement::CheckAndTestCase(checker::ETSChecker *checker, checker::Type *comparedExprType,
-                                           checker::Type *unboxedDiscType, ir::Expression *node, bool &isDefaultCase)
+                                           checker::Type *unboxedDiscType, bool &isDefaultCase)
 {
     if (test_ != nullptr) {
         auto caseType = test_->Check(checker);
         bool validCaseType = true;
 
+        checker->CheckItemCasesConstant(this);
         if (caseType->HasTypeFlag(checker::TypeFlag::CHAR)) {
             validCaseType = comparedExprType->HasTypeFlag(checker::TypeFlag::ETS_INTEGRAL);
         } else if (caseType->IsETSIntEnumType() && comparedExprType->IsETSIntEnumType()) {
@@ -116,7 +117,7 @@ void SwitchCaseStatement::CheckAndTestCase(checker::ETSChecker *checker, checker
         } else {
             if (!checker::AssignmentContext(
                      // CC-OFFNXT(G.FMT.06-CPP) project code style
-                     checker->Relation(), node, caseType, unboxedDiscType, test_->Start(), {},
+                     checker->Relation(), test_, caseType, unboxedDiscType, test_->Start(), {},
                      (comparedExprType->IsETSObjectType() ? checker::TypeRelationFlag::NO_WIDENING
                                                           : checker::TypeRelationFlag::NO_UNBOXING) |
                          // CC-OFFNXT(G.FMT.02) project code style

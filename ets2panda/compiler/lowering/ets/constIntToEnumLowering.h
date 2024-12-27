@@ -1,4 +1,4 @@
-/*
+/**
  * Copyright (c) 2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -12,35 +12,24 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
- 
-/*
- * Can not moved into ast/compile while #19557 isn't resolved
- */
- 
-enum Color {
-    Red = 0,
-    Green = 1,
-    Blue = 2
-}
+#ifndef ES2PANDA_COMPILER_LOWERING_CONST_INT_TO_ENUM_LOWERING_H
+#define ES2PANDA_COMPILER_LOWERING_CONST_INT_TO_ENUM_LOWERING_H
 
-enum Shape {
-    Circle = "CIRCLE",
-    Square = "SQUARE",
-    Triangle = "TRIANGLE"
-}
+#include "compiler/lowering/phase.h"
 
-class A {
-    public sub: Color;
-    public shape: Shape;
+namespace ark::es2panda::compiler {
 
-    constructor(sub: Color, shape: Shape) {
-        this.sub = sub;
-        this.shape = shape;
-    }
+class ConstIntToEnumLowering : public Phase {
+public:
+    std::string_view Name() const override;
+    bool Perform(public_lib::Context *ctx, parser::Program *program) override;
 
-    foo() {
-        let a = this.sub.valueOf();
-        let b = this.shape.valueOf();
-    }
-}
+private:
+    ir::AstNode *TryConvertToEnum(ir::AstNode *ast);
 
+    public_lib::Context *context_ {nullptr};
+};
+
+}  // namespace ark::es2panda::compiler
+
+#endif  // ES2PANDA_COMPILER_LOWERING_CONST_INT_TO_ENUM_LOWERING_H

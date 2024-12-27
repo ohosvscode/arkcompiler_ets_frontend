@@ -12,34 +12,14 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
- 
-/*
- * Can not moved into ast/parser while #19557 isn't resolved
- */ 
 
-enum A {
-    B, C, D
+enum Color {
+    RED=100,
+    BLUE=200
 }
-
-
-enum E {
-    F, G, H
-}
-class Fgr {
-    readonly static BR = A.B
-}
-
-class Sqr {
-    readonly static BR = A.C
-}
-
 function main() {
-    let a = A.B
-    switch (a) {
-        case Fgr.BR:
-         break;
-        case Sqr.BR:
-        break;
-        default: break;
-    }
+    let num = 100;
+    let a : Color = num;
 }
+
+/* @@? 22:21 Error TypeError: Cannot convert non constant int to Enum */

@@ -23,4 +23,5 @@ function main(): void {
   let ordinalFail: int = /* @@ label */Color as int;
 }
 
-/* @@@ label Error TypeError: Enum name "Color" used in the wrong context  */
+/* @@? 22:13 Error TypeError: Cannot cast type 'int' to 'Color' */
+/* @@? 23:40 Error TypeError: Enum name "Color" used in the wrong context */

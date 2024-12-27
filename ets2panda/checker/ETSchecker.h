@@ -582,6 +582,8 @@ public:
     void ValidatePropertyAccess(varbinder::Variable *var, ETSObjectType *obj, const lexer::SourcePosition &pos);
     varbinder::VariableFlags GetAccessFlagFromNode(const ir::AstNode *node);
     Type *CheckSwitchDiscriminant(ir::Expression *discriminant);
+    void CheckItemCasesConstant(ir::SwitchCaseStatement *switchCase);
+    void CheckItemCasesDuplicate(ArenaVector<ir::SwitchCaseStatement *> const &cases);
     Type *MaybeUnboxInRelation(Type *objectType);
     Type *MaybeUnboxConditionalInRelation(Type *objectType);
     Type *MaybeBoxInRelation(Type *objectType);
@@ -594,7 +596,6 @@ public:
     Type *MaybeUnboxType(Type *type) const;
     Type const *MaybeBoxType(Type const *type) const;
     Type const *MaybeUnboxType(Type const *type) const;
-    void CheckForSameSwitchCases(ArenaVector<ir::SwitchCaseStatement *> const &cases);
     std::string GetStringFromIdentifierValue(checker::Type *caseType) const;
     bool CompareIdentifiersValuesAreDifferent(ir::Expression *compareValue, const std::string &caseValue);
     void CheckIdentifierSwitchCase(ir::Expression *currentCase, ir::Expression *compareCase,
@@ -840,8 +841,6 @@ private:
     void IterateInVariableContext([[maybe_unused]] varbinder::Variable *const var);
     bool CheckInit(ir::Identifier *ident, ir::TypeNode *typeAnnotation, ir::Expression *init,
                    checker::Type *annotationType, varbinder::Variable *const bindingVar);
-    void CheckItemCasesConstant(ArenaVector<ir::SwitchCaseStatement *> const &cases);
-    void CheckItemCasesDuplicate(ArenaVector<ir::SwitchCaseStatement *> const &cases);
 
     template <typename EnumType>
     EnumType *CreateEnumTypeFromEnumDeclaration(ir::TSEnumDeclaration const *const enumDecl);

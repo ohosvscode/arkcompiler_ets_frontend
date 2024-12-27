@@ -77,13 +77,6 @@ function main(): void {
   assert(red2 == Color.Red);
   assert(red2 == red1);
 
-  let ord: int = 2;
-  blue = ord as Color;
-  assert(blue as int == 2)
-  assert(blue.valueOf() == "green")
-  assert(blue.getName() == "Blue")
-  assert(blue.toString() == "green")
-
   try {
     let yellow: Color = Color.getValueOf("Yellow");
     assert false;
@@ -91,23 +84,4 @@ function main(): void {
     assert (e as Object).toString().startsWith("No enum constant Color.Yellow");
   } catch (e) {}
 
-  ord = 0;
-  let green: Color = ord as Color;
-  //cons.print("Green = " + green as int + ", Color.Green = " + Color.Green as int + "\n")
-  assert green == Color.Green;
-
-  try {
-    let x = 5 as Color;
-    assert false;
-  } catch (e: Exception) {
-    assert (e as Object).toString().startsWith("No enum constant in Color with ordinal value 5");
-  }
-
-  assert 2 as Color as int == 2;
-  assert Color.Blue as int as Color == Color.Blue;
-  assert (Color.Green as int + 1) as Color == (Color.Blue as int - 1) as Color;
-  try {
-    assert (Color.Green as int + 1) as Color == Color.getValueOf("Red");
-  } catch (e) {
-  }
 }

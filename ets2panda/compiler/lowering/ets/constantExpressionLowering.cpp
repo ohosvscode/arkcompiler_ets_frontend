@@ -686,15 +686,14 @@ ir::AstNode *ConstantExpressionLowering::FoldConstant(ir::AstNode *constantNode)
 
 bool ConstantExpressionLowering::Perform(public_lib::Context *ctx, parser::Program *program)
 {
-    if (context_ == nullptr) {
-        context_ = ctx;
-    }
     for (auto &[_, ext_programs] : program->ExternalSources()) {
         (void)_;
         for (auto *extProg : ext_programs) {
             Perform(ctx, extProg);
         }
     }
+
+    context_ = ctx;
     program_ = program;
     program->Ast()->TransformChildrenRecursively(
         // CC-OFFNXT(G.FMT.14-CPP) project code style
