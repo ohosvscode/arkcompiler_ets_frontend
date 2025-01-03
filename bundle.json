@@ -27,8 +27,7 @@
             ],
             "third_party": [
                 "json",
-                "icu",
-                "protobuf"
+                "icu"
             ]
         },
         "build": {
