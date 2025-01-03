@@ -124,14 +124,14 @@ static bool GenerateProgramsByWorkers(const std::map<std::string, panda::es2pand
     auto queue = new panda::es2panda::aot::EmitFileQueue(options, statp, programsInfo, &allocator);
 
     bool emitResult = true;
-    // try {
+    try {
         queue->Schedule();
         queue->Consume();
         queue->Wait();
-    // } catch (const class Error &e) {
-    //     emitResult = false;
-    //     std::cerr << e.Message() << std::endl;
-    // }
+    } catch (const class Error &e) {
+        emitResult = false;
+        std::cerr << e.Message() << std::endl;
+    }
 
     delete queue;
     queue = nullptr;

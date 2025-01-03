@@ -16,7 +16,7 @@
 #include "localClassLowering.h"
 #include "checker/ETSchecker.h"
 #include "varbinder/ETSBinder.h"
-#include "compiler/lowering/util.h"
+#include "../util.h"
 
 namespace ark::es2panda::compiler {
 

@@ -24,6 +24,9 @@ config("libes2panda_public_config") {
     "$target_gen_dir",
     "$target_gen_dir/include",
     "$target_gen_dir/generated",
+    "//third_party/icu/icu4c/source/common",
+    "//third_party/icu/icu4c/source/i18n",
+    "//third_party/icu/icu4c/source",
     "$ark_es2panda_root",
   ]
 }
@@ -1057,6 +1060,8 @@ libes2panda_configs = [
   "$ark_root:ark_config",
   ":libes2panda_public_config",
   ":libes2panda_config",
+  "$ark_root/libpandabase:arkbase_public_config",
+  "$ark_root/libpandafile:arkfile_public_config",
 ]
 
 libes2panda_public_configs = [
@@ -1064,6 +1069,10 @@ libes2panda_public_configs = [
   "$ark_root:ark_config",
   ":libes2panda_public_config",
   ":libes2panda_config",
+  "$ark_root/libpandabase:arkbase_public_config",
+  "$ark_root/libpandafile:arkfile_public_config",
+  "$ark_root/bytecode_optimizer:bytecodeopt_public_config",
+  "$ark_root/compiler:arkcompiler_public_config",
   "$ark_root/runtime:arkruntime_public_config",
 ]
 
@@ -1089,6 +1098,8 @@ ohos_source_set("libes2panda_frontend_static") {
     ":gen_es2panda_lexer_keywords_h",
     ":isa_gen_es2panda_formats_h",
     ":isa_gen_es2panda_isa_h",
+    "$ark_third_party_root/icu/icu4c:static_icui18n",
+    "$ark_third_party_root/icu/icu4c:static_icuuc",
   ]
   external_deps = [
     "runtime_core:libarktsassembler_package",
@@ -1096,8 +1107,6 @@ ohos_source_set("libes2panda_frontend_static") {
     "runtime_core:libarktscompiler_package",
     "runtime_core:libarktsfile_package",
     sdk_libc_secshared_dep,
-    "icu:static_icui18n",
-    "icu:static_icuuc"
   ]
   part_name = "ets_frontend"
   subsystem_name = "arkcompiler"
@@ -1124,10 +1133,6 @@ ohos_source_set("libes2panda_public_frontend_static") {
   external_deps = [
     "runtime_core:libarktsbytecodeopt_package",
     sdk_libc_secshared_dep,
-    "runtime_core:libarktsassembler_package",
-    "runtime_core:libarkcompiler_frontend_static",
-    "runtime_core:libarktsbase_package",
-    "runtime_core:libarktsfile_package",
   ]
   part_name = "ets_frontend"
   subsystem_name = "arkcompiler"
