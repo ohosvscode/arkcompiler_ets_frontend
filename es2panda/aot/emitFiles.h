@@ -46,8 +46,8 @@ private:
 class EmitMergedAbcJob : public util::WorkerJob {
 public:
     explicit EmitMergedAbcJob(const std::string &outputFileName, const std::string &transformLib,
-                              const std::map<std::string, panda::es2panda::util::ProgramCache*> &progsInfo,
-                              uint8_t targetApi, std::string targetSubApi)
+        const std::map<std::string, std::shared_ptr<panda::es2panda::util::ProgramCache>> &progsInfo,
+        uint8_t targetApi, std::string targetSubApi)
         : outputFileName_(outputFileName), transformLib_(transformLib),
         progsInfo_(progsInfo), targetApiVersion_(targetApi), targetApiSubVersion_(targetSubApi) {};
     NO_COPY_SEMANTIC(EmitMergedAbcJob);
@@ -58,14 +58,15 @@ public:
 private:
     std::string outputFileName_;
     std::string transformLib_;
-    const std::map<std::string, panda::es2panda::util::ProgramCache*> &progsInfo_;
+    const std::map<std::string, std::shared_ptr<panda::es2panda::util::ProgramCache>> &progsInfo_;
     uint8_t targetApiVersion_ = 0;
     std::string targetApiSubVersion_ { util::Helpers::DEFAULT_SUB_API_VERSION };
 };
 
 class EmitCacheJob : public util::WorkerJob {
 public:
-    explicit EmitCacheJob(const std::string &outputProtoName, panda::es2panda::util::ProgramCache *progCache)
+    explicit EmitCacheJob(const std::string &outputProtoName,
+        const std::shared_ptr<panda::es2panda::util::ProgramCache> &progCache)
         : outputProtoName_(outputProtoName), progCache_(progCache) {};
     NO_COPY_SEMANTIC(EmitCacheJob);
     NO_MOVE_SEMANTIC(EmitCacheJob);
@@ -74,13 +75,13 @@ public:
     void Run() override;
 private:
     std::string outputProtoName_;
-    panda::es2panda::util::ProgramCache *progCache_;
+    const std::shared_ptr<panda::es2panda::util::ProgramCache> &progCache_;
 };
 
 class EmitAbcCacheJob : public util::WorkerJob {
 public:
     explicit EmitAbcCacheJob(const std::string &outputProtoName,
-                             panda::es2panda::util::AbcProgramsCache *abcProgsCache)
+                             std::shared_ptr<panda::es2panda::util::AbcProgramsCache> abcProgsCache)
         : outputProtoName_(outputProtoName), abcProgsCache_(abcProgsCache) {};
     NO_COPY_SEMANTIC(EmitAbcCacheJob);
     NO_MOVE_SEMANTIC(EmitAbcCacheJob);
@@ -89,17 +90,16 @@ public:
     void Run() override;
 private:
     std::string outputProtoName_;
-    panda::es2panda::util::AbcProgramsCache *abcProgsCache_;
+    std::shared_ptr<panda::es2panda::util::AbcProgramsCache> abcProgsCache_;
 };
 
 class EmitFileQueue : public util::WorkerQueue {
 public:
     explicit EmitFileQueue(const std::unique_ptr<panda::es2panda::aot::Options> &options,
                            std::map<std::string, size_t> *statp,
-                           const std::map<std::string, panda::es2panda::util::ProgramCache*> &progsInfo,
-                           panda::ArenaAllocator *allocator)
+                           const std::map<std::string, std::shared_ptr<panda::es2panda::util::ProgramCache>> &progsInfo)
         : WorkerQueue(options->CompilerOptions().fileThreadCount), options_(options), statp_(statp),
-        progsInfo_(progsInfo), allocator_(allocator) {
+        progsInfo_(progsInfo) {
             mergeAbc_ = options_->CompilerOptions().mergeAbc;
         }
 
@@ -110,14 +110,13 @@ public:
     void Schedule() override;
 
 private:
-    void FillAbcProgramsMap(std::unordered_map<std::string, util::AbcProgramsCache *> &abcprogsCacheMap,
-                            std::string progKey, panda::es2panda::util::ProgramCache *progCache);
+    void FillAbcProgramsMap(std::unordered_map<std::string, std::shared_ptr<util::AbcProgramsCache>> &abcprogsCacheMap,
+                            std::string progKey, std::shared_ptr<panda::es2panda::util::ProgramCache> progCache);
     void ScheduleEmitCacheJobs(EmitMergedAbcJob *emitMergedAbcJob);
     const std::unique_ptr<panda::es2panda::aot::Options> &options_;
     std::map<std::string, size_t> *statp_;
-    const std::map<std::string, panda::es2panda::util::ProgramCache*> &progsInfo_;
+    const std::map<std::string, std::shared_ptr<panda::es2panda::util::ProgramCache>> &progsInfo_;
     bool mergeAbc_ { false };
-    panda::ArenaAllocator *allocator_;
 };
 }  // namespace panda::es2panda::aot
 

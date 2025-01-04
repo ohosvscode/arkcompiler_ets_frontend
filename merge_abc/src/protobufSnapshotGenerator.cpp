@@ -45,8 +45,8 @@ void ProtobufSnapshotGenerator::GenerateProgram(const std::string &inputName, pa
     Program::Deserialize(proto_program, prog, allocator);
 }
 
-panda::es2panda::util::ProgramCache *ProtobufSnapshotGenerator::GetCacheContext(const std::string &cacheFilePath,
-    panda::ArenaAllocator *allocator)
+std::shared_ptr<panda::es2panda::util::ProgramCache> ProtobufSnapshotGenerator::GetCacheContext(
+    const std::string &cacheFilePath, panda::ArenaAllocator *allocator)
 {
     std::fstream input = panda::es2panda::util::Helpers::FileStream<std::fstream>(
         panda::os::file::File::GetExtendedFilePath(cacheFilePath),
@@ -61,16 +61,18 @@ panda::es2panda::util::ProgramCache *ProtobufSnapshotGenerator::GetCacheContext(
         return nullptr;
     }
 
-    auto *program = allocator->New<panda::pandasm::Program>();
+    auto *program = new panda::pandasm::Program();
     CHECK_NOT_NULL(program);
     Program::Deserialize(protoCache.program(), *program, allocator);
     uint32_t hashCode = protoCache.hashcode();
-    auto *programCache = allocator->New<panda::es2panda::util::ProgramCache>(hashCode, std::move(*program));
+    auto programCache = std::make_shared<panda::es2panda::util::ProgramCache>(hashCode, std::move(*program));
+    delete program;
+    program = nullptr;
 
     return programCache;
 }
 
-void ProtobufSnapshotGenerator::UpdateCacheFile(const panda::es2panda::util::ProgramCache *programCache,
+void ProtobufSnapshotGenerator::UpdateCacheFile(const std::shared_ptr<panda::es2panda::util::ProgramCache> programCache,
     const std::string &cacheFilePath)
 {
     protoPanda::ProgramCache protoCache;
@@ -80,7 +82,7 @@ void ProtobufSnapshotGenerator::UpdateCacheFile(const panda::es2panda::util::Pro
     ProtobufSnapshotGenerator::SerializeToProtoPath<protoPanda::ProgramCache>(protoCache, cacheFilePath);
 }
 
-panda::es2panda::util::AbcProgramsCache *ProtobufSnapshotGenerator::GetAbcInputCacheContext(
+std::shared_ptr<panda::es2panda::util::AbcProgramsCache> ProtobufSnapshotGenerator::GetAbcInputCacheContext(
     const std::string &cacheFilePath, panda::ArenaAllocator *allocator)
 {
     std::fstream input = panda::es2panda::util::Helpers::FileStream<std::fstream>(
@@ -96,27 +98,26 @@ panda::es2panda::util::AbcProgramsCache *ProtobufSnapshotGenerator::GetAbcInputC
         return nullptr;
     }
 
-    std::map<std::string, panda::es2panda::util::ProgramCache *> abcProgsInfo {};
+    std::map<std::string, std::shared_ptr<panda::es2panda::util::ProgramCache>> abcProgsInfo {};
     for (const auto &item : abcProtoCache.abcprotoprogramsmap()) {
         auto *program = new panda::pandasm::Program();
         auto &protoName = item.name();
         auto &protoProgram = item.program();
         Program::Deserialize(protoProgram, *program, allocator);
-        auto *programCache = allocator->New<panda::es2panda::util::ProgramCache>(std::move(*program));
-        CHECK_NOT_NULL(programCache);
+        auto programCache = std::make_shared<panda::es2panda::util::ProgramCache>(std::move(*program));
         abcProgsInfo.emplace(protoName, programCache);
         delete program;
         program = nullptr;
     }
 
     uint32_t hashCode = abcProtoCache.hashcode();
-    auto *abcProgarmsCache = allocator->New<panda::es2panda::util::AbcProgramsCache>(hashCode, abcProgsInfo);
-    CHECK_NOT_NULL(abcProgarmsCache);
+    auto abcProgarmsCache = std::make_shared<panda::es2panda::util::AbcProgramsCache>(hashCode, abcProgsInfo);
 
     return abcProgarmsCache;
 }
 
-void ProtobufSnapshotGenerator::UpdateAbcCacheFile(const panda::es2panda::util::AbcProgramsCache *abcProgramsCache,
+void ProtobufSnapshotGenerator::UpdateAbcCacheFile(
+    std::shared_ptr<panda::es2panda::util::AbcProgramsCache> abcProgramsCache,
     const std::string &cacheFilePath)
 {
     protoPanda::AbcProtoProgramsCache abcProtoCache;

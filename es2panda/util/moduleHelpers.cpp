@@ -21,7 +21,8 @@
 
 namespace panda::es2panda::util {
 void ModuleHelpers::CompileNpmModuleEntryList(const std::string &entriesInfo,
-    panda::es2panda::CompilerOptions &options, std::map<std::string, panda::es2panda::util::ProgramCache*> &progsInfo,
+    panda::es2panda::CompilerOptions &options,
+    std::map<std::string, std::shared_ptr<panda::es2panda::util::ProgramCache>> &progsInfo,
     panda::ArenaAllocator *allocator)
 {
     std::stringstream ss;
@@ -37,7 +38,7 @@ void ModuleHelpers::CompileNpmModuleEntryList(const std::string &entriesInfo,
         auto cacheProgramInfo = panda::proto::ProtobufSnapshotGenerator::GetCacheContext(cacheFileIter->second,
             allocator);
         if (cacheProgramInfo != nullptr && cacheProgramInfo->hashCode == hash) {
-            auto *cache = allocator->New<util::ProgramCache>(hash, std::move(cacheProgramInfo->program));
+            auto cache = std::make_shared<util::ProgramCache>(hash, std::move(cacheProgramInfo->program));
             progsInfo.insert({entriesInfo, cache});
             return;
         }
@@ -65,7 +66,7 @@ void ModuleHelpers::CompileNpmModuleEntryList(const std::string &entriesInfo,
         entryRecord = nullptr;
     }
 
-    auto *cache = allocator->New<util::ProgramCache>(hash, std::move(*prog), true);
+    auto cache = std::make_shared<util::ProgramCache>(hash, std::move(*prog), true);
     progsInfo.insert({entriesInfo, cache});
 }
 }  // namespace panda::es2panda::util
