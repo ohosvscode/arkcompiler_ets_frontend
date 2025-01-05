@@ -22,7 +22,12 @@
 namespace ark::es2panda::lsp {
 
 ir::AstNode *GetTouchingToken(es2panda_Context *context, size_t pos, bool flagFindFirstMatch);
-
+bool isIncludedToken(const ir::AstNode *node);
+ir::AstNode *getTokenForQuickInfo(es2panda_Context *context, size_t position);
+bool isObjectLiteralElement(ir::AstNode *node);
+ir::AstNode *getContainingObjectLiteralNode(ir::AstNode *node);
+ir::AstNode *getContextualTypeNode(ir::AstNode *node);
+ir::AstNode *getPropertyNodeFromContextualType(ir::AstNode *node, ir::AstNode *contextualTypeNode);
 }  // namespace ark::es2panda::lsp
 
 #endif
