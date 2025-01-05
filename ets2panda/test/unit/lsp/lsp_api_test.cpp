@@ -83,3 +83,45 @@ TEST_F(LSPAPITests, GetDefinitionAtPosition)
     ASSERT_EQ(result, nullptr);
     impl_->DestroyContext(ctx);
 }
+
+TEST_F(LSPAPITests, getPropertySymbolFromContextualType)
+{
+    es2panda_Context *ctx = CreateContextAndProceedToState(
+        impl_, cfg_, "interface objI { key : string; }\nlet obj : objI = { key:\"valueaaaaaaaaa,\" }",
+        "contextual-type-test.sts", ES2PANDA_STATE_CHECKED);
+    ASSERT_EQ(impl_->ContextState(ctx), ES2PANDA_STATE_CHECKED);
+    size_t const offset = 54;
+    auto node = ark::es2panda::lsp::getTokenForQuickInfo(ctx, offset);
+    ASSERT_NE(node, nullptr);
+    auto containingObjectNode = ark::es2panda::lsp::getContainingObjectLiteralNode(node);
+    ASSERT_NE(containingObjectNode, nullptr);
+    auto contextualTypeNode = ark::es2panda::lsp::getContextualTypeNode(containingObjectNode->Parent());
+    ASSERT_NE(contextualTypeNode, nullptr);
+    ASSERT_EQ(contextualTypeNode->Type(), ark::es2panda::ir::AstNodeType::TS_INTERFACE_DECLARATION);
+    auto propertyNode = ark::es2panda::lsp::getPropertyNodeFromContextualType(containingObjectNode, contextualTypeNode);
+    ASSERT_NE(propertyNode, nullptr);
+    auto propertyDef = propertyNode->AsMethodDefinition();
+    ASSERT_EQ(propertyDef->Key()->AsIdentifier()->Name(), "key");
+
+    impl_->DestroyContext(ctx);
+}
+
+TEST_F(LSPAPITests, getPropertySymbolFromContextualType2)
+{
+    es2panda_Context *ctx =
+        CreateContextAndProceedToState(impl_, cfg_, "const record : Record<string,number> = { \"hello\":1234 }",
+                                       "contextual-type-test.sts", ES2PANDA_STATE_CHECKED);
+    ASSERT_EQ(impl_->ContextState(ctx), ES2PANDA_STATE_CHECKED);
+    size_t const offset = 44;
+    auto node = ark::es2panda::lsp::getTokenForQuickInfo(ctx, offset);
+    ASSERT_NE(node, nullptr);
+    auto containingObjectNode = ark::es2panda::lsp::getContainingObjectLiteralNode(node);
+    ASSERT_NE(containingObjectNode, nullptr);
+    auto contextualTypeNode = ark::es2panda::lsp::getContextualTypeNode(containingObjectNode->Parent());
+    ASSERT_NE(contextualTypeNode, nullptr);
+    ASSERT_EQ(contextualTypeNode->Type(), ark::es2panda::ir::AstNodeType::CLASS_DEFINITION);
+    auto propertyNode = ark::es2panda::lsp::getPropertyNodeFromContextualType(containingObjectNode, contextualTypeNode);
+    ASSERT_EQ(propertyNode->Type(), ark::es2panda::ir::AstNodeType::PROPERTY);
+
+    impl_->DestroyContext(ctx);
+}
