@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -15,6 +15,7 @@
 
 #include "ETSAnalyzer.h"
 #include "types/signature.h"
+#include "types/typeRelation.h"
 #include "util/helpers.h"
 #include "checker/ETSchecker.h"
 #include "checker/ets/castingContext.h"
@@ -952,7 +953,7 @@ checker::Type *ETSAnalyzer::Check(ir::AssignmentExpression *const expr) const
     if (checker->HasStatus(CheckerStatus::IN_SETTER) && expr->Left()->IsMemberExpression()) {
         checker->WarnForEndlessLoopInGetterSetter(expr->Left()->AsMemberExpression());
     }
-    auto const leftType = expr->Left()->Check(checker);
+    Type *leftType = expr->Left()->Check(checker);
 
     if (IsInvalidArrayMemberAssignment(expr, checker)) {
         expr->SetTsType(checker->GlobalTypeError());
@@ -967,6 +968,12 @@ checker::Type *ETSAnalyzer::Check(ir::AssignmentExpression *const expr) const
         checker->LogTypeError("Invalid left-hand side of assignment expression", expr->Left()->Start());
         expr->SetTsType(checker->GlobalTypeError());
         return expr->TsType();
+    }
+
+    if (expr->Left()->Variable() != nullptr) {
+        auto result =
+            checker->FixOptionalVariableType(expr->Left()->Variable(), expr->Left()->Modifiers(), expr->Right());
+        leftType = result == nullptr ? leftType : result;
     }
 
     if (expr->target_ != nullptr && !expr->IsIgnoreConstAssign()) {
