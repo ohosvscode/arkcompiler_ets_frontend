@@ -13,7 +13,7 @@
 
 import("//arkcompiler/ets_frontend/es2panda/es2abc_config.gni")
 import("//arkcompiler/ets_frontend/ets_frontend_config.gni")
-import("//arkcompiler/runtime_core/ark_config.gni")
+import("//arkcompiler/ets_frontend/ets_frontend_core_config.gni")
 
 es2panda_src = [
   "es2panda.cpp",
@@ -293,12 +293,7 @@ config("es2abc_config_src") {
 config("es2abc_config_common") {
   configs = [
     "$ark_root:ark_config",
-    "$sdk_libc_secshared_config",
     "$ark_root/libpandafile:arkfile_public_config",
-    "$ark_root/libpandabase:arkbase_public_config",
-    "$ark_root/assembler:arkassembler_public_config",
-    "$ark_root/abc2program:abc2program_public_config",
-    "$ark_third_party_root/json:nlohmann_json_config",
     ":es2abc_config_src",
   ]
 
@@ -396,19 +391,23 @@ ohos_static_library("es2panda_lib") {
 
   include_dirs = [
     "${target_out_dir}",
-    "//third_party/icu/icu4c/source/common",
-    "//third_party/icu/icu4c/source/i18n",
-    "//third_party/icu/icu4c/source",
   ]
 
   deps = [
     ":gen_isa_headers",
     ":gen_keywords_headers",
-    "$ark_third_party_root/icu/icu4c:static_icuuc",
     "../merge_abc:panda_assembly_proto_static",
   ]
 
-  external_deps = []
+  external_deps = [ 
+    "icu:static_icuuc",
+    "protobuf:protoc_static_lib",
+    "hilog:libhilog",
+    "runtime_core:libarkassembler_static",
+    "runtime_core:libarkfile_static",
+    "runtime_core:libarkbase_static",
+    "bounds_checking_function:libsec_static"
+  ]
   if (!is_arkui_x) {
     external_deps += [
       "json:nlohmann_json_static",
@@ -427,12 +426,12 @@ ohos_static_library("es2panda_lib") {
     }
   } else {
     deps += [
-      "$ark_root/abc2program:abc2program_frontend_static",
-      "$ark_root/assembler:libarkassembler_frontend_static",
-      "$ark_root/libpandabase:libarkbase_frontend_static",
-      "$ark_root/libpandafile:libarkfile_frontend_static",
-      "$ark_root/libziparchive:libarkziparchive_frontend_static",
-      "$ark_third_party_root/json:nlohmann_json_static",
+      "runtime_core:abc2program_frontend_static",
+      "runtime_core:libarkassembler_frontend_static",
+      "runtime_core:libarkbase_frontend_static",
+      "runtime_core:libarkfile_frontend_static",
+      "runtime_core:libarkziparchive_frontend_static",
+      "json:nlohmann_json_static",
     ]
     if (enable_bytecode_optimizer) {
       deps += [
@@ -481,7 +480,18 @@ ohos_executable("es2panda") {
     "//arkcompiler/ets_frontend/merge_abc:panda_assembly_proto_static",
   ]
 
-  external_deps = [ "zlib:libz" ]
+  external_deps = [
+    "zlib:libz",
+    "icu:static_icuuc",
+    "protobuf:protoc_static_lib",
+    "hilog:libhilog",
+    "json:nlohmann_json_static",
+    "runtime_core:libarkassembler_static",
+    "runtime_core:abc2program_frontend_static",
+    "runtime_core:libarkfile_static",
+    "runtime_core:libarkbase_static",
+    "bounds_checking_function:libsec_static"
+    ]
   if (ark_standalone_build) {
     external_deps += [
       "protobuf:protobuf_lite_static",
