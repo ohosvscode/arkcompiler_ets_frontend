@@ -69,10 +69,14 @@ attatchment_files :
     - "../../performance_test/mail_data/performance_logs.zip"
 image_files:
     "../../performance_test/mail_data/debug_full_time.jpg": performance00
-    "../../performance_test/mail_data/debug_incremental_time.jpg": performance01
-    "../../performance_test/mail_data/debug_size.jpg": performance02
-    "../../performance_test/mail_data/release_full_time.jpg": performance10
+    "../../performance_test/mail_data/debug_incremental_time.jpg": performance10
+    "../../performance_test/mail_data/debug_preview_model_build_time.jpg": performance21
+    "../../performance_test/mail_data/debug_size.jpg": performance30
+    "../../performance_test/mail_data/debug_peak_memory_usage.jpg": performance40
+    "../../performance_test/mail_data/debug_idle_memory_usage.jpg": performance50
+    "../../performance_test/mail_data/release_full_time.jpg": performance01
     "../../performance_test/mail_data/release_incremental_time.jpg": performance11
-    "../../performance_test/mail_data/release_size.jpg": performance12
-    "../../performance_test/mail_data/debug_preview_model_build_time.jpg": performance31
-    "../../performance_test/mail_data/release_preview_model_build_time.jpg": performance41
+    "../../performance_test/mail_data/release_preview_model_build_time.jpg": performance21
+    "../../performance_test/mail_data/release_size.jpg": performance31
+    "../../performance_test/mail_data/release_peak_memory_usage.jpg": performance41
+    "../../performance_test/mail_data/release_idle_memory_usage.jpg": performance51

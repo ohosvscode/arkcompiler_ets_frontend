@@ -141,11 +141,12 @@ def get_html_prefix():
     return '<html><body><table width="100%" border=1 cellspacing=0 cellpadding=0 align="center">' + \
            '<tr><th bgcolor="SlateBlue"><font size="5">Daily Performance Test</font></th></tr></table>' + \
            '<font size="5" color=red>{}' + \
-           '<img src="cid:performance10"><img src="cid:performance11">' + \
            '<img src="cid:performance00"><img src="cid:performance01">' + \
-           '<img src="cid:performance02"><img src="cid:performance12">' + \
+           '<img src="cid:performance10"><img src="cid:performance11">' + \
+           '<img src="cid:performance20"><img src="cid:performance21">' + \
            '<img src="cid:performance30"><img src="cid:performance31">' + \
-           '<img src="cid:performance40"><img src="cid:performance41">'
+           '<img src="cid:performance40"><img src="cid:performance41">' + \
+           '<img src="cid:performance50"><img src="cid:performance51">'
 
 def get_html_suffix():
     return '</body></html>'
@@ -161,7 +162,8 @@ class LogType():
     INCREMENTAL = 1
     PREVIEW = 2
     SIZE = 3
-    OBFUSCATION = 4
+    PEAK_MEMORY = 4
+    IDLE_MEMORY = 5
 
 
 class MailPicConfig():
@@ -186,13 +188,17 @@ class MailPicConfig():
             LogType.FULL: os.path.join(mail_data_path, 'debug_full_time.csv'),
             LogType.INCREMENTAL: os.path.join(mail_data_path, 'debug_incremental_time.csv'),
             LogType.PREVIEW: os.path.join(mail_data_path, 'debug_preview_model_build_time.csv'),
-            LogType.SIZE: os.path.join(mail_data_path, 'debug_size.csv')
+            LogType.SIZE: os.path.join(mail_data_path, 'debug_size.csv'),
+            LogType.PEAK_MEMORY: os.path.join(mail_data_path, 'debug_peak_memory_usage.csv'),
+            LogType.IDLE_MEMORY: os.path.join(mail_data_path, 'debug_idle_memory_usage.csv')
         },
         BuildMode.RELEASE: {
             LogType.FULL: os.path.join(mail_data_path, 'release_full_time.csv'),
             LogType.INCREMENTAL: os.path.join(mail_data_path, 'release_incremental_time.csv'),
             LogType.PREVIEW: os.path.join(mail_data_path, 'release_preview_model_build_time.csv'),
-            LogType.SIZE: os.path.join(mail_data_path, 'release_size.csv')
+            LogType.SIZE: os.path.join(mail_data_path, 'release_size.csv'),
+            LogType.PEAK_MEMORY: os.path.join(mail_data_path, 'release_peak_memory_usage.csv'),
+            LogType.IDLE_MEMORY: os.path.join(mail_data_path, 'release_idle_memory_usage.csv')
         }
     }
 
@@ -201,13 +207,16 @@ class MailPicConfig():
             LogType.FULL: os.path.join(mail_data_path, 'debug_full_time.jpg'),
             LogType.INCREMENTAL: os.path.join(mail_data_path, 'debug_incremental_time.jpg'),
             LogType.PREVIEW: os.path.join(mail_data_path, 'debug_preview_model_build_time.jpg'),
-            LogType.SIZE: os.path.join(mail_data_path, 'debug_size.jpg')
+            LogType.SIZE: os.path.join(mail_data_path, 'debug_size.jpg'),
+            LogType.PEAK_MEMORY: os.path.join(mail_data_path, 'debug_peak_memory_usage.jpg'),
+            LogType.IDLE_MEMORY: os.path.join(mail_data_path, 'debug_idle_memory_usage.jpg')
         },
         BuildMode.RELEASE: {
             LogType.FULL: os.path.join(mail_data_path, 'release_full_time.jpg'),
             LogType.INCREMENTAL: os.path.join(mail_data_path, 'release_incremental_time.jpg'),
             LogType.PREVIEW: os.path.join(mail_data_path, 'release_preview_model_build_time.jpg'),
-            LogType.SIZE: os.path.join(mail_data_path, 'release_size.jpg')
+            LogType.PEAK_MEMORY: os.path.join(mail_data_path, 'release_peak_memory_usage.jpg'),
+            LogType.IDLE_MEMORY: os.path.join(mail_data_path, 'release_idle_memory_usage.jpg')
         }
     }
 
@@ -216,12 +225,16 @@ class MailPicConfig():
             LogType.FULL: 'Debug Full Build',
             LogType.INCREMENTAL: 'Debug Incremental Build',
             LogType.PREVIEW: 'Debug Preview Model Build',
-            LogType.SIZE: 'Debug Full Build size'
+            LogType.SIZE: 'Debug Full Build size',
+            LogType.PEAK_MEMORY: 'Debug Peak Memory Usage',
+            LogType.IDLE_MEMORY: 'Debug Idle Memory Usage'
         },
         BuildMode.RELEASE: {
             LogType.FULL: 'Release Full Build',
             LogType.INCREMENTAL: 'Release Incremental Time',
             LogType.PREVIEW: 'Release Preview Model Build',
-            LogType.SIZE: 'Release Full Build size'
+            LogType.SIZE: 'Release Full Build size',
+            LogType.PEAK_MEMORY: 'Release Peak Memory Usage',
+            LogType.IDLE_MEMORY: 'Release Idle Memory Usage'
         }
     }
