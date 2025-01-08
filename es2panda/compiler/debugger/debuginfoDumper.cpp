@@ -134,8 +134,8 @@ void DebugInfoDumper::WritePosInfo(const pandasm::debuginfo::Ins &posInfo)
     ss_ << std::endl;
     Indent();
     ss_ << "\"debug_pos_info\": {";
-    WriteProperty("boundLeft", posInfo.bound_left);
-    WriteProperty("boundRight", posInfo.bound_right);
+    // WriteProperty("boundLeft", posInfo.bound_left);
+    // WriteProperty("boundRight", posInfo.bound_right);
     WriteProperty("sourceLineNum", static_cast<int32_t>(posInfo.line_number), false);
     Indent();
     ss_ << "}" << std::endl;
