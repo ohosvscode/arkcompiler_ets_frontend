@@ -53,28 +53,40 @@ void TSObjectKeyword::Dump(ir::SrcDumper *dumper) const
     dumper->Add("TSObjectKeyword");
 }
 
-void TSObjectKeyword::Compile([[maybe_unused]] compiler::PandaGen *pg) const
+void TSObjectKeyword::Compile(compiler::PandaGen *pg) const
 {
     pg->GetAstCompiler()->Compile(this);
 }
 
-void TSObjectKeyword::Compile([[maybe_unused]] compiler::ETSGen *etsg) const
+void TSObjectKeyword::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
 }
 
-checker::Type *TSObjectKeyword::Check([[maybe_unused]] checker::TSChecker *checker)
+checker::Type *TSObjectKeyword::Check(checker::TSChecker *checker)
 {
     return checker->GetAnalyzer()->Check(this);
 }
 
-checker::Type *TSObjectKeyword::GetType([[maybe_unused]] checker::TSChecker *checker)
+checker::Type *TSObjectKeyword::GetType(checker::TSChecker *checker)
 {
     return checker->GlobalNonPrimitiveType();
 }
 
-checker::VerifiedType TSObjectKeyword::Check([[maybe_unused]] checker::ETSChecker *checker)
+checker::VerifiedType TSObjectKeyword::Check(checker::ETSChecker *checker)
 {
     return {this, checker->GetAnalyzer()->Check(this)};
+}
+
+TSObjectKeyword *TSObjectKeyword::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    if (clone_ = allocator->New<TSObjectKeyword>(allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+        return clone_->AsTSObjectKeyword();
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

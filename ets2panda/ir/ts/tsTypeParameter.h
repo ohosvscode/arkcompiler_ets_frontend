@@ -92,6 +92,8 @@ public:
         v->Accept(this);
     }
 
+    AstNode *CloneImpl(ArenaAllocator *const allocator, AstNode *const parent) override;
+
 private:
     Identifier *name_;
     TypeNode *constraint_;

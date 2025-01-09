@@ -47,16 +47,20 @@ void ExpressionStatement::Dump(ir::SrcDumper *dumper) const
     }
 }
 
-ExpressionStatement *ExpressionStatement::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+ExpressionStatement *ExpressionStatement::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto *const expression = expression_->Clone(allocator, nullptr)->AsExpression();
-    auto *const clone = allocator->New<ExpressionStatement>(expression);
-    expression->SetParent(clone);
-    if (parent != nullptr) {
-        clone->SetParent(parent);
+    if (clone_ = allocator->New<ExpressionStatement>(nullptr); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsExpressionStatement();
+        cloneImpl->expression_ =
+            expression_ == nullptr ? nullptr : expression_->Clone(allocator, cloneImpl)->AsExpression();
+
+        return cloneImpl;
     }
-    clone->SetRange(range_);
-    return clone;
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 
 void ExpressionStatement::Compile(compiler::PandaGen *pg) const

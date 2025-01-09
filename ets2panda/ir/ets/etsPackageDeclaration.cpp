@@ -65,18 +65,18 @@ checker::VerifiedType ETSPackageDeclaration::Check(checker::ETSChecker *checker)
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-ETSPackageDeclaration *ETSPackageDeclaration::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+ETSPackageDeclaration *ETSPackageDeclaration::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto const name = name_ != nullptr ? name_->Clone(allocator, nullptr)->AsExpression() : nullptr;
-    auto *const clone = allocator->New<ETSPackageDeclaration>(name);
+    if (clone_ = allocator->New<ETSPackageDeclaration>(nullptr); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
 
-    if (name != nullptr) {
-        name->SetParent(clone);
-    }
-    if (parent != nullptr) {
-        clone->SetParent(parent);
+        auto cloneImpl = clone_->AsETSPackageDeclaration();
+        cloneImpl->name_ = name_ == nullptr ? nullptr : name_->Clone(allocator, cloneImpl)->AsExpression();
+        return cloneImpl;
     }
 
-    return clone;
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

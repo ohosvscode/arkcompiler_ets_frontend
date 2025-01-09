@@ -66,7 +66,7 @@ public:
         }
     }
 
-    [[nodiscard]] BlockExpression *Clone(ArenaAllocator *allocator, AstNode *parent) override;
+    [[nodiscard]] BlockExpression *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
 
     [[nodiscard]] bool IsScopeBearer() const noexcept override
     {

@@ -73,7 +73,7 @@ public:
         v->Accept(this);
     }
 
-    [[nodiscard]] ETSTypeReferencePart *Clone(ArenaAllocator *allocator, AstNode *parent) override;
+    [[nodiscard]] ETSTypeReferencePart *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
 
 private:
     checker::Type *HandlePartialType(checker::ETSChecker *const checker, const Identifier *const ident);

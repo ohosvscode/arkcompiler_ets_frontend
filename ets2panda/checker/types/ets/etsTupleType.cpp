@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2023-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2023-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -222,4 +222,23 @@ Type *ETSTupleType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[ma
     return tupleType;
 }
 
+Type *ETSTupleType::CloneImpl(ArenaAllocator *allocator)
+{
+    if (clone_ = allocator->New<ETSTupleType>(allocator, typeList_.size(), nullptr, nullptr); clone_ != nullptr) {
+        auto cloneImpl = clone_->AsETSTupleType();
+        cloneImpl->element_ = element_ == nullptr ? nullptr : element_->Clone(allocator);
+        cloneImpl->spreadType_ = spreadType_ == nullptr ? nullptr : spreadType_->Clone(allocator);
+
+        if (!typeList_.empty()) {
+            cloneImpl->typeList_.reserve(typeList_.size());
+            for (auto type : typeList_) {
+                cloneImpl->typeList_.push_back(type->Clone(allocator));
+            }
+        }
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::checker

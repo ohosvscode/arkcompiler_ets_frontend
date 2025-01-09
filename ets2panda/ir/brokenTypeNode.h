@@ -47,6 +47,8 @@ public:
     {
         v->Accept(this);
     }
+
+    BrokenTypeNode *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
 };
 }  // namespace ark::es2panda::ir
 

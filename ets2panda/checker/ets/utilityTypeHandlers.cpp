@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -104,7 +104,7 @@ static std::pair<parser::Program *, varbinder::RecordTable *> GetPartialClassPro
 template <typename T>
 static T *CloneNodeIfNotNullptr(T *node, ArenaAllocator *allocator)
 {
-    return node != nullptr ? node->Clone(allocator, nullptr) : nullptr;
+    return node != nullptr ? static_cast<T *>(node->Clone(allocator, nullptr)) : nullptr;
 }
 
 Type *ETSChecker::CreatePartialType(Type *const typeToBePartial)
@@ -204,7 +204,7 @@ Type *ETSChecker::HandlePartialInterface(ir::TSInterfaceDeclaration *interfaceDe
 ir::ClassProperty *ETSChecker::CreateNullishPropertyFromAccessorInInterface(
     ir::MethodDefinition *const accessor, ir::TSInterfaceDeclaration *const newTSInterfaceDefinition)
 {
-    auto *ident = accessor->Id()->Clone(Allocator(), nullptr);
+    auto *ident = accessor->Id()->Clone(Allocator(), nullptr)->AsIdentifier();
     auto modifierFlag = ir::ModifierFlags::NONE;
     if (accessor->Function()->IsGetter() && accessor->Overloads().empty()) {
         modifierFlag |= ir::ModifierFlags::READONLY;
@@ -240,7 +240,7 @@ ir::ClassProperty *ETSChecker::CreateNullishPropertyFromAccessorInInterface(
 ir::ClassProperty *ETSChecker::CreateNullishPropertyFromAccessor(ir::MethodDefinition *const accessor,
                                                                  ir::ClassDefinition *const newClassDefinition)
 {
-    auto *ident = accessor->Id()->Clone(Allocator(), nullptr);
+    auto *ident = accessor->Id()->Clone(Allocator(), nullptr)->AsIdentifier();
     auto modifierFlag = accessor->Function()->IsGetter() && accessor->Overloads().empty() ? ir::ModifierFlags::READONLY
                                                                                           : ir::ModifierFlags::NONE;
 
@@ -370,7 +370,11 @@ ir::TSTypeParameterInstantiation *ETSChecker::CreateNewSuperPartialRefTypeParams
         superRef->AsETSTypeReference()->Part()->TypeParams() == nullptr) {
         return superPartialRefTypeParams;
     }
-    superPartialRefTypeParams = superRef->AsETSTypeReference()->Part()->TypeParams()->Clone(Allocator(), nullptr);
+    superPartialRefTypeParams = superRef->AsETSTypeReference()
+                                    ->Part()
+                                    ->TypeParams()
+                                    ->Clone(Allocator(), nullptr)
+                                    ->AsTSTypeParameterInstantiation();
     superPartialRefTypeParams->SetTsType(nullptr);
     auto superRefParams = superPartialRefTypeParams->Params();
     auto originRefParams = superRef->AsETSTypeReference()->Part()->TypeParams()->Params();
@@ -382,8 +386,8 @@ ir::TSTypeParameterInstantiation *ETSChecker::CreateNewSuperPartialRefTypeParams
         auto it = likeSubstitution->find(
             originRefParams[ix]->AsETSTypeReference()->Part()->TsType()->AsETSTypeParameter()->GetDeclNode());
         if (it != likeSubstitution->end()) {
-            auto *typeParamRefPart =
-                AllocNode<ir::ETSTypeReferencePart>(it->second->Name()->Clone(Allocator(), nullptr), Allocator());
+            auto *typeParamRefPart = AllocNode<ir::ETSTypeReferencePart>(
+                it->second->Name()->Clone(Allocator(), nullptr)->AsIdentifier(), Allocator());
             typeParamRefPart->Name()->SetParent(typeParamRefPart);
             auto *typeParamRef = AllocNode<ir::ETSTypeReference>(typeParamRefPart, Allocator());
             typeParamRefPart->SetParent(typeParamRef);
@@ -401,9 +405,10 @@ ir::ETSTypeReference *ETSChecker::BuildSuperPartialTypeReference(
     ir::ETSTypeReference *superPartialRef = nullptr;
     if (superPartialType != nullptr) {
         auto *superPartialDeclNode = superPartialType->AsETSObjectType()->GetDeclNode();
-        auto *clonedId = superPartialDeclNode->IsClassDefinition()
-                             ? superPartialDeclNode->AsClassDefinition()->Ident()->Clone(Allocator(), nullptr)
-                             : superPartialDeclNode->AsTSInterfaceDeclaration()->Id()->Clone(Allocator(), nullptr);
+        auto *clonedId =
+            superPartialDeclNode->IsClassDefinition()
+                ? superPartialDeclNode->AsClassDefinition()->Ident()->Clone(Allocator(), nullptr)->AsIdentifier()
+                : superPartialDeclNode->AsTSInterfaceDeclaration()->Id()->Clone(Allocator(), nullptr)->AsIdentifier();
         auto *superPartialRefPart =
             AllocNode<ir::ETSTypeReferencePart>(clonedId, superPartialRefTypeParams, nullptr, Allocator());
         superPartialRefPart->Name()->SetParent(superPartialRefPart);
@@ -490,7 +495,7 @@ ir::MethodDefinition *ETSChecker::CreateNullishAccessor(ir::MethodDefinition *co
         VarBinder()->AddMandatoryParam(varbinder::TypedBinder::MANDATORY_PARAM_THIS);
     }
 
-    ir::MethodDefinition *nullishAccessor = accessor->Clone(Allocator(), interface->Body());
+    ir::MethodDefinition *nullishAccessor = accessor->Clone(Allocator(), interface->Body())->AsMethodDefinition();
 
     auto *decl = Allocator()->New<varbinder::FunctionDecl>(Allocator(), nullishAccessor->Key()->AsIdentifier()->Name(),
                                                            nullishAccessor);
@@ -504,7 +509,7 @@ ir::MethodDefinition *ETSChecker::CreateNullishAccessor(ir::MethodDefinition *co
     auto *function = nullishAccessor->Function();
 
     function->SetVariable(var);
-    function->SetIdent(nullishAccessor->Id()->Clone(Allocator(), function));
+    function->SetIdent(nullishAccessor->Id()->Clone(Allocator(), function)->AsIdentifier());
     function->SetScope(functionScope);
     paramScope->BindNode(function);
     functionScope->BindNode(function);
@@ -840,8 +845,8 @@ ir::MethodDefinition *ETSChecker::CreateNonStaticClassInitializer(varbinder::Cla
 
     auto *funcExpr = AllocNode<ir::FunctionExpression>(func);
     auto *const ctor = AllocNode<ir::MethodDefinition>(ir::MethodDefinitionKind::CONSTRUCTOR,
-                                                       id->Clone(Allocator(), classScope->Node()), funcExpr,
-                                                       ir::ModifierFlags::NONE, Allocator(), false);
+                                                       id->Clone(Allocator(), classScope->Node())->AsIdentifier(),
+                                                       funcExpr, ir::ModifierFlags::NONE, Allocator(), false);
 
     auto *const funcType = CreateETSFunctionType(signature, id->Name());
     ctor->SetTsType(funcType);
@@ -958,7 +963,7 @@ void ETSChecker::MakePropertiesNonNullish(ETSObjectType *const classType)
     }
 
     if (classType->SuperType() != nullptr) {
-        auto *const superRequired = classType->SuperType()->Clone(this)->AsETSObjectType();
+        auto *const superRequired = classType->SuperType()->Type::Clone(this)->AsETSObjectType();
         MakePropertiesNonNullish(superRequired);
         classType->SetSuperType(superRequired);
     }

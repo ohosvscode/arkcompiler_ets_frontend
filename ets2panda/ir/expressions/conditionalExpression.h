@@ -85,7 +85,7 @@ public:
         alternate_->SetParent(this);
     }
 
-    [[nodiscard]] ConditionalExpression *Clone(ArenaAllocator *allocator, AstNode *parent) override;
+    [[nodiscard]] ConditionalExpression *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
 
     void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
     void Iterate(const NodeTraverser &cb) const override;

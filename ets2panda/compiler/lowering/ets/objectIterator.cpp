@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -41,12 +41,6 @@ namespace ark::es2panda::compiler {
 
 static constexpr std::size_t const WHILE_LOOP_POSITION = 2U;
 static constexpr std::size_t const WHILE_LOOP_SIZE = 2U;
-
-std::string_view ObjectIteratorLowering::Name() const
-{
-    static std::string const NAME = "ObjectIteratorLowering";
-    return NAME;
-}
 
 void ObjectIteratorLowering::TransferForOfLoopBody(ir::Statement *const forBody, ir::BlockStatement *const whileBody,
                                                    bool const needCleaning) const noexcept

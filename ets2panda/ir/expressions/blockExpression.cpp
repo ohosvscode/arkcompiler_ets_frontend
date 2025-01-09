@@ -37,14 +37,22 @@ BlockExpression::BlockExpression([[maybe_unused]] Tag const tag, BlockExpression
     }
 }
 
-BlockExpression *BlockExpression::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+BlockExpression *BlockExpression::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto *const clone = allocator->New<BlockExpression>(Tag {}, *this, allocator);
-    if (parent != nullptr) {
-        clone->SetParent(parent);
+    ArenaVector<ir::Statement *> statements {allocator->Adapter()};
+    if (clone_ = allocator->New<BlockExpression>(std::move(statements)); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsBlockExpression();
+        for (auto node : statements_) {
+            cloneImpl->statements_.emplace_back(node->Clone(allocator, cloneImpl)->AsStatement());
+        }
+
+        return cloneImpl;
     }
-    clone->SetRange(Range());
-    return clone;
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 
 void BlockExpression::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)

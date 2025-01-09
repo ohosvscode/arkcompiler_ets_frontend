@@ -70,6 +70,7 @@ enum class ParserStatus : uint64_t {
     EXTENSION_ACCESSOR = 1ULL << 36ULL,
     HAS_RECEIVER = 1ULL << 37ULL,
     PARSE_TRAILING_BLOCK = 1ULL << 38ULL,
+    SKIP_FUNCTION_BODY = 1ULL << 39ULL,
 };
 
 }  // namespace ark::es2panda::parser
@@ -93,7 +94,7 @@ public:
         ParserStatus currentStatus = current->status_;
         currentStatus &= (ParserStatus::MODULE | ParserStatus::ALLOW_NEW_TARGET | ParserStatus::IN_EXTENDS |
                           ParserStatus::ALLOW_THIS_TYPE | ParserStatus::IN_CLASS_BODY | ParserStatus::FUNCTION |
-                          ParserStatus::IN_AMBIENT_CONTEXT);
+                          ParserStatus::IN_AMBIENT_CONTEXT | ParserStatus::SKIP_FUNCTION_BODY);
         status_ = currentStatus | newStatus;
     }
 

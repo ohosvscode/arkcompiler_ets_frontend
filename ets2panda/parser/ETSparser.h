@@ -523,6 +523,8 @@ private:
 
     void CheckDeclare();
 
+    void SkipUntilRightBrace();
+
     friend class ExternalSourceParser;
     friend class InnerSourceParser;
 

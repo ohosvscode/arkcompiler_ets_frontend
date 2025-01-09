@@ -79,7 +79,7 @@ public:
         optional_ = optional;
     }
 
-    [[nodiscard]] SpreadElement *Clone(ArenaAllocator *allocator, AstNode *parent) override;
+    [[nodiscard]] SpreadElement *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
 
     ValidationInfo ValidateExpression();
     [[nodiscard]] bool ConvertibleToRest(bool isDeclaration, bool allowPattern = true);

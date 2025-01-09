@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -86,4 +86,23 @@ const util::StringView &ClassStaticBlock::Name() const
     return Function()->Id()->Name();
 }
 
+AstNode *ClassStaticBlock::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    if (clone_ = allocator->New<ClassStaticBlock>(nullptr, allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsClassStaticBlock();
+        cloneImpl->value_ = value_ == nullptr ? nullptr : value_->Clone(allocator, cloneImpl)->AsExpression();
+
+        for (auto decorator : this->decorators_) {
+            cloneImpl->decorators_.push_back(decorator->Clone(allocator, cloneImpl)->AsDecorator());
+        }
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::ir

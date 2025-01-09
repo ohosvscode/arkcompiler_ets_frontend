@@ -73,12 +73,15 @@ checker::VerifiedType MetaProperty::Check(checker::ETSChecker *checker)
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-MetaProperty *MetaProperty::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+MetaProperty *MetaProperty::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto *const clone = allocator->New<MetaProperty>(kind_);
-    if (parent != nullptr) {
-        clone->SetParent(parent);
+    if (clone_ = allocator->New<MetaProperty>(kind_); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+        return clone_->AsMetaProperty();
     }
-    return clone;
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

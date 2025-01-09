@@ -15,12 +15,11 @@
 
 #include "tsTypeQuery.h"
 
-#include "checker/ETSchecker.h"
+#include "checker/TSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
-#include "checker/TSchecker.h"
 
 namespace ark::es2panda::ir {
 void TSTypeQuery::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
@@ -59,7 +58,7 @@ void TSTypeQuery::Dump(ir::SrcDumper *dumper) const
     dumper->Add("TSTypeQuery");
 }
 
-void TSTypeQuery::Compile([[maybe_unused]] compiler::PandaGen *pg) const
+void TSTypeQuery::Compile(compiler::PandaGen *pg) const
 {
     pg->GetAstCompiler()->Compile(this);
 }
@@ -69,18 +68,34 @@ void TSTypeQuery::Compile(compiler::ETSGen *etsg) const
     etsg->GetAstCompiler()->Compile(this);
 }
 
-checker::Type *TSTypeQuery::Check([[maybe_unused]] checker::TSChecker *checker)
+checker::Type *TSTypeQuery::Check(checker::TSChecker *checker)
 {
     return checker->GetAnalyzer()->Check(this);
 }
 
-checker::Type *TSTypeQuery::GetType([[maybe_unused]] checker::TSChecker *checker)
+checker::Type *TSTypeQuery::GetType(checker::TSChecker *checker)
 {
     return checker->GetAnalyzer()->Check(this);
 }
 
-checker::VerifiedType TSTypeQuery::Check([[maybe_unused]] checker::ETSChecker *checker)
+checker::VerifiedType TSTypeQuery::Check(checker::ETSChecker *checker)
 {
     return {this, checker->GetAnalyzer()->Check(this)};
+}
+
+TSTypeQuery *TSTypeQuery::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    if (clone_ = allocator->New<TSTypeQuery>(nullptr, allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsTSTypeQuery();
+        cloneImpl->exprName_ = exprName_ == nullptr ? nullptr : exprName_->Clone(allocator, cloneImpl)->AsExpression();
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

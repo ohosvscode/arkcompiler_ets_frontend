@@ -311,10 +311,13 @@ public:
     [[nodiscard]] Signature *BoxPrimitives(ETSChecker *checker);
     friend class ETSExtensionFuncHelperType;
 
+    Signature *Clone(ArenaAllocator *allocator);
+
 private:
     [[nodiscard]] bool CheckGeneralData(TypeRelation *relation, Signature *other) const noexcept;
     [[nodiscard]] bool CheckParameter(TypeRelation *relation, Type const *type1, Type const *type2) const noexcept;
     [[nodiscard]] bool CheckReturnType(TypeRelation *relation, Type const *other) const noexcept;
+    Signature *CloneImpl(ArenaAllocator *allocator);
 
     checker::SignatureInfo *signatureInfo_;
     Type *returnType_;
@@ -323,7 +326,10 @@ private:
     util::StringView internalName_ {};
     ETSObjectType *ownerObj_ {};
     varbinder::Variable *ownerVar_ {};
+
+    Signature *clone_ {nullptr};
 };
+
 }  // namespace ark::es2panda::checker
 
 #endif /* TYPESCRIPT_TYPES_SIGNATURE_H */

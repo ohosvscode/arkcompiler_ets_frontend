@@ -272,7 +272,7 @@ checker::Type *MemberExpression::GetExtensionAccessorReturnType(checker::ETSChec
     if (ExtensionAccessorReturnType() != nullptr) {
         return ExtensionAccessorReturnType();
     }
-    auto *dummyCallee = this->Clone(checker->Allocator(), nullptr);
+    auto *dummyCallee = this->Clone(checker->Allocator(), nullptr)->AsMemberExpression();
     dummyCallee->SetTsType(TsType());
     auto *dummyCallExpr = checker->CreateExtensionAccessorCall(
         checker, dummyCallee, ArenaVector<ir::Expression *>(checker->Allocator()->Adapter()));
@@ -492,15 +492,23 @@ checker::VerifiedType MemberExpression::Check(checker::ETSChecker *checker)
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-MemberExpression *MemberExpression::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+MemberExpression *MemberExpression::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto *const clone = allocator->New<MemberExpression>(Tag {}, *this, allocator);
-    if (parent != nullptr) {
-        clone->SetParent(parent);
+    if (clone_ = allocator->New<MemberExpression>(nullptr, nullptr, kind_, computed_, IsOptional());
+        clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsMemberExpression();
+        cloneImpl->object_ = object_ == nullptr ? nullptr : object_->Clone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->property_ = property_ == nullptr ? nullptr : property_->Clone(allocator, cloneImpl)->AsExpression();
+
+        cloneImpl->SetRange(Range());
+        return cloneImpl;
     }
 
-    clone->SetRange(Range());
-    return clone;
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 
 std::string MemberExpression::ToString() const

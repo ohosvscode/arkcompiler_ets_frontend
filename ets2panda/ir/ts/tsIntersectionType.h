@@ -46,6 +46,7 @@ public:
     {
         v->Accept(this);
     }
+    [[nodiscard]] TSIntersectionType *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
 
 private:
     ArenaVector<Expression *> types_;

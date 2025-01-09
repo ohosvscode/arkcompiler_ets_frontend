@@ -16,7 +16,9 @@
 #include "variable.h"
 
 #include "checker/types/type.h"
+#include "util/ustring.h"
 #include "varbinder/scope.h"
+#include "varbinder/variable.h"
 
 #include <utility>
 
@@ -24,7 +26,7 @@ namespace ark::es2panda::varbinder {
 
 LocalVariable::LocalVariable(Decl *decl, VariableFlags flags) : Variable(decl, flags)
 {
-    if (decl->IsConstDecl() || decl->IsReadonlyDecl()) {
+    if (decl != nullptr && (decl->IsConstDecl() || decl->IsReadonlyDecl())) {
         flags_ |= VariableFlags::READONLY;
     }
 }
@@ -62,4 +64,71 @@ void EnumVariable::ResetDecl(Decl *decl)
 {
     decl_ = decl;
 }
+
+Variable *Variable::Clone(ArenaAllocator *const allocator)
+{
+    if (clone_ != nullptr) {
+        return clone_;
+    }
+
+    return CloneImpl(allocator);
+}
+
+void Variable::CloneInternals(ArenaAllocator *allocator)
+{
+    auto cloneImpl = clone_;
+    cloneImpl->decl_ = decl_ == nullptr ? nullptr : decl_->Clone(allocator);
+    cloneImpl->tsType_ = tsType_ == nullptr ? nullptr : tsType_->Clone(allocator);
+}
+
+Variable *LocalVariable::CloneImpl(ArenaAllocator *allocator)
+{
+    if (clone_ = allocator->New<LocalVariable>(nullptr, flags_); clone_ != nullptr) {
+        auto cloneImpl = clone_->AsLocalVariable();
+        CloneInternals(allocator);
+        cloneImpl->vreg_ = vreg_;
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
+
+Variable *GlobalVariable::CloneImpl(ArenaAllocator *allocator)
+{
+    if (clone_ = allocator->New<GlobalVariable>(nullptr, flags_); clone_ != nullptr) {
+        auto cloneImpl = clone_->AsGlobalVariable();
+        CloneInternals(allocator);
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
+
+Variable *ModuleVariable::CloneImpl(ArenaAllocator *allocator)
+{
+    if (clone_ = allocator->New<ModuleVariable>(nullptr, flags_); clone_ != nullptr) {
+        auto cloneImpl = clone_->AsModuleVariable();
+        CloneInternals(allocator);
+        cloneImpl->moduleReg_ = moduleReg_;
+        if (!exoticName_.Empty()) {
+            cloneImpl->exoticName_ = util::UString {exoticName_, allocator}.View();
+        }
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
+
+Variable *EnumVariable::CloneImpl(ArenaAllocator *allocator)
+{
+    if (clone_ = allocator->New<EnumVariable>(nullptr, backReference_); clone_ != nullptr) {
+        auto cloneImpl = clone_->AsEnumVariable();
+        CloneInternals(allocator);
+        cloneImpl->value_ = value_;
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
+
 }  // namespace ark::es2panda::varbinder

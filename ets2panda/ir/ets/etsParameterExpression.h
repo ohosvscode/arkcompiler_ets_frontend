@@ -83,7 +83,7 @@ public:
         extraValue_ = value;
     }
 
-    [[nodiscard]] ETSParameterExpression *Clone(ArenaAllocator *allocator, AstNode *parent) override;
+    [[nodiscard]] ETSParameterExpression *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
 
     void Iterate(const NodeTraverser &cb) const override;
     void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;

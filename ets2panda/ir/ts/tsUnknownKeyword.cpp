@@ -68,7 +68,7 @@ checker::Type *TSUnknownKeyword::Check(checker::TSChecker *checker)
     return checker->GetAnalyzer()->Check(this);
 }
 
-checker::Type *TSUnknownKeyword::GetType([[maybe_unused]] checker::TSChecker *checker)
+checker::Type *TSUnknownKeyword::GetType(checker::TSChecker *checker)
 {
     return checker->GlobalUnknownType();
 }
@@ -76,5 +76,17 @@ checker::Type *TSUnknownKeyword::GetType([[maybe_unused]] checker::TSChecker *ch
 checker::VerifiedType TSUnknownKeyword::Check(checker::ETSChecker *checker)
 {
     return {this, checker->GetAnalyzer()->Check(this)};
+}
+
+TSUnknownKeyword *TSUnknownKeyword::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    if (clone_ = allocator->New<TSUnknownKeyword>(allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+        return clone_->AsTSUnknownKeyword();
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021 - 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -95,4 +95,17 @@ bool ETSStringType::IsConvertibleTo(Type const *to) const
     return targetIsChar && IsConstantType() && value_.IsConvertibleToChar();
 }
 
+Type *ETSStringType::CloneImpl(ArenaAllocator *allocator)
+{
+    /// NOTE(mivanov): Super type clone before ETSStringType constructor call, since super type used inside constructor
+    auto super = SuperType() == nullptr ? nullptr : SuperType()->Clone(allocator)->AsETSObjectType();
+    auto value = util::UString {value_, allocator}.View();
+    if (clone_ = allocator->New<ETSStringType>(allocator, super, nullptr, value); clone_ != nullptr) {
+        auto cloneImpl = clone_->AsETSStringType();
+        CloneInternals(allocator);
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::checker

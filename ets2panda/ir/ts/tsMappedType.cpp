@@ -87,7 +87,7 @@ void TSMappedType::Compile(compiler::ETSGen *etsg) const
     etsg->GetAstCompiler()->Compile(this);
 }
 
-checker::Type *TSMappedType::Check([[maybe_unused]] checker::TSChecker *checker)
+checker::Type *TSMappedType::Check(checker::TSChecker *checker)
 {
     return checker->GetAnalyzer()->Check(this);
 }
@@ -97,8 +97,27 @@ checker::Type *TSMappedType::GetType([[maybe_unused]] checker::TSChecker *checke
     return nullptr;
 }
 
-checker::VerifiedType TSMappedType::Check([[maybe_unused]] checker::ETSChecker *checker)
+checker::VerifiedType TSMappedType::Check(checker::ETSChecker *checker)
 {
     return {this, checker->GetAnalyzer()->Check(this)};
+}
+
+TSMappedType *TSMappedType::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    if (clone_ = allocator->New<TSMappedType>(nullptr, nullptr, readonly_, optional_, allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsTSMappedType();
+        cloneImpl->typeParameter_ =
+            typeParameter_ == nullptr ? nullptr : typeParameter_->Clone(allocator, cloneImpl)->AsTSTypeParameter();
+        cloneImpl->typeAnnotation_ = typeAnnotation_ == nullptr
+                                         ? nullptr
+                                         : typeAnnotation_->Clone(allocator, cloneImpl)->AsExpression()->AsTypeNode();
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

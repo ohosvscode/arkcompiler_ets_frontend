@@ -61,14 +61,19 @@ checker::VerifiedType UndefinedLiteral::Check(checker::ETSChecker *checker)
     return {this, TsType()};
 }
 
-UndefinedLiteral *UndefinedLiteral::Clone(ArenaAllocator *allocator, AstNode *parent)
+UndefinedLiteral *UndefinedLiteral::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
 {
-    auto *const clone = allocator->New<UndefinedLiteral>();
-    if (parent != nullptr) {
-        clone->SetParent(parent);
+    if (clone_ = allocator->New<UndefinedLiteral>(); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsUndefinedLiteral();
+        cloneImpl->SetTsType(TsType() == nullptr ? nullptr : TsType()->Clone(allocator));
+        cloneImpl->SetRange(Range());
+        return cloneImpl;
     }
-    clone->SetTsType(TsType());
-    clone->SetRange(Range());
-    return clone;
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

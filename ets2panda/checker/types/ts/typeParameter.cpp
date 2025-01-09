@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -15,32 +15,53 @@
 
 #include "typeParameter.h"
 
+#include "checker/TSchecker.h"
+
 namespace ark::es2panda::checker {
+
+/*TBD*/
 void TypeParameter::ToString([[maybe_unused]] std::stringstream &ss, [[maybe_unused]] bool precise) const
 {
     UNREACHABLE();
 }
 
+/*TBD*/
 void TypeParameter::Identical([[maybe_unused]] TypeRelation *relation, [[maybe_unused]] Type *other)
 {
     UNREACHABLE();
 }
 
+/*TBD*/
 void TypeParameter::AssignmentTarget([[maybe_unused]] TypeRelation *relation, [[maybe_unused]] Type *source)
 {
     UNREACHABLE();
 }
 
+/*TBD*/
 TypeFacts TypeParameter::GetTypeFacts() const
 {
     UNREACHABLE();
     return TypeFacts::NONE;
 }
 
+/*TBD*/
 Type *TypeParameter::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe_unused]] TypeRelation *relation,
                                  [[maybe_unused]] GlobalTypesHolder *globalTypes)
 {
     UNREACHABLE();
     return nullptr;
+}
+
+Type *TypeParameter::CloneImpl(ArenaAllocator *allocator)
+{
+    if (clone_ = allocator->New<TypeParameter>(nullptr, nullptr); clone_ != nullptr) {
+        auto cloneImpl = clone_->AsTypeParameter();
+        cloneImpl->constraint_ = constraint_ == nullptr ? nullptr : constraint_->Clone(allocator);
+        cloneImpl->default_ = default_ == nullptr ? nullptr : constraint_->Clone(allocator);
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::checker

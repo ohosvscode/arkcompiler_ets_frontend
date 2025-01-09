@@ -113,7 +113,8 @@ static void ReplaceThisInExtensionMethod(checker::ETSChecker *checker, ir::Scrip
         auto *const thisTypeAnnotation =
             extensionFunc->Params()[0]->AsETSParameterExpression()->Ident()->TypeAnnotation();
         extensionFunc->Signature()->SetReturnType(thisType);
-        extensionFunc->SetReturnTypeAnnotation(thisTypeAnnotation->Clone(checker->Allocator(), extensionFunc));
+        extensionFunc->SetReturnTypeAnnotation(
+            thisTypeAnnotation->Clone(checker->Allocator(), extensionFunc)->AsExpression()->AsTypeNode());
     }
 
     auto thisVariable = extensionFunc->Params()[0]->Variable();
@@ -365,9 +366,9 @@ checker::Type *InitAnonymousLambdaCallee(checker::ETSChecker *checker, ir::Expre
     checker->CopyParams(arrowFunc->Params(), params);
     checker::Type *funcReturnType = nullptr;
 
-    auto *typeAnnotation = arrowFunc->ReturnTypeAnnotation();
+    auto *typeAnnotation = arrowFunc->ReturnTypeAnnotation()->AsExpression()->AsTypeNode();
     if (typeAnnotation != nullptr) {
-        typeAnnotation = typeAnnotation->Clone(checker->Allocator(), nullptr);
+        typeAnnotation = typeAnnotation->Clone(checker->Allocator(), nullptr)->AsExpression()->AsTypeNode();
         typeAnnotation->SetTsType(arrowFunc->ReturnTypeAnnotation()->TsType());
     } else if (arrowFunc->Signature()->ReturnType() != nullptr) {
         auto newTypeAnnotation = callee->AsArrowFunctionExpression()->CreateTypeAnnotation(checker);

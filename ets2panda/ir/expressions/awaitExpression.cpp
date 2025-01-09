@@ -70,20 +70,20 @@ checker::VerifiedType AwaitExpression::Check(checker::ETSChecker *checker)
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-AwaitExpression *AwaitExpression::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+AwaitExpression *AwaitExpression::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto *const argument = argument_ != nullptr ? argument_->Clone(allocator, nullptr)->AsExpression() : nullptr;
-    auto *const clone = allocator->New<AwaitExpression>(argument);
+    if (clone_ = allocator->New<AwaitExpression>(nullptr); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
 
-    if (argument != nullptr) {
-        argument->SetParent(clone);
+        auto cloneImpl = clone_->AsAwaitExpression();
+        cloneImpl->argument_ = argument_ == nullptr ? nullptr : argument_->Clone(allocator, cloneImpl)->AsExpression();
+
+        cloneImpl->SetRange(Range());
+        return cloneImpl;
     }
 
-    if (parent != nullptr) {
-        clone->SetParent(parent);
-    }
-
-    clone->SetRange(Range());
-    return clone;
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

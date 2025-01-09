@@ -164,42 +164,34 @@ checker::VerifiedType ClassProperty::Check(checker::ETSChecker *checker)
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-ClassProperty *ClassProperty::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+ClassProperty *ClassProperty::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto *const key = key_->Clone(allocator, nullptr)->AsExpression();
-    auto *const value = value_ != nullptr ? value_->Clone(allocator, nullptr)->AsExpression() : nullptr;
-    auto *const typeAnnotation = typeAnnotation_ != nullptr ? typeAnnotation_->Clone(allocator, nullptr) : nullptr;
-
-    auto *const clone = allocator->New<ClassProperty>(key, value, typeAnnotation, flags_, allocator, isComputed_);
-
-    if (parent != nullptr) {
-        clone->SetParent(parent);
-    }
-
-    key->SetParent(clone);
-    if (value != nullptr) {
-        value->SetTsType(value_->TsType());
-        value->SetParent(clone);
-    }
-    if (typeAnnotation != nullptr) {
-        typeAnnotation->SetTsType(typeAnnotation->TsType());
-        typeAnnotation->SetParent(clone);
-    }
-
-    for (auto *const decorator : decorators_) {
-        clone->AddDecorator(decorator->Clone(allocator, clone));
-    }
-
-    if (!Annotations().empty()) {
-        ArenaVector<AnnotationUsage *> annotationUsages {allocator->Adapter()};
-        for (auto *annotationUsage : Annotations()) {
-            annotationUsages.push_back(annotationUsage->Clone(allocator, clone)->AsAnnotationUsage());
+    if (clone_ = allocator->New<ClassProperty>(nullptr, nullptr, nullptr, flags_, allocator, isComputed_);
+        clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
         }
-        clone->SetAnnotations(std::move(annotationUsages));
+
+        auto cloneImpl = clone_->AsClassProperty();
+        cloneImpl->key_ = key_ == nullptr ? nullptr : key_->Clone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->value_ = value_ == nullptr ? nullptr : value_->Clone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->typeAnnotation_ = typeAnnotation_ == nullptr
+                                         ? nullptr
+                                         : typeAnnotation_->Clone(allocator, cloneImpl)->AsExpression()->AsTypeNode();
+
+        for (auto decorator : decorators_) {
+            cloneImpl->AddDecorator(decorator->Clone(allocator, cloneImpl)->AsDecorator());
+        }
+
+        for (auto *annotation : Annotations()) {
+            cloneImpl->Annotations().push_back(annotation->Clone(allocator, cloneImpl)->AsAnnotationUsage());
+        }
+
+        cloneImpl->SetRange(range_);
+
+        return cloneImpl;
     }
 
-    clone->SetRange(range_);
-
-    return clone;
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

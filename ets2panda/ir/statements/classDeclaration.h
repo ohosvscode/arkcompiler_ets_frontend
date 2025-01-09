@@ -71,11 +71,15 @@ public:
         v->Accept(this);
     }
 
+    AstNode *CloneImpl(ArenaAllocator *const allocator, AstNode *const parent) override;
+
 protected:
     explicit ClassDeclaration(AstNodeType type, ClassDefinition *const def, ArenaAllocator *const allocator)
         : Statement(type), def_(def), decorators_(allocator->Adapter())
     {
     }
+
+    void CloneInternals(ArenaAllocator *allocator);
 
 private:
     ClassDefinition *def_;

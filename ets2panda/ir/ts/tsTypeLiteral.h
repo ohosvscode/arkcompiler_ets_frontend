@@ -46,6 +46,8 @@ public:
         v->Accept(this);
     }
 
+    TSTypeLiteral *CloneImpl(ArenaAllocator *const allocator, AstNode *const parent) override;
+
 private:
     ArenaVector<AstNode *> members_;
 };

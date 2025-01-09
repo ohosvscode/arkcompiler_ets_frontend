@@ -68,7 +68,7 @@ public:
         v->Accept(this);
     }
 
-    [[nodiscard]] TSNonNullExpression *Clone(ArenaAllocator *allocator, AstNode *parent) override;
+    [[nodiscard]] TSNonNullExpression *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
 
 private:
     Expression *expr_;

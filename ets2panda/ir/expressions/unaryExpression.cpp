@@ -71,20 +71,20 @@ checker::VerifiedType UnaryExpression::Check(checker::ETSChecker *checker)
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-UnaryExpression *UnaryExpression::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+UnaryExpression *UnaryExpression::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto *const argument = argument_ != nullptr ? argument_->Clone(allocator, nullptr)->AsExpression() : nullptr;
-    auto *const clone = allocator->New<UnaryExpression>(argument, operator_);
+    if (clone_ = allocator->New<UnaryExpression>(nullptr, operator_); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
 
-    if (argument != nullptr) {
-        argument->SetParent(clone);
+        auto cloneImpl = clone_->AsUnaryExpression();
+        cloneImpl->argument_ = argument_ != nullptr ? argument_->Clone(allocator, cloneImpl)->AsExpression() : nullptr;
+
+        cloneImpl->SetRange(Range());
+        return cloneImpl;
     }
 
-    if (parent != nullptr) {
-        clone->SetParent(parent);
-    }
-
-    clone->SetRange(Range());
-    return clone;
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

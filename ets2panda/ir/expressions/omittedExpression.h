@@ -30,7 +30,7 @@ public:
 
     void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
 
-    [[nodiscard]] OmittedExpression *Clone(ArenaAllocator *allocator, AstNode *parent) override;
+    [[nodiscard]] OmittedExpression *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
 
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;

@@ -16,7 +16,6 @@
 #include "tsAsExpression.h"
 
 #include "checker/TSchecker.h"
-#include "checker/ETSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
 
@@ -90,30 +89,25 @@ checker::VerifiedType TSAsExpression::Check(checker::ETSChecker *const checker)
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-TSAsExpression *TSAsExpression::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+TSAsExpression *TSAsExpression::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto *const expression = expression_ != nullptr ? expression_->Clone(allocator, nullptr)->AsExpression() : nullptr;
-    auto *typeAnnotation = TypeAnnotation();
-    if (typeAnnotation != nullptr) {
-        typeAnnotation = typeAnnotation->Clone(allocator, nullptr);
+    if (clone_ = allocator->New<TSAsExpression>(nullptr, nullptr, isConst_); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsTSAsExpression();
+        cloneImpl->expression_ =
+            expression_ == nullptr ? nullptr : expression_->Clone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->SetTsTypeAnnotation(
+            TypeAnnotation() == nullptr ? nullptr
+                                        : TypeAnnotation()->Clone(allocator, cloneImpl)->AsExpression()->AsTypeNode());
+        cloneImpl->SetTsType(TsType() == nullptr ? nullptr : TsType()->Clone(allocator));
+
+        cloneImpl->SetRange(Range());
+        return cloneImpl;
     }
 
-    auto *const clone = allocator->New<TSAsExpression>(expression, typeAnnotation, isConst_);
-
-    if (expression != nullptr) {
-        expression->SetParent(clone);
-    }
-
-    if (typeAnnotation != nullptr) {
-        typeAnnotation->SetParent(clone);
-    }
-
-    clone->SetTsType(TsType());
-    if (parent != nullptr) {
-        clone->SetParent(parent);
-    }
-
-    clone->SetRange(Range());
-    return clone;
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

@@ -87,7 +87,7 @@ public:
         return isAwait_;
     }
 
-    [[nodiscard]] ForOfStatement *Clone(ArenaAllocator *allocator, AstNode *parent) override;
+    [[nodiscard]] ForOfStatement *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
 
     void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
 

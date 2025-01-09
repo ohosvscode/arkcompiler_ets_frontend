@@ -71,27 +71,26 @@ void AnnotationUsage::Dump(ir::SrcDumper *dumper) const
     dumper->Add(")");
 }
 
-AnnotationUsage *AnnotationUsage::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+AnnotationUsage *AnnotationUsage::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto *const expr = expr_ != nullptr ? expr_->Clone(allocator, nullptr)->AsExpression() : nullptr;
-    auto *const clone = allocator->New<AnnotationUsage>(expr, allocator);
+    if (clone_ = allocator->New<AnnotationUsage>(nullptr, allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
 
-    if (expr != nullptr) {
-        expr->SetParent(clone);
+        auto cloneImpl = clone_->AsAnnotationUsage();
+        cloneImpl->expr_ = expr_ != nullptr ? expr_->Clone(allocator, cloneImpl)->AsExpression() : nullptr;
+
+        for (auto *property : properties_) {
+            cloneImpl->AddProperty(property->Clone(allocator, cloneImpl));
+        }
+
+        cloneImpl->SetRange(range_);
+        cloneImpl->SetScope(propertiesScope_);  /// NOTE(mivanov): Scope not cloned
+        return cloneImpl;
     }
 
-    if (parent != nullptr) {
-        clone->SetParent(parent);
-    }
-
-    for (auto *property : properties_) {
-        clone->AddProperty(property->Clone(allocator, clone));
-    }
-
-    clone->SetRange(range_);
-    clone->SetScope(propertiesScope_);
-
-    return clone;
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 
 void AnnotationUsage::Compile(compiler::PandaGen *pg) const

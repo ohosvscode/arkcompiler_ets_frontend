@@ -78,20 +78,20 @@ checker::VerifiedType ChainExpression::Check(checker::ETSChecker *checker)
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-ChainExpression *ChainExpression::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+ChainExpression *ChainExpression::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto *const expression = expression_ != nullptr ? expression_->Clone(allocator, nullptr)->AsExpression() : nullptr;
-    auto *const clone = allocator->New<ChainExpression>(expression);
+    if (clone_ = allocator->New<ChainExpression>(nullptr); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
 
-    if (expression != nullptr) {
-        expression->SetParent(clone);
+        auto cloneImpl = clone_->AsChainExpression();
+        cloneImpl->expression_ =
+            expression_ == nullptr ? nullptr : expression_->Clone(allocator, cloneImpl)->AsExpression();
+
+        return cloneImpl;
     }
 
-    if (parent != nullptr) {
-        clone->SetParent(parent);
-    }
-
-    clone->SetRange(Range());
-    return clone;
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

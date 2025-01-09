@@ -938,7 +938,7 @@ void ETSChecker::CheckSinglePropertyAnnotation(ir::AnnotationUsage *st, ir::Anno
                      st->Start());
     }
     auto singleField = annoDecl->Properties().at(0)->AsClassProperty();
-    auto clone = singleField->TypeAnnotation()->Clone(Allocator(), param);
+    auto clone = singleField->TypeAnnotation()->Clone(Allocator(), param)->AsExpression()->AsTypeNode();
     param->SetTypeAnnotation(clone);
     ScopeContext scopeCtx(this, st->Scope());
     param->Check(this);
@@ -973,7 +973,7 @@ void ETSChecker::CheckMultiplePropertiesAnnotation(ir::AnnotationUsage *st, util
             continue;
         }
 
-        auto clone = result->second->TypeAnnotation()->Clone(Allocator(), param);
+        auto clone = result->second->TypeAnnotation()->Clone(Allocator(), param)->AsExpression()->AsTypeNode();
         param->SetTypeAnnotation(clone);
         ScopeContext scopeCtx(this, st->Scope());
         param->Check(this);

@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -15,12 +15,12 @@
 
 #include "functionDeclaration.h"
 
-#include "varbinder/variable.h"
-#include "compiler/core/ETSGen.h"
 #include "checker/TSchecker.h"
+#include "compiler/core/ETSGen.h"
+#include "compiler/core/pandagen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
-#include "compiler/core/pandagen.h"
+#include "varbinder/variable.h"
 
 namespace ark::es2panda::ir {
 void FunctionDeclaration::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
@@ -104,5 +104,34 @@ checker::Type *FunctionDeclaration::Check(checker::TSChecker *checker)
 checker::VerifiedType FunctionDeclaration::Check(checker::ETSChecker *checker)
 {
     return {this, checker->GetAnalyzer()->Check(this)};
+}
+
+AstNode *FunctionDeclaration::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    ArenaVector<AnnotationUsage *> annotations {allocator->Adapter()};
+
+    if (clone_ = allocator->New<FunctionDeclaration>(allocator, nullptr, std::move(annotations), isAnonymous_);
+        clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsFunctionDeclaration();
+        cloneImpl->func_ = func_ == nullptr ? nullptr : func_->Clone(allocator, cloneImpl)->AsScriptFunction();
+
+        for (auto annotation : GetAnnotations()) {
+            cloneImpl->AddAnnotations(annotation->Clone(allocator, cloneImpl)->AsAnnotationUsage());
+        }
+
+        ArenaVector<Decorator *> decorators(allocator->Adapter());
+        for (auto decorator : this->decorators_) {
+            decorators.push_back(decorator->Clone(allocator, cloneImpl)->AsDecorator());
+        }
+        cloneImpl->AddDecorators(std::move(decorators));
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

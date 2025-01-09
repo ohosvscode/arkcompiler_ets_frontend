@@ -114,4 +114,15 @@ Type *ETSReadonlyType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [
     return allocator->New<ETSReadonlyType>(GetUnderlying());
 }
 
+Type *ETSReadonlyType::CloneImpl(ArenaAllocator *allocator)
+{
+    if (clone_ = allocator->New<ETSReadonlyType>(nullptr); clone_ != nullptr) {
+        auto cloneImpl = clone_->AsETSReadonlyType();
+        cloneImpl->tparam_ = tparam_ == nullptr ? nullptr : tparam_->Clone(allocator)->AsETSTypeParameter();
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::checker

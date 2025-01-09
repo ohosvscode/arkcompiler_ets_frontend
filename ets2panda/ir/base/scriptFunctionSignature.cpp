@@ -60,17 +60,20 @@ void FunctionSignature::TransformChildren(const NodeTransformer &cb, std::string
 
 FunctionSignature FunctionSignature::Clone(ArenaAllocator *allocator)
 {
-    ArenaVector<ir::Expression *> clonedParams(allocator->Adapter());
+    ArenaVector<ir::Expression *> params {allocator->Adapter()};
+    FunctionSignature signature {nullptr, std::move(params), nullptr};
 
     for (auto *const param : params_) {
-        clonedParams.emplace_back(param->Clone(allocator, param->Parent())->AsExpression());
+        signature.params_.emplace_back(param->Clone(allocator, param->Parent())->AsExpression());
     }
 
-    auto *const typeParamClone =
+    signature.typeParams_ =
         typeParams_ != nullptr ? typeParams_->Clone(allocator, nullptr)->AsTSTypeParameterDeclaration() : nullptr;
-    auto *const returnTypeAnnotationClone =
-        returnTypeAnnotation_ != nullptr ? returnTypeAnnotation_->Clone(allocator, nullptr) : nullptr;
+    signature.returnTypeAnnotation_ =
+        returnTypeAnnotation_ != nullptr
+            ? returnTypeAnnotation_->Clone(allocator, nullptr)->AsExpression()->AsTypeNode()
+            : nullptr;
 
-    return FunctionSignature(typeParamClone, std::move(clonedParams), returnTypeAnnotationClone);
+    return signature;
 }
 }  // namespace ark::es2panda::ir

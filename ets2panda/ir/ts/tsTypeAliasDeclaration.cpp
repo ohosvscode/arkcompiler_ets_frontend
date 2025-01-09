@@ -118,7 +118,7 @@ void TSTypeAliasDeclaration::Dump(ir::SrcDumper *dumper) const
     dumper->Endl();
 }
 
-void TSTypeAliasDeclaration::Compile([[maybe_unused]] compiler::PandaGen *pg) const
+void TSTypeAliasDeclaration::Compile(compiler::PandaGen *pg) const
 {
     pg->GetAstCompiler()->Compile(this);
 }
@@ -128,14 +128,46 @@ void TSTypeAliasDeclaration::Compile(compiler::ETSGen *etsg) const
     etsg->GetAstCompiler()->Compile(this);
 }
 
-checker::Type *TSTypeAliasDeclaration::Check([[maybe_unused]] checker::TSChecker *checker)
+checker::Type *TSTypeAliasDeclaration::Check(checker::TSChecker *checker)
 {
     return checker->GetAnalyzer()->Check(this);
 }
 
-checker::VerifiedType TSTypeAliasDeclaration::Check([[maybe_unused]] checker::ETSChecker *checker)
+checker::VerifiedType TSTypeAliasDeclaration::Check(checker::ETSChecker *checker)
 {
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
+AstNode *TSTypeAliasDeclaration::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    if (clone_ = allocator->New<TSTypeAliasDeclaration>(allocator, nullptr, nullptr, nullptr); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsTSTypeAliasDeclaration();
+        cloneImpl->id_ = id_ == nullptr ? nullptr : id_->Clone(allocator, cloneImpl)->AsIdentifier();
+        cloneImpl->typeParams_ =
+            typeParams_ == nullptr ? nullptr : typeParams_->Clone(allocator, cloneImpl)->AsTSTypeParameterDeclaration();
+        cloneImpl->SetTsTypeAnnotation(
+            TypeAnnotation() == nullptr ? nullptr
+                                        : TypeAnnotation()->Clone(allocator, cloneImpl)->AsExpression()->AsTypeNode());
+
+        ArenaVector<Decorator *> decorators(allocator->Adapter());
+        for (auto decorator : this->decorators_) {
+            decorators.push_back(decorator->Clone(allocator, cloneImpl)->AsDecorator());
+        }
+        cloneImpl->AddDecorators(std::move(decorators));
+
+        ArenaVector<checker::Type *> typeParamTypes(allocator->Adapter());
+        for (auto type : this->typeParamTypes_) {
+            typeParamTypes.push_back(type->Clone(allocator));
+        }
+        cloneImpl->SetTypeParameterTypes(std::move(typeParamTypes));
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::ir

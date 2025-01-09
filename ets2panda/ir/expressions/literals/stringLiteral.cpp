@@ -18,6 +18,9 @@
 #include "checker/TSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
+#include "ir/astDump.h"
+#include "ir/srcDump.h"
+#include "util/ustring.h"
 
 namespace ark::es2panda::ir {
 void StringLiteral::TransformChildren([[maybe_unused]] const NodeTransformer &cb,
@@ -57,13 +60,18 @@ checker::VerifiedType StringLiteral::Check(checker::ETSChecker *checker)
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-StringLiteral *StringLiteral::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+StringLiteral *StringLiteral::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto *const clone = allocator->New<StringLiteral>(str_);
-    if (parent != nullptr) {
-        clone->SetParent(parent);
+    if (clone_ = allocator->New<StringLiteral>(util::UString {str_, allocator}.View()); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsStringLiteral();
+        cloneImpl->SetRange(Range());
+        return cloneImpl;
     }
-    clone->SetRange(Range());
-    return clone;
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

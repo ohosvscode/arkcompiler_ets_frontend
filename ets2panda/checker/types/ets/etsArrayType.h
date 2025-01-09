@@ -40,6 +40,18 @@ public:
 
     void ToString(std::stringstream &ss, bool precise) const override;
 
+    const util::StringView &AssemblerName() const
+    {
+        return assemblerName_;
+    }
+
+    void SetAssemblerName(const util::StringView &newName)
+    {
+        assemblerName_ = newName;
+    }
+
+    Type *CloneImpl(ArenaAllocator *const allocator) override;
+
     void ToAssemblerType(std::stringstream &ss) const override;
     void ToAssemblerTypeWithRank(std::stringstream &ss) const override;
     void ToDebugInfoType(std::stringstream &ss) const override;
@@ -52,8 +64,9 @@ public:
     Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
     Type *Substitute(TypeRelation *relation, const Substitution *substitution) override;
 
-private:
+protected:
     Type *element_;
+    util::StringView assemblerName_;
 };
 }  // namespace ark::es2panda::checker
 

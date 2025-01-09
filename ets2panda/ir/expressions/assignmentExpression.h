@@ -140,7 +140,7 @@ public:
         return ignoreConstAssign_;
     }
 
-    [[nodiscard]] AssignmentExpression *Clone(ArenaAllocator *allocator, AstNode *parent) override;
+    [[nodiscard]] AssignmentExpression *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
 
     [[nodiscard]] bool ConvertibleToAssignmentPatternLeft(bool mustBePattern);
     [[nodiscard]] bool ConvertibleToAssignmentPatternRight();

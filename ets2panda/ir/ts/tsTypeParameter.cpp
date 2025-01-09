@@ -103,7 +103,7 @@ void TSTypeParameter::Dump(ir::SrcDumper *dumper) const
     }
 }
 
-void TSTypeParameter::Compile([[maybe_unused]] compiler::PandaGen *pg) const
+void TSTypeParameter::Compile(compiler::PandaGen *pg) const
 {
     pg->GetAstCompiler()->Compile(this);
 }
@@ -112,13 +112,33 @@ void TSTypeParameter::Compile(compiler::ETSGen *etsg) const
     etsg->GetAstCompiler()->Compile(this);
 }
 
-checker::Type *TSTypeParameter::Check([[maybe_unused]] checker::TSChecker *checker)
+checker::Type *TSTypeParameter::Check(checker::TSChecker *checker)
 {
     return checker->GetAnalyzer()->Check(this);
 }
 
-checker::VerifiedType TSTypeParameter::Check([[maybe_unused]] checker::ETSChecker *checker)
+checker::VerifiedType TSTypeParameter::Check(checker::ETSChecker *checker)
 {
     return {this, checker->GetAnalyzer()->Check(this)};
+}
+
+AstNode *TSTypeParameter::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    if (clone_ = allocator->New<TSTypeParameter>(nullptr, nullptr, nullptr, flags_, allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsTSTypeParameter();
+        cloneImpl->name_ = name_ == nullptr ? nullptr : name_->Clone(allocator, cloneImpl)->AsIdentifier();
+        cloneImpl->constraint_ =
+            constraint_ == nullptr ? nullptr : constraint_->Clone(allocator, cloneImpl)->AsExpression()->AsTypeNode();
+        cloneImpl->defaultType_ =
+            defaultType_ == nullptr ? nullptr : defaultType_->Clone(allocator, cloneImpl)->AsExpression()->AsTypeNode();
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

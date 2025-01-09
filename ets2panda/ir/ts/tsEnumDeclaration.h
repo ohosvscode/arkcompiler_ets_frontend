@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -125,12 +125,12 @@ public:
         return &Decorators();
     }
 
-    void AddDecorators([[maybe_unused]] ArenaVector<ir::Decorator *> &&decorators) override
+    void AddDecorators(ArenaVector<ir::Decorator *> &&decorators) override
     {
         decorators_ = std::move(decorators);
     }
 
-    bool CanHaveDecorator([[maybe_unused]] bool inTs) const override
+    bool CanHaveDecorator(bool inTs) const override
     {
         return !inTs;
     }
@@ -150,6 +150,8 @@ public:
     {
         v->Accept(this);
     }
+
+    TSEnumDeclaration *CloneImpl(ArenaAllocator *const allocator, AstNode *const parent) override;
 
 private:
     varbinder::LocalScope *scope_ {nullptr};

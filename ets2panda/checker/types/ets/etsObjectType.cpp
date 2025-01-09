@@ -1035,7 +1035,7 @@ void ETSObjectType::UpdateTypeProperties(checker::ETSChecker *checker, PropertyP
     }
 
     if (SuperType() != nullptr) {
-        auto *const superProp = SuperType()->Clone(checker)->AsETSObjectType();
+        auto *const superProp = SuperType()->Clone(Allocator())->AsETSObjectType();
         superProp->UpdateTypeProperties(checker, func);
         SetSuperType(superProp);
     }
@@ -1291,4 +1291,68 @@ bool ETSObjectType::IsSameBasedGeneric(TypeRelation *relation, Type const *other
     return relation->IsTrue();
 }
 
+void ETSObjectType::CloneInternals(ArenaAllocator *allocator)
+{
+    auto cloneImpl = clone_->AsETSObjectType();
+    for (auto interface : Interfaces()) {
+        cloneImpl->AddInterface(interface->Clone(allocator)->AsETSObjectType());
+    }
+
+    for (auto reExport : reExports_) {
+        cloneImpl->AddReExports(reExport->Clone(allocator)->AsETSObjectType());
+    }
+
+    for (auto &[key, value] : reExportAlias_) {
+        cloneImpl->AddReExportAlias(util::UString {key, allocator}.View(), util::UString {value, allocator}.View());
+    }
+
+    for (auto &[key, value] : instantiationMap_) {
+        cloneImpl->instantiationMap_.insert(
+            std::make_pair(util::UString {key, allocator}.View(), value->Clone(allocator)->AsETSObjectType()));
+    }
+
+    if (!typeArguments_.empty()) {
+        ArenaVector<Type *> typeArguments(allocator->Adapter());
+        for (auto type : typeArguments_) {
+            typeArguments.push_back(type->Clone(allocator));
+        }
+        cloneImpl->SetTypeArguments(std::move(typeArguments));
+    }
+
+    cloneImpl->superType_ = superType_ == nullptr ? nullptr : superType_->Clone(allocator)->AsETSObjectType();
+    cloneImpl->enclosingType_ =
+        enclosingType_ == nullptr ? nullptr : enclosingType_->Clone(allocator)->AsETSObjectType();
+    cloneImpl->baseType_ = baseType_ == nullptr ? nullptr : baseType_->Clone(allocator)->AsETSObjectType();
+
+    if (!constructSignatures_.empty()) {
+        cloneImpl->constructSignatures_.reserve(constructSignatures_.size());
+        for (auto sigrature : constructSignatures_) {
+            cloneImpl->constructSignatures_.push_back(sigrature->Clone(allocator));
+        }
+    }
+
+    for (size_t i = 0; i < properties_.size(); ++i) {
+        for (auto &[key, value] : properties_[i]) {
+            cloneImpl->properties_[i].insert(
+                std::make_pair(util::UString {key, allocator}.View(), value->Clone(allocator)->AsLocalVariable()));
+        }
+    }
+
+    cloneImpl->propertiesInstantiated_ = propertiesInstantiated_;
+}
+
+Type *ETSObjectType::CloneImpl(ArenaAllocator *allocator)
+{
+    auto name = util::UString {name_, allocator}.View();
+    auto internalName = util::UString {internalName_, allocator}.View();
+    if (clone_ = allocator->New<ETSObjectType>(allocator, name, internalName, nullptr, flags_); clone_ != nullptr) {
+        auto cloneImpl = clone_->AsETSObjectType();
+        cloneImpl->declNode_ = declNode_ == nullptr ? nullptr : declNode_->Clone(allocator, nullptr);
+        CloneInternals(allocator);
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::checker

@@ -58,7 +58,7 @@ public:
         v->Accept(this);
     }
 
-    [[nodiscard]] ExpressionStatement *Clone(ArenaAllocator *allocator, AstNode *parent) override;
+    [[nodiscard]] ExpressionStatement *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
 
 private:
     Expression *expression_;

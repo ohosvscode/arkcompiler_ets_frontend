@@ -35,7 +35,7 @@ public:
         return src_;
     }
 
-    [[nodiscard]] BigIntLiteral *Clone(ArenaAllocator *allocator, AstNode *parent) override;
+    [[nodiscard]] BigIntLiteral *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
 
     void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
     void Iterate(const NodeTraverser &cb) const override;

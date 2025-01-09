@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -15,11 +15,10 @@
 
 #include "blockStatement.h"
 
+#include "checker/TSchecker.h"
 #include "compiler/core/pandagen.h"
 #include "compiler/core/regScope.h"
 #include "compiler/core/ETSGen.h"
-#include "checker/TSchecker.h"
-#include "checker/ETSchecker.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 
@@ -36,18 +35,25 @@ void BlockStatement::TransformChildren(const NodeTransformer &cb, std::string_vi
     }
 }
 
-AstNode *BlockStatement::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+AstNode *BlockStatement::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    ArenaVector<Statement *> statements(allocator->Adapter());
+    ArenaVector<Statement *> statements {allocator->Adapter()};
 
-    for (auto *statement : this->statements_) {
-        statements.push_back(statement->Clone(allocator, parent)->AsStatement());
+    if (clone_ = util::NodeAllocator::ForceSetParent<ir::BlockStatement>(allocator, allocator, std::move(statements));
+        clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsBlockStatement();
+        for (auto *statement : this->statements_) {
+            cloneImpl->statements_.push_back(statement->Clone(allocator, cloneImpl)->AsStatement());
+        }
+
+        return cloneImpl;
     }
 
-    auto retVal = util::NodeAllocator::ForceSetParent<ir::BlockStatement>(allocator, allocator, std::move(statements));
-    retVal->SetParent(parent);
-
-    return retVal;
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 
 void BlockStatement::Iterate(const NodeTraverser &cb) const

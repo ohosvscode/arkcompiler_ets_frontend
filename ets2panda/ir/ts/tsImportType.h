@@ -67,6 +67,7 @@ public:
     {
         v->Accept(this);
     }
+    [[nodiscard]] TSImportType *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
 
 private:
     Expression *param_;

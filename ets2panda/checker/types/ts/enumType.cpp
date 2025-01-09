@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -15,6 +15,7 @@
 
 #include "enumType.h"
 
+#include "checker/ETSchecker.h"
 #include "varbinder/variable.h"
 
 namespace ark::es2panda::checker {
@@ -46,5 +47,18 @@ Type *EnumType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe_
 {
     // NOTE: aszilagyi
     return this;
+}
+
+Type *EnumType::CloneImpl(ArenaAllocator *allocator)
+{
+    if (clone_ = allocator->New<EnumType>(nullptr, nullptr); clone_ != nullptr) {
+        auto cloneImpl = clone_->AsEnumType();
+        cloneImpl->enumLiteralVar_ = enumLiteralVar_ == nullptr ? nullptr : enumLiteralVar_->Clone(allocator);
+        cloneImpl->enumVar_ = enumVar_ == nullptr ? nullptr : enumVar_->Clone(allocator)->AsEnumVariable();
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::checker

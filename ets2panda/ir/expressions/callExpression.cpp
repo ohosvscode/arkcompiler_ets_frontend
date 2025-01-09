@@ -129,7 +129,9 @@ CallExpression::CallExpression(CallExpression const &other, ArenaAllocator *cons
       isTrailingBlockInNewLine_(other.isTrailingBlockInNewLine_)
 {
     callee_ = other.callee_->Clone(allocator, this)->AsExpression();
-    typeParams_ = other.typeParams_ != nullptr ? other.typeParams_->Clone(allocator, this) : nullptr;
+    typeParams_ = other.typeParams_ != nullptr
+                      ? other.typeParams_->Clone(allocator, this)->AsTSTypeParameterInstantiation()
+                      : nullptr;
 
     for (auto *const argument : other.arguments_) {
         arguments_.emplace_back(argument->Clone(allocator, this)->AsExpression());
@@ -139,15 +141,32 @@ CallExpression::CallExpression(CallExpression const &other, ArenaAllocator *cons
         other.trailingBlock_ != nullptr ? other.trailingBlock_->Clone(allocator, this)->AsBlockStatement() : nullptr;
 }
 
-CallExpression *CallExpression::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+CallExpression *CallExpression::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto *const clone = allocator->New<CallExpression>(*this, allocator);
-    if (parent != nullptr) {
-        clone->SetParent(parent);
+    ArenaVector<Expression *> arguments {allocator->Adapter()};
+    if (clone_ = allocator->New<CallExpression>(nullptr, std::move(arguments), nullptr, IsOptional(), trailingComma_);
+        clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsCallExpression();
+        cloneImpl->callee_ = callee_ == nullptr ? nullptr : callee_->Clone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->typeParams_ = typeParams_ == nullptr
+                                     ? nullptr
+                                     : typeParams_->Clone(allocator, cloneImpl)->AsTSTypeParameterInstantiation();
+        cloneImpl->trailingBlock_ =
+            trailingBlock_ == nullptr ? nullptr : trailingBlock_->Clone(allocator, cloneImpl)->AsBlockStatement();
+
+        for (auto argument : arguments_) {
+            cloneImpl->arguments_.emplace_back(argument->Clone(allocator, cloneImpl)->AsExpression());
+        }
+
+        cloneImpl->SetRange(Range());
+        return cloneImpl;
     }
 
-    clone->SetRange(Range());
-    return clone;
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 
 void CallExpression::SetTypeParams(TSTypeParameterInstantiation *typeParams) noexcept

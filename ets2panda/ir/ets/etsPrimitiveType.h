@@ -49,7 +49,7 @@ public:
         v->Accept(this);
     }
 
-    [[nodiscard]] ETSPrimitiveType *Clone(ArenaAllocator *allocator, AstNode *parent) override;
+    [[nodiscard]] ETSPrimitiveType *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
 
 private:
     PrimitiveType type_;

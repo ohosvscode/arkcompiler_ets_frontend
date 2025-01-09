@@ -156,23 +156,18 @@ checker::Type *ETSPrimitiveType::GetType([[maybe_unused]] checker::ETSChecker *c
     }
 }
 
-ETSPrimitiveType *ETSPrimitiveType::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+ETSPrimitiveType *ETSPrimitiveType::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto *const clone = allocator->New<ETSPrimitiveType>(type_, allocator);
-
-    if (parent != nullptr) {
-        clone->SetParent(parent);
-    }
-
-    if (!Annotations().empty()) {
-        ArenaVector<AnnotationUsage *> annotationUsages {allocator->Adapter()};
-        for (auto *annotationUsage : Annotations()) {
-            annotationUsages.push_back(annotationUsage->Clone(allocator, clone)->AsAnnotationUsage());
+    if (clone_ = allocator->New<ETSPrimitiveType>(type_, allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
         }
-        clone->SetAnnotations(std::move(annotationUsages));
+
+        auto cloneImpl = clone_->AsETSPrimitiveType();
+        cloneImpl->SetRange(Range());
+        return cloneImpl;
     }
 
-    clone->SetRange(Range());
-    return clone;
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

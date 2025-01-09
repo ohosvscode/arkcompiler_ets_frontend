@@ -15,15 +15,14 @@
 
 #include "tsTypeLiteral.h"
 
+#include "checker/TSchecker.h"
+#include "checker/types/signature.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
-
 #include "varbinder/variable.h"
 #include "varbinder/declaration.h"
-#include "checker/TSchecker.h"
-#include "checker/types/signature.h"
 
 namespace ark::es2panda::ir {
 void TSTypeLiteral::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
@@ -66,7 +65,7 @@ void TSTypeLiteral::Dump(ir::SrcDumper *dumper) const
     dumper->Add("TSTypeLiteral");
 }
 
-void TSTypeLiteral::Compile([[maybe_unused]] compiler::PandaGen *pg) const
+void TSTypeLiteral::Compile(compiler::PandaGen *pg) const
 {
     pg->GetAstCompiler()->Compile(this);
 }
@@ -95,8 +94,27 @@ checker::Type *TSTypeLiteral::GetType(checker::TSChecker *checker)
     return TsType();
 }
 
-checker::VerifiedType TSTypeLiteral::Check([[maybe_unused]] checker::ETSChecker *checker)
+checker::VerifiedType TSTypeLiteral::Check(checker::ETSChecker *checker)
 {
     return {this, checker->GetAnalyzer()->Check(this)};
+}
+
+TSTypeLiteral *TSTypeLiteral::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    ArenaVector<AstNode *> members(allocator->Adapter());
+    if (clone_ = allocator->New<TSTypeLiteral>(std::move(members), allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsTSTypeLiteral();
+        for (auto member : members_) {
+            cloneImpl->members_.push_back(member->Clone(allocator, cloneImpl));
+        }
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

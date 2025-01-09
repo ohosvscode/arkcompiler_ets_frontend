@@ -30,14 +30,22 @@ SequenceExpression::SequenceExpression([[maybe_unused]] Tag const tag, SequenceE
     }
 }
 
-SequenceExpression *SequenceExpression::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+SequenceExpression *SequenceExpression::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto *const clone = allocator->New<SequenceExpression>(Tag {}, *this, allocator);
-    if (parent != nullptr) {
-        clone->SetParent(parent);
+    ArenaVector<Expression *> sequence {allocator->Adapter()};
+    if (clone_ = allocator->New<SequenceExpression>(std::move(sequence)); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsSequenceExpression();
+        for (auto expression : sequence_) {
+            cloneImpl->sequence_.emplace_back(expression->Clone(allocator, cloneImpl)->AsExpression());
+        }
+
+        return cloneImpl;
     }
-    clone->SetRange(Range());
-    return clone;
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 
 void SequenceExpression::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)

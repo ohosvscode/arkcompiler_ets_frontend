@@ -88,21 +88,37 @@ ETSNewMultiDimArrayInstanceExpression::ETSNewMultiDimArrayInstanceExpression(
       dimensions_(allocator->Adapter()),
       signature_(other.signature_)
 {
-    typeReference_ = other.typeReference_->Clone(allocator, this);
+    typeReference_ = other.typeReference_->Clone(allocator, this)->AsExpression()->AsTypeNode();
 
     for (auto *const dimension : other.dimensions_) {
         dimensions_.emplace_back(dimension->Clone(allocator, this)->AsExpression());
     }
 }
 
-ETSNewMultiDimArrayInstanceExpression *ETSNewMultiDimArrayInstanceExpression::Clone(ArenaAllocator *const allocator,
-                                                                                    AstNode *const parent)
+ETSNewMultiDimArrayInstanceExpression *ETSNewMultiDimArrayInstanceExpression::CloneImpl(ArenaAllocator *const allocator,
+                                                                                        AstNode *const parent)
 {
-    auto *const clone = allocator->New<ETSNewMultiDimArrayInstanceExpression>(*this, allocator);
-    if (parent != nullptr) {
-        clone->SetParent(parent);
+    ArenaVector<ir::Expression *> dimensions {allocator->Adapter()};
+    if (clone_ = allocator->New<ETSNewMultiDimArrayInstanceExpression>(nullptr, std::move(dimensions));
+        clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsETSNewMultiDimArrayInstanceExpression();
+        cloneImpl->typeReference_ = typeReference_ == nullptr
+                                        ? nullptr
+                                        : typeReference_->Clone(allocator, cloneImpl)->AsExpression()->AsTypeNode();
+        cloneImpl->signature_ = signature_ == nullptr ? nullptr : signature_->Clone(allocator);
+
+        for (auto dimension : dimensions_) {
+            cloneImpl->dimensions_.emplace_back(dimension->Clone(allocator, cloneImpl)->AsExpression());
+        }
+
+        cloneImpl->SetRange(Range());
+        return cloneImpl;
     }
-    clone->SetRange(Range());
-    return clone;
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

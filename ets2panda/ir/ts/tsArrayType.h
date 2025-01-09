@@ -56,7 +56,7 @@ public:
         v->Accept(this);
     }
 
-    [[nodiscard]] TSArrayType *Clone(ArenaAllocator *allocator, AstNode *parent) override;
+    [[nodiscard]] TSArrayType *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
 
 private:
     TypeNode *elementType_;

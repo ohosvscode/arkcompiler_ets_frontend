@@ -70,23 +70,15 @@ checker::Type *ETSUndefinedType::GetType([[maybe_unused]] checker::ETSChecker *c
     return TsType();
 }
 
-ETSUndefinedType *ETSUndefinedType::Clone(ArenaAllocator *allocator, AstNode *parent)
+ETSUndefinedType *ETSUndefinedType::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
 {
-    auto *const clone = allocator->New<ir::ETSUndefinedType>(allocator);
-
-    if (parent != nullptr) {
-        clone->SetParent(parent);
-    }
-
-    if (!Annotations().empty()) {
-        ArenaVector<AnnotationUsage *> annotationUsages {allocator->Adapter()};
-        for (auto *annotationUsage : Annotations()) {
-            annotationUsages.push_back(annotationUsage->Clone(allocator, clone)->AsAnnotationUsage());
+    if (clone_ = allocator->New<ir::ETSUndefinedType>(allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
         }
-        clone->SetAnnotations(std::move(annotationUsages));
+        return clone_->AsETSUndefinedType();
     }
-
-    return clone;
+    return nullptr;
 }
 
 void ETSNullType::TransformChildren([[maybe_unused]] const NodeTransformer &cb,
@@ -141,21 +133,14 @@ checker::Type *ETSNullType::GetType([[maybe_unused]] checker::ETSChecker *checke
     return TsType();
 }
 
-ETSNullType *ETSNullType::Clone(ArenaAllocator *allocator, AstNode *parent)
+ETSNullType *ETSNullType::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
 {
-    auto *const clone = allocator->New<ir::ETSNullType>(allocator);
-    if (parent != nullptr) {
-        clone->SetParent(parent);
-    }
-
-    if (!Annotations().empty()) {
-        ArenaVector<AnnotationUsage *> annotationUsages {allocator->Adapter()};
-        for (auto *annotationUsage : Annotations()) {
-            annotationUsages.push_back(annotationUsage->Clone(allocator, clone)->AsAnnotationUsage());
+    if (clone_ = allocator->New<ir::ETSNullType>(allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
         }
-        clone->SetAnnotations(std::move(annotationUsages));
+        return clone_->AsETSNullType();
     }
-
-    return clone;
+    return nullptr;
 }
 }  // namespace ark::es2panda::ir

@@ -42,6 +42,7 @@ public:
     {
         v->Accept(this);
     }
+    AstNode *CloneImpl(ArenaAllocator *const allocator, AstNode *const parent) override;
 };
 }  // namespace ark::es2panda::ir
 

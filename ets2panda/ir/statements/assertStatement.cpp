@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -15,15 +15,14 @@
 
 #include "assertStatement.h"
 
-#include "varbinder/ETSBinder.h"
+#include "checker/TSchecker.h"
 #include "compiler/base/condition.h"
 #include "compiler/core/pandagen.h"
 #include "compiler/core/ETSGen.h"
-#include "checker/ETSchecker.h"
-#include "checker/TSchecker.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 #include "ir/expression.h"
+#include "varbinder/ETSBinder.h"
 
 namespace ark::es2panda::ir {
 void AssertStatement::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
@@ -92,21 +91,22 @@ checker::VerifiedType AssertStatement::Check([[maybe_unused]] checker::ETSChecke
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-AssertStatement *AssertStatement::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+AstNode *AssertStatement::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    ir::AssertStatement *clone = allocator->New<ir::AssertStatement>(test_, second_);
-    if (clone == nullptr) {
-        LOG(FATAL, ES2PANDA) << "Failed to allocate memory for AssertStatement node";
+    if (clone_ = allocator->New<AssertStatement>(nullptr, nullptr); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsAssertStatement();
+        cloneImpl->test_ = test_ == nullptr ? nullptr : test_->Clone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->second_ = second_ == nullptr ? nullptr : second_->Clone(allocator, cloneImpl)->AsExpression();
+
+        cloneImpl->SetRange(Range());
+        return cloneImpl;
     }
 
-    clone->SetParent(parent);
-    if (test_ != nullptr) {
-        clone->test_ = test_->Clone(allocator, clone)->AsExpression();
-    }
-    if (second_ != nullptr) {
-        clone->second_ = second_->Clone(allocator, clone)->AsExpression();
-    }
-    clone->SetRange(Range());
-    return clone;
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
+
 }  // namespace ark::es2panda::ir

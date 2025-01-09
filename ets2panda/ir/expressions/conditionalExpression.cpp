@@ -91,23 +91,24 @@ checker::VerifiedType ConditionalExpression::Check(checker::ETSChecker *checker)
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-ConditionalExpression *ConditionalExpression::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+ConditionalExpression *ConditionalExpression::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto *const test = test_->Clone(allocator, nullptr)->AsExpression();
-    auto *const consequent = consequent_->Clone(allocator, nullptr)->AsExpression();
-    auto *const alternate = alternate_->Clone(allocator, nullptr)->AsExpression();
+    if (clone_ = allocator->New<ConditionalExpression>(nullptr, nullptr, nullptr); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
 
-    auto *const clone = allocator->New<ConditionalExpression>(test, consequent, alternate);
+        auto cloneImpl = clone_->AsConditionalExpression();
+        cloneImpl->test_ = test_ == nullptr ? nullptr : test_->Clone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->consequent_ =
+            consequent_ == nullptr ? nullptr : consequent_->Clone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->alternate_ =
+            alternate_ == nullptr ? nullptr : alternate_->Clone(allocator, cloneImpl)->AsExpression();
 
-    test->SetParent(clone);
-    consequent->SetParent(clone);
-    alternate->SetParent(clone);
-
-    if (parent != nullptr) {
-        clone->SetParent(parent);
+        cloneImpl->SetRange(Range());
+        return cloneImpl;
     }
 
-    clone->SetRange(Range());
-    return clone;
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

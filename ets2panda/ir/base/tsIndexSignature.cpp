@@ -78,20 +78,20 @@ checker::VerifiedType TSIndexSignature::Check(checker::ETSChecker *checker)
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-TSIndexSignature *TSIndexSignature::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+TSIndexSignature *TSIndexSignature::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto *const param = param_ != nullptr ? param_->Clone(allocator, nullptr)->AsExpression() : nullptr;
-    auto *const typeAnnotation = typeAnnotation_->Clone(allocator, nullptr);
-    auto *const clone = allocator->New<TSIndexSignature>(param, typeAnnotation, readonly_);
+    if (clone_ = allocator->New<TSIndexSignature>(nullptr, nullptr, readonly_); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
 
-    if (parent != nullptr) {
-        clone->SetParent(parent);
-    }
-    if (param != nullptr) {
-        param->SetParent(clone);
-    }
-    typeAnnotation->SetParent(clone);
+        auto cloneImpl = clone_->AsTSIndexSignature();
+        cloneImpl->param_ = param_ == nullptr ? nullptr : param_->Clone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->typeAnnotation_ = typeAnnotation_->Clone(allocator, cloneImpl)->AsExpression()->AsTypeNode();
 
-    return clone;
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -19,7 +19,6 @@
 #include "varbinder/declaration.h"
 #include "varbinder/variable.h"
 #include "checker/TSchecker.h"
-#include "checker/ETSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
 #include "ir/astDump.h"
@@ -167,4 +166,43 @@ checker::VerifiedType TSInterfaceDeclaration::Check(checker::ETSChecker *checker
 {
     return {this, checker->GetAnalyzer()->Check(this)};
 }
+
+AstNode *TSInterfaceDeclaration::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    ArenaVector<TSInterfaceHeritage *> extends(allocator->Adapter());
+    ConstructorData data {nullptr, nullptr, nullptr, isStatic_, isExternal_, lang_};
+
+    if (clone_ = allocator->New<TSInterfaceDeclaration>(allocator, std::move(extends), std::move(data));
+        clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsTSInterfaceDeclaration();
+        cloneImpl->id_ = id_ == nullptr ? nullptr : id_->Clone(allocator, cloneImpl)->AsIdentifier();
+        cloneImpl->typeParams_ =
+            typeParams_ == nullptr ? nullptr : typeParams_->Clone(allocator, cloneImpl)->AsTSTypeParameterDeclaration();
+        cloneImpl->body_ = body_ == nullptr ? nullptr : body_->Clone(allocator, cloneImpl)->AsTSInterfaceBody();
+
+        for (auto extend : this->extends_) {
+            cloneImpl->extends_.push_back(extend->Clone(allocator, cloneImpl)->AsTSInterfaceHeritage());
+        }
+
+        if (!this->decorators_.empty()) {
+            ArenaVector<Decorator *> decorators(allocator->Adapter());
+            for (auto decorator : this->decorators_) {
+                decorators.push_back(decorator->Clone(allocator, cloneImpl)->AsDecorator());
+            }
+            cloneImpl->AddDecorators(std::move(decorators));
+        }
+
+        cloneImpl->anonClass_ =
+            anonClass_ == nullptr ? nullptr : anonClass_->Clone(allocator, cloneImpl)->AsClassDeclaration();
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
+
 }  // namespace ark::es2panda::ir

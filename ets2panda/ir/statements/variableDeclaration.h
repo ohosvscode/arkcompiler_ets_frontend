@@ -85,7 +85,7 @@ public:
         v->Accept(this);
     }
 
-    [[nodiscard]] VariableDeclaration *Clone(ArenaAllocator *allocator, AstNode *parent) override;
+    [[nodiscard]] VariableDeclaration *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
 
 private:
     VariableDeclarationKind kind_;

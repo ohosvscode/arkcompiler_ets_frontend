@@ -66,6 +66,7 @@ public:
     {
         v->Accept(this);
     }
+    [[nodiscard]] TSMappedType *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
 
 private:
     TSTypeParameter *typeParameter_;

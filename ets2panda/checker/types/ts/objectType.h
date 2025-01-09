@@ -19,6 +19,7 @@
 #include "checker/types/type.h"
 
 #include "checker/types/ts/objectDescriptor.h"
+#include "mem/arena_allocator.h"
 #include "varbinder/variable.h"
 #include "util/ustring.h"
 #include "util/enumbitops.h"
@@ -208,6 +209,8 @@ public:
     void AssignProperties(TypeRelation *relation, ObjectType *source);
     void AssignSignatures(TypeRelation *relation, ObjectType *source, bool assignCallSignatures = true);
     void AssignIndexInfo(TypeRelation *relation, ObjectType *source, bool assignNumberInfo = true);
+
+    void CloneInternals(ArenaAllocator *allocator);
 
 protected:
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)

@@ -112,30 +112,22 @@ checker::Type *ETSUnionType::GetType(checker::ETSChecker *checker)
     return TsType();
 }
 
-ETSUnionType *ETSUnionType::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+ETSUnionType *ETSUnionType::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
 {
     ArenaVector<ir::TypeNode *> types(allocator->Adapter());
-    for (auto *it : types_) {
-        auto *type = it->Clone(allocator, nullptr);
-        types.push_back(type);
-    }
-    ETSUnionType *const clone = allocator->New<ir::ETSUnionType>(std::move(types), allocator);
-
-    if (parent != nullptr) {
-        clone->SetParent(parent);
-    }
-    if (!Annotations().empty()) {
-        ArenaVector<AnnotationUsage *> annotationUsages {allocator->Adapter()};
-        for (auto *annotationUsage : Annotations()) {
-            annotationUsages.push_back(annotationUsage->Clone(allocator, clone)->AsAnnotationUsage());
+    if (clone_ = allocator->New<ir::ETSUnionType>(std::move(types), allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
         }
-        clone->SetAnnotations(std::move(annotationUsages));
-    }
-    for (auto *it : clone->types_) {
-        it->SetParent(clone);
+
+        auto cloneImpl = clone_->AsETSUnionType();
+        for (auto type : types_) {
+            cloneImpl->types_.push_back(type->Clone(allocator, cloneImpl)->AsExpression()->AsTypeNode());
+        }
+
+        return cloneImpl;
     }
 
-    clone->SetRange(Range());
-    return clone;
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

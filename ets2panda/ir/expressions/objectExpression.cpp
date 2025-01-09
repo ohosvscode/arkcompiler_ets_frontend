@@ -36,18 +36,35 @@ ObjectExpression::ObjectExpression([[maybe_unused]] Tag const tag, ObjectExpress
     }
 
     for (auto *decorator : other.decorators_) {
-        decorators_.emplace_back(decorator->Clone(allocator, this));
+        decorators_.emplace_back(decorator->Clone(allocator, this)->AsDecorator());
     }
 }
 
-ObjectExpression *ObjectExpression::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+ObjectExpression *ObjectExpression::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto *const clone = allocator->New<ObjectExpression>(Tag {}, *this, allocator);
-    if (parent != nullptr) {
-        clone->SetParent(parent);
+    ArenaVector<Expression *> properties {allocator->Adapter()};
+    if (clone_ = allocator->New<ObjectExpression>(type_, allocator, std::move(properties), trailingComma_);
+        clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsObjectExpression();
+        cloneImpl->preferredType_ = preferredType_;
+        cloneImpl->isDeclaration_ = isDeclaration_;
+        cloneImpl->optional_ = optional_;
+
+        for (auto property : properties_) {
+            cloneImpl->properties_.emplace_back(property->Clone(allocator, cloneImpl)->AsExpression());
+        }
+
+        for (auto decorator : decorators_) {
+            cloneImpl->decorators_.emplace_back(decorator->Clone(allocator, cloneImpl)->AsDecorator());
+        }
+
+        return cloneImpl;
     }
-    clone->SetRange(Range());
-    return clone;
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 
 static std::pair<ValidationInfo, bool> ValidateProperty(Property *prop, bool &foundProto)

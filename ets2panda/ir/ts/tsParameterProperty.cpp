@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -54,7 +54,7 @@ void TSParameterProperty::Dump(ir::SrcDumper *dumper) const
     dumper->Add("TSParameterProperty");
 }
 
-void TSParameterProperty::Compile([[maybe_unused]] compiler::PandaGen *pg) const
+void TSParameterProperty::Compile(compiler::PandaGen *pg) const
 {
     pg->GetAstCompiler()->Compile(this);
 }
@@ -63,13 +63,31 @@ void TSParameterProperty::Compile(compiler::ETSGen *etsg) const
     etsg->GetAstCompiler()->Compile(this);
 }
 
-checker::Type *TSParameterProperty::Check([[maybe_unused]] checker::TSChecker *checker)
+checker::Type *TSParameterProperty::Check(checker::TSChecker *checker)
 {
     return checker->GetAnalyzer()->Check(this);
 }
 
-checker::VerifiedType TSParameterProperty::Check([[maybe_unused]] checker::ETSChecker *checker)
+checker::VerifiedType TSParameterProperty::Check(checker::ETSChecker *checker)
 {
     return {this, checker->GetAnalyzer()->Check(this)};
+}
+
+AstNode *TSParameterProperty::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    if (clone_ = allocator->New<TSParameterProperty>(accessibility_, nullptr, readonly_, static_, export_);
+        clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsTSParameterProperty();
+        cloneImpl->parameter_ =
+            parameter_ == nullptr ? nullptr : parameter_->Clone(allocator, cloneImpl)->AsExpression();
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

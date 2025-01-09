@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -18,13 +18,14 @@
 
 #include "checker/types/ets/etsObjectType.h"
 #include "checker/types/typeMapping.h"
+#include "mem/arena_allocator.h"
 
 namespace ark::es2panda::checker {
 class ETSTypeAliasType : public Type {
 public:
     using InstantiationMap = ArenaUnorderedMap<util::StringView, ETSTypeAliasType *>;
 
-    explicit ETSTypeAliasType(ETSChecker *checker, util::StringView name, const ir::AstNode *declNode,
+    explicit ETSTypeAliasType(ArenaAllocator *allocator, util::StringView name, const ir::AstNode *declNode,
                               bool isRecursive = false);
 
     util::StringView TypeName()
@@ -67,6 +68,8 @@ public:
     {
         return isRecursive_;
     }
+
+    Type *CloneImpl(ArenaAllocator *const allocator) override;
 
     void ToString(std::stringstream &ss, bool precise) const override;
 

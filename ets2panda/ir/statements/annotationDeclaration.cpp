@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -99,5 +99,32 @@ Identifier *AnnotationDeclaration::GetBaseName() const
     }
     auto *part = expr_->AsETSTypeReference()->Part();
     return part->Name()->AsTSQualifiedName()->Right();
+}
+
+AstNode *AnnotationDeclaration::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    ArenaVector<AstNode *> properties {allocator->Adapter()};
+    if (clone_ = allocator->New<AnnotationDeclaration>(nullptr, std::move(properties)); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsAnnotationDeclaration();
+        cloneImpl->expr_ = expr_ == nullptr ? nullptr : expr_->Clone(allocator, cloneImpl)->AsExpression();
+
+        properties = ArenaVector<AstNode *> {allocator->Adapter()};
+        for (auto property : this->properties_) {
+            properties.push_back(property->Clone(allocator, cloneImpl));
+        }
+        cloneImpl->AddProperties(std::move(properties));
+
+        if (!internalName_.Empty()) {
+            cloneImpl->internalName_ = util::UString {internalName_, allocator}.View();
+        }
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

@@ -57,14 +57,18 @@ checker::VerifiedType NullLiteral::Check(checker::ETSChecker *checker)
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-NullLiteral *NullLiteral::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+NullLiteral *NullLiteral::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto *const clone = allocator->New<NullLiteral>();
-    if (parent != nullptr) {
-        clone->SetParent(parent);
+    if (clone_ = allocator->New<NullLiteral>(); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsNullLiteral();
+        cloneImpl->SetRange(Range());
+        return cloneImpl;
     }
-    clone->SetTsType(TsType());
-    clone->SetRange(Range());
-    return clone;
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

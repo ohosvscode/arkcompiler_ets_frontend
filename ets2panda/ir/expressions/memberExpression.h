@@ -202,7 +202,7 @@ public:
 
     [[nodiscard]] bool IsPrivateReference() const noexcept;
 
-    [[nodiscard]] MemberExpression *Clone(ArenaAllocator *allocator, AstNode *parent) override;
+    [[nodiscard]] MemberExpression *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
     checker::Type *GetExtensionAccessorReturnType(checker::ETSChecker *checker);
 
     void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;

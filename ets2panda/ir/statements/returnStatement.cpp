@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -104,17 +104,21 @@ void ReturnStatement::SetArgument(Expression *arg)
     }
 }
 
-ReturnStatement *ReturnStatement::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+ReturnStatement *ReturnStatement::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    ir::ReturnStatement *clone = allocator->New<ir::ReturnStatement>();
-    if (clone != nullptr) {
-        clone->SetParent(parent);
-        if (argument_ != nullptr) {
-            clone->SetArgument(argument_->Clone(allocator, clone)->AsExpression());
+    if (clone_ = allocator->New<ir::ReturnStatement>(); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
         }
-        clone->returnType_ = returnType_;
-        clone->SetRange(Range());
+
+        auto cloneImpl = clone_->AsReturnStatement();
+        cloneImpl->argument_ = argument_ == nullptr ? nullptr : argument_->Clone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->returnType_ = returnType_ == nullptr ? nullptr : returnType_->Clone(allocator);
+        cloneImpl->SetRange(Range());
+
+        return cloneImpl;
     }
-    return clone;
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

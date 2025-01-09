@@ -22,7 +22,7 @@ AnnotatedExpression::AnnotatedExpression(AnnotatedExpression const &other, Arena
     : Annotated<Expression>(static_cast<Annotated<Expression> const &>(other))
 {
     if (auto *const annotation = other.TypeAnnotation(); annotation != nullptr) {
-        SetTsTypeAnnotation(annotation->Clone(allocator, this)->AsTypeNode());
+        SetTsTypeAnnotation(annotation->Clone(allocator, this)->AsExpression()->AsTypeNode());
     }
 }
 

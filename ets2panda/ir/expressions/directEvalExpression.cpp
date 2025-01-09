@@ -1,7 +1,7 @@
 
 
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -42,4 +42,28 @@ checker::VerifiedType DirectEvalExpression::Check(checker::ETSChecker *checker)
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
+DirectEvalExpression *DirectEvalExpression::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    ArenaVector<Expression *> arguments {allocator->Adapter()};
+    if (clone_ =
+            allocator->New<DirectEvalExpression>(nullptr, std::move(arguments), nullptr, IsOptional(), parserStatus_);
+        clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsDirectEvalExpression();
+        cloneImpl->callee_ = callee_ == nullptr ? nullptr : callee_->Clone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->typeParams_ = typeParams_ == nullptr
+                                     ? nullptr
+                                     : typeParams_->Clone(allocator, cloneImpl)->AsTSTypeParameterInstantiation();
+
+        for (auto argument : this->arguments_) {
+            cloneImpl->arguments_.push_back(argument->Clone(allocator, cloneImpl)->AsExpression());
+        }
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::ir

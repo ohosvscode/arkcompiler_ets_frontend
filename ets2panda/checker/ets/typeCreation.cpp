@@ -310,7 +310,7 @@ Type *ETSChecker::CreateETSUnionType(Span<Type *const> constituentTypes)
 ETSTypeAliasType *ETSChecker::CreateETSTypeAliasType(util::StringView name, const ir::AstNode *declNode,
                                                      bool isRecursive)
 {
-    return Allocator()->New<ETSTypeAliasType>(this, name, declNode, isRecursive);
+    return Allocator()->New<ETSTypeAliasType>(Allocator(), name, declNode, isRecursive);
 }
 
 ETSFunctionType *ETSChecker::CreateETSFunctionType(Signature *signature)

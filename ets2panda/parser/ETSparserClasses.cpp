@@ -463,7 +463,7 @@ ir::MethodDefinition *ETSParser::ParseClassMethod(ClassElementDescriptor *desc,
 
     ir::ScriptFunction *func = ParseFunction(desc->newStatus);
     if (propName->IsIdentifier()) {
-        func->SetIdent(propName->AsIdentifier()->Clone(Allocator(), nullptr));
+        func->SetIdent(propName->Clone(Allocator(), nullptr)->AsIdentifier());
     }
 
     auto *funcExpr = AllocNode<ir::FunctionExpression>(func);
@@ -664,7 +664,7 @@ ir::MethodDefinition *ETSParser::ParseInterfaceGetterSetterMethod(const ir::Modi
     }
     method->AddModifier(ir::ModifierFlags::PUBLIC);
 
-    method->Function()->SetIdent(method->Id()->Clone(Allocator(), nullptr));
+    method->Function()->SetIdent(method->Id()->Clone(Allocator(), nullptr)->AsIdentifier());
     method->Function()->AddModifier(method->Modifiers());
 
     return method;
@@ -842,8 +842,9 @@ ir::ClassProperty *ETSParser::ParseInterfaceField()
         fieldModifiers |= ir::ModifierFlags::DECLARE;
     }
 
-    auto *field = AllocNode<ir::ClassProperty>(name, nullptr, typeAnnotation->Clone(Allocator(), nullptr),
-                                               fieldModifiers, Allocator(), false);
+    auto *field = AllocNode<ir::ClassProperty>(
+        name, nullptr, typeAnnotation->Clone(Allocator(), nullptr)->AsExpression()->AsTypeNode(), fieldModifiers,
+        Allocator(), false);
     if (optionalField) {
         field->AddModifier(ir::ModifierFlags::OPTIONAL);
     }

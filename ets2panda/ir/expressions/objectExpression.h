@@ -96,7 +96,7 @@ public:
         return true;
     }
 
-    [[nodiscard]] ObjectExpression *Clone(ArenaAllocator *allocator, AstNode *parent) override;
+    [[nodiscard]] ObjectExpression *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
 
     [[nodiscard]] ValidationInfo ValidateExpression();
     [[nodiscard]] bool ConvertibleToObjectPattern();

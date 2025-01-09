@@ -77,28 +77,28 @@ checker::VerifiedType ETSNewArrayInstanceExpression::Check(checker::ETSChecker *
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-ETSNewArrayInstanceExpression *ETSNewArrayInstanceExpression::Clone(ArenaAllocator *const allocator,
-                                                                    AstNode *const parent)
+ETSNewArrayInstanceExpression *ETSNewArrayInstanceExpression::CloneImpl(ArenaAllocator *const allocator,
+                                                                        AstNode *const parent)
 {
-    auto *const typeRef = typeReference_ != nullptr ? typeReference_->Clone(allocator, nullptr) : nullptr;
-    auto *const dimension = dimension_ != nullptr ? dimension_->Clone(allocator, nullptr)->AsExpression() : nullptr;
-    auto *const clone = allocator->New<ETSNewArrayInstanceExpression>(typeRef, dimension);
+    if (clone_ = allocator->New<ETSNewArrayInstanceExpression>(nullptr, nullptr); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
 
-    if (typeRef != nullptr) {
-        typeRef->SetParent(clone);
+        auto cloneImpl = clone_->AsETSNewArrayInstanceExpression();
+        cloneImpl->typeReference_ = typeReference_ == nullptr
+                                        ? nullptr
+                                        : typeReference_->Clone(allocator, cloneImpl)->AsExpression()->AsTypeNode();
+        cloneImpl->dimension_ =
+            dimension_ == nullptr ? nullptr : dimension_->Clone(allocator, cloneImpl)->AsExpression();
+
+        cloneImpl->defaultConstructorSignature_ =
+            defaultConstructorSignature_ == nullptr ? nullptr : defaultConstructorSignature_->Clone(allocator);
+        cloneImpl->SetRange(Range());
+
+        return cloneImpl;
     }
 
-    if (dimension != nullptr) {
-        dimension->SetParent(clone);
-    }
-
-    if (parent != nullptr) {
-        clone->SetParent(parent);
-    }
-
-    clone->defaultConstructorSignature_ = defaultConstructorSignature_;
-    clone->SetRange(Range());
-
-    return clone;
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

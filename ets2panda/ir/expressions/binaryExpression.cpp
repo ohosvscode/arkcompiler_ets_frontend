@@ -94,29 +94,22 @@ checker::VerifiedType BinaryExpression::Check(checker::ETSChecker *checker)
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-BinaryExpression *BinaryExpression::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+BinaryExpression *BinaryExpression::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto *const left = left_ != nullptr ? left_->Clone(allocator, nullptr)->AsExpression() : nullptr;
-    auto *const right = right_ != nullptr ? right_->Clone(allocator, nullptr)->AsExpression() : nullptr;
-    auto *const clone = allocator->New<BinaryExpression>(left, right, operator_);
+    if (clone_ = allocator->New<BinaryExpression>(nullptr, nullptr, operator_); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
 
-    if (operationType_ != nullptr) {
-        clone->SetOperationType(operationType_);
+        auto cloneImpl = clone_->AsBinaryExpression();
+        cloneImpl->left_ = left_ == nullptr ? nullptr : left_->Clone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->right_ = right_ == nullptr ? nullptr : right_->Clone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->operationType_ = operationType_ == nullptr ? nullptr : operationType_->Clone(allocator);
+
+        cloneImpl->SetRange(Range());
+        return cloneImpl;
     }
 
-    if (right != nullptr) {
-        right->SetParent(clone);
-    }
-
-    if (left != nullptr) {
-        left->SetParent(clone);
-    }
-
-    if (parent != nullptr) {
-        clone->SetParent(parent);
-    }
-
-    clone->SetRange(Range());
-    return clone;
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

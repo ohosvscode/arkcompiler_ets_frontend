@@ -17,8 +17,11 @@
 
 #include "compiler/core/pandagen.h"
 #include "compiler/core/regScope.h"
-#include "checker/TSchecker.h"
 #include "compiler/core/ETSGen.h"
+#include "checker/TSchecker.h"
+#include "ir/astDump.h"
+#include "ir/srcDump.h"
+#include "util/ustring.h"
 
 namespace ark::es2panda::ir {
 void RegExpLiteral::TransformChildren([[maybe_unused]] const NodeTransformer &cb,
@@ -58,13 +61,20 @@ checker::VerifiedType RegExpLiteral::Check(checker::ETSChecker *checker)
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-RegExpLiteral *RegExpLiteral::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+RegExpLiteral *RegExpLiteral::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto *const clone = allocator->New<RegExpLiteral>(pattern_, flags_, flagsStr_);
-    if (parent != nullptr) {
-        clone->SetParent(parent);
+    if (clone_ = allocator->New<RegExpLiteral>(util::UString {pattern_, allocator}.View(), flags_,
+                                               util::UString {flagsStr_, allocator}.View());
+        clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsRegExpLiteral();
+        cloneImpl->SetRange(Range());
+        return cloneImpl;
     }
-    clone->SetRange(Range());
-    return clone;
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

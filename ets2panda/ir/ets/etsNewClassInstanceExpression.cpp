@@ -119,14 +119,31 @@ ETSNewClassInstanceExpression::ETSNewClassInstanceExpression(ETSNewClassInstance
     }
 }
 
-ETSNewClassInstanceExpression *ETSNewClassInstanceExpression::Clone(ArenaAllocator *const allocator,
-                                                                    AstNode *const parent)
+ETSNewClassInstanceExpression *ETSNewClassInstanceExpression::CloneImpl(ArenaAllocator *const allocator,
+                                                                        AstNode *const parent)
 {
-    auto *const clone = allocator->New<ETSNewClassInstanceExpression>(*this, allocator);
-    if (parent != nullptr) {
-        clone->SetParent(parent);
+    ArenaVector<ir::Expression *> arguments {allocator->Adapter()};
+    if (clone_ = allocator->New<ETSNewClassInstanceExpression>(nullptr, std::move(arguments), nullptr);
+        clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsETSNewClassInstanceExpression();
+        cloneImpl->typeReference_ =
+            typeReference_ == nullptr ? nullptr : typeReference_->Clone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->classDef_ =
+            classDef_ == nullptr ? nullptr : classDef_->Clone(allocator, cloneImpl)->AsClassDefinition();
+
+        for (auto argument : arguments_) {
+            cloneImpl->arguments_.emplace_back(argument->Clone(allocator, cloneImpl)->AsExpression());
+        }
+        cloneImpl->signature_ = signature_ == nullptr ? nullptr : signature_->Clone(allocator);
+
+        return cloneImpl;
     }
-    return clone;
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 
 bool ETSNewClassInstanceExpression::TypeIsAllowedForInstantiation(checker::Type *type)

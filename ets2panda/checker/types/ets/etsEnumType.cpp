@@ -386,4 +386,94 @@ ETSFunctionType *ETSEnumType::LookupTypeMethod(ETSChecker *const checker, const 
     return nullptr;
 }
 
+void ETSEnumType::CloneInternals(ArenaAllocator *allocator)
+{
+    auto cloneImpl = clone_->AsETSEnumType();
+    /// NOTE(mivanov): Make Clone functions to be const, so we do not need to cast the object when it is const.
+    cloneImpl->decl_ =
+        decl_ == nullptr ? nullptr
+                         : const_cast<ir::TSEnumDeclaration *>(decl_)->Clone(allocator, nullptr)->AsTSEnumDeclaration();
+
+    cloneImpl->member_ = member_ == nullptr
+                             ? nullptr
+                             : const_cast<ir::TSEnumMember *>(member_)->Clone(allocator, nullptr)->AsTSEnumMember();
+
+    cloneImpl->toStringMethod_ = Method {toStringMethod_.globalSignature->Clone(allocator),
+                                         toStringMethod_.memberProxyType == nullptr
+                                             ? nullptr
+                                             : toStringMethod_.memberProxyType->Clone(allocator)->AsETSFunctionType()};
+
+    cloneImpl->valueOfMethod_ = Method {valueOfMethod_.globalSignature->Clone(allocator),
+                                        valueOfMethod_.memberProxyType == nullptr
+                                            ? nullptr
+                                            : valueOfMethod_.memberProxyType->Clone(allocator)->AsETSFunctionType()};
+
+    cloneImpl->getNameMethod_ = Method {getNameMethod_.globalSignature->Clone(allocator),
+                                        getNameMethod_.memberProxyType == nullptr
+                                            ? nullptr
+                                            : getNameMethod_.memberProxyType->Clone(allocator)->AsETSFunctionType()};
+
+    cloneImpl->getValueOfMethod_ =
+        Method {getValueOfMethod_.globalSignature->Clone(allocator),
+                getValueOfMethod_.memberProxyType == nullptr
+                    ? nullptr
+                    : getValueOfMethod_.memberProxyType->Clone(allocator)->AsETSFunctionType()};
+
+    cloneImpl->valuesMethod_ = Method {valuesMethod_.globalSignature->Clone(allocator),
+                                       valuesMethod_.memberProxyType == nullptr
+                                           ? nullptr
+                                           : valuesMethod_.memberProxyType->Clone(allocator)->AsETSFunctionType()};
+
+    cloneImpl->fromIntMethod_ = Method {fromIntMethod_.globalSignature->Clone(allocator),
+                                        fromIntMethod_.memberProxyType == nullptr
+                                            ? nullptr
+                                            : fromIntMethod_.memberProxyType->Clone(allocator)->AsETSFunctionType()};
+
+    cloneImpl->boxedFromIntMethod_ =
+        Method {boxedFromIntMethod_.globalSignature->Clone(allocator),
+                boxedFromIntMethod_.memberProxyType == nullptr
+                    ? nullptr
+                    : boxedFromIntMethod_.memberProxyType->Clone(allocator)->AsETSFunctionType()};
+
+    cloneImpl->unboxMethod_ = Method {unboxMethod_.globalSignature->Clone(allocator),
+                                      unboxMethod_.memberProxyType == nullptr
+                                          ? nullptr
+                                          : unboxMethod_.memberProxyType->Clone(allocator)->AsETSFunctionType()};
+}
+
+Type *ETSEnumType::CloneImpl(ArenaAllocator *allocator)
+{
+    if (clone_ = allocator->New<ETSEnumType>(nullptr, ordinal_, nullptr, typeFlags_); clone_ != nullptr) {
+        auto cloneImpl = clone_->AsETSEnumType();
+        CloneInternals(allocator);
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
+
+Type *ETSIntEnumType::CloneImpl(ArenaAllocator *allocator)
+{
+    if (clone_ = allocator->New<ETSIntEnumType>(nullptr, ordinal_, nullptr); clone_ != nullptr) {
+        auto cloneImpl = clone_->AsETSEnumType();
+        CloneInternals(allocator);
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
+
+Type *ETSStringEnumType::CloneImpl(ArenaAllocator *allocator)
+{
+    if (clone_ = allocator->New<ETSStringEnumType>(nullptr, ordinal_, nullptr); clone_ != nullptr) {
+        auto cloneImpl = clone_->AsETSEnumType();
+        CloneInternals(allocator);
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::checker

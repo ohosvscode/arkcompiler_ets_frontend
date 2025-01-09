@@ -56,7 +56,7 @@ public:
         return isConst_;
     }
 
-    [[nodiscard]] TSAsExpression *Clone(ArenaAllocator *allocator, AstNode *parent) override;
+    [[nodiscard]] TSAsExpression *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
 
     void SetUncheckedCast(bool isUncheckedCast) noexcept
     {

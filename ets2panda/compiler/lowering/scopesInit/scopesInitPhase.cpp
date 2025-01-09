@@ -500,7 +500,7 @@ void ScopesInitPhase::VisitFunctionExpression(ir::FunctionExpression *funcExpr)
         auto id = funcExpr->Id();
         auto *funcParamScope = func->Scope()->ParamScope();
         funcParamScope->BindName(Allocator(), id->Name());
-        func->SetIdent(id->Clone(Allocator(), nullptr));
+        func->SetIdent(id->Clone(Allocator(), nullptr)->AsIdentifier());
     }
 }
 

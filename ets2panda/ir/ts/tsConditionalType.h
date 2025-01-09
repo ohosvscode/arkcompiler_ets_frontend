@@ -65,6 +65,7 @@ public:
     {
         v->Accept(this);
     }
+    [[nodiscard]] TSConditionalType *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
 
 private:
     Expression *checkType_;

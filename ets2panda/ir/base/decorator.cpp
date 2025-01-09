@@ -64,17 +64,19 @@ checker::VerifiedType Decorator::Check(checker::ETSChecker *checker)
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-Decorator *Decorator::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+Decorator *Decorator::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto *const expr = expr_ != nullptr ? expr_->Clone(allocator, nullptr)->AsExpression() : nullptr;
-    auto *const clone = allocator->New<Decorator>(expr);
+    if (clone_ = allocator->New<Decorator>(nullptr); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
 
-    if (expr != nullptr) {
-        expr->SetParent(clone);
+        auto cloneImpl = clone_->AsDecorator();
+        cloneImpl->expr_ = expr_ == nullptr ? nullptr : expr_->Clone(allocator, cloneImpl)->AsExpression();
+
+        return cloneImpl;
     }
-    if (parent != nullptr) {
-        clone->SetParent(parent);
-    }
-    return clone;
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

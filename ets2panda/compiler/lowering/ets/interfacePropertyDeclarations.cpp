@@ -75,8 +75,9 @@ static ir::FunctionSignature GenerateGetterOrSetterSignature(checker::ETSChecker
     ArenaVector<ir::Expression *> params(checker->Allocator()->Adapter());
 
     if (isSetter) {
-        auto paramIdent = field->Key()->AsIdentifier()->Clone(checker->Allocator(), nullptr);
-        paramIdent->SetTsTypeAnnotation(field->TypeAnnotation()->Clone(checker->Allocator(), nullptr));
+        auto paramIdent = field->Key()->Clone(checker->Allocator(), nullptr)->AsIdentifier();
+        paramIdent->SetTsTypeAnnotation(
+            field->TypeAnnotation()->Clone(checker->Allocator(), nullptr)->AsExpression()->AsTypeNode());
         paramIdent->TypeAnnotation()->SetParent(paramIdent);
 
         auto classCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(varbinder, paramScope);
@@ -137,7 +138,7 @@ static ir::MethodDefinition *GenerateGetterOrSetter(checker::ETSChecker *const c
 
     method->Id()->SetMutator();
     method->SetRange(field->Range());
-    method->Function()->SetIdent(method->Id()->Clone(checker->Allocator(), nullptr));
+    method->Function()->SetIdent(method->Id()->Clone(checker->Allocator(), nullptr)->AsIdentifier());
     method->Function()->AddModifier(method->Modifiers());
     paramScope->BindNode(func);
     functionScope->BindNode(func);

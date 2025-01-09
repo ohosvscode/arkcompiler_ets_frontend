@@ -15,7 +15,6 @@
 
 #include "tsThisType.h"
 
-#include "checker/ETSchecker.h"
 #include "checker/TSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
@@ -49,7 +48,7 @@ void TSThisType::Dump(ir::SrcDumper *dumper) const
     dumper->Add("this");
 }
 
-void TSThisType::Compile([[maybe_unused]] compiler::PandaGen *pg) const
+void TSThisType::Compile(compiler::PandaGen *pg) const
 {
     pg->GetAstCompiler()->Compile(this);
 }
@@ -58,7 +57,7 @@ void TSThisType::Compile(compiler::ETSGen *etsg) const
     etsg->GetAstCompiler()->Compile(this);
 }
 
-checker::Type *TSThisType::Check([[maybe_unused]] checker::TSChecker *checker)
+checker::Type *TSThisType::Check(checker::TSChecker *checker)
 {
     return checker->GetAnalyzer()->Check(this);
 }
@@ -68,33 +67,36 @@ checker::Type *TSThisType::GetType([[maybe_unused]] checker::TSChecker *checker)
     return nullptr;
 }
 
-checker::VerifiedType TSThisType::Check([[maybe_unused]] checker::ETSChecker *checker)
+checker::VerifiedType TSThisType::Check(checker::ETSChecker *checker)
 {
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-checker::Type *TSThisType::GetType([[maybe_unused]] checker::ETSChecker *checker)
+checker::Type *TSThisType::GetType(checker::ETSChecker *checker)
 {
     return checker->Context().ContainingClass();
 }
 
-TSThisType *TSThisType::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+TSThisType *TSThisType::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto *const clone = allocator->New<TSThisType>(allocator);
-
-    if (parent != nullptr) {
-        clone->SetParent(parent);
-    }
-
-    if (!Annotations().empty()) {
-        ArenaVector<AnnotationUsage *> annotationUsages {allocator->Adapter()};
-        for (auto *annotationUsage : Annotations()) {
-            annotationUsages.push_back(annotationUsage->Clone(allocator, clone)->AsAnnotationUsage());
+    if (clone_ = allocator->New<TSThisType>(allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
         }
-        clone->SetAnnotations(std::move(annotationUsages));
+
+        auto cloneImpl = clone_->AsTSThisType();
+        if (!Annotations().empty()) {
+            ArenaVector<AnnotationUsage *> annotations {allocator->Adapter()};
+            for (auto annotation : Annotations()) {
+                annotations.push_back(annotation->Clone(allocator, cloneImpl)->AsAnnotationUsage());
+            }
+            cloneImpl->SetAnnotations(std::move(annotations));
+        }
+
+        cloneImpl->SetRange(Range());
+        return cloneImpl;
     }
 
-    clone->SetRange(Range());
-    return clone;
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

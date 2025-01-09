@@ -36,6 +36,7 @@ public:
     {
         v->Accept(this);
     }
+    [[nodiscard]] TSBooleanKeyword *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
 };
 }  // namespace ark::es2panda::ir
 

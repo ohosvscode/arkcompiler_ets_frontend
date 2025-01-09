@@ -15,7 +15,6 @@
 
 #include "tsNonNullExpression.h"
 
-#include "checker/ETSchecker.h"
 #include "checker/TSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
@@ -46,7 +45,7 @@ void TSNonNullExpression::Dump(ir::SrcDumper *dumper) const
     dumper->Add("!");
 }
 
-void TSNonNullExpression::Compile([[maybe_unused]] compiler::PandaGen *pg) const
+void TSNonNullExpression::Compile(compiler::PandaGen *pg) const
 {
     pg->GetAstCompiler()->Compile(this);
 }
@@ -56,7 +55,7 @@ void TSNonNullExpression::Compile(compiler::ETSGen *etsg) const
     etsg->GetAstCompiler()->Compile(this);
 }
 
-checker::Type *TSNonNullExpression::Check([[maybe_unused]] checker::TSChecker *checker)
+checker::Type *TSNonNullExpression::Check(checker::TSChecker *checker)
 {
     return checker->GetAnalyzer()->Check(this);
 }
@@ -66,16 +65,21 @@ checker::VerifiedType TSNonNullExpression::Check(checker::ETSChecker *checker)
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-TSNonNullExpression *TSNonNullExpression::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+TSNonNullExpression *TSNonNullExpression::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto *const expr = expr_->Clone(allocator, nullptr)->AsExpression();
-    auto *const clone = allocator->New<TSNonNullExpression>(expr);
-    expr->SetParent(clone);
-    if (parent != nullptr) {
-        clone->SetParent(parent);
+    if (clone_ = allocator->New<TSNonNullExpression>(nullptr); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsTSNonNullExpression();
+        cloneImpl->expr_ = expr_->Clone(allocator, cloneImpl)->AsExpression();
+
+        cloneImpl->SetRange(range_);
+        return cloneImpl;
     }
-    clone->SetRange(range_);
-    return clone;
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 
 }  // namespace ark::es2panda::ir

@@ -15,11 +15,11 @@
 
 #include "tsParenthesizedType.h"
 
+#include "checker/TSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
-#include "checker/TSchecker.h"
 
 namespace ark::es2panda::ir {
 void TSParenthesizedType::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
@@ -59,7 +59,7 @@ void TSParenthesizedType::Dump(ir::SrcDumper *dumper) const
     dumper->Add("TSParenthesizedType");
 }
 
-void TSParenthesizedType::Compile([[maybe_unused]] compiler::PandaGen *pg) const
+void TSParenthesizedType::Compile(compiler::PandaGen *pg) const
 {
     pg->GetAstCompiler()->Compile(this);
 }
@@ -69,12 +69,12 @@ void TSParenthesizedType::Compile(compiler::ETSGen *etsg) const
     etsg->GetAstCompiler()->Compile(this);
 }
 
-checker::Type *TSParenthesizedType::Check([[maybe_unused]] checker::TSChecker *checker)
+checker::Type *TSParenthesizedType::Check(checker::TSChecker *checker)
 {
     return checker->GetAnalyzer()->Check(this);
 }
 
-checker::Type *TSParenthesizedType::GetType([[maybe_unused]] checker::TSChecker *checker)
+checker::Type *TSParenthesizedType::GetType(checker::TSChecker *checker)
 {
     if (TsType() != nullptr) {
         return TsType();
@@ -84,8 +84,25 @@ checker::Type *TSParenthesizedType::GetType([[maybe_unused]] checker::TSChecker 
     return TsType();
 }
 
-checker::VerifiedType TSParenthesizedType::Check([[maybe_unused]] checker::ETSChecker *checker)
+checker::VerifiedType TSParenthesizedType::Check(checker::ETSChecker *checker)
 {
     return {this, checker->GetAnalyzer()->Check(this)};
+}
+
+TSParenthesizedType *TSParenthesizedType::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    if (clone_ = allocator->New<TSParenthesizedType>(nullptr, allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsTSParenthesizedType();
+        cloneImpl->type_ =
+            type_ == nullptr ? nullptr : type_->Clone(allocator, cloneImpl)->AsExpression()->AsTypeNode();
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

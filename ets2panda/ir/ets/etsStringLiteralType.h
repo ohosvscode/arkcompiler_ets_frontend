@@ -41,7 +41,7 @@ public:
         v->Accept(this);
     }
 
-    [[nodiscard]] ETSStringLiteralType *Clone(ArenaAllocator *allocator, AstNode *parent) override;
+    [[nodiscard]] ETSStringLiteralType *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
 
 private:
     util::StringView value_ {};

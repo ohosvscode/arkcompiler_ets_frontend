@@ -45,7 +45,7 @@ public:
         v->Accept(this);
     }
 
-    [[nodiscard]] ETSUnionType *Clone(ArenaAllocator *allocator, AstNode *parent) override;
+    [[nodiscard]] ETSUnionType *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
 
 private:
     ArenaVector<TypeNode *> types_;

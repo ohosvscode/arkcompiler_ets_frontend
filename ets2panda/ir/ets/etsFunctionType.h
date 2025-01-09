@@ -135,7 +135,7 @@ public:
         v->Accept(this);
     }
 
-    [[nodiscard]] ETSFunctionType *Clone(ArenaAllocator *allocator, AstNode *parent) override;
+    [[nodiscard]] ETSFunctionType *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
 
 private:
     varbinder::Scope *scope_ {};

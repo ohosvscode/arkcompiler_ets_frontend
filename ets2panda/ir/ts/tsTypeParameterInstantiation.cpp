@@ -26,19 +26,29 @@ TSTypeParameterInstantiation::TSTypeParameterInstantiation([[maybe_unused]] Tag 
     : Expression(static_cast<Expression const &>(other)), params_(allocator->Adapter())
 {
     for (auto *param : other.params_) {
-        params_.emplace_back(param->Clone(allocator, this));
+        params_.emplace_back(param->Clone(allocator, this)->AsExpression()->AsTypeNode());
     }
 }
 
-TSTypeParameterInstantiation *TSTypeParameterInstantiation::Clone(ArenaAllocator *const allocator,
-                                                                  AstNode *const parent)
+TSTypeParameterInstantiation *TSTypeParameterInstantiation::CloneImpl(ArenaAllocator *const allocator,
+                                                                      AstNode *const parent)
 {
-    auto *const clone = allocator->New<TSTypeParameterInstantiation>(Tag {}, *this, allocator);
-    if (parent != nullptr) {
-        clone->SetParent(parent);
+    ArenaVector<TypeNode *> params {allocator->Adapter()};
+    if (clone_ = allocator->New<TSTypeParameterInstantiation>(std::move(params)); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsTSTypeParameterInstantiation();
+        for (auto param : params_) {
+            cloneImpl->params_.emplace_back(param->Clone(allocator, cloneImpl)->AsExpression()->AsTypeNode());
+        }
+
+        cloneImpl->SetRange(range_);
+        return cloneImpl;
     }
-    clone->SetRange(range_);
-    return clone;
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 
 void TSTypeParameterInstantiation::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
@@ -75,7 +85,7 @@ void TSTypeParameterInstantiation::Dump(ir::SrcDumper *dumper) const
     dumper->Add(">");
 }
 
-void TSTypeParameterInstantiation::Compile([[maybe_unused]] compiler::PandaGen *pg) const
+void TSTypeParameterInstantiation::Compile(compiler::PandaGen *pg) const
 {
     pg->GetAstCompiler()->Compile(this);
 }
@@ -84,12 +94,12 @@ void TSTypeParameterInstantiation::Compile(compiler::ETSGen *etsg) const
     etsg->GetAstCompiler()->Compile(this);
 }
 
-checker::Type *TSTypeParameterInstantiation::Check([[maybe_unused]] checker::TSChecker *checker)
+checker::Type *TSTypeParameterInstantiation::Check(checker::TSChecker *checker)
 {
     return checker->GetAnalyzer()->Check(this);
 }
 
-checker::VerifiedType TSTypeParameterInstantiation::Check([[maybe_unused]] checker::ETSChecker *checker)
+checker::VerifiedType TSTypeParameterInstantiation::Check(checker::ETSChecker *checker)
 {
     return {this, checker->GetAnalyzer()->Check(this)};
 }

@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -185,5 +185,33 @@ Type *UnionType::Instantiate(ArenaAllocator *allocator, TypeRelation *relation, 
     Type *newUnionType = allocator->New<UnionType>(allocator, std::move(copiedConstituents));
 
     return HandleUnionType(newUnionType->AsUnionType(), globalTypes);
+}
+
+Type *UnionType::CloneImpl(ArenaAllocator *allocator)
+{
+    ArenaVector<Type *> constituentTypes(allocator->Adapter());
+    if (clone_ = allocator->New<UnionType>(allocator, std::move(constituentTypes)); clone_ != nullptr) {
+        auto cloneImpl = clone_->AsUnionType();
+        for (auto constituentType : constituentTypes_) {
+            auto type = constituentType->Clone(allocator);
+            cloneImpl->constituentTypes_.push_back(type);
+            cloneImpl->AddConstituentFlag(type->TypeFlags());
+        }
+
+        ArenaUnorderedMap<util::StringView, varbinder::Variable *> cachedSyntheticProperties(allocator->Adapter());
+        for (const auto &elm : cachedSyntheticProperties_) {
+            cachedSyntheticProperties.insert(std::pair<util::StringView, varbinder::Variable *>(
+                util::UString {elm.first, allocator}.View(), elm.second->Clone(allocator)));
+        }
+        cloneImpl->cachedSyntheticProperties_ = std::move(cachedSyntheticProperties);
+
+        auto *mergedObjectType =
+            mergedObjectType_ == nullptr ? nullptr : mergedObjectType_->Clone(allocator)->AsObjectType();
+        cloneImpl->SetMergedObjectType(mergedObjectType);
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::checker

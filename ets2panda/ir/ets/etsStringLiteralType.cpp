@@ -16,6 +16,8 @@
 #include "etsStringLiteralType.h"
 
 #include "checker/ETSchecker.h"
+#include "ir/astDump.h"
+#include "util/ustring.h"
 
 namespace ark::es2panda::ir {
 void ETSStringLiteralType::TransformChildren([[maybe_unused]] const NodeTransformer &cb,
@@ -71,23 +73,15 @@ checker::Type *ETSStringLiteralType::GetType([[maybe_unused]] checker::ETSChecke
     return TsType();
 }
 
-ETSStringLiteralType *ETSStringLiteralType::Clone(ArenaAllocator *allocator, AstNode *parent)
+ETSStringLiteralType *ETSStringLiteralType::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
 {
-    auto *const clone = allocator->New<ir::ETSStringLiteralType>(value_, allocator);
-
-    if (parent != nullptr) {
-        clone->SetParent(parent);
-    }
-
-    if (!Annotations().empty()) {
-        ArenaVector<AnnotationUsage *> annotationUsages {allocator->Adapter()};
-        for (auto *annotationUsage : Annotations()) {
-            annotationUsages.push_back(annotationUsage->Clone(allocator, clone)->AsAnnotationUsage());
+    if (clone_ = allocator->New<ir::ETSStringLiteralType>(util::UString {value_, allocator}.View(), allocator);
+        clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
         }
-        clone->SetAnnotations(std::move(annotationUsages));
+        return clone_->AsETSStringLiteralType();
     }
-
-    clone->SetRange(Range());
-    return clone;
+    return nullptr;
 }
 }  // namespace ark::es2panda::ir

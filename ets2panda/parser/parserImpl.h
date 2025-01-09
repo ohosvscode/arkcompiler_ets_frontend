@@ -96,6 +96,11 @@ public:
         return &errorLogger_;
     }
 
+    void CacheAst(util::StringView key, ir::BlockStatement *ast);
+    ir::BlockStatement *LookupAst(util::StringView key);
+
+    static constexpr std::string_view const ERROR_LITERAL = "*ERROR_LITERAL*";
+
 protected:
     virtual void ParseProgram(ScriptKind kind);
     static ExpressionParseFlags CarryExpressionParserFlag(ExpressionParseFlags origin, ExpressionParseFlags carry);

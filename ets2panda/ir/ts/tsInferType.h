@@ -47,6 +47,7 @@ public:
     {
         v->Accept(this);
     }
+    [[nodiscard]] TSInferType *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
 
 private:
     TSTypeParameter *typeParam_;

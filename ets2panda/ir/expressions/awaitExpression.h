@@ -41,7 +41,7 @@ public:
         return argument_;
     }
 
-    [[nodiscard]] AwaitExpression *Clone(ArenaAllocator *allocator, AstNode *parent) override;
+    [[nodiscard]] AwaitExpression *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
 
     void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
     void Iterate(const NodeTraverser &cb) const override;

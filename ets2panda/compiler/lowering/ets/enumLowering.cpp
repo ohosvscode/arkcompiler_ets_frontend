@@ -56,7 +56,7 @@ ir::MethodDefinition *MakeMethodDef(checker::ETSChecker *const checker, ir::Clas
                                     ir::Identifier *const ident, ir::ScriptFunction *const function)
 {
     auto *const functionExpr = checker->AllocNode<ir::FunctionExpression>(function);
-    auto *const identClone = ident->Clone(checker->Allocator(), nullptr);
+    auto *const identClone = ident->Clone(checker->Allocator(), nullptr)->AsIdentifier();
 
     auto *const methodDef = checker->AllocNode<ir::MethodDefinition>(
         ir::MethodDefinitionKind::METHOD, identClone, functionExpr, function->Modifiers(), checker->Allocator(), false);
@@ -222,7 +222,7 @@ void EnumLoweringPhase::CreateCCtorForEnumClass(ir::ClassDefinition *const enumC
 
     auto *funcExpr = checker_->AllocNode<ir::FunctionExpression>(func);
 
-    auto *const identClone = id->Clone(Allocator(), nullptr);
+    auto *const identClone = id->Clone(Allocator(), nullptr)->AsIdentifier();
     auto *const methodDef = checker_->AllocNode<ir::MethodDefinition>(
         ir::MethodDefinitionKind::METHOD, identClone, funcExpr, ir::ModifierFlags::PUBLIC | ir::ModifierFlags::STATIC,
         Allocator(), false);
@@ -287,7 +287,7 @@ void EnumLoweringPhase::CreateCtorForEnumClass(ir::ClassDefinition *const enumCl
     auto *func = CreateFunctionForCtorOfEnumClass(enumClass);
     auto *funcExpr = checker_->AllocNode<ir::FunctionExpression>(func);
 
-    auto *const identClone = func->Id()->Clone(Allocator(), nullptr);
+    auto *const identClone = func->Id()->Clone(Allocator(), nullptr)->AsIdentifier();
     auto *const methodDef = checker_->AllocNode<ir::MethodDefinition>(
         ir::MethodDefinitionKind::CONSTRUCTOR, identClone, funcExpr, ir::ModifierFlags::PUBLIC, Allocator(), false);
     methodDef->SetParent(enumClass);
@@ -530,8 +530,8 @@ ir::MemberExpression *CreateStaticAccessMemberExpression(checker::ETSChecker *ch
                                                          ir::Identifier *const enumClassIdentifier,
                                                          ir::Identifier *const arrayIdentifier)
 {
-    auto *const enumClassIdentifierClone = enumClassIdentifier->Clone(checker->Allocator(), nullptr);
-    auto *const arrayIdentifierClone = arrayIdentifier->Clone(checker->Allocator(), nullptr);
+    auto *const enumClassIdentifierClone = enumClassIdentifier->Clone(checker->Allocator(), nullptr)->AsIdentifier();
+    auto *const arrayIdentifierClone = arrayIdentifier->Clone(checker->Allocator(), nullptr)->AsIdentifier();
 
     return checker->AllocNode<ir::MemberExpression>(enumClassIdentifierClone, arrayIdentifierClone,
                                                     ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
@@ -737,7 +737,7 @@ ir::BinaryExpression *CreateForLoopTest(checker::ETSChecker *checker, ir::Identi
         CreateStaticAccessMemberExpression(checker, enumClassIdentifier, namesArrayIdentifier);
     auto *const arrayLengthExpr = checker->AllocNode<ir::MemberExpression>(
         propertyAccessExpr, lengthIdent, ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
-    auto *const forLoopIdentClone = loopIdentifier->Clone(checker->Allocator(), nullptr);
+    auto *const forLoopIdentClone = loopIdentifier->Clone(checker->Allocator(), nullptr)->AsIdentifier();
     auto *const binaryExpr = checker->AllocNode<ir::BinaryExpression>(forLoopIdentClone, arrayLengthExpr,
                                                                       lexer::TokenType::PUNCTUATOR_LESS_THAN);
     return binaryExpr;
@@ -745,7 +745,7 @@ ir::BinaryExpression *CreateForLoopTest(checker::ETSChecker *checker, ir::Identi
 
 ir::UpdateExpression *CreateForLoopUpdate(checker::ETSChecker *checker, ir::Identifier *const loopIdentifier)
 {
-    auto *const forLoopIdentClone = loopIdentifier->Clone(checker->Allocator(), nullptr);
+    auto *const forLoopIdentClone = loopIdentifier->Clone(checker->Allocator(), nullptr)->AsIdentifier();
     auto *const incrementExpr =
         checker->AllocNode<ir::UpdateExpression>(forLoopIdentClone, lexer::TokenType::PUNCTUATOR_PLUS_PLUS, true);
     return incrementExpr;
@@ -755,7 +755,7 @@ ir::IfStatement *CreateIf(checker::ETSChecker *checker, const ir::TSEnumDeclarat
                           ir::MemberExpression *propertyAccessExpr, ir::Identifier *const loopIdentifier,
                           ir::ETSParameterExpression *const parameter)
 {
-    auto *const forLoopIdentClone1 = loopIdentifier->Clone(checker->Allocator(), nullptr);
+    auto *const forLoopIdentClone1 = loopIdentifier->Clone(checker->Allocator(), nullptr)->AsIdentifier();
     auto *const namesArrayElementExpr = checker->AllocNode<ir::MemberExpression>(
         propertyAccessExpr, forLoopIdentClone1, ir::MemberExpressionKind::ELEMENT_ACCESS, true, false);
 
@@ -763,7 +763,7 @@ ir::IfStatement *CreateIf(checker::ETSChecker *checker, const ir::TSEnumDeclarat
     auto *const namesEqualExpr = checker->AllocNode<ir::BinaryExpression>(paramRefIdent, namesArrayElementExpr,
                                                                           lexer::TokenType::PUNCTUATOR_EQUAL);
     paramRefIdent->SetParent(namesEqualExpr);
-    auto *const forLoopIdentClone2 = loopIdentifier->Clone(checker->Allocator(), nullptr);
+    auto *const forLoopIdentClone2 = loopIdentifier->Clone(checker->Allocator(), nullptr)->AsIdentifier();
     auto *const enumTypeAnnotation = MakeTypeReference(checker, enumDecl->Key()->Name());
     auto asExpression = checker->AllocNode<ir::TSAsExpression>(forLoopIdentClone2, enumTypeAnnotation, false);
 

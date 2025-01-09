@@ -24,11 +24,11 @@ namespace ark::es2panda::ir {
 Identifier::Identifier([[maybe_unused]] Tag const tag, Identifier const &other, ArenaAllocator *const allocator)
     : AnnotatedExpression(static_cast<AnnotatedExpression const &>(other), allocator), decorators_(allocator->Adapter())
 {
-    name_ = other.name_;
+    name_ = util::UString {other.name_, allocator}.View();
     flags_ = other.flags_;
 
     for (auto *decorator : other.decorators_) {
-        decorators_.emplace_back(decorator->Clone(allocator, this));
+        decorators_.emplace_back(decorator->Clone(allocator, this)->AsDecorator());
     }
 }
 
@@ -56,22 +56,53 @@ void Identifier::SetName(const util::StringView &newName) noexcept
     name_ = newName;
 }
 
-Identifier *Identifier::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+Identifier *Identifier::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto *const clone = allocator->New<Identifier>(Tag {}, *this, allocator);
+#if 0
+    if (auto *const clone = allocator->New<Identifier>(Tag {}, *this, allocator); clone != nullptr) {
+        clone->SetTsType(TsType() == nullptr ? nullptr : TsType()->Clone(allocator));
+        if (parent != nullptr) {
+            clone->SetParent(parent);
+        }
 
-    clone->SetTsType(TsType());
-    if (parent != nullptr) {
-        clone->SetParent(parent);
+        clone->SetRange(Range());
+
+        return clone;
     }
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 
-    clone->SetRange(Range());
-    return clone;
+#else
+    /// NOTE(mivanov): New way of cloning breaks compilation.
+    /// Maybe bc cloning implementation is not finished yet.
+
+    auto name = util::UString {name_, allocator}.View();
+    if (clone_ = allocator->New<Identifier>(name, allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsIdentifier();
+        cloneImpl->flags_ = flags_;
+
+        for (auto decorator : decorators_) {
+            cloneImpl->decorators_.emplace_back(decorator->Clone(allocator, cloneImpl)->AsDecorator());
+        }
+
+        cloneImpl->SetTsType(TsType() == nullptr ? nullptr : TsType()->Clone(allocator));
+        cloneImpl->SetTsTypeAnnotation(
+            TypeAnnotation() == nullptr ? nullptr
+                                        : TypeAnnotation()->Clone(allocator, cloneImpl)->AsExpression()->AsTypeNode());
+        cloneImpl->SetRange(Range());
+
+        return cloneImpl;
+    }
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+#endif
 }
 
 Identifier *Identifier::CloneReference(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto *const clone = Clone(allocator, parent);
+    auto *const clone = Clone(allocator, parent)->AsIdentifier();
     if (clone->IsReference(ScriptExtension::STS)) {
         clone->SetTsTypeAnnotation(nullptr);
     }

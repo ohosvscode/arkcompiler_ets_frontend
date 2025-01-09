@@ -63,18 +63,20 @@ checker::VerifiedType ETSClassLiteral::Check(checker::ETSChecker *checker)
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-ETSClassLiteral *ETSClassLiteral::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+ETSClassLiteral *ETSClassLiteral::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto *const expr = expr_ != nullptr ? expr_->Clone(allocator, nullptr) : nullptr;
-    auto *const clone = allocator->New<ETSClassLiteral>(expr);
+    if (clone_ = allocator->New<ETSClassLiteral>(nullptr); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
 
-    if (expr != nullptr) {
-        expr->SetParent(clone);
-    }
-    if (parent != nullptr) {
-        clone->SetParent(parent);
+        auto cloneImpl = clone_->AsETSClassLiteral();
+        cloneImpl->expr_ =
+            expr_ == nullptr ? nullptr : expr_->Clone(allocator, cloneImpl)->AsExpression()->AsTypeNode();
+
+        return cloneImpl;
     }
 
-    return clone;
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

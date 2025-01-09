@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -131,5 +131,19 @@ ETSTypeParameter *ETSTypeParameter::GetOriginal() const noexcept
 util::StringView const &ETSTypeParameter::Name() const noexcept
 {
     return GetDeclNode()->Name()->Name();
+}
+
+Type *ETSTypeParameter::CloneImpl(ArenaAllocator *allocator)
+{
+    if (clone_ = allocator->New<ETSTypeParameter>(nullptr, nullptr); clone_ != nullptr) {
+        auto cloneImpl = clone_->AsETSTypeParameter();
+        cloneImpl->default_ = default_ == nullptr ? nullptr : default_->Clone(allocator);
+        cloneImpl->constraint_ = constraint_ == nullptr ? nullptr : constraint_->Clone(allocator);
+        cloneImpl->declNode_ == nullptr ? nullptr : declNode_->Clone(allocator, nullptr)->AsTSTypeParameter();
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::checker

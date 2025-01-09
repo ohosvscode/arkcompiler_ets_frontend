@@ -85,7 +85,7 @@ public:
     static checker::Type *CalculateLUBForTuple(checker::ETSChecker *checker, ArenaVector<checker::Type *> &typeList,
                                                checker::Type **spreadTypePtr);
 
-    [[nodiscard]] ETSTuple *Clone(ArenaAllocator *allocator, AstNode *parent) override;
+    [[nodiscard]] ETSTuple *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
 
 private:
     ArenaVector<TypeNode *> typeAnnotationList_;

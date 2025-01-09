@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -51,7 +51,7 @@ void TSInterfaceBody::Dump(ir::SrcDumper *dumper) const
     }
 }
 
-void TSInterfaceBody::Compile([[maybe_unused]] compiler::PandaGen *pg) const
+void TSInterfaceBody::Compile(compiler::PandaGen *pg) const
 {
     pg->GetAstCompiler()->Compile(this);
 }
@@ -61,7 +61,7 @@ void TSInterfaceBody::Compile(compiler::ETSGen *etsg) const
     etsg->GetAstCompiler()->Compile(this);
 }
 
-checker::Type *TSInterfaceBody::Check([[maybe_unused]] checker::TSChecker *checker)
+checker::Type *TSInterfaceBody::Check(checker::TSChecker *checker)
 {
     return checker->GetAnalyzer()->Check(this);
 }
@@ -69,5 +69,24 @@ checker::Type *TSInterfaceBody::Check([[maybe_unused]] checker::TSChecker *check
 checker::VerifiedType TSInterfaceBody::Check([[maybe_unused]] checker::ETSChecker *checker)
 {
     return {this, checker->GetAnalyzer()->Check(this)};
+}
+
+AstNode *TSInterfaceBody::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    ArenaVector<AstNode *> body(allocator->Adapter());
+    if (clone_ = allocator->New<TSInterfaceBody>(std::move(body)); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsTSInterfaceBody();
+        for (auto node : this->body_) {
+            cloneImpl->body_.push_back(node->Clone(allocator, cloneImpl));
+        }
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

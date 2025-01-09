@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -16,9 +16,9 @@
 #include "switchCaseStatement.h"
 
 #include "checker/TSchecker.h"
+#include "checker/ets/typeRelationContext.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
-#include "checker/ets/typeRelationContext.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 
@@ -142,5 +142,27 @@ void SwitchCaseStatement::CheckAndTestCase(checker::ETSChecker *checker, checker
     for (auto *caseStmt : consequent_) {
         caseStmt->Check(checker);
     }
+}
+
+AstNode *SwitchCaseStatement::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    ArenaVector<Statement *> consequent(allocator->Adapter());
+
+    if (clone_ = allocator->New<SwitchCaseStatement>(nullptr, std::move(consequent)); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsSwitchCaseStatement();
+        cloneImpl->test_ = test_ == nullptr ? nullptr : test_->Clone(allocator, cloneImpl)->AsExpression();
+
+        for (auto statement : this->consequent_) {
+            cloneImpl->consequent_.push_back(statement->Clone(allocator, cloneImpl)->AsStatement());
+        }
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

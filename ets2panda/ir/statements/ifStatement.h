@@ -84,7 +84,7 @@ public:
         v->Accept(this);
     }
 
-    [[nodiscard]] IfStatement *Clone(ArenaAllocator *allocator, AstNode *parent) override;
+    [[nodiscard]] IfStatement *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
 
 private:
     Expression *test_;

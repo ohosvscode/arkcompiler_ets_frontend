@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -20,6 +20,7 @@
 #include "checker/types/typeMapping.h"
 #include "checker/types/typeRelation.h"
 #include "checker/types/typeFacts.h"
+#include "ir/astNode.h"
 
 namespace ark::es2panda::varbinder {
 class Variable;
@@ -115,6 +116,12 @@ public:
     {
         ASSERT(IsETSObjectType());
         return reinterpret_cast<const ETSStringType *>(this);
+    }
+
+    ETSBigIntType *AsETSBigIntType()
+    {
+        ASSERT(IsETSObjectType());
+        return reinterpret_cast<ETSBigIntType *>(this);
     }
 
     const ETSBigIntType *AsETSBigIntType() const
@@ -276,12 +283,23 @@ public:
     [[nodiscard]] virtual Type *Clone(Checker *checker);
     virtual Type *Substitute(TypeRelation *relation, const Substitution *substitution);
 
+    [[nodiscard]] Type *Clone(ArenaAllocator *const allocator);
+    virtual Type *CloneImpl(ArenaAllocator *allocator) = 0;
+
+    void SetClone()
+    {
+        isClone_ = true;
+    }
+
 protected:
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
     TypeFlag typeFlags_;
     varbinder::Variable *variable_ {};  // Variable associated with the type if any
     uint64_t id_;
     // NOLINTEND(misc-non-private-member-variables-in-classes)
+
+    Type *clone_ {nullptr};
+    bool isClone_ {false};
 };
 
 // NOLINTBEGIN(readability-redundant-declaration)

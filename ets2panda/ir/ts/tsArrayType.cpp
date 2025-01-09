@@ -15,10 +15,13 @@
 
 #include "tsArrayType.h"
 
-#include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
 #include "checker/TSchecker.h"
 #include "checker/ETSchecker.h"
+#include "compiler/core/ETSGen.h"
+#include "compiler/core/pandagen.h"
+#include "ir/astDump.h"
+#include "ir/srcDump.h"
+#include "macros.h"
 
 namespace ark::es2panda::ir {
 void TSArrayType::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
@@ -101,30 +104,22 @@ checker::Type *TSArrayType::GetType(checker::ETSChecker *checker)
     return type;
 }
 
-TSArrayType *TSArrayType::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+TSArrayType *TSArrayType::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto *const elementTypeClone = elementType_ != nullptr ? elementType_->Clone(allocator, nullptr) : nullptr;
-    auto *const clone = allocator->New<TSArrayType>(elementTypeClone, allocator);
-
-    clone->AddModifier(flags_);
-
-    if (elementTypeClone != nullptr) {
-        elementTypeClone->SetParent(clone);
-    }
-
-    if (parent != nullptr) {
-        clone->SetParent(parent);
-    }
-
-    if (!Annotations().empty()) {
-        ArenaVector<AnnotationUsage *> annotationUsages {allocator->Adapter()};
-        for (auto *annotationUsage : Annotations()) {
-            annotationUsages.push_back(annotationUsage->Clone(allocator, clone)->AsAnnotationUsage());
+    if (clone_ = allocator->New<TSArrayType>(nullptr, allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
         }
-        clone->SetAnnotations(std::move(annotationUsages));
+
+        auto cloneImpl = clone_->AsTSArrayType();
+        cloneImpl->AddModifier(flags_);
+
+        cloneImpl->elementType_ =
+            elementType_ == nullptr ? nullptr : elementType_->Clone(allocator, cloneImpl)->AsExpression()->AsTypeNode();
+
+        return cloneImpl;
     }
 
-    clone->SetRange(range_);
-    return clone;
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

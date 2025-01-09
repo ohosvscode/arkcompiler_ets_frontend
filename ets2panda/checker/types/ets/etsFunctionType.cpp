@@ -17,6 +17,8 @@
 #include "checker/types/typeRelation.h"
 #include "checker/ETSchecker.h"
 #include "ir/base/scriptFunction.h"
+#include "ir/expressions/identifier.h"
+#include "util/ustring.h"
 
 namespace ark::es2panda::checker {
 //  Use this constructor in the internal class methods ONLY!
@@ -368,5 +370,24 @@ ETSFunctionType *ETSFunctionType::BoxPrimitives(ETSChecker *checker) const
     }
 
     return allocator->New<ETSFunctionType>(checker, name_, std::move(signatures));
+}
+
+Type *ETSFunctionType::CloneImpl(ArenaAllocator *allocator)
+{
+    auto name = util::UString {name_, allocator}.View();
+    if (clone_ = allocator->New<ETSFunctionType>(name, allocator); clone_ != nullptr) {
+        auto cloneImpl = clone_->AsETSFunctionType();
+
+        for (auto signature : callSignatures_) {
+            cloneImpl->AddCallSignature(signature->Clone(allocator));
+        }
+
+        cloneImpl->refSignature_ = refSignature_ == nullptr ? nullptr : refSignature_->Clone(allocator);
+        cloneImpl->funcInterface_ = funcInterface_ == nullptr ? nullptr : funcInterface_->Clone(allocator);
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::checker

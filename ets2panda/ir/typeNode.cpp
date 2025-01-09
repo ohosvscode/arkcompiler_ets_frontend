@@ -18,14 +18,16 @@
 
 namespace ark::es2panda::ir {
 
-TypeNode *TypeNode::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+TypeNode *TypeNode::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
 {
     if (auto *const type = TsType(); type != nullptr) {
-        auto *const clone = allocator->New<OpaqueTypeNode>(type, allocator);
-        if (parent != nullptr) {
-            clone->SetParent(parent);
+        if (auto *const clone = allocator->New<OpaqueTypeNode>(type, allocator); clone != nullptr) {
+            if (parent != nullptr) {
+                clone->SetParent(parent);
+            }
+            return clone;
         }
-        return clone;
+        throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
     }
     return this;
 }

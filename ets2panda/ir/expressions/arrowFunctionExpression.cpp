@@ -91,24 +91,24 @@ ArrowFunctionExpression::ArrowFunctionExpression(ArrowFunctionExpression const &
     func_ = other.func_->Clone(allocator, this)->AsScriptFunction();
 }
 
-ArrowFunctionExpression *ArrowFunctionExpression::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+ArrowFunctionExpression *ArrowFunctionExpression::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto *const clone = allocator->New<ArrowFunctionExpression>(*this, allocator);
-
-    if (parent != nullptr) {
-        clone->SetParent(parent);
-    }
-
-    if (!Annotations().empty()) {
-        ArenaVector<AnnotationUsage *> annotationUsages {allocator->Adapter()};
-        for (auto *annotationUsage : Annotations()) {
-            annotationUsages.push_back(annotationUsage->Clone(allocator, clone)->AsAnnotationUsage());
+    if (clone_ = allocator->New<ArrowFunctionExpression>(nullptr, allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
         }
-        clone->SetAnnotations(std::move(annotationUsages));
+
+        auto cloneImpl = clone_->AsArrowFunctionExpression();
+        cloneImpl->func_ = func_ == nullptr ? nullptr : func_->Clone(allocator, cloneImpl)->AsScriptFunction();
+
+        for (auto *annotation : Annotations()) {
+            cloneImpl->Annotations().push_back(annotation->Clone(allocator, cloneImpl)->AsAnnotationUsage());
+        }
+
+        return cloneImpl;
     }
 
-    clone->SetRange(Range());
-    return clone;
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 
 ir::TypeNode *ArrowFunctionExpression::CreateReturnNodeFromType(checker::ETSChecker *checker, checker::Type *returnType)
@@ -145,7 +145,8 @@ ir::TypeNode *ArrowFunctionExpression::CreateTypeAnnotation(checker::ETSChecker 
         */
         returnNode = CreateReturnNodeFromType(checker, Function()->Signature()->ReturnType());
     } else {
-        returnNode = Function()->ReturnTypeAnnotation()->Clone(checker->Allocator(), nullptr);
+        returnNode =
+            Function()->ReturnTypeAnnotation()->Clone(checker->Allocator(), nullptr)->AsExpression()->AsTypeNode();
         returnNode->SetTsType(Function()->ReturnTypeAnnotation()->TsType());
     }
 

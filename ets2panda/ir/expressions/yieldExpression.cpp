@@ -68,20 +68,19 @@ checker::VerifiedType YieldExpression::Check([[maybe_unused]] checker::ETSChecke
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-YieldExpression *YieldExpression::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+YieldExpression *YieldExpression::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto *const argument = argument_ != nullptr ? argument_->Clone(allocator, nullptr)->AsExpression() : nullptr;
-    auto *const clone = allocator->New<YieldExpression>(argument, delegate_);
+    if (clone_ = allocator->New<YieldExpression>(nullptr, delegate_); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
 
-    if (argument != nullptr) {
-        argument->SetParent(clone);
+        auto cloneImpl = clone_->AsYieldExpression();
+        cloneImpl->argument_ = argument_ != nullptr ? argument_->Clone(allocator, cloneImpl)->AsExpression() : nullptr;
+
+        return cloneImpl;
     }
 
-    if (parent != nullptr) {
-        clone->SetParent(parent);
-    }
-
-    clone->SetRange(Range());
-    return clone;
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -72,7 +72,7 @@ void TSModuleDeclaration::Dump(ir::SrcDumper *dumper) const
     dumper->Add("TSModuleDeclaration");
 }
 
-void TSModuleDeclaration::Compile([[maybe_unused]] compiler::PandaGen *pg) const
+void TSModuleDeclaration::Compile(compiler::PandaGen *pg) const
 {
     pg->GetAstCompiler()->Compile(this);
 }
@@ -82,13 +82,39 @@ void TSModuleDeclaration::Compile(compiler::ETSGen *etsg) const
     etsg->GetAstCompiler()->Compile(this);
 }
 
-checker::Type *TSModuleDeclaration::Check([[maybe_unused]] checker::TSChecker *checker)
+checker::Type *TSModuleDeclaration::Check(checker::TSChecker *checker)
 {
     return checker->GetAnalyzer()->Check(this);
 }
 
-checker::VerifiedType TSModuleDeclaration::Check([[maybe_unused]] checker::ETSChecker *checker)
+checker::VerifiedType TSModuleDeclaration::Check(checker::ETSChecker *checker)
 {
     return {this, checker->GetAnalyzer()->Check(this)};
+}
+
+TSModuleDeclaration *TSModuleDeclaration::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    ConstructorFlags flags;
+    flags.global = Global();
+    flags.isExternalAmbient = IsExternalOrAmbient();
+    if (clone_ = allocator->New<TSModuleDeclaration>(allocator, nullptr, nullptr, std::move(flags));
+        clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsTSModuleDeclaration();
+        cloneImpl->name_ = name_ == nullptr ? nullptr : name_->Clone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->body_ = body_ == nullptr ? nullptr : body_->Clone(allocator, cloneImpl)->AsStatement();
+        for (auto decorator : decorators_) {
+            cloneImpl->decorators_.push_back(decorator->Clone(allocator, cloneImpl)->AsDecorator());
+        }
+
+        /// NOTE(mivanov): scope_ not cloned
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

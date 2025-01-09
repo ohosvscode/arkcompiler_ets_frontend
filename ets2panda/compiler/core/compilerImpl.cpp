@@ -45,6 +45,8 @@
 #include "checker/JSchecker.h"
 #include "public/public.h"
 
+#include "util/perf.h"
+
 namespace ark::es2panda::compiler {
 
 void CompilerImpl::HandleContextLiterals(public_lib::Context *context)
@@ -136,12 +138,19 @@ static bool RunVerifierAndPhases(CompilerImpl *compilerImpl, public_lib::Context
             return false;
         }
 
-        if (!phase->Apply(&context, &program) || context.checker->ErrorLogger()->IsAnyError()) {
+        util::PerfRecord _ {phase->Name()};
+        if (phase->Apply(&context, &program)) {
+            if (context.checker->ErrorLogger()->IsAnyError()) {
+                compilerImpl->SetIsAnyError(true);
+            }
+            if (!compilerImpl->IsAnyError() && verifierEachPhase) {
+                verifier.Verify(phase->Name());
+            }
+            verifier.IntroduceNewInvariants(phase->Name());
+        } else {
             compilerImpl->SetIsAnyError(true);
             // Silence ASTVerifier since an error was already reported:
             verifier.Suppress();
-        } else {
-            verifier.IntroduceNewInvariants(name);
         }
 
         if (!compilerImpl->IsAnyError() && (verifierEachPhase || options.HasVerifierPhase(name))) {
@@ -152,6 +161,11 @@ static bool RunVerifierAndPhases(CompilerImpl *compilerImpl, public_lib::Context
             return false;
         }
     }
+
+    if (!compilerImpl->IsAnyError() && !verifierEachPhase) {
+        verifier.Verify("AfterAllPhases");
+    }
+
     return true;
 }
 
@@ -169,6 +183,7 @@ static bool RunPhases(public_lib::Context &context, const std::vector<Phase *> &
             return false;
         }
 
+        util::PerfRecord _ {phase->Name()};
         if (!phase->Apply(&context, &program)) {
             return false;
         }
@@ -234,9 +249,11 @@ static pandasm::Program *CreateCompiler(const CompilationUnit &unit, const Phase
 
     varbinder->SetContext(&context);
 
-    parser.ParseScript(unit.input, unit.options.GetCompilationMode() == CompilationMode::GEN_STD_LIB);
-    compilerImpl->SetIsAnyError(parser.ErrorLogger()->IsAnyError());
-
+    {
+        util::PerfRecord _ {"Parser"};
+        parser.ParseScript(unit.input, unit.options.GetCompilationMode() == CompilationMode::GEN_STD_LIB);
+        compilerImpl->SetIsAnyError(parser.ErrorLogger()->IsAnyError());
+    }
     if (unit.ext == ScriptExtension::STS) {
         if (!RunVerifierAndPhases(compilerImpl, context, getPhases(unit.ext), program)) {
             return nullptr;
@@ -253,7 +270,16 @@ static pandasm::Program *CreateCompiler(const CompilationUnit &unit, const Phase
         return nullptr;
     }
 
+    for (auto &[name, extPrograms] : program.ExternalSources()) {
+        for (auto extProgram : extPrograms) {
+            if (parser.LookupAst(extProgram->SourceFile().GetAbsolutePath()) == nullptr) {
+                parser.CacheAst(extProgram->SourceFile().GetAbsolutePath(), extProgram->Ast());
+            }
+        }
+    }
+
     emitter.GenAnnotation();
+    util::PerfRecord _ {"Emit"};
     return compilerImpl->Emit(&context);
 }
 
