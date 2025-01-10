@@ -12,7 +12,8 @@
 # limitations under the License.
 
 import("//arkcompiler/ets_frontend/ets_frontend_config.gni")
-import("//arkcompiler/ets_frontend/ets_frontend_core_config.gni")
+# import("//arkcompiler/runtime_core/ark_config.gni")
+import("//arkcompiler/ets_frontend/ets_frontend_arkconfig.gni")
 
 THIRDPARTY_PROTOBUF_SUBSYS_NAME = "thirdparty"
 THIRDPARTY_PROTOBUF_PART_NAME = "protobuf"
@@ -52,7 +53,7 @@ config("panda_assembly_proto_public_config") {
 }
 
 assembly_proto_configs = [
-  "$ark_root:ark_config",
+  # "$ark_root:ark_config",
   ":panda_assembly_proto_public_config",
 ]
 
@@ -200,7 +201,7 @@ ohos_executable("merge_abc") {
   include_dirs = [ "./src" ]
 
   configs = [
-    "$ark_root:ark_config",
+    # "$ark_root:ark_config",
     ":panda_assembly_proto_public_config",
     ":proto_file_cpp_config",
   ]

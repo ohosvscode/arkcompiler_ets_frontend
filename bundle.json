@@ -22,7 +22,11 @@
                 "runtime_core",
                 "zlib",
                 "bounds_checking_function",
-                "protobuf"
+                "protobuf",
+                "napi",
+                "toolchain",
+                "vixl",
+                "init"
             ],
             "third_party": [
                 "json",
