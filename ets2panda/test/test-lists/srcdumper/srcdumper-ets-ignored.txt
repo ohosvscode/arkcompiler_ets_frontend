@@ -224,6 +224,9 @@ ast/parser/ets/extension_function_tests/extension_function_array3.sts
 ast/parser/ets/extension_function_tests/extension_function_array3_primitive.sts
 ast/parser/ets/extension_function_tests/extension_function_array_primitive.sts
 ast/compiler/ets/extension_function_tests/extension_function_primitive.sts
+ast/compiler/ets/import_tests/module_name_clash/importer.sts
+ast/compiler/ets/import_tests/module_name_clash/a/mem.sts
+ast/compiler/ets/import_tests/module_name_clash/b/mem.sts
 
 # FailKind.ES2PANDA_FAIL
 runtime/ets/objectEquality.sts
