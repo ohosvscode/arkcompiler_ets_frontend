@@ -64,6 +64,7 @@ export { FileUtils } from './utils/FileUtils';
 export { MemoryUtils } from './utils/MemoryUtils';
 import { TypeUtils } from './utils/TypeUtils';
 import { handleReservedConfig } from './utils/TransformUtil';
+import { MemoryDottingDefine } from './utils/MemoryDottingDefine';
 export { separateUniversalReservedItem, containWildcards, wildcardTransformer } from './utils/TransformUtil';
 export type { ReservedNameInfo } from './utils/TransformUtil';
 
@@ -113,6 +114,11 @@ export type ObfuscationResultType = {
   filePath?: string;
 };
 
+export interface RecordInfo {
+  recordStage: string;
+  recordIndex: number;
+};
+
 const JSON_TEXT_INDENT_LENGTH: number = 2;
 export class ArkObfuscator {
   // Used only for testing
@@ -128,6 +134,10 @@ export class ArkObfuscator {
   protected mCustomProfiles: IOptions;
 
   private mTransformers: TransformerFactory<Node>[];
+
+  private static memoryDottingCallback: (stage: string) => RecordInfo;
+
+  private static memoryDottingStopCallback: (recordInfo: RecordInfo) => void;
 
   static mProjectInfo: ProjectInfo | undefined;
 
@@ -199,6 +209,21 @@ export class ArkObfuscator {
 
   public static set projectInfo(projectInfo: ProjectInfo) {
     ArkObfuscator.mProjectInfo = projectInfo;
+  }
+
+  public static recordStage(stage: string): RecordInfo | null {
+    if (ArkObfuscator.memoryDottingCallback) {
+      return ArkObfuscator.memoryDottingCallback(stage);
+    }
+    return null;
+  }
+
+  public static stopRecordStage(recordInfo: RecordInfo | null): void {
+    if (ArkObfuscator.memoryDottingStopCallback) {
+      if (recordInfo !== null) {
+        ArkObfuscator.memoryDottingStopCallback(recordInfo);
+      }
+    }
   }
 
   private isCurrentFileInKeepPaths(customProfiles: IOptions, originalFilePath: string): boolean {
@@ -280,6 +305,21 @@ export class ArkObfuscator {
     } else {
       performancePrinter = undefined;
     }
+  }
+
+  public static setMemoryDottingCallBack(memoryDottingCallback: (stage: string) => RecordInfo,
+    memoryDottingStopCallback: (recordInfo: RecordInfo) => void): void {
+    if (memoryDottingCallback) {
+      ArkObfuscator.memoryDottingCallback = memoryDottingCallback;
+    }
+    if (memoryDottingStopCallback) {
+      ArkObfuscator.memoryDottingStopCallback = memoryDottingStopCallback;
+    }
+  }
+
+  public static clearMemoryDottingCallBack(): void {
+    ArkObfuscator.memoryDottingCallback = undefined;
+    ArkObfuscator.memoryDottingStopCallback = undefined;
   }
 
   /**
@@ -395,6 +435,7 @@ export class ArkObfuscator {
 
   private createAst(content: SourceFile | string, sourceFilePath: string): SourceFile {
     performancePrinter?.singleFilePrinter?.startEvent(EventList.CREATE_AST, performancePrinter.timeSumPrinter, sourceFilePath);
+    const recordInfo = ArkObfuscator.recordStage(MemoryDottingDefine.CREATE_AST);
     let ast: SourceFile;
     if (typeof content === 'string') {
       ast = TypeUtils.createObfSourceFile(sourceFilePath, content);
@@ -402,14 +443,17 @@ export class ArkObfuscator {
       ast = content;
     }
     performancePrinter?.singleFilePrinter?.endEvent(EventList.CREATE_AST, performancePrinter.timeSumPrinter);
+    ArkObfuscator.stopRecordStage(recordInfo);
 
     return ast;
   }
 
   private obfuscateAst(ast: SourceFile): SourceFile {
+    const recordInfo = ArkObfuscator.recordStage(MemoryDottingDefine.OBFUSCATE_AST);
     performancePrinter?.singleFilePrinter?.startEvent(EventList.OBFUSCATE_AST, performancePrinter.timeSumPrinter);
     let transformedResult: TransformationResult<Node> = transform(ast, this.mTransformers, this.mCompilerOptions);
     performancePrinter?.singleFilePrinter?.endEvent(EventList.OBFUSCATE_AST, performancePrinter.timeSumPrinter);
+    ArkObfuscator.stopRecordStage(recordInfo);
     ast = transformedResult.transformed[0] as SourceFile;
     return ast;
   }
@@ -451,9 +495,11 @@ export class ArkObfuscator {
       TypeUtils.tsToJs(ast);
     }
     this.handleTsHarComments(ast, originalFilePath);
+    const recordInfo = ArkObfuscator.recordStage(MemoryDottingDefine.CREATE_PRINTER);
     performancePrinter?.singleFilePrinter?.startEvent(EventList.CREATE_PRINTER, performancePrinter.timeSumPrinter);
     this.createObfsPrinter(ast.isDeclarationFile).writeFile(ast, this.mTextWriter, sourceMapGenerator);
     performancePrinter?.singleFilePrinter?.endEvent(EventList.CREATE_PRINTER, performancePrinter.timeSumPrinter);
+    ArkObfuscator.stopRecordStage(recordInfo);
 
     result.filePath = ast.fileName;
     result.content = this.mTextWriter.getText();
