@@ -1,6 +1,5 @@
-.language ECMAScript
-
 slotNum = 0x3
+.language ECMAScript
 .function any .#14695981039346656037#(any a0, any a1, any a2, any a3) {
 	nop
 label_7: 
@@ -34,6 +33,8 @@ label_8:
 .catchall label_2, end_label_3, label_9
 
 slotNum = 0x6
+expectedProperty = 0x2
+.language ECMAScript
 .function any .TestTypeA(any a0, any a1, any a2) {
 label_1: 
 label_0: 
@@ -51,6 +52,7 @@ label_2:
 }
 
 slotNum = 0x3
+.language ECMAScript
 .function any .func_main_0(any a0, any a1, any a2) {
 label_4: 
 label_0: 

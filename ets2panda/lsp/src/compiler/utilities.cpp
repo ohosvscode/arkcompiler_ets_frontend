@@ -1,0 +1,131 @@
+
+#include "utilities.h"
+#include "./utilitiesPublic.h"
+#include "../../include/compiler/nodeTests.h"
+
+
+namespace ark::es2panda::lsp {
+
+    static GlobalEnums::LanguageVariant getLanguageVariant(GlobalEnums::ScriptKind scriptKind) {
+        // .tsx and .jsx files are treated as jsx language variant.
+        return scriptKind == GlobalEnums::TSX ||
+            scriptKind == GlobalEnums::JSx ||
+            scriptKind == GlobalEnums::JS ||
+            scriptKind == GlobalEnums::JSon ? GlobalEnums::JSX : GlobalEnums::Standard;
+    }
+
+    bool isInfinityOrNaNString(std::string name) {
+        return name == "Infinity" || name == "-Infinity" || name == "NaN";
+    }
+
+    // Need to be checked
+    bool isInJSFile(const ir::AstNode* node){
+        return (static_cast<int>(node->flags_) & static_cast<int>(GlobalEnums::NodeFlags::JavaScriptFile));
+    }
+
+    bool IsVarConst(ir::AstNode* node) {
+        if (node == nullptr) {
+            return false;
+        }
+        int combinedFlags = utilities::GetCombinedNodeFlags(node);
+        return (combinedFlags & GlobalEnums::Const) != 0;
+    }
+
+    static ir::AstNode* getRootDeclaration(ir::AstNode* node){
+        while (node->getKind() == GlobalEnums::BindingElement) {
+            node = node->Parent()->Parent();
+        }
+        return node;
+    }
+
+    bool isParameterDeclaration(ir::AstNode* node) {
+        auto root = getRootDeclaration(node);
+        return root->getKind() == GlobalEnums::Parameter;
+    }
+
+    ir::AstNode* isJSDocTypeAssertion(ir::AstNode* node) {
+        return isParenthesizedExpression(node)
+            && isInJSFile(node)
+            && !!getJSDocTypeTag(node);
+    }
+
+    bool isOuterExpression(ir::AstNode* node,int kinds = static_cast<int>(GlobalEnums::OuterExpressionKinds::All)){
+        switch (node->kind) {
+            case GlobalEnums::SyntaxKind::ParenthesizedExpression:
+                if ((kinds & static_cast<int>(GlobalEnums::OuterExpressionKinds::ExcludeJSDocTypeAssertion)) &&
+                isJSDocTypeAssertion(node)) {
+                    return false;
+                }
+                return (kinds & static_cast<int>(GlobalEnums::OuterExpressionKinds::Parentheses)) != 0;
+            case GlobalEnums::SyntaxKind::TypeAssertionExpression:
+            case GlobalEnums::SyntaxKind::AsExpression:
+            case GlobalEnums::SyntaxKind::ExpressionWithTypeArguments:
+            case GlobalEnums::SyntaxKind::SatisfiesExpression:
+            return (kinds & static_cast<int>(GlobalEnums::OuterExpressionKinds::TypeAssertions)) != 0;
+            case GlobalEnums::SyntaxKind::NonNullExpression:
+                return (kinds & static_cast<int>(GlobalEnums::OuterExpressionKinds::NonNullAssertions)) != 0;
+            case GlobalEnums::SyntaxKind::PartiallyEmittedExpression:
+                return (kinds & static_cast<int>(GlobalEnums::OuterExpressionKinds::PartiallyEmittedExpressions)) != 0;
+        }
+        return false;
+    }
+    ir::AstNode* skipOuterExpressions(ir::AstNode* node, int kinds = static_cast<int>(GlobalEnums::OuterExpressionKinds::All)) {
+        while (node && isOuterExpression(node, kinds)) {
+            node = node->expression;
+        }
+        return node;
+    }
+
+    ir::AstNode* skipParentheses(ir::AstNode* node, bool excludeJSDocTypeAssertions = false) {
+        int flags = static_cast<int>(GlobalEnums::OuterExpressionKinds::Parentheses);
+        if (excludeJSDocTypeAssertions) {
+            flags |= static_cast<int>(GlobalEnums::OuterExpressionKinds::ExcludeJSDocTypeAssertion);
+        }
+        return skipOuterExpressions(node, flags);
+    }
+
+    class MyEmitTextWriter : public GlobalEnums::EmitTextWriter {
+    private:
+        std::string text;
+        bool hasTrailingComment = false;
+        std::string output;
+        int indent;
+        bool lineStart;
+        int lineCount;
+        int linePos;
+
+    public:
+        void write(const std::string& s) {
+            if (!s.empty()) {
+                hasTrailingComment = false;
+            }
+            writeText(s);
+        }
+
+        void writeText(const std::string& s) {
+            if (!s.empty()) {
+                if (lineStart) {
+                    output += getIndentString(indent) + s;
+                    lineStart = false;
+                } else {
+                    output += s;
+                }
+                updateLineCountAndPosFor(s);
+            }
+        }
+
+        void updateLineCountAndPosFor(const std::string& s) {
+            auto lineStartsOfS = computeLineStarts(s);
+
+            if (lineStartsOfS.size() > 1) {
+                lineCount += static_cast<int>(lineStartsOfS.size()) - 1;
+                linePos = static_cast<int>(output.length() - s.length() + last(lineStartsOfS));
+                lineStart = (linePos - static_cast<int>(output.length())) == 0;
+            } else {
+                lineStart = false;
+            }
+        }
+    };
+
+
+}
