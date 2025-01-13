@@ -1,0 +1,24 @@
+{
+    "name": "ArkTS2.0_build_system",
+    "version": "1.0.0",
+    "description": "Compile ArkTS 2.0 source code into bytecode, encompassing UI and kit syntax transformations.",
+    "private": true,
+    "keywords": [
+      "KoalaUI",
+      "ArkTS2.0"
+    ],
+    "scripts": {
+      "clean": "rm -rf dist",
+      "build": "npm run clean && tsc",
+      "generate_abc": "npm run build && node ./dist/entry.js test/a.sts",
+      "run_abc": "./node_modules/libarkts/arkoala-arkts/node_modules/@panda/sdk/linux_host_tools/bin/ark --load-runtimes=ets --boot-panda-files=./node_modules/libarkts/arkoala-arkts/node_modules/@panda/sdk/ets/etsstdlib.abc a.abc ETSGLOBAL::main",
+      "run": "npm run generate_abc && npm run run_abc"
+    },
+    "devDependencies": {
+      "typescript": "^5.0.0",
+      "@types/node": "22.10.5"
+    },
+    "dependencies": {
+      "libarkts": "file:PATH_TO_ARKCOMPILE_SIG"
+    }
+  }
