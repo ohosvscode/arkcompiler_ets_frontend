@@ -135,6 +135,7 @@ int main(int argc, char **argv)
     if (impl->ContextState(context) == ES2PANDA_STATE_ERROR) {
         return PROCEED_ERROR_CODE;
     }
+    impl->DestroyContext(context);
     impl->DestroyConfig(config);
 
     return 0;

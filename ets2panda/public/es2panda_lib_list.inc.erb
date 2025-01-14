@@ -49,7 +49,9 @@
     Update<%= className + constructor["overload"] %>,
 % end
 % end
-
+% unless classData.DestroyMethod.nil?
+    <%= classData.DestroyMethod['name'] %>,
+% end
 % classData.class_methods&.each_with_index do |method_info, index|
     <%= className + method_info["overload_name"] %>,
 % end

@@ -1005,6 +1005,16 @@ module Es2pandaLibApi
       end
       res
     end
+
+    def DestroyMethod
+      return nil if class_constructors.length == 0
+      name = class_name
+      type = add_base_namespace(OpenStruct.new({ 'name' => name }))
+      destroy_type = add_base_namespace(OpenStruct.new({ 'name' => name, 'ptr_depth' => 1 }))
+      destroy_arg = Arg.new(OpenStruct.new({ 'name' => 'destroyPtr', 'type' => destroy_type }), class_base_namespace)
+      { 'name' => get_new_method_name({}, "Destroy#{name}", ''), 'destroy_arg' => destroy_arg, 'type' => type,
+        'namespace' => class_base_namespace }
+    end
   end
 
   @ast_nodes = Set.new(%w[AstNode Expression Statement TypeNode])

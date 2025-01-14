@@ -56,6 +56,11 @@
 % end   # Updater end
 % end
 
+% unless classData.DestroyMethod.nil?
+    void (*<%= classData.DestroyMethod['name'] %>)(es2panda_Context *context, <%=
+    classData.DestroyMethod['destroy_arg'].lib_args_to_str %>);
+% end
+
 % classData.class_methods&.each_with_index do |method_info, index|
     <%= method_info["return_type"].lib_type_to_str %>(*<%=
     className + method_info["overload_name"] %>)(

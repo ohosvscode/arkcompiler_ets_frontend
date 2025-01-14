@@ -234,9 +234,19 @@ extern "C" <%= classData.constructor_type().lib_type_to_str()
     %>>(newE2pNode);
 }
 
-%end    # updater end
+% end   # updater end
 
 % end   # constructors end
+
+% unless classData.DestroyMethod.nil?
+% method_info = classData.DestroyMethod
+% arg = method_info['destroy_arg']
+extern "C" void <%= method_info['name'] %>([[maybe_unused]] es2panda_Context *context, <%= arg.lib_args_to_str %>)
+{
+    <%= arg.lib_cast["expression"] %>
+    Destroy(<%= arg.lib_cast['var_name'] %>);
+}
+% end
 
 % classData.class_methods&.each_with_index do |method_info, index|
 /* <%= method_info["raw_decl"] %> */

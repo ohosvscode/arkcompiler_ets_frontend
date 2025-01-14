@@ -19,8 +19,6 @@
 #include <sstream>
 #include <string>
 
-#include "os/library_loader.h"
-
 #include "public/es2panda_lib.h"
 #include "util.h"
 
@@ -28,11 +26,25 @@
 
 static es2panda_Impl *g_impl = nullptr;
 
-int PrintErr(const std::string &errStr, es2panda_Context *context)
+int PrintErr(const std::string &errStr, es2panda_Context *context, es2panda_Config *config)
 {
     std::cout << "PROCEED TO " << errStr << " ERROR" << std::endl;
     std::cout << g_impl->ContextErrorMessage(context) << std::endl;
-    return 1;  // 1: Exit abnormally
+    g_impl->DestroyContext(context);
+    g_impl->DestroyConfig(config);
+    return TEST_ERROR_CODE;  // TEST_ERROR_CODE: Exit abnormally
+}
+
+int TestThrowPluginMsg(es2panda_Context *context, std::stringstream &ss, const std::string &msg,
+                       es2panda_Config *config)
+{
+    CheckForErrors(msg, context);
+    size_t foundPos = ss.str().find(msg);
+    if (foundPos == std::string::npos) {
+        return PrintErr(msg, context, config);
+    }
+    ss.clear();
+    return 0;
 }
 
 int main(int argc, char **argv)
@@ -57,32 +69,26 @@ int main(int argc, char **argv)
     std::string errMsg = "test LogTypeError";
     g_impl->LogTypeError(context, errMsg.c_str(), pos);
     std::cerr.rdbuf(buf);
-    CheckForErrors(errMsg, context);
-    size_t foundPos = ss.str().find(errMsg);
-    if (foundPos == std::string::npos) {
-        return PrintErr(errMsg, context);
+    if (TestThrowPluginMsg(context, ss, errMsg, config) == TEST_ERROR_CODE) {
+        return TEST_ERROR_CODE;
     }
-    ss.clear();
     buf = std::cout.rdbuf();
     std::cout.rdbuf(ss.rdbuf());
     std::string warnMsg = "test LogWarning";
     g_impl->LogWarning(context, warnMsg.c_str(), pos);
     std::cout.rdbuf(buf);
-    CheckForErrors(warnMsg, context);
-    foundPos = ss.str().find(warnMsg);
-    if (foundPos == std::string::npos) {
-        return PrintErr(warnMsg, context);
+    if (TestThrowPluginMsg(context, ss, warnMsg, config) == TEST_ERROR_CODE) {
+        return TEST_ERROR_CODE;
     }
-    ss.clear();
     std::cout.rdbuf(ss.rdbuf());
     std::string synMsg = "test LogSyntaxError";
     g_impl->LogSyntaxError(context, synMsg.c_str(), pos);
     std::cout.rdbuf(buf);
-    CheckForErrors(synMsg, context);
-    foundPos = ss.str().find(synMsg);
-    if (foundPos == std::string::npos) {
-        return PrintErr(synMsg, context);
+    if (TestThrowPluginMsg(context, ss, synMsg, config) == TEST_ERROR_CODE) {
+        return TEST_ERROR_CODE;
     }
+    g_impl->DestroyContext(context);
+    g_impl->DestroyConfig(config);
     return 0;
 }
 
