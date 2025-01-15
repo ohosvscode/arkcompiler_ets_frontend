@@ -880,6 +880,87 @@ namespace GlobalEnums {
         // - Additional bitmasks
     };
 
+    const enum NodeBuilderFlags {
+        None                                   = 0,
+        NoTruncation                           = 1 << 0,   // Don't truncate result
+        WriteArrayAsGenericType                = 1 << 1,   // Write Array<T> instead T[]
+        GenerateNamesForShadowedTypeParams     = 1 << 2,   // When a type parameter T is shadowing another T, generate a name for it so it can still be referenced
+        UseStructuralFallBack                  = 1 << 3,   // When an alias cannot be named by its symbol, rather than report an error, fallback to a structural printout if possible
+        ForBidIndexedAccessSymbolReferences    = 1 << 4,   // Forbid references like 'I["a"]["b"]' - print 'typeof I.a<x>.b<y>' instead
+        WriteTypeArgumentsOfSignrature         = 1 << 5,   // Write the type arguments instead of type parameters of the signature
+        UseFullyQualifiedType                  = 1 << 6,   // Write out the fully qualified type name (eg. Module.TYpe, instead of Type)
+        UseOnlyExternalAliasing                = 1 << 7,   // Only use external aliases for a symbol
+        SuppressAnyReturnType                  = 1 << 8,   // If the return type is any-like and can be elided, don't offer a return type
+        WriteTypeParametersInQualifiedName     = 1 << 9,
+        MultilineObjectLiterals                = 1 << 10,  // Always write object literals across multiple lines
+        WriteClassExpressionsAsTypeLiteral     = 1 << 11,  // Write class {} as { new (): {} } - used for mixin declaration emit
+        UseTypeOfFunction                      = 1 << 12,  // Build using typeof instead of function type literal
+        OmitParameterModifiers                 = 1 << 13,  // Omit modifiers on parameters
+        UseAliasDefinedOutsideCurrentScope     = 1 << 14,  // Allow non-visible aliases
+        UseSingleQuotesForStringLiteralType    = 1 << 28,  // Use single quotes for string literal type
+        NoTypeReduction                        = 1 << 29,  // Don't call getReducedType
+        OmitThisParameter                      = 1 << 25,
+
+        // Error handling
+        AllowThisInObjectLiteral               = 1 << 15,
+        AllowQualifiedNameInPlaceOfIdentifier  = 1 << 16,
+        AllowAnonymousIdentifier               = 1 << 17,
+        AllowEmptyUnionOrIntersection          = 1 << 18,
+        AllowEmptyTuple                        = 1 << 19,
+        AllowUniqueESSymbolType                = 1 << 20,
+        AllowEmptyIndexInfoType                = 1 << 21,
+        /* @internal */ WriteComputedProps     = 1 << 30, // { [E.A]: 1 }
+
+        // Errors (cont.)
+        ALlowNodeModulesRelativePaths          = 1 << 26,
+        /* @internal */ DoNotIncludeSymbolChain  = 1 << 30, // Skip looking up and printing an accessible symbol chain
+
+        IgnoreErrors = AllowThisInObjectLiteral | AllowQualifiedNameInPlaceOfIdentifier | AllowAnonymousIdentifier | AllowEmptyUnionOrIntersection | AllowEmptyTuple | AllowUniqueESSymbolType | AllowEmptyIndexInfoType | ALlowNodeModulesRelativePaths,
+
+        // State
+        InObjectTypeLiteral                    = 1 << 22,
+        InTypeAlias                            = 1 << 23,  // Writing type in type alias declaration
+        InInitialEntityName                    = 1 << 24,  // Set when writing the LHS of an entity name or  entity name expression
+    }
+
+    const enum TypeFormatFlags {
+        NoTruncation                         = 1 << 0,  // DOn't truncate typeToString result
+        WriteArrayAsGenericType              = 1 << 1,  // Write Array[T] instead T[]
+        // hole because there's a hole in node builder type
+        UseStructuralFallBack                = 1 << 3,   // When an alias cannot be 
+        WriteTypeArgumentsOfSignrature       = 1 << 5,  // Write the type arguments instead of type parameters of the signature
+        UseFullyQualifiedType                = 1 << 6,  // Write out the fully qualified type name (eg. Module.Type, instead of TYpe) 
+        // hole because 'UseOnlyExternalAliasing' is here in node builder flags, but functions which take old flags use 'SymbolFormatFlags' instead
+        SuppressAnyReturnType                = 1 << 8,  // If the return type in any-like, don't offer a return type
+        // hole because 'WriteTypeParametersInQualifiedName' is here in node builder flags, but functions which take old flags use 'SymbolFormatFlags' for this instead
+        MultilineObjectLiterals              = 1 << 10, // Always print object literals across multiple lines (only used to map into node builder flags)
+        WriteClassExpressionsAsTypeLiteral   = 1 << 11, // Write a type literal instead of (Anonymous class)
+        UseTypeOfFunction                    = 1 << 12, // Write typeof instead of function type literal
+        OmitParameterModifiers               = 1 << 13, // Omit modifiers on parameters
+
+        UseAliasDefinedOutsideCurrentScope   = 1 << 14, // FOr a 'type T = ...' defined in a different file, write 'T' instead of its value, even though 'T' can't be accessed in the current scope
+        UseSingleQuotesForStringLiteralType  = 1 << 28, // Use single quotes for string literal type
+        NoTypeReduction                      = 1 << 29, // Don't call getReducedType
+        OmitThisParameter                    = 1 << 25,
+
+        // Error handling
+        AllowUniqueESSymbolType              = 1 << 20, // This is bit 20 to align with the same bit in 'NodeBuilderFlags'
+
+        // TypeFormatFlags exclusive
+        AddUndefined                         = 1 << 17, // Add undefined to types of initialized, non-optional parameters
+        WriteArrowStyleSignature             = 1 <, 18, // Write arrow style signature
+
+        // State
+        InArrayType                          = 1 << 19, // Write an array element type
+        InElementType                        = 1 << 20, // Write an array or union element type
+        InFirstTypeArgument                  = 1 << 21, // Write first type argument of the instantiated type  
+        InTypeAlias                          = 1 << 22, // Writing type in type alias declaration
+
+        NodeBuilderFlagsMask = NoTruncation | WriteArrayAsGenericType | UseStructuralFallBack | WriteTypeArgumentsOfSignrature |
+            UseFullyQualifiedType | SuppressAnyReturnType | MultilineObjectLiterals | WriteClassExpressionsAsTypeLiteral |
+            UseTypeOfFunction | OmitParameterModifiers | UseAliasDefinedOutsideCurrentScope | AllowUniqueESSymbolType | InTypeAlias |
+            UseSingleQuotesForStringLiteralType | NoTypeReduction | OmitThisParameter
+    }
 
 }
 

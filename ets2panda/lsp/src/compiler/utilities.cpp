@@ -1,7 +1,12 @@
 
 #include "utilities.h"
-#include "./utilitiesPublic.h"
+#include "utilitiesPublic.h"
 #include "../../include/compiler/nodeTests.h"
+#include "../../include/compiler/global_enums.h"
+#include "../../include/compiler/scanner.h"
+#include "../../include/compiler/core.h"
+#include <string>
+#include <cctype>
 
 
 namespace ark::es2panda::lsp {
@@ -27,7 +32,7 @@ namespace ark::es2panda::lsp {
         if (node == nullptr) {
             return false;
         }
-        int combinedFlags = utilities::GetCombinedNodeFlags(node);
+        int combinedFlags = utilitiesPublic::GetCombinedNodeFlags(node);
         return (combinedFlags & GlobalEnums::Const) != 0;
     }
 
@@ -114,8 +119,18 @@ namespace ark::es2panda::lsp {
             }
         }
 
+        std::vector<std::string> indentStrings = {"", "    "};
+        std::string getIndentString(int level) {
+            // prepopulate cache
+            std::string singleLevel = indentStrings[1];
+            for (int current = indentStrings.size(); current <= level; current++) {
+                indentStrings.push_back(indentStrings[current - 1] + singleLevel);
+            }
+            return indentStrings[level];
+        }
+
         void updateLineCountAndPosFor(const std::string& s) {
-            auto lineStartsOfS = computeLineStarts(s);
+            std::vector<int> lineStartsOfS = scanner::computeLineStarts(s);
 
             if (lineStartsOfS.size() > 1) {
                 lineCount += static_cast<int>(lineStartsOfS.size()) - 1;

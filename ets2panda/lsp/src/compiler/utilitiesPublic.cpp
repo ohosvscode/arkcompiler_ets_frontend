@@ -8,7 +8,7 @@
 #include "scanner.h"
 #include "./nodeTests.h"
 
-namespace ark::es2panda::lsp{
+namespace ark::es2panda::lsp {
     bool  isLiteralKind(GlobalEnums::SyntaxKind kind) {
         return GlobalEnums::FirstLiteralToken <= kind && kind <= GlobalEnums::LastLiteralToken;
     }
@@ -26,7 +26,7 @@ namespace ark::es2panda::lsp{
     }
 
     GlobalEnums::NodeFlags getCombinedNodeFlags(ir::AstNode* node) {
-        return static_cast<GlobalEnums::NodeFlags>(utilities::GetCombinedFlags(node, [](const ir::AstNode* n) { return n->flags; }));
+        return static_cast<GlobalEnums::NodeFlags>(utilitiesPublic::GetCombinedFlags(node, [](const ir::AstNode* n) { return n->flags; }));
     }
 
     int GetCombinedFlags(ir::AstNode* node, const std::function<int(ir::AstNode*)>& getFlags) {
@@ -40,16 +40,16 @@ namespace ark::es2panda::lsp{
 
         int flags = getFlags(node);
 
-        if (node->kind == GlobalEnums::VariableDeclaration) {
+        if (node->getKind() == GlobalEnums::VariableDeclaration) {
             node = node->Parent();
         }
 
-        if (node != nullptr && node->kind == GlobalEnums::VariableDeclarationList) {
+        if (node != nullptr && node->getKind() == GlobalEnums::VariableDeclarationList) {
             flags |= getFlags(node);
             node = node->Parent();
         }
 
-        if (node != nullptr && node->kind == GlobalEnums::VariableStatement) {
+        if (node != nullptr && node->getKind() == GlobalEnums::VariableStatement) {
             flags |= getFlags(node);
         }
 
@@ -57,7 +57,7 @@ namespace ark::es2panda::lsp{
     }
 
     bool isAssertionExpression(ir::AstNode* node) {
-        auto kind = node->kind;
+        auto kind = node->getKind();
         return kind == GlobalEnums::TypeAssertionExpression
             || kind == GlobalEnums::AsExpression;
     }

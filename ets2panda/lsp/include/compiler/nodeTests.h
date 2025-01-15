@@ -15,6 +15,14 @@ namespace ark::es2panda::lsp {
     bool isVariableDeclaration(const ir::AstNode *node);
     bool isJSDocTypeTag(const ir::AstNode *node);
     bool isJSDoc(const ir::AstNode *node);
+    bool isFunctionExpression(const ir::AstNode *node);
+    bool isArrowFunction(const ir::AstNode *node);
+    bool isFunctionDeclaration(const ir::AstNode *node);
+    bool isMethodDeclaration(const ir::AstNode *node);
+    bool isGetAccessorDeclaration(const ir::AstNode *node);
+
+    bool isNewExpression(const ir::AstNode *node)
+    bool isObjectLiteralExpression(const ir::AstNode *node)
 }
 
 #endif //NODETESTS_H

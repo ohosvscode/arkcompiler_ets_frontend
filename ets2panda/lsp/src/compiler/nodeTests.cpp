@@ -9,37 +9,55 @@
 
 namespace ark::es2panda::lsp {
     bool isIdentifier(const ir::AstNode *node){
-        return node->kind == GlobalEnums::Identifier;
+        return node->Kind() == GlobalEnums::SyntaxKind::Identifier;
     }
     bool isBindingElement(const ir::AstNode *node){
-        return node->kind == GlobalEnums::BindingElement;
+        return node->Kind() == GlobalEnums::SyntaxKind::BindingElement;
     }
 
     bool isPropertyAccessExpression(const ir::AstNode *node){
-        return node->kind == GlobalEnums::PropertyAccessExpression;
+        return node->Kind() == GlobalEnums::SyntaxKind::PropertyAccessExpression;
     }
 
     bool isParenthesizedExpression(const ir::AstNode *node){
-        return node->kind == GlobalEnums::ParenthesizedExpression;
+        return node->Kind() == GlobalEnums::SyntaxKind::ParenthesizedExpression;
     }
 
     bool isVariableDeclaration(const ir::AstNode *node){
-        return node->kind == GlobalEnums::VariableDeclaration;
+        return node->Kind() == GlobalEnums::SyntaxKind::VariableDeclaration;
     }
 
     bool isJSDocTypeTag(const ir::AstNode *node){
-        return node->kind == GlobalEnums::JSDocTypeTag;
+        return node->Kind() == GlobalEnums::SyntaxKind::JSDocTypeTag;
     }
 
     bool isJSDoc(const ir::AstNode *node){
-        return node->kind == GlobalEnums::JSDoc;
+        return node->Kind() == GlobalEnums::JSDoc;
     }
 
     bool isNewExpression(const ir::AstNode *node){
-        return node->kind == GlobalEnums::NewExpression;
+        return node->Kind() == GlobalEnums::SyntaxKind::NewExpression;
     }
 
     bool isObjectLiteralExpression(const ir::AstNode *node){
-        return node->kind == GlobalEnums::ObjectLiteralExpression;
+        return node->Kind() == GlobalEnums::SyntaxKind::ObjectLiteralExpression;
+    }
+
+    bool isFunctionExpression(const ir::AstNode *node) {
+        return node->Kind() == GlobalEnums::SyntaxKind::FunctionExpression;
+    }
+
+    bool isArrowFunction(const ir::AstNode *node) {
+        return node->Kind() == GlobalEnums::SyntaxKind::ArrowFunction;
+    }
+
+    bool isFunctionDeclaration(const ir::AstNode *node) {
+        return node->Kind() == GlobalEnums::SyntaxKind::FunctionDeclaration;
+    }
+    bool isMethodDeclaration(const ir::AstNode *node) {
+        return node->Kind() == GlobalEnums::SyntaxKind::MethodDeclaration;
+    }
+    bool isGetAccessorDeclaration(const ir::AstNode *node) {
+        return node->Kind() == GlobalEnums::SyntaxKind::GetAccessor;
     }
 }

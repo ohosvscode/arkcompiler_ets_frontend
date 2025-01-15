@@ -21,6 +21,9 @@ namespace utilities {
     static ir::AstNode* getRootDeclaration(ir::AstNode* node);
 
     bool isParameterDeclaration(ir::AstNode* node);
+
+    std::string usingSingleLineStringWriter(const std::function<void(GlobalEnums::EmitTextWriter)>& action);
+
 }
 
 #endif //UTILITIES_H

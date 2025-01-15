@@ -8,14 +8,18 @@
 #include "nodeTests.h"
 #include "internal_api.h"
 #include "utilitiesPublic.h"
+#include "../include/compiler/utilities.h"
 #include "utilities.h"
+#include "debug.h"
 
 
-namespace ark::es2panda::lsp {
+namespace InlayHints {
 
+class InlayHints {
 
     std::string sourceFileText = "file.text";
     std::string file = "file.text";
+    std::vector<lsp::InlayHints> result;
 
     // Function that creates the regex pattern dynamically based on the 'name'
     std::regex leadingParameterNameCommentRegexFactory(const std::string& name) {
@@ -27,16 +31,15 @@ namespace ark::es2panda::lsp {
     }
 
     bool leadingCommentsContainsParameterName(ir::AstNode *node, std::string name) {
-        if (!isIdentifierText(name, compilerOptions::target, getLanguageVariant(node->getKınd()))) {
+        if (!isIdentifierText(name, panda::es2panda::CompilerOptions::target, getLanguageVariant(node->getKınd()))) {
             return false;
         }
-        std::vector<CommentRange> ranges = getLeadingCommentRanges(sourceFileText, node.pos);
+        std::vector<GlobalEnums::CommentRange> ranges = getLeadingCommentRanges(sourceFileText, node.pos);
         if (ranges.empty()) {
             return false;
         }
-
         std::regex regex = leadingParameterNameCommentRegexFactory(name);
-        return some(sourceFileText.substring(ranges.pos, ranges.end));
+        return some(sourceFileText.substr(ranges[0].pos, ranges[0].end));
     }
 
     bool isUndefined(std::string name) {
@@ -64,10 +67,27 @@ namespace ark::es2panda::lsp {
     }
 
     bool isHintableDeclaration(ir::AstNode *node) {
-        if ((isParameterDeclaration(node) || isVariableDeclaration(node) && IsVarConst(node)) && node->initializer) {
+        if ((isParameterDeclaration(node) || isVariableDeclaration(node) && sVarConst(node)) && node->initializer) {
             auto initializer = skipParentheses(node->initializer);
             return !(isHintableLiteral(initializer) || isNewExpression(initializer) || isObjectLiteralExpression(initializer) || isAssertionExpression(initializer));
         }
         return true;
     }
+
+    //TODO questions
+//    printTypeInSingleLine(Type type){
+//        int flags = GlobalEnums::IgnoreErrors |
+//                    GlobalEnums::AllowUniqueESSymbolType |
+//                    GlobalEnums::UseAliasDefinedOutsideCurrentScope;
+//
+//        Printer printer = createPrinterWithRemoveComments();
+//
+//        std::string result = usingSingleLineStringWriter([&](EmitTextWriter & writer) {
+//            TypeNode* typeNode = checker.typeToTypeNode(type, nullptr, flags);
+//            assertIsDefined(typeNode, "should always get typenode");
+//            printer.writeNode(Emithint,Unspecified, typeNode, /*sourceFile*/ nullptr, writer);
+//        });
+//
+//        return result;
+//    }
 }

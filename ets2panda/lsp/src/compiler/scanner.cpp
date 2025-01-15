@@ -314,6 +314,35 @@ namespace ark::es2panda::lsp {
         return 1;
     }
 
+    std::vector<int> computeLineStarts(std::string text){
+        std::vector<int> result;
+        int pos = 0;
+        int lineStart = 0;
+        while (pos < text.size()) {
+            char ch = text[pos];
+            pos++;
+            switch (ch) {
+                case GlobalEnums::CharacterCodes::carriageReturn:
+                    if (text[pos] == GlobalEnums::CharacterCodes::lineFeed) {
+                        pos++;
+                    }
+                // falls through
+                case GlobalEnums::CharacterCodes::lineFeed:
+                    result.push_back(lineStart);
+                    lineStart = pos;
+                    break;
+                default:
+                    if (ch > GlobalEnums::CharacterCodes::maxAsciiCharacter && isLineBreak(ch)) {
+                        result.push_back(lineStart);
+                        lineStart = pos;
+                    }
+                break;
+            }
+        }
+        result.push_back(lineStart);
+        return result;
+    }
+
     bool isIdentifierText(const std::string name, GlobalEnums::ScriptTarget languageVersion, GlobalEnums::LanguageVariant identifierVariant) {
         uint16_t ch = codePointAt(name, 0);
         if (!isIdentifierStart(ch, languageVersion)) {

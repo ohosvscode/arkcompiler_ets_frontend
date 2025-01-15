@@ -5,7 +5,7 @@
 #include <functional>
 #include <vector>
 
-namespace ark::es2panda::lsp {
+namespace core{
 
 // Template function to check if an array (vector) is non-empty
 bool some(std::string &array) {
@@ -65,6 +65,12 @@ bool some(std::string &array) {
         }
 
         to.Insert(to.end(), from.begin() + start, from.begin() + end);
+    }
+
+    int last (std::vector<int> array) {
+        std::cout<<"last: "<<array.size()<<std::endl;
+//        Debug.assert(array.size() != 0);
+        return array[array.size() - 1];
     }
 
     template <typename T>

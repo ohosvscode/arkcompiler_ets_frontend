@@ -7,16 +7,16 @@
 #include "../../include/compiler/inlayHints.h"
 #include "../../include/compiler/scanner.h"
 
-namespace utilities {
+namespace utilitiesPublic {
     bool isLiteralKind(GlobalEnums::SyntaxKind kind)
 
     bool isLiteralExpression(const ir::AstNode *node);
 
-    static ir::AstNode *walkUpBindingElementsAndPatterns(ir::AstNode *binding);
+    ir::AstNode *walkUpBindingElementsAndPatterns(ir::AstNode *binding);
 
     int GetCombinedFlags(ir::AstNode* node, const std::function<int(ir::AstNode*)>& getFlags);
 
-    static int GetCombinedNodeFlags(ir::AstNode* node);
+    int GetCombinedNodeFlags(ir::AstNode* node);
 
     GlobalEnums::NodeFlags getCombinedNodeFlags(ir::AstNode* node);
 }

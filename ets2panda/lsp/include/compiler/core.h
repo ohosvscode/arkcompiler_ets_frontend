@@ -6,7 +6,7 @@
 #define CORE_H
 #include <functional>
 #include <vector>
-namespace ark::es2panda::lsp {
+namespace core {
     template<typename T>
         bool some(const std::vector<T> &array);
     template<typename T>
@@ -22,6 +22,8 @@ namespace ark::es2panda::lsp {
         void append(std::vector<T>& to, const std::optional<T>& value);
     template <typename U>
         const std::vector<U>& emptyArray();
+
+    int last (std::vector<int> array);
 }
 
 #endif //CORE_H
