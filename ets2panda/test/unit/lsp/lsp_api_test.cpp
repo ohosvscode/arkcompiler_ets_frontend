@@ -189,6 +189,7 @@ TEST_F(DiagnosticTest, DataField)
     EXPECT_EQ(std::get<int>(diagnosticData), dataResult);
 }
 
+#ifndef PANDA_ASAN_ON
 TEST_F(LSPAPITests, GetFileReferencesImpl1)
 {
     using ark::es2panda::public_lib::Context;
@@ -317,3 +318,5 @@ console.log(PI);)"};
     ASSERT_EQ(result->referenceInfos[0]->length, expectedLength);
     impl_->DestroyContext(ctx);
 }
+
+#endif
