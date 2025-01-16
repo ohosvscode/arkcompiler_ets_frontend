@@ -17,8 +17,6 @@
 
 #if defined(PANDA_TARGET_WINDOWS)
 #include <io.h>
-#else
-#include <dirent.h>
 #endif
 
 #include "bytecode_optimizer/bytecodeopt_options.h"
