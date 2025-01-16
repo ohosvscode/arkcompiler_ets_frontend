@@ -22,6 +22,7 @@
                 "runtime_core",
                 "zlib",
                 "bounds_checking_function",
+                "icu",
                 "protobuf"
             ],
             "third_party": [
