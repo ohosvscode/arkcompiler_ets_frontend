@@ -23,9 +23,13 @@
 #include "public/es2panda_lib.h"
 
 constexpr int MIN_ARGC = 3;
+
+// error code number
 constexpr int NULLPTR_IMPL_ERROR_CODE = 2;
 constexpr int PROCEED_ERROR_CODE = 3;
 constexpr int TEST_ERROR_CODE = 4;
+constexpr int INVALID_ARGC_ERROR_CODE = 5;
+constexpr int NULLPTR_CONTEXT_ERROR_CODE = 6;
 
 es2panda_Impl *GetImpl();
 
