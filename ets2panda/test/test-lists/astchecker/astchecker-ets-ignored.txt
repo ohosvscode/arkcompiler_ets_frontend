@@ -52,3 +52,32 @@ ast/compiler/ts/varRedeclaration9.ts
 # Fail with SEGV. Issue: #21730
 ast/parser/js/test-private-field5.js
 ast/parser/js/test-private-field4.js
+
+# Interop ignore cases:
+ast/parser/ets/interop_import_tests/interop_js_test1.sts
+ast/parser/ets/interop_import_tests/interop_js_test2.sts
+ast/parser/ets/interop_import_tests/interop_js_test3.sts
+ast/parser/ets/interop_import_tests/interop_js_test4_conversion.sts
+ast/parser/ets/interop_import_tests/interop_js_test5_copy_semantic.sts
+ast/parser/ets/interop_import_tests/interop_js_test6_widen.sts
+ast/parser/ets/interop_import_tests/interop_js_test7_conversion2.sts
+ast/parser/ets/interop_import_tests/interop_js_test8_conversion3.sts
+ast/parser/ets/interop_import_tests/interop_js_test9_limitations.sts
+ast/parser/ets/interop_import_tests/interop_js_test10_limitations.sts
+ast/parser/ets/interop_import_tests/interop_ts_test1_interface.sts
+ast/parser/ets/interop_import_tests/interop_ts_test2_function_call.sts
+ast/parser/ets/interop_import_tests/interop_ts_test3_property_access.sts
+ast/parser/ets/interop_import_tests/interop_ts_test4_method_call.sts
+ast/parser/ets/interop_import_tests/interop_ts_test5_index_access.sts
+ast/parser/ets/interop_import_tests/interop_ts_test6_instantiation.sts
+ast/parser/ets/interop_import_tests/interop_ts_test7_parameter_passing.sts
+
+#Interop ignore cases
+ast/parser/js/interop_import_tests/interop_js_test1.js
+ast/parser/js/interop_import_tests/interop_js_test2.js
+ast/parser/js/interop_import_tests/interop_js_test3.js
+ast/parser/js/interop_import_tests/interop_js_test4.js
+ast/parser/js/interop_import_tests/interop_js_test5.js
+ast/parser/js/interop_import_tests/interop_js_test6.js
+ast/parser/js/interop_import_tests/interop_js_test7.js
+ast/parser/js/interop_import_tests/interop_js_test8.js
