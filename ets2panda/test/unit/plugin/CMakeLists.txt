@@ -11,11 +11,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# now plugin tests with sanitizers triggers CI failure, which could not be reproduce locally, will be fixed in future
-if (PANDA_ENABLE_ADDRESS_SANITIZER OR PANDA_ENABLE_THREAD_SANITIZER)
-    return()
-endif()
-
 # how_to_test_mode
 set(COMPILE_MODE "COMPILE")
 set(RUNTIME_MODE "RUNTIME")

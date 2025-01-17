@@ -196,6 +196,12 @@ __attribute__((unused)) char const *ArenaStrdup(ArenaAllocator *allocator, char 
     return res;
 }
 
+template <typename U>
+__attribute__((unused)) void Destroy(U *ptr)
+{
+    ptr->~U();
+}
+
 extern "C" es2panda_Config *CreateConfig(int args, char const *const *argv)
 {
     constexpr auto COMPILER_SIZE = 256_MB;

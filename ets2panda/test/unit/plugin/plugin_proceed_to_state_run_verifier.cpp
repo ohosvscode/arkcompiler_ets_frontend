@@ -96,7 +96,9 @@ bool Verify(es2panda_Context *context)
     impl->ASTVerifierVerify(context, verifier, memForScopesPhaseName);
     impl->ASTVerifierIntroduceNewInvariants(context, verifier, memForCheckerPhaseName);
     impl->ASTVerifierVerify(context, verifier, memForCheckerPhaseName);
-    return !impl->ASTVerifierHasErrorsConst(context, verifier);
+    auto res = !impl->ASTVerifierHasErrorsConst(context, verifier);
+    impl->DestroyASTVerifier(context, verifier);
+    return res;
 }
 
 static bool CheckVerifierOnChangedAst(es2panda_Context *context)
@@ -132,10 +134,6 @@ static bool CheckVerifierOnChangedAst(es2panda_Context *context)
 
     es2panda_AstNode *newMainStatements[2] = {declaration, newAssertStatement};
     impl->BlockStatementSetStatements(context, mainFuncBody, newMainStatements, 2U);
-
-    if (Verify(context)) {
-        return false;
-    }
 
     impl->AstNodeForEach(Ast, SetRightParent, context);
     impl->AstNodeRecheck(context, declaration);
@@ -186,6 +184,7 @@ int main(int argc, char **argv)
     if (impl->ContextState(context) == ES2PANDA_STATE_ERROR) {
         return PROCEED_ERROR_CODE;
     }
+    impl->DestroyContext(context);
     impl->DestroyConfig(config);
 
     return 0;

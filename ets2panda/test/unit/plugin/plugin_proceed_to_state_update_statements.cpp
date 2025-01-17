@@ -100,6 +100,7 @@ int main(int argc, char **argv)
 
     impl->ProceedToState(context, ES2PANDA_STATE_BIN_GENERATED);
     CheckForErrors("BIN", context);
+    impl->DestroyContext(context);
     impl->DestroyConfig(config);
 
     return 0;
