@@ -35,6 +35,9 @@ namespace utilities {
 
     std::string usingSingleLineStringWriter(const std::function<void(GlobalEnums::EmitTextWriter)>& action);
 
+    template <typename T>
+	T* findChildOfKind(ir::AstNode* n, int kind);
+
 }
 
 #endif //UTILITIES_H

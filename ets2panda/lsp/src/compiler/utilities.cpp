@@ -154,7 +154,48 @@ namespace ark::es2panda::lsp {
                 lineStart = false;
             }
         }
+
+        bool isSignatureSupportingReturnAnnotation(ir::AstNode* node) {
+            return isArrowFunction(node) ||
+                   isFunctionExpression(node) ||
+                   isFunctionDeclaration(node) ||
+                   isMethodDeclaration(node) ||
+                   isGetAccessorDeclaration(node);
+        }
+
+        template <typename T>
+	T* findChildOfKind(ir::AstNode* n, int kind, File& file) {
+    	auto children = n->getChildren();
+    	auto it = std::find_if(children.begin(), children.end(), [kind](ir::AstNode* child) {
+        	return child->getKind() == kind;
+    	});
+
+    	if (it != children.end()) {
+        	return dynamic_cast<T*>(*it);  // Cast the found node to the type T
+    	}
+    	return nullptr;  // Return nullptr if no matching child found
+		}
+
+
+//        ir::AstNode* getEffectiveTypeAnnotationNode(ir::AstNode* node) {
+//            if (!isInJSFile(node) && isFunctionDeclaration(node))
+//                return nullptr;
+//            auto type = node->getType();
+//            if (type || !isInJSFile(node))
+//                return type;
+//            return isJSDocPropertyLikeTag(node) ? node->expression && node->expression->type : getJSDocType(node);
+//        }
+//
+//        ir::AstNode* isJSDocPropertyLikeTag(ir::AstNode* node) {
+//            return node->Kind() == GlobalEnums::SyntaxKind::JSDocPropertyTag || node->Kind() == GlobalEnums::SyntaxKind::JSDocParameterTag;
+//        }
+//
+//        bool isInJSFile(ir::AstNode* node) {
+//            return !!node && !!(node->flags & GlobalEnums::NodeFlags::JavaScriptFile);
+//        }
+//
+//        ir::AstNode* isFunctionDeclaration(ir::AstNode* node){
+//            return node->Kind() == GlobalEnums::SyntaxKind::FunctionDeclaration;
+//        }
     };
-
-
 }

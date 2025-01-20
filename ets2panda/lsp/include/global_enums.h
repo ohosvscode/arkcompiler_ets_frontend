@@ -771,6 +771,21 @@ namespace GlobalEnums {
         Const = 1 << 1,
         // Add other flags as necessary
     };
+
+    class InlayHintsContext {
+        public:
+            SourceFile file;
+            Program program;
+            CancellationToken cancellationToken;
+            LanguageServiceHost host;
+            TextSpan span;
+            UserPreferences preferences;
+
+            // Constructor for InlayHintsContext
+            InlayHintsContext(const SourceFile& f, const Program& p, const CancellationToken& c,
+                              const LanguageServiceHost& h, const TextSpan& s, const UserPreferences& u)
+                : file(f), program(p), cancellationToken(c), host(h), span(s), preferences(u) {}
+        };
     const enum ModifierFlags {
         NoneModifierFlags =               0,
         Export =             1 << 0,  // Declarations

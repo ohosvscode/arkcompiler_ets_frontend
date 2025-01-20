@@ -26,11 +26,18 @@ namespace InlayHint {
 
     using NodeId = uint64_t;  // Unique ID for the node
 
-    bool isHintableDeclaration(ir::AstNode *node);
+    bool isHintableDeclaration(const ir::Expression *node)
     bool isHintableLiteral(ir::AstNode *node);
     bool isUndefined(std::string name);
     bool leadingCommentsContainsParameterName(ir::AstNode *node, std::string name);
     std::regex leadingParameterNameCommentRegexFactory(const std::string& name);
+    void visitVariableLikeDeclaration(ir::VariableDeclaration decl);
+    void addEnumMemberValueHints(std::string text,int position);
+    void visitEnumMember(ir::TSEnumMember member);
+    std::string truncation(std::string text,int maxLength);
+    void addTypeHints(std::string text,int position);
+    void addParameterHints(std::string text,int position,bool isFirstVariadicArgument);
+    void visitor(ir::AstNode *node);
 
 }
 #endif //INLAYHINTS_H

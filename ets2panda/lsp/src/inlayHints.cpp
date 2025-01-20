@@ -23,15 +23,192 @@
 #include "../include/compiler/utilities.h"
 #include "utilities.h"
 #include "debug.h"
+#include "../include/global_enums.h"
 
 
-namespace InlayHints {
+namespace ark::es2panda::lsp {
 
 class InlayHints {
 
     std::string sourceFileText = "file.text";
     std::string file = "file.text";
     std::vector<lsp::InlayHints> result;
+	panda::pandasm::Program program;
+	panda::es2panda::checker checker = program.getTypeChecker();
+    GlobalEnums::InlayHintsContext context;
+
+    void visitor(ir::AstNode *node) {
+            if (!node || node.getFullWidth() == 0) {
+                return;
+            }
+
+            switch (node->kind) {
+                case GlobalEnums::SyntaxKind::ModuleDeclaration:
+                case GlobalEnums::SyntaxKind::ClassDeclaration:
+                case GlobalEnums::SyntaxKind::InterfaceDeclaration:
+                case GlobalEnums::SyntaxKind::FunctionDeclaration:
+                case GlobalEnums::SyntaxKind::ClassExpression:
+                case GlobalEnums::SyntaxKind::FunctionExpression:
+                case GlobalEnums::SyntaxKind::MethodDeclaration:
+                case GlobalEnums::SyntaxKind::ArrowFunction:
+                    //TODO replace whıt throw
+                    //cancellationToken.throwIfCancellationRequested();
+                    std::cout << "throw if cancellation request" << std::endl;
+            }
+
+            if (!textSpanIntersectsWith(span, node.pos, node.getFullWidth())) {
+                return;
+            }
+
+            if (node->isTypeNode && !node->is_expression_with_type_arguments) {
+                return;
+            }
+
+            if (preferences.includeInlayVariableTypeHints && node->isVariable()) {
+                visitVariableLikeDeclaration(node);
+            }
+            else if (preferences.includeInlayPropertyDeclarationTypeHints && node->isProperty()) {
+                visitVariableLikeDeclaration(node);
+            }
+            else if (preferences.includeInlayEnumMemberValueHints && node->isEnumMember()) {
+                visitEnumMember(node);
+            }
+            else if (shouldShowParameterNameHints(preferences) && (node->isCallExpression() || node->isNewExpression())) {
+                visitCallOrNewExpression(node);
+            }
+            else {
+                if (preferences.includeInlayFunctionParameterTypeHints && node->isFunctionExpression() && node->hasContextSensitiveParameters()) {
+                    visitFunctionLikeForParameterType(node);
+                }
+                if (preferences.includeInlayFunctionLikeReturnTypeHints && 	node->isSignatureSupportingReturnAnnotation()) {
+                    visitFunctionDeclarationLikeForReturnType(node);
+                }
+            }
+            return forEachChild(node, visitor);
+        }
+
+        std::string getParameterDeclarationTypeDisplayString(GlobalEnums::Symbol symbol) {
+            const valueDeclaration = symbol.valueDeclaration;
+            if (!valueDeclaration || !isParameter(valueDeclaration)) {
+                return undefined;
+            }
+
+            const signatureParamType = checker.getTypeOfSymbolAtLocation(symbol, valueDeclaration);
+            if (isModuleReferenceType(signatureParamType)) {
+                return undefined;
+            }
+
+            return printTypeInSingleLine(signatureParamType);
+        }
+
+        int getTypeAnnotationPosition(ir::AstNode* decl) {
+            auto closeParenToken = findChildOfKind(decl, GlonalEnums::SyntaxKind::CloseParenToken, context.getFile());
+            if (closeParenToken) {
+                return closeParenToken.end;
+            }
+            return decl.parameters.end;
+        }
+
+
+        //todo convert this
+        void visitFunctionLikeForParameterType(ir::AstNode *node) {
+            const signature = node->getSignature();
+            if (!signature) {
+                return;
+            }
+
+            for (int i = 0; i < node.parameters.length && i < signature.parameters.length; ++i) {
+                const param = node.parameters[i];
+                if (!isHintableDeclaration(param)) {
+                    continue;
+                }
+
+                const effectiveTypeAnnotation = getEffectiveTypeAnnotationNode(param);
+                if (effectiveTypeAnnotation) {
+                    continue;
+                }
+
+                const typeDisplayString = getParameterDeclarationTypeDisplayString(signature.parameters[i]);
+                if (!typeDisplayString) {
+                    continue;
+                }
+
+                addTypeHints(typeDisplayString, param.questionToken ? param.questionToken.end : param.name.end);
+            }
+        }
+
+
+        void addParameterHints(std::string text,int position,bool isFirstVariadicArgument) {
+            result.push_back({
+            text: ${isFirstVariadicArgument ? "..." : ""}${truncation(text, maxHintsLength)}:,
+            position,
+            kind: InlayHintKind.Parameter,
+            whitespaceAfter: true,
+        });
+    }
+
+    void addTypeHints(std::string text,int position) {
+        result.push_back({
+            text: : ${truncation(text, maxHintsLength)},
+            position,
+            kind: InlayHintKind.Type,
+            whitespaceBefore: true,
+        });
+    }
+
+    std::string truncation(std::string text,int maxLength) {
+        if (text.length() > maxLength) {
+            return text.substr(0, maxLength - "...".length()) + "...";
+        }
+        return text;
+    }
+
+    void visitEnumMember(ir::TSEnumMember member) {
+        if (member.initializer) {
+            return;
+        }
+
+        const enumValue = checker.getConstantValue(member);
+        if (enumValue != undefined) {
+            addEnumMemberValueHints(enumValue.toString(), member.end);
+        }
+    }
+
+    void addEnumMemberValueHints(std::string text,int position) {
+        result.push_back({
+            text: = ${truncation(text, maxHintsLength)},
+            position,
+            kind: InlayHintKind.Enum,
+            whitespaceBefore: true,
+        });
+    }
+
+        void visitVariableLikeDeclaration(ir::VariableDeclaration decl) {
+            if (!decl.initializer || isBindingPattern(decl.name) || decl.isVariable && !decl.isHintable) {
+                return;
+            }
+
+            if (decl.effectiveTypeAnnotation) {
+                return;
+            }
+
+            const declarationType = checker.getTypeAtLocation(decl);
+            if (isModuleReferenceType(declarationType)) {
+                return;
+            }
+
+            const typeDisplayString = printTypeInSingleLine(declarationType);
+            if (typeDisplayString) {
+                bool isVariableNameMatchesType = preferences.includeInlayVariableTypeHintsWhenTypeMatchesName == false && equateStringsCaseInsensitive(decl.name.getText(), typeDisplayString);
+                if (isVariableNameMatchesType) {
+                    return;
+                }
+                addTypeHints(typeDisplayString, decl.name.end);
+            }
+        }
+
+
+
 
     // Function that creates the regex pattern dynamically based on the 'name'
     std::regex leadingParameterNameCommentRegexFactory(const std::string& name) {
@@ -61,8 +238,7 @@ class InlayHints {
     bool isHintableLiteral(ir::AstNode *node) {
         switch (node->kind) {
             case GlobalEnums::SyntaxKind::PrefixUnaryExpression: {
-                auto operand = node->operand;
-                return isLiteralExpression(operand) || isIdentifier(operand) && isInfinityOrNaNString(operand.escapedText);
+                return node->is_literal || node->is_identifier && node->is_infinite ;
             }
             case GlobalEnums::SyntaxKind::TrueKeyword:
             case GlobalEnums::SyntaxKind::FalseKeyword:
@@ -71,15 +247,15 @@ class InlayHints {
             case GlobalEnums::SyntaxKind::TemplateExpression:
                 return true;
             case GlobalEnums::SyntaxKind::Identifier: {
-                auto name = node->escapedText;
-                return isUndefined(name) || isInfinityOrNaNString(name);
+                return node->is_undefined || node->is_infinite;
             }
         }
-        return isLiteralExpression(node->operand);
+
+        return node->is_literal;
     }
 
-    bool isHintableDeclaration(ir::AstNode *node) {
-        if ((isParameterDeclaration(node) || isVariableDeclaration(node) && sVarConst(node)) && node->initializer) {
+    bool isHintableDeclaration(const ir::Expression *node) {
+        if ((node->is_parameter || node->is_variable && node->is_constant ) && node->is_initializer) {
             auto initializer = skipParentheses(node->initializer);
             return !(isHintableLiteral(initializer) || isNewExpression(initializer) || isObjectLiteralExpression(initializer) || isAssertionExpression(initializer));
         }
