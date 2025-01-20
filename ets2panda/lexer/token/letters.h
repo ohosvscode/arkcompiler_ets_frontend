@@ -21,12 +21,37 @@ namespace ark::es2panda::lexer {
 inline constexpr char32_t LEX_ASCII_MAX_BITS = 128;
 
 inline constexpr char32_t LEX_CHAR_NULL = 0x00; /* \0 */
+inline constexpr char32_t LEX_CHAR_MAX_ASCII_CHARACTER = 0x7F;
 
 // Line Terminators
 inline constexpr char32_t LEX_CHAR_LF = 0x0A;   /* line feed */
 inline constexpr char32_t LEX_CHAR_CR = 0x0D;   /* carriage return */
 inline constexpr char32_t LEX_CHAR_LS = 0x2028; /* line separator */
 inline constexpr char32_t LEX_CHAR_PS = 0x2029; /* paragraph separator */
+inline constexpr char32_t LEX_CHAR_NL = 0x0085; /* next line */
+
+// Unicode 3.0 space characters
+inline constexpr char32_t LEX_CHAR_SPACE = 0x0020;                 // " "
+inline constexpr char32_t LEX_CHAR_NON_BREAKING_SPACE = 0x00A0;      //
+inline constexpr char32_t LEX_CHAR_ENQUAD = 0x2000;
+inline constexpr char32_t LEX_CHAR_EMQUAD = 0x2001;
+inline constexpr char32_t LEX_CHAR_ENSPACE = 0x2002;
+inline constexpr char32_t LEX_CHAR_EMSPACE = 0x2003;
+inline constexpr char32_t LEX_CHAR_THREE_PER_EMSPACE = 0x2004;
+inline constexpr char32_t LEX_CHAR_FOUR_PER_EMSPACE = 0x2005;
+inline constexpr char32_t LEX_CHAR_SIX_PER_EMSPACE = 0x2006;
+inline constexpr char32_t LEX_CHAR_FIGURE_SPACE = 0x2007;
+inline constexpr char32_t LEX_CHAR_PUNCTUATION_SPACE = 0x2008;
+inline constexpr char32_t LEX_CHAR_THIN_SPACE = 0x2009;
+inline constexpr char32_t LEX_CHAR_HAIR_SPACE = 0x200A;
+inline constexpr char32_t LEX_CHAR_ZERO_WIDTH_SPACE = 0x200B;
+inline constexpr char32_t LEX_CHAR_NARROW_NO_BREAK_SPACE = 0x202F;
+inline constexpr char32_t LEX_CHAR_IDEOGRAPHIC_SPACE = 0x3000;
+inline constexpr char32_t LEX_CHAR_MATHEMATICAL_SPACE = 0x205F;
+inline constexpr char32_t LEX_CHAR_OGHAM = 0x1680;
+
+// Unicode replacement character produced when a byte sequence is invalid
+inline constexpr char32_t LEX_CHAR_LEX_CHAR_REPLACEMENT_CHARACTER = 0xFFFD;
 
 inline constexpr char32_t LEX_CHAR_LOWERCASE_A = 0x61; /* a */
 inline constexpr char32_t LEX_CHAR_LOWERCASE_B = 0x62; /* b */
