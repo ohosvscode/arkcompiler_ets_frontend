@@ -33,6 +33,26 @@ if (host_toolchain == toolchain_mac) {
 }
 ets2abc_build_path = ets2abc_out_root + "/arkcompiler/ets_frontend"
 
+static_linker_root = "//arkcompiler/runtime_core/static_core/static_linker"
+static_linker_build_path = ""
+static_linker_build_deps = ""
+static_linker_out_root = ""
+
+if (host_toolchain == toolchain_mac) {
+  static_linker_out_root =
+      get_label_info("$static_linker_root:ark_link($toolchain_mac)", "root_out_dir")
+  static_linker_build_deps = [ "$static_linker_root:ark_link($toolchain_mac)" ]
+} else if (host_toolchain == toolchain_win) {
+  static_linker_out_root =
+      get_label_info("$static_linker_root:ark_link($toolchain_win)", "root_out_dir")
+  static_linker_build_deps = [ "$static_linker_root:ark_link($toolchain_win)" ]
+} else {
+  static_linker_out_root = 
+      get_label_info("$static_linker_root:ark_link($toolchain_linux)", "root_out_dir")
+  static_linker_build_deps = [ "$static_linker_root:ark_link($toolchain_linux)" ]
+}
+static_linker_build_path = static_linker_out_root + "/arkcompiler/runtime_core"
+
 # Generate abc.
 #
 # Mandatory arguments:
@@ -82,5 +102,39 @@ template("ets2abc_gen_abc") {
     }
 
     outputs = invoker.out_puts
+  }
+}
+
+# Generate merged abc.
+template("ets2abc_merge_abc") {
+  # Ensure that the required parameters are defined.
+  assert(defined(invoker.arktsconfig), "The 'arktsconfig' parameter is required!")
+  assert(defined(invoker.dst_file), "The 'dst_file' parameter is required!")
+
+  action("$target_name") {
+    # Specify the script to be executed.
+    script = "//arkcompiler/ets_frontend/ets2panda/scripts/generate_merged_abc.py"
+    
+    # List of dependencies.
+    deps = []
+    deps += ets2abc_build_deps
+    deps += static_linker_build_deps
+
+    # Arguments to be passed to the script.
+    args = [
+      "--es2panda",
+      rebase_path("${ets2abc_build_path}/es2panda"),
+      "--arktsconfig",
+      rebase_path(invoker.arktsconfig),
+      "--ark-link",
+      rebase_path("${static_linker_build_path}/ark_link"),
+      "--output",
+      rebase_path(invoker.dst_file),
+      "--env-path",
+      rebase_path("${static_linker_out_root}/arkcompiler/runtime_core/"),
+    ]
+
+    # Outputs of the action.
+    outputs = [ invoker.dst_file ]
   }
 }
