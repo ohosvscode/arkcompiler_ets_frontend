@@ -137,6 +137,52 @@ class InlayHints {
             }
         }
 
+        bool shouldShowParameterNameHints(UserPreferences preferences) {
+            return preferences.includeInlayParameterNameHints == "literals" || preferences.includeInlayParameterNameHints == "all";
+        }
+
+        void visitFunctionDeclarationLikeForReturnType(const ir::Expression *decl) {
+            if (decl->isArrowFunction()) {
+                if (!findChildOfKind(decl, GlobalEnums::SyntaxKind::OpenParenToken, file)) {
+                    return;
+                }
+            }
+
+            const effectiveTypeAnnotation = decl->isTypeNode() ? decl : decl->getParent();
+            if (effectiveTypeAnnotation || !decl.body) {
+                return;
+            }
+
+            const signature = decl->getSignature();
+            if (!signature) {
+                return;
+            }
+
+            const returnType = decl->getReturnType();
+            if (isModuleReferenceType(returnType)) {
+                return;
+            }
+
+            const typeDisplayString = printTypeInSingleLine(returnType);
+            if (!typeDisplayString) {
+                return;
+            }
+
+            addTypeHints(typeDisplayString, getTypeAnnotationPosition(decl));
+        }
+
+        //TODO develop after questions
+//        function printTypeInSingleLine(type: Type) {
+//            const flags = NodeBuilderFlags.IgnoreErrors | TypeFormatFlags.AllowUniqueESSymbolType | TypeFormatFlags.UseAliasDefinedOutsideCurrentScope;
+//            const options: PrinterOptions = { removeComments: true };
+//            const printer = createPrinter(options);
+//
+//            return usingSingleLineStringWriter(writer => {
+//                const typeNode = checker.typeToTypeNode(type, /*enclosingDeclaration*/ undefined, flags, writer);
+//                Debug.assertIsDefined(typeNode, "should always get typenode");
+//                printer.writeNode(EmitHint.Unspecified, typeNode, /*sourceFile*/ file, writer);
+//            });
+//        }
 
         void addParameterHints(std::string text,int position,bool isFirstVariadicArgument) {
             result.push_back({
@@ -261,6 +307,60 @@ class InlayHints {
         }
         return true;
     }
+
+    bool shouldShowLiteralParameterNameHintsOnly(UserPreferences preferences) {
+        return preferences.includeInlayParameterNameHints == "literals";
+    }
+
+    void visitCallOrNewExpression(checker::Type *expr) {
+            auto args = expr.arguments;
+            if (!args || args.isEmpty()) {
+                return;
+            }
+
+            const signature = expr->signature;
+            if (!signature) {
+                return;
+            }
+
+            for (int i = 0; i < args.length; ++i) {
+                auto originalArg = args[i];
+                auto arg = skipParentheses(originalArg);
+                if (shouldShowLiteralParameterNameHintsOnly(preferences) && !isHintableLiteral(arg)) {
+                    continue;
+                }
+
+                const identifierInfo = expr->getIdentifierInfo();
+                if (identifierNameInfo.name) {
+                    std::string parameterName = identifierNameInfo.name;
+                    bool isFirstVariadicArgument = identifierInfo.isFirstVariadicArgument;
+                    bool isParameterNameNotSameAsArgument = preferences.includeInlayParameterNameHintsWhenArgumentMatchesName || !identifierOrAccessExpressionPostfixMatchesParameterName(arg, parameterName);
+                    if (!isParameterNameNotSameAsArgument && !isFirstVariadicArgument) {
+                        continue;
+                    }
+
+                    const name = unescapeLeadingUnderscores(parameterName);
+                    if (leadingCommentsContainsParameterName(arg, name)) {
+                        continue;
+                    }
+
+                    addParameterHints(name, originalArg.getStart(), isFirstVariadicArgument);
+                }
+            }
+        }
+
+        bool identifierOrAccessExpressionPostfixMatchesParameterName(const ir::Expression *expr, std::string parameterName) {
+            if (expr->is_identifier) {
+                return expr->text == parameterName;
+            }
+            if (isPropertyAccessExpression(expr)) {
+            if (expr.isPropertyAccessExpression()) {
+                return expr.name.text == parameterName;
+            }
+            return false;
+        }
+
+
 
     //TODO questions
 //    printTypeInSingleLine(Type type){

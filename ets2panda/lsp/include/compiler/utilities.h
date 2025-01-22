@@ -20,7 +20,7 @@
 #include "../../include/compiler/nodeTests.h"
 #include "../global_enums.h"
 
-namespace utilities {
+namespace ark::es2panda::lsp {
     enum LanguageVariant getLanguageVariant(enum ScriptKind scriptKind);
 
     bool isInfinityOrNaNString(string name);
@@ -35,8 +35,9 @@ namespace utilities {
 
     std::string usingSingleLineStringWriter(const std::function<void(GlobalEnums::EmitTextWriter)>& action);
 
-    template <typename T>
-	T* findChildOfKind(ir::AstNode* n, int kind);
+    template <typename T> T* findChildOfKind(ir::AstNode* n, int kind, File& file);
+
+    ir::AstNode* getEffectiveReturnTypeNode(ir::AstNode* node);
 
 }
 

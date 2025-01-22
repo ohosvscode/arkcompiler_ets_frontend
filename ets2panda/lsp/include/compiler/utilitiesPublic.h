@@ -30,6 +30,8 @@ namespace utilitiesPublic {
     int GetCombinedNodeFlags(ir::AstNode* node);
 
     GlobalEnums::NodeFlags getCombinedNodeFlags(ir::AstNode* node);
+
+    std::string unescapeLeadingUnderscores(std::string identifier);
 }
 
 

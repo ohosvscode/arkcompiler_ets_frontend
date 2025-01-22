@@ -63,9 +63,7 @@ namespace ark::es2panda::lsp {
     }
 
     ir::AstNode* isJSDocTypeAssertion(ir::AstNode* node) {
-        return isParenthesizedExpression(node)
-            && isInJSFile(node)
-            && !!getJSDocTypeTag(node);
+        return isParenthesizedExpression(node);
     }
 
     bool isOuterExpression(ir::AstNode* node,int kinds = static_cast<int>(GlobalEnums::OuterExpressionKinds::All)){
@@ -163,8 +161,16 @@ namespace ark::es2panda::lsp {
                    isGetAccessorDeclaration(node);
         }
 
-        template <typename T>
-	T* findChildOfKind(ir::AstNode* n, int kind, File& file) {
+    	ir::AstNode* getEffectiveReturnTypeNode(ir::AstNode* node) {
+
+            return node->type();
+
+//        	return isJSDocSignature(node) ?
+//        	    node.type && node.type.typeExpression && node.type.typeExpression.type :
+//        	    node.type || (isInJSFile(node) ? getJSDocReturnType(node) : undefined);
+    	}
+
+        template <typename T> T* findChildOfKind(ir::AstNode* n, int kind, File& file) {
     	auto children = n->getChildren();
     	auto it = std::find_if(children.begin(), children.end(), [kind](ir::AstNode* child) {
         	return child->getKind() == kind;

@@ -76,4 +76,9 @@ namespace ark::es2panda::lsp {
     static int GetCombinedNodeFlags(ir::AstNode* node) {
         return GetCombinedFlags(node, [](ir::AstNode* n) -> int { return n->flags_; });
     }
+
+    std::string unescapeLeadingUnderscores(std::string identifier) {
+        auto id = std::to_string(identifier);
+        return id.length >= 3 && id.charCodeAt(0) == GlobalEnums::CharacterCodes::_ && id.charCodeAt(1) == GlobalEnums::CharacterCodes::_ && id.charCodeAt(2) == GlobalEnums::CharacterCodes::_ ? id.substr(1) : id;
+    }
 }

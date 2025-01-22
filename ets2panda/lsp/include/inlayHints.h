@@ -38,6 +38,11 @@ namespace InlayHint {
     void addTypeHints(std::string text,int position);
     void addParameterHints(std::string text,int position,bool isFirstVariadicArgument);
     void visitor(ir::AstNode *node);
+    bool shouldShowParameterNameHints(UserPreferences preferences);
+    void visitFunctionDeclarationLikeForReturnType(const ir::Expression *decl);
+    bool shouldShowLiteralParameterNameHintsOnly(UserPreferences preferences);
+    void visitCallOrNewExpression(checker::Type *expr);
+    bool identifierOrAccessExpressionPostfixMatchesParameterName(const ir::Expression *expr, std::string parameterName);
 
 }
 #endif //INLAYHINTS_H
