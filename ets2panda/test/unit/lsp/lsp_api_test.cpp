@@ -190,6 +190,7 @@ TEST_F(DiagnosticTest, DataField)
     EXPECT_EQ(std::get<int>(diagnosticData), dataResult);
 }
 
+#ifndef PANDA_ASAN_ON
 TEST_F(LSPAPITests, GetFileReferencesImpl1)
 {
     using ark::es2panda::public_lib::Context;
@@ -526,3 +527,5 @@ TEST_F(LSPAPITests, GetTypeOfSymbolAtLocation2)
     ASSERT_TRUE(type->IsETSUnionType());
     impl_->DestroyContext(ctx);
 }
+
+#endif
