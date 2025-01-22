@@ -1,0 +1,14 @@
+{
+    "result": [
+        {
+            "line": 30,
+            "column": 13,
+            "endLine": 30,
+            "endColumn": 17,
+            "problem": "FunctionContainsThis",
+            "suggest": "",
+            "rule": "Using \"this\" inside stand-alone functions is not supported (arkts-no-standalone-this)",
+            "severity": "ERROR"
+        }
+    ]
+}
