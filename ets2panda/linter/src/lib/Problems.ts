@@ -153,6 +153,7 @@ export enum FaultID {
   DoubleDollarBindingNotSupported,
   DollarBindingNotSupported,
   ExtendDecoratorNotSupported,
+  IncompationbleFunctionType,
   // this should always be last enum
   LAST_ID
 }

@@ -782,6 +782,7 @@ export class TypeScriptLinter {
     );
     if (node.type && node.initializer) {
       this.checkAssignmentMatching(node, this.tsTypeChecker.getTypeAtLocation(node.type), node.initializer, true);
+      this.checkFunctionTypeCompatible(node.type, node.initializer);
     }
     this.handleDeclarationInferredType(node);
     this.handleDefiniteAssignmentAssertion(node);
@@ -1198,6 +1199,7 @@ export class TypeScriptLinter {
         break;
       case ts.SyntaxKind.EqualsToken:
         this.checkAssignmentMatching(tsBinaryExpr, leftOperandType, tsRhsExpr);
+        this.checkFunctionTypeCompatible(typeNode, tsRhsExpr);
         this.handleEsObjectAssignment(tsBinaryExpr, typeNode, tsRhsExpr);
         break;
       default:
@@ -1317,6 +1319,7 @@ export class TypeScriptLinter {
         this.tsTypeChecker.getTypeAtLocation(tsVarDecl.type),
         tsVarDecl.initializer
       );
+      this.checkFunctionTypeCompatible(tsVarDecl.type, tsVarDecl.initializer);
     }
     this.handleEsObjectDelaration(tsVarDecl);
     this.handleDeclarationInferredType(tsVarDecl);
@@ -3301,6 +3304,13 @@ export class TypeScriptLinter {
     ) {
       const autofix = this.autofixer?.fixExtendDecorator(node);
       this.incrementCounters(node.parent, FaultID.ExtendDecoratorNotSupported, autofix);
+    }
+  }
+
+  private checkFunctionTypeCompatible(lhsTypeNode: ts.TypeNode | undefined, rhsExpr: ts.Expression): void {
+    if (this.options.arkts2 && lhsTypeNode && this.tsUtils.isIncompatibleFunctionals(lhsTypeNode, rhsExpr)) {
+      const autofix = this.autofixer?.fixIncompatibleFunction(rhsExpr, lhsTypeNode);
+      this.incrementCounters(rhsExpr, FaultID.IncompationbleFunctionType, autofix);
     }
   }
 }
