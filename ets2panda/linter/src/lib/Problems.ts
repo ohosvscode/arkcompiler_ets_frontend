@@ -142,6 +142,7 @@ export enum FaultID {
   LimitedVoidType,
   DecoratorsNotSupported,
   DebuggerStatement,
+  TsOverload,
   NoSideEffectImport,
   DynamicImport,
   ImportLazyIdentifier,
@@ -159,6 +160,10 @@ export enum FaultID {
   MethodOverridingField,
   ExplicitFunctionType,
   ClassstaticInitialization,
+  IncompationbleFunctionType,
+  InvalidIdentifier,
+  ExtendsExpression,
+  NumericSemantics,
   // this should always be last enum
   LAST_ID
 }
