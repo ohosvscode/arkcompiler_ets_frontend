@@ -1,0 +1,32 @@
+/*
+ * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+import {MyString, MyCallBack, MyInface, MyClass, MyFunction} from "interop_import_ts_tests/interop_ts_test1.ts";
+
+let a: MyString = "123"; // OK
+let b: MyCallBack = (x: number) => {}; // OK
+let c: MyInface = new MyClass(); // OK
+let d: MyClass = new MyClass(); // OK
+let e: MyFunction = 0;  // OK, `Function` missing in ArkTS2.0 so it is ESObject
+let f: MyInface = {data: 0};  // OK
+
+function foo(x: MyString, y: MyCallBack, z: MyInface, t: MyClass) {}
+foo(a, b, c, d); // OK
+
+function bar(u: string, v: (x: number) => void) {}
+bar(a, b)/* label */;  // CTE, need to add expilcit cast to static types
+bar(a as string, b as (x: number) => void);  // ok
+
+/* @@@ label Error TypeError: implement CTE for expilcit cast to static types */
