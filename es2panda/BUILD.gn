@@ -339,11 +339,23 @@ action_foreach("gen_keywords_headers") {
 }
 
 # generate headers for es2panda compiler
-isa_gen = "${ark_root}/isa/gen.rb"
-isa_gen_data = "$root_gen_dir/isa/isa.yaml"
-isa_gen_require = "${ark_root}/isa/isapi.rb"
+if(ohos_indep_compiler_enable){
+  isa_gen = "scripts/gen.rb"
+  isa_gen_data = "//binarys/arkcompiler/runtime_core/innerapis/isa_combine_copy/clang_x64/libs/isa.yaml"
+  isa_gen_require = "scripts/isapi.rb"
+}else{
+  isa_gen = "${ark_root}/isa/gen.rb"
+  isa_gen_data = "$root_gen_dir/isa/isa.yaml"
+  isa_gen_require = "${ark_root}/isa/isapi.rb"
+}
+
 action_foreach("gen_isa_headers") {
-  external_deps = [ "runtime_core:isa_combine_copy" ]
+  if(ohos_indep_compiler_enable){
+    external_deps = [ "runtime_core:isa_combine_copy" ]
+  }else{
+    deps = [ "//arkcompiler/runtime_core/isa:isa_combine" ]
+  }
+  
   template_files = [
     "isa.h.erb",
     "formats.h.erb",
@@ -436,8 +448,8 @@ ohos_static_library("es2panda_lib") {
     ]
     if (enable_bytecode_optimizer) {
       deps += [
-        "$ark_root/bytecode_optimizer:libarkbytecodeopt_frontend_static",
-        "$ark_root/compiler:libarkcompiler_frontend_static",
+        "runtime_core:libarkbytecodeopt_frontend_static",
+        "runtime_core:libarkcompiler_frontend_static",
       ]
     }
   }
@@ -452,6 +464,16 @@ ohos_static_library("es2panda_lib") {
     "-Wno-implicit-fallthrough",
   ]
 
+  defines = []
+  if (!is_mingw) {
+    defines += [ "PANDA_TARGET_UNIX" ]
+  } else {
+    defines += [ "PANDA_TARGET_WINDOWS" ]
+  }
+
+  if (!is_mingw && !is_mac && !(target_os == "ios")) {
+    defines += [ "PANDA_USE_FUTEX" ]
+  }
   part_name = "ets_frontend"
   subsystem_name = "arkcompiler"
 }

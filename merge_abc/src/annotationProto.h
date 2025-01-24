@@ -17,7 +17,7 @@
 #define MERGE_ABC_ANNOTATION_H
 
 #include "annotation.pb.h"
-#include "arena_allocator.h"
+#include "mem/arena_allocator.h"
 #include "assembly-program.h"
 #include "assemblyTypeProto.h"
 

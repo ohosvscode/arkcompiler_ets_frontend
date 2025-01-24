@@ -96,11 +96,16 @@ if (!ark_standalone_build) {
     #if host build (for some linke mingw)
     host_out_path = "/../" + get_label_info(host_toolchain, "name")
   }
-
+  print("================================host_out_path: $host_out_path")
   host_protoc_path =
       root_out_dir + host_out_path + "/" + protoc_binary_out_path + "/protoc"
+  print("================================root_out_dir: $root_out_dir")
+  print("================================protoc_binary_out_path: $protoc_binary_out_path")
+  print("================================host_protoc_path: $host_protoc_path")
+  host_protoc_path = "//out/default/src/clang_x64/obj/binarys/third_party/protobuf/innerapis/protoc/clang_x64/libs/protoc"
+    # host_protoc_path = "//binarys/third_party/protobuf/innerapis/protoc"
 } else {
-  host_protoc_path =
+  host_protoc_path = 
       get_label_info(
           "${ets_frontend_root}/merge_abc:merge_abc(${host_toolchain})",
           "root_out_dir") + "/" + protoc_binary_out_path + "/protoc"
@@ -116,6 +121,7 @@ action("arkcompiler_generate_proto") {
   args += [ rebase_path(host_protoc_path) ]
   args += [
     "--proto_path",
+    # "//binarys/third_party/protobuf/innerapis/protoc/",
     rebase_path(proto_base_dir),
     "--cpp_out",
     rebase_path(proto_out_dir),
@@ -157,11 +163,11 @@ ohos_source_set("assembly_proto_static") {
     ]
   } else {
     deps += [
-      "$ark_root/assembler:libarkassembler_frontend_static",
-      "$ark_root/libpandabase:libarkbase_frontend_static",
-      "$ark_root/libpandafile:libarkfile_frontend_static",
-      "$ark_third_party_root/protobuf:protobuf_lite_static",
-      "$ark_third_party_root/protobuf:protobuf_static",
+      # "$ark_root/assembler:libarkassembler_frontend_static",
+      # "$ark_root/libpandabase:libarkbase_frontend_static",
+      # "$ark_root/libpandafile:libarkfile_frontend_static",
+      # "$ark_third_party_root/protobuf:protobuf_lite_static",
+      # "$ark_third_party_root/protobuf:protobuf_static",
     ]
   }
 

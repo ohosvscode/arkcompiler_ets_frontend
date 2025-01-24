@@ -105,7 +105,8 @@ concat_gen_dir =
 ark_plugin_options_yaml = "$concat_gen_dir/plugin_options.yaml"
 
 isa_gen_dir = get_label_info("$ark_root/isa:isa_combine", "target_gen_dir")
-ark_isa_yaml = "$isa_gen_dir/isa.yaml"
+# ark_isa_yaml = "$isa_gen_dir/isa.yaml"
+ark_isa_yaml = "//binarys/arkcompiler/runtime_core/innerapis/isa_combine/isa.yaml"
 
 enable_irtoc = true
 enable_codegen = true
@@ -230,7 +231,8 @@ template("ark_gen_file") {
   }
 
   action("$target_name") {
-    script = "$ark_root/isa/gen.rb"
+    # script = "$ark_root/isa/gen.rb"
+    script = "//arkcompiler/ets_frontend/es2panda/typescript/gen.rb"
 
     # rerun action when data file or template file update
     inputs = [ invoker.template_file ] + invoker.data
@@ -371,7 +373,8 @@ template("ark_gen") {
 # * requires -- if defined, will require additional Ruby files for template generation, must be list
 # * extra_dependencies -- a list of files that should be considered as dependencies lable, must be list, not used
 template("ark_isa_gen") {
-  isa_api = [ "$ark_root/isa/isapi.rb" ]
+  # isa_api = [ "$ark_root/isa/isapi.rb" ]
+  isa_api = [ "//arkcompiler/ets_frontend/es2panda/typescript/isapi.rb" ]
   dependencies = [ "$ark_root/isa:isa_combine" ]
   if (defined(invoker.extra_dependencies)) {
     dependencies += invoker.extra_dependencies
