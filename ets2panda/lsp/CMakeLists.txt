@@ -15,7 +15,9 @@ set(ES2PANDA_LSP_SRC
   ./src/api.cpp
   ./src/classifier.cpp
   ./src/internal_api.cpp
+  ./src/rename.cpp
 )
+include_directories(${CMAKE_CURRENT_SOURCE_DIR}/include)
 
 panda_add_library(${LSP_LIB} SHARED ${ES2PANDA_LSP_SRC})
 
