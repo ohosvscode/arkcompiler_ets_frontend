@@ -31,12 +31,12 @@ class CancellationToken {
 public:
     bool IsCancellationRequested();
     bool ThrottledCancellationCheck();
-    CancellationToken(time_t designatedThrottleTime, HostCancellationToken *hostCancellationToken);
+    CancellationToken(time_t designated_throttle_time, HostCancellationToken *host_cancellation_token);
 
 private:
-    time_t lastCancellationTime_;
-    time_t throttleTime_;
-    HostCancellationToken *host_;
+    time_t last_cancellation_time;
+    time_t throttle_time;
+    HostCancellationToken *host;
 };
 }  // namespace ark::es2panda::lsp
 

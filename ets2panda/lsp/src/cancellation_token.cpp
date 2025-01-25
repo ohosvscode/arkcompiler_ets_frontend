@@ -18,32 +18,31 @@
 namespace ark::es2panda::lsp {
 bool CancellationToken::ThrottledCancellationCheck()
 {
-    if (this->host_ == nullptr) {
+    if (!this->host) {
         return false;
     }
-
     time_t time = std::time(nullptr);
-    time_t duration = time - this->lastCancellationTime_;
-    if (duration >= this->throttleTime_) {
-        this->lastCancellationTime_ = time;
-        return this->host_->IsCancellationRequested();
+    time_t duration = time - this->last_cancellation_time;
+    if (duration >= this->throttle_time) {
+        this->last_cancellation_time = time;
+        return this->host->IsCancellationRequested();
+    } else {
+        return false;
     }
-    return false;
-}
+};
 bool CancellationToken::IsCancellationRequested()
 {
-    if (this->host_ == nullptr) {
+    if (!this->host) {
         return false;
     }
+    this->last_cancellation_time = std::time(nullptr);
+    return this->host->IsCancellationRequested();
+};
 
-    this->lastCancellationTime_ = std::time(nullptr);
-    return this->host_->IsCancellationRequested();
-}
-
-CancellationToken::CancellationToken(time_t designatedThrottleTime, HostCancellationToken *hostCancellationToken)
+CancellationToken::CancellationToken(time_t designated_throttle_time, HostCancellationToken *host_cancellation_token)
 {
-    this->lastCancellationTime_ = 0;
-    this->throttleTime_ = designatedThrottleTime;
-    this->host_ = hostCancellationToken;
+    this->last_cancellation_time = 0;
+    this->throttle_time = designated_throttle_time;
+    this->host = host_cancellation_token;
 }
 }  // namespace ark::es2panda::lsp
