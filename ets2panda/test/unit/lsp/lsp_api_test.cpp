@@ -21,6 +21,7 @@
 #include "ir/astNode.h"
 #include "public/es2panda_lib.h"
 #include "public/public.h"
+#include "lsp/include/find_references.h"
 
 TEST_F(LSPAPITests, GetTouchingToken1)
 {
@@ -519,6 +520,7 @@ TEST_F(LSPAPITests, GetCurrentTokenValue3)
     impl_->DestroyContext(ctx);
 }
 
+<<<<<<< HEAD
 TEST_F(LSPAPITests, GetSemanticDiagnosticsForFile1)
 {
     const char *source = R"delimiter(
@@ -580,3 +582,54 @@ add("1", 2);
     ASSERT_STREQ(std::get<const char *>(semanticDiagnostics[1]->data_), "semantic");
     impl_->DestroyContext(context);
 }
+=======
+TEST_F(LSPAPITests, findReferences)
+{
+    // Test whether the findReferences function can successfully find the references of a token in a file
+    // the selected token is the function name "dummy" in the file "tokenFile.sts"
+    // a reference to the token is in the file "searchFile.sts"
+    using ark::es2panda::public_lib::Context;
+    using ark::es2panda::lexer::SourcePosition;
+    using ark::es2panda::lsp::GetTouchingToken;
+    using std::vector;
+
+    struct Pos {
+        size_t line;
+        size_t column;
+        size_t offset;
+    };
+
+    vector<std::string> fileNames;
+    vector<std::string> fileContents;
+    vector<vector<Pos>> tokenPositions;
+    // Create the file where the token that will searched is located
+    fileNames.push_back("tokenFile.sts");
+    fileContents.push_back("\nexport function dummy(x: number) {\nconsole.println(x);}");
+    tokenPositions.push_back({Pos{1, 15, 16}});
+    // Create a collection of files to search the token in
+    fileNames.push_back("searchFile.sts");
+    fileContents.push_back("import dummy from \"./tokenFile.sts\";\n\ndummy();");
+    tokenPositions.push_back({Pos{2, 0, 30}});
+
+    auto filePaths = CreateTempFile(fileNames, fileContents);
+    int const expectedFileCount = 2;
+    ASSERT_EQ(filePaths.size(), expectedFileCount);
+
+    char const *tokenFileName = filePaths[0].c_str();
+    char const *referenceFileName = filePaths[1].c_str();
+
+    // First create a context for the token file and see if we can get the correct token position
+    auto tokenCtx = impl_->CreateContextFromFile(cfg_, tokenFileName);
+    {
+        auto node = GetTouchingToken(tokenCtx, tokenPositions.front().front()., false);
+    }
+
+    auto ctx = impl_->CreateContextFromFile(cfg_, referenceFileName);
+    impl_->ProceedToState(ctx, ES2PANDA_STATE_CHECKED);
+    ASSERT_EQ(impl_->ContextState(ctx), ES2PANDA_STATE_CHECKED);
+
+    // TODO: Replace with find references function and cases
+    // ark::es2panda::lsp::findReferences(ctx, nullptr, {}, , 0);
+    impl_->DestroyContext(ctx);
+}
+>>>>>>> 3a1fe6458 (Push draft changes)
