@@ -4,18 +4,19 @@
 #include "parser/program/program.h"
 #include "es2panda.h"
 #include "public/public.h"
-
-
+#include "cancellation_token.h"
+#include "internal_api.h"
 
 namespace ark::es2panda::lsp {
 
-    class CancellationToken;
     using std::vector;
     using ark::es2panda::parser::Program;
     using ark::es2panda::ir::AstNode;
     using ark::es2panda::SourceFile;
+    using ark::es2panda::public_lib::Context;
+    using ark::es2panda::lsp::CancellationToken;
 
-    vector<SourceFile*> findReferences(Program *program, CancellationToken *cancellationToken, const vector<SourceFile> sourceFiles, const SourceFile &sourceFile, size_t position);
+    vector<SourceFile*> findReferences(Context *ctx, CancellationToken *cancellationToken, const vector<SourceFile> sourceFiles, const SourceFile &sourceFile, size_t position);
 }
 /*
 function findReferencedSymbols(program: Program, cancellationToken: CancellationToken, sourceFiles: readonly SourceFile[], sourceFile: SourceFile, position: number): ReferencedSymbol[] | undefined {
