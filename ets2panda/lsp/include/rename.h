@@ -37,38 +37,73 @@ using ark::es2panda::ir::AstNode;
 using ark::es2panda::ir::AstNodeType;
 using ark::es2panda::parser::Program;
 using ark::es2panda::public_lib::Context;
-using ark::es2panda::parser::Program using TypeOrNode =
-    std::variant<AstNode, Type>;  // TODO needs to be checked if it's valid or not
+using TypeOrNode = std::variant<AstNode *, checker::VerifiedType>;
 
-struct RenameInfoSuccess {
-    bool canRename;
+struct RenameInfo {
+    virtual ~RenameInfo() = default;
+    virtual bool canRename() const = 0;
+};
+
+struct RenameInfoSuccess : public RenameInfo {
+    bool canRenameSuccess;  // true if renaming is allowed
     std::string fileToRename;
-    std::string kind;
+    AstNodeType type;  // Ensure this matches your actual type
     std::string displayName;
     std::string fullDisplayName;
-    std::string kindModiifiers;
+    std::string kindModifiers;
     TextSpan triggerSpan;
+
+    // Constructor for RenameInfoSuccess
+    RenameInfoSuccess(bool canRename, const std::string &fileToRename, const AstNodeType &type,
+                      const std::string &displayName, const std::string &fullDisplayName,
+                      const std::string &kindModifiers, const TextSpan &triggerSpan)
+        : canRenameSuccess(canRename),
+          fileToRename(fileToRename),
+          type(type),  // Ensure type matches
+          displayName(displayName),
+          fullDisplayName(fullDisplayName),
+          kindModifiers(kindModifiers),
+          triggerSpan(triggerSpan)
+    {
+    }
+
+    bool canRename() const override
+    {
+        return canRenameSuccess;
+    }
 };
 
-struct RenameInfoFailure {
-    bool canRename;
+struct RenameInfoFailure : public RenameInfo {
+    bool canRenameFailure;  // false if renaming is not allowed
     std::string localizedErrorMessage;
+
+    // Constructor for RenameInfoFailure
+    RenameInfoFailure(bool canRename, const std::string &localizedErrorMessage)
+        : canRenameFailure(canRename), localizedErrorMessage(localizedErrorMessage)
+    {
+    }
+    bool canRename() const override
+    {
+        return canRenameFailure;
+    }
 };
 
-union RenameInfo {
-    RenameInfoSuccess success;
-    RenameInfoFailure failure;
-};
+using RenameInfoType = std::variant<RenameInfoSuccess, RenameInfoFailure>;
 
-RenameInfo getRenameInfo(es2panda_Context *context, size_t pos);
-RenameInfo getRenameInfoForNode(AstNode *node, ETSChecker *checker, es2panda_Context context, Program *program);
+RenameInfoType getRenameInfo(es2panda_Context *context, size_t pos);
+RenameInfoType getRenameInfoForNode(AstNode *node, ETSChecker *checker, es2panda_Context *context, Program *program);
 
-RenameInfoSuccess getRenameInfoSuccess();
-RenameInfoFailure getRenameInfoError(const std::string &message);
+RenameInfoSuccess getRenameInfoSuccess(const std::string &displayName, const std::string &fullDisplayName,
+                                       ir::AstNodeType *type, const std::string &kindModifiers, ir::AstNode *node,
+                                       SourceFile sourceFile);
+RenameInfoFailure getRenameInfoError(const std::string &diagnosticMessage);
 
 ir::AstNode *getTouchingPropertyName(es2panda_Context *context, size_t pos, ir::AstNode *ast);
 ir::AstNode *getAdjustedRenameLocation(ir::AstNode *ast);
-bool isValidAncestorType(AstNodeType type);
-}  // namespace ark::es2panda::lsp
 
+bool isValidAncestorType(AstNodeType type);
+bool nodeIsEligibleForRename(AstNode *ast);
+
+TextSpan createTriggerSpanForNode(ir::AstNode *node, SourceFile sourceFile);
+}  // namespace ark::es2panda::lsp
 #endif

@@ -16,58 +16,76 @@
 #include "rename.h"
 
 namespace ark::es2panda::lsp {
-RenameInfo getRenameInfo(es2panda_Context *context, size_t pos)
+RenameInfoType getRenameInfo(es2panda_Context *context, size_t pos)
 {
     auto ctx = reinterpret_cast<Context *>(context);
     auto checker = reinterpret_cast<Context *>(context)->checker->AsETSChecker();
     auto program = reinterpret_cast<Context *>(context)->parserProgram;
     auto ast = reinterpret_cast<AstNode *>(ctx->parserProgram->Ast());
-    auto val = ast->Check(checker);
 
     auto node = getAdjustedRenameLocation(getTouchingPropertyName(context, pos, ast));
     if (nodeIsEligibleForRename(node)) {
         auto renameInfo = getRenameInfoForNode(node, checker, context, program);
-        if (renameInfo) {
-            return renameInfo;
-        }
+        // Use std::visit to handle both possible types in one condition
+        return std::visit(
+            [](auto &&info) -> RenameInfoType {
+                return info;  // Return whichever type is held by the variant (either RenameInfoSuccess or
+                              // RenameInfoFailure)
+            },
+            renameInfo);
     }
-    return getRenameInfoError("You cannot rename this element");
+    return getRenameInfoError("You cannot rename this element");  // This will return RenameInfoFailure
 }
 
-RenameInfoFailure getRenameInfoError(const std::string &message)
+RenameInfoFailure getRenameInfoError(const std::string &diagnosticMessage)
 {
-    RenameInfoFailure error = {false, message};
-    return error;
+    return RenameInfoFailure(false, diagnosticMessage);  // Return by value
 }
 
-RenameInfoSuccess getRenameInfoSuccess() {}  // TODO
+RenameInfoSuccess getRenameInfoSuccess(const std::string &displayName, const std::string &fullDisplayName,
+                                       const AstNodeType &type, const std::string &kindModifiers, ir::AstNode *node,
+                                       SourceFile sourceFile)
+{
+    TextSpan triggerSpan = createTriggerSpanForNode(node, sourceFile);
+
+    return RenameInfoSuccess(true, "", type, displayName, fullDisplayName, kindModifiers,
+                             triggerSpan);  // Return by value
+}
+
+TextSpan createTriggerSpanForNode(ir::AstNode *node, SourceFile *sourceFile)
+{
+    if (node && sourceFile) {  // TODO
+        return TextSpan(1, 2);
+    }
+    return TextSpan(1, 2);
+}
 
 AstNode *getTouchingPropertyName(es2panda_Context *context, size_t pos, AstNode *ast)
 {
-    bool flagFindFirstMatch = ast->IsProperty() || ast->IsIdentifier(); /*|| ast->isKeyword()*/
-    ;                                                                   // TODO
+    bool flagFindFirstMatch = ast->IsProperty() || ast->IsIdentifier(); /*|| ast->isKeyword()*/  // TODO
     return GetTouchingToken(context, pos, flagFindFirstMatch);
 }
 
-AstNode *getAdjustedRenameLocation(AstNode *ast)
+AstNode *getAdjustedRenameLocation(AstNode *ast)  // TODO
 {
     auto node = ast;
     return node;
 }
-bool nodeIsEligibleForRename(AstNode *ast) {}
-
-RenameInfo getRenameInfoForNode(AstNode *node, ETSChecker *checker, es2panda_Context context,
-                                Program *program)  // TODO Main method to implement
+bool nodeIsEligibleForRename(AstNode *ast)
 {
-    auto symbol = 0  // TODO no need to implement, will be removed
-        if (!symbol)
-    {
-        if (node->IsStringLiteral()) {
-            auto type = getContextualTypeFromParentOrAncestorTypeNode(node, checker);
-            if (type)
-        }
+    if (ast) {
+        return true;
     }
-    // for the would rename part, use astnode to get declarations instead of symbol
+    return false;
+}
+
+// TODO
+RenameInfoType getRenameInfoForNode(AstNode *node, ETSChecker *checker, es2panda_Context *context, Program *program)
+{
+    if (node && checker && context && program) {
+        return getRenameInfoError("Failed to process the node");
+    }
+    return getRenameInfoError("Unknown error in renaming");
 }
 
 TypeOrNode getContextualTypeFromParentOrAncestorTypeNode(AstNode *node, ETSChecker *checker)
@@ -76,7 +94,7 @@ TypeOrNode getContextualTypeFromParentOrAncestorTypeNode(AstNode *node, ETSCheck
     if (contextualType)
         return contextualType;
 
-    AstNode *ancestorTypeNode = node;
+    auto ancestorTypeNode = node;
     while (ancestorTypeNode) {
         if (isValidAncestorType(ancestorTypeNode->Type())) {
             return ancestorTypeNode;  // Return the valid ancestor node
@@ -89,7 +107,8 @@ TypeOrNode getContextualTypeFromParentOrAncestorTypeNode(AstNode *node, ETSCheck
 // Helper function to check if the type is one of the valid types. It's might be moved to another file
 bool isValidAncestorType(AstNodeType type)
 {
-    const std::array<ir::AstNodeType, 10> validTypes = {
+    const int countAncestorType = 10;
+    const std::array<ir::AstNodeType, countAncestorType> validTypes = {
         // TODO number ten might be dynamic
         AstNodeType::TS_ANY_KEYWORD,    AstNodeType::TS_UNKNOWN_KEYWORD, AstNodeType::TS_NUMBER_KEYWORD,
         AstNodeType::TS_BIGINT_KEYWORD, AstNodeType::TS_OBJECT_KEYWORD,  AstNodeType::TS_BOOLEAN_KEYWORD,
