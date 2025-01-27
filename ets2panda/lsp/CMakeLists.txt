@@ -15,6 +15,14 @@ set(ES2PANDA_LSP_SRC
   ./src/api.cpp
   ./src/classifier.cpp
   ./src/internal_api.cpp
+  ./include/patternMatcher.h
+  ./src/patternMatcher.cpp
+  ./include/global_constants.h
+  ./include/global_enums.h
+  ./include/scanner.h
+  ./include/utilitiesPublic.h
+  ./src/scanner.cpp
+  ./src/utilitiesPublic.cpp
 )
 
 panda_add_library(${LSP_LIB} SHARED ${ES2PANDA_LSP_SRC})
