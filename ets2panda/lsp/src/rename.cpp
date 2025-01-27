@@ -14,15 +14,6 @@
  */
 
 #include "rename.h"
-#include "internal_api.h"
-#include "checker/types/type.h"
-#include "ir/astNode.h"
-#include "public/es2panda_lib.h"
-#include "parser/program/program.h"
-#include "public/public.h"
-#include "util/helpers.h"
-#include <variant>
-
 
 namespace ark::es2panda::lsp {
 RenameInfo getRenameInfo(es2panda_Context *context, size_t pos)
@@ -35,7 +26,7 @@ RenameInfo getRenameInfo(es2panda_Context *context, size_t pos)
 
     auto node = getAdjustedRenameLocation(getTouchingPropertyName(context, pos, ast));
     if (nodeIsEligibleForRename(node)) {
-        const renameInfo = getRenameInfoForNode(node, checker, context, program);
+        auto renameInfo = getRenameInfoForNode(node, checker, context, program);
         if (renameInfo) {
             return renameInfo;
         }
@@ -49,24 +40,31 @@ RenameInfoFailure getRenameInfoError(const std::string &message)
     return error;
 }
 
-RenameInfoSuccess getRenameInfoSuccess() {} //TODO
+RenameInfoSuccess getRenameInfoSuccess() {}  // TODO
 
 AstNode *getTouchingPropertyName(es2panda_Context *context, size_t pos, AstNode *ast)
 {
-    bool flagFindFirstMatch = ast->IsProperty() || ast->IsIdentifier(); /*|| ast->isKeyword()*/;  // TODO
+    bool flagFindFirstMatch = ast->IsProperty() || ast->IsIdentifier(); /*|| ast->isKeyword()*/
+    ;                                                                   // TODO
     return GetTouchingToken(context, pos, flagFindFirstMatch);
 }
 
-AstNode *getAdjustedRenameLocation(AstNode *ast) {}
+AstNode *getAdjustedRenameLocation(AstNode *ast)
+{
+    auto node = ast;
+    return node;
+}
 bool nodeIsEligibleForRename(AstNode *ast) {}
 
-RenameInfo getRenameInfoForNode(AstNode *node, ETSChecker *checker, es2panda_Context context, Program *program) // TODO Main method to implement
+RenameInfo getRenameInfoForNode(AstNode *node, ETSChecker *checker, es2panda_Context context,
+                                Program *program)  // TODO Main method to implement
 {
-    auto symbol = 0 //TODO no need to implement, will be removed
-    if(!symbol){
-        if(node->IsStringLiteral()){
+    auto symbol = 0  // TODO no need to implement, will be removed
+        if (!symbol)
+    {
+        if (node->IsStringLiteral()) {
             auto type = getContextualTypeFromParentOrAncestorTypeNode(node, checker);
-            if(type)
+            if (type)
         }
     }
     // for the would rename part, use astnode to get declarations instead of symbol
@@ -77,8 +75,8 @@ TypeOrNode getContextualTypeFromParentOrAncestorTypeNode(AstNode *node, ETSCheck
     auto contextualType = node->Check(checker);
     if (contextualType)
         return contextualType;
-    
-    AstNode* ancestorTypeNode = node;
+
+    AstNode *ancestorTypeNode = node;
     while (ancestorTypeNode) {
         if (isValidAncestorType(ancestorTypeNode->Type())) {
             return ancestorTypeNode;  // Return the valid ancestor node
@@ -89,22 +87,16 @@ TypeOrNode getContextualTypeFromParentOrAncestorTypeNode(AstNode *node, ETSCheck
 }
 
 // Helper function to check if the type is one of the valid types. It's might be moved to another file
-bool isValidAncestorType(AstNodeType type) {
-    const std::array<ir::AstNodeType, 10> validTypes = { // TODO number ten might be dynamic
-        AstNodeType::TS_ANY_KEYWORD, 
-        AstNodeType::TS_UNKNOWN_KEYWORD, 
-        AstNodeType::TS_NUMBER_KEYWORD, 
-        AstNodeType::TS_BIGINT_KEYWORD, 
-        AstNodeType::TS_OBJECT_KEYWORD, 
-        AstNodeType::TS_BOOLEAN_KEYWORD, 
-        AstNodeType::TS_STRING_KEYWORD,
-        AstNodeType::TS_VOID_KEYWORD,
-        AstNodeType::TS_UNDEFINED_KEYWORD,
-        AstNodeType::TS_NEVER_KEYWORD
-    };
+bool isValidAncestorType(AstNodeType type)
+{
+    const std::array<ir::AstNodeType, 10> validTypes = {
+        // TODO number ten might be dynamic
+        AstNodeType::TS_ANY_KEYWORD,    AstNodeType::TS_UNKNOWN_KEYWORD, AstNodeType::TS_NUMBER_KEYWORD,
+        AstNodeType::TS_BIGINT_KEYWORD, AstNodeType::TS_OBJECT_KEYWORD,  AstNodeType::TS_BOOLEAN_KEYWORD,
+        AstNodeType::TS_STRING_KEYWORD, AstNodeType::TS_VOID_KEYWORD,    AstNodeType::TS_UNDEFINED_KEYWORD,
+        AstNodeType::TS_NEVER_KEYWORD};
 
     return std::find(validTypes.begin(), validTypes.end(), type) != validTypes.end();
 }
-
 
 }  // namespace ark::es2panda::lsp
