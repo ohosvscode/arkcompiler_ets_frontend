@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -17,5 +17,5 @@
 // annotations for covariance and contravariance
 class gen<@Anno in @Anno T, @Anno out @Anno() U> {}
 
-/* @@? 18:21 Error TypeError: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element.  */
-/* @@? 18:40 Error TypeError: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element.  */
+/* @@? 18:21 Error Semantic error: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element.  */
+/* @@? 18:40 Error Semantic error: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element.  */

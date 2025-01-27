@@ -17,4 +17,4 @@
 a = {
   a/* @@ label */"foo",
 }
-/* @@@ label Error SyntaxError: Unexpected token, expected ':'. */
+/* @@@ label Error Syntax error: Unexpected token, expected ':'. */

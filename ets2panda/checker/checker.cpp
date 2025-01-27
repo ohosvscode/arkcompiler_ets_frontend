@@ -54,12 +54,12 @@ void Checker::LogTypeError(std::string_view message, const lexer::SourcePosition
     diagnosticEngine_.LogSemanticError(program_, message, pos);
 }
 
-void Checker::Warning(const std::string_view message, const lexer::SourcePosition &pos) const
+void Checker::LogWarning(std::string_view message, const lexer::SourcePosition &pos) const
 {
     diagnosticEngine_.LogWarning(program_, message, pos);
 }
 
-void Checker::ReportWarning(util::DiagnosticMessageParams list, const lexer::SourcePosition &pos)
+void Checker::LogWarning(util::DiagnosticMessageParams list, const lexer::SourcePosition &pos)
 {
     diagnosticEngine_.LogWarning(program_, list, pos);
 }

@@ -19,4 +19,4 @@ import {foo_2_1param as foo} from /* @@ label */"./imported_module_2.sts"
 
 function main() : void {}
 
-/* @@@ label Error TypeError: Function 'foo' is already defined.  */
+/* @@@ label Error Semantic error: Function 'foo' is already defined.  */

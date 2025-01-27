@@ -17,6 +17,6 @@ class /* @@ label */string{
   a : string = "15";
 }
 
-/* @@@ label Error SyntaxError: Cannot be used as user-defined type.  */
-/* @@? 1:3 Error TypeError: Variable 'string' is already defined with different type. */
-/* @@? 17:16 Error TypeError: Type '"15"' cannot be assigned to type 'string' */
+/* @@@ label Error Syntax error: Cannot be used as user-defined type.  */
+/* @@? 1:3 Error Semantic error: Variable 'string' is already defined with different type. */
+/* @@? 17:16 Error Semantic error: Type '"15"' cannot be assigned to type 'string' */

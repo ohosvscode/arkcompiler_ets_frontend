@@ -73,9 +73,9 @@ void CheckExtensionIsShadowedInCurrentClassOrInterface(checker::ETSChecker *chec
                                    "' has the same name with public method in class ", objType->Name()},
                                   extensionFunc->Body()->Start());
         } else {
-            checker->ReportWarning({"The extension function '", funcType->Name(),
-                                    "' has the same name with non-public method in class ", objType->Name()},
-                                   extensionFunc->Body()->Start());
+            checker->LogWarning({"The extension function '", funcType->Name(),
+                                 "' has the same name with non-public method in class ", objType->Name()},
+                                extensionFunc->Body()->Start());
         }
         return;
     }

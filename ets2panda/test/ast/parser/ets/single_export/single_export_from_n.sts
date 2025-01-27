@@ -12,7 +12,7 @@
 
 export a /* @@ label */from /* @@ label1 */"./type"
 
-/* @@@ label Error SyntaxError: Unexpected token 'from'. */
-/* @@@ label1 Error SyntaxError: Unexpected token './type'. */
-/* @@? 13:8 Error SyntaxError: Cannot find name 'a' to export */
-/* @@? 13:24 Error TypeError: Unresolved reference from */
+/* @@@ label Error Syntax error: Unexpected token 'from'. */
+/* @@@ label1 Error Syntax error: Unexpected token './type'. */
+/* @@? 13:8 Error Syntax error: Cannot find name 'a' to export */
+/* @@? 13:24 Error Semantic error: Unresolved reference from */

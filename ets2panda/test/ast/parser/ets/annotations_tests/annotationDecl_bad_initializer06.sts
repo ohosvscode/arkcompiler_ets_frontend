@@ -19,5 +19,5 @@ class A{}
     testProperty1: string = /* @@ label */(a:int)=>{}
 }
 
-/* @@@ label Error SyntaxError: Invalid value for annotation field, expected a constant literal.  */
-/* @@? 19:43 Error TypeError: Type '(a: int) => void' cannot be assigned to type 'String' */
+/* @@@ label Error Syntax error: Invalid value for annotation field, expected a constant literal.  */
+/* @@? 19:43 Error Semantic error: Type '(a: int) => void' cannot be assigned to type 'String' */

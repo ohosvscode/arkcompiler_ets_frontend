@@ -35,10 +35,10 @@ class B{
     foo(){}
 }
 
-/* @@? 29:24 Error TypeError: Type 'int' cannot be assigned to type 'String' */
-/* @@? 30:24 Error TypeError: Type '"false"' cannot be assigned to type 'boolean' */
-/* @@? 31:25 Error TypeError: Array element type 'double' is not assignable to explicit type 'int' */
-/* @@? 31:30 Error TypeError: Array element type 'double' is not assignable to explicit type 'int' */
-/* @@? 32:24 Error TypeError: Type 'Size' cannot be assigned to type 'Color' */
-/* @@? 33:25 Error TypeError: Array element type 'Color' is not assignable to explicit type 'Size' */
-/* @@? 33:38 Error TypeError: Array element type 'Color' is not assignable to explicit type 'Size' */
+/* @@? 29:24 Error Semantic error: Type 'int' cannot be assigned to type 'String' */
+/* @@? 30:24 Error Semantic error: Type '"false"' cannot be assigned to type 'boolean' */
+/* @@? 31:25 Error Semantic error: Array element type 'double' is not assignable to explicit type 'int' */
+/* @@? 31:30 Error Semantic error: Array element type 'double' is not assignable to explicit type 'int' */
+/* @@? 32:24 Error Semantic error: Type 'Size' cannot be assigned to type 'Color' */
+/* @@? 33:25 Error Semantic error: Array element type 'Color' is not assignable to explicit type 'Size' */
+/* @@? 33:38 Error Semantic error: Array element type 'Color' is not assignable to explicit type 'Size' */

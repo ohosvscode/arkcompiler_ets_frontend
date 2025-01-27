@@ -16,4 +16,4 @@
 
 throw /* @@ label */;
 
-/* @@@ label Error SyntaxError: Unexpected token ';'. */
+/* @@@ label Error Syntax error: Unexpected token ';'. */

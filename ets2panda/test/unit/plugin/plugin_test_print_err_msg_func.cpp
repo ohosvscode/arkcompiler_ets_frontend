@@ -56,11 +56,10 @@ bool CheckLogWarning(es2panda_Context *context, es2panda_SourcePosition *pos)
 {
     std::stringstream ss;
     std::streambuf *buf = std::cerr.rdbuf();
-    buf = std::cout.rdbuf();
-    std::cout.rdbuf(ss.rdbuf());
+    std::cerr.rdbuf(ss.rdbuf());
     std::string warnMsg = "test LogWarning";
     g_impl->LogWarning(context, warnMsg.c_str(), pos);
-    std::cout.rdbuf(buf);
+    std::cerr.rdbuf(buf);
     CheckForErrors(warnMsg, context);
     size_t foundPos = ss.str().find(errMsg);
     foundPos = ss.str().find(warnMsg);
@@ -75,10 +74,10 @@ bool CheckLogSyntaxError(es2panda_Context *context, es2panda_SourcePosition *pos
 {
     std::stringstream ss;
     std::streambuf *buf = std::cerr.rdbuf();
-    std::cout.rdbuf(ss.rdbuf());
+    std::cerr.rdbuf(ss.rdbuf());
     std::string synMsg = "test LogSyntaxError";
     g_impl->LogSyntaxError(context, synMsg.c_str(), pos);
-    std::cout.rdbuf(buf);
+    std::cerr.rdbuf(buf);
     CheckForErrors(synMsg, context);
     size_t foundPos = ss.str().find(errMsg);
     foundPos = ss.str().find(synMsg);

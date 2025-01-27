@@ -17,5 +17,5 @@
 class B {}
 class A extends B
 
-/* @@? 22:1 Error SyntaxError: Unexpected token 'eos', expected '{'.  */
-/* @@? 22:1 Error SyntaxError: Unexpected token 'eos', expected '}'.  */
+/* @@? 22:1 Error Syntax error: Unexpected token 'eos', expected '{'.  */
+/* @@? 22:1 Error Syntax error: Unexpected token 'eos', expected '}'.  */

@@ -48,7 +48,7 @@ bool InstantiationContext::ValidateTypeArguments(ETSObjectType *type, ir::TSType
 {
     if (checker_->HasStatus(CheckerStatus::IN_INSTANCEOF_CONTEXT)) {
         if (typeArgs != nullptr) {
-            checker_->ReportWarning(
+            checker_->LogWarning(
                 {"Type parameter is erased from type '", type->Name(), "' when used in instanceof expression."}, pos);
         }
         result_ = type;

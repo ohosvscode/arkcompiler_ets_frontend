@@ -16,8 +16,8 @@
 
 switch
 
-/* @@? 24:1 Error SyntaxError: Unexpected token 'eos', expected '('.  */
-/* @@? 24:1 Error SyntaxError: Unexpected token 'eos'.  */
-/* @@? 24:1 Error SyntaxError: Unexpected token 'eos', expected ')'.  */
-/* @@? 24:1 Error SyntaxError: Unexpected token 'eos', expected '{'.  */
-/* @@? 24:1 Error SyntaxError: Unexpected token 'eos', expected '}'.  */
+/* @@? 24:1 Error Syntax error: Unexpected token 'eos', expected '('.  */
+/* @@? 24:1 Error Syntax error: Unexpected token 'eos'.  */
+/* @@? 24:1 Error Syntax error: Unexpected token 'eos', expected ')'.  */
+/* @@? 24:1 Error Syntax error: Unexpected token 'eos', expected '{'.  */
+/* @@? 24:1 Error Syntax error: Unexpected token 'eos', expected '}'.  */

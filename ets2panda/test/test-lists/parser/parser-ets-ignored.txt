@@ -21,3 +21,13 @@ parser/ts/test-func-param.ts
 parser/ts/test-tuple-type.ts
 parser/ts/test-type-literal.ts
 parser/ts/test_generic.ts
+
+# Issue: ##22736
+parser/ets/lambda-type-inference.sts
+compiler/ets/generic_class_getter_setter.sts
+compiler/ets/import_tests/import_class_with_getters_setters.sts
+parser/ets/StringBase64.sts
+parser/ets/lambda-type-inference-arg-no-type.sts
+parser/ets/lambda-type-inference-no-ret-type.sts
+parser/ets/lambda-type-inference-overloaded.sts
+parser/ets/optional_chaining_nested_property.sts

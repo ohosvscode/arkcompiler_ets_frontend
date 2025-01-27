@@ -15,7 +15,7 @@
 
 ()a/(d)-e;
 
-/* @@? 16:3 Error SyntaxError: Unexpected token, expected '=>'.  */
-/* @@? 16:11 Error SyntaxError: Unterminated RegExp  */
-/* @@? 16:11 Error SyntaxError: Expected an identifier  */
-/* @@? 16:11 Error SyntaxError: Unexpected token 'eos'.  */
+/* @@? 16:3 Error Syntax error: Unexpected token, expected '=>'.  */
+/* @@? 16:11 Error Syntax error: Unterminated RegExp  */
+/* @@? 16:11 Error Syntax error: Expected an identifier  */
+/* @@? 16:11 Error Syntax error: Unexpected token 'eos'.  */

@@ -20,5 +20,5 @@
 @MyAnno({testProperty1: "123"/* @@ label */; testProperty2: 123})
 class A{}
 
-/* @@@ label Error SyntaxError: Unexpected token ';', expected ','.  */
-/* @@@ label Error SyntaxError: Identifier expected, got ';'.  */
+/* @@@ label Error Syntax error: Unexpected token ';', expected ','.  */
+/* @@@ label Error Syntax error: Identifier expected, got ';'.  */

@@ -25,5 +25,5 @@ throw
 /* @@ label */{
 }
 
-/* @@@ label Error SyntaxError: Illegal newline after throw */
-/* @@@ label Error TypeError: need to specify target type for class composite */
+/* @@@ label Error Syntax error: Illegal newline after throw */
+/* @@@ label Error Semantic error: need to specify target type for class composite */

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -16,5 +16,5 @@
 
 function function1(is: number | string): asserts (number | string) /* @@ label */{ /* @@ label1 */return };
 
-/* @@@ label Error SyntaxError: Unexpected token '{'. */
-/* @@@ label1 Error SyntaxError: return keyword should be used in function body */
+/* @@@ label Error Syntax error: Unexpected token '{'. */
+/* @@@ label1 Error Syntax error: return keyword should be used in function body */

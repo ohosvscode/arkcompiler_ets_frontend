@@ -327,13 +327,10 @@ bool Options::DetermineExtension()
         return true;
     }
     std::string sourceFileExtension = SourceFileName().substr(SourceFileName().find_last_of('.') + 1);
-#ifdef ENABLE_AFTER_21192
-    // NOTE(mkaskov): Enable after #21192
     if (!SourceFileName().empty() && WasSetExtension() && gen::Options::GetExtension() != sourceFileExtension) {
         diagnosticEngine_.LogWarning({"Not matching extensions! Sourcefile: ", std::string_view(sourceFileExtension),
                                       ", Manual(used): ", std::string_view(gen::Options::GetExtension())});
     }
-#endif  // ENABLE_AFTER_21192
     auto tempExtension = WasSetExtension() ? gen::Options::GetExtension() : sourceFileExtension;
     if (gen::extension::FromString(tempExtension) == ScriptExtension::INVALID) {
         diagnosticEngine_.LogFatalError(

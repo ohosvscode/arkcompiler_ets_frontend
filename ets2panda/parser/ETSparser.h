@@ -533,6 +533,7 @@ private:
     void ParseTrailingBlock([[maybe_unused]] ir::CallExpression *callExpr) override;
 
     void CheckDeclare();
+    void CheckImportedName(const ArenaVector<ir::ImportSpecifier *> &specifiers, const ir::ImportSpecifier *specifier);
 
     friend class ExternalSourceParser;
     friend class InnerSourceParser;

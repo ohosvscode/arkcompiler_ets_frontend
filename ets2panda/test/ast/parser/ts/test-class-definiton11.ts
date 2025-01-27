@@ -18,6 +18,6 @@ class Foo {
     const a = 3;
 }
 
-/* @@? 18:11 Error SyntaxError: Unexpected token, expected ';'. */
-/* @@? 18:13 Error SyntaxError: Unexpected token in class property */
-/* @@? 18:15 Error SyntaxError: Unexpected token, expected ';'. */
+/* @@? 18:11 Error Syntax error: Unexpected token, expected ';'. */
+/* @@? 18:13 Error Syntax error: Unexpected token in class property */
+/* @@? 18:15 Error Syntax error: Unexpected token, expected ';'. */

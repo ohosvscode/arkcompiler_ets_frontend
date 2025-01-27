@@ -8851,3 +8851,4 @@
     }
   }
 }
+[objectLiteralAssignability.ts:28:69] Semantic error: Type '() => true' is not assignable to type '() => boolean'.

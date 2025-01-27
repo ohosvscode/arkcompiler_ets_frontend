@@ -15,4 +15,4 @@
 
 import * as all from /* @@ label */"./folderWithoutIndexOrPackage"
 
-/* @@@ label Error TypeError: Cannot find index.[sts|ts] or package module in folder: ./folderWithoutIndexOrPackage  */
+/* @@@ label Error Semantic error: Cannot find index.[sts|ts] or package module in folder: ./folderWithoutIndexOrPackage  */

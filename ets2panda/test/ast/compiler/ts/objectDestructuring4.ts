@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2022-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -15,4 +15,4 @@
 
 
 var { a: /* @@ label */[b = 5, c] } = { a: 5 };
-/* @@@ label Error TypeError: Type number must have a '[Symbol.iterator]()' method that returns an iterator.  */
+/* @@@ label Error Semantic error: Type number must have a '[Symbol.iterator]()' method that returns an iterator.  */

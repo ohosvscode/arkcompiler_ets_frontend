@@ -1,12 +1,12 @@
-# SyntaxError: Cannot find type 'Class'.
+# Syntax error: Cannot find type 'Class'.
 # panda#10421
 ClassNewInstance.sts
 
-# SyntaxError: Cannot find type 'HashMap'.
+# Syntax error: Cannot find type 'HashMap'.
 # panda#10422
 StringFasta.sts
 
-# SyntaxError: Cannot find type 'Class'.
+# Syntax error: Cannot find type 'Class'.
 # panda#10423
 generics_1.sts
 
@@ -47,7 +47,7 @@ n_overrideWithNullable.sts
 nullableType.sts
 
 #Issue 17949
-#SyntaxError: Cannot find type 'C'.
+#Syntax error: Cannot find type 'C'.
 lambdaWithLocalClassAccess.sts
 
 #Issue 21065

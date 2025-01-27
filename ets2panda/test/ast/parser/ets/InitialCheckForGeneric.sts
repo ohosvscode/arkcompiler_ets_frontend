@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -28,4 +28,4 @@ function main(): void {
 
 /* @@@ label Warning Warning: Variable 'u' is used before being assigned.  */
 /* @@@ label1 Warning Warning: Variable 'v' is used before being assigned.  */
-/* @@@ label1 Error TypeError: There were errors during assign analysis (2)  */
+/* @@@ label1 Error Semantic error: There were errors during assign analysis (2)  */

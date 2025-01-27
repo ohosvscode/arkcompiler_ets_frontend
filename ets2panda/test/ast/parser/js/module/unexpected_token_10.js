@@ -19,6 +19,6 @@ flags: [module]
 
 import(import /* @@ label */)
 
-/* @@@ label Error SyntaxError: Unexpected token ')', expected '('.  */
-/* @@@ label Error SyntaxError: Unexpected token ')'.  */
-/* @@? 25:1 Error SyntaxError: Unexpected token 'eos', expected ')'.  */
+/* @@@ label Error Syntax error: Unexpected token ')', expected '('.  */
+/* @@@ label Error Syntax error: Unexpected token ')'.  */
+/* @@? 25:1 Error Syntax error: Unexpected token 'eos', expected ')'.  */

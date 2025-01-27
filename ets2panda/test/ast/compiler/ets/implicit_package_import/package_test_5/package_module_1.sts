@@ -17,4 +17,4 @@ package mypack;
 
 let myvar: number = wont_exist;
 
-/* @@? 18:21 Error TypeError: Unresolved reference wont_exist */
+/* @@? 18:21 Error Semantic error: Unresolved reference wont_exist */

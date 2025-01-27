@@ -15,14 +15,14 @@
 
 interface Test {
     proc()  // passes
-    proc()()  // throws SyntaxError
+    proc()()  // throws Syntax error
 }
 
-/* @@? 18:11 Error SyntaxError: Unexpected token '('. */
-/* @@? 18:11 Error SyntaxError: Unexpected token, expected ','. */
-/* @@? 18:11 Error SyntaxError: Unexpected token, expected 'private' or identifier */
-/* @@? 18:12 Error SyntaxError: Identifier expected */
-/* @@? 18:12 Error SyntaxError: Unexpected token, expected ','. */
-/* @@? 18:12 Error SyntaxError: Unexpected token, expected 'private' or identifier */
-/* @@? 19:1 Error SyntaxError: Identifier expected */
-/* @@? 18:5 Error TypeError: Function proc is already declared. */
+/* @@? 18:11 Error Syntax error: Unexpected token '('. */
+/* @@? 18:11 Error Syntax error: Unexpected token, expected ','. */
+/* @@? 18:11 Error Syntax error: Unexpected token, expected 'private' or identifier */
+/* @@? 18:12 Error Syntax error: Identifier expected */
+/* @@? 18:12 Error Syntax error: Unexpected token, expected ','. */
+/* @@? 18:12 Error Syntax error: Unexpected token, expected 'private' or identifier */
+/* @@? 19:1 Error Syntax error: Identifier expected */
+/* @@? 18:5 Error Semantic error: Function proc is already declared. */

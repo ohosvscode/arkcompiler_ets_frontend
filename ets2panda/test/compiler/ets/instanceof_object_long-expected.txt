@@ -478,4 +478,4 @@
     }
   }
 }
-TypeError: Bad operand type, the types of the operands must be same type. [instanceof_object_long.sts:21:12]
+[instanceof_object_long.sts:21:12] Semantic error: Bad operand type, the types of the operands must be same type.

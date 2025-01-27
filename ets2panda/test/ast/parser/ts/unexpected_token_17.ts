@@ -18,10 +18,10 @@ abstract /* @@ label */foo/* @@ label1 */(1 /* @@ label2 */> 0/* @@ label3 */) /
 }
 
 
-/* @@@ label Error SyntaxError: abstract modifier can only appear on a class, struct, method, or property declaration.  */
-/* @@@ label1 Error SyntaxError: Unexpected token '(', expected '{'.  */
-/* @@@ label2 Error SyntaxError: Unexpected token, expected ';'.  */
-/* @@@ label3 Error SyntaxError: Unexpected token, expected ';'.  */
-/* @@@ label4 Error SyntaxError: Unexpected token in class property  */
-/* @@@ label5 Error SyntaxError: Unexpected token, expected ';'.  */
-/* @@@ label6 Error SyntaxError: Unexpected token, expected an identifier.  */
+/* @@@ label Error Syntax error: abstract modifier can only appear on a class, struct, method, or property declaration.  */
+/* @@@ label1 Error Syntax error: Unexpected token '(', expected '{'.  */
+/* @@@ label2 Error Syntax error: Unexpected token, expected ';'.  */
+/* @@@ label3 Error Syntax error: Unexpected token, expected ';'.  */
+/* @@@ label4 Error Syntax error: Unexpected token in class property  */
+/* @@@ label5 Error Syntax error: Unexpected token, expected ';'.  */
+/* @@@ label6 Error Syntax error: Unexpected token, expected an identifier.  */

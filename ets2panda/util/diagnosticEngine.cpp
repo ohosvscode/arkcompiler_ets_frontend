@@ -24,12 +24,14 @@ namespace ark::es2panda::util {
 
 void CLIDiagnosticPrinter::Print(const Error &diagnostic) const
 {
-    std::cout << Error::TypeString(diagnostic.Type()) << ": " << diagnostic.Message();
+    // Message collected and printed once to avoid spliting printed message in case multithreading execution
+    std::ostringstream stream;
     if (!diagnostic.File().empty()) {
-        std::cout << " [" << util::BaseName(diagnostic.File()) << ":" << diagnostic.Line() << ":" << diagnostic.Offset()
-                  << "]";
+        stream << "[" << util::BaseName(diagnostic.File()) << ":" << diagnostic.Line() << ":" << diagnostic.Offset()
+               << "] ";
     }
-    std::cout << std::endl;
+    stream << Error::TypeString(diagnostic.Type()) << ": " << diagnostic.Message() << std::endl;
+    std::cerr << stream.str();
 }
 
 std::vector<Error> &DiagnosticEngine::GetDiagnosticStorage(ErrorType type)

@@ -33,4 +33,4 @@ function main() {
     /* @@ label */b.name("test");
 }
 
-/* @@@ label Error TypeError: Type 'String' has no call signatures.  */
+/* @@@ label Error Semantic error: Type 'String' has no call signatures.  */

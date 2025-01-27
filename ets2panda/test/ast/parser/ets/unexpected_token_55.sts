@@ -25,30 +25,30 @@ export class MathSpectralNorm {
   }
 }
 
-/* @@? 19:18 Error SyntaxError: Unexpected token '='. */
-/* @@? 19:29 Error SyntaxError: Unexpected token ':', expected ';'. */
-/* @@? 19:29 Error SyntaxError: Unexpected token ':'. */
-/* @@? 19:29 Error SyntaxError: Unexpected token ':', expected ')'. */
-/* @@? 19:29 Error SyntaxError: Unexpected token ':'. */
-/* @@? 19:29 Error SyntaxError: Unexpected token ':'. */
-/* @@? 19:29 Error SyntaxError: Unexpected token ':'. */
-/* @@? 19:29 Error SyntaxError: Unexpected token ':'. */
-/* @@? 19:34 Error SyntaxError: Unexpected token ')'. */
-/* @@? 19:34 Error SyntaxError: Unexpected token ')'. */
-/* @@? 19:34 Error SyntaxError: Unexpected token ')'. */
-/* @@? 19:16 Error TypeError: Unresolved reference i */
-/* @@? 19:23 Error TypeError: Unresolved reference i */
-/* @@? 19:23 Error TypeError: Bad operand type, the types of the operands must be numeric, same enumeration, or boolean type. */
-/* @@? 19:31 Error TypeError: Unresolved reference i */
-/* @@? 20:7 Error TypeError: Unresolved reference vbv */
-/* @@? 20:14 Error TypeError: Unresolved reference u */
-/* @@? 20:14 Error TypeError: Indexed access is not supported for such expression type. */
-/* @@? 20:21 Error TypeError: Unresolved reference v */
-/* @@? 20:21 Error TypeError: Indexed access is not supported for such expression type. */
-/* @@? 21:7 Error TypeError: Unresolved reference vv */
-/* @@? 21:14 Error TypeError: Unresolved reference v */
-/* @@? 21:14 Error TypeError: Indexed access is not supported for such expression type. */
-/* @@? 21:21 Error TypeError: Unresolved reference v */
-/* @@? 21:21 Error TypeError: Indexed access is not supported for such expression type. */
-/* @@? 24:17 Error TypeError: Unresolved reference vbv */
-/* @@? 24:23 Error TypeError: Unresolved reference vv */
+/* @@? 19:18 Error Syntax error: Unexpected token '='. */
+/* @@? 19:29 Error Syntax error: Unexpected token ':', expected ';'. */
+/* @@? 19:29 Error Syntax error: Unexpected token ':'. */
+/* @@? 19:29 Error Syntax error: Unexpected token ':', expected ')'. */
+/* @@? 19:29 Error Syntax error: Unexpected token ':'. */
+/* @@? 19:29 Error Syntax error: Unexpected token ':'. */
+/* @@? 19:29 Error Syntax error: Unexpected token ':'. */
+/* @@? 19:29 Error Syntax error: Unexpected token ':'. */
+/* @@? 19:34 Error Syntax error: Unexpected token ')'. */
+/* @@? 19:34 Error Syntax error: Unexpected token ')'. */
+/* @@? 19:34 Error Syntax error: Unexpected token ')'. */
+/* @@? 19:16 Error Semantic error: Unresolved reference i */
+/* @@? 19:23 Error Semantic error: Unresolved reference i */
+/* @@? 19:23 Error Semantic error: Bad operand type, the types of the operands must be numeric, same enumeration, or boolean type. */
+/* @@? 19:31 Error Semantic error: Unresolved reference i */
+/* @@? 20:7 Error Semantic error: Unresolved reference vbv */
+/* @@? 20:14 Error Semantic error: Unresolved reference u */
+/* @@? 20:14 Error Semantic error: Indexed access is not supported for such expression type. */
+/* @@? 20:21 Error Semantic error: Unresolved reference v */
+/* @@? 20:21 Error Semantic error: Indexed access is not supported for such expression type. */
+/* @@? 21:7 Error Semantic error: Unresolved reference vv */
+/* @@? 21:14 Error Semantic error: Unresolved reference v */
+/* @@? 21:14 Error Semantic error: Indexed access is not supported for such expression type. */
+/* @@? 21:21 Error Semantic error: Unresolved reference v */
+/* @@? 21:21 Error Semantic error: Indexed access is not supported for such expression type. */
+/* @@? 24:17 Error Semantic error: Unresolved reference vbv */
+/* @@? 24:23 Error Semantic error: Unresolved reference vv */

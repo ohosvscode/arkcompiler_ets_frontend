@@ -130,9 +130,9 @@ public:
             case ErrorType::FATAL:
                 return "Fatal error";
             case ErrorType::SYNTAX:
-                return "SyntaxError";
+                return "Syntax error";
             case ErrorType::SEMANTIC:
-                return "TypeError";
+                return "Semantic error";
             case ErrorType::WARNING:
                 return "Warning";
             case ErrorType::PLUGIN:

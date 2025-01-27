@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2023-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2023-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -30,7 +30,7 @@ function main(): void {
     assert o.$_hashCode() == 4
 }
 
-/* @@? 17:13 Error TypeError: Cannot override non-private method of the class Object from an interface.  */
-/* @@? 17:13 Error TypeError: Method toString(): String in J not overriding any method  */
-/* @@? 20:15 Error TypeError: Cannot override non-private method of the class Object from an interface.  */
-/* @@? 20:15 Error TypeError: Method $_hashCode(): int in J not overriding any method  */
+/* @@? 17:13 Error Semantic error: Cannot override non-private method of the class Object from an interface.  */
+/* @@? 17:13 Error Semantic error: Method toString(): String in J not overriding any method  */
+/* @@? 20:15 Error Semantic error: Cannot override non-private method of the class Object from an interface.  */
+/* @@? 20:15 Error Semantic error: Method $_hashCode(): int in J not overriding any method  */

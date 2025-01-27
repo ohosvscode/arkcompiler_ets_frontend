@@ -15,4 +15,4 @@
 
 import {MyAnno as NA} from /* @@ label */"./annotation_export"
 
-/* @@@ label Error TypeError: Can not rename annotation 'MyAnno' in export or import statements.  */
+/* @@@ label Error Semantic error: Can not rename annotation 'MyAnno' in export or import statements.  */

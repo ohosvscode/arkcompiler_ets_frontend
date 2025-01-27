@@ -15,4 +15,4 @@
 
 import {/* @@ label */InterfaceToAlias} from "./selective_export_interface";
 
-/* @@@ label Error TypeError: Cannot find imported element 'InterfaceToAlias'  */
+/* @@@ label Error Semantic error: Cannot find imported element 'InterfaceToAlias'  */

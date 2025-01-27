@@ -70,86 +70,86 @@ async (x = await 7) /* @@ label56 */=> expression;
 (a, b) => { 7 /* @@ label57 */];
 // This should be the last line to check syntax error about missing '}'
 
-/* @@@ label Error SyntaxError: Illegal expression. Wrap left hand side or entire exponentiation in parentheses.  */
-/* @@@ label1 Error SyntaxError: Unexpected token '<'.  */
-/* @@@ label2 Error SyntaxError: Invalid left-hand side operator.  */
-/* @@@ label3 Error SyntaxError: Assigning to 'eval' in strict mode is invalid  */
-/* @@@ label4 Error SyntaxError: Assigning to 'arguments' in strict mode is invalid  */
-/* @@@ label5 Error SyntaxError: Invalid left-hand side in prefix operation  */
-/* @@@ label6 Error SyntaxError: Assigning to 'arguments' in strict mode is invalid  */
-/* @@@ label7 Error SyntaxError: Assigning to 'eval' in strict mode is invalid  */
-/* @@@ label8 Error SyntaxError: Deleting local variable in strict mode  */
-/* @@@ label9 Error SyntaxError: Private fields can not be deleted  */
-/* @@@ label10 Error SyntaxError: 'import' and 'export' may appear only with 'sourceType: module'  */
-/* @@@ label11 Error SyntaxError: 'import.Meta' may appear only with 'sourceType: module'  */
-/* @@@ label12 Error SyntaxError: 'import' and 'export' may appear only with 'sourceType: module'  */
-/* @@@ label13 Error SyntaxError: 'import.Meta' may appear only with 'sourceType: module'  */
-/* @@@ label14 Error SyntaxError: The only valid meta property for import is import.Meta  */
-/* @@@ label15 Error SyntaxError: Nullish coalescing operator ?? requires parens when mixing with logical operators.  */
-/* @@@ label16 Error SyntaxError: Nullish coalescing operator ?? requires parens when mixing with logical operators.  */
-/* @@@ label17 Error SyntaxError: Unexpected token, expected ':'. */
-/* @@@ label18 Error SyntaxError: Unexpected token '}'.  */
-/* @@@ label19 Error SyntaxError: Insufficient formal parameter in arrow function.  */
-/* @@@ label20 Error SyntaxError: Unexpected token, expected an identifier.  */
-/* @@@ label20 Error SyntaxError: Unexpected token '1', expected ')'. */
-/* @@@ label20 Error SyntaxError: Unexpected token '1'.  */
-/* @@@ label21 Error SyntaxError: Unexpected token ')'. */
-/* @@@ label21 Error SyntaxError: Unexpected token ')'. */
-/* @@@ label21 Error SyntaxError: Unexpected token ')'. */
-/* @@@ label22 Error SyntaxError: Unexpected token '=>'. */
-/* @@@ label23 Error SyntaxError: Rest parameter must be the last formal parameter.  */
-/* @@@ label23 Error SyntaxError: Unexpected token, expected '=>'. */
-/* @@@ label24 Error SyntaxError: Unexpected token ')'. */
-/* @@@ label24 Error SyntaxError: Unexpected token ')'. */
-/* @@@ label24 Error SyntaxError: Unexpected token ')'. */
-/* @@@ label25 Error SyntaxError: Unexpected token, expected '=>'.  */
-/* @@@ label26 Error SyntaxError: Unexpected token, expected ']'.  */
-/* @@@ label27 Error SyntaxError: Tagged Template Literals are not allowed in optionalChain  */
-/* @@@ label29 Error SyntaxError: Async methods cannot have a line terminator between 'async' and the property name  */
-/* @@@ label30 Error SyntaxError: Unexpected identifier  */
-/* @@@ label30 Error SyntaxError: Unexpected token, expected ':'.  */
-/* @@@ label28 Error SyntaxError: Invalid left-hand side in array destructuring pattern  */
-/* @@@ label31 Error SyntaxError: Getter must not have formal parameters  */
-/* @@@ label32 Error SyntaxError: Setter must have exactly one formal parameter  */
-/* @@@ label33 Error SyntaxError: Unexpected token  */
-/* @@@ label34 Error SyntaxError: Unexpected identifier  */
-/* @@@ label34 Error SyntaxError: Unexpected token, expected ':'.  */
-/* @@@ label35 Error SyntaxError: Unexpected token, expected an identifier.  */
-/* @@@ label36 Error SyntaxError: Unexpected token, expected ',' or '}' */
-/* @@@ label37 Error SyntaxError: Missing initializer in destructuring declaration  */
-/* @@@ label39 Error SyntaxError: Object pattern can't contain methods  */
-/* @@@ label38 Error SyntaxError: Invalid left-hand side in array destructuring pattern  */
-/* @@@ label40 Error SyntaxError: Unexpected token, expected an identifier.  */
-/* @@@ label41 Error SyntaxError: Invalid left-hand side in array destructuring pattern  */
-/* @@@ label42 Error SyntaxError: Invalid destructuring assignment target  */
-/* @@@ label42 Error SyntaxError: Unexpected ArrowParameter element  */
-/* @@@ label43 Error SyntaxError: Invalid destructuring assignment target  */
-/* @@@ label43 Error SyntaxError: Unexpected ArrowParameter element  */
-/* @@@ label44 Error SyntaxError: Unexpected token, expected ',' or ']'.  */
-/* @@@ label44 Error SyntaxError: Unexpected token '7', expected ')'.  */
-/* @@@ label44 Error SyntaxError: Unexpected token '7'. */
-/* @@@ label45 Error SyntaxError: Unexpected token ']'. */
-/* @@@ label45 Error SyntaxError: Unexpected token ']'. */
-/* @@@ label45 Error SyntaxError: Unexpected token ']'. */
-/* @@@ label46 Error SyntaxError: Unexpected token ')'. */
-/* @@@ label46 Error SyntaxError: Unexpected token ')'. */
-/* @@@ label47 Error SyntaxError: Unexpected token '=>'. */
-/* @@@ label48 Error SyntaxError: Invalid destructuring assignment target  */
-/* @@@ label48 Error SyntaxError: Unexpected ArrowParameter element  */
-/* @@@ label49 Error SyntaxError: Unexpected token, expected ')'.  */
-/* @@@ label50 Error SyntaxError: Rest parameter must be the last formal parameter.  */
-/* @@@ label50 Error SyntaxError: Unexpected token, expected '=>'.  */
-/* @@@ label51 Error SyntaxError: Unexpected token ')'. */
-/* @@@ label51 Error SyntaxError: Unexpected token ')'. */
-/* @@@ label51 Error SyntaxError: Unexpected token ')'. */
-/* @@@ label52 Error SyntaxError: Unexpected token '=>'. */
-/* @@@ label53 Error SyntaxError: Unexpected token, expected '=>'.  */
-/* @@@ label54 Error SyntaxError: Unexpected token, arrow (=>)  */
-/* @@@ label55 Error SyntaxError: Invalid rest element.  */
-/* @@@ label55 Error SyntaxError: Unexpected ArrowParameter element  */
-/* @@@ label56 Error SyntaxError: await is not allowed in arrow function parameters  */
-/* @@@ label56 Error SyntaxError: Unexpected ArrowParameter element  */
-/* @@@ label57 Error SyntaxError: Unexpected token ']'. */
-/* @@@ label57 Error SyntaxError: Unexpected token ']'. */
-/* @@@ label57 Error SyntaxError: Unexpected token ']'. */
-/* @@? 156:1 Error SyntaxError: Unexpected token 'eos', expected '}'. */
+/* @@@ label Error Syntax error: Illegal expression. Wrap left hand side or entire exponentiation in parentheses.  */
+/* @@@ label1 Error Syntax error: Unexpected token '<'.  */
+/* @@@ label2 Error Syntax error: Invalid left-hand side operator.  */
+/* @@@ label3 Error Syntax error: Assigning to 'eval' in strict mode is invalid  */
+/* @@@ label4 Error Syntax error: Assigning to 'arguments' in strict mode is invalid  */
+/* @@@ label5 Error Syntax error: Invalid left-hand side in prefix operation  */
+/* @@@ label6 Error Syntax error: Assigning to 'arguments' in strict mode is invalid  */
+/* @@@ label7 Error Syntax error: Assigning to 'eval' in strict mode is invalid  */
+/* @@@ label8 Error Syntax error: Deleting local variable in strict mode  */
+/* @@@ label9 Error Syntax error: Private fields can not be deleted  */
+/* @@@ label10 Error Syntax error: 'import' and 'export' may appear only with 'sourceType: module'  */
+/* @@@ label11 Error Syntax error: 'import.Meta' may appear only with 'sourceType: module'  */
+/* @@@ label12 Error Syntax error: 'import' and 'export' may appear only with 'sourceType: module'  */
+/* @@@ label13 Error Syntax error: 'import.Meta' may appear only with 'sourceType: module'  */
+/* @@@ label14 Error Syntax error: The only valid meta property for import is import.Meta  */
+/* @@@ label15 Error Syntax error: Nullish coalescing operator ?? requires parens when mixing with logical operators.  */
+/* @@@ label16 Error Syntax error: Nullish coalescing operator ?? requires parens when mixing with logical operators.  */
+/* @@@ label17 Error Syntax error: Unexpected token, expected ':'. */
+/* @@@ label18 Error Syntax error: Unexpected token '}'.  */
+/* @@@ label19 Error Syntax error: Insufficient formal parameter in arrow function.  */
+/* @@@ label20 Error Syntax error: Unexpected token, expected an identifier.  */
+/* @@@ label20 Error Syntax error: Unexpected token '1', expected ')'. */
+/* @@@ label20 Error Syntax error: Unexpected token '1'.  */
+/* @@@ label21 Error Syntax error: Unexpected token ')'. */
+/* @@@ label21 Error Syntax error: Unexpected token ')'. */
+/* @@@ label21 Error Syntax error: Unexpected token ')'. */
+/* @@@ label22 Error Syntax error: Unexpected token '=>'. */
+/* @@@ label23 Error Syntax error: Rest parameter must be the last formal parameter.  */
+/* @@@ label23 Error Syntax error: Unexpected token, expected '=>'. */
+/* @@@ label24 Error Syntax error: Unexpected token ')'. */
+/* @@@ label24 Error Syntax error: Unexpected token ')'. */
+/* @@@ label24 Error Syntax error: Unexpected token ')'. */
+/* @@@ label25 Error Syntax error: Unexpected token, expected '=>'.  */
+/* @@@ label26 Error Syntax error: Unexpected token, expected ']'.  */
+/* @@@ label27 Error Syntax error: Tagged Template Literals are not allowed in optionalChain  */
+/* @@@ label29 Error Syntax error: Async methods cannot have a line terminator between 'async' and the property name  */
+/* @@@ label30 Error Syntax error: Unexpected identifier  */
+/* @@@ label30 Error Syntax error: Unexpected token, expected ':'.  */
+/* @@@ label28 Error Syntax error: Invalid left-hand side in array destructuring pattern  */
+/* @@@ label31 Error Syntax error: Getter must not have formal parameters  */
+/* @@@ label32 Error Syntax error: Setter must have exactly one formal parameter  */
+/* @@@ label33 Error Syntax error: Unexpected token  */
+/* @@@ label34 Error Syntax error: Unexpected identifier  */
+/* @@@ label34 Error Syntax error: Unexpected token, expected ':'.  */
+/* @@@ label35 Error Syntax error: Unexpected token, expected an identifier.  */
+/* @@@ label36 Error Syntax error: Unexpected token, expected ',' or '}' */
+/* @@@ label37 Error Syntax error: Missing initializer in destructuring declaration  */
+/* @@@ label39 Error Syntax error: Object pattern can't contain methods  */
+/* @@@ label38 Error Syntax error: Invalid left-hand side in array destructuring pattern  */
+/* @@@ label40 Error Syntax error: Unexpected token, expected an identifier.  */
+/* @@@ label41 Error Syntax error: Invalid left-hand side in array destructuring pattern  */
+/* @@@ label42 Error Syntax error: Invalid destructuring assignment target  */
+/* @@@ label42 Error Syntax error: Unexpected ArrowParameter element  */
+/* @@@ label43 Error Syntax error: Invalid destructuring assignment target  */
+/* @@@ label43 Error Syntax error: Unexpected ArrowParameter element  */
+/* @@@ label44 Error Syntax error: Unexpected token, expected ',' or ']'.  */
+/* @@@ label44 Error Syntax error: Unexpected token '7', expected ')'.  */
+/* @@@ label44 Error Syntax error: Unexpected token '7'. */
+/* @@@ label45 Error Syntax error: Unexpected token ']'. */
+/* @@@ label45 Error Syntax error: Unexpected token ']'. */
+/* @@@ label45 Error Syntax error: Unexpected token ']'. */
+/* @@@ label46 Error Syntax error: Unexpected token ')'. */
+/* @@@ label46 Error Syntax error: Unexpected token ')'. */
+/* @@@ label47 Error Syntax error: Unexpected token '=>'. */
+/* @@@ label48 Error Syntax error: Invalid destructuring assignment target  */
+/* @@@ label48 Error Syntax error: Unexpected ArrowParameter element  */
+/* @@@ label49 Error Syntax error: Unexpected token, expected ')'.  */
+/* @@@ label50 Error Syntax error: Rest parameter must be the last formal parameter.  */
+/* @@@ label50 Error Syntax error: Unexpected token, expected '=>'.  */
+/* @@@ label51 Error Syntax error: Unexpected token ')'. */
+/* @@@ label51 Error Syntax error: Unexpected token ')'. */
+/* @@@ label51 Error Syntax error: Unexpected token ')'. */
+/* @@@ label52 Error Syntax error: Unexpected token '=>'. */
+/* @@@ label53 Error Syntax error: Unexpected token, expected '=>'.  */
+/* @@@ label54 Error Syntax error: Unexpected token, arrow (=>)  */
+/* @@@ label55 Error Syntax error: Invalid rest element.  */
+/* @@@ label55 Error Syntax error: Unexpected ArrowParameter element  */
+/* @@@ label56 Error Syntax error: await is not allowed in arrow function parameters  */
+/* @@@ label56 Error Syntax error: Unexpected ArrowParameter element  */
+/* @@@ label57 Error Syntax error: Unexpected token ']'. */
+/* @@@ label57 Error Syntax error: Unexpected token ']'. */
+/* @@@ label57 Error Syntax error: Unexpected token ']'. */
+/* @@? 156:1 Error Syntax error: Unexpected token 'eos', expected '}'. */

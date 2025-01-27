@@ -21,4 +21,4 @@ set /* @@ label */field(this: A, a:int): int{
     return this.field_
 }
 
-/* @@@ label Error TypeError: Setter must have void return type  */
+/* @@@ label Error Semantic error: Setter must have void return type  */

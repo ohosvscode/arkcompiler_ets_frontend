@@ -16,6 +16,6 @@
 enum
 
 // Printed two errors about eos, because there are two attempts to read identifiers: name enum and name property
-/* @@? 22:1 Error SyntaxError: Identifier expected, got 'eos'. */
-/* @@? 22:1 Error SyntaxError: Unexpected token, expected '{'. */
-/* @@? 22:1 Error SyntaxError: Unexpected token 'eos', expected '}'. */
+/* @@? 22:1 Error Syntax error: Identifier expected, got 'eos'. */
+/* @@? 22:1 Error Syntax error: Unexpected token, expected '{'. */
+/* @@? 22:1 Error Syntax error: Unexpected token 'eos', expected '}'. */

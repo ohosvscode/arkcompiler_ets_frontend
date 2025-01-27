@@ -1556,4 +1556,4 @@
     }
   }
 }
-TypeError: 'nopnop' is an instance property of 'I0' [interfaces.sts:22:28]
+[interfaces.sts:22:28] Semantic error: 'nopnop' is an instance property of 'I0'

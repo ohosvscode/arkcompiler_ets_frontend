@@ -18,7 +18,7 @@
     testProperty2: number
 }
 
-/* @@? 18:18 Error SyntaxError: Identifier expected, got ':'.  */
-/* @@? 19:1 Error SyntaxError: Missing type annotation for property 'number'.  */
-/* @@? 18:5 Error TypeError: Unresolved reference testProperty2 */
-/* @@? 18:5 Error TypeError: Invalid value for annotation field, expected a constant literal. */
+/* @@? 18:18 Error Syntax error: Identifier expected, got ':'.  */
+/* @@? 19:1 Error Syntax error: Missing type annotation for property 'number'.  */
+/* @@? 18:5 Error Semantic error: Unresolved reference testProperty2 */
+/* @@? 18:5 Error Semantic error: Invalid value for annotation field, expected a constant literal. */

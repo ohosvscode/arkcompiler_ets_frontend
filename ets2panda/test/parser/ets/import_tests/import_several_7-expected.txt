@@ -787,3 +787,4 @@
     }
   }
 }
+[import_several_7.sts:16:21] Warning: 'foo' is explicitly used with alias several times

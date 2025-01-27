@@ -21,6 +21,6 @@ while(true)
   a+=10/* @@ label1 */!!
 /* @@ label2 */}
 
-/* @@@ label Error SyntaxError: Undefined label  */
-/* @@@ label1 Error SyntaxError: Unexpected token '!'. */
-/* @@@ label2 Error SyntaxError: Unexpected token '}'. */
+/* @@@ label Error Syntax error: Undefined label  */
+/* @@@ label1 Error Syntax error: Unexpected token '!'. */
+/* @@@ label2 Error Syntax error: Unexpected token '}'. */

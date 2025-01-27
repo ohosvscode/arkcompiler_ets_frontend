@@ -1303,6 +1303,16 @@ void ParserImpl::LogExpectedToken(lexer::TokenType tokenType)
     lexer_->GetToken().SetTokenType(tokenType);
 }
 
+void ParserImpl::LogWarning(std::string_view warningMessage, const lexer::SourcePosition &pos)
+{
+    diagnosticEngine_.LogWarning(program_, warningMessage, pos);
+}
+
+void ParserImpl::LogWarning(util::DiagnosticMessageParams list, const lexer::SourcePosition &pos)
+{
+    diagnosticEngine_.LogWarning(program_, list, pos);
+}
+
 void ParserImpl::LogSyntaxError(std::string_view errorMessage, const lexer::SourcePosition &pos)
 {
     diagnosticEngine_.LogSyntaxError(program_, errorMessage, pos);

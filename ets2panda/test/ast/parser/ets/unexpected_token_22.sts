@@ -36,8 +36,8 @@ function main(): void {
     callAsyncLambda();
 }
 
-/* @@? 25:43 Error SyntaxError: Unexpected token, expected '('. */
-/* @@? 25:44 Error SyntaxError: Unexpected token, expected an identifier. */
-/* @@? 25:60 Error SyntaxError: Unexpected token, expected ',' or ')'. */
-/* @@@ label Error TypeError: This expression is not callable. */
-/* @@@ label Error TypeError: 'await' expressions require Promise object as argument. */
+/* @@? 25:43 Error Syntax error: Unexpected token, expected '('. */
+/* @@? 25:44 Error Syntax error: Unexpected token, expected an identifier. */
+/* @@? 25:60 Error Syntax error: Unexpected token, expected ',' or ')'. */
+/* @@@ label Error Semantic error: This expression is not callable. */
+/* @@@ label Error Semantic error: 'await' expressions require Promise object as argument. */

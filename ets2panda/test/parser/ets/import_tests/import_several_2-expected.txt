@@ -529,3 +529,4 @@
     }
   }
 }
+[import_several_2.sts:16:14] Warning: 'foo' has already imported

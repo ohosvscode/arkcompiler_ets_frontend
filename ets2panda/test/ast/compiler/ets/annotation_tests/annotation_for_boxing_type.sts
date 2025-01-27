@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -25,11 +25,11 @@ let boxingNumber: @Anno @Anno Number
 let boxingChar: @Anno @Anno Char
 let boxingLong: @Anno @Anno Long
 
-/* @@? 19:23 Error TypeError: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element.  */
-/* @@? 20:25 Error TypeError: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element.  */
-/* @@? 21:25 Error TypeError: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element.  */
-/* @@? 22:24 Error TypeError: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element.  */
-/* @@? 23:26 Error TypeError: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element.  */
-/* @@? 24:26 Error TypeError: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element.  */
-/* @@? 25:24 Error TypeError: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element.  */
-/* @@? 26:24 Error TypeError: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element.  */
+/* @@? 19:23 Error Semantic error: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element.  */
+/* @@? 20:25 Error Semantic error: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element.  */
+/* @@? 21:25 Error Semantic error: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element.  */
+/* @@? 22:24 Error Semantic error: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element.  */
+/* @@? 23:26 Error Semantic error: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element.  */
+/* @@? 24:26 Error Semantic error: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element.  */
+/* @@? 25:24 Error Semantic error: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element.  */
+/* @@? 26:24 Error Semantic error: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element.  */

@@ -18,4 +18,4 @@
 }
 
 
-/* @@@ label Error TypeError: Expected type for array literal should be an array type, got String  */
+/* @@@ label Error Semantic error: Expected type for array literal should be an array type, got String  */

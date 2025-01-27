@@ -23,5 +23,5 @@ import a from /* @@ label */"bar"/* @@ label1 */;
 import {c, d as e, f } from "bar"
 import "foobar";
 
-/* @@@ label Error SyntaxError: Unexpected token, expected 'from'.  */
-/* @@@ label1 Error SyntaxError: Unexpected token, expected string literal.  */
+/* @@@ label Error Syntax error: Unexpected token, expected 'from'.  */
+/* @@@ label1 Error Syntax error: Unexpected token, expected string literal.  */

@@ -19,4 +19,4 @@ do {
     )
 } while (true
 
-/* @@? 23:1 Error SyntaxError: Unexpected token 'eos', expected ')'.  */
+/* @@? 23:1 Error Syntax error: Unexpected token 'eos', expected ')'.  */

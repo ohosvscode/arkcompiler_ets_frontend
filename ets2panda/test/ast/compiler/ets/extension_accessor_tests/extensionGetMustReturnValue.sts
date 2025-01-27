@@ -18,4 +18,4 @@ class A{
 }
 get /* @@ label */field(this: A){}
 
-/* @@@ label Error TypeError: Getter must return a value  */
+/* @@@ label Error Semantic error: Getter must return a value  */

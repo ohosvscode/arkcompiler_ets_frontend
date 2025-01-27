@@ -20,5 +20,5 @@
 @MyAnno(/* @@ label */(a: int) => {})
 class B{}
 
-/* @@@ label Error SyntaxError: Invalid value for annotation field, expected a constant literal.  */
-/* @@? 20:23 Error TypeError: Type '(a: int) => void' cannot be assigned to type 'String' */
+/* @@@ label Error Syntax error: Invalid value for annotation field, expected a constant literal.  */
+/* @@? 20:23 Error Semantic error: Type '(a: int) => void' cannot be assigned to type 'String' */

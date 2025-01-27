@@ -15,7 +15,7 @@
 
 
 [a['b']/* @@ label */c]
-/* @@@ label Error SyntaxError: Unexpected token, expected ',' or ']'.  */
-/* @@? 17:22 Error SyntaxError: Unexpected token 'c'.  */
-/* @@? 17:23 Error SyntaxError: Unexpected token ']'.  */
-/* @@? 17:23 Error SyntaxError: Unexpected token ']'.  */
+/* @@@ label Error Syntax error: Unexpected token, expected ',' or ']'.  */
+/* @@? 17:22 Error Syntax error: Unexpected token 'c'.  */
+/* @@? 17:23 Error Syntax error: Unexpected token ']'.  */
+/* @@? 17:23 Error Syntax error: Unexpected token ']'.  */

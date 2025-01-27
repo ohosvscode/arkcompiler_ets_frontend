@@ -16,5 +16,5 @@
 
 import foo
 
-/* @@? 21:1 Error SyntaxError: Unexpected token, expected 'from'.  */
-/* @@? 21:1 Error SyntaxError: Unexpected token, expected string literal.  */
+/* @@? 21:1 Error Syntax error: Unexpected token, expected 'from'.  */
+/* @@? 21:1 Error Syntax error: Unexpected token, expected string literal.  */

@@ -1017,4 +1017,4 @@
     }
   }
 }
-TypeError: Bad operand type, the types of the operands must be same type. [dynamic_instanceof_error.sts:24:11]
+[dynamic_instanceof_error.sts:24:11] Semantic error: Bad operand type, the types of the operands must be same type.

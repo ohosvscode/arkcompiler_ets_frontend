@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -21,5 +21,5 @@ class AClass implements A {
     override foo(): void {}
 }
 
-/* @@? 21:26 Error TypeError: A method that overrides or hides another method cannot change throw or rethrow clauses of the overridden or hidden method.  */
-/* @@? 6:17 Error TypeError: Method foo(): void in AClass not overriding any method  */
+/* @@? 21:26 Error Semantic error: A method that overrides or hides another method cannot change throw or rethrow clauses of the overridden or hidden method.  */
+/* @@? 6:17 Error Semantic error: Method foo(): void in AClass not overriding any method  */

@@ -20,4 +20,4 @@ function main () {
     let c2 = new IT2 // compile-time error: cannot create objects of type IT2
 }
 
-/* @@@ label Error TypeError: Cannot import 'StandardExportedClass', imported type imports only exported types.  */
+/* @@@ label Error Semantic error: Cannot import 'StandardExportedClass', imported type imports only exported types.  */

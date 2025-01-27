@@ -19,17 +19,17 @@ try {} catch (fgf) {} aaaaaaa /* @@ label5 */{}
 
 try /* @@ label6 */[] /* @@ label7 */finally {}
 
-/* @@@ label Error SyntaxError: Missing catch or finally clause.  */
-/* @@@ label1 Error SyntaxError: Unexpected token '{'.  */
-/* @@@ label2 Error SyntaxError: Missing catch or finally clause.  */
-/* @@@ label3 Error SyntaxError: Unexpected token '{'.  */
-/* @@@ label4 Error SyntaxError: Unexpected token 'finally'.  */
-/* @@@ label4 Error SyntaxError: Unexpected token 'finally'. */
-/* @@@ label5 Error SyntaxError: Unexpected token '{'.  */
-/* @@@ label6 Error SyntaxError: Unexpected token '[', expected '{'.  */
-/* @@@ label6 Error SyntaxError: Unexpected token '[', expected '{'.  */
-/* @@@ label7 Error SyntaxError: Unexpected token 'finally'.  */
-/* @@@ label7 Error SyntaxError: Unexpected token 'finally'.  */
-/* @@@ label7 Error SyntaxError: Unexpected token 'finally'.  */
-/* @@? 36:1 Error SyntaxError: Unexpected token 'eos', expected '}'.  */
-/* @@? 36:1 Error SyntaxError: Missing catch or finally clause.  */
+/* @@@ label Error Syntax error: Missing catch or finally clause.  */
+/* @@@ label1 Error Syntax error: Unexpected token '{'.  */
+/* @@@ label2 Error Syntax error: Missing catch or finally clause.  */
+/* @@@ label3 Error Syntax error: Unexpected token '{'.  */
+/* @@@ label4 Error Syntax error: Unexpected token 'finally'.  */
+/* @@@ label4 Error Syntax error: Unexpected token 'finally'. */
+/* @@@ label5 Error Syntax error: Unexpected token '{'.  */
+/* @@@ label6 Error Syntax error: Unexpected token '[', expected '{'.  */
+/* @@@ label6 Error Syntax error: Unexpected token '[', expected '{'.  */
+/* @@@ label7 Error Syntax error: Unexpected token 'finally'.  */
+/* @@@ label7 Error Syntax error: Unexpected token 'finally'.  */
+/* @@@ label7 Error Syntax error: Unexpected token 'finally'.  */
+/* @@? 36:1 Error Syntax error: Unexpected token 'eos', expected '}'.  */
+/* @@? 36:1 Error Syntax error: Missing catch or finally clause.  */

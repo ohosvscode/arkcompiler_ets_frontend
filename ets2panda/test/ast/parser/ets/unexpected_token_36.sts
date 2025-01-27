@@ -32,21 +32,21 @@ export class AccessNSieve {
   }
 }
 
-/* @@? 29:13 Error SyntaxError: Unexpected token 'i', expected ';'. */
-/* @@? 29:14 Error SyntaxError: Unexpected token ':', expected ';'. */
-/* @@? 29:14 Error SyntaxError: Unexpected token ':'. */
-/* @@? 29:14 Error SyntaxError: Unexpected token ':', expected ')'. */
-/* @@? 29:14 Error SyntaxError: Unexpected token ':'. */
-/* @@? 29:14 Error SyntaxError: Unexpected token ':'. */
-/* @@? 29:14 Error SyntaxError: Unexpected token ':'. */
-/* @@? 29:14 Error SyntaxError: Unexpected token ':'. */
-/* @@? 29:36 Error SyntaxError: Unexpected token ')'. */
-/* @@? 29:36 Error SyntaxError: Unexpected token ')'. */
-/* @@? 29:36 Error SyntaxError: Unexpected token ')'. */
-/* @@? 29:10 Error TypeError: Unresolved reference le */
-/* @@? 29:13 Error TypeError: Unresolved reference i */
-/* @@? 29:16 Error TypeError: Unresolved reference int */
-/* @@? 29:25 Error TypeError: Unresolved reference i */
-/* @@? 29:25 Error TypeError: Bad operand type, the types of the operands must be numeric, same enumeration, or boolean type. */
-/* @@? 29:33 Error TypeError: Unresolved reference i */
-/* @@? 30:28 Error TypeError: Unresolved reference i */
+/* @@? 29:13 Error Syntax error: Unexpected token 'i', expected ';'. */
+/* @@? 29:14 Error Syntax error: Unexpected token ':', expected ';'. */
+/* @@? 29:14 Error Syntax error: Unexpected token ':'. */
+/* @@? 29:14 Error Syntax error: Unexpected token ':', expected ')'. */
+/* @@? 29:14 Error Syntax error: Unexpected token ':'. */
+/* @@? 29:14 Error Syntax error: Unexpected token ':'. */
+/* @@? 29:14 Error Syntax error: Unexpected token ':'. */
+/* @@? 29:14 Error Syntax error: Unexpected token ':'. */
+/* @@? 29:36 Error Syntax error: Unexpected token ')'. */
+/* @@? 29:36 Error Syntax error: Unexpected token ')'. */
+/* @@? 29:36 Error Syntax error: Unexpected token ')'. */
+/* @@? 29:10 Error Semantic error: Unresolved reference le */
+/* @@? 29:13 Error Semantic error: Unresolved reference i */
+/* @@? 29:16 Error Semantic error: Unresolved reference int */
+/* @@? 29:25 Error Semantic error: Unresolved reference i */
+/* @@? 29:25 Error Semantic error: Bad operand type, the types of the operands must be numeric, same enumeration, or boolean type. */
+/* @@? 29:33 Error Semantic error: Unresolved reference i */
+/* @@? 30:28 Error Semantic error: Unresolved reference i */

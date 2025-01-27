@@ -16,6 +16,6 @@
 
 function function1(is: number | string): (number | string) is /* @@ label */number /* @@ label1 */{ /* @@ label2 */return };
 
-/* @@@ label Error SyntaxError: Unexpected token 'number'.  */
-/* @@@ label1 Error SyntaxError: Unexpected token '{'.  */
-/* @@@ label2 Error SyntaxError: return keyword should be used in function body  */
+/* @@@ label Error Syntax error: Unexpected token 'number'.  */
+/* @@@ label1 Error Syntax error: Unexpected token '{'.  */
+/* @@@ label2 Error Syntax error: return keyword should be used in function body  */

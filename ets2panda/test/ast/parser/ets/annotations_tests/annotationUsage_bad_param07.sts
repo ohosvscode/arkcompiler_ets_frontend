@@ -20,5 +20,5 @@
 
 function foo(@MyAnno ...a/* @@ label */){}
 
-/* @@@ label Error SyntaxError: Parameter declaration should have an explicit type annotation.  */
-/* @@? 21:15 Error TypeError: The required field 'testProperty1' must be specified. Fields without default values cannot be omitted. */
+/* @@@ label Error Syntax error: Parameter declaration should have an explicit type annotation.  */
+/* @@? 21:15 Error Semantic error: The required field 'testProperty1' must be specified. Fields without default values cannot be omitted. */

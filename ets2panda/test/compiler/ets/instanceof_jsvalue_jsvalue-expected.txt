@@ -506,4 +506,4 @@
     }
   }
 }
-TypeError: Right-hand side of instanceof expression must represent a type. [instanceof_jsvalue_jsvalue.sts:21:12]
+[instanceof_jsvalue_jsvalue.sts:21:12] Semantic error: Right-hand side of instanceof expression must represent a type.

@@ -27,4 +27,4 @@
     testProperty4: number
 }
 
-/* @@@ label Error TypeError: Variable 'MyAnno' has already been declared.  */
+/* @@@ label Error Semantic error: Variable 'MyAnno' has already been declared.  */

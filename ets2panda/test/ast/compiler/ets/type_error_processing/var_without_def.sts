@@ -15,7 +15,7 @@
 
 a = 1;          // Right node with type number
 a += 2;          // Right node with type number
-a = (1 + "a");  // Right node with type TypeError
+a = (1 + "a");  // Right node with type Semantic error
 let b = "abc";
 c = b;
 let d = a + b + c;
@@ -24,11 +24,11 @@ function foo() {
     void = [([...asyncGenerator])]
 }
 
-/* @@? 16:1 Error TypeError: Unresolved reference a */
-/* @@? 17:1 Error TypeError: Unresolved reference a */
-/* @@? 18:1 Error TypeError: Unresolved reference a */
-/* @@? 20:1 Error TypeError: Unresolved reference c */
-/* @@? 21:9 Error TypeError: Unresolved reference a */
-/* @@? 21:17 Error TypeError: Unresolved reference c */
-/* @@? 24:5 Error TypeError: Unresolved reference void */
-/* @@? 24:18 Error TypeError: Unresolved reference asyncGenerator */
+/* @@? 16:1 Error Semantic error: Unresolved reference a */
+/* @@? 17:1 Error Semantic error: Unresolved reference a */
+/* @@? 18:1 Error Semantic error: Unresolved reference a */
+/* @@? 20:1 Error Semantic error: Unresolved reference c */
+/* @@? 21:9 Error Semantic error: Unresolved reference a */
+/* @@? 21:17 Error Semantic error: Unresolved reference c */
+/* @@? 24:5 Error Semantic error: Unresolved reference void */
+/* @@? 24:18 Error Semantic error: Unresolved reference asyncGenerator */

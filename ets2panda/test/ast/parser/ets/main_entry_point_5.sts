@@ -21,4 +21,4 @@ function /* @@ label */main(i : string[]): void {
     return;
 }
 
-/* @@@ label Error TypeError: Main overload is not enabled  */
+/* @@@ label Error Semantic error: Main overload is not enabled  */
