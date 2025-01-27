@@ -15,6 +15,12 @@ set(ES2PANDA_LSP_SRC
   ./src/api.cpp
   ./src/classifier.cpp
   ./src/internal_api.cpp
+  ./src/inlayHints.cpp
+  ./src/compiler/core.cpp
+  ./src/compiler/nodeTests.cpp
+  ./src/compiler/scanner.cpp
+  ./src/compiler/utilities.cpp
+  ./src/compiler/utilitiesPublic.cpp
 )
 
 panda_add_library(${LSP_LIB} SHARED ${ES2PANDA_LSP_SRC})
