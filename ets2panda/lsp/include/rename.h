@@ -25,6 +25,14 @@
 
 namespace ark::es2panda::lsp {
 
+    using ark::es2panda::public_lib::Context;
+    using ark::es2panda::ir::AstNode;
+    using ark::es2panda::ir::AstNodeType;
+    using ark::es2panda::checker::ETSChecker;
+    using ark::es2panda::checker::Type;
+    using ark::es2panda::parser::Program;
+    using TypeOrNode = std::variant<AstNode, Type>; // TODO needs to be checked if it's valid or not
+
     struct RenameInfoSuccess
     {
         bool canRename;
@@ -47,10 +55,13 @@ namespace ark::es2panda::lsp {
     };
 
     RenameInfo getRenameInfo(es2panda_Context *context, size_t pos);
-
+    RenameInfo getRenameInfoForNode(AstNode *node, ETSChecker *checker, es2panda_Context context, Program *program);
+    
     RenameInfoSuccess getRenameInfoSuccess();
-    RenameInfoFailure getRenameInfoError();
+    RenameInfoFailure getRenameInfoError(const std::string& message);
 
+    AstNode *getTouchingPropertyName(es2panda_Context *context, size_t pos, AstNode *ast);
+    bool isValidAncestorType(AstNodeType type);
 }  // namespace ark::es2panda::lsp
 
 #endif
