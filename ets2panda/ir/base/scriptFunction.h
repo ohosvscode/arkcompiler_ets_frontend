@@ -227,6 +227,11 @@ public:
         return (funcFlags_ & ir::ScriptFunctionFlags::IMPLICIT_SUPER_CALL_NEEDED) != 0;
     }
 
+    [[nodiscard]] bool IsOverloadForDefaultParam() const noexcept
+    {
+        return (funcFlags_ & ir::ScriptFunctionFlags::OVERLOAD_FOR_DEFAULT_PARAM) != 0;
+    }
+
     [[nodiscard]] bool HasBody() const noexcept
     {
         return body_ != nullptr;

@@ -227,7 +227,8 @@ void DefaultParameterLowering::CreateOverloadFunction(ir::MethodDefinition *meth
     auto *const overloadMethod = checker->AllocNode<ir::MethodDefinition>(
         method->Kind(), ident, funcExpression, method->Modifiers(), checker->Allocator(), false);
 
-    overloadMethod->Function()->AddFlag(ir::ScriptFunctionFlags::OVERLOAD);
+    overloadMethod->Function()->AddFlag(ir::ScriptFunctionFlags::OVERLOAD |
+                                        ir::ScriptFunctionFlags::OVERLOAD_FOR_DEFAULT_PARAM);
     ArenaVector<ir::AnnotationUsage *> annotations {checker->Allocator()->Adapter()};
     for (auto *anno : method->Function()->Annotations()) {
         auto clone = anno->Clone(checker->Allocator(), overloadMethod->Function());

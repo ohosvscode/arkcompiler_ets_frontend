@@ -17,7 +17,6 @@
 #define ES2PANDA_COMPILER_CHECKER_TYPES_SIGNATURE_H
 
 #include "type.h"
-#include "ets/etsObjectType.h"
 
 #include "varbinder/variable.h"
 

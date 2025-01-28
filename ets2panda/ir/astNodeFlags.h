@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -103,6 +103,7 @@ enum class ScriptFunctionFlags : uint32_t {
     ASYNC_IMPL = 1U << 20U,
     EXTERNAL_OVERLOAD = 1U << 21U,
     HAS_THROW = 1U << 22U,
+    OVERLOAD_FOR_DEFAULT_PARAM = 1U << 23U,
 };
 
 enum class TSOperatorType { READONLY, KEYOF, UNIQUE };
