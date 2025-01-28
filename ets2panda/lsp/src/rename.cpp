@@ -14,6 +14,7 @@
  */
 
 #include "rename.h"
+#include <cstddef>
 
 namespace ark::es2panda::lsp {
 RenameInfoType getRenameInfo(es2panda_Context *context, size_t pos)
@@ -22,8 +23,8 @@ RenameInfoType getRenameInfo(es2panda_Context *context, size_t pos)
     auto checker = reinterpret_cast<Context *>(context)->checker->AsETSChecker();
     auto program = reinterpret_cast<Context *>(context)->parserProgram;
     auto ast = reinterpret_cast<AstNode *>(ctx->parserProgram->Ast());
-
     auto node = getAdjustedRenameLocation(getTouchingPropertyName(context, pos, ast));
+
     if (nodeIsEligibleForRename(node)) {
         auto renameInfo = getRenameInfoForNode(node, checker, context, program);
         // Use std::visit to handle both possible types in one condition
@@ -102,6 +103,40 @@ TypeOrNode getContextualTypeFromParentOrAncestorTypeNode(AstNode *node, ETSCheck
         ancestorTypeNode = ancestorTypeNode->Parent();
     }
     return nullptr;
+}
+
+std::string getTextOfNode(AstNode *node, Program *program, bool includeTrivia = false)
+{
+    auto sourceCode = program->SourceCode();
+    return getSourceTextOfNodeFromSourceFile(sourceCode, node, includeTrivia);
+}
+
+std::string getSourceTextOfNodeFromSourceFile(util::StringView sourceCode, AstNode *node, bool includeTrivia)
+{
+    size_t pos = node->Range().start.index;
+    size_t end = node->Range().end.index;
+
+    if (nodeIsMissing(node)) {
+        return "";
+    }
+
+    // The includeTrivia parameter is currently not needed, but kept for consistency in case of operation
+    (void)includeTrivia;
+
+    auto text = std::string(sourceCode.Substr(pos, end));
+    return text;
+}
+
+bool nodeIsMissing(AstNode *node)
+{
+    if (node == nullptr) {
+        return true;
+    }
+
+    size_t pos = node->Range().start.index;
+    size_t end = node->Range().end.index;
+
+    return pos == end && pos >= 0;
 }
 
 // Helper function to check if the type is one of the valid types. It's might be moved to another file

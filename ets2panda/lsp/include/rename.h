@@ -103,7 +103,9 @@ ir::AstNode *getAdjustedRenameLocation(ir::AstNode *ast);
 
 bool isValidAncestorType(AstNodeType type);
 bool nodeIsEligibleForRename(AstNode *ast);
+bool nodeIsMissing(AstNode *node);
 
 TextSpan createTriggerSpanForNode(ir::AstNode *node, SourceFile sourceFile);
+std::string getSourceTextOfNodeFromSourceFile(util::StringView sourceCode, AstNode *node, bool includeTrivia);
 }  // namespace ark::es2panda::lsp
 #endif
