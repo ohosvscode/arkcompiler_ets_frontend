@@ -5,6 +5,13 @@ namespace ark::es2panda::lsp {
     vector<AstNode*> findReferences(es2panda_Context *ctx, AstNode* token) {
         (void) ctx;
         (void) token;
+        auto name = std::string(token->Id()->Name());
+        // Determin what consitutes a valid reference from the parent nodes
+        auto isValidReference = [name, &token](AstNode *node) {
+            (void) token;
+            printf("Comparing %s and node %s\n", std::string{name}.c_str(), std::string{node->Id()->Name()}.c_str());
+            return node->IsIdentifier();
+        };
         // Get the AST from the context
         auto pctx = reinterpret_cast<Context*>(ctx);
         auto ast = reinterpret_cast<Program*>(pctx->parserProgram)->Ast();
