@@ -17,7 +17,7 @@ namespace ark::es2panda::lsp {
     using ark::es2panda::lsp::CancellationToken;
 
     // Search the touching token from the current context within another context
-    vector<AstNode*> findReference(es2panda_Context *currentCtx, size_t pos, es2panda_Context *searchCtx);
+    vector<AstNode*> findReferences(es2panda_Context *currentCtx, size_t pos, es2panda_Context *searchCtx);
     // vector<AstNode*> findReferences(es2panda_Context *context, CancellationToken *cancellationToken, const vector<SourceFile> sourceFiles, const SourceFile &sourceFile, size_t position);
 }
 /*

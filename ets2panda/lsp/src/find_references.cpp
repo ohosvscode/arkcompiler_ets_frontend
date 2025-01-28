@@ -2,7 +2,7 @@
 #include "internal_api.h"
 
 namespace ark::es2panda::lsp {
-    vector<AstNode*> findReference(es2panda_Context *currentCtx, size_t pos, es2panda_Context *searchCtx) {
+    vector<AstNode*> findReferences(es2panda_Context *currentCtx, size_t pos, es2panda_Context *searchCtx) {
         (void) currentCtx;
         (void) searchCtx;
         (void) pos;
