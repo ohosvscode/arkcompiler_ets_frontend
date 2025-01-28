@@ -2,11 +2,24 @@
 #include "internal_api.h"
 
 namespace ark::es2panda::lsp {
-    vector<AstNode*> findReferences(es2panda_Context *currentCtx, size_t pos, es2panda_Context *searchCtx) {
-        (void) currentCtx;
-        (void) searchCtx;
-        (void) pos;
-        // auto node = GetTouchingToken(context, position, false);
+    vector<AstNode*> findReferences(es2panda_Context *ctx, AstNode* token) {
+        (void) ctx;
+        (void) token;
+        // Get the AST from the context
+        auto pctx = reinterpret_cast<Context*>(ctx);
+        auto ast = reinterpret_cast<Program*>(pctx->parserProgram)->Ast();
+        ast->FindChild([](AstNode *node) {
+            if(node->IsIdentifier()) {
+                auto identifier = node->AsIdentifier();
+                (void)identifier;
+            }
+            if(node->IsMethodDefinition()) {
+                auto name = node->AsMethodDefinition()->Function()->Id()->Name();
+                printf("MethodDefinition name %s\n", std::string{name}.c_str());
+            }
+            return node->IsMethodDefinition() && node->AsMethodDefinition()->Function()->Id()->Name() == "dummy";
+        });
+        
         return {};
     }
     // vector<AstNode*> findReferences(es2panda_Context *context, CancellationToken *cancellationToken, const vector<SourceFile> sourceFiles, const SourceFile &sourceFile, size_t position) {
