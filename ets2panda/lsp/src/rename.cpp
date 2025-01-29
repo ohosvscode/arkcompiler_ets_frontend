@@ -16,9 +16,13 @@
 #include "rename.h"
 #include <cstddef>
 #include "macros.h"
+#include <optional>
+#include <regex>
+#include "lexer/token/letters.h"
+#include "util/helpers.h"
 
 namespace ark::es2panda::lsp {
-RenameInfoType getRenameInfo(es2panda_Context *context, size_t pos)
+RenameInfoType GetRenameInfo(es2panda_Context *context, size_t pos)
 {
     auto ctx = reinterpret_cast<Context *>(context);
     auto checker = reinterpret_cast<Context *>(context)->checker->AsETSChecker();
@@ -26,25 +30,27 @@ RenameInfoType getRenameInfo(es2panda_Context *context, size_t pos)
     auto ast = reinterpret_cast<AstNode *>(ctx->parserProgram->Ast());
     auto node = getAdjustedRenameLocation(getTouchingPropertyName(context, pos, ast));
 
-    if (nodeIsEligibleForRename(node)) {
-        auto renameInfo = getRenameInfoForNode(node, checker, context, program);
+    if (NodeIsEligibleForRename(node)) {
+        auto renameInfo = GetRenameInfoForNode(node, checker, context, program);
         return std::visit([](auto &&info) -> RenameInfoType { return info; }, renameInfo);
     }
-    return getRenameInfoError("You cannot rename this element");
+    return GetRenameInfoError("You cannot rename this element");
 }
 
-RenameInfoFailure getRenameInfoError(const std::string &diagnosticMessage)
+RenameInfoFailure GetRenameInfoError(const std::string &diagnosticMessage)
 {
     return RenameInfoFailure(false, diagnosticMessage);
 }
 
-RenameInfoSuccess getRenameInfoSuccess(const std::string &displayName, const std::string &fullDisplayName,
-                                       const AstNodeType &type, const std::string &kindModifiers, ir::AstNode *node,
+RenameInfoSuccess GetRenameInfoSuccess(const std::string &displayName, const std::string &fullDisplayName,
+                                       const std::string &kind, const std::string &kindModifiers, ir::AstNode *node,
                                        SourceFile sourceFile)
 {
     TextSpan triggerSpan = createTriggerSpanForNode(node, sourceFile);
 
-    return RenameInfoSuccess(true, "", type, displayName, fullDisplayName, kindModifiers, triggerSpan);
+    return RenameInfoSuccess(true, "", kind, displayName, fullDisplayName, kindModifiers,
+                             triggerSpan);  // Return by value
+    return RenameInfoSuccess(true, "", kind, displayName, fullDisplayName, kindModifiers, triggerSpan);
 }
 
 TextSpan createTriggerSpanForNode(ir::AstNode *node, SourceFile *sourceFile)
@@ -55,35 +61,16 @@ TextSpan createTriggerSpanForNode(ir::AstNode *node, SourceFile *sourceFile)
     return TextSpan(1, 2);
 }
 
-AstNode *getTouchingPropertyName(es2panda_Context *context, size_t pos, AstNode *ast)
-{
-    bool flagFindFirstMatch = ast->IsProperty() || ast->IsIdentifier(); /*|| ast->isKeyword()*/  // TODO
-    return GetTouchingToken(context, pos, flagFindFirstMatch);
-}
-
-AstNode *getAdjustedRenameLocation(AstNode *ast)  // TODO
-{
-    auto node = ast;
-    return node;
-}
-bool nodeIsEligibleForRename(AstNode *ast)
-{
-    if (ast) {
-        return true;
-    }
-    return false;
-}
-
 // TODO
-RenameInfoType getRenameInfoForNode(AstNode *node, ETSChecker *checker, es2panda_Context *context, Program *program)
+RenameInfoType GetRenameInfoForNode(AstNode *node, ETSChecker *checker, es2panda_Context *context, Program *program)
 {
     if (node && checker && context && program) {
-        return getRenameInfoError("Failed to process the node");
+        return GetRenameInfoError("Failed to process the node");
     }
-    return getRenameInfoError("Unknown error in renaming");
+    return GetRenameInfoError("Unknown error in renaming");
 }
 
-TypeOrNode getContextualTypeFromParentOrAncestorTypeNode(AstNode *node, ETSChecker *checker)
+TypeOrNode GetContextualTypeFromParentOrAncestorTypeNode(AstNode *node, ETSChecker *checker)
 {
     auto contextualType = node->Check(checker);
     if (contextualType)
@@ -91,7 +78,7 @@ TypeOrNode getContextualTypeFromParentOrAncestorTypeNode(AstNode *node, ETSCheck
 
     auto ancestorTypeNode = node;
     while (ancestorTypeNode) {
-        if (isValidAncestorType(ancestorTypeNode->Type())) {
+        if (IsValidAncestorType(ancestorTypeNode->Type())) {
             return ancestorTypeNode;
         }
         ancestorTypeNode = ancestorTypeNode->Parent();
@@ -99,18 +86,18 @@ TypeOrNode getContextualTypeFromParentOrAncestorTypeNode(AstNode *node, ETSCheck
     return nullptr;
 }
 
-std::string getTextOfNode(AstNode *node, Program *program, bool includeTrivia = false)
+std::string GetTextOfNode(AstNode *node, Program *program, bool includeTrivia = false)
 {
     auto sourceCode = program->SourceCode();
-    return getSourceTextOfNodeFromSourceFile(sourceCode, node, includeTrivia);
+    return GetSourceTextOfNodeFromSourceFile(sourceCode, node, includeTrivia);
 }
 
-std::string getSourceTextOfNodeFromSourceFile(util::StringView sourceCode, AstNode *node, bool includeTrivia)
+std::string GetSourceTextOfNodeFromSourceFile(util::StringView sourceCode, AstNode *node, bool includeTrivia)
 {
     size_t pos = node->Range().start.index;
     size_t end = node->Range().end.index;
 
-    if (nodeIsMissing(node)) {
+    if (NodeIsMissing(node)) {
         return "";
     }
 
@@ -121,7 +108,7 @@ std::string getSourceTextOfNodeFromSourceFile(util::StringView sourceCode, AstNo
     return text;
 }
 
-AstNode *tryGetImportFromModuleSpecifier(AstNode *node)
+AstNode *TryGetImportFromModuleSpecifier(AstNode *node)
 {
     if (!node)
         return nullptr;
@@ -189,7 +176,7 @@ bool IsRequireCall(AstNode *node, bool requireStringLiteralLikeArgument)
     return true;
 }
 
-bool nodeIsMissing(AstNode *node)
+bool NodeIsMissing(AstNode *node)
 {
     if (node == nullptr) {
         return true;
@@ -202,7 +189,7 @@ bool nodeIsMissing(AstNode *node)
 }
 
 // Helper function to check if the type is one of the valid types. It's might be moved to another file
-bool isValidAncestorType(AstNodeType type)
+bool IsValidAncestorType(AstNodeType type)
 {
     const int countAncestorType = 10;
     const std::array<ir::AstNodeType, countAncestorType> validTypes = {
@@ -213,6 +200,94 @@ bool isValidAncestorType(AstNodeType type)
         AstNodeType::TS_NEVER_KEYWORD};
 
     return std::find(validTypes.begin(), validTypes.end(), type) != validTypes.end();
+}
+
+// std::optional<std::string> WouldRenameInOtherNodeModules(util::Path &originalFile, AstNode *node, ETSChecker
+// &checker,
+//                                                          UserPreferences &preferences)
+// {
+//     if (preferences.providePrefixAndSuffixTextForRename && (node->Modifiers() & ir::ModifierFlags::GETTER)) {
+//     }
+//     return std::nullopt;
+// }
+
+std::string StripQuotes(std::string &name)
+{
+    auto length = name.length();
+
+    if (length >= 2 && name[0] == name[length - 1] && IsQuoteOrBacktick(static_cast<int>(name[0]))) {
+        return name.substr(1, length - 1);
+    }
+
+    return name;
+}
+
+bool IsQuoteOrBacktick(int charCode)
+{
+    return charCode == lexer::LEX_CHAR_SINGLE_QUOTE || charCode == lexer::LEX_CHAR_DOUBLE_QUOTE ||
+           charCode == lexer::LEX_CHAR_BACK_TICK;
+}
+
+bool pathIsRelative(const std::string &path)
+{
+    std::regex pattern(R"(^\.\.?($|[\\/]))");  // Regular expression pattern
+    return std::regex_match(path, pattern);
+}
+
+std::optional<RenameInfoType> GetRenameInfoForModule(AstNode *node, parser::Program *program)
+{
+    // TODO check for isExternalModuleNameRelative -- TS side compiler
+    if (true /*!isExternalModuleNameRelative(node.text) */) {
+        return RenameInfoFailure(false, "You cannot rename a module via a global import.");
+    }
+
+    auto moduleSourceFile = program->SourceFile();
+    if (moduleSourceFile.GetPath().Empty()) {
+        return std::nullopt;
+    }
+
+    std::string suffix = "/index";
+    std::optional<std::string> withoutIndex;
+    if (util::Helpers::EndsWith(node->AsStringLiteral()->ToString(), suffix)) {
+        withoutIndex = std::nullopt;
+    } else {
+        auto name = node->AsStringLiteral()->ToString();
+        size_t dotPos = name.find_last_of('.');
+        name = dotPos == std::string::npos ? name : name.substr(0, dotPos);
+        withoutIndex = name.substr(0, name.length() - suffix.length());
+    }
+
+    auto name = withoutIndex.has_value() ? withoutIndex.value() : node->AsStringLiteral()->ToString();
+    auto kind = withoutIndex.has_value() ? "directory" : "module";
+    auto indexAfterLastSlash = node->AsStringLiteral()->ToString().find_last_of("/") + 1;
+
+    auto triggerSpan = TextSpan(program->PackageStart().index + 1 + indexAfterLastSlash,
+                                node->AsStringLiteral()->ToString().length() - indexAfterLastSlash);
+
+    return RenameInfoSuccess(true, name, kind, name, name, "", triggerSpan);
+}
+
+// TODO - Will come from Berk's PR
+AstNode *GetTouchingPropertyName(es2panda_Context *context, size_t pos, AstNode *ast)
+{
+    bool flagFindFirstMatch = ast->IsProperty() || ast->IsIdentifier(); /*|| ast->isKeyword()*/  // TODO
+    return GetTouchingToken(context, pos, flagFindFirstMatch);
+}
+
+// TODO - Will come from Berk's PR
+AstNode *GetAdjustedRenameLocation(AstNode *ast)
+{
+    auto node = ast;
+    return node;
+}
+
+// TODO - Will come from Berk's PR
+bool NodeIsEligibleForRename(AstNode *ast)
+{
+    if (ast) {
+        return true;
+    }
+    return false;
 }
 
 }  // namespace ark::es2panda::lsp
