@@ -27,12 +27,14 @@
 #include "util/helpers.h"
 #include <variant>
 #include "lsp/include/api.h"
+#include "generated/diagnostic.h"
 #include "lsp/include/internal_api.h"
 
 namespace ark::es2panda::lsp {
 
 using ark::es2panda::checker::ETSChecker;
 using ark::es2panda::checker::Type;
+using ark::es2panda::diagnostic::Diagnostic;
 using ark::es2panda::ir::AstNode;
 using ark::es2panda::ir::AstNodeType;
 using ark::es2panda::parser::Program;
@@ -100,10 +102,14 @@ RenameInfoFailure getRenameInfoError(const std::string &diagnosticMessage);
 
 ir::AstNode *getTouchingPropertyName(es2panda_Context *context, size_t pos, ir::AstNode *ast);
 ir::AstNode *getAdjustedRenameLocation(ir::AstNode *ast);
+ir::AstNode *tryGetImportFromModuleSpecifier(AstNode *node);
 
 bool isValidAncestorType(AstNodeType type);
 bool nodeIsEligibleForRename(AstNode *ast);
+bool nodeIsMissing(AstNode *node);
+bool IsRequireCall(AstNode *node, bool requireStringLiteralLikeArgument);
 
 TextSpan createTriggerSpanForNode(ir::AstNode *node, SourceFile sourceFile);
+std::string getSourceTextOfNodeFromSourceFile(util::StringView sourceCode, AstNode *node, bool includeTrivia);
 }  // namespace ark::es2panda::lsp
 #endif
