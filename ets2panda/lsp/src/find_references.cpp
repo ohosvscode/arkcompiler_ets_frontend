@@ -8,9 +8,7 @@ namespace ark::es2panda::lsp {
         auto name = std::string(token->Id()->Name());
         // Determin what consitutes a valid reference from the parent nodes
         auto isValidReference = [name, &token](AstNode *node) {
-            (void) token;
-            printf("Comparing %s and node %s\n", std::string{name}.c_str(), std::string{node->Id()->Name()}.c_str());
-            return node->IsIdentifier();
+            return node->Type() == token->Type();
         };
         // Get the AST from the context
         auto pctx = reinterpret_cast<Context*>(ctx);
@@ -24,7 +22,7 @@ namespace ark::es2panda::lsp {
                 auto name = node->AsMethodDefinition()->Function()->Id()->Name();
                 printf("MethodDefinition name %s\n", std::string{name}.c_str());
             }
-            return node->IsMethodDefinition() && node->AsMethodDefinition()->Function()->Id()->Name() == "dummy";
+            return node->Type() == token->Type();
         });
         
         return {};
