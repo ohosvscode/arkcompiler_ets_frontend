@@ -581,6 +581,7 @@ add("1", 2);
     ASSERT_STREQ(std::get<const char *>(semanticDiagnostics[1]->data_), "semantic");
     impl_->DestroyContext(context);
 }
+
 TEST_F(LSPAPITests, findReferences)
 {
     // Test whether the findReferences function can successfully find references to a token in a file
