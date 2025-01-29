@@ -580,3 +580,48 @@ add("1", 2);
     ASSERT_STREQ(std::get<const char *>(semanticDiagnostics[1]->data_), "semantic");
     impl_->DestroyContext(context);
 }
+
+TEST_F(GetReferenceLocationAtPositionTest, GetReferenceLocationAtPosition1)
+{
+    const char *fileName = "sampleFile.ts";
+    size_t position = 100;
+    std::vector<std::string> autoGenerateFolders = {"folder1", "folder2"};
+    CancellationToken cancellationToken;
+
+    ReferenceLocation *result =
+        GetReferenceLocationAtPosition(fileName, position, autoGenerateFolders, cancellationToken);
+
+    ASSERT_NE(result, nullptr);
+    ASSERT_FALSE(result->empty());
+
+    ReferenceLocation *firstRef = result->front();
+    ASSERT_EQ(firstRef->location->uri, fileName);
+    ASSERT_GT(firstRef->location->range->start, 0);
+    ASSERT_GT(firstRef->location->range->end, firstRef->location->range->start);
+}
+
+TEST_F(GetReferenceLocationAtPositionTest, GetReferenceLocationAtPosition2)
+{
+    const char *fileName = "nonExistentFile.ts";
+    size_t position = 100;
+    std::vector<std::string> autoGenerateFolders = {"folder1"};
+    CancellationToken cancellationToken;
+
+    ReferenceLocation *result =
+        GetReferenceLocationAtPosition(fileName, position, autoGenerateFolders, cancellationToken);
+
+    ASSERT_EQ(result, nullptr);
+}
+
+TEST_F(GetReferenceLocationAtPositionTest, GetReferenceLocationAtPosition1)
+{
+    const char *fileName = "";
+    size_t position = 150;
+    std::vector<std::string> autoGenerateFolders = {"folder1"};
+    CancellationToken cancellationToken;
+
+    ReferenceLocation *result =
+        GetReferenceLocationAtPosition(fileName, position, autoGenerateFolders, cancellationToken);
+
+    ASSERT_EQ(result, nullptr);
+}

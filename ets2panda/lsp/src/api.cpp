@@ -49,6 +49,50 @@ extern "C" FileReferences *GetFileReferences(char const *fileName)
     return result;
 }
 
+extern "C" void removeFromFiles(std::vector<std::string> &files, const std::vector<std::string> &autoGenerateFolders)
+{
+    files.erase(std::remove_if(files.begin(), files.end(),
+                               [&autoGenerateFolders](const std::string &file) {
+                                   return std::any_of(autoGenerateFolders.begin(), autoGenerateFolders.end(),
+                                                      [&file](const std::string &folder) {
+                                                          return file.find(folder) != std::string::npos;
+                                                      });
+                               }),
+                files.end());
+}
+
+extern "C" ReferenceLocation *GetReferenceLocationAtPosition(char const *fileName, size_t pos,
+                                                             std::vector<std::string> autoGenerateFolders,
+                                                             CancellationToken &lspCancellationToken)
+{
+    Initializer &initializer = Initializer::GetInstance();
+    auto options = reinterpret_cast<public_lib::Context *>(context)->config->options;
+    auto files = options->ArkTSConfig()->Files();
+    auto context = initializer.CreateContext(fileName, ES2PANDA_STATE_CHECKED);
+    bool isPackageModule = reinterpret_cast<public_lib::Context *>(context)->parserProgram->IsPackage();
+    auto currCancellationToken =
+        lspCancellationToken != nullp_t ? lspCancellationToken : CancellationToken::GetInstance();
+    removeFromFiles(files, autoGenerateFolders);
+
+    auto allocator = initializer.Allocator();
+    ReferenceLocation *result = allocator->New<ReferenceLocation>();
+    for (auto const &referenceFile : files) {
+        if (referenceFile.c_str() == fileName) {
+            auto referenceContext = initializer.CreateContext(referenceFile.c_str(), ES2PANDA_STATE_CHECKED);
+            auto node = GetTouchingToken(referenceContext, pos, false);
+            auto ref = allocator->New<ReferenceLocation>();
+            ref->location->uri = referenceFile.c_str();
+            ref->location->range->start = node.Start().index;
+            ref->location->range->end = node.End().index;
+            ref->isDefinition = !touchingNode->IsVariableDeclarator();
+            ref->accessKind = touchingNode->isValue();
+            ref->isImport = touchingNode->IsImportSpecifier();
+            initializer.DestroyContext(referenceContext);
+            result->push_back(ref);
+        }
+    }
+}
+
 extern "C" es2panda_AstNode *GetPrecedingToken(es2panda_Context *context, const size_t pos)
 {
     auto ctx = reinterpret_cast<public_lib::Context *>(context);

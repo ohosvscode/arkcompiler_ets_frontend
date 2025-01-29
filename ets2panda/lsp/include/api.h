@@ -41,6 +41,16 @@ typedef struct FileReferenceInfo {
     size_t length;
 } FileReferenceInfo;
 
+typedef struct ReferenceLocation {
+    Location location;
+    bool isDefinition;
+    AccesKind accessKind;
+    bool isImport;
+    ReferenceLocation(const Location location, const bool isDefinition, const AccesKind accessKind, const bool isImport)
+    {
+    }
+} ReferenceLocation;
+
 typedef struct FileReferences {
     ark::ArenaVector<FileReferenceInfo *> *referenceInfos;
     FileReferences(ark::ArenaVector<FileReferenceInfo *> *referenceInfos_)
