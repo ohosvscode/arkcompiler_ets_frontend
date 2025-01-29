@@ -15,6 +15,7 @@
 
 #include "rename.h"
 #include <cstddef>
+#include "macros.h"
 
 namespace ark::es2panda::lsp {
 RenameInfoType getRenameInfo(es2panda_Context *context, size_t pos)
@@ -27,20 +28,14 @@ RenameInfoType getRenameInfo(es2panda_Context *context, size_t pos)
 
     if (nodeIsEligibleForRename(node)) {
         auto renameInfo = getRenameInfoForNode(node, checker, context, program);
-        // Use std::visit to handle both possible types in one condition
-        return std::visit(
-            [](auto &&info) -> RenameInfoType {
-                return info;  // Return whichever type is held by the variant (either RenameInfoSuccess or
-                              // RenameInfoFailure)
-            },
-            renameInfo);
+        return std::visit([](auto &&info) -> RenameInfoType { return info; }, renameInfo);
     }
-    return getRenameInfoError("You cannot rename this element");  // This will return RenameInfoFailure
+    return getRenameInfoError("You cannot rename this element");
 }
 
 RenameInfoFailure getRenameInfoError(const std::string &diagnosticMessage)
 {
-    return RenameInfoFailure(false, diagnosticMessage);  // Return by value
+    return RenameInfoFailure(false, diagnosticMessage);
 }
 
 RenameInfoSuccess getRenameInfoSuccess(const std::string &displayName, const std::string &fullDisplayName,
@@ -49,8 +44,7 @@ RenameInfoSuccess getRenameInfoSuccess(const std::string &displayName, const std
 {
     TextSpan triggerSpan = createTriggerSpanForNode(node, sourceFile);
 
-    return RenameInfoSuccess(true, "", type, displayName, fullDisplayName, kindModifiers,
-                             triggerSpan);  // Return by value
+    return RenameInfoSuccess(true, "", type, displayName, fullDisplayName, kindModifiers, triggerSpan);
 }
 
 TextSpan createTriggerSpanForNode(ir::AstNode *node, SourceFile *sourceFile)
@@ -98,7 +92,7 @@ TypeOrNode getContextualTypeFromParentOrAncestorTypeNode(AstNode *node, ETSCheck
     auto ancestorTypeNode = node;
     while (ancestorTypeNode) {
         if (isValidAncestorType(ancestorTypeNode->Type())) {
-            return ancestorTypeNode;  // Return the valid ancestor node
+            return ancestorTypeNode;
         }
         ancestorTypeNode = ancestorTypeNode->Parent();
     }
@@ -125,6 +119,74 @@ std::string getSourceTextOfNodeFromSourceFile(util::StringView sourceCode, AstNo
 
     auto text = std::string(sourceCode.Substr(pos, end));
     return text;
+}
+
+AstNode *tryGetImportFromModuleSpecifier(AstNode *node)
+{
+    if (!node)
+        return nullptr;
+
+    AstNode *parent = node->Parent();
+    if (!parent)
+        return nullptr;
+
+    switch (parent->Type()) {
+        case AstNodeType::IMPORT_DECLARATION:
+        case AstNodeType::EXPORT_DEFAULT_DECLARATION:
+            return parent;
+
+        case AstNodeType::TS_EXTERNAL_MODULE_REFERENCE:
+            return parent->Parent();
+
+        case AstNodeType::CALL_EXPRESSION:
+            if (parent->IsCallExpression() || IsRequireCall(parent, false)) {
+                return parent;
+            } else {
+                return nullptr;
+            }
+
+        case AstNodeType::TS_LITERAL_TYPE:
+            ASSERT(node->IsStringLiteral())
+            if (parent->Parent()->IsTSImportType()) {
+                return parent->Parent();
+            }
+            return nullptr;
+
+        default:
+            return nullptr;
+    }
+}
+
+bool IsRequireCall(AstNode *node, bool requireStringLiteralLikeArgument)
+{
+    if (!node->IsCallExpression()) {
+        return false;
+    }
+
+    auto *callExpr = node->AsCallExpression();
+    AstNode *callee = callExpr->Callee();
+
+    if (!callee || callee->Type() != AstNodeType::IDENTIFIER) {
+        return false;
+    }
+
+    auto *id = callee->AsIdentifier();
+    if (id->Name() != "require") {
+        return false;
+    }
+
+    const auto &args = callExpr->Arguments();
+    if (args.size() != 1) {
+        return false;
+    }
+
+    if (requireStringLiteralLikeArgument) {
+        AstNode *arg = args[0];
+        if (!arg->IsETSStringLiteralType()) {
+            return false;
+        }
+    }
+    return true;
 }
 
 bool nodeIsMissing(AstNode *node)
