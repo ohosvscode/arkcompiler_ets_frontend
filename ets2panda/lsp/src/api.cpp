@@ -14,11 +14,16 @@
  */
 
 #include "api.h"
+#include <iostream>
+#include <list>
+#include <optional>
+#include <ostream>
 #include "internal_api.h"
 #include "public/es2panda_lib.h"
 #include "public/public.h"
 #include "util/options.h"
 #include "utils/arena_containers.h"
+#include "cancellation_token.h"
 
 namespace ark::es2panda::lsp {
 
@@ -61,36 +66,36 @@ extern "C" void removeFromFiles(std::vector<std::string> &files, const std::vect
                 files.end());
 }
 
-extern "C" ReferenceLocation *GetReferenceLocationAtPosition(char const *fileName, size_t pos,
-                                                             std::vector<std::string> autoGenerateFolders,
-                                                             CancellationToken &lspCancellationToken)
+extern "C" std::list<ReferenceLocation> GetReferenceLocationAtPosition(char const *fileName, size_t pos,
+                                                                       std::vector<std::string> autoGenerateFolders,
+                                                                       CancellationToken &lspCancellationToken)
 {
     Initializer &initializer = Initializer::GetInstance();
+    auto context = initializer.CreateContext(fileName, ES2PANDA_STATE_CHECKED);
+
     auto options = reinterpret_cast<public_lib::Context *>(context)->config->options;
     auto files = options->ArkTSConfig()->Files();
-    auto context = initializer.CreateContext(fileName, ES2PANDA_STATE_CHECKED);
-    bool isPackageModule = reinterpret_cast<public_lib::Context *>(context)->parserProgram->IsPackage();
-    auto currCancellationToken =
-        lspCancellationToken != nullp_t ? lspCancellationToken : CancellationToken::GetInstance();
+    auto currCancellationToken = lspCancellationToken;
     removeFromFiles(files, autoGenerateFolders);
+    std::cout << currCancellationToken.IsCancellationRequested() << std::endl;
 
-    auto allocator = initializer.Allocator();
-    ReferenceLocation *result = allocator->New<ReferenceLocation>();
+    std::list<ReferenceLocation> result;
     for (auto const &referenceFile : files) {
         if (referenceFile.c_str() == fileName) {
             auto referenceContext = initializer.CreateContext(referenceFile.c_str(), ES2PANDA_STATE_CHECKED);
             auto node = GetTouchingToken(referenceContext, pos, false);
-            auto ref = allocator->New<ReferenceLocation>();
-            ref->location->uri = referenceFile.c_str();
-            ref->location->range->start = node.Start().index;
-            ref->location->range->end = node.End().index;
-            ref->isDefinition = !touchingNode->IsVariableDeclarator();
-            ref->accessKind = touchingNode->isValue();
-            ref->isImport = touchingNode->IsImportSpecifier();
+            ReferenceLocation ref;
+            ref.location_.uri_ = referenceFile.c_str();
+            ref.location_.range_.start = node->Start().index;
+            ref.location_.range_.end = node->End().index;
+            ref.isDefinition_ = !node->IsVariableDeclarator();
+            ref.accessKind_ = node->IsReadonly() ? 0 : 1;
+            ref.isImport_ = node->IsImportSpecifier();
             initializer.DestroyContext(referenceContext);
-            result->push_back(ref);
+            result.push_back(ref);
         }
     }
+    return result;
 }
 
 extern "C" es2panda_AstNode *GetPrecedingToken(es2panda_Context *context, const size_t pos)

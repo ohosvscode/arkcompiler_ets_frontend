@@ -41,16 +41,6 @@ typedef struct FileReferenceInfo {
     size_t length;
 } FileReferenceInfo;
 
-typedef struct ReferenceLocation {
-    Location location;
-    bool isDefinition;
-    AccesKind accessKind;
-    bool isImport;
-    ReferenceLocation(const Location location, const bool isDefinition, const AccesKind accessKind, const bool isImport)
-    {
-    }
-} ReferenceLocation;
-
 typedef struct FileReferences {
     ark::ArenaVector<FileReferenceInfo *> *referenceInfos;
     FileReferences(ark::ArenaVector<FileReferenceInfo *> *referenceInfos_)
@@ -84,6 +74,18 @@ typedef struct Location {
     Range range_;      // The range of the diagnostic in the document
     Location(const char *uri = "", const Range &range = Range()) : uri_(uri), range_(range) {}
 } Location;
+
+typedef struct ReferenceLocation {
+    Location location_;
+    bool isDefinition_;
+    int accessKind_;
+    bool isImport_;
+    ReferenceLocation(const Location &location = Location(), const bool &isDefinition = true, const int &accessKind = 0,
+                      const bool &isImport = true)
+        : location_(location), isDefinition_(isDefinition), accessKind_(accessKind), isImport_(isImport)
+    {
+    }
+} ReferenceLocation;
 
 enum class DiagnosticSeverity { Error = 1, Warning = 2, Information = 3, Hint = 4 };
 
