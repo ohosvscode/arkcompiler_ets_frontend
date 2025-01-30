@@ -15,10 +15,11 @@ namespace ark::es2panda::lsp {
     using ark::es2panda::SourceFile;
     using ark::es2panda::public_lib::Context;
     using ark::es2panda::lsp::CancellationToken;
+    using ark::es2panda::ir::CallExpression;
 
     // Search the token within a context
-    vector<AstNode*> findReferences(es2panda_Context *ctx, AstNode* token);
-    // vector<AstNode*> findReferences(es2panda_Context *context, CancellationToken *cancellationToken, const vector<SourceFile> sourceFiles, const SourceFile &sourceFile, size_t position);
+    vector<AstNode*> findFunctionReferences(SourceFile &file, AstNode* token);
+    vector<vector<AstNode*>> findFunctionReferences(const vector<SourceFile> &files, SourceFile file, size_t position);
 }
 /*
 function findReferencedSymbols(program: Program, cancellationToken: CancellationToken, sourceFiles: readonly SourceFile[], sourceFile: SourceFile, position: number): ReferencedSymbol[] | undefined {

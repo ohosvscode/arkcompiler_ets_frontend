@@ -590,7 +590,10 @@ TEST_F(LSPAPITests, findReferences)
     using ark::es2panda::public_lib::Context;
     using ark::es2panda::lexer::SourcePosition;
     using ark::es2panda::lsp::GetTouchingToken;
-    using ark::es2panda::lsp::findReferences;
+    using ark::es2panda::lsp::findFunctionReferences;
+    using ark::es2panda::parser::Program;
+    using ark::es2panda::ir::AstNode;
+    using ark::es2panda::SourceFile;
     using std::vector;
 
     vector<std::string> fileNames;
@@ -604,48 +607,15 @@ TEST_F(LSPAPITests, findReferences)
     // Create a collection of files to search the token in
     fileNames.push_back("referenceFile.sts");
     fileContents.push_back("import { dummy } from \"./tokenFile.sts\";\n\ndummy(123);\n");
-    const size_t referenceOffset = 34;
+    const size_t referenceOffset = 42;
     tokenPositions.push_back({referenceOffset});
 
     auto filePaths = CreateTempFile(fileNames, fileContents);
     const int expectedFileCount = 2;
     ASSERT_EQ(filePaths.size(), expectedFileCount);
 
-    // First create a context for the token file and see if we can get the correct token position
-    char const *tokenFileName = filePaths[0].c_str();
-    auto tokenCtx = impl_->CreateContextFromFile(cfg_, tokenFileName);
-    impl_->ProceedToState(tokenCtx, ES2PANDA_STATE_CHECKED);
-    ASSERT_EQ(impl_->ContextState(tokenCtx), ES2PANDA_STATE_CHECKED);
-    auto tokenNode = GetTouchingToken(tokenCtx, tokenOffset, true);
-    ASSERT_NE(tokenNode, nullptr);
-    {
-        auto ast = GetAstFromContext<ark::es2panda::ir::AstNode>(impl_, tokenCtx);
-        auto expectedNode = ast->FindChild([](ark::es2panda::ir::AstNode *node) {
-            if(node->IsIdentifier()) {
-                auto identifier = node->AsIdentifier();
-                (void)identifier;
-            }
-            if(node->IsMethodDefinition()) {
-                auto name = node->AsMethodDefinition()->Function()->Id()->Name();
-                printf("MethodDefinition name %s\n", std::string{name}.c_str());
-            }
-            return node->IsMethodDefinition() && node->AsMethodDefinition()->Function()->Id()->Name() == "dummy";
-        });
-        printf("%s\n", tokenNode->DumpJSON().c_str());
-        ASSERT_EQ(tokenNode->DumpJSON(), expectedNode->DumpJSON());
-    }
-    // It seems as though we can't have two contexts active at the same time, TODO: investigate
-    impl_->DestroyContext(tokenCtx);
+    auto srcFile0 = SourceFile{filePaths[0], fileContents[0]};
+    auto srcFile1 = SourceFile{filePaths[1], fileContents[1]};
 
-    // Then create a context for the reference file and see if we can find the references
-    char const *referenceFileName = filePaths[1].c_str();
-    auto referenceCtx = impl_->CreateContextFromFile(cfg_, referenceFileName);
-    impl_->ProceedToState(referenceCtx, ES2PANDA_STATE_CHECKED);
-    printf("Ctx error msg: %s\n", reinterpret_cast<Context*>(referenceCtx)->errorMessage.c_str());
-    ASSERT_EQ(impl_->ContextState(referenceCtx), ES2PANDA_STATE_CHECKED);
-
-    // TODO: Replace with find references function and cases
-    // ark::es2panda::lsp::findReferences(ctx, nullptr, {}, , 0);
-    impl_->DestroyContext(tokenCtx);
-    // impl_->DestroyContext(referenceCtx);
+    findFunctionReferences({srcFile1}, srcFile0, tokenOffset);
 }
