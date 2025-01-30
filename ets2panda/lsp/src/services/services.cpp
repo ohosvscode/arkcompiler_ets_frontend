@@ -13,8 +13,7 @@
  * limitations under the License.
  */
 
-#include "services.h"
-#include "utils/arena_containers.h"
+#include "services/services.h"
 #include "internal_api.h"
 #include "public/public.h"
 
@@ -22,23 +21,26 @@ namespace ark::es2panda::lsp {
 ArenaVector<ImplementationLocation> getImplementationLocationAtPosition(std::string filename, int position,
                                                                         CancellationToken cancellationToken)
 {
-    const char *filename_c = filename.c_str();
     Initializer &initializer = Initializer::GetInstance();
 
-    auto context = initializer.CreateContext(filename_c, ES2PANDA_STATE_CHECKED);
+    auto context = initializer.CreateContext(filename.c_str(), ES2PANDA_STATE_CHECKED);
+    auto ctx = reinterpret_cast<public_lib::Context *>(context);
+
     auto options = reinterpret_cast<public_lib::Context *>(context)->config->options;
     auto sourceFiles = options->ArkTSConfig()->Files();
     initializer.DestroyContext(context);
+
+
+    (void)position;
+    (void)cancellationToken;
+    auto result = ArenaVector<ImplementationLocation>(ctx->allocator->Adapter());
 
     if (options->GetExtension() != ScriptExtension::STS) {
         // return implementationLocations?.filter(location.node);
         // TODO: ImplementationLocations // BLOCKED by RU team task: #21370
     }
 
-    (void)position;
-    (void)cancellationToken;
 
-    ArenaVector<ImplementationLocation> result;
     return result;
 }
 

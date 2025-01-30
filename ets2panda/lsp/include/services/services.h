@@ -19,11 +19,12 @@
 
 #include "ir/astNode.h"
 #include "cancellation_token.h"
+#include "utils/arena_containers.h"
 
 namespace ark::es2panda::lsp {
 
 struct ImplementationLocation {
-    ark::es2panda::ir::AstNode *node;
+    ir::AstNode *node;
 };
 
 ArenaVector<ImplementationLocation> getImplementationLocationAtPosition(std::string filename, int position,

@@ -17,6 +17,7 @@ set(ES2PANDA_LSP_SRC
   ./src/internal_api.cpp
   ./src/cancellation_token.cpp
   ./src/services/services.cpp
+  ./src/services/utilities.cpp
 )
 
 panda_add_library(${LSP_LIB} SHARED ${ES2PANDA_LSP_SRC})
