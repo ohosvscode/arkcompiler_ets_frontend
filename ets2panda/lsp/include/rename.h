@@ -28,7 +28,6 @@
 #include <optional>
 #include <string>
 #include <variant>
-#include <vector>
 #include "lsp/include/api.h"
 #include "generated/diagnostic.h"
 #include "lsp/include/internal_api.h"
@@ -42,7 +41,6 @@ using ark::es2panda::ir::AstNode;
 using ark::es2panda::ir::AstNodeType;
 using ark::es2panda::parser::Program;
 using ark::es2panda::public_lib::Context;
-using TypeOrNode = std::variant<AstNode *, checker::VerifiedType>;
 
 struct RenameInfo {
     virtual ~RenameInfo() = default;
@@ -93,45 +91,15 @@ struct RenameInfoFailure : public RenameInfo {
     }
 };
 
-struct UserPreferences {
-    std::optional<bool> disableSuggestions;
-    std::optional<std::string> quotePreference;  // "auto" | "double" | "single"
-    std::optional<bool> includeCompletionsForModuleExports;
-    std::optional<bool> includeCompletionsForImportStatements;
-    std::optional<bool> includeCompletionsWithSnippetText;
-    std::optional<bool> includeAutomaticOptionalChainCompletions;
-    std::optional<bool> includeCompletionsWithInsertText;
-    std::optional<bool> includeCompletionsWithClassMemberSnippets;
-    std::optional<bool> includeCompletionsWithObjectLiteralMethodSnippets;
-    std::optional<bool> useLabelDetailsInCompletionEntries;
-    std::optional<bool> allowIncompleteCompletions;
-    std::optional<std::string>
-        importModuleSpecifierPreference;  // "shortest" | "project-relative" | "relative" | "non-relative"
-    std::optional<bool> allowTextChangesInNewFiles;
-    std::optional<bool> providePrefixAndSuffixTextForRename;
-    std::optional<bool> provideRefactorNotApplicableReason;
-    std::optional<std::string> includeInlayParameterNameHints;  // "none" | "literals" | "all"
-    std::optional<bool> includeInlayParameterNameHintsWhenArgumentMatchesName;
-    std::optional<bool> includeInlayFunctionParameterTypeHints;
-    std::optional<bool> includeInlayVariableTypeHints;
-    std::optional<bool> includeInlayVariableTypeHintsWhenTypeMatchesName;
-    std::optional<bool> includeInlayPropertyDeclarationTypeHints;
-    std::optional<bool> includeInlayFunctionLikeReturnTypeHints;
-    std::optional<bool> includeInlayEnumMemberValueHints;
-    std::optional<bool> allowRenameOfImportPath;
-    std::optional<std::vector<std::string>> autoImportFileExcludePatterns;
-};
-
 using RenameInfoType = std::variant<RenameInfoSuccess, RenameInfoFailure>;
 
-RenameInfoType GetRenameInfo(es2panda_Context *context, size_t pos);
-RenameInfoType GetRenameInfoForNode(AstNode *node, ETSChecker *checker, es2panda_Context *context, Program *program);
-TypeOrNode GetContextualTypeFromParentOrAncestorTypeNode(AstNode *node, ETSChecker *checker);
-std::string GetTextOfNode(AstNode *node, Program *program, bool includeTrivia);
+std::optional<RenameInfoType> GetRenameInfo(es2panda_Context *context, size_t pos);
+std::optional<RenameInfoType> GetRenameInfoForNode(AstNode *node, ETSChecker *checker, Program *program);
+std::optional<checker::VerifiedType> GetContextualTypeFromParentOrAncestorTypeNode(AstNode *node, ETSChecker *checker);
+std::string GetTextOfNode(AstNode *node, Program *program);
 
 RenameInfoSuccess GetRenameInfoSuccess(const std::string &displayName, const std::string &fullDisplayName,
-                                       ir::AstNodeType *type, const std::string &kindModifiers, ir::AstNode *node,
-                                       SourceFile sourceFile);
+                                       const std::string &kind, const std::string &kindModifiers, ir::AstNode *node);
 RenameInfoFailure GetRenameInfoError(const std::string &diagnosticMessage);
 
 ir::AstNode *TryGetImportFromModuleSpecifier(AstNode *node);
@@ -140,20 +108,24 @@ bool IsValidAncestorType(AstNodeType type);
 bool NodeIsMissing(AstNode *node);
 bool IsRequireCall(AstNode *node, bool requireStringLiteralLikeArgument);
 
-TextSpan createTriggerSpanForNode(ir::AstNode *node, SourceFile sourceFile);
-std::string GetSourceTextOfNodeFromSourceFile(util::StringView sourceCode, AstNode *node, bool includeTrivia);
+TextSpan createTriggerSpanForNode(ir::AstNode *node);
+std::string GetSourceTextOfNodeFromSourceFile(util::StringView sourceCode, AstNode *node);
 
 // std::optional<std::string> WouldRenameInOtherNodeModules(util::Path &originalFile, AstNode &node, ETSChecker
 // &checker,
 //                                                          UserPreferences &preferences);
 
-std::string StripQuotes(std::string &name);
+std::string StripQuotes(std::string name);
 bool IsQuoteOrBacktick(int charCode);
-std::optional<RenameInfoType> GetRenameInfoForModule(AstNode *node, parser::Program *program);
+std::optional<RenameInfoType> GetRenameInfoForModule(AstNode *node, Program *program);
 
 // TODO - Will come from Berk's PR
 bool NodeIsEligibleForRename(AstNode *ast);
 ir::AstNode *getTouchingPropertyName(es2panda_Context *context, size_t pos, ir::AstNode *ast);
 ir::AstNode *getAdjustedRenameLocation(ir::AstNode *ast);
+
+std::string GetNodeKinForRenameInfo(AstNode *node);
+bool IsImportOrExportSpecifierName(AstNode *node);
+bool IsStringOrNumericLiteralLike(AstNode *node);
 }  // namespace ark::es2panda::lsp
 #endif

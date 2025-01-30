@@ -18,11 +18,13 @@
 #include "macros.h"
 #include <optional>
 #include <regex>
+#include <string>
 #include "lexer/token/letters.h"
 #include "util/helpers.h"
 
 namespace ark::es2panda::lsp {
-RenameInfoType GetRenameInfo(es2panda_Context *context, size_t pos)
+// todo remove optional
+std::optional<RenameInfoType> GetRenameInfo(es2panda_Context *context, size_t pos)
 {
     auto ctx = reinterpret_cast<Context *>(context);
     auto checker = reinterpret_cast<Context *>(context)->checker->AsETSChecker();
@@ -31,8 +33,11 @@ RenameInfoType GetRenameInfo(es2panda_Context *context, size_t pos)
     auto node = getAdjustedRenameLocation(getTouchingPropertyName(context, pos, ast));
 
     if (NodeIsEligibleForRename(node)) {
-        auto renameInfo = GetRenameInfoForNode(node, checker, context, program);
-        return std::visit([](auto &&info) -> RenameInfoType { return info; }, renameInfo);
+        auto renameInfo = GetRenameInfoForNode(node, checker, program);
+        if (!renameInfo.has_value()) {
+            return std::nullopt;
+        }
+        return std::visit([](auto &&info) -> RenameInfoType { return info; }, renameInfo.value());
     }
     return GetRenameInfoError("You cannot rename this element");
 }
@@ -43,56 +48,94 @@ RenameInfoFailure GetRenameInfoError(const std::string &diagnosticMessage)
 }
 
 RenameInfoSuccess GetRenameInfoSuccess(const std::string &displayName, const std::string &fullDisplayName,
-                                       const std::string &kind, const std::string &kindModifiers, ir::AstNode *node,
-                                       SourceFile sourceFile)
+                                       const std::string &kind, const std::string &kindModifiers, ir::AstNode *node)
 {
-    TextSpan triggerSpan = createTriggerSpanForNode(node, sourceFile);
-
-    return RenameInfoSuccess(true, "", kind, displayName, fullDisplayName, kindModifiers,
-                             triggerSpan);  // Return by value
+    TextSpan triggerSpan = createTriggerSpanForNode(node);
     return RenameInfoSuccess(true, "", kind, displayName, fullDisplayName, kindModifiers, triggerSpan);
 }
 
-TextSpan createTriggerSpanForNode(ir::AstNode *node, SourceFile *sourceFile)
+TextSpan createTriggerSpanForNode(ir::AstNode *node)
 {
-    if (node && sourceFile) {  // TODO
-        return TextSpan(1, 2);
+    // TODO let start = node.getStart(sourceFile); ||  let width = node.getWidth(sourceFile) ?
+    TextSpan span(node->Range().start.index, node->Range().end.index - node->Range().start.index);
+
+    if (node->IsStringLiteral()) {
+        span.start = span.start + 1;
+        span.length = span.length - 2;
     }
-    return TextSpan(1, 2);
+
+    return span;
 }
 
 // TODO
-RenameInfoType GetRenameInfoForNode(AstNode *node, ETSChecker *checker, es2panda_Context *context, Program *program)
+std::optional<RenameInfoType> GetRenameInfoForNode(AstNode *node, ETSChecker *checker, Program *program)
 {
-    if (node && checker && context && program) {
-        return GetRenameInfoError("Failed to process the node");
+    if (node->IsStringLiteral()) {
+        auto type = GetContextualTypeFromParentOrAncestorTypeNode(node, checker);
+        if (type) {
+            return GetRenameInfoSuccess(node->AsStringLiteral()->ToString(), node->AsStringLiteral()->ToString(),
+                                        "string", "", node);
+        }
+    } else if (node->IsLabelledStatement() || (node->IsIdentifier() && (node->Parent()->IsContinueStatement() ||
+                                                                        node->Parent()->IsBreakStatement()))) {
+        auto name = GetTextOfNode(node, program);
+        return GetRenameInfoSuccess(name, name, "label", "", node);
     }
-    return GetRenameInfoError("Unknown error in renaming");
+
+    if (node->IsIdentifier()) {
+        return std::nullopt;
+    }
+
+    if (node->IsStringLiteral() && TryGetImportFromModuleSpecifier(node)) {
+        // TODO preferences.allowRenameOfImportPath check once UserPreferences is implemented
+        return GetRenameInfoForModule(node, program);
+    }
+
+    auto kind = GetNodeKinForRenameInfo(node);
+
+    std::optional<std::string> specifierName;
+    if ((IsImportOrExportSpecifierName(node) || IsStringOrNumericLiteralLike(node)) &&
+        node->Parent()->Type() == ir::AstNodeType::PROPERTY) {
+        specifierName = StripQuotes(static_cast<std::string>(node->AsIdentifier()->Name()));
+    } else {
+        specifierName = std::nullopt;
+    }
+
+    std::string displayName = specifierName.has_value() ? specifierName.value() : "";
+    std::string fullDisplayName = specifierName.has_value() ? specifierName.value() : "";
+    return GetRenameInfoSuccess(displayName, fullDisplayName, kind, "", node);
 }
 
-TypeOrNode GetContextualTypeFromParentOrAncestorTypeNode(AstNode *node, ETSChecker *checker)
+std::optional<checker::VerifiedType> GetContextualTypeFromParentOrAncestorTypeNode(AstNode *node, ETSChecker *checker)
 {
     auto contextualType = node->Check(checker);
-    if (contextualType)
+    if (contextualType) {
         return contextualType;
+    }
 
     auto ancestorTypeNode = node;
+
     while (ancestorTypeNode) {
         if (IsValidAncestorType(ancestorTypeNode->Type())) {
-            return ancestorTypeNode;
+            break;
         }
         ancestorTypeNode = ancestorTypeNode->Parent();
     }
-    return nullptr;
+
+    if (!ancestorTypeNode) {
+        return std::nullopt;
+    }
+
+    return ancestorTypeNode->Check(checker);
 }
 
-std::string GetTextOfNode(AstNode *node, Program *program, bool includeTrivia = false)
+std::string GetTextOfNode(AstNode *node, Program *program)
 {
     auto sourceCode = program->SourceCode();
-    return GetSourceTextOfNodeFromSourceFile(sourceCode, node, includeTrivia);
+    return GetSourceTextOfNodeFromSourceFile(sourceCode, node);
 }
 
-std::string GetSourceTextOfNodeFromSourceFile(util::StringView sourceCode, AstNode *node, bool includeTrivia)
+std::string GetSourceTextOfNodeFromSourceFile(util::StringView sourceCode, AstNode *node)
 {
     size_t pos = node->Range().start.index;
     size_t end = node->Range().end.index;
@@ -100,9 +143,6 @@ std::string GetSourceTextOfNodeFromSourceFile(util::StringView sourceCode, AstNo
     if (NodeIsMissing(node)) {
         return "";
     }
-
-    // The includeTrivia parameter is currently not needed, but kept for consistency in case of operation
-    (void)includeTrivia;
 
     auto text = std::string(sourceCode.Substr(pos, end));
     return text;
@@ -211,7 +251,7 @@ bool IsValidAncestorType(AstNodeType type)
 //     return std::nullopt;
 // }
 
-std::string StripQuotes(std::string &name)
+std::string StripQuotes(std::string name)
 {
     auto length = name.length();
 
@@ -234,7 +274,7 @@ bool pathIsRelative(const std::string &path)
     return std::regex_match(path, pattern);
 }
 
-std::optional<RenameInfoType> GetRenameInfoForModule(AstNode *node, parser::Program *program)
+std::optional<RenameInfoType> GetRenameInfoForModule(AstNode *node, Program *program)
 {
     // TODO check for isExternalModuleNameRelative -- TS side compiler
     if (true /*!isExternalModuleNameRelative(node.text) */) {
@@ -261,10 +301,40 @@ std::optional<RenameInfoType> GetRenameInfoForModule(AstNode *node, parser::Prog
     auto kind = withoutIndex.has_value() ? "directory" : "module";
     auto indexAfterLastSlash = node->AsStringLiteral()->ToString().find_last_of("/") + 1;
 
-    auto triggerSpan = TextSpan(program->PackageStart().index + 1 + indexAfterLastSlash,
+    auto triggerSpan = TextSpan(node->Range().start.index + 1 + indexAfterLastSlash,
                                 node->AsStringLiteral()->ToString().length() - indexAfterLastSlash);
 
     return RenameInfoSuccess(true, name, kind, name, name, "", triggerSpan);
+}
+
+std::string GetNodeKinForRenameInfo(AstNode *node)
+{
+    switch (node->Type()) {
+        case AstNodeType::TS_ENUM_DECLARATION:
+            return "enum";
+        case AstNodeType::TS_TYPE_ALIAS_DECLARATION:
+            return "type";
+        case AstNodeType::TS_INTERFACE_DECLARATION:
+            return "interface";
+        case AstNodeType::TS_TYPE_PARAMETER:
+            return "type parameter";
+        case AstNodeType::TS_ENUM_MEMBER:
+            return "enum member";
+        case AstNodeType::TS_MODULE_DECLARATION:
+            return "module";
+        default:
+            return "";
+    }
+}
+
+bool IsImportOrExportSpecifierName(AstNode *node)
+{
+    return (node->IsImportSpecifier() || node->IsExportSpecifier()) && node->IsIdentifier();
+}
+
+bool IsStringOrNumericLiteralLike(AstNode *node)
+{
+    return node->IsStringLiteral() || node->IsNumberLiteral();
 }
 
 // TODO - Will come from Berk's PR
