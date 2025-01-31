@@ -34,5 +34,6 @@ constexpr int NULLPTR_CONTEXT_ERROR_CODE = 6;
 es2panda_Impl *GetImpl();
 
 void CheckForErrors(const std::string &stateName, es2panda_Context *context);
+bool IsAssertCall(es2panda_AstNode *ast);
 
 #endif

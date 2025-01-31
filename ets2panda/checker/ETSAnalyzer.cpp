@@ -2186,24 +2186,6 @@ checker::Type *ETSAnalyzer::Check(ir::ImportNamespaceSpecifier *st) const
 }
 
 // compile methods for STATEMENTS in alphabetical order
-checker::Type *ETSAnalyzer::Check(ir::AssertStatement *st) const
-{
-    ETSChecker *checker = GetETSChecker();
-    Type *testType = st->Test()->Check(checker);
-    if (!(testType->HasTypeFlag(TypeFlag::ETS_BOOLEAN | TypeFlag::BOOLEAN_LIKE) || testType->ToString() == "Boolean")) {
-        checker->LogTypeError("Bad operand type, the type of the operand must be boolean type.", st->Test()->Start());
-    }
-
-    if (st->Second() != nullptr) {
-        auto msgType = st->second_->Check(checker);
-        if (!msgType->IsETSStringType()) {
-            checker->LogTypeError("Assert message must be string", st->Second()->Start());
-            return checker->GlobalTypeError();
-        }
-    }
-
-    return ReturnTypeForStatement(st);
-}
 
 checker::Type *ETSAnalyzer::Check(ir::BlockStatement *st) const
 {

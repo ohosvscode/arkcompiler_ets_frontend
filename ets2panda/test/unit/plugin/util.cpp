@@ -59,3 +59,10 @@ void CheckForErrors(const std::string &stateName, es2panda_Context *context)
         std::cout << "PROCEED TO " << stateName << " SUCCESS" << std::endl;
     }
 }
+
+bool IsAssertCall(es2panda_AstNode *ast)
+{
+    (void)ast;
+    // TODO a later PR should fix these tests
+    UNREACHABLE();
+}
