@@ -13,31 +13,28 @@
  * limitations under the License.
  */
 
-#include "rename.h"
-#include <cstddef>
-#include "macros.h"
-#include <optional>
 #include <regex>
-#include <string>
+
+#include "rename.h"
+#include "macros.h"
 #include "lexer/token/letters.h"
-#include "util/helpers.h"
+#include "internal_api.h"
 
 namespace ark::es2panda::lsp {
-// todo remove optional
-std::optional<RenameInfoType> GetRenameInfo(es2panda_Context *context, size_t pos)
+
+RenameInfoType GetRenameInfo(es2panda_Context *context, size_t pos)
 {
     auto ctx = reinterpret_cast<Context *>(context);
-    auto checker = reinterpret_cast<Context *>(context)->checker->AsETSChecker();
-    auto program = reinterpret_cast<Context *>(context)->parserProgram;
+    auto checker = reinterpret_cast<Context *>(ctx)->checker->AsETSChecker();
+    auto program = reinterpret_cast<Context *>(ctx)->parserProgram;
     auto ast = reinterpret_cast<AstNode *>(ctx->parserProgram->Ast());
     auto node = getAdjustedRenameLocation(getTouchingPropertyName(context, pos, ast));
 
     if (NodeIsEligibleForRename(node)) {
         auto renameInfo = GetRenameInfoForNode(node, checker, program);
-        if (!renameInfo.has_value()) {
-            return std::nullopt;
+        if (renameInfo.has_value()) {
+            renameInfo.value();
         }
-        return std::visit([](auto &&info) -> RenameInfoType { return info; }, renameInfo.value());
     }
     return GetRenameInfoError("You cannot rename this element");
 }
@@ -67,7 +64,6 @@ TextSpan createTriggerSpanForNode(ir::AstNode *node)
     return span;
 }
 
-// TODO
 std::optional<RenameInfoType> GetRenameInfoForNode(AstNode *node, ETSChecker *checker, Program *program)
 {
     if (node->IsStringLiteral()) {
@@ -233,7 +229,6 @@ bool IsValidAncestorType(AstNodeType type)
 {
     const int countAncestorType = 10;
     const std::array<ir::AstNodeType, countAncestorType> validTypes = {
-        // TODO number ten might be dynamic
         AstNodeType::TS_ANY_KEYWORD,    AstNodeType::TS_UNKNOWN_KEYWORD, AstNodeType::TS_NUMBER_KEYWORD,
         AstNodeType::TS_BIGINT_KEYWORD, AstNodeType::TS_OBJECT_KEYWORD,  AstNodeType::TS_BOOLEAN_KEYWORD,
         AstNodeType::TS_STRING_KEYWORD, AstNodeType::TS_VOID_KEYWORD,    AstNodeType::TS_UNDEFINED_KEYWORD,
@@ -241,15 +236,6 @@ bool IsValidAncestorType(AstNodeType type)
 
     return std::find(validTypes.begin(), validTypes.end(), type) != validTypes.end();
 }
-
-// std::optional<std::string> WouldRenameInOtherNodeModules(util::Path &originalFile, AstNode *node, ETSChecker
-// &checker,
-//                                                          UserPreferences &preferences)
-// {
-//     if (preferences.providePrefixAndSuffixTextForRename && (node->Modifiers() & ir::ModifierFlags::GETTER)) {
-//     }
-//     return std::nullopt;
-// }
 
 std::string StripQuotes(std::string name)
 {
@@ -274,13 +260,8 @@ bool pathIsRelative(const std::string &path)
     return std::regex_match(path, pattern);
 }
 
-std::optional<RenameInfoType> GetRenameInfoForModule(AstNode *node, Program *program)
+std::optional<RenameInfoSuccess> GetRenameInfoForModule(AstNode *node, Program *program)
 {
-    // TODO check for isExternalModuleNameRelative -- TS side compiler
-    if (true /*!isExternalModuleNameRelative(node.text) */) {
-        return RenameInfoFailure(false, "You cannot rename a module via a global import.");
-    }
-
     auto moduleSourceFile = program->SourceFile();
     if (moduleSourceFile.GetPath().Empty()) {
         return std::nullopt;
@@ -340,7 +321,7 @@ bool IsStringOrNumericLiteralLike(AstNode *node)
 // TODO - Will come from Berk's PR
 AstNode *GetTouchingPropertyName(es2panda_Context *context, size_t pos, AstNode *ast)
 {
-    bool flagFindFirstMatch = ast->IsProperty() || ast->IsIdentifier(); /*|| ast->isKeyword()*/  // TODO
+    bool flagFindFirstMatch = ast->IsProperty() || ast->IsIdentifier();
     return GetTouchingToken(context, pos, flagFindFirstMatch);
 }
 

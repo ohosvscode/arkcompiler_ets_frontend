@@ -16,21 +16,19 @@
 #ifndef ES2PANDA_LSP_INCLUDE_RENAME_H
 #define ES2PANDA_LSP_INCLUDE_RENAME_H
 
-#include "ir/astNode.h"
-#include "public/es2panda_lib.h"
-#include "parser/program/program.h"
-#include "checker/types/type.h"
-#include "ir/astNode.h"
-#include "public/es2panda_lib.h"
-#include "parser/program/program.h"
-#include "public/public.h"
-#include "util/helpers.h"
 #include <optional>
 #include <string>
 #include <variant>
-#include "lsp/include/api.h"
+#include <cstddef>
+
+#include "api.h"
+#include "ir/astNode.h"
+#include "public/es2panda_lib.h"
+#include "checker/types/type.h"
+#include "parser/program/program.h"
+#include "public/public.h"
+#include "util/helpers.h"
 #include "generated/diagnostic.h"
-#include "lsp/include/internal_api.h"
 
 namespace ark::es2panda::lsp {
 
@@ -93,7 +91,7 @@ struct RenameInfoFailure : public RenameInfo {
 
 using RenameInfoType = std::variant<RenameInfoSuccess, RenameInfoFailure>;
 
-std::optional<RenameInfoType> GetRenameInfo(es2panda_Context *context, size_t pos);
+RenameInfoType GetRenameInfo(es2panda_Context *context, size_t pos);
 std::optional<RenameInfoType> GetRenameInfoForNode(AstNode *node, ETSChecker *checker, Program *program);
 std::optional<checker::VerifiedType> GetContextualTypeFromParentOrAncestorTypeNode(AstNode *node, ETSChecker *checker);
 std::string GetTextOfNode(AstNode *node, Program *program);
@@ -111,13 +109,9 @@ bool IsRequireCall(AstNode *node, bool requireStringLiteralLikeArgument);
 TextSpan createTriggerSpanForNode(ir::AstNode *node);
 std::string GetSourceTextOfNodeFromSourceFile(util::StringView sourceCode, AstNode *node);
 
-// std::optional<std::string> WouldRenameInOtherNodeModules(util::Path &originalFile, AstNode &node, ETSChecker
-// &checker,
-//                                                          UserPreferences &preferences);
-
 std::string StripQuotes(std::string name);
 bool IsQuoteOrBacktick(int charCode);
-std::optional<RenameInfoType> GetRenameInfoForModule(AstNode *node, Program *program);
+std::optional<RenameInfoSuccess> GetRenameInfoForModule(AstNode *node, Program *program);
 
 // TODO - Will come from Berk's PR
 bool NodeIsEligibleForRename(AstNode *ast);
