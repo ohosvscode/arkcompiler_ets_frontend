@@ -18,8 +18,8 @@
 #include "public/public.h"
 
 namespace ark::es2panda::lsp {
-ArenaVector<ImplementationLocation> getImplementationLocationAtPosition(std::string filename, int position,
-                                                                        CancellationToken cancellationToken)
+ArenaVector<ImplementationLocation> getImplementationLocationAtPosition(
+    std::string filename, int position, CancellationToken cancellationToken)
 {
     Initializer &initializer = Initializer::GetInstance();
 
@@ -30,17 +30,15 @@ ArenaVector<ImplementationLocation> getImplementationLocationAtPosition(std::str
     auto sourceFiles = options->ArkTSConfig()->Files();
     initializer.DestroyContext(context);
 
-
     (void)position;
     (void)cancellationToken;
     auto result = ArenaVector<ImplementationLocation>(ctx->allocator->Adapter());
 
     if (options->GetExtension() != ScriptExtension::STS) {
-        // return implementationLocations?.filter(location.node);
-        // TODO: ImplementationLocations // BLOCKED by RU team task: #21370
     }
 
-
+    // TODO: ImplementationLocations // BLOCKED by RU team task: #21370
+    // return implementationLocations?.filter(location.node);
     return result;
 }
 
