@@ -28,7 +28,7 @@ RenameInfoType GetRenameInfo(es2panda_Context *context, size_t pos)
     auto checker = reinterpret_cast<Context *>(ctx)->checker->AsETSChecker();
     auto program = reinterpret_cast<Context *>(ctx)->parserProgram;
     auto ast = reinterpret_cast<AstNode *>(ctx->parserProgram->Ast());
-    auto node = getAdjustedRenameLocation(getTouchingPropertyName(context, pos, ast));
+    auto node = GetAdjustedRenameLocation(GetTouchingPropertyName(context, pos, ast));
 
     if (NodeIsEligibleForRename(node)) {
         auto renameInfo = GetRenameInfoForNode(node, checker, program);
@@ -47,13 +47,12 @@ RenameInfoFailure GetRenameInfoError(const std::string &diagnosticMessage)
 RenameInfoSuccess GetRenameInfoSuccess(const std::string &displayName, const std::string &fullDisplayName,
                                        const std::string &kind, const std::string &kindModifiers, ir::AstNode *node)
 {
-    TextSpan triggerSpan = createTriggerSpanForNode(node);
+    TextSpan triggerSpan = CreateTriggerSpanForNode(node);
     return RenameInfoSuccess(true, "", kind, displayName, fullDisplayName, kindModifiers, triggerSpan);
 }
 
-TextSpan createTriggerSpanForNode(ir::AstNode *node)
+TextSpan CreateTriggerSpanForNode(ir::AstNode *node)
 {
-    // TODO let start = node.getStart(sourceFile); ||  let width = node.getWidth(sourceFile) ?
     TextSpan span(node->Range().start.index, node->Range().end.index - node->Range().start.index);
 
     if (node->IsStringLiteral()) {

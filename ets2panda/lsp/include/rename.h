@@ -106,7 +106,7 @@ bool IsValidAncestorType(AstNodeType type);
 bool NodeIsMissing(AstNode *node);
 bool IsRequireCall(AstNode *node, bool requireStringLiteralLikeArgument);
 
-TextSpan createTriggerSpanForNode(ir::AstNode *node);
+TextSpan CreateTriggerSpanForNode(ir::AstNode *node);
 std::string GetSourceTextOfNodeFromSourceFile(util::StringView sourceCode, AstNode *node);
 
 std::string StripQuotes(std::string name);
@@ -115,8 +115,8 @@ std::optional<RenameInfoSuccess> GetRenameInfoForModule(AstNode *node, Program *
 
 // TODO - Will come from Berk's PR
 bool NodeIsEligibleForRename(AstNode *ast);
-ir::AstNode *getTouchingPropertyName(es2panda_Context *context, size_t pos, ir::AstNode *ast);
-ir::AstNode *getAdjustedRenameLocation(ir::AstNode *ast);
+ir::AstNode *GetTouchingPropertyName(es2panda_Context *context, size_t pos, ir::AstNode *ast);
+ir::AstNode *GetAdjustedRenameLocation(ir::AstNode *ast);
 
 std::string GetNodeKinForRenameInfo(AstNode *node);
 bool IsImportOrExportSpecifierName(AstNode *node);
