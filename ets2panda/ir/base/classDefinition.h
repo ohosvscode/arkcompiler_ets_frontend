@@ -434,6 +434,8 @@ public:
         }
     }
 
+    AstNode *CloneImpl(ArenaAllocator *const allocator, AstNode *const parent) override;
+
 private:
     void CompileStaticFieldInitializers(compiler::PandaGen *pg, compiler::VReg classReg,
                                         const std::vector<compiler::VReg> &staticComputedFieldKeys) const;

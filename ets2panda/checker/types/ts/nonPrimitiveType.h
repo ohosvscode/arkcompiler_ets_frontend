@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -22,6 +22,8 @@ namespace ark::es2panda::checker {
 class NonPrimitiveType : public Type {
 public:
     NonPrimitiveType() : Type(TypeFlag::NON_PRIMITIVE) {}
+
+    Type *CloneImpl(ArenaAllocator *const allocator) override;
 
     void ToString(std::stringstream &ss, [[maybe_unused]] bool precise) const override;
     TypeFacts GetTypeFacts() const override;

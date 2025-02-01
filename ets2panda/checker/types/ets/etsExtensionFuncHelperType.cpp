@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -47,5 +47,20 @@ void ETSExtensionFuncHelperType::AssignmentTarget(TypeRelation *relation, Type *
     if (relation->IsAssignableTo(source->AsETSFunctionType(), extensionFunctionType_)) {
         return;
     }
+}
+
+Type *ETSExtensionFuncHelperType::CloneImpl(ArenaAllocator *allocator)
+{
+    if (clone_ = allocator->New<ETSExtensionFuncHelperType>(nullptr, nullptr); clone_ != nullptr) {
+        auto cloneImpl = clone_->AsETSExtensionFuncHelperType();
+        cloneImpl->classMethodType_ =
+            classMethodType_ == nullptr ? nullptr : classMethodType_->Clone(allocator)->AsETSFunctionType();
+        cloneImpl->extensionFunctionType_ =
+            extensionFunctionType_ == nullptr ? nullptr : extensionFunctionType_->Clone(allocator)->AsETSFunctionType();
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::checker

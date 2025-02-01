@@ -28,7 +28,7 @@ TemplateLiteral::TemplateLiteral([[maybe_unused]] Tag const tag, TemplateLiteral
       expressions_(allocator->Adapter())
 {
     for (auto *quasy : other.quasis_) {
-        quasis_.emplace_back(quasy->Clone(allocator, this));
+        quasis_.emplace_back(quasy->Clone(allocator, this)->AsTemplateElement());
     }
 
     for (auto *expression : other.expressions_) {
@@ -38,14 +38,29 @@ TemplateLiteral::TemplateLiteral([[maybe_unused]] Tag const tag, TemplateLiteral
     multilineString_ = util::StringView(other.multilineString_);
 }
 
-TemplateLiteral *TemplateLiteral::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+TemplateLiteral *TemplateLiteral::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto *const clone = allocator->New<TemplateLiteral>(Tag {}, *this, allocator);
-    if (parent != nullptr) {
-        clone->SetParent(parent);
+    ArenaVector<TemplateElement *> quasis {allocator->Adapter()};
+    ArenaVector<Expression *> expressions {allocator->Adapter()};
+    auto multilineString = util::UString {multilineString_, allocator}.View();
+    if (clone_ = allocator->New<TemplateLiteral>(std::move(quasis), std::move(expressions), multilineString);
+        clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsTemplateLiteral();
+        for (auto *quasy : quasis_) {
+            cloneImpl->quasis_.emplace_back(quasy->Clone(allocator, cloneImpl)->AsTemplateElement());
+        }
+
+        for (auto *expression : expressions_) {
+            cloneImpl->expressions_.emplace_back(expression->Clone(allocator, cloneImpl)->AsExpression());
+        }
+
+        return cloneImpl;
     }
-    clone->SetRange(Range());
-    return clone;
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 
 void TemplateLiteral::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)

@@ -374,6 +374,7 @@ set(ES2PANDA_LIB_SRC
   ir/as/prefixAssertionExpression.cpp
   ir/ets/etsClassLiteral.cpp
   ir/ets/etsFunctionType.cpp
+  ir/ets/etsImportDeclaration.cpp
   ir/ets/etsLaunchExpression.cpp
   ir/ets/etsNewArrayInstanceExpression.cpp
   ir/ets/etsNewClassInstanceExpression.cpp
@@ -486,6 +487,7 @@ set(ES2PANDA_LIB_SRC
   checker/TSAnalyzer.cpp
   checker/TSAnalyzerUnreachable.cpp
   checker/JSchecker.cpp
+  checker/verifiedType.cpp
   checker/typeChecker/TypeChecker.cpp
   checker/ets/aliveAnalyzer.cpp
   checker/ets/etsWarningAnalyzer.cpp
@@ -520,6 +522,7 @@ set(ES2PANDA_LIB_SRC
   checker/ts/util.cpp
   checker/types/signature.cpp
   checker/types/type.cpp
+  checker/types/typeError.cpp
   checker/types/typeRelation.cpp
   checker/types/globalTypesHolder.cpp
   checker/types/ets/byteType.cpp
@@ -531,6 +534,7 @@ set(ES2PANDA_LIB_SRC
   checker/types/ets/shortType.cpp
   checker/types/ets/etsArrayType.cpp
   checker/types/ets/etsBooleanType.cpp
+  checker/types/ets/etsDynamicFunctionType.cpp
   checker/types/ets/etsDynamicType.cpp
   checker/types/ets/etsEnumType.cpp
   checker/types/ets/etsExtensionFuncHelperType.cpp
@@ -588,6 +592,7 @@ set(ES2PANDA_LIB_SRC
   util/helpers.cpp
   util/importPathManager.cpp
   util/path.cpp
+  util/perf.cpp
   util/ustring.cpp
   test/utils/panda_executable_path_getter.cpp
   evaluate/debugInfoDeserialization/debugInfoDeserializer.cpp

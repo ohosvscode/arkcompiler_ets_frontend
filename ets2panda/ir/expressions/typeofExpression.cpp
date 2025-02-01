@@ -66,17 +66,19 @@ checker::VerifiedType TypeofExpression::Check(checker::ETSChecker *checker)
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-TypeofExpression *TypeofExpression::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+// NOLINTNEXTLINE(default-arguments)
+TypeofExpression *TypeofExpression::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto *const argument = argument_->Clone(allocator, nullptr)->AsExpression();
-    auto *const clone = allocator->New<TypeofExpression>(argument);
-    argument->SetParent(clone);
+    if (clone_ = allocator->New<TypeofExpression>(nullptr); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
 
-    if (parent != nullptr) {
-        clone->SetParent(parent);
+        auto cloneImpl = clone_->AsTypeofExpression();
+        cloneImpl->argument_ = argument_->Clone(allocator, cloneImpl)->AsExpression();
+
+        return cloneImpl;
     }
-
-    clone->SetRange(Range());
-    return clone;
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

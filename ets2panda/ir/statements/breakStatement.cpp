@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -20,7 +20,6 @@
 #include "compiler/core/ETSGen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
-#include "checker/ETSchecker.h"
 
 namespace ark::es2panda::ir {
 void BreakStatement::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
@@ -73,5 +72,22 @@ checker::Type *BreakStatement::Check([[maybe_unused]] checker::TSChecker *checke
 checker::VerifiedType BreakStatement::Check(checker::ETSChecker *checker)
 {
     return {this, checker->GetAnalyzer()->Check(this)};
+}
+
+AstNode *BreakStatement::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    if (clone_ = allocator->New<BreakStatement>(nullptr); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsBreakStatement();
+        cloneImpl->ident_ = ident_ == nullptr ? nullptr : ident_->Clone(allocator, cloneImpl)->AsIdentifier();
+        cloneImpl->target_ = target_ == nullptr ? nullptr : target_->Clone(allocator, cloneImpl);
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

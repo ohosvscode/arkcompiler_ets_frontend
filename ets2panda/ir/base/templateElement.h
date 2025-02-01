@@ -44,7 +44,7 @@ public:
         return cooked_;
     }
 
-    [[nodiscard]] TemplateElement *Clone(ArenaAllocator *allocator, AstNode *parent) override;
+    [[nodiscard]] TemplateElement *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
 
     void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
     void Iterate(const NodeTraverser &cb) const override;

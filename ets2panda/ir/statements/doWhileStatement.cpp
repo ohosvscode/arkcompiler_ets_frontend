@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -86,5 +86,22 @@ checker::Type *DoWhileStatement::Check(checker::TSChecker *checker)
 checker::VerifiedType DoWhileStatement::Check(checker::ETSChecker *checker)
 {
     return {this, checker->GetAnalyzer()->Check(this)};
+}
+
+AstNode *DoWhileStatement::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    if (clone_ = allocator->New<DoWhileStatement>(nullptr, nullptr); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsDoWhileStatement();
+        cloneImpl->body_ = body_ == nullptr ? nullptr : body_->Clone(allocator, cloneImpl)->AsStatement();
+        cloneImpl->test_ = test_ == nullptr ? nullptr : test_->Clone(allocator, cloneImpl)->AsExpression();
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

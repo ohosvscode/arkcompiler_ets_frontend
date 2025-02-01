@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -15,9 +15,10 @@
 
 #include "numberLiteralType.h"
 
+#include "checker/ETSchecker.h"
+#include "checker/types/ts/enumType.h"
 #include "util/helpers.h"
 #include "varbinder/variable.h"
-#include "checker/types/ts/enumType.h"
 
 namespace ark::es2panda::checker {
 void NumberLiteralType::ToString(std::stringstream &ss, [[maybe_unused]] bool precise) const
@@ -59,5 +60,14 @@ Type *NumberLiteralType::Instantiate([[maybe_unused]] ArenaAllocator *allocator,
                                      [[maybe_unused]] GlobalTypesHolder *globalTypes)
 {
     return this;
+}
+
+Type *NumberLiteralType::CloneImpl(ArenaAllocator *allocator)
+{
+    if (clone_ = allocator->New<NumberLiteralType>(value_); clone_ != nullptr) {
+        return clone_;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::checker

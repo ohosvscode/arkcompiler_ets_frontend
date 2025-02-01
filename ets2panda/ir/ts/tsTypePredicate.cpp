@@ -72,16 +72,17 @@ void TSTypePredicate::Dump(ir::SrcDumper *dumper) const
     dumper->Add("TSTypePredicate");
 }
 
-void TSTypePredicate::Compile([[maybe_unused]] compiler::PandaGen *pg) const
+void TSTypePredicate::Compile(compiler::PandaGen *pg) const
 {
     pg->GetAstCompiler()->Compile(this);
 }
+
 void TSTypePredicate::Compile(compiler::ETSGen *etsg) const
 {
     etsg->GetAstCompiler()->Compile(this);
 }
 
-checker::Type *TSTypePredicate::Check([[maybe_unused]] checker::TSChecker *checker)
+checker::Type *TSTypePredicate::Check(checker::TSChecker *checker)
 {
     return checker->GetAnalyzer()->Check(this);
 }
@@ -91,8 +92,28 @@ checker::Type *TSTypePredicate::GetType([[maybe_unused]] checker::TSChecker *che
     return nullptr;
 }
 
-checker::VerifiedType TSTypePredicate::Check([[maybe_unused]] checker::ETSChecker *checker)
+checker::VerifiedType TSTypePredicate::Check(checker::ETSChecker *checker)
 {
     return {this, checker->GetAnalyzer()->Check(this)};
+}
+
+TSTypePredicate *TSTypePredicate::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    if (clone_ = allocator->New<TSTypePredicate>(nullptr, nullptr, asserts_, allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsTSTypePredicate();
+        cloneImpl->parameterName_ =
+            parameterName_ == nullptr ? nullptr : parameterName_->Clone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->typeAnnotation_ = TypeAnnotation() == nullptr
+                                         ? nullptr
+                                         : TypeAnnotation()->Clone(allocator, cloneImpl)->AsExpression()->AsTypeNode();
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

@@ -61,7 +61,7 @@ void TSUnionType::Dump(ir::SrcDumper *dumper) const
     dumper->Add("TSUnionType");
 }
 
-void TSUnionType::Compile([[maybe_unused]] compiler::PandaGen *pg) const
+void TSUnionType::Compile(compiler::PandaGen *pg) const
 {
     pg->GetAstCompiler()->Compile(this);
 }
@@ -71,12 +71,12 @@ void TSUnionType::Compile(compiler::ETSGen *etsg) const
     etsg->GetAstCompiler()->Compile(this);
 }
 
-checker::Type *TSUnionType::Check([[maybe_unused]] checker::TSChecker *checker)
+checker::Type *TSUnionType::Check(checker::TSChecker *checker)
 {
     return checker->GetAnalyzer()->Check(this);
 }
 
-checker::VerifiedType TSUnionType::Check([[maybe_unused]] checker::ETSChecker *checker)
+checker::VerifiedType TSUnionType::Check(checker::ETSChecker *checker)
 {
     return {this, checker->GetAnalyzer()->Check(this)};
 }
@@ -95,5 +95,24 @@ checker::Type *TSUnionType::GetType(checker::TSChecker *checker)
 
     SetTsType(checker->CreateUnionType(std::move(types)));
     return TsType();
+}
+
+TSUnionType *TSUnionType::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    ArenaVector<TypeNode *> types(allocator->Adapter());
+    if (clone_ = allocator->New<TSUnionType>(std::move(types), allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsTSUnionType();
+        for (auto type : types_) {
+            cloneImpl->types_.push_back(type->Clone(allocator, cloneImpl)->AsExpression()->AsTypeNode());
+        }
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

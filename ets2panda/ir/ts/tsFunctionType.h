@@ -99,6 +99,7 @@ public:
     {
         v->Accept(this);
     }
+    [[nodiscard]] TSFunctionType *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
 
 private:
     varbinder::Scope *scope_ {nullptr};

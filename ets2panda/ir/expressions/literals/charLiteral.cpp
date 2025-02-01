@@ -64,15 +64,19 @@ checker::VerifiedType CharLiteral::Check([[maybe_unused]] checker::ETSChecker *c
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-CharLiteral *CharLiteral::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+CharLiteral *CharLiteral::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto *const clone = allocator->New<CharLiteral>(char_);
-    if (parent != nullptr) {
-        clone->SetParent(parent);
+    if (clone_ = allocator->New<CharLiteral>(char_); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsCharLiteral();
+        cloneImpl->SetRange(Range());
+        return cloneImpl;
     }
 
-    clone->SetRange(Range());
-    return clone;
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 
 std::string CharLiteral::ToString() const

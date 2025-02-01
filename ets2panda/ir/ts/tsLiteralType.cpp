@@ -15,11 +15,11 @@
 
 #include "tsLiteralType.h"
 
+#include "checker/TSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
-#include "checker/TSchecker.h"
 
 namespace ark::es2panda::ir {
 void TSLiteralType::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
@@ -58,7 +58,7 @@ void TSLiteralType::Dump(ir::SrcDumper *dumper) const
     dumper->Add("TSLiteralType");
 }
 
-void TSLiteralType::Compile([[maybe_unused]] compiler::PandaGen *pg) const
+void TSLiteralType::Compile(compiler::PandaGen *pg) const
 {
     pg->GetAstCompiler()->Compile(this);
 }
@@ -68,12 +68,12 @@ void TSLiteralType::Compile(compiler::ETSGen *etsg) const
     etsg->GetAstCompiler()->Compile(this);
 }
 
-checker::Type *TSLiteralType::Check([[maybe_unused]] checker::TSChecker *checker)
+checker::Type *TSLiteralType::Check(checker::TSChecker *checker)
 {
     return checker->GetAnalyzer()->Check(this);
 }
 
-checker::Type *TSLiteralType::GetType([[maybe_unused]] checker::TSChecker *checker)
+checker::Type *TSLiteralType::GetType(checker::TSChecker *checker)
 {
     if (TsType() != nullptr) {
         return TsType();
@@ -83,8 +83,24 @@ checker::Type *TSLiteralType::GetType([[maybe_unused]] checker::TSChecker *check
     return TsType();
 }
 
-checker::VerifiedType TSLiteralType::Check([[maybe_unused]] checker::ETSChecker *checker)
+checker::VerifiedType TSLiteralType::Check(checker::ETSChecker *checker)
 {
     return {this, checker->GetAnalyzer()->Check(this)};
+}
+
+TSLiteralType *TSLiteralType::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    if (clone_ = allocator->New<TSLiteralType>(nullptr, allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsTSLiteralType();
+        cloneImpl->literal_ = literal_ == nullptr ? nullptr : literal_->Clone(allocator, cloneImpl)->AsExpression();
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

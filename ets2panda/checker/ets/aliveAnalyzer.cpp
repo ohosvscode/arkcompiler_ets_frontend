@@ -253,6 +253,7 @@ void AliveAnalyzer::AnalyzeMethodDef(const ir::MethodDefinition *methodDef)
 
     if (status_ == LivenessStatus::ALIVE && !isVoid && !isPromiseVoid && !checker_->IsAsyncImplMethod(methodDef)) {
         if (!methodDef->Function()->HasReturnStatement()) {
+            ASSERT(false);
             checker_->LogTypeError("Function with a non void return type must return a value.", func->Start());
             ClearPendingExits();
             return;

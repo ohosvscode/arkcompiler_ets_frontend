@@ -212,7 +212,7 @@ public:
         flags_ &= ~IdentifierFlags::IMPLICIT_THIS;
     }
 
-    [[nodiscard]] Identifier *Clone(ArenaAllocator *allocator, AstNode *parent) override;
+    [[nodiscard]] Identifier *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
     [[nodiscard]] Identifier *CloneReference(ArenaAllocator *allocator, AstNode *parent);
 
     bool CanHaveDecorator([[maybe_unused]] bool inTs) const override

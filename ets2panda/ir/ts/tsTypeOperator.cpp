@@ -60,7 +60,7 @@ void TSTypeOperator::Dump(ir::SrcDumper *dumper) const
     dumper->Add("TSTypeOperator");
 }
 
-void TSTypeOperator::Compile([[maybe_unused]] compiler::PandaGen *pg) const
+void TSTypeOperator::Compile(compiler::PandaGen *pg) const
 {
     pg->GetAstCompiler()->Compile(this);
 }
@@ -69,7 +69,7 @@ void TSTypeOperator::Compile(compiler::ETSGen *etsg) const
     etsg->GetAstCompiler()->Compile(this);
 }
 
-checker::Type *TSTypeOperator::Check([[maybe_unused]] checker::TSChecker *checker)
+checker::Type *TSTypeOperator::Check(checker::TSChecker *checker)
 {
     return checker->GetAnalyzer()->Check(this);
 }
@@ -79,8 +79,25 @@ checker::Type *TSTypeOperator::GetType([[maybe_unused]] checker::TSChecker *chec
     return nullptr;
 }
 
-checker::VerifiedType TSTypeOperator::Check([[maybe_unused]] checker::ETSChecker *checker)
+checker::VerifiedType TSTypeOperator::Check(checker::ETSChecker *checker)
 {
     return {this, checker->GetAnalyzer()->Check(this)};
+}
+
+TSTypeOperator *TSTypeOperator::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    if (clone_ = allocator->New<TSTypeOperator>(nullptr, operatorType_, allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsTSTypeOperator();
+        cloneImpl->type_ =
+            type_ == nullptr ? nullptr : type_->Clone(allocator, cloneImpl)->AsExpression()->AsTypeNode();
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

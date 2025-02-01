@@ -38,7 +38,7 @@ public:
 
     explicit ETSClassLiteral(ir::TypeNode *const expr) : Expression(AstNodeType::ETS_CLASS_LITERAL), expr_(expr) {}
 
-    [[nodiscard]] ETSClassLiteral *Clone(ArenaAllocator *allocator, AstNode *parent) override;
+    [[nodiscard]] ETSClassLiteral *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
 
     [[nodiscard]] ir::TypeNode *Expr() const noexcept
     {

@@ -116,9 +116,18 @@ const ir::BlockStatement *AstNode::GetTopStatement() const
     return GetTopStatementImpl<const ir::BlockStatement *>(this);
 }
 
-AstNode *AstNode::Clone([[maybe_unused]] ArenaAllocator *const allocator, [[maybe_unused]] AstNode *const parent)
+AstNode *AstNode::Clone(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    UNREACHABLE();
+    if (clone_ != nullptr && SingleCloneOnly) {
+        return clone_;
+    }
+
+    auto clone = CloneImpl(allocator, parent);
+    if (!SingleCloneOnly) {
+        clone_ = nullptr;
+    }
+
+    return clone;
 }
 
 void AstNode::TransformChildrenRecursively(const NodeTransformer &cb, std::string_view transformationName)
@@ -246,4 +255,6 @@ void AstNode::SetTransformedNode(std::string_view const transformationName, AstN
     transformedNode->SetOriginalNode(this);
     transformedNode_ = std::make_optional(std::make_pair(transformationName, transformedNode));
 }
+
+bool AstNode::SingleCloneOnly {false};
 }  // namespace ark::es2panda::ir

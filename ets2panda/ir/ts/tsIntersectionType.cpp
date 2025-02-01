@@ -20,7 +20,6 @@
 #include "compiler/core/pandagen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
-#include "checker/ETSchecker.h"
 
 namespace ark::es2panda::ir {
 void TSIntersectionType::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
@@ -63,7 +62,7 @@ void TSIntersectionType::Dump(ir::SrcDumper *dumper) const
     dumper->Add("TSIntersectionType");
 }
 
-void TSIntersectionType::Compile([[maybe_unused]] compiler::PandaGen *pg) const
+void TSIntersectionType::Compile(compiler::PandaGen *pg) const
 {
     pg->GetAstCompiler()->Compile(this);
 }
@@ -72,7 +71,7 @@ void TSIntersectionType::Compile(compiler::ETSGen *etsg) const
     etsg->GetAstCompiler()->Compile(this);
 }
 
-checker::Type *TSIntersectionType::Check([[maybe_unused]] checker::TSChecker *checker)
+checker::Type *TSIntersectionType::Check(checker::TSChecker *checker)
 {
     return checker->GetAnalyzer()->Check(this);
 }
@@ -82,14 +81,33 @@ checker::Type *TSIntersectionType::GetType([[maybe_unused]] checker::TSChecker *
     return nullptr;
 }
 
-checker::Type *TSIntersectionType::GetType([[maybe_unused]] checker::ETSChecker *checker)
+checker::Type *TSIntersectionType::GetType(checker::ETSChecker *checker)
 {
     // NOTE: validate
     return checker->GlobalETSObjectType();
 }
 
-checker::VerifiedType TSIntersectionType::Check([[maybe_unused]] checker::ETSChecker *checker)
+checker::VerifiedType TSIntersectionType::Check(checker::ETSChecker *checker)
 {
     return {this, checker->GetAnalyzer()->Check(this)};
+}
+
+TSIntersectionType *TSIntersectionType::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    ArenaVector<Expression *> types(allocator->Adapter());
+    if (clone_ = allocator->New<TSIntersectionType>(std::move(types), allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsTSIntersectionType();
+        for (auto type : types_) {
+            cloneImpl->types_.push_back(type->Clone(allocator, cloneImpl)->AsExpression());
+        }
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

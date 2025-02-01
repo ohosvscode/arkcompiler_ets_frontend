@@ -617,8 +617,9 @@ ir::ClassDefinition *ETSParser::CreateClassDefinitionForNewExpression(ArenaVecto
 
         auto newIdent = AllocNode<ir::Identifier>("#newexpr", Allocator());
         classDefinition = AllocNode<ir::ClassDefinition>(
-            newIdent, nullptr, nullptr, std::move(implements), ctor, typeReference->Clone(Allocator(), nullptr),
-            std::move(properties), modifiers, ir::ModifierFlags::NONE, Language(Language::Id::ETS));
+            newIdent, nullptr, nullptr, std::move(implements), ctor,
+            typeReference->Clone(Allocator(), nullptr)->AsExpression()->AsTypeNode(), std::move(properties), modifiers,
+            ir::ModifierFlags::NONE, Language(Language::Id::ETS));
 
         classDefinition->SetRange(bodyRange);
     }

@@ -46,6 +46,8 @@ public:
         return lang_;
     }
 
+    Type *CloneImpl(ArenaAllocator *const allocator) override;
+
 private:
     es2panda::Language lang_;
 };

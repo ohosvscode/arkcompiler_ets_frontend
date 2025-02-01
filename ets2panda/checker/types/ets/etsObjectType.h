@@ -168,6 +168,11 @@ public:
         return declNode_;
     }
 
+    void SetDeclNode(ir::AstNode *declNode)
+    {
+        declNode_ = declNode;
+    }
+
     const ETSObjectType *SuperType() const
     {
         return superType_;
@@ -421,8 +426,11 @@ public:
         return propertiesInstantiated_;
     }
 
+    Type *CloneImpl(ArenaAllocator *const allocator) override;
+
 protected:
     virtual ETSFunctionType *CreateETSFunctionType(const util::StringView &name) const;
+    void CloneInternals(ArenaAllocator *allocator);
 
 private:
     template <size_t... IS>
@@ -480,7 +488,7 @@ private:
     ArenaAllocator *const allocator_;
     util::StringView const name_;
     util::StringView const internalName_;
-    ir::AstNode *const declNode_;
+    ir::AstNode *declNode_;
     ArenaVector<ETSObjectType *> interfaces_;
     ArenaVector<ETSObjectType *> reExports_;
     ArenaMap<util::StringView, util::StringView> reExportAlias_;

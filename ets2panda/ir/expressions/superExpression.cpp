@@ -58,13 +58,14 @@ checker::VerifiedType SuperExpression::Check([[maybe_unused]] checker::ETSChecke
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-SuperExpression *SuperExpression::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+SuperExpression *SuperExpression::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto *const clone = allocator->New<SuperExpression>();
-    if (parent != nullptr) {
-        clone->SetParent(parent);
+    if (clone_ = allocator->New<SuperExpression>(); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+        return clone_->AsSuperExpression();
     }
-    clone->SetRange(Range());
-    return clone;
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

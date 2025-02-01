@@ -15,16 +15,16 @@
 
 #include "tsTupleType.h"
 
-#include "compiler/core/ETSGen.h"
-#include "compiler/core/pandagen.h"
-#include "util/helpers.h"
-#include "varbinder/scope.h"
 #include "checker/TSchecker.h"
 #include "checker/types/ts/indexInfo.h"
+#include "compiler/core/ETSGen.h"
+#include "compiler/core/pandagen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 #include "ir/expressions/identifier.h"
 #include "ir/ts/tsNamedTupleMember.h"
+#include "util/helpers.h"
+#include "varbinder/scope.h"
 
 namespace ark::es2panda::ir {
 void TSTupleType::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
@@ -68,7 +68,7 @@ void TSTupleType::Dump(ir::SrcDumper *dumper) const
     dumper->Add("TSTupleType");
 }
 
-void TSTupleType::Compile([[maybe_unused]] compiler::PandaGen *pg) const
+void TSTupleType::Compile(compiler::PandaGen *pg) const
 {
     pg->GetAstCompiler()->Compile(this);
 }
@@ -161,5 +161,24 @@ checker::Type *TSTupleType::Check(checker::TSChecker *checker)
 checker::VerifiedType TSTupleType::Check([[maybe_unused]] checker::ETSChecker *checker)
 {
     return {this, checker->GetAnalyzer()->Check(this)};
+}
+
+TSTupleType *TSTupleType::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    ArenaVector<TypeNode *> elementTypes(allocator->Adapter());
+    if (clone_ = allocator->New<TSTupleType>(std::move(elementTypes), allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsTSTupleType();
+        for (auto type : elementTypes_) {
+            cloneImpl->elementTypes_.push_back(type->Clone(allocator, cloneImpl)->AsExpression()->AsTypeNode());
+        }
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

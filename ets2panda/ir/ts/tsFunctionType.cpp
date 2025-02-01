@@ -16,7 +16,6 @@
 #include "tsFunctionType.h"
 
 #include "checker/TSchecker.h"
-#include "checker/ETSchecker.h"
 #include "checker/types/signature.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
@@ -88,5 +87,26 @@ checker::VerifiedType TSFunctionType::Check([[maybe_unused]] checker::ETSChecker
 checker::Type *TSFunctionType::GetType([[maybe_unused]] checker::ETSChecker *checker)
 {
     return nullptr;
+}
+
+TSFunctionType *TSFunctionType::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    ArenaVector<ir::Expression *> params {allocator->Adapter()};
+    FunctionSignature signature {nullptr, std::move(params), nullptr};
+    if (clone_ = allocator->New<TSFunctionType>(std::move(signature), allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsTSFunctionType();
+        cloneImpl->SetNullable(nullable_);
+        cloneImpl->signature_ = signature_.Clone(allocator);
+
+        /// NOTE(mivanov): scope_ not cloned
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

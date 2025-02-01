@@ -58,13 +58,14 @@ checker::VerifiedType ThisExpression::Check(checker::ETSChecker *checker)
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-ThisExpression *ThisExpression::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+ThisExpression *ThisExpression::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto *const clone = allocator->New<ThisExpression>();
-    if (parent != nullptr) {
-        clone->SetParent(parent);
+    if (clone_ = allocator->New<ThisExpression>(); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+        return clone_->AsThisExpression();
     }
-    clone->SetRange(Range());
-    return clone;
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

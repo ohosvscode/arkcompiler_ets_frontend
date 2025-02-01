@@ -64,6 +64,8 @@ public:
         v->Accept(this);
     }
 
+    TSNamedTupleMember *CloneImpl(ArenaAllocator *const allocator, AstNode *const parent) override;
+
 private:
     Expression *label_;
     TypeNode *elementType_;

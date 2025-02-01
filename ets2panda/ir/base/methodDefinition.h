@@ -56,8 +56,6 @@ public:
           baseOverloadMethod_(nullptr),
           asyncPairMethod_(nullptr)
     {
-        ASSERT(key_ != nullptr);
-        ASSERT(value != nullptr);
     }
 
     // NOTE (csabahurton): these friend relationships can be removed once there are getters for private fields
@@ -140,7 +138,7 @@ public:
     const ScriptFunction *Function() const;
     PrivateFieldKind ToPrivateFieldKind(bool isStatic) const override;
 
-    [[nodiscard]] MethodDefinition *Clone(ArenaAllocator *allocator, AstNode *parent) override;
+    [[nodiscard]] MethodDefinition *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
 
     void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
     void Iterate(const NodeTraverser &cb) const override;

@@ -172,38 +172,26 @@ checker::Type *ETSTuple::GetType(checker::ETSChecker *const checker)
     return TsType();
 }
 
-ETSTuple *ETSTuple::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+ETSTuple *ETSTuple::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto *const clone = allocator->New<ETSTuple>(allocator, size_);
-
-    clone->AddModifier(flags_);
-
-    if (parent != nullptr) {
-        clone->SetParent(parent);
-    }
-
-    if (spreadType_ != nullptr) {
-        auto *const spreadType = spreadType_->Clone(allocator, clone)->AsTypeNode();
-        clone->SetSpreadType(spreadType);
-    }
-
-    ArenaVector<TypeNode *> typeList(allocator->Adapter());
-    for (auto *const type : typeAnnotationList_) {
-        auto *const t = type->Clone(allocator, clone);
-        typeList.push_back(t);
-    }
-
-    if (!Annotations().empty()) {
-        ArenaVector<AnnotationUsage *> annotationUsages {allocator->Adapter()};
-        for (auto *annotationUsage : Annotations()) {
-            annotationUsages.push_back(annotationUsage->Clone(allocator, clone)->AsAnnotationUsage());
+    if (clone_ = allocator->New<ETSTuple>(allocator, size_); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
         }
-        clone->SetAnnotations(std::move(annotationUsages));
-    }
-    clone->SetTypeAnnotationsList(std::move(typeList));
 
-    clone->SetRange(Range());
-    return clone;
+        auto cloneImpl = clone_->AsETSTuple();
+        cloneImpl->AddModifier(flags_);
+        cloneImpl->spreadType_ =
+            spreadType_ == nullptr ? nullptr : spreadType_->Clone(allocator, cloneImpl)->AsExpression()->AsTypeNode();
+
+        for (auto type : typeAnnotationList_) {
+            cloneImpl->typeAnnotationList_.push_back(type->Clone(allocator, cloneImpl)->AsExpression()->AsTypeNode());
+        }
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 
 }  // namespace ark::es2panda::ir

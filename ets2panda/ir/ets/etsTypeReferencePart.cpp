@@ -172,8 +172,9 @@ checker::Type *ETSTypeReferencePart::GetType(checker::ETSChecker *checker)
     return TsType();
 }
 
-ETSTypeReferencePart *ETSTypeReferencePart::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+ETSTypeReferencePart *ETSTypeReferencePart::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
 {
+#if 0
     auto *const nameClone = name_ != nullptr ? name_->Clone(allocator, nullptr)->AsExpression() : nullptr;
     auto *const typeParamsClone =
         typeParams_ != nullptr ? typeParams_->Clone(allocator, nullptr)->AsTSTypeParameterInstantiation() : nullptr;
@@ -198,5 +199,28 @@ ETSTypeReferencePart *ETSTypeReferencePart::Clone(ArenaAllocator *const allocato
 
     clone->SetRange(Range());
     return clone;
+#else
+    if (auto cloneImpl = allocator->New<ETSTypeReferencePart>(nullptr, nullptr, nullptr, allocator);
+        cloneImpl != nullptr) {
+        if (parent != nullptr) {
+            cloneImpl->SetParent(parent);
+        }
+
+        /// NOTE(mivanov): Storing cloned object in `clone_` field, breaks checker.
+        /// Maybe bc cloning implementation is not finished yet.
+        // auto cloneImpl = clone_->AsETSTypeReferencePart();
+        cloneImpl->name_ = name_ == nullptr ? nullptr : name_->Clone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->typeParams_ = typeParams_ == nullptr
+                                     ? nullptr
+                                     : typeParams_->Clone(allocator, cloneImpl)->AsTSTypeParameterInstantiation();
+        cloneImpl->prev_ = prev_ == nullptr ? nullptr : prev_->Clone(allocator, cloneImpl)->AsETSTypeReferencePart();
+
+        cloneImpl->SetTsType(TsType() == nullptr ? nullptr : TsType()->Clone(allocator));
+        cloneImpl->SetRange(Range());
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+#endif
 }
 }  // namespace ark::es2panda::ir

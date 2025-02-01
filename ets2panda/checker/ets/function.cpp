@@ -1981,7 +1981,7 @@ ir::MethodDefinition *ETSChecker::CreateMethod(const util::StringView &name, ir:
 
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto *funcExpr = AllocNode<ir::FunctionExpression>(func);
-    auto *nameClone = nameId->Clone(Allocator(), nullptr);
+    auto *nameClone = nameId->Clone(Allocator(), nullptr)->AsIdentifier();
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto *method = AllocNode<ir::MethodDefinition>(ir::MethodDefinitionKind::METHOD, nameClone, funcExpr, modifiers,
                                                    Allocator(), false);

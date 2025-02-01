@@ -102,7 +102,7 @@ public:
         return kind == PropertyKind::GET || kind == PropertyKind::SET;
     }
 
-    [[nodiscard]] Property *Clone(ArenaAllocator *allocator, AstNode *parent) override;
+    [[nodiscard]] Property *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
 
     bool ConvertibleToPatternProperty();
     ValidationInfo ValidateExpression();

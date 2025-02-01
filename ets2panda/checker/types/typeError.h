@@ -42,6 +42,8 @@ public:
     {
         ss << ERROR_TYPE;
     }
+
+    Type *CloneImpl(ArenaAllocator *const allocator) override;
 };
 
 }  // namespace ark::es2panda::checker

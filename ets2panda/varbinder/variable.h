@@ -16,6 +16,7 @@
 #ifndef ES2PANDA_COMPILER_SCOPES_VARIABLE_H
 #define ES2PANDA_COMPILER_SCOPES_VARIABLE_H
 
+#include "mem/arena_allocator.h"
 #include "varbinder/enumMemberResult.h"
 #include "varbinder/variableFlags.h"
 #include "ir/irnode.h"
@@ -135,6 +136,10 @@ public:
     [[nodiscard]] const util::StringView &Name() const;
     virtual void SetLexical(Scope *scope) = 0;
 
+    [[nodiscard]] Variable *Clone(ArenaAllocator *allocator);
+    [[nodiscard]] virtual Variable *CloneImpl(ArenaAllocator *allocator) = 0;
+    void CloneInternals(ArenaAllocator *allocator);
+
 protected:
     explicit Variable(Decl *decl, VariableFlags flags) : decl_(decl), flags_(flags) {}
     explicit Variable(VariableFlags flags) : flags_(flags) {}
@@ -142,6 +147,7 @@ protected:
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
     Decl *decl_ {};
     VariableFlags flags_ {};
+    Variable *clone_ {};
     // NOLINTEND(misc-non-private-member-variables-in-classes)
 
 private:
@@ -191,6 +197,8 @@ public:
     void SetLexical([[maybe_unused]] Scope *scope) override;
     LocalVariable *Copy(ArenaAllocator *allocator, Decl *decl) const;
 
+    [[nodiscard]] Variable *CloneImpl(ArenaAllocator *allocator) override;
+
 private:
     compiler::VReg vreg_ {};
 };
@@ -205,6 +213,8 @@ public:
     }
 
     void SetLexical([[maybe_unused]] Scope *scope) override;
+
+    [[nodiscard]] Variable *CloneImpl(ArenaAllocator *allocator) override;
 };
 
 class ModuleVariable : public Variable {
@@ -237,6 +247,8 @@ public:
     }
 
     void SetLexical([[maybe_unused]] Scope *scope) override;
+
+    [[nodiscard]] Variable *CloneImpl(ArenaAllocator *allocator) override;
 
 private:
     compiler::VReg moduleReg_ {};
@@ -278,6 +290,8 @@ public:
     void ResetDecl(Decl *decl);
 
     void SetLexical([[maybe_unused]] Scope *scope) override;
+
+    [[nodiscard]] Variable *CloneImpl(ArenaAllocator *allocator) override;
 
 private:
     EnumMemberResult value_ {};

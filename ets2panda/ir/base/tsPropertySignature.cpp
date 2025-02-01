@@ -79,21 +79,23 @@ checker::VerifiedType TSPropertySignature::Check(checker::ETSChecker *checker)
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-TSPropertySignature *TSPropertySignature::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+TSPropertySignature *TSPropertySignature::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto *const key = key_ != nullptr ? key_->Clone(allocator, nullptr)->AsExpression() : nullptr;
-    auto *const typeAnnotation = TypeAnnotation()->Clone(allocator, nullptr);
+    if (clone_ = allocator->New<TSPropertySignature>(nullptr, nullptr, computed_, optional_, readonly_);
+        clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
 
-    auto *const clone = allocator->New<TSPropertySignature>(key, typeAnnotation, computed_, optional_, readonly_);
+        auto cloneImpl = clone_->AsTSPropertySignature();
+        cloneImpl->key_ = key_ == nullptr ? nullptr : key_->Clone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->SetTsTypeAnnotation(TypeAnnotation() == nullptr
+                                           ? nullptr
+                                           : TypeAnnotation()->Clone(allocator, nullptr)->AsExpression()->AsTypeNode());
 
-    if (parent != nullptr) {
-        clone->SetParent(parent);
+        return cloneImpl;
     }
-    if (key != nullptr) {
-        key->SetParent(clone);
-    }
-    typeAnnotation->SetParent(clone);
 
-    return clone;
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

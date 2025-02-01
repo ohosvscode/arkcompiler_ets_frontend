@@ -46,7 +46,7 @@ public:
         return str_ == other.str_;
     }
 
-    [[nodiscard]] StringLiteral *Clone(ArenaAllocator *allocator, AstNode *parent) override;
+    [[nodiscard]] StringLiteral *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
 
     void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
     void Iterate(const NodeTraverser &cb) const override;

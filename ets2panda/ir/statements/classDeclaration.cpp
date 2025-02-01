@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -78,5 +78,33 @@ checker::Type *ClassDeclaration::Check(checker::TSChecker *checker)
 checker::VerifiedType ClassDeclaration::Check(checker::ETSChecker *checker)
 {
     return {this, checker->GetAnalyzer()->Check(this)};
+}
+
+void ClassDeclaration::CloneInternals(ArenaAllocator *allocator)
+{
+    auto cloneImpl = clone_->AsClassDeclaration();
+    cloneImpl->def_ = def_ == nullptr ? nullptr : def_->Clone(allocator, cloneImpl)->AsClassDefinition();
+
+    ArenaVector<Decorator *> decorators(allocator->Adapter());
+    for (auto decorator : this->decorators_) {
+        decorators.push_back(decorator->Clone(allocator, cloneImpl)->AsDecorator());
+    }
+    cloneImpl->AddDecorators(std::move(decorators));
+}
+
+AstNode *ClassDeclaration::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    if (clone_ = allocator->New<ClassDeclaration>(nullptr, allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsClassDeclaration();
+        CloneInternals(allocator);
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

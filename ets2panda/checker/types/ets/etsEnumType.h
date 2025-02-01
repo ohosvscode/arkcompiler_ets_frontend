@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -159,7 +159,11 @@ public:
         return {false, false};  // NOTE (psiket) It should be true, int value != 0 | string value !empty()
     }
 
-private:
+    Type *CloneImpl(ArenaAllocator *const allocator) override;
+
+protected:
+    void CloneInternals(ArenaAllocator *allocator);
+
     const ir::TSEnumDeclaration *decl_;
     const UType ordinal_;
     const ir::TSEnumMember *member_;
@@ -173,6 +177,7 @@ private:
     Method boxedFromIntMethod_ {};
     Method unboxMethod_ {};
 
+private:
     [[nodiscard]] ir::TSEnumMember *FindMember(const util::StringView &name) const noexcept;
 
     [[nodiscard]] ETSFunctionType *LookupConstantMethod(ETSChecker *checker, const ir::Identifier *prop) const;
@@ -217,6 +222,8 @@ public:
 
     ETSIntEnumType() = delete;
     ~ETSIntEnumType() override = default;
+
+    Type *CloneImpl(ArenaAllocator *const allocator) override;
 };
 
 class ETSStringEnumType : public ETSEnumType, public ETSEnumValueType<std::string> {
@@ -232,6 +239,8 @@ public:
 
     ETSStringEnumType() = delete;
     ~ETSStringEnumType() override = default;
+
+    Type *CloneImpl(ArenaAllocator *const allocator) override;
 };
 }  // namespace ark::es2panda::checker
 

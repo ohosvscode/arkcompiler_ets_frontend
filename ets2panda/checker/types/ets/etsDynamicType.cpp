@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -115,4 +115,20 @@ void ETSDynamicType::ToAssemblerType(std::stringstream &ss) const
     ss << compiler::Signatures::Dynamic::Type(lang_);
 }
 
+Type *ETSDynamicType::CloneImpl(ArenaAllocator *allocator)
+{
+    auto name = util::UString {Name(), allocator}.View();
+    auto internalName = util::UString {AssemblerName(), allocator}.View();
+    if (clone_ = allocator->New<ETSDynamicType>(allocator, std::make_tuple(name, internalName, lang_),
+                                                std::make_tuple(nullptr, ObjectFlags(), nullptr), hasDecl_);
+        clone_ != nullptr) {
+        auto cloneImpl = clone_->AsETSDynamicType();
+        cloneImpl->SetDeclNode(GetDeclNode() == nullptr ? nullptr : GetDeclNode()->Clone(allocator, nullptr));
+        CloneInternals(allocator);
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::checker

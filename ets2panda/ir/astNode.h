@@ -22,6 +22,8 @@
 #include "lexer/token/sourceLocation.h"
 #include "macros.h"
 
+#include "checker/verifiedType.h"
+
 namespace ark::es2panda::compiler {
 class PandaGen;
 class ETSGen;
@@ -40,10 +42,6 @@ class Scope;
 }  // namespace ark::es2panda::varbinder
 
 namespace ark::es2panda::ir {
-// NOLINTBEGIN(modernize-avoid-c-arrays)
-inline constexpr char const CLONE_ALLOCATION_ERROR[] = "Unsuccessful allocation during cloning.";
-// NOLINTEND(modernize-avoid-c-arrays)
-
 class AstNode;
 class TypeNode;
 
@@ -522,7 +520,8 @@ public:
     [[nodiscard]] ir::BlockStatement *GetTopStatement();
     [[nodiscard]] const ir::BlockStatement *GetTopStatement() const;
 
-    [[nodiscard]] virtual AstNode *Clone(ArenaAllocator *const allocator, AstNode *const parent);
+    [[nodiscard]] AstNode *Clone(ArenaAllocator *const allocator, AstNode *const parent);
+    [[nodiscard]] virtual AstNode *CloneImpl(ArenaAllocator *const allocator, AstNode *const parent) = 0;
 
     virtual void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) = 0;
     virtual void Iterate(const NodeTraverser &cb) const = 0;
@@ -563,6 +562,8 @@ public:
     void SetOriginalNode(AstNode *originalNode) noexcept;
     AstNode *OriginalNode() const noexcept;
 
+    static bool SingleCloneOnly;
+
 protected:
     AstNode(AstNode const &other);
 
@@ -579,6 +580,8 @@ protected:
     mutable AstNodeFlags astNodeFlags_ {};
     mutable BoxingUnboxingFlags boxingUnboxingFlags_ {};
     // NOLINTEND(misc-non-private-member-variables-in-classes)
+
+    AstNode *clone_ {nullptr};
 
 private:
     AstNode &operator=(const AstNode &) = default;

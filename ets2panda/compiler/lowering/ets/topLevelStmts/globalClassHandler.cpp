@@ -64,7 +64,7 @@ ir::ClassDeclaration *GlobalClassHandler::CreateTransformedClass(ir::ETSModule *
     classDef->SetNamespaceTransformed();
     ArenaVector<ir::AnnotationUsage *> annotations {allocator_->Adapter()};
     for (auto *anno : ns->Annotations()) {
-        auto clone = anno->Clone(allocator_, classDef);
+        auto clone = anno->Clone(allocator_, classDef)->AsAnnotationUsage();
         annotations.push_back(clone);
     }
     classDef->SetAnnotations(std::move(annotations));

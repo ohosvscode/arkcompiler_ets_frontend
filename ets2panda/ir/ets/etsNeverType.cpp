@@ -70,23 +70,15 @@ checker::Type *ETSNeverType::GetType([[maybe_unused]] checker::ETSChecker *check
     return TsType();
 }
 
-ETSNeverType *ETSNeverType::Clone(ArenaAllocator *allocator, AstNode *parent)
+ETSNeverType *ETSNeverType::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
 {
-    auto *const clone = allocator->New<ir::ETSNeverType>(allocator);
-
-    if (parent != nullptr) {
-        clone->SetParent(parent);
-    }
-
-    if (!Annotations().empty()) {
-        ArenaVector<AnnotationUsage *> annotationUsages {allocator->Adapter()};
-        for (auto *annotationUsage : Annotations()) {
-            annotationUsages.push_back(annotationUsage->Clone(allocator, clone)->AsAnnotationUsage());
+    if (clone_ = allocator->New<ETSNeverType>(allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
         }
-        clone->SetAnnotations(std::move(annotationUsages));
+        return clone_->AsETSNeverType();
     }
 
-    clone->SetRange(Range());
-    return clone;
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

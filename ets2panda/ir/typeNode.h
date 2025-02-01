@@ -48,7 +48,7 @@ public:
         return nullptr;
     }
 
-    [[nodiscard]] TypeNode *Clone(ArenaAllocator *allocator, AstNode *parent) override;
+    [[nodiscard]] TypeNode *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
 
 protected:
     explicit TypeNode(AstNodeType const type, ArenaAllocator *const allocator)

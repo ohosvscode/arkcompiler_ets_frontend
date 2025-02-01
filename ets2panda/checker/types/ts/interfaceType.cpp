@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -15,9 +15,10 @@
 
 #include "interfaceType.h"
 
-#include "varbinder/variable.h"
+#include "checker/ETSchecker.h"
 #include "checker/checker.h"
 #include "checker/types/ts/typeParameter.h"
+#include "varbinder/variable.h"
 
 #include <algorithm>
 #include <utility>
@@ -253,5 +254,28 @@ TypeFacts InterfaceType::GetTypeFacts() const
     }
 
     return TypeFacts::OBJECT_FACTS;
+}
+
+Type *InterfaceType::CloneImpl(ArenaAllocator *allocator)
+{
+    if (clone_ = allocator->New<InterfaceType>(allocator, util::UString {name_, allocator}.View(), nullptr);
+        clone_ != nullptr) {
+        auto cloneImpl = clone_->AsObjectType()->AsInterfaceType();
+        for (auto base : Bases()) {
+            cloneImpl->AddBase(base->Clone(allocator)->AsObjectType());
+        }
+
+        for (auto paramType : GetTypeParamTypes()) {
+            cloneImpl->typeParamTypes_.push_back(paramType->Clone(allocator));
+        }
+
+        CloneInternals(allocator);
+
+        /// NOTE(mivanov): mergedTypeParams_ not used and not cloned
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::checker

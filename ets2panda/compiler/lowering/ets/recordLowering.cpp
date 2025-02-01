@@ -241,10 +241,11 @@ ir::Expression *RecordLowering::CreateBlockExpression(ir::ObjectExpression *expr
     for (const auto &property : properties) {
         ASSERT(property->IsProperty());
         auto p = property->AsProperty();
-        statements.push_back(
-            CreateStatement("@@I1.set(@@E2, @@E3)", ident->Clone(ctx->allocator, nullptr), p->Key(), p->Value(), ctx));
+        statements.push_back(CreateStatement(
+            "@@I1.set(@@E2, @@E3)", ident->Clone(ctx->allocator, nullptr)->AsIdentifier(), p->Key(), p->Value(), ctx));
     }
-    statements.push_back(CreateStatement("@@I1", ident->Clone(ctx->allocator, nullptr), nullptr, nullptr, ctx));
+    statements.push_back(
+        CreateStatement("@@I1", ident->Clone(ctx->allocator, nullptr)->AsIdentifier(), nullptr, nullptr, ctx));
 
     // Create Block Expression
     auto block = checker->AllocNode<ir::BlockExpression>(std::move(statements));

@@ -54,7 +54,7 @@ void GlobalDeclTransformer::VisitFunctionDeclaration(ir::FunctionDeclaration *fu
     }
 
     auto *method = util::NodeAllocator::ForceSetParent<ir::MethodDefinition>(
-        allocator_, methodKind, funcDecl->Function()->Id()->Clone(allocator_, nullptr), funcExpr,
+        allocator_, methodKind, funcDecl->Function()->Id()->Clone(allocator_, nullptr)->AsIdentifier(), funcExpr,
         funcDecl->Function()->Modifiers(), allocator_, false);
     method->SetRange(funcDecl->Range());
     method->Function()->SetAnnotations(std::move(funcDecl->Annotations()));
@@ -72,9 +72,9 @@ void GlobalDeclTransformer::VisitVariableDeclaration(ir::VariableDeclaration *va
         auto id = declarator->Id()->AsIdentifier();
         auto typeAnn = id->TypeAnnotation();
         id->SetTsTypeAnnotation(nullptr);
-        auto *field = util::NodeAllocator::ForceSetParent<ir::ClassProperty>(allocator_, id->Clone(allocator_, nullptr),
-                                                                             declarator->Init(), typeAnn,
-                                                                             varDecl->Modifiers(), allocator_, false);
+        auto *field = util::NodeAllocator::ForceSetParent<ir::ClassProperty>(
+            allocator_, id->Clone(allocator_, nullptr)->AsIdentifier(), declarator->Init(), typeAnn,
+            varDecl->Modifiers(), allocator_, false);
         field->SetRange(declarator->Range());
 
         if (!varDecl->Annotations().empty()) {

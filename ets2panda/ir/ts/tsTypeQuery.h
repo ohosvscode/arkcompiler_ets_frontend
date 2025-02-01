@@ -50,6 +50,8 @@ public:
         v->Accept(this);
     }
 
+    TSTypeQuery *CloneImpl(ArenaAllocator *const allocator, AstNode *const parent) override;
+
 private:
     Expression *exprName_;
 };

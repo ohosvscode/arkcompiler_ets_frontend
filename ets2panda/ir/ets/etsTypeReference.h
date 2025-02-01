@@ -54,7 +54,7 @@ public:
         v->Accept(this);
     }
 
-    [[nodiscard]] ETSTypeReference *Clone(ArenaAllocator *allocator, AstNode *parent) override;
+    [[nodiscard]] ETSTypeReference *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
 
 private:
     ir::ETSTypeReferencePart *part_;

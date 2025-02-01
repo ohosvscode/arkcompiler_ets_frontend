@@ -87,7 +87,7 @@ public:
         // --------------
 
         // make node: let gensym2 = (gensym)++;
-        auto *identClone = gensym->Clone(checker_->Allocator(), nullptr);
+        auto *identClone = gensym->Clone(checker_->Allocator(), nullptr)->AsIdentifier();
         identClone->SetTsType(tmpVar->TsType());
         auto *gensymUpdate =
             checker_->AllocNode<ir::UpdateExpression>(identClone, update_->OperatorType(), update_->IsPrefix());
@@ -96,20 +96,20 @@ public:
         // --------------
 
         // make node: tuple[n] = (gensym as <tuple type at index n>) as <tuple element_type>;
-        identClone = gensym->Clone(checker_->Allocator(), nullptr);
+        identClone = gensym->Clone(checker_->Allocator(), nullptr)->AsIdentifier();
         identClone->SetTsType(tmpVar->TsType());
         auto *gensymAs = checker_->AllocNode<ir::TSAsExpression>(
-            identClone, tupleTypeAtIdxNode_->Clone(checker_->Allocator(), nullptr), false);
+            identClone, tupleTypeAtIdxNode_->Clone(checker_->Allocator(), nullptr)->AsOpaqueTypeNode(), false);
         auto *gensymAsTupleTypeAtIdx = checker_->AllocNode<ir::TSAsExpression>(gensymAs, tupleElementTypeNode_, false);
         auto *const tupleAssignment = checker_->AllocNode<ir::AssignmentExpression>(
             argument_, gensymAsTupleTypeAtIdx, lexer::TokenType::PUNCTUATOR_SUBSTITUTION);
         // --------------
 
         // make node: gensym2 as <tuple type at index n>;
-        identClone = gensym2->Clone(checker_->Allocator(), nullptr);
+        identClone = gensym2->Clone(checker_->Allocator(), nullptr)->AsIdentifier();
         identClone->SetTsType(tmpVar2->TsType());
         auto *const finalTupleNode = checker_->AllocNode<ir::TSAsExpression>(
-            identClone, tupleTypeAtIdxNode_->Clone(checker_->Allocator(), nullptr), false);
+            identClone, tupleTypeAtIdxNode_->Clone(checker_->Allocator(), nullptr)->AsOpaqueTypeNode(), false);
         // --------------
 
         // Construct sequence expression order
@@ -139,7 +139,8 @@ private:
         ir::Expression *const argument) const
     {
         auto *const memberExpr = argument->AsMemberExpression();
-        auto *const argumentClone = memberExpr->Clone(checker_->Allocator(), memberExpr->Parent());
+        auto *const argumentClone =
+            memberExpr->Clone(checker_->Allocator(), memberExpr->Parent())->AsMemberExpression();
         argumentClone->Object()->SetTsType(memberExpr->Object()->TsType());
         if (argumentClone->Object()->IsIdentifier()) {
             argumentClone->Object()->AsIdentifier()->SetVariable(memberExpr->Object()->AsIdentifier()->Variable());

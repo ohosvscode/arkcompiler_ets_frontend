@@ -61,6 +61,8 @@ public:
         v->Accept(this);
     }
 
+    TSTypeOperator *CloneImpl(ArenaAllocator *const allocator, AstNode *const parent) override;
+
 private:
     TypeNode *type_;
     TSOperatorType operatorType_;

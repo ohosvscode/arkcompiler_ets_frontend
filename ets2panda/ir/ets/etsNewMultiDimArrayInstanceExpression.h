@@ -83,7 +83,7 @@ public:
         signature_ = signature;
     }
 
-    [[nodiscard]] ETSNewMultiDimArrayInstanceExpression *Clone(ArenaAllocator *allocator, AstNode *parent) override;
+    [[nodiscard]] ETSNewMultiDimArrayInstanceExpression *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
 
     void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
     void Iterate(const NodeTraverser &cb) const override;

@@ -15,7 +15,6 @@
 
 #include "tsQualifiedName.h"
 
-#include "checker/ETSchecker.h"
 #include "checker/TSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
@@ -67,7 +66,7 @@ void TSQualifiedName::Dump(ir::SrcDumper *dumper) const
     right_->Dump(dumper);
 }
 
-void TSQualifiedName::Compile([[maybe_unused]] compiler::PandaGen *pg) const
+void TSQualifiedName::Compile(compiler::PandaGen *pg) const
 {
     pg->GetAstCompiler()->Compile(this);
 }
@@ -76,7 +75,7 @@ void TSQualifiedName::Compile(compiler::ETSGen *etsg) const
     etsg->GetAstCompiler()->Compile(this);
 }
 
-checker::Type *TSQualifiedName::Check([[maybe_unused]] checker::TSChecker *checker)
+checker::Type *TSQualifiedName::Check(checker::TSChecker *checker)
 {
     return checker->GetAnalyzer()->Check(this);
 }
@@ -131,13 +130,21 @@ const ir::TSQualifiedName *TSQualifiedName::ResolveLeftMostQualifiedName() const
     return ResolveLeftMostQualifiedNameImpl(this);
 }
 
-TSQualifiedName *TSQualifiedName::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+TSQualifiedName *TSQualifiedName::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto *const clone = allocator->New<TSQualifiedName>(Tag {}, *this, allocator);
-    if (parent != nullptr) {
-        clone->SetParent(parent);
+    if (clone_ = allocator->New<TSQualifiedName>(nullptr, nullptr, allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsTSQualifiedName();
+        cloneImpl->left_ = left_ == nullptr ? nullptr : left_->Clone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->right_ = right_ == nullptr ? nullptr : right_->Clone(allocator, cloneImpl)->AsIdentifier();
+
+        cloneImpl->SetRange(Range());
+        return cloneImpl;
     }
-    clone->SetRange(Range());
-    return clone;
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

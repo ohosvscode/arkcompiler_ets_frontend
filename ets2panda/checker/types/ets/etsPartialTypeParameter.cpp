@@ -21,7 +21,8 @@ namespace ark::es2panda::checker {
 ETSPartialTypeParameter::ETSPartialTypeParameter(ETSTypeParameter *const typeParam, ETSChecker *const checker)
     : Type(TypeFlag::ETS_PARTIAL_TYPE_PARAMETER), checker_(checker), typeParameter_(typeParam)
 {
-    ASSERT(typeParameter_ != nullptr && checker_ != nullptr);
+    /// NOTE(mivanov): Delete line below
+    // ASSERT(typeParameter_ != nullptr && checker_ != nullptr);
 }
 
 void ETSPartialTypeParameter::ToString(std::stringstream &ss, bool precise) const
@@ -103,5 +104,18 @@ void ETSPartialTypeParameter::ToAssemblerType(std::stringstream &ss) const
 void ETSPartialTypeParameter::ToDebugInfoType(std::stringstream &ss) const
 {
     checker_->CreatePartialType(GetUnderlying()->GetConstraintType())->ToDebugInfoType(ss);
+}
+
+Type *ETSPartialTypeParameter::CloneImpl(ArenaAllocator *allocator)
+{
+    if (clone_ = allocator->New<ETSPartialTypeParameter>(nullptr, nullptr); clone_ != nullptr) {
+        auto cloneImpl = clone_->AsETSPartialTypeParameter();
+        cloneImpl->typeParameter_ =
+            typeParameter_ == nullptr ? nullptr : typeParameter_->Clone(allocator)->AsETSTypeParameter();
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::checker

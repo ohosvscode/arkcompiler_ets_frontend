@@ -139,6 +139,14 @@ Type *Type::Substitute([[maybe_unused]] TypeRelation *relation, [[maybe_unused]]
     return this;
 }
 
+Type *Type::Clone(ArenaAllocator *allocator)
+{
+    if (clone_ != nullptr) {
+        return clone_;
+    }
+    return CloneImpl(allocator);
+}
+
 std::uint32_t Type::GetPrecedence(Type const *type) noexcept
 {
     ASSERT(type != nullptr);

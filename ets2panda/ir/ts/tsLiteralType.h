@@ -45,6 +45,7 @@ public:
     {
         v->Accept(this);
     }
+    [[nodiscard]] TSLiteralType *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
 
 private:
     Expression *literal_;

@@ -267,6 +267,48 @@ checker::VerifiedType ClassDefinition::Check(checker::ETSChecker *checker)
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
+AstNode *ClassDefinition::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    ArenaVector<TSClassImplements *> implements(allocator->Adapter());
+    ArenaVector<AstNode *> body(allocator->Adapter());
+    if (clone_ = allocator->New<ClassDefinition>(nullptr, nullptr, nullptr, std::move(implements), nullptr, nullptr,
+                                                 std::move(body), modifiers_, flags_, lang_);
+        clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsClassDefinition();
+        cloneImpl->ident_ = ident_ == nullptr ? nullptr : ident_->Clone(allocator, cloneImpl)->AsIdentifier();
+        cloneImpl->typeParams_ =
+            typeParams_ == nullptr ? nullptr : typeParams_->Clone(allocator, cloneImpl)->AsTSTypeParameterDeclaration();
+        cloneImpl->superTypeParams_ =
+            superTypeParams_ == nullptr
+                ? nullptr
+                : superTypeParams_->Clone(allocator, cloneImpl)->AsTSTypeParameterInstantiation();
+
+        cloneImpl->ctor_ = ctor_ == nullptr ? nullptr : ctor_->Clone(allocator, cloneImpl)->AsMethodDefinition();
+        cloneImpl->superClass_ =
+            superClass_ == nullptr ? nullptr : superClass_->Clone(allocator, cloneImpl)->AsExpression();
+
+        for (auto implement : this->implements_) {
+            cloneImpl->implements_.push_back(implement->Clone(allocator, cloneImpl)->AsTSClassImplements());
+        }
+
+        for (auto node : this->body_) {
+            cloneImpl->body_.push_back(node->Clone(allocator, cloneImpl));
+        }
+
+        if (!internalName_.Empty()) {
+            cloneImpl->internalName_ = util::UString {internalName_, allocator}.View();
+        }
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
+
 int ClassDefinition::classCounter_ = 0;
 
 }  // namespace ark::es2panda::ir

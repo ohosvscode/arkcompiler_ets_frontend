@@ -50,7 +50,7 @@ public:
         return expression_;
     }
 
-    [[nodiscard]] ChainExpression *Clone(ArenaAllocator *allocator, AstNode *parent) override;
+    [[nodiscard]] ChainExpression *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
 
     void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
     void Iterate(const NodeTraverser &cb) const override;

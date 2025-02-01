@@ -83,30 +83,23 @@ checker::VerifiedType TaggedTemplateExpression::Check([[maybe_unused]] checker::
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-TaggedTemplateExpression *TaggedTemplateExpression::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+TaggedTemplateExpression *TaggedTemplateExpression::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto *const tag = tag_ != nullptr ? tag_->Clone(allocator, nullptr)->AsExpression() : nullptr;
-    auto *const quasi = quasi_ != nullptr ? quasi_->Clone(allocator, nullptr) : nullptr;
-    auto *const typeParams = typeParams_ != nullptr ? typeParams_->Clone(allocator, nullptr) : nullptr;
-    auto *const clone = allocator->New<TaggedTemplateExpression>(tag, quasi, typeParams);
+    if (clone_ = allocator->New<TaggedTemplateExpression>(nullptr, nullptr, nullptr); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
 
-    if (tag != nullptr) {
-        tag->SetParent(clone);
+        auto cloneImpl = clone_->AsTaggedTemplateExpression();
+        cloneImpl->tag_ = tag_ == nullptr ? nullptr : tag_->Clone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->quasi_ = quasi_ == nullptr ? nullptr : quasi_->Clone(allocator, cloneImpl)->AsTemplateLiteral();
+        cloneImpl->typeParams_ = typeParams_ == nullptr
+                                     ? nullptr
+                                     : typeParams_->Clone(allocator, cloneImpl)->AsTSTypeParameterInstantiation();
+
+        return cloneImpl;
     }
 
-    if (quasi != nullptr) {
-        quasi->SetParent(clone);
-    }
-
-    if (typeParams != nullptr) {
-        typeParams->SetParent(clone);
-    }
-
-    if (parent != nullptr) {
-        clone->SetParent(parent);
-    }
-
-    clone->SetRange(Range());
-    return clone;
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

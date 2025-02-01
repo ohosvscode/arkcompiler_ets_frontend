@@ -58,7 +58,7 @@ public:
         return isStatic ? PrivateFieldKind::STATIC_FIELD : PrivateFieldKind::FIELD;
     }
 
-    [[nodiscard]] ClassProperty *Clone(ArenaAllocator *allocator, AstNode *parent) override;
+    [[nodiscard]] ClassProperty *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
 
     void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
     void Iterate(const NodeTraverser &cb) const override;

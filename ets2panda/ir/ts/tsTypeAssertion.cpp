@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -54,7 +54,7 @@ void TSTypeAssertion::Dump(ir::SrcDumper *dumper) const
     dumper->Add("TSTypeAssertion");
 }
 
-void TSTypeAssertion::Compile([[maybe_unused]] compiler::PandaGen *pg) const
+void TSTypeAssertion::Compile(compiler::PandaGen *pg) const
 {
     pg->GetAstCompiler()->Compile(this);
 }
@@ -64,13 +64,33 @@ void TSTypeAssertion::Compile(compiler::ETSGen *etsg) const
     etsg->GetAstCompiler()->Compile(this);
 }
 
-checker::Type *TSTypeAssertion::Check([[maybe_unused]] checker::TSChecker *checker)
+checker::Type *TSTypeAssertion::Check(checker::TSChecker *checker)
 {
     return checker->GetAnalyzer()->Check(this);
 }
 
-checker::VerifiedType TSTypeAssertion::Check([[maybe_unused]] checker::ETSChecker *checker)
+checker::VerifiedType TSTypeAssertion::Check(checker::ETSChecker *checker)
 {
     return {this, checker->GetAnalyzer()->Check(this)};
+}
+
+TSTypeAssertion *TSTypeAssertion::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    if (clone_ = allocator->New<TSTypeAssertion>(nullptr, nullptr); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsTSTypeAssertion();
+        cloneImpl->expression_ =
+            expression_ == nullptr ? nullptr : expression_->Clone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->SetTsTypeAnnotation(
+            TypeAnnotation() == nullptr ? nullptr
+                                        : TypeAnnotation()->Clone(allocator, cloneImpl)->AsExpression()->AsTypeNode());
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

@@ -248,27 +248,29 @@ checker::VerifiedType MethodDefinition::Check(checker::ETSChecker *checker)
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-MethodDefinition *MethodDefinition::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+MethodDefinition *MethodDefinition::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto *const key = key_->Clone(allocator, nullptr)->AsExpression();
-    auto *const value = value_->Clone(allocator, nullptr)->AsExpression();
-    auto *const clone = allocator->New<MethodDefinition>(kind_, key, value, flags_, allocator, isComputed_);
+    if (clone_ = allocator->New<MethodDefinition>(kind_, nullptr, nullptr, flags_, allocator, isComputed_);
+        clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
 
-    if (parent != nullptr) {
-        clone->SetParent(parent);
+        auto cloneImpl = clone_->AsMethodDefinition();
+        cloneImpl->key_ = key_ == nullptr ? nullptr : key_->Clone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->value_ = value_ == nullptr ? nullptr : value_->Clone(allocator, cloneImpl)->AsExpression();
+
+        for (auto decorator : decorators_) {
+            cloneImpl->AddDecorator(decorator->Clone(allocator, cloneImpl)->AsDecorator());
+        }
+
+        for (auto overloads : overloads_) {
+            cloneImpl->AddOverload(overloads->Clone(allocator, cloneImpl)->AsMethodDefinition());
+        }
+
+        return cloneImpl;
     }
 
-    key->SetParent(clone);
-    value->SetParent(clone);
-
-    for (auto *const decorator : decorators_) {
-        clone->AddDecorator(decorator->Clone(allocator, clone));
-    }
-
-    for (auto *const overloads : overloads_) {
-        clone->AddOverload(overloads->Clone(allocator, clone));
-    }
-
-    return clone;
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

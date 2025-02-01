@@ -15,7 +15,6 @@
 
 #include "tsNamedTupleMember.h"
 
-#include "checker/ETSchecker.h"
 #include "checker/TSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
@@ -68,7 +67,7 @@ void TSNamedTupleMember::Dump(ir::SrcDumper *dumper) const
     dumper->Add("TSNamedTupleMember");
 }
 
-void TSNamedTupleMember::Compile([[maybe_unused]] compiler::PandaGen *pg) const
+void TSNamedTupleMember::Compile(compiler::PandaGen *pg) const
 {
     pg->GetAstCompiler()->Compile(this);
 }
@@ -78,13 +77,31 @@ void TSNamedTupleMember::Compile(compiler::ETSGen *etsg) const
     etsg->GetAstCompiler()->Compile(this);
 }
 
-checker::Type *TSNamedTupleMember::Check([[maybe_unused]] checker::TSChecker *checker)
+checker::Type *TSNamedTupleMember::Check(checker::TSChecker *checker)
 {
     return checker->GetAnalyzer()->Check(this);
 }
 
-checker::VerifiedType TSNamedTupleMember::Check([[maybe_unused]] checker::ETSChecker *checker)
+checker::VerifiedType TSNamedTupleMember::Check(checker::ETSChecker *checker)
 {
     return {this, checker->GetAnalyzer()->Check(this)};
+}
+
+TSNamedTupleMember *TSNamedTupleMember::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    if (clone_ = allocator->New<TSNamedTupleMember>(nullptr, nullptr, optional_, allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsTSNamedTupleMember();
+        cloneImpl->label_ = label_ == nullptr ? nullptr : label_->Clone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->elementType_ =
+            elementType_ == nullptr ? nullptr : elementType_->Clone(allocator, cloneImpl)->AsExpression()->AsTypeNode();
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

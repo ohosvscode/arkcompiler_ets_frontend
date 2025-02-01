@@ -58,14 +58,19 @@ checker::VerifiedType BooleanLiteral::Check([[maybe_unused]] checker::ETSChecker
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-BooleanLiteral *BooleanLiteral::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+BooleanLiteral *BooleanLiteral::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto *const clone = allocator->New<BooleanLiteral>(boolean_);
-    if (parent != nullptr) {
-        clone->SetParent(parent);
+    if (clone_ = allocator->New<BooleanLiteral>(boolean_); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsBooleanLiteral();
+        cloneImpl->SetRange(Range());
+        return cloneImpl;
     }
-    clone->SetRange(Range());
-    return clone;
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 
 std::string BooleanLiteral::ToString() const

@@ -15,9 +15,6 @@
 
 #include "tsTypeReference.h"
 
-#include "varbinder/declaration.h"
-#include "varbinder/scope.h"
-#include "varbinder/variable.h"
 #include "checker/TSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
@@ -29,6 +26,9 @@
 #include "ir/ts/tsTypeParameterInstantiation.h"
 #include "ir/ts/tsEnumDeclaration.h"
 #include "ir/ts/tsQualifiedName.h"
+#include "varbinder/declaration.h"
+#include "varbinder/scope.h"
+#include "varbinder/variable.h"
 
 namespace ark::es2panda::ir {
 void TSTypeReference::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
@@ -81,7 +81,7 @@ void TSTypeReference::Dump(ir::SrcDumper *dumper) const
     BaseName()->Dump(dumper);
 }
 
-void TSTypeReference::Compile([[maybe_unused]] compiler::PandaGen *pg) const
+void TSTypeReference::Compile(compiler::PandaGen *pg) const
 {
     pg->GetAstCompiler()->Compile(this);
 }
@@ -105,12 +105,12 @@ ir::Identifier *TSTypeReference::BaseName() const
     return iter->Left()->AsIdentifier();
 }
 
-checker::Type *TSTypeReference::Check([[maybe_unused]] checker::TSChecker *checker)
+checker::Type *TSTypeReference::Check(checker::TSChecker *checker)
 {
     return checker->GetAnalyzer()->Check(this);
 }
 
-checker::Type *TSTypeReference::GetType([[maybe_unused]] checker::TSChecker *checker)
+checker::Type *TSTypeReference::GetType(checker::TSChecker *checker)
 {
     if (TsType() != nullptr) {
         return TsType();
@@ -131,8 +131,27 @@ checker::Type *TSTypeReference::GetType([[maybe_unused]] checker::TSChecker *che
     return TsType();
 }
 
-checker::VerifiedType TSTypeReference::Check([[maybe_unused]] checker::ETSChecker *checker)
+checker::VerifiedType TSTypeReference::Check(checker::ETSChecker *checker)
 {
     return {this, checker->GetAnalyzer()->Check(this)};
+}
+
+TSTypeReference *TSTypeReference::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    if (clone_ = allocator->New<TSTypeReference>(nullptr, nullptr, allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsTSTypeReference();
+        cloneImpl->typeName_ = typeName_ == nullptr ? nullptr : typeName_->Clone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->typeParams_ = typeParams_ == nullptr
+                                     ? nullptr
+                                     : typeParams_->Clone(allocator, cloneImpl)->AsTSTypeParameterInstantiation();
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

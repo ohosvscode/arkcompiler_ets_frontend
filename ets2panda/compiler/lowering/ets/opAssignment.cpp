@@ -145,7 +145,7 @@ static std::string GenerateStringForLoweredAssignment(lexer::TokenType opEqual, 
 
 static ir::Identifier *GetClone(ArenaAllocator *allocator, ir::Identifier *node)
 {
-    return node == nullptr ? nullptr : node->Clone(allocator, nullptr);
+    return node == nullptr ? nullptr : node->Clone(allocator, nullptr)->AsIdentifier();
 }
 
 static ir::Expression *ConstructOpAssignmentResult(public_lib::Context *ctx, ir::AssignmentExpression *assignment)

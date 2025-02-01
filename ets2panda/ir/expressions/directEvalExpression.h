@@ -45,6 +45,8 @@ public:
         v->Accept(this);
     }
 
+    DirectEvalExpression *CloneImpl(ArenaAllocator *const allocator, AstNode *const parent) override;
+
 private:
     uint32_t parserStatus_ {};
 };

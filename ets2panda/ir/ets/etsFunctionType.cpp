@@ -118,52 +118,39 @@ checker::Type *ETSFunctionType::GetType(checker::ETSChecker *checker)
     return Check(checker);
 }
 
-ETSFunctionType *ETSFunctionType::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+ETSFunctionType *ETSFunctionType::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    ArenaVector<Expression *> paramsClone(allocator->Adapter());
-
-    for (auto *const param : signature_.Params()) {
-        paramsClone.emplace_back(param->Clone(allocator, nullptr)->AsExpression());
-    }
-
-    auto *const typeParamsClone =
-        signature_.TypeParams() != nullptr
-            ? signature_.TypeParams()->Clone(allocator, nullptr)->AsTSTypeParameterDeclaration()
-            : nullptr;
-    auto *const returnTypeClone =
-        signature_.ReturnType() != nullptr ? signature_.ReturnType()->Clone(allocator, nullptr)->AsTypeNode() : nullptr;
-
-    auto *const clone = allocator->New<ETSFunctionType>(
-        FunctionSignature(typeParamsClone, std::move(paramsClone), returnTypeClone), funcFlags_, allocator);
-
-    if (typeParamsClone != nullptr) {
-        typeParamsClone->SetParent(clone);
-    }
-
-    if (returnTypeClone != nullptr) {
-        returnTypeClone->SetParent(clone);
-    }
-
-    for (auto *param : clone->Params()) {
-        param->SetParent(clone);
-    }
-
-    if (parent != nullptr) {
-        clone->SetParent(parent);
-    }
-
-    if (!Annotations().empty()) {
-        ArenaVector<AnnotationUsage *> annotationUsages {allocator->Adapter()};
-        for (auto *annotationUsage : Annotations()) {
-            annotationUsages.push_back(annotationUsage->Clone(allocator, clone)->AsAnnotationUsage());
+    ArenaVector<Expression *> params {allocator->Adapter()};
+    FunctionSignature signature {nullptr, std::move(params), nullptr};
+    if (clone_ = allocator->New<ETSFunctionType>(std::move(signature), funcFlags_, allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
         }
-        clone->SetAnnotations(std::move(annotationUsages));
+
+        auto cloneImpl = clone_->AsETSFunctionType();
+        cloneImpl->signature_ = signature_.Clone(allocator);
+
+        if (cloneImpl->TypeParams() != nullptr) {
+            cloneImpl->TypeParams()->SetParent(cloneImpl);
+        }
+
+        if (cloneImpl->ReturnType() != nullptr) {
+            cloneImpl->ReturnType()->SetParent(cloneImpl);
+        }
+
+        for (auto param : cloneImpl->Params()) {
+            param->SetParent(cloneImpl);
+        }
+
+        cloneImpl->SetTsType(TsType() == nullptr ? nullptr : TsType()->Clone(allocator));
+
+        // Reset scope for clone
+        // Using old scopes with clone may lead to incorrect ast-structure
+        cloneImpl->SetScope(nullptr);
+
+        return cloneImpl;
     }
 
-    // Reset scope for clone
-    // Using old scopes with clone may lead to incorrect ast-structure
-    clone->SetScope(nullptr);
-
-    return clone;
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

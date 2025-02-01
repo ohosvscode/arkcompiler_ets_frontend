@@ -33,14 +33,24 @@ NewExpression::NewExpression([[maybe_unused]] Tag const tag, NewExpression const
     }
 }
 
-NewExpression *NewExpression::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+NewExpression *NewExpression::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto *const clone = allocator->New<NewExpression>(Tag {}, *this, allocator);
-    if (parent != nullptr) {
-        clone->SetParent(parent);
+    ArenaVector<Expression *> arguments {allocator->Adapter()};
+    if (clone_ = allocator->New<NewExpression>(nullptr, std::move(arguments)); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsNewExpression();
+        cloneImpl->callee_ = callee_ == nullptr ? nullptr : callee_->Clone(allocator, cloneImpl)->AsExpression();
+
+        for (auto argument : arguments_) {
+            cloneImpl->arguments_.emplace_back(argument->Clone(allocator, cloneImpl)->AsExpression());
+        }
+
+        return cloneImpl;
     }
-    clone->SetRange(Range());
-    return clone;
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 
 void NewExpression::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)

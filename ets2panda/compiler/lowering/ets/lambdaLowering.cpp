@@ -195,7 +195,7 @@ ParamsAndVarMap CreateLambdaCalleeParameters(public_lib::Context *ctx, const Cal
         auto *newParamType = oldParamType != nullptr
                                  ? oldParamType->Substitute(checker->Relation(), calleeParameterInfo.substitution)
                                  : checker->GlobalTypeError();
-        auto *newParam = oldParam->AsETSParameterExpression()->Clone(allocator, nullptr);
+        auto *newParam = oldParam->AsETSParameterExpression()->Clone(allocator, nullptr)->AsETSParameterExpression();
         newParam->SetVariable(nullptr);  // Remove the cloned variable.
         auto *var = std::get<1U>(varBinder->AddParamDecl(newParam));
         var->SetTsType(newParamType);
@@ -280,7 +280,7 @@ static ir::MethodDefinition *SetUpCalleeMethod(public_lib::Context *ctx, LambdaI
     func->SetIdent(calleeNameId);
     calleeNameId->SetParent(func);
 
-    auto *calleeNameClone = calleeNameId->Clone(allocator, nullptr);
+    auto *calleeNameClone = calleeNameId->Clone(allocator, nullptr)->AsIdentifier();
     auto *funcExpr = util::NodeAllocator::ForceSetParent<ir::FunctionExpression>(allocator, func);
     auto *method = util::NodeAllocator::ForceSetParent<ir::MethodDefinition>(
         allocator, ir::MethodDefinitionKind::METHOD, calleeNameClone, funcExpr, modifierFlags, allocator, false);
@@ -533,7 +533,7 @@ static void CreateLambdaClassConstructor(public_lib::Context *ctx, ir::ClassDefi
     auto *body = util::NodeAllocator::ForceSetParent<ir::BlockStatement>(allocator, allocator, std::move(bodyStmts));
 
     auto *constructorId = allocator->New<ir::Identifier>("constructor", allocator);
-    auto *constructorIdClone = constructorId->Clone(allocator, nullptr);
+    auto *constructorIdClone = constructorId->Clone(allocator, nullptr)->AsIdentifier();
 
     auto *func = util::NodeAllocator::ForceSetParent<ir::ScriptFunction>(
         allocator, allocator,
@@ -576,7 +576,8 @@ static ir::CallExpression *CreateCallForLambdaClassInvoke(public_lib::Context *c
     if (info->callReceiver != nullptr) {
         calleeReceiver = parser->CreateFormattedExpression("this.@@I1", "$this");
     } else {
-        calleeReceiver = lciInfo->callee->Parent()->AsClassDefinition()->Ident()->Clone(allocator, nullptr);
+        calleeReceiver =
+            lciInfo->callee->Parent()->AsClassDefinition()->Ident()->Clone(allocator, nullptr)->AsExpression();
     }
 
     auto *calleeMemberExpr = util::NodeAllocator::ForceSetParent<ir::MemberExpression>(
@@ -609,7 +610,7 @@ static void PostprocessLambdaClassInvoke(public_lib::Context *ctx, LambdaClassIn
 
     auto *funcExpr = util::NodeAllocator::ForceSetParent<ir::FunctionExpression>(ctx->allocator, func);
 
-    auto *invokeIdClone = invokeId->Clone(ctx->allocator, nullptr);
+    auto *invokeIdClone = invokeId->Clone(ctx->allocator, nullptr)->AsIdentifier();
     auto *invokeMethod = util::NodeAllocator::ForceSetParent<ir::MethodDefinition>(
         ctx->allocator, ir::MethodDefinitionKind::METHOD, invokeIdClone, funcExpr, ir::ModifierFlags::NONE,
         ctx->allocator, false);
@@ -998,7 +999,7 @@ static ir::ScriptFunction *GetWrappingLambdaParentFunction(public_lib::Context *
     ArenaVector<ir::Expression *> callArgs {allocator->Adapter()};
 
     for (auto *p : func->Params()) {
-        ir::Identifier *clone = p->AsETSParameterExpression()->Ident()->Clone(allocator, nullptr);
+        ir::Identifier *clone = p->AsETSParameterExpression()->Ident()->Clone(allocator, nullptr)->AsIdentifier();
         if (clone->IsIdentifier() && (clone->IsReference(ScriptExtension::STS)) &&
             (clone->TypeAnnotation() != nullptr)) {
             clone->SetTsTypeAnnotation(nullptr);

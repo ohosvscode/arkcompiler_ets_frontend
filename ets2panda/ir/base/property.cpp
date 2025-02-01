@@ -28,22 +28,21 @@ Property::Property([[maybe_unused]] Tag const tag, Property const &other, Expres
     value_ = value;
 }
 
-Property *Property::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+Property *Property::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto *const key = key_ != nullptr ? key_->Clone(allocator, nullptr)->AsExpression() : nullptr;
-    auto *const value = value_ != nullptr ? value_->Clone(allocator, nullptr)->AsExpression() : nullptr;
-    auto *const clone = allocator->New<Property>(Tag {}, *this, key, value);
+    if (clone_ = allocator->New<Property>(Tag {}, *this, nullptr, nullptr); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
 
-    if (key != nullptr) {
-        key->SetParent(clone);
+        auto cloneImpl = clone_->AsProperty();
+        cloneImpl->key_ = key_ == nullptr ? nullptr : key_->Clone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->value_ = value_ == nullptr ? nullptr : value_->Clone(allocator, cloneImpl)->AsExpression();
+
+        return cloneImpl;
     }
-    if (value != nullptr) {
-        value->SetParent(clone);
-    }
-    if (parent != nullptr) {
-        clone->SetParent(parent);
-    }
-    return clone;
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 
 bool Property::ConvertibleToPatternProperty()

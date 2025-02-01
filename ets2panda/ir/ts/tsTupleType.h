@@ -48,6 +48,8 @@ public:
         v->Accept(this);
     }
 
+    TSTupleType *CloneImpl(ArenaAllocator *const allocator, AstNode *const parent) override;
+
 private:
     ArenaVector<TypeNode *> elementTypes_;
 };

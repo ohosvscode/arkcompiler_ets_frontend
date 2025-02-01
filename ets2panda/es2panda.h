@@ -32,6 +32,11 @@ using EvalMode = util::gen::eval_mode::Enum;
 using ScriptExtension = util::gen::extension::Enum;
 
 constexpr std::string_view ES2PANDA_VERSION = "0.1";
+
+// NOLINTBEGIN(modernize-avoid-c-arrays)
+inline constexpr char const CLONE_ALLOCATION_ERROR[] = "Unsuccessful allocation during cloning.";
+// NOLINTEND(modernize-avoid-c-arrays)
+
 namespace util {
 class Options;
 }  // namespace util

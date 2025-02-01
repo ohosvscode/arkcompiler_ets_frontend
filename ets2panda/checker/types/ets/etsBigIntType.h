@@ -62,6 +62,8 @@ public:
         return value_;
     }
 
+    Type *CloneImpl(ArenaAllocator *const allocator) override;
+
 private:
     util::StringView value_ {};
 };

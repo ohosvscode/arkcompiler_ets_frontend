@@ -60,6 +60,8 @@ public:
         v->Accept(this);
     }
 
+    TSTypePredicate *CloneImpl(ArenaAllocator *const allocator, AstNode *const parent) override;
+
 private:
     Expression *parameterName_;
     TypeNode *typeAnnotation_;

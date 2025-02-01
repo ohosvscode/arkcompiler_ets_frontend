@@ -19,6 +19,16 @@
 #include "compiler/core/ETSGen.h"
 #include "checker/TSchecker.h"
 #include "checker/ETSchecker.h"
+#include "checker/ts/destructuringContext.h"
+#include "compiler/base/lreference.h"
+#include "compiler/core/pandagen.h"
+#include "compiler/core/ETSGen.h"
+#include "ir/astDump.h"
+#include "ir/srcDump.h"
+#include "ir/astNode.h"
+#include "ir/typeNode.h"
+#include "ir/expression.h"
+#include "ir/statements/variableDeclaration.h"
 
 namespace ark::es2panda::ir {
 void VariableDeclarator::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
@@ -71,26 +81,20 @@ void VariableDeclarator::Dump(ir::SrcDumper *dumper) const
     }
 }
 
-VariableDeclarator *VariableDeclarator::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+VariableDeclarator *VariableDeclarator::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto *const id = id_ != nullptr ? id_->Clone(allocator, nullptr)->AsExpression() : nullptr;
-    auto *const init = init_ != nullptr ? init_->Clone(allocator, nullptr)->AsExpression() : nullptr;
-    auto *const clone = allocator->New<VariableDeclarator>(flag_, id, init);
+    if (clone_ = allocator->New<VariableDeclarator>(flag_, nullptr, nullptr); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
 
-    if (id != nullptr) {
-        id->SetParent(clone);
+        auto cloneImpl = clone_->AsVariableDeclarator();
+        cloneImpl->id_ = id_ != nullptr ? id_->Clone(allocator, cloneImpl)->AsExpression() : nullptr;
+        cloneImpl->init_ = init_ != nullptr ? init_->Clone(allocator, cloneImpl)->AsExpression() : nullptr;
+
+        return cloneImpl;
     }
-
-    if (init != nullptr) {
-        init->SetParent(clone);
-    }
-
-    if (parent != nullptr) {
-        clone->SetParent(parent);
-    }
-
-    clone->SetRange(range_);
-    return clone;
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 
 void VariableDeclarator::Compile([[maybe_unused]] compiler::PandaGen *pg) const

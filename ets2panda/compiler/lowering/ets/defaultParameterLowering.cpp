@@ -82,10 +82,10 @@ ir::TSTypeParameterDeclaration *DefaultParameterLowering::CreateParameterDeclara
     std::for_each(parentParams.begin(), parentParams.end(), [&typeParams, checker](ir::TSTypeParameter *par) {
         ir::Identifier *ident = par->Name()->Clone(checker->Allocator(), nullptr)->AsIdentifier();
         auto *constraint = par->Constraint() != nullptr
-                               ? par->Constraint()->Clone(checker->Allocator(), nullptr)->AsTypeNode()
+                               ? par->Constraint()->Clone(checker->Allocator(), nullptr)->AsExpression()->AsTypeNode()
                                : nullptr;
         auto *defaultType = par->DefaultType() != nullptr
-                                ? par->DefaultType()->Clone(checker->Allocator(), nullptr)->AsTypeNode()
+                                ? par->DefaultType()->Clone(checker->Allocator(), nullptr)->AsExpression()->AsTypeNode()
                                 : nullptr;
         auto *typeParam = checker->AllocNode<ir::TSTypeParameter>(ident, constraint, defaultType, checker->Allocator());
         typeParams.push_back(typeParam);
@@ -100,10 +100,13 @@ ir::FunctionSignature DefaultParameterLowering::CreateFunctionSignature(ir::Meth
     auto *checker = ctx->checker->AsETSChecker();
 
     ir::TSTypeParameterDeclaration *typeParamDecl = CreateParameterDeclaraion(method, ctx);
-    auto *returnTypeAnnotation =
-        method->Function()->ReturnTypeAnnotation() != nullptr
-            ? method->Function()->ReturnTypeAnnotation()->Clone(checker->Allocator(), nullptr)->AsTypeNode()
-            : nullptr;
+    auto *returnTypeAnnotation = method->Function()->ReturnTypeAnnotation() != nullptr
+                                     ? method->Function()
+                                           ->ReturnTypeAnnotation()
+                                           ->Clone(checker->Allocator(), nullptr)
+                                           ->AsExpression()
+                                           ->AsTypeNode()
+                                     : nullptr;
 
     return ir::FunctionSignature(typeParamDecl, std::move(funcParam), returnTypeAnnotation);
 }
@@ -223,14 +226,14 @@ void DefaultParameterLowering::CreateOverloadFunction(ir::MethodDefinition *meth
     auto *checker = ctx->checker->AsETSChecker();
     auto *funcExpression =
         CreateFunctionExpression(method, ctx, std::move(funcDefinitionArgs), std::move(funcCallArgs));
-    auto *ident = funcExpression->Function()->Id()->Clone(checker->Allocator(), nullptr);
+    auto *ident = funcExpression->Function()->Id()->Clone(checker->Allocator(), nullptr)->AsIdentifier();
     auto *const overloadMethod = checker->AllocNode<ir::MethodDefinition>(
         method->Kind(), ident, funcExpression, method->Modifiers(), checker->Allocator(), false);
 
     overloadMethod->Function()->AddFlag(ir::ScriptFunctionFlags::OVERLOAD);
     ArenaVector<ir::AnnotationUsage *> annotations {checker->Allocator()->Adapter()};
     for (auto *anno : method->Function()->Annotations()) {
-        auto clone = anno->Clone(checker->Allocator(), overloadMethod->Function());
+        auto clone = anno->Clone(checker->Allocator(), overloadMethod->Function())->AsAnnotationUsage();
         annotations.push_back(clone);
     }
     overloadMethod->Function()->SetAnnotations(std::move(annotations));

@@ -110,6 +110,8 @@ public:
         UNREACHABLE();
     }
 
+    Type *CloneImpl(ArenaAllocator *const allocator) override;
+
     void ToString(std::stringstream &ss, bool precise) const override;
     void Identical(TypeRelation *relation, Type *other) override;
     void AssignmentTarget(TypeRelation *relation, Type *source) override;
@@ -125,10 +127,11 @@ public:
     checker::RelationResult CastFunctionParams(TypeRelation *relation, Signature *targetInvokeSig) const noexcept;
     ETSFunctionType *BoxPrimitives(ETSChecker *checker) const;
 
-private:
+protected:
     ArenaVector<Signature *> callSignatures_;
     util::StringView name_;
-    Type *const funcInterface_;
+    Type *funcInterface_;
+    Signature *refSignature_ {};
 };
 }  // namespace ark::es2panda::checker
 

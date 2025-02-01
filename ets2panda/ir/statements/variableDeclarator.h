@@ -91,7 +91,7 @@ public:
         v->Accept(this);
     }
 
-    [[nodiscard]] VariableDeclarator *Clone(ArenaAllocator *allocator, AstNode *parent) override;
+    [[nodiscard]] VariableDeclarator *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
 
 private:
     Expression *id_;

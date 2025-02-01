@@ -146,7 +146,7 @@ static void FillClassBody(public_lib::Context *ctx, ArenaVector<ir::AstNode *> *
             continue;
         }
 
-        auto copyIfaceMethod = ifaceMethod->Clone(checker->Allocator(), nullptr);
+        auto copyIfaceMethod = ifaceMethod->Clone(checker->Allocator(), nullptr)->AsMethodDefinition();
         copyIfaceMethod->SetRange(ifaceMethod->Range());
         copyIfaceMethod->Function()->SetSignature(ifaceMethod->Function()->Signature());
 

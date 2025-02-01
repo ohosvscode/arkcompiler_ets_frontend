@@ -60,7 +60,7 @@ public:
 
     [[nodiscard]] TSIndexSignatureKind Kind() const noexcept;
 
-    [[nodiscard]] TSIndexSignature *Clone(ArenaAllocator *allocator, AstNode *parent) override;
+    [[nodiscard]] TSIndexSignature *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
 
     void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
     void Iterate(const NodeTraverser &cb) const override;

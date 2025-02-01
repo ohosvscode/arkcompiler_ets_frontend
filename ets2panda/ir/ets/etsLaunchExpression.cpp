@@ -77,20 +77,19 @@ bool ETSLaunchExpression::IsStaticCall() const
     return expr_->Signature()->HasSignatureFlag(checker::SignatureFlags::STATIC);
 }
 
-ETSLaunchExpression *ETSLaunchExpression::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+ETSLaunchExpression *ETSLaunchExpression::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto *const expr = expr_ != nullptr ? expr_->Clone(allocator, nullptr) : nullptr;
-    auto *const clone = allocator->New<ETSLaunchExpression>(expr);
+    if (clone_ = allocator->New<ETSLaunchExpression>(nullptr); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
 
-    if (expr != nullptr) {
-        expr->SetParent(clone);
+        auto cloneImpl = clone_->AsETSLaunchExpression();
+        cloneImpl->expr_ = expr_ == nullptr ? nullptr : expr_->Clone(allocator, cloneImpl)->AsCallExpression();
+        cloneImpl->SetRange(Range());
+        return cloneImpl;
     }
 
-    if (parent != nullptr) {
-        clone->SetParent(parent);
-    }
-
-    clone->SetRange(Range());
-    return clone;
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

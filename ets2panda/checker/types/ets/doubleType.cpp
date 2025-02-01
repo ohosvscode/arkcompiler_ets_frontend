@@ -95,4 +95,13 @@ Type *DoubleType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[mayb
 {
     return this;
 }
+
+Type *DoubleType::CloneImpl(ArenaAllocator *allocator)
+{
+    if (clone_ = allocator->New<DoubleType>(value_); clone_ != nullptr) {
+        return clone_;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::checker

@@ -62,7 +62,7 @@ public:
         return prefix_;
     }
 
-    [[nodiscard]] UpdateExpression *Clone(ArenaAllocator *allocator, AstNode *parent) override;
+    [[nodiscard]] UpdateExpression *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
 
     void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
     void Iterate(const NodeTraverser &cb) const override;

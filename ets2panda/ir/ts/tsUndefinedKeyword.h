@@ -40,6 +40,8 @@ public:
     {
         v->Accept(this);
     }
+
+    TSUndefinedKeyword *CloneImpl(ArenaAllocator *const allocator, AstNode *const parent) override;
 };
 }  // namespace ark::es2panda::ir
 

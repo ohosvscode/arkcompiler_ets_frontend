@@ -15,11 +15,11 @@
 
 #include "tsNullKeyword.h"
 
+#include "checker/TSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
-#include "checker/TSchecker.h"
 
 namespace ark::es2panda::ir {
 void TSNullKeyword::TransformChildren([[maybe_unused]] const NodeTransformer &cb,
@@ -53,7 +53,7 @@ void TSNullKeyword::Dump(ir::SrcDumper *dumper) const
     dumper->Add("TSNullKeyword");
 }
 
-void TSNullKeyword::Compile([[maybe_unused]] compiler::PandaGen *pg) const
+void TSNullKeyword::Compile(compiler::PandaGen *pg) const
 {
     pg->GetAstCompiler()->Compile(this);
 }
@@ -62,12 +62,12 @@ void TSNullKeyword::Compile(compiler::ETSGen *etsg) const
     etsg->GetAstCompiler()->Compile(this);
 }
 
-checker::Type *TSNullKeyword::Check([[maybe_unused]] checker::TSChecker *checker)
+checker::Type *TSNullKeyword::Check(checker::TSChecker *checker)
 {
     return checker->GetAnalyzer()->Check(this);
 }
 
-checker::Type *TSNullKeyword::GetType([[maybe_unused]] checker::TSChecker *checker)
+checker::Type *TSNullKeyword::GetType(checker::TSChecker *checker)
 {
     return checker->GlobalNullType();
 }
@@ -75,5 +75,17 @@ checker::Type *TSNullKeyword::GetType([[maybe_unused]] checker::TSChecker *check
 checker::VerifiedType TSNullKeyword::Check([[maybe_unused]] checker::ETSChecker *checker)
 {
     return {this, checker->GetAnalyzer()->Check(this)};
+}
+
+TSNullKeyword *TSNullKeyword::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    if (clone_ = allocator->New<TSNullKeyword>(allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+        return clone_->AsTSNullKeyword();
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

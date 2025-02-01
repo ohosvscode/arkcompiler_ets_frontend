@@ -15,11 +15,11 @@
 
 #include "tsNeverKeyword.h"
 
+#include "checker/TSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
-#include "checker/TSchecker.h"
 
 namespace ark::es2panda::ir {
 void TSNeverKeyword::TransformChildren([[maybe_unused]] const NodeTransformer &cb,
@@ -63,18 +63,30 @@ void TSNeverKeyword::Compile(compiler::ETSGen *etsg) const
     etsg->GetAstCompiler()->Compile(this);
 }
 
-checker::Type *TSNeverKeyword::Check([[maybe_unused]] checker::TSChecker *checker)
+checker::Type *TSNeverKeyword::Check(checker::TSChecker *checker)
 {
     return checker->GetAnalyzer()->Check(this);
 }
 
-checker::Type *TSNeverKeyword::GetType([[maybe_unused]] checker::TSChecker *checker)
+checker::Type *TSNeverKeyword::GetType(checker::TSChecker *checker)
 {
     return checker->GlobalNeverType();
 }
 
-checker::VerifiedType TSNeverKeyword::Check([[maybe_unused]] checker::ETSChecker *checker)
+checker::VerifiedType TSNeverKeyword::Check(checker::ETSChecker *checker)
 {
     return {this, checker->GetAnalyzer()->Check(this)};
+}
+
+TSNeverKeyword *TSNeverKeyword::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    if (clone_ = allocator->New<TSNeverKeyword>(allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+        return clone_->AsTSNeverKeyword();
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

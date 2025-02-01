@@ -49,7 +49,7 @@ public:
 
     [[nodiscard]] bool HasFloatingPoint() const;
 
-    [[nodiscard]] NumberLiteral *Clone(ArenaAllocator *allocator, AstNode *parent) override;
+    [[nodiscard]] NumberLiteral *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
 
     void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
     void Iterate(const NodeTraverser &cb) const override;

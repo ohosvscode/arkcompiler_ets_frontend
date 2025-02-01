@@ -94,4 +94,25 @@ checker::VerifiedType ImportDeclaration::Check(checker::ETSChecker *checker)
 {
     return {this, checker->GetAnalyzer()->Check(this)};
 }
+
+AstNode *ImportDeclaration::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    ArenaVector<AstNode *> specifiers(allocator->Adapter());
+    if (clone_ = allocator->New<ImportDeclaration>(nullptr, specifiers, importKind_); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsImportDeclaration();
+        cloneImpl->source_ = source_ == nullptr ? nullptr : source_->Clone(allocator, cloneImpl)->AsStringLiteral();
+
+        for (auto node : this->specifiers_) {
+            cloneImpl->specifiers_.push_back(node->Clone(allocator, cloneImpl));
+        }
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::ir

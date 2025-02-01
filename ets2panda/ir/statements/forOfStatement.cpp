@@ -115,31 +115,23 @@ checker::VerifiedType ForOfStatement::Check(checker::ETSChecker *checker)
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-ForOfStatement *ForOfStatement::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+ForOfStatement *ForOfStatement::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto *const left = left_ != nullptr ? left_->Clone(allocator, nullptr) : nullptr;
-    auto *const right = right_ != nullptr ? right_->Clone(allocator, nullptr)->AsExpression() : nullptr;
-    auto *const body = body_ != nullptr ? body_->Clone(allocator, nullptr)->AsStatement() : nullptr;
-    auto *const clone = allocator->New<ForOfStatement>(left, right, body, isAwait_);
+    if (clone_ = allocator->New<ForOfStatement>(nullptr, nullptr, nullptr, isAwait_); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
 
-    if (left != nullptr) {
-        left->SetParent(clone);
+        auto cloneImpl = clone_->AsForOfStatement();
+        cloneImpl->left_ = left_ == nullptr ? nullptr : left_->Clone(allocator, cloneImpl);
+        cloneImpl->right_ = right_ == nullptr ? nullptr : right_->Clone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->body_ = body_ == nullptr ? nullptr : body_->Clone(allocator, cloneImpl)->AsStatement();
+
+        clone_->SetRange(Range());
+        return cloneImpl;
     }
 
-    if (right != nullptr) {
-        right->SetParent(clone);
-    }
-
-    if (body != nullptr) {
-        body->SetParent(clone);
-    }
-
-    if (parent != nullptr) {
-        clone->SetParent(parent);
-    }
-
-    clone->SetRange(Range());
-    return clone;
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 
 checker::Type *ForOfStatement::CheckIteratorMethodForObject(checker::ETSChecker *checker,

@@ -73,6 +73,15 @@ Type *ETSNullType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[may
     return allocator->New<ETSNullType>();
 }
 
+Type *ETSNullType::CloneImpl(ArenaAllocator *allocator)
+{
+    if (clone_ = allocator->New<ETSNullType>(); clone_ != nullptr) {
+        return clone_;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
+
 void ETSUndefinedType::Identical(TypeRelation *relation, Type *other)
 {
     relation->Result(other->IsETSUndefinedType());
@@ -124,4 +133,12 @@ Type *ETSUndefinedType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, 
     return allocator->New<ETSUndefinedType>();
 }
 
+Type *ETSUndefinedType::CloneImpl(ArenaAllocator *allocator)
+{
+    if (clone_ = allocator->New<ETSUndefinedType>(); clone_ != nullptr) {
+        return clone_;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::checker

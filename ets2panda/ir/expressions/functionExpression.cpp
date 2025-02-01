@@ -63,15 +63,19 @@ checker::VerifiedType FunctionExpression::Check([[maybe_unused]] checker::ETSChe
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-FunctionExpression *FunctionExpression::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+FunctionExpression *FunctionExpression::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto *const func = func_->Clone(allocator, nullptr)->AsScriptFunction();
-    auto *const clone = allocator->New<FunctionExpression>(func);
-    func->SetParent(clone);
-    if (parent != nullptr) {
-        clone->SetParent(parent);
+    if (clone_ = allocator->New<FunctionExpression>(nullptr); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsFunctionExpression();
+        cloneImpl->func_ = func_->Clone(allocator, cloneImpl)->AsScriptFunction();
+
+        return cloneImpl;
     }
-    clone->SetRange(Range());
-    return clone;
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

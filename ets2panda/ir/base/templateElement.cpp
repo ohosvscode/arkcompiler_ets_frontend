@@ -18,6 +18,9 @@
 #include "checker/TSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
+#include "ir/astDump.h"
+#include "ir/srcDump.h"
+#include "util/ustring.h"
 
 namespace ark::es2panda::ir {
 void TemplateElement::TransformChildren([[maybe_unused]] const NodeTransformer &cb,
@@ -60,12 +63,18 @@ checker::VerifiedType TemplateElement::Check(checker::ETSChecker *checker)
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-TemplateElement *TemplateElement::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+TemplateElement *TemplateElement::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto *const clone = allocator->New<TemplateElement>(raw_, cooked_);
-    if (parent != nullptr) {
-        clone->SetParent(parent);
+    auto raw = util::UString {raw_, allocator}.View();
+    auto cooked = util::UString {cooked_, allocator}.View();
+
+    if (clone_ = allocator->New<TemplateElement>(raw, cooked); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+        return clone_->AsTemplateElement();
     }
-    return clone;
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

@@ -15,12 +15,11 @@
 
 #include "tsBigintKeyword.h"
 
-#include "checker/ETSchecker.h"
+#include "checker/TSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
-#include "checker/TSchecker.h"
 
 namespace ark::es2panda::ir {
 void TSBigintKeyword::TransformChildren([[maybe_unused]] const NodeTransformer &cb,
@@ -76,5 +75,17 @@ checker::Type *TSBigintKeyword::GetType([[maybe_unused]] checker::TSChecker *che
 checker::VerifiedType TSBigintKeyword::Check([[maybe_unused]] checker::ETSChecker *checker)
 {
     return {this, checker->GetAnalyzer()->Check(this)};
+}
+
+TSBigintKeyword *TSBigintKeyword::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    if (clone_ = allocator->New<TSBigintKeyword>(allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+        return clone_->AsTSBigintKeyword();
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

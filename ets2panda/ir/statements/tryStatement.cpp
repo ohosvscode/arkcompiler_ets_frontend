@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -16,10 +16,10 @@
 #include "tryStatement.h"
 
 #include "checker/TSchecker.h"
+#include "compiler/base/catchTable.h"
 #include "compiler/core/pandagen.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/dynamicContext.h"
-#include "compiler/base/catchTable.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 #include "ir/base/catchClause.h"
@@ -119,4 +119,37 @@ checker::VerifiedType TryStatement::Check([[maybe_unused]] checker::ETSChecker *
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
+AstNode *TryStatement::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    ArenaVector<CatchClause *> catchClauses {allocator->Adapter()};
+    ArenaVector<std::pair<compiler::LabelPair, const Statement *>> finalizerInsertions {{allocator->Adapter()}};
+    if (clone_ = allocator->New<TryStatement>(nullptr, std::move(catchClauses), nullptr, finalizerInsertions);
+        clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsTryStatement();
+
+        cloneImpl->block_ = block_ == nullptr ? nullptr : block_->Clone(allocator, cloneImpl)->AsBlockStatement();
+        cloneImpl->finalizer_ =
+            finalizer_ == nullptr ? nullptr : finalizer_->Clone(allocator, cloneImpl)->AsBlockStatement();
+
+        for (auto catchClause : catchClauses_) {
+            cloneImpl->catchClauses_.push_back(catchClause->Clone(allocator, cloneImpl)->AsCatchClause());
+        }
+
+        for (auto finalizerInsertion : finalizerInsertions_) {
+            cloneImpl->finalizerInsertions_.push_back(std::make_pair(
+                finalizerInsertion.first,
+                const_cast<Statement *>(finalizerInsertion.second)->Clone(allocator, cloneImpl)->AsStatement()));
+        }
+
+        cloneImpl->SetFinallyCanCompleteNormally(finallyCanCompleteNormally_);
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::ir

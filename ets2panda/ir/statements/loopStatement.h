@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -27,6 +27,8 @@ public:
 
     NO_COPY_SEMANTIC(LoopStatement);
     NO_MOVE_SEMANTIC(LoopStatement);
+
+    explicit LoopStatement(AstNodeType type) : Statement(type) {}
 
     [[nodiscard]] bool IsScopeBearer() const noexcept override
     {
@@ -70,6 +72,11 @@ public:
         UNREACHABLE();
     }
 
+    void Dump([[maybe_unused]] SrcDumper *dumper) const override
+    {
+        UNREACHABLE();
+    }
+
     checker::Type *Check([[maybe_unused]] checker::TSChecker *checker) override
     {
         UNREACHABLE();
@@ -78,8 +85,12 @@ public:
 
     checker::VerifiedType Check([[maybe_unused]] checker::ETSChecker *checker) override;
 
-protected:
-    explicit LoopStatement(AstNodeType type) : Statement(type) {}
+    void Accept([[maybe_unused]] ASTVisitorT *v) override
+    {
+        UNREACHABLE();
+    }
+
+    AstNode *CloneImpl(ArenaAllocator *const allocator, AstNode *const parent) override;
 
 private:
     varbinder::LoopScope *scope_ {nullptr};

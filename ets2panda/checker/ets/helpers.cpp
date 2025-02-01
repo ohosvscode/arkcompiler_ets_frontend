@@ -279,9 +279,9 @@ Type *ETSChecker::ResolveImplicitThisIdentifier(ir::Identifier *ident, varbinder
             !callExpression->Arguments()[0]->AsIdentifier()->IsReceiver()) {
             auto *thisIdentifier =
                 Allocator()->New<ir::Identifier>(varbinder::TypedBinder::MANDATORY_PARAM_THIS, Allocator());
-            auto *virtualMemberExpression =
-                AllocNode<ir::MemberExpression>(thisIdentifier, ident->Clone(Allocator(), ident->Parent()),
-                                                ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
+            auto *virtualMemberExpression = AllocNode<ir::MemberExpression>(
+                thisIdentifier, ident->Clone(Allocator(), ident->Parent())->AsExpression(),
+                ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
             virtualMemberExpression->SetParent(ident->Parent());
 
             auto *receiverVar =
@@ -1709,7 +1709,7 @@ util::StringView ETSChecker::GetContainingObjectNameFromSignature(Signature *sig
     return {""};
 }
 
-std::optional<const ir::AstNode *> ETSChecker::FindJumpTarget(ir::AstNode *node)
+std::optional<ir::AstNode *> ETSChecker::FindJumpTarget(ir::AstNode *node)
 {
     ASSERT(node->IsBreakStatement() || node->IsContinueStatement());
 
@@ -1729,7 +1729,7 @@ std::optional<const ir::AstNode *> ETSChecker::FindJumpTarget(ir::AstNode *node)
     }
 
     // No label, find the nearest loop or switch statement
-    const auto *iter = node->Parent();
+    auto iter = node->Parent();
     while (iter != nullptr) {
         switch (iter->Type()) {
             case ir::AstNodeType::DO_WHILE_STATEMENT:
@@ -2347,8 +2347,12 @@ void ETSChecker::InferTypesForLambda(ir::ScriptFunction *lambda, ir::ETSFunction
     for (size_t i = 0U; i < number; ++i) {
         if (auto *const lambdaParam = lambda->Params()[i]->AsETSParameterExpression();
             lambdaParam->TypeAnnotation() == nullptr) {
-            auto *const typeAnnotation =
-                calleeType->Params()[i]->AsETSParameterExpression()->TypeAnnotation()->Clone(Allocator(), nullptr);
+            auto *const typeAnnotation = calleeType->Params()[i]
+                                             ->AsETSParameterExpression()
+                                             ->TypeAnnotation()
+                                             ->Clone(Allocator(), nullptr)
+                                             ->AsExpression()
+                                             ->AsTypeNode();
             if (maybeSubstitutedFunctionSig != nullptr) {
                 ASSERT(maybeSubstitutedFunctionSig->Params().size() == calleeType->Params().size());
                 typeAnnotation->SetTsType(maybeSubstitutedFunctionSig->Params()[i]->TsType());
@@ -2358,7 +2362,8 @@ void ETSChecker::InferTypesForLambda(ir::ScriptFunction *lambda, ir::ETSFunction
     }
 
     if (lambda->ReturnTypeAnnotation() == nullptr) {
-        auto *const returnTypeAnnotation = calleeType->ReturnType()->Clone(Allocator(), lambda);
+        auto *const returnTypeAnnotation =
+            calleeType->ReturnType()->Clone(Allocator(), lambda)->AsExpression()->AsTypeNode();
         if (maybeSubstitutedFunctionSig != nullptr) {
             returnTypeAnnotation->SetTsType(maybeSubstitutedFunctionSig->ReturnType());
         }
@@ -2455,7 +2460,7 @@ void ETSChecker::GenerateGetterSetterBody(ArenaVector<ir::Statement *> &stmts, A
     baseExpression->SetTsType(classDef->TsType());
 
     auto *memberExpression =
-        AllocNode<ir::MemberExpression>(baseExpression, field->Key()->AsIdentifier()->Clone(Allocator(), nullptr),
+        AllocNode<ir::MemberExpression>(baseExpression, field->Key()->Clone(Allocator(), nullptr)->AsIdentifier(),
                                         ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
     memberExpression->SetTsType(field->TsType());
     memberExpression->SetPropVar(field->Key()->Variable()->AsLocalVariable());
@@ -2469,9 +2474,10 @@ void ETSChecker::GenerateGetterSetterBody(ArenaVector<ir::Statement *> &stmts, A
         return;
     }
 
-    auto *paramIdent = field->Key()->AsIdentifier()->Clone(Allocator(), nullptr);
+    auto *paramIdent = field->Key()->Clone(Allocator(), nullptr)->AsIdentifier();
     if (field->TypeAnnotation() != nullptr) {
-        auto *const typeAnnotation = field->TypeAnnotation()->Clone(Allocator(), paramIdent);
+        auto *const typeAnnotation =
+            field->TypeAnnotation()->Clone(Allocator(), paramIdent)->AsExpression()->AsTypeNode();
         paramIdent->SetTsTypeAnnotation(typeAnnotation);
     } else {
         paramIdent->SetTsType(field->TsType());
@@ -2485,7 +2491,8 @@ void ETSChecker::GenerateGetterSetterBody(ArenaVector<ir::Statement *> &stmts, A
     params.push_back(paramExpression);
 
     auto *assignmentExpression = AllocNode<ir::AssignmentExpression>(
-        memberExpression, paramExpression->Clone(Allocator(), nullptr), lexer::TokenType::PUNCTUATOR_SUBSTITUTION);
+        memberExpression, paramExpression->Clone(Allocator(), nullptr)->AsETSParameterExpression(),
+        lexer::TokenType::PUNCTUATOR_SUBSTITUTION);
     assignmentExpression->SetTsType(paramVar->TsType());
 
     assignmentExpression->SetRange({field->Start(), field->End()});
@@ -2512,9 +2519,10 @@ ir::MethodDefinition *ETSChecker::GenerateDefaultGetterSetter(ir::ClassProperty 
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto *body = checker->AllocNode<ir::BlockStatement>(checker->Allocator(), std::move(stmts));
     auto funcFlags = isSetter ? ir::ScriptFunctionFlags::SETTER : ir::ScriptFunctionFlags::GETTER;
-    auto *const returnTypeAnn = isSetter || field->TypeAnnotation() == nullptr
-                                    ? nullptr
-                                    : field->TypeAnnotation()->Clone(checker->Allocator(), nullptr);
+    auto *const returnTypeAnn =
+        isSetter || field->TypeAnnotation() == nullptr
+            ? nullptr
+            : field->TypeAnnotation()->Clone(checker->Allocator(), nullptr)->AsExpression()->AsTypeNode();
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto *func = checker->AllocNode<ir::ScriptFunction>(
         checker->Allocator(),
@@ -2528,7 +2536,7 @@ ir::MethodDefinition *ETSChecker::GenerateDefaultGetterSetter(ir::ClassProperty 
     func->SetScope(functionScope);
     body->SetScope(functionScope);
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-    auto *methodIdent = property->Key()->AsIdentifier()->Clone(checker->Allocator(), nullptr);
+    auto *methodIdent = property->Key()->Clone(checker->Allocator(), nullptr)->AsIdentifier();
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto *funcExpr = checker->AllocNode<ir::FunctionExpression>(func);
     funcExpr->SetRange(func->Range());
@@ -2546,7 +2554,7 @@ ir::MethodDefinition *ETSChecker::GenerateDefaultGetterSetter(ir::ClassProperty 
 
     method->Id()->SetMutator();
     method->SetRange(field->Range());
-    method->Function()->SetIdent(method->Id()->Clone(checker->Allocator(), nullptr));
+    method->Function()->SetIdent(method->Id()->Clone(checker->Allocator(), nullptr)->AsIdentifier());
     method->Function()->AddModifier(method->Modifiers());
     method->SetVariable(var);
     method->SetParent(field->Parent());
@@ -2571,7 +2579,7 @@ ir::ClassProperty *GetImplementationClassProp(ETSChecker *checker, ir::ClassProp
         auto *const classDef = classType->GetDeclNode()->AsClassDefinition();
         auto *const scope = checker->Scope()->AsClassScope();
         auto *const classProp = checker->ClassPropToImplementationProp(
-            interfaceProp->Clone(checker->Allocator(), originalProp->Parent()), scope);
+            interfaceProp->Clone(checker->Allocator(), originalProp->Parent())->AsClassProperty(), scope);
         classType->AddProperty<PropertyType::INSTANCE_FIELD>(classProp->Key()->Variable()->AsLocalVariable());
         classDef->Body().push_back(classProp);
         return classProp;
@@ -2616,7 +2624,7 @@ static void SetupGetterSetterFlags(ir::ClassProperty *originalProp, ETSObjectTyp
 void ETSChecker::GenerateGetterSetterPropertyAndMethod(ir::ClassProperty *originalProp, ETSObjectType *classType)
 {
     auto *const classDef = classType->GetDeclNode()->AsClassDefinition();
-    auto *interfaceProp = originalProp->Clone(Allocator(), originalProp->Parent());
+    auto *interfaceProp = originalProp->Clone(Allocator(), originalProp->Parent())->AsClassProperty();
     interfaceProp->ClearModifier(ir::ModifierFlags::GETTER_SETTER);
 
     auto *const scope = Scope()->AsClassScope();

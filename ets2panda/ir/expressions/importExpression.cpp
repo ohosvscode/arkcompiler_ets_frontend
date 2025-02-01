@@ -62,20 +62,18 @@ checker::VerifiedType ImportExpression::Check(checker::ETSChecker *checker)
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-ImportExpression *ImportExpression::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+ImportExpression *ImportExpression::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto *const source = source_ != nullptr ? source_->Clone(allocator, nullptr)->AsExpression() : nullptr;
-    auto *const clone = allocator->New<ImportExpression>(source);
+    if (clone_ = allocator->New<ImportExpression>(nullptr); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
 
-    if (source != nullptr) {
-        source->SetParent(clone);
+        auto cloneImpl = clone_->AsImportExpression();
+        cloneImpl->source_ = source_ == nullptr ? nullptr : source_->Clone(allocator, cloneImpl)->AsExpression();
+        return cloneImpl;
     }
 
-    if (parent != nullptr) {
-        clone->SetParent(parent);
-    }
-
-    clone->SetRange(Range());
-    return clone;
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

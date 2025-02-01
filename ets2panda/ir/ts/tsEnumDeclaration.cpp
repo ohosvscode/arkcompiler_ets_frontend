@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -135,5 +135,45 @@ checker::Type *TSEnumDeclaration::Check(checker::TSChecker *checker)
 checker::VerifiedType TSEnumDeclaration::Check(checker::ETSChecker *const checker)
 {
     return {this, checker->GetAnalyzer()->Check(this)};
+}
+
+TSEnumDeclaration *TSEnumDeclaration::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    ArenaVector<AstNode *> members(allocator->Adapter());
+    ConstructorFlags flags {isConst_};
+
+    if (clone_ = allocator->New<TSEnumDeclaration>(allocator, nullptr, std::move(members), std::move(flags));
+        clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsTSEnumDeclaration();
+        cloneImpl->key_ = key_ == nullptr ? nullptr : key_->Clone(allocator, cloneImpl)->AsIdentifier();
+        for (auto member : this->members_) {
+            cloneImpl->members_.push_back(member->Clone(allocator, cloneImpl));
+        }
+
+        if (!this->decorators_.empty()) {
+            ArenaVector<Decorator *> decorators(allocator->Adapter());
+            for (auto decorator : this->decorators_) {
+                decorators.push_back(decorator->Clone(allocator, cloneImpl)->AsDecorator());
+            }
+            cloneImpl->AddDecorators(std::move(decorators));
+        }
+
+        if (!internalName_.Empty()) {
+            cloneImpl->internalName_ = util::UString {internalName_, allocator}.View();
+        }
+
+        cloneImpl->boxedClass_ =
+            boxedClass_ == nullptr ? nullptr : boxedClass_->Clone(allocator, cloneImpl)->AsClassDefinition();
+
+        cloneImpl->flags_ = flags_;
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

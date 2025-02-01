@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -55,7 +55,7 @@ void TSTypeParameterDeclaration::Dump(ir::SrcDumper *dumper) const
     }
 }
 
-void TSTypeParameterDeclaration::Compile([[maybe_unused]] compiler::PandaGen *pg) const
+void TSTypeParameterDeclaration::Compile(compiler::PandaGen *pg) const
 {
     pg->GetAstCompiler()->Compile(this);
 }
@@ -64,13 +64,34 @@ void TSTypeParameterDeclaration::Compile(compiler::ETSGen *etsg) const
     etsg->GetAstCompiler()->Compile(this);
 }
 
-checker::Type *TSTypeParameterDeclaration::Check([[maybe_unused]] checker::TSChecker *checker)
+checker::Type *TSTypeParameterDeclaration::Check(checker::TSChecker *checker)
 {
     return checker->GetAnalyzer()->Check(this);
 }
 
-checker::VerifiedType TSTypeParameterDeclaration::Check([[maybe_unused]] checker::ETSChecker *checker)
+checker::VerifiedType TSTypeParameterDeclaration::Check(checker::ETSChecker *checker)
 {
     return {this, checker->GetAnalyzer()->Check(this)};
+}
+
+TSTypeParameterDeclaration *TSTypeParameterDeclaration::CloneImpl(ArenaAllocator *const allocator,
+                                                                  AstNode *const parent)
+{
+    ArenaVector<TSTypeParameter *> params(allocator->Adapter());
+    if (clone_ = allocator->New<TSTypeParameterDeclaration>(std::move(params), requiredParams_); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsTSTypeParameterDeclaration();
+
+        for (auto param : this->params_) {
+            cloneImpl->params_.push_back(param->Clone(allocator, cloneImpl)->AsTSTypeParameter());
+        }
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

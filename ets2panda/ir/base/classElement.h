@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -100,7 +100,53 @@ public:
         return true;
     }
 
-    [[nodiscard]] virtual PrivateFieldKind ToPrivateFieldKind(bool isStatic) const = 0;
+    [[nodiscard]] virtual PrivateFieldKind ToPrivateFieldKind([[maybe_unused]] bool isStatic) const
+    {
+        UNREACHABLE();
+    }
+
+    void TransformChildren([[maybe_unused]] const NodeTransformer &cb,
+                           [[maybe_unused]] std::string_view transformationName) override
+    {
+        UNREACHABLE();
+    }
+
+    void Iterate([[maybe_unused]] const NodeTraverser &cb) const override
+    {
+        UNREACHABLE();
+    }
+
+    void Dump([[maybe_unused]] ir::AstDumper *dumper) const override
+    {
+        UNREACHABLE();
+    }
+
+    void Dump([[maybe_unused]] ir::SrcDumper *dumper) const override
+    {
+        UNREACHABLE();
+    }
+
+    void Compile([[maybe_unused]] compiler::PandaGen *pg) const override
+    {
+        UNREACHABLE();
+    }
+
+    checker::Type *Check([[maybe_unused]] checker::TSChecker *checker) override
+    {
+        UNREACHABLE();
+    }
+
+    void Accept([[maybe_unused]] ASTVisitorT *v) override
+    {
+        UNREACHABLE();
+    }
+
+    AstNode *CloneImpl(ArenaAllocator *const allocator, AstNode *const parent) override;
+
+    checker::VerifiedType Check([[maybe_unused]] checker::ETSChecker *checker) override
+    {
+        UNREACHABLE();
+    }
 
 protected:
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)

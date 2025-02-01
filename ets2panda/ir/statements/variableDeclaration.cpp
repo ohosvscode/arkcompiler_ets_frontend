@@ -135,7 +135,7 @@ VariableDeclaration::VariableDeclaration([[maybe_unused]] Tag const tag, Variabl
       declarators_(allocator->Adapter())
 {
     for (auto const &d : other.decorators_) {
-        decorators_.emplace_back(d->Clone(allocator, nullptr));
+        decorators_.emplace_back(d->Clone(allocator, nullptr)->AsDecorator());
         decorators_.back()->SetParent(this);
     }
 
@@ -145,14 +145,27 @@ VariableDeclaration::VariableDeclaration([[maybe_unused]] Tag const tag, Variabl
     }
 }
 
-VariableDeclaration *VariableDeclaration::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+VariableDeclaration *VariableDeclaration::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto *const clone = allocator->New<VariableDeclaration>(Tag {}, *this, allocator);
-    if (parent != nullptr) {
-        clone->SetParent(parent);
+    ArenaVector<VariableDeclarator *> declarators {allocator->Adapter()};
+    if (clone_ = allocator->New<VariableDeclaration>(kind_, allocator, std::move(declarators)); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsVariableDeclaration();
+
+        for (auto decorator : decorators_) {
+            cloneImpl->decorators_.emplace_back(decorator->Clone(allocator, cloneImpl)->AsDecorator());
+        }
+
+        for (auto declarator : declarators_) {
+            cloneImpl->declarators_.emplace_back(declarator->Clone(allocator, cloneImpl)->AsVariableDeclarator());
+        }
+
+        return cloneImpl;
     }
-    clone->SetRange(range_);
-    return clone;
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 
 void VariableDeclaration::Compile(compiler::PandaGen *pg) const

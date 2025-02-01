@@ -129,7 +129,7 @@ public:
         return true;
     }
 
-    [[nodiscard]] ArrayExpression *Clone(ArenaAllocator *allocator, AstNode *parent) override;
+    [[nodiscard]] ArrayExpression *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
 
     [[nodiscard]] bool ConvertibleToArrayPattern();
     [[nodiscard]] ValidationInfo ValidateExpression();

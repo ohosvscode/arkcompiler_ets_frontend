@@ -19,6 +19,7 @@
 #include "checker/types/ts/interfaceType.h"
 #include "checker/types/signature.h"
 #include "checker/checker.h"
+#include "mem/arena_allocator.h"
 
 namespace ark::es2panda::checker {
 bool ObjectType::EachSignatureRelatedToSomeSignature(TypeRelation *relation,
@@ -268,6 +269,38 @@ void ObjectType::AssignmentTarget(TypeRelation *relation, Type *source)
                 assignIndexInfo();
             }
         }
+    }
+}
+
+void ObjectType::CloneInternals(ArenaAllocator *allocator)
+{
+    auto cloneImpl = clone_->AsObjectType();
+    cloneImpl->desc_ = allocator->New<ObjectDescriptor>(allocator);
+
+    for (auto property : Properties()) {
+        cloneImpl->AddProperty(property->Clone(allocator)->AsLocalVariable());
+    }
+
+    for (auto signature : CallSignatures()) {
+        cloneImpl->AddCallSignature(signature->Clone(allocator));
+    }
+
+    for (auto signature : ConstructSignatures()) {
+        cloneImpl->AddConstructSignature(signature->Clone(allocator));
+    }
+
+    auto stringIndexInfo = Desc()->stringIndexInfo;
+    if (stringIndexInfo != nullptr) {
+        auto type = stringIndexInfo->GetType() == nullptr ? nullptr : stringIndexInfo->GetType()->Clone(allocator);
+        cloneImpl->Desc()->stringIndexInfo = allocator->New<IndexInfo>(
+            type, util::UString {stringIndexInfo->ParamName(), allocator}.View(), stringIndexInfo->Readonly());
+    }
+
+    auto numberIndexInfo = Desc()->numberIndexInfo;
+    if (numberIndexInfo != nullptr) {
+        auto type = numberIndexInfo->GetType() == nullptr ? nullptr : numberIndexInfo->GetType()->Clone(allocator);
+        cloneImpl->Desc()->numberIndexInfo = allocator->New<IndexInfo>(
+            type, util::UString {numberIndexInfo->ParamName(), allocator}.View(), numberIndexInfo->Readonly());
     }
 }
 }  // namespace ark::es2panda::checker

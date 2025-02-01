@@ -41,9 +41,9 @@ static ir::AstNode *HandleImplicitThisLowering(public_lib::Context *ctx, ir::Arr
 
             auto thisid = checker->Allocator()->New<ir::Identifier>(varbinder::TypedBinder::MANDATORY_PARAM_THIS,
                                                                     checker->Allocator());
-            auto mem =
-                checker->AllocNode<ir::MemberExpression>(thisid, ident->Clone(checker->Allocator(), nullptr),
-                                                         ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
+            auto mem = checker->AllocNode<ir::MemberExpression>(
+                thisid, ident->Clone(checker->Allocator(), nullptr)->AsExpression(),
+                ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
             mem->SetParent(ast->Parent());
             return mem;
         },

@@ -677,7 +677,7 @@ ir::MethodDefinition *ParserImpl::BuildImplicitConstructor(ir::ClassDefinitionMo
     auto *key = AllocNode<ir::Identifier>("constructor", Allocator());
 
     if ((modifiers & ir::ClassDefinitionModifiers::SET_CTOR_ID) != 0U) {
-        func->SetIdent(key->Clone(Allocator(), nullptr));
+        func->SetIdent(key->Clone(Allocator(), nullptr)->AsIdentifier());
     }
 
     auto *ctor = AllocNode<ir::MethodDefinition>(ir::MethodDefinitionKind::CONSTRUCTOR, key, funcExpr,
@@ -1431,5 +1431,30 @@ ir::Identifier *ParserImpl::AllocBrokenExpression()
 ir::TypeNode *ParserImpl::AllocBrokenType()
 {
     return AllocNode<ir::BrokenTypeNode>(Allocator());
+}
+
+std::map<util::StringView, ir::BlockStatement *> AstCache;
+
+void ParserImpl::CacheAst(util::StringView key, ir::BlockStatement *ast)
+{
+    // ASSERT(ast->IsETSModule());
+    static ArenaAllocator CacheAllocator {SpaceType::SPACE_TYPE_COMPILER};
+    AstCache[util::UString {key, &CacheAllocator}.View()] = ast->Clone(&CacheAllocator, nullptr)->AsBlockStatement();
+
+#if 0
+    std::cout << "AST cache size: " << AstCache.size() << std::endl;
+    for (auto &item : AstCache)
+    {
+        auto &k = item.first;
+        auto a = item.second;
+        std::cout << "Key: " << k.Utf8() << " key bytes: " << (void *)k.Bytes() << " AST: " << a << std::endl;
+    }
+#endif
+}
+
+ir::BlockStatement *ParserImpl::LookupAst(util::StringView key)
+{
+    auto found = AstCache.find(key);
+    return found != AstCache.end() ? found->second : nullptr;
 }
 }  // namespace ark::es2panda::parser

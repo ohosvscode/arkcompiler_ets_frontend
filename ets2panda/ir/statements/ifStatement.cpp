@@ -108,24 +108,23 @@ checker::VerifiedType IfStatement::Check([[maybe_unused]] checker::ETSChecker *c
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-IfStatement *IfStatement::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+IfStatement *IfStatement::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto *const test = test_->Clone(allocator, nullptr)->AsExpression();
-    auto *const consequent = consequent_->Clone(allocator, nullptr)->AsStatement();
-    auto *const alternate = alternate_ != nullptr ? consequent_->Clone(allocator, nullptr)->AsStatement() : nullptr;
-    auto *const clone = allocator->New<IfStatement>(test, consequent, alternate);
+    if (clone_ = allocator->New<IfStatement>(nullptr, nullptr, nullptr); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
 
-    if (parent != nullptr) {
-        clone->SetParent(parent);
+        auto cloneImpl = clone_->AsIfStatement();
+        cloneImpl->test_ = test_ == nullptr ? nullptr : test_->Clone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->consequent_ =
+            consequent_ == nullptr ? nullptr : consequent_->Clone(allocator, cloneImpl)->AsStatement();
+        cloneImpl->alternate_ =
+            alternate_ == nullptr ? nullptr : consequent_->Clone(allocator, cloneImpl)->AsStatement();
+
+        clone_->SetRange(Range());
+        return cloneImpl;
     }
-
-    test->SetParent(clone);
-    consequent->SetParent(clone);
-    if (alternate != nullptr) {
-        alternate->SetParent(clone);
-    }
-
-    clone->SetRange(Range());
-    return clone;
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

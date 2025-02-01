@@ -67,7 +67,8 @@ ir::ReturnStatement *CreateTypedReturnStatement(checker::ETSChecker *checker, ir
     ArenaVector<ir::Expression *> args(1, checker->AllocNode<ir::NumberLiteral>("0"), allocator->Adapter());
     auto *callExpression = checker->AllocNode<ir::CallExpression>(callee, std::move(args), nullptr, false);
 
-    auto *asExpression = checker->AllocNode<ir::TSAsExpression>(callExpression, type->Clone(allocator, nullptr), false);
+    auto *asExpression = checker->AllocNode<ir::TSAsExpression>(
+        callExpression, type->Clone(allocator, nullptr)->AsExpression()->AsTypeNode(), false);
     return checker->AllocNode<ir::ReturnStatement>(asExpression);
 }
 
@@ -176,8 +177,8 @@ ir::AstNode *MethodBuilder::CreateIrConstructor(ir::Identifier *id, ir::BlockSta
     }
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     return checker_->AllocNode<ir::MethodDefinition>(ir::MethodDefinitionKind::CONSTRUCTOR,
-                                                     id->Clone(allocator, nullptr), funcExpr, ir::ModifierFlags::NONE,
-                                                     allocator, false);
+                                                     id->Clone(allocator, nullptr)->AsIdentifier(), funcExpr,
+                                                     ir::ModifierFlags::NONE, allocator, false);
 }
 
 ir::MethodDefinition *MethodBuilder::CreateIrMethod(ir::Identifier *id, ir::BlockStatement *body)
@@ -185,9 +186,9 @@ ir::MethodDefinition *MethodBuilder::CreateIrMethod(ir::Identifier *id, ir::Bloc
     auto *allocator = checker_->Allocator();
     auto *funcExpr = CreateFunctionExpression(id, body, ir::ScriptFunctionFlags::METHOD);
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-    auto *method = checker_->AllocNode<ir::MethodDefinition>(ir::MethodDefinitionKind::METHOD,
-                                                             funcExpr->Function()->Id()->Clone(allocator, nullptr),
-                                                             funcExpr, modifierFlags_, allocator, false);
+    auto *method = checker_->AllocNode<ir::MethodDefinition>(
+        ir::MethodDefinitionKind::METHOD, funcExpr->Function()->Id()->Clone(allocator, nullptr)->AsIdentifier(),
+        funcExpr, modifierFlags_, allocator, false);
     return method;
 }
 

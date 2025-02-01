@@ -71,7 +71,7 @@ std::pair<ir::VariableDeclaration *, ir::ReturnStatement *> BreakLastStatement(c
     auto *exprInit = lastStatement->AsExpressionStatement()->GetExpression();
     auto *variableDeclaration = CreateVariableDeclaration(checker, variableIdent, exprInit);
 
-    auto *returnStatement = checker->AllocNode<ir::ReturnStatement>(variableIdent->Clone(allocator, nullptr));
+    auto *returnStatement = checker->AllocNode<ir::ReturnStatement>(variableIdent->Clone(allocator, nullptr)->AsIdentifier());
 
     // Unattach previous statement.
     lastStatement->SetParent(nullptr);

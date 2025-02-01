@@ -106,14 +106,31 @@ checker::Type *ETSTypeReference::GetType(checker::ETSChecker *checker)
     return TsType();
 }
 
-ETSTypeReference *ETSTypeReference::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+ETSTypeReference *ETSTypeReference::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
 {
+#if 1
     auto *const partClone = part_ != nullptr ? part_->Clone(allocator, nullptr)->AsETSTypeReferencePart() : nullptr;
     auto *const clone = allocator->New<ETSTypeReference>(partClone, allocator);
 
     if (partClone != nullptr) {
         partClone->SetParent(clone);
     }
+#else
+    if (auto cloneImpl = allocator->New<ETSTypeReference>(nullptr); cloneImpl != nullptr) {
+        if (parent != nullptr) {
+            cloneImpl->SetParent(parent);
+        }
+
+        /// NOTE(mivanov): Storing cloned object in `clone_` field, breaks checker.
+        /// Maybe bc cloning implementation is not finished yet.
+        // auto cloneImpl = clone_->AsETSTypeReference();
+        cloneImpl->flags_ = flags_;
+        cloneImpl->part_ = part_ == nullptr ? nullptr : part_->Clone(allocator, cloneImpl)->AsETSTypeReferencePart();
+
+        cloneImpl->SetRange(Range());
+        return cloneImpl;
+    }
+#endif
 
     clone->flags_ = flags_;
 

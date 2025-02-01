@@ -227,35 +227,33 @@ checker::VerifiedType ETSParameterExpression::Check(checker::ETSChecker *const c
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-ETSParameterExpression *ETSParameterExpression::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+ETSParameterExpression *ETSParameterExpression::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto *const identOrSpread = spread_ != nullptr ? spread_->Clone(allocator, nullptr)->AsAnnotatedExpression()
-                                                   : ident_->Clone(allocator, nullptr)->AsAnnotatedExpression();
-    auto *const initializer =
-        initializer_ != nullptr ? initializer_->Clone(allocator, nullptr)->AsExpression() : nullptr;
-
-    auto *const clone = allocator->New<ETSParameterExpression>(identOrSpread, initializer, allocator);
-
-    identOrSpread->SetParent(clone);
-
-    if (initializer != nullptr) {
-        initializer->SetParent(clone);
-    }
-
-    if (parent != nullptr) {
-        clone->SetParent(parent);
-    }
-
-    clone->SetRequiredParams(extraValue_);
-
-    if (!Annotations().empty()) {
-        ArenaVector<AnnotationUsage *> annotationUsages {allocator->Adapter()};
-        for (auto *annotationUsage : Annotations()) {
-            annotationUsages.push_back(annotationUsage->Clone(allocator, clone)->AsAnnotationUsage());
+    auto *const identOrSpread = spread_ != nullptr
+                                    ? spread_->Clone(allocator, nullptr)->AsExpression()->AsAnnotatedExpression()
+                                    : ident_->Clone(allocator, nullptr)->AsExpression()->AsAnnotatedExpression();
+    if (clone_ = allocator->New<ETSParameterExpression>(identOrSpread, nullptr, allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
         }
-        clone->SetAnnotations(std::move(annotationUsages));
+
+        auto cloneImpl = clone_->AsETSParameterExpression();
+        cloneImpl->initializer_ =
+            initializer_ == nullptr ? nullptr : initializer_->Clone(allocator, cloneImpl)->AsExpression();
+
+        cloneImpl->SetRequiredParams(extraValue_);
+
+        if (!Annotations().empty()) {
+            ArenaVector<AnnotationUsage *> annotationUsages {allocator->Adapter()};
+            for (auto *annotationUsage : Annotations()) {
+                annotationUsages.push_back(annotationUsage->Clone(allocator, cloneImpl)->AsAnnotationUsage());
+            }
+            cloneImpl->SetAnnotations(std::move(annotationUsages));
+        }
+
+        return cloneImpl;
     }
 
-    return clone;
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

@@ -15,12 +15,11 @@
 
 #include "tsIndexedAccessType.h"
 
+#include "checker/TSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
-
-#include "checker/TSchecker.h"
 
 namespace ark::es2panda::ir {
 void TSIndexedAccessType::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
@@ -98,5 +97,24 @@ checker::Type *TSIndexedAccessType::GetType([[maybe_unused]] checker::TSChecker 
 checker::VerifiedType TSIndexedAccessType::Check([[maybe_unused]] checker::ETSChecker *checker)
 {
     return {this, checker->GetAnalyzer()->Check(this)};
+}
+
+TSIndexedAccessType *TSIndexedAccessType::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    if (clone_ = allocator->New<TSIndexedAccessType>(nullptr, nullptr, allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsTSIndexedAccessType();
+        cloneImpl->objectType_ =
+            objectType_ == nullptr ? nullptr : objectType_->Clone(allocator, cloneImpl)->AsExpression()->AsTypeNode();
+        cloneImpl->indexType_ =
+            indexType_ == nullptr ? nullptr : indexType_->Clone(allocator, cloneImpl)->AsExpression()->AsTypeNode();
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

@@ -65,30 +65,37 @@ void ScriptFunction::SetIdent(Identifier *id) noexcept
     id_->SetParent(this);
 }
 
-ScriptFunction *ScriptFunction::Clone(ArenaAllocator *allocator, AstNode *parent)
+ScriptFunction *ScriptFunction::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
 {
     ArenaVector<ir::Expression *> params {allocator->Adapter()};
-    ArenaVector<AnnotationUsage *> annotationUsages {allocator->Adapter()};
-    for (auto *param : Params()) {
-        params.push_back(param->Clone(allocator, nullptr)->AsExpression());
+    FunctionSignature signature {nullptr, std::move(params), nullptr};
+    ScriptFunctionData data {nullptr, std::move(signature), funcFlags_, flags_, lang_};
+
+    if (clone_ = allocator->New<ScriptFunction>(allocator, std::move(data)); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsScriptFunction();
+        cloneImpl->irSignature_ = irSignature_.Clone(allocator);
+        cloneImpl->signature_ = signature_ == nullptr ? nullptr : signature_->Clone(allocator);
+        cloneImpl->body_ = body_ == nullptr ? nullptr : body_->Clone(allocator, cloneImpl);
+        cloneImpl->id_ = id_ == nullptr ? nullptr : id_->Clone(allocator, cloneImpl)->AsIdentifier();
+
+        ArenaVector<AnnotationUsage *> annotationUsages {allocator->Adapter()};
+        for (auto *annotationUsage : Annotations()) {
+            annotationUsages.push_back(annotationUsage->Clone(allocator, cloneImpl)->AsAnnotationUsage());
+        }
+        cloneImpl->SetAnnotations(std::move(annotationUsages));
+
+        for (auto returnStatement : returnStatements_) {
+            cloneImpl->returnStatements_.push_back(returnStatement->Clone(allocator, cloneImpl)->AsReturnStatement());
+        }
+
+        return cloneImpl;
     }
-    for (auto *annotationUsage : Annotations()) {
-        annotationUsages.push_back(annotationUsage->Clone(allocator, nullptr)->AsAnnotationUsage());
-    }
-    auto *res = util::NodeAllocator::ForceSetParent<ScriptFunction>(
-        allocator, allocator,
-        ScriptFunctionData {
-            body_ != nullptr ? body_->Clone(allocator, nullptr) : nullptr,
-            FunctionSignature {
-                TypeParams() != nullptr ? TypeParams()->Clone(allocator, nullptr)->AsTSTypeParameterDeclaration()
-                                        : nullptr,
-                std::move(params),
-                ReturnTypeAnnotation() != nullptr ? ReturnTypeAnnotation()->Clone(allocator, nullptr)->AsTypeNode()
-                                                  : nullptr},
-            funcFlags_, flags_, lang_});
-    res->SetParent(parent);
-    res->SetAnnotations(std::move(annotationUsages));
-    return res;
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 
 void ScriptFunction::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)

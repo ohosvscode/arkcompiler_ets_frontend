@@ -164,17 +164,24 @@ AssignmentExpression::AssignmentExpression([[maybe_unused]] Tag const tag, Assig
     }
 }
 
-AssignmentExpression *AssignmentExpression::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+AssignmentExpression *AssignmentExpression::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto *const left = left_ != nullptr ? left_->Clone(allocator, nullptr)->AsExpression() : nullptr;
-    auto *const right = right_ != nullptr ? right_->Clone(allocator, nullptr)->AsExpression() : nullptr;
-    auto *const clone = allocator->New<AssignmentExpression>(Tag {}, *this, left, right);
+    if (clone_ = allocator->New<AssignmentExpression>(type_, nullptr, nullptr, operator_); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
 
-    if (parent != nullptr) {
-        clone->SetParent(parent);
+        auto cloneImpl = clone_->AsAssignmentExpression();
+        cloneImpl->left_ = left_ == nullptr ? nullptr : left_->Clone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->right_ = right_ == nullptr ? nullptr : right_->Clone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->result_ = result_ == nullptr ? nullptr : result_->Clone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->target_ = target_ == nullptr ? nullptr : target_->Clone(allocator);
+        cloneImpl->operationType_ = operationType_ == nullptr ? nullptr : operationType_->Clone(allocator);
+
+        cloneImpl->SetRange(Range());
+        return cloneImpl;
     }
 
-    clone->SetRange(Range());
-    return clone;
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

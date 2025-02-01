@@ -113,10 +113,10 @@ ir::MethodDefinition *ETSChecker::CreateDynamicCallIntrinsic(ir::Expression *cal
         param2 = AddParam("qname_start", intTypeNode);
         params.push_back(param2);
         // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-        param2 = AddParam("qname_len", intTypeNode->Clone(Allocator(), nullptr));
+        param2 = AddParam("qname_len", intTypeNode->Clone(Allocator(), nullptr)->AsExpression()->AsTypeNode());
     } else {
         // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-        param2 = AddParam("this", dynamicTypeNode->Clone(Allocator(), nullptr));
+        param2 = AddParam("this", dynamicTypeNode->Clone(Allocator(), nullptr)->AsExpression()->AsTypeNode());
     }
 
     params.push_back(param2);
@@ -124,14 +124,14 @@ ir::MethodDefinition *ETSChecker::CreateDynamicCallIntrinsic(ir::Expression *cal
     for (size_t i = 0; i < arguments.size(); i++) {
         util::UString paramName("p" + std::to_string(i), Allocator());
         auto paramType = arguments[i]->TsType()->IsLambdaObject()
-                             ? dynamicTypeNode->Clone(Allocator(), nullptr)
+                             ? dynamicTypeNode->Clone(Allocator(), nullptr)->AsOpaqueTypeNode()
                              : AllocNode<ir::OpaqueTypeNode>(arguments[i]->TsType(), Allocator());
         // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         params.emplace_back(AddParam(paramName.View(), paramType));
     }
 
-    auto funcSignature =
-        ir::FunctionSignature(nullptr, std::move(params), dynamicTypeNode->Clone(Allocator(), nullptr));
+    auto funcSignature = ir::FunctionSignature(nullptr, std::move(params),
+                                               dynamicTypeNode->Clone(Allocator(), nullptr)->AsOpaqueTypeNode());
     auto *func = AllocNode<ir::ScriptFunction>(
         Allocator(), ir::ScriptFunction::ScriptFunctionData {nullptr, std::move(funcSignature),
                                                              ir::ScriptFunctionFlags::METHOD, ir::ModifierFlags::NONE});
@@ -145,7 +145,7 @@ ir::MethodDefinition *ETSChecker::CreateDynamicCallIntrinsic(ir::Expression *cal
 
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto *method = AllocNode<ir::MethodDefinition>(
-        ir::MethodDefinitionKind::METHOD, func->Id()->Clone(Allocator(), nullptr), funcExpr,
+        ir::MethodDefinitionKind::METHOD, func->Id()->Clone(Allocator(), nullptr)->AsIdentifier(), funcExpr,
         ir::ModifierFlags::PUBLIC | ir::ModifierFlags::NATIVE | ir::ModifierFlags::STATIC, Allocator(), false);
     return method;
 }
@@ -306,8 +306,9 @@ ir::MethodDefinition *ETSChecker::CreateClassInstanceInitializer(const ClassInit
 
     auto *ctor =
         // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-        AllocNode<ir::MethodDefinition>(ir::MethodDefinitionKind::CONSTRUCTOR, id->Clone(Allocator(), nullptr),
-                                        funcExpr, ir::ModifierFlags::NONE, Allocator(), false);
+        AllocNode<ir::MethodDefinition>(ir::MethodDefinitionKind::CONSTRUCTOR,
+                                        id->Clone(Allocator(), nullptr)->AsIdentifier(), funcExpr,
+                                        ir::ModifierFlags::NONE, Allocator(), false);
     return ctor;
 }
 
@@ -465,8 +466,9 @@ ir::MethodDefinition *ETSChecker::CreateClassMethod(const std::string_view name,
     auto *funcExpr = AllocNode<ir::FunctionExpression>(func);
     auto *method =
         // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHt resetint)
-        AllocNode<ir::MethodDefinition>(ir::MethodDefinitionKind::METHOD, func->Id()->Clone(Allocator(), nullptr),
-                                        funcExpr, modifierFlags, Allocator(), false);
+        AllocNode<ir::MethodDefinition>(ir::MethodDefinitionKind::METHOD,
+                                        func->Id()->Clone(Allocator(), nullptr)->AsIdentifier(), funcExpr,
+                                        modifierFlags, Allocator(), false);
 
     return method;
 }
@@ -501,20 +503,22 @@ ir::MethodDefinition *ETSChecker::CreateLambdaObjectClassInvokeMethod(Signature 
                     util::UString(std::string("p") + std::to_string(callParams.size()), Allocator()).View();
                 auto *param = AddParam(paramName, AllocNode<ir::OpaqueTypeNode>(invokeParam->TsType(), Allocator()));
                 params->push_back(param);
-                callParams.push_back(param->Clone(Allocator(), nullptr));
+                callParams.push_back(param->Clone(Allocator(), nullptr)->AsExpression());
             }
 
             // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
             auto *properyId = AllocNode<ir::Identifier>("jsvalue_lambda", Allocator());
             // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-            auto *callee = AllocNode<ir::MemberExpression>(thisParam->Clone(Allocator(), nullptr), properyId,
-                                                           ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
+            auto *callee =
+                AllocNode<ir::MemberExpression>(thisParam->Clone(Allocator(), nullptr)->AsETSParameterExpression(),
+                                                properyId, ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
             // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
             auto *callLambda = AllocNode<ir::CallExpression>(callee, std::move(callParams), nullptr, false);
 
             auto *castToRetTypeExpr =
                 // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-                AllocNode<ir::TSAsExpression>(callLambda, retTypeAnnotation->Clone(Allocator(), nullptr), false);
+                AllocNode<ir::TSAsExpression>(
+                    callLambda, retTypeAnnotation->Clone(Allocator(), nullptr)->AsExpression()->AsTypeNode(), false);
             castToRetTypeExpr->SetTsType(invokeSignature->ReturnType());
             // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
             auto *retStatement = AllocNode<ir::ReturnStatement>(castToRetTypeExpr);
@@ -601,9 +605,37 @@ void ETSChecker::BuildDynamicImportClass()
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     BuildClass(compiler::Signatures::DYNAMIC_MODULE_CLASS,
                [this, dynamicImports](ArenaVector<ir::AstNode *> *classBody) {
-                   BuildClassBodyFromDynamicImports(dynamicImports, classBody);
-               });
+                   std::unordered_set<util::StringView> fields;
+                   std::vector<ir::ETSImportDeclaration *> imports;
 
+                   for (auto *import : dynamicImports) {
+                       auto source = import->Source()->Str();
+                       if (fields.find(source) != fields.cend()) {
+                           continue;
+                       }
+
+                       auto assemblyName = std::string(source);
+                       std::replace_if(
+                           assemblyName.begin(), assemblyName.end(), [](char c) { return std::isalnum(c) == 0; }, '_');
+                       assemblyName.append(std::to_string(fields.size()));
+
+                       import->AssemblerName() = util::UString(assemblyName, Allocator()).View();
+                       fields.insert(import->AssemblerName());
+                       imports.push_back(import);
+
+                       auto *fieldIdent = AllocNode<ir::Identifier>(import->AssemblerName(), Allocator());
+                       auto flags = ir::ModifierFlags::STATIC | ir::ModifierFlags::PUBLIC | ir::ModifierFlags::READONLY;
+                       auto *field = AllocNode<ir::ClassProperty>(
+                           fieldIdent, nullptr,
+                           AllocNode<ir::OpaqueTypeNode>(GlobalBuiltinDynamicType(import->Language()), Allocator()),
+                           flags, Allocator(), false);
+
+                       classBody->push_back(field);
+                   }
+
+                   classBody->push_back(CreateDynamicModuleClassInitializer(imports));
+                   classBody->push_back(CreateDynamicModuleClassInitMethod());
+               });
     EmitDynamicModuleClassInitCall();
 }
 
@@ -627,8 +659,9 @@ ir::MethodDefinition *ETSChecker::CreateLambdaObjectClassInitializer(ETSObjectTy
             auto *property = AllocNode<ir::MemberExpression>(moduleClassId, fieldId,
                                                              ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
             // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-            auto *initializer = AllocNode<ir::AssignmentExpression>(property, jsvalueParam->Clone(Allocator(), nullptr),
-                                                                    lexer::TokenType::PUNCTUATOR_SUBSTITUTION);
+            auto *initializer = AllocNode<ir::AssignmentExpression>(
+                property, jsvalueParam->Clone(Allocator(), nullptr)->AsETSParameterExpression(),
+                lexer::TokenType::PUNCTUATOR_SUBSTITUTION);
             // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
             statements->push_back(AllocNode<ir::ExpressionStatement>(initializer));
         },

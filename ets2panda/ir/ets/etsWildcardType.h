@@ -55,6 +55,8 @@ public:
         v->Accept(this);
     }
 
+    ETSWildcardType *CloneImpl(ArenaAllocator *const allocator, AstNode *const parent) override;
+
 private:
     ir::ETSTypeReference *typeReference_ {};
 };

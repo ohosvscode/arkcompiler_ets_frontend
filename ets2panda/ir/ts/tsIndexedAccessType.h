@@ -56,6 +56,7 @@ public:
     {
         v->Accept(this);
     }
+    [[nodiscard]] TSIndexedAccessType *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
 
 private:
     TypeNode *objectType_;

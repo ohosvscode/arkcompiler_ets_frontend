@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -180,4 +180,19 @@ Type *ETSArrayType::Substitute(TypeRelation *relation, const Substitution *subst
     return result;
 }
 
+Type *ETSArrayType::CloneImpl(ArenaAllocator *allocator)
+{
+    if (clone_ = allocator->New<ETSArrayType>(nullptr); clone_ != nullptr) {
+        auto cloneImpl = clone_->AsETSArrayType();
+        cloneImpl->element_ = element_ == nullptr ? nullptr : element_->Clone(allocator);
+
+        if (!assemblerName_.Empty()) {
+            cloneImpl->assemblerName_ = util::UString {assemblerName_, allocator}.View();
+        }
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::checker

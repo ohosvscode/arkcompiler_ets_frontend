@@ -57,13 +57,14 @@ checker::VerifiedType OmittedExpression::Check(checker::ETSChecker *checker)
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-OmittedExpression *OmittedExpression::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+OmittedExpression *OmittedExpression::CloneImpl(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto *const clone = allocator->New<OmittedExpression>();
-    if (parent != nullptr) {
-        clone->SetParent(parent);
+    if (clone_ = allocator->New<OmittedExpression>(); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+        return clone_->AsOmittedExpression();
     }
-    clone->SetRange(Range());
-    return clone;
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir
