@@ -1,3 +1,6 @@
+#ifndef FIND_REFERENCES_H
+#define FIND_REFERENCES_H
+
 #include <vector>
 
 #include "ir/astNode.h"
@@ -18,9 +21,11 @@ namespace ark::es2panda::lsp {
     using ark::es2panda::ir::CallExpression;
 
     // Search the token within a context
-    vector<AstNode*> findFunctionReferences(SourceFile &file, AstNode* token);
-    vector<vector<AstNode*>> findFunctionReferences(const vector<SourceFile> &files, SourceFile file, size_t position);
+    extern "C" vector<AstNode*> findFunctionReferencesFromNode(const SourceFile &file, AstNode* token);
+    extern "C" vector<vector<AstNode*>> findFunctionReferences(const vector<SourceFile> &files, const SourceFile &file, size_t position);
 }
 /*
 function findReferencedSymbols(program: Program, cancellationToken: CancellationToken, sourceFiles: readonly SourceFile[], sourceFile: SourceFile, position: number): ReferencedSymbol[] | undefined {
 */
+
+#endif

@@ -1,10 +1,14 @@
 #include "find_references.h"
-#include "internal_api.h"
+#include "public/es2panda_lib.h"
 
 namespace ark::es2panda::lsp {
 
+    struct TokenInfo {
+        checker::Type* type;
+        std::string name;
+    };
 
-    vector<AstNode*> findFunctionReferences(const SourceFile &srcFile, AstNode* token) {
+    extern "C" vector<AstNode*> findFunctionReferencesFromNode(const SourceFile &srcFile, AstNode* token) {
         (void)srcFile;
         (void)token;
         if(!token->IsCallExpression()) {
@@ -21,18 +25,20 @@ namespace ark::es2panda::lsp {
             printf("Callee Name: %s\n", name.c_str());
             printf("%s\n", callee->DumpJSON().c_str());
         }
-        Initializer &initializer = Initializer::GetInstance();
-        auto fp = std::string {srcFile.filePath};
-        auto context = initializer.CreateContext(fp.c_str(), ES2PANDA_STATE_CHECKED);
-        initializer.DestroyContext(context);
+        // Initializer &initializer = Initializer::GetInstance();
+        // auto fp = std::string {srcFile.filePath};
+        // auto context = initializer.CreateContext(fp.c_str(), ES2PANDA_STATE_CHECKED);
+        // initializer.DestroyContext(context);
         return {};
     }
 
-    vector<vector<AstNode*>> findFunctionReferences(const vector<SourceFile> &srcFiles, SourceFile srcFile, size_t position) {
+    extern "C" vector<vector<AstNode*>> findFunctionReferences(const vector<SourceFile> &srcFiles, const SourceFile &srcFile, size_t position) {
         (void)srcFiles;
         (void)srcFile;
         (void)position;
         vector<vector<AstNode*>> result;
+
+        auto impl_ = es2panda_GetImpl(ES2PANDA_LIB_VERSION);
 
         Initializer &initializer = Initializer::GetInstance();
         auto fp = std::string {srcFile.filePath};
@@ -53,14 +59,16 @@ namespace ark::es2panda::lsp {
             // auto call = token->AsCallExpression();
 
             for(auto &fl : srcFiles) {
-                result.push_back(findFunctionReferences(fl, token));
+                result.push_back(findFunctionReferencesFromNode(fl, token));
             }
         } else {
             printf("Token is not a call expression\n");
+            printf("%s\n", token->DumpJSON().c_str());
             return {};
         }
 
-        initializer.DestroyContext(context);
+        impl_->DestroyContext(context);
         return result;
     }
+
 }

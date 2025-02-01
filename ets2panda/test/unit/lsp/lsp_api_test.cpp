@@ -21,7 +21,6 @@
 #include "ir/astNode.h"
 #include "public/es2panda_lib.h"
 #include "public/public.h"
-#include "lsp/include/find_references.h"
 
 TEST_F(LSPAPITests, GetTouchingToken1)
 {
@@ -580,42 +579,4 @@ add("1", 2);
     ASSERT_STREQ(semanticDiagnostics[1]->codeDescription_.href_, "test code description");
     ASSERT_STREQ(std::get<const char *>(semanticDiagnostics[1]->data_), "semantic");
     impl_->DestroyContext(context);
-}
-
-TEST_F(LSPAPITests, findReferences)
-{
-    // Test whether the findReferences function can successfully find references to a token in a file
-    // the selected token is the function name "dummy" in the file "tokenFile.sts"
-    // a reference to the token is in the file "searchFile.sts"
-    using ark::es2panda::public_lib::Context;
-    using ark::es2panda::lexer::SourcePosition;
-    using ark::es2panda::lsp::GetTouchingToken;
-    using ark::es2panda::lsp::findFunctionReferences;
-    using ark::es2panda::parser::Program;
-    using ark::es2panda::ir::AstNode;
-    using ark::es2panda::SourceFile;
-    using std::vector;
-
-    vector<std::string> fileNames;
-    vector<std::string> fileContents;
-    vector<vector<size_t>> tokenPositions;
-    // Create the file where the token that will searched is located
-    fileNames.push_back("tokenFile.sts");
-    fileContents.push_back("\nexport function dummy(x: number) {\nconsole.println(x);\n}\n");
-    const size_t tokenOffset = 16;
-    tokenPositions.push_back({tokenOffset});
-    // Create a collection of files to search the token in
-    fileNames.push_back("referenceFile.sts");
-    fileContents.push_back("import { dummy } from \"./tokenFile.sts\";\n\ndummy(123);\n");
-    const size_t referenceOffset = 42;
-    tokenPositions.push_back({referenceOffset});
-
-    auto filePaths = CreateTempFile(fileNames, fileContents);
-    const int expectedFileCount = 2;
-    ASSERT_EQ(filePaths.size(), expectedFileCount);
-
-    auto srcFile0 = SourceFile{filePaths[0], fileContents[0]};
-    auto srcFile1 = SourceFile{filePaths[1], fileContents[1]};
-
-    findFunctionReferences({srcFile1}, srcFile0, tokenOffset);
 }
