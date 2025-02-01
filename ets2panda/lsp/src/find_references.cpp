@@ -3,42 +3,26 @@
 
 namespace ark::es2panda::lsp {
 
-    struct TokenInfo {
-        checker::Type* type;
-        std::string name;
-    };
-
-    extern "C" vector<AstNode*> findFunctionReferencesFromNode(const SourceFile &srcFile, AstNode* token) {
+    vector<AstNode*> findFunctionReferencesFromNode(const SourceFile &srcFile, TokenInfo tokenInfo) {
         (void)srcFile;
-        (void)token;
-        if(!token->IsCallExpression()) {
-            printf("Token is not a call expression\n");
-            return {};
-        }
-        auto call = token->AsCallExpression();
-        auto callee = call->Callee();
-        if(callee->IsIdentifier()) {
-            auto name = std::string{callee->AsIdentifier()->Name()};
-            auto type = callee->Type();
-            (void)name;
-            (void)type;
-            printf("Callee Name: %s\n", name.c_str());
-            printf("%s\n", callee->DumpJSON().c_str());
-        }
-        // Initializer &initializer = Initializer::GetInstance();
-        // auto fp = std::string {srcFile.filePath};
-        // auto context = initializer.CreateContext(fp.c_str(), ES2PANDA_STATE_CHECKED);
-        // initializer.DestroyContext(context);
+        (void)tokenInfo;
+
+        Initializer &initializer = Initializer::GetInstance();
+        auto fp = std::string {srcFile.filePath};
+        auto context = initializer.CreateContext(fp.c_str(), ES2PANDA_STATE_CHECKED);
+        auto context = reinterpret_cast<Context*> (initializer.CreateContext(fp.c_str(), ES2PANDA_STATE_CHECKED));
+        auto ast = context->parserProgram->Ast();
+        vector<AstNode*> 
+        initializer.DestroyContext(context);
+
         return {};
     }
 
-    extern "C" vector<vector<AstNode*>> findFunctionReferences(const vector<SourceFile> &srcFiles, const SourceFile &srcFile, size_t position) {
+    vector<vector<AstNode*>> findFunctionReferences(const vector<SourceFile> &srcFiles, const SourceFile &srcFile, size_t position) {
         (void)srcFiles;
         (void)srcFile;
         (void)position;
         vector<vector<AstNode*>> result;
-
-        auto impl_ = es2panda_GetImpl(ES2PANDA_LIB_VERSION);
 
         Initializer &initializer = Initializer::GetInstance();
         auto fp = std::string {srcFile.filePath};
@@ -49,25 +33,24 @@ namespace ark::es2panda::lsp {
             printf("Token not found\n");
             return {};
         }
-        if(token->IsExpressionStatement()) {
+        if(!token->IsIdentifier()) {
             token = token->FindChild([](AstNode *node) {
-                (void) node;
-                return true;
+                return node->IsIdentifier();
             });
-        }
-        if(token->IsCallExpression()) {
-            // auto call = token->AsCallExpression();
-
-            for(auto &fl : srcFiles) {
-                result.push_back(findFunctionReferencesFromNode(fl, token));
+            if(!token) {
+                printf("Token not an identifier\n");
+                return {};
             }
-        } else {
-            printf("Token is not a call expression\n");
-            printf("%s\n", token->DumpJSON().c_str());
-            return {};
         }
+        std::string name = std::string{token->AsIdentifier()->Name()};
+        auto type = token->Check(reinterpret_cast<public_lib::Context *>(context)->checker->AsETSChecker());
+        (void)type;
+        auto tokenInfo = TokenInfo {type , name};
+        printf("Token Name: %s\n", name.c_str());
+        initializer.DestroyContext(context);
 
-        impl_->DestroyContext(context);
+        result.push_back(findFunctionReferencesFromNode(srcFiles.front(), tokenInfo));
+        
         return result;
     }
 
