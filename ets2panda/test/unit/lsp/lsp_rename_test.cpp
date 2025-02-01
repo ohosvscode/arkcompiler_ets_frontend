@@ -119,3 +119,23 @@ TEST_F(LSPAPITests, RenameInfoNodeReturnTrueIfStartEqualEnd)
     bool result = ark::es2panda::lsp::NodeIsMissing(ast);
     EXPECT_TRUE(result);
 }
+
+TEST_F(LSPAPITests, RenameInfoNodeReturnFalseIfStartNotEqualEnd)
+{
+    using ark::es2panda::ir::AstNode;
+    using namespace ark::es2panda::lexer;
+
+    es2panda_Context *ctx =
+        CreateContextAndProceedToState(impl_, cfg_, "", "StartNotEqualEnd.sts", ES2PANDA_STATE_CHECKED);
+    ASSERT_EQ(impl_->ContextState(ctx), ES2PANDA_STATE_CHECKED);
+
+    auto ast = GetAstFromContext<AstNode>(impl_, ctx);
+
+    auto srcPositionStart = SourcePosition(10, 20);
+    auto srcPositionEnd = SourcePosition(15, 20);
+    auto srcRange = SourceRange(srcPositionStart, srcPositionEnd);
+
+    ast->SetRange(srcRange);
+    bool result = ark::es2panda::lsp::NodeIsMissing(ast);
+    EXPECT_FALSE(result);
+}
