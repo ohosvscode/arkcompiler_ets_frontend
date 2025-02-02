@@ -392,3 +392,83 @@ TEST_F(LSPAPITests, RenameInfoTryGetImportFromModuleSpecifier)
 
     impl_->DestroyContext(ctx);
 }
+
+TEST_F(LSPAPITests, RenameInfoGetRenameInfoForModuleCaseModule1)
+{
+    using ark::es2panda::ir::AstNode;
+    using ark::es2panda::public_lib::Context;
+
+    std::vector<std::string> files = {"rename-module.sts"};
+    std::vector<std::string> texts = {R"(const s = "std/math/index";)"};
+    auto filePaths = CreateTempFile(files, texts);
+    ASSERT_EQ(filePaths.size(), 1);
+    char const *filePath = filePaths[0].c_str();
+
+    es2panda_Context *ctx = impl_->CreateContextFromFile(cfg_, filePath);
+    impl_->ProceedToState(ctx, ES2PANDA_STATE_CHECKED);
+    ASSERT_EQ(impl_->ContextState(ctx), ES2PANDA_STATE_CHECKED);
+
+    auto ast = GetAstFromContext<AstNode>(impl_, ctx);
+    auto targetNode = ast->FindChild([](AstNode *node) {
+        return node->IsStringLiteral() && node->AsStringLiteral()->ToString() == "std/math/index";
+    });
+    ASSERT_NE(targetNode, nullptr);
+
+    auto renameInfo =
+        ark::es2panda::lsp::GetRenameInfoForModule(targetNode, reinterpret_cast<Context *>(ctx)->parserProgram);
+    ASSERT_EQ(renameInfo.value().displayName, targetNode->AsStringLiteral()->ToString());
+    impl_->DestroyContext(ctx);
+}
+
+TEST_F(LSPAPITests, RenameInfoGetRenameInfoForModuleCaseModule2)
+{
+    using ark::es2panda::ir::AstNode;
+    using ark::es2panda::public_lib::Context;
+
+    std::vector<std::string> files = {"rename-module.sts"};
+    std::vector<std::string> texts = {R"(const s = "std/math.sts";)"};
+    auto filePaths = CreateTempFile(files, texts);
+    ASSERT_EQ(filePaths.size(), 1);
+    char const *filePath = filePaths[0].c_str();
+
+    es2panda_Context *ctx = impl_->CreateContextFromFile(cfg_, filePath);
+    impl_->ProceedToState(ctx, ES2PANDA_STATE_CHECKED);
+    ASSERT_EQ(impl_->ContextState(ctx), ES2PANDA_STATE_CHECKED);
+
+    auto ast = GetAstFromContext<AstNode>(impl_, ctx);
+    auto targetNode = ast->FindChild(
+        [](AstNode *node) { return node->IsStringLiteral() && node->AsStringLiteral()->ToString() == "std/math.sts"; });
+    ASSERT_NE(targetNode, nullptr);
+
+    auto renameInfo =
+        ark::es2panda::lsp::GetRenameInfoForModule(targetNode, reinterpret_cast<Context *>(ctx)->parserProgram);
+    ASSERT_EQ(renameInfo.value().displayName, targetNode->AsStringLiteral()->ToString());
+    impl_->DestroyContext(ctx);
+}
+
+TEST_F(LSPAPITests, RenameInfoGetRenameInfoForModuleCaseDirectory)
+{
+    using ark::es2panda::ir::AstNode;
+    using ark::es2panda::public_lib::Context;
+
+    std::vector<std::string> files = {"rename-module.sts"};
+    std::vector<std::string> texts = {R"(const s = "std/math/index.sts";)"};
+    auto filePaths = CreateTempFile(files, texts);
+    ASSERT_EQ(filePaths.size(), 1);
+    char const *filePath = filePaths[0].c_str();
+
+    es2panda_Context *ctx = impl_->CreateContextFromFile(cfg_, filePath);
+    impl_->ProceedToState(ctx, ES2PANDA_STATE_CHECKED);
+    ASSERT_EQ(impl_->ContextState(ctx), ES2PANDA_STATE_CHECKED);
+
+    auto ast = GetAstFromContext<AstNode>(impl_, ctx);
+    auto targetNode = ast->FindChild([](AstNode *node) {
+        return node->IsStringLiteral() && node->AsStringLiteral()->ToString() == "std/math/index.sts";
+    });
+    ASSERT_NE(targetNode, nullptr);
+
+    auto renameInfo =
+        ark::es2panda::lsp::GetRenameInfoForModule(targetNode, reinterpret_cast<Context *>(ctx)->parserProgram);
+    ASSERT_EQ(renameInfo.value().displayName, "std/math");
+    impl_->DestroyContext(ctx);
+}

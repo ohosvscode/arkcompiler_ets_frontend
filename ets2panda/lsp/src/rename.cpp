@@ -244,8 +244,9 @@ std::optional<RenameInfoSuccess> GetRenameInfoForModule(AstNode *node, Program *
 
         if (util::Helpers::EndsWith(name, suffix)) {
             withoutIndex = name.substr(0, name.length() - suffix.length());
+        } else {
+            withoutIndex = std::nullopt;
         }
-        withoutIndex = std::nullopt;
     }
 
     auto name = withoutIndex.has_value() ? withoutIndex.value() : node->AsStringLiteral()->ToString();
