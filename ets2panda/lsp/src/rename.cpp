@@ -145,15 +145,18 @@ std::string GetSourceTextOfNodeFromSourceFile(util::StringView sourceCode, AstNo
 
 AstNode *TryGetImportFromModuleSpecifier(AstNode *node)
 {
-    if (!node)
+    if (!node) {
         return nullptr;
+    }
 
     AstNode *parent = node->Parent();
-    if (!parent)
+    if (!parent) {
         return nullptr;
+    }
 
     switch (parent->Type()) {
         case AstNodeType::IMPORT_DECLARATION:
+        case AstNodeType::ETS_IMPORT_DECLARATION:
         case AstNodeType::EXPORT_DEFAULT_DECLARATION:
             return parent;
 
@@ -161,11 +164,7 @@ AstNode *TryGetImportFromModuleSpecifier(AstNode *node)
             return parent->Parent();
 
         case AstNodeType::CALL_EXPRESSION:
-            if (parent->IsCallExpression()) {
-                return parent;
-            } else {
-                return nullptr;
-            }
+            return parent;
 
         case AstNodeType::TS_LITERAL_TYPE:
             ASSERT(node->IsStringLiteral())
@@ -277,7 +276,7 @@ std::string GetNodeKindForRenameInfo(AstNode *node)
 
 bool IsImportOrExportSpecifierName(AstNode *node)
 {
-    return (node->IsImportSpecifier() || node->IsExportSpecifier()) && node->IsIdentifier();
+    return (node->IsImportSpecifier() || node->IsExportSpecifier()) || node->IsIdentifier();
 }
 
 bool IsStringOrNumericLiteralLike(AstNode *node)

@@ -260,9 +260,7 @@ TEST_F(LSPAPITests, RenameInfoIsImportOrExportSpecifierName)
     auto targetNode =
         ast->FindChild([](AstNode *node) { return node->IsIdentifier() && node->AsIdentifier()->Name() == "A"; });
 
-    // TODO Should the function be and or or ? TS SIDE -> export function isImportOrExportSpecifierName(location: Node):
-    // location is Identifier {
-    ASSERT_TRUE(ark::es2panda::lsp::IsStringOrNumericLiteralLike(targetNode));
+    ASSERT_TRUE(ark::es2panda::lsp::IsImportOrExportSpecifierName(targetNode));
 
     impl_->DestroyContext(ctx);
 }
@@ -362,6 +360,35 @@ TEST_F(LSPAPITests, RenameInfoGetRenameInfoSuccess)
     ASSERT_EQ(renameSuccess.canRenameSuccess, renameSuccessFromFunction.canRenameSuccess);
     ASSERT_EQ(renameSuccess.fileToRename, renameSuccessFromFunction.fileToRename);
     ASSERT_EQ(renameSuccess.kindModifiers, renameSuccessFromFunction.kindModifiers);
+
+    impl_->DestroyContext(ctx);
+}
+
+TEST_F(LSPAPITests, RenameInfoTryGetImportFromModuleSpecifier)
+{
+    using ark::es2panda::ir::AstNode;
+    using ark::es2panda::public_lib::Context;
+
+    std::vector<std::string> files = {"package-module.sts"};
+    std::vector<std::string> texts = {R"(import { PI } from "std/math";
+    console.log(PI);)"};
+
+    auto filePaths = CreateTempFile(files, texts);
+    int const expectedFileCount = 1;
+    ASSERT_EQ(filePaths.size(), expectedFileCount);
+
+    char const *referenceFileName = filePaths[0].c_str();
+    auto ctx = impl_->CreateContextFromFile(cfg_, referenceFileName);
+    impl_->ProceedToState(ctx, ES2PANDA_STATE_CHECKED);
+    ASSERT_EQ(impl_->ContextState(ctx), ES2PANDA_STATE_CHECKED);
+
+    AstNode *ast = nullptr;
+    ASSERT_EQ(ark::es2panda::lsp::TryGetImportFromModuleSpecifier(ast), nullptr);
+
+    ast = GetAstFromContext<AstNode>(impl_, ctx);
+    auto targetNode =
+        ast->FindChild([](AstNode *node) { return node->Type() == ark::es2panda::ir::AstNodeType::IMPORT_SPECIFIER; });
+    ASSERT_EQ(ark::es2panda::lsp::TryGetImportFromModuleSpecifier(targetNode), targetNode->Parent());
 
     impl_->DestroyContext(ctx);
 }
