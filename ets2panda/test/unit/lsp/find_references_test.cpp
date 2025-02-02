@@ -44,8 +44,6 @@ TEST_F(FindReferencesTest, test1)
     using ark::es2panda::SourceFile;
     using std::vector;
 
-    std::cout << "dummy" << std::endl;
-
     vector<std::string> fileNames;
     vector<std::string> fileContents;
     vector<vector<size_t>> tokenPositions;
@@ -54,7 +52,7 @@ TEST_F(FindReferencesTest, test1)
     fileContents.push_back("\nexport function dummy(x: number) {\nconsole.println(x);\n}\n");
     const size_t tokenOffset = 16;
     tokenPositions.push_back({tokenOffset});
-    // Create a collection of files to search the token in
+    // Create a file to search the token in
     fileNames.push_back("referenceFile.sts");
     fileContents.push_back("import { dummy } from \"./tokenFile.sts\";\n\ndummy(123);\n");
     const size_t referenceOffset = 42;
@@ -67,6 +65,16 @@ TEST_F(FindReferencesTest, test1)
     auto srcFile0 = SourceFile{filePaths[0], fileContents[0]};
     auto srcFile1 = SourceFile{filePaths[1], fileContents[1]};
 
-    findFunctionReferences({srcFile1}, srcFile0, tokenOffset);
-    ASSERT_TRUE(true);
+    auto res = findFunctionReferences({srcFile1}, srcFile0, tokenOffset);
+    auto node = res.front().front();
+    ASSERT_TRUE(node->Start().index == 42);
+    ASSERT_TRUE(node->Start().line == 2);
+
+    // Get identifier name
+    std::string name;
+    if (node->IsIdentifier()) {
+        name = std::string{node->AsIdentifier()->Name()};
+    }
+    std::string tokenName = "dummy";
+    ASSERT_EQ(name, tokenName);
 }

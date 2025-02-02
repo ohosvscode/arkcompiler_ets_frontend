@@ -37,11 +37,48 @@ namespace ark::es2panda::lsp {
         return res;
     }
 
+    // static AstNode *getIdentifier(AstNode *node) {
+    //     if(node->IsIdentifier()) {
+    //         return node;
+    //     }
+    //     return node->FindChild([](AstNode *node) {
+    //         return node->IsIdentifier();
+    //     });
+    // }
+
+    // static AstNode *getCallExpression(AstNode *node) {
+    //     if(node->IsCallExpression()) {
+    //         return node;
+    //     }
+    //     return node->FindChild([](AstNode *node) {
+    //         return node->IsCallExpression();
+    //     });
+    // }
+
+    // static AstNode *getMethodDefinition(AstNode *node) {
+    //     if(node->IsMethodDefinition()) {
+    //         return node;
+    //     }
+    //     return node->FindChild([](AstNode *node) {
+    //         return node->IsMethodDefinition();
+    //     });
+    // }
+
+    // static AstNode *getFunctionDeclaration(AstNode *node) {
+    //     if(node->IsFunctionDeclaration()) {
+    //         return node;
+    //     }
+    //     return node->FindChild([](AstNode *node) {
+    //         return node->IsFunctionDeclaration();
+    //     });
+    // }
+
     vector<vector<AstNode*>> findFunctionReferences(const vector<SourceFile> &srcFiles, const SourceFile &srcFile, size_t position) {
         (void)srcFiles;
         (void)srcFile;
         (void)position;
-        vector<vector<AstNode*>> result;
+
+        auto myalloc = new ArenaAllocator(SpaceType::SPACE_TYPE_INTERNAL);
 
         Initializer &initializer = Initializer::GetInstance();
         auto fp = std::string {srcFile.filePath};
@@ -64,15 +101,12 @@ namespace ark::es2panda::lsp {
         }
         auto tokenName = std::string{token->AsIdentifier()->Name()};
         auto tokenType = token->Check(contextPublic->checker->AsETSChecker());
-        auto cln = token->Clone(initializer.Allocator(), nullptr);
-        (void)tokenType;
+        auto cln = token->Clone(myalloc, nullptr);
         (void)cln;
         printf("Token Name: %s\n", tokenName.c_str());
         initializer.DestroyContext(context);
 
-
-        // result.push_back(findFunctionReferencesFromNode(srcFiles.front(), cln));
-        vector<vector<AstNode*>> refs;
+        vector<vector<AstNode*>> result;
         for(auto fl: srcFiles) {
             printf("File path in loop %s\n", std::string{fl.filePath}.c_str());
 
@@ -83,39 +117,40 @@ namespace ark::es2panda::lsp {
             auto innerCtxPublic = reinterpret_cast<Context*> (innerCtx);
 
             auto cb = [&tokenName, &tokenType, &nodeList, &innerCtxPublic](AstNode *node) {
-                auto nodeName = node->IsIdentifier() ? std::string{node->AsIdentifier()->Name()} : "";
+                printf("Node Position Info Index: %2ld Line %2ld\n%s\n", node->Start().index, node->Start().line, node->DumpJSON().c_str());
+                // Has to be a CallExpression
+                if(!node->IsCallExpression()) {
+                    node = node->FindChild([](AstNode *node) {
+                        return node->IsCallExpression();
+                    });
+                    if(!node) {
+                        return false;
+                    }
+                }
+                auto callee = node->AsCallExpression()->Callee();
+                // Has to have the same name
+                auto nodeName = callee->IsIdentifier() ? std::string{callee->AsIdentifier()->Name()} : "";
+                // auto nodeName = node->IsIdentifier() ? std::string{node->AsIdentifier()->Name()} : "";
                 if(nodeName.empty()) {
                     return false;
                 }
-                auto nodeType = node->Check(innerCtxPublic->checker->AsETSChecker());
-                if(node->IsCallExpression() && nodeName == tokenName) {
-                    auto callExpr = node->AsCallExpression();
-                    auto callee = callExpr->Callee();
-                    nodeType = callee->Check(innerCtxPublic->checker->AsETSChecker());
-                    printf("Callee: %s\n", callee->DumpJSON().c_str());
-                }
-                // if(nodeName == tokenName) {
-                //     printf("Node: %s\n", node->DumpJSON().c_str());
-                // }
-                auto isRef = node->IsIdentifier() && nodeName == tokenName && nodeType == tokenType;
+                // printf("Call Expression Node:\n%s\n", node->DumpJSON().c_str());
+                // Check callee type
+                auto nodeType = callee->Check(innerCtxPublic->checker->AsETSChecker());
+                auto isRef = nodeName == tokenName && nodeType == tokenType;
                 if(isRef) {
                     printf("Node: %s\n", node->DumpJSON().c_str());
                     nodeList.push_back(node->Clone(innerCtxPublic->allocator, nullptr));
                 }
                 return false;
             };
+            result.push_back(nodeList);
             (void)cb;
             auto ast = innerCtxPublic->parserProgram->Ast();
             ast->FindChild(cb);
             innerInitializer.DestroyContext(innerCtx);
         }
 
-        // for(auto nodeList: refs) {
-        //     for(auto node: nodeList) {
-        //         printf("Node: %s\n", node->DumpJSON().c_str());
-        //     }
-        // }
-        
         return result;
     }
 
