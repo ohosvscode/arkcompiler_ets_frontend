@@ -86,7 +86,7 @@ std::optional<RenameInfoType> GetRenameInfoForNode(AstNode *node, ETSChecker *ch
         return GetRenameInfoForModule(node, program);
     }
 
-    auto kind = GetNodeKinForRenameInfo(node);
+    auto kind = GetNodeKindForRenameInfo(node);
 
     std::optional<std::string> specifierName;
     if ((IsImportOrExportSpecifierName(node) || IsStringOrNumericLiteralLike(node)) &&
@@ -132,12 +132,12 @@ std::string GetTextOfNode(AstNode *node, Program *program)
 
 std::string GetSourceTextOfNodeFromSourceFile(util::StringView sourceCode, AstNode *node)
 {
-    size_t pos = node->Range().start.index;
-    size_t end = node->Range().end.index;
-
     if (NodeIsMissing(node)) {
         return "";
     }
+
+    size_t pos = node->Range().start.index;
+    size_t end = node->Range().end.index;
 
     auto text = std::string(sourceCode.Substr(pos, end));
     return text;
@@ -209,7 +209,7 @@ std::string StripQuotes(std::string name)
     auto length = name.length();
 
     if (length >= 2 && name[0] == name[length - 1] && IsQuoteOrBacktick(static_cast<int>(name[0]))) {
-        return name.substr(1, length - 1);
+        return name.substr(1, length - 2);
     }
 
     return name;
@@ -255,7 +255,7 @@ std::optional<RenameInfoSuccess> GetRenameInfoForModule(AstNode *node, Program *
     return RenameInfoSuccess(true, name, kind, name, name, "", triggerSpan);
 }
 
-std::string GetNodeKinForRenameInfo(AstNode *node)
+std::string GetNodeKindForRenameInfo(AstNode *node)
 {
     switch (node->Type()) {
         case AstNodeType::TS_ENUM_DECLARATION:

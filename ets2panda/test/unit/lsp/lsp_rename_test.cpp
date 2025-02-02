@@ -16,8 +16,8 @@
 #include "lsp/include/rename.h"
 #include <gtest/gtest.h>
 #include <cstddef>
-#include <iostream>
 #include "lsp_api_test.h"
+#include "lexer/token/letters.h"
 
 TEST_F(LSPAPITests, RenameInfoCreateTriggerSpanForNodeNumberLiteral)
 {
@@ -217,4 +217,151 @@ TEST_F(LSPAPITests, RenameInfoNodeIsNotAncestorType)
 
     auto invalidType = static_cast<AstNodeType>(999);
     ASSERT_NE(IsValidAncestorType(invalidType), true);
+}
+
+TEST_F(LSPAPITests, RenameInfoNodeIsQuoteOrBacktick)
+{
+    using namespace ark::es2panda::lexer;
+
+    int charCode = LEX_CHAR_DOUBLE_QUOTE;
+    ASSERT_TRUE(ark::es2panda::lsp::IsQuoteOrBacktick(charCode));
+
+    charCode = LEX_CHAR_0;
+    ASSERT_FALSE(ark::es2panda::lsp::IsQuoteOrBacktick(charCode));
+}
+
+TEST_F(LSPAPITests, RenameInfoIsStringOrNumericLiteralLike)
+{
+    using ark::es2panda::ir::AstNode;
+
+    es2panda_Context *ctx = CreateContextAndProceedToState(impl_, cfg_, "let string_literal: string = \"hello\";\n",
+                                                           "trigger-span-string-literal.sts", ES2PANDA_STATE_CHECKED);
+    ASSERT_EQ(impl_->ContextState(ctx), ES2PANDA_STATE_CHECKED);
+
+    auto ast = GetAstFromContext<AstNode>(impl_, ctx);
+    auto targetNode = ast->FindChild(
+        [](AstNode *node) { return node->IsStringLiteral() && node->AsStringLiteral()->Str() == "hello"; });
+
+    ASSERT_TRUE(ark::es2panda::lsp::IsStringOrNumericLiteralLike(targetNode));
+
+    impl_->DestroyContext(ctx);
+}
+
+TEST_F(LSPAPITests, RenameInfoIsImportOrExportSpecifierName)
+{
+    using ark::es2panda::ir::AstNode;
+
+    es2panda_Context *ctx =
+        CreateContextAndProceedToState(impl_, cfg_, "function A(a:number, b:number) {\n  return a + b;\n}\nA(1, 2);",
+                                       "token-pos-identifier.sts", ES2PANDA_STATE_CHECKED);
+    ASSERT_EQ(impl_->ContextState(ctx), ES2PANDA_STATE_CHECKED);
+
+    auto ast = GetAstFromContext<AstNode>(impl_, ctx);
+    auto targetNode =
+        ast->FindChild([](AstNode *node) { return node->IsIdentifier() && node->AsIdentifier()->Name() == "A"; });
+
+    // TODO Should the function be and or or ? TS SIDE -> export function isImportOrExportSpecifierName(location: Node):
+    // location is Identifier {
+    ASSERT_TRUE(ark::es2panda::lsp::IsStringOrNumericLiteralLike(targetNode));
+
+    impl_->DestroyContext(ctx);
+}
+
+TEST_F(LSPAPITests, RenameInfoStripQuotes)
+{
+    std::string hello = "'hello'";
+
+    ASSERT_EQ(ark::es2panda::lsp::StripQuotes(hello), "hello");
+}
+
+TEST_F(LSPAPITests, RenameInfoGetNodeKindForRenameInfo)
+{
+    using ark::es2panda::ir::AstNode;
+
+    es2panda_Context *ctx =
+        CreateContextAndProceedToState(impl_, cfg_, "function A(a:number, b:number) {\n  return a + b;\n}\nA(1, 2);",
+                                       "token-pos-identifier.sts", ES2PANDA_STATE_CHECKED);
+    ASSERT_EQ(impl_->ContextState(ctx), ES2PANDA_STATE_CHECKED);
+
+    auto ast = GetAstFromContext<AstNode>(impl_, ctx);
+
+    ASSERT_EQ(ark::es2panda::lsp::GetNodeKindForRenameInfo(ast), "");
+
+    impl_->DestroyContext(ctx);
+}
+
+TEST_F(LSPAPITests, RenameInfoGetTextOfNode)
+{
+    using ark::es2panda::ir::AstNode;
+    using ark::es2panda::public_lib::Context;
+    using namespace ark::es2panda::lexer;
+
+    std::vector<std::string> files = {"export1.sts"};
+    std::vector<std::string> texts = {
+        R"(export function A(a:number, b:number): number {
+        return a + b;
+        }
+        export function B(a:number, b:number): number {
+        return a + b;
+        })"};
+    auto filePaths = CreateTempFile(files, texts);
+    int const expectedFileCount = 1;
+    ASSERT_EQ(filePaths.size(), expectedFileCount);
+
+    char const *fileName = filePaths[0].c_str();
+    auto ctx = impl_->CreateContextFromFile(cfg_, fileName);
+
+    impl_->ProceedToState(ctx, ES2PANDA_STATE_CHECKED);
+    ASSERT_EQ(impl_->ContextState(ctx), ES2PANDA_STATE_CHECKED);
+
+    auto ast = GetAstFromContext<AstNode>(impl_, ctx);
+
+    size_t startIndex = 16;
+    size_t startLength = 5;
+    size_t endIndex = 17;
+    size_t endLength = 5;
+
+    auto srcPositionStart = SourcePosition(startIndex, startLength);
+    auto srcPositionEnd = SourcePosition(endIndex, endLength);
+    auto srcRange = SourceRange(srcPositionStart, srcPositionEnd);
+
+    ast->SetRange(srcRange);
+
+    ASSERT_EQ(ark::es2panda::lsp::GetTextOfNode(ast, reinterpret_cast<Context *>(ctx)->parserProgram), "A");
+    impl_->DestroyContext(ctx);
+}
+
+TEST_F(LSPAPITests, RenameInfoGetRenameInfoError)
+{
+    ark::es2panda::lsp::RenameInfoFailure renameFailure = ark::es2panda::lsp::RenameInfoFailure(false, "errorMessage");
+
+    ASSERT_EQ(ark::es2panda::lsp::GetRenameInfoError("errorMessage").canRenameFailure, renameFailure.canRenameFailure);
+    ASSERT_EQ(ark::es2panda::lsp::GetRenameInfoError("errorMessage").localizedErrorMessage,
+              renameFailure.localizedErrorMessage);
+}
+
+TEST_F(LSPAPITests, RenameInfoGetRenameInfoSuccess)
+{
+    using ark::es2panda::ir::AstNode;
+
+    es2panda_Context *ctx =
+        CreateContextAndProceedToState(impl_, cfg_, "function A(a:number, b:number) {\n  return a + b;\n}\nA(1, 2);",
+                                       "token-pos-identifier.sts", ES2PANDA_STATE_CHECKED);
+    ASSERT_EQ(impl_->ContextState(ctx), ES2PANDA_STATE_CHECKED);
+
+    auto ast = GetAstFromContext<AstNode>(impl_, ctx);
+
+    ark::es2panda::lsp::RenameInfoSuccess renameSuccessFromFunction =
+        ark::es2panda::lsp::GetRenameInfoSuccess("displayName", "fullDisplayName", "", "", ast);
+
+    ark::es2panda::lsp::RenameInfoSuccess renameSuccess =
+        ark::es2panda::lsp::RenameInfoSuccess(true, "", "", "displayName", "fullDisplayName", "", TextSpan(1, 2));
+
+    ASSERT_EQ(renameSuccess.displayName, renameSuccessFromFunction.displayName);
+    ASSERT_EQ(renameSuccess.fullDisplayName, renameSuccessFromFunction.fullDisplayName);
+    ASSERT_EQ(renameSuccess.canRenameSuccess, renameSuccessFromFunction.canRenameSuccess);
+    ASSERT_EQ(renameSuccess.fileToRename, renameSuccessFromFunction.fileToRename);
+    ASSERT_EQ(renameSuccess.kindModifiers, renameSuccessFromFunction.kindModifiers);
+
+    impl_->DestroyContext(ctx);
 }

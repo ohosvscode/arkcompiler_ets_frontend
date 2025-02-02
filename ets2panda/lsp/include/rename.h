@@ -112,13 +112,13 @@ std::string StripQuotes(std::string name);
 bool IsQuoteOrBacktick(int charCode);
 std::optional<RenameInfoSuccess> GetRenameInfoForModule(AstNode *node, Program *program);
 
+std::string GetNodeKindForRenameInfo(AstNode *node);
+bool IsImportOrExportSpecifierName(AstNode *node);
+bool IsStringOrNumericLiteralLike(AstNode *node);
+
 // TODO - Will come from Berk's PR
 bool NodeIsEligibleForRename(AstNode *ast);
 ir::AstNode *GetTouchingPropertyName(es2panda_Context *context, size_t pos, ir::AstNode *ast);
 ir::AstNode *GetAdjustedRenameLocation(ir::AstNode *ast);
-
-std::string GetNodeKinForRenameInfo(AstNode *node);
-bool IsImportOrExportSpecifierName(AstNode *node);
-bool IsStringOrNumericLiteralLike(AstNode *node);
 }  // namespace ark::es2panda::lsp
 #endif
