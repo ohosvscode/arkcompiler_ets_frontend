@@ -26,7 +26,7 @@ namespace ark::es2panda::lsp {
     };
 
     // Search the token within a context
-    vector<AstNode*> findFunctionReferencesFromNode(const SourceFile &file, TokenInfo tokenInfo);
+    vector<AstNode*> findFunctionReferencesFromNode(const SourceFile &file, AstNode *token);
     vector<vector<AstNode*>> findFunctionReferences(const vector<SourceFile> &files, const SourceFile &file, size_t position);
 }
 /*
