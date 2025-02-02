@@ -161,7 +161,7 @@ AstNode *TryGetImportFromModuleSpecifier(AstNode *node)
             return parent->Parent();
 
         case AstNodeType::CALL_EXPRESSION:
-            if (parent->IsCallExpression() || IsRequireCall(parent, false)) {
+            if (parent->IsCallExpression()) {
                 return parent;
             } else {
                 return nullptr;
@@ -177,38 +177,6 @@ AstNode *TryGetImportFromModuleSpecifier(AstNode *node)
         default:
             return nullptr;
     }
-}
-
-bool IsRequireCall(AstNode *node, bool requireStringLiteralLikeArgument)
-{
-    if (!node->IsCallExpression()) {
-        return false;
-    }
-
-    auto *callExpr = node->AsCallExpression();
-    AstNode *callee = callExpr->Callee();
-
-    if (!callee || callee->Type() != AstNodeType::IDENTIFIER) {
-        return false;
-    }
-
-    auto *id = callee->AsIdentifier();
-    if (id->Name() != "require") {
-        return false;
-    }
-
-    const auto &args = callExpr->Arguments();
-    if (args.size() != 1) {
-        return false;
-    }
-
-    if (requireStringLiteralLikeArgument) {
-        AstNode *arg = args[0];
-        if (!arg->IsETSStringLiteralType()) {
-            return false;
-        }
-    }
-    return true;
 }
 
 bool NodeIsMissing(AstNode *node)

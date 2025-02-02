@@ -104,7 +104,6 @@ ir::AstNode *TryGetImportFromModuleSpecifier(AstNode *node);
 
 bool IsValidAncestorType(AstNodeType type);
 bool NodeIsMissing(AstNode *node);
-bool IsRequireCall(AstNode *node, bool requireStringLiteralLikeArgument);
 
 TextSpan CreateTriggerSpanForNode(ir::AstNode *node);
 std::string GetSourceTextOfNodeFromSourceFile(util::StringView sourceCode, AstNode *node);

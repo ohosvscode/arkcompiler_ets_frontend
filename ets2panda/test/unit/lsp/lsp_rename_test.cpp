@@ -16,6 +16,7 @@
 #include "lsp/include/rename.h"
 #include <gtest/gtest.h>
 #include <cstddef>
+#include <iostream>
 #include "lsp_api_test.h"
 
 TEST_F(LSPAPITests, RenameInfoCreateTriggerSpanForNodeNumberLiteral)
@@ -89,6 +90,7 @@ TEST_F(LSPAPITests, RenameInfoCreateTriggerSpanForNodeEmptyStringLiteral)
 
     ASSERT_EQ(result.start, expectedStart);
     ASSERT_EQ(result.length, expectedLength);
+    impl_->DestroyContext(ctx);
 }
 
 TEST_F(LSPAPITests, RenameInfoNodeReturnTrueIfNodeIsNull)
@@ -118,6 +120,7 @@ TEST_F(LSPAPITests, RenameInfoNodeReturnTrueIfStartEqualEnd)
     ast->SetRange(srcRange);
     bool result = ark::es2panda::lsp::NodeIsMissing(ast);
     EXPECT_TRUE(result);
+    impl_->DestroyContext(ctx);
 }
 
 TEST_F(LSPAPITests, RenameInfoNodeReturnFalseIfStartNotEqualEnd)
@@ -138,4 +141,80 @@ TEST_F(LSPAPITests, RenameInfoNodeReturnFalseIfStartNotEqualEnd)
     ast->SetRange(srcRange);
     bool result = ark::es2panda::lsp::NodeIsMissing(ast);
     EXPECT_FALSE(result);
+    impl_->DestroyContext(ctx);
+}
+
+TEST_F(LSPAPITests, RenameInfoNodeGetSourceTextOfNodeFromSourceFile)
+{
+    using ark::es2panda::ir::AstNode;
+    using namespace ark::es2panda::util;
+    using namespace ark::es2panda::lexer;
+
+    auto sourceView = StringView("function A(a:number, b:number) {\n  return a + b;\n}\nA(1, 2);");
+
+    es2panda_Context *ctx =
+        CreateContextAndProceedToState(impl_, cfg_, "function A(a:number, b:number) {\n  return a + b;\n}\nA(1, 2);",
+                                       "GetTextOfNodeFromSourceFile.sts", ES2PANDA_STATE_CHECKED);
+    ASSERT_EQ(impl_->ContextState(ctx), ES2PANDA_STATE_CHECKED);
+
+    auto ast = GetAstFromContext<AstNode>(impl_, ctx);
+
+    size_t startIndex = 9;
+    size_t startLength = 5;
+    size_t endIndex = 10;
+    size_t endLength = 5;
+
+    auto srcPositionStart = SourcePosition(startIndex, startLength);
+    auto srcPositionEnd = SourcePosition(endIndex, endLength);
+    auto srcRange = SourceRange(srcPositionStart, srcPositionEnd);
+
+    ast->SetRange(srcRange);
+
+    std::string result = ark::es2panda::lsp::GetSourceTextOfNodeFromSourceFile(sourceView, ast);
+    ASSERT_EQ(result, "A");
+    ASSERT_NE(result, "B");
+    impl_->DestroyContext(ctx);
+}
+
+TEST_F(LSPAPITests, RenameInfoNodeGetSourceTextOfNodeFromSourceFileNullPtr)
+{
+    using ark::es2panda::ir::AstNode;
+    using namespace ark::es2panda::util;
+    using namespace ark::es2panda::lexer;
+
+    auto sourceView = StringView("function A(a:number, b:number) {\n  return a + b;\n}\nA(1, 2);");
+
+    AstNode *ast = nullptr;
+
+    std::string result = ark::es2panda::lsp::GetSourceTextOfNodeFromSourceFile(sourceView, ast);
+    ASSERT_NE(result, "A");
+}
+
+TEST_F(LSPAPITests, RenameInfoNodeIsAncestorType)
+{
+    using namespace ark::es2panda::ir;
+    using namespace ark::es2panda::lsp;
+
+    ASSERT_EQ(IsValidAncestorType(AstNodeType::TS_ANY_KEYWORD), true);
+    ASSERT_EQ(IsValidAncestorType(AstNodeType::TS_UNKNOWN_KEYWORD), true);
+    ASSERT_EQ(IsValidAncestorType(AstNodeType::TS_NUMBER_KEYWORD), true);
+    ASSERT_EQ(IsValidAncestorType(AstNodeType::TS_BIGINT_KEYWORD), true);
+    ASSERT_EQ(IsValidAncestorType(AstNodeType::TS_OBJECT_KEYWORD), true);
+    ASSERT_EQ(IsValidAncestorType(AstNodeType::TS_BOOLEAN_KEYWORD), true);
+    ASSERT_EQ(IsValidAncestorType(AstNodeType::TS_STRING_KEYWORD), true);
+    ASSERT_EQ(IsValidAncestorType(AstNodeType::TS_VOID_KEYWORD), true);
+    ASSERT_EQ(IsValidAncestorType(AstNodeType::TS_UNDEFINED_KEYWORD), true);
+    ASSERT_EQ(IsValidAncestorType(AstNodeType::TS_NEVER_KEYWORD), true);
+}
+
+TEST_F(LSPAPITests, RenameInfoNodeIsNotAncestorType)
+{
+    using namespace ark::es2panda::ir;
+    using namespace ark::es2panda::lsp;
+
+    ASSERT_NE(IsValidAncestorType(AstNodeType::TS_ARRAY_TYPE), true);
+    ASSERT_NE(IsValidAncestorType(AstNodeType::TS_FUNCTION_TYPE), true);
+
+    auto invalidType = static_cast<AstNodeType>(999);
+    ASSERT_NE(IsValidAncestorType(invalidType), true);
 }
