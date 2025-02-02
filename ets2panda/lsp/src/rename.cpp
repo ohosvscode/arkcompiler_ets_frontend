@@ -241,7 +241,11 @@ std::optional<RenameInfoSuccess> GetRenameInfoForModule(AstNode *node, Program *
         auto name = node->AsStringLiteral()->ToString();
         size_t dotPos = name.find_last_of('.');
         name = dotPos == std::string::npos ? name : name.substr(0, dotPos);
-        withoutIndex = name.substr(0, name.length() - suffix.length());
+
+        if (util::Helpers::EndsWith(name, suffix)) {
+            withoutIndex = name.substr(0, name.length() - suffix.length());
+        }
+        withoutIndex = std::nullopt;
     }
 
     auto name = withoutIndex.has_value() ? withoutIndex.value() : node->AsStringLiteral()->ToString();
