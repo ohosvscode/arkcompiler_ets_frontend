@@ -96,8 +96,8 @@ std::optional<RenameInfoType> GetRenameInfoForNode(AstNode *node, ETSChecker *ch
         specifierName = std::nullopt;
     }
 
-    std::string displayName = specifierName.has_value() ? specifierName.value() : "";
-    std::string fullDisplayName = specifierName.has_value() ? specifierName.value() : "";
+    std::string displayName = specifierName.has_value() ? specifierName.value() : "";      // TODO
+    std::string fullDisplayName = specifierName.has_value() ? specifierName.value() : "";  // TODO
     return GetRenameInfoSuccess(displayName, fullDisplayName, kind, "", node);
 }
 

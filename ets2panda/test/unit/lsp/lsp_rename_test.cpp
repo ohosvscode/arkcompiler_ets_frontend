@@ -16,6 +16,7 @@
 #include "lsp/include/rename.h"
 #include <gtest/gtest.h>
 #include <cstddef>
+#include <optional>
 #include "lsp_api_test.h"
 #include "lexer/token/letters.h"
 
@@ -470,5 +471,34 @@ TEST_F(LSPAPITests, RenameInfoGetRenameInfoForModuleCaseDirectory)
     auto renameInfo =
         ark::es2panda::lsp::GetRenameInfoForModule(targetNode, reinterpret_cast<Context *>(ctx)->parserProgram);
     ASSERT_EQ(renameInfo.value().displayName, "std/math");
+    impl_->DestroyContext(ctx);
+}
+
+TEST_F(LSPAPITests, RenameInfoGetRenameInfoForNode1)
+{
+    using ark::es2panda::ir::AstNode;
+    using ark::es2panda::public_lib::Context;
+
+    std::vector<std::string> files = {"package-module.sts"};
+    std::vector<std::string> texts = {R"(import { PI } from "std/math";
+    console.log(PI);)"};
+
+    auto filePaths = CreateTempFile(files, texts);
+    int const expectedFileCount = 1;
+    ASSERT_EQ(filePaths.size(), expectedFileCount);
+
+    char const *referenceFileName = filePaths[0].c_str();
+    auto ctx = impl_->CreateContextFromFile(cfg_, referenceFileName);
+    impl_->ProceedToState(ctx, ES2PANDA_STATE_CHECKED);
+    ASSERT_EQ(impl_->ContextState(ctx), ES2PANDA_STATE_CHECKED);
+
+    auto ast = GetAstFromContext<AstNode>(impl_, ctx);
+    auto checker = reinterpret_cast<Context *>(ctx)->checker->AsETSChecker();
+    auto program = reinterpret_cast<Context *>(ctx)->parserProgram;
+
+    auto targetNode =
+        ast->FindChild([](AstNode *node) { return node->IsIdentifier() && node->AsIdentifier()->ToString() == "PI"; });
+    ASSERT_EQ(ark::es2panda::lsp::GetRenameInfoForNode(targetNode, checker, program), std::nullopt);
+
     impl_->DestroyContext(ctx);
 }
