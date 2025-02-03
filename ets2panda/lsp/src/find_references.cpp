@@ -73,6 +73,17 @@ namespace ark::es2panda::lsp {
         return node;
     }
 
+    static bool areNamesEqual(AstNode *node1, AstNode *node2) {
+        auto id1 = getIdentifier(node1);
+        auto id2 = getIdentifier(node2);
+        if(!id1 || !id2) {
+            return false;
+        }
+        auto name1 = node1->AsIdentifier()->Name();
+        auto name2 = node2->AsIdentifier()->Name();
+        return name1 == name2;
+    }
+
     vector<vector<SourceLocation>> findFunctionReferences(const vector<SourceFile> &srcFiles, const SourceFile &srcFile, size_t position) {
         (void)srcFiles;
         (void)srcFile;
@@ -90,14 +101,20 @@ namespace ark::es2panda::lsp {
         }
 
         // Get the identifier name
-        auto id = getIdentifier(token);
-        if(id == nullptr) {
-            printf("Identifier not found\n");
-            return {};
+        std::string tokenName;
+        {
+            auto id = getIdentifier(token);
+            if(id) {
+                tokenName = std::string{id->AsIdentifier()->Name()};
+            }
+            if(tokenName.empty()) {
+                printf("Token name is empty\n");
+                return {};
+            }
         }
-        auto tokenName = std::string{id->AsIdentifier()->Name()};
 
         // Figure out the type of the token is it a CallExpression a MethodDefinition or a FunctionDeclaration
+        // then get the signature
         checker::Signature *signature = nullptr;
         if(getCallExpression(token)) {
             token = getCallExpression(token);
@@ -109,16 +126,27 @@ namespace ark::es2panda::lsp {
             token = getFunctionDeclaration(token);
             signature = token->AsFunctionDeclaration()->Function()->Signature();
         }
-        auto signatureToHash = [](checker::Signature *signature) {
-            auto params = signature->GetSignatureInfo()->params;
-            for(auto param: params) {
-                printf("Param Name: %s, Type id: %ld\n", std::string{param->Name()}.c_str(), param->TsType()->Id());
-            }
-        };
-        signatureToHash(signature);
         auto tokenType = token->Check(contextPublic->checker->AsETSChecker());
         printf("Token Name: %s\n", tokenName.c_str());
-        initializer.DestroyContext(context);
+
+        // Callback for valid references, will traverse sources looking for references using this
+        using ark::es2panda::checker::TypeRelation;
+        auto cb = [signature, token, contextPublic](AstNode *node) {
+            auto nameEqual = areNamesEqual(token, node);
+            auto isFunction = node->IsFunctionDeclaration() || node->IsMethodDefinition() || node->IsCallExpression();
+            checker::Signature *nodeSignature = nullptr;
+            if(node->IsCallExpression()) {
+                nodeSignature = node->AsCallExpression()->Signature();
+            } else if(node->IsMethodDefinition()) {
+                nodeSignature = node->AsMethodDefinition()->Function()->Signature();
+            } else if(node->IsFunctionDeclaration()) {
+                nodeSignature = node->AsFunctionDeclaration()->Function()->Signature();
+            }
+            TypeRelation typeRelation(contextPublic->checker);
+            signature->Compatible(&typeRelation, nodeSignature);
+            auto sameSignature = typeRelation.Result();
+            return false;
+        };
 
         vector<vector<AstNode*>> result;
         for(auto fl: srcFiles) {
@@ -130,41 +158,13 @@ namespace ark::es2panda::lsp {
             auto innerCtx = innerInitializer.CreateContext(fpInner.c_str(), ES2PANDA_STATE_CHECKED);
             auto innerCtxPublic = reinterpret_cast<Context*> (innerCtx);
 
-            auto cb = [&tokenName, &tokenType, &nodeList, &innerCtxPublic](AstNode *node) {
-                // printf("Node Position Info Index: %2ld Line %2ld\n%s\n", node->Start().index, node->Start().line, node->DumpJSON().c_str());
-                // Has to be a CallExpression
-                if(!node->IsCallExpression()) {
-                    node = node->FindChild([](AstNode *node) {
-                        return node->IsCallExpression();
-                    });
-                    if(!node) {
-                        return false;
-                    }
-                }
-                auto callee = node->AsCallExpression()->Callee();
-                // Has to have the same name
-                auto nodeName = callee->IsIdentifier() ? std::string{callee->AsIdentifier()->Name()} : "";
-                // auto nodeName = node->IsIdentifier() ? std::string{node->AsIdentifier()->Name()} : "";
-                if(nodeName.empty()) {
-                    return false;
-                }
-                // printf("Call Expression Node:\n%s\n", node->DumpJSON().c_str());
-                // Check callee type
-                auto nodeType = callee->Check(innerCtxPublic->checker->AsETSChecker());
-                auto isRef = nodeName == tokenName && nodeType == tokenType;
-                if(isRef) {
-                    // printf("Node: %s\n", node->DumpJSON().c_str());
-                    nodeList.push_back(node->Clone(innerCtxPublic->allocator, nullptr));
-                }
-                return false;
-            };
             result.push_back(nodeList);
-            (void)cb;
             auto ast = innerCtxPublic->parserProgram->Ast();
             ast->FindChild(cb);
             innerInitializer.DestroyContext(innerCtx);
         }
 
+        initializer.DestroyContext(context);
         return {};
     }
 
