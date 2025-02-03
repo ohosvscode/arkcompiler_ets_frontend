@@ -79,22 +79,18 @@ static int Run(int argc, const char **argv)
     const auto *impl = es2panda_GetImpl(ES2PANDA_LIB_VERSION);
     auto *cfg = impl->CreateConfig(newArgc, newArgv);
     if (cfg == nullptr) {
+        delete[] newArgv;
         return 1;
     }
     auto *cfgImpl = reinterpret_cast<ark::es2panda::public_lib::ConfigImpl *>(cfg);
-    auto parserInputCStr = cfgImpl->options->CStrParserInputContents().first;
-    es2panda_Context *ctx =
-        impl->CreateContextFromString(cfg, parserInputCStr, cfgImpl->options->SourceFileName().c_str());
-
-    auto *ctxImpl = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
-    auto *checker = reinterpret_cast<checker::ETSChecker *>(ctxImpl->checker);
+    es2panda_Context *ctx = impl->CreateContextFromString(cfg, cfgImpl->options->CStrParserInputContents().first,
+                                                          cfgImpl->options->SourceFileName().c_str());
 
     impl->ProceedToState(ctx, ES2PANDA_STATE_CHECKED);
 
-    int res = 0;
-    if (!GenerateTsDeclarations(checker, ctxImpl->parserProgram, cfgImpl->options, declgenOptions)) {
-        res = 1;
-    }
+    int res = impl->GenerateTsDeclarationsFromContext(ctx, 
+        declgenOptions.outputDts.empty() ? nullptr : declgenOptions.outputDts.c_str(),
+        declgenOptions.exportAll);
 
     impl->DestroyContext(ctx);
     impl->DestroyConfig(cfg);

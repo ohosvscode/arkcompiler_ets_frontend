@@ -55,6 +55,7 @@
 #include "util/options.h"
 #include "compiler/lowering/util.h"
 #include "generated/es2panda_lib/es2panda_lib_include.inc"
+#include "declgen_ets2ts/declgenEts2Ts.h"
 
 // NOLINTBEGIN
 
@@ -322,6 +323,18 @@ extern "C" __attribute__((unused)) es2panda_Context *CreateContextFromString(es2
 {
     // NOTE: gogabr. avoid copying source.
     return CreateContext(config, std::string(source), fileName);
+}
+
+extern "C" __attribute__((unused)) int GenerateTsDeclarationsFromContext(es2panda_Context *ctx, const char *outputDts, bool exportAll) {
+    auto *ctxImpl = reinterpret_cast<Context *>(ctx);
+    auto *cfgImpl = reinterpret_cast<ConfigImpl *>(ctxImpl->config);
+    auto *checker = reinterpret_cast<ark::es2panda::checker::ETSChecker *>(ctxImpl->checker);
+
+    ark::es2panda::declgen_ets2ts::DeclgenOptions declgenOptions;
+    declgenOptions.exportAll = exportAll;
+    declgenOptions.outputDts = outputDts ? outputDts : "";
+
+    return ark::es2panda::declgen_ets2ts::GenerateTsDeclarations(checker, ctxImpl->parserProgram, cfgImpl->options, declgenOptions) ? 0 : 1;
 }
 
 __attribute__((unused)) static Context *Parse(Context *ctx)
@@ -799,6 +812,7 @@ es2panda_Impl g_impl = {
     ExternalSourceName,
     ExternalSourcePrograms,
     AstNodeForEach,
+    GenerateTsDeclarationsFromContext,
     SetNumberLiteralInt,
     SetNumberLiteralLong,
     SetNumberLiteralDouble,
