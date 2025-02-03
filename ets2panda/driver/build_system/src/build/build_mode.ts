@@ -20,6 +20,10 @@ export class BuildMode extends BaseMode {
   constructor(buildConfig: Record<string, BuildConfigType>) {
     super(buildConfig);
   }
+  
+  public async generateDeclaration() : Promise<void> {
+    super.generateDeclaration();
+  }
 
   public async run(): Promise<void> {
     super.run();

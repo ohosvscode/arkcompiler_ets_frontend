@@ -481,6 +481,7 @@ libes2panda_sources = [
   "varbinder/scope.cpp",
   "varbinder/varbinder.cpp",
   "varbinder/variable.cpp",
+  "declgen_ets2ts/declgenEts2Ts.cpp",
 ]
 
 LIB_NAME = "es2panda_lib"
@@ -749,6 +750,7 @@ HEADERS_TO_BE_PARSED = [
   "es2panda.h",
   "ast_verifier/ASTVerifier.h",
   "ast_verifier/checkContext.h",
+  "declgen_ets2ts/declgenEts2Ts.h",
 ]
 
 ES2PANDA_API_GENERATED = [

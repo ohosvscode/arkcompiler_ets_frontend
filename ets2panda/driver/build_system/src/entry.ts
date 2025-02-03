@@ -26,7 +26,10 @@ import { BUILD_TYPE_BUILD } from './pre_define';
 export function build(projectConfig: Record<string, BuildConfigType>): void {
   let buildConfig: Record<string, BuildConfigType> = processBuildConfig(projectConfig);
 
-  if (projectConfig.buildType === BUILD_TYPE_BUILD) {
+  if (projectConfig.enableDeclgenEts2Ts === true) {
+    let buildMode: BuildMode = new BuildMode(buildConfig);
+    buildMode.generateDeclaration();
+  } else if (projectConfig.buildType === BUILD_TYPE_BUILD) {
     let buildMode: BuildMode = new BuildMode(buildConfig);
     buildMode.run();
   }

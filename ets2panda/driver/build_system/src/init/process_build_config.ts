@@ -24,7 +24,7 @@ import {
 import { PluginDriver } from '../plugins/plugins_driver';
 import { PANDA_SDK_PATH_FROM_SDK } from '../pre_define';
 
-export type BuildConfigType = string | string[] | object;
+export type BuildConfigType = boolean | string | string[] | object;
 
 export function processBuildConfig(projectConfig: Record<string, BuildConfigType>): Record<string, BuildConfigType> {
   let buildConfig: Record<string, BuildConfigType> = { ...projectConfig };

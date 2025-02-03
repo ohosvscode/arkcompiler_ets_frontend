@@ -609,6 +609,7 @@ set(ES2PANDA_LIB_SRC
   evaluate/scopedDebugInfoPlugin.cpp
   evaluate/entityDeclarator.cpp
   evaluate/evaluateContext.cpp
+  declgen_ets2ts/declgenEts2Ts.cpp
 )
 
 # libes2panda does not include bytecode optimizer, because it is used in
