@@ -3,7 +3,7 @@
 
 namespace ark::es2panda::lsp {
 
-    vector<AstNode*> findFunctionReferencesFromNode(const SourceFile &srcFile, AstNode *token) {
+    vector<SourceLocation> findFunctionReferencesFromNode(const SourceFile &srcFile, AstNode *token) {
         (void)srcFile;
         (void)token;
 
@@ -34,7 +34,7 @@ namespace ark::es2panda::lsp {
 
         ast->FindChild(cb);
 
-        return res;
+        return {};
     }
 
     static AstNode *getIdentifier(AstNode *node) {
@@ -73,7 +73,7 @@ namespace ark::es2panda::lsp {
         return node;
     }
 
-    vector<vector<AstNode*>> findFunctionReferences(const vector<SourceFile> &srcFiles, const SourceFile &srcFile, size_t position) {
+    vector<vector<SourceLocation>> findFunctionReferences(const vector<SourceFile> &srcFiles, const SourceFile &srcFile, size_t position) {
         (void)srcFiles;
         (void)srcFile;
         (void)position;
@@ -165,7 +165,7 @@ namespace ark::es2panda::lsp {
             innerInitializer.DestroyContext(innerCtx);
         }
 
-        return result;
+        return {};
     }
 
 }

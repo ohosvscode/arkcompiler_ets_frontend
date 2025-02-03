@@ -19,6 +19,7 @@ namespace ark::es2panda::lsp {
     using ark::es2panda::public_lib::Context;
     using ark::es2panda::lsp::CancellationToken;
     using ark::es2panda::ir::CallExpression;
+    using ark::es2panda::lexer::SourceLocation;
 
     struct TokenInfo {
         checker::VerifiedType type;
@@ -26,8 +27,8 @@ namespace ark::es2panda::lsp {
     };
 
     // Search the token within a context
-    vector<AstNode*> findFunctionReferencesFromNode(const SourceFile &file, AstNode *token);
-    vector<vector<AstNode*>> findFunctionReferences(const vector<SourceFile> &files, const SourceFile &file, size_t position);
+    vector<SourceLocation> findFunctionReferencesFromNode(const SourceFile &file, AstNode *token);
+    vector<vector<SourceLocation>> findFunctionReferences(const vector<SourceFile> &files, const SourceFile &file, size_t position);
 }
 /*
 function findReferencedSymbols(program: Program, cancellationToken: CancellationToken, sourceFiles: readonly SourceFile[], sourceFile: SourceFile, position: number): ReferencedSymbol[] | undefined {

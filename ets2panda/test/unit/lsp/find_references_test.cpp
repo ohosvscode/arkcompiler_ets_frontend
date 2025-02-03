@@ -121,22 +121,33 @@ TEST_F(FindReferencesTest, spike)
     using ark::es2panda::lsp::Initializer;
 
     Initializer &initializer = Initializer::GetInstance();
-    auto ctx = initializer.CreateContext(filePaths[1].c_str(), ES2PANDA_STATE_CHECKED);
+    auto referenceFilePath = filePaths[1].c_str();
+    auto ctx = initializer.CreateContext(referenceFilePath, ES2PANDA_STATE_CHECKED);
     auto state = reinterpret_cast<Context*> (ctx)->state;
     ASSERT_EQ(state, ES2PANDA_STATE_CHECKED);
-    auto token = GetTouchingToken(ctx, tokenOffset, true);
+    auto token = GetTouchingToken(ctx, referenceOffset, true);
     (void) token;
-    auto program = reinterpret_cast<Context*> (ctx)->parserProgram;
-    printf("%s\n", program->Ast()->DumpJSON().c_str());
-    auto externalSources = program->DirectExternalSources();
-    // auto externalSources = program->ExternalSources();
-    for(auto entry: externalSources) {
-        auto key = std::string{entry.first};
-        printf("Key: %s\n", key.c_str());
-        auto programList = entry.second;
-        for(auto p: programList) {
-            printf("%s\n", p->Ast()->DumpJSON().c_str());
+    {
+        auto program = reinterpret_cast<Context*> (ctx)->parserProgram;
+        // printf("%s\n", program->Ast()->DumpJSON().c_str());
+        auto externalSources = program->DirectExternalSources();
+        // auto externalSources = program->ExternalSources();
+        for(auto entry: externalSources) {
+            auto key = std::string{entry.first};
+            printf("Key: %s\n", key.c_str());
+            auto programList = entry.second;
+            for(const auto &p: programList) {
+                auto ast = p->Ast();
+                auto json = ast != nullptr ? ast->DumpJSON() : "Empty no json data";
+                printf("%s\n", json.c_str());
+                ast->FindChild([](AstNode *node) {
+                    printf("Node: %s\n", node->DumpJSON().c_str());
+                    return false;
+                });
+            }
         }
     }
+    printf("Destroying context...\n");
     initializer.DestroyContext(ctx);
+    printf("Done\n");
 }
