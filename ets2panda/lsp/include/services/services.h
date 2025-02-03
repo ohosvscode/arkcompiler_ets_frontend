@@ -13,13 +13,13 @@
  * limitations under the License.
  */
 
-
 #ifndef ES2PANDA_LSP_INCLUDE_SERVICES_SERVICES_H
 #define ES2PANDA_LSP_INCLUDE_SERVICES_SERVICES_H
 
 #include "ir/astNode.h"
 #include "cancellation_token.h"
 #include "utils/arena_containers.h"
+#include <optional>
 
 namespace ark::es2panda::lsp {
 
@@ -27,8 +27,8 @@ struct ImplementationLocation {
     ir::AstNode *node;
 };
 
-ArenaVector<ImplementationLocation> getImplementationLocationAtPosition(std::string filename, int position,
-                                                                        CancellationToken cancellationToken);
+std::optional<ArenaVector<ImplementationLocation>> getImplementationLocationAtPosition(
+    std::string filename, int position, CancellationToken cancellationToken);
 
 }  // namespace ark::es2panda::lsp
 
