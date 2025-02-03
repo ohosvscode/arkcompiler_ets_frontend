@@ -370,7 +370,7 @@ TEST_F(LSPAPITests, RenameInfoTryGetImportFromModuleSpecifier)
     using ark::es2panda::ir::AstNode;
     using ark::es2panda::public_lib::Context;
 
-    std::vector<std::string> files = {"package-module.sts"};
+    std::vector<std::string> files = {"rename-module.sts"};
     std::vector<std::string> texts = {R"(import { PI } from "std/math";
     console.log(PI);)"};
 
@@ -452,7 +452,7 @@ TEST_F(LSPAPITests, RenameInfoGetRenameInfoForModuleCaseDirectory)
     using ark::es2panda::ir::AstNode;
     using ark::es2panda::public_lib::Context;
 
-    std::vector<std::string> files = {"rename-module.sts"};
+    std::vector<std::string> files = {"rename-directory.sts"};
     std::vector<std::string> texts = {R"(const s = "std/math/index.sts";)"};
     auto filePaths = CreateTempFile(files, texts);
     ASSERT_EQ(filePaths.size(), 1);
@@ -479,7 +479,7 @@ TEST_F(LSPAPITests, RenameInfoGetRenameInfoForNode1)
     using ark::es2panda::ir::AstNode;
     using ark::es2panda::public_lib::Context;
 
-    std::vector<std::string> files = {"package-module.sts"};
+    std::vector<std::string> files = {"rename.sts"};
     std::vector<std::string> texts = {R"(import { PI } from "std/math";
     console.log(PI);)"};
 

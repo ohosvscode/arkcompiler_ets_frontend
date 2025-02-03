@@ -96,8 +96,8 @@ std::optional<RenameInfoType> GetRenameInfoForNode(AstNode *node, ETSChecker *ch
         specifierName = std::nullopt;
     }
 
-    std::string displayName = specifierName.has_value() ? specifierName.value() : "";      // TODO
-    std::string fullDisplayName = specifierName.has_value() ? specifierName.value() : "";  // TODO
+    std::string displayName = specifierName.has_value() ? specifierName.value() : "";
+    std::string fullDisplayName = specifierName.has_value() ? specifierName.value() : "";
     return GetRenameInfoSuccess(displayName, fullDisplayName, kind, "", node);
 }
 
@@ -190,7 +190,6 @@ bool NodeIsMissing(AstNode *node)
     return pos == end && pos >= 0;
 }
 
-// Helper function to check if the type is one of the valid types. It's might be moved to another file
 bool IsValidAncestorType(AstNodeType type)
 {
     const int countAncestorType = 10;
@@ -222,7 +221,7 @@ bool IsQuoteOrBacktick(int charCode)
 
 bool pathIsRelative(const std::string &path)
 {
-    std::regex pattern(R"(^\.\.?($|[\\/]))");  // Regular expression pattern
+    std::regex pattern(R"(^\.\.?($|[\\/]))");
     return std::regex_match(path, pattern);
 }
 
