@@ -37,48 +37,46 @@ namespace ark::es2panda::lsp {
         return res;
     }
 
-    // static AstNode *getIdentifier(AstNode *node) {
-    //     if(node->IsIdentifier()) {
-    //         return node;
-    //     }
-    //     return node->FindChild([](AstNode *node) {
-    //         return node->IsIdentifier();
-    //     });
-    // }
+    static AstNode *getIdentifier(AstNode *node) {
+        if(!node->IsIdentifier()) {
+            node = node->FindChild([](AstNode *node) {
+                return node->IsIdentifier();
+            });
+        }
+        return node;
+    }
 
-    // static AstNode *getCallExpression(AstNode *node) {
-    //     if(node->IsCallExpression()) {
-    //         return node;
-    //     }
-    //     return node->FindChild([](AstNode *node) {
-    //         return node->IsCallExpression();
-    //     });
-    // }
+    static AstNode *getCallExpression(AstNode *node) {
+        if(!node->IsCallExpression()) {
+            node = node->FindChild([](AstNode *node) {
+                return node->IsCallExpression();
+            });
+        }
+        return node;
+    }
 
-    // static AstNode *getMethodDefinition(AstNode *node) {
-    //     if(node->IsMethodDefinition()) {
-    //         return node;
-    //     }
-    //     return node->FindChild([](AstNode *node) {
-    //         return node->IsMethodDefinition();
-    //     });
-    // }
+    static AstNode *getMethodDefinition(AstNode *node) {
+        if(!node->IsMethodDefinition()) {
+            node = node->FindChild([](AstNode *node) {
+                return node->IsMethodDefinition();
+            });
+        }
+        return node;
+    }
 
-    // static AstNode *getFunctionDeclaration(AstNode *node) {
-    //     if(node->IsFunctionDeclaration()) {
-    //         return node;
-    //     }
-    //     return node->FindChild([](AstNode *node) {
-    //         return node->IsFunctionDeclaration();
-    //     });
-    // }
+    static AstNode *getFunctionDeclaration(AstNode *node) {
+        if(!node->IsFunctionDeclaration()) {
+            node = node->FindChild([](AstNode *node) {
+                return node->IsFunctionDeclaration();
+            });
+        }
+        return node;
+    }
 
     vector<vector<AstNode*>> findFunctionReferences(const vector<SourceFile> &srcFiles, const SourceFile &srcFile, size_t position) {
         (void)srcFiles;
         (void)srcFile;
         (void)position;
-
-        auto myalloc = new ArenaAllocator(SpaceType::SPACE_TYPE_INTERNAL);
 
         Initializer &initializer = Initializer::GetInstance();
         auto fp = std::string {srcFile.filePath};
@@ -90,19 +88,35 @@ namespace ark::es2panda::lsp {
             printf("Token not found\n");
             return {};
         }
-        if(!token->IsIdentifier()) {
-            token = token->FindChild([](AstNode *node) {
-                return node->IsIdentifier();
-            });
-            if(!token) {
-                printf("Token not an identifier\n");
-                return {};
-            }
+
+        // Get the identifier name
+        auto id = getIdentifier(token);
+        if(id == nullptr) {
+            printf("Identifier not found\n");
+            return {};
         }
-        auto tokenName = std::string{token->AsIdentifier()->Name()};
+        auto tokenName = std::string{id->AsIdentifier()->Name()};
+
+        // Figure out the type of the token is it a CallExpression a MethodDefinition or a FunctionDeclaration
+        checker::Signature *signature = nullptr;
+        if(getCallExpression(token)) {
+            token = getCallExpression(token);
+            signature = token->AsCallExpression()->Signature();
+        } else if(getMethodDefinition(token)) {
+            token = getMethodDefinition(token);
+            signature = token->AsMethodDefinition()->Function()->Signature();
+        } else if(getFunctionDeclaration(token)) {
+            token = getFunctionDeclaration(token);
+            signature = token->AsFunctionDeclaration()->Function()->Signature();
+        }
+        auto signatureToHash = [](checker::Signature *signature) {
+            auto params = signature->GetSignatureInfo()->params;
+            for(auto param: params) {
+                printf("Param Name: %s, Type id: %ld\n", std::string{param->Name()}.c_str(), param->TsType()->Id());
+            }
+        };
+        signatureToHash(signature);
         auto tokenType = token->Check(contextPublic->checker->AsETSChecker());
-        auto cln = token->Clone(myalloc, nullptr);
-        (void)cln;
         printf("Token Name: %s\n", tokenName.c_str());
         initializer.DestroyContext(context);
 
@@ -117,7 +131,7 @@ namespace ark::es2panda::lsp {
             auto innerCtxPublic = reinterpret_cast<Context*> (innerCtx);
 
             auto cb = [&tokenName, &tokenType, &nodeList, &innerCtxPublic](AstNode *node) {
-                printf("Node Position Info Index: %2ld Line %2ld\n%s\n", node->Start().index, node->Start().line, node->DumpJSON().c_str());
+                // printf("Node Position Info Index: %2ld Line %2ld\n%s\n", node->Start().index, node->Start().line, node->DumpJSON().c_str());
                 // Has to be a CallExpression
                 if(!node->IsCallExpression()) {
                     node = node->FindChild([](AstNode *node) {
@@ -139,7 +153,7 @@ namespace ark::es2panda::lsp {
                 auto nodeType = callee->Check(innerCtxPublic->checker->AsETSChecker());
                 auto isRef = nodeName == tokenName && nodeType == tokenType;
                 if(isRef) {
-                    printf("Node: %s\n", node->DumpJSON().c_str());
+                    // printf("Node: %s\n", node->DumpJSON().c_str());
                     nodeList.push_back(node->Clone(innerCtxPublic->allocator, nullptr));
                 }
                 return false;

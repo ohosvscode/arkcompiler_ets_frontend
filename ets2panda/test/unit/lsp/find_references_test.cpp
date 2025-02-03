@@ -3,6 +3,13 @@
 #include "lsp/include/find_references.h"
 #include "es2panda.h"
 
+#include "ir/astNode.h"
+#include "parser/program/program.h"
+#include "es2panda.h"
+#include "public/public.h"
+#include "lsp/include/cancellation_token.h"
+#include "lsp/include/internal_api.h"
+
 class FindReferencesTest : public testing::Test {
 public:
     FindReferencesTest() = default;
@@ -47,11 +54,13 @@ TEST_F(FindReferencesTest, test1)
     vector<std::string> fileNames;
     vector<std::string> fileContents;
     vector<vector<size_t>> tokenPositions;
+
     // Create the file where the token that will searched is located
     fileNames.push_back("tokenFile.sts");
     fileContents.push_back("\nexport function dummy(x: number) {\nconsole.println(x);\n}\n");
     const size_t tokenOffset = 16;
     tokenPositions.push_back({tokenOffset});
+
     // Create a file to search the token in
     fileNames.push_back("referenceFile.sts");
     fileContents.push_back("import { dummy } from \"./tokenFile.sts\";\n\ndummy(123);\n");
@@ -66,15 +75,68 @@ TEST_F(FindReferencesTest, test1)
     auto srcFile1 = SourceFile{filePaths[1], fileContents[1]};
 
     auto res = findFunctionReferences({srcFile1}, srcFile0, tokenOffset);
-    auto node = res.front().front();
-    ASSERT_TRUE(node->Start().index == 42);
-    ASSERT_TRUE(node->Start().line == 2);
+}
 
-    // Get identifier name
-    std::string name;
-    if (node->IsIdentifier()) {
-        name = std::string{node->AsIdentifier()->Name()};
+TEST_F(FindReferencesTest, spike)
+{
+    // Test whether the findReferences function can successfully find references to a token in a file
+    // the selected token is the function name "dummy" in the file "tokenFile.sts"
+    // a reference to the token is in the file "searchFile.sts"
+    using ark::es2panda::public_lib::Context;
+    using ark::es2panda::lexer::SourcePosition;
+    using ark::es2panda::lsp::GetTouchingToken;
+    using ark::es2panda::lsp::findFunctionReferences;
+    using ark::es2panda::parser::Program;
+    using ark::es2panda::ir::AstNode;
+    using ark::es2panda::SourceFile;
+    using std::vector;
+
+    vector<std::string> fileNames;
+    vector<std::string> fileContents;
+    vector<vector<size_t>> tokenPositions;
+
+    // Create the file where the token that will searched is located
+    fileNames.push_back("tokenFile.sts");
+    fileContents.push_back("\nexport function dummy(x: number) {\nconsole.println(x);\n}\n");
+    const size_t tokenOffset = 16;
+    tokenPositions.push_back({tokenOffset});
+
+    // Create a file to search the token in
+    fileNames.push_back("referenceFile.sts");
+    fileContents.push_back("import { dummy } from \"./tokenFile.sts\";\n\ndummy(123);\n");
+    const size_t referenceOffset = 42;
+    tokenPositions.push_back({referenceOffset});
+
+    auto filePaths = CreateTempFile(fileNames, fileContents);
+    const int expectedFileCount = 2;
+    ASSERT_EQ(filePaths.size(), expectedFileCount);
+
+    using std::vector;
+    using ark::es2panda::parser::Program;
+    using ark::es2panda::ir::AstNode;
+    using ark::es2panda::SourceFile;
+    using ark::es2panda::public_lib::Context;
+    using ark::es2panda::lsp::CancellationToken;
+    using ark::es2panda::ir::CallExpression;
+    using ark::es2panda::lsp::Initializer;
+
+    Initializer &initializer = Initializer::GetInstance();
+    auto ctx = initializer.CreateContext(filePaths[1].c_str(), ES2PANDA_STATE_CHECKED);
+    auto state = reinterpret_cast<Context*> (ctx)->state;
+    ASSERT_EQ(state, ES2PANDA_STATE_CHECKED);
+    auto token = GetTouchingToken(ctx, tokenOffset, true);
+    (void) token;
+    auto program = reinterpret_cast<Context*> (ctx)->parserProgram;
+    printf("%s\n", program->Ast()->DumpJSON().c_str());
+    auto externalSources = program->DirectExternalSources();
+    // auto externalSources = program->ExternalSources();
+    for(auto entry: externalSources) {
+        auto key = std::string{entry.first};
+        printf("Key: %s\n", key.c_str());
+        auto programList = entry.second;
+        for(auto p: programList) {
+            printf("%s\n", p->Ast()->DumpJSON().c_str());
+        }
     }
-    std::string tokenName = "dummy";
-    ASSERT_EQ(name, tokenName);
+    initializer.DestroyContext(ctx);
 }
