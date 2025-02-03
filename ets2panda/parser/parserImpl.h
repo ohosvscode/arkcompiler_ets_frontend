@@ -96,7 +96,10 @@ public:
         return &errorLogger_;
     }
 
-    static constexpr std::string_view const ERROR_LITERAL = "*ERROR_LITERAL*";
+    void SetParserStatus(ParserStatus status)
+    {
+        GetContext().Status() |= status;
+    }
 
 protected:
     virtual void ParseProgram(ScriptKind kind);
