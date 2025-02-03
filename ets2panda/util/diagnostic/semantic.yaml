@@ -15,3 +15,159 @@ semantic:
 - name: ASYNC_FUNCTION_RETURN_TYPE
   id: 1
   message: Return type of async function must be 'Promise'.
+
+- name: NOT_COND_TYPE
+  id: 2
+  message: "Condition must be of possible condition type"
+
+- name: VOID_IN_LOGIC
+  id: 3
+  message: "An expression of type 'void' cannot be tested for truthiness"
+
+- name: POSSIBLY_NULLISH
+  id: 4
+  message: "Value is possibly nullish."
+
+- name: ILLEGAL_UNARY_OP
+  id: 5
+  message: "Illegal unary operator."
+
+- name: ANNOTATION_FIELD_NONLITERAL
+  id: 6
+  message: "Invalid value for annotation field, expected a constant literal."
+
+- name: EXCEPTION_REDECLARATION
+  id: 7
+  message: "Redeclaration of exception type"
+
+- name: STATIC_INIT_IN_NESTED_CLASS
+  id: 8
+  message: "Static initializer is not allowed in inner class."
+
+- name: NATIVE_WITHOUT_RETURN
+  id: 9
+  message: "'Native' method should have explicit return type"
+
+- name: FUNC_EXPR_INVALID
+  id: 10
+  message: "Invalid function expression"
+
+- name: FUNCTION_WITHOUT_BODY
+  id: 11
+  message: "Only abstract or native methods can't have body."
+
+- name: MISSING_RETURN_TYPE
+  id: 12
+  message: "Native and Declare methods should have explicit return type."
+
+- name: ABSTRACT_IN_CONCRETE
+  id: 13
+  message: "Non abstract class has abstract method."
+
+- name: UNSUPPORTED_CLASS_LITERAL
+  id: 14
+  message: "Class literal is not yet supported."
+
+- name: INVALID_DOT_CLASS
+  id: 15
+  message: "Invalid .class reference"
+
+- name: ARRAY_OF_NEVER
+  id: 16
+  message: "Cannot use array creation expression with never type."
+
+- name: ASYNC_DOESNT_PROMISE
+  id: 17
+  message: "Return type of async lambda must be 'Promise'"
+
+- name: ARRAY_LENGTH_MODIFICATION
+  id: 18
+  message: "Setting the length of an array is not permitted"
+
+- name: ASSIGNMENT_INVALID_LHS
+  id: 19
+  message: "Invalid left-hand side of assignment expression"
+
+- name: ABSTRACT_CALL
+  id: 20
+  message: "Cannot call abstract method!"
+
+- name: READONLY_CALL
+  id: 21
+  message: "Cannot call readonly type methods."
+
+- name: TEMPLATE_COUNT_MISMATCH
+  id: 22
+  message: "Invalid string template expression"
+
+- name: ASSERT_NOT_LOGICAL
+  id: 23
+  message: "Bad operand type, the type of the operand must be boolean type."
+
+- name: ASSERT_MESSAGE_NOT_STRING
+  id: 24
+  message: "Assert message must be string"
+
+- name: RETURN_THIS_OUTSIDE_METHOD
+  id: 25
+  message: "Only extension function or a class method can return 'this'"
+
+- name: RETURN_WITHOUT_VALUE
+  id: 26
+  message: "Missing return value."
+
+- name: NON_VOID_RETURN_IN_CONSTRUCTOR
+  id: 27
+  message: "Return statement with expression isn't allowed in constructor."
+
+- name: CATCH_DEFAULT_NOT_LAST
+  id: 28
+  message: "Default catch clause should be the last in the try statement"
+
+- name: ENUM_TYPE_INVALID
+  id: 29
+  message: "Invalid enumeration value type."
+
+- name: AMBIENT_ANNOT_FIELD_INIT_MISMATCH
+  id: 30
+  message: "The initial value does not match the expected value."
+
+- name: AMBIENT_ANNOT_IMPL_OF_UNDEFINED_FIELD
+  id: 31
+  message: "Field '{}' is not defined in the ambient annotation '{}'"
+
+- name: AMBIENT_ANNOT_FIELD_TYPE_MISMATCH
+  id: 32
+  message: "Field '{}' has a type mismatch with the ambient annotation '{}'"
+
+- name: AMBIENT_ANNOT_FIELD_MISMATCH
+  id: 33
+  message: "Initializer for field '{}' does not match the expected definition in the ambient annotation '{}'."
+
+- name: AMBIENT_ANNOT_FIELD_MISSING_IMPL
+  id: 34
+  message: "Field '{}' in annotation '{}' is declared in the ambient declaration but missing in the implementation."
+
+- name: ANNOT_DUPLICATE
+  id: 35
+  message: "Duplicate annotations are not allowed. The annotation '{}' has already been applied to this element."
+
+- name: ANNOT_FIELD_INVALID_TYPE
+  id: 36
+  message: "Invalid annotation field type. Only numeric, boolean, string, enum, or arrays of these types are permitted for annotation fields."
+
+- name: ANNOT_MULTIPLE_FIELD
+  id: 37
+  message: "Annotation '{}' requires multiple fields to be specified."
+
+- name: ANNOT_FIELD_NO_VAL
+  id: 38
+  message: "The required field '{}' must be specified. Fields without default values cannot be omitted."
+
+- name: ANNOT_PROP_UNDEFINED
+  id: 39
+  message: "The parameter '{}' does not match any declared property in the annotation '{}'."
+
+- name: LAMBDA_TYPE_MISMATCH
+  id: 40
+  message: "Type '{}' is not compatible with type '{}' at index {}"
