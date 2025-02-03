@@ -199,10 +199,10 @@ function main(): void {
 /* @@? 55:26 Error SyntaxError: Rest parameter should be of an array type. */
 /* @@? 59:23 Error SyntaxError: Rest parameter should be of an array type. */
 /* @@? 63:26 Error SyntaxError: Parameter declaration should have an explicit type annotation. */
-/* @@? 68:3 Error SyntaxError: Local type declaration (class, struct, interface and enum) support is not yet implemented. */
-/* @@? 74:11 Error SyntaxError: Local type declaration (class, struct, interface and enum) support is not yet implemented. */
-/* @@? 84:3 Error SyntaxError: Local type declaration (class, struct, interface and enum) support is not yet implemented. */
-/* @@? 93:3 Error SyntaxError: Local type declaration (class, struct, interface and enum) support is not yet implemented. */
+/* @@? 68:3 Error SyntaxError: Unexpected token. A constructor, method, accessor, or property was expected. */
+/* @@? 74:11 Error SyntaxError: Unexpected token. A constructor, method, accessor, or property was expected. */
+/* @@? 84:3 Error SyntaxError: Unexpected token. A constructor, method, accessor, or property was expected. */
+/* @@? 93:3 Error SyntaxError: Unexpected token. A constructor, method, accessor, or property was expected. */
 /* @@? 103:25 Error SyntaxError: Rest parameter should be of an array type. */
 /* @@? 104:32 Error SyntaxError: Rest parameter should be of an array type. */
 /* @@? 115:26 Error SyntaxError: Unexpected token, expected an identifier. */

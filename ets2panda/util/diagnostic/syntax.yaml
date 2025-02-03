@@ -14,4 +14,92 @@
 syntax:
 - name: MISSING_TYPE_ANNOTATION
   id: 1
-  message: Missing type annotation for property{}.
+  message: "Missing type annotation for property{}."
+
+- name: IMPROPER_NESTING_CLASS
+  id: 2
+  message: "Unexpected token. A constructor, method, accessor, or property was expected."
+
+- name: IMPROPER_NESTING_INTERFACE
+  id: 3
+  message: "Property or signature expected."
+
+- name: REGEX_ASSERTION_INVALID
+  id: 4
+  message: "Invalid assertion"
+
+- name: REGEX_INVALID_ESCAPE
+  id: 5
+  message: "Invalid control escape"
+
+- name: REGEX_ESCAPE_UNICODE_INVALID
+  id: 6
+  message: "Invalid Unicode escape"
+
+- name: REGEX_CLOSING_PARENS
+  id: 7
+  message: "Invalid closing parenthesis"
+
+- name: REGEX_ESCAPE_UNICODE_PROP_INVALID
+  id: 8
+  message: "Invalid Unicode property escape"
+
+- name: REGEX_GROUP_DUPLICATE_NAME
+  id: 9
+  message: "Duplicate group name"
+
+- name: REGEX_QUANTIFIER_RANGE_UNORDERED
+  id: 10
+  message: "Quantifier range out of order"
+
+- name: REGEX_INVALID_GROUP_NONCAPTURING
+  id: 11
+  message: "Invalid non-capturing group"
+
+- name: REGEX_CLASS_RANGE_UNORDERED
+  id: 12
+  message: "Class range out of order"
+
+- name: REGEX_ESCAPE_UNICODE_PROP_UNTERMINATED
+  id: 13
+  message: "Unterminated Unicode property escape"
+
+- name: REGEX_INVALID_GROUP
+  id: 14
+  message: "Invalid group"
+
+- name: REGEX_CHARACTER_CLASS_INVALID
+  id: 15
+  message: "Invalid character class"
+
+- name: REGEX_INVALID_ESCAPE_NONCONTROL
+  id: 16
+  message: "Invalid escape"
+
+- name: REGEX_ESCAPE_DECIMAL_INVALID
+  id: 17
+  message: "Invalid decimal escape"
+
+- name: REGEX_GROUP_NAME_INVALID
+  id: 18
+  message: "Invalid group name"
+
+- name: REGEX_ESCAPE_HEX_INVALID
+  id: 19
+  message: "Invalid hex escape"
+
+- name: REGEX_BACKREF_NAMED_INVALID
+  id: 20
+  message: "Invalid named backreference"
+
+- name: REGEX_NO_SUCH_GROUP
+  id: 21
+  message: "Invalid capturing group"
+
+- name: REGEX_QUANTIFIER_WITHOUT_TARGET
+  id: 22
+  message: "Invalid quantifier, nothing to repeat"
+
+- name: REGEX_INVALID_CHAR
+  id: 23
+  message: "Invalid character"
