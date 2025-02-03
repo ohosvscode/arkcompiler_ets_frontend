@@ -245,6 +245,7 @@ libes2panda_sources = [
   "compiler/lowering/scopesInit/savedBindingsCtx.cpp",
   "compiler/lowering/scopesInit/scopesInitPhase.cpp",
   "compiler/lowering/util.cpp",
+  "declgen_ets2ts/declgenEts2Ts.cpp",
   "es2panda.cpp",
   "evaluate/debugInfoDeserialization/classBuilder.cpp",
   "evaluate/debugInfoDeserialization/debugInfoDeserializer.cpp",
@@ -751,6 +752,7 @@ HEADERS_TO_BE_PARSED = [
   "es2panda.h",
   "ast_verifier/ASTVerifier.h",
   "ast_verifier/checkContext.h",
+  "declgen_ets2ts/declgenEts2Ts.h",
 ]
 
 ES2PANDA_API_GENERATED = [
