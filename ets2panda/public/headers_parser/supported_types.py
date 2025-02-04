@@ -20,7 +20,6 @@
 ast_nodes_supported = [
     "AstNode",
     "ArrowFunctionExpression",
-    "AssertStatement",
     "AwaitExpression",
     "BigIntLiteral",
     "BinaryExpression",

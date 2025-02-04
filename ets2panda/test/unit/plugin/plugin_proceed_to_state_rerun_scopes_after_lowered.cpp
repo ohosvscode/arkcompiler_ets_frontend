@@ -46,7 +46,7 @@ static void FindLet(es2panda_AstNode *ast)
 
 static void FindAssert(es2panda_AstNode *ast)
 {
-    if (!impl->IsAssertStatement(ast)) {
+    if (!IsAssertCall(ast)) {
         impl->AstNodeIterateConst(ctx, ast, FindAssert);
         return;
     }
