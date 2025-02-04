@@ -63,8 +63,8 @@ TEST_F(FindReferencesTest, test1)
 
     // Create a file to search the token in
     fileNames.push_back("referenceFile.sts");
-    fileContents.push_back("import { dummy } from \"./tokenFile.sts\";\n\ndummy(123);\n");
-    const size_t referenceOffset = 42;
+    fileContents.push_back("import { dummy } from \"./tokenFile.sts\";\n\ndummy(123);\ndummy(1992);");
+    const size_t referenceOffset = 54;
     tokenPositions.push_back({referenceOffset});
 
     auto filePaths = CreateTempFile(fileNames, fileContents);

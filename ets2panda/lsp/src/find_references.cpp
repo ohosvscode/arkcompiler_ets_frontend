@@ -106,7 +106,7 @@ namespace ark::es2panda::lsp {
             // Logging
             if(sameName)
             {
-                printf("Node signature for %s: %s, Token signature for %s: %s\n",
+                printf("Node signature for %s: %20s, Token signature for %s: %20s\n",
                     nodeName.c_str(),
                     nodeSignature == nullptr ? "null" : nodeSignature->ToString().c_str(),
                     tokenName.c_str(),
