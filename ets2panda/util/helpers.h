@@ -156,6 +156,14 @@ public:
     static std::tuple<util::StringView, bool> ParamName(ArenaAllocator *allocator, const ir::AstNode *param,
                                                         uint32_t index);
 
+    static varbinder::Scope *NearestScope(const ir::AstNode *ast);
+    static checker::ETSObjectType const *ContainingClass(const ir::AstNode *ast);
+    // Note: run varbinder and checker on the new node generated in lowering phases (without ClearTypesVariablesAndScopes)
+    static void CheckLoweredNode(varbinder::ETSBinder *varBinder, checker::ETSChecker *checker, ir::AstNode *node);
+    static ir::Expression *CastBoxedOperand(checker::ETSChecker *checker, ir::Expression *operand, checker::Type *target_type);
+
+    static bool IsNumericGlobalBuiltIn(checker::Type *type, checker::ETSChecker *checker);
+
     template <typename T, typename V>
     static ArenaVector<T *> ConvertVector(const ArenaVector<V *> &src)
     {

@@ -17,6 +17,7 @@
 
 #include "generated/signatures.h"
 #include "varbinder/privateBinding.h"
+#include "varbinder/ETSBinder.h"
 #include "checker/types/ets/types.h"
 #include "ir/astNode.h"
 #include "ir/base/classDefinition.h"
@@ -733,4 +734,136 @@ checker::Type *Helpers::CheckReturnTypeOfCheck([[maybe_unused]] const ir::AstNod
     return type;
 }
 
+varbinder::Scope *Helpers::NearestScope(const ir::AstNode *ast)
+{
+    while (ast != nullptr && !ast->IsScopeBearer()) {
+        ast = ast->Parent();
+    }
+
+    return ast == nullptr ? nullptr : ast->Scope();
+}
+
+checker::ETSObjectType const *Helpers::ContainingClass(const ir::AstNode *ast)
+{
+    while (ast != nullptr && !ast->IsClassDefinition()) {
+        ast = ast->Parent();
+    }
+
+    return ast == nullptr ? nullptr : ast->AsClassDefinition()->TsType()->AsETSObjectType();
+}
+
+void Helpers::CheckLoweredNode(varbinder::ETSBinder *varBinder, checker::ETSChecker *checker, ir::AstNode *node)
+{
+    auto *scope = util::Helpers::NearestScope(node);
+    varBinder->ResolveReferencesForScopeWithContext(node, scope);
+
+    auto *containingClass = ContainingClass(node);
+    checker::CheckerStatus newStatus =
+        (containingClass == nullptr) ? checker::CheckerStatus::NO_OPTS : checker::CheckerStatus::IN_CLASS;
+    if ((checker->Context().Status() & checker::CheckerStatus::IN_EXTENSION_ACCESSOR_CHECK) != 0) {
+        newStatus |= checker::CheckerStatus::IN_EXTENSION_ACCESSOR_CHECK;
+    }
+    auto checkerCtx = checker::SavedCheckerContext(checker, newStatus, containingClass);
+    auto scopeCtx = checker::ScopeContext(checker, scope);
+
+    node->Check(checker);
+}
+
+bool CheckTypeRelation(checker::ETSChecker *checker, checker::Type *super, checker::Type *sub)
+{
+    return checker->Relation()->IsSupertypeOf(super, sub);
+}
+
+ir::Expression *CastBoxedChar(checker::ETSChecker *checker, ir::Expression *operand, checker::Type *target_type)
+{
+    auto parent = operand->Parent();
+    auto *allocator = checker->Allocator();
+
+    auto id = util::UString((std::string_view)"unboxed", allocator);
+
+    auto *newValueId = allocator->New<ir::Identifier>(id.View(), allocator);
+    auto *mexpr = util::NodeAllocator::ForceSetParent<ir::MemberExpression>(
+        allocator, operand, newValueId, ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
+
+    auto *call = util::NodeAllocator::ForceSetParent<ir::CallExpression>(
+        allocator, mexpr, ArenaVector<ir::Expression *>(allocator->Adapter()), nullptr, false);
+
+    auto *char_expr = util::NodeAllocator::ForceSetParent<ir::TSAsExpression>(
+        allocator, call, allocator->New<ir::OpaqueTypeNode>(checker->MaybeUnboxType(target_type), allocator), false);
+
+        auto args = ArenaVector<ir::Expression *>(allocator->Adapter());
+        args.push_back(char_expr);
+
+        auto *newExpr = util::NodeAllocator::ForceSetParent<ir::ETSNewClassInstanceExpression>(
+            allocator, allocator->New<ir::OpaqueTypeNode>(target_type, allocator), std::move(args));
+
+    newExpr->SetParent(parent);
+    util::Helpers::CheckLoweredNode(checker->VarBinder()->AsETSBinder(), checker, newExpr);
+    return newExpr;
+}
+
+ir::Expression *Helpers::CastBoxedOperand(checker::ETSChecker *checker, ir::Expression *operand,
+                                          checker::Type *target_type)
+{
+    auto *op_type = operand->AsTyped()->TsType();
+    if (CheckTypeRelation(checker, op_type, target_type)) {
+        return operand;
+    }
+
+    if (CheckTypeRelation(checker, op_type, checker->GetGlobalTypesHolder()->GlobalCharBuiltinType())) {
+        return CastBoxedChar(checker, operand, target_type);
+    }
+
+    auto parent = operand->Parent();
+    auto *allocator = checker->Allocator();
+
+    auto type_str = target_type->ToString();
+    if (CheckTypeRelation(checker, target_type, checker->GetGlobalTypesHolder()->GlobalCharBuiltinType())) {
+        type_str = op_type->ToString();
+    }
+    std::transform(type_str.begin(), type_str.end(), type_str.begin(), ::tolower);
+
+    std::string id_str;
+    if (CheckTypeRelation(checker, op_type, checker->GetGlobalTypesHolder()->GlobalByteBuiltinType())) {
+        id_str = "unboxed";
+    } else {
+        id_str = type_str + "Value";
+    }
+    util::UString id = util::UString(id_str, allocator);
+    auto *newValueId = allocator->New<ir::Identifier>(id.View(), allocator);
+    auto *mexpr = util::NodeAllocator::ForceSetParent<ir::MemberExpression>(
+        allocator, operand, newValueId, ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
+
+    auto *call = util::NodeAllocator::ForceSetParent<ir::CallExpression>(
+        allocator, mexpr, ArenaVector<ir::Expression *>(allocator->Adapter()), nullptr, false);
+
+    auto *char_expr = util::NodeAllocator::ForceSetParent<ir::TSAsExpression>(
+        allocator, call, allocator->New<ir::OpaqueTypeNode>(checker->GlobalCharType(), allocator), false);
+
+    auto args = ArenaVector<ir::Expression *>(allocator->Adapter());
+
+    if (CheckTypeRelation(checker, target_type, checker->GetGlobalTypesHolder()->GlobalCharBuiltinType())) {
+        args.push_back(char_expr);
+    } else {
+        args.push_back(call);
+    }
+
+    auto *newExpr = util::NodeAllocator::ForceSetParent<ir::ETSNewClassInstanceExpression>(
+        allocator, allocator->New<ir::OpaqueTypeNode>(target_type, allocator), std::move(args));
+
+    newExpr->SetParent(parent);
+    util::Helpers::CheckLoweredNode(checker->VarBinder()->AsETSBinder(), checker, newExpr);
+    return newExpr;
+}
+
+bool Helpers::IsNumericGlobalBuiltIn(checker::Type *type, checker::ETSChecker *checker)
+{
+    return CheckTypeRelation(checker, type, checker->GetGlobalTypesHolder()->GlobalIntegerBuiltinType()) ||
+           CheckTypeRelation(checker, type, checker->GetGlobalTypesHolder()->GlobalShortBuiltinType()) ||
+           CheckTypeRelation(checker, type, checker->GetGlobalTypesHolder()->GlobalByteBuiltinType()) ||
+           CheckTypeRelation(checker, type, checker->GetGlobalTypesHolder()->GlobalCharBuiltinType()) ||
+           CheckTypeRelation(checker, type, checker->GetGlobalTypesHolder()->GlobalLongBuiltinType()) ||
+           CheckTypeRelation(checker, type, checker->GetGlobalTypesHolder()->GlobalDoubleBuiltinType()) ||
+           CheckTypeRelation(checker, type, checker->GetGlobalTypesHolder()->GlobalFloatBuiltinType());
+}
 }  // namespace ark::es2panda::util

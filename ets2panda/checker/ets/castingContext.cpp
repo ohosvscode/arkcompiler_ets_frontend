@@ -26,7 +26,8 @@ CastingContext::CastingContext(TypeRelation *relation, const util::DiagnosticMes
     const SavedTypeRelationFlagsContext savedTypeRelationFlags(relation, flags_);
     relation->SetNode(data.node);
 
-    const bool isLegalBoxedPrimitiveConversion = relation->IsLegalBoxedPrimitiveConversion(data.target, data.source);
+    const bool isLegalBoxedPrimitiveConversion =
+        relation->IsLegalBoxedPrimitiveConversion(data.target, data.source);
     relation->Result(false);
     if (!relation->IsSupertypeOf(data.target, data.source) && !isLegalBoxedPrimitiveConversion) {
         relation->IsCastableTo(data.source, data.target);
@@ -41,9 +42,16 @@ CastingContext::CastingContext(TypeRelation *relation, const util::DiagnosticMes
 
     if (isLegalBoxedPrimitiveConversion && !relation->IsTrue()) {
         auto *const checker = relation->GetChecker()->AsETSChecker();
-        Type *sourceUnboxedType = checker->MaybeUnboxType(data.source);
-        relation->GetNode()->AddBoxingUnboxingFlags(checker->GetUnboxingFlag(sourceUnboxedType));
-        relation->GetNode()->AddBoxingUnboxingFlags(checker->GetBoxingFlag(data.target));
+
+        auto parent = data.node->Parent();
+        parent->TransformChildren(
+            [data, checker](ir::AstNode *ast) -> ir::AstNode * {
+                if (ast == data.node) {
+                    return util::Helpers::CastBoxedOperand(checker, data.node, data.target);
+                }
+                return ast;
+            },
+            "cast node");
     }
 
     uncheckedCast_ = relation->UncheckedCast();

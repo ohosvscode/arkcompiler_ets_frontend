@@ -350,7 +350,7 @@ bool ETSChecker::ValidateSignatureInvocationContext(Signature *substitutedSig, i
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     Type *argumentType = TryGetTypeFromExtensionAccessor(argument);
 
-    flags |= TypeRelationFlag::ONLY_CHECK_WIDENING;
+    flags |= (TypeRelationFlag::ONLY_CHECK_WIDENING);
 
     auto const invocationCtx = checker::InvocationContext(
         Relation(), argument, argumentType, targetType, argument->Start(),
@@ -535,6 +535,10 @@ ArenaVector<Signature *> ETSChecker::CollectSignatures(ArenaVector<Signature *> 
     std::vector<bool> argTypeInferenceRequired = FindTypeInferenceArguments(arguments);
     Signature *notVisibleSignature = nullptr;
 
+    if (signatures.size() > 1) {
+        resolveFlags |= TypeRelationFlag::OVERLOADING_CONTEXT;
+    }
+
     auto collectSignatures = [&](TypeRelationFlag relationFlags) {
         for (auto *sig : signatures) {
             if (notVisibleSignature != nullptr &&
@@ -694,6 +698,10 @@ Signature *ETSChecker::FindMostSpecificSignature(const ArenaVector<Signature *> 
 static void InitMostSpecificType(const ArenaVector<Signature *> &signatures, [[maybe_unused]] Type *&mostSpecificType,
                                  [[maybe_unused]] Signature *&prevSig, const size_t idx)
 {
+    // different result for primitive and boxed types
+    // ex: func(Double); func(Int) -> call func(a where a is Byte) -> mostSpecificType will be last ETSObjectType (Int)
+    // ex: func(double); func(int) -> call func(a where a is byte) -> mostSpecificType will be just the first one in the
+    // list (double) and the second one contradicts spec!!!
     for (auto *sig : signatures) {
         if (Type *sigType = sig->Params().at(idx)->TsType();
             sigType->IsETSObjectType() && !sigType->AsETSObjectType()->HasObjectFlag(ETSObjectFlags::INTERFACE)) {
@@ -899,6 +907,19 @@ Signature *ETSChecker::ResolveCallExpressionAndTrailingLambda(ArenaVector<Signat
             // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
             ValidateSignatures(signatures, callExpr->TypeParams(), callExpr->Arguments(), pos, "call", reportFlag);
         UpdateDeclarationFromSignature(callExpr, sig);
+        std::size_t const argumentCount = callExpr->Arguments().size();
+        std::size_t const parameterCount = sig->Params().size();
+        auto count = std::min(parameterCount, argumentCount);
+        for (std::size_t idx = 0; idx < count; ++idx) {
+            auto ctx = checker::AssignmentContext(
+                Relation(), callExpr->Arguments().at(idx), callExpr->Arguments().at(idx)->TsType(),
+                sig->Params().at(idx)->TsType(), callExpr->Arguments().at(idx)->Start(),
+                {"Type '", callExpr->Arguments().at(idx)->TsType(), "' cannot be assigned to type '",
+                 sig->Params().at(idx)->TsType(), "'"});
+            if (!ctx.IsAssignable()) {
+                return nullptr;
+            }
+        }
         return sig;
     }
 
@@ -917,6 +938,19 @@ Signature *ETSChecker::ResolveCallExpressionAndTrailingLambda(ArenaVector<Signat
 
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     sig = ValidateSignatures(signatures, callExpr->TypeParams(), callExpr->Arguments(), pos, "call", reportFlag);
+    std::size_t const argumentCount = callExpr->Arguments().size();
+    std::size_t const parameterCount = sig->Params().size();
+    auto count = std::min(parameterCount, argumentCount);
+    for (std::size_t idx = 0; idx < count; ++idx) {
+        auto ctx = checker::AssignmentContext(Relation(), callExpr->Arguments().at(idx),
+                                              callExpr->Arguments().at(idx)->TsType(), sig->Params().at(idx)->TsType(),
+                                              callExpr->Arguments().at(idx)->Start(),
+                                              {"Type '", callExpr->Arguments().at(idx)->TsType(),
+                                               "' cannot be assigned to type '", sig->Params().at(idx)->TsType(), "'"});
+        if (!ctx.IsAssignable()) {
+            return nullptr;
+        }
+    }
     if (sig != nullptr) {
         EnsureValidCurlyBrace(callExpr);
     }
