@@ -367,7 +367,7 @@
                             "type": "ETSTypeReferencePart",
                             "name": {
                               "type": "Identifier",
-                              "name": "JSValue",
+                              "name": "ESObject",
                               "decorators": [],
                               "loc": {
                                 "start": {
@@ -376,7 +376,7 @@
                                 },
                                 "end": {
                                   "line": 21,
-                                  "column": 32
+                                  "column": 33
                                 }
                               }
                             },
@@ -387,7 +387,7 @@
                               },
                               "end": {
                                 "line": 21,
-                                "column": 33
+                                "column": 34
                               }
                             }
                           },
@@ -398,7 +398,7 @@
                             },
                             "end": {
                               "line": 21,
-                              "column": 33
+                              "column": 34
                             }
                           }
                         },
@@ -409,7 +409,7 @@
                           },
                           "end": {
                             "line": 21,
-                            "column": 33
+                            "column": 34
                           }
                         }
                       },
@@ -420,7 +420,7 @@
                         },
                         "end": {
                           "line": 21,
-                          "column": 33
+                          "column": 34
                         }
                       }
                     }
@@ -506,4 +506,4 @@
     }
   }
 }
-TypeError: Right-hand side of instanceof expression must represent a type. [instanceof_object_jsvalue.sts:21:12]
+TypeError: Right-hand side of instanceof expression must represent a type. [instanceof_object_esobject.sts:21:12]

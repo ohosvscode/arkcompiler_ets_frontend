@@ -516,7 +516,7 @@ void ETSGen::StorePropertyDynamic(const ir::AstNode *node, const checker::Type *
 
     // Set property by name
     Ra().Emit<Call, 3U>(node, methodName, objReg, propNameReg, propValueReg, dummyReg_);
-    SetAccumulatorType(Checker()->GlobalBuiltinJSValueType());
+    SetAccumulatorType(Checker()->GlobalBuiltinESObjectType());
 }
 
 void ETSGen::LoadPropertyDynamic(const ir::AstNode *node, const checker::Type *propType, VReg objReg,
@@ -695,7 +695,7 @@ void ETSGen::IsInstanceDynamic(const ir::BinaryExpression *const node, const VRe
         if (lhsType->IsETSDynamicType()) {
             VReg dynTypeReg = MoveAccToReg(node);
             // Semantics:
-            //      let dyn_val: JSValue = ...
+            //      let dyn_val: ESObject = ...
             //      dyn_value instanceof DynamicDecl
             // Bytecode:
             //      call runtime intrinsic_dynamic
@@ -731,14 +731,14 @@ void ETSGen::IsInstanceDynamic(const ir::BinaryExpression *const node, const VRe
         if (lhsType->IsETSDynamicType()) {
             if (rhsType == Checker()->GlobalETSObjectType()) {
                 // Semantics:
-                //      let dyn_val: JSValue = ...
+                //      let dyn_val: ESObject = ...
                 //      dyn_val instanceof Object
                 // Bytecode:
                 //      True
                 Sa().Emit<Ldai>(node, 1);
             } else {
                 // Semantics:
-                //      let dyn_val: JSValue = ...
+                //      let dyn_val: ESObject = ...
                 //      dyn_val instanceof EtsType
                 // Bytecode:
                 //      lda.type + call runtime instrinsic_static
@@ -1865,7 +1865,7 @@ void ETSGen::CastToDynamic(const ir::AstNode *node, const checker::ETSDynamicTyp
     VReg valReg = AllocReg();
     StoreAccumulator(node, valReg);
 
-    // Create new JSValue and initialize it
+    // Create new ESObject and initialize it
     Ra().Emit<CallShort, 1>(node, methodName, valReg, dummyReg_);
     SetAccumulatorType(Checker()->GlobalBuiltinDynamicType(type->Language()));
 }

@@ -14,11 +14,9 @@
  */
 
 function fn(): void {
-    let v: JSValue;
-    let new_prop_value: JSValue;
-    /* @@ label */v.prop_name = /* @@ label1 */new_prop_value;
+    let v: ESObject;
+    /* @@ label */v.prop_name = 5.6;
 }
 
 /* @@@ label Warning Warning: Variable 'v' is used before being assigned.  */
-/* @@@ label1 Warning Warning: Variable 'new_prop_value' is used before being assigned.  */
-/* @@@ label1 Error TypeError: There were errors during assign analysis (2)  */
+/* @@@ label Error TypeError: There were errors during assign analysis (1)  */

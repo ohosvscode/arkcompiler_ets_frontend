@@ -2,6 +2,78 @@
   "type": "Program",
   "statements": [
     {
+      "type": "ImportDeclaration",
+      "source": {
+        "type": "StringLiteral",
+        "value": "dynamic_import_tests/modules/instanceof",
+        "loc": {
+          "start": {
+            "line": 20,
+            "column": 27
+          },
+          "end": {
+            "line": 20,
+            "column": 68
+          }
+        }
+      },
+      "specifiers": [
+        {
+          "type": "ImportSpecifier",
+          "local": {
+            "type": "Identifier",
+            "name": "ADeclared",
+            "decorators": [],
+            "loc": {
+              "start": {
+                "line": 20,
+                "column": 10
+              },
+              "end": {
+                "line": 20,
+                "column": 19
+              }
+            }
+          },
+          "imported": {
+            "type": "Identifier",
+            "name": "ADeclared",
+            "decorators": [],
+            "loc": {
+              "start": {
+                "line": 20,
+                "column": 10
+              },
+              "end": {
+                "line": 20,
+                "column": 19
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 20,
+              "column": 10
+            },
+            "end": {
+              "line": 20,
+              "column": 19
+            }
+          }
+        }
+      ],
+      "loc": {
+        "start": {
+          "line": 20,
+          "column": 1
+        },
+        "end": {
+          "line": 20,
+          "column": 68
+        }
+      }
+    },
+    {
       "type": "ClassDeclaration",
       "definition": {
         "id": {
@@ -214,16 +286,16 @@
             "type": "MethodDefinition",
             "key": {
               "type": "Identifier",
-              "name": "fn",
+              "name": "fn_dyn_decl",
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 20,
+                  "line": 22,
                   "column": 10
                 },
                 "end": {
-                  "line": 20,
-                  "column": 12
+                  "line": 22,
+                  "column": 21
                 }
               }
             },
@@ -238,16 +310,16 @@
                 "type": "ScriptFunction",
                 "id": {
                   "type": "Identifier",
-                  "name": "fn",
+                  "name": "fn_dyn_decl",
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 20,
+                      "line": 22,
                       "column": 10
                     },
                     "end": {
-                      "line": 20,
-                      "column": 12
+                      "line": 22,
+                      "column": 21
                     }
                   }
                 },
@@ -266,61 +338,61 @@
                           "type": "ETSTypeReferencePart",
                           "name": {
                             "type": "Identifier",
-                            "name": "JSValue",
+                            "name": "ADeclared",
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 20,
-                                "column": 16
+                                "line": 22,
+                                "column": 25
                               },
                               "end": {
-                                "line": 20,
-                                "column": 23
+                                "line": 22,
+                                "column": 34
                               }
                             }
                           },
                           "loc": {
                             "start": {
-                              "line": 20,
-                              "column": 16
+                              "line": 22,
+                              "column": 25
                             },
                             "end": {
-                              "line": 20,
-                              "column": 24
+                              "line": 22,
+                              "column": 35
                             }
                           }
                         },
                         "loc": {
                           "start": {
-                            "line": 20,
-                            "column": 16
+                            "line": 22,
+                            "column": 25
                           },
                           "end": {
-                            "line": 20,
-                            "column": 24
+                            "line": 22,
+                            "column": 35
                           }
                         }
                       },
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 20,
-                          "column": 13
+                          "line": 22,
+                          "column": 22
                         },
                         "end": {
-                          "line": 20,
-                          "column": 24
+                          "line": 22,
+                          "column": 35
                         }
                       }
                     },
                     "loc": {
                       "start": {
-                        "line": 20,
-                        "column": 13
+                        "line": 22,
+                        "column": 22
                       },
                       "end": {
-                        "line": 20,
-                        "column": 24
+                        "line": 22,
+                        "column": 35
                       }
                     }
                   }
@@ -329,12 +401,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 20,
-                      "column": 26
+                      "line": 22,
+                      "column": 37
                     },
                     "end": {
-                      "line": 20,
-                      "column": 33
+                      "line": 22,
+                      "column": 44
                     }
                   }
                 },
@@ -352,11 +424,11 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 21,
+                              "line": 23,
                               "column": 12
                             },
                             "end": {
-                              "line": 21,
+                              "line": 23,
                               "column": 13
                             }
                           }
@@ -367,59 +439,59 @@
                             "type": "ETSTypeReferencePart",
                             "name": {
                               "type": "Identifier",
-                              "name": "JSValue",
+                              "name": "ESObject",
                               "decorators": [],
                               "loc": {
                                 "start": {
-                                  "line": 21,
+                                  "line": 23,
                                   "column": 25
                                 },
                                 "end": {
-                                  "line": 21,
+                                  "line": 23,
                                   "column": 32
                                 }
                               }
                             },
                             "loc": {
                               "start": {
-                                "line": 21,
+                                "line": 23,
                                 "column": 25
                               },
                               "end": {
-                                "line": 21,
+                                "line": 23,
                                 "column": 33
                               }
                             }
                           },
                           "loc": {
                             "start": {
-                              "line": 21,
+                              "line": 23,
                               "column": 25
                             },
                             "end": {
-                              "line": 21,
+                              "line": 23,
                               "column": 33
                             }
                           }
                         },
                         "loc": {
                           "start": {
-                            "line": 21,
+                            "line": 23,
                             "column": 12
                           },
                           "end": {
-                            "line": 21,
+                            "line": 23,
                             "column": 33
                           }
                         }
                       },
                       "loc": {
                         "start": {
-                          "line": 21,
+                          "line": 23,
                           "column": 5
                         },
                         "end": {
-                          "line": 21,
+                          "line": 23,
                           "column": 33
                         }
                       }
@@ -427,33 +499,33 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 20,
-                      "column": 34
+                      "line": 22,
+                      "column": 45
                     },
                     "end": {
-                      "line": 22,
+                      "line": 24,
                       "column": 2
                     }
                   }
                 },
                 "loc": {
                   "start": {
-                    "line": 20,
+                    "line": 22,
                     "column": 10
                   },
                   "end": {
-                    "line": 22,
+                    "line": 24,
                     "column": 2
                   }
                 }
               },
               "loc": {
                 "start": {
-                  "line": 20,
+                  "line": 22,
                   "column": 10
                 },
                 "end": {
-                  "line": 22,
+                  "line": 24,
                   "column": 2
                 }
               }
@@ -462,11 +534,11 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 20,
+                "line": 22,
                 "column": 1
               },
               "end": {
-                "line": 22,
+                "line": 24,
                 "column": 2
               }
             }
@@ -501,9 +573,9 @@
       "column": 1
     },
     "end": {
-      "line": 23,
+      "line": 25,
       "column": 1
     }
   }
 }
-TypeError: Right-hand side of instanceof expression must represent a type. [instanceof_jsvalue_jsvalue.sts:21:12]
+TypeError: Right-hand side of instanceof expression must represent a type. [instanceof_dyndecl_esobject.sts:23:12]

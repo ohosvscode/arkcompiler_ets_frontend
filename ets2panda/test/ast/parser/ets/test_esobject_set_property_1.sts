@@ -13,12 +13,12 @@
  * limitations under the License.
  */
 
-/*---
-flags: [dynamic-ast]
----*/
-
-class A {}
-
-function fn(o: A): boolean {
-    return o instanceof JSValue;
+function fn(): void {
+    let v: ESObject;
+    let new_prop_value: ESObject;
+    /* @@ label */v.prop_name = /* @@ label1 */new_prop_value;
 }
+
+/* @@@ label Warning Warning: Variable 'v' is used before being assigned.  */
+/* @@@ label1 Warning Warning: Variable 'new_prop_value' is used before being assigned.  */
+/* @@@ label1 Error TypeError: There were errors during assign analysis (2)  */

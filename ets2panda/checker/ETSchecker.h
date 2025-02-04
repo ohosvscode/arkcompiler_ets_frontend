@@ -133,7 +133,7 @@ public:
     ETSObjectType *GlobalStringBuilderBuiltinType() const;
     ETSObjectType *GlobalBuiltinPromiseType() const;
     ETSObjectType *GlobalBuiltinJSRuntimeType() const;
-    ETSObjectType *GlobalBuiltinJSValueType() const;
+    ETSObjectType *GlobalBuiltinESObjectType() const;
     ETSObjectType *GlobalBuiltinBoxType(Type *contents);
 
     ETSObjectType *GlobalBuiltinFunctionType(size_t nargs, ir::ScriptFunctionFlags flags) const;

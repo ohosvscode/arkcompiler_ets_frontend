@@ -487,9 +487,9 @@ ETSObjectType *ETSChecker::GlobalBuiltinJSRuntimeType() const
     return AsETSObjectType(&GlobalTypesHolder::GlobalJSRuntimeBuiltinType);
 }
 
-ETSObjectType *ETSChecker::GlobalBuiltinJSValueType() const
+ETSObjectType *ETSChecker::GlobalBuiltinESObjectType() const
 {
-    return AsETSObjectType(&GlobalTypesHolder::GlobalJSValueBuiltinType);
+    return AsETSObjectType(&GlobalTypesHolder::GlobalESObjectBuiltinType);
 }
 
 ETSObjectType *ETSChecker::GlobalBuiltinFunctionType(size_t nargs, ir::ScriptFunctionFlags flags) const
@@ -505,7 +505,7 @@ size_t ETSChecker::GlobalBuiltinFunctionTypeVariadicThreshold() const
 ETSObjectType *ETSChecker::GlobalBuiltinDynamicType(Language lang) const
 {
     if (lang.GetId() == Language::Id::JS) {
-        return GlobalBuiltinJSValueType();
+        return GlobalBuiltinESObjectType();
     }
     return nullptr;
 }

@@ -13,10 +13,5 @@
  * limitations under the License.
  */
 
-/*---
-flags: [dynamic-ast]
----*/
-
-function fn(o: Object): boolean {
-    return o instanceof JSValue;
-}
+let v: ESObject;
+let prop: ESObject = v.prop_name;

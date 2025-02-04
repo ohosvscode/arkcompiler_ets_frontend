@@ -51,7 +51,7 @@ parser/ets/optional_field_variable_2.sts
 parser/ets/conditionalExpressionType.sts
 parser/ets/Bitops3BitBitsInByte.sts
 parser/ets/switch_readonly_member_compare_char.sts
-parser/ets/test_jsvalue_get_property_1.sts
+parser/ets/test_esobject_get_property_1.sts
 parser/ets/optional_chaining_object_property.sts
 parser/ets/ambient_indexer_1.sts
 parser/ets/native_function_with_return_type.sts
@@ -70,7 +70,7 @@ parser/ets/switch_readonly_member_compare_char_2.sts
 parser/ets/optional_chaining_nested_property.sts
 parser/ets/regression-target-type-context.sts
 parser/ets/labeledWhileStatement.sts
-parser/ets/test_jsvalue_set_double.sts
+parser/ets/test_esobject_set_double.sts
 parser/ets/default_parameter5.sts
 parser/ets/proxy_method.sts
 parser/ets/throwsRethrowsAsVariables.sts
@@ -99,7 +99,7 @@ parser/ets/nullableGenericSignature.sts
 parser/ets/optional_field_variable.sts
 parser/ets/enum4.sts
 parser/ets/labeledForStatement.sts
-parser/ets/test_jsvalue_get_property_2.sts
+parser/ets/test_esobject_get_property_2.sts
 parser/ets/generics_6.sts
 parser/ets/launch_with_call_expression.sts
 parser/ets/callInterfaceMethodWithNullableParam.sts
@@ -356,7 +356,7 @@ parser/ets/constructor_test.sts
 parser/ets/method_modifier_check_14.sts
 parser/ets/lambda.sts
 parser/ets/enum14.sts
-parser/ets/test_jsvalue_get_double.sts
+parser/ets/test_esobject_get_double.sts
 parser/ets/this_equality.sts
 parser/ets/internalProtectedParsing.sts
 parser/ets/tuple_type_1.sts
@@ -461,7 +461,7 @@ parser/ets/StringBase64.sts
 parser/ets/assign-func.sts
 parser/ets/generics_type_param_constraint_9.sts
 parser/ets/main_entry_point_1.sts
-parser/ets/test_jsvalue.sts
+parser/ets/test_esobject.sts
 parser/ets/function_implicit_return_type5.sts
 parser/ets/test_type_alias9.sts
 parser/ets/as_expression_unary_expression.sts

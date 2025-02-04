@@ -1017,7 +1017,7 @@
             "type": "MethodDefinition",
             "key": {
               "type": "Identifier",
-              "name": "fn_jsvalue",
+              "name": "fn_esobject",
               "decorators": [],
               "loc": {
                 "start": {
@@ -1041,7 +1041,7 @@
                 "type": "ScriptFunction",
                 "id": {
                   "type": "Identifier",
-                  "name": "fn_jsvalue",
+                  "name": "fn_esobject",
                   "decorators": [],
                   "loc": {
                     "start": {
@@ -1069,7 +1069,7 @@
                           "type": "ETSTypeReferencePart",
                           "name": {
                             "type": "Identifier",
-                            "name": "JSValue",
+                            "name": "ESObject",
                             "decorators": [],
                             "loc": {
                               "start": {

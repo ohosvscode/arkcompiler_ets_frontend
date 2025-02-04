@@ -199,7 +199,7 @@ static std::pair<VReg, VReg> LoadDynamicName(compiler::ETSGen *etsg, const ir::A
     auto qnameStart = etsg->AllocReg();
     auto qnameLen = etsg->AllocReg();
 
-    TargetTypeContext ttctx(etsg, nullptr);  // without this ints will be cast to JSValue
+    TargetTypeContext ttctx(etsg, nullptr);  // without this ints will be cast to ESObject
     etsg->LoadAccumulatorInt(node, callNames->at(dynName));
     etsg->StoreAccumulator(node, qnameStart);
     etsg->LoadAccumulatorInt(node, dynName.size());
@@ -430,7 +430,7 @@ void ETSCompiler::Compile(const ir::AssignmentExpression *expr) const
 
     ASSERT(etsg->Checker()->Relation()->IsIdenticalTo(etsg->GetAccumulatorType(), exprType) ||
            etsg->Checker()->Relation()->IsIdenticalTo(etsg->GetAccumulatorType(),
-                                                      etsg->Checker()->GlobalBuiltinJSValueType()));
+                                                      etsg->Checker()->GlobalBuiltinESObjectType()));
     lref.SetValue();
 }
 

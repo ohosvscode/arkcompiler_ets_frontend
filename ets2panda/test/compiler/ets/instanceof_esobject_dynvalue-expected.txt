@@ -338,7 +338,7 @@
                           "type": "ETSTypeReferencePart",
                           "name": {
                             "type": "Identifier",
-                            "name": "A",
+                            "name": "ESObject",
                             "decorators": [],
                             "loc": {
                               "start": {
@@ -347,7 +347,7 @@
                               },
                               "end": {
                                 "line": 22,
-                                "column": 17
+                                "column": 24
                               }
                             }
                           },
@@ -358,7 +358,7 @@
                             },
                             "end": {
                               "line": 22,
-                              "column": 18
+                              "column": 25
                             }
                           }
                         },
@@ -369,7 +369,7 @@
                           },
                           "end": {
                             "line": 22,
-                            "column": 18
+                            "column": 25
                           }
                         }
                       },
@@ -381,7 +381,7 @@
                         },
                         "end": {
                           "line": 22,
-                          "column": 18
+                          "column": 25
                         }
                       }
                     },
@@ -392,7 +392,7 @@
                       },
                       "end": {
                         "line": 22,
-                        "column": 18
+                        "column": 25
                       }
                     }
                   }
@@ -402,11 +402,11 @@
                   "loc": {
                     "start": {
                       "line": 22,
-                      "column": 20
+                      "column": 27
                     },
                     "end": {
                       "line": 22,
-                      "column": 27
+                      "column": 34
                     }
                   }
                 },
@@ -439,7 +439,7 @@
                             "type": "ETSTypeReferencePart",
                             "name": {
                               "type": "Identifier",
-                              "name": "JSValue",
+                              "name": "A",
                               "decorators": [],
                               "loc": {
                                 "start": {
@@ -448,7 +448,7 @@
                                 },
                                 "end": {
                                   "line": 23,
-                                  "column": 32
+                                  "column": 26
                                 }
                               }
                             },
@@ -459,7 +459,7 @@
                               },
                               "end": {
                                 "line": 23,
-                                "column": 33
+                                "column": 27
                               }
                             }
                           },
@@ -470,7 +470,7 @@
                             },
                             "end": {
                               "line": 23,
-                              "column": 33
+                              "column": 27
                             }
                           }
                         },
@@ -481,7 +481,7 @@
                           },
                           "end": {
                             "line": 23,
-                            "column": 33
+                            "column": 27
                           }
                         }
                       },
@@ -492,7 +492,7 @@
                         },
                         "end": {
                           "line": 23,
-                          "column": 33
+                          "column": 27
                         }
                       }
                     }
@@ -500,7 +500,7 @@
                   "loc": {
                     "start": {
                       "line": 22,
-                      "column": 28
+                      "column": 35
                     },
                     "end": {
                       "line": 24,
@@ -998,4 +998,4 @@
     }
   }
 }
-TypeError: Right-hand side of instanceof expression must represent a type. [instanceof_dynvalue_jsvalue.sts:23:12]
+TypeError: Right-hand side of instanceof expression must represent a type. [instanceof_esobject_dynvalue.sts:23:12]
