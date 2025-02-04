@@ -101,7 +101,7 @@ enum class GlobalTypeId : std::size_t {
     ETS_REGEXP_BUILTIN,
     ETS_ARRAY_BUILTIN,
     ETS_INTEROP_JSRUNTIME_BUILTIN,
-    ETS_INTEROP_JSVALUE_BUILTIN,
+    ETS_INTEROP_ESOBJECT_BUILTIN,
     ETS_BOX_BUILTIN,
     ETS_BOOLEAN_BOX_BUILTIN,
     ETS_BYTE_BOX_BUILTIN,
@@ -289,7 +289,7 @@ public:
 
     // JS specific types
     Type *GlobalJSRuntimeBuiltinType();
-    Type *GlobalJSValueBuiltinType();
+    Type *GlobalESObjectBuiltinType();
 
     Type *GlobalTypeError();
 

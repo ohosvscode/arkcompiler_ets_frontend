@@ -171,7 +171,7 @@
                         "operator": "=",
                         "left": {
                           "type": "Identifier",
-                          "name": "num_v",
+                          "name": "prop",
                           "decorators": [],
                           "loc": {
                             "start": {
@@ -180,14 +180,74 @@
                             },
                             "end": {
                               "line": 17,
-                              "column": 10
+                              "column": 9
                             }
                           }
                         },
                         "right": {
-                          "type": "Identifier",
-                          "name": "v",
-                          "decorators": [],
+                          "type": "MemberExpression",
+                          "object": {
+                            "type": "MemberExpression",
+                            "object": {
+                              "type": "Identifier",
+                              "name": "v",
+                              "decorators": [],
+                              "loc": {
+                                "start": {
+                                  "line": 17,
+                                  "column": 21
+                                },
+                                "end": {
+                                  "line": 17,
+                                  "column": 22
+                                }
+                              }
+                            },
+                            "property": {
+                              "type": "Identifier",
+                              "name": "prop_name_1",
+                              "decorators": [],
+                              "loc": {
+                                "start": {
+                                  "line": 17,
+                                  "column": 23
+                                },
+                                "end": {
+                                  "line": 17,
+                                  "column": 34
+                                }
+                              }
+                            },
+                            "computed": false,
+                            "optional": false,
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 21
+                              },
+                              "end": {
+                                "line": 17,
+                                "column": 34
+                              }
+                            }
+                          },
+                          "property": {
+                            "type": "Identifier",
+                            "name": "prop_name_2",
+                            "decorators": [],
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 35
+                              },
+                              "end": {
+                                "line": 17,
+                                "column": 46
+                              }
+                            }
+                          },
+                          "computed": false,
+                          "optional": false,
                           "loc": {
                             "start": {
                               "line": 17,
@@ -195,7 +255,7 @@
                             },
                             "end": {
                               "line": 17,
-                              "column": 22
+                              "column": 46
                             }
                           }
                         },
@@ -206,7 +266,7 @@
                           },
                           "end": {
                             "line": 17,
-                            "column": 22
+                            "column": 46
                           }
                         }
                       },
@@ -217,7 +277,7 @@
                         },
                         "end": {
                           "line": 17,
-                          "column": 22
+                          "column": 46
                         }
                       }
                     }
@@ -297,7 +357,7 @@
                 "type": "ETSTypeReferencePart",
                 "name": {
                   "type": "Identifier",
-                  "name": "JSValue",
+                  "name": "ESObject",
                   "decorators": [],
                   "loc": {
                     "start": {
@@ -349,7 +409,7 @@
             "type": "ClassProperty",
             "key": {
               "type": "Identifier",
-              "name": "num_v",
+              "name": "prop",
               "decorators": [],
               "loc": {
                 "start": {
@@ -358,7 +418,7 @@
                 },
                 "end": {
                   "line": 17,
-                  "column": 10
+                  "column": 9
                 }
               }
             },
@@ -369,15 +429,43 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSPrimitiveType",
+              "type": "ETSTypeReference",
+              "part": {
+                "type": "ETSTypeReferencePart",
+                "name": {
+                  "type": "Identifier",
+                  "name": "ESObject",
+                  "decorators": [],
+                  "loc": {
+                    "start": {
+                      "line": 17,
+                      "column": 11
+                    },
+                    "end": {
+                      "line": 17,
+                      "column": 18
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 17,
+                    "column": 11
+                  },
+                  "end": {
+                    "line": 17,
+                    "column": 20
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 17,
-                  "column": 12
+                  "column": 11
                 },
                 "end": {
                   "line": 17,
-                  "column": 18
+                  "column": 20
                 }
               }
             },
@@ -390,7 +478,7 @@
               },
               "end": {
                 "line": 17,
-                "column": 22
+                "column": 46
               }
             }
           }

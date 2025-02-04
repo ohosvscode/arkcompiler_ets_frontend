@@ -9,7 +9,7 @@ compiler/ts/objectLiteralAssignability.ts
 
 # Issue: ##20990
 compiler/ets/instanceof_dyndecl_dynvalue.sts
-compiler/ets/instanceof_dyndecl_jsvalue.sts
+compiler/ets/instanceof_dyndecl_esobject.sts
 compiler/ets/instanceof_x_dyndecl.sts
 compiler/ets/instanceof_x_etstype.sts
 compiler/ets/instanceof_x_object.sts

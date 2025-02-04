@@ -13,12 +13,5 @@
  * limitations under the License.
  */
 
-/*---
-flags: [dynamic-ast]
----*/
-
-import { ADeclared } from "dynamic_import_tests/modules/instanceof"
-
-function fn_dyn_decl(o: ADeclared): boolean {
-    return o instanceof JSValue;
-}
+let v: ESObject;
+let prop: ESObject = v.prop_name;

@@ -1,4 +1,4 @@
-TypeError: Right-hand side of instanceof expression must represent a type. [instanceof_jsvalue_jsvalue.sts:21:12]
+TypeError: Right-hand side of instanceof expression must represent a type. [instanceof_object_esobject.sts:21:12]
 {
   "type": "Program",
   "statements": [
@@ -267,7 +267,7 @@ TypeError: Right-hand side of instanceof expression must represent a type. [inst
                           "type": "ETSTypeReferencePart",
                           "name": {
                             "type": "Identifier",
-                            "name": "JSValue",
+                            "name": "Object",
                             "decorators": [],
                             "loc": {
                               "start": {
@@ -276,7 +276,7 @@ TypeError: Right-hand side of instanceof expression must represent a type. [inst
                               },
                               "end": {
                                 "line": 20,
-                                "column": 23
+                                "column": 22
                               }
                             }
                           },
@@ -287,7 +287,7 @@ TypeError: Right-hand side of instanceof expression must represent a type. [inst
                             },
                             "end": {
                               "line": 20,
-                              "column": 24
+                              "column": 23
                             }
                           }
                         },
@@ -298,7 +298,7 @@ TypeError: Right-hand side of instanceof expression must represent a type. [inst
                           },
                           "end": {
                             "line": 20,
-                            "column": 24
+                            "column": 23
                           }
                         }
                       },
@@ -310,7 +310,7 @@ TypeError: Right-hand side of instanceof expression must represent a type. [inst
                         },
                         "end": {
                           "line": 20,
-                          "column": 24
+                          "column": 23
                         }
                       }
                     },
@@ -321,7 +321,7 @@ TypeError: Right-hand side of instanceof expression must represent a type. [inst
                       },
                       "end": {
                         "line": 20,
-                        "column": 24
+                        "column": 23
                       }
                     }
                   }
@@ -331,11 +331,11 @@ TypeError: Right-hand side of instanceof expression must represent a type. [inst
                   "loc": {
                     "start": {
                       "line": 20,
-                      "column": 26
+                      "column": 25
                     },
                     "end": {
                       "line": 20,
-                      "column": 33
+                      "column": 32
                     }
                   }
                 },
@@ -368,7 +368,7 @@ TypeError: Right-hand side of instanceof expression must represent a type. [inst
                             "type": "ETSTypeReferencePart",
                             "name": {
                               "type": "Identifier",
-                              "name": "JSValue",
+                              "name": "ESObject",
                               "decorators": [],
                               "loc": {
                                 "start": {
@@ -429,7 +429,7 @@ TypeError: Right-hand side of instanceof expression must represent a type. [inst
                   "loc": {
                     "start": {
                       "line": 20,
-                      "column": 34
+                      "column": 33
                     },
                     "end": {
                       "line": 22,

@@ -1,3 +1,4 @@
+TypeError: Right-hand side of instanceof expression must represent a type. [instanceof_esobject_esobject.sts:21:12]
 {
   "type": "Program",
   "statements": [
@@ -218,11 +219,11 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 20,
                   "column": 10
                 },
                 "end": {
-                  "line": 16,
+                  "line": 20,
                   "column": 12
                 }
               }
@@ -242,11 +243,11 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 20,
                       "column": 10
                     },
                     "end": {
-                      "line": 16,
+                      "line": 20,
                       "column": 12
                     }
                   }
@@ -254,17 +255,87 @@
                 "generator": false,
                 "async": false,
                 "expression": false,
-                "params": [],
+                "params": [
+                  {
+                    "type": "ETSParameterExpression",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "o",
+                      "typeAnnotation": {
+                        "type": "ETSTypeReference",
+                        "part": {
+                          "type": "ETSTypeReferencePart",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "ESObject",
+                            "decorators": [],
+                            "loc": {
+                              "start": {
+                                "line": 20,
+                                "column": 16
+                              },
+                              "end": {
+                                "line": 20,
+                                "column": 23
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 20,
+                              "column": 16
+                            },
+                            "end": {
+                              "line": 20,
+                              "column": 24
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 20,
+                            "column": 16
+                          },
+                          "end": {
+                            "line": 20,
+                            "column": 24
+                          }
+                        }
+                      },
+                      "decorators": [],
+                      "loc": {
+                        "start": {
+                          "line": 20,
+                          "column": 13
+                        },
+                        "end": {
+                          "line": 20,
+                          "column": 24
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 20,
+                        "column": 13
+                      },
+                      "end": {
+                        "line": 20,
+                        "column": 24
+                      }
+                    }
+                  }
+                ],
                 "returnType": {
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 16,
-                      "column": 16
+                      "line": 20,
+                      "column": 26
                     },
                     "end": {
-                      "line": 16,
-                      "column": 20
+                      "line": 20,
+                      "column": 33
                     }
                   }
                 },
@@ -272,177 +343,118 @@
                   "type": "BlockStatement",
                   "statements": [
                     {
-                      "type": "VariableDeclaration",
-                      "declarations": [
-                        {
-                          "type": "VariableDeclarator",
-                          "id": {
-                            "type": "Identifier",
-                            "name": "v",
-                            "typeAnnotation": {
-                              "type": "ETSTypeReference",
-                              "part": {
-                                "type": "ETSTypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "JSValue",
-                                  "decorators": [],
-                                  "loc": {
-                                    "start": {
-                                      "line": 17,
-                                      "column": 12
-                                    },
-                                    "end": {
-                                      "line": 17,
-                                      "column": 19
-                                    }
-                                  }
-                                },
-                                "loc": {
-                                  "start": {
-                                    "line": 17,
-                                    "column": 12
-                                  },
-                                  "end": {
-                                    "line": 17,
-                                    "column": 20
-                                  }
-                                }
-                              },
-                              "loc": {
-                                "start": {
-                                  "line": 17,
-                                  "column": 12
-                                },
-                                "end": {
-                                  "line": 17,
-                                  "column": 20
-                                }
-                              }
-                            },
-                            "decorators": [],
-                            "loc": {
-                              "start": {
-                                "line": 17,
-                                "column": 9
-                              },
-                              "end": {
-                                "line": 17,
-                                "column": 10
-                              }
-                            }
-                          },
-                          "init": null,
-                          "loc": {
-                            "start": {
-                              "line": 17,
-                              "column": 9
-                            },
-                            "end": {
-                              "line": 17,
-                              "column": 10
-                            }
-                          }
-                        }
-                      ],
-                      "kind": "let",
-                      "loc": {
-                        "start": {
-                          "line": 17,
-                          "column": 5
-                        },
-                        "end": {
-                          "line": 17,
-                          "column": 20
-                        }
-                      }
-                    },
-                    {
-                      "type": "ExpressionStatement",
-                      "expression": {
-                        "type": "AssignmentExpression",
-                        "operator": "=",
+                      "type": "ReturnStatement",
+                      "argument": {
+                        "type": "BinaryExpression",
+                        "operator": "instanceof",
                         "left": {
                           "type": "Identifier",
-                          "name": "v",
+                          "name": "o",
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 18,
-                              "column": 5
+                              "line": 21,
+                              "column": 12
                             },
                             "end": {
-                              "line": 18,
-                              "column": 6
+                              "line": 21,
+                              "column": 13
                             }
                           }
                         },
                         "right": {
-                          "type": "NumberLiteral",
-                          "value": 63.74,
+                          "type": "ETSTypeReference",
+                          "part": {
+                            "type": "ETSTypeReferencePart",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "ESObject",
+                              "decorators": [],
+                              "loc": {
+                                "start": {
+                                  "line": 21,
+                                  "column": 25
+                                },
+                                "end": {
+                                  "line": 21,
+                                  "column": 32
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 21,
+                                "column": 25
+                              },
+                              "end": {
+                                "line": 21,
+                                "column": 33
+                              }
+                            }
+                          },
                           "loc": {
                             "start": {
-                              "line": 18,
-                              "column": 9
+                              "line": 21,
+                              "column": 25
                             },
                             "end": {
-                              "line": 18,
-                              "column": 14
+                              "line": 21,
+                              "column": 33
                             }
                           }
                         },
                         "loc": {
                           "start": {
-                            "line": 18,
-                            "column": 5
+                            "line": 21,
+                            "column": 12
                           },
                           "end": {
-                            "line": 18,
-                            "column": 14
+                            "line": 21,
+                            "column": 33
                           }
                         }
                       },
                       "loc": {
                         "start": {
-                          "line": 18,
+                          "line": 21,
                           "column": 5
                         },
                         "end": {
-                          "line": 18,
-                          "column": 15
+                          "line": 21,
+                          "column": 33
                         }
                       }
                     }
                   ],
                   "loc": {
                     "start": {
-                      "line": 16,
-                      "column": 21
+                      "line": 20,
+                      "column": 34
                     },
                     "end": {
-                      "line": 19,
+                      "line": 22,
                       "column": 2
                     }
                   }
                 },
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 20,
                     "column": 10
                   },
                   "end": {
-                    "line": 19,
+                    "line": 22,
                     "column": 2
                   }
                 }
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 20,
                   "column": 10
                 },
                 "end": {
-                  "line": 19,
+                  "line": 22,
                   "column": 2
                 }
               }
@@ -451,11 +463,11 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 16,
+                "line": 20,
                 "column": 1
               },
               "end": {
-                "line": 19,
+                "line": 22,
                 "column": 2
               }
             }
@@ -490,7 +502,7 @@
       "column": 1
     },
     "end": {
-      "line": 20,
+      "line": 23,
       "column": 1
     }
   }

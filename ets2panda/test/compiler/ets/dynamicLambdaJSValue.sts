@@ -21,7 +21,7 @@ import { A } from "dynamic_js_import_tests"
 
 function foo(): int {
     let a = new A();
-    let f: JSValue = (x: int, y: int): int => { return x * x + y * y; }
+    let f: ESObject = (x: int, y: int): int => { return x * x + y * y; }
     let res = a.bar(f, 3, 4) as int;
     return res;
 }

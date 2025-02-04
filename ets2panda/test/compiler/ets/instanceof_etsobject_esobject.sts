@@ -17,6 +17,8 @@
 flags: [dynamic-ast]
 ---*/
 
-function fn(o: JSValue): boolean {
-    return o instanceof JSValue;
+class A {}
+
+function fn(o: A): boolean {
+    return o instanceof ESObject;
 }

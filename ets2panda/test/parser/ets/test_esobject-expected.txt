@@ -239,7 +239,7 @@
                 "type": "ETSTypeReferencePart",
                 "name": {
                   "type": "Identifier",
-                  "name": "JSValue",
+                  "name": "ESObject",
                   "decorators": [],
                   "loc": {
                     "start": {

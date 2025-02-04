@@ -293,9 +293,9 @@ builtins:
   - name: JSRuntime
     package: PKG_STD_INTEROP_JS
     ref: BUILTIN_JSRUNTIME
-  - name: JSValue
+  - name: ESObject
     package: PKG_STD_INTEROP_JS
-    ref: BUILTIN_JSVALUE
+    ref: BUILTIN_ESOBJECT
   - name: Box
     package: PKG_STD_CORE
     ref: BUILTIN_BOX
@@ -871,249 +871,249 @@ signatures:
     return_type: PRIMITIVE_DOUBLE
     ref: BUILTIN_DOUBLE_UNBOXED
 
-  # BUILTIN_JSRUNTIME_NEW_JSVALUE_<TYPE>
+  # BUILTIN_JSRUNTIME_NEW_ESOBJECT_<TYPE>
   - callee: BUILTIN_JSRUNTIME
-    method_name: newJSValueBoolean
+    method_name: newESObjectBoolean
     params: [PRIMITIVE_BOOLEAN]
-    return_type: BUILTIN_JSVALUE
-    ref: BUILTIN_JSRUNTIME_NEW_JSVALUE_BOOLEAN
+    return_type: BUILTIN_ESOBJECT
+    ref: BUILTIN_JSRUNTIME_NEW_ESOBJECT_BOOLEAN
 
   - callee: BUILTIN_JSRUNTIME
-    method_name: newJSValueByte
+    method_name: newESObjectByte
     params: [PRIMITIVE_BYTE]
-    return_type: BUILTIN_JSVALUE
-    ref: BUILTIN_JSRUNTIME_NEW_JSVALUE_BYTE
+    return_type: BUILTIN_ESOBJECT
+    ref: BUILTIN_JSRUNTIME_NEW_ESOBJECT_BYTE
 
   - callee: BUILTIN_JSRUNTIME
-    method_name: newJSValueChar
+    method_name: newESObjectChar
     params: [PRIMITIVE_CHAR]
-    return_type: BUILTIN_JSVALUE
-    ref: BUILTIN_JSRUNTIME_NEW_JSVALUE_CHAR
+    return_type: BUILTIN_ESOBJECT
+    ref: BUILTIN_JSRUNTIME_NEW_ESOBJECT_CHAR
 
   - callee: BUILTIN_JSRUNTIME
-    method_name: newJSValueShort
+    method_name: newESObjectShort
     params: [PRIMITIVE_SHORT]
-    return_type: BUILTIN_JSVALUE
-    ref: BUILTIN_JSRUNTIME_NEW_JSVALUE_SHORT
+    return_type: BUILTIN_ESOBJECT
+    ref: BUILTIN_JSRUNTIME_NEW_ESOBJECT_SHORT
 
   - callee: BUILTIN_JSRUNTIME
-    method_name: newJSValueInt
+    method_name: newESObjectInt
     params: [PRIMITIVE_INT]
-    return_type: BUILTIN_JSVALUE
-    ref: BUILTIN_JSRUNTIME_NEW_JSVALUE_INT
+    return_type: BUILTIN_ESOBJECT
+    ref: BUILTIN_JSRUNTIME_NEW_ESOBJECT_INT
 
   - callee: BUILTIN_JSRUNTIME
-    method_name: newJSValueLong
+    method_name: newESObjectLong
     params: [PRIMITIVE_LONG]
-    return_type: BUILTIN_JSVALUE
-    ref: BUILTIN_JSRUNTIME_NEW_JSVALUE_LONG
+    return_type: BUILTIN_ESOBJECT
+    ref: BUILTIN_JSRUNTIME_NEW_ESOBJECT_LONG
 
   - callee: BUILTIN_JSRUNTIME
-    method_name: newJSValueFloat
+    method_name: newESObjectFloat
     params: [PRIMITIVE_FLOAT]
-    return_type: BUILTIN_JSVALUE
-    ref: BUILTIN_JSRUNTIME_NEW_JSVALUE_FLOAT
+    return_type: BUILTIN_ESOBJECT
+    ref: BUILTIN_JSRUNTIME_NEW_ESOBJECT_FLOAT
 
   - callee: BUILTIN_JSRUNTIME
-    method_name: newJSValueDouble
+    method_name: newESObjectDouble
     params: [PRIMITIVE_DOUBLE]
-    return_type: BUILTIN_JSVALUE
-    ref: BUILTIN_JSRUNTIME_NEW_JSVALUE_DOUBLE
+    return_type: BUILTIN_ESOBJECT
+    ref: BUILTIN_JSRUNTIME_NEW_ESOBJECT_DOUBLE
 
   - callee: BUILTIN_JSRUNTIME
-    method_name: newJSValueString
+    method_name: newESObjectString
     params: [BUILTIN_STRING]
-    return_type: BUILTIN_JSVALUE
-    ref: BUILTIN_JSRUNTIME_NEW_JSVALUE_STRING
+    return_type: BUILTIN_ESOBJECT
+    ref: BUILTIN_JSRUNTIME_NEW_ESOBJECT_STRING
 
   - callee: BUILTIN_JSRUNTIME
-    method_name: newJSValueObject
+    method_name: newESObjectObject
     params: [BUILTIN_OBJECT]
-    return_type: BUILTIN_JSVALUE
-    ref: BUILTIN_JSRUNTIME_NEW_JSVALUE_OBJECT
+    return_type: BUILTIN_ESOBJECT
+    ref: BUILTIN_JSRUNTIME_NEW_ESOBJECT_OBJECT
 
   # BUILTIN_JSRUNTIME_GET_VALUE_<TYPE>
   - callee: BUILTIN_JSRUNTIME
     method_name: getValueBoolean
-    params: [BUILTIN_JSVALUE]
+    params: [BUILTIN_ESOBJECT]
     return_type: PRIMITIVE_BOOLEAN
     ref: BUILTIN_JSRUNTIME_GET_VALUE_BOOLEAN
 
   - callee: BUILTIN_JSRUNTIME
     method_name: getValueByte
-    params: [BUILTIN_JSVALUE]
+    params: [BUILTIN_ESOBJECT]
     return_type: PRIMITIVE_BYTE
     ref: BUILTIN_JSRUNTIME_GET_VALUE_BYTE
 
   - callee: BUILTIN_JSRUNTIME
     method_name: getValueChar
-    params: [BUILTIN_JSVALUE]
+    params: [BUILTIN_ESOBJECT]
     return_type: PRIMITIVE_CHAR
     ref: BUILTIN_JSRUNTIME_GET_VALUE_CHAR
 
   - callee: BUILTIN_JSRUNTIME
     method_name: getValueShort
-    params: [BUILTIN_JSVALUE]
+    params: [BUILTIN_ESOBJECT]
     return_type: PRIMITIVE_SHORT
     ref: BUILTIN_JSRUNTIME_GET_VALUE_SHORT
 
   - callee: BUILTIN_JSRUNTIME
     method_name: getValueInt
-    params: [BUILTIN_JSVALUE]
+    params: [BUILTIN_ESOBJECT]
     return_type: PRIMITIVE_INT
     ref: BUILTIN_JSRUNTIME_GET_VALUE_INT
 
   - callee: BUILTIN_JSRUNTIME
     method_name: getValueLong
-    params: [BUILTIN_JSVALUE]
+    params: [BUILTIN_ESOBJECT]
     return_type: PRIMITIVE_LONG
     ref: BUILTIN_JSRUNTIME_GET_VALUE_LONG
 
   - callee: BUILTIN_JSRUNTIME
     method_name: getValueFloat
-    params: [BUILTIN_JSVALUE]
+    params: [BUILTIN_ESOBJECT]
     return_type: PRIMITIVE_FLOAT
     ref: BUILTIN_JSRUNTIME_GET_VALUE_FLOAT
 
   - callee: BUILTIN_JSRUNTIME
     method_name: getValueDouble
-    params: [BUILTIN_JSVALUE]
+    params: [BUILTIN_ESOBJECT]
     return_type: PRIMITIVE_DOUBLE
     ref: BUILTIN_JSRUNTIME_GET_VALUE_DOUBLE
 
   - callee: BUILTIN_JSRUNTIME
     method_name: getValueString
-    params: [BUILTIN_JSVALUE]
+    params: [BUILTIN_ESOBJECT]
     return_type: BUILTIN_STRING
     ref: BUILTIN_JSRUNTIME_GET_VALUE_STRING
 
   - callee: BUILTIN_JSRUNTIME
     method_name: getValueObject
-    params: [BUILTIN_JSVALUE, BUILTIN_CLASS]
+    params: [BUILTIN_ESOBJECT, BUILTIN_CLASS]
     return_type: BUILTIN_OBJECT
     ref: BUILTIN_JSRUNTIME_GET_VALUE_OBJECT
 
   # BUILTIN_JSRUNTIME_GET_PROPERTY_<TYPE>
   - callee: BUILTIN_JSRUNTIME
     method_name: getPropertyBoolean
-    params: [BUILTIN_JSVALUE, BUILTIN_STRING]
+    params: [BUILTIN_ESOBJECT, BUILTIN_STRING]
     return_type: PRIMITIVE_BOOLEAN
     ref: BUILTIN_JSRUNTIME_GET_PROPERTY_BOOLEAN
 
   - callee: BUILTIN_JSRUNTIME
     method_name: getPropertyByte
-    params: [BUILTIN_JSVALUE, BUILTIN_STRING]
+    params: [BUILTIN_ESOBJECT, BUILTIN_STRING]
     return_type: PRIMITIVE_BYTE
     ref: BUILTIN_JSRUNTIME_GET_PROPERTY_BYTE
 
   - callee: BUILTIN_JSRUNTIME
     method_name: getPropertyChar
-    params: [BUILTIN_JSVALUE, BUILTIN_STRING]
+    params: [BUILTIN_ESOBJECT, BUILTIN_STRING]
     return_type: PRIMITIVE_CHAR
     ref: BUILTIN_JSRUNTIME_GET_PROPERTY_CHAR
 
   - callee: BUILTIN_JSRUNTIME
     method_name: getPropertyShort
-    params: [BUILTIN_JSVALUE, BUILTIN_STRING]
+    params: [BUILTIN_ESOBJECT, BUILTIN_STRING]
     return_type: PRIMITIVE_SHORT
     ref: BUILTIN_JSRUNTIME_GET_PROPERTY_SHORT
 
   - callee: BUILTIN_JSRUNTIME
     method_name: getPropertyInt
-    params: [BUILTIN_JSVALUE, BUILTIN_STRING]
+    params: [BUILTIN_ESOBJECT, BUILTIN_STRING]
     return_type: PRIMITIVE_INT
     ref: BUILTIN_JSRUNTIME_GET_PROPERTY_INT
 
   - callee: BUILTIN_JSRUNTIME
     method_name: getPropertyLong
-    params: [BUILTIN_JSVALUE, BUILTIN_STRING]
+    params: [BUILTIN_ESOBJECT, BUILTIN_STRING]
     return_type: PRIMITIVE_LONG
     ref: BUILTIN_JSRUNTIME_GET_PROPERTY_LONG
 
   - callee: BUILTIN_JSRUNTIME
     method_name: getPropertyFloat
-    params: [BUILTIN_JSVALUE, BUILTIN_STRING]
+    params: [BUILTIN_ESOBJECT, BUILTIN_STRING]
     return_type: PRIMITIVE_FLOAT
     ref: BUILTIN_JSRUNTIME_GET_PROPERTY_FLOAT
 
   - callee: BUILTIN_JSRUNTIME
     method_name: getPropertyDouble
-    params: [BUILTIN_JSVALUE, BUILTIN_STRING]
+    params: [BUILTIN_ESOBJECT, BUILTIN_STRING]
     return_type: PRIMITIVE_DOUBLE
     ref: BUILTIN_JSRUNTIME_GET_PROPERTY_DOUBLE
 
   - callee: BUILTIN_JSRUNTIME
     method_name: getPropertyString
-    params: [BUILTIN_JSVALUE, BUILTIN_STRING]
+    params: [BUILTIN_ESOBJECT, BUILTIN_STRING]
     return_type: BUILTIN_STRING
     ref: BUILTIN_JSRUNTIME_GET_PROPERTY_STRING
 
   - callee: BUILTIN_JSRUNTIME
-    method_name: getPropertyJSValue
-    params: [BUILTIN_JSVALUE, BUILTIN_STRING]
-    return_type: BUILTIN_JSVALUE
-    ref: BUILTIN_JSRUNTIME_GET_PROPERTY_JSVALUE
+    method_name: getPropertyESObject
+    params: [BUILTIN_ESOBJECT, BUILTIN_STRING]
+    return_type: BUILTIN_ESOBJECT
+    ref: BUILTIN_JSRUNTIME_GET_PROPERTY_ESOBJECT
 
   # BUILTIN_JSRUNTIME_SET_PROPERTY_<TYPE>
   - callee: BUILTIN_JSRUNTIME
     method_name: setPropertyBoolean
-    params: [BUILTIN_JSVALUE, BUILTIN_STRING, PRIMITIVE_BOOLEAN]
+    params: [BUILTIN_ESOBJECT, BUILTIN_STRING, PRIMITIVE_BOOLEAN]
     return_type: PRIMITIVE_VOID
     ref: BUILTIN_JSRUNTIME_SET_PROPERTY_BOOLEAN
 
   - callee: BUILTIN_JSRUNTIME
     method_name: setPropertyByte
-    params: [BUILTIN_JSVALUE, BUILTIN_STRING, PRIMITIVE_BYTE]
+    params: [BUILTIN_ESOBJECT, BUILTIN_STRING, PRIMITIVE_BYTE]
     return_type: PRIMITIVE_VOID
     ref: BUILTIN_JSRUNTIME_SET_PROPERTY_BYTE
 
   - callee: BUILTIN_JSRUNTIME
     method_name: setPropertyChar
-    params: [BUILTIN_JSVALUE, BUILTIN_STRING, PRIMITIVE_CHAR]
+    params: [BUILTIN_ESOBJECT, BUILTIN_STRING, PRIMITIVE_CHAR]
     return_type: PRIMITIVE_VOID
     ref: BUILTIN_JSRUNTIME_SET_PROPERTY_CHAR
 
   - callee: BUILTIN_JSRUNTIME
     method_name: setPropertyShort
-    params: [BUILTIN_JSVALUE, BUILTIN_STRING, PRIMITIVE_SHORT]
+    params: [BUILTIN_ESOBJECT, BUILTIN_STRING, PRIMITIVE_SHORT]
     return_type: PRIMITIVE_VOID
     ref: BUILTIN_JSRUNTIME_SET_PROPERTY_SHORT
 
   - callee: BUILTIN_JSRUNTIME
     method_name: setPropertyInt
-    params: [BUILTIN_JSVALUE, BUILTIN_STRING, PRIMITIVE_INT]
+    params: [BUILTIN_ESOBJECT, BUILTIN_STRING, PRIMITIVE_INT]
     return_type: PRIMITIVE_VOID
     ref: BUILTIN_JSRUNTIME_SET_PROPERTY_INT
 
   - callee: BUILTIN_JSRUNTIME
     method_name: setPropertyLong
-    params: [BUILTIN_JSVALUE, BUILTIN_STRING, PRIMITIVE_LONG]
+    params: [BUILTIN_ESOBJECT, BUILTIN_STRING, PRIMITIVE_LONG]
     return_type: PRIMITIVE_VOID
     ref: BUILTIN_JSRUNTIME_SET_PROPERTY_LONG
 
   - callee: BUILTIN_JSRUNTIME
     method_name: setPropertyFloat
-    params: [BUILTIN_JSVALUE, BUILTIN_STRING, PRIMITIVE_FLOAT]
+    params: [BUILTIN_ESOBJECT, BUILTIN_STRING, PRIMITIVE_FLOAT]
     return_type: PRIMITIVE_VOID
     ref: BUILTIN_JSRUNTIME_SET_PROPERTY_FLOAT
 
   - callee: BUILTIN_JSRUNTIME
     method_name: setPropertyDouble
-    params: [BUILTIN_JSVALUE, BUILTIN_STRING, PRIMITIVE_DOUBLE]
+    params: [BUILTIN_ESOBJECT, BUILTIN_STRING, PRIMITIVE_DOUBLE]
     return_type: PRIMITIVE_VOID
     ref: BUILTIN_JSRUNTIME_SET_PROPERTY_DOUBLE
 
   - callee: BUILTIN_JSRUNTIME
     method_name: setPropertyString
-    params: [BUILTIN_JSVALUE, BUILTIN_STRING, BUILTIN_STRING]
+    params: [BUILTIN_ESOBJECT, BUILTIN_STRING, BUILTIN_STRING]
     return_type: PRIMITIVE_VOID
     ref: BUILTIN_JSRUNTIME_SET_PROPERTY_STRING
 
   - callee: BUILTIN_JSRUNTIME
-    method_name: setPropertyJSValue
-    params: [BUILTIN_JSVALUE, BUILTIN_STRING, BUILTIN_JSVALUE]
+    method_name: setPropertyESObject
+    params: [BUILTIN_ESOBJECT, BUILTIN_STRING, BUILTIN_ESOBJECT]
     return_type: PRIMITIVE_VOID
-    ref: BUILTIN_JSRUNTIME_SET_PROPERTY_JSVALUE
+    ref: BUILTIN_JSRUNTIME_SET_PROPERTY_ESOBJECT
 
   - callee: BUILTIN_PROMISE
     method_name: awaitResolution
@@ -1124,112 +1124,112 @@ signatures:
   # BUILTIN_JSRUNTIME_GET_ELEMENT_<TYPE>
   - callee: BUILTIN_JSRUNTIME
     method_name: getElementBoolean
-    params: [BUILTIN_JSVALUE, PRIMITIVE_INT]
+    params: [BUILTIN_ESOBJECT, PRIMITIVE_INT]
     return_type: PRIMITIVE_BOOLEAN
     ref: BUILTIN_JSRUNTIME_GET_ELEMENT_BOOLEAN
 
   - callee: BUILTIN_JSRUNTIME
     method_name: getElementByte
-    params: [BUILTIN_JSVALUE, PRIMITIVE_INT]
+    params: [BUILTIN_ESOBJECT, PRIMITIVE_INT]
     return_type: PRIMITIVE_BYTE
     ref: BUILTIN_JSRUNTIME_GET_ELEMENT_BYTE
 
   - callee: BUILTIN_JSRUNTIME
     method_name: getElementChar
-    params: [BUILTIN_JSVALUE, PRIMITIVE_INT]
+    params: [BUILTIN_ESOBJECT, PRIMITIVE_INT]
     return_type: PRIMITIVE_CHAR
     ref: BUILTIN_JSRUNTIME_GET_ELEMENT_CHAR
 
   - callee: BUILTIN_JSRUNTIME
     method_name: getElementShort
-    params: [BUILTIN_JSVALUE, PRIMITIVE_INT]
+    params: [BUILTIN_ESOBJECT, PRIMITIVE_INT]
     return_type: PRIMITIVE_SHORT
     ref: BUILTIN_JSRUNTIME_GET_ELEMENT_SHORT
 
   - callee: BUILTIN_JSRUNTIME
     method_name: getElementInt
-    params: [BUILTIN_JSVALUE, PRIMITIVE_INT]
+    params: [BUILTIN_ESOBJECT, PRIMITIVE_INT]
     return_type: PRIMITIVE_INT
     ref: BUILTIN_JSRUNTIME_GET_ELEMENT_INT
 
   - callee: BUILTIN_JSRUNTIME
     method_name: getElementLong
-    params: [BUILTIN_JSVALUE, PRIMITIVE_INT]
+    params: [BUILTIN_ESOBJECT, PRIMITIVE_INT]
     return_type: PRIMITIVE_LONG
     ref: BUILTIN_JSRUNTIME_GET_ELEMENT_LONG
 
   - callee: BUILTIN_JSRUNTIME
     method_name: getElementFloat
-    params: [BUILTIN_JSVALUE, PRIMITIVE_INT]
+    params: [BUILTIN_ESOBJECT, PRIMITIVE_INT]
     return_type: PRIMITIVE_FLOAT
     ref: BUILTIN_JSRUNTIME_GET_ELEMENT_FLOAT
 
   - callee: BUILTIN_JSRUNTIME
     method_name: getElementDouble
-    params: [BUILTIN_JSVALUE, PRIMITIVE_INT]
+    params: [BUILTIN_ESOBJECT, PRIMITIVE_INT]
     return_type: PRIMITIVE_DOUBLE
     ref: BUILTIN_JSRUNTIME_GET_ELEMENT_DOUBLE
 
   - callee: BUILTIN_JSRUNTIME
-    method_name: getElementJSValue
-    params: [BUILTIN_JSVALUE, PRIMITIVE_INT]
-    return_type: BUILTIN_JSVALUE
-    ref: BUILTIN_JSRUNTIME_GET_ELEMENT_JSVALUE
+    method_name: getElementESObject
+    params: [BUILTIN_ESOBJECT, PRIMITIVE_INT]
+    return_type: BUILTIN_ESOBJECT
+    ref: BUILTIN_JSRUNTIME_GET_ELEMENT_ESOBJECT
 
   # BUILTIN_JSRUNTIME_SET_PROPERTY_<TYPE>
   - callee: BUILTIN_JSRUNTIME
     method_name: setElementBoolean
-    params: [BUILTIN_JSVALUE, PRIMITIVE_INT, PRIMITIVE_BOOLEAN]
+    params: [BUILTIN_ESOBJECT, PRIMITIVE_INT, PRIMITIVE_BOOLEAN]
     return_type: PRIMITIVE_VOID
     ref: BUILTIN_JSRUNTIME_SET_ELEMENT_BOOLEAN
 
   - callee: BUILTIN_JSRUNTIME
     method_name: setElementByte
-    params: [BUILTIN_JSVALUE, PRIMITIVE_INT, PRIMITIVE_BYTE]
+    params: [BUILTIN_ESOBJECT, PRIMITIVE_INT, PRIMITIVE_BYTE]
     return_type: PRIMITIVE_VOID
     ref: BUILTIN_JSRUNTIME_SET_ELEMENT_BYTE
 
   - callee: BUILTIN_JSRUNTIME
     method_name: setElementChar
-    params: [BUILTIN_JSVALUE, PRIMITIVE_INT, PRIMITIVE_CHAR]
+    params: [BUILTIN_ESOBJECT, PRIMITIVE_INT, PRIMITIVE_CHAR]
     return_type: PRIMITIVE_VOID
     ref: BUILTIN_JSRUNTIME_SET_ELEMENT_CHAR
 
   - callee: BUILTIN_JSRUNTIME
     method_name: setElementShort
-    params: [BUILTIN_JSVALUE, PRIMITIVE_INT, PRIMITIVE_SHORT]
+    params: [BUILTIN_ESOBJECT, PRIMITIVE_INT, PRIMITIVE_SHORT]
     return_type: PRIMITIVE_VOID
     ref: BUILTIN_JSRUNTIME_SET_ELEMENT_SHORT
 
   - callee: BUILTIN_JSRUNTIME
     method_name: setElementInt
-    params: [BUILTIN_JSVALUE, PRIMITIVE_INT, PRIMITIVE_INT]
+    params: [BUILTIN_ESOBJECT, PRIMITIVE_INT, PRIMITIVE_INT]
     return_type: PRIMITIVE_VOID
     ref: BUILTIN_JSRUNTIME_SET_ELEMENT_INT
 
   - callee: BUILTIN_JSRUNTIME
     method_name: setElementLong
-    params: [BUILTIN_JSVALUE, PRIMITIVE_INT, PRIMITIVE_LONG]
+    params: [BUILTIN_ESOBJECT, PRIMITIVE_INT, PRIMITIVE_LONG]
     return_type: PRIMITIVE_VOID
     ref: BUILTIN_JSRUNTIME_SET_ELEMENT_LONG
 
   - callee: BUILTIN_JSRUNTIME
     method_name: setElementFloat
-    params: [BUILTIN_JSVALUE, PRIMITIVE_INT, PRIMITIVE_FLOAT]
+    params: [BUILTIN_ESOBJECT, PRIMITIVE_INT, PRIMITIVE_FLOAT]
     return_type: PRIMITIVE_VOID
     ref: BUILTIN_JSRUNTIME_SET_ELEMENT_FLOAT
 
   - callee: BUILTIN_JSRUNTIME
     method_name: setElementDouble
-    params: [BUILTIN_JSVALUE, PRIMITIVE_INT, PRIMITIVE_DOUBLE]
+    params: [BUILTIN_ESOBJECT, PRIMITIVE_INT, PRIMITIVE_DOUBLE]
     return_type: PRIMITIVE_VOID
     ref: BUILTIN_JSRUNTIME_SET_ELEMENT_DOUBLE
 
   - callee: BUILTIN_JSRUNTIME
-    method_name: setElementJSValue
-    params: [BUILTIN_JSVALUE, PRIMITIVE_INT, BUILTIN_JSVALUE]
+    method_name: setElementESObject
+    params: [BUILTIN_ESOBJECT, PRIMITIVE_INT, BUILTIN_ESOBJECT]
     return_type: PRIMITIVE_VOID
-    ref: BUILTIN_JSRUNTIME_SET_ELEMENT_JSVALUE
+    ref: BUILTIN_JSRUNTIME_SET_ELEMENT_ESOBJECT
 
   - callee: BUILTIN_JSRUNTIME
     method_name: __initJSCallClass
@@ -1252,32 +1252,32 @@ signatures:
   - callee: BUILTIN_JSRUNTIME
     method_name: getUndefined
     params: []
-    return_type: BUILTIN_JSVALUE
+    return_type: BUILTIN_ESOBJECT
     ref: BUILTIN_JSRUNTIME_GET_UNDEFINED
 
   - callee: BUILTIN_JSRUNTIME
     method_name: strictEqual
-    params: [BUILTIN_JSVALUE, BUILTIN_JSVALUE]
+    params: [BUILTIN_ESOBJECT, BUILTIN_ESOBJECT]
     return_type: PRIMITIVE_BOOLEAN
     ref: BUILTIN_JSRUNTIME_STRICT_EQUAL
 
   - callee: BUILTIN_JSRUNTIME
     method_name: instanceOfDynamic
-    params: [BUILTIN_JSVALUE, BUILTIN_JSVALUE]
+    params: [BUILTIN_ESOBJECT, BUILTIN_ESOBJECT]
     return_type: PRIMITIVE_BOOLEAN
     ref: BUILTIN_JSRUNTIME_INSTANCE_OF_DYNAMIC
 
   - callee: BUILTIN_JSRUNTIME
     method_name: instanceOfStatic
-    params: [BUILTIN_JSVALUE, BUILTIN_CLASS]
+    params: [BUILTIN_ESOBJECT, BUILTIN_CLASS]
     return_type: PRIMITIVE_BOOLEAN
     ref: BUILTIN_JSRUNTIME_INSTANCE_OF_STATIC
 
-  - callee: BUILTIN_JSVALUE
+  - callee: BUILTIN_ESOBJECT
     method_name: toString
     params: []
     return_type: PRIMITIVE_STRING
-    ref: BUILTIN_JSVALUE_TO_STRING
+    ref: BUILTIN_ESOBJECT_TO_STRING
 
   - callee: BUILTIN_BOX
     method_name: $CTOR
@@ -1444,12 +1444,12 @@ signatures:
   - callee: BUILTIN_JSRUNTIME
     method_name: createObject
     params: []
-    return_type: BUILTIN_JSVALUE
+    return_type: BUILTIN_ESOBJECT
     ref: BUILTIN_JSRUNTIME_CREATE_OBJECT
 
 dynamiclangs:
   - name: js
-    dynamic_class: BUILTIN_JSVALUE
+    dynamic_class: BUILTIN_ESOBJECT
     call_class:
       name: JSCALL_CLASS
       init_builtin: BUILTIN_JSRUNTIME_INIT_DYNAMIC_CALL_CLASS
@@ -1461,25 +1461,25 @@ dynamiclangs:
     builtins:
       new:
         - type: boolean
-          builtin: BUILTIN_JSRUNTIME_NEW_JSVALUE_BOOLEAN
+          builtin: BUILTIN_JSRUNTIME_NEW_ESOBJECT_BOOLEAN
         - type: byte
-          builtin: BUILTIN_JSRUNTIME_NEW_JSVALUE_BYTE
+          builtin: BUILTIN_JSRUNTIME_NEW_ESOBJECT_BYTE
         - type: char
-          builtin: BUILTIN_JSRUNTIME_NEW_JSVALUE_CHAR
+          builtin: BUILTIN_JSRUNTIME_NEW_ESOBJECT_CHAR
         - type: short
-          builtin: BUILTIN_JSRUNTIME_NEW_JSVALUE_SHORT
+          builtin: BUILTIN_JSRUNTIME_NEW_ESOBJECT_SHORT
         - type: int
-          builtin: BUILTIN_JSRUNTIME_NEW_JSVALUE_INT
+          builtin: BUILTIN_JSRUNTIME_NEW_ESOBJECT_INT
         - type: long
-          builtin: BUILTIN_JSRUNTIME_NEW_JSVALUE_LONG
+          builtin: BUILTIN_JSRUNTIME_NEW_ESOBJECT_LONG
         - type: float
-          builtin: BUILTIN_JSRUNTIME_NEW_JSVALUE_FLOAT
+          builtin: BUILTIN_JSRUNTIME_NEW_ESOBJECT_FLOAT
         - type: double
-          builtin: BUILTIN_JSRUNTIME_NEW_JSVALUE_DOUBLE
+          builtin: BUILTIN_JSRUNTIME_NEW_ESOBJECT_DOUBLE
         - type: string
-          builtin: BUILTIN_JSRUNTIME_NEW_JSVALUE_STRING
+          builtin: BUILTIN_JSRUNTIME_NEW_ESOBJECT_STRING
         - type: object
-          builtin: BUILTIN_JSRUNTIME_NEW_JSVALUE_OBJECT
+          builtin: BUILTIN_JSRUNTIME_NEW_ESOBJECT_OBJECT
       get_value:
         - type: boolean
           builtin: BUILTIN_JSRUNTIME_GET_VALUE_BOOLEAN
@@ -1521,7 +1521,7 @@ dynamiclangs:
         - type: string
           builtin: BUILTIN_JSRUNTIME_GET_PROPERTY_STRING
         - type: dynamic
-          builtin: BUILTIN_JSRUNTIME_GET_PROPERTY_JSVALUE
+          builtin: BUILTIN_JSRUNTIME_GET_PROPERTY_ESOBJECT
       set_property:
         - type: boolean
           builtin: BUILTIN_JSRUNTIME_SET_PROPERTY_BOOLEAN
@@ -1542,7 +1542,7 @@ dynamiclangs:
         - type: string
           builtin: BUILTIN_JSRUNTIME_SET_PROPERTY_STRING
         - type: dynamic
-          builtin: BUILTIN_JSRUNTIME_SET_PROPERTY_JSVALUE
+          builtin: BUILTIN_JSRUNTIME_SET_PROPERTY_ESOBJECT
       get_element:
         - type: boolean
           builtin: BUILTIN_JSRUNTIME_GET_ELEMENT_BOOLEAN
@@ -1561,7 +1561,7 @@ dynamiclangs:
         - type: double
           builtin: BUILTIN_JSRUNTIME_GET_ELEMENT_DOUBLE
         - type: dynamic
-          builtin: BUILTIN_JSRUNTIME_GET_ELEMENT_JSVALUE
+          builtin: BUILTIN_JSRUNTIME_GET_ELEMENT_ESOBJECT
       set_element:
         - type: boolean
           builtin: BUILTIN_JSRUNTIME_SET_ELEMENT_BOOLEAN
@@ -1580,5 +1580,5 @@ dynamiclangs:
         - type: double
           builtin: BUILTIN_JSRUNTIME_SET_ELEMENT_DOUBLE
         - type: dynamic
-          builtin: BUILTIN_JSRUNTIME_SET_ELEMENT_JSVALUE
+          builtin: BUILTIN_JSRUNTIME_SET_ELEMENT_ESOBJECT
       get_undefined: BUILTIN_JSRUNTIME_GET_UNDEFINED

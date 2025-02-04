@@ -505,7 +505,7 @@ ir::MethodDefinition *ETSChecker::CreateLambdaObjectClassInvokeMethod(Signature 
             }
 
             // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-            auto *properyId = AllocNode<ir::Identifier>("jsvalue_lambda", Allocator());
+            auto *properyId = AllocNode<ir::Identifier>("esobject_lambda", Allocator());
             // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
             auto *callee = AllocNode<ir::MemberExpression>(thisParam->Clone(Allocator(), nullptr), properyId,
                                                            ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
@@ -615,19 +615,19 @@ ir::MethodDefinition *ETSChecker::CreateLambdaObjectClassInitializer(ETSObjectTy
             ir::ETSParameterExpression *thisParam = AddParam(varbinder::VarBinder::MANDATORY_PARAM_THIS, nullptr);
             params->push_back(thisParam);
 
-            util::UString jsvalueParamName(std::string("jsvalue_param"), Allocator());
-            ir::ETSParameterExpression *jsvalueParam = AddParam(
-                jsvalueParamName.View(), AllocNode<ir::OpaqueTypeNode>(GlobalBuiltinJSValueType(), Allocator()));
-            params->push_back(jsvalueParam);
+            util::UString esobjectParamName(std::string("esobject_param"), Allocator());
+            ir::ETSParameterExpression *esobjectParam = AddParam(
+                esobjectParamName.View(), AllocNode<ir::OpaqueTypeNode>(GlobalBuiltinESObjectType(), Allocator()));
+            params->push_back(esobjectParam);
             // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
             auto *moduleClassId = AllocNode<ir::Identifier>(varbinder::VarBinder::MANDATORY_PARAM_THIS, Allocator());
             // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-            auto *fieldId = AllocNode<ir::Identifier>("jsvalue_lambda", Allocator());
+            auto *fieldId = AllocNode<ir::Identifier>("esobject_lambda", Allocator());
             // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
             auto *property = AllocNode<ir::MemberExpression>(moduleClassId, fieldId,
                                                              ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
             // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-            auto *initializer = AllocNode<ir::AssignmentExpression>(property, jsvalueParam->Clone(Allocator(), nullptr),
+            auto *initializer = AllocNode<ir::AssignmentExpression>(property, esobjectParam->Clone(Allocator(), nullptr),
                                                                     lexer::TokenType::PUNCTUATOR_SUBSTITUTION);
             // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
             statements->push_back(AllocNode<ir::ExpressionStatement>(initializer));
@@ -652,12 +652,12 @@ void ETSChecker::BuildLambdaObjectClass(ETSObjectType *functionalInterface, ir::
 
     auto buildBody = [this, invokeSignature, retTypeAnnotation,
                       functionalInterface](ArenaVector<ir::AstNode *> *classBody) {
-        auto assemblyName = "jsvalue_lambda";
+        auto assemblyName = "esobject_lambda";
         // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         auto *fieldIdent = AllocNode<ir::Identifier>(assemblyName, Allocator());
         // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         auto *field = AllocNode<ir::ClassProperty>(
-            fieldIdent, nullptr, AllocNode<ir::OpaqueTypeNode>(GlobalBuiltinJSValueType(), Allocator()),
+            fieldIdent, nullptr, AllocNode<ir::OpaqueTypeNode>(GlobalBuiltinESObjectType(), Allocator()),
             ir::ModifierFlags::PRIVATE, Allocator(), false);
         classBody->push_back(field);
         // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)

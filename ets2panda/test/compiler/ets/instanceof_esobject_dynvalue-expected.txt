@@ -1,3 +1,4 @@
+TypeError: Right-hand side of instanceof expression must represent a type. [instanceof_esobject_dynvalue.sts:23:12]
 {
   "type": "Program",
   "statements": [
@@ -5,15 +6,15 @@
       "type": "ImportDeclaration",
       "source": {
         "type": "StringLiteral",
-        "value": "dynamic_import_tests/modules/instanceof",
+        "value": "dynamic_js_import_tests",
         "loc": {
           "start": {
             "line": 20,
-            "column": 27
+            "column": 19
           },
           "end": {
             "line": 20,
-            "column": 68
+            "column": 44
           }
         }
       },
@@ -22,7 +23,7 @@
           "type": "ImportSpecifier",
           "local": {
             "type": "Identifier",
-            "name": "ADeclared",
+            "name": "A",
             "decorators": [],
             "loc": {
               "start": {
@@ -31,13 +32,13 @@
               },
               "end": {
                 "line": 20,
-                "column": 19
+                "column": 11
               }
             }
           },
           "imported": {
             "type": "Identifier",
-            "name": "ADeclared",
+            "name": "A",
             "decorators": [],
             "loc": {
               "start": {
@@ -46,7 +47,7 @@
               },
               "end": {
                 "line": 20,
-                "column": 19
+                "column": 11
               }
             }
           },
@@ -57,7 +58,7 @@
             },
             "end": {
               "line": 20,
-              "column": 19
+              "column": 11
             }
           }
         }
@@ -69,7 +70,7 @@
         },
         "end": {
           "line": 20,
-          "column": 68
+          "column": 44
         }
       }
     },
@@ -286,7 +287,7 @@
             "type": "MethodDefinition",
             "key": {
               "type": "Identifier",
-              "name": "fn_dyn_decl",
+              "name": "fn",
               "decorators": [],
               "loc": {
                 "start": {
@@ -295,7 +296,7 @@
                 },
                 "end": {
                   "line": 22,
-                  "column": 21
+                  "column": 12
                 }
               }
             },
@@ -310,7 +311,7 @@
                 "type": "ScriptFunction",
                 "id": {
                   "type": "Identifier",
-                  "name": "fn_dyn_decl",
+                  "name": "fn",
                   "decorators": [],
                   "loc": {
                     "start": {
@@ -319,7 +320,7 @@
                     },
                     "end": {
                       "line": 22,
-                      "column": 21
+                      "column": 12
                     }
                   }
                 },
@@ -338,38 +339,38 @@
                           "type": "ETSTypeReferencePart",
                           "name": {
                             "type": "Identifier",
-                            "name": "ADeclared",
+                            "name": "ESObject",
                             "decorators": [],
                             "loc": {
                               "start": {
                                 "line": 22,
-                                "column": 25
+                                "column": 16
                               },
                               "end": {
                                 "line": 22,
-                                "column": 34
+                                "column": 23
                               }
                             }
                           },
                           "loc": {
                             "start": {
                               "line": 22,
-                              "column": 25
+                              "column": 16
                             },
                             "end": {
                               "line": 22,
-                              "column": 35
+                              "column": 24
                             }
                           }
                         },
                         "loc": {
                           "start": {
                             "line": 22,
-                            "column": 25
+                            "column": 16
                           },
                           "end": {
                             "line": 22,
-                            "column": 35
+                            "column": 24
                           }
                         }
                       },
@@ -377,22 +378,22 @@
                       "loc": {
                         "start": {
                           "line": 22,
-                          "column": 22
+                          "column": 13
                         },
                         "end": {
                           "line": 22,
-                          "column": 35
+                          "column": 24
                         }
                       }
                     },
                     "loc": {
                       "start": {
                         "line": 22,
-                        "column": 22
+                        "column": 13
                       },
                       "end": {
                         "line": 22,
-                        "column": 35
+                        "column": 24
                       }
                     }
                   }
@@ -402,11 +403,11 @@
                   "loc": {
                     "start": {
                       "line": 22,
-                      "column": 37
+                      "column": 26
                     },
                     "end": {
                       "line": 22,
-                      "column": 44
+                      "column": 33
                     }
                   }
                 },
@@ -439,7 +440,7 @@
                             "type": "ETSTypeReferencePart",
                             "name": {
                               "type": "Identifier",
-                              "name": "JSValue",
+                              "name": "A",
                               "decorators": [],
                               "loc": {
                                 "start": {
@@ -448,7 +449,7 @@
                                 },
                                 "end": {
                                   "line": 23,
-                                  "column": 32
+                                  "column": 26
                                 }
                               }
                             },
@@ -459,7 +460,7 @@
                               },
                               "end": {
                                 "line": 23,
-                                "column": 33
+                                "column": 27
                               }
                             }
                           },
@@ -470,7 +471,7 @@
                             },
                             "end": {
                               "line": 23,
-                              "column": 33
+                              "column": 27
                             }
                           }
                         },
@@ -481,7 +482,7 @@
                           },
                           "end": {
                             "line": 23,
-                            "column": 33
+                            "column": 27
                           }
                         }
                       },
@@ -492,7 +493,7 @@
                         },
                         "end": {
                           "line": 23,
-                          "column": 33
+                          "column": 27
                         }
                       }
                     }
@@ -500,7 +501,7 @@
                   "loc": {
                     "start": {
                       "line": 22,
-                      "column": 45
+                      "column": 34
                     },
                     "end": {
                       "line": 24,
@@ -565,6 +566,426 @@
           "column": 1
         }
       }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "$dynmodule",
+          "decorators": [],
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1
+            },
+            "end": {
+              "line": 1,
+              "column": 1
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "dynamic_js_import_tests0",
+              "decorators": [],
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": true,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "typeAnnotation": {
+              "type": "OpaqueType",
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1
+                }
+              }
+            },
+            "definite": false,
+            "decorators": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1
+              },
+              "end": {
+                "line": 1,
+                "column": 1
+              }
+            }
+          },
+          {
+            "type": "ClassStaticBlock",
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "<cctor>",
+                  "decorators": [],
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": true,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "AssignmentExpression",
+                        "operator": "=",
+                        "left": {
+                          "type": "MemberExpression",
+                          "object": {
+                            "type": "Identifier",
+                            "name": "$dynmodule",
+                            "decorators": [],
+                            "loc": {
+                              "start": {
+                                "line": 1,
+                                "column": 1
+                              },
+                              "end": {
+                                "line": 1,
+                                "column": 1
+                              }
+                            }
+                          },
+                          "property": {
+                            "type": "Identifier",
+                            "name": "dynamic_js_import_tests0",
+                            "decorators": [],
+                            "loc": {
+                              "start": {
+                                "line": 1,
+                                "column": 1
+                              },
+                              "end": {
+                                "line": 1,
+                                "column": 1
+                              }
+                            }
+                          },
+                          "computed": false,
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 1,
+                              "column": 1
+                            },
+                            "end": {
+                              "line": 1,
+                              "column": 1
+                            }
+                          }
+                        },
+                        "right": {
+                          "type": "CallExpression",
+                          "callee": {
+                            "type": "MemberExpression",
+                            "object": {
+                              "type": "Identifier",
+                              "name": "JSRuntime",
+                              "decorators": [],
+                              "loc": {
+                                "start": {
+                                  "line": 1,
+                                  "column": 1
+                                },
+                                "end": {
+                                  "line": 1,
+                                  "column": 1
+                                }
+                              }
+                            },
+                            "property": {
+                              "type": "Identifier",
+                              "name": "loadModule",
+                              "decorators": [],
+                              "loc": {
+                                "start": {
+                                  "line": 1,
+                                  "column": 1
+                                },
+                                "end": {
+                                  "line": 1,
+                                  "column": 1
+                                }
+                              }
+                            },
+                            "computed": false,
+                            "optional": false,
+                            "loc": {
+                              "start": {
+                                "line": 1,
+                                "column": 1
+                              },
+                              "end": {
+                                "line": 1,
+                                "column": 1
+                              }
+                            }
+                          },
+                          "arguments": [
+                            {
+                              "type": "StringLiteral",
+                              "value": "dynamic_js_import_tests",
+                              "loc": {
+                                "start": {
+                                  "line": 1,
+                                  "column": 1
+                                },
+                                "end": {
+                                  "line": 1,
+                                  "column": 1
+                                }
+                              }
+                            }
+                          ],
+                          "optional": false,
+                          "loc": {
+                            "start": {
+                              "line": 1,
+                              "column": 1
+                            },
+                            "end": {
+                              "line": 1,
+                              "column": 1
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 1,
+                            "column": 1
+                          },
+                          "end": {
+                            "line": 1,
+                            "column": 1
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 1,
+                          "column": 1
+                        },
+                        "end": {
+                          "line": 1,
+                          "column": 1
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 1,
+                    "column": 1
+                  },
+                  "end": {
+                    "line": 1,
+                    "column": 1
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1
+                }
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1
+              },
+              "end": {
+                "line": 1,
+                "column": 1
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "init",
+              "decorators": [],
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "init",
+                  "decorators": [],
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "OpaqueType",
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 1,
+                    "column": 1
+                  },
+                  "end": {
+                    "line": 1,
+                    "column": 1
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1
+                }
+              }
+            },
+            "overloads": [],
+            "decorators": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1
+              },
+              "end": {
+                "line": 1,
+                "column": 1
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1
+          },
+          "end": {
+            "line": 1,
+            "column": 1
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1
+        },
+        "end": {
+          "line": 1,
+          "column": 1
+        }
+      }
     }
   ],
   "loc": {
@@ -578,4 +999,3 @@
     }
   }
 }
-TypeError: Right-hand side of instanceof expression must represent a type. [instanceof_dyndecl_jsvalue.sts:23:12]

@@ -608,7 +608,7 @@ std::tuple<Type *, Type *> ETSChecker::CheckBinaryOperatorStrictEqual(ir::Expres
 
     tsType = GlobalETSBooleanType();
     if (rightType->IsETSDynamicType() && leftType->IsETSDynamicType()) {
-        return {tsType, GlobalBuiltinJSValueType()};
+        return {tsType, GlobalBuiltinESObjectType()};
     }
 
     return {tsType, GlobalETSObjectType()};
@@ -623,7 +623,7 @@ static Type *CheckOperatorEqualDynamic(ETSChecker *checker, BinaryArithmOperands
     auto *const otherExp = dynExp == left ? right : left;
 
     if (otherExp->TsType()->IsETSDynamicType()) {
-        return checker->GlobalBuiltinJSValueType();
+        return checker->GlobalBuiltinESObjectType();
     }
     if (dynExp->TsType()->AsETSDynamicType()->IsConvertible(otherExp->TsType())) {
         // NOTE: vpukhov. boxing flags are not set in dynamic values
@@ -770,7 +770,7 @@ std::tuple<Type *, Type *> ETSChecker::CheckBinaryOperatorInstanceOf(lexer::Sour
         return {GlobalETSBooleanType(), leftType};
     }
 
-    checker::Type *opType = rightType->IsETSDynamicType() ? GlobalBuiltinJSValueType() : GlobalETSObjectType();
+    checker::Type *opType = rightType->IsETSDynamicType() ? GlobalBuiltinESObjectType() : GlobalETSObjectType();
     ComputeApparentType(rightType);
     RemoveStatus(checker::CheckerStatus::IN_INSTANCEOF_CONTEXT);
 

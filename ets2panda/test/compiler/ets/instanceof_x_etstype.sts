@@ -31,7 +31,7 @@ function fn_ets_object(o: A): boolean {
     return o instanceof B;
 }
 
-function fn_jsvalue(o: JSValue): boolean {
+function fn_esobject(o: ESObject): boolean {
     return o instanceof B;
 }
 
