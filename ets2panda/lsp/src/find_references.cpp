@@ -1,41 +1,9 @@
 #include "find_references.h"
 #include "public/es2panda_lib.h"
 
+#include <algorithm>
+
 namespace ark::es2panda::lsp {
-
-    vector<SourceLocation> findFunctionReferencesFromNode(const SourceFile &srcFile, AstNode *token) {
-        (void)srcFile;
-        (void)token;
-
-        if(token->IsIdentifier()) {
-            printf("Token is an identifier\n");
-        }
-
-        Initializer &initializer = Initializer::GetInstance();
-        auto fp = std::string {srcFile.filePath};
-        auto context = initializer.CreateContext(fp.c_str(), ES2PANDA_STATE_CHECKED);
-        auto pctx = reinterpret_cast<Context*> (context);
-        auto ast = pctx->parserProgram->Ast();
-        (void) ast;
-        initializer.DestroyContext(context);
-
-        auto tokenName = token->AsIdentifier()->Name();
-        auto tokenType = token->Check(pctx->checker->AsETSChecker());
-
-        vector<AstNode*> res;
-        auto cb = [tokenName, tokenType, pctx, &res](AstNode *node) {
-            auto nodeType = node->Check(pctx->checker->AsETSChecker());
-            auto isRef = node->IsIdentifier() && node->AsIdentifier()->Name() == tokenName && nodeType == tokenType;
-            if(isRef) {
-                res.push_back(node->Clone(pctx->allocator, nullptr));
-            }
-            return false;
-        };
-
-        ast->FindChild(cb);
-
-        return {};
-    }
 
     static AstNode *getIdentifier(AstNode *node) {
         if(!node->IsIdentifier()) {
@@ -76,13 +44,17 @@ namespace ark::es2panda::lsp {
     static bool areNamesEqual(AstNode *node1, AstNode *node2) {
         auto id1 = getIdentifier(node1);
         auto id2 = getIdentifier(node2);
-        if(!id1 || !id2) {
+        if(id1 == nullptr || id2 == nullptr) {
             return false;
         }
-        auto name1 = node1->AsIdentifier()->Name();
-        auto name2 = node2->AsIdentifier()->Name();
+        auto name1 = id1->AsIdentifier()->Name();
+        auto name2 = id2->AsIdentifier()->Name();
         return name1 == name2;
     }
+
+    // static vector<SourceLocation> getReferencesWithinFile(const SourceFile &srcFile, AstNode *node) {
+    //     return {};
+    // }
 
     vector<vector<SourceLocation>> findFunctionReferences(const vector<SourceFile> &srcFiles, const SourceFile &srcFile, size_t position) {
         (void)srcFiles;
@@ -126,7 +98,6 @@ namespace ark::es2panda::lsp {
             token = getFunctionDeclaration(token);
             signature = token->AsFunctionDeclaration()->Function()->Signature();
         }
-        auto tokenType = token->Check(contextPublic->checker->AsETSChecker());
         printf("Token Name: %s\n", tokenName.c_str());
 
         // Callback for valid references, will traverse sources looking for references using this
@@ -142,26 +113,41 @@ namespace ark::es2panda::lsp {
             } else if(node->IsFunctionDeclaration()) {
                 nodeSignature = node->AsFunctionDeclaration()->Function()->Signature();
             }
-            TypeRelation typeRelation(contextPublic->checker);
-            signature->Compatible(&typeRelation, nodeSignature);
-            auto sameSignature = typeRelation.Result();
-            return false;
+            auto sameSignature = contextPublic->checker->Relation()->IsCompatibleTo(signature, nodeSignature);
+            // auto relation = new TypeRelation(contextPublic->checker);
+            // signature->Compatible(relation, nodeSignature);
+            auto isValidReference = sameSignature && nameEqual && isFunction;
+            if(isValidReference) {
+                printf("Found reference: %s\n", node->DumpJSON().c_str());
+            }
+            return isValidReference;
         };
 
-        vector<vector<AstNode*>> result;
-        for(auto fl: srcFiles) {
-            printf("File path in loop %s\n", std::string{fl.filePath}.c_str());
-
-            vector<AstNode*> nodeList;
-            Initializer &innerInitializer = Initializer::GetInstance();
-            auto fpInner = std::string {fl.filePath};
-            auto innerCtx = innerInitializer.CreateContext(fpInner.c_str(), ES2PANDA_STATE_CHECKED);
-            auto innerCtxPublic = reinterpret_cast<Context*> (innerCtx);
-
-            result.push_back(nodeList);
-            auto ast = innerCtxPublic->parserProgram->Ast();
-            ast->FindChild(cb);
-            innerInitializer.DestroyContext(innerCtx);
+        // Iterate over the sources and find the references
+        vector<vector<SourceLocation>> result;
+        {
+            auto directSources = contextPublic->parserProgram->DirectExternalSources();
+            if(directSources.empty()) {
+                printf("No direct sources\n");
+                return {};
+            }
+            for(auto entry: directSources) {
+                auto programList = entry.second;
+                for(auto program: programList) {
+                    // Skip files that arent within the sources list
+                    {
+                        auto filePath = program->SourceFile().GetPath();
+                        auto it = std::find_if(srcFiles.begin(), srcFiles.end(), [filePath](const SourceFile &srcFile) {
+                            return filePath == srcFile.filePath;
+                        });
+                        if(it == srcFiles.end()) {
+                            printf("Skipping file: %s because it's not %s\n", std::string{filePath}.c_str(), std::string{srcFile.filePath}.c_str());
+                            continue;
+                        }
+                    }
+                    program->Ast()->FindChild(cb);
+                }
+            }
         }
 
         initializer.DestroyContext(context);

@@ -74,7 +74,7 @@ TEST_F(FindReferencesTest, test1)
     auto srcFile0 = SourceFile{filePaths[0], fileContents[0]};
     auto srcFile1 = SourceFile{filePaths[1], fileContents[1]};
 
-    auto res = findFunctionReferences({srcFile1}, srcFile0, tokenOffset);
+    auto res = findFunctionReferences({srcFile0}, srcFile1, referenceOffset);
 }
 
 TEST_F(FindReferencesTest, spike)
