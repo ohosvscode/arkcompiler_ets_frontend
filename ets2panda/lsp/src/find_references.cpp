@@ -87,24 +87,15 @@ namespace ark::es2panda::lsp {
         printf("Touching token is\n%s\n", touchingToken->DumpJSON().c_str());
 
         // Get the identifier name
-        string tokenName;
-        {
-            auto id = getIdentifier(touchingToken);
-            if(id) {
-                tokenName = string{id->AsIdentifier()->Name()};
-            }
-            if(tokenName.empty()) {
-                printf("Token name is empty\n");
-                return {};
-            }
+        string tokenName = getIdentifierName(touchingToken);
+        if(tokenName.empty()) {
+            printf("Token name is empty\n");
+            return {};
         }
 
         // Figure out the type of the token is it a CallExpression a MethodDefinition or a FunctionDeclaration
         // then get the signature
         checker::Signature *tokenSignature = getSignature(touchingToken);
-        if(tokenSignature)
-            printf("Signature: %s\n", tokenSignature->ToString().c_str());
-        printf("Token Name: %s\n", tokenName.c_str());
 
         // Callback for valid references, will traverse sources looking for references using this
         using ark::es2panda::checker::TypeRelation;
