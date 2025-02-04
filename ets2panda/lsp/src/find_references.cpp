@@ -10,7 +10,7 @@ namespace ark::es2panda::lsp {
 
     static AstNode *getIdentifier(AstNode *node) {
         if(!node->IsIdentifier()) {
-            node = node->FindChild([](AstNode *node) {
+            return node->FindChild([](AstNode *node) {
                 return node->IsIdentifier();
             });
         }
@@ -19,7 +19,7 @@ namespace ark::es2panda::lsp {
 
     static AstNode *getCallExpression(AstNode *node) {
         if(!node->IsCallExpression()) {
-            node = node->FindChild([](AstNode *node) {
+            return node->FindChild([](AstNode *node) {
                 return node->IsCallExpression();
             });
         }
@@ -28,7 +28,7 @@ namespace ark::es2panda::lsp {
 
     static AstNode *getMethodDefinition(AstNode *node) {
         if(!node->IsMethodDefinition()) {
-            node = node->FindChild([](AstNode *node) {
+            return node->FindChild([](AstNode *node) {
                 return node->IsMethodDefinition();
             });
         }
@@ -37,7 +37,7 @@ namespace ark::es2panda::lsp {
 
     static AstNode *getFunctionDeclaration(AstNode *node) {
         if(!node->IsFunctionDeclaration()) {
-            node = node->FindChild([](AstNode *node) {
+            return node->FindChild([](AstNode *node) {
                 return node->IsFunctionDeclaration();
             });
         }
