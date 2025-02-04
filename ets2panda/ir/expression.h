@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -16,7 +16,6 @@
 #ifndef ES2PANDA_IR_EXPRESSION_H
 #define ES2PANDA_IR_EXPRESSION_H
 
-#include "ir/astNode.h"
 #include "ir/typed.h"
 
 namespace ark::es2panda::ir {
@@ -97,6 +96,10 @@ public:
         ASSERT(IsAnnotatedExpression());
         return reinterpret_cast<const AnnotatedExpression *>(this);
     }
+
+    bool IsBrokenExpression() const noexcept;
+
+    [[nodiscard]] virtual std::string ToString() const;
 
 protected:
     explicit Expression(AstNodeType const type) : TypedAstNode(type) {}

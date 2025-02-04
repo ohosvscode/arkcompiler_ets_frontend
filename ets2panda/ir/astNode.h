@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -31,6 +31,7 @@ namespace ark::es2panda::checker {
 class TSChecker;
 class ETSChecker;
 class Type;
+class VerifiedType;
 }  // namespace ark::es2panda::checker
 
 namespace ark::es2panda::varbinder {
@@ -62,6 +63,36 @@ enum class AstNodeType {
         AST_NODE_REINTERPRET_MAPPING(DECLARE_NODE_TYPES)
 #undef DECLARE_NODE_TYPES
 };
+
+// CC-OFFNXT(G.PRE.02) code generation
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
+#define STRING_FROM_NODE_TYPE(nodeType, className)                          \
+    case AstNodeType::nodeType: { /* CC-OFF(G.PRE.02) qualified name part*/ \
+        return #nodeType;         /* CC-OFF(G.PRE.05) function gen */       \
+    }
+// CC-OFFNXT(G.PRE.02) code generation
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
+#define STRING_FROM_NODE_TYPE_REINTERPRET(nodeType1, nodeType2, baseClass, reinterpretClass) \
+    case AstNodeType::nodeType1: { /* CC-OFF(G.PRE.02) qualified name part*/                 \
+        return #nodeType1;         /* CC-OFF(G.PRE.05) function gen */                       \
+    }                                                                                        \
+    case AstNodeType::nodeType2: { /* CC-OFF(G.PRE.02) qualified name part*/                 \
+        return #nodeType2;         /* CC-OFF(G.PRE.05) function gen */                       \
+    }
+
+inline std::string_view ToString(AstNodeType nodeType)
+{
+    switch (nodeType) {
+        AST_NODE_MAPPING(STRING_FROM_NODE_TYPE)
+        AST_NODE_REINTERPRET_MAPPING(STRING_FROM_NODE_TYPE_REINTERPRET)
+        default:
+            LOG(FATAL, ES2PANDA) << "Invalid 'AstNodeType'";
+            UNREACHABLE();
+    }
+}
+
+#undef STRING_FROM_NODE_TYPE
+#undef STRING_FROM_NODE_TYPE
 
 // Forward declarations
 class AstDumper;
@@ -149,6 +180,11 @@ public:
     {
         ASSERT(IsTyped());
         return reinterpret_cast<Typed<AstNode> const *>(this);
+    }
+
+    bool IsBrokenStatement() const
+    {
+        return IsEmptyStatement();
     }
 
 /* CC-OFFNXT(G.PRE.06) solid logic */
@@ -510,7 +546,7 @@ public:
     virtual void Compile([[maybe_unused]] compiler::PandaGen *pg) const = 0;
     virtual void Compile([[maybe_unused]] compiler::ETSGen *etsg) const {};
     virtual checker::Type *Check([[maybe_unused]] checker::TSChecker *checker) = 0;
-    virtual checker::Type *Check([[maybe_unused]] checker::ETSChecker *checker) = 0;
+    virtual checker::VerifiedType Check([[maybe_unused]] checker::ETSChecker *checker) = 0;
 
     void SetTransformedNode(std::string_view transformationName, AstNode *transformedNode);
 
@@ -584,6 +620,42 @@ protected:
 
 private:
     TypeNode *typeAnnotation_ {};
+};
+
+/**
+ * This class is a wrapper for vector and ensures that vector does not invalidate iterators during iteration.
+ */
+template <typename T>
+class VectorIterationGuard {
+public:
+    using ValueType = typename T::value_type;
+    static_assert(std::is_same_v<std::remove_const_t<T>, ArenaVector<ValueType>>);
+
+    explicit VectorIterationGuard(T &vector) : vector_(vector), data_(vector_.data(), vector_.size()) {}
+    NO_COPY_SEMANTIC(VectorIterationGuard);
+    NO_MOVE_SEMANTIC(VectorIterationGuard);
+
+    ~VectorIterationGuard()
+    {
+        // check that `begin` iterator remained valid
+        ASSERT(data_.begin() == vector_.data());
+        // check that there were no `push_back`s or other expansions which potentially cause reallocation
+        ASSERT(data_.size() == vector_.size());
+    }
+
+    auto begin()  // NOLINT(readability-identifier-naming)
+    {
+        return vector_.begin();
+    }
+
+    auto end()  // NOLINT(readability-identifier-naming)
+    {
+        return vector_.end();
+    }
+
+private:
+    T &vector_;
+    Span<const ValueType> data_;
 };
 
 }  // namespace ark::es2panda::ir

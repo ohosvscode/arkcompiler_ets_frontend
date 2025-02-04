@@ -14,7 +14,7 @@
  */
 
 function foo(): int {
-    let f: JSValue = (x: int): int => { return x * x; }
+    let f: ESObject = (x: int): int => { return x * x; }
     let f1: (x: int) => int = f as (x: int) => int;
     let res = f1(5) as int
     return res;

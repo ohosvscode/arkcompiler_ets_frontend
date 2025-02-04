@@ -23,17 +23,10 @@ GenericsTest.sts
 objectEquality.sts
 
 # FailKind.ES2PANDA_FAIL # panda#12518
-CastReference3.sts
 conditionalExpressionGenericLUB.sts
 
 # Failed due to lambda captures
 trailing-lambda-with-capture.sts
-
-# ignored until union types are properly implemented and non nullish base type of array types can be properly handled
-notNullMultidimensionalArray.sts
-
-# ignored until verifier can't handle if a field name can be static and non-static at the same time
-class-fields-same-name.sts
 
 # Disabled temporarily #I8EM2T implementation struct directly expanded to class
 struct-identifier.sts
@@ -49,13 +42,6 @@ funcRefWithRestArguments.sts
 # Wrong type inferred for lambda
 type_param_in_union.sts
 
-# verifier false positive for 64 bit instructions on union types.
-# Issue: #16216
-union_wide_property_access.sts
-
-# Issue: #16049
-increment-on-nullish-type.sts
-
 # 15276
 n_overrideWithNullable.sts
 nullableType.sts
@@ -63,3 +49,14 @@ nullableType.sts
 #Issue 17949
 #SyntaxError: Cannot find type 'C'.
 lambdaWithLocalClassAccess.sts
+
+#Issue 21065
+implementsClassPropertyUnionType1.sts
+implementsClassPropertyUnionType2.sts
+
+#Issue 21834
+override_for_partial_02.sts
+optional_field.sts
+
+#Issue 21188
+namespace_tests/nested_namespace_plus_equal.sts

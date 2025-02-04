@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -28,6 +28,7 @@ class ETSNolintParser;
 
 namespace ark::es2panda::lexer {
 class Keywords;
+class KeywordsUtil;
 
 using ENUMBITOPS_OPERATORS;
 
@@ -176,6 +177,7 @@ public:
     std::tuple<bool, bool, LexerTemplateString> ScanTemplateStringCpHelper(char32_t cp,
                                                                            LexerTemplateString templateStr);
     LexerTemplateString ScanTemplateString();
+    util::StringView ScanMultilineString();
     void ScanTemplateStringEnd();
     void PushTemplateContext(TemplateLiteralParserContext *ctx);
     void LogUnexpectedStrictModeReservedKeyword() const
@@ -279,7 +281,7 @@ protected:
     void ScanMinusPunctuator();
     void ScanSlashPunctuator();
     void ScanPercentPunctuator();
-    void ScanDotPunctuator();
+    void ScanDotPunctuator(KeywordsUtil &kwu);
     void ScanColonPunctuator();
     virtual bool ScanDollarPunctuator();
     void ScanAtPunctuator();

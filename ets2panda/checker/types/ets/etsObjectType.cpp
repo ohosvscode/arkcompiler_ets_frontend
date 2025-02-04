@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -23,6 +23,7 @@
 #include "checker/types/globalTypesHolder.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/expressions/identifier.h"
+#include "macros.h"
 
 namespace ark::es2panda::checker {
 
@@ -328,20 +329,14 @@ void ETSObjectType::ToString(std::stringstream &ss, bool precise) const
         return;
     }
 
-    const bool isReadonlyType = HasTypeFlag(TypeFlag::READONLY);
-    if (isReadonlyType) {
+    if (HasTypeFlag(TypeFlag::READONLY)) {
         ss << "Readonly" << compiler::Signatures::GENERIC_BEGIN;
     }
-    const bool isRequiredType = HasObjectFlag(ETSObjectFlags::REQUIRED);
-    if (isRequiredType) {
+    if (HasObjectFlag(ETSObjectFlags::REQUIRED)) {
         ss << "Required" << compiler::Signatures::GENERIC_BEGIN;
     }
 
-    if (precise) {
-        ss << assemblerName_;  // NOTE(gogabr): need full qualified name
-    } else {
-        ss << name_;
-    }
+    ss << (precise ? internalName_ : name_);
 
     if (!typeArguments_.empty()) {
         ss << compiler::Signatures::GENERIC_BEGIN;
@@ -355,10 +350,10 @@ void ETSObjectType::ToString(std::stringstream &ss, bool precise) const
         ss << compiler::Signatures::GENERIC_END;
     }
 
-    if (isRequiredType) {
+    if (HasObjectFlag(ETSObjectFlags::REQUIRED)) {
         ss << compiler::Signatures::GENERIC_END;
     }
-    if (isReadonlyType) {
+    if (HasTypeFlag(TypeFlag::READONLY)) {
         ss << compiler::Signatures::GENERIC_END;
     }
 }
@@ -455,7 +450,7 @@ bool ETSObjectType::CheckIdenticalFlags(ETSObjectType *other) const
 {
     constexpr auto FLAGS_TO_REMOVE = ETSObjectFlags::INCOMPLETE_INSTANTIATION |
                                      ETSObjectFlags::CHECKED_COMPATIBLE_ABSTRACTS |
-                                     ETSObjectFlags::CHECKED_INVOKE_LEGITIMACY;
+                                     ETSObjectFlags::CHECKED_INVOKE_LEGITIMACY | ETSObjectFlags::EXTENSION_FUNCTION;
 
     auto cleanedTargetFlags = other->ObjectFlags();
     cleanedTargetFlags &= ~FLAGS_TO_REMOVE;
@@ -469,6 +464,15 @@ bool ETSObjectType::CheckIdenticalFlags(ETSObjectType *other) const
 bool ETSObjectType::AssignmentSource(TypeRelation *const relation, [[maybe_unused]] Type *const target)
 {
     return relation->Result(false);
+}
+
+bool ETSObjectType::IsBoxedPrimitive() const
+{
+    if (this->IsETSDynamicType()) {
+        return false;
+    }
+
+    return this->IsETSUnboxableObject();
 }
 
 void ETSObjectType::AssignmentTarget(TypeRelation *const relation, Type *source)
@@ -862,11 +866,12 @@ Type *ETSObjectType::Instantiate(ArenaAllocator *const allocator, TypeRelation *
     }
     relation->IncreaseTypeRecursionCount(base);
 
-    auto *const copiedType = checker->CreateNewETSObjectType(name_, declNode_, flags_);
+    auto *const copiedType = checker->CreateETSObjectType(declNode_, flags_);
+    ASSERT(copiedType->internalName_ == internalName_);
+    ASSERT(copiedType->name_ == name_);
     copiedType->typeFlags_ = typeFlags_;
     copiedType->RemoveObjectFlag(ETSObjectFlags::CHECKED_COMPATIBLE_ABSTRACTS |
                                  ETSObjectFlags::INCOMPLETE_INSTANTIATION | ETSObjectFlags::CHECKED_INVOKE_LEGITIMACY);
-    copiedType->SetAssemblerName(assemblerName_);
     copiedType->SetVariable(variable_);
     copiedType->SetSuperType(superType_);
 
@@ -907,7 +912,11 @@ static varbinder::LocalVariable *CopyPropertyWithTypeArguments(varbinder::LocalV
     auto *const varType = ETSChecker::IsVariableGetterSetter(prop) ? prop->TsType() : checker->GetTypeOfVariable(prop);
     auto *const copiedPropType = SubstituteVariableType(relation, substitution, varType);
     auto *const copiedProp = prop->Copy(checker->Allocator(), prop->Declaration());
-    copiedPropType->SetVariable(copiedProp);
+    // NOTE: some situation copiedPropType we get here are types cached in Checker,
+    // uncontrolled SetVariable will pollute the cache.
+    if (copiedPropType->Variable() == prop || copiedPropType->Variable() == nullptr) {
+        copiedPropType->SetVariable(copiedProp);
+    }
     copiedProp->SetTsType(copiedPropType);
     return copiedProp;
 }
@@ -949,8 +958,7 @@ static Substitution *ComputeEffectiveSubstitution(TypeRelation *const relation,
     auto *effectiveSubstitution = checker->NewSubstitution();
 
     for (size_t ix = 0; ix < baseTypeParams.size(); ix++) {
-        ETSChecker::EmplaceSubstituted(effectiveSubstitution, baseTypeParams[ix]->AsETSTypeParameter(),
-                                       newTypeArgs[ix]);
+        checker->EmplaceSubstituted(effectiveSubstitution, baseTypeParams[ix]->AsETSTypeParameter(), newTypeArgs[ix]);
     }
 
     return effectiveSubstitution;
@@ -970,12 +978,40 @@ void ETSObjectType::SetCopiedTypeProperties(TypeRelation *const relation, ETSObj
 
     copiedType->SetTypeArguments(std::move(newTypeArgs));
     copiedType->relation_ = relation;
+
+    if (HasObjectFlag(ETSObjectFlags::FUNCTIONAL) && IsPropertiesInstantiated()) {
+        auto thisFunctionType =
+            GetOwnProperty<checker::PropertyType::INSTANCE_METHOD>(FUNCTIONAL_INTERFACE_INVOKE_METHOD_NAME)->TsType();
+        if (thisFunctionType == nullptr || !thisFunctionType->IsETSFunctionType()) {
+            return;
+        }
+        auto copyFunctionType =
+            copiedType->GetOwnProperty<checker::PropertyType::INSTANCE_METHOD>(FUNCTIONAL_INTERFACE_INVOKE_METHOD_NAME)
+                ->TsType();
+        if (copyFunctionType == nullptr || !copyFunctionType->IsETSFunctionType()) {
+            return;
+        }
+        auto const &thisSignatures = thisFunctionType->AsETSFunctionType()->CallSignatures();
+        auto const &copySignatures = copyFunctionType->AsETSFunctionType()->CallSignatures();
+        auto const numberSignatures = std::min(thisSignatures.size(), copySignatures.size());
+        for (std::size_t i = 0U; i < numberSignatures; ++i) {
+            copySignatures[i]->MinArgCount(thisSignatures[i]->MinArgCount());
+            for (std::size_t j = thisSignatures[i]->MinArgCount(); j < thisSignatures[i]->Function()->Params().size();
+                 ++j) {
+                copySignatures[i]->Function()->Params()[j]->AsETSParameterExpression()->SetInitializer(
+                    thisSignatures[i]->Function()->Params()[j]->AsETSParameterExpression()->Initializer());
+            }
+            if (thisSignatures[i]->HasSignatureFlag(SignatureFlags::EXTENSION_FUNCTION_RETURN_THIS)) {
+                copySignatures[i]->AddSignatureFlag(SignatureFlags::EXTENSION_FUNCTION_RETURN_THIS);
+            }
+        }
+    }
 }
 
 void ETSObjectType::UpdateTypeProperty(checker::ETSChecker *checker, varbinder::LocalVariable *const prop,
                                        PropertyType fieldType, PropertyProcesser const &func)
 {
-    auto *const propType = prop->Declaration()->Node()->Check(checker);
+    auto const propType = prop->Declaration()->Node()->Check(checker);
 
     auto *const propCopy = func(prop, propType);
     if (fieldType == PropertyType::INSTANCE_FIELD) {
@@ -1005,7 +1041,8 @@ void ETSObjectType::UpdateTypeProperties(checker::ETSChecker *checker, PropertyP
     }
 }
 
-ETSObjectType *ETSObjectType::Substitute(TypeRelation *relation, const Substitution *substitution, bool cache)
+ETSObjectType *ETSObjectType::Substitute(TypeRelation *relation, const Substitution *substitution, bool cache,
+                                         bool isExtensionFunctionType)
 {
     if (substitution == nullptr || substitution->empty()) {
         return this;
@@ -1023,7 +1060,7 @@ ETSObjectType *ETSObjectType::Substitute(TypeRelation *relation, const Substitut
         return this;
     }
 
-    const util::StringView hash = checker->GetHashFromSubstitution(substitution);
+    const util::StringView hash = checker->GetHashFromSubstitution(substitution, isExtensionFunctionType);
     if (cache) {
         if (auto *inst = GetInstantiatedType(hash); inst != nullptr) {
             return inst;
@@ -1035,8 +1072,11 @@ ETSObjectType *ETSObjectType::Substitute(TypeRelation *relation, const Substitut
     }
     relation->IncreaseTypeRecursionCount(base);
 
-    auto *const copiedType = checker->CreateNewETSObjectType(name_, declNode_, flags_);
+    auto *const copiedType = checker->CreateETSObjectType(declNode_, flags_);
     SetCopiedTypeProperties(relation, copiedType, std::move(newTypeArgs), base);
+    if (isExtensionFunctionType) {
+        copiedType->AddObjectFlag(checker::ETSObjectFlags::EXTENSION_FUNCTION);
+    }
 
     if (cache) {
         GetInstantiationMap().try_emplace(hash, copiedType);
@@ -1134,14 +1174,14 @@ void ETSObjectType::InstantiateProperties() const
     }
 }
 
-void ETSObjectType::DebugInfoTypeFromName(std::stringstream &ss, util::StringView asmName)
+std::string ETSObjectType::NameToDescriptor(util::StringView name)
 {
-    ss << compiler::Signatures::CLASS_REF_BEGIN;
-    auto copied = asmName.Mutf8();
-    std::replace(copied.begin(), copied.end(), *compiler::Signatures::METHOD_SEPARATOR.begin(),
+    auto desc = std::string(compiler::Signatures::CLASS_REF_BEGIN)
+                    .append(name.Utf8())
+                    .append(std::string(compiler::Signatures::MANGLE_SEPARATOR));
+    std::replace(desc.begin(), desc.end(), *compiler::Signatures::METHOD_SEPARATOR.begin(),
                  *compiler::Signatures::NAMESPACE_SEPARATOR.begin());
-    ss << copied;
-    ss << compiler::Signatures::MANGLE_SEPARATOR;
+    return desc;
 }
 
 std::uint32_t ETSObjectType::GetPrecedence(checker::ETSChecker *checker, ETSObjectType const *type) noexcept
@@ -1215,18 +1255,18 @@ const ArenaVector<ETSObjectType *> &ETSObjectType::ReExports() const
 
 void ETSObjectType::ToAssemblerType([[maybe_unused]] std::stringstream &ss) const
 {
-    ss << assemblerName_;
+    ss << internalName_;
 }
 
 void ETSObjectType::ToDebugInfoType(std::stringstream &ss) const
 {
-    DebugInfoTypeFromName(ss, assemblerName_);
+    ss << NameToDescriptor(internalName_);
 }
 
 void ETSObjectType::ToDebugInfoSignatureType(std::stringstream &ss) const
 {
     ss << compiler::Signatures::GENERIC_BEGIN;
-    ss << assemblerName_;
+    ss << internalName_;
     ss << compiler::Signatures::GENERIC_END;
 }
 
@@ -1243,6 +1283,12 @@ ir::TSTypeParameterDeclaration *ETSObjectType::GetTypeParams() const
 
     ASSERT(declNode_->IsTSInterfaceDeclaration() && declNode_->AsTSInterfaceDeclaration()->TypeParams());
     return declNode_->AsTSInterfaceDeclaration()->TypeParams();
+}
+
+bool ETSObjectType::IsSameBasedGeneric(TypeRelation *relation, Type const *other) const
+{
+    const_cast<ETSObjectType *>(this)->IdenticalUptoTypeArguments(relation, const_cast<Type *>(other));
+    return relation->IsTrue();
 }
 
 }  // namespace ark::es2panda::checker

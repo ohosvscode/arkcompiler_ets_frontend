@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -20,17 +20,16 @@
 #include "util/arktsconfig.h"
 #include "util/plugin.h"
 #include "util/ustring.h"
-
-#include <string>
-#include <functional>
-#include <memory>
-#include <unordered_set>
+#include "generated/options.h"
 
 namespace ark::pandasm {
 struct Program;
 }  // namespace ark::pandasm
 
 namespace ark::es2panda {
+using ETSWarnings = util::gen::ets_warnings::Enum;
+using EvalMode = util::gen::eval_mode::Enum;
+using ScriptExtension = util::gen::extension::Enum;
 
 constexpr std::string_view ES2PANDA_VERSION = "0.1";
 namespace util {
@@ -48,13 +47,9 @@ namespace varbinder {
 class VarBinder;
 }  // namespace varbinder
 
-enum class ScriptExtension {
-    JS,
-    TS,
-    AS,
-    ETS,
-    INVALID,
-};
+namespace diagnostic {
+class Diagnostic;
+}  // namespace diagnostic
 
 enum class CompilationMode {
     GEN_STD_LIB,
@@ -71,7 +66,7 @@ inline Language ToLanguage(ScriptExtension ext)
             return Language(Language::Id::TS);
         case ScriptExtension::AS:
             return Language(Language::Id::AS);
-        case ScriptExtension::ETS:
+        case ScriptExtension::STS:
             return Language(Language::Id::ETS);
         default:
             UNREACHABLE();
@@ -93,70 +88,6 @@ struct SourceFile {
     // NOLINTEND(misc-non-private-member-variables-in-classes)
 };
 
-enum ETSWarnings {
-    NONE,
-    IMPLICIT_BOXING_UNBOXING,
-    PROHIBIT_TOP_LEVEL_STATEMENTS,
-    BOOST_EQUALITY_STATEMENT,
-    REMOVE_LAMBDA,
-    SUGGEST_FINAL,
-    REMOVE_ASYNC_FUNCTIONS,
-};
-
-struct CompilerOptions {
-    // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
-    bool isDebug {};
-    bool isEtsModule {};
-    bool isEval {};
-    bool isDirectEval {};
-    bool isFunctionEval {};
-    bool dumpAst {};
-    bool opDumpAstOnlySilent {};
-    bool dumpCheckedAst {};
-    bool dumpAsm {};
-    bool dumpDebugInfo {};
-    bool parseOnly {};
-    bool verifierAllChecks {};
-    bool verifierFullProgram {};
-    bool debuggerEvalMode {};
-    uint64_t debuggerEvalLine {};
-    std::string debuggerEvalSource {};
-    std::string stdLib {};
-    std::vector<std::string> plugins {};
-    std::vector<std::string> debuggerEvalPandaFiles {};
-    std::unordered_set<std::string> skipPhases {};
-    std::unordered_set<std::string> verifierWarnings {};
-    std::unordered_set<std::string> verifierErrors {};
-    std::unordered_set<std::string> dumpBeforePhases {};
-    std::unordered_set<std::string> dumpEtsSrcBeforePhases {};
-    std::string exitBeforePhase {};
-    std::unordered_set<std::string> dumpAfterPhases {};
-    std::unordered_set<std::string> dumpEtsSrcAfterPhases {};
-    std::string exitAfterPhase {};
-    std::shared_ptr<ArkTsConfig> arktsConfig {};
-    CompilationMode compilationMode {};
-    // NOLINTEND(misc-non-private-member-variables-in-classes)
-
-    // ETS Warning Groups
-    bool etsEnableAll {};          // Enable all ETS-warnings for System ArkTS
-    bool etsSubsetWarnings {};     // Enable only ETS-warnings that keep you in subset
-    bool etsNonsubsetWarnings {};  // Enable only ETS-warnings that do not keep you in subset
-    bool etsHasWarnings = false;
-
-    // Subset ETS-Warnings
-    bool etsProhibitTopLevelStatements {};
-    bool etsBoostEqualityStatement {};
-    bool etsRemoveLambda {};
-    bool etsImplicitBoxingUnboxing {};
-
-    // Non-subset ETS-Warnings
-    bool etsSuggestFinal {};
-    bool etsRemoveAsync {};
-
-    bool etsWerror {};  // Treat all enabled ETS-warnings as errors
-    std::vector<ETSWarnings> etsWarningCollection = {};
-};
-
 enum class ErrorType {
     INVALID,
     GENERIC,
@@ -164,6 +95,12 @@ enum class ErrorType {
     TYPE,
     ETS_WARNING,
 };
+
+// NOLINTBEGIN(modernize-avoid-c-arrays)
+inline static constexpr char const ERROR_LITERAL[] = "*ERROR_LITERAL*";
+inline static constexpr char const ERROR_TYPE[] = "*ERROR_TYPE*";
+inline static constexpr char const INVALID_EXPRESSION[] = "...";
+// NOLINTEND(modernize-avoid-c-arrays)
 
 class Error : public std::exception {
 public:
@@ -176,18 +113,24 @@ public:
         : type_(type), file_(file), message_(message), line_(line), col_(column)
     {
     }
+    explicit Error(std::string_view file, const diagnostic::Diagnostic *diagnostic,
+                   std::vector<std::string> diagnosticParams, size_t line, size_t column) noexcept
+        : file_(file),
+          line_(line),
+          col_(column),
+          diagnosticKind_(diagnostic),
+          diagnosticParams_(std::move(diagnosticParams))
+    {
+    }
     ~Error() override = default;
     DEFAULT_COPY_SEMANTIC(Error);
     DEFAULT_MOVE_SEMANTIC(Error);
 
-    ErrorType Type() const noexcept
-    {
-        return type_;
-    }
+    ErrorType Type() const noexcept;
 
     const char *TypeString() const noexcept
     {
-        switch (type_) {
+        switch (Type()) {
             case ErrorType::SYNTAX:
                 return "SyntaxError";
             case ErrorType::TYPE:
@@ -211,10 +154,7 @@ public:
         return errorCode_;
     }
 
-    const std::string &Message() const noexcept
-    {
-        return message_;
-    }
+    std::string Message() const;
 
     const std::string &File() const noexcept
     {
@@ -234,10 +174,12 @@ public:
 private:
     ErrorType type_ {ErrorType::INVALID};
     std::string file_;
-    std::string message_;
+    std::string message_ {};
     size_t line_ {};
     size_t col_ {};
     int errorCode_ {1};
+    const diagnostic::Diagnostic *diagnosticKind_ {nullptr};
+    std::vector<std::string> diagnosticParams_ {};
 };
 
 class Compiler {

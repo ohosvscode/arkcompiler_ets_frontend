@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -179,20 +179,21 @@ Scope::VariableMap::size_type Scope::EraseBinding(const util::StringView &name)
 ConstScopeFindResult Scope::FindInGlobal(const util::StringView &name, const ResolveBindingOptions options) const
 {
     const auto *scopeIter = this;
-    const auto *scopeParent = this->Parent();
-    // One scope below true global is ETSGLOBAL
-    while (scopeParent != nullptr && !scopeParent->IsGlobalScope()) {
-        scopeIter = scopeParent;
-        scopeParent = scopeIter->Parent();
+    Variable *resolved = nullptr;
+    while (scopeIter != nullptr && !scopeIter->IsGlobalScope()) {
+        bool isModule = scopeIter->Node() != nullptr && scopeIter->Node()->IsClassDefinition() &&
+                        scopeIter->Node()->AsClassDefinition()->IsModule();
+        if (isModule) {
+            resolved = scopeIter->FindLocal(name, options);
+            if (resolved != nullptr) {
+                break;
+            }
+        }
+        scopeIter = scopeIter->Parent();
     }
-
-    auto *resolved = scopeIter->FindLocal(name, options);
-    if (resolved == nullptr && scopeParent != nullptr) {
-        // If the variable cannot be found in the scope of the local ETSGLOBAL, than we still need to check the true
-        // global scope which contains all the imported ETSGLOBALs
-        resolved = scopeParent->FindLocal(name, options);
+    if (resolved == nullptr && scopeIter != nullptr && scopeIter->IsGlobalScope()) {
+        resolved = scopeIter->FindLocal(name, options);
     }
-
     return {name, scopeIter, 0, 0, resolved};
 }
 
@@ -293,9 +294,9 @@ Variable *Scope::AddLocal(ArenaAllocator *allocator, Variable *currentVariable, 
                 .first->second;
         }
         case DeclType::CLASS: {
-            auto *var =
-                bindings_.insert({newDecl->Name(), allocator->New<LocalVariable>(newDecl, VariableFlags::CLASS)})
-                    .first->second;
+            auto isNamespaceTransformed = newDecl->Node()->AsClassDefinition()->IsNamespaceTransformed();
+            VariableFlags flag = isNamespaceTransformed ? VariableFlags::NAMESPACE : VariableFlags::CLASS;
+            auto *var = bindings_.insert({newDecl->Name(), allocator->New<LocalVariable>(newDecl, flag)}).first->second;
             newDecl->Node()->AsClassDefinition()->Ident()->SetVariable(var);
             return var;
         }
@@ -385,6 +386,72 @@ void VariableScope::CheckDirectEval(public_lib::Context *context)
     evalBindings_ = context->contextLiterals.size() - 1;
 }
 
+template <typename T>
+Variable *VariableScope::AddVar(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl)
+{
+    if (!currentVariable) {
+        return InsertBinding(newDecl->Name(), allocator->New<T>(newDecl, VariableFlags::HOIST_VAR)).first->second;
+    }
+
+    switch (currentVariable->Declaration()->Type()) {
+        case DeclType::VAR: {
+            currentVariable->Reset(newDecl, VariableFlags::HOIST_VAR);
+            [[fallthrough]];
+        }
+        case DeclType::PARAM:
+        case DeclType::FUNC: {
+            return currentVariable;
+        }
+        default: {
+            return nullptr;
+        }
+    }
+}
+
+template <typename T>
+Variable *VariableScope::AddFunction(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl,
+                                     ScriptExtension extension)
+{
+    VariableFlags flags = (extension == ScriptExtension::JS) ? VariableFlags::HOIST_VAR : VariableFlags::HOIST;
+
+    if (!currentVariable) {
+        return InsertBinding(newDecl->Name(), allocator->New<T>(newDecl, flags)).first->second;
+    }
+
+    if (extension != ScriptExtension::JS || IsModuleScope()) {
+        return nullptr;
+    }
+
+    switch (currentVariable->Declaration()->Type()) {
+        case DeclType::VAR:
+        case DeclType::FUNC: {
+            currentVariable->Reset(newDecl, VariableFlags::HOIST_VAR);
+            return currentVariable;
+        }
+        default: {
+            return nullptr;
+        }
+    }
+}
+
+template <typename T>
+Variable *VariableScope::AddTSBinding(ArenaAllocator *allocator, [[maybe_unused]] Variable *currentVariable,
+                                      Decl *newDecl, VariableFlags flags)
+{
+    ASSERT(!currentVariable);
+    return InsertBinding(newDecl->Name(), allocator->New<T>(newDecl, flags)).first->second;
+}
+
+template <typename T>
+Variable *VariableScope::AddLexical(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl)
+{
+    if (currentVariable) {
+        return nullptr;
+    }
+
+    return InsertBinding(newDecl->Name(), allocator->New<T>(newDecl, VariableFlags::NONE)).first->second;
+}
+
 Variable *ParamScope::AddParam(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl, VariableFlags flags)
 {
     ASSERT(newDecl->IsParameterDecl());
@@ -467,6 +534,15 @@ Variable *AnnotationParamScope::AddBinding([[maybe_unused]] ArenaAllocator *allo
     return var;
 }
 
+Variable *FunctionScope::InsertBindingIfAbsentInScope(ArenaAllocator *allocator, Variable *currentVariable,
+                                                      Decl *newDecl, VariableFlags flag)
+{
+    if (currentVariable != nullptr) {
+        return nullptr;
+    }
+    return InsertBinding(newDecl->Name(), allocator->New<LocalVariable>(newDecl, flag)).first->second;
+}
+
 Variable *FunctionScope::AddBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl,
                                     [[maybe_unused]] ScriptExtension extension)
 {
@@ -490,14 +566,14 @@ Variable *FunctionScope::AddBinding(ArenaAllocator *allocator, Variable *current
         // NOTE(psiket):Duplication
         case DeclType::INTERFACE: {
             ident = newDecl->Node()->AsTSInterfaceDeclaration()->Id();
-            auto interfaceVar = allocator->New<LocalVariable>(newDecl, VariableFlags::INTERFACE);
-            var = InsertBinding(newDecl->Name(), interfaceVar).first->second;
+            var = InsertBindingIfAbsentInScope(allocator, currentVariable, newDecl, VariableFlags::INTERFACE);
             break;
         }
         case DeclType::CLASS: {
+            auto isNamespaceTransformed = newDecl->Node()->AsClassDefinition()->IsNamespaceTransformed();
+            VariableFlags flag = isNamespaceTransformed ? VariableFlags::NAMESPACE : VariableFlags::CLASS;
             ident = newDecl->Node()->AsClassDefinition()->Ident();
-            auto classVar = allocator->New<LocalVariable>(newDecl, VariableFlags::CLASS);
-            var = InsertBinding(newDecl->Name(), classVar).first->second;
+            var = InsertBindingIfAbsentInScope(allocator, currentVariable, newDecl, flag);
             break;
         }
         case DeclType::TYPE_ALIAS: {
@@ -584,6 +660,7 @@ Scope::InsertResult GlobalScope::InsertImpl(const util::StringView &name, Variab
                                             const bool isDynamic)
 {
     if (!isDynamic && isForeign && !var->Declaration()->Name().Is(compiler::Signatures::ETS_GLOBAL)) {
+        ASSERT(var->Declaration()->Name().Utf8().find(compiler::Signatures::ETS_GLOBAL) == std::string::npos);
         const auto *const node = var->Declaration()->Node();
 
         if (!(node->IsExported() || node->IsDefaultExported() || node->IsExportedType())) {
@@ -895,47 +972,54 @@ void ClassScope::SetBindingProps(Decl *newDecl, BindingProps *props, bool isStat
 {
     switch (newDecl->Type()) {
         case DeclType::CONST:
+            [[fallthrough]];
         case DeclType::READONLY:
-        case DeclType::LET: {
-            props->SetBindingProps(VariableFlags::PROPERTY, newDecl->Node()->AsClassProperty()->Id(),
-                                   isStatic ? staticFieldScope_ : instanceFieldScope_);
+            [[fallthrough]];
+        case DeclType::LET:
+            if (newDecl->Node()->IsClassProperty()) {
+                props->SetBindingProps(VariableFlags::PROPERTY, newDecl->Node()->AsClassProperty()->Id(),
+                                       isStatic ? staticFieldScope_ : instanceFieldScope_);
+            }
             break;
-        }
-        case DeclType::INTERFACE: {
+
+        case DeclType::INTERFACE:
             props->SetBindingProps(VariableFlags::INTERFACE, newDecl->Node()->AsTSInterfaceDeclaration()->Id(),
                                    isStatic ? staticDeclScope_ : instanceDeclScope_);
             break;
-        }
+
         case DeclType::CLASS: {
-            props->SetBindingProps(VariableFlags::CLASS, newDecl->Node()->AsClassDefinition()->Ident(),
+            VariableFlags flag = VariableFlags::CLASS;
+            if (newDecl->Node()->AsClassDefinition()->IsNamespaceTransformed()) {
+                flag = VariableFlags::NAMESPACE;
+            }
+            props->SetBindingProps(flag, newDecl->Node()->AsClassDefinition()->Ident(),
                                    isStatic ? staticDeclScope_ : instanceDeclScope_);
             break;
         }
-        case DeclType::ENUM_LITERAL: {
+
+        case DeclType::ENUM_LITERAL:
             props->SetBindingProps(VariableFlags::ENUM_LITERAL, newDecl->Node()->AsTSEnumDeclaration()->Key(),
                                    isStatic ? staticDeclScope_ : instanceDeclScope_);
             break;
-        }
-        case DeclType::TYPE_ALIAS: {
+
+        case DeclType::TYPE_ALIAS:
             props->SetBindingProps(VariableFlags::TYPE_ALIAS, newDecl->Node()->AsTSTypeAliasDeclaration()->Id(),
                                    TypeAliasScope());
             break;
-        }
-        case DeclType::ANNOTATIONDECL: {
+
+        case DeclType::ANNOTATIONDECL:
             props->SetBindingProps(VariableFlags::ANNOTATIONDECL,
                                    newDecl->Node()->AsAnnotationDeclaration()->GetBaseName(),
                                    isStatic ? staticDeclScope_ : instanceDeclScope_);
             break;
-        }
-        case DeclType::ANNOTATIONUSAGE: {
+
+        case DeclType::ANNOTATIONUSAGE:
             props->SetBindingProps(VariableFlags::ANNOTATIONUSAGE, newDecl->Node()->AsAnnotationUsage()->GetBaseName(),
                                    isStatic ? staticDeclScope_ : instanceDeclScope_);
             break;
-        }
-        default: {
+
+        default:
             UNREACHABLE();
-            break;
-        }
     }
 }
 
@@ -950,20 +1034,29 @@ Variable *ClassScope::AddBinding(ArenaAllocator *allocator, [[maybe_unused]] Var
     }
 
     SetBindingProps(newDecl, &props, isStatic);
+    if (props.GetTargetScope() == nullptr) {
+        return nullptr;
+    }
 
-    auto options = newDecl->Type() != DeclType::TYPE_ALIAS ? ResolveBindingOptions::ALL_NON_TYPE
-                                                           : ResolveBindingOptions::TYPE_ALIASES;
-
-    const auto *foundVar = FindLocal(newDecl->Name(), options);
+    // First search
+    const auto typeOptions = newDecl->Type() != DeclType::TYPE_ALIAS ? ResolveBindingOptions::ALL_NON_TYPE
+                                                                     : ResolveBindingOptions::TYPE_ALIASES;
+    const auto *foundVar = FindLocal(newDecl->Name(), typeOptions);
     if (foundVar != nullptr) {
-        if (!newDecl->IsLetOrConstDecl()) {
+        // Found potential conflict in the current scope
+        if (!newDecl->IsLetOrConstDecl() && !newDecl->Node()->IsStatement()) {
             return nullptr;
         }
 
-        foundVar = FindLocal(newDecl->Name(),
-                             ResolveBindingOptions::ALL ^ (isStatic ? ResolveBindingOptions::VARIABLES
-                                                                    : ResolveBindingOptions::STATIC_VARIABLES));
+        // Non-static variables can coexist with static variables and static methods and vice versa.
+        // Run second search with filtered options.
+        const auto excludeOptions =
+            isStatic ? ResolveBindingOptions::VARIABLES | ResolveBindingOptions::METHODS
+                     : ResolveBindingOptions::STATIC_VARIABLES | ResolveBindingOptions::STATIC_METHODS;
+        const auto options = ResolveBindingOptions::ALL ^ excludeOptions;
+        foundVar = FindLocal(newDecl->Name(), options);
         if (foundVar != nullptr) {
+            // Conflict in bindings
             return nullptr;
         }
     }
@@ -1070,5 +1163,17 @@ Variable *CatchScope::AddBinding(ArenaAllocator *allocator, Variable *currentVar
     }
 
     return AddLocal(allocator, currentVariable, newDecl, extension);
+}
+
+template <typename T, typename... Args>
+Variable *Scope::PropagateBinding(ArenaAllocator *allocator, util::StringView name, Args &&...args)
+{
+    auto res = bindings_.find(name);
+    if (res == bindings_.end()) {
+        return bindings_.insert({name, allocator->New<T>(std::forward<Args>(args)...)}).first->second;
+    }
+
+    res->second->Reset(std::forward<Args>(args)...);
+    return res->second;
 }
 }  // namespace ark::es2panda::varbinder

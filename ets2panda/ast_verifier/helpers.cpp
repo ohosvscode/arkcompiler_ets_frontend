@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -19,7 +19,7 @@
 #include "checker/types/type.h"
 #include "checker/types/ets/etsObjectType.h"
 #include "ir/statements/blockStatement.h"
-#include "ir/ets/etsScript.h"
+#include "ir/ets/etsModule.h"
 #include "parser/program/program.h"
 #include "ir/expressions/memberExpression.h"
 #include "ir/expressions/callExpression.h"
@@ -130,27 +130,23 @@ bool IsStringType(const ir::AstNode *ast)
 
 bool IsVisibleInternalNode(const ir::AstNode *ast, const ir::AstNode *objTypeDeclNode)
 {
-    // NOTE(orlovskymaxim) This relies on the fact, that GetTopStatement has no bugs, that is not the case for now
-    if (!ast->GetTopStatement()->IsETSScript()) {
+    if (!ast->GetTopStatement()->IsETSModule()) {
         return false;
     }
-    auto *currentTopStatement = (static_cast<const ir::ETSScript *>(ast->GetTopStatement()));
+    auto *currentTopStatement = ast->GetTopStatement()->AsETSModule();
     auto *currentProgram = currentTopStatement->Program();
     if (currentProgram == nullptr) {
         return false;
     }
-    util::StringView moduleNameCurrent = currentProgram->ModuleName();
-    // NOTE(orlovskymaxim) This relies on the fact, that GetTopStatement has no bugs, that is not the case for now
-    if (!objTypeDeclNode->GetTopStatement()->IsETSScript()) {
+    if (!objTypeDeclNode->GetTopStatement()->IsETSModule()) {
         return false;
     }
-    auto *objectTopStatement = (static_cast<const ir::ETSScript *>(objTypeDeclNode->GetTopStatement()));
+    auto *objectTopStatement = objTypeDeclNode->GetTopStatement()->AsETSModule();
     auto *objectProgram = objectTopStatement->Program();
     if (objectProgram == nullptr) {
         return false;
     }
-    util::StringView moduleNameObject = objectProgram->ModuleName();
-    return currentTopStatement == objectTopStatement || moduleNameCurrent == moduleNameObject;
+    return currentTopStatement == objectTopStatement || currentProgram->ModuleName() == objectProgram->ModuleName();
 }
 
 const checker::Type *GetClassDefinitionType(const ir::AstNode *ast)

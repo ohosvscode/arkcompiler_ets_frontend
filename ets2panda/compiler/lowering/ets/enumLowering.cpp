@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021 - 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -19,6 +19,7 @@
 #include "checker/types/type.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "compiler/lowering/util.h"
+#include "util/errorHandler.h"
 #include "varbinder/ETSBinder.h"
 #include "varbinder/variable.h"
 
@@ -31,7 +32,7 @@ namespace {
                                                             ir::TypeNode *const typeAnnotation)
 {
     auto *const paramIdent = checker->AllocNode<ir::Identifier>(name, typeAnnotation, checker->Allocator());
-    auto *const param = checker->AllocNode<ir::ETSParameterExpression>(paramIdent, nullptr);
+    auto *const param = checker->AllocNode<ir::ETSParameterExpression>(paramIdent, nullptr, checker->Allocator());
 
     return param;
 }
@@ -47,8 +48,8 @@ namespace {
 [[nodiscard]] ir::ETSTypeReference *MakeTypeReference(checker::ETSChecker *const checker, const util::StringView &name)
 {
     auto *const ident = checker->AllocNode<ir::Identifier>(name, checker->Allocator());
-    auto *const referencePart = checker->AllocNode<ir::ETSTypeReferencePart>(ident);
-    return checker->AllocNode<ir::ETSTypeReference>(referencePart);
+    auto *const referencePart = checker->AllocNode<ir::ETSTypeReferencePart>(ident, checker->Allocator());
+    return checker->AllocNode<ir::ETSTypeReference>(referencePart, checker->Allocator());
 }
 
 ir::MethodDefinition *MakeMethodDef(checker::ETSChecker *const checker, ir::ClassDefinition *enumClass,
@@ -66,6 +67,37 @@ ir::MethodDefinition *MakeMethodDef(checker::ETSChecker *const checker, ir::Clas
 }
 
 }  // namespace
+
+void EnumLoweringPhase::LogSyntaxError(std::string_view errorMessage, const lexer::SourcePosition &pos) const
+{
+    util::ErrorHandler::LogSyntaxError(context_->parser->ErrorLogger(), program_, errorMessage, pos);
+}
+
+template <typename TypeNode>
+bool EnumLoweringPhase::CheckEnumMemberType(const ArenaVector<ir::AstNode *> &enumMembers, bool &hasLoggedError)
+{
+    for (auto *member : enumMembers) {
+        auto *init = member->AsTSEnumMember()->Init();
+        if constexpr (std::is_same_v<TypeNode, ir::NumberLiteral>) {
+            if (!init->IsNumberLiteral() || !init->AsNumberLiteral()->Number().IsInt()) {
+                LogSyntaxError("Invalid enum initialization value", init->Start());
+                hasLoggedError = true;
+            }
+        } else if constexpr (std::is_same_v<TypeNode, ir::StringLiteral>) {
+            if (!init->IsStringLiteral()) {
+                LogSyntaxError("Invalid enum initialization value", init->Start());
+                hasLoggedError = true;
+            }
+            if (member->AsTSEnumMember()->IsGenerated()) {
+                LogSyntaxError("All items of string-type enumeration should be explicitly initialized.", init->Start());
+                hasLoggedError = true;
+            }
+        } else {
+            static_assert(std::is_same_v<TypeNode, void>, "Unsupported TypeNode in CheckEnumMemberType.");
+        }
+    }
+    return !hasLoggedError;
+}
 
 [[nodiscard]] ir::ScriptFunction *EnumLoweringPhase::MakeFunction(FunctionInfo &&functionInfo)
 {
@@ -122,7 +154,7 @@ ir::Identifier *EnumLoweringPhase::CreateEnumNamesArray(const ir::TSEnumDeclarat
                                                         ir::ClassDefinition *const enumClass)
 {
     auto *const stringTypeAnnotation = MakeTypeReference(checker_, "String");  // NOTE String -> Builtin?
-    auto *const arrayTypeAnnotation = checker_->AllocNode<ir::TSArrayType>(stringTypeAnnotation);
+    auto *const arrayTypeAnnotation = checker_->AllocNode<ir::TSArrayType>(stringTypeAnnotation, Allocator());
 
     // clang-format off
     return MakeArray(enumDecl, enumClass, "NamesArray", arrayTypeAnnotation,
@@ -134,25 +166,29 @@ ir::Identifier *EnumLoweringPhase::CreateEnumNamesArray(const ir::TSEnumDeclarat
     // clang-format on
 }
 
-ir::ClassDeclaration *EnumLoweringPhase::CreateClass(ir::TSEnumDeclaration *const enumDecl)
+ir::ClassDeclaration *EnumLoweringPhase::CreateClass(ir::TSEnumDeclaration *const enumDecl,
+                                                     const DeclarationFlags flags)
 {
     auto *ident = Allocator()->New<ir::Identifier>(GetEnumClassName(checker_, enumDecl).View(), Allocator());
-
-    bool localDeclaration = (enumDecl->Parent() != nullptr && enumDecl->Parent()->IsBlockStatement());
     auto *classDef = checker_->AllocNode<ir::ClassDefinition>(
         Allocator(), ident,
-        localDeclaration ? ir::ClassDefinitionModifiers::CLASS_DECL | ir::ClassDefinitionModifiers::LOCAL
-                         : ir::ClassDefinitionModifiers::CLASS_DECL,
+        flags.isLocal ? ir::ClassDefinitionModifiers::CLASS_DECL | ir::ClassDefinitionModifiers::LOCAL
+                      : ir::ClassDefinitionModifiers::CLASS_DECL,
         enumDecl->IsDeclare() ? ir::ModifierFlags::DECLARE : ir::ModifierFlags::NONE, Language(Language::Id::ETS));
 
     auto *classDecl = checker_->AllocNode<ir::ClassDeclaration>(classDef, Allocator());
 
-    if (localDeclaration) {
+    if (flags.isLocal) {
         enumDecl->Parent()->AsBlockStatement()->Statements().push_back(classDecl);
         classDecl->SetParent(enumDecl->Parent());
-    } else {
+    } else if (flags.isNamespace) {
+        enumDecl->Parent()->AsClassDefinition()->Body().push_back(classDecl);
+        classDecl->SetParent(enumDecl->Parent());
+    } else if (flags.isTopLevel) {
         program_->Ast()->Statements().push_back(classDecl);
         classDecl->SetParent(program_->Ast());
+    } else {  // Maybe support local enums in the future
+        UNREACHABLE();
     }
 
     classDef->SetOrigEnumDecl(enumDecl);
@@ -197,7 +233,7 @@ void EnumLoweringPhase::CreateCCtorForEnumClass(ir::ClassDefinition *const enumC
 ir::ClassProperty *EnumLoweringPhase::CreateOrdinalField(ir::ClassDefinition *const enumClass)
 {
     auto *const fieldIdent = Allocator()->New<ir::Identifier>("ordinal", Allocator());
-    auto *const intTypeAnnotation = Allocator()->New<ir::ETSPrimitiveType>(ir::PrimitiveType::INT);
+    auto *const intTypeAnnotation = Allocator()->New<ir::ETSPrimitiveType>(ir::PrimitiveType::INT, Allocator());
     auto *field = checker_->AllocNode<ir::ClassProperty>(fieldIdent, nullptr, intTypeAnnotation,
                                                          ir::ModifierFlags::PROTECTED, Allocator(), false);
 
@@ -210,7 +246,7 @@ ir::ScriptFunction *EnumLoweringPhase::CreateFunctionForCtorOfEnumClass(ir::Clas
 {
     ArenaVector<ir::Expression *> params(Allocator()->Adapter());
 
-    auto *const intTypeAnnotation = checker_->AllocNode<ir::ETSPrimitiveType>(ir::PrimitiveType::INT);
+    auto *const intTypeAnnotation = checker_->AllocNode<ir::ETSPrimitiveType>(ir::PrimitiveType::INT, Allocator());
     auto *const inputOrdinalParam = MakeFunctionParam(checker_, "ordinal", intTypeAnnotation);
     params.push_back(inputOrdinalParam);
 
@@ -258,9 +294,33 @@ void EnumLoweringPhase::CreateCtorForEnumClass(ir::ClassDefinition *const enumCl
     enumClass->Body().push_back(methodDef);
 }
 
-void EnumLoweringPhase::CreateEnumIntClassFromEnumDeclaration(ir::TSEnumDeclaration *const enumDecl)
+void EnumLoweringPhase::ProcessEnumClassDeclaration(ir::TSEnumDeclaration *const enumDecl,
+                                                    const DeclarationFlags &flags, ir::ClassDeclaration *enumClassDecl)
 {
-    auto *const enumClassDecl = CreateClass(enumDecl);
+    if (flags.isLocal) {
+        auto localCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(varbinder_, NearestScope(enumDecl->Parent()));
+        InitScopesPhaseETS::RunExternalNode(enumClassDecl, varbinder_);
+    } else if (flags.isTopLevel) {
+        auto localCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(varbinder_, program_->GlobalScope());
+        InitScopesPhaseETS::RunExternalNode(enumClassDecl, varbinder_);
+        auto *ident = enumClassDecl->Definition()->Ident();
+        auto *var = varbinder_->GetScope()->FindLocal(ident->Name(), varbinder::ResolveBindingOptions::BINDINGS);
+        ident->SetVariable(var);
+    } else if (flags.isNamespace) {
+        auto localCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(varbinder_, enumDecl->Parent()->Scope());
+        InitScopesPhaseETS::RunExternalNode(enumClassDecl, varbinder_);
+        auto *ident = enumClassDecl->Definition()->Ident();
+        auto *var = varbinder_->GetScope()->FindLocal(ident->Name(), varbinder::ResolveBindingOptions::DECLARATION);
+        ident->SetVariable(var);
+    } else {
+        UNREACHABLE();
+    }
+}
+
+void EnumLoweringPhase::CreateEnumIntClassFromEnumDeclaration(ir::TSEnumDeclaration *const enumDecl,
+                                                              const DeclarationFlags flags)
+{
+    auto *const enumClassDecl = CreateClass(enumDecl, flags);
     auto *const enumClass = enumClassDecl->Definition();
 
     auto *const namesArrayIdent = CreateEnumNamesArray(enumDecl, enumClass);
@@ -287,21 +347,13 @@ void EnumLoweringPhase::CreateEnumIntClassFromEnumDeclaration(ir::TSEnumDeclarat
     CreateEnumFromIntMethod(enumDecl, enumClass, boxedItemsArrayIdent, checker::ETSEnumType::BOXED_FROM_INT_METHOD_NAME,
                             GetEnumClassName(checker_, enumDecl).View());
 
-    if (enumDecl->Parent() != nullptr && enumDecl->Parent()->IsBlockStatement()) {
-        auto localCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(varbinder_, NearestScope(enumDecl->Parent()));
-        InitScopesPhaseETS::RunExternalNode(enumClassDecl, varbinder_);
-    } else {
-        auto localCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(varbinder_, program_->GlobalScope());
-        InitScopesPhaseETS::RunExternalNode(enumClassDecl, varbinder_);
-        auto *ident = enumClass->Ident();
-        auto *var = varbinder_->GetScope()->FindLocal(ident->Name(), varbinder::ResolveBindingOptions::BINDINGS);
-        ident->SetVariable(var);
-    }
+    ProcessEnumClassDeclaration(enumDecl, flags, enumClassDecl);
 }
 
-void EnumLoweringPhase::CreateEnumStringClassFromEnumDeclaration(ir::TSEnumDeclaration *const enumDecl)
+void EnumLoweringPhase::CreateEnumStringClassFromEnumDeclaration(ir::TSEnumDeclaration *const enumDecl,
+                                                                 const DeclarationFlags flags)
 {
-    auto *const enumClassDecl = CreateClass(enumDecl);
+    auto *const enumClassDecl = CreateClass(enumDecl, flags);
     auto *const enumClass = enumClassDecl->Definition();
 
     auto *const namesArrayIdent = CreateEnumNamesArray(enumDecl, enumClass);
@@ -325,46 +377,49 @@ void EnumLoweringPhase::CreateEnumStringClassFromEnumDeclaration(ir::TSEnumDecla
     CreateEnumFromIntMethod(enumDecl, enumClass, boxedItemsArrayIdent, checker::ETSEnumType::BOXED_FROM_INT_METHOD_NAME,
                             GetEnumClassName(checker_, enumDecl).View());
 
-    if (enumDecl->Parent() != nullptr && enumDecl->Parent()->IsBlockStatement()) {
-        auto localCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(varbinder_, NearestScope(enumDecl->Parent()));
-        InitScopesPhaseETS::RunExternalNode(enumClassDecl, varbinder_);
-    } else {
-        auto localCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(varbinder_, program_->GlobalScope());
-        InitScopesPhaseETS::RunExternalNode(enumClassDecl, varbinder_);
-        auto *ident = enumClass->Ident();
-        auto *var = varbinder_->GetScope()->FindLocal(ident->Name(), varbinder::ResolveBindingOptions::BINDINGS);
-        ident->SetVariable(var);
-    }
+    ProcessEnumClassDeclaration(enumDecl, flags, enumClassDecl);
 }
 
-bool EnumLoweringPhase::Perform(public_lib::Context *ctx, parser::Program *program)
+static EnumLoweringPhase::DeclarationFlags GetDeclFlags(ir::TSEnumDeclaration *const enumDecl)
+{
+    return {enumDecl->Parent() != nullptr && enumDecl->Parent()->IsETSModule() &&
+                enumDecl->Parent()->AsETSModule()->IsETSScript(),
+            enumDecl->Parent() != nullptr && enumDecl->Parent()->IsBlockStatement(),
+            enumDecl->Parent() != nullptr && enumDecl->Parent()->IsClassDefinition() &&
+                enumDecl->Parent()->AsClassDefinition()->IsNamespaceTransformed()};
+}
+
+bool EnumLoweringPhase::PerformForModule(public_lib::Context *ctx, parser::Program *program)
 {
     bool isPerformedSuccess = true;
-    if (program->Extension() != ScriptExtension::ETS) {
+    if (program->Extension() != ScriptExtension::STS) {
         return isPerformedSuccess;
     }
 
-    for (auto &[_, extPrograms] : program->ExternalSources()) {
-        (void)_;
-        for (auto *extProg : extPrograms) {
-            isPerformedSuccess &= Perform(ctx, extProg);
-        }
-    }
-
+    context_ = ctx;
     checker_ = ctx->checker->AsETSChecker();
     varbinder_ = ctx->parserProgram->VarBinder()->AsETSBinder();
     program_ = program;
     program->Ast()->IterateRecursively([this, &isPerformedSuccess](ir::AstNode *ast) -> void {
         if (ast->IsTSEnumDeclaration()) {
             auto *enumDecl = ast->AsTSEnumDeclaration();
-
+            auto const flags = GetDeclFlags(enumDecl);
+            //  Skip processing possibly invalid enum declaration (for multi-error reporting)
+            if (!flags.IsValid() || enumDecl->Members().empty()) {
+                return;
+            }
+            bool hasLoggedError = false;
             if (auto *const itemInit = enumDecl->Members().front()->AsTSEnumMember()->Init();
-                itemInit->IsNumberLiteral()) {
-                CreateEnumIntClassFromEnumDeclaration(enumDecl);
-            } else if (itemInit->IsStringLiteral()) {
-                CreateEnumStringClassFromEnumDeclaration(enumDecl);
+                itemInit->IsNumberLiteral() &&
+                CheckEnumMemberType<ir::NumberLiteral>(enumDecl->Members(), hasLoggedError)) {
+                CreateEnumIntClassFromEnumDeclaration(enumDecl, flags);
+            } else if (itemInit->IsStringLiteral() &&
+                       CheckEnumMemberType<ir::StringLiteral>(enumDecl->Members(), hasLoggedError)) {
+                CreateEnumStringClassFromEnumDeclaration(enumDecl, flags);
+            } else if (!hasLoggedError) {
+                LogSyntaxError("Invalid enum initialization value", itemInit->Start());
+                isPerformedSuccess = false;
             } else {
-                checker_->LogTypeError("Invalid enumeration value type.", enumDecl->Start());
                 isPerformedSuccess = false;
             }
         }
@@ -375,8 +430,8 @@ bool EnumLoweringPhase::Perform(public_lib::Context *ctx, parser::Program *progr
 ir::Identifier *EnumLoweringPhase::CreateEnumValuesArray(const ir::TSEnumDeclaration *const enumDecl,
                                                          ir::ClassDefinition *const enumClass)
 {
-    auto *const intType = checker_->AllocNode<ir::ETSPrimitiveType>(ir::PrimitiveType::INT);
-    auto *const arrayTypeAnnotation = checker_->AllocNode<ir::TSArrayType>(intType);
+    auto *const intType = checker_->AllocNode<ir::ETSPrimitiveType>(ir::PrimitiveType::INT, Allocator());
+    auto *const arrayTypeAnnotation = checker_->AllocNode<ir::TSArrayType>(intType, Allocator());
     // clang-format off
     return MakeArray(enumDecl, enumClass, "ValuesArray", arrayTypeAnnotation,
                      [this](const ir::TSEnumMember *const member) {
@@ -395,7 +450,7 @@ ir::Identifier *EnumLoweringPhase::CreateEnumStringValuesArray(const ir::TSEnumD
                                                                ir::ClassDefinition *const enumClass)
 {
     auto *const stringTypeAnnotation = MakeTypeReference(checker_, "String");  // NOTE String -> Builtin?
-    auto *const arrayTypeAnnotation = checker_->AllocNode<ir::TSArrayType>(stringTypeAnnotation);
+    auto *const arrayTypeAnnotation = checker_->AllocNode<ir::TSArrayType>(stringTypeAnnotation, Allocator());
 
     // clang-format off
     return MakeArray(enumDecl, enumClass, "StringValuesArray", arrayTypeAnnotation,
@@ -421,7 +476,7 @@ ir::Identifier *EnumLoweringPhase::CreateEnumItemsArray(const ir::TSEnumDeclarat
                                                         ir::ClassDefinition *const enumClass)
 {
     auto *const enumTypeAnnotation = MakeTypeReference(checker_, enumDecl->Key()->Name());
-    auto *const arrayTypeAnnotation = checker_->AllocNode<ir::TSArrayType>(enumTypeAnnotation);
+    auto *const arrayTypeAnnotation = checker_->AllocNode<ir::TSArrayType>(enumTypeAnnotation, Allocator());
     // clang-format off
     return MakeArray(enumDecl, enumClass, "ItemsArray", arrayTypeAnnotation,
                      [this, enumDecl](const ir::TSEnumMember *const member) {
@@ -442,7 +497,7 @@ ir::Identifier *EnumLoweringPhase::CreateBoxedEnumItemsArray(const ir::TSEnumDec
 {
     auto boxedClassName = GetEnumClassName(checker_, enumDecl).View();
     auto *const enumTypeAnnotation = MakeTypeReference(checker_, boxedClassName);
-    auto *const arrayTypeAnnotation = checker_->AllocNode<ir::TSArrayType>(enumTypeAnnotation);
+    auto *const arrayTypeAnnotation = checker_->AllocNode<ir::TSArrayType>(enumTypeAnnotation, Allocator());
     // clang-format off
     return MakeArray(enumDecl, enumClass, "BoxedItemsArray", arrayTypeAnnotation,
                      [this, enumDecl, &boxedClassName](const ir::TSEnumMember *const member) {
@@ -454,7 +509,7 @@ ir::Identifier *EnumLoweringPhase::CreateBoxedEnumItemsArray(const ir::TSEnumDec
                         auto *const enumMemberExpr = checker_->AllocNode<ir::MemberExpression>(
                             enumTypeIdent, enumMemberIdent, ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
 
-                        auto intType = checker_->AllocNode<ir::ETSPrimitiveType>(ir::PrimitiveType::INT);
+                        auto intType = checker_->AllocNode<ir::ETSPrimitiveType>(ir::PrimitiveType::INT, Allocator());
                         auto asExpression = checker_->AllocNode<ir::TSAsExpression>(enumMemberExpr, intType, false);
 
                         ArenaVector<ir::Expression *> newExprArgs(Allocator()->Adapter());
@@ -533,7 +588,7 @@ ir::ReturnStatement *CreateReturnWitAsStatement(checker::ETSChecker *checker, ir
                                                 ir::ETSParameterExpression *const parameter)
 {
     auto *const paramRefIdent = MakeParamRefIdent(checker, parameter);
-    auto intType = checker->AllocNode<ir::ETSPrimitiveType>(ir::PrimitiveType::INT);
+    auto intType = checker->AllocNode<ir::ETSPrimitiveType>(ir::PrimitiveType::INT, checker->Allocator());
     auto asExpression = checker->AllocNode<ir::TSAsExpression>(paramRefIdent, intType, false);
     paramRefIdent->SetParent(asExpression);
 
@@ -552,7 +607,7 @@ void EnumLoweringPhase::CreateEnumFromIntMethod(const ir::TSEnumDeclaration *con
                                                 const util::StringView &methodName,
                                                 const util::StringView &returnTypeName)
 {
-    auto *const intTypeAnnotation = checker_->AllocNode<ir::ETSPrimitiveType>(ir::PrimitiveType::INT);
+    auto *const intTypeAnnotation = checker_->AllocNode<ir::ETSPrimitiveType>(ir::PrimitiveType::INT, Allocator());
     auto *const inputOrdinalParameter = MakeFunctionParam(checker_, "ordinal", intTypeAnnotation);
     auto *const inArraySizeExpr = CreateIfTest(checker_, enumClass->Ident(), arrayIdent, inputOrdinalParameter);
     auto *const returnEnumStmt =
@@ -621,7 +676,7 @@ void EnumLoweringPhase::CreateEnumValueOfMethod(const ir::TSEnumDeclaration *con
 
     ArenaVector<ir::Expression *> params(Allocator()->Adapter());
     params.push_back(inputEnumIdent);
-    auto *const intTypeAnnotation = checker_->AllocNode<ir::ETSPrimitiveType>(ir::PrimitiveType::INT);
+    auto *const intTypeAnnotation = checker_->AllocNode<ir::ETSPrimitiveType>(ir::PrimitiveType::INT, Allocator());
     auto *const function = MakeFunction({std::move(params), std::move(body), intTypeAnnotation, enumDecl,
                                          ir::ModifierFlags::PUBLIC | ir::ModifierFlags::STATIC});
     auto *const functionIdent =
@@ -770,7 +825,7 @@ void EnumLoweringPhase::CreateEnumValuesMethod(const ir::TSEnumDeclaration *cons
 
     ArenaVector<ir::Expression *> params(Allocator()->Adapter());
     auto *const enumArrayTypeAnnotation =
-        checker_->AllocNode<ir::TSArrayType>(MakeTypeReference(checker_, enumDecl->Key()->Name()));
+        checker_->AllocNode<ir::TSArrayType>(MakeTypeReference(checker_, enumDecl->Key()->Name()), Allocator());
 
     auto *const function = MakeFunction({std::move(params), std::move(body), enumArrayTypeAnnotation, enumDecl,
                                          ir::ModifierFlags::PUBLIC | ir::ModifierFlags::STATIC});
