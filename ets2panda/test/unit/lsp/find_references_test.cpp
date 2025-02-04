@@ -57,8 +57,8 @@ TEST_F(FindReferencesTest, test1)
 
     // Create the file where the token that will searched is located
     fileNames.push_back("tokenFile.sts");
-    fileContents.push_back("\nexport function dummy(x: number) {\nconsole.println(x);\n}\n");
-    const size_t tokenOffset = 16;
+    fileContents.push_back("\n\nfunction abc(x: number) {\nconsole.println(x);\n}\nfunction dummy(x: number) {}\n");
+    const size_t tokenOffset = 17;
     tokenPositions.push_back({tokenOffset});
 
     // Create a file to search the token in

@@ -2,8 +2,11 @@
 #include "public/es2panda_lib.h"
 
 #include <algorithm>
+#include <cassert>
 
 namespace ark::es2panda::lsp {
+
+    using std::string;
 
     static AstNode *getIdentifier(AstNode *node) {
         if(!node->IsIdentifier()) {
@@ -41,20 +44,30 @@ namespace ark::es2panda::lsp {
         return node;
     }
 
-    static bool areNamesEqual(AstNode *node1, AstNode *node2) {
-        auto id1 = getIdentifier(node1);
-        auto id2 = getIdentifier(node2);
-        if(id1 == nullptr || id2 == nullptr) {
-            return false;
+    static string getIdentifierName(AstNode *node) {
+        auto id = getIdentifier(node);
+        if(id == nullptr) {
+            return "";
         }
-        auto name1 = id1->AsIdentifier()->Name();
-        auto name2 = id2->AsIdentifier()->Name();
+        return string{id->AsIdentifier()->Name()};
+    }
+
+    static bool areNamesEqual(AstNode *node1, AstNode *node2) {
+        auto name1 = getIdentifierName(node1);
+        auto name2 = getIdentifierName(node2);
         return name1 == name2;
     }
 
-    // static vector<SourceLocation> getReferencesWithinFile(const SourceFile &srcFile, AstNode *node) {
-    //     return {};
-    // }
+    static checker::Signature *getSignature(AstNode *node) {
+        if(getCallExpression(node)) {
+            return getCallExpression(node)->AsCallExpression()->Signature();
+        } else if(getMethodDefinition(node)) {
+            return getMethodDefinition(node)->AsMethodDefinition()->Function()->Signature();
+        } else if(getFunctionDeclaration(node)) {
+            return getFunctionDeclaration(node)->AsFunctionDeclaration()->Function()->Signature();
+        }
+        return nullptr;
+    }
 
     vector<vector<SourceLocation>> findFunctionReferences(const vector<SourceFile> &srcFiles, const SourceFile &srcFile, size_t position) {
         (void)srcFiles;
@@ -62,22 +75,23 @@ namespace ark::es2panda::lsp {
         (void)position;
 
         Initializer &initializer = Initializer::GetInstance();
-        auto fp = std::string {srcFile.filePath};
+        auto fp = string {srcFile.filePath};
         auto context = initializer.CreateContext(fp.c_str(), ES2PANDA_STATE_CHECKED);
         auto contextPublic = reinterpret_cast<Context*> (context);
 
-        auto token = GetTouchingToken(context, position, false);
-        if(token == nullptr) {
+        auto touchingToken = GetTouchingToken(context, position, true);
+        if(touchingToken == nullptr) {
             printf("Token not found\n");
             return {};
         }
+        printf("Touching token is\n%s\n", touchingToken->DumpJSON().c_str());
 
         // Get the identifier name
-        std::string tokenName;
+        string tokenName;
         {
-            auto id = getIdentifier(token);
+            auto id = getIdentifier(touchingToken);
             if(id) {
-                tokenName = std::string{id->AsIdentifier()->Name()};
+                tokenName = string{id->AsIdentifier()->Name()};
             }
             if(tokenName.empty()) {
                 printf("Token name is empty\n");
@@ -87,36 +101,30 @@ namespace ark::es2panda::lsp {
 
         // Figure out the type of the token is it a CallExpression a MethodDefinition or a FunctionDeclaration
         // then get the signature
-        checker::Signature *signature = nullptr;
-        if(getCallExpression(token)) {
-            token = getCallExpression(token);
-            signature = token->AsCallExpression()->Signature();
-        } else if(getMethodDefinition(token)) {
-            token = getMethodDefinition(token);
-            signature = token->AsMethodDefinition()->Function()->Signature();
-        } else if(getFunctionDeclaration(token)) {
-            token = getFunctionDeclaration(token);
-            signature = token->AsFunctionDeclaration()->Function()->Signature();
-        }
+        checker::Signature *signature = getSignature(touchingToken);
+        if(signature)
+            printf("Signature: %s\n", signature->ToString().c_str());
         printf("Token Name: %s\n", tokenName.c_str());
 
         // Callback for valid references, will traverse sources looking for references using this
         using ark::es2panda::checker::TypeRelation;
-        auto cb = [signature, token, contextPublic](AstNode *node) {
-            auto nameEqual = areNamesEqual(token, node);
-            auto isFunction = node->IsFunctionDeclaration() || node->IsMethodDefinition() || node->IsCallExpression();
-            checker::Signature *nodeSignature = nullptr;
-            if(node->IsCallExpression()) {
-                nodeSignature = node->AsCallExpression()->Signature();
-            } else if(node->IsMethodDefinition()) {
-                nodeSignature = node->AsMethodDefinition()->Function()->Signature();
-            } else if(node->IsFunctionDeclaration()) {
-                nodeSignature = node->AsFunctionDeclaration()->Function()->Signature();
+        auto cb = [signature, touchingToken, contextPublic](AstNode *node) {
+            auto sameName = areNamesEqual(touchingToken, node);
+            checker::Signature *nodeSignature = getSignature(node);
+            auto nodeName = getIdentifierName(node);
+            if(nodeSignature)
+                printf("Found function %s for node %s\n", nodeSignature->ToString().c_str(), nodeName.c_str());
+            if(nodeSignature == nullptr || signature == nullptr) {
+                // printf("%s is null\n", nodeSignature == nullptr ? "Node Signature" : "Signature");
+                return false;
             }
+            assert(nodeSignature != nullptr);
+            assert(signature != nullptr);
             auto sameSignature = contextPublic->checker->Relation()->IsCompatibleTo(signature, nodeSignature);
-            // auto relation = new TypeRelation(contextPublic->checker);
-            // signature->Compatible(relation, nodeSignature);
-            auto isValidReference = sameSignature && nameEqual && isFunction;
+            auto isValidReference = sameSignature && sameName;
+            if(sameName && !sameSignature) {
+                printf("Found reference with same name but different signature: %s\n", node->DumpJSON().c_str());
+            }
             if(isValidReference) {
                 printf("Found reference: %s\n", node->DumpJSON().c_str());
             }
@@ -141,7 +149,7 @@ namespace ark::es2panda::lsp {
                             return filePath == srcFile.filePath;
                         });
                         if(it == srcFiles.end()) {
-                            printf("Skipping file: %s because it's not %s\n", std::string{filePath}.c_str(), std::string{srcFile.filePath}.c_str());
+                            printf("Skipping file: %s because it's not %s\n", string{filePath}.c_str(), string{srcFile.filePath}.c_str());
                             continue;
                         }
                     }
