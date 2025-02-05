@@ -618,9 +618,12 @@ TEST_F(LSPAPITests, GetReferenceLocationAtPosition2)
     auto ctx = impl_->CreateContextFromFile(cfg_, filePaths[1].c_str());
     impl_->ProceedToState(ctx, ES2PANDA_STATE_CHECKED);
     auto refFile = ark::es2panda::lsp::GetReferenceLocationAtPositionImpl(allocator_, node, ctx);
-    impl_->DestroyContext(ctx);
+    auto def = node->IsClassDefinition();
+    auto end_index = node->Range().end.index;
+    auto imp = node->IsImportDeclaration();
 
-    ASSERT_EQ(refFile->isDefinition_, node->IsClassDefinition());
-    ASSERT_EQ(refFile->location_.range_.end.line_, node->Range().end.index);
-    ASSERT_EQ(refFile->isImport_, node->IsImportDeclaration());
+    ASSERT_EQ(refFile->isDefinition_, def);
+    ASSERT_EQ(refFile->location_.range_.end.line_, end_index);
+    ASSERT_EQ(refFile->isImport_, imp);
+    impl_->DestroyContext(ctx);
 }
