@@ -95,6 +95,11 @@ namespace ark::es2panda::lsp {
 
         // Figure out the type of the token is it a CallExpression a MethodDefinition or a FunctionDeclaration
         // then get the signature
+        auto child = touchingToken->FindChild([](AstNode *node) {
+            return node->IsCallExpression();
+        });
+        child->Check(contextPublic->checker->AsETSChecker());
+        (void)child;
         checker::Signature *tokenSignature = getSignature(touchingToken);
 
         // Callback for valid references, will traverse sources looking for references using this

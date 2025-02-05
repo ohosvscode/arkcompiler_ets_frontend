@@ -57,13 +57,13 @@ TEST_F(FindReferencesTest, test1)
 
     // Create the file where the token that will searched is located
     fileNames.push_back("tokenFile.sts");
-    fileContents.push_back("\n\nfunction abc(x: number) {\nconsole.println(x);\n}\nfunction dummy(x: number) {}\n");
+    fileContents.push_back("\n\nexport function abc(x: number) {\nconsole.println(x);\n}\nexport function dummy(x: number): void {}\n");
     const size_t tokenOffset = 17;
     tokenPositions.push_back({tokenOffset});
 
     // Create a file to search the token in
     fileNames.push_back("referenceFile.sts");
-    fileContents.push_back("import { dummy } from \"./tokenFile.sts\";\n\ndummy(123);\ndummy(1992);");
+    fileContents.push_back("import { dummy } from \"./tokenFile.sts\";\n\ndummy(123);\ndummy(1992);\n");
     const size_t referenceOffset = 54;
     tokenPositions.push_back({referenceOffset});
 
@@ -75,4 +75,7 @@ TEST_F(FindReferencesTest, test1)
     auto srcFile1 = SourceFile{filePaths[1], fileContents[1]};
 
     auto res = findFunctionReferences({srcFile0}, srcFile1, referenceOffset);
+
+    // ASSERT_EQ(res.size(), 1);
+    // ASSERT_EQ(res[0].size(), 2);
 }
