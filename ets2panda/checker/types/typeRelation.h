@@ -231,7 +231,7 @@ public:
 
     [[nodiscard]] bool IsBridgeCheck() const noexcept
     {
-        return (flags_ & TypeRelationFlag::BRIDGE_CHECK) == helpers::ToUnderlying(TypeRelationFlag::BRIDGE_CHECK);
+        return (flags_ & TypeRelationFlag::BRIDGE_CHECK) == panda::helpers::ToUnderlying(TypeRelationFlag::BRIDGE_CHECK);
     }
 
     [[nodiscard]] TypeRelationFlag GetTypeRelationFlags() const noexcept
@@ -339,7 +339,7 @@ public:
         flags_ &= ~flags;
     }
 
-    ArenaAllocator *Allocator();
+    panda::ArenaAllocator *Allocator();
 
     friend class SavedTypeRelationFlagsContext;
 
@@ -351,7 +351,7 @@ private:
     RelationResult result_ {};
     TypeRelationFlag flags_ {};
     ir::Expression *node_ {};
-    ArenaMap<checker::Type *, int8_t> instantiationRecursionMap_;
+    panda::ArenaMap<checker::Type *, int8_t> instantiationRecursionMap_;
 };
 class SavedTypeRelationFlagsContext {
 public:

@@ -143,6 +143,17 @@ ohos_source_set("assembly_proto_static") {
   cflags = [ "-Wno-error=zero-length-array" ]
 
   deps = [ ":arkcompiler_generate_proto" ]
+  
+  defines = []
+  if (!is_mingw) {
+    defines += [ "PANDA_TARGET_UNIX" ]
+  } else {
+    defines += [ "PANDA_TARGET_WINDOWS" ]
+  }
+
+  if (!is_mingw && !is_mac && !(target_os == "ios")) {
+    defines += [ "PANDA_USE_FUTEX" ]
+  }
 
   external_deps = [ 
     "protobuf:protobuf_lite_static",

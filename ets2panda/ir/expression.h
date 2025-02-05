@@ -131,7 +131,7 @@ protected:
     }
     explicit AnnotatedExpression(AstNodeType const type) : Annotated<Expression>(type) {}
 
-    explicit AnnotatedExpression(AnnotatedExpression const &other, ArenaAllocator *allocator);
+    explicit AnnotatedExpression(AnnotatedExpression const &other, panda::ArenaAllocator *allocator);
 };
 
 class MaybeOptionalExpression : public Expression {

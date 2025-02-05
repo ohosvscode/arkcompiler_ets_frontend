@@ -1096,10 +1096,22 @@ ohos_source_set("libes2panda_frontend_static") {
     "runtime_core:libarktsbase_package",
     "runtime_core:libarktscompiler_package",
     "runtime_core:libarktsfile_package",
-    "bounds_checking_function:libsec_shared",
+    sdk_libc_secshared_dep,
     "icu:static_icui18n",
-    "icu:static_icuuc"
+    "icu:static_icuuc",
+    "runtime_core:libarkbase_static"
   ]
+
+  defines = []
+  if (!is_mingw) {
+    defines += [ "PANDA_TARGET_UNIX" ]
+  } else {
+    defines += [ "PANDA_TARGET_WINDOWS" ]
+  }
+
+  if (!is_mingw && !is_mac && !(target_os == "ios")) {
+    defines += [ "PANDA_USE_FUTEX" ]
+  }
   part_name = "ets_frontend"
   subsystem_name = "arkcompiler"
 }

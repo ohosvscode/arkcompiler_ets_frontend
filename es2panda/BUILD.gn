@@ -492,6 +492,17 @@ ohos_executable("es2panda") {
   ]
 
   include_dirs = [ "./aot" ]
+  
+  defines = []
+  if (!is_mingw) {
+    defines += [ "PANDA_TARGET_UNIX" ]
+  } else {
+    defines += [ "PANDA_TARGET_WINDOWS" ]
+  }
+
+  if (!is_mingw && !is_mac && !(target_os == "ios")) {
+    defines += [ "PANDA_USE_FUTEX" ]
+  }
 
   configs = [
     ":es2abc_config_common",

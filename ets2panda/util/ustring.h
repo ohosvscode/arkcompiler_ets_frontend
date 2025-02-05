@@ -26,6 +26,7 @@
 #include <string_view>
 
 namespace ark::es2panda::util {
+    using namespace panda;
 class StringView {
 public:
     explicit StringView() noexcept = default;
