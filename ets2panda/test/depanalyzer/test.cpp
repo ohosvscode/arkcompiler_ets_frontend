@@ -30,8 +30,8 @@ public:
 
     void RunDepAnalyzer(size_t testFolderNum)
     {
-        std::string binPath = test::utils::PandaPathGetter {}.BinPathGet();
-        std::string testPath = test::utils::PandaPathGetter {}.TestPathGet(testFolderNum, 1);
+        std::string binPath = test::utils::DepAnalyzerTestsBinPathGet();
+        std::string testPath = test::utils::DepAnalyzerTestsPathGet(testFolderNum, 1);
         options_ = {binPath.c_str(), testPath.c_str()};
 
         depAnalyzer_.AnalyzeDeps(optionsSize_, options_.data());
@@ -40,7 +40,7 @@ public:
     void GetExpectedAns(std::vector<std::string> &expected, size_t testFolderNum, size_t testFileCounter)
     {
         for (size_t i = 1; i < testFileCounter + 1; ++i) {
-            std::string expPath = test::utils::PandaPathGetter {}.TestPathGet(testFolderNum, i);
+            std::string expPath = test::utils::DepAnalyzerTestsPathGet(testFolderNum, i);
             expected.push_back(ark::os::GetAbsolutePath(expPath));
         }
     }
@@ -54,7 +54,7 @@ private:
     DepAnalyzer depAnalyzer_;
 
     const size_t optionsSize_ = 2;
-    std::vector<const char *> options_;
+    std::vector<const char *> options_ = {};
 };
 
 TEST_F(DepAnalyzerTest, Subtestv1)

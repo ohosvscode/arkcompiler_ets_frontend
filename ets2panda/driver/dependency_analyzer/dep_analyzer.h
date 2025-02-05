@@ -26,7 +26,7 @@
 class DepAnalyzer {
 public:
     int AnalyzeDeps(int argc, const char **argv);
-    void DebugPrint();
+    void Dump(std::string &outFilePath);
 
     const std::vector<std::string> &GetSourcePaths()
     {

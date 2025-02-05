@@ -15,13 +15,51 @@
 
 #include "dep_analyzer.h"
 
+void FilterArgs(ark::Span<const char *const> args, int &newArgc, const char **&newArgv)
+{
+    ASSERT(args.size() > 1);
+    std::vector<const char *> filteredArgs;
+    filteredArgs.push_back(args[0]);
+    for (size_t i = 1; i < args.size(); ++i) {
+        if (std::strncmp(args[i], "--output", std::strlen("--output")) == 0) {
+            continue;
+        }
+        filteredArgs.push_back(args[i]);
+    }
+
+    newArgc = static_cast<int>(filteredArgs.size());
+    if (newArgc <= 0 || static_cast<size_t>(newArgc) > args.size()) {
+        return;
+    }
+    newArgv = new const char *[newArgc];
+    std::copy(filteredArgs.begin(), filteredArgs.end(), newArgv);
+}
+
+static std::string ParseOption(ark::Span<const char *const> args)
+{
+    ASSERT(args.size() > 1);
+    for (size_t i = 1; i < args.size(); ++i) {
+        if (std::strncmp(args[i], "--output", std::strlen("--output")) == 0 && std::strchr(args[i], '=') != nullptr) {
+            std::string arg = args[i];
+            return arg.substr(std::strlen("--output="));
+        }
+    }
+    return "./fileList.txt";
+}
+
 int main(int argc, const char **argv)
 {
+    ark::Span<const char *const> args(argv, static_cast<size_t>(argc));
+    std::string outFilePath {ParseOption(args)};
+    int newArgc = 0;
+    const char **newArgv = nullptr;
+    FilterArgs(args, newArgc, newArgv);
+
     DepAnalyzer da;
-    if (da.AnalyzeDeps(argc, argv) != 0) {
+    if (da.AnalyzeDeps(newArgc, newArgv) != 0) {
         return 1;
     }
 
-    da.DebugPrint();
+    da.Dump(outFilePath);
     return 0;
 }

@@ -22,12 +22,15 @@ If any imported file was not found, the program returns with an error, otherwise
 ## Usage
 
 ```
-dependency_analyzer [input_file]
+dependency_analyzer [input_file] [OPTIONS]
 ```
 
 ## Arguments
 
 - `input`: input file
+
+### Optional arguments
+ - `--output`: dump output file
 
 ## Running the tests
 
