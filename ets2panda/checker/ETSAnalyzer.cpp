@@ -14,6 +14,9 @@
  */
 
 #include "ETSAnalyzer.h"
+
+#include <type_traits>
+
 #include "generated/diagnostic.h"
 #include "checker/types/globalTypesHolder.h"
 #include "checker/types/ets/etsTupleType.h"
@@ -419,66 +422,58 @@ checker::Type *ETSAnalyzer::Check(ir::ETSLaunchExpression *expr) const
     return expr->TsType();
 }
 
+template <typename T, typename = typename std::enable_if_t<std::is_base_of_v<ir::Expression, T>>>
+static bool CheckArrayElementType(ETSChecker *checker, T *newArrayInstanceExpr)
+{
+    ASSERT(checker != nullptr);
+    ASSERT(newArrayInstanceExpr != nullptr);
+
+    checker::Type *elementType = newArrayInstanceExpr->TypeReference()->GetType(checker);
+    if (elementType->IsETSPrimitiveType()) {
+        return true;
+    }
+
+    if (elementType->IsETSObjectType()) {
+        auto *calleeObj = elementType->AsETSObjectType();
+        const auto flags = checker::ETSObjectFlags::ABSTRACT | checker::ETSObjectFlags::INTERFACE;
+        if (!calleeObj->HasObjectFlag(flags)) {
+            // A workaround check for new Interface[...] in test cases
+            newArrayInstanceExpr->SetSignature(checker->CollectParameterlessConstructor(
+                calleeObj->ConstructSignatures(), newArrayInstanceExpr->Start()));
+            checker->ValidateSignatureAccessibility(calleeObj, nullptr, newArrayInstanceExpr->Signature(),
+                                                    newArrayInstanceExpr->Start());
+        } else {
+            checker->LogTypeError("Cannot use array creation expression with abstract classes and interfaces.",
+                                  newArrayInstanceExpr->Start());
+            return false;
+        }
+    } else if (!checker->Relation()->IsSupertypeOf(elementType, checker->GlobalETSUndefinedType())) {
+        checker->LogTypeError({"Cannot use array creation expression with non-constructable element type which is "
+                               "non-assignable from undefined."},
+                              newArrayInstanceExpr->Start());
+        return false;
+    }
+    return true;
+}
+
 checker::Type *ETSAnalyzer::Check(ir::ETSNewArrayInstanceExpression *expr) const
 {
     ETSChecker *checker = GetETSChecker();
 
     auto *elementType = expr->TypeReference()->GetType(checker);
     checker->ValidateArrayIndex(expr->Dimension(), true);
-    if (!elementType->IsETSPrimitiveType()) {
-        if (elementType->IsETSUnionType() && !elementType->AsETSUnionType()->HasNullishType(checker)) {
-            checker->LogTypeError({"Union types in array declaration must include a nullish type."}, expr->Start());
-            expr->SetTsType(checker->GlobalTypeError());
-            return expr->TsType();
-        }
-        if (elementType->IsETSObjectType()) {
-            auto *calleeObj = elementType->AsETSObjectType();
-            const auto flags = checker::ETSObjectFlags::ABSTRACT | checker::ETSObjectFlags::INTERFACE;
-            if (!calleeObj->HasObjectFlag(flags)) {
-                // A workaround check for new Interface[...] in test cases
-                expr->SetSignature(
-                    checker->CollectParameterlessConstructor(calleeObj->ConstructSignatures(), expr->Start()));
-                checker->ValidateSignatureAccessibility(calleeObj, nullptr, expr->Signature(), expr->Start());
-            } else {
-                checker->LogTypeError("Cannot use array creation expression with abstract classes and interfaces.",
-                                      expr->Start());
-                expr->SetTsType(checker->GlobalTypeError());
-                return expr->TsType();
-            }
-        }
 
-        if (elementType->IsETSNeverType()) {
-            checker->LogTypeError("Cannot use array creation expression with never type.", expr->Start());
-        }
-    }
+    CheckArrayElementType(checker, expr);
     expr->SetTsType(checker->CreateETSArrayType(elementType));
     checker->CreateBuiltinArraySignature(expr->TsType()->AsETSArrayType(), 1);
+
     return expr->TsType();
 }
 
 void ETSAnalyzer::CheckInstantatedClass(ir::ETSNewClassInstanceExpression *expr, ETSObjectType *&calleeObj) const
 {
     ETSChecker *checker = GetETSChecker();
-    if (expr->ClassDefinition() != nullptr) {
-        if (calleeObj->HasObjectFlag(checker::ETSObjectFlags::ABSTRACT) && calleeObj->GetDeclNode()->IsFinal()) {
-            checker->LogTypeError({"Class ", calleeObj->Name(), " cannot be both 'abstract' and 'final'."},
-                                  calleeObj->GetDeclNode()->Start());
-            expr->SetTsType(checker->GlobalTypeError());
-            return;
-        }
-
-        bool fromInterface = calleeObj->HasObjectFlag(checker::ETSObjectFlags::INTERFACE);
-        auto *classType = checker->BuildAnonymousClassProperties(
-            expr->ClassDefinition(), fromInterface ? checker->GlobalETSObjectType() : calleeObj);
-        if (fromInterface) {
-            classType->AddInterface(calleeObj);
-            calleeObj = checker->GlobalETSObjectType();
-        }
-        expr->ClassDefinition()->SetTsType(classType);
-        checker->CheckClassDefinition(expr->ClassDefinition());
-        checker->CheckInnerClassMembers(classType);
-        expr->SetTsType(classType);
-    } else if (calleeObj->HasObjectFlag(checker::ETSObjectFlags::ABSTRACT)) {
+    if (calleeObj->HasObjectFlag(checker::ETSObjectFlags::ABSTRACT)) {
         checker->LogTypeError({calleeObj->Name(), " is abstract therefore cannot be instantiated."}, expr->Start());
         expr->SetTsType(checker->GlobalTypeError());
     }
@@ -558,6 +553,8 @@ checker::Type *ETSAnalyzer::Check(ir::ETSNewClassInstanceExpression *expr) const
 checker::Type *ETSAnalyzer::Check(ir::ETSNewMultiDimArrayInstanceExpression *expr) const
 {
     ETSChecker *checker = GetETSChecker();
+
+    CheckArrayElementType(checker, expr);
     auto *elementType = expr->TypeReference()->GetType(checker);
 
     for (auto *dim : expr->Dimensions()) {
@@ -567,6 +564,7 @@ checker::Type *ETSAnalyzer::Check(ir::ETSNewMultiDimArrayInstanceExpression *exp
 
     expr->SetTsType(elementType);
     expr->SetSignature(checker->CreateBuiltinArraySignature(elementType->AsETSArrayType(), expr->Dimensions().size()));
+
     return expr->TsType();
 }
 
@@ -3023,15 +3021,9 @@ checker::Type *ETSAnalyzer::Check(ir::TSQualifiedName *expr) const
 {
     ETSChecker *checker = GetETSChecker();
     checker::Type *baseType = expr->Left()->Check(checker);
-
     if (baseType->IsETSObjectType()) {
-        auto importDecl = baseType->AsETSObjectType()->GetDeclNode()->Parent()->Parent();
         // clang-format off
-        auto searchName =
-            importDecl->IsETSImportDeclaration()
-                ? checker->VarBinder()->AsETSBinder()->FindNameInAliasMap(
-                    importDecl->AsETSImportDeclaration()->ResolvedSource()->Str(), expr->Right()->Name())
-                : expr->Right()->Name();
+        auto searchName = expr->Right()->Name();
         // clang-format on
         // NOTE (oeotvos) This should be done differently in the follow-up patch.
         if (searchName.Empty()) {
@@ -3040,20 +3032,12 @@ checker::Type *ETSAnalyzer::Check(ir::TSQualifiedName *expr) const
         varbinder::Variable *prop =
             baseType->AsETSObjectType()->GetProperty(searchName, checker::PropertySearchFlags::SEARCH_DECL);
         // NOTE(dslynko): in debugger evaluation mode must lazily generate module's properties here.
-
         if (prop == nullptr) {
             checker->LogTypeError({"'", expr->Right()->Name(), "' type does not exist."}, expr->Right()->Start());
             return checker->GlobalTypeError();
         }
 
         checker->ValidateNamespaceProperty(prop, baseType->AsETSObjectType(), expr->Right());
-
-        if (expr->Right()->Name().Is(searchName.Mutf8()) && prop->Declaration()->Node()->HasExportAlias()) {
-            checker->LogTypeError({"Cannot find imported element '", searchName, "' exported with alias"},
-                                  expr->Right()->Start());
-            return checker->GlobalTypeError();
-        }
-
         expr->Right()->SetVariable(prop);
         return checker->GetTypeOfVariable(prop);
     }
