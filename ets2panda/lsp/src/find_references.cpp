@@ -52,12 +52,6 @@ namespace ark::es2panda::lsp {
         return string{id->AsIdentifier()->Name()};
     }
 
-    static bool areNamesEqual(AstNode *node1, AstNode *node2) {
-        auto name1 = getIdentifierName(node1);
-        auto name2 = getIdentifierName(node2);
-        return name1 == name2;
-    }
-
     static checker::Signature *getSignature(AstNode *node) {
         if(getCallExpression(node)) {
             return getCallExpression(node)->AsCallExpression()->Signature();
@@ -70,10 +64,6 @@ namespace ark::es2panda::lsp {
     }
 
     vector<vector<SourceLocation>> findFunctionReferences(const vector<SourceFile> &srcFiles, const SourceFile &srcFile, size_t position) {
-        (void)srcFiles;
-        (void)srcFile;
-        (void)position;
-
         Initializer &initializer = Initializer::GetInstance();
         auto fp = string {srcFile.filePath};
         auto context = initializer.CreateContext(fp.c_str(), ES2PANDA_STATE_CHECKED);
@@ -84,7 +74,6 @@ namespace ark::es2panda::lsp {
             printf("Token not found\n");
             return {};
         }
-        printf("Touching token is\n%s\n", touchingToken->DumpJSON().c_str());
 
         // Get the identifier name
         string tokenName = getIdentifierName(touchingToken);
@@ -95,36 +84,31 @@ namespace ark::es2panda::lsp {
 
         // Figure out the type of the token is it a CallExpression a MethodDefinition or a FunctionDeclaration
         // then get the signature
-        auto child = touchingToken->FindChild([](AstNode *node) {
-            return node->IsCallExpression();
-        });
-        child->Check(contextPublic->checker->AsETSChecker());
-        (void)child;
         checker::Signature *tokenSignature = getSignature(touchingToken);
+
+        printf("Touching token:\n%s\n", touchingToken->AsCallExpression()->Scope()->Node()->ToString().c_str());
 
         // Callback for valid references, will traverse sources looking for references using this
         using ark::es2panda::checker::TypeRelation;
-        auto cb = [tokenSignature, touchingToken, contextPublic, tokenName](AstNode *node) {
-            auto nodeName = getIdentifierName(node);
-            auto sameName = areNamesEqual(touchingToken, node);
-            checker::Signature *nodeSignature = getSignature(node);
-            // Logging
-            if(sameName)
-            {
-                printf("Node signature for %s: %20s, Token signature for %s: %20s\n",
+        auto cb = [tokenSignature, contextPublic, tokenName](AstNode *referenceNode) {
+            auto nodeName = getIdentifierName(referenceNode);
+            auto sameName = nodeName == tokenName;
+            checker::Signature *nodeSignature = getSignature(referenceNode);
+            auto sameSignature = nodeSignature != nullptr && tokenSignature != nullptr && contextPublic->checker->Relation()->IsCompatibleTo(tokenSignature, nodeSignature);
+            auto isValidReference = sameSignature && sameName;
+            if(isValidReference) {
+                printf("Reference Node: %s %20s, Touching Node: %s %20s\n",
                     nodeName.c_str(),
                     nodeSignature == nullptr ? "null" : nodeSignature->ToString().c_str(),
                     tokenName.c_str(),
                     tokenSignature == nullptr ? "null" : tokenSignature->ToString().c_str()
                 );
             }
-            auto sameSignature = nodeSignature != nullptr && tokenSignature != nullptr && contextPublic->checker->Relation()->IsCompatibleTo(tokenSignature, nodeSignature);
-            auto isValidReference = sameSignature && sameName;
-            if(isValidReference) {
-                printf("Found reference: %s\n", node->DumpJSON().c_str());
-            }
             return isValidReference;
         };
+
+        // Spike scope
+        // contextPublic->checker->VarBinder()->GetScope()->""
 
         // Iterate over the sources and find the references
         vector<vector<SourceLocation>> result;
@@ -144,7 +128,6 @@ namespace ark::es2panda::lsp {
                             return filePath == srcFile.filePath;
                         });
                         if(it == srcFiles.end()) {
-                            printf("Skipping file %s because it's not %s\n", string{filePath}.c_str(), string{srcFile.filePath}.c_str());
                             continue;
                         }
                     }
