@@ -54,46 +54,23 @@ extern "C" FileReferences *GetFileReferences(char const *fileName)
     return result;
 }
 
-extern "C" void removeFromFiles(std::vector<std::string> &files, const std::vector<std::string> &autoGenerateFolders)
-{
-    files.erase(std::remove_if(files.begin(), files.end(),
-                               [&autoGenerateFolders](const std::string &file) {
-                                   return std::any_of(autoGenerateFolders.begin(), autoGenerateFolders.end(),
-                                                      [&file](const std::string &folder) {
-                                                          return file.find(folder) != std::string::npos;
-                                                      });
-                               }),
-                files.end());
-}
-
-extern "C" std::list<ReferenceLocation> GetReferenceLocationAtPosition(char const *fileName, size_t pos,
-                                                                       std::vector<std::string> autoGenerateFolders,
-                                                                       CancellationToken &lspCancellationToken)
+extern "C" ReferenceLocationList *GetReferenceLocationAtPosition(char const *fileName, size_t pos,
+                                                                 std::vector<std::string> autoGenerateFolders)
 {
     Initializer &initializer = Initializer::GetInstance();
     auto context = initializer.CreateContext(fileName, ES2PANDA_STATE_CHECKED);
-
     auto options = reinterpret_cast<public_lib::Context *>(context)->config->options;
     auto files = options->ArkTSConfig()->Files();
-    auto currCancellationToken = lspCancellationToken;
     removeFromFiles(files, autoGenerateFolders);
-    std::cout << currCancellationToken.IsCancellationRequested() << std::endl;
-
-    std::list<ReferenceLocation> result;
+    auto node = GetTouchingToken(context, pos, false);
+    auto allocator = initializer.Allocator();
+    ReferenceLocationList *result =
+        allocator->New<ReferenceLocationList>(allocator->New<ArenaVector<ReferenceLocation *>>(allocator->Adapter()));
     for (auto const &referenceFile : files) {
-        if (referenceFile.c_str() == fileName) {
-            auto referenceContext = initializer.CreateContext(referenceFile.c_str(), ES2PANDA_STATE_CHECKED);
-            auto node = GetTouchingToken(referenceContext, pos, false);
-            ReferenceLocation ref;
-            ref.location_.uri_ = referenceFile.c_str();
-            ref.location_.range_.start = node->Start().index;
-            ref.location_.range_.end = node->End().index;
-            ref.isDefinition_ = !node->IsVariableDeclarator();
-            ref.accessKind_ = node->IsReadonly() ? 0 : 1;
-            ref.isImport_ = node->IsImportSpecifier();
-            initializer.DestroyContext(referenceContext);
-            result.push_back(ref);
-        }
+        auto referenceContext = initializer.CreateContext(referenceFile.c_str(), ES2PANDA_STATE_CHECKED);
+        auto fileRef = GetReferenceLocationAtPositionImpl(allocator, node, referenceContext);
+        result->referenceLocation->push_back(fileRef);
+        initializer.DestroyContext(referenceContext);
     }
     return result;
 }
@@ -136,8 +113,11 @@ extern "C" ArenaVector<Diagnostic *> GetSemanticDiagnostics(char const *fileName
     return semanticDiagnostics;
 }
 
-LSPAPI g_lspImpl = {GetDefinitionAtPosition, GetFileReferences,         GetPrecedingToken,
-                    GetCurrentTokenValue,    GetSpanOfEnclosingComment, GetSemanticDiagnostics};
+LSPAPI g_lspImpl = {
+    GetDefinitionAtPosition,        GetFileReferences,         GetPrecedingToken,
+    GetCurrentTokenValue,           GetSpanOfEnclosingComment, GetSemanticDiagnostics,
+    GetReferenceLocationAtPosition,
+};
 }  // namespace ark::es2panda::lsp
 
 LSPAPI const *GetImpl()

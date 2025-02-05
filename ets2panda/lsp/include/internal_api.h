@@ -70,7 +70,9 @@ checker::VerifiedType GetTypeOfSymbolAtLocation(checker::ETSChecker *checker, ir
 std::string GetCurrentTokenValueImpl(es2panda_Context *context, size_t position);
 CommentRange *GetRangeOfEnclosingComment(es2panda_Context *context, size_t pos, ArenaAllocator *allocator);
 ArenaVector<Diagnostic *> GetSemanticDiagnosticsForFile(es2panda_Context *context, ArenaAllocator *allocator);
-
+ReferenceLocation *GetReferenceLocationAtPositionImpl(ark::ArenaAllocator *allocator, ir::AstNode *node,
+                                                      es2panda_Context *referenceFileContext);
+void removeFromFiles(std::vector<std::string> &files, const std::vector<std::string> &autoGenerateFolders);
 }  // namespace ark::es2panda::lsp
 
 #endif

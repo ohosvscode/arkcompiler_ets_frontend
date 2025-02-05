@@ -75,17 +75,27 @@ typedef struct Location {
     Location(const char *uri = "", const Range &range = Range()) : uri_(uri), range_(range) {}
 } Location;
 
+enum class AccessKind { READ, WRITE, READWRITE };
+
 typedef struct ReferenceLocation {
     Location location_;
     bool isDefinition_;
-    int accessKind_;
+    AccessKind accessKind_;
     bool isImport_;
-    ReferenceLocation(const Location &location = Location(), const bool &isDefinition = true, const int &accessKind = 0,
-                      const bool &isImport = true)
+    ReferenceLocation(const Location &location = Location(), const bool &isDefinition = true,
+                      const AccessKind &accessKind = AccessKind::READ, const bool &isImport = true)
         : location_(location), isDefinition_(isDefinition), accessKind_(accessKind), isImport_(isImport)
     {
     }
 } ReferenceLocation;
+
+typedef struct ReferenceLocationList {
+    ark::ArenaVector<ReferenceLocation *> *referenceLocation;
+    ReferenceLocationList(ark::ArenaVector<ReferenceLocation *> *referenceLocation_)
+    {
+        this->referenceLocation = referenceLocation_;
+    }
+} ReferenceLocationList;
 
 enum class DiagnosticSeverity { Error = 1, Warning = 2, Information = 3, Hint = 4 };
 
@@ -174,6 +184,8 @@ typedef struct LSPAPI {
     std::string (*getCurrentTokenValue)(char const *fileName, size_t position);
     TextSpan *(*getSpanOfEnclosingComment)(char const *fileName, size_t pos, bool onlyMultiLine);
     ark::ArenaVector<Diagnostic *> (*getSemanticDiagnostics)(char const *fileName);
+    ReferenceLocationList *(*getReferenceLocationAtPosition)(char const *fileName, size_t pos,
+                                                             std::vector<std::string> autoGenerateFolders);
 } LSPAPI;
 
 LSPAPI const *GetImpl();

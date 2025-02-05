@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include <algorithm>
 #include <string>
 #include "api.h"
 #include "internal_api.h"
@@ -426,6 +427,36 @@ ArenaVector<Diagnostic *> GetSemanticDiagnosticsForFile(es2panda_Context *contex
         }
     }
     return semanticDiagnostics;
+}
+
+void removeFromFiles(std::vector<std::string> &files, const std::vector<std::string> &autoGenerateFolders)
+{
+    files.erase(std::remove_if(files.begin(), files.end(),
+                               [&autoGenerateFolders](const std::string &file) {
+                                   return std::any_of(autoGenerateFolders.begin(), autoGenerateFolders.end(),
+                                                      [&file](const std::string &folder) {
+                                                          return file.find(folder) != std::string::npos;
+                                                      });
+                               }),
+                files.end());
+}
+
+ReferenceLocation *GetReferenceLocationAtPositionImpl(ark::ArenaAllocator *allocator, ir::AstNode *node,
+                                                      es2panda_Context *referenceFileContext)
+{
+    auto ctx = reinterpret_cast<public_lib::Context *>(referenceFileContext);
+    auto *parent = reinterpret_cast<ir::AstNode *>(ctx->parserProgram->Ast());
+    auto nodeName = node->AsIdentifier()->Name();
+    auto x = parent->FindChild(
+        [nodeName](ir::AstNode *node1) { return node1->IsIdentifier() && node1->AsIdentifier()->Name() == nodeName; });
+    auto fileRef = allocator->New<ReferenceLocation>();
+    fileRef->location_.uri_ = StdStringToCString(allocator, ctx->sourceFileName);
+    fileRef->location_.range_.start.line_ = x->Range().start.index;
+    fileRef->location_.range_.end.line_ = x->Range().end.index;
+    fileRef->accessKind_ = x->IsReadonly() ? AccessKind::READ : AccessKind::WRITE;
+    fileRef->isDefinition_ = x->IsClassDefinition() && x->IsMethodDefinition();
+    fileRef->isImport_ = x->IsImportDeclaration();
+    return fileRef;
 }
 
 }  // namespace ark::es2panda::lsp

@@ -581,47 +581,46 @@ add("1", 2);
     impl_->DestroyContext(context);
 }
 
-TEST_F(GetReferenceLocationAtPositionTest, GetReferenceLocationAtPosition1)
+TEST_F(LSPAPITests, GetReferenceLocationAtPosition1)
 {
-    const char *fileName = "sampleFile.ts";
-    size_t position = 100;
-    std::vector<std::string> autoGenerateFolders = {"folder1", "folder2"};
-    CancellationToken cancellationToken;
+    using ark::es2panda::public_lib::Context;
+    std::vector<std::string> files = {"export1.ts", "export2.ts", "export3.ts", "export4.ts", "<ref-file.sts>"};
+    std::vector<std::string> texts = {"function A(a:number, b:number) {\n  return a + b;\n}\nA(1, 2);",
+                                      "function A(a:number, b:number) {\n  return a + b;\n}\nA(1, 2);",
+                                      "function A(a:number, b:number) {\n  return a + b;\n}\nA(1, 2);",
+                                      "function A(a:number, b:number) {\n  return a + b;\n}\nA(1, 2);",
+                                      "function A(a:number, b:number) {\n  return a + b;\n}\nA(1, 2);"};
+    auto filePaths = CreateTempFile(files, texts);
+    std::vector<std::string> autoGenerateFolders = {"export1.ts", "export2.ts"};
 
-    ReferenceLocation *result =
-        GetReferenceLocationAtPosition(fileName, position, autoGenerateFolders, cancellationToken);
-
-    ASSERT_NE(result, nullptr);
-    ASSERT_FALSE(result->empty());
-
-    ReferenceLocation *firstRef = result->front();
-    ASSERT_EQ(firstRef->location->uri, fileName);
-    ASSERT_GT(firstRef->location->range->start, 0);
-    ASSERT_GT(firstRef->location->range->end, firstRef->location->range->start);
+    ark::es2panda::lsp::removeFromFiles(files, autoGenerateFolders);
+    ASSERT_EQ(files.size(), 3);
 }
 
-TEST_F(GetReferenceLocationAtPositionTest, GetReferenceLocationAtPosition2)
+TEST_F(LSPAPITests, GetReferenceLocationAtPosition2)
 {
-    const char *fileName = "nonExistentFile.ts";
-    size_t position = 100;
-    std::vector<std::string> autoGenerateFolders = {"folder1"};
-    CancellationToken cancellationToken;
+    using ark::es2panda::public_lib::Context;
+    std::vector<std::string> files = {"export1.ts", "export2.ts", "<ref-file.sts>"};
+    std::vector<std::string> texts = {
+        "let j: object;\nlet k: string;\nlet l: [];\nlet m: bigint;\nlet n: never;\nlet o: null;\nlet p: "
+        "undefined;\nlet tuple: [number, number] = [1, 2];\nlet union: int | null;",
+        "let j: object;\nlet k: string;\nlet l: [];\nlet m: bigint;\nlet n: never;\nlet o: null;\nlet p: "
+        "undefined;\nlet tuple: [number, number] = [1, 2];\nlet union: int | null;",
+        "let j: object;\nlet k: string;\nlet l: [];\nlet m: bigint;\nlet n: never;\nlet o: null;\nlet p: "
+        "undefined;\nlet tuple: [number, number] = [1, 2];\nlet union: int | null;"};
+    auto filePaths = CreateTempFile(files, texts);
+    char const *searchFileName = filePaths[0].c_str();
 
-    ReferenceLocation *result =
-        GetReferenceLocationAtPosition(fileName, position, autoGenerateFolders, cancellationToken);
+    auto context = impl_->CreateContextFromFile(cfg_, searchFileName);
+    impl_->ProceedToState(context, ES2PANDA_STATE_CHECKED);
+    auto node = ark::es2panda::lsp::GetTouchingToken(context, 51, false);
+    impl_->DestroyContext(context);
+    auto ctx = impl_->CreateContextFromFile(cfg_, filePaths[1].c_str());
+    impl_->ProceedToState(ctx, ES2PANDA_STATE_CHECKED);
+    auto refFile = ark::es2panda::lsp::GetReferenceLocationAtPositionImpl(allocator_, node, ctx);
+    impl_->DestroyContext(ctx);
 
-    ASSERT_EQ(result, nullptr);
-}
-
-TEST_F(GetReferenceLocationAtPositionTest, GetReferenceLocationAtPosition1)
-{
-    const char *fileName = "";
-    size_t position = 150;
-    std::vector<std::string> autoGenerateFolders = {"folder1"};
-    CancellationToken cancellationToken;
-
-    ReferenceLocation *result =
-        GetReferenceLocationAtPosition(fileName, position, autoGenerateFolders, cancellationToken);
-
-    ASSERT_EQ(result, nullptr);
+    ASSERT_EQ(refFile->isDefinition_, node->IsClassDefinition());
+    ASSERT_EQ(refFile->location_.range_.end.line_, node->Range().end.index);
+    ASSERT_EQ(refFile->isImport_, node->IsImportDeclaration());
 }
