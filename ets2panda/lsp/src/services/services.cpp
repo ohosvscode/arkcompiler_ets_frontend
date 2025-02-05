@@ -33,8 +33,7 @@ std::optional<ArenaVector<ImplementationLocation>> getImplementationLocationAtPo
     (void)position;
     (void)cancellationToken;
 
-    if (options->GetExtension() != ScriptExtension::STS /* or ETS*/) {
-
+    if (options->GetExtension() != ScriptExtension::STS) {
         return std::nullopt;
     }
 
