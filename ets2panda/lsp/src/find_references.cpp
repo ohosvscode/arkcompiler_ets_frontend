@@ -64,6 +64,7 @@ namespace ark::es2panda::lsp {
         return nullptr;
     }
 
+    // NOTE(muhammet): Have to check owner, only a matter of time before it segfaults
     static AstNode *getOwner(checker::Signature *signature) {
         return signature->OwnerVar()->Declaration()->Node();
     }
