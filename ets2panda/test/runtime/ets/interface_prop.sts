@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,13 +13,26 @@
  * limitations under the License.
  */
 
-enum Color { Red, Green, Blue };
-type BaseColor = Color;
-
-function main(): void {
-    let a: Color = Color.Red;  // OK
-    let v: BaseColor = BaseColor./* @@ label */Red;  // TypeError, bc 'BaseColor' is type alias
+enum Color {
+    A
 }
 
+class A {
+    static aa : int = 10
+}
 
-/* @@@ label Error TypeError: Cannot refer to enum members through type alias.  */
+interface foo {
+    readonly a : Color
+    aa : int
+}
+
+class bar implements foo {
+    a : Color = Color.A
+    aa : int = A.aa
+}
+
+function main() {
+    let b = new bar();
+    assertEQ(b.a, Color.A)
+    assertEQ(b.aa, A.aa)
+}
