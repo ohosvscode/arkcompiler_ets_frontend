@@ -441,22 +441,69 @@ void removeFromFiles(std::vector<std::string> &files, const std::vector<std::str
                 files.end());
 }
 
-ReferenceLocation *GetReferenceLocationAtPositionImpl(ark::ArenaAllocator *allocator, ir::AstNode *node,
-                                                      es2panda_Context *referenceFileContext)
+void saveNode(ark::ArenaAllocator *allocator, ir::AstNode *node, public_lib::Context *ctx,
+              ReferenceLocationList *result)
+{
+    ReferenceLocation *fileRef = allocator->New<ReferenceLocation>();
+    fileRef->uri_ = StdStringToCString(allocator, ctx->sourceFileName);
+    fileRef->start = node->Range().start.index;
+    fileRef->end = node->Range().end.index;
+    fileRef->accessKind_ = node->IsReadonly() ? AccessKind::READ : AccessKind::WRITE;
+    fileRef->isDefinition_ = node->IsClassDefinition() && node->IsMethodDefinition();
+    fileRef->isImport_ = node->IsImportDeclaration();
+    result->referenceLocation->push_back(fileRef);
+}
+
+ReferenceLocationList *GetReferenceLocationAtPositionImpl(ark::ArenaAllocator *allocator, ir::AstNode *node,
+                                                          es2panda_Context *referenceFileContext)
 {
     auto ctx = reinterpret_cast<public_lib::Context *>(referenceFileContext);
     auto *parent = reinterpret_cast<ir::AstNode *>(ctx->parserProgram->Ast());
-    auto nodeName = node->AsIdentifier()->Name();
-    auto x = parent->FindChild(
-        [nodeName](ir::AstNode *node1) { return node1->IsIdentifier() && node1->AsIdentifier()->Name() == nodeName; });
-    auto fileRef = allocator->New<ReferenceLocation>();
-    fileRef->location_.uri_ = StdStringToCString(allocator, ctx->sourceFileName);
-    fileRef->location_.range_.start.line_ = x->Range().start.index;
-    fileRef->location_.range_.end.line_ = x->Range().end.index;
-    fileRef->accessKind_ = x->IsReadonly() ? AccessKind::READ : AccessKind::WRITE;
-    fileRef->isDefinition_ = x->IsClassDefinition() && x->IsMethodDefinition();
-    fileRef->isImport_ = x->IsImportDeclaration();
-    return fileRef;
+    ReferenceLocationList *result =
+        allocator->New<ReferenceLocationList>(allocator->New<ArenaVector<ReferenceLocation *>>(allocator->Adapter()));
+
+    auto nodeTemp = node;
+    parent->FindChild([nodeTemp, ctx, allocator, result](ir::AstNode *node1) {
+        if (node1->Type() == nodeTemp->Type()) {
+            switch (nodeTemp->Type()) {
+                case ir::AstNodeType::IDENTIFIER:
+                    if (node1->AsIdentifier()->Name() == nodeTemp->AsIdentifier()->Name()) {
+                        saveNode(allocator, node1, ctx, result);
+                    }
+                    break;
+                case ir::AstNodeType::CLASS_DECLARATION:
+                    if (node1->AsClassDeclaration()->Definition()->Ident()->Name() ==
+                        nodeTemp->AsClassDeclaration()->Definition()->Ident()->Name()) {
+                        saveNode(allocator, node1, ctx, result);
+                    }
+                    break;
+                case ir::AstNodeType::FUNCTION_DECLARATION:
+                    if (node1->AsFunctionDeclaration()->Function()->Id()->Name() ==
+                        nodeTemp->AsFunctionDeclaration()->Function()->Id()->Name()) {
+                        saveNode(allocator, node1, ctx, result);
+                    }
+                    break;
+                case ir::AstNodeType::METHOD_DEFINITION:
+                    if (node1->AsMethodDefinition()->Function()->Id()->Name() ==
+                        nodeTemp->AsMethodDefinition()->Function()->Id()->Name()) {
+                        saveNode(allocator, node1, ctx, result);
+                    }
+                    break;
+                case ir::AstNodeType::FUNCTION_EXPRESSION:
+                    if (node1->AsFunctionExpression()->Function()->Id()->Name() ==
+                        nodeTemp->AsFunctionExpression()->Function()->Id()->Name()) {
+                        saveNode(allocator, node1, ctx, result);
+                    }
+                    break;
+                default:
+
+                    break;
+            }
+        }
+
+        return false;
+    });
+    return result;
 }
 
 }  // namespace ark::es2panda::lsp

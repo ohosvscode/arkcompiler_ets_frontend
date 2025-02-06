@@ -21,9 +21,11 @@
 //
 
 #include <stddef.h>
+#include <cstddef>
 #include <string>
 #include <variant>
 #include <vector>
+#include "mem/arena_allocator_stl_adapter.h"
 #include "utils/arena_containers.h"
 #include "public/es2panda_lib.h"
 
@@ -78,19 +80,20 @@ typedef struct Location {
 enum class AccessKind { READ, WRITE, READWRITE };
 
 typedef struct ReferenceLocation {
-    Location location_;
+    char *uri_;
+    size_t start;  // Start position
+    size_t end;    // End position
     bool isDefinition_;
     AccessKind accessKind_;
     bool isImport_;
-    ReferenceLocation(const Location &location = Location(), const bool &isDefinition = true,
-                      const AccessKind &accessKind = AccessKind::READ, const bool &isImport = true)
-        : location_(location), isDefinition_(isDefinition), accessKind_(accessKind), isImport_(isImport)
-    {
-    }
 } ReferenceLocation;
 
 typedef struct ReferenceLocationList {
-    ark::ArenaVector<ReferenceLocation *> *referenceLocation;
+    size_t getSize()
+    {
+        return this->referenceLocation->size();
+    }
+    ark::ArenaVector<ReferenceLocation *, false> *referenceLocation;
     ReferenceLocationList(ark::ArenaVector<ReferenceLocation *> *referenceLocation_)
     {
         this->referenceLocation = referenceLocation_;
