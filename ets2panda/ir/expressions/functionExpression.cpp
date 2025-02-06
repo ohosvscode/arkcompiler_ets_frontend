@@ -74,4 +74,22 @@ FunctionExpression *FunctionExpression::Clone(ArenaAllocator *const allocator, A
     clone->SetRange(Range());
     return clone;
 }
+
+AstNode *FunctionExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+{
+    if (clone_ = allocator->New<FunctionExpression>(nullptr); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsFunctionExpression();
+        cloneImpl->func_ = func_ == nullptr ? nullptr : func_->DeepClone(allocator, cloneImpl)->AsScriptFunction();
+        cloneImpl->exprName_ =
+            exprName_ == nullptr ? nullptr : exprName_->DeepClone(allocator, cloneImpl)->AsIdentifier();
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::ir

@@ -153,6 +153,9 @@ public:
     void GetPrefferedTypeFromFuncParam(checker::ETSChecker *checker, checker::Type *param,
                                        checker::TypeRelationFlag flags);
 
+protected:
+    AstNode *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
+
 private:
     ArenaVector<Decorator *> decorators_;
     ArenaVector<Expression *> elements_;

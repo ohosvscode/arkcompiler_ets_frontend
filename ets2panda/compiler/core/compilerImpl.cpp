@@ -47,6 +47,8 @@
 #include "checker/JSchecker.h"
 #include "public/public.h"
 
+#include "util/perf.h"
+
 namespace ark::es2panda::compiler {
 
 void CompilerImpl::HandleContextLiterals(public_lib::Context *context)
@@ -175,6 +177,7 @@ static bool RunPhases(public_lib::Context &context, const std::vector<Phase *> &
     const auto &options = *context.config->options;
 
     for (auto *phase : phases) {
+        util::PerfRecord _ {phase->Name()};
         const auto name = std::string {phase->Name()};
         if (options.GetSkipPhases().count(name) > 0) {
             continue;
@@ -252,11 +255,13 @@ static pandasm::Program *Compile(const CompilationUnit &unit, const PhaseListGet
     varbinder->SetContext(&context);
     context.checker->Initialize(varbinder);
 
-    parser.ParseScript(unit.input, unit.options.GetCompilationMode() == CompilationMode::GEN_STD_LIB);
-
     //  We have to check the return status of 'RunVerifierAndPhase` and 'RunPhases` separately because there can be
     //  some internal errors (say, in Post-Conditional check) or terminate options (say in 'CheckOptionsAfterPhase')
     //  that were not reported to the log.
+    {
+        util::PerfRecord _ {"Parser"};
+        parser.ParseScript(unit.input, unit.options.GetCompilationMode() == CompilationMode::GEN_STD_LIB);
+    }
     if (unit.ext == ScriptExtension::STS) {
         if (!RunVerifierAndPhases(context, getPhases(unit.ext), program)) {
             return nullptr;
@@ -274,6 +279,7 @@ static pandasm::Program *Compile(const CompilationUnit &unit, const PhaseListGet
     }
 
     emitter.GenAnnotation();
+    util::PerfRecord _ {"Emit"};
     return compilerImpl->Emit(&context);
 }
 

@@ -169,6 +169,9 @@ public:
         v->Accept(this);
     }
 
+protected:
+    AstNode *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
+
 private:
     Expression *left_ = nullptr;
     Expression *right_ = nullptr;

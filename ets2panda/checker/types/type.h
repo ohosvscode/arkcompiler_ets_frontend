@@ -53,6 +53,8 @@ public:
         id_ = ++typeId;
     }
 
+    explicit Type(TypeFlag flag, int id) : typeFlags_(flag), id_(id) {}
+
     NO_COPY_SEMANTIC(Type);
     NO_MOVE_SEMANTIC(Type);
 
@@ -116,6 +118,12 @@ public:
     {
         ES2PANDA_ASSERT(IsETSObjectType());
         return reinterpret_cast<const ETSStringType *>(this);
+    }
+
+    ETSBigIntType *AsETSBigIntType()
+    {
+        ASSERT(IsETSObjectType());
+        return reinterpret_cast<ETSBigIntType *>(this);
     }
 
     const ETSBigIntType *AsETSBigIntType() const
@@ -280,12 +288,19 @@ public:
     [[nodiscard]] virtual Type *Clone(Checker *checker);
     virtual Type *Substitute(TypeRelation *relation, const Substitution *substitution);
 
+    [[nodiscard]] Type *DeepClone(ArenaAllocator *const allocator);
+
 protected:
+    virtual Type *CloneBase(ArenaAllocator *allocator, Type *clone);
+    virtual Type *CloneImpl(ArenaAllocator *allocator) = 0;
+
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
     TypeFlag typeFlags_;
     varbinder::Variable *variable_ {};  // Variable associated with the type if any
     uint64_t id_;
     // NOLINTEND(misc-non-private-member-variables-in-classes)
+
+    Type *clone_ {nullptr};
 };
 
 // NOLINTBEGIN(readability-redundant-declaration)

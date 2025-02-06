@@ -81,4 +81,16 @@ MetaProperty *MetaProperty::Clone(ArenaAllocator *const allocator, AstNode *cons
     }
     return clone;
 }
+
+AstNode *MetaProperty::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+{
+    if (clone_ = allocator->New<MetaProperty>(kind_); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+        return clone_->AsMetaProperty();
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::ir

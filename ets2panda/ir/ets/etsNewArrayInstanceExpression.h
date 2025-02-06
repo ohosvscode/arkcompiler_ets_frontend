@@ -103,6 +103,9 @@ public:
         v->Accept(this);
     }
 
+protected:
+    AstNode *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
+
 private:
     ir::TypeNode *typeReference_;
     ir::Expression *dimension_;

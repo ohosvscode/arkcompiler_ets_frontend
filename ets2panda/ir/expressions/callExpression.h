@@ -170,6 +170,9 @@ public:
     }
 
 protected:
+    AstNode *CloneBase(ArenaAllocator *allocator, AstNode *clone) override;
+    AstNode *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
+
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
     Expression *callee_;
     ArenaVector<Expression *> arguments_;

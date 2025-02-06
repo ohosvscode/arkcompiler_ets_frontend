@@ -72,4 +72,13 @@ Type *ETSBooleanType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[
 {
     return this;
 }
+
+Type *ETSBooleanType::CloneImpl(ArenaAllocator *allocator)
+{
+    if (clone_ = allocator->New<ETSBooleanType>(value_); clone_ != nullptr) {
+        return clone_;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::checker

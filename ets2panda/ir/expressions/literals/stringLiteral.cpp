@@ -66,4 +66,17 @@ StringLiteral *StringLiteral::Clone(ArenaAllocator *const allocator, AstNode *co
     clone->SetRange(Range());
     return clone;
 }
+
+AstNode *StringLiteral::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+{
+    if (clone_ = allocator->New<StringLiteral>(util::UString {str_, allocator}.View()); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        return clone_->AsStringLiteral();
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::ir

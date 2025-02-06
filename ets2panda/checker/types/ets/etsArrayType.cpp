@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -172,4 +173,20 @@ void ETSArrayType::CheckVarianceRecursively(TypeRelation *relation, VarianceFlag
     relation->CheckVarianceRecursively(element_, relation->TransferVariant(varianceFlag, VarianceFlag::INVARIANT));
 }
 
+Type *ETSArrayType::CloneBase(ArenaAllocator *allocator, Type *clone)
+{
+    auto cloneImpl = clone_->AsETSArrayType();
+    cloneImpl->element_ = element_ == nullptr ? nullptr : element_->DeepClone(allocator);
+
+    return Type::CloneBase(allocator, clone);
+}
+
+Type *ETSArrayType::CloneImpl(ArenaAllocator *allocator)
+{
+    if (clone_ = allocator->New<ETSArrayType>(nullptr); clone_ != nullptr) {
+        return clone_;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::checker

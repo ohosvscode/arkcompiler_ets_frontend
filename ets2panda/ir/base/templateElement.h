@@ -60,6 +60,9 @@ public:
         v->Accept(this);
     }
 
+protected:
+    AstNode *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
+
 private:
     util::StringView raw_ {};
     util::StringView cooked_ {};

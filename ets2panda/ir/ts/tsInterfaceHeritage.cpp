@@ -68,4 +68,21 @@ checker::VerifiedType TSInterfaceHeritage::Check([[maybe_unused]] checker::ETSCh
 {
     return {this, checker->GetAnalyzer()->Check(this)};
 }
+
+AstNode *TSInterfaceHeritage::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+{
+    if (clone_ = allocator->New<TSInterfaceHeritage>(nullptr); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsTSInterfaceHeritage();
+        cloneImpl->expr_ =
+            expr_ == nullptr ? nullptr : expr_->DeepClone(allocator, cloneImpl)->AsExpression()->AsTypeNode();
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::ir

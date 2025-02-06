@@ -80,6 +80,9 @@ public:
 
     ReturnStatement *Clone(ArenaAllocator *const allocator, AstNode *const parent) override;
 
+protected:
+    AstNode *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
+
 private:
     Expression *argument_ {};
     checker::Type *returnType_ {};

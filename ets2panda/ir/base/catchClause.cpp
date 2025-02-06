@@ -93,4 +93,23 @@ checker::VerifiedType CatchClause::Check(checker::ETSChecker *checker)
 {
     return {this, checker->GetAnalyzer()->Check(this)};
 }
+
+AstNode *CatchClause::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+{
+    if (clone_ = allocator->New<CatchClause>(nullptr, nullptr); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsCatchClause();
+        cloneImpl->param_ = param_ == nullptr ? nullptr : param_->DeepClone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->body_ = body_ == nullptr ? nullptr : body_->DeepClone(allocator, cloneImpl)->AsBlockStatement();
+
+        /// NOTE(mivanov): scope_ not cloned
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::ir

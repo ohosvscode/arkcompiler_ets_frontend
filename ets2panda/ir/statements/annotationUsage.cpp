@@ -93,6 +93,28 @@ AnnotationUsage *AnnotationUsage::Clone(ArenaAllocator *const allocator, AstNode
     return clone;
 }
 
+AstNode *AnnotationUsage::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+{
+    if (clone_ = allocator->New<AnnotationUsage>(nullptr, allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsAnnotationUsage();
+        cloneImpl->expr_ = expr_ != nullptr ? expr_->DeepClone(allocator, cloneImpl)->AsExpression() : nullptr;
+
+        for (auto *property : properties_) {
+            cloneImpl->AddProperty(property->DeepClone(allocator, cloneImpl));
+        }
+
+        /// NOTE(mivanov): propertiesScope_ not cloned
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
+
 void AnnotationUsage::Compile(compiler::PandaGen *pg) const
 {
     pg->GetAstCompiler()->Compile(this);

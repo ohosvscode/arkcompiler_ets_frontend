@@ -57,6 +57,9 @@ public:
         return promiseType_;
     }
 
+protected:
+    Type *CloneImpl(ArenaAllocator *const allocator) override;
+
 private:
     ETSObjectType *promiseType_;
 };

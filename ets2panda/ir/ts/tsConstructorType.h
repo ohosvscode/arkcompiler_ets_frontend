@@ -99,6 +99,9 @@ public:
         v->Accept(this);
     }
 
+protected:
+    AstNode *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
+
 private:
     varbinder::Scope *scope_ {nullptr};
     FunctionSignature signature_;

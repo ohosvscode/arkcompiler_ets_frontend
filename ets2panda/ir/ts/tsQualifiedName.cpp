@@ -140,4 +140,21 @@ TSQualifiedName *TSQualifiedName::Clone(ArenaAllocator *const allocator, AstNode
     clone->SetRange(Range());
     return clone;
 }
+
+AstNode *TSQualifiedName::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+{
+    if (clone_ = allocator->New<TSQualifiedName>(nullptr, nullptr, allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsTSQualifiedName();
+        cloneImpl->left_ = left_ == nullptr ? nullptr : left_->DeepClone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->right_ = right_ == nullptr ? nullptr : right_->DeepClone(allocator, cloneImpl)->AsIdentifier();
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::ir

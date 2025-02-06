@@ -162,4 +162,23 @@ checker::VerifiedType TSTupleType::Check([[maybe_unused]] checker::ETSChecker *c
 {
     return {this, checker->GetAnalyzer()->Check(this)};
 }
+
+AstNode *TSTupleType::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+{
+    ArenaVector<TypeNode *> elementTypes(allocator->Adapter());
+    if (clone_ = allocator->New<TSTupleType>(std::move(elementTypes), allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsTSTupleType();
+        for (auto type : elementTypes_) {
+            cloneImpl->elementTypes_.push_back(type->DeepClone(allocator, cloneImpl)->AsExpression()->AsTypeNode());
+        }
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::ir

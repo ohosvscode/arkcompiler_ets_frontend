@@ -99,6 +99,9 @@ public:
 
     [[nodiscard]] VariableDeclaration *Clone(ArenaAllocator *allocator, AstNode *parent) override;
 
+protected:
+    AstNode *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
+
 private:
     VariableDeclarationKind kind_;
     ArenaVector<Decorator *> decorators_;

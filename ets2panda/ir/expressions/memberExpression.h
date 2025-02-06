@@ -234,6 +234,8 @@ protected:
         objType_ = other.objType_;
     }
 
+    AstNode *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
+
 private:
     std::pair<checker::Type *, varbinder::LocalVariable *> ResolveEnumMember(checker::ETSChecker *checker,
                                                                              checker::ETSEnumType *type) const;

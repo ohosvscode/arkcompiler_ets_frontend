@@ -138,4 +138,23 @@ ETSUnionType *ETSUnionType::Clone(ArenaAllocator *const allocator, AstNode *cons
     clone->SetRange(Range());
     return clone;
 }
+
+AstNode *ETSUnionType::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+{
+    ArenaVector<ir::TypeNode *> types(allocator->Adapter());
+    if (clone_ = allocator->New<ir::ETSUnionType>(std::move(types), allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsETSUnionType();
+        for (auto type : types_) {
+            cloneImpl->types_.push_back(type->DeepClone(allocator, cloneImpl)->AsExpression()->AsTypeNode());
+        }
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::ir

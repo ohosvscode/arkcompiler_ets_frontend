@@ -169,4 +169,18 @@ util::StringView const &ETSTypeParameter::Name() const noexcept
 {
     return GetDeclNode()->Name()->Name();
 }
+
+Type *ETSTypeParameter::CloneImpl(ArenaAllocator *allocator)
+{
+    if (clone_ = allocator->New<ETSTypeParameter>(nullptr, nullptr); clone_ != nullptr) {
+        auto cloneImpl = clone_->AsETSTypeParameter();
+        cloneImpl->default_ = default_ == nullptr ? nullptr : default_->DeepClone(allocator);
+        cloneImpl->constraint_ = constraint_ == nullptr ? nullptr : constraint_->DeepClone(allocator);
+        cloneImpl->declNode_ == nullptr ? nullptr : declNode_->DeepClone(allocator, nullptr)->AsTSTypeParameter();
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::checker

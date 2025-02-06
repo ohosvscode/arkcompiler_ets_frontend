@@ -78,4 +78,19 @@ ImportExpression *ImportExpression::Clone(ArenaAllocator *const allocator, AstNo
     clone->SetRange(Range());
     return clone;
 }
+
+AstNode *ImportExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+{
+    if (clone_ = allocator->New<ImportExpression>(nullptr); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsImportExpression();
+        cloneImpl->source_ = source_ == nullptr ? nullptr : source_->DeepClone(allocator, cloneImpl)->AsExpression();
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::ir

@@ -83,4 +83,21 @@ checker::VerifiedType TSTypeOperator::Check([[maybe_unused]] checker::ETSChecker
 {
     return {this, checker->GetAnalyzer()->Check(this)};
 }
+
+AstNode *TSTypeOperator::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+{
+    if (clone_ = allocator->New<TSTypeOperator>(nullptr, operatorType_, allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsTSTypeOperator();
+        cloneImpl->type_ =
+            type_ == nullptr ? nullptr : type_->DeepClone(allocator, cloneImpl)->AsExpression()->AsTypeNode();
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::ir

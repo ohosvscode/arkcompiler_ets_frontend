@@ -118,12 +118,16 @@ public:
         return {false, false};
     }
 
-private:
+protected:
+    Type *CloneBase(ArenaAllocator *const allocator, Type *clone) override;
+    Type *CloneImpl(ArenaAllocator *const allocator) override;
+
     ArenaVector<Signature *> callSignatures_;
     util::StringView const name_;
     util::StringView const assemblerName_;
     ETSFunctionType *invokeToArrowSignature_;
     ETSObjectType *arrowToFuncInterface_;
+    Signature *refSignature_ {};
 };
 }  // namespace ark::es2panda::checker
 

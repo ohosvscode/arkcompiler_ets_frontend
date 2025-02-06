@@ -338,6 +338,9 @@ public:
         v->Accept(this);
     }
 
+protected:
+    AstNode *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
+
 private:
     Identifier *id_ {};
     FunctionSignature irSignature_;

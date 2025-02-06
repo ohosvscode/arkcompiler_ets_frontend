@@ -86,6 +86,9 @@ public:
         v->Accept(this);
     }
 
+protected:
+    AstNode *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
+
 private:
     varbinder::CatchScope *scope_ {nullptr};
     Expression *param_;

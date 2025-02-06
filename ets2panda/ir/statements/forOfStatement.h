@@ -112,6 +112,8 @@ protected:
                                                 checker::Signature *signature, const lexer::SourcePosition &position);
     static bool CheckIteratorInterfaceForObject(checker::ETSChecker *checker, checker::ETSObjectType *obj);
 
+    AstNode *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
+
 private:
     checker::Type *CreateUnionIteratorTypes(checker::ETSChecker *checker, checker::Type *exprType);
 

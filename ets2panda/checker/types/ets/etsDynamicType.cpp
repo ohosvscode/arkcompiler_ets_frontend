@@ -116,4 +116,21 @@ void ETSDynamicType::ToAssemblerType(std::stringstream &ss) const
     ss << compiler::Signatures::Dynamic::Type(lang_);
 }
 
+Type *ETSDynamicType::CloneImpl(ArenaAllocator *allocator)
+{
+    if (clone_ =
+            allocator->New<ETSDynamicType>(allocator, std::make_tuple(util::StringView {}, util::StringView {}, lang_),
+                                           std::make_tuple(nullptr, ObjectFlags(), nullptr), hasDecl_);
+        clone_ != nullptr) {
+        auto cloneImpl = clone_->AsETSDynamicType();
+        for (auto &[key, value] : propertiesCache_) {
+            cloneImpl->propertiesCache_.insert(
+                std::make_pair(util::UString {key, allocator}.View(), value->DeepClone(allocator)->AsLocalVariable()));
+        }
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::checker

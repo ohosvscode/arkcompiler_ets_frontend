@@ -390,4 +390,53 @@ void ETSFunctionType::CheckVarianceRecursively(TypeRelation *relation, VarianceF
     }
 }
 
+        if (relation->IsTrue()) {
+            relation->SetNode(savedNode);
+            return;
+        }
+    } else if (target->IsETSFunctionType()) {
+        Identical(relation, target);
+    }
+}
+
+void ETSFunctionType::CastTarget(TypeRelation *const relation, Type *source)
+{
+    Cast(relation, relation->GetChecker()->AsETSChecker()->GetNonNullishType(source));
+}
+
+ETSFunctionType *ETSFunctionType::BoxPrimitives(ETSChecker *checker) const
+{
+    auto *allocator = checker->Allocator();
+
+    auto signatures = ArenaVector<Signature *>(allocator->Adapter());
+    for (auto *const signature : callSignatures_) {
+        signatures.emplace_back(signature->BoxPrimitives(checker));
+    }
+
+    return allocator->New<ETSFunctionType>(checker, name_, std::move(signatures));
+}
+
+Type *ETSFunctionType::CloneBase(ArenaAllocator *allocator, Type *clone)
+{
+    auto cloneImpl = clone_->AsETSFunctionType();
+
+    for (auto signature : callSignatures_) {
+        cloneImpl->callSignatures_.push_back(signature->DeepClone(allocator));
+    }
+
+    cloneImpl->refSignature_ = refSignature_ == nullptr ? nullptr : refSignature_->DeepClone(allocator);
+    cloneImpl->funcInterface_ = funcInterface_ == nullptr ? nullptr : funcInterface_->DeepClone(allocator);
+
+    return Type::CloneBase(allocator, clone);
+}
+
+Type *ETSFunctionType::CloneImpl(ArenaAllocator *allocator)
+{
+    auto name = util::UString {name_, allocator}.View();
+    if (clone_ = allocator->New<ETSFunctionType>(name, allocator); clone_ != nullptr) {
+        return clone_;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::checker

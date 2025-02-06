@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -15,6 +15,7 @@
 
 #include "classElement.h"
 
+#include "ir/base/decorator.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/expressions/identifier.h"
 
@@ -45,5 +46,19 @@ bool ClassElement::IsPrivateElement() const noexcept
     }
 
     return key_->IsIdentifier() && key_->AsIdentifier()->IsPrivateIdent();
+}
+
+AstNode *ClassElement::CloneBase(ArenaAllocator *allocator, AstNode *clone)
+{
+    auto cloneImpl = clone->AsClassElement();
+    cloneImpl->key_ = key_ == nullptr ? nullptr : key_->DeepClone(allocator, cloneImpl)->AsExpression();
+    cloneImpl->value_ = value_ == nullptr ? nullptr : value_->DeepClone(allocator, cloneImpl)->AsExpression();
+    cloneImpl->isComputed_ = isComputed_;
+
+    for (auto decorator : decorators_) {
+        cloneImpl->decorators_.push_back(decorator->DeepClone(allocator, cloneImpl)->AsDecorator());
+    }
+
+    return TypedStatement::CloneBase(allocator, clone);
 }
 }  // namespace ark::es2panda::ir

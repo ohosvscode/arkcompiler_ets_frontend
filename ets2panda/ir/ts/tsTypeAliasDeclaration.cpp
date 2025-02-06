@@ -138,4 +138,34 @@ checker::VerifiedType TSTypeAliasDeclaration::Check([[maybe_unused]] checker::ET
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
+AstNode *TSTypeAliasDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+{
+    if (clone_ = allocator->New<TSTypeAliasDeclaration>(allocator, nullptr, nullptr, nullptr); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsTSTypeAliasDeclaration();
+        cloneImpl->id_ = id_ == nullptr ? nullptr : id_->DeepClone(allocator, cloneImpl)->AsIdentifier();
+        cloneImpl->typeParams_ = typeParams_ == nullptr
+                                     ? nullptr
+                                     : typeParams_->DeepClone(allocator, cloneImpl)->AsTSTypeParameterDeclaration();
+
+        for (auto decorator : decorators_) {
+            cloneImpl->decorators_.push_back(decorator->DeepClone(allocator, cloneImpl)->AsDecorator());
+        }
+
+        for (auto annotation : annotations_) {
+            cloneImpl->annotations_.push_back(annotation->DeepClone(allocator, cloneImpl)->AsAnnotationUsage());
+        }
+
+        for (auto type : typeParamTypes_) {
+            cloneImpl->typeParamTypes_.push_back(type->DeepClone(allocator));
+        }
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::ir

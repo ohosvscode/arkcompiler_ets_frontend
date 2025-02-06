@@ -41,10 +41,6 @@ class Scope;
 }  // namespace ark::es2panda::varbinder
 
 namespace ark::es2panda::ir {
-// NOLINTBEGIN(modernize-avoid-c-arrays)
-inline constexpr char const CLONE_ALLOCATION_ERROR[] = "Unsuccessful allocation during cloning.";
-// NOLINTEND(modernize-avoid-c-arrays)
-
 class AstNode;
 class TypeNode;
 
@@ -524,6 +520,7 @@ public:
     [[nodiscard]] const ir::BlockStatement *GetTopStatement() const;
 
     [[nodiscard]] virtual AstNode *Clone(ArenaAllocator *const allocator, AstNode *const parent);
+    [[nodiscard]] AstNode *DeepClone(ArenaAllocator *allocator, AstNode *parent);
 
     virtual void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) = 0;
     virtual void Iterate(const NodeTraverser &cb) const = 0;
@@ -572,6 +569,9 @@ protected:
         type_ = type;
     }
 
+    virtual AstNode *CloneBase(ArenaAllocator *allocator, AstNode *clone);
+    virtual AstNode *CloneImpl(ArenaAllocator *allocator, AstNode *parent) = 0;
+
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
     AstNode *parent_ {};
     lexer::SourceRange range_ {};
@@ -580,6 +580,8 @@ protected:
     mutable AstNodeFlags astNodeFlags_ {};
     mutable BoxingUnboxingFlags boxingUnboxingFlags_ {};
     // NOLINTEND(misc-non-private-member-variables-in-classes)
+
+    AstNode *clone_ {nullptr};
 
 private:
     AstNode &operator=(const AstNode &) = default;
@@ -618,6 +620,8 @@ protected:
     explicit Annotated(AstNodeType const type, ModifierFlags const flags) : T(type, flags) {}
 
     Annotated(Annotated const &other) : T(static_cast<T const &>(other)) {}
+
+    [[nodiscard]] AstNode *CloneBase(ArenaAllocator *allocator, AstNode *clone) override;
 
 private:
     TypeNode *typeAnnotation_ {};

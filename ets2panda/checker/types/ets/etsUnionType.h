@@ -26,6 +26,10 @@ class ETSUnionType : public Type {
 public:
     // constituentTypes must be normalized
     explicit ETSUnionType(ETSChecker *checker, ArenaVector<Type *> &&constituentTypes);
+    explicit ETSUnionType(ArenaVector<Type *> &&constituentTypes, Type *assemblerLub)
+        : Type(TypeFlag::ETS_UNION), constituentTypes_ {std::move(constituentTypes)}, assemblerLub_ {assemblerLub}
+    {
+    }
 
     [[nodiscard]] const ArenaVector<Type *> &ConstituentTypes() const noexcept
     {
@@ -78,6 +82,9 @@ public:
     [[nodiscard]] std::pair<checker::Type *, checker::Type *> GetComplimentaryType(ETSChecker *checker,
                                                                                    checker::Type *sourceType);
 
+protected:
+    Type *CloneImpl(ArenaAllocator *const allocator) override;
+
 private:
     static bool EachTypeRelatedToSomeType(TypeRelation *relation, ETSUnionType *source, ETSUnionType *target);
     static bool TypeRelatedToSomeType(TypeRelation *relation, Type *source, ETSUnionType *target);
@@ -99,7 +106,7 @@ private:
 
     static Type *ComputeAssemblerLUB(ETSChecker *checker, ETSUnionType *un);
 
-    ArenaVector<Type *> const constituentTypes_;
+    ArenaVector<Type *> constituentTypes_;
     Type *assemblerLub_ {nullptr};
 };
 }  // namespace ark::es2panda::checker

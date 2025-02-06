@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -14,6 +14,8 @@
  */
 
 #include "stringType.h"
+
+#include "es2panda.h"
 
 namespace ark::es2panda::checker {
 void StringType::ToString(std::stringstream &ss, [[maybe_unused]] bool precise) const
@@ -44,5 +46,14 @@ Type *StringType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[mayb
                               [[maybe_unused]] GlobalTypesHolder *globalTypes)
 {
     return this;
+}
+
+Type *StringType::CloneImpl(ArenaAllocator *allocator)
+{
+    if (clone_ = allocator->New<StringType>(); clone_ != nullptr) {
+        return clone_;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::checker

@@ -44,4 +44,17 @@ checker::VerifiedType ETSStructDeclaration::Check([[maybe_unused]] checker::ETSC
     ES2PANDA_ASSERT(checker->IsAnyError());
     return {this, checker->GetAnalyzer()->Check(this)};
 }
+
+AstNode *ETSStructDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+{
+    if (clone_ = allocator->New<ETSStructDeclaration>(nullptr, allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        return clone_;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::ir

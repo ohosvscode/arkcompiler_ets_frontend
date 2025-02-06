@@ -39,6 +39,9 @@ public:
     {
         v->Accept(this);
     }
+
+protected:
+    AstNode *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
 };
 }  // namespace ark::es2panda::ir
 

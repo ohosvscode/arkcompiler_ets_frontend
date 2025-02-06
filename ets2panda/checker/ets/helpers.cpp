@@ -1610,7 +1610,7 @@ util::StringView ETSChecker::GetContainingObjectNameFromSignature(Signature *sig
     return {""};
 }
 
-std::optional<const ir::AstNode *> ETSChecker::FindJumpTarget(ir::AstNode *node)
+std::optional<ir::AstNode *> ETSChecker::FindJumpTarget(ir::AstNode *node)
 {
     ES2PANDA_ASSERT(node->IsBreakStatement() || node->IsContinueStatement());
 
@@ -1630,7 +1630,7 @@ std::optional<const ir::AstNode *> ETSChecker::FindJumpTarget(ir::AstNode *node)
     }
 
     // No label, find the nearest loop or switch statement
-    const auto *iter = node->Parent();
+    auto *iter = node->Parent();
     while (iter != nullptr) {
         switch (iter->Type()) {
             case ir::AstNodeType::DO_WHILE_STATEMENT:

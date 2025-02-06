@@ -46,6 +46,27 @@ Property *Property::Clone(ArenaAllocator *const allocator, AstNode *const parent
     return clone;
 }
 
+AstNode *Property::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+{
+    if (clone_ = allocator->New<Property>(nullptr, nullptr); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsProperty();
+        cloneImpl->key_ = key_ == nullptr ? nullptr : key_->DeepClone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->value_ = value_ == nullptr ? nullptr : value_->DeepClone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->kind_ = kind_;
+        cloneImpl->isMethod_ = isMethod_;
+        cloneImpl->isShorthand_ = isShorthand_;
+        cloneImpl->isComputed_ = isComputed_;
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
+
 bool Property::ConvertibleToPatternProperty()
 {
     // Object pattern can't contain getter or setter

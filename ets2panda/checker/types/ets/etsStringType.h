@@ -83,6 +83,9 @@ public:
 
     bool IsConvertibleTo(Type const *to) const;
 
+protected:
+    Type *CloneImpl(ArenaAllocator *const allocator) override;
+
 private:
     util::StringView value_ {};
 };

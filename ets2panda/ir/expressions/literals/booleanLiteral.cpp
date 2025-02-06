@@ -68,6 +68,19 @@ BooleanLiteral *BooleanLiteral::Clone(ArenaAllocator *const allocator, AstNode *
     return clone;
 }
 
+AstNode *BooleanLiteral::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+{
+    if (clone_ = allocator->New<BooleanLiteral>(boolean_); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        return clone_->AsBooleanLiteral();
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
+
 std::string BooleanLiteral::ToString() const
 {
     return std::string {boolean_ ? "true" : "false"};

@@ -116,4 +116,22 @@ TSAsExpression *TSAsExpression::Clone(ArenaAllocator *const allocator, AstNode *
     clone->SetRange(Range());
     return clone;
 }
+
+AstNode *TSAsExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+{
+    if (clone_ = allocator->New<TSAsExpression>(nullptr, nullptr, isConst_); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsTSAsExpression();
+        cloneImpl->expression_ =
+            expression_ == nullptr ? nullptr : expression_->DeepClone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->isUncheckedCast_ = isUncheckedCast_;
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::ir

@@ -201,4 +201,35 @@ ClassProperty *ClassProperty::Clone(ArenaAllocator *const allocator, AstNode *co
 
     return clone;
 }
+
+AstNode *ClassProperty::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+{
+    if (clone_ = allocator->New<ClassProperty>(nullptr, nullptr, nullptr, flags_, allocator, isComputed_);
+        clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsClassProperty();
+        cloneImpl->key_ = key_ == nullptr ? nullptr : key_->DeepClone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->value_ = value_ == nullptr ? nullptr : value_->DeepClone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->typeAnnotation_ =
+            typeAnnotation_ == nullptr ? nullptr
+                                       : typeAnnotation_->DeepClone(allocator, cloneImpl)->AsExpression()->AsTypeNode();
+
+        for (auto decorator : decorators_) {
+            cloneImpl->AddDecorator(decorator->DeepClone(allocator, cloneImpl)->AsDecorator());
+        }
+
+        for (auto *annotation : Annotations()) {
+            cloneImpl->Annotations().push_back(annotation->DeepClone(allocator, cloneImpl)->AsAnnotationUsage());
+        }
+
+        cloneImpl->SetRange(range_);
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::ir

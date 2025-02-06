@@ -261,4 +261,31 @@ ETSParameterExpression *ETSParameterExpression::Clone(ArenaAllocator *const allo
 
     return clone;
 }
+
+AstNode *ETSParameterExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+{
+    /// NOTE(mivanov): identOrSpread cloned before constructor call (because logic inside constructor) - infinite
+    /// recursion possible here
+    auto identOrSpread = spread_ != nullptr
+                             ? spread_->DeepClone(allocator, nullptr)->AsExpression()->AsAnnotatedExpression()
+                             : ident_->DeepClone(allocator, nullptr)->AsExpression()->AsAnnotatedExpression();
+    if (clone_ = allocator->New<ETSParameterExpression>(identOrSpread, nullptr, allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsETSParameterExpression();
+        cloneImpl->initializer_ =
+            initializer_ == nullptr ? nullptr : initializer_->DeepClone(allocator, cloneImpl)->AsExpression();
+
+        cloneImpl->SetRequiredParams(extraValue_);
+        if (!savedLexer_.Empty()) {
+            cloneImpl->savedLexer_ = util::UString {savedLexer_, allocator}.View();
+        }
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::ir

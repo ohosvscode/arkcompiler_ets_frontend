@@ -319,4 +319,40 @@ Signature *Signature::ToArrowSignature(ETSChecker *checker)
     return resultSig;
 }
 
+Signature *Signature::DeepClone(ArenaAllocator *allocator)
+{
+    if (clone_ != nullptr) {
+        return clone_;
+    }
+    return CloneImpl(allocator);
+}
+
+Signature *Signature::CloneImpl(ArenaAllocator *allocator)
+{
+    auto signatureInfo = allocator->New<SignatureInfo>(allocator);
+    if (clone_ = allocator->New<Signature>(signatureInfo, nullptr); clone_ != nullptr) {
+        clone_->func_ = func_ == nullptr ? nullptr : func_->DeepClone(allocator, nullptr)->AsScriptFunction();
+        clone_->flags_ = flags_;
+        if (!internalName_.Empty()) {
+            clone_->internalName_ = util::UString {internalName_, allocator}.View();
+        }
+        for (auto typeParam : signatureInfo_->typeParams) {
+            clone_->signatureInfo_->typeParams.push_back(typeParam->DeepClone(allocator));
+        }
+        for (auto param : signatureInfo_->params) {
+            clone_->signatureInfo_->params.push_back(param->DeepClone(allocator)->AsLocalVariable());
+        }
+        clone_->signatureInfo_->minArgCount = signatureInfo_->minArgCount;
+        clone_->signatureInfo_->restVar = signatureInfo_->restVar == nullptr
+                                              ? nullptr
+                                              : signatureInfo_->restVar->DeepClone(allocator)->AsLocalVariable();
+        clone_->returnType_ = returnType_ == nullptr ? nullptr : returnType_->DeepClone(allocator);
+        clone_->ownerObj_ = ownerObj_ == nullptr ? nullptr : ownerObj_->DeepClone(allocator)->AsETSObjectType();
+        clone_->ownerVar_ = ownerVar_ == nullptr ? nullptr : ownerVar_->DeepClone(allocator);
+
+        return clone_;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::checker

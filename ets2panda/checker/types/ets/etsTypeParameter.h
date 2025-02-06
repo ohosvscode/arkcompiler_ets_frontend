@@ -77,6 +77,9 @@ public:
     void ToAssemblerType(std::stringstream &ss) const override;
     void ToDebugInfoType(std::stringstream &ss) const override;
 
+protected:
+    Type *CloneImpl(ArenaAllocator *const allocator) override;
+
 private:
     ir::TSTypeParameter *declNode_ {};
     Type *default_ {};

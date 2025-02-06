@@ -166,4 +166,40 @@ ETSFunctionType *ETSFunctionType::Clone(ArenaAllocator *const allocator, AstNode
 
     return clone;
 }
+
+AstNode *ETSFunctionType::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+{
+    ArenaVector<Expression *> params {allocator->Adapter()};
+    FunctionSignature signature {nullptr, std::move(params), nullptr};
+    if (clone_ = allocator->New<ETSFunctionType>(std::move(signature), funcFlags_, allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsETSFunctionType();
+        cloneImpl->signature_ = signature_.DeepClone(allocator);
+        cloneImpl->functionalInterface_ =
+            functionalInterface_ == nullptr
+                ? nullptr
+                : functionalInterface_->DeepClone(allocator, cloneImpl)->AsTSInterfaceDeclaration();
+
+        if (cloneImpl->TypeParams() != nullptr) {
+            cloneImpl->TypeParams()->SetParent(cloneImpl);
+        }
+
+        if (cloneImpl->ReturnType() != nullptr) {
+            cloneImpl->ReturnType()->SetParent(cloneImpl);
+        }
+
+        for (auto param : cloneImpl->Params()) {
+            param->SetParent(cloneImpl);
+        }
+
+        /// NOTE(mivanov): scope_ not cloned
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::ir

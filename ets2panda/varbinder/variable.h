@@ -135,13 +135,19 @@ public:
     [[nodiscard]] const util::StringView &Name() const;
     virtual void SetLexical(Scope *scope) = 0;
 
+    [[nodiscard]] Variable *DeepClone(ArenaAllocator *allocator);
+
 protected:
     explicit Variable(Decl *decl, VariableFlags flags) : decl_(decl), flags_(flags) {}
     explicit Variable(VariableFlags flags) : flags_(flags) {}
 
+    [[nodiscard]] virtual Variable *CloneBase(ArenaAllocator *allocator, Variable *clone);
+    [[nodiscard]] virtual Variable *CloneImpl(ArenaAllocator *allocator) = 0;
+
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
     Decl *decl_ {};
     VariableFlags flags_ {};
+    Variable *clone_ {};
     // NOLINTEND(misc-non-private-member-variables-in-classes)
 
 private:
@@ -191,6 +197,9 @@ public:
     void SetLexical([[maybe_unused]] Scope *scope) override;
     LocalVariable *Copy(ArenaAllocator *allocator, Decl *decl) const;
 
+protected:
+    [[nodiscard]] Variable *CloneImpl(ArenaAllocator *allocator) override;
+
 private:
     compiler::VReg vreg_ {};
 };
@@ -205,6 +214,9 @@ public:
     }
 
     void SetLexical([[maybe_unused]] Scope *scope) override;
+
+protected:
+    [[nodiscard]] Variable *CloneImpl(ArenaAllocator *allocator) override;
 };
 
 class ModuleVariable : public Variable {
@@ -237,6 +249,9 @@ public:
     }
 
     void SetLexical([[maybe_unused]] Scope *scope) override;
+
+protected:
+    [[nodiscard]] Variable *CloneImpl(ArenaAllocator *allocator) override;
 
 private:
     compiler::VReg moduleReg_ {};
@@ -278,6 +293,9 @@ public:
     void ResetDecl(Decl *decl);
 
     void SetLexical([[maybe_unused]] Scope *scope) override;
+
+protected:
+    [[nodiscard]] Variable *CloneImpl(ArenaAllocator *allocator) override;
 
 private:
     EnumMemberResult value_ {};

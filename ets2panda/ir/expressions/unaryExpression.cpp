@@ -87,4 +87,21 @@ UnaryExpression *UnaryExpression::Clone(ArenaAllocator *const allocator, AstNode
     clone->SetRange(Range());
     return clone;
 }
+
+AstNode *UnaryExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+{
+    if (clone_ = allocator->New<UnaryExpression>(nullptr, operator_); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsUnaryExpression();
+        cloneImpl->argument_ =
+            argument_ != nullptr ? argument_->DeepClone(allocator, cloneImpl)->AsExpression() : nullptr;
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::ir

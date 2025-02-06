@@ -1,5 +1,6 @@
 /**
  * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -107,4 +108,28 @@ SwitchStatement *SwitchStatement::Clone(ArenaAllocator *const allocator, AstNode
     return clone;
 }
 
+AstNode *SwitchStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+{
+    ArenaVector<SwitchCaseStatement *> cases(allocator->Adapter());
+
+    if (clone_ = allocator->New<SwitchStatement>(nullptr, std::move(cases)); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsSwitchStatement();
+        cloneImpl->discriminant_ =
+            discriminant_ == nullptr ? nullptr : discriminant_->DeepClone(allocator, cloneImpl)->AsExpression();
+
+        for (auto kase : cases_) {
+            cloneImpl->cases_.push_back(kase->DeepClone(allocator, cloneImpl)->AsSwitchCaseStatement());
+        }
+
+        /// NOTE(mivanov): scope_ not cloned
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::ir

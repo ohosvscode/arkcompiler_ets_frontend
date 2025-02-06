@@ -89,4 +89,21 @@ UpdateExpression *UpdateExpression::Clone(ArenaAllocator *const allocator, AstNo
     clone->SetRange(Range());
     return clone;
 }
+
+AstNode *UpdateExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+{
+    if (clone_ = allocator->New<UpdateExpression>(nullptr, operator_, prefix_); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsUpdateExpression();
+        cloneImpl->argument_ =
+            argument_ != nullptr ? argument_->DeepClone(allocator, cloneImpl)->AsExpression() : nullptr;
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::ir

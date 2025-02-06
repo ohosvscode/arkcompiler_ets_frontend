@@ -386,4 +386,93 @@ ETSFunctionType *ETSEnumType::LookupTypeMethod(ETSChecker *const checker, const 
     return nullptr;
 }
 
+Type *ETSEnumType::CloneBase(ArenaAllocator *allocator, Type *clone)
+{
+    auto cloneImpl = clone->AsETSEnumType();
+
+    /// NOTE(mivanov): Make Clone functions to be const, so we do not need to cast the object when it is const.
+    cloneImpl->decl_ =
+        decl_ == nullptr
+            ? nullptr
+            : const_cast<ir::TSEnumDeclaration *>(decl_)->DeepClone(allocator, nullptr)->AsTSEnumDeclaration();
+
+    cloneImpl->member_ = member_ == nullptr
+                             ? nullptr
+                             : const_cast<ir::TSEnumMember *>(member_)->DeepClone(allocator, nullptr)->AsTSEnumMember();
+
+    cloneImpl->toStringMethod_ =
+        Method {toStringMethod_.globalSignature->DeepClone(allocator),
+                toStringMethod_.memberProxyType == nullptr
+                    ? nullptr
+                    : toStringMethod_.memberProxyType->DeepClone(allocator)->AsETSFunctionType()};
+
+    cloneImpl->valueOfMethod_ =
+        Method {valueOfMethod_.globalSignature->DeepClone(allocator),
+                valueOfMethod_.memberProxyType == nullptr
+                    ? nullptr
+                    : valueOfMethod_.memberProxyType->DeepClone(allocator)->AsETSFunctionType()};
+
+    cloneImpl->getNameMethod_ =
+        Method {getNameMethod_.globalSignature->DeepClone(allocator),
+                getNameMethod_.memberProxyType == nullptr
+                    ? nullptr
+                    : getNameMethod_.memberProxyType->DeepClone(allocator)->AsETSFunctionType()};
+
+    cloneImpl->getValueOfMethod_ =
+        Method {getValueOfMethod_.globalSignature->DeepClone(allocator),
+                getValueOfMethod_.memberProxyType == nullptr
+                    ? nullptr
+                    : getValueOfMethod_.memberProxyType->DeepClone(allocator)->AsETSFunctionType()};
+
+    cloneImpl->valuesMethod_ = Method {valuesMethod_.globalSignature->DeepClone(allocator),
+                                       valuesMethod_.memberProxyType == nullptr
+                                           ? nullptr
+                                           : valuesMethod_.memberProxyType->DeepClone(allocator)->AsETSFunctionType()};
+
+    cloneImpl->fromIntMethod_ =
+        Method {fromIntMethod_.globalSignature->DeepClone(allocator),
+                fromIntMethod_.memberProxyType == nullptr
+                    ? nullptr
+                    : fromIntMethod_.memberProxyType->DeepClone(allocator)->AsETSFunctionType()};
+
+    cloneImpl->boxedFromIntMethod_ =
+        Method {boxedFromIntMethod_.globalSignature->DeepClone(allocator),
+                boxedFromIntMethod_.memberProxyType == nullptr
+                    ? nullptr
+                    : boxedFromIntMethod_.memberProxyType->DeepClone(allocator)->AsETSFunctionType()};
+
+    cloneImpl->unboxMethod_ = Method {unboxMethod_.globalSignature->DeepClone(allocator),
+                                      unboxMethod_.memberProxyType == nullptr
+                                          ? nullptr
+                                          : unboxMethod_.memberProxyType->DeepClone(allocator)->AsETSFunctionType()};
+
+    return Type::CloneBase(allocator, clone);
+}
+
+Type *ETSEnumType::CloneImpl(ArenaAllocator *allocator)
+{
+    if (clone_ = allocator->New<ETSEnumType>(nullptr, ordinal_, nullptr, typeFlags_); clone_ != nullptr) {
+        return clone_;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
+
+Type *ETSIntEnumType::CloneImpl(ArenaAllocator *allocator)
+{
+    if (clone_ = allocator->New<ETSIntEnumType>(nullptr, ordinal_, nullptr); clone_ != nullptr) {
+        return clone_;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
+
+Type *ETSStringEnumType::CloneImpl(ArenaAllocator *allocator)
+{
+    if (clone_ = allocator->New<ETSStringEnumType>(nullptr, ordinal_, nullptr); clone_ != nullptr) {
+        return clone_;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::checker

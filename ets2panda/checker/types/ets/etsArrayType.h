@@ -54,6 +54,10 @@ public:
     Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
     Type *Substitute(TypeRelation *relation, const Substitution *substitution) override;
 
+protected:
+    Type *CloneBase(ArenaAllocator *const allocator, Type *clone) override;
+    Type *CloneImpl(ArenaAllocator *const allocator) override;
+
 private:
     Type *element_;
 };

@@ -109,6 +109,9 @@ public:
         v->Accept(this);
     }
 
+protected:
+    AstNode *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
+
 private:
     varbinder::Scope *scope_ {nullptr};
     TSSignatureDeclarationKind kind_;

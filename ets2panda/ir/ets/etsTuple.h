@@ -87,6 +87,9 @@ public:
 
     [[nodiscard]] ETSTuple *Clone(ArenaAllocator *allocator, AstNode *parent) override;
 
+protected:
+    AstNode *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
+
 private:
     ArenaVector<TypeNode *> typeAnnotationList_;
     TypeNode *spreadType_ {};

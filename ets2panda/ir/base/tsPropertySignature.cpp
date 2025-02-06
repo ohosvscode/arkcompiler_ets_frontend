@@ -96,4 +96,21 @@ TSPropertySignature *TSPropertySignature::Clone(ArenaAllocator *const allocator,
 
     return clone;
 }
+
+AstNode *TSPropertySignature::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+{
+    if (clone_ = allocator->New<TSPropertySignature>(nullptr, nullptr, computed_, optional_, readonly_);
+        clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsTSPropertySignature();
+        cloneImpl->key_ = key_ == nullptr ? nullptr : key_->DeepClone(allocator, cloneImpl)->AsExpression();
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::ir

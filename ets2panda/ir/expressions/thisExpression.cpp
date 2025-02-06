@@ -67,4 +67,15 @@ ThisExpression *ThisExpression::Clone(ArenaAllocator *const allocator, AstNode *
     clone->SetRange(Range());
     return clone;
 }
+
+AstNode *ThisExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+{
+    if (clone_ = allocator->New<ThisExpression>(); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+        return clone_->AsThisExpression();
+    }
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::ir
