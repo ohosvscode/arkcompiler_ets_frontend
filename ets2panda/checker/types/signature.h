@@ -284,17 +284,23 @@ public:
     [[nodiscard]] Signature *ToArrowSignature(ETSChecker *checker);
     friend class ETSExtensionFuncHelperType;
 
+    Signature *DeepClone(ArenaAllocator *allocator);
+
 private:
     Signature *CreateSignatureForSubstitute(ArenaAllocator *allocator, SignatureInfo *sigInfo, Type *returnType);
+    Signature *CloneImpl(ArenaAllocator *allocator);
 
     checker::SignatureInfo *const signatureInfo_;
     Type *returnType_;
-    ir::ScriptFunction *const func_ {};
+    ir::ScriptFunction *func_ {};
     SignatureFlags flags_ {SignatureFlags::NO_OPTS};
     util::StringView internalName_ {};
     ETSObjectType *ownerObj_ {};
     varbinder::Variable *ownerVar_ {};
+
+    Signature *clone_ {nullptr};
 };
+
 }  // namespace ark::es2panda::checker
 
 #endif /* TYPESCRIPT_TYPES_SIGNATURE_H */

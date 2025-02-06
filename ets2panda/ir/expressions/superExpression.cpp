@@ -67,4 +67,15 @@ SuperExpression *SuperExpression::Clone(ArenaAllocator *const allocator, AstNode
     clone->SetRange(Range());
     return clone;
 }
+
+AstNode *SuperExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+{
+    if (clone_ = allocator->New<SuperExpression>(); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+        return clone_->AsSuperExpression();
+    }
+    UNREACHABLE();
+}
 }  // namespace ark::es2panda::ir

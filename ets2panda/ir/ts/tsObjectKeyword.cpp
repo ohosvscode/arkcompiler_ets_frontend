@@ -77,4 +77,16 @@ checker::VerifiedType TSObjectKeyword::Check([[maybe_unused]] checker::ETSChecke
 {
     return {this, checker->GetAnalyzer()->Check(this)};
 }
+
+AstNode *TSObjectKeyword::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+{
+    if (clone_ = allocator->New<TSObjectKeyword>(allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+        return clone_->AsTSObjectKeyword();
+    }
+
+    UNREACHABLE();
+}
 }  // namespace ark::es2panda::ir

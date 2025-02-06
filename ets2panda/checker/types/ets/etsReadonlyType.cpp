@@ -120,4 +120,15 @@ void ETSReadonlyType::CheckVarianceRecursively(TypeRelation *relation, VarianceF
                                        relation->TransferVariant(varianceFlag, VarianceFlag::COVARIANT));
 }
 
+Type *ETSReadonlyType::CloneImpl(ArenaAllocator *allocator)
+{
+    if (clone_ = allocator->New<ETSReadonlyType>(nullptr); clone_ != nullptr) {
+        auto cloneImpl = clone_->AsETSReadonlyType();
+        cloneImpl->tparam_ = tparam_ == nullptr ? nullptr : tparam_->DeepClone(allocator)->AsETSTypeParameter();
+
+        return cloneImpl;
+    }
+
+    UNREACHABLE();
+}
 }  // namespace ark::es2panda::checker

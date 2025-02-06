@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -23,5 +23,24 @@ checker::VerifiedType LoopStatement::Check([[maybe_unused]] checker::ETSChecker 
 {
     UNREACHABLE();
     return {this, nullptr};
+}
+
+AstNode *LoopStatement::CloneBase(ArenaAllocator *allocator, AstNode *clone)
+{
+    /// NOTE(mivanov): scope_ not cloned
+    return Statement::CloneBase(allocator, clone);
+}
+
+AstNode *LoopStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+{
+    if (clone_ = allocator->New<LoopStatement>(type_); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        return clone_;
+    }
+
+    UNREACHABLE();
 }
 }  // namespace ark::es2panda::ir

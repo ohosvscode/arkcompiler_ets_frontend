@@ -47,6 +47,26 @@ BlockExpression *BlockExpression::Clone(ArenaAllocator *const allocator, AstNode
     return clone;
 }
 
+AstNode *BlockExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+{
+    ArenaVector<ir::Statement *> statements {allocator->Adapter()};
+    if (clone_ = allocator->New<BlockExpression>(std::move(statements)); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsBlockExpression();
+        for (auto node : statements_) {
+            cloneImpl->statements_.emplace_back(node->DeepClone(allocator, cloneImpl)->AsStatement());
+        }
+
+        /// NOTE(mivanov): scope_ not cloned
+
+        return cloneImpl;
+    }
+    UNREACHABLE();
+}
+
 void BlockExpression::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
 {
     for (auto *&node : statements_) {

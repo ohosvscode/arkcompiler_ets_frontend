@@ -70,6 +70,9 @@ public:
 
     [[nodiscard]] LabelledStatement *Clone(ArenaAllocator *allocator, AstNode *parent) override;
 
+protected:
+    AstNode *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
+
 private:
     Identifier *ident_;
     Statement *body_;

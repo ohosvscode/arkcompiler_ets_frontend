@@ -133,6 +133,9 @@ public:
         v->Accept(this);
     }
 
+protected:
+    AstNode *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
+
 private:
     ArenaVector<Decorator *> decorators_;
     ArenaVector<AnnotationUsage *> annotations_;

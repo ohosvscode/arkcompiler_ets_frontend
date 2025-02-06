@@ -79,4 +79,29 @@ checker::VerifiedType ClassDeclaration::Check(checker::ETSChecker *checker)
 {
     return {this, checker->GetAnalyzer()->Check(this)};
 }
+
+AstNode *ClassDeclaration::CloneBase(ArenaAllocator *allocator, AstNode *clone)
+{
+    auto cloneImpl = clone->AsClassDeclaration();
+    cloneImpl->def_ = def_ == nullptr ? nullptr : def_->DeepClone(allocator, cloneImpl)->AsClassDefinition();
+
+    for (auto decorator : decorators_) {
+        cloneImpl->decorators_.push_back(decorator->DeepClone(allocator, cloneImpl)->AsDecorator());
+    }
+
+    return Statement::CloneBase(allocator, clone);
+}
+
+AstNode *ClassDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+{
+    if (clone_ = allocator->New<ClassDeclaration>(nullptr, allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        return clone_;
+    }
+
+    UNREACHABLE();
+}
 }  // namespace ark::es2panda::ir

@@ -16,6 +16,8 @@
 #include "astNode.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
+#include "ir/typeNode.h"
+#include "varbinder/variable.h"
 
 namespace ark::es2panda::ir {
 
@@ -119,6 +121,25 @@ const ir::BlockStatement *AstNode::GetTopStatement() const
 AstNode *AstNode::Clone([[maybe_unused]] ArenaAllocator *const allocator, [[maybe_unused]] AstNode *const parent)
 {
     UNREACHABLE();
+}
+
+AstNode *AstNode::DeepClone(ArenaAllocator *allocator, AstNode *parent)
+{
+    return clone_ != nullptr ? clone_ : CloneBase(allocator, CloneImpl(allocator, parent));
+}
+
+AstNode *AstNode::CloneBase(ArenaAllocator *allocator, AstNode *clone)
+{
+    clone->range_ = range_;
+    clone->type_ = type_;
+    clone->flags_ = flags_;
+    clone->astNodeFlags_ = astNodeFlags_;
+    clone->boxingUnboxingFlags_ = boxingUnboxingFlags_;
+    clone->variable_ = variable_ == nullptr ? nullptr : variable_->DeepClone(allocator);
+
+    clone->Iterate([clone](auto child) { child->SetParent(clone); });
+
+    return clone;
 }
 
 void AstNode::TransformChildrenRecursively(const NodeTransformer &cb, std::string_view transformationName)
@@ -245,5 +266,35 @@ void AstNode::SetTransformedNode(std::string_view const transformationName, AstN
     ES2PANDA_ASSERT(!transformedNode_.has_value());
     transformedNode->SetOriginalNode(this);
     transformedNode_ = std::make_optional(std::make_pair(transformationName, transformedNode));
+}
+
+template <>
+AstNode *Annotated<AstNode>::CloneBase(ArenaAllocator *allocator, AstNode *clone)
+{
+    auto cloneImpl = static_cast<Annotated<AstNode> *>(clone);
+    cloneImpl->typeAnnotation_ = typeAnnotation_ == nullptr
+                                     ? nullptr
+                                     : typeAnnotation_->DeepClone(allocator, cloneImpl)->AsExpression()->AsTypeNode();
+    return AstNode::CloneBase(allocator, clone);
+}
+
+template <>
+AstNode *Annotated<Expression>::CloneBase(ArenaAllocator *allocator, AstNode *clone)
+{
+    auto cloneImpl = clone->AsExpression()->AsAnnotatedExpression();
+    cloneImpl->typeAnnotation_ = typeAnnotation_ == nullptr
+                                     ? nullptr
+                                     : typeAnnotation_->DeepClone(allocator, cloneImpl)->AsExpression()->AsTypeNode();
+    return Expression::CloneBase(allocator, clone);
+}
+
+template <>
+AstNode *Annotated<Statement>::CloneBase(ArenaAllocator *allocator, AstNode *clone)
+{
+    auto cloneImpl = static_cast<Annotated<Statement> *>(clone->AsStatement());
+    cloneImpl->typeAnnotation_ = typeAnnotation_ == nullptr
+                                     ? nullptr
+                                     : typeAnnotation_->DeepClone(allocator, cloneImpl)->AsExpression()->AsTypeNode();
+    return Statement::CloneBase(allocator, clone);
 }
 }  // namespace ark::es2panda::ir

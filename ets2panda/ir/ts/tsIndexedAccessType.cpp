@@ -99,4 +99,24 @@ checker::VerifiedType TSIndexedAccessType::Check([[maybe_unused]] checker::ETSCh
 {
     return {this, checker->GetAnalyzer()->Check(this)};
 }
+
+AstNode *TSIndexedAccessType::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+{
+    if (clone_ = allocator->New<TSIndexedAccessType>(nullptr, nullptr, allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsTSIndexedAccessType();
+        cloneImpl->objectType_ = objectType_ == nullptr
+                                     ? nullptr
+                                     : objectType_->DeepClone(allocator, cloneImpl)->AsExpression()->AsTypeNode();
+        cloneImpl->indexType_ =
+            indexType_ == nullptr ? nullptr : indexType_->DeepClone(allocator, cloneImpl)->AsExpression()->AsTypeNode();
+
+        return cloneImpl;
+    }
+
+    UNREACHABLE();
+}
 }  // namespace ark::es2panda::ir

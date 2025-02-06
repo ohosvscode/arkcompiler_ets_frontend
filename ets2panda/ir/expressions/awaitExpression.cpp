@@ -86,4 +86,21 @@ AwaitExpression *AwaitExpression::Clone(ArenaAllocator *const allocator, AstNode
     clone->SetRange(Range());
     return clone;
 }
+
+AstNode *AwaitExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+{
+    if (clone_ = allocator->New<AwaitExpression>(nullptr); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsAwaitExpression();
+        cloneImpl->argument_ =
+            argument_ == nullptr ? nullptr : argument_->DeepClone(allocator, cloneImpl)->AsExpression();
+
+        return cloneImpl;
+    }
+
+    UNREACHABLE();
+}
 }  // namespace ark::es2panda::ir

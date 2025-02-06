@@ -15,6 +15,8 @@
 
 #include "stringLiteralType.h"
 
+#include "es2panda.h"
+
 namespace ark::es2panda::checker {
 void StringLiteralType::ToString(std::stringstream &ss, [[maybe_unused]] bool precise) const
 {
@@ -45,5 +47,14 @@ Type *StringLiteralType::Instantiate([[maybe_unused]] ArenaAllocator *allocator,
                                      [[maybe_unused]] GlobalTypesHolder *globalTypes)
 {
     return this;
+}
+
+Type *StringLiteralType::CloneImpl(ArenaAllocator *allocator)
+{
+    if (clone_ = allocator->New<StringLiteralType>(util::UString {value_, allocator}.View()); clone_ != nullptr) {
+        return clone_;
+    }
+
+    UNREACHABLE();
 }
 }  // namespace ark::es2panda::checker

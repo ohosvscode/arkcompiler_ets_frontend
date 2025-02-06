@@ -390,4 +390,36 @@ void ETSFunctionType::CheckVarianceRecursively(TypeRelation *relation, VarianceF
     }
 }
 
+Type *ETSFunctionType::CloneBase(ArenaAllocator *allocator, Type *clone)
+{
+    auto cloneImpl = clone_->AsETSFunctionType();
+
+    for (auto signature : callSignatures_) {
+        cloneImpl->callSignatures_.push_back(signature->DeepClone(allocator));
+    }
+
+    cloneImpl->invokeToArrowSignature_ = invokeToArrowSignature_ == nullptr
+                                             ? nullptr
+                                             : invokeToArrowSignature_->DeepClone(allocator)->AsETSFunctionType();
+    cloneImpl->arrowToFuncInterface_ =
+        arrowToFuncInterface_ == nullptr ? nullptr : arrowToFuncInterface_->DeepClone(allocator)->AsETSObjectType();
+
+    if (!name_.Empty()) {
+        cloneImpl->name_ = util::UString {name_, allocator}.View();
+    }
+    if (!assemblerName_.Empty()) {
+        cloneImpl->assemblerName_ = util::UString {assemblerName_, allocator}.View();
+    }
+
+    return Type::CloneBase(allocator, clone);
+}
+
+Type *ETSFunctionType::CloneImpl(ArenaAllocator *allocator)
+{
+    if (clone_ = allocator->New<ETSFunctionType>(allocator); clone_ != nullptr) {
+        return clone_;
+    }
+
+    UNREACHABLE();
+}
 }  // namespace ark::es2panda::checker

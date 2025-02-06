@@ -157,4 +157,25 @@ SwitchCaseStatement *SwitchCaseStatement::Clone(ArenaAllocator *const allocator,
     return clone;
 }
 
+AstNode *SwitchCaseStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+{
+    ArenaVector<Statement *> consequent(allocator->Adapter());
+
+    if (clone_ = allocator->New<SwitchCaseStatement>(nullptr, std::move(consequent)); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsSwitchCaseStatement();
+        cloneImpl->test_ = test_ == nullptr ? nullptr : test_->DeepClone(allocator, cloneImpl)->AsExpression();
+
+        for (auto statement : this->consequent_) {
+            cloneImpl->consequent_.push_back(statement->DeepClone(allocator, cloneImpl)->AsStatement());
+        }
+
+        return cloneImpl;
+    }
+
+    UNREACHABLE();
+}
 }  // namespace ark::es2panda::ir

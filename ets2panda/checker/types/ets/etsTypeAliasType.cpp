@@ -23,14 +23,14 @@
 
 namespace ark::es2panda::checker {
 
-ETSTypeAliasType::ETSTypeAliasType(ETSChecker *checker, util::StringView name, const ir::AstNode *declNode,
+ETSTypeAliasType::ETSTypeAliasType(ArenaAllocator *allocator, util::StringView name, const ir::AstNode *declNode,
                                    bool isRecursive)
     : Type(TypeFlag::ETS_TYPE_ALIAS),
       name_(name),
       declNode_(declNode),
       isRecursive_(isRecursive),
-      instantiationMap_(checker->Allocator()->Adapter()),
-      typeArguments_(checker->Allocator()->Adapter())
+      instantiationMap_(allocator->Adapter()),
+      typeArguments_(allocator->Adapter())
 {
 }
 
@@ -326,4 +326,39 @@ Type *ETSTypeAliasType::Substitute(TypeRelation *relation, const Substitution *s
     return copiedType;
 }
 
+Type *ETSTypeAliasType::CloneImpl(ArenaAllocator *allocator)
+{
+    auto name = util::UString {name_, allocator}.View();
+    if (clone_ = allocator->New<ETSTypeAliasType>(allocator, name, nullptr, isRecursive_); clone_ != nullptr) {
+        auto cloneImpl = clone_->AsETSTypeAliasType();
+        /// NOTE(mivanov): Make Clone functions to be const, so we do not need to cast the object when it is const.
+        cloneImpl->declNode_ =
+            declNode_ == nullptr ? nullptr : const_cast<ir::AstNode *>(declNode_)->DeepClone(allocator, nullptr);
+        cloneImpl->base_ = base_ == nullptr ? nullptr : base_->DeepClone(allocator)->AsETSTypeAliasType();
+        cloneImpl->parent_ = parent_ == nullptr ? nullptr : parent_->DeepClone(allocator)->AsETSTypeAliasType();
+        cloneImpl->targetType_ = targetType_ == nullptr ? nullptr : targetType_->DeepClone(allocator);
+
+        for (auto &[key, value] : instantiationMap_) {
+            cloneImpl->instantiationMap_.insert(std::make_pair(util::UString {key, allocator}.View(),
+                                                               value->DeepClone(allocator)->AsETSTypeAliasType()));
+        }
+
+        for (auto type : typeArguments_) {
+            cloneImpl->typeArguments_.push_back(type->DeepClone(allocator));
+        }
+
+        if (substitution_ != nullptr) {
+            auto substitution = allocator->New<Substitution>(allocator->Adapter());
+            for (auto &[key, value] : *substitution_) {
+                substitution->insert(
+                    std::make_pair(key->DeepClone(allocator)->AsETSTypeParameter(), value->DeepClone(allocator)));
+            }
+            cloneImpl->substitution_ = substitution;
+        }
+
+        return cloneImpl;
+    }
+
+    UNREACHABLE();
+}
 }  // namespace ark::es2panda::checker

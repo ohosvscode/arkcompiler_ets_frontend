@@ -24,7 +24,7 @@ namespace ark::es2panda::varbinder {
 
 LocalVariable::LocalVariable(Decl *decl, VariableFlags flags) : Variable(decl, flags)
 {
-    if (decl->IsConstDecl() || decl->IsReadonlyDecl()) {
+    if (decl != nullptr && (decl->IsConstDecl() || decl->IsReadonlyDecl())) {
         flags_ |= VariableFlags::READONLY;
     }
 }
@@ -62,4 +62,69 @@ void EnumVariable::ResetDecl(Decl *decl)
 {
     decl_ = decl;
 }
+
+Variable *Variable::DeepClone(ArenaAllocator *const allocator)
+{
+    if (clone_ != nullptr) {
+        return clone_;
+    }
+
+    return CloneBase(allocator, CloneImpl(allocator));
+}
+
+Variable *Variable::CloneBase(ArenaAllocator *allocator, Variable *clone)
+{
+    clone->flags_ = flags_;
+    clone->scope_ = nullptr;  /// NOTE(mivanov): scope_ not cloned
+    clone->decl_ = decl_ == nullptr ? nullptr : decl_->DeepClone(allocator);
+    clone->tsType_ = tsType_ == nullptr ? nullptr : tsType_->DeepClone(allocator);
+    return clone;
+}
+
+Variable *LocalVariable::CloneImpl(ArenaAllocator *allocator)
+{
+    if (clone_ = allocator->New<LocalVariable>(nullptr, flags_); clone_ != nullptr) {
+        auto cloneImpl = clone_->AsLocalVariable();
+        cloneImpl->vreg_ = vreg_;
+        return cloneImpl;
+    }
+
+    UNREACHABLE();
+}
+
+Variable *GlobalVariable::CloneImpl(ArenaAllocator *allocator)
+{
+    if (clone_ = allocator->New<GlobalVariable>(nullptr, flags_); clone_ != nullptr) {
+        auto cloneImpl = clone_->AsGlobalVariable();
+        return cloneImpl;
+    }
+
+    UNREACHABLE();
+}
+
+Variable *ModuleVariable::CloneImpl(ArenaAllocator *allocator)
+{
+    if (clone_ = allocator->New<ModuleVariable>(nullptr, flags_); clone_ != nullptr) {
+        auto cloneImpl = clone_->AsModuleVariable();
+        cloneImpl->moduleReg_ = moduleReg_;
+        if (!exoticName_.Empty()) {
+            cloneImpl->exoticName_ = util::UString {exoticName_, allocator}.View();
+        }
+        return cloneImpl;
+    }
+
+    UNREACHABLE();
+}
+
+Variable *EnumVariable::CloneImpl(ArenaAllocator *allocator)
+{
+    if (clone_ = allocator->New<EnumVariable>(nullptr, backReference_); clone_ != nullptr) {
+        auto cloneImpl = clone_->AsEnumVariable();
+        cloneImpl->value_ = value_;
+        return cloneImpl;
+    }
+
+    UNREACHABLE();
+}
+
 }  // namespace ark::es2panda::varbinder

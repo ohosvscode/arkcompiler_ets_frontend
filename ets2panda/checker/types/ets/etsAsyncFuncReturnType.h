@@ -28,7 +28,6 @@ public:
                         std::make_tuple(nullptr, ETSObjectFlags::ASYNC_FUNC_RETURN_TYPE, relation)),
           promiseType_(promiseType)
     {
-        ES2PANDA_ASSERT(promiseType->TypeArguments().size() == 1);
     }
 
     void ToString(std::stringstream &ss, bool precise) const override;
@@ -56,6 +55,9 @@ public:
     {
         return promiseType_;
     }
+
+protected:
+    Type *CloneImpl(ArenaAllocator *const allocator) override;
 
 private:
     ETSObjectType *promiseType_;

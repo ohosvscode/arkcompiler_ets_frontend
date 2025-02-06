@@ -70,6 +70,9 @@ public:
 
     [[nodiscard]] TSNonNullExpression *Clone(ArenaAllocator *allocator, AstNode *parent) override;
 
+protected:
+    AstNode *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
+
 private:
     Expression *expr_;
     checker::Type *originalType_ = nullptr;

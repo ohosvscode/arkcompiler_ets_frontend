@@ -130,6 +130,8 @@ protected:
         isComputed_ = other.isComputed_;
     }
 
+    AstNode *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
+
 private:
     PropertyKind kind_;
     Expression *key_ = nullptr;

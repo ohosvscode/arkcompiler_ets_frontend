@@ -95,4 +95,25 @@ checker::VerifiedType TSTypePredicate::Check([[maybe_unused]] checker::ETSChecke
 {
     return {this, checker->GetAnalyzer()->Check(this)};
 }
+
+AstNode *TSTypePredicate::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+{
+    if (clone_ = allocator->New<TSTypePredicate>(nullptr, nullptr, asserts_, allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsTSTypePredicate();
+        cloneImpl->parameterName_ =
+            parameterName_ == nullptr ? nullptr : parameterName_->DeepClone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->typeAnnotation_ =
+            TypeAnnotation() == nullptr
+                ? nullptr
+                : TypeAnnotation()->DeepClone(allocator, cloneImpl)->AsExpression()->AsTypeNode();
+
+        return cloneImpl;
+    }
+
+    UNREACHABLE();
+}
 }  // namespace ark::es2panda::ir

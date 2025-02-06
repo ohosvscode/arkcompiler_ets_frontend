@@ -100,4 +100,13 @@ Type *ShortType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe
 {
     return this;
 }
+
+Type *ShortType::CloneImpl(ArenaAllocator *allocator)
+{
+    if (clone_ = allocator->New<ShortType>(value_); clone_ != nullptr) {
+        return clone_;
+    }
+
+    UNREACHABLE();
+}
 }  // namespace ark::es2panda::checker

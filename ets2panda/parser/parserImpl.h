@@ -105,6 +105,8 @@ public:
     }
 
     std::pair<const parser::Program *, lexer::SourcePosition> GetPositionForDiagnostic() const;
+    void CacheAst(util::StringView key, ir::BlockStatement *ast);
+    ir::BlockStatement *LookupAst(util::StringView key);
 
 protected:
     virtual void ParseProgram(ScriptKind kind);

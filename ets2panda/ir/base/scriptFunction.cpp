@@ -91,6 +91,63 @@ ScriptFunction *ScriptFunction::Clone(ArenaAllocator *allocator, AstNode *parent
     return res;
 }
 
+AstNode *ScriptFunction::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+{
+    ArenaVector<ir::Expression *> params {allocator->Adapter()};
+    FunctionSignature signature {nullptr, std::move(params), nullptr};
+    ScriptFunctionData data {nullptr, std::move(signature), funcFlags_, flags_, lang_};
+
+    if (clone_ = allocator->New<ScriptFunction>(allocator, std::move(data)); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsScriptFunction();
+        cloneImpl->irSignature_ = irSignature_.DeepClone(allocator);
+        cloneImpl->signature_ = signature_ == nullptr ? nullptr : signature_->DeepClone(allocator);
+        cloneImpl->body_ = body_ == nullptr ? nullptr : body_->DeepClone(allocator, cloneImpl);
+        cloneImpl->id_ = id_ == nullptr ? nullptr : id_->DeepClone(allocator, cloneImpl)->AsIdentifier();
+
+        for (auto returnStatement : returnStatements_) {
+            cloneImpl->returnStatements_.push_back(
+                returnStatement->DeepClone(allocator, cloneImpl)->AsReturnStatement());
+        }
+
+        if (cloneImpl->TypeParams() != nullptr) {
+            cloneImpl->TypeParams()->SetParent(cloneImpl);
+        }
+
+        if (cloneImpl->ReturnTypeAnnotation() != nullptr) {
+            cloneImpl->ReturnTypeAnnotation()->SetParent(cloneImpl);
+        }
+
+        for (auto param : cloneImpl->Params()) {
+            param->SetParent(cloneImpl);
+        }
+
+        /// NOTE(mivanov): Delete lines below
+#if 0
+        for (auto param : cloneImpl->signature_->TypeParams()) {
+            param->Variable()->Declaration()->Node()->SetParent(cloneImpl);
+        }
+
+        if (cloneImpl->signature_->ReturnType() != nullptr) {
+            cloneImpl->signature_->ReturnType()->Variable()->Declaration()->Node()->SetParent(cloneImpl);
+        }
+
+        for (auto param : cloneImpl->signature_->Params()) {
+            param->Declaration()->Node()->SetParent(cloneImpl);
+        }
+#endif
+
+        /// NOTE(mivanov): scope_ not cloned
+
+        return cloneImpl;
+    }
+
+    UNREACHABLE();
+}
+
 void ScriptFunction::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
 {
     if (id_ != nullptr) {

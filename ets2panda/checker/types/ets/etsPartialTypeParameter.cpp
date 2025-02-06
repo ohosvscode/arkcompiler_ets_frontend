@@ -21,7 +21,6 @@ namespace ark::es2panda::checker {
 ETSPartialTypeParameter::ETSPartialTypeParameter(ETSTypeParameter *const typeParam, ETSChecker *const checker)
     : Type(TypeFlag::ETS_PARTIAL_TYPE_PARAMETER), checker_(checker), typeParameter_(typeParam)
 {
-    ES2PANDA_ASSERT(typeParameter_ != nullptr && checker_ != nullptr);
 }
 
 void ETSPartialTypeParameter::ToString(std::stringstream &ss, bool precise) const
@@ -111,4 +110,16 @@ void ETSPartialTypeParameter::CheckVarianceRecursively(TypeRelation *relation, V
                                        relation->TransferVariant(varianceFlag, VarianceFlag::COVARIANT));
 }
 
+Type *ETSPartialTypeParameter::CloneImpl(ArenaAllocator *allocator)
+{
+    if (clone_ = allocator->New<ETSPartialTypeParameter>(nullptr, nullptr); clone_ != nullptr) {
+        auto cloneImpl = clone_->AsETSPartialTypeParameter();
+        cloneImpl->typeParameter_ =
+            typeParameter_ == nullptr ? nullptr : typeParameter_->DeepClone(allocator)->AsETSTypeParameter();
+
+        return cloneImpl;
+    }
+
+    UNREACHABLE();
+}
 }  // namespace ark::es2panda::checker

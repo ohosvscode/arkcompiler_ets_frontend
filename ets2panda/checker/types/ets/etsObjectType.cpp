@@ -1276,4 +1276,78 @@ void ETSObjectType::CheckVarianceRecursively(TypeRelation *relation, VarianceFla
     }
 }
 
+Type *ETSObjectType::CloneBase(ArenaAllocator *allocator, Type *clone)
+{
+    auto cloneImpl = clone_->AsETSObjectType();
+
+    cloneImpl->declNode_ = declNode_ == nullptr ? nullptr : declNode_->DeepClone(allocator, nullptr);
+    if (!name_.Empty()) {
+        cloneImpl->name_ = util::UString {name_, allocator}.View();
+    }
+    if (!internalName_.Empty()) {
+        cloneImpl->internalName_ = util::UString {internalName_, allocator}.View();
+    }
+
+    for (auto interface : interfaces_) {
+        cloneImpl->interfaces_.push_back(interface->DeepClone(allocator)->AsETSObjectType());
+    }
+
+    for (auto reExport : reExports_) {
+        cloneImpl->reExports_.push_back(reExport->DeepClone(allocator)->AsETSObjectType());
+    }
+
+    for (auto &[key, value] : reExportAlias_) {
+        cloneImpl->reExportAlias_.insert(
+            std::make_pair(util::UString {key, allocator}.View(), util::UString {value, allocator}.View()));
+    }
+
+    for (auto &[key, value] : instantiationMap_) {
+        cloneImpl->instantiationMap_.insert(
+            std::make_pair(util::UString {key, allocator}.View(), value->DeepClone(allocator)->AsETSObjectType()));
+    }
+
+    if (effectiveSubstitution_ != nullptr) {
+        auto substitution = allocator->New<Substitution>(allocator->Adapter());
+        for (auto &[key, value] : *effectiveSubstitution_) {
+            substitution->insert(
+                std::make_pair(key->DeepClone(allocator)->AsETSTypeParameter(), value->DeepClone(allocator)));
+        }
+        cloneImpl->effectiveSubstitution_ = substitution;
+    }
+
+    for (auto type : typeArguments_) {
+        cloneImpl->typeArguments_.push_back(type->DeepClone(allocator));
+    }
+
+    cloneImpl->superType_ = superType_ == nullptr ? nullptr : superType_->DeepClone(allocator)->AsETSObjectType();
+    cloneImpl->enclosingType_ =
+        enclosingType_ == nullptr ? nullptr : enclosingType_->DeepClone(allocator)->AsETSObjectType();
+    cloneImpl->baseType_ = baseType_ == nullptr ? nullptr : baseType_->DeepClone(allocator)->AsETSObjectType();
+
+    for (auto sigrature : constructSignatures_) {
+        cloneImpl->constructSignatures_.push_back(sigrature->DeepClone(allocator));
+    }
+
+    for (size_t i = 0; i < properties_.size(); ++i) {
+        for (auto &[key, value] : properties_[i]) {
+            cloneImpl->properties_[i].insert(
+                std::make_pair(util::UString {key, allocator}.View(), value->DeepClone(allocator)->AsLocalVariable()));
+        }
+    }
+
+    cloneImpl->flags_ = flags_;
+    cloneImpl->propertiesInstantiated_ = propertiesInstantiated_;
+
+    return Type::CloneBase(allocator, clone);
+}
+
+Type *ETSObjectType::CloneImpl(ArenaAllocator *allocator)
+{
+    if (clone_ = allocator->New<ETSObjectType>(allocator, util::StringView {}, util::StringView {}, nullptr, flags_);
+        clone_ != nullptr) {
+        return clone_;
+    }
+
+    UNREACHABLE();
+}
 }  // namespace ark::es2panda::checker

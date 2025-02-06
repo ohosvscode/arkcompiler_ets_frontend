@@ -168,6 +168,11 @@ public:
         return declNode_;
     }
 
+    void SetDeclNode(ir::AstNode *declNode)
+    {
+        declNode_ = declNode;
+    }
+
     const ETSObjectType *SuperType() const
     {
         return superType_;
@@ -418,6 +423,9 @@ public:
 protected:
     virtual ETSFunctionType *CreateMethodTypeForProp(const util::StringView &name) const;
 
+    Type *CloneBase(ArenaAllocator *const allocator, Type *clone) override;
+    Type *CloneImpl(ArenaAllocator *const allocator) override;
+
 private:
     template <size_t... IS>
     explicit ETSObjectType(ArenaAllocator *allocator, util::StringView name, util::StringView assemblerName,
@@ -471,9 +479,9 @@ private:
     ir::TSTypeParameterDeclaration *GetTypeParams() const;
 
     ArenaAllocator *const allocator_;
-    util::StringView const name_;
-    util::StringView const internalName_;
-    ir::AstNode *const declNode_;
+    util::StringView name_;
+    util::StringView internalName_;
+    ir::AstNode *declNode_;
     ArenaVector<ETSObjectType *> interfaces_;
     ArenaVector<ETSObjectType *> reExports_;
     ArenaMap<util::StringView, util::StringView> reExportAlias_;

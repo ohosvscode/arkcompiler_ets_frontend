@@ -110,4 +110,24 @@ ConditionalExpression *ConditionalExpression::Clone(ArenaAllocator *const alloca
     clone->SetRange(Range());
     return clone;
 }
+
+AstNode *ConditionalExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+{
+    if (clone_ = allocator->New<ConditionalExpression>(nullptr, nullptr, nullptr); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsConditionalExpression();
+        cloneImpl->test_ = test_ == nullptr ? nullptr : test_->DeepClone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->consequent_ =
+            consequent_ == nullptr ? nullptr : consequent_->DeepClone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->alternate_ =
+            alternate_ == nullptr ? nullptr : alternate_->DeepClone(allocator, cloneImpl)->AsExpression();
+
+        return cloneImpl;
+    }
+
+    UNREACHABLE();
+}
 }  // namespace ark::es2panda::ir

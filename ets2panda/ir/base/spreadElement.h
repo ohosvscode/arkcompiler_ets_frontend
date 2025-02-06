@@ -34,7 +34,6 @@ public:
     explicit SpreadElement(AstNodeType const nodeType, ArenaAllocator *const allocator, Expression *const argument)
         : AnnotatedExpression(nodeType), decorators_(allocator->Adapter()), argument_(argument)
     {
-        ES2PANDA_ASSERT(argument_ != nullptr);
     }
 
     explicit SpreadElement(Tag tag, SpreadElement const &other, ArenaAllocator *allocator);
@@ -99,6 +98,9 @@ public:
     {
         v->Accept(this);
     }
+
+protected:
+    AstNode *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
 
 private:
     ArenaVector<Decorator *> decorators_;

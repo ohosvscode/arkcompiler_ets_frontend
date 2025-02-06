@@ -172,4 +172,20 @@ void ETSArrayType::CheckVarianceRecursively(TypeRelation *relation, VarianceFlag
     relation->CheckVarianceRecursively(element_, relation->TransferVariant(varianceFlag, VarianceFlag::INVARIANT));
 }
 
+Type *ETSArrayType::CloneBase(ArenaAllocator *allocator, Type *clone)
+{
+    auto cloneImpl = clone_->AsETSArrayType();
+    cloneImpl->element_ = element_ == nullptr ? nullptr : element_->DeepClone(allocator);
+
+    return Type::CloneBase(allocator, clone);
+}
+
+Type *ETSArrayType::CloneImpl(ArenaAllocator *allocator)
+{
+    if (clone_ = allocator->New<ETSArrayType>(nullptr); clone_ != nullptr) {
+        return clone_;
+    }
+
+    UNREACHABLE();
+}
 }  // namespace ark::es2panda::checker

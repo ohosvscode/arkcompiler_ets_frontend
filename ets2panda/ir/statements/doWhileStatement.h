@@ -69,6 +69,9 @@ public:
 
     [[nodiscard]] DoWhileStatement *Clone(ArenaAllocator *allocator, AstNode *parent) override;
 
+protected:
+    AstNode *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
+
 private:
     Statement *body_;
     Expression *test_;

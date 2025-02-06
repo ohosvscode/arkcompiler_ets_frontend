@@ -84,4 +84,21 @@ YieldExpression *YieldExpression::Clone(ArenaAllocator *const allocator, AstNode
     clone->SetRange(Range());
     return clone;
 }
+
+AstNode *YieldExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+{
+    if (clone_ = allocator->New<YieldExpression>(nullptr, delegate_); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsYieldExpression();
+        cloneImpl->argument_ =
+            argument_ != nullptr ? argument_->DeepClone(allocator, cloneImpl)->AsExpression() : nullptr;
+
+        return cloneImpl;
+    }
+
+    UNREACHABLE();
+}
 }  // namespace ark::es2panda::ir

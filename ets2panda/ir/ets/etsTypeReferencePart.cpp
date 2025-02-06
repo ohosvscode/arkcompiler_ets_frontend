@@ -199,4 +199,25 @@ ETSTypeReferencePart *ETSTypeReferencePart::Clone(ArenaAllocator *const allocato
     clone->SetRange(Range());
     return clone;
 }
+
+AstNode *ETSTypeReferencePart::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+{
+    if (clone_ = allocator->New<ETSTypeReferencePart>(nullptr, nullptr, nullptr, allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsETSTypeReferencePart();
+        cloneImpl->name_ = name_ == nullptr ? nullptr : name_->DeepClone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->typeParams_ = typeParams_ == nullptr
+                                     ? nullptr
+                                     : typeParams_->DeepClone(allocator, cloneImpl)->AsTSTypeParameterInstantiation();
+        cloneImpl->prev_ =
+            prev_ == nullptr ? nullptr : prev_->DeepClone(allocator, cloneImpl)->AsETSTypeReferencePart();
+
+        return cloneImpl;
+    }
+
+    UNREACHABLE();
+}
 }  // namespace ark::es2panda::ir

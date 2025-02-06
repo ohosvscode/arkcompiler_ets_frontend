@@ -87,4 +87,23 @@ checker::VerifiedType TSNamedTupleMember::Check([[maybe_unused]] checker::ETSChe
 {
     return {this, checker->GetAnalyzer()->Check(this)};
 }
+
+AstNode *TSNamedTupleMember::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+{
+    if (clone_ = allocator->New<TSNamedTupleMember>(nullptr, nullptr, optional_, allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsTSNamedTupleMember();
+        cloneImpl->label_ = label_ == nullptr ? nullptr : label_->DeepClone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->elementType_ = elementType_ == nullptr
+                                      ? nullptr
+                                      : elementType_->DeepClone(allocator, cloneImpl)->AsExpression()->AsTypeNode();
+
+        return cloneImpl;
+    }
+
+    UNREACHABLE();
+}
 }  // namespace ark::es2panda::ir

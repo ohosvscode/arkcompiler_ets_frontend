@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -19,6 +19,8 @@
 #include "compiler/compiler_logger.h"
 #include "compiler/compiler_options.h"
 #include "util/options.h"
+
+#include "util/perf.h"
 
 namespace ark::es2panda::util {
 
@@ -109,12 +111,18 @@ int GenerateProgram(ark::pandasm::Program *prog, const util::Options &options, c
     ark::pandasm::AsmEmitter::PandaFileToPandaAsmMaps *mapsp = options.GetOptLevel() != 0 ? &maps : nullptr;
 
 #ifdef PANDA_WITH_BYTECODE_OPTIMIZER
-    if (OptimizeBytecode(prog, options, reporter, statp, mapsp) != 0) {
-        return 1;
+    {
+        util::PerfRecord _ {"OptimizeBytecode"};
+        if (OptimizeBytecode(prog, options, reporter, statp, mapsp) != 0) {
+            return 1;
+        }
     }
 #endif
-    if (GenerateProgramImpl(prog, options, reporter, statp, mapsp) != 0) {
-        return 1;
+    {
+        util::PerfRecord _ {"GenerateProgramImpl"};
+        if (GenerateProgramImpl(prog, options, reporter, statp, mapsp) != 0) {
+            return 1;
+        }
     }
 
     return 0;

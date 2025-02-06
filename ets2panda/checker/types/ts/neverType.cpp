@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -14,6 +14,8 @@
  */
 
 #include "neverType.h"
+
+#include "es2panda.h"
 
 namespace ark::es2panda::checker {
 void NeverType::ToString(std::stringstream &ss, [[maybe_unused]] bool precise) const
@@ -48,5 +50,14 @@ Type *NeverType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe
                              [[maybe_unused]] GlobalTypesHolder *globalTypes)
 {
     return this;
+}
+
+Type *NeverType::CloneImpl(ArenaAllocator *allocator)
+{
+    if (clone_ = allocator->New<NeverType>(); clone_ != nullptr) {
+        return clone_;
+    }
+
+    UNREACHABLE();
 }
 }  // namespace ark::es2panda::checker

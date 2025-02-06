@@ -157,6 +157,9 @@ public:
 
     Identifier *GetBaseName() const;
 
+protected:
+    AstNode *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
+
 private:
     util::StringView internalName_ {};
     varbinder::LocalScope *scope_ {};

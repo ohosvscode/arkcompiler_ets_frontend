@@ -1,0 +1,8 @@
+export class A {
+    public constructor()
+    {
+        this._a = 10;
+    }
+    public getA(): int { return this._a; }
+    public _a : int;
+}

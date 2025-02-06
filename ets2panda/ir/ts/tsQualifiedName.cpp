@@ -24,7 +24,6 @@ namespace ark::es2panda::ir {
 TSQualifiedName::TSQualifiedName(Expression *left, Identifier *right, ArenaAllocator *allocator)
     : Expression(AstNodeType::TS_QUALIFIED_NAME), left_(left), right_(right), allocator_(allocator)
 {
-    ES2PANDA_ASSERT(left_ != nullptr && right_ != nullptr);
 }
 
 TSQualifiedName::TSQualifiedName([[maybe_unused]] Tag const tag, TSQualifiedName const &other,
@@ -139,5 +138,22 @@ TSQualifiedName *TSQualifiedName::Clone(ArenaAllocator *const allocator, AstNode
     }
     clone->SetRange(Range());
     return clone;
+}
+
+AstNode *TSQualifiedName::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+{
+    if (clone_ = allocator->New<TSQualifiedName>(nullptr, nullptr, allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsTSQualifiedName();
+        cloneImpl->left_ = left_ == nullptr ? nullptr : left_->DeepClone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->right_ = right_ == nullptr ? nullptr : right_->DeepClone(allocator, cloneImpl)->AsIdentifier();
+
+        return cloneImpl;
+    }
+
+    UNREACHABLE();
 }
 }  // namespace ark::es2panda::ir

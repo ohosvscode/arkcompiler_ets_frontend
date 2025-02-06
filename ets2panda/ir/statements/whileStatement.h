@@ -69,6 +69,9 @@ public:
 
     [[nodiscard]] WhileStatement *Clone(ArenaAllocator *allocator, AstNode *parent) override;
 
+protected:
+    AstNode *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
+
 private:
     Expression *test_;
     Statement *body_;

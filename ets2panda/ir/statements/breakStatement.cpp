@@ -87,4 +87,21 @@ BreakStatement *BreakStatement::Clone(ArenaAllocator *const allocator, AstNode *
     clone->SetRange(Range());
     return clone;
 }
+
+AstNode *BreakStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+{
+    if (clone_ = allocator->New<BreakStatement>(nullptr); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsBreakStatement();
+        cloneImpl->ident_ = ident_ == nullptr ? nullptr : ident_->DeepClone(allocator, cloneImpl)->AsIdentifier();
+        cloneImpl->target_ = target_ == nullptr ? nullptr : target_->DeepClone(allocator, cloneImpl);
+
+        return cloneImpl;
+    }
+
+    UNREACHABLE();
+}
 }  // namespace ark::es2panda::ir

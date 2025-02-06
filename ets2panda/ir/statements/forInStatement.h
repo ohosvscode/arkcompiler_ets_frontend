@@ -79,6 +79,9 @@ public:
 
     [[nodiscard]] ForInStatement *Clone(ArenaAllocator *allocator, AstNode *parent) override;
 
+protected:
+    AstNode *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
+
 private:
     AstNode *left_;
     Expression *right_;

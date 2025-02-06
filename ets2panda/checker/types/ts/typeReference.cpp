@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -14,6 +14,8 @@
  */
 
 #include "typeReference.h"
+
+#include "es2panda.h"
 
 namespace ark::es2panda::checker {
 void TypeReference::ToString(std::stringstream &ss, bool precise) const
@@ -55,4 +57,18 @@ Type *TypeReference::Instantiate(ArenaAllocator *allocator, TypeRelation *relati
     UNREACHABLE();
     return nullptr;
 }
+
+Type *TypeReference::CloneImpl(ArenaAllocator *allocator)
+{
+    if (clone_ = allocator->New<TypeReference>(nullptr); clone_ != nullptr) {
+        auto cloneImpl = clone_->AsTypeReference();
+        cloneImpl->ref_ = allocator->New<Type *>();
+        *(cloneImpl->ref_) = *ref_ == nullptr ? nullptr : (*ref_)->DeepClone(allocator);
+
+        return cloneImpl;
+    }
+
+    UNREACHABLE();
+}
+
 }  // namespace ark::es2panda::checker

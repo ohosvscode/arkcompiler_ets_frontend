@@ -248,6 +248,7 @@ set(ES2PANDA_LIB_SRC
   compiler/lowering/phase.cpp
   compiler/lowering/plugin_phase.cpp
   compiler/lowering/resolveIdentifiers.cpp
+  compiler/lowering/storeASTCache.cpp
   compiler/lowering/util.cpp
   compiler/lowering/ets/topLevelStmts/importExportDecls.cpp
   compiler/lowering/ets/topLevelStmts/globalClassHandler.cpp
@@ -293,6 +294,8 @@ set(ES2PANDA_LIB_SRC
   ir/astNode.cpp
   ir/irnode.cpp
   ir/typeNode.cpp
+  ir/typed.cpp
+  ir/annotationAllowed.cpp
   ir/opaqueTypeNode.cpp
   ir/brokenTypeNode.cpp
   ir/base/catchClause.cpp
@@ -391,6 +394,7 @@ set(ES2PANDA_LIB_SRC
   ir/as/prefixAssertionExpression.cpp
   ir/ets/etsClassLiteral.cpp
   ir/ets/etsFunctionType.cpp
+  ir/ets/etsImportDeclaration.cpp
   ir/ets/etsLaunchExpression.cpp
   ir/ets/etsNewArrayInstanceExpression.cpp
   ir/ets/etsNewClassInstanceExpression.cpp
@@ -537,6 +541,7 @@ set(ES2PANDA_LIB_SRC
   checker/ts/util.cpp
   checker/types/signature.cpp
   checker/types/type.cpp
+  checker/types/typeError.cpp
   checker/types/typeRelation.cpp
   checker/types/globalTypesHolder.cpp
   checker/types/ets/byteType.cpp
@@ -548,6 +553,7 @@ set(ES2PANDA_LIB_SRC
   checker/types/ets/shortType.cpp
   checker/types/ets/etsArrayType.cpp
   checker/types/ets/etsBooleanType.cpp
+  checker/types/ets/etsDynamicFunctionType.cpp
   checker/types/ets/etsDynamicType.cpp
   checker/types/ets/etsEnumType.cpp
   checker/types/ets/etsExtensionFuncHelperType.cpp
@@ -605,6 +611,7 @@ set(ES2PANDA_LIB_SRC
   util/helpers.cpp
   util/importPathManager.cpp
   util/path.cpp
+  util/perf.cpp
   util/ustring.cpp
   test/utils/panda_executable_path_getter.cpp
   evaluate/debugInfoDeserialization/debugInfoDeserializer.cpp

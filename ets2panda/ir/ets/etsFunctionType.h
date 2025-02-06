@@ -137,6 +137,9 @@ public:
 
     [[nodiscard]] ETSFunctionType *Clone(ArenaAllocator *allocator, AstNode *parent) override;
 
+protected:
+    AstNode *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
+
 private:
     varbinder::Scope *scope_ {};
     FunctionSignature signature_;

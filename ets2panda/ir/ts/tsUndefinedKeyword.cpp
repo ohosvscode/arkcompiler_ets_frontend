@@ -77,4 +77,16 @@ checker::VerifiedType TSUndefinedKeyword::Check(checker::ETSChecker *checker)
 {
     return {this, checker->GetAnalyzer()->Check(this)};
 }
+
+AstNode *TSUndefinedKeyword::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+{
+    if (clone_ = allocator->New<TSUndefinedKeyword>(allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+        return clone_->AsTSUndefinedKeyword();
+    }
+
+    UNREACHABLE();
+}
 }  // namespace ark::es2panda::ir

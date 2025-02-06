@@ -175,4 +175,17 @@ ETSPrimitiveType *ETSPrimitiveType::Clone(ArenaAllocator *const allocator, AstNo
     clone->SetRange(Range());
     return clone;
 }
+
+AstNode *ETSPrimitiveType::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+{
+    if (clone_ = allocator->New<ETSPrimitiveType>(type_, allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        return clone_->AsETSPrimitiveType();
+    }
+
+    UNREACHABLE();
+}
 }  // namespace ark::es2panda::ir

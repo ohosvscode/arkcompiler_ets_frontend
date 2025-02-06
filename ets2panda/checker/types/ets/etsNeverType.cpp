@@ -86,4 +86,13 @@ Type *ETSNeverType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[ma
 {
     return allocator->New<ETSNeverType>();
 }
+
+Type *ETSNeverType::CloneImpl(ArenaAllocator *allocator)
+{
+    if (clone_ = allocator->New<ETSNeverType>(); clone_ != nullptr) {
+        return clone_;
+    }
+
+    UNREACHABLE();
+}
 }  // namespace ark::es2panda::checker

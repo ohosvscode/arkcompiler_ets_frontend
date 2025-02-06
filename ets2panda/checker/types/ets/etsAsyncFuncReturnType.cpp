@@ -57,4 +57,16 @@ void ETSAsyncFuncReturnType::CheckVarianceRecursively(TypeRelation *relation, Va
     relation->CheckVarianceRecursively(PromiseType(), relation->TransferVariant(varianceFlag, VarianceFlag::COVARIANT));
 }
 
+Type *ETSAsyncFuncReturnType::CloneImpl(ArenaAllocator *allocator)
+{
+    if (clone_ = allocator->New<ETSAsyncFuncReturnType>(allocator, nullptr, nullptr); clone_ != nullptr) {
+        auto cloneImpl = clone_->AsETSAsyncFuncReturnType();
+        cloneImpl->promiseType_ =
+            promiseType_ == nullptr ? nullptr : promiseType_->DeepClone(allocator)->AsETSObjectType();
+
+        return cloneImpl;
+    }
+
+    UNREACHABLE();
+}
 }  // namespace ark::es2panda::checker

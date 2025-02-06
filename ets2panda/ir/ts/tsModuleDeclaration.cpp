@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -90,5 +90,31 @@ checker::Type *TSModuleDeclaration::Check([[maybe_unused]] checker::TSChecker *c
 checker::VerifiedType TSModuleDeclaration::Check([[maybe_unused]] checker::ETSChecker *checker)
 {
     return {this, checker->GetAnalyzer()->Check(this)};
+}
+
+AstNode *TSModuleDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+{
+    ConstructorFlags flags;
+    flags.global = Global();
+    flags.isExternalAmbient = IsExternalOrAmbient();
+    if (clone_ = allocator->New<TSModuleDeclaration>(allocator, nullptr, nullptr, std::move(flags));
+        clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsTSModuleDeclaration();
+        cloneImpl->name_ = name_ == nullptr ? nullptr : name_->DeepClone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->body_ = body_ == nullptr ? nullptr : body_->DeepClone(allocator, cloneImpl)->AsStatement();
+        for (auto decorator : decorators_) {
+            cloneImpl->decorators_.push_back(decorator->DeepClone(allocator, cloneImpl)->AsDecorator());
+        }
+
+        /// NOTE(mivanov): scope_ not cloned
+
+        return cloneImpl;
+    }
+
+    UNREACHABLE();
 }
 }  // namespace ark::es2panda::ir

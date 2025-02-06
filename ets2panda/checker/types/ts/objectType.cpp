@@ -270,4 +270,40 @@ void ObjectType::AssignmentTarget(TypeRelation *relation, Type *source)
         }
     }
 }
+
+Type *ObjectType::CloneBase(ArenaAllocator *const allocator, Type *clone)
+{
+    auto cloneImpl = clone_->AsObjectType();
+    cloneImpl->kind_ = kind_;
+    cloneImpl->objFlag_ = objFlag_;
+    cloneImpl->desc_ = allocator->New<ObjectDescriptor>(allocator);
+
+    for (auto property : Properties()) {
+        cloneImpl->AddProperty(property->DeepClone(allocator)->AsLocalVariable());
+    }
+
+    for (auto signature : CallSignatures()) {
+        cloneImpl->AddCallSignature(signature->DeepClone(allocator));
+    }
+
+    for (auto signature : ConstructSignatures()) {
+        cloneImpl->AddConstructSignature(signature->DeepClone(allocator));
+    }
+
+    auto stringIndexInfo = Desc()->stringIndexInfo;
+    if (stringIndexInfo != nullptr) {
+        auto type = stringIndexInfo->GetType() == nullptr ? nullptr : stringIndexInfo->GetType()->DeepClone(allocator);
+        cloneImpl->Desc()->stringIndexInfo = allocator->New<IndexInfo>(
+            type, util::UString {stringIndexInfo->ParamName(), allocator}.View(), stringIndexInfo->Readonly());
+    }
+
+    auto numberIndexInfo = Desc()->numberIndexInfo;
+    if (numberIndexInfo != nullptr) {
+        auto type = numberIndexInfo->GetType() == nullptr ? nullptr : numberIndexInfo->GetType()->DeepClone(allocator);
+        cloneImpl->Desc()->numberIndexInfo = allocator->New<IndexInfo>(
+            type, util::UString {numberIndexInfo->ParamName(), allocator}.View(), numberIndexInfo->Readonly());
+    }
+
+    return Type::CloneBase(allocator, clone);
+}
 }  // namespace ark::es2panda::checker

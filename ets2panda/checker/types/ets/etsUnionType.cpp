@@ -742,4 +742,20 @@ ArenaVector<Type *> ETSUnionType::GetNonConstantTypes(ETSChecker *checker, const
     return nonConstTypes;
 }
 
+Type *ETSUnionType::CloneImpl(ArenaAllocator *allocator)
+{
+    ArenaVector<Type *> constituentTypes {allocator->Adapter()};
+    if (clone_ = allocator->New<ETSUnionType>(std::move(constituentTypes), nullptr); clone_ != nullptr) {
+        auto cloneImpl = clone_->AsETSUnionType();
+        cloneImpl->assemblerLub_ = assemblerLub_ == nullptr ? nullptr : assemblerLub_->DeepClone(allocator);
+
+        for (auto constituentType : constituentTypes_) {
+            cloneImpl->constituentTypes_.push_back(constituentType->DeepClone(allocator));
+        }
+
+        return cloneImpl;
+    }
+
+    UNREACHABLE();
+}
 }  // namespace ark::es2panda::checker

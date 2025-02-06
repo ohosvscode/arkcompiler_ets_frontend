@@ -77,6 +77,7 @@ public:
     void TransformChildren(const NodeTransformer &cb, std::string_view transformationName);
 
     [[nodiscard]] FunctionSignature Clone(ArenaAllocator *allocator);
+    [[nodiscard]] FunctionSignature DeepClone(ArenaAllocator *allocator);
 
     [[nodiscard]] bool HasReceiver() const noexcept
     {

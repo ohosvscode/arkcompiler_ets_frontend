@@ -93,4 +93,21 @@ checker::Type *ETSWildcardType::GetType([[maybe_unused]] checker::ETSChecker *ch
 {
     return checker->GlobalWildcardType();
 }
+
+AstNode *ETSWildcardType::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+{
+    if (clone_ = allocator->New<ETSWildcardType>(nullptr, flags_, allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsETSWildcardType();
+        cloneImpl->typeReference_ =
+            typeReference_ == nullptr ? nullptr : typeReference_->DeepClone(allocator, cloneImpl)->AsETSTypeReference();
+
+        return cloneImpl;
+    }
+
+    UNREACHABLE();
+}
 }  // namespace ark::es2panda::ir

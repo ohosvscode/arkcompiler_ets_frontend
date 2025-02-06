@@ -67,4 +67,17 @@ BigIntLiteral *BigIntLiteral::Clone(ArenaAllocator *const allocator, AstNode *co
     clone->SetRange(Range());
     return clone;
 }
+
+AstNode *BigIntLiteral::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+{
+    if (clone_ = allocator->New<BigIntLiteral>(util::UString {src_, allocator}.View()); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        return clone_->AsBigIntLiteral();
+    }
+
+    UNREACHABLE();
+}
 }  // namespace ark::es2panda::ir

@@ -504,6 +504,29 @@ MemberExpression *MemberExpression::Clone(ArenaAllocator *const allocator, AstNo
     return clone;
 }
 
+AstNode *MemberExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+{
+    if (clone_ = allocator->New<MemberExpression>(nullptr, nullptr, kind_, computed_, IsOptional());
+        clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsMemberExpression();
+        cloneImpl->object_ = object_ == nullptr ? nullptr : object_->DeepClone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->property_ =
+            property_ == nullptr ? nullptr : property_->DeepClone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->uncheckedType_ = uncheckedType_ == nullptr ? nullptr : uncheckedType_->DeepClone(allocator);
+        cloneImpl->objType_ = objType_ == nullptr ? nullptr : objType_->DeepClone(allocator)->AsETSObjectType();
+        cloneImpl->extensionAccessorReturnType_ =
+            extensionAccessorReturnType_ == nullptr ? nullptr : extensionAccessorReturnType_->DeepClone(allocator);
+
+        return cloneImpl;
+    }
+
+    UNREACHABLE();
+}
+
 std::string MemberExpression::ToString() const
 {
     auto str1 = object_ != nullptr ? object_->ToString() : std::string {INVALID_EXPRESSION};

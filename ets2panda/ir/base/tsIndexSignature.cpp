@@ -94,4 +94,21 @@ TSIndexSignature *TSIndexSignature::Clone(ArenaAllocator *const allocator, AstNo
 
     return clone;
 }
+
+AstNode *TSIndexSignature::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+{
+    if (clone_ = allocator->New<TSIndexSignature>(nullptr, nullptr, readonly_); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsTSIndexSignature();
+        cloneImpl->param_ = param_ == nullptr ? nullptr : param_->DeepClone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->typeAnnotation_ = typeAnnotation_->DeepClone(allocator, cloneImpl)->AsExpression()->AsTypeNode();
+
+        return cloneImpl;
+    }
+
+    UNREACHABLE();
+}
 }  // namespace ark::es2panda::ir

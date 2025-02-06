@@ -15,6 +15,8 @@
 
 #include "anyType.h"
 
+#include "es2panda.h"
+
 namespace ark::es2panda::checker {
 void AnyType::ToString(std::stringstream &ss, [[maybe_unused]] bool precise) const
 {
@@ -48,5 +50,14 @@ Type *AnyType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe_u
                            [[maybe_unused]] GlobalTypesHolder *globalTypes)
 {
     return this;
+}
+
+Type *AnyType::CloneImpl(ArenaAllocator *allocator)
+{
+    if (clone_ = allocator->New<AnyType>(); clone_ != nullptr) {
+        return clone_;
+    }
+
+    UNREACHABLE();
 }
 }  // namespace ark::es2panda::checker

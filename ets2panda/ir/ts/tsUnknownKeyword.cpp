@@ -77,4 +77,16 @@ checker::VerifiedType TSUnknownKeyword::Check(checker::ETSChecker *checker)
 {
     return {this, checker->GetAnalyzer()->Check(this)};
 }
+
+AstNode *TSUnknownKeyword::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+{
+    if (clone_ = allocator->New<TSUnknownKeyword>(allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+        return clone_->AsTSUnknownKeyword();
+    }
+
+    UNREACHABLE();
+}
 }  // namespace ark::es2panda::ir

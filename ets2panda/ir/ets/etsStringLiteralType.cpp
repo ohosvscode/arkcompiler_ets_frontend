@@ -90,4 +90,17 @@ ETSStringLiteralType *ETSStringLiteralType::Clone(ArenaAllocator *allocator, Ast
     clone->SetRange(Range());
     return clone;
 }
+
+AstNode *ETSStringLiteralType::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+{
+    if (clone_ = allocator->New<ir::ETSStringLiteralType>(util::UString {value_, allocator}.View(), allocator);
+        clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+        return clone_->AsETSStringLiteralType();
+    }
+
+    UNREACHABLE();
+}
 }  // namespace ark::es2panda::ir

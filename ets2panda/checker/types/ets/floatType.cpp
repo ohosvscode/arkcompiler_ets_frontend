@@ -100,4 +100,13 @@ Type *FloatType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe
 {
     return this;
 }
+
+Type *FloatType::CloneImpl(ArenaAllocator *allocator)
+{
+    if (clone_ = allocator->New<FloatType>(value_); clone_ != nullptr) {
+        return clone_;
+    }
+
+    UNREACHABLE();
+}
 }  // namespace ark::es2panda::checker

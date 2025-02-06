@@ -119,4 +119,23 @@ BinaryExpression *BinaryExpression::Clone(ArenaAllocator *const allocator, AstNo
     clone->SetRange(Range());
     return clone;
 }
+
+AstNode *BinaryExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+{
+    if (clone_ = allocator->New<BinaryExpression>(nullptr, nullptr, operator_); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsBinaryExpression();
+        cloneImpl->left_ = left_ == nullptr ? nullptr : left_->DeepClone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->right_ = right_ == nullptr ? nullptr : right_->DeepClone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->result_ = result_ == nullptr ? nullptr : result_->DeepClone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->operationType_ = operationType_ == nullptr ? nullptr : operationType_->DeepClone(allocator);
+
+        return cloneImpl;
+    }
+
+    UNREACHABLE();
+}
 }  // namespace ark::es2panda::ir

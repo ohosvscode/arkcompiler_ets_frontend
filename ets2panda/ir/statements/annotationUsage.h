@@ -102,6 +102,9 @@ public:
 
     Identifier *GetBaseName() const;
 
+protected:
+    AstNode *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
+
 private:
     Expression *expr_;
     ArenaVector<ir::AstNode *> properties_;

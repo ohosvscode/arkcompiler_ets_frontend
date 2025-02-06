@@ -24,7 +24,7 @@ class ETSTypeAliasType : public Type {
 public:
     using InstantiationMap = ArenaUnorderedMap<util::StringView, ETSTypeAliasType *>;
 
-    explicit ETSTypeAliasType(ETSChecker *checker, util::StringView name, const ir::AstNode *declNode,
+    explicit ETSTypeAliasType(ArenaAllocator *allocator, util::StringView name, const ir::AstNode *declNode,
                               bool isRecursive = false);
 
     util::StringView TypeName()
@@ -90,6 +90,9 @@ public:
     void ApplySubstitution(TypeRelation *relation);
 
     void SetTypeArguments(ArenaVector<Type *> typeArguments);
+
+protected:
+    Type *CloneImpl(ArenaAllocator *const allocator) override;
 
 private:
     ETSTypeAliasType *GetInstantiatedType(util::StringView hash);

@@ -82,4 +82,21 @@ checker::VerifiedType TSInferType::Check([[maybe_unused]] checker::ETSChecker *c
 {
     return {this, checker->GetAnalyzer()->Check(this)};
 }
+
+AstNode *TSInferType::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+{
+    if (clone_ = allocator->New<TSInferType>(nullptr, allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsTSInferType();
+        cloneImpl->typeParam_ =
+            typeParam_ == nullptr ? nullptr : typeParam_->DeepClone(allocator, cloneImpl)->AsTSTypeParameter();
+
+        return cloneImpl;
+    }
+
+    UNREACHABLE();
+}
 }  // namespace ark::es2panda::ir

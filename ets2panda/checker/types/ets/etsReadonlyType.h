@@ -47,8 +47,11 @@ public:
 
     Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
 
+protected:
+    Type *CloneImpl(ArenaAllocator *const allocator) override;
+
 private:
-    ETSTypeParameter *const tparam_;
+    ETSTypeParameter *tparam_;
 };
 
 }  // namespace ark::es2panda::checker

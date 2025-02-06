@@ -110,4 +110,25 @@ checker::VerifiedType TSImportType::Check([[maybe_unused]] checker::ETSChecker *
 {
     return {this, checker->GetAnalyzer()->Check(this)};
 }
+
+AstNode *TSImportType::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+{
+    if (clone_ = allocator->New<TSImportType>(nullptr, nullptr, nullptr, isTypeof_, allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsTSImportType();
+        cloneImpl->param_ = param_ == nullptr ? nullptr : param_->DeepClone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->qualifier_ =
+            qualifier_ == nullptr ? nullptr : qualifier_->DeepClone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->typeParams_ = typeParams_ == nullptr
+                                     ? nullptr
+                                     : typeParams_->DeepClone(allocator, cloneImpl)->AsTSTypeParameterInstantiation();
+
+        return cloneImpl;
+    }
+
+    UNREACHABLE();
+}
 }  // namespace ark::es2panda::ir

@@ -37,6 +37,9 @@ public:
         v->Accept(this);
     }
     [[nodiscard]] ETSNeverType *Clone(ArenaAllocator *allocator, AstNode *parent) override;
+
+protected:
+    AstNode *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
 };
 }  // namespace ark::es2panda::ir
 

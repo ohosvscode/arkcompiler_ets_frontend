@@ -206,4 +206,26 @@ ETSTuple *ETSTuple::Clone(ArenaAllocator *const allocator, AstNode *const parent
     return clone;
 }
 
+AstNode *ETSTuple::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+{
+    if (clone_ = allocator->New<ETSTuple>(allocator, size_); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsETSTuple();
+        cloneImpl->spreadType_ = spreadType_ == nullptr
+                                     ? nullptr
+                                     : spreadType_->DeepClone(allocator, cloneImpl)->AsExpression()->AsTypeNode();
+
+        for (auto type : typeAnnotationList_) {
+            cloneImpl->typeAnnotationList_.push_back(
+                type->DeepClone(allocator, cloneImpl)->AsExpression()->AsTypeNode());
+        }
+
+        return cloneImpl;
+    }
+
+    UNREACHABLE();
+}
 }  // namespace ark::es2panda::ir

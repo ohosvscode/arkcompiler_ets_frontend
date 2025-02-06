@@ -30,6 +30,11 @@ public:
     // create a "method" or "function" ETSFunctionType
     explicit ETSFunctionType(ETSChecker *checker, util::StringView name, ArenaVector<Signature *> &&signatures);
 
+    explicit ETSFunctionType(ArenaAllocator *allocator)
+        : Type(TypeFlag::FUNCTION), callSignatures_ {allocator->Adapter()}
+    {
+    }
+
     [[nodiscard]] ArenaVector<Signature *> &CallSignatures()
     {
         ASSERT(!IsETSArrowType());
@@ -118,10 +123,13 @@ public:
         return {false, false};
     }
 
-private:
+protected:
+    Type *CloneBase(ArenaAllocator *const allocator, Type *clone) override;
+    Type *CloneImpl(ArenaAllocator *const allocator) override;
+
     ArenaVector<Signature *> callSignatures_;
-    util::StringView const name_;
-    util::StringView const assemblerName_;
+    util::StringView name_;
+    util::StringView assemblerName_;
     ETSFunctionType *invokeToArrowSignature_;
     ETSObjectType *arrowToFuncInterface_;
 };

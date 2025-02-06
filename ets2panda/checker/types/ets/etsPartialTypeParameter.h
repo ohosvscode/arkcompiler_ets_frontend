@@ -53,9 +53,12 @@ public:
     ETSPartialTypeParameter *Instantiate(ArenaAllocator *allocator, TypeRelation *relation,
                                          GlobalTypesHolder *globalTypes) override;
 
+protected:
+    Type *CloneImpl(ArenaAllocator *const allocator) override;
+
 private:
     ETSChecker *const checker_;
-    ETSTypeParameter *const typeParameter_;
+    ETSTypeParameter *typeParameter_;
 };
 }  // namespace ark::es2panda::checker
 

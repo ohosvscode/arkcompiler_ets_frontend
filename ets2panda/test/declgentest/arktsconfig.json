@@ -1,0 +1,10 @@
+{
+    "compilerOptions": {
+        "outDir": ".",
+        "baseUrl": ".",
+        "paths": {}
+    },
+    "include": [
+        "*.sts"
+    ]
+}

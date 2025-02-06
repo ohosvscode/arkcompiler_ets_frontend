@@ -229,4 +229,19 @@ void ETSTupleType::CheckVarianceRecursively(TypeRelation *relation, VarianceFlag
     }
 }
 
+Type *ETSTupleType::CloneImpl(ArenaAllocator *allocator)
+{
+    if (clone_ = allocator->New<ETSTupleType>(allocator, size_, nullptr, nullptr); clone_ != nullptr) {
+        auto cloneImpl = clone_->AsETSTupleType();
+        cloneImpl->spreadType_ = spreadType_ == nullptr ? nullptr : spreadType_->DeepClone(allocator);
+
+        for (auto type : typeList_) {
+            cloneImpl->typeList_.push_back(type->DeepClone(allocator));
+        }
+
+        return cloneImpl;
+    }
+
+    UNREACHABLE();
+}
 }  // namespace ark::es2panda::checker

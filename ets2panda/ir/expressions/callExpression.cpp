@@ -153,6 +153,43 @@ CallExpression *CallExpression::Clone(ArenaAllocator *const allocator, AstNode *
     return clone;
 }
 
+AstNode *CallExpression::CloneBase(ArenaAllocator *allocator, AstNode *clone)
+{
+    auto cloneImpl = clone->AsCallExpression();
+    cloneImpl->callee_ = callee_ == nullptr ? nullptr : callee_->DeepClone(allocator, cloneImpl)->AsExpression();
+    cloneImpl->typeParams_ = typeParams_ == nullptr
+                                 ? nullptr
+                                 : typeParams_->DeepClone(allocator, cloneImpl)->AsTSTypeParameterInstantiation();
+    cloneImpl->trailingBlock_ =
+        trailingBlock_ == nullptr ? nullptr : trailingBlock_->DeepClone(allocator, cloneImpl)->AsBlockStatement();
+
+    for (auto argument : arguments_) {
+        cloneImpl->arguments_.emplace_back(argument->DeepClone(allocator, cloneImpl)->AsExpression());
+    }
+
+    cloneImpl->signature_ = signature_ == nullptr ? nullptr : signature_->DeepClone(allocator);
+    cloneImpl->trailingComma_ = trailingComma_;
+    cloneImpl->isTrailingBlockInNewLine_ = isTrailingBlockInNewLine_;
+    cloneImpl->uncheckedType_ = uncheckedType_ == nullptr ? nullptr : uncheckedType_->DeepClone(allocator);
+
+    return MaybeOptionalExpression::CloneBase(allocator, clone);
+}
+
+AstNode *CallExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+{
+    ArenaVector<Expression *> arguments {allocator->Adapter()};
+    if (clone_ = allocator->New<CallExpression>(nullptr, std::move(arguments), nullptr, IsOptional(), trailingComma_);
+        clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        return clone_->AsCallExpression();
+    }
+
+    UNREACHABLE();
+}
+
 void CallExpression::SetTypeParams(TSTypeParameterInstantiation *typeParams) noexcept
 {
     typeParams_ = typeParams;

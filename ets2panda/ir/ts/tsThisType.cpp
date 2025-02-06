@@ -97,4 +97,17 @@ TSThisType *TSThisType::Clone(ArenaAllocator *const allocator, AstNode *const pa
     clone->SetRange(Range());
     return clone;
 }
+
+AstNode *TSThisType::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+{
+    if (clone_ = allocator->New<TSThisType>(allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        return clone_->AsTSThisType();
+    }
+
+    UNREACHABLE();
+}
 }  // namespace ark::es2panda::ir
