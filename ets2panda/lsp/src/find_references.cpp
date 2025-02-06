@@ -69,7 +69,7 @@ namespace ark::es2panda::lsp {
         return signature->OwnerVar()->Declaration()->Node();
     }
 
-    vector<vector<SourcePosition>> findFunctionReferences(const vector<SourceFile> &srcFiles, const SourceFile &srcFile, size_t position) {
+    vector<PositionList> findFunctionReferences(const vector<SourceFile> &srcFiles, const SourceFile &srcFile, size_t position) {
         Initializer &initializer = Initializer::GetInstance();
         auto fp = string {srcFile.filePath};
         auto context = initializer.CreateContext(fp.c_str(), ES2PANDA_STATE_LOWERED);
@@ -102,20 +102,9 @@ namespace ark::es2panda::lsp {
 
         // Get the owner of the token to compare with the references
         auto tokenOwner = getOwner(tokenSignature);
-        vector<vector<SourcePosition>> result;
-
-        // NOTE(muhammet): Need a better way to prevent duplicates, this is very sketchy
-        auto duplicatePos = [&](SourcePosition pos) {
-            if(result.empty()) {
-                return false;
-            }
-            if(result.back().empty()) {
-                return false;
-            }
-            return result.back().back().index == pos.index && result.back().back().line == pos.line;
-        };
 
         // Callback for valid references, will traverse sources collecting references using this
+        PositionList posList;
         auto referenceCallback = [&] (AstNode *referenceNode) {
             auto refSignature = getSignature(referenceNode);
 
@@ -130,11 +119,11 @@ namespace ark::es2panda::lsp {
             }
 
             // Debug
-            if(false)
+            if(true)
             {
                 printf("Ref Signature: %s\n", refSignature->ToString().c_str());
                 auto name = getIdentifierName(referenceNode);
-                printf("Not a valid reference: %s %s at line: %ld, pos: %ld\n", name.c_str(), refSignature->ToString().c_str(), referenceNode->Start().line, referenceNode->Start().index);
+                printf("%s %s at line: %ld, pos: %ld\n", name.c_str(), refSignature->ToString().c_str(), referenceNode->Start().line, referenceNode->Start().index);
             }
 
             // Re-adjust the pos to the start of the identifier
@@ -148,14 +137,16 @@ namespace ark::es2panda::lsp {
 
             // NOTE(muhammet): This check might be very unreliable or just wrong for some cases, needs investigation
             auto refOwn = getOwner(refSignature);
-            auto isValidReference = refOwn == tokenOwner && getIdentifierName(referenceNode) == tokenName && !duplicatePos(referenceNode->Start());
+            auto isValidReference = refOwn == tokenOwner && getIdentifierName(referenceNode) == tokenName;
             if(isValidReference) {
                 printf("Reference found at line %ld, pos %ld\n", spos.line, spos.index);
-                result.back().push_back(spos);
+                posList.insert(spos);
             }
             return false;
         };
 
+        // Helper to search each program
+        vector<PositionList> result;
         auto searchProgram = [&](Program *program) {
             printf("Searching program %s\n", string{program->SourceFile().GetPath()}.c_str());
             // Skip files that arent within the sources list
@@ -163,10 +154,13 @@ namespace ark::es2panda::lsp {
             auto it = std::find_if(srcFiles.begin(), srcFiles.end(), [filePath](const SourceFile &srcFile) {
                 return filePath == srcFile.filePath;
             });
-            if(it == srcFiles.end() && filePath != srcFile.filePath) {
+            if(it == srcFiles.end()) {
+                printf("File %s not in list\n", string{program->SourceFile().GetFileName()}.c_str());
                 return;
             }
+            posList.clear(); // Have to clear before every search
             program->Ast()->FindChild(referenceCallback);
+            result.push_back(posList);
         };
 
         // Iterate over the sources and find the references
@@ -180,14 +174,10 @@ namespace ark::es2panda::lsp {
             // Search direct sources
             for(auto entry: directSources) {
                 auto programList = entry.second;
-                result.push_back({});
                 for(auto program: programList) {
                     searchProgram(program);
                 }
             }
-            // Search the same file as well
-            result.push_back({});
-            searchProgram(contextPublic->parserProgram);
         }
 
         initializer.DestroyContext(context);

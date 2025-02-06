@@ -55,20 +55,22 @@ TEST_F(FindReferencesTest, test1)
     vector<std::string> fileContents;
 
     // Create the file where the token that will searched is located
-    fileNames.push_back("tokenFile.sts");
+    fileNames.push_back("firstFile.sts");
     fileContents.push_back("export function abc(x: number) {\nconsole.println(x);\n}\nexport function dummy(x: number): void {}\n");
     const size_t firstFileOffset = 71;
     const size_t firstFileLine = 3;
     vector<SourcePosition> tokenPositions = {SourcePosition{firstFileOffset, firstFileLine}};
 
     // Create a file to search the token in
-    fileNames.push_back("referenceFile.sts");
-    fileContents.push_back("import { dummy } from \"./tokenFile.sts\";\n\ndummy(123);\ndummy(1992);\n");
+    fileNames.push_back("secondFile.sts");
+    fileContents.push_back("import { dummy } from \"./firstFile.sts\";\n\ndummy(123);\ndummy(1992);\n");
+    vector<SourcePosition> secondFilePositions;
     const size_t secondFileOffset1 = 42;
     const size_t secondFileLine1 = 2;
+    secondFilePositions.push_back(SourcePosition{secondFileOffset1, secondFileLine1});
     const size_t secondFileOffset2 = 54;
     const size_t secondFileLine2 = 3;
-    vector<SourcePosition> secondFilePositions = {SourcePosition{secondFileOffset1, secondFileLine1}, SourcePosition{secondFileOffset2, secondFileLine2}};
+    secondFilePositions.push_back(SourcePosition{secondFileOffset2, secondFileLine2});
 
     auto filePaths = CreateTempFile(fileNames, fileContents);
     const int expectedFileCount = 2;
@@ -77,7 +79,7 @@ TEST_F(FindReferencesTest, test1)
     auto firstFile = SourceFile{filePaths[0], fileContents[0]};
     auto secondFile = SourceFile{filePaths[1], fileContents[1]};
 
-    auto res = findFunctionReferences({firstFile}, secondFile, secondFileOffset1);
+    auto res = findFunctionReferences({firstFile, secondFile}, secondFile, secondFileOffset1);
     (void)res;
 
     auto isSamePos = [](SourcePosition p1, SourcePosition p2) {
