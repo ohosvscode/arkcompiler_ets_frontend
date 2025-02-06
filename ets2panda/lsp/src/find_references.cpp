@@ -7,6 +7,7 @@
 namespace ark::es2panda::lsp {
 
     using std::string;
+    using ark::es2panda::lexer::SourcePosition;
 
     static AstNode *getIdentifier(AstNode *node) {
         if(!node->IsIdentifier()) {
@@ -63,10 +64,15 @@ namespace ark::es2panda::lsp {
         return nullptr;
     }
 
-    vector<vector<SourceLocation>> findFunctionReferences(const vector<SourceFile> &srcFiles, const SourceFile &srcFile, size_t position) {
+    static AstNode *getOwner(checker::Signature *signature) {
+        return signature->OwnerVar()->Declaration()->Node();
+    }
+
+    vector<vector<SourcePosition>> findFunctionReferences(const vector<SourceFile> &srcFiles, const SourceFile &srcFile, size_t position) {
         Initializer &initializer = Initializer::GetInstance();
         auto fp = string {srcFile.filePath};
-        auto context = initializer.CreateContext(fp.c_str(), ES2PANDA_STATE_CHECKED);
+        auto context = initializer.CreateContext(fp.c_str(), ES2PANDA_STATE_LOWERED);
+        // auto context = initializer.CreateContext(fp.c_str(), ES2PANDA_STATE_CHECKED);
         auto contextPublic = reinterpret_cast<Context*> (context);
 
         auto touchingToken = GetTouchingToken(context, position, true);
@@ -86,58 +92,83 @@ namespace ark::es2panda::lsp {
         // then get the signature
         checker::Signature *tokenSignature = getSignature(touchingToken);
 
-        printf("Touching token:\n%s\n", touchingToken->AsCallExpression()->Scope()->Node()->ToString().c_str());
+        // Debug scoping
+        {
+            auto callExpr = getCallExpression(touchingToken);
+            assert(callExpr != nullptr);
+        }
 
-        // Callback for valid references, will traverse sources looking for references using this
+
+        // Callback for valid references, will traverse sources collecting references using this
         using ark::es2panda::checker::TypeRelation;
-        auto cb = [tokenSignature, contextPublic, tokenName](AstNode *referenceNode) {
-            auto nodeName = getIdentifierName(referenceNode);
-            auto sameName = nodeName == tokenName;
-            checker::Signature *nodeSignature = getSignature(referenceNode);
-            auto sameSignature = nodeSignature != nullptr && tokenSignature != nullptr && contextPublic->checker->Relation()->IsCompatibleTo(tokenSignature, nodeSignature);
-            auto isValidReference = sameSignature && sameName;
-            if(isValidReference) {
-                printf("Reference Node: %s %20s, Touching Node: %s %20s\n",
-                    nodeName.c_str(),
-                    nodeSignature == nullptr ? "null" : nodeSignature->ToString().c_str(),
-                    tokenName.c_str(),
-                    tokenSignature == nullptr ? "null" : tokenSignature->ToString().c_str()
-                );
+        auto tokenOwner = getOwner(tokenSignature);
+        vector<vector<SourcePosition>> result;
+        auto duplicatePos = [&](SourcePosition pos) {
+            if(result.empty()) {
+                return false;
             }
-            return isValidReference;
+            if(result.back().empty()) {
+                return false;
+            }
+            return result.back().back().index == pos.index && result.back().back().line == pos.line;
         };
 
-        // Spike scope
-        // contextPublic->checker->VarBinder()->GetScope()->""
+        auto referenceCallback = [&] (AstNode *referenceNode) {
+            auto refSignature = getSignature(referenceNode);
+            if(refSignature == nullptr) {
+                return false;
+            }
+            // Debug
+            if(false)
+            {
+                printf("Ref Signature: %s\n", refSignature->ToString().c_str());
+                auto name = getIdentifierName(referenceNode);
+                printf("Not a valid reference: %s %s at line: %ld, pos: %ld\n", name.c_str(), refSignature->ToString().c_str(), referenceNode->Start().line, referenceNode->Start().index);
+            }
+            auto refOwn = getOwner(refSignature);
+            auto isValidReference = refOwn == tokenOwner && getIdentifierName(referenceNode) == tokenName && !duplicatePos(referenceNode->Start());
+            // auto isValidReference = refOwn->DumpJSON() == tokenOwner->DumpJSON();
+            if(isValidReference) {
+                printf("Reference found at line %ld, pos %ld\n", referenceNode->Start().line, referenceNode->Start().index);
+                result.back().push_back(referenceNode->Start());
+            }
+            return false;
+        };
+
+        auto searchProgram = [&](Program *program) {
+            printf("Searching program %s\n", string{program->SourceFile().GetPath()}.c_str());
+            // Skip files that arent within the sources list
+            auto filePath = program->SourceFile().GetPath();
+            auto it = std::find_if(srcFiles.begin(), srcFiles.end(), [filePath](const SourceFile &srcFile) {
+                return filePath == srcFile.filePath;
+            });
+            if(it == srcFiles.end() && filePath != srcFile.filePath) {
+                return;
+            }
+            program->Ast()->FindChild(referenceCallback);
+        };
 
         // Iterate over the sources and find the references
-        vector<vector<SourceLocation>> result;
         {
             auto directSources = contextPublic->parserProgram->DirectExternalSources();
             if(directSources.empty()) {
                 printf("No direct sources\n");
                 return {};
             }
+            // Search direct sources
             for(auto entry: directSources) {
                 auto programList = entry.second;
+                result.push_back({});
                 for(auto program: programList) {
-                    // Skip files that arent within the sources list
-                    {
-                        auto filePath = program->SourceFile().GetPath();
-                        auto it = std::find_if(srcFiles.begin(), srcFiles.end(), [filePath](const SourceFile &srcFile) {
-                            return filePath == srcFile.filePath;
-                        });
-                        if(it == srcFiles.end()) {
-                            continue;
-                        }
-                    }
-                    program->Ast()->FindChild(cb);
+                    searchProgram(program);
                 }
             }
+            // Search the same file as well
+            result.push_back({});
+            searchProgram(contextPublic->parserProgram);
         }
 
         initializer.DestroyContext(context);
-        return {};
+        return result;
     }
-
 }
