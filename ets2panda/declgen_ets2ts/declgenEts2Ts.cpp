@@ -137,12 +137,7 @@ void TSDeclGen::GenDeclarations()
         } else if (globalStatement->IsTSEnumDeclaration()) {
             GenEnumDeclaration(globalStatement->AsTSEnumDeclaration());
         } else if (globalStatement->IsClassDeclaration()) {
-            // The classes generated for enums starts with '#' but those are invalid names and
-            // not requred for the ts code
-            if (globalStatement->AsClassDeclaration()->Definition()->Ident()->Name().Mutf8().find('#') ==
-                std::string::npos) {
-                GenClassDeclaration(globalStatement->AsClassDeclaration());
-            }
+            GenClassDeclaration(globalStatement->AsClassDeclaration());
         } else if (globalStatement->IsTSInterfaceDeclaration()) {
             GenInterfaceDeclaration(globalStatement->AsTSInterfaceDeclaration());
         } else if (globalStatement->IsTSTypeAliasDeclaration()) {
@@ -217,6 +212,10 @@ void TSDeclGen::GenType(const checker::Type *checkerType)
         OutDts("number");
         return;
     }
+    if (checkerType->IsETSStringEnumType()) {
+        OutDts("string");
+        return;
+    }
     if (checkerType->IsETSFunctionType()) {
         GenFunctionType(checkerType->AsETSFunctionType());
         return;
@@ -232,7 +231,6 @@ void TSDeclGen::GenType(const checker::Type *checkerType)
         case checker::TypeFlag::ETS_PARTIAL_TYPE_PARAMETER:
         case checker::TypeFlag::ETS_NEVER:
         case checker::TypeFlag::ETS_READONLY:
-        case checker::TypeFlag::ETS_INT_ENUM:
             OutDts(checkerType->ToString());
             return;
         case checker::TypeFlag::ETS_OBJECT:
@@ -336,11 +334,11 @@ void TSDeclGen::GenFunctionType(const checker::ETSFunctionType *etsFunctionType,
     }
 }
 
-void TSDeclGen::GenEnumType(const checker::ETSIntEnumType *enumType)
+void TSDeclGen::GenEnumMember(const ir::TSEnumDeclaration *enumDecl)
 {
-    for (auto *member : enumType->GetMembers()) {
+    for (auto *member : enumDecl->Members()) {
         auto indent = GetIndent();
-        OutDts(indent);
+        OutDts(INDENT);
         OutTs(indent);
         if (!member->IsTSEnumMember()) {
             LogError(diagnostic::INCORRECT_ENUM_MEMBER, {}, member->Start());
@@ -507,11 +505,11 @@ void TSDeclGen::GenModifier(const T *node, bool isProp)
     if (node->IsPublic()) {
         OutDts("public ");
     }
-    if (node->IsReadonly()) {
-        OutDts("readonly ");
-    }
     if (node->IsStatic()) {
         OutDts("static ");
+    }
+    if (node->IsReadonly()) {
+        OutDts("readonly ");
     }
 }
 
@@ -630,7 +628,7 @@ void TSDeclGen::GenEnumDeclaration(const ir::TSEnumDeclaration *enumDecl)
     OutTs("export const enum ", enumName, " {");
     OutEndlTs();
     ES2PANDA_ASSERT(enumDecl->TsType()->IsETSIntEnumType());
-    GenEnumType(enumDecl->TsType()->AsETSIntEnumType());
+    GenEnumMember(enumDecl);
     OutTs("}");
     OutEndlTs();
     OutDts("}");
@@ -923,6 +921,11 @@ void TSDeclGen::GenPropDeclaration(const ir::ClassProperty *classProp)
     }
 
     const auto propName = GetKeyIdent(classProp->Key())->Name().Mutf8();
+    // The class property generated for enums starts with "#" are invalid properties, and should not be generated.
+    if (propName.find('#') != std::string::npos) {
+        DebugPrint("  Skip Generate enum PropDeclaration: " + propName);
+        return;
+    }
     DebugPrint("  GenPropDeclaration: " + propName);
 
     ProcessIndent();
