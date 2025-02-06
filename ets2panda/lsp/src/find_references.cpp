@@ -172,6 +172,7 @@ namespace ark::es2panda::lsp {
         {
             auto directSources = contextPublic->parserProgram->DirectExternalSources();
             if(directSources.empty()) {
+                // NOTE(muhammet): Remove debug lines
                 printf("No direct sources\n");
                 return {};
             }
