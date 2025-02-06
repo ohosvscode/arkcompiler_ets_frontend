@@ -607,9 +607,9 @@ TEST_F(LSPAPITests, GetReferenceLocationAtPosition2)
     std::vector<std::string> texts = {
         "let j: object;\nlet k: string;\nlet l: [];\nlet m: bigint;\nlet n: never;\nlet o: null;\nlet p: "
         "undefined;\nlet tuple: [number, number] = [1, 2];\nlet union: int | null;",
-        "let j: object;\nlet k: string;\nlet l: [];\nlet m: null;\nlet n: never;\nlet o: bigint;\nlet p: "
+        "let j: object;\nlet k: string;\nlet l: [];\nlet o: null;\nlet n: never;\nlet m: bigint;\nlet p: "
         "undefined;\nlet tuple: [number, number] = [1, 2];\nlet union: int | null;",
-        "let j: object;\nlet k: bigint;\nlet l: [];\nlet m: string;\nlet n: never;\nlet o: null;\nlet p: "
+        "let j: object;\nlet m: bigint;\nlet l: [];\nlet j: string;\nlet n: never;\nlet o: null;\nlet p: "
         "undefined;\nlet tuple: [number, number] = [1, 2];\nlet union: int | null;"};
     auto filePaths = CreateTempFile(files, texts);
     char const *searchFileName = filePaths[0].c_str();
@@ -619,19 +619,23 @@ TEST_F(LSPAPITests, GetReferenceLocationAtPosition2)
     auto node = ark::es2panda::lsp::GetTouchingToken(context, 51, false);
     ReferenceLocationList *list = allocator_->New<ReferenceLocationList>(
         allocator_->New<ark::ArenaVector<ReferenceLocation *>>(allocator_->Adapter()));
+    ReferenceLocationList *refList = allocator_->New<ReferenceLocationList>(
+        allocator_->New<ark::ArenaVector<ReferenceLocation *>>(allocator_->Adapter()));
     impl_->DestroyContext(context);
+    int x = 0;
     for (std::string file : filePaths) {
         auto ctx = impl_->CreateContextFromFile(cfg_, file.c_str());
         impl_->ProceedToState(ctx, ES2PANDA_STATE_CHECKED);
-        auto refList = *ark::es2panda::lsp::GetReferenceLocationAtPositionImpl(allocator_, node, ctx);
-        for (ReferenceLocation *loc : *refList.referenceLocation) {
+        refList = ark::es2panda::lsp::GetReferenceLocationAtPositionImpl(allocator_, node, ctx);
+        for (ReferenceLocation *loc : *refList->referenceLocation) {
             list->referenceLocation->push_back(loc);
         }
         auto def = node->IsClassDefinition();
         auto path = file;
 
-        ASSERT_EQ(list->referenceLocation->at(0)->isDefinition_, def);
-        ASSERT_EQ(list->referenceLocation->at(0)->uri_, path);
+        ASSERT_EQ(list->referenceLocation->at(x)->isDefinition_, def);
+        ASSERT_EQ(list->referenceLocation->at(x)->uri_, path);
+        x = list->referenceLocation->size() - 1;
         impl_->DestroyContext(ctx);
     }
 }

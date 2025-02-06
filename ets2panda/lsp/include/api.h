@@ -89,10 +89,6 @@ typedef struct ReferenceLocation {
 } ReferenceLocation;
 
 typedef struct ReferenceLocationList {
-    size_t getSize()
-    {
-        return this->referenceLocation->size();
-    }
     ark::ArenaVector<ReferenceLocation *, false> *referenceLocation;
     ReferenceLocationList(ark::ArenaVector<ReferenceLocation *> *referenceLocation_)
     {
