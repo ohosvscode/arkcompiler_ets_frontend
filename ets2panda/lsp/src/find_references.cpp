@@ -99,10 +99,11 @@ namespace ark::es2panda::lsp {
         }
 
 
-        // Callback for valid references, will traverse sources collecting references using this
-        using ark::es2panda::checker::TypeRelation;
+        // Get the owner of the token to compare with the references
         auto tokenOwner = getOwner(tokenSignature);
         vector<vector<SourcePosition>> result;
+
+        // NOTE(muhammet): Need a better way to prevent duplicates, this is very sketchy
         auto duplicatePos = [&](SourcePosition pos) {
             if(result.empty()) {
                 return false;
@@ -113,11 +114,20 @@ namespace ark::es2panda::lsp {
             return result.back().back().index == pos.index && result.back().back().line == pos.line;
         };
 
+        // Callback for valid references, will traverse sources collecting references using this
         auto referenceCallback = [&] (AstNode *referenceNode) {
             auto refSignature = getSignature(referenceNode);
+
+            // Skip if the reference is not a function call/def/decl
             if(refSignature == nullptr) {
                 return false;
             }
+
+            // Skip if the name is different
+            if(tokenName != getIdentifierName(referenceNode)) {
+                return false;
+            }
+
             // Debug
             if(false)
             {
@@ -125,12 +135,22 @@ namespace ark::es2panda::lsp {
                 auto name = getIdentifierName(referenceNode);
                 printf("Not a valid reference: %s %s at line: %ld, pos: %ld\n", name.c_str(), refSignature->ToString().c_str(), referenceNode->Start().line, referenceNode->Start().index);
             }
+
+            // Re-adjust the pos to the start of the identifier
+            auto spos = referenceNode->Start();
+            {
+                auto id = getIdentifier(referenceNode);
+                if(id != nullptr) {
+                    spos = id->Start();
+                }
+            }
+
+            // NOTE(muhammet): This check might be very unreliable or just wrong for some cases, needs investigation
             auto refOwn = getOwner(refSignature);
             auto isValidReference = refOwn == tokenOwner && getIdentifierName(referenceNode) == tokenName && !duplicatePos(referenceNode->Start());
-            // auto isValidReference = refOwn->DumpJSON() == tokenOwner->DumpJSON();
             if(isValidReference) {
-                printf("Reference found at line %ld, pos %ld\n", referenceNode->Start().line, referenceNode->Start().index);
-                result.back().push_back(referenceNode->Start());
+                printf("Reference found at line %ld, pos %ld\n", spos.line, spos.index);
+                result.back().push_back(spos);
             }
             return false;
         };
