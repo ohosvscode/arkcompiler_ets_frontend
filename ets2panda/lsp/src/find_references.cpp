@@ -148,13 +148,12 @@ namespace ark::es2panda::lsp {
         // Helper to search each program
         vector<PositionList> result;
         auto searchProgram = [&](Program *program) {
-            printf("Searching program %s\n", string{program->SourceFile().GetPath()}.c_str());
             // Skip files that arent within the sources list
             auto filePath = program->SourceFile().GetPath();
             auto it = std::find_if(srcFiles.begin(), srcFiles.end(), [filePath](const SourceFile &srcFile) {
                 return filePath == srcFile.filePath;
             });
-            if(it == srcFiles.end()) {
+            if(it == srcFiles.end() && filePath != srcFile.filePath) {
                 printf("File %s not in list\n", string{program->SourceFile().GetFileName()}.c_str());
                 return;
             }
@@ -173,6 +172,7 @@ namespace ark::es2panda::lsp {
             }
             // Search direct sources
             for(auto entry: directSources) {
+                printf("Searching program %s\n", string{entry.first}.c_str());
                 auto programList = entry.second;
                 for(auto program: programList) {
                     searchProgram(program);
