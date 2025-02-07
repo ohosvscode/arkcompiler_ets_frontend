@@ -605,7 +605,8 @@ TEST_F(LSPAPITests, GetReferenceLocationAtPosition2)
     using ark::es2panda::public_lib::Context;
     std::vector<std::string> files = {"export1.ts", "export2.ts", "<ref-file.sts>"};
     std::vector<std::string> texts = {
-        "let j: object;\nlet k: string;\nlet l: [];\nlet m: bigint;\nlet n: never;\nlet o: null;\nlet p: "
+        "let j: object;\nlet k: string;\nlet l: [];\nlet m: bigint;\nlet n: never;\nlet o: null;\nlet m: bigint;\nlet "
+        "m: bigint; \nlet p: "
         "undefined;\nlet tuple: [number, number] = [1, 2];\nlet union: int | null;",
         "let j: object;\nlet k: string;\nlet l: [];\nlet o: null;\nlet n: never;\nlet m: bigint;\nlet p: "
         "undefined;\nlet tuple: [number, number] = [1, 2];\nlet union: int | null;",

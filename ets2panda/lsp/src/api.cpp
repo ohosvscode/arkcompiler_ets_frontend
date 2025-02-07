@@ -64,8 +64,8 @@ extern "C" ReferenceLocationList *GetReferenceLocationAtPosition(char const *fil
     removeFromFiles(files, autoGenerateFolders);
     auto node = GetTouchingToken(context, pos, false);
     auto allocator = initializer.Allocator();
-    ReferenceLocationList *result =
-        allocator->New<ReferenceLocationList>(allocator->New<ArenaVector<ReferenceLocation *>>(allocator->Adapter()));
+    ReferenceLocationList *result = allocator->New<ReferenceLocationList>(
+        allocator->New<ark::ArenaVector<ReferenceLocation *>>(allocator->Adapter()));
     for (auto const &referenceFile : files) {
         auto referenceContext = initializer.CreateContext(referenceFile.c_str(), ES2PANDA_STATE_CHECKED);
         GetReferenceLocationAtPositionImpl(allocator, node, referenceContext);
