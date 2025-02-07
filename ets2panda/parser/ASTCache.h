@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -16,7 +16,13 @@
 #ifndef ES2PANDA_PARSER_AST_CACHE_H
 #define ES2PANDA_PARSER_AST_CACHE_H
 
+#include "ir/statements/blockStatement.h"
+
 namespace ark::es2panda::parser::ASTCache {
+
+void Store(util::StringView key, ir::BlockStatement *ast);
+ir::BlockStatement *Lookup(util::StringView key);
+
 }  // namespace ark::es2panda::parser::ASTCache
 
 #endif

@@ -18,7 +18,6 @@
 
 #include "generated/diagnostic.h"
 #include "varbinder/privateBinding.h"
-#include "ir/astDump.h"
 #include "ir/brokenTypeNode.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
@@ -35,12 +34,10 @@
 #include "ir/expressions/literals/stringLiteral.h"
 #include "ir/expressions/objectExpression.h"
 #include "ir/expressions/superExpression.h"
-#include "ir/ets/etsModule.h"
 #include "ir/ets/etsParameterExpression.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/expressionStatement.h"
 #include "util/errorRecovery.h"
-#include "util/perf.h"
 
 using namespace std::literals::string_literals;
 
@@ -1422,57 +1419,5 @@ ir::Identifier *ParserImpl::AllocBrokenExpression()
 ir::TypeNode *ParserImpl::AllocBrokenType()
 {
     return AllocNode<ir::BrokenTypeNode>(Allocator());
-}
-
-std::map<util::StringView, ir::BlockStatement *> AstCache;
-
-void ParserImpl::CacheAst(util::StringView key, ir::BlockStatement *ast)
-{
-    util::PerfRecord {"ParserImpl::CacheAst"};
-
-    ASSERT(ast->IsETSModule());
-    static ArenaAllocator CacheAllocator {SpaceType::SPACE_TYPE_COMPILER};
-    auto clone = ast->DeepClone(&CacheAllocator, nullptr, ir::CloneFlags::SKIP_FUNCTION_BODY)->AsETSModule();
-    AstCache[util::UString {key, &CacheAllocator}.View()] = clone;
-
-#if 1
-    auto filenameOriginal = (std::string)key + ".original-ast.txt";
-    {
-        std::ofstream out(filenameOriginal);
-        out << ir::AstDumper {ast}.Str();
-        out.close();
-    }
-    auto filenameCloned = (std::string)key + ".cloned-ast.txt";
-    {
-        std::ofstream out(filenameCloned);
-        out << ir::AstDumper {clone}.Str();
-        out.close();
-    }
-    /*if (!key.StartsWith("/home/huawei/projects/arkcompiler/runtime_core/static_core/plugins/ets/stdlib/std"))*/ {
-        std::cout << "diff -B -w " << filenameOriginal << " " << filenameCloned << " &&\\" << std::endl;
-    }
-#endif
-
-#if 0
-    std::cout << "AST cache size: " << AstCache.size() << std::endl;
-    for (auto &item : AstCache)
-    {
-        auto &k = item.first;
-        auto a = item.second;
-        std::cout << "Key: " << k.Utf8() << " key bytes: " << (void *)k.Bytes() << " AST: " << a << std::endl;
-    }
-#endif
-}
-
-ir::BlockStatement *ParserImpl::LookupAst(util::StringView key)
-{
-    util::PerfRecord {"ParserImpl::LookupAst"};
-#if 0
-    auto found = AstCache.find(key);
-    return found != AstCache.end() ? found->second : nullptr;
-#else
-    (void)key;
-    return nullptr;
-#endif
 }
 }  // namespace ark::es2panda::parser

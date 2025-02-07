@@ -477,6 +477,7 @@ set(ES2PANDA_LIB_SRC
   parser/expressionParser.cpp
   parser/expressionTSParser.cpp
   parser/ASparser.cpp
+  parser/ASTCache.cpp
   parser/JSparser.cpp
   parser/parserImpl.cpp
   parser/ETSFormattedParser.cpp

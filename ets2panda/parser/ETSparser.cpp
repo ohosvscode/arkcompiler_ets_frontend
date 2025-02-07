@@ -18,6 +18,7 @@
 #include <utility>
 
 #include "macros.h"
+#include "parser/ASTCache.h"
 #include "parser/parserFlags.h"
 #include "parser/parserStatusContext.h"
 #include "util/helpers.h"
@@ -320,7 +321,7 @@ parser::Program *ETSParser::ParseSource(const SourceFile &sourceFile)
         statements.emplace_back(decl);
     }
 
-    auto script = LookupAst(sourceFile.filePath);
+    auto script = ASTCache::Lookup(sourceFile.filePath);
     if (script == nullptr) {
         if (GetOptions().GetCompilationMode() != CompilationMode::GEN_STD_LIB) {
             GetContext().Status() |= ParserStatus::SKIP_FUNCTION_BODY;
