@@ -1795,6 +1795,11 @@ void ETSGen::CastDynamicToObject(const ir::AstNode *node, const checker::Type *t
         return;
     }
 
+    if (targetType->DefinitelyETSNullish()) {
+        SetAccumulatorType(targetType);
+        return;
+    }
+
     UNREACHABLE();
 }
 
