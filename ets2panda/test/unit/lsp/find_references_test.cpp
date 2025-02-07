@@ -81,6 +81,12 @@ TEST_F(FindReferencesTest, test1)
 
     auto res = findFunctionReferences({firstFile, secondFile}, secondFile, secondFileOffset1);
     (void)res;
+    for(auto entry: res) {
+        auto fpath = entry.first;
+        for(auto pos: entry.second) {
+            printf("Found ref in %s at index %ld, line %ld\n", fpath.c_str(), pos.index, pos.line);
+        }
+    }
 
     auto isSamePos = [](SourcePosition p1, SourcePosition p2) {
         return p1.index == p2.index && p1.line == p2.line;
