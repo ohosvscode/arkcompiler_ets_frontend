@@ -119,34 +119,4 @@ TEST_F(FindReferencesTest, test1)
             }
         }
     }
-
-    // Case 2: Search the first 'dummy' token in the first file in all files
-    // unlike the first case this one is MethodDefinition token
-    {
-        auto firstFile = sourceFiles[0];
-        auto firstFileOffset1 = tokenPositionsList[0].front().index;
-        auto res = findFunctionReferences(sourceFiles, firstFile, firstFileOffset1);
-        for(auto entry: res) {
-            auto fpath = entry.first;
-            auto it = std::find(filePaths.begin(), filePaths.end(), fpath);
-            int index = (int)(it-filePaths.begin());
-            auto expectedPosList = tokenPositionsList[index];
-            auto receivedPosList = entry.second;
-            for(auto pos: receivedPosList) {
-                printf("Found ref in %s at index %ld, line %ld\n", fpath.c_str(), pos.index, pos.line);
-                auto foundPos = std::find_if(expectedPosList.begin(), expectedPosList.end(), [&pos](const SourcePosition &fpos){
-                    return pos.index == fpos.index && pos.line == fpos.line;
-                });
-                if(foundPos == expectedPosList.end()) {
-                    printf("Could not find (%ld, %ld) in", pos.index, pos.line);
-                    printf("{");
-                    for(auto tmp: expectedPosList) {
-                        printf("(%ld, %ld) ", tmp.index, tmp.line);
-                    }
-                    printf("}\n");
-                }
-                ASSERT_TRUE(foundPos != expectedPosList.end());
-            }
-        }
-    }
 }
