@@ -15,13 +15,16 @@
 
 #include "storeASTCache.h"
 
+#include "parser/ASTCache.h"
+
 namespace ark::es2panda::compiler {
-bool StoreASTCache::Perform(public_lib::Context *ctx, [[maybe_unused]] parser::Program *program)
+bool StoreASTCache::Perform([[maybe_unused]] public_lib::Context *ctx, parser::Program *program)
 {
     for (auto &[name, extPrograms] : program->ExternalSources()) {
         for (auto extProgram : extPrograms) {
-            if (ctx->parser->LookupAst(extProgram->SourceFile().GetAbsolutePath()) == nullptr) {
-                ctx->parser->CacheAst(extProgram->SourceFile().GetAbsolutePath(), extProgram->Ast());
+            auto key = extProgram->SourceFile().GetAbsolutePath();
+            if (parser::ASTCache::Lookup(key) == nullptr) {
+                parser::ASTCache::Store(key, extProgram->Ast());
             }
         }
     }
