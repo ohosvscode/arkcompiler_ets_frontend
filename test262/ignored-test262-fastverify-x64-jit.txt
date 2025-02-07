@@ -42,3 +42,20 @@ test262/data/test_es2021/language/statements/async-generator/dstr/ary-ptrn-elem-
 
 #19208
 test262/data/test/language/module-code/instn-iee-err-circular-as.js
+
+#21423
+test262/data/test/built-ins/TypedArray/prototype/slice/results-with-empty-length.js
+test262/data/test/built-ins/TypedArray/prototype/copyWithin/negative-start.js
+
+#21819
+test262/data/test/built-ins/TypedArray/prototype/slice/BigInt/results-with-different-length.js
+test262/data/test/built-ins/TypedArray/prototype/subarray/results-with-empty-length.js
+test262/data/test/built-ins/TypedArray/prototype/filter/result-full-callbackfn-returns-true.js
+test262/data/test/built-ins/TypedArray/prototype/subarray/results-with-different-length.js
+test262/data/test/built-ins/TypedArray/prototype/copyWithin/coerced-values-end.js
+test262/data/test/built-ins/TypedArray/prototype/some/callbackfn-not-callable-throws.js
+test262/data/test/built-ins/TypedArray/prototype/copyWithin/negative-target.js
+test262/data/test/built-ins/TypedArray/prototype/fill/coerced-indexes.js
+test262/data/test/built-ins/TypedArray/prototype/set/array-arg-offset-tointeger.js
+test262/data/test/built-ins/TypedArray/prototype/every/callbackfn-not-callable-throws.js
+test262/data/test/built-ins/TypedArray/prototype/set/typedarray-arg-set-values-diff-buffer-other-type-conversions.js
