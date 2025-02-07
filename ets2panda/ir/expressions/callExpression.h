@@ -41,7 +41,7 @@ public:
     NO_COPY_SEMANTIC(CallExpression);
     NO_MOVE_SEMANTIC(CallExpression);
 
-    explicit CallExpression(Expression *const callee, ArenaVector<Expression *> &&arguments,
+    explicit CallExpression(Expression *const callee, panda::ArenaVector<Expression *> &&arguments,
                             TSTypeParameterInstantiation *const typeParams, bool const optional,
                             bool const trailingComma = false)
         : MaybeOptionalExpression(AstNodeType::CALL_EXPRESSION, optional),
@@ -52,7 +52,7 @@ public:
     {
     }
 
-    explicit CallExpression(CallExpression const &other, ArenaAllocator *allocator);
+    explicit CallExpression(CallExpression const &other, panda::ArenaAllocator *allocator);
 
     // NOTE (csabahurton): these friend relationships can be removed once there are getters for private fields
     friend class checker::TSAnalyzer;
@@ -86,12 +86,12 @@ public:
         return typeParams_;
     }
 
-    [[nodiscard]] const ArenaVector<Expression *> &Arguments() const noexcept
+    [[nodiscard]] const panda::ArenaVector<Expression *> &Arguments() const noexcept
     {
         return arguments_;
     }
 
-    [[nodiscard]] ArenaVector<Expression *> &Arguments() noexcept
+    [[nodiscard]] panda::ArenaVector<Expression *> &Arguments() noexcept
     {
         return arguments_;
     }
@@ -145,7 +145,7 @@ public:
         return isTrailingBlockInNewLine_;
     }
 
-    [[nodiscard]] CallExpression *Clone(ArenaAllocator *allocator, AstNode *parent) override;
+    [[nodiscard]] CallExpression *Clone(panda::ArenaAllocator *allocator, AstNode *parent) override;
 
     void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
     void Iterate(const NodeTraverser &cb) const override;
@@ -165,7 +165,7 @@ public:
 protected:
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
     Expression *callee_;
-    ArenaVector<Expression *> arguments_;
+    panda::ArenaVector<Expression *> arguments_;
     TSTypeParameterInstantiation *typeParams_;
     checker::Signature *signature_ {};
     bool trailingComma_;

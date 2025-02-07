@@ -287,12 +287,12 @@ public:
     }
 
     // When no decorators are allowed, we cannot return a reference to an empty vector.
-    virtual const ArenaVector<ir::Decorator *> *DecoratorsPtr() const
+    virtual const panda::ArenaVector<ir::Decorator *> *DecoratorsPtr() const
     {
         return nullptr;
     }
 
-    virtual void AddDecorators([[maybe_unused]] ArenaVector<ir::Decorator *> &&decorators)
+    virtual void AddDecorators([[maybe_unused]] panda::ArenaVector<ir::Decorator *> &&decorators)
     {
         UNREACHABLE();
     }
@@ -486,7 +486,7 @@ public:
     [[nodiscard]] ir::BlockStatement *GetTopStatement();
     [[nodiscard]] const ir::BlockStatement *GetTopStatement() const;
 
-    [[nodiscard]] virtual AstNode *Clone(ArenaAllocator *const allocator, AstNode *const parent);
+    [[nodiscard]] virtual AstNode *Clone(panda::ArenaAllocator *const allocator, AstNode *const parent);
 
     virtual void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) = 0;
     virtual void Iterate(const NodeTraverser &cb) const = 0;

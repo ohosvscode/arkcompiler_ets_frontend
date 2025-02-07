@@ -17,7 +17,7 @@
 #define MERGE_ABC_META_H
 
 #include "annotationProto.h"
-#include "arena_allocator.h"
+#include "mem/arena_allocator.h"
 #include "assembly-program.h"
 #include "assemblyTypeProto.h"
 #include "meta.pb.h"

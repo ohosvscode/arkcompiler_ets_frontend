@@ -32,7 +32,7 @@ public:
     {
         constexpr auto COMPILER_SIZE = 8192_MB;
 
-        MemConfig::Initialize(0, 0, COMPILER_SIZE, 0);
+        MemConfig::Initialize(0, 0, (size_t)COMPILER_SIZE, 0);
         PoolManager::Initialize(PoolType::MMAP);
     }
 

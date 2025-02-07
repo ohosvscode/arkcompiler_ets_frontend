@@ -193,7 +193,7 @@ public:
     }
 
     void SetLexical([[maybe_unused]] Scope *scope) override;
-    LocalVariable *Copy(ArenaAllocator *allocator, Decl *decl) const;
+    LocalVariable *Copy(panda::ArenaAllocator *allocator, Decl *decl) const;
 
 private:
     compiler::VReg vreg_ {};

@@ -109,7 +109,7 @@ protected:
     ir::AstNode *node_ {};
     // NOLINTEND(misc-non-private-member-variables-in-classes)
 };
-
+using namespace panda;
 template <typename T>
 class MultiDecl : public Decl {
 public:
