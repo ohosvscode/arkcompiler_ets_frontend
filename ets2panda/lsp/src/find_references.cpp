@@ -153,7 +153,7 @@ namespace {
         }
 
         // Search it's direct imports, to prevent unnecessary context creations
-        // NOTE(muhammet): The block is a workaround to the double free bug in ArenaUnordered map, may be unnecessary in recent versions
+        // NOTE(muhammet): The block is a workaround to the double free bug in ArenaUnordered map, might be unnecessary in recent versions
         {
             auto externalSources = pprogram->DirectExternalSources();
             for(auto entry: externalSources) {
@@ -184,6 +184,7 @@ namespace ark::es2panda::lsp {
 
         int callCount = 0;
         map<string, PositionList> res;
+        // NOTE(muhammet): Have to filter out files imported by another file in the same list
         for(auto fl: srcFiles) {
             printf("Call count %d\n", ++callCount);
             auto posMap = ::findFunctionReferences(fl, tokenId, res);
@@ -191,8 +192,6 @@ namespace ark::es2panda::lsp {
                 res.insert(entry);
             }
         }
-
-        // NOTE(muhammet): Have to filter out files imported by another file in the same list
 
         return res;
     }
