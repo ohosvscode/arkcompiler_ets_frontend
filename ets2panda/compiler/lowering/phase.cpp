@@ -16,6 +16,7 @@
 #include "phase.h"
 #include "checker/checker.h"
 #include "ets/ambientLowering.h"
+#include "ets/resolveIdentifierPhase.h"
 #include "lexer/token/sourceLocation.h"
 #include "compiler/lowering/resolveIdentifiers.h"
 #include "compiler/lowering/checkerPhase.h"
@@ -62,6 +63,7 @@ namespace ark::es2panda::compiler {
 
 static CheckerPhase g_checkerPhase;
 static ResolveIdentifiers g_resolveIdentifiers {};
+static ResolveIdentifierPhase g_resolveIdentifierPhase;
 static AmbientLowering g_ambientLowering;
 static BigIntLowering g_bigintLowering;
 static StringConstructorLowering g_stringConstructorLowering;
@@ -127,6 +129,7 @@ std::vector<Phase *> GetETSPhaseList()
         &g_constantExpressionLowering,
         &g_enumLoweringPhase,
         &g_resolveIdentifiers,
+        &g_resolveIdentifierPhase,
         &g_pluginsAfterBind,
         &g_capturedVariables,
         &g_checkerPhase,        // please DO NOT change order of these two phases: checkerPhase and pluginsAfterCheck
