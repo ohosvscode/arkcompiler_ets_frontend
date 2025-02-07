@@ -143,12 +143,13 @@ static void DumpProgramInfos(const std::map<std::string, panda::es2panda::util::
     if (compilerOptions.dumpAsm || compilerOptions.dumpLiteralBuffer || compilerOptions.dumpAsmProgram ||
         compilerOptions.dumpNormalizedAsmProgram) {
         for (const auto &progInfo : programsInfo) {
+#if 0
             if (compilerOptions.dumpAsmProgram || compilerOptions.dumpNormalizedAsmProgram) {
                 panda::abc2program::PandasmProgramDumper dumper(compilerOptions.dumpNormalizedAsmProgram,
                                                                 compilerOptions.isDebug);
                 dumper.Dump(std::cout, progInfo.second->program);
             }
-
+#endif
             if (compilerOptions.dumpAsm) {
                 es2panda::Compiler::DumpAsm(&(progInfo.second->program));
             }
