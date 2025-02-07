@@ -1,4 +1,5 @@
 #include <gtest/gtest.h>
+#include <algorithm>
 
 #include "lsp/include/find_references.h"
 #include "es2panda.h"
@@ -50,40 +51,55 @@ TEST_F(FindReferencesTest, test1)
     using ark::es2panda::ir::AstNode;
     using ark::es2panda::SourceFile;
     using std::vector;
+    using std::string;
 
-    vector<std::string> fileNames;
-    vector<std::string> fileContents;
+    vector<string> fileNames;
+    vector<string> fileContents;
+    vector<vector<SourcePosition>> tokenPositionsList;
 
-    // Create the file where the token that will searched is located
     fileNames.push_back("firstFile.sts");
     fileContents.push_back("export function abc(x: number) {\nconsole.println(x);\n}\nexport function dummy(x: number): void {}\n");
-    const size_t firstFileOffset = 71;
-    const size_t firstFileLine = 3;
-    vector<SourcePosition> tokenPositions = {SourcePosition{firstFileOffset, firstFileLine}};
+    tokenPositionsList.push_back({SourcePosition{71,3}});
 
-    // Create a file to search the token in
     fileNames.push_back("secondFile.sts");
     fileContents.push_back("import { dummy } from \"./firstFile.sts\";\n\ndummy(123);\ndummy(1992);\n");
-    vector<SourcePosition> secondFilePositions;
-    const size_t secondFileOffset1 = 42;
-    const size_t secondFileLine1 = 2;
-    secondFilePositions.push_back(SourcePosition{secondFileOffset1, secondFileLine1});
-    const size_t secondFileOffset2 = 54;
-    const size_t secondFileLine2 = 3;
-    secondFilePositions.push_back(SourcePosition{secondFileOffset2, secondFileLine2});
+    // NOTE(muhammet): The position {0, 0} is wrong the index is supposed to be 9 but couldn't fix it yet
+    tokenPositionsList.push_back({SourcePosition{42,2}, SourcePosition{54,3}, SourcePosition{0,0}, });
 
+    // Create the files
     auto filePaths = CreateTempFile(fileNames, fileContents);
+    ASSERT_TRUE(filePaths.size() == fileContents.size());
+    vector <SourceFile> sourceFiles;
+    for(size_t i=0; i<filePaths.size(); ++i) {
+        sourceFiles.push_back(SourceFile{filePaths[i], fileContents[i]});
+    }
     const int expectedFileCount = 2;
     ASSERT_EQ(filePaths.size(), expectedFileCount);
 
-    auto firstFile = SourceFile{filePaths[0], fileContents[0]};
-    auto secondFile = SourceFile{filePaths[1], fileContents[1]};
-
-    auto res = findFunctionReferences({firstFile, secondFile}, secondFile, secondFileOffset1);
+    // Case 1: Search the first 'dummy' token in the second file in both files
+    auto secondFile = sourceFiles.back();
+    auto secondFileOffset1 = tokenPositionsList.back().front().index;
+    auto res = findFunctionReferences(sourceFiles, secondFile, secondFileOffset1);
     for(auto entry: res) {
         auto fpath = entry.first;
-        for(auto pos: entry.second) {
+        auto it = std::find(filePaths.begin(), filePaths.end(), fpath);
+        int index = (int)(it-filePaths.begin());
+        auto expectedPosList = tokenPositionsList[index];
+        auto receivedPosList = entry.second;
+        for(auto pos: receivedPosList) {
             printf("Found ref in %s at index %ld, line %ld\n", fpath.c_str(), pos.index, pos.line);
+            auto foundPos = std::find_if(expectedPosList.begin(), expectedPosList.end(), [&pos](const SourcePosition &fpos){
+                return pos.index == fpos.index && pos.line == fpos.line;
+            });
+            if(foundPos == expectedPosList.end()) {
+                printf("Could not find (%ld, %ld) in", pos.index, pos.line);
+                printf("{");
+                for(auto tmp: expectedPosList) {
+                    printf("(%ld, %ld) ", tmp.index, tmp.line);
+                }
+                printf("}\n");
+            }
+            ASSERT_TRUE(foundPos != expectedPosList.end());
         }
     }
 

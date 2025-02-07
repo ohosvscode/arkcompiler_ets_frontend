@@ -108,7 +108,7 @@ namespace {
         return owner->DumpJSON();
     }
 
-    FileRefMap findFunctionReferences(const SourceFile &srcFile, OwnerId tokenId) {
+    FileRefMap findFunctionReferences(const SourceFile &srcFile, OwnerId tokenId, const FileRefMap &refMap) {
         Initializer &initializer = Initializer::GetInstance();
         auto fp = string {srcFile.filePath};
         auto context = initializer.CreateContext(fp.c_str(), ES2PANDA_STATE_CHECKED);
@@ -158,9 +158,13 @@ namespace {
             auto externalSources = pprogram->DirectExternalSources();
             for(auto entry: externalSources) {
                 for(auto pp: entry.second) {
+                    auto externalFilePath = string{pp->SourceFile().GetPath()};
+                    // Dont search the same file twice
+                    if(refMap.find(externalFilePath) != refMap.end()) {
+                        continue;
+                    }
                     auto list = search(pp);
-                    auto efp = string{pp->SourceFile().GetPath()};
-                    res[efp] = list;
+                    res[externalFilePath] = list;
                 }
             }
         }
@@ -181,17 +185,15 @@ namespace ark::es2panda::lsp {
         int callCount = 0;
         map<string, PositionList> res;
         for(auto fl: srcFiles) {
-            auto fp = string{fl.filePath};
-            // Skip files searched within imports of previous file
-            if(res.find(fp) != res.end()) {
-                continue;
-            }
             printf("Call count %d\n", ++callCount);
-            auto posMap = ::findFunctionReferences(fl, tokenId);
+            auto posMap = ::findFunctionReferences(fl, tokenId, res);
             for(auto entry: posMap) {
                 res.insert(entry);
             }
         }
+
+        // NOTE(muhammet): Have to filter out files imported by another file in the same list
+
         return res;
     }
 }
