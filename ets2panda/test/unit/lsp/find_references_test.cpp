@@ -64,7 +64,14 @@ TEST_F(FindReferencesTest, test1)
     fileNames.push_back("secondFile.sts");
     fileContents.push_back("import { dummy } from \"./firstFile.sts\";\n\ndummy(123);\ndummy(1992);\n");
     // NOTE(muhammet): The position {0, 0} is wrong the index is supposed to be 9 but couldn't fix it yet
+    // the identifier index ends up being 0 instead of 9 but the line number is correct
     tokenPositionsList.push_back({SourcePosition{42,2}, SourcePosition{54,3}, SourcePosition{0,0}, });
+
+    fileNames.push_back("thirdFile.sts");
+    fileContents.push_back("import { dummy } from \"./firstFile.sts\";\n\n  dummy(123);\n dummy(1992);\n");
+    // NOTE(muhammet): The position {0, 0} is wrong the index is supposed to be 9 but couldn't fix it yet
+    // the identifier index ends up being 0 instead of 9 but the line number is correct
+    tokenPositionsList.push_back({SourcePosition{44,2}, SourcePosition{57,3}, SourcePosition{0,0}, });
 
     // Create the files
     auto filePaths = CreateTempFile(fileNames, fileContents);
@@ -73,12 +80,12 @@ TEST_F(FindReferencesTest, test1)
     for(size_t i=0; i<filePaths.size(); ++i) {
         sourceFiles.push_back(SourceFile{filePaths[i], fileContents[i]});
     }
-    const int expectedFileCount = 2;
+    const int expectedFileCount = (int)fileNames.size();
     ASSERT_EQ(filePaths.size(), expectedFileCount);
 
     // Case 1: Search the first 'dummy' token in the second file in both files
-    auto secondFile = sourceFiles.back();
-    auto secondFileOffset1 = tokenPositionsList.back().front().index;
+    auto secondFile = sourceFiles[1];
+    auto secondFileOffset1 = tokenPositionsList[1].front().index;
     auto res = findFunctionReferences(sourceFiles, secondFile, secondFileOffset1);
     for(auto entry: res) {
         auto fpath = entry.first;
@@ -102,9 +109,4 @@ TEST_F(FindReferencesTest, test1)
             ASSERT_TRUE(foundPos != expectedPosList.end());
         }
     }
-
-    auto isSamePos = [](SourcePosition p1, SourcePosition p2) {
-        return p1.index == p2.index && p1.line == p2.line;
-    };
-    (void)isSamePos;
 }
