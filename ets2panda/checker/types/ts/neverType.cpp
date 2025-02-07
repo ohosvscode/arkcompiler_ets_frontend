@@ -52,7 +52,7 @@ Type *NeverType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe
     return this;
 }
 
-Type *NeverType::CloneImpl(ArenaAllocator *allocator)
+Type *NeverType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<NeverType>(); clone_ != nullptr) {
         return clone_;

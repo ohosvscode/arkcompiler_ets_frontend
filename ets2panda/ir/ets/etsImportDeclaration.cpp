@@ -18,20 +18,21 @@
 #include "es2panda.h"
 
 namespace ark::es2panda::ir {
-AstNode *ETSImportDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *ETSImportDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *parent,
+                                         [[maybe_unused]] CloneFlags options)
 {
     /// NOTE(mivanov): source cloned before constructor call (because logic inside constructor) - infinite
     /// recursion possible here
-    auto source =
-        source_ == nullptr
-            ? nullptr
-            : allocator->New<ImportSource>(
-                  source_->Source() == nullptr ? nullptr
-                                               : source_->Source()->DeepClone(allocator, nullptr)->AsStringLiteral(),
-                  source_->ResolvedSource() == nullptr
+    auto source = source_ == nullptr
                       ? nullptr
-                      : source_->ResolvedSource()->DeepClone(allocator, nullptr)->AsStringLiteral(),
-                  source_->Language(), source_->HasDecl());
+                      : allocator->New<ImportSource>(
+                            source_->Source() == nullptr
+                                ? nullptr
+                                : source_->Source()->DeepClone(allocator, nullptr, options)->AsStringLiteral(),
+                            source_->ResolvedSource() == nullptr
+                                ? nullptr
+                                : source_->ResolvedSource()->DeepClone(allocator, nullptr, options)->AsStringLiteral(),
+                            source_->Language(), source_->HasDecl());
     ArenaVector<AstNode *> specifiers(allocator->Adapter());
 
     if (clone_ = allocator->New<ETSImportDeclaration>(source, specifiers, ImportKind()); clone_ != nullptr) {

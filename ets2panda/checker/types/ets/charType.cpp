@@ -111,7 +111,7 @@ Type *CharType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe_
     return this;
 }
 
-Type *CharType::CloneImpl(ArenaAllocator *allocator)
+Type *CharType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<CharType>(value_); clone_ != nullptr) {
         return clone_;

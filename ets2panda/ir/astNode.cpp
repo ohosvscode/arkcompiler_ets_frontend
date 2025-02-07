@@ -123,19 +123,19 @@ AstNode *AstNode::Clone([[maybe_unused]] ArenaAllocator *const allocator, [[mayb
     UNREACHABLE();
 }
 
-AstNode *AstNode::DeepClone(ArenaAllocator *allocator, AstNode *parent)
+AstNode *AstNode::DeepClone(ArenaAllocator *allocator, AstNode *parent, CloneFlags options)
 {
-    return clone_ != nullptr ? clone_ : CloneBase(allocator, CloneImpl(allocator, parent));
+    return clone_ != nullptr ? clone_ : CloneBase(allocator, CloneImpl(allocator, parent, options), options);
 }
 
-AstNode *AstNode::CloneBase(ArenaAllocator *allocator, AstNode *clone)
+AstNode *AstNode::CloneBase(ArenaAllocator *allocator, AstNode *clone, [[maybe_unused]] CloneFlags options)
 {
     clone->range_ = range_;
     clone->type_ = type_;
     clone->flags_ = flags_;
     clone->astNodeFlags_ = astNodeFlags_;
     clone->boxingUnboxingFlags_ = boxingUnboxingFlags_;
-    clone->variable_ = variable_ == nullptr ? nullptr : variable_->DeepClone(allocator);
+    clone->variable_ = variable_ == nullptr ? nullptr : variable_->DeepClone(allocator, options);
 
     clone->Iterate([clone](auto child) { child->SetParent(clone); });
 
@@ -269,32 +269,36 @@ void AstNode::SetTransformedNode(std::string_view const transformationName, AstN
 }
 
 template <>
-AstNode *Annotated<AstNode>::CloneBase(ArenaAllocator *allocator, AstNode *clone)
+AstNode *Annotated<AstNode>::CloneBase(ArenaAllocator *allocator, AstNode *clone, [[maybe_unused]] CloneFlags options)
 {
     auto cloneImpl = static_cast<Annotated<AstNode> *>(clone);
-    cloneImpl->typeAnnotation_ = typeAnnotation_ == nullptr
-                                     ? nullptr
-                                     : typeAnnotation_->DeepClone(allocator, cloneImpl)->AsExpression()->AsTypeNode();
-    return AstNode::CloneBase(allocator, clone);
+    cloneImpl->typeAnnotation_ =
+        typeAnnotation_ == nullptr
+            ? nullptr
+            : typeAnnotation_->DeepClone(allocator, cloneImpl, options)->AsExpression()->AsTypeNode();
+    return AstNode::CloneBase(allocator, clone, options);
 }
 
 template <>
-AstNode *Annotated<Expression>::CloneBase(ArenaAllocator *allocator, AstNode *clone)
+AstNode *Annotated<Expression>::CloneBase(ArenaAllocator *allocator, AstNode *clone,
+                                          [[maybe_unused]] CloneFlags options)
 {
     auto cloneImpl = clone->AsExpression()->AsAnnotatedExpression();
-    cloneImpl->typeAnnotation_ = typeAnnotation_ == nullptr
-                                     ? nullptr
-                                     : typeAnnotation_->DeepClone(allocator, cloneImpl)->AsExpression()->AsTypeNode();
-    return Expression::CloneBase(allocator, clone);
+    cloneImpl->typeAnnotation_ =
+        typeAnnotation_ == nullptr
+            ? nullptr
+            : typeAnnotation_->DeepClone(allocator, cloneImpl, options)->AsExpression()->AsTypeNode();
+    return Expression::CloneBase(allocator, clone, options);
 }
 
 template <>
-AstNode *Annotated<Statement>::CloneBase(ArenaAllocator *allocator, AstNode *clone)
+AstNode *Annotated<Statement>::CloneBase(ArenaAllocator *allocator, AstNode *clone, [[maybe_unused]] CloneFlags options)
 {
     auto cloneImpl = static_cast<Annotated<Statement> *>(clone->AsStatement());
-    cloneImpl->typeAnnotation_ = typeAnnotation_ == nullptr
-                                     ? nullptr
-                                     : typeAnnotation_->DeepClone(allocator, cloneImpl)->AsExpression()->AsTypeNode();
-    return Statement::CloneBase(allocator, clone);
+    cloneImpl->typeAnnotation_ =
+        typeAnnotation_ == nullptr
+            ? nullptr
+            : typeAnnotation_->DeepClone(allocator, cloneImpl, options)->AsExpression()->AsTypeNode();
+    return Statement::CloneBase(allocator, clone, options);
 }
 }  // namespace ark::es2panda::ir

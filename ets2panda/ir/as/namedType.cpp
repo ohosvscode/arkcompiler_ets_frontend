@@ -107,7 +107,7 @@ checker::VerifiedType NamedType::Check(checker::ETSChecker *checker)
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-AstNode *NamedType::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *NamedType::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<NamedType>(nullptr, allocator); clone_ != nullptr) {
         if (parent != nullptr) {
@@ -115,11 +115,12 @@ AstNode *NamedType::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
         }
 
         auto cloneImpl = clone_->AsNamedType();
-        cloneImpl->name_ = name_ == nullptr ? nullptr : name_->DeepClone(allocator, cloneImpl)->AsIdentifier();
-        cloneImpl->typeParams_ = typeParams_ == nullptr
-                                     ? nullptr
-                                     : typeParams_->DeepClone(allocator, cloneImpl)->AsTSTypeParameterInstantiation();
-        cloneImpl->next_ = next_ == nullptr ? nullptr : next_->DeepClone(allocator, cloneImpl)->AsNamedType();
+        cloneImpl->name_ = name_ == nullptr ? nullptr : name_->DeepClone(allocator, cloneImpl, options)->AsIdentifier();
+        cloneImpl->typeParams_ =
+            typeParams_ == nullptr
+                ? nullptr
+                : typeParams_->DeepClone(allocator, cloneImpl, options)->AsTSTypeParameterInstantiation();
+        cloneImpl->next_ = next_ == nullptr ? nullptr : next_->DeepClone(allocator, cloneImpl, options)->AsNamedType();
         cloneImpl->nullable_ = nullable_;
 
         return cloneImpl;

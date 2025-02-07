@@ -209,9 +209,9 @@ public:
     void AssignSignatures(TypeRelation *relation, ObjectType *source, bool assignCallSignatures = true);
     void AssignIndexInfo(TypeRelation *relation, ObjectType *source, bool assignNumberInfo = true);
 
-    Type *CloneBase(ArenaAllocator *const allocator, Type *clone) override;
-
 protected:
+    Type *CloneBase(ArenaAllocator *allocator, Type *clone, ir::CloneFlags options) override;
+
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
     ObjectTypeKind kind_;
     ObjectDescriptor *desc_ {};

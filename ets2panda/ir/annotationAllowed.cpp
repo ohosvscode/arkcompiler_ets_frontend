@@ -21,86 +21,93 @@
 namespace ark::es2panda::ir {
 
 template <>
-AstNode *AnnotationAllowed<ClassElement>::CloneBase(ArenaAllocator *allocator, AstNode *clone)
+AstNode *AnnotationAllowed<ClassElement>::CloneBase(ArenaAllocator *allocator, AstNode *clone,
+                                                    [[maybe_unused]] CloneFlags options)
 {
     auto cloneImpl = static_cast<AnnotationAllowed<ClassElement> *>(clone);
 
     for (auto annotation : annotations_) {
-        cloneImpl->annotations_.push_back(annotation->DeepClone(allocator, cloneImpl)->AsAnnotationUsage());
+        cloneImpl->annotations_.push_back(annotation->DeepClone(allocator, cloneImpl, options)->AsAnnotationUsage());
     }
 
-    return ClassElement::CloneBase(allocator, clone);
+    return ClassElement::CloneBase(allocator, clone, options);
 }
 
 template <>
-AstNode *AnnotationAllowed<TypedStatement>::CloneBase(ArenaAllocator *allocator, AstNode *clone)
+AstNode *AnnotationAllowed<TypedStatement>::CloneBase(ArenaAllocator *allocator, AstNode *clone,
+                                                      [[maybe_unused]] CloneFlags options)
 {
     auto cloneImpl = static_cast<AnnotationAllowed<TypedStatement> *>(clone);
 
     for (auto annotation : annotations_) {
-        cloneImpl->annotations_.push_back(annotation->DeepClone(allocator, cloneImpl)->AsAnnotationUsage());
+        cloneImpl->annotations_.push_back(annotation->DeepClone(allocator, cloneImpl, options)->AsAnnotationUsage());
     }
 
-    return TypedStatement::CloneBase(allocator, clone);
+    return TypedStatement::CloneBase(allocator, clone, options);
 }
 
 template <>
-AstNode *AnnotationAllowed<BlockStatement>::CloneBase(ArenaAllocator *allocator, AstNode *clone)
+AstNode *AnnotationAllowed<BlockStatement>::CloneBase(ArenaAllocator *allocator, AstNode *clone,
+                                                      [[maybe_unused]] CloneFlags options)
 {
     auto cloneImpl = static_cast<AnnotationAllowed<BlockStatement> *>(clone);
 
     for (auto annotation : annotations_) {
-        cloneImpl->annotations_.push_back(annotation->DeepClone(allocator, cloneImpl)->AsAnnotationUsage());
+        cloneImpl->annotations_.push_back(annotation->DeepClone(allocator, cloneImpl, options)->AsAnnotationUsage());
     }
 
-    return BlockStatement::CloneBase(allocator, clone);
+    return BlockStatement::CloneBase(allocator, clone, options);
 }
 
 template <>
-AstNode *AnnotationAllowed<TypedAstNode>::CloneBase(ArenaAllocator *allocator, AstNode *clone)
+AstNode *AnnotationAllowed<TypedAstNode>::CloneBase(ArenaAllocator *allocator, AstNode *clone,
+                                                    [[maybe_unused]] CloneFlags options)
 {
     auto cloneImpl = static_cast<AnnotationAllowed<TypedAstNode> *>(clone);
 
     for (auto annotation : annotations_) {
-        cloneImpl->annotations_.push_back(annotation->DeepClone(allocator, cloneImpl)->AsAnnotationUsage());
+        cloneImpl->annotations_.push_back(annotation->DeepClone(allocator, cloneImpl, options)->AsAnnotationUsage());
     }
 
-    return TypedAstNode::CloneBase(allocator, clone);
+    return TypedAstNode::CloneBase(allocator, clone, options);
 }
 
 template <>
-AstNode *AnnotationAllowed<AstNode>::CloneBase(ArenaAllocator *allocator, AstNode *clone)
+AstNode *AnnotationAllowed<AstNode>::CloneBase(ArenaAllocator *allocator, AstNode *clone,
+                                               [[maybe_unused]] CloneFlags options)
 {
     auto cloneImpl = static_cast<AnnotationAllowed<AstNode> *>(clone);
 
     for (auto annotation : annotations_) {
-        cloneImpl->annotations_.push_back(annotation->DeepClone(allocator, cloneImpl)->AsAnnotationUsage());
+        cloneImpl->annotations_.push_back(annotation->DeepClone(allocator, cloneImpl, options)->AsAnnotationUsage());
     }
 
-    return AstNode::CloneBase(allocator, clone);
+    return AstNode::CloneBase(allocator, clone, options);
 }
 
 template <>
-AstNode *AnnotationAllowed<Statement>::CloneBase(ArenaAllocator *allocator, AstNode *clone)
+AstNode *AnnotationAllowed<Statement>::CloneBase(ArenaAllocator *allocator, AstNode *clone,
+                                                 [[maybe_unused]] CloneFlags options)
 {
     auto cloneImpl = static_cast<AnnotationAllowed<Statement> *>(clone);
 
     for (auto annotation : annotations_) {
-        cloneImpl->annotations_.push_back(annotation->DeepClone(allocator, cloneImpl)->AsAnnotationUsage());
+        cloneImpl->annotations_.push_back(annotation->DeepClone(allocator, cloneImpl, options)->AsAnnotationUsage());
     }
 
-    return Statement::CloneBase(allocator, clone);
+    return Statement::CloneBase(allocator, clone, options);
 }
 
 template <>
-AstNode *AnnotationAllowed<Expression>::CloneBase(ArenaAllocator *allocator, AstNode *clone)
+AstNode *AnnotationAllowed<Expression>::CloneBase(ArenaAllocator *allocator, AstNode *clone,
+                                                  [[maybe_unused]] CloneFlags options)
 {
     auto cloneImpl = static_cast<AnnotationAllowed<Expression> *>(clone);
 
     for (auto annotation : annotations_) {
-        cloneImpl->annotations_.push_back(annotation->DeepClone(allocator, cloneImpl)->AsAnnotationUsage());
+        cloneImpl->annotations_.push_back(annotation->DeepClone(allocator, cloneImpl, options)->AsAnnotationUsage());
     }
 
-    return Expression::CloneBase(allocator, clone);
+    return Expression::CloneBase(allocator, clone, options);
 }
 }  // namespace ark::es2panda::ir

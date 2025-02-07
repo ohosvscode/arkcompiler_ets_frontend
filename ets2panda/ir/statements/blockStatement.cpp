@@ -50,7 +50,7 @@ AstNode *BlockStatement::Clone(ArenaAllocator *const allocator, AstNode *const p
     return retVal;
 }
 
-AstNode *BlockStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *BlockStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     ArenaVector<Statement *> statements {allocator->Adapter()};
 
@@ -61,12 +61,13 @@ AstNode *BlockStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
 
         auto cloneImpl = clone_->AsBlockStatement();
         for (auto statement : statements_) {
-            cloneImpl->statements_.push_back(statement->DeepClone(allocator, cloneImpl)->AsStatement());
+            cloneImpl->statements_.push_back(statement->DeepClone(allocator, cloneImpl, options)->AsStatement());
         }
 
         for (auto &[key, value] : trailingBlocks_) {
-            cloneImpl->trailingBlocks_.insert(std::make_pair(
-                key->DeepClone(allocator, cloneImpl), value->DeepClone(allocator, cloneImpl)->AsBlockStatement()));
+            cloneImpl->trailingBlocks_.insert(
+                std::make_pair(key->DeepClone(allocator, cloneImpl, options),
+                               value->DeepClone(allocator, cloneImpl, options)->AsBlockStatement()));
         }
 
         /// NOTE(mivanov): scope_ not cloned

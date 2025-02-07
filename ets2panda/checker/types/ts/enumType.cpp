@@ -49,12 +49,13 @@ Type *EnumType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe_
     return this;
 }
 
-Type *EnumType::CloneImpl(ArenaAllocator *allocator)
+Type *EnumType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<EnumType>(nullptr, nullptr); clone_ != nullptr) {
         auto cloneImpl = clone_->AsEnumType();
-        cloneImpl->enumLiteralVar_ = enumLiteralVar_ == nullptr ? nullptr : enumLiteralVar_->DeepClone(allocator);
-        cloneImpl->enumVar_ = enumVar_ == nullptr ? nullptr : enumVar_->DeepClone(allocator)->AsEnumVariable();
+        cloneImpl->enumLiteralVar_ =
+            enumLiteralVar_ == nullptr ? nullptr : enumLiteralVar_->DeepClone(allocator, options);
+        cloneImpl->enumVar_ = enumVar_ == nullptr ? nullptr : enumVar_->DeepClone(allocator, options)->AsEnumVariable();
 
         return cloneImpl;
     }

@@ -115,7 +115,8 @@ Identifier *AnnotationDeclaration::GetBaseName() const
     return part->Name()->AsTSQualifiedName()->Right();
 }
 
-AstNode *AnnotationDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *AnnotationDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *parent,
+                                          [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<AnnotationDeclaration>(nullptr, allocator); clone_ != nullptr) {
         if (parent != nullptr) {
@@ -123,11 +124,11 @@ AstNode *AnnotationDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *pa
         }
 
         auto cloneImpl = clone_->AsAnnotationDeclaration();
-        cloneImpl->expr_ = expr_ == nullptr ? nullptr : expr_->DeepClone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->expr_ = expr_ == nullptr ? nullptr : expr_->DeepClone(allocator, cloneImpl, options)->AsExpression();
 
         ArenaVector<AstNode *> properties {allocator->Adapter()};
         for (auto property : this->properties_) {
-            properties.push_back(property->DeepClone(allocator, cloneImpl));
+            properties.push_back(property->DeepClone(allocator, cloneImpl, options));
         }
         cloneImpl->AddProperties(std::move(properties));
 

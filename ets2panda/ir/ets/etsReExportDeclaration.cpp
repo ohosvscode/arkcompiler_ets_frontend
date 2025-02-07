@@ -57,7 +57,8 @@ checker::VerifiedType ETSReExportDeclaration::Check(checker::ETSChecker * /*chec
     return {this, nullptr};
 }
 
-AstNode *ETSReExportDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *ETSReExportDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *parent,
+                                           [[maybe_unused]] CloneFlags options)
 {
     auto programPath = util::UString {programPath_, allocator}.View();
 
@@ -71,7 +72,7 @@ AstNode *ETSReExportDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *p
         cloneImpl->etsImportDeclarations_ =
             etsImportDeclarations_ == nullptr
                 ? nullptr
-                : etsImportDeclarations_->DeepClone(allocator, cloneImpl)->AsETSImportDeclaration();
+                : etsImportDeclarations_->DeepClone(allocator, cloneImpl, options)->AsETSImportDeclaration();
 
         for (const auto &path : userPaths_) {
             cloneImpl->userPaths_.emplace_back(util::UString(path, allocator).View());

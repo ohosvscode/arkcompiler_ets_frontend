@@ -93,7 +93,7 @@ VariableDeclarator *VariableDeclarator::Clone(ArenaAllocator *const allocator, A
     return clone;
 }
 
-AstNode *VariableDeclarator::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *VariableDeclarator::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<VariableDeclarator>(flag_, nullptr, nullptr); clone_ != nullptr) {
         if (parent != nullptr) {
@@ -101,8 +101,8 @@ AstNode *VariableDeclarator::CloneImpl(ArenaAllocator *allocator, AstNode *paren
         }
 
         auto cloneImpl = clone_->AsVariableDeclarator();
-        cloneImpl->id_ = id_ != nullptr ? id_->DeepClone(allocator, cloneImpl)->AsExpression() : nullptr;
-        cloneImpl->init_ = init_ != nullptr ? init_->DeepClone(allocator, cloneImpl)->AsExpression() : nullptr;
+        cloneImpl->id_ = id_ != nullptr ? id_->DeepClone(allocator, cloneImpl, options)->AsExpression() : nullptr;
+        cloneImpl->init_ = init_ != nullptr ? init_->DeepClone(allocator, cloneImpl, options)->AsExpression() : nullptr;
 
         return cloneImpl;
     }

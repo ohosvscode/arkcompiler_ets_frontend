@@ -95,7 +95,7 @@ TSIndexSignature *TSIndexSignature::Clone(ArenaAllocator *const allocator, AstNo
     return clone;
 }
 
-AstNode *TSIndexSignature::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *TSIndexSignature::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<TSIndexSignature>(nullptr, nullptr, readonly_); clone_ != nullptr) {
         if (parent != nullptr) {
@@ -103,8 +103,10 @@ AstNode *TSIndexSignature::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
         }
 
         auto cloneImpl = clone_->AsTSIndexSignature();
-        cloneImpl->param_ = param_ == nullptr ? nullptr : param_->DeepClone(allocator, cloneImpl)->AsExpression();
-        cloneImpl->typeAnnotation_ = typeAnnotation_->DeepClone(allocator, cloneImpl)->AsExpression()->AsTypeNode();
+        cloneImpl->param_ =
+            param_ == nullptr ? nullptr : param_->DeepClone(allocator, cloneImpl, options)->AsExpression();
+        cloneImpl->typeAnnotation_ =
+            typeAnnotation_->DeepClone(allocator, cloneImpl, options)->AsExpression()->AsTypeNode();
 
         return cloneImpl;
     }

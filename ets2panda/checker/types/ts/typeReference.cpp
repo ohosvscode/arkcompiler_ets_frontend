@@ -58,12 +58,12 @@ Type *TypeReference::Instantiate(ArenaAllocator *allocator, TypeRelation *relati
     return nullptr;
 }
 
-Type *TypeReference::CloneImpl(ArenaAllocator *allocator)
+Type *TypeReference::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<TypeReference>(nullptr); clone_ != nullptr) {
         auto cloneImpl = clone_->AsTypeReference();
         cloneImpl->ref_ = allocator->New<Type *>();
-        *(cloneImpl->ref_) = *ref_ == nullptr ? nullptr : (*ref_)->DeepClone(allocator);
+        *(cloneImpl->ref_) = *ref_ == nullptr ? nullptr : (*ref_)->DeepClone(allocator, options);
 
         return cloneImpl;
     }

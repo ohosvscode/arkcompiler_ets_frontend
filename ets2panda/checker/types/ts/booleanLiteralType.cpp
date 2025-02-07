@@ -54,7 +54,7 @@ Type *BooleanLiteralType::Instantiate([[maybe_unused]] ArenaAllocator *allocator
     return this;
 }
 
-Type *BooleanLiteralType::CloneImpl(ArenaAllocator *allocator)
+Type *BooleanLiteralType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<BooleanLiteralType>(value_); clone_ != nullptr) {
         return clone_;

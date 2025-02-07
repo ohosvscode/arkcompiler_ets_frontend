@@ -112,6 +112,13 @@ AST_NODE_MAPPING(DECLARE_CLASSES)
 AST_NODE_REINTERPRET_MAPPING(DECLARE_CLASSES)
 #undef DECLARE_CLASSES
 
+using ENUMBITOPS_OPERATORS;
+
+enum class CloneFlags : uint32_t {
+    NO_OPTS = 0U,
+    SKIP_FUNCTION_BODY = 1U << 0U,
+};
+
 class AstNode {
 public:
     explicit AstNode(AstNodeType type) : type_(type) {};
@@ -520,7 +527,7 @@ public:
     [[nodiscard]] const ir::BlockStatement *GetTopStatement() const;
 
     [[nodiscard]] virtual AstNode *Clone(ArenaAllocator *const allocator, AstNode *const parent);
-    [[nodiscard]] AstNode *DeepClone(ArenaAllocator *allocator, AstNode *parent);
+    [[nodiscard]] AstNode *DeepClone(ArenaAllocator *allocator, AstNode *parent, CloneFlags options);
 
     virtual void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) = 0;
     virtual void Iterate(const NodeTraverser &cb) const = 0;
@@ -569,8 +576,8 @@ protected:
         type_ = type;
     }
 
-    virtual AstNode *CloneBase(ArenaAllocator *allocator, AstNode *clone);
-    virtual AstNode *CloneImpl(ArenaAllocator *allocator, AstNode *parent) = 0;
+    virtual AstNode *CloneBase(ArenaAllocator *allocator, AstNode *clone, CloneFlags options);
+    virtual AstNode *CloneImpl(ArenaAllocator *allocator, AstNode *parent, CloneFlags options) = 0;
 
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
     AstNode *parent_ {};
@@ -579,9 +586,8 @@ protected:
     ModifierFlags flags_ {};
     mutable AstNodeFlags astNodeFlags_ {};
     mutable BoxingUnboxingFlags boxingUnboxingFlags_ {};
-    // NOLINTEND(misc-non-private-member-variables-in-classes)
-
     AstNode *clone_ {nullptr};
+    // NOLINTEND(misc-non-private-member-variables-in-classes)
 
 private:
     AstNode &operator=(const AstNode &) = default;
@@ -621,7 +627,7 @@ protected:
 
     Annotated(Annotated const &other) : T(static_cast<T const &>(other)) {}
 
-    [[nodiscard]] AstNode *CloneBase(ArenaAllocator *allocator, AstNode *clone) override;
+    AstNode *CloneBase(ArenaAllocator *allocator, AstNode *clone, CloneFlags options) override;
 
 private:
     TypeNode *typeAnnotation_ {};
@@ -664,4 +670,9 @@ private:
 };
 
 }  // namespace ark::es2panda::ir
+
+template <>
+struct enumbitops::IsAllowedType<ark::es2panda::ir::CloneFlags> : std::true_type {
+};
+
 #endif

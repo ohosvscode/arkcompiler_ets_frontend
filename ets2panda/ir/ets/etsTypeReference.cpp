@@ -133,7 +133,7 @@ ETSTypeReference *ETSTypeReference::Clone(ArenaAllocator *const allocator, AstNo
     return clone;
 }
 
-AstNode *ETSTypeReference::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *ETSTypeReference::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<ETSTypeReference>(nullptr, allocator); clone_ != nullptr) {
         if (parent != nullptr) {
@@ -142,7 +142,7 @@ AstNode *ETSTypeReference::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
 
         auto cloneImpl = clone_->AsETSTypeReference();
         cloneImpl->part_ =
-            part_ == nullptr ? nullptr : part_->DeepClone(allocator, cloneImpl)->AsETSTypeReferencePart();
+            part_ == nullptr ? nullptr : part_->DeepClone(allocator, cloneImpl, options)->AsETSTypeReferencePart();
 
         return cloneImpl;
     }

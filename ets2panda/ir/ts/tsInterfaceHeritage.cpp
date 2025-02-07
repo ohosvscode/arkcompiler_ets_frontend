@@ -69,7 +69,7 @@ checker::VerifiedType TSInterfaceHeritage::Check([[maybe_unused]] checker::ETSCh
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-AstNode *TSInterfaceHeritage::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *TSInterfaceHeritage::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<TSInterfaceHeritage>(nullptr); clone_ != nullptr) {
         if (parent != nullptr) {
@@ -78,7 +78,7 @@ AstNode *TSInterfaceHeritage::CloneImpl(ArenaAllocator *allocator, AstNode *pare
 
         auto cloneImpl = clone_->AsTSInterfaceHeritage();
         cloneImpl->expr_ =
-            expr_ == nullptr ? nullptr : expr_->DeepClone(allocator, cloneImpl)->AsExpression()->AsTypeNode();
+            expr_ == nullptr ? nullptr : expr_->DeepClone(allocator, cloneImpl, options)->AsExpression()->AsTypeNode();
 
         return cloneImpl;
     }

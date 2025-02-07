@@ -423,8 +423,8 @@ public:
 protected:
     virtual ETSFunctionType *CreateMethodTypeForProp(const util::StringView &name) const;
 
-    Type *CloneBase(ArenaAllocator *const allocator, Type *clone) override;
-    Type *CloneImpl(ArenaAllocator *const allocator) override;
+    Type *CloneBase(ArenaAllocator *allocator, Type *clone, ir::CloneFlags options) override;
+    Type *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) override;
 
 private:
     template <size_t... IS>

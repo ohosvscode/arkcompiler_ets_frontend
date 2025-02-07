@@ -114,7 +114,8 @@ checker::VerifiedType ExportNamedDeclaration::Check(checker::ETSChecker *checker
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-AstNode *ExportNamedDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *ExportNamedDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *parent,
+                                           [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<ExportNamedDeclaration>(allocator, nullptr); clone_ != nullptr) {
         if (parent != nullptr) {
@@ -122,15 +123,16 @@ AstNode *ExportNamedDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *p
         }
 
         auto cloneImpl = clone_->AsExportNamedDeclaration();
-        cloneImpl->source_ = source_ == nullptr ? nullptr : source_->DeepClone(allocator, cloneImpl)->AsStringLiteral();
-        cloneImpl->decl_ = decl_ == nullptr ? nullptr : decl_->DeepClone(allocator, cloneImpl);
+        cloneImpl->source_ =
+            source_ == nullptr ? nullptr : source_->DeepClone(allocator, cloneImpl, options)->AsStringLiteral();
+        cloneImpl->decl_ = decl_ == nullptr ? nullptr : decl_->DeepClone(allocator, cloneImpl, options);
 
         for (auto specifier : this->specifiers_) {
-            cloneImpl->specifiers_.push_back(specifier->DeepClone(allocator, cloneImpl)->AsExportSpecifier());
+            cloneImpl->specifiers_.push_back(specifier->DeepClone(allocator, cloneImpl, options)->AsExportSpecifier());
         }
 
         for (auto decorator : this->decorators_) {
-            cloneImpl->decorators_.push_back(decorator->DeepClone(allocator, cloneImpl)->AsDecorator());
+            cloneImpl->decorators_.push_back(decorator->DeepClone(allocator, cloneImpl, options)->AsDecorator());
         }
 
         return cloneImpl;

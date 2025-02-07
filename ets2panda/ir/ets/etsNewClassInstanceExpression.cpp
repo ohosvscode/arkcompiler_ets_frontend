@@ -115,7 +115,8 @@ ETSNewClassInstanceExpression *ETSNewClassInstanceExpression::Clone(ArenaAllocat
     return clone;
 }
 
-AstNode *ETSNewClassInstanceExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *ETSNewClassInstanceExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent,
+                                                  [[maybe_unused]] CloneFlags options)
 {
     ArenaVector<ir::Expression *> arguments {allocator->Adapter()};
     if (clone_ = allocator->New<ETSNewClassInstanceExpression>(nullptr, std::move(arguments)); clone_ != nullptr) {
@@ -124,13 +125,14 @@ AstNode *ETSNewClassInstanceExpression::CloneImpl(ArenaAllocator *allocator, Ast
         }
 
         auto cloneImpl = clone_->AsETSNewClassInstanceExpression();
-        cloneImpl->typeReference_ =
-            typeReference_ == nullptr ? nullptr : typeReference_->DeepClone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->typeReference_ = typeReference_ == nullptr
+                                        ? nullptr
+                                        : typeReference_->DeepClone(allocator, cloneImpl, options)->AsExpression();
 
         for (auto argument : arguments_) {
-            cloneImpl->arguments_.emplace_back(argument->DeepClone(allocator, cloneImpl)->AsExpression());
+            cloneImpl->arguments_.emplace_back(argument->DeepClone(allocator, cloneImpl, options)->AsExpression());
         }
-        cloneImpl->signature_ = signature_ == nullptr ? nullptr : signature_->DeepClone(allocator);
+        cloneImpl->signature_ = signature_ == nullptr ? nullptr : signature_->DeepClone(allocator, options);
 
         return cloneImpl;
     }

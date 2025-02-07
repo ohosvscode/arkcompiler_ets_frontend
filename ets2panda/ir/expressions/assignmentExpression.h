@@ -162,7 +162,7 @@ public:
     }
 
 protected:
-    AstNode *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
+    AstNode *CloneImpl(ArenaAllocator *allocator, AstNode *parent, CloneFlags options) override;
 
 protected:
     AssignmentExpression(AssignmentExpression const &other) : Expression(static_cast<Expression const &>(other))

@@ -48,7 +48,7 @@ Type *BigintType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[mayb
     return this;
 }
 
-Type *BigintType::CloneImpl(ArenaAllocator *allocator)
+Type *BigintType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<BigintType>(); clone_ != nullptr) {
         return clone_;

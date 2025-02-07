@@ -78,7 +78,7 @@ public:
     void ToDebugInfoType(std::stringstream &ss) const override;
 
 protected:
-    Type *CloneImpl(ArenaAllocator *const allocator) override;
+    Type *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) override;
 
 private:
     ir::TSTypeParameter *declNode_ {};

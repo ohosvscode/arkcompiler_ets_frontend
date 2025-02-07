@@ -95,20 +95,21 @@ checker::VerifiedType ImportDeclaration::Check(checker::ETSChecker *checker)
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-AstNode *ImportDeclaration::CloneBase(ArenaAllocator *allocator, AstNode *clone)
+AstNode *ImportDeclaration::CloneBase(ArenaAllocator *allocator, AstNode *clone, [[maybe_unused]] CloneFlags options)
 {
     auto cloneImpl = static_cast<ImportDeclaration *>(clone);
     cloneImpl->importKind_ = importKind_;
-    cloneImpl->source_ = source_ == nullptr ? nullptr : source_->DeepClone(allocator, cloneImpl)->AsStringLiteral();
+    cloneImpl->source_ =
+        source_ == nullptr ? nullptr : source_->DeepClone(allocator, cloneImpl, options)->AsStringLiteral();
 
     for (auto node : specifiers_) {
-        cloneImpl->specifiers_.push_back(node->DeepClone(allocator, cloneImpl));
+        cloneImpl->specifiers_.push_back(node->DeepClone(allocator, cloneImpl, options));
     }
 
-    return Statement::CloneBase(allocator, clone);
+    return Statement::CloneBase(allocator, clone, options);
 }
 
-AstNode *ImportDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *ImportDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     ArenaVector<AstNode *> specifiers(allocator->Adapter());
     if (clone_ = allocator->New<ImportDeclaration>(nullptr, specifiers, importKind_); clone_ != nullptr) {

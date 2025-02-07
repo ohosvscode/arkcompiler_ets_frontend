@@ -78,7 +78,7 @@ checker::VerifiedType TSUndefinedKeyword::Check(checker::ETSChecker *checker)
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-AstNode *TSUndefinedKeyword::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *TSUndefinedKeyword::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<TSUndefinedKeyword>(allocator); clone_ != nullptr) {
         if (parent != nullptr) {

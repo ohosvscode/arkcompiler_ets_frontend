@@ -200,7 +200,8 @@ ETSTypeReferencePart *ETSTypeReferencePart::Clone(ArenaAllocator *const allocato
     return clone;
 }
 
-AstNode *ETSTypeReferencePart::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *ETSTypeReferencePart::CloneImpl(ArenaAllocator *allocator, AstNode *parent,
+                                         [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<ETSTypeReferencePart>(nullptr, nullptr, nullptr, allocator); clone_ != nullptr) {
         if (parent != nullptr) {
@@ -208,12 +209,13 @@ AstNode *ETSTypeReferencePart::CloneImpl(ArenaAllocator *allocator, AstNode *par
         }
 
         auto cloneImpl = clone_->AsETSTypeReferencePart();
-        cloneImpl->name_ = name_ == nullptr ? nullptr : name_->DeepClone(allocator, cloneImpl)->AsExpression();
-        cloneImpl->typeParams_ = typeParams_ == nullptr
-                                     ? nullptr
-                                     : typeParams_->DeepClone(allocator, cloneImpl)->AsTSTypeParameterInstantiation();
+        cloneImpl->name_ = name_ == nullptr ? nullptr : name_->DeepClone(allocator, cloneImpl, options)->AsExpression();
+        cloneImpl->typeParams_ =
+            typeParams_ == nullptr
+                ? nullptr
+                : typeParams_->DeepClone(allocator, cloneImpl, options)->AsTSTypeParameterInstantiation();
         cloneImpl->prev_ =
-            prev_ == nullptr ? nullptr : prev_->DeepClone(allocator, cloneImpl)->AsETSTypeReferencePart();
+            prev_ == nullptr ? nullptr : prev_->DeepClone(allocator, cloneImpl, options)->AsETSTypeReferencePart();
 
         return cloneImpl;
     }

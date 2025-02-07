@@ -72,7 +72,7 @@ Identifier *Identifier::Clone(ArenaAllocator *const allocator, AstNode *const pa
     return clone;
 }
 
-AstNode *Identifier::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *Identifier::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     auto name = util::UString {name_, allocator}.View();
     if (clone_ = allocator->New<Identifier>(name, allocator); clone_ != nullptr) {
@@ -84,7 +84,7 @@ AstNode *Identifier::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
         cloneImpl->flags_ = flags_;
 
         for (auto decorator : decorators_) {
-            cloneImpl->decorators_.emplace_back(decorator->DeepClone(allocator, cloneImpl)->AsDecorator());
+            cloneImpl->decorators_.emplace_back(decorator->DeepClone(allocator, cloneImpl, options)->AsDecorator());
         }
 
         return cloneImpl;

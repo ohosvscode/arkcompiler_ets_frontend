@@ -91,7 +91,7 @@ ScriptFunction *ScriptFunction::Clone(ArenaAllocator *allocator, AstNode *parent
     return res;
 }
 
-AstNode *ScriptFunction::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *ScriptFunction::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     ArenaVector<ir::Expression *> params {allocator->Adapter()};
     FunctionSignature signature {nullptr, std::move(params), nullptr};
@@ -103,14 +103,20 @@ AstNode *ScriptFunction::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
         }
 
         auto cloneImpl = clone_->AsScriptFunction();
-        cloneImpl->irSignature_ = irSignature_.DeepClone(allocator);
-        cloneImpl->signature_ = signature_ == nullptr ? nullptr : signature_->DeepClone(allocator);
-        cloneImpl->body_ = body_ == nullptr ? nullptr : body_->DeepClone(allocator, cloneImpl);
-        cloneImpl->id_ = id_ == nullptr ? nullptr : id_->DeepClone(allocator, cloneImpl)->AsIdentifier();
+        cloneImpl->irSignature_ = irSignature_.DeepClone(allocator, options);
+        cloneImpl->signature_ = signature_ == nullptr ? nullptr : signature_->DeepClone(allocator, options);
+        cloneImpl->id_ = id_ == nullptr ? nullptr : id_->DeepClone(allocator, cloneImpl, options)->AsIdentifier();
+
+        if (options & ir::CloneFlags::SKIP_FUNCTION_BODY) {
+            ArenaVector<Statement *> statements {allocator->Adapter()};
+            cloneImpl->body_ = allocator->New<BlockStatement>(allocator, std::move(statements));
+        } else {
+            cloneImpl->body_ = body_ == nullptr ? nullptr : body_->DeepClone(allocator, cloneImpl, options);
+        }
 
         for (auto returnStatement : returnStatements_) {
             cloneImpl->returnStatements_.push_back(
-                returnStatement->DeepClone(allocator, cloneImpl)->AsReturnStatement());
+                returnStatement->DeepClone(allocator, cloneImpl, options)->AsReturnStatement());
         }
 
         if (cloneImpl->TypeParams() != nullptr) {

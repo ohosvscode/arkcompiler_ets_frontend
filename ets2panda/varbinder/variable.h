@@ -18,6 +18,7 @@
 
 #include "varbinder/enumMemberResult.h"
 #include "varbinder/variableFlags.h"
+#include "ir/astNode.h"
 #include "ir/irnode.h"
 
 namespace ark::es2panda::checker {
@@ -135,14 +136,14 @@ public:
     [[nodiscard]] const util::StringView &Name() const;
     virtual void SetLexical(Scope *scope) = 0;
 
-    [[nodiscard]] Variable *DeepClone(ArenaAllocator *allocator);
+    [[nodiscard]] Variable *DeepClone(ArenaAllocator *allocator, ir::CloneFlags options);
 
 protected:
     explicit Variable(Decl *decl, VariableFlags flags) : decl_(decl), flags_(flags) {}
     explicit Variable(VariableFlags flags) : flags_(flags) {}
 
-    [[nodiscard]] virtual Variable *CloneBase(ArenaAllocator *allocator, Variable *clone);
-    [[nodiscard]] virtual Variable *CloneImpl(ArenaAllocator *allocator) = 0;
+    [[nodiscard]] virtual Variable *CloneBase(ArenaAllocator *allocator, Variable *clone, ir::CloneFlags options);
+    [[nodiscard]] virtual Variable *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) = 0;
 
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
     Decl *decl_ {};
@@ -198,7 +199,7 @@ public:
     LocalVariable *Copy(ArenaAllocator *allocator, Decl *decl) const;
 
 protected:
-    [[nodiscard]] Variable *CloneImpl(ArenaAllocator *allocator) override;
+    [[nodiscard]] Variable *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) override;
 
 private:
     compiler::VReg vreg_ {};
@@ -216,7 +217,7 @@ public:
     void SetLexical([[maybe_unused]] Scope *scope) override;
 
 protected:
-    [[nodiscard]] Variable *CloneImpl(ArenaAllocator *allocator) override;
+    [[nodiscard]] Variable *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) override;
 };
 
 class ModuleVariable : public Variable {
@@ -251,7 +252,7 @@ public:
     void SetLexical([[maybe_unused]] Scope *scope) override;
 
 protected:
-    [[nodiscard]] Variable *CloneImpl(ArenaAllocator *allocator) override;
+    [[nodiscard]] Variable *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) override;
 
 private:
     compiler::VReg moduleReg_ {};
@@ -295,7 +296,7 @@ public:
     void SetLexical([[maybe_unused]] Scope *scope) override;
 
 protected:
-    [[nodiscard]] Variable *CloneImpl(ArenaAllocator *allocator) override;
+    [[nodiscard]] Variable *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) override;
 
 private:
     EnumMemberResult value_ {};

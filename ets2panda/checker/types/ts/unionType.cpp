@@ -190,23 +190,23 @@ Type *UnionType::Instantiate(ArenaAllocator *allocator, TypeRelation *relation, 
     return HandleUnionType(newUnionType->AsUnionType(), globalTypes);
 }
 
-Type *UnionType::CloneImpl(ArenaAllocator *allocator)
+Type *UnionType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     ArenaVector<Type *> constituentTypes(allocator->Adapter());
     if (clone_ = allocator->New<UnionType>(allocator, std::move(constituentTypes)); clone_ != nullptr) {
         auto cloneImpl = clone_->AsUnionType();
         for (auto constituentType : constituentTypes_) {
-            cloneImpl->constituentTypes_.push_back(constituentType->DeepClone(allocator));
+            cloneImpl->constituentTypes_.push_back(constituentType->DeepClone(allocator, options));
         }
 
         for (auto &[key, value] : cachedSyntheticProperties_) {
             cloneImpl->cachedSyntheticProperties_.insert(
-                std::make_pair(util::UString {key, allocator}.View(), value->DeepClone(allocator)));
+                std::make_pair(util::UString {key, allocator}.View(), value->DeepClone(allocator, options)));
         }
 
         cloneImpl->constituentFlags_ = constituentFlags_;
         cloneImpl->mergedObjectType_ =
-            mergedObjectType_ == nullptr ? nullptr : mergedObjectType_->DeepClone(allocator)->AsObjectType();
+            mergedObjectType_ == nullptr ? nullptr : mergedObjectType_->DeepClone(allocator, options)->AsObjectType();
 
         return cloneImpl;
     }

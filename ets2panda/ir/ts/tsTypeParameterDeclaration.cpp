@@ -74,7 +74,8 @@ checker::VerifiedType TSTypeParameterDeclaration::Check([[maybe_unused]] checker
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-AstNode *TSTypeParameterDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *TSTypeParameterDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *parent,
+                                               [[maybe_unused]] CloneFlags options)
 {
     ArenaVector<TSTypeParameter *> params(allocator->Adapter());
     if (clone_ = allocator->New<TSTypeParameterDeclaration>(std::move(params), requiredParams_); clone_ != nullptr) {
@@ -85,7 +86,7 @@ AstNode *TSTypeParameterDeclaration::CloneImpl(ArenaAllocator *allocator, AstNod
         auto cloneImpl = clone_->AsTSTypeParameterDeclaration();
 
         for (auto param : this->params_) {
-            cloneImpl->params_.push_back(param->DeepClone(allocator, cloneImpl)->AsTSTypeParameter());
+            cloneImpl->params_.push_back(param->DeepClone(allocator, cloneImpl, options)->AsTSTypeParameter());
         }
 
         /// NOTE(mivanov): scope_ not cloned

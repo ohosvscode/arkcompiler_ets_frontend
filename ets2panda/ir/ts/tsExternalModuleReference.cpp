@@ -65,7 +65,8 @@ checker::VerifiedType TSExternalModuleReference::Check(checker::ETSChecker *chec
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-AstNode *TSExternalModuleReference::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *TSExternalModuleReference::CloneImpl(ArenaAllocator *allocator, AstNode *parent,
+                                              [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<TSExternalModuleReference>(nullptr); clone_ != nullptr) {
         if (parent != nullptr) {
@@ -73,7 +74,7 @@ AstNode *TSExternalModuleReference::CloneImpl(ArenaAllocator *allocator, AstNode
         }
 
         auto cloneImpl = clone_->AsTSExternalModuleReference();
-        cloneImpl->expr_ = expr_ == nullptr ? nullptr : expr_->DeepClone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->expr_ = expr_ == nullptr ? nullptr : expr_->DeepClone(allocator, cloneImpl, options)->AsExpression();
 
         return cloneImpl;
     }

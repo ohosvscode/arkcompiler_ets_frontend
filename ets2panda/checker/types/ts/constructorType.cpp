@@ -48,7 +48,7 @@ Type *ConstructorType::Instantiate(ArenaAllocator *allocator, TypeRelation *rela
     return allocator->New<ConstructorType>(copiedDesc);
 }
 
-Type *ConstructorType::CloneImpl(ArenaAllocator *allocator)
+Type *ConstructorType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<ConstructorType>(nullptr); clone_ != nullptr) {
         return clone_;

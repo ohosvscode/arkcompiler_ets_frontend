@@ -43,7 +43,7 @@ Type *VoidType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe_
     return this;
 }
 
-Type *VoidType::CloneImpl(ArenaAllocator *allocator)
+Type *VoidType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<VoidType>(); clone_ != nullptr) {
         return clone_;

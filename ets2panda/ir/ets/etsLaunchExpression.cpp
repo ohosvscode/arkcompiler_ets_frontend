@@ -94,7 +94,7 @@ ETSLaunchExpression *ETSLaunchExpression::Clone(ArenaAllocator *const allocator,
     return clone;
 }
 
-AstNode *ETSLaunchExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *ETSLaunchExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<ETSLaunchExpression>(nullptr); clone_ != nullptr) {
         if (parent != nullptr) {
@@ -102,7 +102,8 @@ AstNode *ETSLaunchExpression::CloneImpl(ArenaAllocator *allocator, AstNode *pare
         }
 
         auto cloneImpl = clone_->AsETSLaunchExpression();
-        cloneImpl->expr_ = expr_ == nullptr ? nullptr : expr_->DeepClone(allocator, cloneImpl)->AsCallExpression();
+        cloneImpl->expr_ =
+            expr_ == nullptr ? nullptr : expr_->DeepClone(allocator, cloneImpl, options)->AsCallExpression();
 
         return cloneImpl;
     }

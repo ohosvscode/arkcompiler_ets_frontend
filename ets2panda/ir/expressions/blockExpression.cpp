@@ -47,7 +47,7 @@ BlockExpression *BlockExpression::Clone(ArenaAllocator *const allocator, AstNode
     return clone;
 }
 
-AstNode *BlockExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *BlockExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     ArenaVector<ir::Statement *> statements {allocator->Adapter()};
     if (clone_ = allocator->New<BlockExpression>(std::move(statements)); clone_ != nullptr) {
@@ -57,7 +57,7 @@ AstNode *BlockExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
 
         auto cloneImpl = clone_->AsBlockExpression();
         for (auto node : statements_) {
-            cloneImpl->statements_.emplace_back(node->DeepClone(allocator, cloneImpl)->AsStatement());
+            cloneImpl->statements_.emplace_back(node->DeepClone(allocator, cloneImpl, options)->AsStatement());
         }
 
         /// NOTE(mivanov): scope_ not cloned

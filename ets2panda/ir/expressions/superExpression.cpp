@@ -68,7 +68,7 @@ SuperExpression *SuperExpression::Clone(ArenaAllocator *const allocator, AstNode
     return clone;
 }
 
-AstNode *SuperExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *SuperExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<SuperExpression>(); clone_ != nullptr) {
         if (parent != nullptr) {

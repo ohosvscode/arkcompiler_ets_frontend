@@ -87,7 +87,7 @@ checker::VerifiedType TSEnumMember::Check(checker::ETSChecker *checker)
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-AstNode *TSEnumMember::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *TSEnumMember::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<TSEnumMember>(nullptr, nullptr); clone_ != nullptr) {
         if (parent != nullptr) {
@@ -95,8 +95,8 @@ AstNode *TSEnumMember::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
         }
 
         auto cloneImpl = clone_->AsTSEnumMember();
-        cloneImpl->key_ = key_ == nullptr ? nullptr : key_->DeepClone(allocator, cloneImpl)->AsExpression();
-        cloneImpl->init_ = init_ == nullptr ? nullptr : init_->DeepClone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->key_ = key_ == nullptr ? nullptr : key_->DeepClone(allocator, cloneImpl, options)->AsExpression();
+        cloneImpl->init_ = init_ == nullptr ? nullptr : init_->DeepClone(allocator, cloneImpl, options)->AsExpression();
         cloneImpl->isGenerated_ = isGenerated_;
 
         return cloneImpl;

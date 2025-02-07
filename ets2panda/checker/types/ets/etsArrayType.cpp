@@ -172,15 +172,15 @@ void ETSArrayType::CheckVarianceRecursively(TypeRelation *relation, VarianceFlag
     relation->CheckVarianceRecursively(element_, relation->TransferVariant(varianceFlag, VarianceFlag::INVARIANT));
 }
 
-Type *ETSArrayType::CloneBase(ArenaAllocator *allocator, Type *clone)
+Type *ETSArrayType::CloneBase(ArenaAllocator *allocator, Type *clone, [[maybe_unused]] ir::CloneFlags options)
 {
     auto cloneImpl = clone_->AsETSArrayType();
-    cloneImpl->element_ = element_ == nullptr ? nullptr : element_->DeepClone(allocator);
+    cloneImpl->element_ = element_ == nullptr ? nullptr : element_->DeepClone(allocator, options);
 
-    return Type::CloneBase(allocator, clone);
+    return Type::CloneBase(allocator, clone, options);
 }
 
-Type *ETSArrayType::CloneImpl(ArenaAllocator *allocator)
+Type *ETSArrayType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<ETSArrayType>(nullptr); clone_ != nullptr) {
         return clone_;

@@ -101,7 +101,7 @@ Type *ShortType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe
     return this;
 }
 
-Type *ShortType::CloneImpl(ArenaAllocator *allocator)
+Type *ShortType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<ShortType>(value_); clone_ != nullptr) {
         return clone_;

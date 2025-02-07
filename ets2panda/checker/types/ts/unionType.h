@@ -126,7 +126,7 @@ public:
     static void RemoveRedundantLiteralTypesFromUnion(UnionType *type);
 
 protected:
-    Type *CloneImpl(ArenaAllocator *const allocator) override;
+    Type *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) override;
 
 private:
     static bool EachTypeRelatedToSomeType(TypeRelation *relation, UnionType *source, UnionType *target);

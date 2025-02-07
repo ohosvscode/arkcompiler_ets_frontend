@@ -43,7 +43,7 @@ NewExpression *NewExpression::Clone(ArenaAllocator *const allocator, AstNode *co
     return clone;
 }
 
-AstNode *NewExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *NewExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     ArenaVector<Expression *> arguments {allocator->Adapter()};
     if (clone_ = allocator->New<NewExpression>(nullptr, std::move(arguments)); clone_ != nullptr) {
@@ -52,10 +52,11 @@ AstNode *NewExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
         }
 
         auto cloneImpl = clone_->AsNewExpression();
-        cloneImpl->callee_ = callee_ == nullptr ? nullptr : callee_->DeepClone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->callee_ =
+            callee_ == nullptr ? nullptr : callee_->DeepClone(allocator, cloneImpl, options)->AsExpression();
 
         for (auto argument : arguments_) {
-            cloneImpl->arguments_.emplace_back(argument->DeepClone(allocator, cloneImpl)->AsExpression());
+            cloneImpl->arguments_.emplace_back(argument->DeepClone(allocator, cloneImpl, options)->AsExpression());
         }
 
         return cloneImpl;

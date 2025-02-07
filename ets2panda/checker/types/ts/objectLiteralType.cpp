@@ -89,7 +89,7 @@ Type *ObjectLiteralType::Instantiate(ArenaAllocator *allocator, TypeRelation *re
     return allocator->New<ObjectLiteralType>(copiedDesc);
 }
 
-Type *ObjectLiteralType::CloneImpl(ArenaAllocator *allocator)
+Type *ObjectLiteralType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<ObjectLiteralType>(nullptr); clone_ != nullptr) {
         return clone_;

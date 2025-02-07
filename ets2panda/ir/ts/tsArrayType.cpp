@@ -128,7 +128,7 @@ TSArrayType *TSArrayType::Clone(ArenaAllocator *const allocator, AstNode *const 
     return clone;
 }
 
-AstNode *TSArrayType::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *TSArrayType::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<TSArrayType>(nullptr, allocator); clone_ != nullptr) {
         if (parent != nullptr) {
@@ -136,9 +136,10 @@ AstNode *TSArrayType::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
         }
 
         auto cloneImpl = clone_->AsTSArrayType();
-        cloneImpl->elementType_ = elementType_ == nullptr
-                                      ? nullptr
-                                      : elementType_->DeepClone(allocator, cloneImpl)->AsExpression()->AsTypeNode();
+        cloneImpl->elementType_ =
+            elementType_ == nullptr
+                ? nullptr
+                : elementType_->DeepClone(allocator, cloneImpl, options)->AsExpression()->AsTypeNode();
 
         return cloneImpl;
     }

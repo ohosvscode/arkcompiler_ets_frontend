@@ -101,7 +101,7 @@ public:
 
     [[nodiscard]] virtual std::string ToString() const;
 
-    [[nodiscard]] AstNode *CloneBase(ArenaAllocator *allocator, AstNode *clone) override;
+    [[nodiscard]] AstNode *CloneBase(ArenaAllocator *allocator, AstNode *clone, CloneFlags options) override;
 
 protected:
     explicit Expression(AstNodeType const type) : TypedAstNode(type) {}
@@ -157,7 +157,7 @@ public:
         optional_ = false;
     }
 
-    [[nodiscard]] AstNode *CloneBase(ArenaAllocator *allocator, AstNode *clone) override;
+    [[nodiscard]] AstNode *CloneBase(ArenaAllocator *allocator, AstNode *clone, CloneFlags options) override;
 
 protected:
     explicit MaybeOptionalExpression(AstNodeType type, bool optional) : Expression(type), optional_(optional) {}

@@ -74,7 +74,7 @@ checker::VerifiedType TSClassImplements::Check([[maybe_unused]] checker::ETSChec
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-AstNode *TSClassImplements::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *TSClassImplements::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<TSClassImplements>(nullptr, nullptr); clone_ != nullptr) {
         if (parent != nullptr) {
@@ -83,11 +83,11 @@ AstNode *TSClassImplements::CloneImpl(ArenaAllocator *allocator, AstNode *parent
 
         auto cloneImpl = clone_->AsTSClassImplements();
         cloneImpl->expression_ =
-            expression_ == nullptr ? nullptr : expression_->DeepClone(allocator, cloneImpl)->AsExpression();
+            expression_ == nullptr ? nullptr : expression_->DeepClone(allocator, cloneImpl, options)->AsExpression();
         cloneImpl->typeParameters_ =
             typeParameters_ == nullptr
                 ? nullptr
-                : typeParameters_->DeepClone(allocator, cloneImpl)->AsTSTypeParameterInstantiation();
+                : typeParameters_->DeepClone(allocator, cloneImpl, options)->AsTSTypeParameterInstantiation();
 
         return cloneImpl;
     }

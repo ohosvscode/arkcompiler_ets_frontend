@@ -73,7 +73,7 @@ Type *ETSNullType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[may
     return allocator->New<ETSNullType>();
 }
 
-Type *ETSNullType::CloneImpl(ArenaAllocator *allocator)
+Type *ETSNullType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<ETSNullType>(); clone_ != nullptr) {
         return clone_;
@@ -133,7 +133,7 @@ Type *ETSUndefinedType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, 
     return allocator->New<ETSUndefinedType>();
 }
 
-Type *ETSUndefinedType::CloneImpl(ArenaAllocator *allocator)
+Type *ETSUndefinedType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<ETSUndefinedType>(); clone_ != nullptr) {
         return clone_;

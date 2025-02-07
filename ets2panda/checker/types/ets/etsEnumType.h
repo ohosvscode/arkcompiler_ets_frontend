@@ -160,8 +160,8 @@ public:
     }
 
 protected:
-    Type *CloneBase(ArenaAllocator *const allocator, Type *clone) override;
-    Type *CloneImpl(ArenaAllocator *const allocator) override;
+    Type *CloneBase(ArenaAllocator *allocator, Type *clone, ir::CloneFlags options) override;
+    Type *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) override;
 
     const ir::TSEnumDeclaration *decl_;
     const UType ordinal_;
@@ -223,7 +223,7 @@ public:
     ~ETSIntEnumType() override = default;
 
 protected:
-    Type *CloneImpl(ArenaAllocator *const allocator) override;
+    Type *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) override;
 };
 
 class ETSStringEnumType : public ETSEnumType, public ETSEnumValueType<std::string> {
@@ -241,7 +241,7 @@ public:
     ~ETSStringEnumType() override = default;
 
 protected:
-    Type *CloneImpl(ArenaAllocator *const allocator) override;
+    Type *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) override;
 };
 }  // namespace ark::es2panda::checker
 

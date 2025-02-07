@@ -168,7 +168,8 @@ checker::VerifiedType TSInterfaceDeclaration::Check(checker::ETSChecker *checker
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-AstNode *TSInterfaceDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *TSInterfaceDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *parent,
+                                           [[maybe_unused]] CloneFlags options)
 {
     ArenaVector<TSInterfaceHeritage *> extends(allocator->Adapter());
     ConstructorData data {nullptr, nullptr, nullptr, isStatic_, isExternal_, lang_};
@@ -180,22 +181,25 @@ AstNode *TSInterfaceDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *p
         }
 
         auto cloneImpl = clone_->AsTSInterfaceDeclaration();
-        cloneImpl->id_ = id_ == nullptr ? nullptr : id_->DeepClone(allocator, cloneImpl)->AsIdentifier();
-        cloneImpl->typeParams_ = typeParams_ == nullptr
-                                     ? nullptr
-                                     : typeParams_->DeepClone(allocator, cloneImpl)->AsTSTypeParameterDeclaration();
-        cloneImpl->body_ = body_ == nullptr ? nullptr : body_->DeepClone(allocator, cloneImpl)->AsTSInterfaceBody();
+        cloneImpl->id_ = id_ == nullptr ? nullptr : id_->DeepClone(allocator, cloneImpl, options)->AsIdentifier();
+        cloneImpl->typeParams_ =
+            typeParams_ == nullptr
+                ? nullptr
+                : typeParams_->DeepClone(allocator, cloneImpl, options)->AsTSTypeParameterDeclaration();
+        cloneImpl->body_ =
+            body_ == nullptr ? nullptr : body_->DeepClone(allocator, cloneImpl, options)->AsTSInterfaceBody();
 
         for (auto extend : extends_) {
-            cloneImpl->extends_.push_back(extend->DeepClone(allocator, cloneImpl)->AsTSInterfaceHeritage());
+            cloneImpl->extends_.push_back(extend->DeepClone(allocator, cloneImpl, options)->AsTSInterfaceHeritage());
         }
 
         for (auto decorator : decorators_) {
-            cloneImpl->decorators_.push_back(decorator->DeepClone(allocator, cloneImpl)->AsDecorator());
+            cloneImpl->decorators_.push_back(decorator->DeepClone(allocator, cloneImpl, options)->AsDecorator());
         }
 
-        cloneImpl->anonClass_ =
-            anonClass_ == nullptr ? nullptr : anonClass_->DeepClone(allocator, cloneImpl)->AsClassDeclaration();
+        cloneImpl->anonClass_ = anonClass_ == nullptr
+                                    ? nullptr
+                                    : anonClass_->DeepClone(allocator, cloneImpl, options)->AsClassDeclaration();
 
         if (!internalName_.Empty()) {
             cloneImpl->internalName_ = util::UString {internalName_, allocator}.View();

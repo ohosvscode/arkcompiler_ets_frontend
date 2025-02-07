@@ -262,13 +262,14 @@ ETSParameterExpression *ETSParameterExpression::Clone(ArenaAllocator *const allo
     return clone;
 }
 
-AstNode *ETSParameterExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *ETSParameterExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent,
+                                           [[maybe_unused]] CloneFlags options)
 {
     /// NOTE(mivanov): identOrSpread cloned before constructor call (because logic inside constructor) - infinite
     /// recursion possible here
     auto identOrSpread = spread_ != nullptr
-                             ? spread_->DeepClone(allocator, nullptr)->AsExpression()->AsAnnotatedExpression()
-                             : ident_->DeepClone(allocator, nullptr)->AsExpression()->AsAnnotatedExpression();
+                             ? spread_->DeepClone(allocator, nullptr, options)->AsExpression()->AsAnnotatedExpression()
+                             : ident_->DeepClone(allocator, nullptr, options)->AsExpression()->AsAnnotatedExpression();
     if (clone_ = allocator->New<ETSParameterExpression>(identOrSpread, nullptr, allocator); clone_ != nullptr) {
         if (parent != nullptr) {
             clone_->SetParent(parent);
@@ -276,7 +277,7 @@ AstNode *ETSParameterExpression::CloneImpl(ArenaAllocator *allocator, AstNode *p
 
         auto cloneImpl = clone_->AsETSParameterExpression();
         cloneImpl->initializer_ =
-            initializer_ == nullptr ? nullptr : initializer_->DeepClone(allocator, cloneImpl)->AsExpression();
+            initializer_ == nullptr ? nullptr : initializer_->DeepClone(allocator, cloneImpl, options)->AsExpression();
 
         cloneImpl->SetRequiredParams(extraValue_);
         if (!savedLexer_.Empty()) {

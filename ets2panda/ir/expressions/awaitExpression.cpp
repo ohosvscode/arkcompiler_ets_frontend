@@ -87,7 +87,7 @@ AwaitExpression *AwaitExpression::Clone(ArenaAllocator *const allocator, AstNode
     return clone;
 }
 
-AstNode *AwaitExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *AwaitExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<AwaitExpression>(nullptr); clone_ != nullptr) {
         if (parent != nullptr) {
@@ -96,7 +96,7 @@ AstNode *AwaitExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
 
         auto cloneImpl = clone_->AsAwaitExpression();
         cloneImpl->argument_ =
-            argument_ == nullptr ? nullptr : argument_->DeepClone(allocator, cloneImpl)->AsExpression();
+            argument_ == nullptr ? nullptr : argument_->DeepClone(allocator, cloneImpl, options)->AsExpression();
 
         return cloneImpl;
     }

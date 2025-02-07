@@ -67,7 +67,7 @@ OmittedExpression *OmittedExpression::Clone(ArenaAllocator *const allocator, Ast
     return clone;
 }
 
-AstNode *OmittedExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *OmittedExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<OmittedExpression>(); clone_ != nullptr) {
         if (parent != nullptr) {

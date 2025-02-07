@@ -44,7 +44,7 @@ public:
     }
 
 protected:
-    Type *CloneImpl(ArenaAllocator *const allocator) override;
+    Type *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) override;
 };
 
 }  // namespace ark::es2panda::checker

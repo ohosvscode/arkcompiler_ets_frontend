@@ -1432,7 +1432,7 @@ void ParserImpl::CacheAst(util::StringView key, ir::BlockStatement *ast)
 
     ASSERT(ast->IsETSModule());
     static ArenaAllocator CacheAllocator {SpaceType::SPACE_TYPE_COMPILER};
-    auto clone = ast->DeepClone(&CacheAllocator, nullptr)->AsETSModule();
+    auto clone = ast->DeepClone(&CacheAllocator, nullptr, ir::CloneFlags::SKIP_FUNCTION_BODY)->AsETSModule();
     AstCache[util::UString {key, &CacheAllocator}.View()] = clone;
 
 #if 1

@@ -53,7 +53,7 @@ Type *ETSVoidType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[may
     return this;
 }
 
-Type *ETSVoidType::CloneImpl(ArenaAllocator *allocator)
+Type *ETSVoidType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<ETSVoidType>(); clone_ != nullptr) {
         return clone_;

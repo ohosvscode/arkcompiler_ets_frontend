@@ -73,7 +73,7 @@ checker::VerifiedType TSMethodSignature::Check(checker::ETSChecker *checker)
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-AstNode *TSMethodSignature::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *TSMethodSignature::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     ArenaVector<Expression *> params {allocator->Adapter()};
     FunctionSignature signature {nullptr, std::move(params), nullptr};
@@ -83,8 +83,8 @@ AstNode *TSMethodSignature::CloneImpl(ArenaAllocator *allocator, AstNode *parent
             clone_->SetParent(parent);
         }
         auto cloneImpl = clone_->AsTSMethodSignature();
-        cloneImpl->key_ = key_ == nullptr ? nullptr : key_->DeepClone(allocator, cloneImpl)->AsExpression();
-        cloneImpl->signature_ = signature_.DeepClone(allocator);
+        cloneImpl->key_ = key_ == nullptr ? nullptr : key_->DeepClone(allocator, cloneImpl, options)->AsExpression();
+        cloneImpl->signature_ = signature_.DeepClone(allocator, options);
 
         if (cloneImpl->TypeParams() != nullptr) {
             cloneImpl->TypeParams()->SetParent(cloneImpl);

@@ -59,7 +59,7 @@ checker::VerifiedType DebuggerStatement::Check(checker::ETSChecker *checker)
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-AstNode *DebuggerStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *DebuggerStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<DebuggerStatement>(); clone_ != nullptr) {
         if (parent != nullptr) {

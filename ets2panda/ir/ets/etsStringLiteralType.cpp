@@ -91,7 +91,8 @@ ETSStringLiteralType *ETSStringLiteralType::Clone(ArenaAllocator *allocator, Ast
     return clone;
 }
 
-AstNode *ETSStringLiteralType::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *ETSStringLiteralType::CloneImpl(ArenaAllocator *allocator, AstNode *parent,
+                                         [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<ir::ETSStringLiteralType>(util::UString {value_, allocator}.View(), allocator);
         clone_ != nullptr) {

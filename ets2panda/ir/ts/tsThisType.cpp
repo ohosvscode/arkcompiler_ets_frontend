@@ -98,7 +98,7 @@ TSThisType *TSThisType::Clone(ArenaAllocator *const allocator, AstNode *const pa
     return clone;
 }
 
-AstNode *TSThisType::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *TSThisType::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<TSThisType>(allocator); clone_ != nullptr) {
         if (parent != nullptr) {

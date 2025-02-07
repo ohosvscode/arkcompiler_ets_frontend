@@ -142,7 +142,7 @@ ForUpdateStatement *ForUpdateStatement::Clone(ArenaAllocator *const allocator, A
     return clone;
 }
 
-AstNode *ForUpdateStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *ForUpdateStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<ForUpdateStatement>(nullptr, nullptr, nullptr, nullptr); clone_ != nullptr) {
         if (parent != nullptr) {
@@ -150,10 +150,11 @@ AstNode *ForUpdateStatement::CloneImpl(ArenaAllocator *allocator, AstNode *paren
         }
 
         auto cloneImpl = clone_->AsForUpdateStatement();
-        cloneImpl->init_ = init_ == nullptr ? nullptr : init_->DeepClone(allocator, cloneImpl);
-        cloneImpl->test_ = test_ == nullptr ? nullptr : test_->DeepClone(allocator, cloneImpl)->AsExpression();
-        cloneImpl->update_ = update_ == nullptr ? nullptr : update_->DeepClone(allocator, cloneImpl)->AsExpression();
-        cloneImpl->body_ = body_ == nullptr ? nullptr : body_->DeepClone(allocator, cloneImpl)->AsStatement();
+        cloneImpl->init_ = init_ == nullptr ? nullptr : init_->DeepClone(allocator, cloneImpl, options);
+        cloneImpl->test_ = test_ == nullptr ? nullptr : test_->DeepClone(allocator, cloneImpl, options)->AsExpression();
+        cloneImpl->update_ =
+            update_ == nullptr ? nullptr : update_->DeepClone(allocator, cloneImpl, options)->AsExpression();
+        cloneImpl->body_ = body_ == nullptr ? nullptr : body_->DeepClone(allocator, cloneImpl, options)->AsStatement();
 
         return cloneImpl;
     }

@@ -69,7 +69,7 @@ checker::VerifiedType BrokenTypeNode::Check([[maybe_unused]] checker::ETSChecker
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-AstNode *BrokenTypeNode::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *BrokenTypeNode::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<BrokenTypeNode>(allocator); clone_ != nullptr) {
         if (parent != nullptr) {

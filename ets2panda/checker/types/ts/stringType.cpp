@@ -48,7 +48,7 @@ Type *StringType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[mayb
     return this;
 }
 
-Type *StringType::CloneImpl(ArenaAllocator *allocator)
+Type *StringType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<StringType>(); clone_ != nullptr) {
         return clone_;

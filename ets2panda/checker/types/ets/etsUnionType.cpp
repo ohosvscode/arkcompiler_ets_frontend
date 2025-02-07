@@ -742,15 +742,15 @@ ArenaVector<Type *> ETSUnionType::GetNonConstantTypes(ETSChecker *checker, const
     return nonConstTypes;
 }
 
-Type *ETSUnionType::CloneImpl(ArenaAllocator *allocator)
+Type *ETSUnionType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     ArenaVector<Type *> constituentTypes {allocator->Adapter()};
     if (clone_ = allocator->New<ETSUnionType>(std::move(constituentTypes), nullptr); clone_ != nullptr) {
         auto cloneImpl = clone_->AsETSUnionType();
-        cloneImpl->assemblerLub_ = assemblerLub_ == nullptr ? nullptr : assemblerLub_->DeepClone(allocator);
+        cloneImpl->assemblerLub_ = assemblerLub_ == nullptr ? nullptr : assemblerLub_->DeepClone(allocator, options);
 
         for (auto constituentType : constituentTypes_) {
-            cloneImpl->constituentTypes_.push_back(constituentType->DeepClone(allocator));
+            cloneImpl->constituentTypes_.push_back(constituentType->DeepClone(allocator, options));
         }
 
         return cloneImpl;

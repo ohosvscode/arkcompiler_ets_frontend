@@ -40,7 +40,7 @@ public:
     [[nodiscard]] ETSNullType *Clone(ArenaAllocator *allocator, AstNode *parent) override;
 
 protected:
-    AstNode *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
+    AstNode *CloneImpl(ArenaAllocator *allocator, AstNode *parent, CloneFlags options) override;
 };
 
 class ETSUndefinedType : public TypeNode {
@@ -63,7 +63,7 @@ public:
     [[nodiscard]] ETSUndefinedType *Clone(ArenaAllocator *allocator, AstNode *parent) override;
 
 protected:
-    AstNode *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
+    AstNode *CloneImpl(ArenaAllocator *allocator, AstNode *parent, CloneFlags options) override;
 };
 
 }  // namespace ark::es2panda::ir

@@ -74,7 +74,7 @@ public:
         v->Accept(this);
     }
 
-    AstNode *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
+    AstNode *CloneImpl(ArenaAllocator *allocator, AstNode *parent, CloneFlags options) override;
 
 private:
     Expression *key_;

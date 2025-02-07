@@ -59,7 +59,7 @@ ExpressionStatement *ExpressionStatement::Clone(ArenaAllocator *const allocator,
     return clone;
 }
 
-AstNode *ExpressionStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *ExpressionStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<ExpressionStatement>(nullptr); clone_ != nullptr) {
         if (parent != nullptr) {
@@ -68,7 +68,7 @@ AstNode *ExpressionStatement::CloneImpl(ArenaAllocator *allocator, AstNode *pare
 
         auto cloneImpl = clone_->AsExpressionStatement();
         cloneImpl->expression_ =
-            expression_ == nullptr ? nullptr : expression_->DeepClone(allocator, cloneImpl)->AsExpression();
+            expression_ == nullptr ? nullptr : expression_->DeepClone(allocator, cloneImpl, options)->AsExpression();
 
         return cloneImpl;
     }

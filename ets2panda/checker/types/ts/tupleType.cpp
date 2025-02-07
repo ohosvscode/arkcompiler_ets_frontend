@@ -168,7 +168,7 @@ Type *TupleType::Instantiate(ArenaAllocator *allocator, TypeRelation *relation, 
         minLength_, fixedLength_, readonly_);
 }
 
-Type *TupleType::CloneImpl(ArenaAllocator *allocator)
+Type *TupleType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     ArenaVector<ElementFlags> elementFlags(allocator->Adapter());
     for (auto flag : elementFlags_) {
@@ -182,8 +182,8 @@ Type *TupleType::CloneImpl(ArenaAllocator *allocator)
         clone_ != nullptr) {
         auto cloneImpl = clone_->AsObjectType()->AsTupleType();
         for (auto &[key, value] : namedMembers_) {
-            cloneImpl->namedMembers_.insert(
-                std::make_pair(key->DeepClone(allocator)->AsLocalVariable(), util::UString {value, allocator}.View()));
+            cloneImpl->namedMembers_.insert(std::make_pair(key->DeepClone(allocator, options)->AsLocalVariable(),
+                                                           util::UString {value, allocator}.View()));
         }
 
         return cloneImpl;

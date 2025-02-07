@@ -176,7 +176,7 @@ ETSPrimitiveType *ETSPrimitiveType::Clone(ArenaAllocator *const allocator, AstNo
     return clone;
 }
 
-AstNode *ETSPrimitiveType::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *ETSPrimitiveType::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<ETSPrimitiveType>(type_, allocator); clone_ != nullptr) {
         if (parent != nullptr) {

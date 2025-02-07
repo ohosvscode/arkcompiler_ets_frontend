@@ -139,7 +139,7 @@ ETSUnionType *ETSUnionType::Clone(ArenaAllocator *const allocator, AstNode *cons
     return clone;
 }
 
-AstNode *ETSUnionType::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *ETSUnionType::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     ArenaVector<ir::TypeNode *> types(allocator->Adapter());
     if (clone_ = allocator->New<ir::ETSUnionType>(std::move(types), allocator); clone_ != nullptr) {
@@ -149,7 +149,7 @@ AstNode *ETSUnionType::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
 
         auto cloneImpl = clone_->AsETSUnionType();
         for (auto type : types_) {
-            cloneImpl->types_.push_back(type->DeepClone(allocator, cloneImpl)->AsExpression()->AsTypeNode());
+            cloneImpl->types_.push_back(type->DeepClone(allocator, cloneImpl, options)->AsExpression()->AsTypeNode());
         }
 
         return cloneImpl;

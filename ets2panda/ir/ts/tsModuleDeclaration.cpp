@@ -92,7 +92,7 @@ checker::VerifiedType TSModuleDeclaration::Check([[maybe_unused]] checker::ETSCh
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-AstNode *TSModuleDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *TSModuleDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     ConstructorFlags flags;
     flags.global = Global();
@@ -104,10 +104,10 @@ AstNode *TSModuleDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *pare
         }
 
         auto cloneImpl = clone_->AsTSModuleDeclaration();
-        cloneImpl->name_ = name_ == nullptr ? nullptr : name_->DeepClone(allocator, cloneImpl)->AsExpression();
-        cloneImpl->body_ = body_ == nullptr ? nullptr : body_->DeepClone(allocator, cloneImpl)->AsStatement();
+        cloneImpl->name_ = name_ == nullptr ? nullptr : name_->DeepClone(allocator, cloneImpl, options)->AsExpression();
+        cloneImpl->body_ = body_ == nullptr ? nullptr : body_->DeepClone(allocator, cloneImpl, options)->AsStatement();
         for (auto decorator : decorators_) {
-            cloneImpl->decorators_.push_back(decorator->DeepClone(allocator, cloneImpl)->AsDecorator());
+            cloneImpl->decorators_.push_back(decorator->DeepClone(allocator, cloneImpl, options)->AsDecorator());
         }
 
         /// NOTE(mivanov): scope_ not cloned

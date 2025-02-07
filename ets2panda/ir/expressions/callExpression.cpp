@@ -153,29 +153,32 @@ CallExpression *CallExpression::Clone(ArenaAllocator *const allocator, AstNode *
     return clone;
 }
 
-AstNode *CallExpression::CloneBase(ArenaAllocator *allocator, AstNode *clone)
+AstNode *CallExpression::CloneBase(ArenaAllocator *allocator, AstNode *clone, [[maybe_unused]] CloneFlags options)
 {
     auto cloneImpl = clone->AsCallExpression();
-    cloneImpl->callee_ = callee_ == nullptr ? nullptr : callee_->DeepClone(allocator, cloneImpl)->AsExpression();
-    cloneImpl->typeParams_ = typeParams_ == nullptr
-                                 ? nullptr
-                                 : typeParams_->DeepClone(allocator, cloneImpl)->AsTSTypeParameterInstantiation();
-    cloneImpl->trailingBlock_ =
-        trailingBlock_ == nullptr ? nullptr : trailingBlock_->DeepClone(allocator, cloneImpl)->AsBlockStatement();
+    cloneImpl->callee_ =
+        callee_ == nullptr ? nullptr : callee_->DeepClone(allocator, cloneImpl, options)->AsExpression();
+    cloneImpl->typeParams_ =
+        typeParams_ == nullptr
+            ? nullptr
+            : typeParams_->DeepClone(allocator, cloneImpl, options)->AsTSTypeParameterInstantiation();
+    cloneImpl->trailingBlock_ = trailingBlock_ == nullptr
+                                    ? nullptr
+                                    : trailingBlock_->DeepClone(allocator, cloneImpl, options)->AsBlockStatement();
 
     for (auto argument : arguments_) {
-        cloneImpl->arguments_.emplace_back(argument->DeepClone(allocator, cloneImpl)->AsExpression());
+        cloneImpl->arguments_.emplace_back(argument->DeepClone(allocator, cloneImpl, options)->AsExpression());
     }
 
-    cloneImpl->signature_ = signature_ == nullptr ? nullptr : signature_->DeepClone(allocator);
+    cloneImpl->signature_ = signature_ == nullptr ? nullptr : signature_->DeepClone(allocator, options);
     cloneImpl->trailingComma_ = trailingComma_;
     cloneImpl->isTrailingBlockInNewLine_ = isTrailingBlockInNewLine_;
-    cloneImpl->uncheckedType_ = uncheckedType_ == nullptr ? nullptr : uncheckedType_->DeepClone(allocator);
+    cloneImpl->uncheckedType_ = uncheckedType_ == nullptr ? nullptr : uncheckedType_->DeepClone(allocator, options);
 
-    return MaybeOptionalExpression::CloneBase(allocator, clone);
+    return MaybeOptionalExpression::CloneBase(allocator, clone, options);
 }
 
-AstNode *CallExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *CallExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     ArenaVector<Expression *> arguments {allocator->Adapter()};
     if (clone_ = allocator->New<CallExpression>(nullptr, std::move(arguments), nullptr, IsOptional(), trailingComma_);

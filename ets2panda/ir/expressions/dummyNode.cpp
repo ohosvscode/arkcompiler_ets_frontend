@@ -63,7 +63,7 @@ checker::VerifiedType DummyNode::Check(checker::ETSChecker *checker)
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-AstNode *DummyNode::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *DummyNode::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     auto name = util::UString {name_, allocator}.View();
     auto indexName = util::UString {indexName_, allocator}.View();
@@ -74,9 +74,10 @@ AstNode *DummyNode::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
         }
 
         auto cloneImpl = clone_->AsDummyNode();
-        cloneImpl->returnType_ = returnType_ == nullptr
-                                     ? nullptr
-                                     : returnType_->DeepClone(allocator, cloneImpl)->AsExpression()->AsTypeNode();
+        cloneImpl->returnType_ =
+            returnType_ == nullptr
+                ? nullptr
+                : returnType_->DeepClone(allocator, cloneImpl, options)->AsExpression()->AsTypeNode();
 
         return cloneImpl;
     }

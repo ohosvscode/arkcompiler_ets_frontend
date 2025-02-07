@@ -139,18 +139,18 @@ Type *Type::Substitute([[maybe_unused]] TypeRelation *relation, [[maybe_unused]]
     return this;
 }
 
-Type *Type::DeepClone(ArenaAllocator *allocator)
+Type *Type::DeepClone(ArenaAllocator *allocator, ir::CloneFlags options)
 {
     if (clone_ != nullptr) {
         return clone_;
     }
-    return CloneBase(allocator, CloneImpl(allocator));
+    return CloneBase(allocator, CloneImpl(allocator, options), options);
 }
 
-Type *Type::CloneBase(ArenaAllocator *allocator, Type *clone)
+Type *Type::CloneBase(ArenaAllocator *allocator, Type *clone, [[maybe_unused]] ir::CloneFlags options)
 {
     clone->typeFlags_ = typeFlags_;
-    clone->variable_ = variable_ == nullptr ? nullptr : variable_->DeepClone(allocator);
+    clone->variable_ = variable_ == nullptr ? nullptr : variable_->DeepClone(allocator, options);
     clone->id_ = id_;
     return clone;
 }

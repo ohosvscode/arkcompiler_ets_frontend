@@ -54,7 +54,7 @@ public:
         return annotations_;
     }
 
-    AstNode *CloneBase(ArenaAllocator *allocator, AstNode *clone) override;
+    AstNode *CloneBase(ArenaAllocator *allocator, AstNode *clone, CloneFlags options) override;
 
 protected:
     explicit AnnotationAllowed(Expression const &other, ArenaAllocator *allocator)

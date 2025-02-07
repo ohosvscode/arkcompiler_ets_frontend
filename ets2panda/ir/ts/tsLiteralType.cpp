@@ -88,7 +88,7 @@ checker::VerifiedType TSLiteralType::Check([[maybe_unused]] checker::ETSChecker 
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-AstNode *TSLiteralType::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *TSLiteralType::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<TSLiteralType>(nullptr, allocator); clone_ != nullptr) {
         if (parent != nullptr) {
@@ -96,7 +96,8 @@ AstNode *TSLiteralType::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
         }
 
         auto cloneImpl = clone_->AsTSLiteralType();
-        cloneImpl->literal_ = literal_ == nullptr ? nullptr : literal_->DeepClone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->literal_ =
+            literal_ == nullptr ? nullptr : literal_->DeepClone(allocator, cloneImpl, options)->AsExpression();
 
         return cloneImpl;
     }

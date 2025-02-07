@@ -48,7 +48,7 @@ TemplateLiteral *TemplateLiteral::Clone(ArenaAllocator *const allocator, AstNode
     return clone;
 }
 
-AstNode *TemplateLiteral::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *TemplateLiteral::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     ArenaVector<TemplateElement *> quasis {allocator->Adapter()};
     ArenaVector<Expression *> expressions {allocator->Adapter()};
@@ -61,11 +61,11 @@ AstNode *TemplateLiteral::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
 
         auto cloneImpl = clone_->AsTemplateLiteral();
         for (auto *quasy : quasis_) {
-            cloneImpl->quasis_.emplace_back(quasy->DeepClone(allocator, cloneImpl)->AsTemplateElement());
+            cloneImpl->quasis_.emplace_back(quasy->DeepClone(allocator, cloneImpl, options)->AsTemplateElement());
         }
 
         for (auto *expression : expressions_) {
-            cloneImpl->expressions_.emplace_back(expression->DeepClone(allocator, cloneImpl)->AsExpression());
+            cloneImpl->expressions_.emplace_back(expression->DeepClone(allocator, cloneImpl, options)->AsExpression());
         }
 
         return cloneImpl;

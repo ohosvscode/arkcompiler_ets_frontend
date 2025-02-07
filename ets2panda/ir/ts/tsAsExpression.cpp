@@ -117,7 +117,7 @@ TSAsExpression *TSAsExpression::Clone(ArenaAllocator *const allocator, AstNode *
     return clone;
 }
 
-AstNode *TSAsExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *TSAsExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<TSAsExpression>(nullptr, nullptr, isConst_); clone_ != nullptr) {
         if (parent != nullptr) {
@@ -126,7 +126,7 @@ AstNode *TSAsExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
 
         auto cloneImpl = clone_->AsTSAsExpression();
         cloneImpl->expression_ =
-            expression_ == nullptr ? nullptr : expression_->DeepClone(allocator, cloneImpl)->AsExpression();
+            expression_ == nullptr ? nullptr : expression_->DeepClone(allocator, cloneImpl, options)->AsExpression();
         cloneImpl->isUncheckedCast_ = isUncheckedCast_;
 
         return cloneImpl;

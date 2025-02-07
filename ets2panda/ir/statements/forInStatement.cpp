@@ -96,7 +96,7 @@ ForInStatement *ForInStatement::Clone(ArenaAllocator *const allocator, AstNode *
     return clone;
 }
 
-AstNode *ForInStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *ForInStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<ForInStatement>(nullptr, nullptr, nullptr); clone_ != nullptr) {
         if (parent != nullptr) {
@@ -104,9 +104,10 @@ AstNode *ForInStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
         }
 
         auto cloneImpl = clone_->AsForInStatement();
-        cloneImpl->left_ = left_ == nullptr ? nullptr : left_->DeepClone(allocator, cloneImpl);
-        cloneImpl->right_ = right_ == nullptr ? nullptr : right_->DeepClone(allocator, cloneImpl)->AsExpression();
-        cloneImpl->body_ = body_ == nullptr ? nullptr : body_->DeepClone(allocator, cloneImpl)->AsStatement();
+        cloneImpl->left_ = left_ == nullptr ? nullptr : left_->DeepClone(allocator, cloneImpl, options);
+        cloneImpl->right_ =
+            right_ == nullptr ? nullptr : right_->DeepClone(allocator, cloneImpl, options)->AsExpression();
+        cloneImpl->body_ = body_ == nullptr ? nullptr : body_->DeepClone(allocator, cloneImpl, options)->AsStatement();
 
         return cloneImpl;
     }

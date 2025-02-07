@@ -69,7 +69,7 @@ TemplateElement *TemplateElement::Clone(ArenaAllocator *const allocator, AstNode
     return clone;
 }
 
-AstNode *TemplateElement::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *TemplateElement::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     auto raw = util::UString {raw_, allocator}.View();
     auto cooked = util::UString {cooked_, allocator}.View();

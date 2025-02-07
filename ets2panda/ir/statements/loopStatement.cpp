@@ -25,13 +25,13 @@ checker::VerifiedType LoopStatement::Check([[maybe_unused]] checker::ETSChecker 
     return {this, nullptr};
 }
 
-AstNode *LoopStatement::CloneBase(ArenaAllocator *allocator, AstNode *clone)
+AstNode *LoopStatement::CloneBase(ArenaAllocator *allocator, AstNode *clone, [[maybe_unused]] CloneFlags options)
 {
     /// NOTE(mivanov): scope_ not cloned
-    return Statement::CloneBase(allocator, clone);
+    return Statement::CloneBase(allocator, clone, options);
 }
 
-AstNode *LoopStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *LoopStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<LoopStatement>(type_); clone_ != nullptr) {
         if (parent != nullptr) {

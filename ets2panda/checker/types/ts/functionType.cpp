@@ -58,7 +58,7 @@ Type *FunctionType::Instantiate(ArenaAllocator *allocator, TypeRelation *relatio
     return allocator->New<FunctionType>(copiedDesc);
 }
 
-Type *FunctionType::CloneImpl(ArenaAllocator *allocator)
+Type *FunctionType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<FunctionType>(nullptr); clone_ != nullptr) {
         return clone_;

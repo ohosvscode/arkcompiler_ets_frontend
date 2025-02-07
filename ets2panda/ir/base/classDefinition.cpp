@@ -267,7 +267,7 @@ checker::VerifiedType ClassDefinition::Check(checker::ETSChecker *checker)
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-AstNode *ClassDefinition::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *ClassDefinition::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<ClassDefinition>(allocator, localIndex_, localPrefix_, modifiers_, flags_, lang_);
         clone_ != nullptr) {
@@ -276,25 +276,29 @@ AstNode *ClassDefinition::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
         }
 
         auto cloneImpl = clone_->AsClassDefinition();
-        cloneImpl->ident_ = ident_ == nullptr ? nullptr : ident_->DeepClone(allocator, cloneImpl)->AsIdentifier();
-        cloneImpl->typeParams_ = typeParams_ == nullptr
-                                     ? nullptr
-                                     : typeParams_->DeepClone(allocator, cloneImpl)->AsTSTypeParameterDeclaration();
+        cloneImpl->ident_ =
+            ident_ == nullptr ? nullptr : ident_->DeepClone(allocator, cloneImpl, options)->AsIdentifier();
+        cloneImpl->typeParams_ =
+            typeParams_ == nullptr
+                ? nullptr
+                : typeParams_->DeepClone(allocator, cloneImpl, options)->AsTSTypeParameterDeclaration();
         cloneImpl->superTypeParams_ =
             superTypeParams_ == nullptr
                 ? nullptr
-                : superTypeParams_->DeepClone(allocator, cloneImpl)->AsTSTypeParameterInstantiation();
+                : superTypeParams_->DeepClone(allocator, cloneImpl, options)->AsTSTypeParameterInstantiation();
 
-        cloneImpl->ctor_ = ctor_ == nullptr ? nullptr : ctor_->DeepClone(allocator, cloneImpl)->AsMethodDefinition();
+        cloneImpl->ctor_ =
+            ctor_ == nullptr ? nullptr : ctor_->DeepClone(allocator, cloneImpl, options)->AsMethodDefinition();
         cloneImpl->superClass_ =
-            superClass_ == nullptr ? nullptr : superClass_->DeepClone(allocator, cloneImpl)->AsExpression();
+            superClass_ == nullptr ? nullptr : superClass_->DeepClone(allocator, cloneImpl, options)->AsExpression();
 
         for (auto implement : this->implements_) {
-            cloneImpl->implements_.push_back(implement->DeepClone(allocator, cloneImpl)->AsTSClassImplements());
+            cloneImpl->implements_.push_back(
+                implement->DeepClone(allocator, cloneImpl, options)->AsTSClassImplements());
         }
 
         for (auto node : this->body_) {
-            cloneImpl->body_.push_back(node->DeepClone(allocator, cloneImpl));
+            cloneImpl->body_.push_back(node->DeepClone(allocator, cloneImpl, options));
         }
 
         if (!internalName_.Empty()) {
@@ -302,17 +306,19 @@ AstNode *ClassDefinition::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
         }
 
         for (auto variable : this->capturedVars_) {
-            cloneImpl->capturedVars_.insert(variable->DeepClone(allocator));
+            cloneImpl->capturedVars_.insert(variable->DeepClone(allocator, options));
         }
 
         for (auto variable : this->localVariableIsNeeded_) {
-            cloneImpl->localVariableIsNeeded_.insert(variable->DeepClone(allocator));
+            cloneImpl->localVariableIsNeeded_.insert(variable->DeepClone(allocator, options));
         }
 
-        cloneImpl->origEnumDecl_ =
-            origEnumDecl_ == nullptr ? nullptr : origEnumDecl_->DeepClone(allocator, cloneImpl)->AsTSEnumDeclaration();
-        cloneImpl->anonClass_ =
-            anonClass_ == nullptr ? nullptr : anonClass_->DeepClone(allocator, cloneImpl)->AsClassDeclaration();
+        cloneImpl->origEnumDecl_ = origEnumDecl_ == nullptr
+                                       ? nullptr
+                                       : origEnumDecl_->DeepClone(allocator, cloneImpl, options)->AsTSEnumDeclaration();
+        cloneImpl->anonClass_ = anonClass_ == nullptr
+                                    ? nullptr
+                                    : anonClass_->DeepClone(allocator, cloneImpl, options)->AsClassDeclaration();
 
         /// NOTE(mivanov): scope_ not cloned
 

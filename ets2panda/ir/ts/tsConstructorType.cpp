@@ -84,7 +84,7 @@ checker::VerifiedType TSConstructorType::Check([[maybe_unused]] checker::ETSChec
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-AstNode *TSConstructorType::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *TSConstructorType::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     ArenaVector<ir::Expression *> params {allocator->Adapter()};
     FunctionSignature signature {nullptr, std::move(params), nullptr};
@@ -94,7 +94,7 @@ AstNode *TSConstructorType::CloneImpl(ArenaAllocator *allocator, AstNode *parent
         }
 
         auto cloneImpl = clone_->AsTSConstructorType();
-        cloneImpl->signature_ = signature_.DeepClone(allocator);
+        cloneImpl->signature_ = signature_.DeepClone(allocator, options);
 
         /// NOTE(mivanov): scope_ not cloned
 

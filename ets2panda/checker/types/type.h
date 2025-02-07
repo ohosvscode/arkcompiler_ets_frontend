@@ -20,6 +20,7 @@
 #include "checker/types/typeMapping.h"
 #include "checker/types/typeRelation.h"
 #include "checker/types/typeFacts.h"
+#include "ir/astNode.h"
 
 namespace ark::es2panda::varbinder {
 class Variable;
@@ -288,19 +289,18 @@ public:
     [[nodiscard]] virtual Type *Clone(Checker *checker);
     virtual Type *Substitute(TypeRelation *relation, const Substitution *substitution);
 
-    [[nodiscard]] Type *DeepClone(ArenaAllocator *const allocator);
+    [[nodiscard]] Type *DeepClone(ArenaAllocator *allocator, ir::CloneFlags options);
 
 protected:
-    virtual Type *CloneBase(ArenaAllocator *allocator, Type *clone);
-    virtual Type *CloneImpl(ArenaAllocator *allocator) = 0;
+    virtual Type *CloneBase(ArenaAllocator *allocator, Type *clone, ir::CloneFlags options);
+    virtual Type *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) = 0;
 
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
     TypeFlag typeFlags_;
     varbinder::Variable *variable_ {};  // Variable associated with the type if any
     uint64_t id_;
-    // NOLINTEND(misc-non-private-member-variables-in-classes)
-
     Type *clone_ {nullptr};
+    // NOLINTEND(misc-non-private-member-variables-in-classes)
 };
 
 // NOLINTBEGIN(readability-redundant-declaration)

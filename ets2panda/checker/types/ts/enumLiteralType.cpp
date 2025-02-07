@@ -56,7 +56,7 @@ Type *EnumLiteralType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [
     return allocator->New<EnumLiteralType>(name_, scope_, kind_);
 }
 
-Type *EnumLiteralType::CloneImpl(ArenaAllocator *allocator)
+Type *EnumLiteralType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     /// NOTE(mivanov): scope_ not cloned
     if (clone_ = allocator->New<EnumLiteralType>(util::UString {name_, allocator}.View(), nullptr, kind_);
