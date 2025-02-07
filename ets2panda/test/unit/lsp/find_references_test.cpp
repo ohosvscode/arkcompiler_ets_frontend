@@ -80,7 +80,6 @@ TEST_F(FindReferencesTest, test1)
     auto secondFile = SourceFile{filePaths[1], fileContents[1]};
 
     auto res = findFunctionReferences({firstFile, secondFile}, secondFile, secondFileOffset1);
-    (void)res;
     for(auto entry: res) {
         auto fpath = entry.first;
         for(auto pos: entry.second) {
