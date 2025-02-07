@@ -142,7 +142,7 @@ public:
     IndexInfo *FindIndexInfo(bool findNumberInfo);
 
 protected:
-    Type *CloneImpl(ArenaAllocator *const allocator) override;
+    Type *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) override;
 
 private:
     util::StringView name_;

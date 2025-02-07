@@ -63,25 +63,25 @@ void EnumVariable::ResetDecl(Decl *decl)
     decl_ = decl;
 }
 
-Variable *Variable::DeepClone(ArenaAllocator *const allocator)
+Variable *Variable::DeepClone(ArenaAllocator *allocator, ir::CloneFlags options)
 {
     if (clone_ != nullptr) {
         return clone_;
     }
 
-    return CloneBase(allocator, CloneImpl(allocator));
+    return CloneBase(allocator, CloneImpl(allocator, options), options);
 }
 
-Variable *Variable::CloneBase(ArenaAllocator *allocator, Variable *clone)
+Variable *Variable::CloneBase(ArenaAllocator *allocator, Variable *clone, [[maybe_unused]] ir::CloneFlags options)
 {
     clone->flags_ = flags_;
     clone->scope_ = nullptr;  /// NOTE(mivanov): scope_ not cloned
-    clone->decl_ = decl_ == nullptr ? nullptr : decl_->DeepClone(allocator);
-    clone->tsType_ = tsType_ == nullptr ? nullptr : tsType_->DeepClone(allocator);
+    clone->decl_ = decl_ == nullptr ? nullptr : decl_->DeepClone(allocator, options);
+    clone->tsType_ = tsType_ == nullptr ? nullptr : tsType_->DeepClone(allocator, options);
     return clone;
 }
 
-Variable *LocalVariable::CloneImpl(ArenaAllocator *allocator)
+Variable *LocalVariable::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<LocalVariable>(nullptr, flags_); clone_ != nullptr) {
         auto cloneImpl = clone_->AsLocalVariable();
@@ -92,7 +92,7 @@ Variable *LocalVariable::CloneImpl(ArenaAllocator *allocator)
     throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 
-Variable *GlobalVariable::CloneImpl(ArenaAllocator *allocator)
+Variable *GlobalVariable::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<GlobalVariable>(nullptr, flags_); clone_ != nullptr) {
         auto cloneImpl = clone_->AsGlobalVariable();
@@ -102,7 +102,7 @@ Variable *GlobalVariable::CloneImpl(ArenaAllocator *allocator)
     throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 
-Variable *ModuleVariable::CloneImpl(ArenaAllocator *allocator)
+Variable *ModuleVariable::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<ModuleVariable>(nullptr, flags_); clone_ != nullptr) {
         auto cloneImpl = clone_->AsModuleVariable();
@@ -116,7 +116,7 @@ Variable *ModuleVariable::CloneImpl(ArenaAllocator *allocator)
     throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 
-Variable *EnumVariable::CloneImpl(ArenaAllocator *allocator)
+Variable *EnumVariable::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<EnumVariable>(nullptr, backReference_); clone_ != nullptr) {
         auto cloneImpl = clone_->AsEnumVariable();

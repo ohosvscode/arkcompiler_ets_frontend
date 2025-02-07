@@ -416,21 +416,21 @@ ETSFunctionType *ETSFunctionType::BoxPrimitives(ETSChecker *checker) const
     return allocator->New<ETSFunctionType>(checker, name_, std::move(signatures));
 }
 
-Type *ETSFunctionType::CloneBase(ArenaAllocator *allocator, Type *clone)
+Type *ETSFunctionType::CloneBase(ArenaAllocator *allocator, Type *clone, [[maybe_unused]] ir::CloneFlags options)
 {
     auto cloneImpl = clone_->AsETSFunctionType();
 
     for (auto signature : callSignatures_) {
-        cloneImpl->callSignatures_.push_back(signature->DeepClone(allocator));
+        cloneImpl->callSignatures_.push_back(signature->DeepClone(allocator, options));
     }
 
-    cloneImpl->refSignature_ = refSignature_ == nullptr ? nullptr : refSignature_->DeepClone(allocator);
-    cloneImpl->funcInterface_ = funcInterface_ == nullptr ? nullptr : funcInterface_->DeepClone(allocator);
+    cloneImpl->refSignature_ = refSignature_ == nullptr ? nullptr : refSignature_->DeepClone(allocator, options);
+    cloneImpl->funcInterface_ = funcInterface_ == nullptr ? nullptr : funcInterface_->DeepClone(allocator, options);
 
-    return Type::CloneBase(allocator, clone);
+    return Type::CloneBase(allocator, clone, options);
 }
 
-Type *ETSFunctionType::CloneImpl(ArenaAllocator *allocator)
+Type *ETSFunctionType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     auto name = util::UString {name_, allocator}.View();
     if (clone_ = allocator->New<ETSFunctionType>(name, allocator); clone_ != nullptr) {

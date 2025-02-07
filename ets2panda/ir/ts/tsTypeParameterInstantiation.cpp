@@ -41,7 +41,8 @@ TSTypeParameterInstantiation *TSTypeParameterInstantiation::Clone(ArenaAllocator
     return clone;
 }
 
-AstNode *TSTypeParameterInstantiation::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *TSTypeParameterInstantiation::CloneImpl(ArenaAllocator *allocator, AstNode *parent,
+                                                 [[maybe_unused]] CloneFlags options)
 {
     ArenaVector<TypeNode *> params {allocator->Adapter()};
     if (clone_ = allocator->New<TSTypeParameterInstantiation>(std::move(params)); clone_ != nullptr) {
@@ -51,7 +52,8 @@ AstNode *TSTypeParameterInstantiation::CloneImpl(ArenaAllocator *allocator, AstN
 
         auto cloneImpl = clone_->AsTSTypeParameterInstantiation();
         for (auto param : params_) {
-            cloneImpl->params_.emplace_back(param->DeepClone(allocator, cloneImpl)->AsExpression()->AsTypeNode());
+            cloneImpl->params_.emplace_back(
+                param->DeepClone(allocator, cloneImpl, options)->AsExpression()->AsTypeNode());
         }
 
         return cloneImpl;

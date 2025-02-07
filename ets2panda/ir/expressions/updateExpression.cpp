@@ -90,7 +90,7 @@ UpdateExpression *UpdateExpression::Clone(ArenaAllocator *const allocator, AstNo
     return clone;
 }
 
-AstNode *UpdateExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *UpdateExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<UpdateExpression>(nullptr, operator_, prefix_); clone_ != nullptr) {
         if (parent != nullptr) {
@@ -99,7 +99,7 @@ AstNode *UpdateExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
 
         auto cloneImpl = clone_->AsUpdateExpression();
         cloneImpl->argument_ =
-            argument_ != nullptr ? argument_->DeepClone(allocator, cloneImpl)->AsExpression() : nullptr;
+            argument_ != nullptr ? argument_->DeepClone(allocator, cloneImpl, options)->AsExpression() : nullptr;
 
         return cloneImpl;
     }

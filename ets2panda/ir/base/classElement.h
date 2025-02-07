@@ -103,7 +103,7 @@ public:
     [[nodiscard]] virtual PrivateFieldKind ToPrivateFieldKind(bool isStatic) const = 0;
 
 protected:
-    AstNode *CloneBase(ArenaAllocator *allocator, AstNode *clone) override;
+    AstNode *CloneBase(ArenaAllocator *allocator, AstNode *clone, CloneFlags options) override;
 
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
     Expression *key_;

@@ -504,7 +504,7 @@ MemberExpression *MemberExpression::Clone(ArenaAllocator *const allocator, AstNo
     return clone;
 }
 
-AstNode *MemberExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *MemberExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<MemberExpression>(nullptr, nullptr, kind_, computed_, IsOptional());
         clone_ != nullptr) {
@@ -513,13 +513,16 @@ AstNode *MemberExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
         }
 
         auto cloneImpl = clone_->AsMemberExpression();
-        cloneImpl->object_ = object_ == nullptr ? nullptr : object_->DeepClone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->object_ =
+            object_ == nullptr ? nullptr : object_->DeepClone(allocator, cloneImpl, options)->AsExpression();
         cloneImpl->property_ =
-            property_ == nullptr ? nullptr : property_->DeepClone(allocator, cloneImpl)->AsExpression();
-        cloneImpl->uncheckedType_ = uncheckedType_ == nullptr ? nullptr : uncheckedType_->DeepClone(allocator);
-        cloneImpl->objType_ = objType_ == nullptr ? nullptr : objType_->DeepClone(allocator)->AsETSObjectType();
-        cloneImpl->extensionAccessorReturnType_ =
-            extensionAccessorReturnType_ == nullptr ? nullptr : extensionAccessorReturnType_->DeepClone(allocator);
+            property_ == nullptr ? nullptr : property_->DeepClone(allocator, cloneImpl, options)->AsExpression();
+        cloneImpl->uncheckedType_ = uncheckedType_ == nullptr ? nullptr : uncheckedType_->DeepClone(allocator, options);
+        cloneImpl->objType_ =
+            objType_ == nullptr ? nullptr : objType_->DeepClone(allocator, options)->AsETSObjectType();
+        cloneImpl->extensionAccessorReturnType_ = extensionAccessorReturnType_ == nullptr
+                                                      ? nullptr
+                                                      : extensionAccessorReturnType_->DeepClone(allocator, options);
 
         return cloneImpl;
     }

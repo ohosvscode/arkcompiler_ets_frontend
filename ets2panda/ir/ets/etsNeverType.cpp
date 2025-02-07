@@ -90,7 +90,7 @@ ETSNeverType *ETSNeverType::Clone(ArenaAllocator *allocator, AstNode *parent)
     return clone;
 }
 
-AstNode *ETSNeverType::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *ETSNeverType::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<ETSNeverType>(allocator); clone_ != nullptr) {
         if (parent != nullptr) {

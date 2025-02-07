@@ -68,7 +68,7 @@ BooleanLiteral *BooleanLiteral::Clone(ArenaAllocator *const allocator, AstNode *
     return clone;
 }
 
-AstNode *BooleanLiteral::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *BooleanLiteral::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<BooleanLiteral>(boolean_); clone_ != nullptr) {
         if (parent != nullptr) {

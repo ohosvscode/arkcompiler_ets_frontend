@@ -71,7 +71,7 @@ checker::VerifiedType TSInterfaceBody::Check([[maybe_unused]] checker::ETSChecke
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-AstNode *TSInterfaceBody::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *TSInterfaceBody::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     ArenaVector<AstNode *> body(allocator->Adapter());
     if (clone_ = allocator->New<TSInterfaceBody>(std::move(body)); clone_ != nullptr) {
@@ -81,7 +81,7 @@ AstNode *TSInterfaceBody::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
 
         auto cloneImpl = clone_->AsTSInterfaceBody();
         for (auto node : this->body_) {
-            cloneImpl->body_.push_back(node->DeepClone(allocator, cloneImpl));
+            cloneImpl->body_.push_back(node->DeepClone(allocator, cloneImpl, options));
         }
 
         return cloneImpl;

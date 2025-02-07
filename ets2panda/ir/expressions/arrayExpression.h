@@ -154,7 +154,7 @@ public:
                                        checker::TypeRelationFlag flags);
 
 protected:
-    AstNode *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
+    AstNode *CloneImpl(ArenaAllocator *allocator, AstNode *parent, CloneFlags options) override;
 
 private:
     ArenaVector<Decorator *> decorators_;

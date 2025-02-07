@@ -91,8 +91,8 @@ public:
     }
 
 protected:
-    AstNode *CloneBase(ArenaAllocator *allocator, AstNode *clone) override;
-    AstNode *CloneImpl(ArenaAllocator *const allocator, AstNode *const parent) override;
+    AstNode *CloneBase(ArenaAllocator *allocator, AstNode *clone, CloneFlags options) override;
+    AstNode *CloneImpl(ArenaAllocator *allocator, AstNode *parent, CloneFlags options) override;
 
 private:
     varbinder::LoopScope *scope_ {nullptr};

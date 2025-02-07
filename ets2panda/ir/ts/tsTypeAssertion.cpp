@@ -74,7 +74,7 @@ checker::VerifiedType TSTypeAssertion::Check([[maybe_unused]] checker::ETSChecke
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-AstNode *TSTypeAssertion::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *TSTypeAssertion::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<TSTypeAssertion>(nullptr, nullptr); clone_ != nullptr) {
         if (parent != nullptr) {
@@ -83,7 +83,7 @@ AstNode *TSTypeAssertion::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
 
         auto cloneImpl = clone_->AsTSTypeAssertion();
         cloneImpl->expression_ =
-            expression_ == nullptr ? nullptr : expression_->DeepClone(allocator, cloneImpl)->AsExpression();
+            expression_ == nullptr ? nullptr : expression_->DeepClone(allocator, cloneImpl, options)->AsExpression();
 
         return cloneImpl;
     }

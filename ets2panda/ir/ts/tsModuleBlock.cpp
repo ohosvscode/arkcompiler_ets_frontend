@@ -68,7 +68,7 @@ checker::VerifiedType TSModuleBlock::Check([[maybe_unused]] checker::ETSChecker 
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-AstNode *TSModuleBlock::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *TSModuleBlock::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     ArenaVector<Statement *> statements(allocator->Adapter());
     if (clone_ = allocator->New<TSModuleBlock>(std::move(statements)); clone_ != nullptr) {
@@ -78,7 +78,7 @@ AstNode *TSModuleBlock::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
 
         auto cloneImpl = clone_->AsTSModuleBlock();
         for (auto statement : statements_) {
-            cloneImpl->statements_.push_back(statement->DeepClone(allocator, cloneImpl)->AsStatement());
+            cloneImpl->statements_.push_back(statement->DeepClone(allocator, cloneImpl, options)->AsStatement());
         }
 
         /// NOTE(mivanov): scope_ not cloned

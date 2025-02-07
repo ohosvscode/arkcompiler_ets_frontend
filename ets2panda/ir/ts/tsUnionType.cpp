@@ -97,7 +97,7 @@ checker::Type *TSUnionType::GetType(checker::TSChecker *checker)
     return TsType();
 }
 
-AstNode *TSUnionType::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *TSUnionType::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     ArenaVector<TypeNode *> types(allocator->Adapter());
     if (clone_ = allocator->New<TSUnionType>(std::move(types), allocator); clone_ != nullptr) {
@@ -107,7 +107,7 @@ AstNode *TSUnionType::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
 
         auto cloneImpl = clone_->AsTSUnionType();
         for (auto type : types_) {
-            cloneImpl->types_.push_back(type->DeepClone(allocator, cloneImpl)->AsExpression()->AsTypeNode());
+            cloneImpl->types_.push_back(type->DeepClone(allocator, cloneImpl, options)->AsExpression()->AsTypeNode());
         }
 
         return cloneImpl;

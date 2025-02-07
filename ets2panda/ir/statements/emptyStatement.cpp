@@ -59,7 +59,7 @@ checker::VerifiedType EmptyStatement::Check(checker::ETSChecker *checker)
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-AstNode *EmptyStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *EmptyStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<EmptyStatement>(); clone_ != nullptr) {
         if (parent != nullptr) {

@@ -83,7 +83,7 @@ checker::VerifiedType OpaqueTypeNode::Check([[maybe_unused]] checker::ETSChecker
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-AstNode *OpaqueTypeNode::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *OpaqueTypeNode::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<OpaqueTypeNode>(nullptr, allocator); clone_ != nullptr) {
         if (parent != nullptr) {

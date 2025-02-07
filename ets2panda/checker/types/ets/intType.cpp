@@ -106,7 +106,7 @@ Type *IntType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe_u
     return this;
 }
 
-Type *IntType::CloneImpl(ArenaAllocator *allocator)
+Type *IntType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<IntType>(value_); clone_ != nullptr) {
         return clone_;

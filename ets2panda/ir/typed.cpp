@@ -18,18 +18,18 @@
 
 namespace ark::es2panda::ir {
 template <>
-AstNode *Typed<AstNode>::CloneBase(ArenaAllocator *allocator, AstNode *clone)
+AstNode *Typed<AstNode>::CloneBase(ArenaAllocator *allocator, AstNode *clone, [[maybe_unused]] CloneFlags options)
 {
     auto cloneImpl = clone->AsTyped();
-    cloneImpl->tsType_ = tsType_ == nullptr ? nullptr : tsType_->DeepClone(allocator);
-    return AstNode::CloneBase(allocator, clone);
+    cloneImpl->tsType_ = tsType_ == nullptr ? nullptr : tsType_->DeepClone(allocator, options);
+    return AstNode::CloneBase(allocator, clone, options);
 }
 
 template <>
-AstNode *Typed<Statement>::CloneBase(ArenaAllocator *allocator, AstNode *clone)
+AstNode *Typed<Statement>::CloneBase(ArenaAllocator *allocator, AstNode *clone, [[maybe_unused]] CloneFlags options)
 {
     auto cloneImpl = static_cast<Typed<Statement> *>(clone);
-    cloneImpl->tsType_ = tsType_ == nullptr ? nullptr : tsType_->DeepClone(allocator);
-    return Statement::CloneBase(allocator, clone);
+    cloneImpl->tsType_ = tsType_ == nullptr ? nullptr : tsType_->DeepClone(allocator, options);
+    return Statement::CloneBase(allocator, clone, options);
 }
 }  // namespace ark::es2panda::ir

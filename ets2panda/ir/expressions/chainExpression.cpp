@@ -95,7 +95,7 @@ ChainExpression *ChainExpression::Clone(ArenaAllocator *const allocator, AstNode
     return clone;
 }
 
-AstNode *ChainExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *ChainExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<ChainExpression>(nullptr); clone_ != nullptr) {
         if (parent != nullptr) {
@@ -104,7 +104,7 @@ AstNode *ChainExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
 
         auto cloneImpl = clone_->AsChainExpression();
         cloneImpl->expression_ =
-            expression_ == nullptr ? nullptr : expression_->DeepClone(allocator, cloneImpl)->AsExpression();
+            expression_ == nullptr ? nullptr : expression_->DeepClone(allocator, cloneImpl, options)->AsExpression();
 
         return cloneImpl;
     }

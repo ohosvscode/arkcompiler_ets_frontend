@@ -73,7 +73,7 @@ checker::VerifiedType TSParameterProperty::Check([[maybe_unused]] checker::ETSCh
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-AstNode *TSParameterProperty::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *TSParameterProperty::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<TSParameterProperty>(accessibility_, nullptr, readonly_, static_, export_);
         clone_ != nullptr) {
@@ -83,7 +83,7 @@ AstNode *TSParameterProperty::CloneImpl(ArenaAllocator *allocator, AstNode *pare
 
         auto cloneImpl = clone_->AsTSParameterProperty();
         cloneImpl->parameter_ =
-            parameter_ == nullptr ? nullptr : parameter_->DeepClone(allocator, cloneImpl)->AsExpression();
+            parameter_ == nullptr ? nullptr : parameter_->DeepClone(allocator, cloneImpl, options)->AsExpression();
 
         return cloneImpl;
     }

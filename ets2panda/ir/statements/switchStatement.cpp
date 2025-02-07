@@ -108,7 +108,7 @@ SwitchStatement *SwitchStatement::Clone(ArenaAllocator *const allocator, AstNode
     return clone;
 }
 
-AstNode *SwitchStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *SwitchStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     ArenaVector<SwitchCaseStatement *> cases(allocator->Adapter());
 
@@ -118,11 +118,12 @@ AstNode *SwitchStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
         }
 
         auto cloneImpl = clone_->AsSwitchStatement();
-        cloneImpl->discriminant_ =
-            discriminant_ == nullptr ? nullptr : discriminant_->DeepClone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->discriminant_ = discriminant_ == nullptr
+                                       ? nullptr
+                                       : discriminant_->DeepClone(allocator, cloneImpl, options)->AsExpression();
 
         for (auto kase : cases_) {
-            cloneImpl->cases_.push_back(kase->DeepClone(allocator, cloneImpl)->AsSwitchCaseStatement());
+            cloneImpl->cases_.push_back(kase->DeepClone(allocator, cloneImpl, options)->AsSwitchCaseStatement());
         }
 
         /// NOTE(mivanov): scope_ not cloned

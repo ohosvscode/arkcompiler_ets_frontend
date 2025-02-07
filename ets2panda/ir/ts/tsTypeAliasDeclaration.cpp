@@ -138,7 +138,8 @@ checker::VerifiedType TSTypeAliasDeclaration::Check([[maybe_unused]] checker::ET
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-AstNode *TSTypeAliasDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *TSTypeAliasDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *parent,
+                                           [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<TSTypeAliasDeclaration>(allocator, nullptr, nullptr, nullptr); clone_ != nullptr) {
         if (parent != nullptr) {
@@ -146,21 +147,23 @@ AstNode *TSTypeAliasDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *p
         }
 
         auto cloneImpl = clone_->AsTSTypeAliasDeclaration();
-        cloneImpl->id_ = id_ == nullptr ? nullptr : id_->DeepClone(allocator, cloneImpl)->AsIdentifier();
-        cloneImpl->typeParams_ = typeParams_ == nullptr
-                                     ? nullptr
-                                     : typeParams_->DeepClone(allocator, cloneImpl)->AsTSTypeParameterDeclaration();
+        cloneImpl->id_ = id_ == nullptr ? nullptr : id_->DeepClone(allocator, cloneImpl, options)->AsIdentifier();
+        cloneImpl->typeParams_ =
+            typeParams_ == nullptr
+                ? nullptr
+                : typeParams_->DeepClone(allocator, cloneImpl, options)->AsTSTypeParameterDeclaration();
 
         for (auto decorator : decorators_) {
-            cloneImpl->decorators_.push_back(decorator->DeepClone(allocator, cloneImpl)->AsDecorator());
+            cloneImpl->decorators_.push_back(decorator->DeepClone(allocator, cloneImpl, options)->AsDecorator());
         }
 
         for (auto annotation : annotations_) {
-            cloneImpl->annotations_.push_back(annotation->DeepClone(allocator, cloneImpl)->AsAnnotationUsage());
+            cloneImpl->annotations_.push_back(
+                annotation->DeepClone(allocator, cloneImpl, options)->AsAnnotationUsage());
         }
 
         for (auto type : typeParamTypes_) {
-            cloneImpl->typeParamTypes_.push_back(type->DeepClone(allocator));
+            cloneImpl->typeParamTypes_.push_back(type->DeepClone(allocator, options));
         }
 
         return cloneImpl;

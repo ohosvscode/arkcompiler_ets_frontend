@@ -202,7 +202,7 @@ ClassProperty *ClassProperty::Clone(ArenaAllocator *const allocator, AstNode *co
     return clone;
 }
 
-AstNode *ClassProperty::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *ClassProperty::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<ClassProperty>(nullptr, nullptr, nullptr, flags_, allocator, isComputed_);
         clone_ != nullptr) {
@@ -211,18 +211,21 @@ AstNode *ClassProperty::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
         }
 
         auto cloneImpl = clone_->AsClassProperty();
-        cloneImpl->key_ = key_ == nullptr ? nullptr : key_->DeepClone(allocator, cloneImpl)->AsExpression();
-        cloneImpl->value_ = value_ == nullptr ? nullptr : value_->DeepClone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->key_ = key_ == nullptr ? nullptr : key_->DeepClone(allocator, cloneImpl, options)->AsExpression();
+        cloneImpl->value_ =
+            value_ == nullptr ? nullptr : value_->DeepClone(allocator, cloneImpl, options)->AsExpression();
         cloneImpl->typeAnnotation_ =
-            typeAnnotation_ == nullptr ? nullptr
-                                       : typeAnnotation_->DeepClone(allocator, cloneImpl)->AsExpression()->AsTypeNode();
+            typeAnnotation_ == nullptr
+                ? nullptr
+                : typeAnnotation_->DeepClone(allocator, cloneImpl, options)->AsExpression()->AsTypeNode();
 
         for (auto decorator : decorators_) {
-            cloneImpl->AddDecorator(decorator->DeepClone(allocator, cloneImpl)->AsDecorator());
+            cloneImpl->AddDecorator(decorator->DeepClone(allocator, cloneImpl, options)->AsDecorator());
         }
 
         for (auto *annotation : Annotations()) {
-            cloneImpl->Annotations().push_back(annotation->DeepClone(allocator, cloneImpl)->AsAnnotationUsage());
+            cloneImpl->Annotations().push_back(
+                annotation->DeepClone(allocator, cloneImpl, options)->AsAnnotationUsage());
         }
 
         cloneImpl->SetRange(range_);

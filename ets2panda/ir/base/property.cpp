@@ -46,7 +46,7 @@ Property *Property::Clone(ArenaAllocator *const allocator, AstNode *const parent
     return clone;
 }
 
-AstNode *Property::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *Property::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<Property>(nullptr, nullptr); clone_ != nullptr) {
         if (parent != nullptr) {
@@ -54,8 +54,9 @@ AstNode *Property::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
         }
 
         auto cloneImpl = clone_->AsProperty();
-        cloneImpl->key_ = key_ == nullptr ? nullptr : key_->DeepClone(allocator, cloneImpl)->AsExpression();
-        cloneImpl->value_ = value_ == nullptr ? nullptr : value_->DeepClone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->key_ = key_ == nullptr ? nullptr : key_->DeepClone(allocator, cloneImpl, options)->AsExpression();
+        cloneImpl->value_ =
+            value_ == nullptr ? nullptr : value_->DeepClone(allocator, cloneImpl, options)->AsExpression();
         cloneImpl->kind_ = kind_;
         cloneImpl->isMethod_ = isMethod_;
         cloneImpl->isShorthand_ = isShorthand_;

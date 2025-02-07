@@ -92,7 +92,7 @@ public:
     void SetTypeArguments(ArenaVector<Type *> typeArguments);
 
 protected:
-    Type *CloneImpl(ArenaAllocator *const allocator) override;
+    Type *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) override;
 
 private:
     ETSTypeAliasType *GetInstantiatedType(util::StringView hash);

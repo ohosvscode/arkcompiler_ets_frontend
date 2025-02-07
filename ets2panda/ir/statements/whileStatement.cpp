@@ -103,7 +103,7 @@ WhileStatement *WhileStatement::Clone(ArenaAllocator *const allocator, AstNode *
     return clone;
 }
 
-AstNode *WhileStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *WhileStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<WhileStatement>(nullptr, nullptr); clone_ != nullptr) {
         if (parent != nullptr) {
@@ -111,8 +111,8 @@ AstNode *WhileStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
         }
 
         auto cloneImpl = clone_->AsWhileStatement();
-        cloneImpl->test_ = test_ == nullptr ? nullptr : test_->DeepClone(allocator, cloneImpl)->AsExpression();
-        cloneImpl->body_ = body_ == nullptr ? nullptr : body_->DeepClone(allocator, cloneImpl)->AsStatement();
+        cloneImpl->test_ = test_ == nullptr ? nullptr : test_->DeepClone(allocator, cloneImpl, options)->AsExpression();
+        cloneImpl->body_ = body_ == nullptr ? nullptr : body_->DeepClone(allocator, cloneImpl, options)->AsStatement();
 
         return cloneImpl;
     }

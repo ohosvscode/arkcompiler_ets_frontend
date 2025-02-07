@@ -96,7 +96,7 @@ checker::VerifiedType TSTypePredicate::Check([[maybe_unused]] checker::ETSChecke
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-AstNode *TSTypePredicate::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *TSTypePredicate::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<TSTypePredicate>(nullptr, nullptr, asserts_, allocator); clone_ != nullptr) {
         if (parent != nullptr) {
@@ -104,12 +104,13 @@ AstNode *TSTypePredicate::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
         }
 
         auto cloneImpl = clone_->AsTSTypePredicate();
-        cloneImpl->parameterName_ =
-            parameterName_ == nullptr ? nullptr : parameterName_->DeepClone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->parameterName_ = parameterName_ == nullptr
+                                        ? nullptr
+                                        : parameterName_->DeepClone(allocator, cloneImpl, options)->AsExpression();
         cloneImpl->typeAnnotation_ =
             TypeAnnotation() == nullptr
                 ? nullptr
-                : TypeAnnotation()->DeepClone(allocator, cloneImpl)->AsExpression()->AsTypeNode();
+                : TypeAnnotation()->DeepClone(allocator, cloneImpl, options)->AsExpression()->AsTypeNode();
 
         return cloneImpl;
     }

@@ -59,12 +59,12 @@ void ETSAsyncFuncReturnType::CheckVarianceRecursively(TypeRelation *relation, Va
 }
 
 
-Type *ETSAsyncFuncReturnType::CloneImpl(ArenaAllocator *allocator)
+Type *ETSAsyncFuncReturnType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<ETSAsyncFuncReturnType>(allocator, nullptr, nullptr); clone_ != nullptr) {
         auto cloneImpl = clone_->AsETSAsyncFuncReturnType();
         cloneImpl->promiseType_ =
-            promiseType_ == nullptr ? nullptr : promiseType_->DeepClone(allocator)->AsETSObjectType();
+            promiseType_ == nullptr ? nullptr : promiseType_->DeepClone(allocator, options)->AsETSObjectType();
 
         return cloneImpl;
     }

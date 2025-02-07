@@ -20,60 +20,60 @@
 
 namespace ark::es2panda::varbinder {
 
-Decl *Decl::DeepClone(ArenaAllocator *allocator)
+Decl *Decl::DeepClone(ArenaAllocator *allocator, ir::CloneFlags options)
 {
     if (clone_ != nullptr) {
         return clone_;
     }
 
-    return CloneImpl(allocator);
+    return CloneImpl(allocator, options);
 }
 
-Decl *EnumLiteralDecl::CloneImpl(ArenaAllocator *allocator)
+Decl *EnumLiteralDecl::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     auto name = util::UString {name_, allocator}.View();
 
     if (clone_ = allocator->New<EnumLiteralDecl>(name, nullptr, isConst_); clone_ != nullptr) {
         auto cloneImpl = clone_->AsEnumLiteralDecl();
-        cloneImpl->node_ = node_ == nullptr ? nullptr : node_->DeepClone(allocator, nullptr);
+        cloneImpl->node_ = node_ == nullptr ? nullptr : node_->DeepClone(allocator, nullptr, options);
         return cloneImpl;
     }
 
     throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 
-#define DEFINE_CLONE_ALLOC_NAME_NODE(T)                                                           \
-    Decl *T::CloneImpl(ArenaAllocator *allocator)                                                 \
-    {                                                                                             \
-        auto name = util::UString {name_, allocator}.View();                                      \
-        if (clone_ = allocator->New<T>(allocator, name, nullptr); clone_ != nullptr) {            \
-            auto cloneImpl = clone_->As##T();                                                     \
-            cloneImpl->node_ = node_ == nullptr ? nullptr : node_->DeepClone(allocator, nullptr); \
-            return cloneImpl;                                                                     \
-        }                                                                                         \
-        throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);                              \
+#define DEFINE_CLONE_ALLOC_NAME_NODE(T)                                                                    \
+    Decl *T::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)                 \
+    {                                                                                                      \
+        auto name = util::UString {name_, allocator}.View();                                               \
+        if (clone_ = allocator->New<T>(allocator, name, nullptr); clone_ != nullptr) {                     \
+            auto cloneImpl = clone_->As##T();                                                              \
+            cloneImpl->node_ = node_ == nullptr ? nullptr : node_->DeepClone(allocator, nullptr, options); \
+            return cloneImpl;                                                                              \
+        }                                                                                                  \
+        throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);                                       \
     }
 
-#define DEFINE_CLONE_NAME_NODE(T)                                                                 \
-    Decl *T::CloneImpl(ArenaAllocator *allocator)                                                 \
-    {                                                                                             \
-        auto name = util::UString {name_, allocator}.View();                                      \
-        if (clone_ = allocator->New<T>(name, nullptr); clone_ != nullptr) {                       \
-            auto cloneImpl = clone_->As##T();                                                     \
-            cloneImpl->node_ = node_ == nullptr ? nullptr : node_->DeepClone(allocator, nullptr); \
-            return cloneImpl;                                                                     \
-        }                                                                                         \
-        throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);                              \
+#define DEFINE_CLONE_NAME_NODE(T)                                                                          \
+    Decl *T::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)                 \
+    {                                                                                                      \
+        auto name = util::UString {name_, allocator}.View();                                               \
+        if (clone_ = allocator->New<T>(name, nullptr); clone_ != nullptr) {                                \
+            auto cloneImpl = clone_->As##T();                                                              \
+            cloneImpl->node_ = node_ == nullptr ? nullptr : node_->DeepClone(allocator, nullptr, options); \
+            return cloneImpl;                                                                              \
+        }                                                                                                  \
+        throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);                                       \
     }
 
-#define DEFINE_CLONE_NAME(T)                                         \
-    Decl *T::CloneImpl(ArenaAllocator *allocator)                    \
-    {                                                                \
-        auto name = util::UString {name_, allocator}.View();         \
-        if (clone_ = allocator->New<T>(name); clone_ != nullptr) {   \
-            return clone_;                                           \
-        }                                                            \
-        throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR); \
+#define DEFINE_CLONE_NAME(T)                                                               \
+    Decl *T::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options) \
+    {                                                                                      \
+        auto name = util::UString {name_, allocator}.View();                               \
+        if (clone_ = allocator->New<T>(name); clone_ != nullptr) {                         \
+            return clone_;                                                                 \
+        }                                                                                  \
+        throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);                       \
     }
 
 DEFINE_CLONE_ALLOC_NAME_NODE(InterfaceDecl)
@@ -94,27 +94,27 @@ DEFINE_CLONE_NAME(ParameterDecl)
 DEFINE_CLONE_NAME_NODE(AnnotationDecl)
 DEFINE_CLONE_NAME_NODE(AnnotationUsage)
 
-Decl *ImportDecl::CloneImpl(ArenaAllocator *allocator)
+Decl *ImportDecl::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     auto importName = util::UString {importName_, allocator}.View();
     auto localName = util::UString {name_, allocator}.View();
 
     if (clone_ = allocator->New<ImportDecl>(importName, localName, nullptr); clone_ != nullptr) {
         auto cloneImpl = clone_->AsImportDecl();
-        cloneImpl->node_ = node_ == nullptr ? nullptr : node_->DeepClone(allocator, nullptr);
+        cloneImpl->node_ = node_ == nullptr ? nullptr : node_->DeepClone(allocator, nullptr, options);
         return cloneImpl;
     }
 
     throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 
-Decl *ExportDecl::CloneImpl(ArenaAllocator *allocator)
+Decl *ExportDecl::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     auto exportName = util::UString {exportName_, allocator}.View();
     auto localName = util::UString {name_, allocator}.View();
     if (clone_ = allocator->New<ImportDecl>(exportName, localName, nullptr); clone_ != nullptr) {
         auto cloneImpl = clone_->AsExportDecl();
-        cloneImpl->node_ = node_ == nullptr ? nullptr : node_->DeepClone(allocator, nullptr);
+        cloneImpl->node_ = node_ == nullptr ? nullptr : node_->DeepClone(allocator, nullptr, options);
         return cloneImpl;
     }
 

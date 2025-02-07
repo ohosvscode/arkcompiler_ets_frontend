@@ -77,7 +77,7 @@ checker::VerifiedType TSNullKeyword::Check([[maybe_unused]] checker::ETSChecker 
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-AstNode *TSNullKeyword::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *TSNullKeyword::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<TSNullKeyword>(allocator); clone_ != nullptr) {
         if (parent != nullptr) {

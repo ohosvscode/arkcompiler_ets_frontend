@@ -63,7 +63,7 @@ protected:
     // NOTE: when cloning node its type is not copied but removed empty so that it can be re-checked further.
     Typed(Typed const &other) : T(static_cast<T const &>(other)) {}
 
-    AstNode *CloneBase(ArenaAllocator *allocator, AstNode *clone) override;
+    AstNode *CloneBase(ArenaAllocator *allocator, AstNode *clone, CloneFlags options) override;
 
 private:
     checker::Type *tsType_ {};

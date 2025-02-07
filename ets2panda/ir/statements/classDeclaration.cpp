@@ -80,19 +80,19 @@ checker::VerifiedType ClassDeclaration::Check(checker::ETSChecker *checker)
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-AstNode *ClassDeclaration::CloneBase(ArenaAllocator *allocator, AstNode *clone)
+AstNode *ClassDeclaration::CloneBase(ArenaAllocator *allocator, AstNode *clone, [[maybe_unused]] CloneFlags options)
 {
     auto cloneImpl = clone->AsClassDeclaration();
-    cloneImpl->def_ = def_ == nullptr ? nullptr : def_->DeepClone(allocator, cloneImpl)->AsClassDefinition();
+    cloneImpl->def_ = def_ == nullptr ? nullptr : def_->DeepClone(allocator, cloneImpl, options)->AsClassDefinition();
 
     for (auto decorator : decorators_) {
-        cloneImpl->decorators_.push_back(decorator->DeepClone(allocator, cloneImpl)->AsDecorator());
+        cloneImpl->decorators_.push_back(decorator->DeepClone(allocator, cloneImpl, options)->AsDecorator());
     }
 
-    return Statement::CloneBase(allocator, clone);
+    return Statement::CloneBase(allocator, clone, options);
 }
 
-AstNode *ClassDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *ClassDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<ClassDeclaration>(nullptr, allocator); clone_ != nullptr) {
         if (parent != nullptr) {

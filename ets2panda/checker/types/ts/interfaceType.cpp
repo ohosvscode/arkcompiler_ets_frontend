@@ -255,17 +255,17 @@ TypeFacts InterfaceType::GetTypeFacts() const
     return TypeFacts::OBJECT_FACTS;
 }
 
-Type *InterfaceType::CloneImpl(ArenaAllocator *allocator)
+Type *InterfaceType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<InterfaceType>(allocator, util::UString {name_, allocator}.View(), nullptr);
         clone_ != nullptr) {
         auto cloneImpl = clone_->AsObjectType()->AsInterfaceType();
         for (auto base : bases_) {
-            cloneImpl->bases_.push_back(base->DeepClone(allocator)->AsObjectType());
+            cloneImpl->bases_.push_back(base->DeepClone(allocator, options)->AsObjectType());
         }
 
         for (auto paramType : typeParamTypes_) {
-            cloneImpl->typeParamTypes_.push_back(paramType->DeepClone(allocator));
+            cloneImpl->typeParamTypes_.push_back(paramType->DeepClone(allocator, options));
         }
 
         /// NOTE(mivanov): mergedTypeParams_ not used and not cloned

@@ -91,7 +91,7 @@ public:
     void CheckVarianceRecursively(TypeRelation *relation, VarianceFlag varianceFlag) override;
 
 protected:
-    Type *CloneImpl(ArenaAllocator *const allocator) override;
+    Type *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) override;
 
 private:
     ArenaVector<Type *> typeList_;

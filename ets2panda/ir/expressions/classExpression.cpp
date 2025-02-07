@@ -80,14 +80,15 @@ ClassExpression *ClassExpression::Clone(ArenaAllocator *const allocator, AstNode
     return clone;
 }
 
-AstNode *ClassExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *ClassExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<ClassExpression>(nullptr); clone_ != nullptr) {
         if (parent != nullptr) {
             clone_->SetParent(parent);
         }
         auto cloneImpl = clone_->AsClassExpression();
-        cloneImpl->def_ = def_ == nullptr ? nullptr : def_->DeepClone(allocator, cloneImpl)->AsClassDefinition();
+        cloneImpl->def_ =
+            def_ == nullptr ? nullptr : def_->DeepClone(allocator, cloneImpl, options)->AsClassDefinition();
 
         return cloneImpl;
     }

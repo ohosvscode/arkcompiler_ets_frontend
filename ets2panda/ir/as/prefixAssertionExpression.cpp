@@ -72,7 +72,8 @@ checker::VerifiedType PrefixAssertionExpression::Check(checker::ETSChecker *chec
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-AstNode *PrefixAssertionExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *PrefixAssertionExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent,
+                                              [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<PrefixAssertionExpression>(nullptr, nullptr); clone_ != nullptr) {
         if (parent != nullptr) {
@@ -80,9 +81,9 @@ AstNode *PrefixAssertionExpression::CloneImpl(ArenaAllocator *allocator, AstNode
         }
 
         auto cloneImpl = clone_->AsPrefixAssertionExpression();
-        cloneImpl->expr_ = expr_ == nullptr ? nullptr : expr_->DeepClone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->expr_ = expr_ == nullptr ? nullptr : expr_->DeepClone(allocator, cloneImpl, options)->AsExpression();
         cloneImpl->type_ =
-            type_ == nullptr ? nullptr : type_->DeepClone(allocator, cloneImpl)->AsExpression()->AsTypeNode();
+            type_ == nullptr ? nullptr : type_->DeepClone(allocator, cloneImpl, options)->AsExpression()->AsTypeNode();
 
         return cloneImpl;
     }

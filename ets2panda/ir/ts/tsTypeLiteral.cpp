@@ -100,7 +100,7 @@ checker::VerifiedType TSTypeLiteral::Check([[maybe_unused]] checker::ETSChecker 
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-AstNode *TSTypeLiteral::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *TSTypeLiteral::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     ArenaVector<AstNode *> members(allocator->Adapter());
     if (clone_ = allocator->New<TSTypeLiteral>(std::move(members), allocator); clone_ != nullptr) {
@@ -110,7 +110,7 @@ AstNode *TSTypeLiteral::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
 
         auto cloneImpl = clone_->AsTSTypeLiteral();
         for (auto member : members_) {
-            cloneImpl->members_.push_back(member->DeepClone(allocator, cloneImpl));
+            cloneImpl->members_.push_back(member->DeepClone(allocator, cloneImpl, options));
         }
 
         return cloneImpl;

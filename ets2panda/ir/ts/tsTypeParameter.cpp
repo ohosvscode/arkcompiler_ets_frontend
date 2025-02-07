@@ -122,7 +122,7 @@ checker::VerifiedType TSTypeParameter::Check([[maybe_unused]] checker::ETSChecke
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-AstNode *TSTypeParameter::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *TSTypeParameter::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<TSTypeParameter>(nullptr, nullptr, nullptr, flags_, allocator); clone_ != nullptr) {
         if (parent != nullptr) {
@@ -130,13 +130,15 @@ AstNode *TSTypeParameter::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
         }
 
         auto cloneImpl = clone_->AsTSTypeParameter();
-        cloneImpl->name_ = name_ == nullptr ? nullptr : name_->DeepClone(allocator, cloneImpl)->AsIdentifier();
-        cloneImpl->constraint_ = constraint_ == nullptr
-                                     ? nullptr
-                                     : constraint_->DeepClone(allocator, cloneImpl)->AsExpression()->AsTypeNode();
-        cloneImpl->defaultType_ = defaultType_ == nullptr
-                                      ? nullptr
-                                      : defaultType_->DeepClone(allocator, cloneImpl)->AsExpression()->AsTypeNode();
+        cloneImpl->name_ = name_ == nullptr ? nullptr : name_->DeepClone(allocator, cloneImpl, options)->AsIdentifier();
+        cloneImpl->constraint_ =
+            constraint_ == nullptr
+                ? nullptr
+                : constraint_->DeepClone(allocator, cloneImpl, options)->AsExpression()->AsTypeNode();
+        cloneImpl->defaultType_ =
+            defaultType_ == nullptr
+                ? nullptr
+                : defaultType_->DeepClone(allocator, cloneImpl, options)->AsExpression()->AsTypeNode();
 
         return cloneImpl;
     }

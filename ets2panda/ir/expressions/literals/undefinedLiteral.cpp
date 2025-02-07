@@ -72,7 +72,7 @@ UndefinedLiteral *UndefinedLiteral::Clone(ArenaAllocator *allocator, AstNode *pa
     return clone;
 }
 
-AstNode *UndefinedLiteral::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *UndefinedLiteral::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<UndefinedLiteral>(); clone_ != nullptr) {
         if (parent != nullptr) {

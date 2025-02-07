@@ -95,7 +95,7 @@ bool ETSStringType::IsConvertibleTo(Type const *to) const
     return targetIsChar && IsConstantType() && value_.IsConvertibleToChar();
 }
 
-Type *ETSStringType::CloneImpl(ArenaAllocator *allocator)
+Type *ETSStringType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<ETSStringType>(allocator, nullptr); clone_ != nullptr) {
         auto cloneImpl = clone_->AsETSStringType();

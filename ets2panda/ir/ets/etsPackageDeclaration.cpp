@@ -80,7 +80,8 @@ ETSPackageDeclaration *ETSPackageDeclaration::Clone(ArenaAllocator *const alloca
     return clone;
 }
 
-AstNode *ETSPackageDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *ETSPackageDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *parent,
+                                          [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<ETSPackageDeclaration>(nullptr); clone_ != nullptr) {
         if (parent != nullptr) {
@@ -88,7 +89,7 @@ AstNode *ETSPackageDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *pa
         }
 
         auto cloneImpl = clone_->AsETSPackageDeclaration();
-        cloneImpl->name_ = name_ == nullptr ? nullptr : name_->DeepClone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->name_ = name_ == nullptr ? nullptr : name_->DeepClone(allocator, cloneImpl, options)->AsExpression();
         return cloneImpl;
     }
 

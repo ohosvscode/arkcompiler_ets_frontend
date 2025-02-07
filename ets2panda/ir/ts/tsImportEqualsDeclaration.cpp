@@ -75,7 +75,8 @@ checker::VerifiedType TSImportEqualsDeclaration::Check([[maybe_unused]] checker:
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-AstNode *TSImportEqualsDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *TSImportEqualsDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *parent,
+                                              [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<TSImportEqualsDeclaration>(nullptr, nullptr, isExport_); clone_ != nullptr) {
         if (parent != nullptr) {
@@ -83,9 +84,10 @@ AstNode *TSImportEqualsDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode
         }
 
         auto cloneImpl = clone_->AsTSImportEqualsDeclaration();
-        cloneImpl->id_ = id_ == nullptr ? nullptr : id_->DeepClone(allocator, cloneImpl)->AsIdentifier();
-        cloneImpl->moduleReference_ =
-            moduleReference_ == nullptr ? nullptr : moduleReference_->DeepClone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->id_ = id_ == nullptr ? nullptr : id_->DeepClone(allocator, cloneImpl, options)->AsIdentifier();
+        cloneImpl->moduleReference_ = moduleReference_ == nullptr
+                                          ? nullptr
+                                          : moduleReference_->DeepClone(allocator, cloneImpl, options)->AsExpression();
 
         return cloneImpl;
     }

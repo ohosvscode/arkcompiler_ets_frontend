@@ -112,7 +112,7 @@ LabelledStatement *LabelledStatement::Clone(ArenaAllocator *const allocator, Ast
 }
 
 
-AstNode *LabelledStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *LabelledStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<LabelledStatement>(nullptr, nullptr); clone_ != nullptr) {
         if (parent != nullptr) {
@@ -120,8 +120,9 @@ AstNode *LabelledStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent
         }
 
         auto cloneImpl = clone_->AsLabelledStatement();
-        cloneImpl->ident_ = ident_ == nullptr ? nullptr : ident_->DeepClone(allocator, cloneImpl)->AsIdentifier();
-        cloneImpl->body_ = body_ == nullptr ? nullptr : body_->DeepClone(allocator, cloneImpl)->AsStatement();
+        cloneImpl->ident_ =
+            ident_ == nullptr ? nullptr : ident_->DeepClone(allocator, cloneImpl, options)->AsIdentifier();
+        cloneImpl->body_ = body_ == nullptr ? nullptr : body_->DeepClone(allocator, cloneImpl, options)->AsStatement();
 
         return cloneImpl;
     }

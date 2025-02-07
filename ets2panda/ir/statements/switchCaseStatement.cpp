@@ -159,7 +159,7 @@ SwitchCaseStatement *SwitchCaseStatement::Clone(ArenaAllocator *const allocator,
 }
 
 
-AstNode *SwitchCaseStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *SwitchCaseStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     ArenaVector<Statement *> consequent(allocator->Adapter());
 
@@ -169,10 +169,10 @@ AstNode *SwitchCaseStatement::CloneImpl(ArenaAllocator *allocator, AstNode *pare
         }
 
         auto cloneImpl = clone_->AsSwitchCaseStatement();
-        cloneImpl->test_ = test_ == nullptr ? nullptr : test_->DeepClone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->test_ = test_ == nullptr ? nullptr : test_->DeepClone(allocator, cloneImpl, options)->AsExpression();
 
         for (auto statement : this->consequent_) {
-            cloneImpl->consequent_.push_back(statement->DeepClone(allocator, cloneImpl)->AsStatement());
+            cloneImpl->consequent_.push_back(statement->DeepClone(allocator, cloneImpl, options)->AsStatement());
         }
 
         return cloneImpl;

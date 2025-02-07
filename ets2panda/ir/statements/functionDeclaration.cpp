@@ -106,7 +106,7 @@ checker::VerifiedType FunctionDeclaration::Check(checker::ETSChecker *checker)
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-AstNode *FunctionDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *FunctionDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     ArenaVector<AnnotationUsage *> annotations {allocator->Adapter()};
 
@@ -117,10 +117,11 @@ AstNode *FunctionDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *pare
         }
 
         auto cloneImpl = clone_->AsFunctionDeclaration();
-        cloneImpl->func_ = func_ == nullptr ? nullptr : func_->DeepClone(allocator, cloneImpl)->AsScriptFunction();
+        cloneImpl->func_ =
+            func_ == nullptr ? nullptr : func_->DeepClone(allocator, cloneImpl, options)->AsScriptFunction();
 
         for (auto decorator : decorators_) {
-            cloneImpl->decorators_.push_back(decorator->DeepClone(allocator, cloneImpl)->AsDecorator());
+            cloneImpl->decorators_.push_back(decorator->DeepClone(allocator, cloneImpl, options)->AsDecorator());
         }
 
         return cloneImpl;

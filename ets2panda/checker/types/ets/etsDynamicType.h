@@ -62,7 +62,7 @@ public:
 
     static bool IsConvertible(Type const *target);
 
-    Type *CloneImpl(ArenaAllocator *const allocator) override;
+    Type *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) override;
 
 private:
     mutable PropertyMap propertiesCache_;

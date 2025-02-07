@@ -58,7 +58,7 @@ public:
     }
 
 protected:
-    Type *CloneImpl(ArenaAllocator *const allocator) override;
+    Type *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) override;
 
 private:
     ETSObjectType *promiseType_;

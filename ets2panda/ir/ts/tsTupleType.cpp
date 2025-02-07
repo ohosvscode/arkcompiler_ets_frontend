@@ -163,7 +163,7 @@ checker::VerifiedType TSTupleType::Check([[maybe_unused]] checker::ETSChecker *c
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-AstNode *TSTupleType::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *TSTupleType::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     ArenaVector<TypeNode *> elementTypes(allocator->Adapter());
     if (clone_ = allocator->New<TSTupleType>(std::move(elementTypes), allocator); clone_ != nullptr) {
@@ -173,7 +173,8 @@ AstNode *TSTupleType::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
 
         auto cloneImpl = clone_->AsTSTupleType();
         for (auto type : elementTypes_) {
-            cloneImpl->elementTypes_.push_back(type->DeepClone(allocator, cloneImpl)->AsExpression()->AsTypeNode());
+            cloneImpl->elementTypes_.push_back(
+                type->DeepClone(allocator, cloneImpl, options)->AsExpression()->AsTypeNode());
         }
 
         return cloneImpl;

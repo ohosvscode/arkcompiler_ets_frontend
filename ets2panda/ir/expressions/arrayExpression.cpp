@@ -54,7 +54,7 @@ ArrayExpression *ArrayExpression::Clone(ArenaAllocator *const allocator, AstNode
     return clone;
 }
 
-AstNode *ArrayExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *ArrayExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     ArenaVector<Expression *> elements {allocator->Adapter()};
     if (clone_ = allocator->New<ArrayExpression>(type_, std::move(elements), allocator, trailingComma_);
@@ -64,17 +64,17 @@ AstNode *ArrayExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
         }
 
         auto cloneImpl = clone_->AsArrayExpression();
-        cloneImpl->preferredType_ = preferredType_ == nullptr ? nullptr : preferredType_->DeepClone(allocator);
+        cloneImpl->preferredType_ = preferredType_ == nullptr ? nullptr : preferredType_->DeepClone(allocator, options);
         cloneImpl->isDeclaration_ = isDeclaration_;
         cloneImpl->optional_ = optional_;
         cloneImpl->trailingComma_ = trailingComma_;
 
         for (auto element : elements_) {
-            cloneImpl->elements_.emplace_back(element->DeepClone(allocator, cloneImpl)->AsExpression());
+            cloneImpl->elements_.emplace_back(element->DeepClone(allocator, cloneImpl, options)->AsExpression());
         }
 
         for (auto decorator : decorators_) {
-            cloneImpl->decorators_.emplace_back(decorator->DeepClone(allocator, cloneImpl)->AsDecorator());
+            cloneImpl->decorators_.emplace_back(decorator->DeepClone(allocator, cloneImpl, options)->AsDecorator());
         }
 
         return cloneImpl;

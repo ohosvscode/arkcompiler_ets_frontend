@@ -46,7 +46,7 @@ public:
     }
 
 protected:
-    AstNode *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
+    AstNode *CloneImpl(ArenaAllocator *allocator, AstNode *parent, CloneFlags options) override;
 };
 }  // namespace ark::es2panda::ir
 

@@ -130,7 +130,7 @@ IfStatement *IfStatement::Clone(ArenaAllocator *const allocator, AstNode *const 
     return clone;
 }
 
-AstNode *IfStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *IfStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<IfStatement>(nullptr, nullptr, nullptr); clone_ != nullptr) {
         if (parent != nullptr) {
@@ -138,11 +138,11 @@ AstNode *IfStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
         }
 
         auto cloneImpl = clone_->AsIfStatement();
-        cloneImpl->test_ = test_ == nullptr ? nullptr : test_->DeepClone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->test_ = test_ == nullptr ? nullptr : test_->DeepClone(allocator, cloneImpl, options)->AsExpression();
         cloneImpl->consequent_ =
-            consequent_ == nullptr ? nullptr : consequent_->DeepClone(allocator, cloneImpl)->AsStatement();
+            consequent_ == nullptr ? nullptr : consequent_->DeepClone(allocator, cloneImpl, options)->AsStatement();
         cloneImpl->alternate_ =
-            alternate_ == nullptr ? nullptr : alternate_->DeepClone(allocator, cloneImpl)->AsStatement();
+            alternate_ == nullptr ? nullptr : alternate_->DeepClone(allocator, cloneImpl, options)->AsStatement();
 
         return cloneImpl;
     }

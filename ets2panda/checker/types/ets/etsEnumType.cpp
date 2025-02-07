@@ -386,7 +386,7 @@ ETSFunctionType *ETSEnumType::LookupTypeMethod(ETSChecker *const checker, const 
     return nullptr;
 }
 
-Type *ETSEnumType::CloneBase(ArenaAllocator *allocator, Type *clone)
+Type *ETSEnumType::CloneBase(ArenaAllocator *allocator, Type *clone, [[maybe_unused]] ir::CloneFlags options)
 {
     auto cloneImpl = clone->AsETSEnumType();
 
@@ -394,62 +394,65 @@ Type *ETSEnumType::CloneBase(ArenaAllocator *allocator, Type *clone)
     cloneImpl->decl_ =
         decl_ == nullptr
             ? nullptr
-            : const_cast<ir::TSEnumDeclaration *>(decl_)->DeepClone(allocator, nullptr)->AsTSEnumDeclaration();
+            : const_cast<ir::TSEnumDeclaration *>(decl_)->DeepClone(allocator, nullptr, options)->AsTSEnumDeclaration();
 
-    cloneImpl->member_ = member_ == nullptr
-                             ? nullptr
-                             : const_cast<ir::TSEnumMember *>(member_)->DeepClone(allocator, nullptr)->AsTSEnumMember();
+    cloneImpl->member_ =
+        member_ == nullptr
+            ? nullptr
+            : const_cast<ir::TSEnumMember *>(member_)->DeepClone(allocator, nullptr, options)->AsTSEnumMember();
 
     cloneImpl->toStringMethod_ =
-        Method {toStringMethod_.globalSignature->DeepClone(allocator),
+        Method {toStringMethod_.globalSignature->DeepClone(allocator, options),
                 toStringMethod_.memberProxyType == nullptr
                     ? nullptr
-                    : toStringMethod_.memberProxyType->DeepClone(allocator)->AsETSFunctionType()};
+                    : toStringMethod_.memberProxyType->DeepClone(allocator, options)->AsETSFunctionType()};
 
     cloneImpl->valueOfMethod_ =
-        Method {valueOfMethod_.globalSignature->DeepClone(allocator),
+        Method {valueOfMethod_.globalSignature->DeepClone(allocator, options),
                 valueOfMethod_.memberProxyType == nullptr
                     ? nullptr
-                    : valueOfMethod_.memberProxyType->DeepClone(allocator)->AsETSFunctionType()};
+                    : valueOfMethod_.memberProxyType->DeepClone(allocator, options)->AsETSFunctionType()};
 
     cloneImpl->getNameMethod_ =
-        Method {getNameMethod_.globalSignature->DeepClone(allocator),
+        Method {getNameMethod_.globalSignature->DeepClone(allocator, options),
                 getNameMethod_.memberProxyType == nullptr
                     ? nullptr
-                    : getNameMethod_.memberProxyType->DeepClone(allocator)->AsETSFunctionType()};
+                    : getNameMethod_.memberProxyType->DeepClone(allocator, options)->AsETSFunctionType()};
 
     cloneImpl->getValueOfMethod_ =
-        Method {getValueOfMethod_.globalSignature->DeepClone(allocator),
+        Method {getValueOfMethod_.globalSignature->DeepClone(allocator, options),
                 getValueOfMethod_.memberProxyType == nullptr
                     ? nullptr
-                    : getValueOfMethod_.memberProxyType->DeepClone(allocator)->AsETSFunctionType()};
+                    : getValueOfMethod_.memberProxyType->DeepClone(allocator, options)->AsETSFunctionType()};
 
-    cloneImpl->valuesMethod_ = Method {valuesMethod_.globalSignature->DeepClone(allocator),
-                                       valuesMethod_.memberProxyType == nullptr
-                                           ? nullptr
-                                           : valuesMethod_.memberProxyType->DeepClone(allocator)->AsETSFunctionType()};
+    cloneImpl->valuesMethod_ =
+        Method {valuesMethod_.globalSignature->DeepClone(allocator, options),
+                valuesMethod_.memberProxyType == nullptr
+                    ? nullptr
+                    : valuesMethod_.memberProxyType->DeepClone(allocator, options)->AsETSFunctionType()};
 
     cloneImpl->fromIntMethod_ =
-        Method {fromIntMethod_.globalSignature->DeepClone(allocator),
+        Method {fromIntMethod_.globalSignature->DeepClone(allocator, options),
                 fromIntMethod_.memberProxyType == nullptr
                     ? nullptr
-                    : fromIntMethod_.memberProxyType->DeepClone(allocator)->AsETSFunctionType()};
+                    : fromIntMethod_.memberProxyType->DeepClone(allocator, options)->AsETSFunctionType()};
 
     cloneImpl->boxedFromIntMethod_ =
-        Method {boxedFromIntMethod_.globalSignature->DeepClone(allocator),
+        Method {boxedFromIntMethod_.globalSignature->DeepClone(allocator, options),
                 boxedFromIntMethod_.memberProxyType == nullptr
                     ? nullptr
-                    : boxedFromIntMethod_.memberProxyType->DeepClone(allocator)->AsETSFunctionType()};
+                    : boxedFromIntMethod_.memberProxyType->DeepClone(allocator, options)->AsETSFunctionType()};
 
-    cloneImpl->unboxMethod_ = Method {unboxMethod_.globalSignature->DeepClone(allocator),
-                                      unboxMethod_.memberProxyType == nullptr
-                                          ? nullptr
-                                          : unboxMethod_.memberProxyType->DeepClone(allocator)->AsETSFunctionType()};
+    cloneImpl->unboxMethod_ =
+        Method {unboxMethod_.globalSignature->DeepClone(allocator, options),
+                unboxMethod_.memberProxyType == nullptr
+                    ? nullptr
+                    : unboxMethod_.memberProxyType->DeepClone(allocator, options)->AsETSFunctionType()};
 
-    return Type::CloneBase(allocator, clone);
+    return Type::CloneBase(allocator, clone, options);
 }
 
-Type *ETSEnumType::CloneImpl(ArenaAllocator *allocator)
+Type *ETSEnumType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<ETSEnumType>(nullptr, ordinal_, nullptr, typeFlags_); clone_ != nullptr) {
         return clone_;
@@ -458,7 +461,7 @@ Type *ETSEnumType::CloneImpl(ArenaAllocator *allocator)
     throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 
-Type *ETSIntEnumType::CloneImpl(ArenaAllocator *allocator)
+Type *ETSIntEnumType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<ETSIntEnumType>(nullptr, ordinal_, nullptr); clone_ != nullptr) {
         return clone_;
@@ -467,7 +470,7 @@ Type *ETSIntEnumType::CloneImpl(ArenaAllocator *allocator)
     throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
 }
 
-Type *ETSStringEnumType::CloneImpl(ArenaAllocator *allocator)
+Type *ETSStringEnumType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<ETSStringEnumType>(nullptr, ordinal_, nullptr); clone_ != nullptr) {
         return clone_;

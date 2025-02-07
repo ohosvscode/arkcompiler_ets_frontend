@@ -90,7 +90,7 @@ checker::Type *TSFunctionType::GetType([[maybe_unused]] checker::ETSChecker *che
     return nullptr;
 }
 
-AstNode *TSFunctionType::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *TSFunctionType::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     ArenaVector<ir::Expression *> params {allocator->Adapter()};
     FunctionSignature signature {nullptr, std::move(params), nullptr};
@@ -101,7 +101,7 @@ AstNode *TSFunctionType::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
 
         auto cloneImpl = clone_->AsTSFunctionType();
         cloneImpl->SetNullable(nullable_);
-        cloneImpl->signature_ = signature_.DeepClone(allocator);
+        cloneImpl->signature_ = signature_.DeepClone(allocator, options);
 
         /// NOTE(mivanov): scope_ not cloned
 

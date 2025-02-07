@@ -88,7 +88,7 @@ checker::VerifiedType TSNamedTupleMember::Check([[maybe_unused]] checker::ETSChe
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-AstNode *TSNamedTupleMember::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *TSNamedTupleMember::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<TSNamedTupleMember>(nullptr, nullptr, optional_, allocator); clone_ != nullptr) {
         if (parent != nullptr) {
@@ -96,10 +96,12 @@ AstNode *TSNamedTupleMember::CloneImpl(ArenaAllocator *allocator, AstNode *paren
         }
 
         auto cloneImpl = clone_->AsTSNamedTupleMember();
-        cloneImpl->label_ = label_ == nullptr ? nullptr : label_->DeepClone(allocator, cloneImpl)->AsExpression();
-        cloneImpl->elementType_ = elementType_ == nullptr
-                                      ? nullptr
-                                      : elementType_->DeepClone(allocator, cloneImpl)->AsExpression()->AsTypeNode();
+        cloneImpl->label_ =
+            label_ == nullptr ? nullptr : label_->DeepClone(allocator, cloneImpl, options)->AsExpression();
+        cloneImpl->elementType_ =
+            elementType_ == nullptr
+                ? nullptr
+                : elementType_->DeepClone(allocator, cloneImpl, options)->AsExpression()->AsTypeNode();
 
         return cloneImpl;
     }

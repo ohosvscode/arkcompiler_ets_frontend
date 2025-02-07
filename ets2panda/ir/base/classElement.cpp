@@ -48,17 +48,17 @@ bool ClassElement::IsPrivateElement() const noexcept
     return key_->IsIdentifier() && key_->AsIdentifier()->IsPrivateIdent();
 }
 
-AstNode *ClassElement::CloneBase(ArenaAllocator *allocator, AstNode *clone)
+AstNode *ClassElement::CloneBase(ArenaAllocator *allocator, AstNode *clone, [[maybe_unused]] CloneFlags options)
 {
     auto cloneImpl = clone->AsClassElement();
-    cloneImpl->key_ = key_ == nullptr ? nullptr : key_->DeepClone(allocator, cloneImpl)->AsExpression();
-    cloneImpl->value_ = value_ == nullptr ? nullptr : value_->DeepClone(allocator, cloneImpl)->AsExpression();
+    cloneImpl->key_ = key_ == nullptr ? nullptr : key_->DeepClone(allocator, cloneImpl, options)->AsExpression();
+    cloneImpl->value_ = value_ == nullptr ? nullptr : value_->DeepClone(allocator, cloneImpl, options)->AsExpression();
     cloneImpl->isComputed_ = isComputed_;
 
     for (auto decorator : decorators_) {
-        cloneImpl->decorators_.push_back(decorator->DeepClone(allocator, cloneImpl)->AsDecorator());
+        cloneImpl->decorators_.push_back(decorator->DeepClone(allocator, cloneImpl, options)->AsDecorator());
     }
 
-    return TypedStatement::CloneBase(allocator, clone);
+    return TypedStatement::CloneBase(allocator, clone, options);
 }
 }  // namespace ark::es2panda::ir

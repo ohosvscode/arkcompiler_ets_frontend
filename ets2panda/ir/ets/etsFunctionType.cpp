@@ -167,7 +167,7 @@ ETSFunctionType *ETSFunctionType::Clone(ArenaAllocator *const allocator, AstNode
     return clone;
 }
 
-AstNode *ETSFunctionType::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *ETSFunctionType::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     ArenaVector<Expression *> params {allocator->Adapter()};
     FunctionSignature signature {nullptr, std::move(params), nullptr};
@@ -177,11 +177,11 @@ AstNode *ETSFunctionType::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
         }
 
         auto cloneImpl = clone_->AsETSFunctionType();
-        cloneImpl->signature_ = signature_.DeepClone(allocator);
+        cloneImpl->signature_ = signature_.DeepClone(allocator, options);
         cloneImpl->functionalInterface_ =
             functionalInterface_ == nullptr
                 ? nullptr
-                : functionalInterface_->DeepClone(allocator, cloneImpl)->AsTSInterfaceDeclaration();
+                : functionalInterface_->DeepClone(allocator, cloneImpl, options)->AsTSInterfaceDeclaration();
 
         if (cloneImpl->TypeParams() != nullptr) {
             cloneImpl->TypeParams()->SetParent(cloneImpl);

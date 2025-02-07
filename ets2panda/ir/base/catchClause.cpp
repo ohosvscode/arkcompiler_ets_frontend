@@ -94,7 +94,7 @@ checker::VerifiedType CatchClause::Check(checker::ETSChecker *checker)
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-AstNode *CatchClause::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *CatchClause::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<CatchClause>(nullptr, nullptr); clone_ != nullptr) {
         if (parent != nullptr) {
@@ -102,8 +102,10 @@ AstNode *CatchClause::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
         }
 
         auto cloneImpl = clone_->AsCatchClause();
-        cloneImpl->param_ = param_ == nullptr ? nullptr : param_->DeepClone(allocator, cloneImpl)->AsExpression();
-        cloneImpl->body_ = body_ == nullptr ? nullptr : body_->DeepClone(allocator, cloneImpl)->AsBlockStatement();
+        cloneImpl->param_ =
+            param_ == nullptr ? nullptr : param_->DeepClone(allocator, cloneImpl, options)->AsExpression();
+        cloneImpl->body_ =
+            body_ == nullptr ? nullptr : body_->DeepClone(allocator, cloneImpl, options)->AsBlockStatement();
 
         /// NOTE(mivanov): scope_ not cloned
 

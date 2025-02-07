@@ -68,7 +68,7 @@ ThisExpression *ThisExpression::Clone(ArenaAllocator *const allocator, AstNode *
     return clone;
 }
 
-AstNode *ThisExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *ThisExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<ThisExpression>(); clone_ != nullptr) {
         if (parent != nullptr) {

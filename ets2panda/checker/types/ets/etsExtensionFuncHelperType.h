@@ -42,7 +42,7 @@ public:
     void AssignmentTarget(TypeRelation *relation, Type *source) override;
 
 protected:
-    Type *CloneImpl(ArenaAllocator *const allocator) override;
+    Type *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) override;
 
 private:
     ETSFunctionType *classMethodType_ {};

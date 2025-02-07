@@ -120,11 +120,12 @@ void ETSNonNullishType::CheckVarianceRecursively(TypeRelation *relation, Varianc
                                        relation->TransferVariant(varianceFlag, VarianceFlag::COVARIANT));
 }
 
-Type *ETSNonNullishType::CloneImpl(ArenaAllocator *allocator)
+Type *ETSNonNullishType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<ETSNonNullishType>(nullptr); clone_ != nullptr) {
         auto cloneImpl = clone_->AsETSNonNullishType();
-        cloneImpl->tparam_ = tparam_ == nullptr ? nullptr : tparam_->DeepClone(allocator)->AsETSTypeParameter();
+        cloneImpl->tparam_ =
+            tparam_ == nullptr ? nullptr : tparam_->DeepClone(allocator, options)->AsETSTypeParameter();
 
         return cloneImpl;
     }

@@ -68,7 +68,7 @@ NullLiteral *NullLiteral::Clone(ArenaAllocator *const allocator, AstNode *const 
     return clone;
 }
 
-AstNode *NullLiteral::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *NullLiteral::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<NullLiteral>(); clone_ != nullptr) {
         if (parent != nullptr) {

@@ -78,7 +78,7 @@ checker::VerifiedType ImportSpecifier::Check(checker::ETSChecker *checker)
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-AstNode *ImportSpecifier::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *ImportSpecifier::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<ImportSpecifier>(nullptr, nullptr); clone_ != nullptr) {
         if (parent != nullptr) {
@@ -87,8 +87,9 @@ AstNode *ImportSpecifier::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
 
         auto cloneImpl = clone_->AsImportSpecifier();
         cloneImpl->imported_ =
-            imported_ == nullptr ? nullptr : imported_->DeepClone(allocator, cloneImpl)->AsIdentifier();
-        cloneImpl->local_ = local_ == nullptr ? nullptr : local_->DeepClone(allocator, cloneImpl)->AsIdentifier();
+            imported_ == nullptr ? nullptr : imported_->DeepClone(allocator, cloneImpl, options)->AsIdentifier();
+        cloneImpl->local_ =
+            local_ == nullptr ? nullptr : local_->DeepClone(allocator, cloneImpl, options)->AsIdentifier();
 
         return cloneImpl;
     }

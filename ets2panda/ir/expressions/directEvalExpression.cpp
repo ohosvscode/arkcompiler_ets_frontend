@@ -42,7 +42,8 @@ checker::VerifiedType DirectEvalExpression::Check(checker::ETSChecker *checker)
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-AstNode *DirectEvalExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *DirectEvalExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent,
+                                         [[maybe_unused]] CloneFlags options)
 {
     ArenaVector<Expression *> arguments {allocator->Adapter()};
     if (clone_ =

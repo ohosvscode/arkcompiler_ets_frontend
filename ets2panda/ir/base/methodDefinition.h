@@ -160,7 +160,7 @@ public:
     }
 
 protected:
-    AstNode *CloneImpl(ArenaAllocator *allocator, AstNode *parent) override;
+    AstNode *CloneImpl(ArenaAllocator *allocator, AstNode *parent, CloneFlags options) override;
 
 private:
     void DumpPrefix(ir::SrcDumper *dumper) const;

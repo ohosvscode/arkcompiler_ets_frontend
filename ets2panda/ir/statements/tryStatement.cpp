@@ -119,7 +119,7 @@ checker::VerifiedType TryStatement::Check([[maybe_unused]] checker::ETSChecker *
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-AstNode *TryStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *TryStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     ArenaVector<CatchClause *> catchClauses {allocator->Adapter()};
     ArenaVector<std::pair<compiler::LabelPair, const Statement *>> finalizerInsertions {{allocator->Adapter()}};
@@ -131,18 +131,20 @@ AstNode *TryStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
 
         auto cloneImpl = clone_->AsTryStatement();
 
-        cloneImpl->block_ = block_ == nullptr ? nullptr : block_->DeepClone(allocator, cloneImpl)->AsBlockStatement();
+        cloneImpl->block_ =
+            block_ == nullptr ? nullptr : block_->DeepClone(allocator, cloneImpl, options)->AsBlockStatement();
         cloneImpl->finalizer_ =
-            finalizer_ == nullptr ? nullptr : finalizer_->DeepClone(allocator, cloneImpl)->AsBlockStatement();
+            finalizer_ == nullptr ? nullptr : finalizer_->DeepClone(allocator, cloneImpl, options)->AsBlockStatement();
 
         for (auto catchClause : catchClauses_) {
-            cloneImpl->catchClauses_.push_back(catchClause->DeepClone(allocator, cloneImpl)->AsCatchClause());
+            cloneImpl->catchClauses_.push_back(catchClause->DeepClone(allocator, cloneImpl, options)->AsCatchClause());
         }
 
         for (auto finalizerInsertion : finalizerInsertions_) {
-            cloneImpl->finalizerInsertions_.push_back(std::make_pair(
-                finalizerInsertion.first,
-                const_cast<Statement *>(finalizerInsertion.second)->DeepClone(allocator, cloneImpl)->AsStatement()));
+            cloneImpl->finalizerInsertions_.push_back(
+                std::make_pair(finalizerInsertion.first, const_cast<Statement *>(finalizerInsertion.second)
+                                                             ->DeepClone(allocator, cloneImpl, options)
+                                                             ->AsStatement()));
         }
 
         cloneImpl->SetFinallyCanCompleteNormally(finallyCanCompleteNormally_);

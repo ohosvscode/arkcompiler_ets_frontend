@@ -18,7 +18,7 @@
 #include "es2panda.h"
 
 namespace ark::es2panda::checker {
-Type *ETSDynamicFunctionType::CloneImpl(ArenaAllocator *allocator)
+Type *ETSDynamicFunctionType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     auto name = util::UString {name_, allocator}.View();
     if (clone_ = allocator->New<ETSDynamicFunctionType>(name, allocator, lang_); clone_ != nullptr) {

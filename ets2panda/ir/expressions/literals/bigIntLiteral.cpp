@@ -68,7 +68,7 @@ BigIntLiteral *BigIntLiteral::Clone(ArenaAllocator *const allocator, AstNode *co
     return clone;
 }
 
-AstNode *BigIntLiteral::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *BigIntLiteral::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<BigIntLiteral>(util::UString {src_, allocator}.View()); clone_ != nullptr) {
         if (parent != nullptr) {

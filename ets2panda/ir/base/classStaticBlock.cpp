@@ -86,7 +86,7 @@ const util::StringView &ClassStaticBlock::Name() const
     return Function()->Id()->Name();
 }
 
-AstNode *ClassStaticBlock::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *ClassStaticBlock::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<ClassStaticBlock>(nullptr, allocator); clone_ != nullptr) {
         if (parent != nullptr) {

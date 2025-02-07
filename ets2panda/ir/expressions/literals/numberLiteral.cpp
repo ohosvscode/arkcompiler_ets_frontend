@@ -96,7 +96,7 @@ NumberLiteral *NumberLiteral::Clone(ArenaAllocator *const allocator, AstNode *co
     return clone;
 }
 
-AstNode *NumberLiteral::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *NumberLiteral::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<NumberLiteral>(number_); clone_ != nullptr) {
         if (parent != nullptr) {

@@ -42,7 +42,7 @@ SpreadElement *SpreadElement::Clone(ArenaAllocator *const allocator, AstNode *co
     return clone;
 }
 
-AstNode *SpreadElement::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *SpreadElement::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<SpreadElement>(type_, allocator, nullptr); clone_ != nullptr) {
         if (parent != nullptr) {
@@ -52,10 +52,10 @@ AstNode *SpreadElement::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
         auto cloneImpl = clone_->IsRestElement() ? clone_->AsRestElement() : clone_->AsSpreadElement();
         cloneImpl->optional_ = optional_;
         cloneImpl->argument_ =
-            argument_ == nullptr ? nullptr : argument_->DeepClone(allocator, cloneImpl)->AsExpression();
+            argument_ == nullptr ? nullptr : argument_->DeepClone(allocator, cloneImpl, options)->AsExpression();
 
         for (auto decorator : decorators_) {
-            cloneImpl->decorators_.emplace_back(decorator->DeepClone(allocator, cloneImpl)->AsDecorator());
+            cloneImpl->decorators_.emplace_back(decorator->DeepClone(allocator, cloneImpl, options)->AsDecorator());
         }
 
         return cloneImpl;

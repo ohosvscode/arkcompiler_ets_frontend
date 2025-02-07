@@ -89,7 +89,7 @@ BreakStatement *BreakStatement::Clone(ArenaAllocator *const allocator, AstNode *
     return clone;
 }
 
-AstNode *BreakStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *BreakStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<BreakStatement>(nullptr); clone_ != nullptr) {
         if (parent != nullptr) {
@@ -97,8 +97,9 @@ AstNode *BreakStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
         }
 
         auto cloneImpl = clone_->AsBreakStatement();
-        cloneImpl->ident_ = ident_ == nullptr ? nullptr : ident_->DeepClone(allocator, cloneImpl)->AsIdentifier();
-        cloneImpl->target_ = target_ == nullptr ? nullptr : target_->DeepClone(allocator, cloneImpl);
+        cloneImpl->ident_ =
+            ident_ == nullptr ? nullptr : ident_->DeepClone(allocator, cloneImpl, options)->AsIdentifier();
+        cloneImpl->target_ = target_ == nullptr ? nullptr : target_->DeepClone(allocator, cloneImpl, options);
 
         return cloneImpl;
     }

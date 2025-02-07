@@ -111,7 +111,8 @@ ConditionalExpression *ConditionalExpression::Clone(ArenaAllocator *const alloca
     return clone;
 }
 
-AstNode *ConditionalExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *ConditionalExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent,
+                                          [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<ConditionalExpression>(nullptr, nullptr, nullptr); clone_ != nullptr) {
         if (parent != nullptr) {
@@ -119,11 +120,11 @@ AstNode *ConditionalExpression::CloneImpl(ArenaAllocator *allocator, AstNode *pa
         }
 
         auto cloneImpl = clone_->AsConditionalExpression();
-        cloneImpl->test_ = test_ == nullptr ? nullptr : test_->DeepClone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->test_ = test_ == nullptr ? nullptr : test_->DeepClone(allocator, cloneImpl, options)->AsExpression();
         cloneImpl->consequent_ =
-            consequent_ == nullptr ? nullptr : consequent_->DeepClone(allocator, cloneImpl)->AsExpression();
+            consequent_ == nullptr ? nullptr : consequent_->DeepClone(allocator, cloneImpl, options)->AsExpression();
         cloneImpl->alternate_ =
-            alternate_ == nullptr ? nullptr : alternate_->DeepClone(allocator, cloneImpl)->AsExpression();
+            alternate_ == nullptr ? nullptr : alternate_->DeepClone(allocator, cloneImpl, options)->AsExpression();
 
         return cloneImpl;
     }

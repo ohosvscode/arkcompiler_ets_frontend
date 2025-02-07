@@ -79,7 +79,7 @@ ImportExpression *ImportExpression::Clone(ArenaAllocator *const allocator, AstNo
     return clone;
 }
 
-AstNode *ImportExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *ImportExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<ImportExpression>(nullptr); clone_ != nullptr) {
         if (parent != nullptr) {
@@ -87,7 +87,8 @@ AstNode *ImportExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
         }
 
         auto cloneImpl = clone_->AsImportExpression();
-        cloneImpl->source_ = source_ == nullptr ? nullptr : source_->DeepClone(allocator, cloneImpl)->AsExpression();
+        cloneImpl->source_ =
+            source_ == nullptr ? nullptr : source_->DeepClone(allocator, cloneImpl, options)->AsExpression();
         return cloneImpl;
     }
 

@@ -85,7 +85,7 @@ YieldExpression *YieldExpression::Clone(ArenaAllocator *const allocator, AstNode
     return clone;
 }
 
-AstNode *YieldExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *YieldExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<YieldExpression>(nullptr, delegate_); clone_ != nullptr) {
         if (parent != nullptr) {
@@ -94,7 +94,7 @@ AstNode *YieldExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
 
         auto cloneImpl = clone_->AsYieldExpression();
         cloneImpl->argument_ =
-            argument_ != nullptr ? argument_->DeepClone(allocator, cloneImpl)->AsExpression() : nullptr;
+            argument_ != nullptr ? argument_->DeepClone(allocator, cloneImpl, options)->AsExpression() : nullptr;
 
         return cloneImpl;
     }

@@ -141,7 +141,7 @@ TSQualifiedName *TSQualifiedName::Clone(ArenaAllocator *const allocator, AstNode
     return clone;
 }
 
-AstNode *TSQualifiedName::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *TSQualifiedName::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<TSQualifiedName>(nullptr, nullptr, allocator); clone_ != nullptr) {
         if (parent != nullptr) {
@@ -149,8 +149,9 @@ AstNode *TSQualifiedName::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
         }
 
         auto cloneImpl = clone_->AsTSQualifiedName();
-        cloneImpl->left_ = left_ == nullptr ? nullptr : left_->DeepClone(allocator, cloneImpl)->AsExpression();
-        cloneImpl->right_ = right_ == nullptr ? nullptr : right_->DeepClone(allocator, cloneImpl)->AsIdentifier();
+        cloneImpl->left_ = left_ == nullptr ? nullptr : left_->DeepClone(allocator, cloneImpl, options)->AsExpression();
+        cloneImpl->right_ =
+            right_ == nullptr ? nullptr : right_->DeepClone(allocator, cloneImpl, options)->AsIdentifier();
 
         return cloneImpl;
     }

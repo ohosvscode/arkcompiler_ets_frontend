@@ -89,7 +89,7 @@ ETSUndefinedType *ETSUndefinedType::Clone(ArenaAllocator *allocator, AstNode *pa
     return clone;
 }
 
-AstNode *ETSUndefinedType::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *ETSUndefinedType::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<ir::ETSUndefinedType>(allocator); clone_ != nullptr) {
         if (parent != nullptr) {
@@ -171,7 +171,7 @@ ETSNullType *ETSNullType::Clone(ArenaAllocator *allocator, AstNode *parent)
     return clone;
 }
 
-AstNode *ETSNullType::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *ETSNullType::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<ir::ETSNullType>(allocator); clone_ != nullptr) {
         if (parent != nullptr) {

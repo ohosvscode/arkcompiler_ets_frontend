@@ -93,7 +93,7 @@ AnnotationUsage *AnnotationUsage::Clone(ArenaAllocator *const allocator, AstNode
     return clone;
 }
 
-AstNode *AnnotationUsage::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *AnnotationUsage::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<AnnotationUsage>(nullptr, allocator); clone_ != nullptr) {
         if (parent != nullptr) {
@@ -101,10 +101,10 @@ AstNode *AnnotationUsage::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
         }
 
         auto cloneImpl = clone_->AsAnnotationUsage();
-        cloneImpl->expr_ = expr_ != nullptr ? expr_->DeepClone(allocator, cloneImpl)->AsExpression() : nullptr;
+        cloneImpl->expr_ = expr_ != nullptr ? expr_->DeepClone(allocator, cloneImpl, options)->AsExpression() : nullptr;
 
         for (auto *property : properties_) {
-            cloneImpl->AddProperty(property->DeepClone(allocator, cloneImpl));
+            cloneImpl->AddProperty(property->DeepClone(allocator, cloneImpl, options));
         }
 
         /// NOTE(mivanov): propertiesScope_ not cloned

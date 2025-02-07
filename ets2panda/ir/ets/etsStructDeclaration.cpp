@@ -45,7 +45,8 @@ checker::VerifiedType ETSStructDeclaration::Check([[maybe_unused]] checker::ETSC
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-AstNode *ETSStructDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *ETSStructDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *parent,
+                                         [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<ETSStructDeclaration>(nullptr, allocator); clone_ != nullptr) {
         if (parent != nullptr) {

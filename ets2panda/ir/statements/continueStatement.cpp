@@ -83,7 +83,7 @@ ContinueStatement *ContinueStatement::Clone(ArenaAllocator *const allocator, Ast
     return clone;
 }
 
-AstNode *ContinueStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *ContinueStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<ContinueStatement>(nullptr); clone_ != nullptr) {
         if (parent != nullptr) {
@@ -91,8 +91,9 @@ AstNode *ContinueStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent
         }
 
         auto cloneImpl = clone_->AsContinueStatement();
-        cloneImpl->ident_ = ident_ == nullptr ? nullptr : ident_->DeepClone(allocator, cloneImpl)->AsIdentifier();
-        cloneImpl->target_ = target_ == nullptr ? nullptr : target_->DeepClone(allocator, cloneImpl);
+        cloneImpl->ident_ =
+            ident_ == nullptr ? nullptr : ident_->DeepClone(allocator, cloneImpl, options)->AsIdentifier();
+        cloneImpl->target_ = target_ == nullptr ? nullptr : target_->DeepClone(allocator, cloneImpl, options);
 
         return cloneImpl;
     }

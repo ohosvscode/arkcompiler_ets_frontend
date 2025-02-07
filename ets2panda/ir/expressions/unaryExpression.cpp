@@ -88,7 +88,7 @@ UnaryExpression *UnaryExpression::Clone(ArenaAllocator *const allocator, AstNode
     return clone;
 }
 
-AstNode *UnaryExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *UnaryExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<UnaryExpression>(nullptr, operator_); clone_ != nullptr) {
         if (parent != nullptr) {
@@ -97,7 +97,7 @@ AstNode *UnaryExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
 
         auto cloneImpl = clone_->AsUnaryExpression();
         cloneImpl->argument_ =
-            argument_ != nullptr ? argument_->DeepClone(allocator, cloneImpl)->AsExpression() : nullptr;
+            argument_ != nullptr ? argument_->DeepClone(allocator, cloneImpl, options)->AsExpression() : nullptr;
 
         return cloneImpl;
     }

@@ -76,7 +76,8 @@ checker::VerifiedType ExportAllDeclaration::Check(checker::ETSChecker *checker)
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-AstNode *ExportAllDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *ExportAllDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *parent,
+                                         [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<ExportAllDeclaration>(nullptr, nullptr); clone_ != nullptr) {
         if (parent != nullptr) {
@@ -84,9 +85,10 @@ AstNode *ExportAllDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *par
         }
 
         auto cloneImpl = clone_->AsExportAllDeclaration();
-        cloneImpl->source_ = source_ == nullptr ? nullptr : source_->DeepClone(allocator, cloneImpl)->AsStringLiteral();
+        cloneImpl->source_ =
+            source_ == nullptr ? nullptr : source_->DeepClone(allocator, cloneImpl, options)->AsStringLiteral();
         cloneImpl->exported_ =
-            exported_ == nullptr ? nullptr : exported_->DeepClone(allocator, cloneImpl)->AsIdentifier();
+            exported_ == nullptr ? nullptr : exported_->DeepClone(allocator, cloneImpl, options)->AsIdentifier();
 
         return cloneImpl;
     }

@@ -119,8 +119,8 @@ public:
     }
 
 protected:
-    Type *CloneBase(ArenaAllocator *const allocator, Type *clone) override;
-    Type *CloneImpl(ArenaAllocator *const allocator) override;
+    Type *CloneBase(ArenaAllocator *allocator, Type *clone, ir::CloneFlags options) override;
+    Type *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) override;
 
     ArenaVector<Signature *> callSignatures_;
     util::StringView const name_;

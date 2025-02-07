@@ -66,7 +66,8 @@ checker::VerifiedType ImportNamespaceSpecifier::Check(checker::ETSChecker *check
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-AstNode *ImportNamespaceSpecifier::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *ImportNamespaceSpecifier::CloneImpl(ArenaAllocator *allocator, AstNode *parent,
+                                             [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<ImportNamespaceSpecifier>(nullptr); clone_ != nullptr) {
         if (parent != nullptr) {
@@ -74,7 +75,8 @@ AstNode *ImportNamespaceSpecifier::CloneImpl(ArenaAllocator *allocator, AstNode 
         }
 
         auto cloneImpl = clone_->AsImportNamespaceSpecifier();
-        cloneImpl->local_ = local_ == nullptr ? nullptr : local_->DeepClone(allocator, cloneImpl)->AsIdentifier();
+        cloneImpl->local_ =
+            local_ == nullptr ? nullptr : local_->DeepClone(allocator, cloneImpl, options)->AsIdentifier();
 
         return cloneImpl;
     }

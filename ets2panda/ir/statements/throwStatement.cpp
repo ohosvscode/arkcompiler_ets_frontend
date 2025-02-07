@@ -78,7 +78,7 @@ ThrowStatement *ThrowStatement::Clone(ArenaAllocator *const allocator, AstNode *
     return clone;
 }
 
-AstNode *ThrowStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *ThrowStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     if (clone_ = allocator->New<ThrowStatement>(nullptr); clone_ != nullptr) {
         if (parent != nullptr) {
@@ -87,7 +87,7 @@ AstNode *ThrowStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
 
         auto cloneImpl = clone_->AsThrowStatement();
         cloneImpl->argument_ =
-            argument_ == nullptr ? nullptr : argument_->DeepClone(allocator, cloneImpl)->AsExpression();
+            argument_ == nullptr ? nullptr : argument_->DeepClone(allocator, cloneImpl, options)->AsExpression();
 
         return cloneImpl;
     }

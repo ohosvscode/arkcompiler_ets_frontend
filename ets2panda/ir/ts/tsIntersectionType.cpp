@@ -93,7 +93,7 @@ checker::VerifiedType TSIntersectionType::Check([[maybe_unused]] checker::ETSChe
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-AstNode *TSIntersectionType::CloneImpl(ArenaAllocator *allocator, AstNode *parent)
+AstNode *TSIntersectionType::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     ArenaVector<Expression *> types(allocator->Adapter());
     if (clone_ = allocator->New<TSIntersectionType>(std::move(types), allocator); clone_ != nullptr) {
@@ -103,7 +103,7 @@ AstNode *TSIntersectionType::CloneImpl(ArenaAllocator *allocator, AstNode *paren
 
         auto cloneImpl = clone_->AsTSIntersectionType();
         for (auto type : types_) {
-            cloneImpl->types_.push_back(type->DeepClone(allocator, cloneImpl)->AsExpression());
+            cloneImpl->types_.push_back(type->DeepClone(allocator, cloneImpl, options)->AsExpression());
         }
 
         return cloneImpl;
