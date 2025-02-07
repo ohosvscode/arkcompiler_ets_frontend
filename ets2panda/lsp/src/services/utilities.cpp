@@ -35,14 +35,8 @@ bool isInitializer(ir::AstNode *astNode)
 
 bool isThis(ir::AstNode *astNode)
 {
-    if (astNode->IsThisExpression()) {
-        return true;
-    } else if (astNode->IsIdentifier()) {
-        // TODO: This as a identifier check
-        return astNode->Parent()->Type() == ir::AstNodeType::ETS_PARAMETER_EXPRESSION;
-    }
-
-    return false;
+    // NOTE: Not sure about if TSThisType is necessary
+    return astNode->IsThisExpression() || astNode->IsTSThisType();
 }
 
 bool isReturnNode(ir::AstNode *astNode)
@@ -52,7 +46,8 @@ bool isReturnNode(ir::AstNode *astNode)
 
 bool isAsTypeNode(ir::AstNode *astNode)
 {
-    return astNode && astNode->IsObjectExpression() && astNode->Parent() && astNode->Parent()->IsExpression() &&
+    return astNode && astNode->IsObjectExpression() 
+    && astNode->Parent() && astNode->Parent()->IsExpression() &&
            astNode->Parent()->AsExpression() == astNode->AsExpression();
 }
 
