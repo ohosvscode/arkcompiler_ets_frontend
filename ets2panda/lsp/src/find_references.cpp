@@ -21,14 +21,14 @@ namespace {
     using ark::es2panda::lsp::Initializer;
     using ark::es2panda::checker::Signature;
 
-    // AstNode *getIdentifier(AstNode *node) {
-    //     if(!node->IsIdentifier()) {
-    //         return node->FindChild([](AstNode *node) {
-    //             return node->IsIdentifier();
-    //         });
-    //     }
-    //     return node;
-    // }
+    AstNode *getIdentifier(AstNode *node) {
+        if(!node->IsIdentifier()) {
+            return node->FindChild([](AstNode *node) {
+                return node->IsIdentifier();
+            });
+        }
+        return node;
+    }
 
     AstNode *getCallExpression(AstNode *node) {
         if(!node->IsCallExpression()) {
@@ -87,7 +87,7 @@ namespace {
         return signature->OwnerVar()->Declaration()->Node();
     }
 
-    // Used because '<' is defined automatically {Index, Line}
+    // Used because '<' is defined automatically for pair {Index, Line}
     typedef pair<size_t, size_t> Pos;
     typedef set<Pos> PosList;
     SourcePosition toSourcePos(Pos pos) {
@@ -116,9 +116,14 @@ namespace {
         // Clear before searching each file
         PosList posList;
         auto cb = [&posList, tokenId](AstNode* node) {
+            auto id = getIdentifier(node);
+            if(!id) {
+                return false;
+            }
+            auto pos = Pos{id->Start().index, id->Start().line};
             auto nodeId = getOwnerId(node);
             if(nodeId == tokenId) {
-                posList.insert({node->Start().index, node->Start().line});
+                posList.insert(pos);
             }
             return false;
         };
@@ -148,7 +153,8 @@ namespace {
         }
 
         // Search it's direct imports, to prevent unnecessary context creations
-        { // NOTE(muhammet): The block is a workaround to the double free bug in ArenaUnordered map, may be unnecessary in recent versions
+        // NOTE(muhammet): The block is a workaround to the double free bug in ArenaUnordered map, may be unnecessary in recent versions
+        {
             auto externalSources = pprogram->DirectExternalSources();
             for(auto entry: externalSources) {
                 for(auto pp: entry.second) {
