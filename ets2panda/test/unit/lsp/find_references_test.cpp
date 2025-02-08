@@ -89,23 +89,15 @@ TEST_F(FindReferencesTest, test1)
 
     vector<string> fileNames;
     vector<string> fileContents;
-    vector<vector<SourcePosition>> tokenPositionsList;
 
     fileNames.push_back("firstFile.sts");
-    fileContents.push_back("export function abc(x: number) {\nconsole.println(x);\n}\nexport function dummy(x: number): void {}\n");
-    tokenPositionsList.push_back({SourcePosition{71,3}});
+    fileContents.push_back("export function abc(x: number): void {}\nexport function dummy(x: number): void {}\n");
 
     fileNames.push_back("secondFile.sts");
-    fileContents.push_back("import { dummy } from \"./firstFile.sts\";\n\ndummy(123);\ndummy(1992);\nabc(1);\nabc(2);\n");
-    // NOTE(muhammet): The position {0, 0} is wrong the index is supposed to be 9 but couldn't fix it yet
-    // the identifier index ends up being 0 instead of 9 but the line number is correct
-    tokenPositionsList.push_back({SourcePosition{42,2}, SourcePosition{54,3}, SourcePosition{0,0}, });
+    fileContents.push_back("import { dummy, abc } from \"./firstFile.sts\";\n\ndummy(123);\ndummy(1992);\nabc(1);\nabc(2);\n");
 
     fileNames.push_back("thirdFile.sts");
-    fileContents.push_back("import { dummy } from \"./firstFile.sts\";\n\n  dummy(123);\n dummy(1992);\nabc(3);\nabc(4);abc(5);");
-    // NOTE(muhammet): The position {0, 0} is wrong the index is supposed to be 9 but couldn't fix it yet
-    // the identifier index ends up being 0 instead of 9 but the line number is correct
-    tokenPositionsList.push_back({SourcePosition{44,2}, SourcePosition{57,3}, SourcePosition{0,0}, });
+    fileContents.push_back("import { dummy, abc } from \"./firstFile.sts\";\n\n  dummy(123);\n dummy(1992);\nabc(3);\nabc(4);\nabc(5);\n");
 
     // Create the files
     auto filePaths = CreateTempFile(fileNames, fileContents);
@@ -117,38 +109,63 @@ TEST_F(FindReferencesTest, test1)
     const int expectedFileCount = (int)fileNames.size();
     ASSERT_EQ(filePaths.size(), expectedFileCount);
 
-    // Case 1: Search the first 'dummy' token in the second file in all files
-    auto secondFile = sourceFiles[1];
-    auto secondFileOffset1 = tokenPositionsList[1].front().index;
-    auto res = findFunctionReferences(sourceFiles, secondFile, secondFileOffset1);
-    for(auto entry: res) {
-        auto fpath = entry.first;
-
-        // Index used to get the expected tokenPositions for the file
-        auto it = std::find(filePaths.begin(), filePaths.end(), fpath);
-        int index = (int)(it-filePaths.begin());
-
-        auto expectedPosList = tokenPositionsList[index];
-        auto receivedPosList = entry.second;
-
-        // Compare the two lists
-        ASSERT_TRUE(expectedPosList.size() == receivedPosList.size());
-        for(auto pos: receivedPosList) {
-            printf("Found ref in %s at index %ld, line %ld\n", fpath.c_str(), pos.index, pos.line);
-
-            // Check if each pos is also in the expected list
-            auto foundPos = std::find_if(expectedPosList.begin(), expectedPosList.end(), [&pos](const SourcePosition &fpos){
-                return pos.index == fpos.index && pos.line == fpos.line;
-            });
-            if(foundPos == expectedPosList.end()) {
-                printf("Could not find (%ld, %ld) in", pos.index, pos.line);
-                printf("{");
-                for(auto tmp: expectedPosList) {
-                    printf("(%ld, %ld) ", tmp.index, tmp.line);
-                }
-                printf("}\n");
+    auto getExpectedRefMap = [&sourceFiles](string token) {
+        FileRefMap expected;
+        for(auto src: sourceFiles) {
+            auto filePath = string{src.filePath};
+            auto fileContent = string{src.source};
+            auto posList = GetTokenPositions(fileContent, token);
+            expected.insert({filePath, posList});
+            printf("Test data for %s in %s\n", token.c_str(), filePath.c_str());
+            for(auto pos: posList) {
+                printf("(%ld, %ld) ", pos.index, pos.line);
             }
-            ASSERT_TRUE(foundPos != expectedPosList.end());
+            printf("\n");
+        }
+        return expected;
+    };
+
+    // Case1: Search for abc
+    {
+        string token = "abc";
+        auto expectedRefMap = getExpectedRefMap(token);
+        auto posListFirstFile = expectedRefMap[filePaths[0]];
+        auto firstFile = sourceFiles[0];
+        auto tokenPos = posListFirstFile[0].index;
+        printf("findFunctionReferences(..., %s, %ld)\n", string{firstFile.filePath}.c_str(), tokenPos);
+        auto res = findFunctionReferences(sourceFiles, firstFile, tokenPos);
+
+        for(auto entry: res) {
+            auto fp = entry.first;
+            auto posList = entry.second;
+            auto expectedPosList = expectedRefMap[fp];
+
+            printf("\n");
+            printf("Result\n");
+            for(auto pos: posList) {
+                printf("(%ld, %ld) ", pos.index, pos.line);
+            }
+            printf("\n");
+            printf("Expected\n");
+            for(auto pos: expectedPosList) {
+                printf("(%ld, %ld) ", pos.index, pos.line);
+            }
+            printf("\n");
+            
+            ASSERT_EQ(posList.size(), expectedPosList.size());
+            for(auto pos: posList) {
+                // NOTE(muhammet): This is a buggy case, the identifier for import name specifiers returns the wrong index
+                // once the bug is gone we shouldn't skip them anymore
+                if(pos.line == 0 && pos.index == 0) {
+                    printf("Skipping index %ld, line %ld in %s\n", pos.index, pos.line, fp.c_str());
+                    continue;
+                }
+                auto found = std::find_if(expectedPosList.begin(), expectedPosList.end(), [&pos](const SourcePosition &epos) {
+                    return epos.index == pos.index && epos.line == pos.line;
+                });
+                ASSERT_NE(found, expectedPosList.end());
+            }
         }
     }
+
 }

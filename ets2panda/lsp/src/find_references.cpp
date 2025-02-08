@@ -17,9 +17,9 @@ namespace {
     using ark::es2panda::lsp::CancellationToken;
     using ark::es2panda::ir::CallExpression;
     using ark::es2panda::lexer::SourcePosition;
-    using std::pair;
     using ark::es2panda::lsp::Initializer;
     using ark::es2panda::checker::Signature;
+    using std::pair;
 
     AstNode *getIdentifier(AstNode *node) {
         if(!node->IsIdentifier()) {
@@ -57,6 +57,15 @@ namespace {
         return node;
     }
 
+    AstNode *getImportExpression(AstNode *node) {
+        if(!node->IsImportExpression()) {
+            return node->FindChild([](AstNode *node) {
+                return node->IsImportExpression();
+            });
+        }
+        return node;
+    }
+
     string getIdentifierName(AstNode *node) {
         auto id = getIdentifier(node);
         if(id == nullptr) {
@@ -66,11 +75,11 @@ namespace {
     }
 
     Signature *getSignature(AstNode *node) {
-        if(getCallExpression(node)) {
+        if(getCallExpression(node) != nullptr) {
             return getCallExpression(node)->AsCallExpression()->Signature();
-        } else if(getMethodDefinition(node)) {
+        } else if(getMethodDefinition(node) != nullptr) {
             return getMethodDefinition(node)->AsMethodDefinition()->Function()->Signature();
-        } else if(getFunctionDeclaration(node)) {
+        } else if(getFunctionDeclaration(node) != nullptr) {
             return getFunctionDeclaration(node)->AsFunctionDeclaration()->Function()->Signature();
         }
         return nullptr;
@@ -94,7 +103,7 @@ namespace {
         return SourcePosition{pos.first, pos.second};
     }
 
-    // NOTE(muhammet): This may be wrong for comparison, have to investigate
+    // NOTE(muhammet): This may be wrong/inconsistent (slow for sure) for comparison, have to investigate
     typedef string OwnerId;
     OwnerId getOwnerId(AstNode *node) {
         auto signature = getSignature(node);
@@ -108,7 +117,7 @@ namespace {
         return owner->DumpJSON();
     }
 
-    FileRefMap findFunctionReferences(const SourceFile &srcFile, OwnerId tokenId, const FileRefMap &refMap) {
+    FileRefMap findFunctionReferences(const SourceFile &srcFile, OwnerId tokenId) {
         Initializer &initializer = Initializer::GetInstance();
         auto fp = string {srcFile.filePath};
         auto context = initializer.CreateContext(fp.c_str(), ES2PANDA_STATE_CHECKED);
@@ -120,9 +129,11 @@ namespace {
             if(!id) {
                 return false;
             }
-            // NOTE(muhammet): A possible bug in the tree import statements, have to re adjust index
+            // NOTE(muhammet): Take the identifier position so it's exactly where the token is
+            // NOTE(muhammet): Returns the wrong index for import statements
             auto pos = Pos{id->Start().index, id->Start().line};
             auto nodeId = getOwnerId(node);
+            auto nodeName = string{id->AsIdentifier()->Name()};
             if(nodeId == tokenId) {
                 posList.insert(pos);
             }
@@ -153,22 +164,6 @@ namespace {
             res[string{pprogram->SourceFile().GetPath()}] = list;
         }
 
-        // Search it's direct imports, to prevent unnecessary context creations
-        // NOTE(muhammet): The extra block is a workaround to the double free bug in ArenaUnordered map, might be unnecessary in recent versions
-        {
-            auto externalSources = pprogram->DirectExternalSources();
-            for(auto entry: externalSources) {
-                for(auto pp: entry.second) {
-                    auto externalFilePath = string{pp->SourceFile().GetPath()};
-                    // Dont search the same file twice
-                    if(refMap.find(externalFilePath) != refMap.end()) {
-                        continue;
-                    }
-                    auto list = search(pp);
-                    res[externalFilePath] = list;
-                }
-            }
-        }
         initializer.DestroyContext(context);
         return res;
     }
@@ -189,10 +184,10 @@ namespace ark::es2panda::lsp {
 
         int callCount = 0;
         map<string, PositionList> res;
-        // NOTE(muhammet): Have to filter out files imported by another file in the same list
+        // NOTE(muhammet): The process is very wasteful, it creates a new context for each file even if they're dependent on one another
         for(auto fl: srcFiles) {
             printf("Call count %d\n", ++callCount);
-            auto posMap = ::findFunctionReferences(fl, tokenId, res);
+            auto posMap = ::findFunctionReferences(fl, tokenId);
             for(auto entry: posMap) {
                 res.insert(entry);
             }
