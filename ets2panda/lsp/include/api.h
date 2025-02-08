@@ -162,6 +162,8 @@ typedef struct LSPAPI {
     std::string (*getCurrentTokenValue)(char const *fileName, size_t position);
     TextSpan *(*getSpanOfEnclosingComment)(char const *fileName, size_t pos, bool onlyMultiLine);
     ark::ArenaVector<Diagnostic *> (*getSemanticDiagnostics)(char const *fileName);
+    es2panda_Context *(*getSourceFile)(const std::string& fileName);
+    es2panda_Context *(*getValidSourceFile)(const std::string& fileName);
 } LSPAPI;
 
 LSPAPI const *GetImpl();

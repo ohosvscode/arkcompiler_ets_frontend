@@ -249,6 +249,42 @@ std::string GetCurrentTokenValueImpl(es2panda_Context *context, size_t position)
     return node != nullptr ? ReplaceQuotation(program->SourceCode().Substr(node->Start().index, position)) : "";
 }
 
+es2panda_Context* getValidSourceFileImp(const std::string& fileName) {
+    assert(!fileName.empty() && "File name cannot be empty");
+
+    es2panda_Context* sourceFile = getSourceFileImp(fileName);
+    if (!sourceFile) {
+        std::string errorMsg = "Could not find source file: '" + fileName + "'\n";
+        errorMsg += "Available files:\n";
+
+        Initializer& initializer = Initializer::GetInstance();
+        auto tempContext = initializer.CreateContext(fileName.c_str(), ES2PANDA_STATE_CHECKED);
+        if (tempContext) {
+            auto files = reinterpret_cast<public_lib::Context*>(tempContext)->config->options->ArkTSConfig()->Files();
+            for (const auto& file : files) {
+                errorMsg += "  " + file + "\n";
+            }
+            initializer.DestroyContext(tempContext);
+        } else {
+            errorMsg += "  (No files available - failed to create context)\n";
+        }
+        
+        assert(false && errorMsg.c_str());
+    }
+    
+    return sourceFile;
+}
+
+es2panda_Context* getSourceFileImp(const std::string& fileName) {
+    Initializer &initializer = Initializer::GetInstance();
+    auto context = initializer.CreateContext(fileName.c_str(), ES2PANDA_STATE_CHECKED);
+    assert(context && "Failed to create context");
+    
+    auto files = reinterpret_cast<public_lib::Context *>(context)->config->options->ArkTSConfig()->Files();
+
+    return context;
+}
+
 ir::AstNode *FindLeftToken(const size_t pos, const ArenaVector<ir::AstNode *> &nodes)
 {
     int left = 0;
