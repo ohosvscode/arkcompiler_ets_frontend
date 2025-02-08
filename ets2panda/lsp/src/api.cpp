@@ -58,13 +58,31 @@ extern "C" ReferenceLocationList *GetReferenceLocationAtPosition(char const *fil
                                                                  std::vector<std::string> autoGenerateFolders)
 {
     Initializer &initializer = Initializer::GetInstance();
+
     auto context = initializer.CreateContext(fileName, ES2PANDA_STATE_CHECKED);
+    if (context == nullptr) {
+        return {};
+    }
+
     auto options = reinterpret_cast<public_lib::Context *>(context)->config->options;
+
     auto files = options->ArkTSConfig()->Files();
+    if (files.empty()) {
+        return {};
+    }
+
     removeFromFiles(files, autoGenerateFolders);
-    auto node = GetTouchingToken(context, pos, false);
     auto allocator = initializer.Allocator();
-    auto currNode = node->Clone(allocator, node->Parent());
+
+    auto node = GetTouchingToken(context, pos, false);
+    ir::AstNode *currNode = nullptr;
+    if (node != nullptr) {
+        currNode = node->Clone(allocator, node->Parent());
+    }
+    if (currNode == nullptr) {
+        return {};
+    }
+
     ReferenceLocationList *result = allocator->New<ReferenceLocationList>(
         allocator->New<ark::ArenaVector<ReferenceLocation *>>(allocator->Adapter()));
     for (auto const &referenceFile : files) {
