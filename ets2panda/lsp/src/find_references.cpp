@@ -57,13 +57,13 @@ namespace {
         return node;
     }
 
-    // string getIdentifierName(AstNode *node) {
-    //     auto id = getIdentifier(node);
-    //     if(id == nullptr) {
-    //         return "";
-    //     }
-    //     return string{id->AsIdentifier()->Name()};
-    // }
+    string getIdentifierName(AstNode *node) {
+        auto id = getIdentifier(node);
+        if(id == nullptr) {
+            return "";
+        }
+        return string{id->AsIdentifier()->Name()};
+    }
 
     Signature *getSignature(AstNode *node) {
         if(getCallExpression(node)) {
@@ -115,11 +115,12 @@ namespace {
 
         // Clear before searching each file
         PosList posList;
-        auto cb = [&posList, tokenId](AstNode* node) {
+        auto cb = [&posList, &tokenId](AstNode* node) {
             auto id = getIdentifier(node);
             if(!id) {
                 return false;
             }
+            // NOTE(muhammet): A possible bug in the tree import statements, have to re adjust index
             auto pos = Pos{id->Start().index, id->Start().line};
             auto nodeId = getOwnerId(node);
             if(nodeId == tokenId) {
@@ -153,7 +154,7 @@ namespace {
         }
 
         // Search it's direct imports, to prevent unnecessary context creations
-        // NOTE(muhammet): The block is a workaround to the double free bug in ArenaUnordered map, might be unnecessary in recent versions
+        // NOTE(muhammet): The extra block is a workaround to the double free bug in ArenaUnordered map, might be unnecessary in recent versions
         {
             auto externalSources = pprogram->DirectExternalSources();
             for(auto entry: externalSources) {
@@ -179,6 +180,10 @@ namespace ark::es2panda::lsp {
         auto filePath = string{srcFile.filePath};
         auto context = initializer.CreateContext(filePath.c_str(), ES2PANDA_STATE_CHECKED);
         auto touchingToken = GetTouchingToken(context, position, true);
+        auto tokenName = getIdentifierName(touchingToken);
+        if(tokenName.empty()) {
+            return {};
+        }
         OwnerId tokenId = getOwnerId(touchingToken);
         initializer.DestroyContext(context);
 
