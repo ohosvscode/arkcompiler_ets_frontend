@@ -56,6 +56,25 @@ extern "C" es2panda_AstNode *GetPrecedingToken(es2panda_Context *context, const 
     return reinterpret_cast<es2panda_AstNode *>(FindPrecedingToken(pos, ast, ctx->allocator));
 }
 
+extern "C" es2panda_Context* getSourceFile(const std::string& fileName) {
+    Initializer &initializer = Initializer::GetInstance();
+    auto context = initializer.CreateContext(fileName.c_str(), ES2PANDA_STATE_CHECKED);
+    assert(context && "Failed to create context");
+    
+    auto files = reinterpret_cast<public_lib::Context *>(context)->config->options->ArkTSConfig()->Files();
+
+    return context;
+}
+
+extern "C" es2panda_Context* getValidSourceFile(const std::string& fileName) {
+    
+    Initializer &initializer = Initializer::GetInstance();
+    auto ctx = initializer.CreateContext(fileName.c_str(), ES2PANDA_STATE_CHECKED);
+    auto result = getValidSourceFileImp(fileName);
+    initializer.DestroyContext(ctx);
+    return result;
+}
+
 extern "C" std::string GetCurrentTokenValue(char const *fileName, size_t position)
 {
     Initializer &initializer = Initializer::GetInstance();
@@ -88,7 +107,7 @@ extern "C" ArenaVector<Diagnostic *> GetSemanticDiagnostics(char const *fileName
 }
 
 LSPAPI g_lspImpl = {GetDefinitionAtPosition, GetFileReferences,         GetPrecedingToken,
-                    GetCurrentTokenValue,    GetSpanOfEnclosingComment, GetSemanticDiagnostics};
+                    GetCurrentTokenValue,    GetSpanOfEnclosingComment, GetSemanticDiagnostics, getSourceFile, getValidSourceFile};
 }  // namespace ark::es2panda::lsp
 
 LSPAPI const *GetImpl()

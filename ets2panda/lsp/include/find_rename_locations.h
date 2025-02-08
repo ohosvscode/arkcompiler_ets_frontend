@@ -23,6 +23,8 @@
 #include "ir/astNodeFlags.h"
 #include "es2panda.h" 
 #include "public/es2panda_lib.h"
+#include <stddef.h>
+#include <variant>
 
 namespace ark::es2panda::lsp {
 
@@ -41,8 +43,8 @@ std::optional<std::vector<RenameLocation>> findRenameLocations(
     bool providePrefixAndSuffixTextForRename,
     bool isInteractive);
 
-es2panda_Context* getSourceFile(const std::string& fileName);
-es2panda_Context* getValidSourceFile(const std::string& fileName);
+extern "C" es2panda_Context* getSourceFilea(const std::string& fileName);
+extern "C" es2panda_Context* getValidSourceFilea(const std::string& fileName);
 bool containsString(const std::vector<std::string>& vec, const std::string& target);
 ir::AstNode* GetTouchingPropertyName(es2panda_Context* context, size_t pos);
 std::optional<ir::AstNode*> getAdjustedLocation(ir::AstNode* node, bool forRename, ArenaAllocator* allocator);
@@ -81,7 +83,6 @@ ir::AstNode* findNodeOfType(ir::AstNode* node, ir::AstNodeType type, const Arena
 ir::AstNode* findTypeReference(ir::AstNode* node, const ArenaVector<ir::AstNode*>& children);
 ir::AstNode* findTypeParameter(ir::AstNode* node, const ArenaVector<ir::AstNode*>& children);
 ir::AstNode* findArrayType(ir::AstNode* node, const ArenaVector<ir::AstNode*>& children);
-
 
 ArenaVector<ir::AstNode*> GetChildren(ir::AstNode* node, ArenaAllocator* allocator);
 

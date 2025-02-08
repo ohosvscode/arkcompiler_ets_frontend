@@ -17,10 +17,16 @@
 
 #include <gtest/gtest.h>
 #include <cstddef>
+#include <string>
 
 #include "ir/astNode.h"
 #include "public/es2panda_lib.h"
 #include "public/public.h"
+
+using namespace ark::es2panda;
+using namespace ark::es2panda::ir;
+using namespace ark::es2panda::lsp;
+using namespace ark::es2panda::public_lib;
 
 TEST_F(LSPAPITests, GetTouchingToken1)
 {

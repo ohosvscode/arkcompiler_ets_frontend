@@ -22,6 +22,7 @@
 #include "public/public.h"  
 #include "ir/astNodeFlags.h" 
 #include "utils/arena_containers.h"
+#include "util/options.h"
 
 using namespace ark::es2panda::lsp;
 using namespace ark::es2panda::ir;
@@ -31,9 +32,26 @@ namespace ark::es2panda::lsp {
 
 ArenaVector<AstNode*> GetChildren(AstNode* node, ArenaAllocator* allocator) {
     ArenaVector<AstNode*> children(allocator->Adapter());
-    node->Iterate([&children](const AstNode* child) {
-        children.push_back(const_cast<AstNode*>(child));
-    });
+    
+    if (!node) return children;
+    
+    // Recursive olarak tüm child'ları topla
+    std::function<void(const AstNode*)> collectChildren = [&](const AstNode* current) {
+        if (!current) return;
+        
+        // Önce current node'u ekle
+        children.push_back(const_cast<AstNode*>(current));
+        
+        // Sonra child'ları ziyaret et
+        current->Iterate([&](const AstNode* child) {
+            if (child) {
+                collectChildren(child);
+            }
+        });
+    };
+    
+    collectChildren(node);
+    
     return children;
 }
 
@@ -45,7 +63,7 @@ std::optional<std::vector<RenameLocation>> findRenameLocations(
     [[maybe_unused]] bool providePrefixAndSuffixTextForRename,
     [[maybe_unused]] bool isInteractive)
 {
-    es2panda_Context* context = getValidSourceFile(fileName);
+    es2panda_Context* context = getValidSourceFilea(fileName);
     if (!context) return std::nullopt;
 
     size_t pos = std::stoull(position);
@@ -61,7 +79,7 @@ bool containsString(const std::vector<std::string>& vec, const std::string& targ
     return std::find(vec.begin(), vec.end(), target) != vec.end();
 }
 
-es2panda_Context* getSourceFile(const std::string& fileName) {
+extern "C" es2panda_Context* getSourceFilea(const std::string& fileName) {
     Initializer &initializer = Initializer::GetInstance();
     auto context = initializer.CreateContext(fileName.c_str(), ES2PANDA_STATE_CHECKED);
     assert(context && "Failed to create context");
@@ -77,18 +95,27 @@ es2panda_Context* getSourceFile(const std::string& fileName) {
     return sourceFile;
 }
 
-es2panda_Context* getValidSourceFile(const std::string& fileName) {
+extern "C" es2panda_Context* getValidSourceFilea(const std::string& fileName) {
     assert(!fileName.empty() && "File name cannot be empty");
 
-    es2panda_Context* sourceFile = getSourceFile(fileName);
+    es2panda_Context* sourceFile = getSourceFilea(fileName);
     if (!sourceFile) {
+        std::string errorMsg = "Could not find source file: '" + fileName + "'\n";
+        errorMsg += "Available files:\n";
+
         Initializer& initializer = Initializer::GetInstance();
         auto tempContext = initializer.CreateContext(fileName.c_str(), ES2PANDA_STATE_CHECKED);
         if (tempContext) {
             auto files = reinterpret_cast<public_lib::Context*>(tempContext)->config->options->ArkTSConfig()->Files();
+            for (const auto& file : files) {
+                errorMsg += "  " + file + "\n";
+            }
             initializer.DestroyContext(tempContext);
+        } else {
+            errorMsg += "  (No files available - failed to create context)\n";
         }
-        assert(false && "Could not find source file");
+        
+        assert(false && errorMsg.c_str());
     }
     
     return sourceFile;
@@ -118,7 +145,6 @@ std::optional<AstNode*> getAdjustedLocation(AstNode* node, bool forRename, Arena
     auto* parent = node->Parent();
     if (!parent) return std::make_optional(node);
 
-    // Get children once for the entire function
     ArenaVector<AstNode*> parentChildren = GetChildren(parent, allocator);
 
     if ((isModifier(node) && forRename && 
@@ -448,7 +474,6 @@ bool isNamedDeclaration(const AstNode* node) {
     }
 }
 
-// From internal api
 AstNode* GetOriginalNode(AstNode* node);
 AstNode* GetTouchingToken(es2panda_Context* context, size_t position, bool includeItemAtPosition);
 
