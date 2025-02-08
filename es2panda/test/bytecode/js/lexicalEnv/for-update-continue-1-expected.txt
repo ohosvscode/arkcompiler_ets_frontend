@@ -1,0 +1,304 @@
+.language ECMAScript
+
+.function any .#2656148506108055995#(any a0, any a1, any a2) {
+label_4: 
+label_0: 
+	ldai 0xa
+	sta v0
+	ldai 0x0
+	sta v1
+	newlexenv 0x2
+	ldundefined
+	definefunc 0x0, .f5, 0x0
+	stlexvar 0x0, 0x1
+	definefunc 0x1, .f6, 0x0
+	sta v2
+	definefunc 0x2, .f3, 0x0
+	stlexvar 0x0, 0x0
+	definefunc 0x3, .f1, 0x0
+label_3: 
+	lda v0
+	less 0x4, v1
+	jeqz label_1
+label_2: 
+	lda v2
+	callarg0 0x5
+	lda v1
+	tonumeric 0x7
+	inc 0x8
+	sta v1
+	jmp label_3
+label_1: 
+	ldundefined
+	returnundefined
+label_5: 
+}
+
+.function any .f1(any a0, any a1, any a2) {
+label_1: 
+label_0: 
+	ldlexvar 0x0, 0x0
+	callarg0 0x0
+	ldundefined
+	returnundefined
+label_2: 
+}
+
+.function any .f19(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	ldundefined
+	sta v3
+	ldundefined
+	sta v4
+	newlexenv 0x1
+LABEL_2: 
+	ldai 0x0
+	sta v4
+LABEL_6: 
+	lda v4
+	sta v7
+	lda v7
+	tonumeric 0x0
+	sta v7
+	lda v7
+	inc 0x1
+	sta v4
+	lda v7
+	sta v6
+	ldai 0xa
+	less 0x2, v6
+	jeqz LABEL_0
+	ldai 0x15
+	sta v7
+	lda v7
+	stlexvar 0x0, 0x0
+	definefunc 0x3, .v37, 0x0
+	sta v6
+	ldundefined
+	sta v7
+LABEL_7: 
+LABEL_11: 
+LABEL_12: 
+	jmp LABEL_14
+LABEL_13: 
+	sta v8
+LABEL_14: 
+LABEL_8: 
+	ldhole
+	sta v8
+	jmp LABEL_10
+LABEL_9: 
+	sta v8
+LABEL_10: 
+	lda v7
+	sta v9
+	ldundefined
+	eq 0x4, v9
+	jeqz LABEL_15
+	sta v7
+	ldlexvar 0x2, 0x1
+	sta v9
+	ldlexvar 0x1, 0x0
+	throw.undefinedifholewithname v31
+	sta v10
+	ldai 0x14
+	stricteq 0x5, v10
+	sta v10
+	lda v9
+	callarg1 0x6, v10
+LABEL_15:
+	lda v8
+	sta v9
+	ldhole
+	sta v10
+	lda v9
+	noteq 0x8, v10
+	jeqz LABEL_16
+LABEL_17:
+	lda v9
+	throw
+LABEL_16:
+	newlexenv 0x1
+LABEL_20:
+	ldai 0x0
+	sta v3
+LABEL_24:
+	lda v3
+	sta v9
+	lda v9
+	tonumeric 0x9
+	sta v9
+	lda v9
+	inc 0xa
+	sta v3
+	lda v9
+	sta v8
+	ldai 0xa
+	less 0xb, v8
+	jeqz LABEL_18
+	ldai 0x15
+	sta v9
+	lda v9
+	stlexvar 0x0, 0x0
+	definefunc 0xc, .v39, 0x0
+	sta v8
+	ldundefined
+	sta v9
+LABEL_25:
+LABEL_29:
+LABEL_30:
+	jmp LABEL_32
+LABEL_31:
+	sta v10
+LABEL_32:
+LABEL_26:
+	ldhole
+	sta v10
+	jmp LABEL_28
+LABEL_27:
+	sta v10
+LABEL_28:
+	lda v9
+	sta v11
+	ldundefined
+	eq 0xd, v11
+	jeqz LABEL_33
+	sta v9
+	ldlexvar 0x3, 0x1
+	sta v11
+	ldlexvar 0x2, 0x0
+	throw.undefinedifholewithname v31
+	sta v12
+	ldai 0x14
+	stricteq 0xe, v12
+	sta v12
+	lda v11
+	callarg1 0xf, v12
+	poplexenv
+	jmp LABEL_1
+LABEL_33:
+	lda v10
+	sta v11
+	ldhole
+	sta v12
+	lda v11
+	noteq 0x11, v12
+	jeqz LABEL_34
+LABEL_35:
+	lda v11
+	throw
+LABEL_34:
+LABEL_19:
+	ldlexvar 0x0, 0x0
+	sta v8
+	poplexenv
+	newlexenv 0x1
+	lda v8
+	stlexvar 0x0, 0x0
+	jmp LABEL_24
+LABEL_18:
+LABEL_21:
+	jmp LABEL_23
+LABEL_22:
+	poplexenv
+	throw
+LABEL_23:
+	poplexenv
+LABEL_1:
+	ldlexvar 0x0, 0x0
+	sta v6
+	poplexenv
+	newlexenv 0x1
+	lda v6
+	stlexvar 0x0, 0x0
+	jmp LABEL_6
+LABEL_0:
+LABEL_3:
+	jmp LABEL_5
+LABEL_4:
+	poplexenv
+	throw
+LABEL_5:
+	poplexenv
+	ldundefined
+	returnundefined
+}
+
+.catchall LABEL_29, LABEL_30, LABEL_31
+
+.catchall LABEL_11, LABEL_12, LABEL_13
+
+.catchall LABEL_25, LABEL_26, LABEL_27
+
+.catchall LABEL_7, LABEL_8, LABEL_9
+
+.catchall LABEL_20, LABEL_21, LABEL_22
+
+.catchall LABEL_2, LABEL_3, LABEL_4
+
+.function any .f3(any a0, any a1, any a2) {
+label_1: 
+label_0: 
+	ldundefined
+	returnundefined
+label_2: 
+}
+
+.function any .f5(any a0, any a1, any a2) {
+label_1: 
+label_0: 
+	ldundefined
+	returnundefined
+label_2: 
+}
+
+.function any .f6(any a0, any a1, any a2) {
+label_1: 
+label_0: 
+	newlexenv 0x1
+	definefunc 0x0, .f19, 0x0
+	sta v0
+	ldai 0x14
+	stlexvar 0x0, 0x0
+	lda v0
+	callarg0 0x1
+	ldundefined
+	returnundefined
+label_2: 
+}
+
+.function any .func_main_0(any a0, any a1, any a2) {
+label_1: 
+label_0: 
+	definefunc 0x0, .#2656148506108055995#, 0x0
+	callarg0 0x1
+	ldundefined
+	returnundefined
+label_2: 
+}
+
+.function any .v37(any a0, any a1, any a2) {
+label_1: 
+label_0: 
+	ldlexvar 0x0, 0x0
+	sta v0
+	throw.undefinedifholewithname v36
+	lda v0
+	return
+label_2: 
+}
+
+.function any .v39(any a0, any a1, any a2) {
+label_1: 
+label_0: 
+	ldlexvar 0x0, 0x0
+	sta v0
+	throw.undefinedifholewithname v38
+	lda v0
+	return
+label_2: 
+}
+
+
