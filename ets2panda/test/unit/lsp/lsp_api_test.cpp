@@ -624,18 +624,16 @@ TEST_F(LSPAPITests, GetReferenceLocationAtPosition2)
     ReferenceLocationList *list = allocator_->New<ReferenceLocationList>(
         allocator_->New<ark::ArenaVector<ReferenceLocation *>>(allocator_->Adapter()));
     impl_->DestroyContext(context);
-    int x = 0;
     for (std::string file : filePaths) {
         auto ctx = impl_->CreateContextFromFile(cfg_, file.c_str());
         impl_->ProceedToState(ctx, ES2PANDA_STATE_CHECKED);
         ark::es2panda::lsp::GetReferenceLocationAtPositionImpl(allocator_, currNode, ctx, list);
         auto path = file;
-
-        x = list->referenceLocation->size();
-
-        ASSERT_EQ(list->referenceLocation->size(), x);
         impl_->DestroyContext(ctx);
     }
+    ASSERT_EQ(list->referenceLocation->at(0)->uri_, filePaths[0]);
+    ASSERT_EQ(list->referenceLocation->at(3)->uri_, filePaths[1]);
+    ASSERT_EQ(list->referenceLocation->at(4)->uri_, filePaths[2]);
 }
 
 TEST_F(LSPAPITests, GetReferenceLocationAtPosition3)
