@@ -14,6 +14,10 @@
  */
 
 #include "services/utilities.h"
+#include <ir/expressions/assignmentExpression.h>
+#include <ir/base/classProperty.h>
+#include <varbinder/variable.h>
+#include <varbinder/declaration.h>
 
 namespace ark::es2panda::lsp {
 
@@ -29,8 +33,10 @@ bool isValidImplementation(ir::AstNode *astNode)
 bool isInitializer(ir::AstNode *astNode)
 {
     return astNode && astNode->Parent() &&
-           (astNode->Parent()->IsIdentifier() || astNode->Parent()->IsVariableDeclaration()) &&
-           astNode->AsExpression() == astNode->Parent()->AsExpression();
+           ((astNode->IsClassProperty() && astNode->AsClassProperty()->Value() != nullptr) ||
+            (astNode->IsAssignmentExpression() &&
+             astNode->AsAssignmentExpression()->Target()->Declaration()->IsLetOrConstDecl()) ||
+            astNode->IsVariableDeclaration());
 }
 
 bool isThis(ir::AstNode *astNode)
@@ -46,9 +52,7 @@ bool isReturnNode(ir::AstNode *astNode)
 
 bool isAsTypeNode(ir::AstNode *astNode)
 {
-    return astNode && astNode->IsObjectExpression() 
-    && astNode->Parent() && astNode->Parent()->IsExpression() &&
-           astNode->Parent()->AsExpression() == astNode->AsExpression();
+    return astNode && astNode->IsTSAsExpression();
 }
 
 };  // namespace ark::es2panda::lsp
