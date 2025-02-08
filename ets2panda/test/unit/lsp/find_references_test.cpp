@@ -38,20 +38,54 @@ public:
     }
 };
 
+using ark::es2panda::public_lib::Context;
+using ark::es2panda::lexer::SourcePosition;
+using ark::es2panda::lsp::GetTouchingToken;
+using ark::es2panda::lsp::findFunctionReferences;
+using ark::es2panda::parser::Program;
+using ark::es2panda::ir::AstNode;
+using ark::es2panda::SourceFile;
+using std::vector;
+using std::string;
+
+// Simple helper to get the index and line of occurences to a string
+static vector<SourcePosition> GetTokenPositions(string source, string token) {
+    vector<SourcePosition> res;
+    auto findLineNumber = [&source](string::size_type index) {
+        string::size_type line = 0;
+        for(size_t i=0; i < index; ++i) {
+            if(source[i] == '\n') {
+                ++line;
+            }
+        }
+        return line;
+    };
+    auto pos = source.find(token);
+    res.push_back({SourcePosition{pos, findLineNumber(pos)}});
+    while (pos != string::npos && pos < source.size())
+    {
+        pos = source.find(token, pos + 1);
+        if(pos == string::npos) {
+            break;
+        }
+        res.push_back({SourcePosition{pos, findLineNumber(pos)}});
+    }
+    return res;
+}
+
+TEST_F(FindReferencesTest, test0) {
+    string src = "import { dummy } from \"./firstFile.sts\";\n\ndummy(123);\ndummy(1992);\nabc(3);\nabc(4);abc(5);";
+    auto posList = GetTokenPositions(src, "dummy");
+    for(auto pos: posList) {
+        printf("Index: %ld, Line: %ld\n", pos.index, pos.line);
+    }
+}
+
 TEST_F(FindReferencesTest, test1)
 {
     // Test whether the findReferences function can successfully find references to a token in a file
     // the selected token is the function name "dummy" in the file "tokenFile.sts"
     // a reference to the token is in the file "searchFile.sts"
-    using ark::es2panda::public_lib::Context;
-    using ark::es2panda::lexer::SourcePosition;
-    using ark::es2panda::lsp::GetTouchingToken;
-    using ark::es2panda::lsp::findFunctionReferences;
-    using ark::es2panda::parser::Program;
-    using ark::es2panda::ir::AstNode;
-    using ark::es2panda::SourceFile;
-    using std::vector;
-    using std::string;
 
     vector<string> fileNames;
     vector<string> fileContents;
@@ -84,39 +118,37 @@ TEST_F(FindReferencesTest, test1)
     ASSERT_EQ(filePaths.size(), expectedFileCount);
 
     // Case 1: Search the first 'dummy' token in the second file in all files
-    {
-        auto secondFile = sourceFiles[1];
-        auto secondFileOffset1 = tokenPositionsList[1].front().index;
-        auto res = findFunctionReferences(sourceFiles, secondFile, secondFileOffset1);
-        for(auto entry: res) {
-            auto fpath = entry.first;
+    auto secondFile = sourceFiles[1];
+    auto secondFileOffset1 = tokenPositionsList[1].front().index;
+    auto res = findFunctionReferences(sourceFiles, secondFile, secondFileOffset1);
+    for(auto entry: res) {
+        auto fpath = entry.first;
 
-            // Index used to get the expected tokenPositions for the file
-            auto it = std::find(filePaths.begin(), filePaths.end(), fpath);
-            int index = (int)(it-filePaths.begin());
+        // Index used to get the expected tokenPositions for the file
+        auto it = std::find(filePaths.begin(), filePaths.end(), fpath);
+        int index = (int)(it-filePaths.begin());
 
-            auto expectedPosList = tokenPositionsList[index];
-            auto receivedPosList = entry.second;
+        auto expectedPosList = tokenPositionsList[index];
+        auto receivedPosList = entry.second;
 
-            // Compare the two lists
-            ASSERT_TRUE(expectedPosList.size() == receivedPosList.size());
-            for(auto pos: receivedPosList) {
-                printf("Found ref in %s at index %ld, line %ld\n", fpath.c_str(), pos.index, pos.line);
+        // Compare the two lists
+        ASSERT_TRUE(expectedPosList.size() == receivedPosList.size());
+        for(auto pos: receivedPosList) {
+            printf("Found ref in %s at index %ld, line %ld\n", fpath.c_str(), pos.index, pos.line);
 
-                // Check if each pos is also in the expected list
-                auto foundPos = std::find_if(expectedPosList.begin(), expectedPosList.end(), [&pos](const SourcePosition &fpos){
-                    return pos.index == fpos.index && pos.line == fpos.line;
-                });
-                if(foundPos == expectedPosList.end()) {
-                    printf("Could not find (%ld, %ld) in", pos.index, pos.line);
-                    printf("{");
-                    for(auto tmp: expectedPosList) {
-                        printf("(%ld, %ld) ", tmp.index, tmp.line);
-                    }
-                    printf("}\n");
+            // Check if each pos is also in the expected list
+            auto foundPos = std::find_if(expectedPosList.begin(), expectedPosList.end(), [&pos](const SourcePosition &fpos){
+                return pos.index == fpos.index && pos.line == fpos.line;
+            });
+            if(foundPos == expectedPosList.end()) {
+                printf("Could not find (%ld, %ld) in", pos.index, pos.line);
+                printf("{");
+                for(auto tmp: expectedPosList) {
+                    printf("(%ld, %ld) ", tmp.index, tmp.line);
                 }
-                ASSERT_TRUE(foundPos != expectedPosList.end());
+                printf("}\n");
             }
+            ASSERT_TRUE(foundPos != expectedPosList.end());
         }
     }
 }
