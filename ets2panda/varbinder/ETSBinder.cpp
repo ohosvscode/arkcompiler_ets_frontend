@@ -90,7 +90,7 @@ bool ETSBinder::LookupInDebugInfoPlugin(ir::Identifier *ident)
 void ETSBinder::LookupTypeReference(ir::Identifier *ident, bool allowDynamicNamespaces)
 {
     const auto &name = ident->Name();
-    if (IsSpecialName(name)) {
+    if (IsSpecialName(name) || ident->IsErrorPlaceHolder()) {
         return;
     }
     auto *iter = GetScope();
@@ -490,8 +490,8 @@ void ETSBinder::BuildClassDefinitionImpl(ir::ClassDefinition *classDef)
                 fieldVar->AddFlag(VariableFlags::EXPLICIT_INIT_REQUIRED);
             }
         } else {
+            ASSERT(GetContext()->diagnosticEngine->IsAnyError());
             auto *checker = GetContext()->checker->AsETSChecker();
-            ASSERT(checker->IsAnyError());
             prop->SetTsType(checker->GlobalTypeError());
             prop->Id()->SetTsType(checker->GlobalTypeError());
         }
@@ -1404,11 +1404,7 @@ bool ETSBinder::IsDynamicNamespaceVariable(const Variable *var) const
 
 void ETSBinder::ThrowError(const lexer::SourcePosition &pos, const std::string_view &msg) const
 {
-    lexer::LineIndex index(Program()->SourceCode());
-    lexer::SourceLocation loc = index.GetLocation(pos);
-
-    GetContext()->checker->ErrorLogger()->WriteLog(
-        Error {ErrorType::SYNTAX, Program()->SourceFilePath().Utf8(), msg, loc.line, loc.col});
+    GetContext()->diagnosticEngine->LogSemanticError(Program(), msg, pos);
 }
 
 }  // namespace ark::es2panda::varbinder

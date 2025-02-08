@@ -68,7 +68,9 @@ bool ETSChecker::IsVariableGetterSetter(const varbinder::Variable *var)
 
 void ETSChecker::LogUnresolvedReferenceError(ir::Identifier *const ident)
 {
-    LogTypeError({"Unresolved reference ", ident->Name()}, ident->Start());
+    if (!ident->IsErrorPlaceHolder()) {
+        LogTypeError({"Unresolved reference ", ident->Name()}, ident->Start());
+    }
 }
 
 void ETSChecker::WrongContextErrorClassifyByType(ir::Identifier *ident)
@@ -2410,7 +2412,7 @@ ir::Expression *ETSChecker::GenerateImplicitInstantiateArg(varbinder::LocalVaria
     implicitInstantiateArgument.append("}");
 
     parser::Program program(Allocator(), VarBinder());
-    auto parser = parser::ETSParser(&program, nullptr);
+    auto parser = parser::ETSParser(&program, nullptr, DiagnosticEngine());
     auto *argExpr = parser.CreateExpression(implicitInstantiateArgument);
     compiler::InitScopesPhaseETS::RunExternalNode(argExpr, &program);
 

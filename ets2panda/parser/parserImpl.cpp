@@ -29,35 +29,29 @@
 #include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/functionExpression.h"
-#include "ir/expressions/identifier.h"
 #include "ir/expressions/literals/bigIntLiteral.h"
 #include "ir/expressions/literals/numberLiteral.h"
 #include "ir/expressions/literals/stringLiteral.h"
 #include "ir/expressions/objectExpression.h"
 #include "ir/expressions/superExpression.h"
 #include "ir/ets/etsParameterExpression.h"
-#include "ir/module/exportNamedDeclaration.h"
-#include "ir/module/exportSpecifier.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/expressionStatement.h"
-#include "ir/statements/functionDeclaration.h"
-#include "lexer/lexer.h"
-#include "parser/ETSparser.h"
-#include "util/errorHandler.h"
 #include "util/errorRecovery.h"
 
 using namespace std::literals::string_literals;
 
 namespace ark::es2panda::parser {
-ParserImpl::ParserImpl(Program *program, const util::Options *options, ParserStatus status)
-    : program_(program), context_(program_, status), options_(options)
+ParserImpl::ParserImpl(Program *program, const util::Options *options, util::DiagnosticEngine &diagnosticEngine,
+                       ParserStatus status)
+    : program_(program), context_(program_, status), options_(options), diagnosticEngine_(diagnosticEngine)
 {
 }
 
 std::unique_ptr<lexer::Lexer> ParserImpl::InitLexer(const SourceFile &sourceFile)
 {
     program_->SetSource(sourceFile);
-    std::unique_ptr<lexer::Lexer> lexer = std::make_unique<lexer::Lexer>(&context_, &errorLogger_);
+    std::unique_ptr<lexer::Lexer> lexer = std::make_unique<lexer::Lexer>(&context_, diagnosticEngine_);
     lexer_ = lexer.get();
     return lexer;
 }
@@ -991,7 +985,7 @@ ir::SpreadElement *ParserImpl::ParseSpreadElement(ExpressionParseFlags flags)
     ir::Expression *argument {};
     if (inPattern) {
         argument = ParsePatternElement(ExpressionParseFlags::IN_REST);
-        if ((flags & ExpressionParseFlags::OBJECT_PATTERN) != 0 && (argument == nullptr || !argument->IsIdentifier())) {
+        if ((flags & ExpressionParseFlags::OBJECT_PATTERN) != 0 && !argument->IsIdentifier()) {
             LogSyntaxError("RestParameter must be followed by an identifier in declaration contexts");
         }
     } else {
@@ -1238,7 +1232,7 @@ ir::Identifier *ParserImpl::ExpectIdentifier([[maybe_unused]] bool isReference, 
         if ((options & TypeAnnotationParsingOptions::REPORT_ERROR) == 0) {
             return nullptr;
         }
-        LogSyntaxError({"Identifier expected, got '", TokenToString(tokenType), "'."}, tokenStart);
+        LogSyntaxError({"Identifier expected, got '", token.ToString(), "'."}, tokenStart);
         lexer_->NextToken();
         return AllocBrokenExpression();
     }
@@ -1252,38 +1246,53 @@ ir::Identifier *ParserImpl::ExpectIdentifier([[maybe_unused]] bool isReference, 
 
 void ParserImpl::ExpectToken(lexer::TokenType tokenType, bool consumeToken)
 {
-    auto actualType = lexer_->GetToken().Type();
+    auto const &token = lexer_->GetToken();
+    auto const actualType = token.Type();
     if (actualType == tokenType) {
         if (consumeToken) {
             lexer_->NextToken();
         }
         return;
     }
-    LogSyntaxError({"Unexpected token '", TokenToString(actualType), "', expected: '", TokenToString(tokenType), "'."});
+
+    if (tokenType != lexer::TokenType::LITERAL_IDENT) {
+        LogSyntaxError({UNEXPECTED_TOKEN, token.ToString(), "', expected '", TokenToString(tokenType), "'."});
+    } else {
+        LogSyntaxError({UNEXPECTED_TOKEN, token.ToString(), "', expected identifier."});
+    }
+
     if (!consumeToken) {
         return;
     }
-    if (!lexer::Token::IsPunctuatorToken(lexer_->GetToken().Type())) {
+
+    if (!lexer::Token::IsPunctuatorToken(actualType)) {
         return;
     }
+
     auto savedPos = lexer_->Save();
     lexer_->NextToken();
     if (lexer_->GetToken().Type() == tokenType) {
         lexer_->NextToken();
         return;
     }
+
     lexer_->Rewind(savedPos);
 }
 
 void ParserImpl::LogUnexpectedToken(lexer::TokenType tokenType)
 {
-    LogSyntaxError("Unexpected token: '"s + TokenToString(tokenType) + "'."s);
+    LogSyntaxError(std::string(UNEXPECTED_TOKEN).append(TokenToString(tokenType)).append("'."));
+}
+
+void ParserImpl::LogUnexpectedToken(lexer::Token const &token)
+{
+    LogSyntaxError(std::string(UNEXPECTED_TOKEN).append(token.ToString()).append("'."));
 }
 
 void ParserImpl::LogExpectedToken(lexer::TokenType tokenType)
 {
     if (tokenType != lexer::TokenType::LITERAL_IDENT && tokenType != lexer::TokenType::LITERAL_STRING) {
-        LogSyntaxError("Unexpected token, expected: '"s + TokenToString(tokenType) + "'."s);
+        LogSyntaxError("Unexpected token, expected '"s + TokenToString(tokenType) + "'."s);
     } else if (tokenType == lexer::TokenType::LITERAL_IDENT) {
         LogSyntaxError("Unexpected token, expected an identifier.");
         lexer_->GetToken().SetTokenStr(ERROR_LITERAL);
@@ -1294,65 +1303,42 @@ void ParserImpl::LogExpectedToken(lexer::TokenType tokenType)
     lexer_->GetToken().SetTokenType(tokenType);
 }
 
-void ParserImpl::LogError(ErrorType errorType, std::string_view errorMessage, const lexer::SourcePosition &pos)
-{
-    lexer::LineIndex index(program_->SourceCode());
-    lexer::SourceLocation loc = index.GetLocation(pos);
-
-    errorLogger_.WriteLog(Error {errorType, program_->SourceFilePath().Utf8(), errorMessage, loc.line, loc.col});
-}
-
 void ParserImpl::LogSyntaxError(std::string_view errorMessage, const lexer::SourcePosition &pos)
 {
-    LogError(ErrorType::SYNTAX, errorMessage, pos);
+    diagnosticEngine_.LogSyntaxError(program_, errorMessage, pos);
 }
 
 void ParserImpl::LogSyntaxError(std::string_view const errorMessage)
 {
-    LogSyntaxError(errorMessage, lexer_->GetToken().Start());
+    diagnosticEngine_.LogSyntaxError(program_, errorMessage, lexer_->GetToken().Start());
 }
 
-void ParserImpl::LogSyntaxError(std::initializer_list<std::string_view> list)
+void ParserImpl::LogSyntaxError(util::DiagnosticMessageParams list)
 {
-    LogSyntaxError(list, lexer_->GetToken().Start());
+    diagnosticEngine_.LogSyntaxError(program_, list, lexer_->GetToken().Start());
 }
 
-void ParserImpl::LogSyntaxError(std::initializer_list<std::string_view> list, const lexer::SourcePosition &pos)
+void ParserImpl::LogSyntaxError(util::DiagnosticMessageParams list, const lexer::SourcePosition &pos)
 {
-    std::stringstream ss;
-
-    for (const auto &it : list) {
-        ss << it;
-    }
-
-    std::string err = ss.str();
-
-    LogSyntaxError(std::string_view {err}, pos);
+    diagnosticEngine_.LogSyntaxError(program_, list, pos);
 }
 
-void ParserImpl::LogError(const diagnostic::Diagnostic &diagnostic, std::vector<std::string> diagnosticParams,
+void ParserImpl::LogError(const diagnostic::DiagnosticKind &diagnostic, std::vector<std::string> diagnosticParams,
                           const lexer::SourcePosition &pos)
 {
-    lexer::LineIndex index(program_->SourceCode());
-    lexer::SourceLocation loc = index.GetLocation(pos);
-
-    errorLogger_.WriteLog(
-        Error {program_->SourceFilePath().Utf8(), &diagnostic, std::move(diagnosticParams), loc.line, loc.col});
+    auto loc = pos.ToLocation(program_);
+    diagnosticEngine_.LogDiagnostic(&diagnostic, std::move(diagnosticParams), program_->SourceFilePath().Utf8(),
+                                    loc.line, loc.col);
 }
 
-void ParserImpl::LogError(const diagnostic::Diagnostic &diagnostic, std::vector<std::string> diagnosticParams)
+void ParserImpl::LogError(const diagnostic::DiagnosticKind &diagnostic, std::vector<std::string> diagnosticParams)
 {
     LogError(diagnostic, std::move(diagnosticParams), lexer_->GetToken().Start());
 }
 
 void ParserImpl::LogGenericError(std::string_view errorMessage)
 {
-    LogError(ErrorType::GENERIC, errorMessage, lexer_->GetToken().Start());
-}
-
-void ParserImpl::ThrowAllocationError(std::string_view message) const
-{
-    throw Error(ErrorType::GENERIC, program_->SourceFilePath().Utf8(), message);
+    diagnosticEngine_.LogFatalError(program_, errorMessage, lexer_->GetToken().Start());
 }
 
 ScriptExtension ParserImpl::Extension() const
