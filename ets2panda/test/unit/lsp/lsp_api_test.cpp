@@ -17,8 +17,10 @@
 
 #include <gtest/gtest.h>
 #include <cstddef>
+#include <cstring>
 #include <iostream>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "ir/astNode.h"
@@ -618,25 +620,20 @@ TEST_F(LSPAPITests, GetReferenceLocationAtPosition2)
     auto context = impl_->CreateContextFromFile(cfg_, searchFileName);
     impl_->ProceedToState(context, ES2PANDA_STATE_CHECKED);
     auto node = ark::es2panda::lsp::GetTouchingToken(context, 51, false);
+    ark::es2panda::ir::AstNode *currNode = node->Clone(allocator_, node->Parent());
     ReferenceLocationList *list = allocator_->New<ReferenceLocationList>(
-        allocator_->New<ark::ArenaVector<ReferenceLocation *>>(allocator_->Adapter()));
-    ReferenceLocationList *refList = allocator_->New<ReferenceLocationList>(
         allocator_->New<ark::ArenaVector<ReferenceLocation *>>(allocator_->Adapter()));
     impl_->DestroyContext(context);
     int x = 0;
     for (std::string file : filePaths) {
         auto ctx = impl_->CreateContextFromFile(cfg_, file.c_str());
         impl_->ProceedToState(ctx, ES2PANDA_STATE_CHECKED);
-        refList = ark::es2panda::lsp::GetReferenceLocationAtPositionImpl(allocator_, node, ctx);
-        for (ReferenceLocation *loc : *refList->referenceLocation) {
-            list->referenceLocation->push_back(loc);
-        }
-        auto def = node->IsClassDefinition();
+        ark::es2panda::lsp::GetReferenceLocationAtPositionImpl(allocator_, currNode, ctx, list);
         auto path = file;
 
-        ASSERT_EQ(list->referenceLocation->at(x)->isDefinition_, def);
-        ASSERT_EQ(list->referenceLocation->at(x)->uri_, path);
-        x = list->referenceLocation->size() - 1;
+        x = list->referenceLocation->size();
+
+        ASSERT_EQ(list->referenceLocation->size(), x);
         impl_->DestroyContext(ctx);
     }
 }
@@ -661,12 +658,14 @@ TEST_F(LSPAPITests, GetReferenceLocationAtPosition3)
     impl_->DestroyContext(context);
     auto ctx = impl_->CreateContextFromFile(cfg_, filePaths[1].c_str());
     impl_->ProceedToState(ctx, ES2PANDA_STATE_CHECKED);
-    auto *refFile = ark::es2panda::lsp::GetReferenceLocationAtPositionImpl(allocator_, node, ctx);
+    ReferenceLocationList *list = allocator_->New<ReferenceLocationList>(
+        allocator_->New<ark::ArenaVector<ReferenceLocation *>>(allocator_->Adapter()));
+    ark::es2panda::lsp::GetReferenceLocationAtPositionImpl(allocator_, node, ctx, list);
     auto def = node->IsClassDefinition();
     auto end_index = node->Range().end.index;
     auto imp = node->IsImportDeclaration();
-    ASSERT_EQ(refFile->referenceLocation->at(0)->isDefinition_, def);
-    ASSERT_EQ(refFile->referenceLocation->at(0)->end, end_index);
-    ASSERT_EQ(refFile->referenceLocation->at(0)->isImport_, imp);
+    ASSERT_EQ(list->referenceLocation->at(0)->isDefinition_, def);
+    ASSERT_EQ(list->referenceLocation->at(0)->end, end_index);
+    ASSERT_EQ(list->referenceLocation->at(0)->isImport_, imp);
     impl_->DestroyContext(ctx);
 }

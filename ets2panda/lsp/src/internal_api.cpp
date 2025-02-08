@@ -454,45 +454,44 @@ void saveNode(ark::ArenaAllocator *allocator, ir::AstNode *node, public_lib::Con
     result->referenceLocation->push_back(fileRef);
 }
 
-ReferenceLocationList *GetReferenceLocationAtPositionImpl(ark::ArenaAllocator *allocator, ir::AstNode *node,
-                                                          es2panda_Context *referenceFileContext)
+void GetReferenceLocationAtPositionImpl(ark::ArenaAllocator *allocator, ir::AstNode *node,
+                                        es2panda_Context *referenceFileContext, ReferenceLocationList *list)
 {
     auto ctx = reinterpret_cast<public_lib::Context *>(referenceFileContext);
     auto *parent = reinterpret_cast<ir::AstNode *>(ctx->parserProgram->Ast());
-    ReferenceLocationList *result =
-        allocator->New<ReferenceLocationList>(allocator->New<ArenaVector<ReferenceLocation *>>(allocator->Adapter()));
 
+    auto ex = ctx->parserProgram->ExternalSources();
     auto nodeTemp = node;
-    parent->FindChild([nodeTemp, ctx, allocator, result](ir::AstNode *node1) {
+    parent->FindChild([nodeTemp, ctx, allocator, list](ir::AstNode *node1) {
         if (node1->Type() == nodeTemp->Type()) {
             switch (nodeTemp->Type()) {
                 case ir::AstNodeType::IDENTIFIER:
                     if (node1->AsIdentifier()->Name() == nodeTemp->AsIdentifier()->Name()) {
-                        saveNode(allocator, node1, ctx, result);
+                        saveNode(allocator, node1, ctx, list);
                     }
                     break;
                 case ir::AstNodeType::CLASS_DECLARATION:
                     if (node1->AsClassDeclaration()->Definition()->Ident()->Name() ==
                         nodeTemp->AsClassDeclaration()->Definition()->Ident()->Name()) {
-                        saveNode(allocator, node1, ctx, result);
+                        saveNode(allocator, node1, ctx, list);
                     }
                     break;
                 case ir::AstNodeType::FUNCTION_DECLARATION:
                     if (node1->AsFunctionDeclaration()->Function()->Id()->Name() ==
                         nodeTemp->AsFunctionDeclaration()->Function()->Id()->Name()) {
-                        saveNode(allocator, node1, ctx, result);
+                        saveNode(allocator, node1, ctx, list);
                     }
                     break;
                 case ir::AstNodeType::METHOD_DEFINITION:
                     if (node1->AsMethodDefinition()->Function()->Id()->Name() ==
                         nodeTemp->AsMethodDefinition()->Function()->Id()->Name()) {
-                        saveNode(allocator, node1, ctx, result);
+                        saveNode(allocator, node1, ctx, list);
                     }
                     break;
                 case ir::AstNodeType::FUNCTION_EXPRESSION:
                     if (node1->AsFunctionExpression()->Function()->Id()->Name() ==
                         nodeTemp->AsFunctionExpression()->Function()->Id()->Name()) {
-                        saveNode(allocator, node1, ctx, result);
+                        saveNode(allocator, node1, ctx, list);
                     }
                     break;
                 default:
@@ -503,7 +502,6 @@ ReferenceLocationList *GetReferenceLocationAtPositionImpl(ark::ArenaAllocator *a
 
         return false;
     });
-    return result;
 }
 
 }  // namespace ark::es2panda::lsp
