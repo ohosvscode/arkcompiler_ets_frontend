@@ -116,18 +116,19 @@ TEST_F(FindReferencesTest, test1)
             auto fileContent = string{src.source};
             auto posList = GetTokenPositions(fileContent, token);
             expected.insert({filePath, posList});
-            printf("Expected positions for %s in %s\n", token.c_str(), filePath.c_str());
-            for(auto pos: posList) {
-                printf("(%ld, %ld) ", pos.index, pos.line);
-            }
-            printf("\n");
+            // printf("Expected positions for %s in %s\n", token.c_str(), filePath.c_str());
+            // for(auto pos: posList) {
+            //     printf("(%ld, %ld) ", pos.index, pos.line);
+            // }
+            // printf("\n");
         }
         return expected;
     };
 
-    auto testCase = [&sourceFiles, &getExpectedRefMap](SourceFile selectedFile, string token, int tokenIndex)
+    int nCase = 1;
+    auto testCase = [&nCase, &sourceFiles, &getExpectedRefMap](SourceFile selectedFile, string token, int tokenIndex)
     {
-        printf("\nTEST CASE \"%s\" NUMBER %d IN %s\n", token.c_str(), tokenIndex, string{selectedFile.filePath}.c_str());
+        printf("\nTEST CASE: %d Token: \"%s\" NToken: %d File: %s\n", nCase++, token.c_str(), tokenIndex, string{selectedFile.filePath}.c_str());
         auto expectedRefMap = getExpectedRefMap(token);
         auto posListSelectedFile = expectedRefMap[string{selectedFile.filePath}];
         auto selectedTokenPos = posListSelectedFile[tokenIndex].index;
@@ -164,12 +165,24 @@ TEST_F(FindReferencesTest, test1)
         }
     };
 
-    // Case 1: Search for the first occurance of "abc" within "firstFile.sts"
+    // Case 1: Search for the first occurance of "abc" within "firstFile.sts" which is a method definition
     testCase(sourceFiles[0], "abc", 0);
 
-    // Case 2: Search for the first occurance of "dummy" within "firstFile.sts"
+    // Case 2: Search for the first occurance of "dummy" within "firstFile.sts" which is a method definition
     testCase(sourceFiles[0], "dummy", 0);
 
-    // Case 3: Search for the first occurance of "abc" within "secondFile.sts"
+    // Case 3: Search for the first occurance of "abc" within "secondFile.sts" which is an import specifier
     testCase(sourceFiles[1], "abc", 0);
+
+    // Case 4: Search for the second occurance of "abc" within "secondFile.sts" which is a function call expression
+    testCase(sourceFiles[1], "abc", 1);
+
+    // Case 5: Search for the second occurance of "dummy" within "secondFile.sts" which is a function call expression
+    testCase(sourceFiles[1], "dummy", 1);
+
+    // Case 5: Search for the second occurance of "abc" within "thirdFile.sts" which is a function call expression
+    testCase(sourceFiles[2], "abc", 1);
+
+    // Case 6: Search for the third occurance of "abc" within "thirdFile.sts" which is a function call expression
+    testCase(sourceFiles[2], "abc", 2);
 }
