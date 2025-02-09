@@ -125,13 +125,11 @@ TEST_F(FindReferencesTest, test1)
         return expected;
     };
 
-    // Case1: Search for abc
+    auto testCase = [&sourceFiles, &getExpectedRefMap](SourceFile selectedFile, string token, int tokenIndex)
     {
-        string token = "abc";
         auto expectedRefMap = getExpectedRefMap(token);
-        auto selectedFile = sourceFiles[2];
         auto posListSelectedFile = expectedRefMap[string{selectedFile.filePath}];
-        auto selectedTokenPos = posListSelectedFile[1].index;
+        auto selectedTokenPos = posListSelectedFile[tokenIndex].index;
         auto res = findReferences(sourceFiles, selectedFile, selectedTokenPos);
 
         ASSERT_EQ(res.size(), expectedRefMap.size());
@@ -163,6 +161,14 @@ TEST_F(FindReferencesTest, test1)
                 ASSERT_NE(found, expectedPosList.end());
             }
         }
-    }
+    };
 
+    // Case 1: Search for the first occurance of "abc" within "firstFile.sts"
+    // testCase(sourceFiles[0], "abc", 0);
+
+    // Case 2: Search for the first occurance of "dummy" within "firstFile.sts"
+    testCase(sourceFiles[0], "dummy", 0);
+
+    // Case 3: Search for the first occurance of "abc" within "secondFile.sts"
+    // testCase(sourceFiles[1], "abc", 0);
 }

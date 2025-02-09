@@ -135,24 +135,27 @@ namespace {
         return SourcePosition{pos.first, pos.second};
     }
 
-    FileRefMap findFunctionReferences(const SourceFile &srcFile, OwnerId tokenId) {
+    FileRefMap findFunctionReferences(const SourceFile &srcFile, OwnerId tokenId, string tokenName) {
         Initializer &initializer = Initializer::GetInstance();
         auto fp = string {srcFile.filePath};
         auto context = initializer.CreateContext(fp.c_str(), ES2PANDA_STATE_CHECKED);
 
         // Clear before searching each file
         PosList posList;
-        auto cb = [&posList, &tokenId](AstNode* node) {
+        auto cb = [&posList, &tokenId, &tokenName](AstNode* node) {
             auto id = getIdentifier(node);
+            auto nodeName = getIdentifierName(node);
             if(!id) {
                 return false;
             }
             // NOTE(muhammet): Take the identifier position so it's exactly where the token is
             // NOTE(muhammet): Returns the wrong index for import statements
             auto pos = Pos{id->Start().index, id->Start().line};
-            auto nodeId = getOwnerId(node);
-            auto nodeName = string{id->AsIdentifier()->Name()};
-            if(nodeId == tokenId) {
+            auto nodeOwnerId = getOwnerId(node);
+            if(nodeOwnerId == tokenId && tokenName == nodeName) {
+                if(pos.first == 0) {
+                    (void)node;
+                }
                 posList.insert(pos);
             }
             return false;
@@ -206,12 +209,10 @@ namespace ark::es2panda::lsp {
             return {};
         }
 
-        int callCount = 0;
         map<string, PositionList> res;
         // NOTE(muhammet): The process is very wasteful, it creates a new context for each file even if they're dependent on one another
         for(auto fl: srcFiles) {
-            printf("Call count %d\n", ++callCount);
-            auto posMap = ::findFunctionReferences(fl, tokenId);
+            auto posMap = ::findFunctionReferences(fl, tokenId, tokenName);
             for(auto entry: posMap) {
                 res.insert(entry);
             }
