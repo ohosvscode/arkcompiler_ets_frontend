@@ -72,6 +72,9 @@ CommentRange *GetRangeOfEnclosingComment(es2panda_Context *context, size_t pos, 
 ArenaVector<Diagnostic *> GetSemanticDiagnosticsForFile(es2panda_Context *context, ArenaAllocator *allocator);
 size_t GetTokenPosOfNode(const ir::AstNode *astNode);
 
+void GetReferenceLocationAtPositionImpl(ark::ArenaAllocator *allocator, ir::AstNode *node,
+                                        es2panda_Context *referenceFileContext, ReferenceLocationList *result);
+void removeFromFiles(std::vector<std::string> &files, const std::vector<std::string> &autoGenerateFolders);
 }  // namespace ark::es2panda::lsp
 
 #endif

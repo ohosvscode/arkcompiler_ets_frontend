@@ -21,9 +21,11 @@
 //
 
 #include <stddef.h>
+#include <cstddef>
 #include <string>
 #include <variant>
 #include <vector>
+#include "mem/arena_allocator_stl_adapter.h"
 #include "utils/arena_containers.h"
 #include "public/es2panda_lib.h"
 
@@ -74,6 +76,25 @@ typedef struct Location {
     Range range_;      // The range of the diagnostic in the document
     Location(const char *uri = "", const Range &range = Range()) : uri_(uri), range_(range) {}
 } Location;
+
+enum class AccessKind { READ, WRITE, READWRITE };
+
+typedef struct ReferenceLocation {
+    char *uri_;
+    size_t start;  // Start position
+    size_t end;    // End position
+    bool isDefinition_;
+    AccessKind accessKind_;
+    bool isImport_;
+} ReferenceLocation;
+
+typedef struct ReferenceLocationList {
+    ark::ArenaVector<ReferenceLocation *, false> *referenceLocation;
+    ReferenceLocationList(ark::ArenaVector<ReferenceLocation *> *referenceLocation_)
+    {
+        this->referenceLocation = referenceLocation_;
+    }
+} ReferenceLocationList;
 
 enum class DiagnosticSeverity { Error = 1, Warning = 2, Information = 3, Hint = 4 };
 
@@ -162,6 +183,8 @@ typedef struct LSPAPI {
     std::string (*getCurrentTokenValue)(char const *fileName, size_t position);
     TextSpan *(*getSpanOfEnclosingComment)(char const *fileName, size_t pos, bool onlyMultiLine);
     ark::ArenaVector<Diagnostic *> (*getSemanticDiagnostics)(char const *fileName);
+    ReferenceLocationList *(*getReferenceLocationAtPosition)(char const *fileName, size_t pos,
+                                                             std::vector<std::string> autoGenerateFolders);
 } LSPAPI;
 
 LSPAPI const *GetImpl();

@@ -14,11 +14,16 @@
  */
 
 #include "api.h"
+#include <iostream>
+#include <list>
+#include <optional>
+#include <ostream>
 #include "internal_api.h"
 #include "public/es2panda_lib.h"
 #include "public/public.h"
 #include "util/options.h"
 #include "utils/arena_containers.h"
+#include "cancellation_token.h"
 
 namespace ark::es2panda::lsp {
 
@@ -46,6 +51,45 @@ extern "C" FileReferences *GetFileReferences(char const *fileName)
         initializer.DestroyContext(referenceContext);
     }
 
+    return result;
+}
+
+extern "C" ReferenceLocationList *GetReferenceLocationAtPosition(char const *fileName, size_t pos,
+                                                                 std::vector<std::string> autoGenerateFolders)
+{
+    Initializer &initializer = Initializer::GetInstance();
+
+    auto context = initializer.CreateContext(fileName, ES2PANDA_STATE_CHECKED);
+    if (context == nullptr) {
+        return {};
+    }
+
+    auto options = reinterpret_cast<public_lib::Context *>(context)->config->options;
+
+    auto files = options->ArkTSConfig()->Files();
+    if (files.empty()) {
+        return {};
+    }
+
+    removeFromFiles(files, autoGenerateFolders);
+    auto allocator = initializer.Allocator();
+
+    auto node = GetTouchingToken(context, pos, false);
+    ir::AstNode *currNode = nullptr;
+    if (node != nullptr) {
+        currNode = node->Clone(allocator, node->Parent());
+    }
+    if (currNode == nullptr) {
+        return {};
+    }
+
+    ReferenceLocationList *result = allocator->New<ReferenceLocationList>(
+        allocator->New<ark::ArenaVector<ReferenceLocation *>>(allocator->Adapter()));
+    for (auto const &referenceFile : files) {
+        auto referenceContext = initializer.CreateContext(referenceFile.c_str(), ES2PANDA_STATE_CHECKED);
+        GetReferenceLocationAtPositionImpl(allocator, currNode, referenceContext, result);
+        initializer.DestroyContext(referenceContext);
+    }
     return result;
 }
 
@@ -87,8 +131,11 @@ extern "C" ArenaVector<Diagnostic *> GetSemanticDiagnostics(char const *fileName
     return semanticDiagnostics;
 }
 
-LSPAPI g_lspImpl = {GetDefinitionAtPosition, GetFileReferences,         GetPrecedingToken,
-                    GetCurrentTokenValue,    GetSpanOfEnclosingComment, GetSemanticDiagnostics};
+LSPAPI g_lspImpl = {
+    GetDefinitionAtPosition,        GetFileReferences,         GetPrecedingToken,
+    GetCurrentTokenValue,           GetSpanOfEnclosingComment, GetSemanticDiagnostics,
+    GetReferenceLocationAtPosition,
+};
 }  // namespace ark::es2panda::lsp
 
 LSPAPI const *GetImpl()

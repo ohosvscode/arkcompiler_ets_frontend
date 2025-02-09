@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include <algorithm>
 #include <string>
 #include "api.h"
 #include "internal_api.h"
@@ -419,6 +420,87 @@ size_t GetTokenPosOfNode(const ir::AstNode *astNode)
     ASSERT(astNode);
 
     return astNode->Start().index;
+}
+
+void removeFromFiles(std::vector<std::string> &files, const std::vector<std::string> &autoGenerateFolders)
+{
+    files.erase(std::remove_if(files.begin(), files.end(),
+                               [&autoGenerateFolders](const std::string &file) {
+                                   return std::any_of(autoGenerateFolders.begin(), autoGenerateFolders.end(),
+                                                      [&file](const std::string &folder) {
+                                                          return file.find(folder) != std::string::npos;
+                                                      });
+                               }),
+                files.end());
+    if (files.empty()) {
+        return;
+    }
+}
+
+void saveNode(ark::ArenaAllocator *allocator, ir::AstNode *node, public_lib::Context *ctx,
+              ReferenceLocationList *result)
+{
+    ReferenceLocation *fileRef = allocator->New<ReferenceLocation>();
+    fileRef->uri_ = StdStringToCString(allocator, ctx->sourceFileName);
+    fileRef->start = node->Range().start.index;
+    fileRef->end = node->Range().end.index;
+    fileRef->accessKind_ = node->IsReadonly() ? AccessKind::READ : AccessKind::WRITE;
+    fileRef->isDefinition_ = node->IsClassDefinition() && node->IsMethodDefinition();
+    fileRef->isImport_ = node->IsImportDeclaration();
+    result->referenceLocation->push_back(fileRef);
+}
+
+void GetReferenceLocationAtPositionImpl(ark::ArenaAllocator *allocator, ir::AstNode *node,
+                                        es2panda_Context *referenceFileContext, ReferenceLocationList *list)
+{
+    auto ctx = reinterpret_cast<public_lib::Context *>(referenceFileContext);
+    if (!ctx) {
+        return;
+    }
+    auto *parent = reinterpret_cast<ir::AstNode *>(ctx->parserProgram->Ast());
+    if (!parent) {
+        return;
+    }
+
+    parent->FindChild([node, ctx, allocator, list](ir::AstNode *node1) {
+        if (node1->Type() == node->Type()) {
+            switch (node->Type()) {
+                case ir::AstNodeType::IDENTIFIER:
+                    if (node1->AsIdentifier()->Name() == node->AsIdentifier()->Name()) {
+                        saveNode(allocator, node1, ctx, list);
+                    }
+                    break;
+                case ir::AstNodeType::CLASS_DECLARATION:
+                    if (node1->AsClassDeclaration()->Definition()->Ident()->Name() ==
+                        node->AsClassDeclaration()->Definition()->Ident()->Name()) {
+                        saveNode(allocator, node1, ctx, list);
+                    }
+                    break;
+                case ir::AstNodeType::FUNCTION_DECLARATION:
+                    if (node1->AsFunctionDeclaration()->Function()->Id()->Name() ==
+                        node->AsFunctionDeclaration()->Function()->Id()->Name()) {
+                        saveNode(allocator, node1, ctx, list);
+                    }
+                    break;
+                case ir::AstNodeType::METHOD_DEFINITION:
+                    if (node1->AsMethodDefinition()->Function()->Id()->Name() ==
+                        node->AsMethodDefinition()->Function()->Id()->Name()) {
+                        saveNode(allocator, node1, ctx, list);
+                    }
+                    break;
+                case ir::AstNodeType::FUNCTION_EXPRESSION:
+                    if (node1->AsFunctionExpression()->Function()->Id()->Name() ==
+                        node->AsFunctionExpression()->Function()->Id()->Name()) {
+                        saveNode(allocator, node1, ctx, list);
+                    }
+                    break;
+                default:
+                    break;
+            }
+        }
+
+        return false;
+    });
 }
 
 }  // namespace ark::es2panda::lsp
