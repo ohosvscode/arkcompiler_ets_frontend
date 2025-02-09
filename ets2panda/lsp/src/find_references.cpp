@@ -30,33 +30,6 @@ namespace {
         return node;
     }
 
-    AstNode *getCallExpression(AstNode *node) {
-        if(!node->IsCallExpression()) {
-            return node->FindChild([](AstNode *node) {
-                return node->IsCallExpression();
-            });
-        }
-        return node;
-    }
-
-    AstNode *getMethodDefinition(AstNode *node) {
-        if(!node->IsMethodDefinition()) {
-            return node->FindChild([](AstNode *node) {
-                return node->IsMethodDefinition();
-            });
-        }
-        return node;
-    }
-
-    AstNode *getFunctionDeclaration(AstNode *node) {
-        if(!node->IsFunctionDeclaration()) {
-            return node->FindChild([](AstNode *node) {
-                return node->IsFunctionDeclaration();
-            });
-        }
-        return node;
-    }
-
     string getIdentifierName(AstNode *node) {
         auto id = getIdentifier(node);
         if(id == nullptr) {
@@ -65,52 +38,17 @@ namespace {
         return string{id->AsIdentifier()->Name()};
     }
 
-    AstNode *getImportSpecifier(AstNode *node) {
-        auto nodeName = getIdentifierName(node);
-        if(!node->IsImportSpecifier()) {
-            return node->FindChild([&nodeName](AstNode *node) {
-                return node->IsImportSpecifier() && getIdentifierName(node) == nodeName;
-            });
-        }
-        return node;
-    }
-
-    Signature *getSignature(AstNode *node) {
-        if(getCallExpression(node) != nullptr) {
-            return getCallExpression(node)->AsCallExpression()->Signature();
-        } else if(getMethodDefinition(node) != nullptr) {
-            return getMethodDefinition(node)->AsMethodDefinition()->Function()->Signature();
-        } else if(getFunctionDeclaration(node) != nullptr) {
-            return getFunctionDeclaration(node)->AsFunctionDeclaration()->Function()->Signature();
-        }
-        return nullptr;
-    }
-
     // NOTE(muhammet): Have to check owner, only a matter of time before it segfaults
-    AstNode *getCallOwner(AstNode *node) {
-        auto signature = getSignature(node);
-        if(!signature) {
+    AstNode *getOwner(AstNode *node) {
+        auto id = getIdentifier(node);
+        if(!id) {
             return nullptr;
         }
-        if(!signature->OwnerVar()) {
+        auto var = id->AsIdentifier()->Variable();
+        if(!var) {
             return nullptr;
         }
-        if(!signature->OwnerVar()->Declaration()) {
-            return nullptr;
-        }
-        return signature->OwnerVar()->Declaration()->Node();
-    }
-
-    AstNode *getImportedOwner(AstNode *node) {
-        node = getImportSpecifier(node);
-        if(!node) {
-            return nullptr;
-        }
-        auto imported = node->AsImportSpecifier()->Imported();
-        if(!imported) {
-            return nullptr;
-        }
-        return imported->Variable()->Declaration()->Node();
+        return id->AsIdentifier()->Variable()->Declaration()->Node();
     }
 
     // NOTE(muhammet): This may be wrong/inconsistent (slow for sure) for comparison, have to investigate
@@ -118,12 +56,7 @@ namespace {
     // functions with the same name and signature in different namespaces
     typedef string OwnerId;
     OwnerId getOwnerId(AstNode *node) {
-        AstNode *owner = nullptr;
-        if(getCallOwner(node)) {
-            owner = getCallOwner(node);
-        } else if(getImportedOwner(node)) {
-            owner = getImportedOwner(node);
-        }
+        auto owner = getOwner(node);
         if(!owner) {
             return "";
         }
@@ -137,7 +70,7 @@ namespace {
         return SourcePosition{pos.first, pos.second};
     }
 
-    FileRefMap findFunctionReferences(const SourceFile &srcFile, OwnerId tokenId, string tokenName) {
+    FileRefMap findReferences(const SourceFile &srcFile, OwnerId tokenId, string tokenName) {
         Initializer &initializer = Initializer::GetInstance();
         auto fp = string {srcFile.filePath};
         auto context = initializer.CreateContext(fp.c_str(), ES2PANDA_STATE_CHECKED);
@@ -145,20 +78,17 @@ namespace {
         // Clear before searching each file
         PosList posList;
         auto cb = [&posList, &tokenId, &tokenName](AstNode* node) {
-            auto id = getIdentifier(node);
-            auto nodeName = getIdentifierName(node);
-            if(!id) {
+            auto nodeId = getIdentifier(node);
+            if(!nodeId) {
                 return false;
             }
-            // NOTE(muhammet): Take the identifier position so it's exactly where the token is
-            // NOTE(muhammet): Returns the wrong index for import statements
-            auto pos = Pos{id->Start().index, id->Start().line};
-            auto nodeOwnerId = getOwnerId(node);
-            if(nodeOwnerId == tokenId && tokenName == nodeName) {
-                if(pos.first == 0) {
-                    (void)node;
-                }
-                posList.insert(pos);
+            auto nodeName = getIdentifierName(nodeId);
+            if(nodeName != tokenName) {
+                return false;
+            }
+            auto ownerId = getOwnerId(node);
+            if(ownerId == tokenId) {
+                posList.insert({nodeId->Start().index, nodeId->Start().line});
             }
             return false;
         };
@@ -199,25 +129,8 @@ namespace ark::es2panda::lsp {
         auto filePath = string{srcFile.filePath};
         auto context = initializer.CreateContext(filePath.c_str(), ES2PANDA_STATE_CHECKED);
 
-        auto touchingToken = GetTouchingToken(context, position, true);
-        // NOTE(muhammet): If it's an import specifier it will return the parent import declaration that is at the wrong position
-        // This is a work around for that
-        if(touchingToken->IsETSImportDeclaration() || touchingToken->IsImportDeclaration()) {
-            auto id = touchingToken->FindChild([&position](AstNode *node)-> bool{
-                return node->IsIdentifier() && node->Start().index <= position && position < node->End().index;
-            });
-            touchingToken = touchingToken->FindChild([&id](AstNode *node){
-                return node->Start().index == id->Start().index;
-            });
-        }
-        if(!touchingToken) {
-            return {};
-        }
+        auto touchingToken = GetTouchingToken(context, position, false);
         auto tokenName = getIdentifierName(touchingToken);
-        // Don't search for tokens without identifiers
-        if(tokenName.empty()) {
-            return {};
-        }
         OwnerId tokenId = getOwnerId(touchingToken);
         initializer.DestroyContext(context);
 
@@ -228,7 +141,7 @@ namespace ark::es2panda::lsp {
         map<string, PositionList> res;
         // NOTE(muhammet): The process is very wasteful, it creates a new context for each file even if they're dependent on one another
         for(auto fl: srcFiles) {
-            auto posMap = ::findFunctionReferences(fl, tokenId, tokenName);
+            auto posMap = ::findReferences(fl, tokenId, tokenName);
             for(auto entry: posMap) {
                 res.insert(entry);
             }

@@ -53,7 +53,7 @@ static vector<SourcePosition> GetTokenPositions(string source, string token) {
     vector<SourcePosition> res;
     auto findLineNumber = [&source](string::size_type index) {
         string::size_type line = 0;
-        for(size_t i=0; i < index; ++i) {
+        for(size_t i=0; i < index && i < source.size(); ++i) {
             if(source[i] == '\n') {
                 ++line;
             }
@@ -184,4 +184,53 @@ TEST_F(FindReferencesTest, test1)
 
     // Case 6: Search for the third occurance of "abc" within "thirdFile.sts" which is a function call expression
     testCase(sourceFiles[2], "abc", 2);
+}
+
+TEST_F(FindReferencesTest, spike)
+{
+    // Test whether the findReferences function can successfully find references to a token in a file
+    // within a list of source files
+
+    vector<string> fileNames;
+    vector<string> fileContents;
+
+    fileNames.push_back("firstFile.sts");
+    fileContents.push_back("export function abc(x: number): void {}\nexport function dummy(x: number): void {}\nclass MyClass {\ns: string = \"\"; n: number = 0;}\n");
+
+    fileNames.push_back("secondFile.sts");
+    fileContents.push_back("import { dummy, abc, MyClass } from \"./firstFile.sts\";\n\ndummy(123);\ndummy(1992);\nabc(1);\nabc(2); let myclass = new MyClass(\"xyz\", 123);console.log(mycalss.string);\n");
+
+    fileNames.push_back("thirdFile.sts");
+    fileContents.push_back("import { dummy, abc, MyClass } from \"./firstFile.sts\";\n\n  dummy(123);\n dummy(1992);\nabc(3);\nabc(4);\nabc(5);\n");
+
+    // Create the files
+    auto filePaths = CreateTempFile(fileNames, fileContents);
+    ASSERT_TRUE(filePaths.size() == fileContents.size());
+    vector <SourceFile> sourceFiles;
+    for(size_t i=0; i<filePaths.size(); ++i) {
+        sourceFiles.push_back(SourceFile{filePaths[i], fileContents[i]});
+    }
+    const int expectedFileCount = (int)fileNames.size();
+    ASSERT_EQ(filePaths.size(), expectedFileCount);
+
+    auto getExpectedRefMap = [&sourceFiles](string token) {
+        FileRefMap expected;
+        for(auto src: sourceFiles) {
+            auto filePath = string{src.filePath};
+            auto fileContent = string{src.source};
+            auto posList = GetTokenPositions(fileContent, token);
+            expected.insert({filePath, posList});
+        }
+        return expected;
+    };
+
+    using ark::es2panda::lsp::Initializer;
+    Initializer &initializer = Initializer::GetInstance();
+    auto filePath = string{sourceFiles[1].filePath};
+    auto context = initializer.CreateContext(filePath.c_str(), ES2PANDA_STATE_CHECKED);
+    auto refMap = getExpectedRefMap("myclass");
+    auto offset = refMap[filePath].front().index;
+    auto ttoken = GetTouchingToken(context, offset, false);
+    (void)ttoken;
+    initializer.DestroyContext(context);
 }
