@@ -71,21 +71,23 @@
 #include "ir/ts/tsTypeParameterDeclaration.h"
 #include "ir/ts/tsThisType.h"
 #include "generated/signatures.h"
+#include "generated/diagnostic.h"
 
 namespace ark::es2panda::parser {
 class FunctionContext;
 
 using namespace std::literals::string_literals;
 
-ETSParser::ETSParser(Program *program, const util::Options &options, ParserStatus status)
-    : TypedParser(program, &options, status), globalProgram_(GetProgram())
+ETSParser::ETSParser(Program *program, const util::Options &options, util::DiagnosticEngine &diagnosticEngine,
+                     ParserStatus status)
+    : TypedParser(program, &options, diagnosticEngine, status), globalProgram_(GetProgram())
 {
     namespaceNestedRank_ = 0;
-    importPathManager_ = std::make_unique<util::ImportPathManager>(Allocator(), ErrorLogger(), options);
+    importPathManager_ = std::make_unique<util::ImportPathManager>(Allocator(), options, program, diagnosticEngine);
 }
 
-ETSParser::ETSParser(Program *program, std::nullptr_t)
-    : TypedParser(program, nullptr, ParserStatus::NO_OPTS), globalProgram_(GetProgram())
+ETSParser::ETSParser(Program *program, std::nullptr_t, util::DiagnosticEngine &diagnosticEngine)
+    : TypedParser(program, nullptr, diagnosticEngine, ParserStatus::NO_OPTS), globalProgram_(GetProgram())
 {
     namespaceNestedRank_ = 0;
 }
@@ -98,7 +100,7 @@ bool ETSParser::IsETSParser() const noexcept
 std::unique_ptr<lexer::Lexer> ETSParser::InitLexer(const SourceFile &sourceFile)
 {
     GetProgram()->SetSource(sourceFile);
-    auto lexer = std::make_unique<lexer::ETSLexer>(&GetContext(), ErrorLogger());
+    auto lexer = std::make_unique<lexer::ETSLexer>(&GetContext(), DiagnosticEngine());
     SetLexer(lexer.get());
     return lexer;
 }
@@ -121,7 +123,12 @@ void ETSParser::ParseProgram(ScriptKind kind)
         AddPackageSourcesToParseList();
     }
 
-    auto script = ParseETSGlobalScript(startLoc, statements);
+    ir::ETSModule *script;
+    if ((GetContext().Status() & parser::ParserStatus::DEPENDENCY_ANALYZER_MODE) == 0) {
+        script = ParseETSGlobalScript(startLoc, statements);
+    } else {
+        script = ParseImportsOnly(startLoc, statements);
+    }
 
     AddExternalSource(ParseSources(true));
     GetProgram()->SetAst(script);
@@ -138,6 +145,22 @@ ir::ETSModule *ETSParser::ParseETSGlobalScript(lexer::SourcePosition startLoc, A
     auto topLevelStatements = ParseTopLevelDeclaration();
     statements.insert(statements.end(), topLevelStatements.begin(), topLevelStatements.end());
 
+    etsnolintParser.ApplyETSNolintsToStatements(statements);
+
+    auto ident = AllocNode<ir::Identifier>(compiler::Signatures::ETS_GLOBAL, Allocator());
+    auto *etsModule =
+        AllocNode<ir::ETSModule>(Allocator(), std::move(statements), ident, ir::ModuleFlag::ETSSCRIPT, GetProgram());
+    etsModule->SetRange({startLoc, Lexer()->GetToken().End()});
+    return etsModule;
+}
+
+ir::ETSModule *ETSParser::ParseImportsOnly(lexer::SourcePosition startLoc, ArenaVector<ir::Statement *> &statements)
+{
+    ETSNolintParser etsnolintParser(this);
+    etsnolintParser.CollectETSNolints();
+
+    auto imports = ParseImportDeclarations();
+    statements.insert(statements.end(), imports.begin(), imports.end());
     etsnolintParser.ApplyETSNolintsToStatements(statements);
 
     auto ident = AllocNode<ir::Identifier>(compiler::Signatures::ETS_GLOBAL, Allocator());
@@ -415,7 +438,7 @@ ir::AstNode *ETSParser::ParseInnerTypeDeclaration(ir::ModifierFlags memberModifi
                                                   bool isStepToken, bool seenStatic)
 {
     if ((GetContext().Status() & ParserStatus::IN_NAMESPACE) == 0) {
-        LogSyntaxError("Local type declaration (class, struct, interface and enum) support is not yet implemented.");
+        LogError(diagnostic::IMPROPER_NESTING_CLASS);
     }
 
     // remove saved_pos nolint
@@ -526,7 +549,7 @@ ir::AstNode *ETSParser::ParseInnerRest(const ArenaVector<ir::AstNode *> &propert
 
     auto *memberName = ExpectIdentifier(false, false, TypeAnnotationParsingOptions::NO_OPTS);  // don't report error
     if (memberName == nullptr) {                                                               // log error here
-        LogUnexpectedToken(Lexer()->GetToken().Type());
+        LogUnexpectedToken(Lexer()->GetToken());
         Lexer()->NextToken();
         return AllocBrokenStatement();
     }
@@ -557,7 +580,7 @@ ir::Statement *ETSParser::ParseTypeDeclarationAbstractFinal(bool allowStatic, ir
         return ParseStructDeclaration(modifiers, flags);
     }
 
-    LogUnexpectedToken(Lexer()->GetToken().Type());
+    LogUnexpectedToken(Lexer()->GetToken());
     return nullptr;
 }
 
@@ -571,7 +594,7 @@ ir::Statement *ETSParser::ParseTypeDeclaration(bool allowStatic)
     switch (tokenType) {
         case lexer::TokenType::KEYW_STATIC:
             if (!allowStatic) {
-                LogUnexpectedToken(Lexer()->GetToken().Type());
+                LogUnexpectedToken(Lexer()->GetToken());
             }
 
             Lexer()->NextToken();
@@ -599,7 +622,7 @@ ir::Statement *ETSParser::ParseTypeDeclaration(bool allowStatic)
             }
             [[fallthrough]];
         default:
-            LogUnexpectedToken(Lexer()->GetToken().Type());
+            LogUnexpectedToken(Lexer()->GetToken());
             return AllocBrokenStatement();
     }
 }
@@ -912,11 +935,6 @@ std::optional<lexer::SourcePosition> ETSParser::GetDefaultParamPosition(ArenaVec
 
 ir::TypeNode *ETSParser::ParseLiteralIdent(TypeAnnotationParsingOptions *options)
 {
-    if (const auto keyword = Lexer()->GetToken().KeywordType();
-        keyword == lexer::TokenType::KEYW_IN || keyword == lexer::TokenType::KEYW_OUT) {
-        return ParseWildcardType(options);
-    }
-
     if (Lexer()->GetToken().IsDefinableTypeName()) {
         return GetTypeAnnotationOfPrimitiveType(Lexer()->GetToken().KeywordType(), options);
     }
@@ -954,6 +972,12 @@ ir::Statement *ETSParser::ParseExport(lexer::SourcePosition startLoc, ir::Modifi
     ASSERT(Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_MULTIPLY ||
            Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_BRACE ||
            Lexer()->GetToken().Type() == lexer::TokenType::LITERAL_IDENT);
+
+    if ((modifiers & ir::ModifierFlags::DEFAULT_EXPORT) != 0) {
+        // Unexpected token 'default'. Only declarations can be marked with 'export default'.
+        LogSyntaxError("Unexpected token 'default'. Only declarations are allowed after 'export default'");
+    }
+
     ArenaVector<ir::AstNode *> specifiers(Allocator()->Adapter());
 
     if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_MULTIPLY) {
@@ -1003,7 +1027,8 @@ ir::ETSPackageDeclaration *ETSParser::ParsePackageDeclaration()
     if (!Lexer()->TryEatTokenType(lexer::TokenType::KEYW_PACKAGE)) {
         // NOTE(vpukhov): the *unnamed* modules are to be removed entirely
         bool isUnnamed = GetOptions().IsEtsUnnamed() && GetProgram() == globalProgram_;
-        util::StringView moduleName = isUnnamed ? "" : importPathManager_->FormModuleName(GetProgram()->SourceFile());
+        util::StringView moduleName =
+            isUnnamed ? "" : importPathManager_->FormModuleName(GetProgram()->SourceFile(), startLoc);
         GetProgram()->SetPackageInfo(moduleName, ModuleKind::MODULE);
         return nullptr;
     }
@@ -1014,8 +1039,7 @@ ir::ETSPackageDeclaration *ETSParser::ParsePackageDeclaration()
 
     ConsumeSemicolon(packageDeclaration);
 
-    auto packageName =
-        name->IsIdentifier() ? name->AsIdentifier()->Name() : name->AsTSQualifiedName()->ToString(Allocator());
+    auto packageName = name->IsIdentifier() ? name->AsIdentifier()->Name() : name->AsTSQualifiedName()->Name();
 
     GetProgram()->SetPackageInfo(packageName, ModuleKind::PACKAGE);
 
@@ -1036,13 +1060,14 @@ ir::ImportSource *ETSParser::ParseSourceFromClause(bool requireFrom)
 
     ASSERT(Lexer()->GetToken().Type() == lexer::TokenType::LITERAL_STRING);
     auto importPath = Lexer()->GetToken().Ident();
-
-    auto resolvedImportPath = importPathManager_->ResolvePath(GetProgram()->AbsoluteName(), importPath);
+    auto resolvedImportPath =
+        importPathManager_->ResolvePath(GetProgram()->AbsoluteName(), importPath, Lexer()->GetToken().Start());
     if (globalProgram_->AbsoluteName() != resolvedImportPath) {
         importPathManager_->AddToParseList(resolvedImportPath,
                                            (GetContext().Status() & ParserStatus::IN_DEFAULT_IMPORTS) != 0U
                                                ? util::ImportFlags::DEFAULT_IMPORT
-                                               : util::ImportFlags::NONE);
+                                               : util::ImportFlags::NONE,
+                                           Lexer()->GetToken().Start());
     }
 
     auto *resolvedSource = AllocNode<ir::StringLiteral>(resolvedImportPath);
@@ -1149,7 +1174,7 @@ bool ETSParser::IsDefaultImport()
         if (Lexer()->TryEatTokenKeyword(lexer::TokenType::KEYW_AS)) {
             return true;
         }
-        LogSyntaxError("Unexpected token, expected: 'as'.");
+        LogSyntaxError("Unexpected token, expected 'as'.");
     }
     return false;
 }
@@ -1493,11 +1518,6 @@ ir::VariableDeclarator *ETSParser::ParseVariableDeclarator(ir::Expression *init,
 {
     if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_SUBSTITUTION) {
         return ParseVariableDeclaratorInitializer(init, flags, startLoc);
-    }
-
-    if ((flags & VariableParsingFlags::CONST) != 0 &&
-        static_cast<uint32_t>(flags & VariableParsingFlags::ACCEPT_CONST_NO_INIT) == 0U && !InAmbientContext()) {
-        LogSyntaxError("Missing initializer in const declaration");
     }
 
     if (init->AsIdentifier()->TypeAnnotation() == nullptr && (flags & VariableParsingFlags::FOR_OF) == 0U) {
@@ -1969,7 +1989,8 @@ ir::FunctionDeclaration *ETSParser::ParseAccessorWithReceiver(ir::ModifierFlags 
 
 void ETSParser::AddPackageSourcesToParseList()
 {
-    importPathManager_->AddToParseList(GetProgram()->SourceFileFolder(), util::ImportFlags::IMPLICIT_PACKAGE_IMPORT);
+    importPathManager_->AddToParseList(GetProgram()->SourceFileFolder(), util::ImportFlags::IMPLICIT_PACKAGE_IMPORT,
+                                       Lexer()->GetToken().Start());
 
     // Global program file is always in the same folder that we scanned, but we don't need to parse it twice
     importPathManager_->MarkAsParsed(globalProgram_->SourceFilePath());

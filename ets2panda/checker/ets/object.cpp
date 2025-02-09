@@ -385,6 +385,14 @@ Type *ETSChecker::BuildBasicInterfaceProperties(ir::TSInterfaceDeclaration *inte
     GetInterfaces(interfaceType);
     interfaceType->SetSuperType(GlobalETSObjectType());
     ctScope.TryCheckConstraints();
+
+    // Skip this check if the builtins are not initialized.
+    // They will be initialized in different order,
+    // and it is possible that the FunctionType interface is not yet created.
+    if (HasStatus(CheckerStatus::BUILTINS_INITIALIZED)) {
+        CheckInterfaceFunctions(interfaceType);
+    }
+
     return interfaceType;
 }
 
@@ -1440,14 +1448,16 @@ void ETSChecker::CheckInnerClassMembers(const ETSObjectType *classType)
 bool ETSChecker::ValidateArrayIndex(ir::Expression *const expr, bool relaxed)
 {
     auto const expressionType = expr->Check(this);
-    auto const *const unboxedExpressionType = MaybeUnboxInRelation(expressionType);
+    if (expressionType->IsTypeError()) {
+        return false;
+    }
 
-    Type const *const indexType = ApplyUnaryOperatorPromotion(expressionType);
-
+    Type const *const unboxedExpressionType = MaybeUnboxInRelation(expressionType);
     if (expressionType->IsETSObjectType() && (unboxedExpressionType != nullptr)) {
         expr->AddBoxingUnboxingFlags(GetUnboxingFlag(unboxedExpressionType));
     }
 
+    Type const *const indexType = ApplyUnaryOperatorPromotion(expressionType);
     if (relaxed && indexType != nullptr && indexType->HasTypeFlag(TypeFlag::ETS_FLOATING_POINT)) {
         if (!expr->IsNumberLiteral()) {
             return true;
@@ -1675,6 +1685,10 @@ void ETSChecker::ValidateResolvedProperty(varbinder::LocalVariable **property, c
 {
     if (*property != nullptr) {
         ValidateNamespaceProperty(*property, target, ident);
+        return;
+    }
+
+    if (ident->Name().Is(ERROR_LITERAL)) {
         return;
     }
 

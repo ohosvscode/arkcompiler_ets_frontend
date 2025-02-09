@@ -689,28 +689,35 @@ void ETSChecker::ThrowSignatureMismatch(ArenaVector<Signature *> &signatures,
                                         const lexer::SourcePosition &pos, std::string_view signatureKind)
 {
     if (!arguments.empty() && !signatures.empty()) {
-        std::stringstream ss;
+        std::string msg {};
 
         if (signatures[0]->Function() != nullptr) {
             if (signatures[0]->Function()->IsConstructor()) {
-                ss << util::Helpers::GetClassDefiniton(signatures[0]->Function())->InternalName().Utf8();
+                msg.append(util::Helpers::GetClassDefiniton(signatures[0]->Function())->InternalName().Utf8());
             } else if (signatures[0]->Function()->Id() != nullptr) {
-                ss << signatures[0]->Function()->Id()->Name().Utf8();
+                msg.append(signatures[0]->Function()->Id()->Name().Utf8());
             }
         }
 
-        ss << "(";
+        msg += "(";
 
-        for (uint32_t index = 0; index < arguments.size(); ++index) {
-            arguments[index]->Check(this)->ToString(ss);
+        for (std::size_t index = 0U; index < arguments.size(); ++index) {
+            auto const &argument = arguments[index];
+            Type const *const argumentType = argument->Check(this);
+            if (!argumentType->IsTypeError()) {
+                msg += argumentType->ToString();
+            } else {
+                //  NOTE (DZ): extra cases for some specific nodes can be added here (as for 'ArrowFunctionExpression')
+                msg += argument->ToString();
+            }
 
-            if (index == arguments.size() - 1) {
-                ss << ")";
-                LogTypeError({"No matching ", signatureKind, " signature for ", ss.str().c_str()}, pos);
+            if (index == arguments.size() - 1U) {
+                msg += ")";
+                LogTypeError({"No matching ", signatureKind, " signature for ", msg.c_str()}, pos);
                 return;
             }
 
-            ss << ", ";
+            msg += ", ";
         }
     }
 
@@ -1043,6 +1050,12 @@ checker::Type *ETSChecker::BuildMethodSignature(ir::MethodDefinition *method)
 void ETSChecker::CheckIdenticalOverloads(ETSFunctionType *func, ETSFunctionType *overload,
                                          const ir::MethodDefinition *const currentFunc)
 {
+    // Don't necessary to check overload for invalid functions
+    if (func->Name().Is(ERROR_LITERAL)) {
+        ASSERT(IsAnyError());
+        return;
+    }
+
     SavedTypeRelationFlagsContext savedFlagsCtx(Relation(), TypeRelationFlag::NO_RETURN_TYPE_CHECK);
 
     Relation()->IsIdenticalTo(func, overload);
@@ -1141,8 +1154,10 @@ static bool AddParameterToSignatureInfo(ETSChecker *checker, SignatureInfo *sign
 
     auto *const paramTypeAnnotation = parameter->TypeAnnotation();
     if (paramIdent->TsType() == nullptr && paramTypeAnnotation == nullptr) {
-        checker->LogTypeError({"The type of parameter '", paramIdent->Name(), "' cannot be determined"},
-                              parameter->Start());
+        if (!paramIdent->IsErrorPlaceHolder()) {
+            checker->LogTypeError({"The type of parameter '", paramIdent->Name(), "' cannot be determined"},
+                                  parameter->Start());
+        }
         parameter->SetTsType(paramIdent->SetTsType(checker->GlobalTypeError()));
         paramVar->SetTsType(checker->GlobalTypeError());
         return false;
@@ -1991,13 +2006,18 @@ varbinder::FunctionParamScope *ETSChecker::CopyParams(const ArenaVector<ir::Expr
         // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         auto *const paramNew = paramOld->Clone(Allocator(), paramOld->Parent())->AsETSParameterExpression();
 
-        auto *const var = std::get<1>(VarBinder()->AddParamDecl(paramNew));
+        varbinder::Variable *var = nullptr;
+        Type *paramType = GlobalTypeError();
 
-        var->SetTsType(paramOld->Ident()->Variable()->TsType());
-        var->SetScope(paramCtx.GetScope());
+        if (paramOld->Ident()->Variable() != nullptr) {
+            var = std::get<1>(VarBinder()->AddParamDecl(paramNew));
+            paramType = paramOld->Ident()->Variable()->TsType();
+            var->SetTsType(paramType);
+            var->SetScope(paramCtx.GetScope());
+        }
+
         paramNew->SetVariable(var);
-
-        paramNew->SetTsType(paramOld->Ident()->Variable()->TsType());
+        paramNew->SetTsType(paramType);
 
         outParams.emplace_back(paramNew);
     }

@@ -33,14 +33,25 @@ namespace ark::es2panda::parser {
 
 class ETSParser final : public TypedParser {
 public:
-    ETSParser(Program *program, const util::Options &options, ParserStatus status);
-    ETSParser(Program *program, std::nullptr_t options);
+    ETSParser(Program *program, const util::Options &options, util::DiagnosticEngine &diagnosticEngine,
+              ParserStatus status);
+    ETSParser(Program *program, std::nullptr_t options, util::DiagnosticEngine &diagnosticEngine);
 
     ETSParser() = delete;
     NO_COPY_SEMANTIC(ETSParser);
     NO_MOVE_SEMANTIC(ETSParser);
 
     ~ETSParser() final = default;
+
+    util::ImportPathManager *GetImportPathManager()
+    {
+        return importPathManager_.get();
+    }
+
+    util::StringView GetGlobalProgramAbsName()
+    {
+        return globalProgram_->AbsoluteName();
+    }
 
     [[nodiscard]] bool IsETSParser() const noexcept override;
 
@@ -292,6 +303,7 @@ private:
     parser::Program *ParseSource(const SourceFile &sourceFile);
     void AddExternalSource(const std::vector<Program *> &programs);
     ir::ETSModule *ParseETSGlobalScript(lexer::SourcePosition startLoc, ArenaVector<ir::Statement *> &statements);
+    ir::ETSModule *ParseImportsOnly(lexer::SourcePosition startLoc, ArenaVector<ir::Statement *> &statements);
     ir::AstNode *ParseImportDefaultSpecifier(ArenaVector<ir::AstNode *> *specifiers) override;
 
     void *ApplyAnnotationsToClassElement(ir::AstNode *property, ArenaVector<ir::AnnotationUsage *> &&annotations,
@@ -442,8 +454,7 @@ private:
 
     ir::AstNode *ParseAmbientSignature();
 
-    ir::ClassDefinition *CreateClassDefinitionForNewExpression(ArenaVector<ir::Expression *> &arguments,
-                                                               ir::TypeNode *typeReference);
+    void ParseArgumentsNewExpression(ArenaVector<ir::Expression *> &arguments, ir::TypeNode *typeReference);
     ir::Identifier *CreateInvokeIdentifier();
 
     ir::Expression *ParseNewExpression() override;

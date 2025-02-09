@@ -14,6 +14,9 @@
  */
 
 #include "ETSAnalyzer.h"
+
+#include <type_traits>
+
 #include "generated/diagnostic.h"
 #include "checker/types/globalTypesHolder.h"
 #include "checker/types/ets/etsTupleType.h"
@@ -30,22 +33,25 @@ ETSChecker *ETSAnalyzer::GetETSChecker() const
 checker::Type *ETSAnalyzer::Check(ir::CatchClause *st) const
 {
     ETSChecker *checker = GetETSChecker();
+    checker::Type *exceptionType = checker->GlobalTypeError();
 
-    if (st->Param() == nullptr) {
+    if (st->Param() != nullptr) {
+        ASSERT(st->Param()->IsIdentifier());
+
+        ir::Identifier *paramIdent = st->Param()->AsIdentifier();
+        if (!paramIdent->IsErrorPlaceHolder()) {
+            if (paramIdent->TypeAnnotation() != nullptr) {
+                checker::Type *catchParamAnnotationType = paramIdent->TypeAnnotation()->GetType(checker);
+                exceptionType = checker->CheckExceptionOrErrorType(catchParamAnnotationType, st->Param()->Start());
+            } else {
+                exceptionType = checker->GlobalETSObjectType();
+            }
+            paramIdent->Variable()->SetTsType(exceptionType);
+        }
+        paramIdent->SetTsType(exceptionType);
+    } else {
         ASSERT(checker->IsAnyError());
-        return st->SetTsType(checker->GlobalTypeError());
     }
-
-    ir::Identifier *paramIdent = st->Param()->AsIdentifier();
-    checker::ETSObjectType *exceptionType = checker->GlobalETSObjectType();
-
-    if (paramIdent->TypeAnnotation() != nullptr) {
-        checker::Type *catchParamAnnotationType = paramIdent->TypeAnnotation()->GetType(checker);
-        exceptionType = checker->CheckExceptionOrErrorType(catchParamAnnotationType, st->Param()->Start());
-    }
-
-    paramIdent->Variable()->SetTsType(exceptionType);
-    paramIdent->SetTsType(exceptionType);
 
     st->Body()->Check(checker);
 
@@ -93,8 +99,10 @@ checker::Type *ETSAnalyzer::Check(ir::ClassProperty *st) const
         checker->AddStatus(checker::CheckerStatus::IN_STATIC_CONTEXT);
     }
 
-    st->SetTsType(checker->CheckVariableDeclaration(st->Id(), st->TypeAnnotation(), st->Value(), st->Modifiers()));
-    return st->TsType();
+    checker::Type *propertyType =
+        checker->CheckVariableDeclaration(st->Id(), st->TypeAnnotation(), st->Value(), st->Modifiers());
+
+    return st->SetTsType(propertyType != nullptr ? propertyType : checker->GlobalTypeError());
 }
 
 checker::Type *ETSAnalyzer::Check(ir::ClassStaticBlock *st) const
@@ -151,7 +159,7 @@ static void HandleNativeAndAsyncMethods(ETSChecker *checker, ir::MethodDefinitio
             }
         }
 
-        if (node->Function()->HasBody()) {
+        if (node->Function()->HasBody() && !node->TsType()->IsTypeError()) {
             ComposeAsyncImplMethod(checker, node);
         }
     }
@@ -289,20 +297,23 @@ checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::Property *expr) const
     return checker->GlobalTypeError();
 }
 
-checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::SpreadElement *expr) const
+checker::Type *ETSAnalyzer::Check(ir::SpreadElement *expr) const
 {
     ETSChecker *checker = GetETSChecker();
     Type *exprType = expr->AsSpreadElement()->Argument()->Check(checker);
+
     if (!exprType->IsETSArrayType()) {
-        checker->LogTypeError(
-            {"Spread expression can be applied only to array or tuple type, but '", exprType, "' is provided"},
-            expr->Start());
-        expr->SetTsType(checker->GlobalTypeError());
-        return expr->TsType();
+        if (!exprType->IsTypeError()) {
+            // Don't duplicate error messages for the same error
+            checker->LogTypeError(
+                {"Spread expression can be applied only to array or tuple type, but '", exprType, "' is provided"},
+                expr->Start());
+        }
+        return expr->SetTsType(checker->GlobalTypeError());
     }
+
     checker::Type *elementType = exprType->AsETSArrayType()->ElementType();
-    expr->SetTsType(elementType);
-    return expr->TsType();
+    return expr->SetTsType(elementType);
 }
 
 checker::Type *ETSAnalyzer::Check(ir::TemplateElement *expr) const
@@ -416,66 +427,58 @@ checker::Type *ETSAnalyzer::Check(ir::ETSLaunchExpression *expr) const
     return expr->TsType();
 }
 
+template <typename T, typename = typename std::enable_if_t<std::is_base_of_v<ir::Expression, T>>>
+static bool CheckArrayElementType(ETSChecker *checker, T *newArrayInstanceExpr)
+{
+    ASSERT(checker != nullptr);
+    ASSERT(newArrayInstanceExpr != nullptr);
+
+    checker::Type *elementType = newArrayInstanceExpr->TypeReference()->GetType(checker);
+    if (elementType->IsETSPrimitiveType()) {
+        return true;
+    }
+
+    if (elementType->IsETSObjectType()) {
+        auto *calleeObj = elementType->AsETSObjectType();
+        const auto flags = checker::ETSObjectFlags::ABSTRACT | checker::ETSObjectFlags::INTERFACE;
+        if (!calleeObj->HasObjectFlag(flags)) {
+            // A workaround check for new Interface[...] in test cases
+            newArrayInstanceExpr->SetSignature(checker->CollectParameterlessConstructor(
+                calleeObj->ConstructSignatures(), newArrayInstanceExpr->Start()));
+            checker->ValidateSignatureAccessibility(calleeObj, nullptr, newArrayInstanceExpr->Signature(),
+                                                    newArrayInstanceExpr->Start());
+        } else {
+            checker->LogTypeError("Cannot use array creation expression with abstract classes and interfaces.",
+                                  newArrayInstanceExpr->Start());
+            return false;
+        }
+    } else if (!checker->Relation()->IsSupertypeOf(elementType, checker->GlobalETSUndefinedType())) {
+        checker->LogTypeError({"Cannot use array creation expression with non-constructable element type which is "
+                               "non-assignable from undefined."},
+                              newArrayInstanceExpr->Start());
+        return false;
+    }
+    return true;
+}
+
 checker::Type *ETSAnalyzer::Check(ir::ETSNewArrayInstanceExpression *expr) const
 {
     ETSChecker *checker = GetETSChecker();
 
     auto *elementType = expr->TypeReference()->GetType(checker);
     checker->ValidateArrayIndex(expr->Dimension(), true);
-    if (!elementType->IsETSPrimitiveType()) {
-        if (elementType->IsETSUnionType() && !elementType->AsETSUnionType()->HasNullishType(checker)) {
-            checker->LogTypeError({"Union types in array declaration must include a nullish type."}, expr->Start());
-            expr->SetTsType(checker->GlobalTypeError());
-            return expr->TsType();
-        }
-        if (elementType->IsETSObjectType()) {
-            auto *calleeObj = elementType->AsETSObjectType();
-            const auto flags = checker::ETSObjectFlags::ABSTRACT | checker::ETSObjectFlags::INTERFACE;
-            if (!calleeObj->HasObjectFlag(flags)) {
-                // A workaround check for new Interface[...] in test cases
-                expr->SetSignature(
-                    checker->CollectParameterlessConstructor(calleeObj->ConstructSignatures(), expr->Start()));
-                checker->ValidateSignatureAccessibility(calleeObj, nullptr, expr->Signature(), expr->Start());
-            } else {
-                checker->LogTypeError("Cannot use array creation expression with abstract classes and interfaces.",
-                                      expr->Start());
-                expr->SetTsType(checker->GlobalTypeError());
-                return expr->TsType();
-            }
-        }
 
-        if (elementType->IsETSNeverType()) {
-            checker->LogTypeError("Cannot use array creation expression with never type.", expr->Start());
-        }
-    }
+    CheckArrayElementType(checker, expr);
     expr->SetTsType(checker->CreateETSArrayType(elementType));
     checker->CreateBuiltinArraySignature(expr->TsType()->AsETSArrayType(), 1);
+
     return expr->TsType();
 }
 
 void ETSAnalyzer::CheckInstantatedClass(ir::ETSNewClassInstanceExpression *expr, ETSObjectType *&calleeObj) const
 {
     ETSChecker *checker = GetETSChecker();
-    if (expr->ClassDefinition() != nullptr) {
-        if (calleeObj->HasObjectFlag(checker::ETSObjectFlags::ABSTRACT) && calleeObj->GetDeclNode()->IsFinal()) {
-            checker->LogTypeError({"Class ", calleeObj->Name(), " cannot be both 'abstract' and 'final'."},
-                                  calleeObj->GetDeclNode()->Start());
-            expr->SetTsType(checker->GlobalTypeError());
-            return;
-        }
-
-        bool fromInterface = calleeObj->HasObjectFlag(checker::ETSObjectFlags::INTERFACE);
-        auto *classType = checker->BuildAnonymousClassProperties(
-            expr->ClassDefinition(), fromInterface ? checker->GlobalETSObjectType() : calleeObj);
-        if (fromInterface) {
-            classType->AddInterface(calleeObj);
-            calleeObj = checker->GlobalETSObjectType();
-        }
-        expr->ClassDefinition()->SetTsType(classType);
-        checker->CheckClassDefinition(expr->ClassDefinition());
-        checker->CheckInnerClassMembers(classType);
-        expr->SetTsType(classType);
-    } else if (calleeObj->HasObjectFlag(checker::ETSObjectFlags::ABSTRACT)) {
+    if (calleeObj->HasObjectFlag(checker::ETSObjectFlags::ABSTRACT)) {
         checker->LogTypeError({calleeObj->Name(), " is abstract therefore cannot be instantiated."}, expr->Start());
         expr->SetTsType(checker->GlobalTypeError());
     }
@@ -555,6 +558,8 @@ checker::Type *ETSAnalyzer::Check(ir::ETSNewClassInstanceExpression *expr) const
 checker::Type *ETSAnalyzer::Check(ir::ETSNewMultiDimArrayInstanceExpression *expr) const
 {
     ETSChecker *checker = GetETSChecker();
+
+    CheckArrayElementType(checker, expr);
     auto *elementType = expr->TypeReference()->GetType(checker);
 
     for (auto *dim : expr->Dimensions()) {
@@ -564,6 +569,7 @@ checker::Type *ETSAnalyzer::Check(ir::ETSNewMultiDimArrayInstanceExpression *exp
 
     expr->SetTsType(elementType);
     expr->SetSignature(checker->CreateBuiltinArraySignature(elementType->AsETSArrayType(), expr->Dimensions().size()));
+
     return expr->TsType();
 }
 
@@ -1535,10 +1541,9 @@ std::pair<checker::Type *, util::StringView> SearchReExportsType(ETSObjectType *
 static void TypeErrorOnMissingProperty(ir::MemberExpression *expr, checker::Type *baseType,
                                        checker::ETSChecker *checker)
 {
-    std::ignore = checker->TypeError(expr,
-                                     checker->FormatMsg({"Property '", expr->Property()->AsIdentifier()->Name(),
-                                                         "' does not exist on type '", baseType, "'"}),
-                                     expr->Object()->Start());
+    std::ignore = checker->TypeError(
+        expr, {"Property '", expr->Property()->AsIdentifier()->Name(), "' does not exist on type '", baseType, "'"},
+        expr->Object()->Start());
 }
 
 checker::Type *ETSAnalyzer::CheckEnumMemberExpression(ETSEnumType *const baseType,
@@ -1658,6 +1663,11 @@ static bool ValidatePreferredType(ir::ObjectExpression *expr, ETSChecker *checke
         return false;
     }
 
+    if (preferredType->IsTypeError()) {
+        //  Don't need to duplicate error message for a single error.
+        return false;
+    }
+
     if (!preferredType->IsETSObjectType()) {
         checker->LogTypeError(
             {"Target type for class composite needs to be an object type, found '", preferredType, "'"}, expr->Start());
@@ -1675,11 +1685,11 @@ static void SetTypeforRecordProperties(const ir::ObjectExpression *expr, checker
     auto valueType = typeArguments[1];  //  Record<K, V>  type arguments
 
     for (auto recordProperty : recordProperties) {
-        if (!recordProperty->AsProperty()->Value()->IsObjectExpression()) {
-            continue;
+        auto recordPropertyExpr = recordProperty->AsProperty()->Value();
+        if (recordPropertyExpr->IsObjectExpression()) {
+            auto objectExpr = recordPropertyExpr->AsObjectExpression();
+            objectExpr->SetPreferredType(valueType);
         }
-        auto recordPropertyExpr = recordProperty->AsProperty()->Value()->AsObjectExpression();
-        recordPropertyExpr->SetPreferredType(valueType);
         recordPropertyExpr->Check(checker);
     }
 }
@@ -2283,14 +2293,16 @@ checker::Type *ETSAnalyzer::Check(ir::AnnotationDeclaration *st) const
     ScopeContext scopeCtx(checker, st->Scope());
     for (auto *it : st->Properties()) {
         auto *property = it->AsClassProperty();
-        property->Check(checker);
-        checker->CheckAnnotationPropertyType(property);
+        if (checker::Type *propertyType = property->Check(checker); !propertyType->IsTypeError()) {
+            checker->CheckAnnotationPropertyType(property);
+        }
     }
 
     auto *annoDecl = st->GetBaseName()->Variable()->Declaration()->Node()->AsAnnotationDeclaration();
     if (annoDecl != st && annoDecl->IsDeclare()) {
         checker->CheckAmbientAnnotation(st, annoDecl);
     }
+
     return ReturnTypeForStatement(st);
 }
 
@@ -2718,11 +2730,12 @@ checker::Type *ETSAnalyzer::Check(ir::SwitchStatement *st) const
 checker::Type *ETSAnalyzer::Check(ir::ThrowStatement *st) const
 {
     ETSChecker *checker = GetETSChecker();
-    auto argType = st->argument_->Check(checker);
-    checker->CheckExceptionOrErrorType(argType, st->Start());
 
-    if (checker->Relation()->IsAssignableTo(argType, checker->GlobalBuiltinExceptionType())) {
-        checker->CheckThrowingStatements(st);
+    if (checker::Type *argType = st->argument_->Check(checker); !argType->IsTypeError()) {
+        checker->CheckExceptionOrErrorType(argType, st->Start());
+        if (checker->Relation()->IsAssignableTo(argType, checker->GlobalBuiltinExceptionType())) {
+            checker->CheckThrowingStatements(st);
+        }
     }
 
     checker->AddStatus(CheckerStatus::MEET_THROW);
@@ -2747,8 +2760,7 @@ checker::Type *ETSAnalyzer::Check(ir::TryStatement *st) const
 
         checker->Context().RestoreSmartCasts(smartCasts);
 
-        if (auto const exceptionType = catchClause->Check(checker);
-            exceptionType != nullptr && catchClause->Param() != nullptr) {
+        if (auto const exceptionType = catchClause->Check(checker); !exceptionType->IsTypeError()) {
             auto *clauseType = exceptionType->AsETSObjectType();
             checker->CheckExceptionClauseType(exceptions, catchClause, clauseType);
             exceptions.emplace_back(clauseType);
@@ -2901,7 +2913,7 @@ checker::Type *ETSAnalyzer::Check(ir::TSAsExpression *expr) const
 
     const checker::CastingContext ctx(
         checker->Relation(),
-        std::initializer_list<TypeErrorMessageElement> {"Cannot cast type '", sourceType, "' to '", targetType, "'"},
+        std::initializer_list<DiagnosticMessageElement> {"Cannot cast type '", sourceType, "' to '", targetType, "'"},
         checker::CastingContext::ConstructorData {expr->Expr(), sourceType, targetType, expr->Expr()->Start()});
 
     if (sourceType->IsETSDynamicType() && targetType->IsLambdaObject()) {
@@ -3015,15 +3027,9 @@ checker::Type *ETSAnalyzer::Check(ir::TSQualifiedName *expr) const
 {
     ETSChecker *checker = GetETSChecker();
     checker::Type *baseType = expr->Left()->Check(checker);
-
     if (baseType->IsETSObjectType()) {
-        auto importDecl = baseType->AsETSObjectType()->GetDeclNode()->Parent()->Parent();
         // clang-format off
-        auto searchName =
-            importDecl->IsETSImportDeclaration()
-                ? checker->VarBinder()->AsETSBinder()->FindNameInAliasMap(
-                    importDecl->AsETSImportDeclaration()->ResolvedSource()->Str(), expr->Right()->Name())
-                : expr->Right()->Name();
+        auto searchName = expr->Right()->Name();
         // clang-format on
         // NOTE (oeotvos) This should be done differently in the follow-up patch.
         if (searchName.Empty()) {
@@ -3032,20 +3038,12 @@ checker::Type *ETSAnalyzer::Check(ir::TSQualifiedName *expr) const
         varbinder::Variable *prop =
             baseType->AsETSObjectType()->GetProperty(searchName, checker::PropertySearchFlags::SEARCH_DECL);
         // NOTE(dslynko): in debugger evaluation mode must lazily generate module's properties here.
-
         if (prop == nullptr) {
             checker->LogTypeError({"'", expr->Right()->Name(), "' type does not exist."}, expr->Right()->Start());
             return checker->GlobalTypeError();
         }
 
         checker->ValidateNamespaceProperty(prop, baseType->AsETSObjectType(), expr->Right());
-
-        if (expr->Right()->Name().Is(searchName.Mutf8()) && prop->Declaration()->Node()->HasExportAlias()) {
-            checker->LogTypeError({"Cannot find imported element '", searchName, "' exported with alias"},
-                                  expr->Right()->Start());
-            return checker->GlobalTypeError();
-        }
-
         expr->Right()->SetVariable(prop);
         return checker->GetTypeOfVariable(prop);
     }

@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -16,7 +16,7 @@
 #include "ast_verifier_test.h"
 #include "checker/ETSchecker.h"
 #include "ir/astNode.h"
-
+#include "util/diagnosticEngine.h"
 #include <gtest/gtest.h>
 
 using ark::es2panda::checker::ETSChecker;
@@ -25,11 +25,12 @@ using ark::es2panda::ir::AstNode;
 using ark::es2panda::ir::ETSParameterExpression;
 using ark::es2panda::ir::Identifier;
 using ark::es2panda::ir::MethodDefinitionKind;
-
+using ark::es2panda::util::DiagnosticEngine;
 namespace {
 TEST_F(ASTVerifierTest, ValidateGetterReturnTypeAnnotation)
 {
-    ETSChecker checker {};
+    DiagnosticEngine de {};
+    ETSChecker checker {de};
 
     char const *text =
         R"(
@@ -63,7 +64,7 @@ TEST_F(ASTVerifierTest, ValidateGetterReturnTypeAnnotation)
         }
     });
 
-    const auto &messages = verifier_.Verify<GetterSetterValidation>(ast);
+    const auto &messages = Verify<GetterSetterValidation>(ast);
 
     ASSERT_EQ(messages.size(), 1);
     ASSERT_EQ(messages[0].Cause(), "GETTER METHOD HAS VOID RETURN TYPE IN RETURN TYPE ANNOTATION");
@@ -106,7 +107,7 @@ TEST_F(ASTVerifierTest, ValidateGetterHasReturnStatement)
         }
     });
 
-    const auto &messages = verifier_.Verify<GetterSetterValidation>(ast);
+    const auto &messages = Verify<GetterSetterValidation>(ast);
 
     ASSERT_EQ(messages.size(), 1);
     ASSERT_EQ(messages[0].Cause(), "MISSING RETURN TYPE ANNOTATION AND RETURN STATEMENT IN GETTER METHOD");
@@ -116,7 +117,8 @@ TEST_F(ASTVerifierTest, ValidateGetterHasReturnStatement)
 
 TEST_F(ASTVerifierTest, ValidateGetterVoidReturnStatement)
 {
-    ETSChecker checker {};
+    DiagnosticEngine de {};
+    ETSChecker checker {de};
 
     char const *text =
         R"(
@@ -153,7 +155,7 @@ TEST_F(ASTVerifierTest, ValidateGetterVoidReturnStatement)
         }
     });
 
-    const auto &messages = verifier_.Verify<GetterSetterValidation>(ast);
+    const auto &messages = Verify<GetterSetterValidation>(ast);
 
     ASSERT_EQ(messages.size(), 1);
     ASSERT_EQ(messages[0].Cause(), "GETTER METHOD HAS VOID RETURN TYPE");
@@ -163,7 +165,8 @@ TEST_F(ASTVerifierTest, ValidateGetterVoidReturnStatement)
 
 TEST_F(ASTVerifierTest, ValidateGetterArguments)
 {
-    ETSChecker checker {};
+    DiagnosticEngine de {};
+    ETSChecker checker {de};
 
     char const *text =
         R"(
@@ -201,7 +204,7 @@ TEST_F(ASTVerifierTest, ValidateGetterArguments)
         }
     });
 
-    const auto &messages = verifier_.Verify<GetterSetterValidation>(ast);
+    const auto &messages = Verify<GetterSetterValidation>(ast);
 
     // Expecting warning
     ASSERT_EQ(messages.size(), 1);
@@ -212,7 +215,8 @@ TEST_F(ASTVerifierTest, ValidateGetterArguments)
 
 TEST_F(ASTVerifierTest, ValidateSetterReturnType)
 {
-    ETSChecker checker {};
+    DiagnosticEngine de {};
+    ETSChecker checker {de};
 
     char const *text =
         R"(
@@ -245,7 +249,7 @@ TEST_F(ASTVerifierTest, ValidateSetterReturnType)
         }
     });
 
-    const auto &messages = verifier_.Verify<GetterSetterValidation>(ast);
+    const auto &messages = Verify<GetterSetterValidation>(ast);
 
     // Expecting warning
     ASSERT_EQ(messages.size(), 1);
@@ -256,7 +260,8 @@ TEST_F(ASTVerifierTest, ValidateSetterReturnType)
 
 TEST_F(ASTVerifierTest, ValidateSetterArguments)
 {
-    ETSChecker checker {};
+    DiagnosticEngine de {};
+    ETSChecker checker {de};
 
     char const *text =
         R"(
@@ -290,7 +295,7 @@ TEST_F(ASTVerifierTest, ValidateSetterArguments)
         }
     });
 
-    const auto &messages = verifier_.Verify<GetterSetterValidation>(ast);
+    const auto &messages = Verify<GetterSetterValidation>(ast);
 
     // Expecting warning
     ASSERT_EQ(messages.size(), 1);

@@ -15,32 +15,7 @@
 
 #include "scope.h"
 
-#include "varbinder/declaration.h"
-#include "util/helpers.h"
 #include "varbinder/tsBinding.h"
-#include "varbinder/variable.h"
-#include "varbinder/variableFlags.h"
-#include "ir/astNode.h"
-#include "ir/expressions/identifier.h"
-#include "ir/statements/annotationDeclaration.h"
-#include "ir/statements/classDeclaration.h"
-#include "ir/base/classDefinition.h"
-#include "ir/base/scriptFunction.h"
-#include "ir/base/classProperty.h"
-#include "ir/base/methodDefinition.h"
-#include "ir/module/exportAllDeclaration.h"
-#include "ir/module/exportNamedDeclaration.h"
-#include "ir/module/exportSpecifier.h"
-#include "ir/module/importDeclaration.h"
-#include "ir/expressions/literals/stringLiteral.h"
-#include "ir/expressions/literals/booleanLiteral.h"
-#include "ir/ts/tsInterfaceDeclaration.h"
-#include "ir/ts/tsEnumDeclaration.h"
-#include "ir/ts/tsTypeAliasDeclaration.h"
-#include "compiler/base/literals.h"
-#include "macros.h"
-#include "util/ustring.h"
-#include "generated/signatures.h"
 #include "public/public.h"
 
 namespace ark::es2panda::varbinder {
@@ -386,6 +361,72 @@ void VariableScope::CheckDirectEval(public_lib::Context *context)
     evalBindings_ = context->contextLiterals.size() - 1;
 }
 
+template <typename T>
+Variable *VariableScope::AddVar(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl)
+{
+    if (!currentVariable) {
+        return InsertBinding(newDecl->Name(), allocator->New<T>(newDecl, VariableFlags::HOIST_VAR)).first->second;
+    }
+
+    switch (currentVariable->Declaration()->Type()) {
+        case DeclType::VAR: {
+            currentVariable->Reset(newDecl, VariableFlags::HOIST_VAR);
+            [[fallthrough]];
+        }
+        case DeclType::PARAM:
+        case DeclType::FUNC: {
+            return currentVariable;
+        }
+        default: {
+            return nullptr;
+        }
+    }
+}
+
+template <typename T>
+Variable *VariableScope::AddFunction(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl,
+                                     ScriptExtension extension)
+{
+    VariableFlags flags = (extension == ScriptExtension::JS) ? VariableFlags::HOIST_VAR : VariableFlags::HOIST;
+
+    if (!currentVariable) {
+        return InsertBinding(newDecl->Name(), allocator->New<T>(newDecl, flags)).first->second;
+    }
+
+    if (extension != ScriptExtension::JS || IsModuleScope()) {
+        return nullptr;
+    }
+
+    switch (currentVariable->Declaration()->Type()) {
+        case DeclType::VAR:
+        case DeclType::FUNC: {
+            currentVariable->Reset(newDecl, VariableFlags::HOIST_VAR);
+            return currentVariable;
+        }
+        default: {
+            return nullptr;
+        }
+    }
+}
+
+template <typename T>
+Variable *VariableScope::AddTSBinding(ArenaAllocator *allocator, [[maybe_unused]] Variable *currentVariable,
+                                      Decl *newDecl, VariableFlags flags)
+{
+    ASSERT(!currentVariable);
+    return InsertBinding(newDecl->Name(), allocator->New<T>(newDecl, flags)).first->second;
+}
+
+template <typename T>
+Variable *VariableScope::AddLexical(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl)
+{
+    if (currentVariable) {
+        return nullptr;
+    }
+
+    return InsertBinding(newDecl->Name(), allocator->New<T>(newDecl, VariableFlags::NONE)).first->second;
+}
+
 Variable *ParamScope::AddParam(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl, VariableFlags flags)
 {
     ASSERT(newDecl->IsParameterDecl());
@@ -406,6 +447,9 @@ std::tuple<ParameterDecl *, ir::AstNode *, Variable *> ParamScope::AddParamDecl(
                                                                                 ir::AstNode *param)
 {
     const auto [name, pattern] = util::Helpers::ParamName(allocator, param, params_.size());
+    if (name.Is(ERROR_LITERAL)) {
+        return {nullptr, nullptr, nullptr};
+    }
 
     auto *decl = NewDecl<ParameterDecl>(allocator, name);
     auto *var = AddParam(allocator, FindLocal(name, varbinder::ResolveBindingOptions::BINDINGS), decl,
@@ -1097,5 +1141,17 @@ Variable *CatchScope::AddBinding(ArenaAllocator *allocator, Variable *currentVar
     }
 
     return AddLocal(allocator, currentVariable, newDecl, extension);
+}
+
+template <typename T, typename... Args>
+Variable *Scope::PropagateBinding(ArenaAllocator *allocator, util::StringView name, Args &&...args)
+{
+    auto res = bindings_.find(name);
+    if (res == bindings_.end()) {
+        return bindings_.insert({name, allocator->New<T>(std::forward<Args>(args)...)}).first->second;
+    }
+
+    res->second->Reset(std::forward<Args>(args)...);
+    return res->second;
 }
 }  // namespace ark::es2panda::varbinder

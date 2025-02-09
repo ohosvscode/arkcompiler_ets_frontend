@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -16,17 +16,19 @@
 #include "ast_verifier_test.h"
 #include "checker/ETSchecker.h"
 #include "ir/astNode.h"
-
+#include "util/diagnosticEngine.h"
 #include <gtest/gtest.h>
 
 using ark::es2panda::checker::ETSChecker;
 using ark::es2panda::compiler::ast_verifier::GetterSetterValidation;
 using ark::es2panda::ir::AstNode;
+using ark::es2panda::util::DiagnosticEngine;
 
 namespace {
 TEST_F(ASTVerifierTest, ValidateCorrectGetterSetter)
 {
-    ETSChecker checker {};
+    DiagnosticEngine de {};
+    ETSChecker checker {de};
 
     char const *text =
         R"(
@@ -46,7 +48,7 @@ TEST_F(ASTVerifierTest, ValidateCorrectGetterSetter)
     ASSERT_EQ(impl_->ContextState(ctx), ES2PANDA_STATE_LOWERED);
 
     auto ast = GetAstFromContext<AstNode>(impl_, ctx);
-    const auto &messages = verifier_.Verify<GetterSetterValidation>(ast);
+    const auto &messages = Verify<GetterSetterValidation>(ast);
 
     // Expecting no warnings
     ASSERT_EQ(messages.size(), 0);
@@ -56,7 +58,8 @@ TEST_F(ASTVerifierTest, ValidateCorrectGetterSetter)
 
 TEST_F(ASTVerifierTest, ValidateAbstractGettersSetters)
 {
-    ETSChecker checker {};
+    DiagnosticEngine de {};
+    ETSChecker checker {de};
 
     char const *text =
         R"(
@@ -71,7 +74,7 @@ TEST_F(ASTVerifierTest, ValidateAbstractGettersSetters)
     ASSERT_EQ(impl_->ContextState(ctx), ES2PANDA_STATE_LOWERED);
 
     auto ast = GetAstFromContext<AstNode>(impl_, ctx);
-    const auto &messages = verifier_.Verify<GetterSetterValidation>(ast);
+    const auto &messages = Verify<GetterSetterValidation>(ast);
 
     // Expecting no warnings
     ASSERT_EQ(messages.size(), 0);
@@ -81,7 +84,8 @@ TEST_F(ASTVerifierTest, ValidateAbstractGettersSetters)
 
 TEST_F(ASTVerifierTest, ValidateAmbientGettersSetters)
 {
-    ETSChecker checker {};
+    DiagnosticEngine de {};
+    ETSChecker checker {de};
 
     char const *text =
         R"(
@@ -95,7 +99,7 @@ TEST_F(ASTVerifierTest, ValidateAmbientGettersSetters)
     ASSERT_EQ(impl_->ContextState(ctx), ES2PANDA_STATE_LOWERED);
 
     auto ast = GetAstFromContext<AstNode>(impl_, ctx);
-    const auto &messages = verifier_.Verify<GetterSetterValidation>(ast);
+    const auto &messages = Verify<GetterSetterValidation>(ast);
 
     // Expecting no warnings
     ASSERT_EQ(messages.size(), 0);

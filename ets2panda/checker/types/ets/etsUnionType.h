@@ -50,14 +50,12 @@ public:
 
     bool HasObjectType(ETSObjectFlags flag) const;
     bool HasType(Type *type) const;
-    bool HasNullishType(const ETSChecker *checker) const;
 
     bool IsOverlapWith(TypeRelation *relation, Type *type);
 
     Type *FindExactOrBoxedType(ETSChecker *checker, Type *type) const;
 
     static void NormalizeTypes(TypeRelation *relation, ArenaVector<Type *> &types);
-    static void ReduceSubtypes(TypeRelation *relation, ArenaVector<Type *> &types);
 
     static ArenaVector<Type *> GetNonConstantTypes(ETSChecker *checker, const ArenaVector<Type *> &types);
 

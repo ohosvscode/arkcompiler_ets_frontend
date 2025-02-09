@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -42,7 +42,10 @@ T BaseName(T const &path)
 
 class Options : public gen::Options {
 public:
-    explicit Options(std::string_view execPath) : gen::Options(std::string(execPath)) {}
+    explicit Options(std::string_view execPath, util::DiagnosticEngine &diagnosticEngine)
+        : gen::Options(std::string(execPath)), diagnosticEngine_(diagnosticEngine)
+    {
+    }
     NO_COPY_SEMANTIC(Options);
     NO_MOVE_SEMANTIC(Options);
     ~Options() = default;
@@ -107,21 +110,16 @@ public:
         return inputFile_.GetValue();
     }
 
-    const std::string &ErrorMsg() const
-    {
-        return errorMsg_;
-    }
-
     bool IsDynamic() const
     {
         return extension_ != ScriptExtension::STS;
     }
 
-    const auto &GetVerifierInvariantsAsWarnings() const
+    const auto &GetAstVerifierWarnings() const
     {
         return verifierWarnings_;
     }
-    const auto &GetVerifierInvariantsAsErrors() const
+    const auto &GetAstVerifierErrors() const
     {
         return verifierErrors_;
     }
@@ -151,15 +149,37 @@ public:
         return etsWarningCollection_;
     }
 
+    bool IsAstVerifierBeforePhases() const
+    {
+        return astVerifierBeforePhases_;
+    }
+
+    bool IsAstVerifierEachPhase() const
+    {
+        return astVerifierEachPhase_;
+    }
+
+    bool IsAstVerifierAfterPhases() const
+    {
+        return astVerifierAfterPhases_;
+    }
+
+    bool HasVerifierPhase(std::string_view phase) const
+    {
+        return astVerifierPhases_.find(std::string(phase)) != astVerifierPhases_.end();
+    }
+
 private:
     template <typename T>
-    static bool CallPandArgParser(const std::vector<std::string> &args, T &options);
+    static bool CallPandArgParser(const std::vector<std::string> &args, T &options,
+                                  util::DiagnosticEngine &diagnosticEngine);
     bool CallPandArgParser(const std::vector<std::string> &args);
     bool ParseInputOutput();
     bool DetermineExtension();
     bool ProcessEtsSpecificOptions();
     std::optional<ArkTsConfig> ParseArktsConfig();
     void InitCompilerOptions();
+    void InitAstVerifierOptions();
     void InitializeWarnings();
 
 private:
@@ -168,17 +188,21 @@ private:
     ScriptExtension extension_ {ScriptExtension::INVALID};
     CompilationMode compilationMode_ {};
     std::set<std::string> skipPhases_ {};
-    std::array<bool, gen::verifier_invariants::COUNT> verifierWarnings_ {};
-    std::array<bool, gen::verifier_invariants::COUNT> verifierErrors_ {};
+    std::array<bool, gen::ast_verifier::COUNT> verifierWarnings_ {};
+    std::array<bool, gen::ast_verifier::COUNT> verifierErrors_ {};
+    bool astVerifierBeforePhases_ {};
+    bool astVerifierEachPhase_ {};
+    bool astVerifierAfterPhases_ {};
+    std::set<std::string> astVerifierPhases_ {};
     std::set<std::string> dumpBeforePhases_ {};
     std::set<std::string> dumpEtsSrcBeforePhases_ {};
     std::set<std::string> dumpAfterPhases_ {};
     std::set<std::string> dumpEtsSrcAfterPhases_ {};
     std::vector<ETSWarnings> etsWarningCollection_ = {};
     std::string parserInputContents_;
-    std::string errorMsg_;
     Logger::Level logLevel_ {Logger::Level::ERROR};
     EvalMode evalMode_ = {EvalMode::NONE};
+    util::DiagnosticEngine &diagnosticEngine_;
 };
 }  // namespace ark::es2panda::util
 

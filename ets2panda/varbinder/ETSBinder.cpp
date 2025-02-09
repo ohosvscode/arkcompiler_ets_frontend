@@ -90,7 +90,7 @@ bool ETSBinder::LookupInDebugInfoPlugin(ir::Identifier *ident)
 void ETSBinder::LookupTypeReference(ir::Identifier *ident, bool allowDynamicNamespaces)
 {
     const auto &name = ident->Name();
-    if (IsSpecialName(name)) {
+    if (IsSpecialName(name) || ident->IsErrorPlaceHolder()) {
         return;
     }
     auto *iter = GetScope();
@@ -180,6 +180,51 @@ void ETSBinder::ResolveReferencesForScopeWithContext(ir::AstNode *node, Scope *s
 {
     auto lexScope = LexicalScope<Scope>::Enter(this, scope);
     ResolveReference(node);
+}
+
+bool ETSBinder::AddSelectiveExportAlias(util::StringView const &path, util::StringView const &key,
+                                        util::StringView const &value)
+{
+    if (auto foundMap = selectiveExportAliasMultimap_.find(path); foundMap != selectiveExportAliasMultimap_.end()) {
+        return foundMap->second.insert({key, value}).second;
+    }
+
+    ArenaMap<util::StringView, util::StringView> map(Allocator()->Adapter());
+    bool insertResult = map.insert({key, value}).second;
+    selectiveExportAliasMultimap_.insert({path, map});
+    return insertResult;
+}
+
+util::StringView ETSBinder::FindNameInAliasMap(const util::StringView &pathAsKey, const util::StringView &aliasName)
+{
+    if (auto relatedMap = selectiveExportAliasMultimap_.find(pathAsKey);
+        relatedMap != selectiveExportAliasMultimap_.end()) {
+        if (auto item = relatedMap->second.find(aliasName); item != relatedMap->second.end()) {
+            return item->second;
+        }
+    }
+
+    return "";
+}
+
+util::StringView ETSBinder::FindLocalNameForImport(const ir::ImportSpecifier *const importSpecifier,
+                                                   util::StringView &imported,
+                                                   const ir::StringLiteral *const importPath)
+{
+    if (importSpecifier->Local() != nullptr) {
+        auto checkImportPathAndName = [&importPath, &imported](const auto &savedSpecifier) {
+            return importPath->Str() != savedSpecifier.first && imported == savedSpecifier.second;
+        };
+        if (!std::any_of(importSpecifiers_.begin(), importSpecifiers_.end(), checkImportPathAndName)) {
+            TopScope()->EraseBinding(imported);
+        }
+
+        importSpecifiers_.emplace_back(importPath->Str(), imported);
+
+        return importSpecifier->Local()->Name();
+    }
+
+    return imported;
 }
 
 void ETSBinder::LookupIdentReference(ir::Identifier *ident)
@@ -445,8 +490,8 @@ void ETSBinder::BuildClassDefinitionImpl(ir::ClassDefinition *classDef)
                 fieldVar->AddFlag(VariableFlags::EXPLICIT_INIT_REQUIRED);
             }
         } else {
+            ASSERT(GetContext()->diagnosticEngine->IsAnyError());
             auto *checker = GetContext()->checker->AsETSChecker();
-            ASSERT(checker->IsAnyError());
             prop->SetTsType(checker->GlobalTypeError());
             prop->Id()->SetTsType(checker->GlobalTypeError());
         }
@@ -465,6 +510,12 @@ void ETSBinder::AddFunctionThisParam(ir::ScriptFunction *func)
     auto paramScopeCtx = LexicalScope<FunctionParamScope>::Enter(this, func->Scope()->ParamScope());
     auto *thisParam = AddMandatoryParam(MANDATORY_PARAM_THIS);
     thisParam->Declaration()->BindNode(thisParam_);
+}
+
+void ETSBinder::AddDynamicImport(ir::ETSImportDeclaration *import)
+{
+    ASSERT(import->Language().IsDynamic());
+    dynamicImports_.push_back(import);
 }
 
 void ETSBinder::BuildProxyMethod(ir::ScriptFunction *func, const util::StringView &containingClassName, bool isExternal)
@@ -727,7 +778,8 @@ void ETSBinder::ValidateImportVariable(varbinder::Variable *const var, const ir:
     } else if (import->IsTypeKind() && !var->Declaration()->Node()->IsExportedType()) {
         ThrowError(importPath->Start(),
                    "Cannot import '" + imported.Mutf8() + "', imported type imports only exported types.");
-    } else if (!var->Declaration()->Node()->IsExported() && !var->Declaration()->Node()->IsExportedType()) {
+    } else if (!var->Declaration()->Node()->IsExported() && !var->Declaration()->Node()->IsExportedType() &&
+               !var->Declaration()->Node()->IsDefaultExported()) {
         ThrowError(importPath->Start(), "Imported element not exported '" + var->Declaration()->Name().Mutf8() + "'");
     }
 }
@@ -1128,18 +1180,11 @@ void ETSBinder::BuildExternalProgram(parser::Program *extProgram)
 
 void ETSBinder::BuildETSNewClassInstanceExpression(ir::ETSNewClassInstanceExpression *classInstance)
 {
-    BoundContext boundCtx(recordTable_, classInstance->ClassDefinition());
     ResolveReference(classInstance->GetTypeRef());
 
     for (auto *arg : classInstance->GetArguments()) {
         ResolveReference(arg);
     }
-
-    if (classInstance->ClassDefinition() == nullptr) {
-        return;
-    }
-
-    ResolveReference(classInstance->ClassDefinition());
 }
 
 void ETSBinder::BuildImportDeclaration(ir::ETSImportDeclaration *decl)
@@ -1359,11 +1404,7 @@ bool ETSBinder::IsDynamicNamespaceVariable(const Variable *var) const
 
 void ETSBinder::ThrowError(const lexer::SourcePosition &pos, const std::string_view &msg) const
 {
-    lexer::LineIndex index(Program()->SourceCode());
-    lexer::SourceLocation loc = index.GetLocation(pos);
-
-    GetContext()->checker->ErrorLogger()->WriteLog(
-        Error {ErrorType::SYNTAX, Program()->SourceFilePath().Utf8(), msg, loc.line, loc.col});
+    GetContext()->diagnosticEngine->LogSemanticError(Program(), msg, pos);
 }
 
 }  // namespace ark::es2panda::varbinder

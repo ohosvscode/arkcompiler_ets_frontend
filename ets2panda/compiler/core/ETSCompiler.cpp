@@ -18,6 +18,7 @@
 #include "compiler/base/catchTable.h"
 #include "checker/ets/dynamic/dynamicCall.h"
 #include "compiler/base/condition.h"
+#include "compiler/core/ETSGen-inl.h"
 #include "compiler/base/lreference.h"
 #include "compiler/core/switchBuilder.h"
 #include "compiler/function/functionBuilder.h"
@@ -51,11 +52,17 @@ void ETSCompiler::Compile(const ir::ClassProperty *st) const
     auto ttctx = compiler::TargetTypeContext(etsg, st->TsType());
     compiler::RegScope rs(etsg);
 
+    ir::BoxingUnboxingFlags flags =
+        (st->Value() != nullptr) ? st->Value()->GetBoxingUnboxingFlags() : ir::BoxingUnboxingFlags::NONE;
+
     if (st->Value() == nullptr) {
         etsg->LoadDefaultValue(st, st->TsType());
-    } else if (!etsg->TryLoadConstantExpression(st->Value())) {
-        st->Value()->Compile(etsg);
-        etsg->ApplyConversion(st->Value(), st->TsType());
+    } else {
+        if (!etsg->TryLoadConstantExpression(st->Value())) {
+            st->Value()->Compile(etsg);
+            etsg->ApplyConversion(st->Value(), st->TsType());
+        }
+        st->Value()->SetBoxingUnboxingFlags(flags);
     }
 
     if (st->IsStatic()) {
@@ -134,8 +141,9 @@ void ETSCompiler::Compile([[maybe_unused]] const ir::ETSLaunchExpression *expr) 
 void ETSCompiler::Compile(const ir::ETSNewArrayInstanceExpression *expr) const
 {
     ETSGen *etsg = GetETSGen();
+    auto const checker = const_cast<checker::ETSChecker *>(etsg->Checker());
     compiler::RegScope rs(etsg);
-    compiler::TargetTypeContext ttctx(etsg, etsg->Checker()->GlobalIntType());
+    compiler::TargetTypeContext ttctx(etsg, checker->GlobalIntType());
 
     expr->Dimension()->Compile(etsg);
 
@@ -145,13 +153,7 @@ void ETSCompiler::Compile(const ir::ETSNewArrayInstanceExpression *expr) const
     etsg->NewArray(expr, arr, dim, expr->TsType());
 
     const auto *elementType = expr->TypeReference()->TsType();
-
-    auto const checker = const_cast<checker::ETSChecker *>(GetETSGen()->Checker());
-
-    const bool undefAssignable =
-        checker->Relation()->IsSupertypeOf(elementType, etsg->Checker()->GlobalETSUndefinedType());
-    const bool nullAssignable = checker->Relation()->IsSupertypeOf(elementType, etsg->Checker()->GlobalETSNullType());
-
+    const bool undefAssignable = checker->Relation()->IsSupertypeOf(elementType, checker->GlobalETSUndefinedType());
     if (elementType->IsETSPrimitiveType() || undefAssignable) {
         // no-op
     } else {
@@ -168,9 +170,7 @@ void ETSCompiler::Compile(const ir::ETSNewArrayInstanceExpression *expr) const
         etsg->LoadAccumulator(expr, countReg);
         etsg->StoreAccumulator(expr, indexReg);
 
-        if (nullAssignable) {
-            etsg->LoadAccumulatorNull(expr);
-        } else if (expr->Signature() != nullptr) {
+        if (expr->Signature() != nullptr) {
             const compiler::TargetTypeContext ttctx2(etsg, elementType);
             ArenaVector<ir::Expression *> arguments(GetCodeGen()->Allocator()->Adapter());
             etsg->InitObject(expr, expr->Signature(), arguments);
@@ -1102,7 +1102,7 @@ bool ETSCompiler::HandleEnumTypes(const ir::MemberExpression *expr, ETSGen *etsg
 
 bool ETSCompiler::HandleStaticProperties(const ir::MemberExpression *expr, ETSGen *etsg) const
 {
-    auto &propName = expr->Property()->AsIdentifier()->Name();
+    auto &propName = expr->PropVar()->Name();
     auto const *const variable = expr->PropVar();
     if (etsg->Checker()->IsVariableStatic(variable)) {
         auto ttctx = compiler::TargetTypeContext(etsg, expr->TsType());

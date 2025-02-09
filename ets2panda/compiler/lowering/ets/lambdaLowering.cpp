@@ -196,16 +196,19 @@ ParamsAndVarMap CreateLambdaCalleeParameters(public_lib::Context *ctx, const Cal
                                  ? oldParamType->Substitute(checker->Relation(), calleeParameterInfo.substitution)
                                  : checker->GlobalTypeError();
         auto *newParam = oldParam->AsETSParameterExpression()->Clone(allocator, nullptr);
-        newParam->SetVariable(nullptr);  // Remove the cloned variable.
-        auto *var = std::get<1U>(varBinder->AddParamDecl(newParam));
-        var->SetTsType(newParamType);
-        var->SetScope(calleeParameterInfo.paramScope);
+        varbinder::Variable *var = nullptr;
+
+        if (!newParamType->IsTypeError()) {
+            var = std::get<1U>(varBinder->AddParamDecl(newParam));
+            var->SetTsType(newParamType);
+            var->SetScope(calleeParameterInfo.paramScope);
+            varMap[oldParam->AsETSParameterExpression()->Variable()] = var;
+        }
+
         newParam->SetVariable(var);
-        newParam->SetTsType(newParamType);
-        newParam->Ident()->SetTsType(newParamType);
+        newParam->Ident()->SetTsType(newParam->SetTsType(newParamType));
         newParam->TypeAnnotation()->SetTsType(newParamType);
-        resParams.push_back(newParam);
-        varMap[oldParam->AsETSParameterExpression()->Variable()] = var;
+        resParams.emplace_back(newParam);
         ++i;
 
         if (newParam->TypeAnnotation()->IsETSFunctionType()) {
@@ -618,8 +621,8 @@ static void PostprocessLambdaClassInvoke(public_lib::Context *ctx, LambdaClassIn
     invokeMethod->SetParent(lciInfo->classDefinition);
 
     bool hasOptionalParameters;
-    std::tie(hasOptionalParameters, std::ignore) = DefaultParameterLowering::HasDefaultParam(
-        invokeMethod->Function(), ctx->parserProgram, ctx->parser->ErrorLogger());
+    std::tie(hasOptionalParameters, std::ignore) =
+        DefaultParameterLowering::HasDefaultParam(invokeMethod->Function(), ctx->parserProgram, *ctx->diagnosticEngine);
     if (hasOptionalParameters) {
         DefaultParameterLowering::ProcessGlobalFunctionDefinition(invokeMethod, ctx);
     }
@@ -836,7 +839,7 @@ static ir::ETSNewClassInstanceExpression *CreateConstructorCall(public_lib::Cont
                                                                info->enclosingFunction->Signature()->TypeParams());
     }
     auto *newExpr = util::NodeAllocator::ForceSetParent<ir::ETSNewClassInstanceExpression>(
-        allocator, allocator->New<ir::OpaqueTypeNode>(constructedType, allocator), std::move(args), nullptr);
+        allocator, allocator->New<ir::OpaqueTypeNode>(constructedType, allocator), std::move(args));
     auto *lambdaOrFuncRefParent = lambdaOrFuncRef->Parent();
     newExpr->SetParent(lambdaOrFuncRefParent);
     // NOTE(dslynko, #19869): Required for correct debug-info generation
@@ -880,6 +883,9 @@ static ir::AstNode *ConvertLambda(public_lib::Context *ctx, ir::ArrowFunctionExp
     info.callReceiver = CheckIfNeedThis(lambda, checker) ? allocator->New<ir::ThisExpression>() : nullptr;
 
     auto *callee = CreateCalleeDefault(ctx, lambda, &info);
+    if (callee->TsType()->IsTypeError()) {
+        return lambda;
+    }
 
     ValidateDefaultParameters(ctx, lambda, callee);
 
@@ -952,7 +958,7 @@ static checker::Signature *GuessSignature(checker::ETSChecker *checker, ir::Expr
     }
 
     if (!ast->Parent()->IsCallExpression()) {
-        checker->LogTypeError(std::initializer_list<checker::TypeErrorMessageElement> {"Cannot deduce call signature"},
+        checker->LogTypeError(std::initializer_list<checker::DiagnosticMessageElement> {"Cannot deduce call signature"},
                               ast->Start());
         return nullptr;
     }

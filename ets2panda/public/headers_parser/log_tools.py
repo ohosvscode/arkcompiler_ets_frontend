@@ -57,9 +57,11 @@ def warning_log(msg: str) -> None:
 
 
 def parsing_failed_msg(file: str) -> None:
-    logging.info(f"NON FATAL ERROR: Headers parser failed on {file}.\n"
-                 "To reproduce locally: run 'ninja gen_yamls' and check "
-                 "<es2panda_lib::binary_root>/gen/logs/error_logs.txt")
+    logging.warning(
+        f"Headers parser failed on {file}.\n"
+        "To reproduce locally: run 'ninja gen_yamls' and check "
+        "<es2panda_lib::binary_root>/gen/logs/error_logs.txt"
+    )
 
 
 def error_log(msg: str) -> None:

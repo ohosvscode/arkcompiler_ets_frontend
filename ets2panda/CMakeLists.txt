@@ -63,6 +63,7 @@ if(PANDA_WITH_ETS)
   MESSAGE("Generated default arktsconfig to ${GENERATED_DIR}/arktsconfig.json")
   file(COPY "${GENERATED_DIR}/arktsconfig.json" DESTINATION "${DEFAULT_ARKTSCONFIG}/")
   file(COPY "${GENERATED_DIR}/arktsconfig.json" DESTINATION "${CMAKE_BINARY_DIR}/bin")
+  file(COPY "${GENERATED_DIR}/arktsconfig.json" DESTINATION "${CMAKE_BINARY_DIR}/bin-gtests")
 endif()
 
 # add check for PANDA_PRODUCT_BUILD after normal version tracking will be implemented
@@ -582,8 +583,7 @@ set(ES2PANDA_LIB_SRC
   util/arktsconfig.cpp
   util/bitset.cpp
   util/dtoa_helper.cpp
-  util/errorHandler.cpp
-  util/errorLogger.cpp
+  util/diagnosticEngine.cpp
   util/errorRecovery.cpp
   util/helpers.cpp
   util/importPathManager.cpp
@@ -648,6 +648,19 @@ endif()
 panda_add_sanitizers(TARGET es2panda-lib SANITIZERS
   ${PANDA_SANITIZERS_LIST})
 
+# artifacts size with sanitizers and enabled precompiled headers is too big
+if(NOT PANDA_USE_PREBUILT_TARGETS AND NOT PANDA_SANITIZERS_LIST)
+  target_precompile_headers(es2panda-lib
+      PRIVATE
+          util/ustring.h
+          ir/astNode.h
+          compiler/core/pandagen.h
+          compiler/core/ETSGen.h
+          checker/TSchecker.h
+          public/public.h
+  )
+endif()
+
 SET(ES2PANDA_LIB_DIR public)
 SET(LSP_LIB "es2panda_lsp")
 add_subdirectory(${ES2PANDA_LIB_DIR})
@@ -655,6 +668,7 @@ add_subdirectory(${ES2PANDA_LIB_DIR})
 add_subdirectory(aot)
 add_subdirectory(declgen_ets2ts)
 add_subdirectory(lsp)
+add_subdirectory(driver/dependency_analyzer)
 
 if(PANDA_WITH_TESTS)
   add_subdirectory(test)

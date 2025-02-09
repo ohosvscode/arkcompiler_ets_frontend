@@ -25,7 +25,7 @@ class AssignmentContext {
 public:
     // CC-OFFNXT(G.FUN.01-CPP) solid logic
     AssignmentContext(TypeRelation *relation, ir::Expression *node, Type *source, Type *target,
-                      const lexer::SourcePosition &pos, std::initializer_list<TypeErrorMessageElement> list,
+                      const lexer::SourcePosition &pos, std::initializer_list<DiagnosticMessageElement> list,
                       TypeRelationFlag flags = TypeRelationFlag::NONE)
     {
         flags_ |= ((flags & TypeRelationFlag::NO_BOXING) != 0) ? TypeRelationFlag::NONE : TypeRelationFlag::BOXING;
@@ -54,6 +54,11 @@ public:
         relation->SetFlags(flags_);
 
         if (!relation->IsAssignableTo(source, target)) {
+            if (relation->IsLegalBoxedPrimitiveConversion(target, source)) {
+                Type *sourceUnboxedType = etsChecker->MaybeUnboxType(source);
+                relation->GetNode()->AddBoxingUnboxingFlags(etsChecker->GetUnboxingFlag(sourceUnboxedType));
+                relation->GetNode()->AddBoxingUnboxingFlags(etsChecker->GetBoxingFlag(target));
+            }
             if (((flags_ & TypeRelationFlag::UNBOXING) != 0) && !relation->IsTrue() && source->IsETSObjectType() &&
                 !target->IsETSObjectType()) {
                 etsChecker->CheckUnboxedTypesAssignable(relation, source, target);
@@ -88,7 +93,7 @@ class InvocationContext {
 public:
     // CC-OFFNXT(G.FUN.01-CPP) solid logic
     InvocationContext(TypeRelation *relation, ir::Expression *node, Type *source, Type *target,
-                      const lexer::SourcePosition &pos, std::initializer_list<TypeErrorMessageElement> list,
+                      const lexer::SourcePosition &pos, std::initializer_list<DiagnosticMessageElement> list,
                       TypeRelationFlag initialFlags = TypeRelationFlag::NONE)
     {
         flags_ |=
