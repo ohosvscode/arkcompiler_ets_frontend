@@ -116,7 +116,7 @@ TEST_F(FindReferencesTest, test1)
             auto fileContent = string{src.source};
             auto posList = GetTokenPositions(fileContent, token);
             expected.insert({filePath, posList});
-            printf("Test data for %s in %s\n", token.c_str(), filePath.c_str());
+            printf("Expected positions for %s in %s\n", token.c_str(), filePath.c_str());
             for(auto pos: posList) {
                 printf("(%ld, %ld) ", pos.index, pos.line);
             }
@@ -127,6 +127,7 @@ TEST_F(FindReferencesTest, test1)
 
     auto testCase = [&sourceFiles, &getExpectedRefMap](SourceFile selectedFile, string token, int tokenIndex)
     {
+        printf("\nTEST CASE \"%s\" NUMBER %d IN %s\n", token.c_str(), tokenIndex, string{selectedFile.filePath}.c_str());
         auto expectedRefMap = getExpectedRefMap(token);
         auto posListSelectedFile = expectedRefMap[string{selectedFile.filePath}];
         auto selectedTokenPos = posListSelectedFile[tokenIndex].index;
@@ -164,11 +165,11 @@ TEST_F(FindReferencesTest, test1)
     };
 
     // Case 1: Search for the first occurance of "abc" within "firstFile.sts"
-    // testCase(sourceFiles[0], "abc", 0);
+    testCase(sourceFiles[0], "abc", 0);
 
     // Case 2: Search for the first occurance of "dummy" within "firstFile.sts"
     testCase(sourceFiles[0], "dummy", 0);
 
     // Case 3: Search for the first occurance of "abc" within "secondFile.sts"
-    // testCase(sourceFiles[1], "abc", 0);
+    testCase(sourceFiles[1], "abc", 0);
 }

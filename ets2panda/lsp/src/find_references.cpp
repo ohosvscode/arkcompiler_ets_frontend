@@ -196,7 +196,21 @@ namespace ark::es2panda::lsp {
         Initializer &initializer = Initializer::GetInstance();
         auto filePath = string{srcFile.filePath};
         auto context = initializer.CreateContext(filePath.c_str(), ES2PANDA_STATE_CHECKED);
+
         auto touchingToken = GetTouchingToken(context, position, true);
+        // NOTE(muhammet): If it's an import specifier it will return the parent import declaration that is at the wrong position
+        // This is a work around for that
+        if(touchingToken->IsETSImportDeclaration()) {
+            auto id = touchingToken->FindChild([&position](AstNode *node)-> bool{
+                return node->IsIdentifier() && node->Start().index <= position && position < node->End().index;
+            });
+            touchingToken = touchingToken->FindChild([&id](AstNode *node){
+                return node->Start().index == id->Start().index;
+            });
+        }
+        if(!touchingToken) {
+            return {};
+        }
         auto tokenName = getIdentifierName(touchingToken);
         // Don't search for tokens without identifiers
         if(tokenName.empty()) {
