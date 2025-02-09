@@ -41,7 +41,7 @@ public:
 using ark::es2panda::public_lib::Context;
 using ark::es2panda::lexer::SourcePosition;
 using ark::es2panda::lsp::GetTouchingToken;
-using ark::es2panda::lsp::findFunctionReferences;
+using ark::es2panda::lsp::findReferences;
 using ark::es2panda::parser::Program;
 using ark::es2panda::ir::AstNode;
 using ark::es2panda::SourceFile;
@@ -129,11 +129,11 @@ TEST_F(FindReferencesTest, test1)
     {
         string token = "abc";
         auto expectedRefMap = getExpectedRefMap(token);
-        auto posListFirstFile = expectedRefMap[filePaths[0]];
-        auto firstFile = sourceFiles[0];
-        auto tokenPos = posListFirstFile[0].index;
-        printf("findFunctionReferences(..., %s, %ld)\n", string{firstFile.filePath}.c_str(), tokenPos);
-        auto res = findFunctionReferences(sourceFiles, firstFile, tokenPos);
+        auto selectedFile = sourceFiles[1];
+        auto posListSelectedFile = expectedRefMap[string{selectedFile.filePath}];
+        auto selectedTokenPos = posListSelectedFile[1].index;
+        printf("findReferences(..., %s, %ld)\n", string{selectedFile.filePath}.c_str(), selectedTokenPos);
+        auto res = findReferences(sourceFiles, selectedFile, selectedTokenPos);
 
         for(auto entry: res) {
             auto fp = entry.first;

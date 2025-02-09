@@ -57,10 +57,10 @@ namespace {
         return node;
     }
 
-    AstNode *getImportExpression(AstNode *node) {
-        if(!node->IsImportExpression()) {
+    AstNode *getImportSpecifier(AstNode *node) {
+        if(!node->IsImportSpecifier()) {
             return node->FindChild([](AstNode *node) {
-                return node->IsImportExpression();
+                return node->IsImportSpecifier();
             });
         }
         return node;
@@ -86,7 +86,11 @@ namespace {
     }
 
     // NOTE(muhammet): Have to check owner, only a matter of time before it segfaults
-    AstNode *getOwner(Signature *signature) {
+    AstNode *getCallOwner(AstNode *node) {
+        auto signature = getSignature(node);
+        if(!signature) {
+            return nullptr;
+        }
         if(!signature->OwnerVar()) {
             return nullptr;
         }
@@ -96,25 +100,38 @@ namespace {
         return signature->OwnerVar()->Declaration()->Node();
     }
 
-    // Used because '<' is defined automatically for pair {Index, Line}
-    typedef pair<size_t, size_t> Pos;
-    typedef set<Pos> PosList;
-    SourcePosition toSourcePos(Pos pos) {
-        return SourcePosition{pos.first, pos.second};
+    AstNode *getImportedOwner(AstNode *node) {
+        node = getImportSpecifier(node);
+        if(!node) {
+            return nullptr;
+        }
+        auto imported = node->AsImportSpecifier()->Imported();
+        if(!imported) {
+            return nullptr;
+        }
+        return imported->Variable()->Declaration()->Node();
     }
 
     // NOTE(muhammet): This may be wrong/inconsistent (slow for sure) for comparison, have to investigate
     typedef string OwnerId;
     OwnerId getOwnerId(AstNode *node) {
-        auto signature = getSignature(node);
-        if(!signature) {
-            return "";
+        AstNode *owner = nullptr;
+        if(getCallOwner(node)) {
+            owner = getCallOwner(node);
+        } else if(getImportedOwner(node)) {
+            owner = getImportedOwner(node);
         }
-        auto owner = getOwner(signature);
         if(!owner) {
             return "";
         }
         return owner->DumpJSON();
+    }
+
+    // Used because '<' is defined automatically for pair {Index, Line}
+    typedef pair<size_t, size_t> Pos;
+    typedef set<Pos> PosList;
+    SourcePosition toSourcePos(Pos pos) {
+        return SourcePosition{pos.first, pos.second};
     }
 
     FileRefMap findFunctionReferences(const SourceFile &srcFile, OwnerId tokenId) {
@@ -170,17 +187,23 @@ namespace {
 }
 
 namespace ark::es2panda::lsp {
-    FileRefMap findFunctionReferences(const vector<SourceFile> &srcFiles, const SourceFile &srcFile, size_t position) {
+    FileRefMap findReferences(const vector<SourceFile> &srcFiles, const SourceFile &srcFile, size_t position) {
+        // Part 1: Determine the type of token function/variable
         Initializer &initializer = Initializer::GetInstance();
         auto filePath = string{srcFile.filePath};
         auto context = initializer.CreateContext(filePath.c_str(), ES2PANDA_STATE_CHECKED);
         auto touchingToken = GetTouchingToken(context, position, true);
         auto tokenName = getIdentifierName(touchingToken);
+        // Don't search for tokens without identifiers
         if(tokenName.empty()) {
             return {};
         }
         OwnerId tokenId = getOwnerId(touchingToken);
         initializer.DestroyContext(context);
+
+        if(tokenId.empty()) {
+            return {};
+        }
 
         int callCount = 0;
         map<string, PositionList> res;
