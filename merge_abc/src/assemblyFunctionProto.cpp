@@ -41,14 +41,6 @@ void Parameter::Serialize(const panda::pandasm::Function::Parameter &param, prot
 {
     auto *type = protoParam.mutable_type();
     Type::Serialize(param.type, *type);
-    auto *metadata = protoParam.mutable_metadata();
-    ParamMetadata::Serialize(*(param.metadata), *metadata);
-}
-
-void Parameter::Deserialize(const protoPanda::Parameter &protoParam, panda::pandasm::Function::Parameter &param,
-                            panda::ArenaAllocator *allocator)
-{
-    ParamMetadata::Deserialize(protoParam.metadata(), param.metadata, allocator);
 }
 
 void Function::Serialize(const panda::pandasm::Function &function, protoPanda::Function &protoFunction)
@@ -66,7 +58,7 @@ void Function::Serialize(const panda::pandasm::Function &function, protoPanda::F
         Label::Serialize(label, *protoLabel);
     }
 
-    for (const auto &insn : function.ins) {
+    for (const auto *insn : function.ins) {
         auto *protoIns = protoFunction.add_ins();
         Ins::Serialize(insn, *protoIns);
     }
@@ -131,9 +123,9 @@ void Function::DeserializeProtoIns(const protoPanda::Function &protoFunction, pa
 {
     function.ins.reserve(protoFunction.ins_size());
     for (const auto &protoIns : protoFunction.ins()) {
-        panda::pandasm::Ins ins;
+        panda::pandasm::Ins *ins {nullptr};
         Ins::Deserialize(protoIns, ins);
-        function.ins.emplace_back(std::move(ins));
+        function.ins.emplace_back(ins);
     }
 }
 
@@ -175,7 +167,6 @@ void Function::Deserialize(const protoPanda::Function &protoFunction, panda::pan
     for (const auto &protoParam : protoFunction.params()) {
         auto &paramType = Type::Deserialize(protoParam.type(), allocator);
         panda::pandasm::Function::Parameter param(paramType, panda::panda_file::SourceLang::ECMASCRIPT);
-        Parameter::Deserialize(protoParam, param, allocator);
         function.params.emplace_back(std::move(param));
     }
 
