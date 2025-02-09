@@ -90,13 +90,45 @@ TEST_F(FindReferencesTest, test1)
     vector<string> fileContents;
 
     fileNames.push_back("firstFile.sts");
-    fileContents.push_back("export function abc(x: number): void {}\nexport function dummy(x: number): void {}\n");
+    fileContents.push_back(R"(
+        export function abc(x: number): void {
+        }
+
+        export function dummy(x: number): void {
+        }
+    )");
 
     fileNames.push_back("secondFile.sts");
-    fileContents.push_back("import { dummy, abc } from \"./firstFile.sts\";\n\ndummy(123);\ndummy(1992);\nabc(1);\nabc(2);\n");
+    fileContents.push_back(R"(
+        import { dummy, abc } from "./firstFile.sts";
+
+        dummy(123);
+        dummy(1992);
+        abc(1);
+        abc(2);
+    )");
 
     fileNames.push_back("thirdFile.sts");
-    fileContents.push_back("import { dummy, abc } from \"./firstFile.sts\";\n\n  dummy(123);\n dummy(1992);\nabc(3);\nabc(4);\nabc(5);\n");
+    fileContents.push_back(R"(
+        import { dummy, abc } from "./firstFile.sts";
+
+        dummy(123);
+        dummy(1992);
+        abc(3);
+        abc(4);
+        abc(5);
+    )");
+
+    fileNames.push_back("fourthFile.sts");
+    fileContents.push_back(R"(
+        import { dummy, abc } from "./firstFile.sts";
+
+        dummy(123);
+        dummy(1992);
+        abc(3);
+        abc(4);
+        abc(5);
+    )");
 
     // Create the files
     auto filePaths = CreateTempFile(fileNames, fileContents);
