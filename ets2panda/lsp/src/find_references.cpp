@@ -22,10 +22,9 @@ namespace {
     using std::pair;
 
     AstNode *getIdentifier(AstNode *node) {
-        auto nodePos = node->Start();
         if(!node->IsIdentifier()) {
-            return node->FindChild([nodePos](AstNode *node) {
-                return node->IsIdentifier() && node->Start().index == nodePos.index && node->Start().line == nodePos.line;
+            return node->FindChild([](AstNode *node) {
+                return node->IsIdentifier();
             });
         }
         return node;

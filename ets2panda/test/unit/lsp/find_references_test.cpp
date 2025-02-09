@@ -129,18 +129,19 @@ TEST_F(FindReferencesTest, test1)
     {
         string token = "abc";
         auto expectedRefMap = getExpectedRefMap(token);
-        auto selectedFile = sourceFiles[1];
+        auto selectedFile = sourceFiles[2];
         auto posListSelectedFile = expectedRefMap[string{selectedFile.filePath}];
-        auto selectedTokenPos = posListSelectedFile[0].index;
-        printf("findReferences(..., %s, %ld)\n", string{selectedFile.filePath}.c_str(), selectedTokenPos);
+        auto selectedTokenPos = posListSelectedFile[1].index;
         auto res = findReferences(sourceFiles, selectedFile, selectedTokenPos);
+
+        ASSERT_EQ(res.size(), expectedRefMap.size());
 
         for(auto entry: res) {
             auto fp = entry.first;
             auto posList = entry.second;
             auto expectedPosList = expectedRefMap[fp];
 
-            printf("\n");
+            printf("%s\n", fp.c_str());
             printf("Result\n");
             for(auto pos: posList) {
                 printf("(%ld, %ld) ", pos.index, pos.line);
@@ -156,10 +157,6 @@ TEST_F(FindReferencesTest, test1)
             for(auto pos: posList) {
                 // NOTE(muhammet): This is a buggy case, the identifier for import name specifiers returns the wrong index
                 // once the bug is gone we shouldn't skip them anymore
-                if(pos.line == 0 && pos.index == 0) {
-                    printf("Skipping index %ld, line %ld in %s\n", pos.index, pos.line, fp.c_str());
-                    continue;
-                }
                 auto found = std::find_if(expectedPosList.begin(), expectedPosList.end(), [&pos](const SourcePosition &epos) {
                     return epos.index == pos.index && epos.line == pos.line;
                 });
