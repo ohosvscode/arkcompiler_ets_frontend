@@ -18,10 +18,7 @@
 #include <gtest/gtest.h>
 #include <cstddef>
 #include <cstring>
-#include <iostream>
 #include <string>
-#include <string_view>
-#include <utility>
 #include <vector>
 
 #include "ir/astNode.h"
