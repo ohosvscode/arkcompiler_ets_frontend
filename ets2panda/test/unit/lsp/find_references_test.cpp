@@ -101,7 +101,7 @@ TEST_F(FindReferencesTest, test1)
         export function dummy(x: number): void {
         }
 
-        class Foo {
+        export class Foo {
             name: string = "unassigned";
             x: number = 1;
             y: number = 2;
@@ -147,8 +147,10 @@ TEST_F(FindReferencesTest, test1)
         abc(555);
 
         let myfoo = new Foo("apples", 1, 2, 3);
+        let otherfoo = new Foo("oranges", 4, 5, 6);
 
         console.log(myfoo)
+        console.log(otherfoo)
     )");
 
     // Create the files
@@ -240,4 +242,7 @@ TEST_F(FindReferencesTest, test1)
 
     // Case 7: Search for the first occurance of "myfoo" within "fourthFile.sts" which is a variable definition
     testCase(sourceFiles.back(), "myfoo", 0);
+
+    // Case 8: Search for the first occurance of "Foo" within "fourthFile.sts" which is a class instance creation
+    testCase(sourceFiles.back(), "Foo", 0);
 }
