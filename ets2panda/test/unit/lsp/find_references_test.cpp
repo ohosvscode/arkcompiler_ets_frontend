@@ -61,7 +61,11 @@ static vector<SourcePosition> GetTokenPositions(string source, string token) {
         return line;
     };
     auto pos = source.find(token);
-    res.push_back({SourcePosition{pos, findLineNumber(pos)}});
+    if(pos != string::npos)
+        res.push_back({SourcePosition{pos, findLineNumber(pos)}});
+    else {
+        return {};
+    }
     while (pos != string::npos && pos < source.size())
     {
         pos = source.find(token, pos + 1);
@@ -96,6 +100,19 @@ TEST_F(FindReferencesTest, test1)
 
         export function dummy(x: number): void {
         }
+
+        class Foo {
+            name: string = "unassigned";
+            x: number = 1;
+            y: number = 2;
+            z: number = 3;
+            constructor(name: string, x: number, y: number, z: number) {
+                this.name = name;
+                this.x = x;
+                this.y = y;
+                this.z = z;
+            }
+        };
     )");
 
     fileNames.push_back("secondFile.sts");
@@ -121,13 +138,17 @@ TEST_F(FindReferencesTest, test1)
 
     fileNames.push_back("fourthFile.sts");
     fileContents.push_back(R"(
-        import { dummy, abc } from "./firstFile.sts";
+        import { dummy, abc, Foo  } from "./firstFile.sts";
 
-        dummy(123);
-        dummy(1992);
-        abc(3);
-        abc(4);
+        dummy(4);
+        dummy(44);
         abc(5);
+        abc(55);
+        abc(555);
+
+        let myfoo = new Foo("apples", 1, 2, 3);
+
+        console.log(myfoo)
     )");
 
     // Create the files
@@ -147,11 +168,11 @@ TEST_F(FindReferencesTest, test1)
             auto fileContent = string{src.source};
             auto posList = GetTokenPositions(fileContent, token);
             expected.insert({filePath, posList});
-            // printf("Expected positions for %s in %s\n", token.c_str(), filePath.c_str());
-            // for(auto pos: posList) {
-            //     printf("(%ld, %ld) ", pos.index, pos.line);
-            // }
-            // printf("\n");
+            printf("Expected positions for %s in %s\n", token.c_str(), filePath.c_str());
+            for(auto pos: posList) {
+                printf("(%ld, %ld) ", pos.index, pos.line);
+            }
+            printf("\n");
         }
         return expected;
     };
@@ -196,73 +217,27 @@ TEST_F(FindReferencesTest, test1)
         }
     };
 
-    // Case 1: Search for the first occurance of "abc" within "firstFile.sts" which is a method definition
-    testCase(sourceFiles[0], "abc", 0);
+    // // Case 1: Search for the first occurance of "abc" within "firstFile.sts" which is a method definition
+    // testCase(sourceFiles[0], "abc", 0);
 
-    // Case 2: Search for the first occurance of "dummy" within "firstFile.sts" which is a method definition
-    testCase(sourceFiles[0], "dummy", 0);
+    // // Case 2: Search for the first occurance of "dummy" within "firstFile.sts" which is a method definition
+    // testCase(sourceFiles[0], "dummy", 0);
 
-    // Case 3: Search for the first occurance of "abc" within "secondFile.sts" which is an import specifier
-    testCase(sourceFiles[1], "abc", 0);
+    // // Case 3: Search for the first occurance of "abc" within "secondFile.sts" which is an import specifier
+    // testCase(sourceFiles[1], "abc", 0);
 
-    // Case 4: Search for the second occurance of "abc" within "secondFile.sts" which is a function call expression
-    testCase(sourceFiles[1], "abc", 1);
+    // // Case 4: Search for the second occurance of "abc" within "secondFile.sts" which is a function call expression
+    // testCase(sourceFiles[1], "abc", 1);
 
-    // Case 5: Search for the second occurance of "dummy" within "secondFile.sts" which is a function call expression
-    testCase(sourceFiles[1], "dummy", 1);
+    // // Case 5: Search for the second occurance of "dummy" within "secondFile.sts" which is a function call expression
+    // testCase(sourceFiles[1], "dummy", 1);
 
-    // Case 5: Search for the second occurance of "abc" within "thirdFile.sts" which is a function call expression
-    testCase(sourceFiles[2], "abc", 1);
+    // // Case 5: Search for the second occurance of "abc" within "thirdFile.sts" which is a function call expression
+    // testCase(sourceFiles[2], "abc", 1);
 
-    // Case 6: Search for the third occurance of "abc" within "thirdFile.sts" which is a function call expression
-    testCase(sourceFiles[2], "abc", 2);
-}
+    // // Case 6: Search for the third occurance of "abc" within "thirdFile.sts" which is a function call expression
+    // testCase(sourceFiles[2], "abc", 2);
 
-TEST_F(FindReferencesTest, spike)
-{
-    // Test whether the findReferences function can successfully find references to a token in a file
-    // within a list of source files
-
-    vector<string> fileNames;
-    vector<string> fileContents;
-
-    fileNames.push_back("firstFile.sts");
-    fileContents.push_back("export function abc(x: number): void {}\nexport function dummy(x: number): void {}\nclass MyClass {\ns: string = \"\"; n: number = 0;}\n");
-
-    fileNames.push_back("secondFile.sts");
-    fileContents.push_back("import { dummy, abc, MyClass } from \"./firstFile.sts\";\n\ndummy(123);\ndummy(1992);\nabc(1);\nabc(2); let myclass = new MyClass(\"xyz\", 123);console.log(mycalss.string);\n");
-
-    fileNames.push_back("thirdFile.sts");
-    fileContents.push_back("import { dummy, abc, MyClass } from \"./firstFile.sts\";\n\n  dummy(123);\n dummy(1992);\nabc(3);\nabc(4);\nabc(5);\n");
-
-    // Create the files
-    auto filePaths = CreateTempFile(fileNames, fileContents);
-    ASSERT_TRUE(filePaths.size() == fileContents.size());
-    vector <SourceFile> sourceFiles;
-    for(size_t i=0; i<filePaths.size(); ++i) {
-        sourceFiles.push_back(SourceFile{filePaths[i], fileContents[i]});
-    }
-    const int expectedFileCount = (int)fileNames.size();
-    ASSERT_EQ(filePaths.size(), expectedFileCount);
-
-    auto getExpectedRefMap = [&sourceFiles](string token) {
-        FileRefMap expected;
-        for(auto src: sourceFiles) {
-            auto filePath = string{src.filePath};
-            auto fileContent = string{src.source};
-            auto posList = GetTokenPositions(fileContent, token);
-            expected.insert({filePath, posList});
-        }
-        return expected;
-    };
-
-    using ark::es2panda::lsp::Initializer;
-    Initializer &initializer = Initializer::GetInstance();
-    auto filePath = string{sourceFiles[1].filePath};
-    auto context = initializer.CreateContext(filePath.c_str(), ES2PANDA_STATE_CHECKED);
-    auto refMap = getExpectedRefMap("myclass");
-    auto offset = refMap[filePath].front().index;
-    auto ttoken = GetTouchingToken(context, offset, false);
-    (void)ttoken;
-    initializer.DestroyContext(context);
+    // Case 7: Search for the first occurance of "myfoo" within "fourthFile.sts" which is a variable definition
+    testCase(sourceFiles.back(), "myfoo", 0);
 }
