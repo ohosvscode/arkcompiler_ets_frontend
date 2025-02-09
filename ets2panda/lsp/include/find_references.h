@@ -19,8 +19,5 @@ namespace ark::es2panda::lsp {
     // NOTE(muhammet): Should it have C linkage?
     FileRefMap findReferences(CancellationToken *tkn, const std::vector<SourceFile> &files, const ark::es2panda::SourceFile &file, size_t position);
 }
-/*
-function findReferencedSymbols(program: Program, cancellationToken: CancellationToken, sourceFiles: readonly SourceFile[], sourceFile: SourceFile, position: number): ReferencedSymbol[] | undefined {
-*/
 
 #endif
