@@ -114,6 +114,8 @@ namespace {
     }
 
     // NOTE(muhammet): This may be wrong/inconsistent (slow for sure) for comparison, have to investigate
+    // The Type of the Node and identifier name are not enough they don't account for edge cases like
+    // functions with the same name and signature in different namespaces
     typedef string OwnerId;
     OwnerId getOwnerId(AstNode *node) {
         AstNode *owner = nullptr;
@@ -200,7 +202,7 @@ namespace ark::es2panda::lsp {
         auto touchingToken = GetTouchingToken(context, position, true);
         // NOTE(muhammet): If it's an import specifier it will return the parent import declaration that is at the wrong position
         // This is a work around for that
-        if(touchingToken->IsETSImportDeclaration()) {
+        if(touchingToken->IsETSImportDeclaration() || touchingToken->IsImportDeclaration()) {
             auto id = touchingToken->FindChild([&position](AstNode *node)-> bool{
                 return node->IsIdentifier() && node->Start().index <= position && position < node->End().index;
             });

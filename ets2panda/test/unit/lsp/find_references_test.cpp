@@ -84,8 +84,7 @@ TEST_F(FindReferencesTest, test0) {
 TEST_F(FindReferencesTest, test1)
 {
     // Test whether the findReferences function can successfully find references to a token in a file
-    // the selected token is the function name "dummy" in the file "tokenFile.sts"
-    // a reference to the token is in the file "searchFile.sts"
+    // within a list of source files
 
     vector<string> fileNames;
     vector<string> fileContents;

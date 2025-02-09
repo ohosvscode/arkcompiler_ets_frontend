@@ -11,10 +11,8 @@
 #include "cancellation_token.h"
 #include "internal_api.h"
 
-namespace {
-    typedef std::vector<ark::es2panda::lexer::SourcePosition> PositionList;
-    typedef std::map<std::string, PositionList> FileRefMap;
-}
+typedef std::vector<ark::es2panda::lexer::SourcePosition> PositionList;
+typedef std::map<std::string, PositionList> FileRefMap;
 
 namespace ark::es2panda::lsp {
     // Returns a map of file path and reference position list
