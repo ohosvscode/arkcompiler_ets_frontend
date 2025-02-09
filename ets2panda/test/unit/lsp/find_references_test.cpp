@@ -131,7 +131,7 @@ TEST_F(FindReferencesTest, test1)
         auto expectedRefMap = getExpectedRefMap(token);
         auto selectedFile = sourceFiles[1];
         auto posListSelectedFile = expectedRefMap[string{selectedFile.filePath}];
-        auto selectedTokenPos = posListSelectedFile[1].index;
+        auto selectedTokenPos = posListSelectedFile[0].index;
         printf("findReferences(..., %s, %ld)\n", string{selectedFile.filePath}.c_str(), selectedTokenPos);
         auto res = findReferences(sourceFiles, selectedFile, selectedTokenPos);
 

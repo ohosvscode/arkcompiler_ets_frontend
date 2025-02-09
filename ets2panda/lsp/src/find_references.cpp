@@ -22,9 +22,10 @@ namespace {
     using std::pair;
 
     AstNode *getIdentifier(AstNode *node) {
+        auto nodePos = node->Start();
         if(!node->IsIdentifier()) {
-            return node->FindChild([](AstNode *node) {
-                return node->IsIdentifier();
+            return node->FindChild([nodePos](AstNode *node) {
+                return node->IsIdentifier() && node->Start().index == nodePos.index && node->Start().line == nodePos.line;
             });
         }
         return node;
@@ -57,21 +58,22 @@ namespace {
         return node;
     }
 
-    AstNode *getImportSpecifier(AstNode *node) {
-        if(!node->IsImportSpecifier()) {
-            return node->FindChild([](AstNode *node) {
-                return node->IsImportSpecifier();
-            });
-        }
-        return node;
-    }
-
     string getIdentifierName(AstNode *node) {
         auto id = getIdentifier(node);
         if(id == nullptr) {
             return "";
         }
         return string{id->AsIdentifier()->Name()};
+    }
+
+    AstNode *getImportSpecifier(AstNode *node) {
+        auto nodeName = getIdentifierName(node);
+        if(!node->IsImportSpecifier()) {
+            return node->FindChild([&nodeName](AstNode *node) {
+                return node->IsImportSpecifier() && getIdentifierName(node) == nodeName;
+            });
+        }
+        return node;
     }
 
     Signature *getSignature(AstNode *node) {
