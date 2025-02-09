@@ -17,7 +17,7 @@ typedef std::map<std::string, PositionList> FileRefMap;
 namespace ark::es2panda::lsp {
     // Returns a map of file path and reference position list
     // NOTE(muhammet): Should it have C linkage?
-    FileRefMap findReferences(const std::vector<SourceFile> &files, const ark::es2panda::SourceFile &file, size_t position);
+    FileRefMap findReferences(CancellationToken *tkn, const std::vector<SourceFile> &files, const ark::es2panda::SourceFile &file, size_t position);
 }
 /*
 function findReferencedSymbols(program: Program, cancellationToken: CancellationToken, sourceFiles: readonly SourceFile[], sourceFile: SourceFile, position: number): ReferencedSymbol[] | undefined {

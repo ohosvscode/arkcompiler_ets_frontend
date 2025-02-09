@@ -123,7 +123,7 @@ namespace {
 }
 
 namespace ark::es2panda::lsp {
-    FileRefMap findReferences(const vector<SourceFile> &srcFiles, const SourceFile &srcFile, size_t position) {
+    FileRefMap findReferences(CancellationToken *tkn, const vector<SourceFile> &srcFiles, const SourceFile &srcFile, size_t position) {
         // Part 1: Determine the type of token function/variable
         Initializer &initializer = Initializer::GetInstance();
         auto filePath = string{srcFile.filePath};
@@ -141,6 +141,11 @@ namespace ark::es2panda::lsp {
         map<string, PositionList> res;
         // NOTE(muhammet): The process is very wasteful, it creates a new context for each file even if they're dependent on one another
         for(auto fl: srcFiles) {
+            // NOTE(muhammet): Need for more fine grained cancellation check but for now doing it before context creations
+            // should be good enough, thats where it's slowest
+            if(tkn->IsCancellationRequested()) {
+                return res;
+            }
             auto posMap = ::findReferences(fl, tokenId, tokenName);
             for(auto entry: posMap) {
                 res.insert(entry);

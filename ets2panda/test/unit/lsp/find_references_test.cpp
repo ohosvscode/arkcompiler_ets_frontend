@@ -89,9 +89,9 @@ TEST_F(FindReferencesTest, test1)
 {
     // Test whether the findReferences function can successfully find references to a token in a file
     // within a list of source files
-
     vector<string> fileNames;
     vector<string> fileContents;
+    auto cancellationToken = ark::es2panda::lsp::CancellationToken(123, nullptr);
 
     fileNames.push_back("firstFile.sts");
     fileContents.push_back(R"(
@@ -178,13 +178,13 @@ TEST_F(FindReferencesTest, test1)
     };
 
     int nCase = 1;
-    auto testCase = [&nCase, &sourceFiles, &getExpectedRefMap](SourceFile selectedFile, string token, int tokenIndex)
+    auto testCase = [&nCase, &sourceFiles, &getExpectedRefMap, &cancellationToken](SourceFile selectedFile, string token, int tokenIndex)
     {
         printf("\nTEST CASE: %d Token: \"%s\" NToken: %d File: %s\n", nCase++, token.c_str(), tokenIndex, string{selectedFile.filePath}.c_str());
         auto expectedRefMap = getExpectedRefMap(token);
         auto posListSelectedFile = expectedRefMap[string{selectedFile.filePath}];
         auto selectedTokenPos = posListSelectedFile[tokenIndex].index;
-        auto res = findReferences(sourceFiles, selectedFile, selectedTokenPos);
+        auto res = findReferences(&cancellationToken, sourceFiles, selectedFile, selectedTokenPos);
 
         ASSERT_EQ(res.size(), expectedRefMap.size());
 
@@ -217,26 +217,26 @@ TEST_F(FindReferencesTest, test1)
         }
     };
 
-    // // Case 1: Search for the first occurance of "abc" within "firstFile.sts" which is a method definition
-    // testCase(sourceFiles[0], "abc", 0);
+    // Case 1: Search for the first occurance of "abc" within "firstFile.sts" which is a method definition
+    testCase(sourceFiles[0], "abc", 0);
 
-    // // Case 2: Search for the first occurance of "dummy" within "firstFile.sts" which is a method definition
-    // testCase(sourceFiles[0], "dummy", 0);
+    // Case 2: Search for the first occurance of "dummy" within "firstFile.sts" which is a method definition
+    testCase(sourceFiles[0], "dummy", 0);
 
-    // // Case 3: Search for the first occurance of "abc" within "secondFile.sts" which is an import specifier
-    // testCase(sourceFiles[1], "abc", 0);
+    // Case 3: Search for the first occurance of "abc" within "secondFile.sts" which is an import specifier
+    testCase(sourceFiles[1], "abc", 0);
 
-    // // Case 4: Search for the second occurance of "abc" within "secondFile.sts" which is a function call expression
-    // testCase(sourceFiles[1], "abc", 1);
+    // Case 4: Search for the second occurance of "abc" within "secondFile.sts" which is a function call expression
+    testCase(sourceFiles[1], "abc", 1);
 
-    // // Case 5: Search for the second occurance of "dummy" within "secondFile.sts" which is a function call expression
-    // testCase(sourceFiles[1], "dummy", 1);
+    // Case 5: Search for the second occurance of "dummy" within "secondFile.sts" which is a function call expression
+    testCase(sourceFiles[1], "dummy", 1);
 
-    // // Case 5: Search for the second occurance of "abc" within "thirdFile.sts" which is a function call expression
-    // testCase(sourceFiles[2], "abc", 1);
+    // Case 5: Search for the second occurance of "abc" within "thirdFile.sts" which is a function call expression
+    testCase(sourceFiles[2], "abc", 1);
 
-    // // Case 6: Search for the third occurance of "abc" within "thirdFile.sts" which is a function call expression
-    // testCase(sourceFiles[2], "abc", 2);
+    // Case 6: Search for the third occurance of "abc" within "thirdFile.sts" which is a function call expression
+    testCase(sourceFiles[2], "abc", 2);
 
     // Case 7: Search for the first occurance of "myfoo" within "fourthFile.sts" which is a variable definition
     testCase(sourceFiles.back(), "myfoo", 0);
