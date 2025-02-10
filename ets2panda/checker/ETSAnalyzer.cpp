@@ -1083,6 +1083,12 @@ std::tuple<Type *, ir::Expression *> ETSAnalyzer::CheckAssignmentExprOperatorTyp
             }
 
             sourceType = expr->Right()->Check(checker);
+            if (leftType->IsETSStringType() && sourceType->IsCharType()) {
+                auto *right = expr->Right();
+                right->AddAstNodeFlags(ir::AstNodeFlags::CONVERT_TO_STRING);
+                right->SetTsType(checker->GlobalETSStringLiteralType());
+                sourceType = InstantiateBoxedPrimitiveType(checker, right, checker->GlobalETSStringLiteralType());
+            }
             break;
         }
         default: {
