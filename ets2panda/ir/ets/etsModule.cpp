@@ -53,4 +53,25 @@ void ETSModule::Dump(ir::SrcDumper *dumper) const
     }
 }
 
+AstNode *ETSModule::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
+{
+    ArenaVector<Statement *> statements {allocator->Adapter()};
+
+    /// NOTE(mivanov): program_ not cloned
+    if (clone_ = allocator->New<ir::ETSModule>(allocator, std::move(statements), nullptr, flag_, program_,
+                                               util::UString {moduleName_, allocator}.View());
+        clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        auto cloneImpl = clone_->AsETSModule();
+        cloneImpl->ident_ =
+            ident_ == nullptr ? nullptr : ident_->DeepClone(allocator, cloneImpl, options)->AsIdentifier();
+
+        return clone_;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::ir

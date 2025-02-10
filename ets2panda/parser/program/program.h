@@ -146,7 +146,6 @@ public:
     {
         ast_ = ast;
         MaybeTransformToDeclarationModule();
-        SetCompiled(false);
     }
 
     ir::ClassDefinition *GlobalClass()
@@ -267,16 +266,6 @@ public:
     void AddNodeToETSNolintCollection(const ir::AstNode *node, const std::set<ETSWarnings> &warningsCollection);
     bool NodeContainsETSNolint(const ir::AstNode *node, ETSWarnings warning);
 
-    void SetCompiled(bool compiled = true)
-    {
-        isCompiled_ = compiled;
-    }
-
-    bool IsCompiled() const
-    {
-        return isCompiled_;
-    }
-
 private:
     struct ModuleInfo {          // NOLINT(cppcoreguidelines-pro-type-member-init)
         ModuleInfo() = default;  // NOLINT(cppcoreguidelines-pro-type-member-init)
@@ -306,9 +295,6 @@ private:
     ModuleInfo moduleInfo_;
     bool isASTchecked_ {};
     lexer::SourcePosition packageStartPosition_ {};
-
-    /// NOTE(mivanov): Delete field below
-    bool isCompiled_ {};
 };
 }  // namespace ark::es2panda::parser
 

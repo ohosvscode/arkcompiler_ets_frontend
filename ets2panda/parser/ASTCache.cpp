@@ -29,11 +29,10 @@ void Store(util::StringView key, ir::BlockStatement *ast)
 
     util::PerfRecord {"ASTCache::Store"};
     ASSERT(ast->IsETSModule());
-    auto clone =
-        ast->DeepClone(&CacheAllocator, nullptr, ir::CloneFlags::NO_OPTS /*SKIP_FUNCTION_BODY*/)->AsETSModule();
+    auto clone = ast->DeepClone(&CacheAllocator, nullptr, ir::CloneFlags::SKIP_FUNCTION_BODY)->AsETSModule();
     Cache[util::UString {key, &CacheAllocator}.View()] = clone;
 
-#if 1
+#if 0
     auto filenameOriginal = (std::string)key + ".original-ast.txt";
     {
         std::ofstream out(filenameOriginal);
@@ -65,7 +64,7 @@ void Store(util::StringView key, ir::BlockStatement *ast)
 ir::BlockStatement *Lookup(util::StringView key)
 {
     util::PerfRecord {"ASTCache::Lookup"};
-#if 0
+#if 1
     auto found = Cache.find(key);
     return found != Cache.end() ? found->second : nullptr;
 #else
