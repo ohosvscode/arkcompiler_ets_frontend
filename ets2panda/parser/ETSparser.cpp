@@ -328,11 +328,10 @@ parser::Program *ETSParser::ParseSource(const SourceFile &sourceFile)
         }
         script = ParseETSGlobalScript(startLoc, statements);
         GetContext().Status() &= ~ParserStatus::SKIP_FUNCTION_BODY;
-        program->SetAst(script);
     } else {
-        program->SetAst(script);
-        program->SetCompiled();
+        script = script->DeepClone(Allocator(), nullptr, ir::CloneFlags::NO_OPTS)->AsETSModule();
     }
+    program->SetAst(script);
 
     return program;
 }
@@ -407,7 +406,7 @@ ir::ScriptFunction *ETSParser::ParseFunction(ParserStatus newStatus)
     }
 
     if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_BRACE) {
-        // NOTE(mivanov): Implement skipping function body parsing in case we do not need it, instead of full parsing
+        /// NOTE(mivanov): Implement skipping function body parsing in case we do not need it, instead of full parsing
         // and replacing with empty block statement afterwards
         /*
         if (GetContext().Status() & ParserStatus::SKIP_FUNCTION_BODY && signature.ReturnType() != nullptr) {

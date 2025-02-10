@@ -284,8 +284,8 @@ AstNode *MethodDefinition::CloneImpl(ArenaAllocator *allocator, AstNode *parent,
                 ? nullptr
                 : asyncPairMethod_->DeepClone(allocator, cloneImpl, options)->AsMethodDefinition();
 
-        for (auto overloads : overloads_) {
-            cloneImpl->AddOverload(overloads->DeepClone(allocator, cloneImpl, options)->AsMethodDefinition());
+        for (auto overload : overloads_) {
+            cloneImpl->AddOverload(overload->DeepClone(allocator, cloneImpl, options)->AsMethodDefinition());
         }
 
         return cloneImpl;

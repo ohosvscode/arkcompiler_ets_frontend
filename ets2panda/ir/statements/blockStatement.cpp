@@ -50,6 +50,24 @@ AstNode *BlockStatement::Clone(ArenaAllocator *const allocator, AstNode *const p
     return retVal;
 }
 
+AstNode *BlockStatement::CloneBase(ArenaAllocator *allocator, AstNode *clone, [[maybe_unused]] CloneFlags options)
+{
+    auto cloneImpl = static_cast<BlockStatement *>(clone_);
+    for (auto statement : statements_) {
+        cloneImpl->statements_.push_back(statement->DeepClone(allocator, cloneImpl, options)->AsStatement());
+    }
+
+    for (auto &[key, value] : trailingBlocks_) {
+        cloneImpl->trailingBlocks_.insert(
+            std::make_pair(key->DeepClone(allocator, cloneImpl, options),
+                           value->DeepClone(allocator, cloneImpl, options)->AsBlockStatement()));
+    }
+
+    /// NOTE(mivanov): scope_ not cloned
+
+    return Statement::CloneBase(allocator, clone, options);
+}
+
 AstNode *BlockStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
     ArenaVector<Statement *> statements {allocator->Adapter()};
@@ -59,20 +77,7 @@ AstNode *BlockStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [
             clone_->SetParent(parent);
         }
 
-        auto cloneImpl = clone_->AsBlockStatement();
-        for (auto statement : statements_) {
-            cloneImpl->statements_.push_back(statement->DeepClone(allocator, cloneImpl, options)->AsStatement());
-        }
-
-        for (auto &[key, value] : trailingBlocks_) {
-            cloneImpl->trailingBlocks_.insert(
-                std::make_pair(key->DeepClone(allocator, cloneImpl, options),
-                               value->DeepClone(allocator, cloneImpl, options)->AsBlockStatement()));
-        }
-
-        /// NOTE(mivanov): scope_ not cloned
-
-        return cloneImpl;
+        return clone_;
     }
 
     throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
