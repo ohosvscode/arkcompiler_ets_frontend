@@ -15,6 +15,7 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
+import { Logger } from '../logger';
 
 export enum PluginHook {
   NEW = 'afterNew',
@@ -81,6 +82,7 @@ export class PluginDriver {
   private sortedPlugins: Map<PluginHook, PluginExecutor[] | undefined>;
   private allPlugins: Map<string, Plugins>;
   private context: PluginContext;
+  private logger: Logger = Logger.getInstance();
 
   constructor() {
     this.sortedPlugins = new Map<PluginHook, PluginExecutor[] | undefined>();
@@ -113,7 +115,7 @@ export class PluginDriver {
           init: initFunction
         };
       } catch (error) {
-        console.log('Failed to load plugin: ', error);
+        this.logger.printError(`Failed to load plugin: ${error}`);
         return {
           name: key,
           init: undefined

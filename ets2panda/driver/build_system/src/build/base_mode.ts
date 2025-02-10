@@ -35,6 +35,7 @@ import {
   PluginDriver,
   PluginHook
 } from '../plugins/plugins_driver';
+import { Logger } from '../logger'
 
 interface ArkTSConfigObject {
   compilerOptions: {
@@ -83,6 +84,7 @@ export abstract class BaseMode {
   moduleInfos: Map<string, ModuleInfo>;
   mergedAbcFile: string;
   abcLinkerCmd: string[];
+  logger: Logger;
 
   constructor(buildConfig: Record<string, BuildConfigType>) {
     this.buildConfig = buildConfig;
@@ -99,6 +101,8 @@ export abstract class BaseMode {
     this.moduleInfos = new Map<string, ModuleInfo>();
     this.mergedAbcFile = path.resolve(this.outputDir, MERGED_ABC_FILE);
     this.abcLinkerCmd = ['"' + this.buildConfig.abcLinkerPath + '"'];
+
+    this.logger = Logger.getInstance();
   }
 
   public compile(fileInfo: CompileFileInfo): void {
@@ -132,7 +136,7 @@ export abstract class BaseMode {
       console.log('bin generated');
     } catch (error) {
       if (error instanceof Error) {
-        console.error(`compile abc files failed. Error: ${error.message}`);
+        this.logger.printError(`compile abc files failed. Error: ${error.message}`);
       }
     } finally {
       PluginDriver.getInstance().runPluginHook(PluginHook.CLEAN);
@@ -163,7 +167,7 @@ export abstract class BaseMode {
       child_process.execSync(abcLinkerCmdStr).toString();
     } catch(error) {
       if (error instanceof Error) {
-        console.error(`Link abc files failed. Error: ${error.message}`);
+        this.logger.printError(`Link abc files failed. Error: ${error.message}`);
       }
     }
   }
@@ -171,7 +175,7 @@ export abstract class BaseMode {
   private writeArkTSConfigFile(packageName: string, moduleRootPath: string, sourceRoots: string[],
     arktsConfigFile: string, pathSection: Record<string, string[]>): void {
     if (!this.sourceRoots || this.sourceRoots.length == 0) {
-      console.error("ERROR: SourceRoots not set from hvigor"); // Replace with hivgor throw to stop build process
+      this.logger.printErrorAndExit("ERROR: SourceRoots not set from hvigor"); // Replace with hivgor throw to stop build process
       return;
     }
     let baseUrl: string = path.resolve(moduleRootPath, sourceRoots[0]);
@@ -188,7 +192,7 @@ export abstract class BaseMode {
     fs.writeFileSync(arktsConfigFile, JSON.stringify(arktsConfig, null, 2), 'utf-8');
     let moduleInfo: ModuleInfo | undefined = this.moduleInfos.get(moduleRootPath);
     moduleInfo ? (moduleInfo.arktsConfigFile = arktsConfigFile) :
-      console.error(`ERROR: Unrecognized ModuleRootPath: ${moduleRootPath}`);
+      this.logger.printError(`ERROR: Unrecognized ModuleRootPath: ${moduleRootPath}`);
   }
 
   private generateArkTSConfigForModules(): void {
@@ -215,7 +219,7 @@ export abstract class BaseMode {
 
   private generateModuleInfos(): void {
     if (!this.packageName || !this.moduleRootPath || !this.sourceRoots) {
-      console.error("ERROR: main module info from hvigor is not correct");
+      this.logger.printError("ERROR: main module info from hvigor is not correct");
     }
     let mainModuleInfo: ModuleInfo = {
       packageName: this.packageName,
@@ -228,7 +232,7 @@ export abstract class BaseMode {
     this.moduleInfos.set(this.moduleRootPath, mainModuleInfo);
     this.dependentModuleList.forEach((module: DependentModule) => {
       if (!module.packageName || !module.modulePath || !module.sourceRoots || !module.entryFile) {
-        console.error("ERROR: dependent module info from hvigor is not correct");
+        this.logger.printError("ERROR: dependent module info from hvigor is not correct");
       }
       let moduleInfo: ModuleInfo = {
         packageName: module.packageName,
@@ -258,7 +262,7 @@ export abstract class BaseMode {
           return;
         }
       }
-      console.error(`ERROR: File "${file}" does not belong to any module in moduleInfos.`);
+      this.logger.printError(`ERROR: File "${file}" does not belong to any module in moduleInfos.`);
     });
   }
 
