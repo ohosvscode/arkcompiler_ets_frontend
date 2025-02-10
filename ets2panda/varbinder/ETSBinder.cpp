@@ -16,6 +16,7 @@
 #include "ETSBinder.h"
 
 #include "evaluate/scopedDebugInfoPlugin.h"
+#include "generated/diagnostic.h"
 #include "public/public.h"
 
 namespace ark::es2panda::varbinder {
@@ -534,6 +535,13 @@ void ETSBinder::BuildProxyMethod(ir::ScriptFunction *func, const util::StringVie
 void ETSBinder::AddDynamicSpecifiersToTopBindings(ir::AstNode *const specifier,
                                                   const ir::ETSImportDeclaration *const import)
 {
+    // NOTE issue #23214: enable it after fix default import in dynamic import
+    if (specifier->IsImportDefaultSpecifier()) {
+        auto checker = GetContext()->checker->AsETSChecker();
+        checker->Initialize(this);
+        checker->AsETSChecker()->LogError(diagnostic::DEFAULT_IMPORT_INVALID_IN_DYNAMIC_IMPORT, {}, specifier->Start());
+        return;
+    }
     const auto name = [specifier]() {
         if (specifier->IsImportNamespaceSpecifier()) {
             return specifier->AsImportNamespaceSpecifier()->Local()->Name();

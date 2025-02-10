@@ -963,3 +963,7 @@ syntax:
 - name: REST_PARAM_LAST
   id: 238
   message: "Rest parameter should be the last one."
+
+- name: DEFAULT_IMPORT_INVALID_IN_DYNAMIC_IMPORT
+  id: 239
+  message: "Default import is currently not implemented in dynamic import."
