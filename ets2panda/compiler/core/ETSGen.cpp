@@ -2731,9 +2731,16 @@ void ETSGen::LoadAccumulatorNull([[maybe_unused]] const ir::AstNode *node)
 
 void ETSGen::LoadAccumulatorChar(const ir::AstNode *node, char16_t value)
 {
-    Sa().Emit<Ldai>(node, value);
-    SetAccumulatorType(Checker()->GlobalCharType());
-    ApplyConversion(node, Checker()->GlobalCharType());
+    if (node->HasAstNodeFlags(ir::AstNodeFlags::CONVERT_TO_STRING) &&
+        !(node->Parent() && node->Parent()->IsArrayExpression())) {
+        std::string utf8Str;
+        util::StringView::Utf8Encode(&utf8Str, static_cast<char32_t>(value));
+        LoadAccumulatorString(node, util::UString(utf8Str, Allocator()).View());
+    } else {
+        Sa().Emit<Ldai>(node, value);
+        SetAccumulatorType(Checker()->GlobalCharType());
+        ApplyConversion(node, Checker()->GlobalCharType());
+    }
 }
 
 void ETSGen::Unary(const ir::AstNode *node, lexer::TokenType op)

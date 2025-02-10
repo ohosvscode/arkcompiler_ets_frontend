@@ -531,6 +531,10 @@ void ETSBinder::BuildProxyMethod(ir::ScriptFunction *func, const util::StringVie
 void ETSBinder::AddDynamicSpecifiersToTopBindings(ir::AstNode *const specifier,
                                                   const ir::ETSImportDeclaration *const import)
 {
+    if (specifier->IsImportDefaultSpecifier()) {
+        ThrowError(specifier->Start(), "Default import is not allowed in dynamic module");
+        return;
+    }
     const auto name = [specifier]() {
         if (specifier->IsImportNamespaceSpecifier()) {
             return specifier->AsImportNamespaceSpecifier()->Local()->Name();
@@ -782,6 +786,7 @@ void ETSBinder::ValidateImportVariable(varbinder::Variable *const var, const ir:
                !var->Declaration()->Node()->IsDefaultExported()) {
         ThrowError(importPath->Start(), "Imported element not exported '" + var->Declaration()->Name().Mutf8() + "'");
     }
+    // TODO: maybe add here?
 }
 
 static util::StringView ImportLocalName(const ir::ImportSpecifier *importSpecifier, const ir::StringLiteral *importPath,
