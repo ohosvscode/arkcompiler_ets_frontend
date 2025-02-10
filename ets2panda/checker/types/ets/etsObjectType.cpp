@@ -165,6 +165,17 @@ varbinder::LocalVariable *ETSObjectType::CreateSyntheticVarFromEverySignature(co
 
     res->SetTsType(funcType);
     funcType->SetVariable(res);
+
+    if ((flags & (PropertySearchFlags::IS_GETTER | PropertySearchFlags::IS_SETTER)) != 0 &&
+        res->Declaration() == nullptr) {
+        auto var = funcType->CallSignatures().front()->OwnerVar();
+        auto decl = var->Declaration();
+        if (decl == nullptr || decl->Node() == nullptr) {
+            return res;
+        }
+        res->Reset(decl, var->Flags());
+    }
+
     return res;
 }
 

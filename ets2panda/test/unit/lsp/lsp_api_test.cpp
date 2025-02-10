@@ -793,3 +793,81 @@ TEST_F(LSPAPITests, GetTokenPosOfNode3)
 
     impl_->DestroyContext(ctx);
 }
+
+TEST_F(LSPAPITests, GetDefinitionAtPosition1)
+{
+    static std::string source = R"(
+    function A(a:number, b:number) {
+        return a + b;
+    }
+    A(1, 2);
+    function A(a:number) {
+        return a;
+    }
+    A(1);
+    )";
+    es2panda_Context *ctx = CreateContextAndProceedToState(impl_, cfg_, source.data(), "definition-at-position.sts",
+                                                           ES2PANDA_STATE_CHECKED);
+    ASSERT_EQ(impl_->ContextState(ctx), ES2PANDA_STATE_CHECKED);
+
+    size_t const callOffset = 70;
+    auto ident = ark::es2panda::lsp::GetTouchingToken(ctx, callOffset, false);
+    auto result = ark::es2panda::lsp::GetDefinitionAtPosition(ctx, callOffset);
+    auto resultFunc = result->FindChild([](ark::es2panda::ir::AstNode *node) { return node->IsScriptFunction(); });
+    auto callExpr = ident->Parent()->AsCallExpression();
+    auto expectedFunc = callExpr->Signature()->Function();
+    ASSERT_EQ(resultFunc->DumpJSON(), expectedFunc->DumpJSON());
+    ASSERT_EQ(resultFunc->Start().index, expectedFunc->Start().index);
+    ASSERT_EQ(resultFunc->End().index, expectedFunc->End().index);
+
+    size_t const overloadCallOffset = 134;
+    ident = ark::es2panda::lsp::GetTouchingToken(ctx, overloadCallOffset, false);
+    result = ark::es2panda::lsp::GetDefinitionAtPosition(ctx, overloadCallOffset);
+    resultFunc = result->FindChild([](ark::es2panda::ir::AstNode *node) { return node->IsScriptFunction(); });
+    callExpr = ident->Parent()->AsCallExpression();
+    expectedFunc = callExpr->Signature()->Function();
+    ASSERT_EQ(resultFunc->DumpJSON(), expectedFunc->DumpJSON());
+    ASSERT_EQ(resultFunc->Start().index, expectedFunc->Start().index);
+    ASSERT_EQ(resultFunc->End().index, expectedFunc->End().index);
+
+    impl_->DestroyContext(ctx);
+}
+
+TEST_F(LSPAPITests, GetImplementationAtPosition)
+{
+    static std::string source = R"(
+    function A(a:number, b:number) {
+        return a + b;
+    }
+    A(1, 2);
+    function A(a:number) {
+        return a;
+    }
+    A(1);
+    )";
+    es2panda_Context *ctx = CreateContextAndProceedToState(impl_, cfg_, source.data(), "definition-at-position.sts",
+                                                           ES2PANDA_STATE_CHECKED);
+    ASSERT_EQ(impl_->ContextState(ctx), ES2PANDA_STATE_CHECKED);
+
+    size_t const callOffset = 70;
+    auto ident = ark::es2panda::lsp::GetTouchingToken(ctx, callOffset, false);
+    auto result = ark::es2panda::lsp::GetImplementationAtPosition(ctx, callOffset);
+    auto resultFunc = result->FindChild([](ark::es2panda::ir::AstNode *node) { return node->IsScriptFunction(); });
+    auto callExpr = ident->Parent()->AsCallExpression();
+    auto expectedFunc = callExpr->Signature()->Function();
+    ASSERT_EQ(resultFunc->DumpJSON(), expectedFunc->DumpJSON());
+    ASSERT_EQ(resultFunc->Start().index, expectedFunc->Start().index);
+    ASSERT_EQ(resultFunc->End().index, expectedFunc->End().index);
+
+    size_t const overloadCallOffset = 134;
+    ident = ark::es2panda::lsp::GetTouchingToken(ctx, overloadCallOffset, false);
+    result = ark::es2panda::lsp::GetImplementationAtPosition(ctx, overloadCallOffset);
+    resultFunc = result->FindChild([](ark::es2panda::ir::AstNode *node) { return node->IsScriptFunction(); });
+    callExpr = ident->Parent()->AsCallExpression();
+    expectedFunc = callExpr->Signature()->Function();
+    ASSERT_EQ(resultFunc->DumpJSON(), expectedFunc->DumpJSON());
+    ASSERT_EQ(resultFunc->Start().index, expectedFunc->Start().index);
+    ASSERT_EQ(resultFunc->End().index, expectedFunc->End().index);
+
+    impl_->DestroyContext(ctx);
+}
