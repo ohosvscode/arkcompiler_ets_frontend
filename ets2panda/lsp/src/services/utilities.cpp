@@ -21,16 +21,16 @@
 
 namespace ark::es2panda::lsp {
 
-bool isValidImplementation(ir::AstNode *astNode)
+bool IsValidImplementation(ir::AstNode *astNode)
 {
     if (astNode == nullptr) {
         return false;
     }
 
-    return !isThis(astNode) && !isInitializer(astNode) && !isReturnNode(astNode) && !isAsTypeNode(astNode);
+    return !IsThis(astNode) && !IsInitializer(astNode) && !IsReturnNode(astNode) && !IsAsTypeNode(astNode);
 }
 
-bool isInitializer(ir::AstNode *astNode)
+bool IsInitializer(ir::AstNode *astNode)
 {
     return astNode && astNode->Parent() &&
            ((astNode->IsClassProperty() && astNode->AsClassProperty()->Value() != nullptr) ||
@@ -39,17 +39,17 @@ bool isInitializer(ir::AstNode *astNode)
             astNode->IsVariableDeclaration());
 }
 
-bool isThis(ir::AstNode *astNode)
+bool IsThis(ir::AstNode *astNode)
 {
     return astNode->IsThisExpression() || astNode->IsTSThisType();
 }
 
-bool isReturnNode(ir::AstNode *astNode)
+bool IsReturnNode(ir::AstNode *astNode)
 {
     return astNode && astNode->Parent() && astNode->Parent()->IsReturnStatement();
 }
 
-bool isAsTypeNode(ir::AstNode *astNode)
+bool IsAsTypeNode(ir::AstNode *astNode)
 {
     return astNode && astNode->IsAssignmentExpression() &&
            astNode->AsAssignmentExpression()->Right()->IsTSAsExpression();

@@ -14,12 +14,12 @@
  */
 
 #include "services/services.h"
+#include "services/utilities.h"
 #include "internal_api.h"
 #include "public/public.h"
 
 namespace ark::es2panda::lsp {
-std::optional<ArenaVector<ImplementationLocation>> getImplementationLocationAtPosition(
-    std::string filename, int position, CancellationToken cancellationToken)
+std::optional<ArenaVector<ir::AstNode *>> getImplementationLocationAtPosition(std::string filename, int position)
 {
     Initializer &initializer = Initializer::GetInstance();
 
@@ -30,18 +30,22 @@ std::optional<ArenaVector<ImplementationLocation>> getImplementationLocationAtPo
     auto sourceFiles = options->ArkTSConfig()->Files();
     initializer.DestroyContext(context);
 
-    (void)position;
-    (void)cancellationToken;
-
     if (options->GetExtension() != ScriptExtension::STS) {
         return std::nullopt;
     }
 
-    auto result = ArenaVector<ImplementationLocation>(ctx->allocator->Adapter());
-    // TODO: ImplementationLocations // BLOCKED by RU team task: #21370
-    // return implementationLocations?.filter(location.node);
-    // auto implementation = GetImplementationAtPosition(context,(size_t)position);
-    return result;
+    // NOTE: Currently Ozerovs implementation returns single implementation location.
+    // So this section should be updated after the implementation of vector returning
+    // function.
+
+    auto implementationList = ArenaVector<ir::AstNode *>(ctx->allocator->Adapter());
+    ir::AstNode *implementation = GetImplementationAtPosition(context, (size_t)position);
+
+    if (implementation != nullptr && IsValidImplementation(implementation)) {
+        implementationList.push_back(implementation);
+    }
+
+    return implementationList;
 }
 
 }  // namespace ark::es2panda::lsp

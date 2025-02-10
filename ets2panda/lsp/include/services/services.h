@@ -17,19 +17,12 @@
 #define ES2PANDA_LSP_INCLUDE_SERVICES_SERVICES_H
 
 #include "ir/astNode.h"
-#include "cancellation_token.h"
 #include "utils/arena_containers.h"
 #include <optional>
 
 namespace ark::es2panda::lsp {
 
-// TODO: Replace with ozerovs implementation
-struct ImplementationLocation {
-    ir::AstNode *node;
-};
-
-std::optional<ArenaVector<ImplementationLocation>> getImplementationLocationAtPosition(
-    std::string filename, int position, CancellationToken cancellationToken);
+std::optional<ArenaVector<ir::AstNode *>> getImplementationLocationAtPosition(std::string filename, int position);
 
 }  // namespace ark::es2panda::lsp
 

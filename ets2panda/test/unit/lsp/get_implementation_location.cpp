@@ -16,7 +16,6 @@
 #include <gtest/gtest.h>
 #include <cstddef>
 
-#include "ir/astNode.h"
 #include "lsp_api_test.h"
 #include "public/es2panda_lib.h"
 #include "lsp/include/services/utilities.h"
@@ -31,7 +30,7 @@ TEST_F(LSPAPITests, GILAPIsInitializer_Test)
     size_t const offset = 20;
     auto result = ark::es2panda::lsp::GetTouchingToken(ctx, offset, false);
     ASSERT_NE(result, nullptr);
-    EXPECT_TRUE(ark::es2panda::lsp::isInitializer(result));
+    EXPECT_TRUE(ark::es2panda::lsp::IsInitializer(result));
 
     impl_->DestroyContext(ctx);
 }
@@ -45,7 +44,7 @@ TEST_F(LSPAPITests, GILAPIsInitializer_Test1)
     size_t const offset = 10;
     auto result = ark::es2panda::lsp::GetTouchingToken(ctx, offset, false);
     ASSERT_NE(result, nullptr);
-    EXPECT_TRUE(ark::es2panda::lsp::isInitializer(result));
+    EXPECT_TRUE(ark::es2panda::lsp::IsInitializer(result));
 
     impl_->DestroyContext(ctx);
 }
@@ -59,7 +58,7 @@ TEST_F(LSPAPITests, GILAPIsReturnNode_Test)
     size_t const offset = 48;
     auto result = ark::es2panda::lsp::GetTouchingToken(ctx, offset, false);
     ASSERT_NE(result, nullptr);
-    EXPECT_TRUE(ark::es2panda::lsp::isReturnNode(result));
+    EXPECT_TRUE(ark::es2panda::lsp::IsReturnNode(result));
 
     impl_->DestroyContext(ctx);
 }
@@ -73,7 +72,7 @@ TEST_F(LSPAPITests, GILAPIsThisNode_Test)
     size_t const offset = 30;
     auto result = ark::es2panda::lsp::GetTouchingToken(ctx, offset, false);
     ASSERT_NE(result, nullptr);
-    EXPECT_TRUE(ark::es2panda::lsp::isThis(result));
+    EXPECT_TRUE(ark::es2panda::lsp::IsThis(result));
 
     impl_->DestroyContext(ctx);
 }
@@ -87,7 +86,7 @@ TEST_F(LSPAPITests, GILAPIsThisNode_Test1)
     size_t const offset = 42;
     auto result = ark::es2panda::lsp::GetTouchingToken(ctx, offset, false);
     ASSERT_NE(result, nullptr);
-    EXPECT_TRUE(ark::es2panda::lsp::isThis(result));
+    EXPECT_TRUE(ark::es2panda::lsp::IsThis(result));
 
     impl_->DestroyContext(ctx);
 }
@@ -101,7 +100,7 @@ TEST_F(LSPAPITests, GILAPIsValidImplementation_Test)
     size_t const offset = 15;
     auto result = ark::es2panda::lsp::GetTouchingToken(ctx, offset, false);
     ASSERT_NE(result, nullptr);
-    EXPECT_TRUE(ark::es2panda::lsp::isValidImplementation(result));
+    EXPECT_TRUE(ark::es2panda::lsp::IsValidImplementation(result));
 
     impl_->DestroyContext(ctx);
 }
@@ -117,7 +116,7 @@ TEST_F(LSPAPITests, GILAPIsAsTypeNode_Test)
     size_t const offset = 159;
     auto result = ark::es2panda::lsp::GetTouchingToken(ctx, offset, false);
     ASSERT_NE(result, nullptr);
-    ASSERT_TRUE(ark::es2panda::lsp::isAsTypeNode(result));
+    ASSERT_TRUE(ark::es2panda::lsp::IsAsTypeNode(result));
 
     impl_->DestroyContext(ctx);
 }

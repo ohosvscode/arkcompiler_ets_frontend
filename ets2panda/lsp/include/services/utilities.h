@@ -20,11 +20,11 @@
 
 namespace ark::es2panda::lsp {
 
-bool isValidImplementation(ir::AstNode *astNode);
-bool isThis(ir::AstNode *astNode);
-bool isInitializer(ir::AstNode *astNode);
-bool isReturnNode(ir::AstNode *astNode);
-bool isAsTypeNode(ir::AstNode *astNode);
+bool IsValidImplementation(ir::AstNode *astNode);
+bool IsThis(ir::AstNode *astNode);
+bool IsInitializer(ir::AstNode *astNode);
+bool IsReturnNode(ir::AstNode *astNode);
+bool IsAsTypeNode(ir::AstNode *astNode);
 
 };  // namespace ark::es2panda::lsp
 
