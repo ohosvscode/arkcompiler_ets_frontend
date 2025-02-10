@@ -23,6 +23,7 @@
 
 namespace ark::es2panda::lsp {
 
+// TODO: Replace with ozerovs implementation
 struct ImplementationLocation {
     ir::AstNode *node;
 };

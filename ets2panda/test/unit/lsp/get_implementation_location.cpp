@@ -28,11 +28,9 @@ TEST_F(LSPAPITests, GILAPIsInitializer_Test)
     es2panda_Context *ctx = CreateContextAndProceedToState(impl_, cfg_, code, "dummy-node.sts", ES2PANDA_STATE_CHECKED);
     ASSERT_EQ(impl_->ContextState(ctx), ES2PANDA_STATE_CHECKED);
 
-    size_t const offset = 58;
+    size_t const offset = 20;
     auto result = ark::es2panda::lsp::GetTouchingToken(ctx, offset, false);
     ASSERT_NE(result, nullptr);
-    printf("%s\n", result->DumpJSON().c_str());
-    //printf("%s\n", result->Parent()->DumpJSON().c_str());
     EXPECT_TRUE(ark::es2panda::lsp::isInitializer(result));
 
     impl_->DestroyContext(ctx);
@@ -47,8 +45,6 @@ TEST_F(LSPAPITests, GILAPIsInitializer_Test1)
     size_t const offset = 10;
     auto result = ark::es2panda::lsp::GetTouchingToken(ctx, offset, false);
     ASSERT_NE(result, nullptr);
-    printf("%s\n", result->DumpJSON().c_str());
-    
     EXPECT_TRUE(ark::es2panda::lsp::isInitializer(result));
 
     impl_->DestroyContext(ctx);
@@ -63,8 +59,6 @@ TEST_F(LSPAPITests, GILAPIsReturnNode_Test)
     size_t const offset = 48;
     auto result = ark::es2panda::lsp::GetTouchingToken(ctx, offset, false);
     ASSERT_NE(result, nullptr);
-    printf("%s\n", result->DumpJSON().c_str());
-    printf("%s\n", result->Parent()->DumpJSON().c_str());
     EXPECT_TRUE(ark::es2panda::lsp::isReturnNode(result));
 
     impl_->DestroyContext(ctx);
@@ -79,8 +73,20 @@ TEST_F(LSPAPITests, GILAPIsThisNode_Test)
     size_t const offset = 30;
     auto result = ark::es2panda::lsp::GetTouchingToken(ctx, offset, false);
     ASSERT_NE(result, nullptr);
-    printf("%s\n", result->DumpJSON().c_str());
-    printf("%s\n", result->Parent()->DumpJSON().c_str());
+    EXPECT_TRUE(ark::es2panda::lsp::isThis(result));
+
+    impl_->DestroyContext(ctx);
+}
+
+TEST_F(LSPAPITests, GILAPIsThisNode_Test1)
+{
+    const char *code = "class C {n: number = 0;foo():this{return this}}";
+    es2panda_Context *ctx = CreateContextAndProceedToState(impl_, cfg_, code, "dummy-node.sts", ES2PANDA_STATE_CHECKED);
+    ASSERT_EQ(impl_->ContextState(ctx), ES2PANDA_STATE_CHECKED);
+
+    size_t const offset = 42;
+    auto result = ark::es2panda::lsp::GetTouchingToken(ctx, offset, false);
+    ASSERT_NE(result, nullptr);
     EXPECT_TRUE(ark::es2panda::lsp::isThis(result));
 
     impl_->DestroyContext(ctx);
@@ -95,8 +101,6 @@ TEST_F(LSPAPITests, GILAPIsValidImplementation_Test)
     size_t const offset = 15;
     auto result = ark::es2panda::lsp::GetTouchingToken(ctx, offset, false);
     ASSERT_NE(result, nullptr);
-    printf("%s\n", result->DumpJSON().c_str());
-    printf("%s\n", result->Parent()->DumpJSON().c_str());
     EXPECT_TRUE(ark::es2panda::lsp::isValidImplementation(result));
 
     impl_->DestroyContext(ctx);
@@ -104,15 +108,15 @@ TEST_F(LSPAPITests, GILAPIsValidImplementation_Test)
 
 TEST_F(LSPAPITests, GILAPIsAsTypeNode_Test)
 {
-    const char *code = "class Shape {}class Circle extends Shape {x: number = 5}class Square extends Shape {y: string = \"a\"}function createShape(): Shape {return new Circle()}let c2 = createShape() as Circle";
+    const char *code =
+        "class Shape {}class Circle extends Shape {x: number = 5}class Square extends Shape {y: string = 'a'}function "
+        "createShape(): Shape {return new Circle()}let c2 = createShape() as Circle";
     es2panda_Context *ctx = CreateContextAndProceedToState(impl_, cfg_, code, "dummy-node.sts", ES2PANDA_STATE_CHECKED);
     ASSERT_EQ(impl_->ContextState(ctx), ES2PANDA_STATE_CHECKED);
 
-    size_t const offset = 161;
+    size_t const offset = 159;
     auto result = ark::es2panda::lsp::GetTouchingToken(ctx, offset, false);
     ASSERT_NE(result, nullptr);
-    printf("%s\n", result->DumpJSON().c_str());
-    printf("%s\n", result->Parent()->Parent()->DumpJSON().c_str());
     ASSERT_TRUE(ark::es2panda::lsp::isAsTypeNode(result));
 
     impl_->DestroyContext(ctx);

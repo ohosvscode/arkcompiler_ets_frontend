@@ -41,7 +41,6 @@ bool isInitializer(ir::AstNode *astNode)
 
 bool isThis(ir::AstNode *astNode)
 {
-    // NOTE: Not sure about if TSThisType is necessary
     return astNode->IsThisExpression() || astNode->IsTSThisType();
 }
 
@@ -52,7 +51,8 @@ bool isReturnNode(ir::AstNode *astNode)
 
 bool isAsTypeNode(ir::AstNode *astNode)
 {
-    return astNode && astNode->IsTSAsExpression();
+    return astNode && astNode->IsAssignmentExpression() &&
+           astNode->AsAssignmentExpression()->Right()->IsTSAsExpression();
 }
 
 };  // namespace ark::es2panda::lsp
