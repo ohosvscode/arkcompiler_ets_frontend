@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Copyright (c) 2025 Huawei Device Co., Ltd.
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -65,8 +65,20 @@ if [ -z "${NPROC_PER_JOB}" ]; then
 fi
 
 HUAWEI_MIRROR="${HUAWEI_MIRROR:-https://repo.huaweicloud.com/repository/npm/}"
-KOALA_REGISTRY="${KOALA_REGISTRY:-https://$NEXUS_REPO/repository/koala-npm/}"
+KOALA_REGISTRY="${KOALA_REGISTRY:-https://${NEXUS_REPO}/repository/koala-npm/}"
+PANDA_REGISTRY="${PANDA_REGISTRY:-https://${NEXUS_REPO}/repository/koala-npm/}"
 NINJA_OPTIONS="-j ${NPROC_PER_JOB}"
+
+PANDA_BUILD_DIR="${PANDA_BUILD_DIR}"
+PANDA_FE_REV="${PANDA_FE_REV:-OpenHarmony_feature_20241108}"
+PANDA_RT_REV="${PANDA_RT_REV:-OpenHarmony_feature_20241108}"
+PANDA_BUILD_TYPE="${PANDA_BUILD_TYPE:-Release}"
+
+
+function npm() {
+    command npm -d "$@"
+}
+
 
 retry() {
   local -r -i max_attempts="$1"; shift
@@ -88,56 +100,66 @@ retry() {
 }
 
 function do_checkout() {
-    local repo=$1
-    local rev=$2
-    local dest=$3
-    local patch=$4
-    [ -n "${repo}" ] || exit 1
-    [ -n "${rev}" ] || exit 1
-    [ -n "${dest}" ] || exit 1
+    local repo="$1"
+    local rev="$2"
+    local dest="$3"
+    local patch="$4"
+    [ -n "${repo}" ] || false
+    [ -n "${rev}" ] || false
+    [ -n "${dest}" ] || false
     mkdir -p "${dest}"
     CMD_TIMEOUT=10m
-    pushd "${dest}" || exit 1
-        git init && git remote add origin "${repo}"
-        retry 5 timeout ${CMD_TIMEOUT} git fetch --depth 1 origin "${rev}" || {
+    (
+        cd "${dest}"
+        [ ! -d ".git" ]                     && git init
+        [ ! -d ".git/refs/remotes/origin" ] && git remote add origin "${repo}"
+        retry 5 timeout ${CMD_TIMEOUT} git fetch -v --depth 1 origin "${rev}" || {
             echo "(Some error occurred while fetching rev: ${rev}"
-            exit 1
+            return 1
         } && {
-            git checkout FETCH_HEAD || exit 1
-            [ -n "${patch}" ] && git apply "${patch}"
+            git checkout FETCH_HEAD
+            if [ -n "${patch}" ]; then
+                git apply "${patch}"
+            fi
         }
-    popd >/dev/null 2>&1 || exit 1
+    )
 }
 
 GIT_URL=https://gitee.com/rri_opensource/koala_projects.git
 DEST="${DEST:-koala-sig}"
 
-do_checkout "${GIT_URL}" panda_rev_6-0-prepare_ordinal "${DEST}"
+do_checkout "${GIT_URL}" panda_rev_6-aot "${DEST}"
 
-cd "${DEST}" || exit 1
+cd "${DEST}"
 
 npm config set package-lock false
 npm config set strict-ssl false
 npm config set registry "${HUAWEI_MIRROR}"
 npm config set @koalaui:registry "${KOALA_REGISTRY}"
-npm config set @panda:registry "https://$NEXUS_REPO/repository/koala-npm/"
+npm config set @panda:registry "${PANDA_REGISTRY}"
 npm config set @ohos:registry "https://repo.harmonyos.com/npm/"
 if [ -z "${KOALA_REPO}" ] ; then
-    npm config set "//$NEXUS_REPO/repository/koala-npm/:_auth=$KOALA_TOKEN"
+    npm config set "//${NEXUS_REPO}/repository/koala-npm/:_auth=${KOALA_TOKEN}"
 fi
 
 npm install -d
 
-pushd incremental/tools/panda/ || exit 1
-if [ -z "${PANDA_SDK_TARBALL}" ] ; then
-npm run panda:sdk:install
-else
-npm install "${PANDA_SDK_TARBALL}"
-fi
-popd >/dev/null 2>&1 || exit 1
+(
+    cd incremental/tools/panda
+    if [ -z "${PANDA_SDK_TARBALL}" ] ; then
+        if [ "${PANDA_BUILD_DIR}" ]; then
+            node ./build_panda_sdk.mjs \
+                --panda-sdk-dir=./node_modules/@panda/sdk/ \
+                --arkcompiler-build-dir="${PANDA_BUILD_DIR}" \
+                --build-type="${PANDA_BUILD_TYPE}" \
+                --runtime-git-rev="${PANDA_RT_REV}" \
+                --frontend-git-rev="${PANDA_FE_REV}"    
+        else
+            npm run panda:sdk:install
+        fi
+    else
+        npm install "${PANDA_SDK_TARBALL}"
+    fi
+)
 
-pushd arkoala-arkts || exit 1
-npm install -d
-popd >/dev/null 2>&1 || exit 1
-
-return 0
+( cd arkoala-arkts && npm install )
