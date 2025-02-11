@@ -20,6 +20,7 @@ import { ArkObfuscator, blockPrinter, renameIdentifierModule } from '../ArkObfus
 import { collectResevedFileNameInIDEConfig, MergedConfig, ObConfigResolver, readNameCache } from './ConfigResolver';
 import { type IOptions } from '../configs/IOptions';
 import type { HvigorErrorInfo } from '../common/type';
+import {getObfuscationCacheDir} from '../utils/PrinterUtils'
 
 // Record all unobfuscated properties and reasons.
 export const historyUnobfuscatedPropMap: Map<string, string[]> = new Map<string, string[]>();
@@ -47,6 +48,7 @@ export function initObfuscationConfig(projectConfig: any, arkProjectConfig: any,
   const obConfig: ObConfigResolver = new ObConfigResolver(projectConfig, printObfLogger, true);
   const mergedObConfig: MergedConfig = obConfig.resolveObfuscationConfigs();
   const isHarCompiled: boolean = projectConfig.compileHar;
+  getObfuscationCacheDir(projectConfig.obfuscationOptions?.obfuscationCacheDir);
   if (mergedObConfig.options.disableObfuscation) {
     blockPrinter();
     return;
