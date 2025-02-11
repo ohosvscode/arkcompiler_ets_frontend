@@ -136,6 +136,7 @@ static bool RunVerifierAndPhases(public_lib::Context &context, const std::vector
 
     for (auto *phase : phases) {
         const auto name = std::string {phase->Name()};
+        util::PerfRecord _ {phase->Name()};
         if (options.GetSkipPhases().count(name) > 0) {
             continue;
         }
@@ -220,8 +221,8 @@ static pandasm::Program *Compile(const CompilationUnit &unit, const PhaseListGet
 {
     ArenaAllocator allocator(SpaceType::SPACE_TYPE_COMPILER, nullptr, true);
     auto program = parser::Program::NewProgram<VarBinder>(&allocator);
-    auto parser =
-        Parser(&program, unit.options, unit.diagnosticEngine, static_cast<parser::ParserStatus>(unit.rawParserStatus));
+    auto parser = Parser(&program, unit.options, unit.diagnosticEngine, compilerImpl->Cache(),
+                         static_cast<parser::ParserStatus>(unit.rawParserStatus));
     auto checker = Checker(unit.diagnosticEngine);
     auto analyzer = Analyzer(&checker);
     checker.SetAnalyzer(&analyzer);
@@ -242,6 +243,7 @@ static pandasm::Program *Compile(const CompilationUnit &unit, const PhaseListGet
     context.allocator = &allocator;
     context.queue = compilerImpl->Queue();
     context.plugins = &compilerImpl->Plugins();
+    context.cache = compilerImpl->Cache();
     context.parser = &parser;
     context.checker = &checker;
     context.analyzer = checker.GetAnalyzer();

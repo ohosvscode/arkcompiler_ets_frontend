@@ -211,6 +211,7 @@ set(ES2PANDA_LIB_SRC
   compiler/base/literals.cpp
   compiler/base/lreference.cpp
   compiler/base/optionalChain.cpp
+  compiler/core/ASTCache.cpp
   compiler/core/codeGen.cpp
   compiler/core/compileJob.cpp
   compiler/core/compileQueue.cpp
@@ -477,7 +478,6 @@ set(ES2PANDA_LIB_SRC
   parser/expressionParser.cpp
   parser/expressionTSParser.cpp
   parser/ASparser.cpp
-  parser/ASTCache.cpp
   parser/JSparser.cpp
   parser/parserImpl.cpp
   parser/ETSFormattedParser.cpp

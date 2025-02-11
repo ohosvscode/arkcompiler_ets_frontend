@@ -43,8 +43,12 @@ using namespace std::literals::string_literals;
 
 namespace ark::es2panda::parser {
 ParserImpl::ParserImpl(Program *program, const util::Options *options, util::DiagnosticEngine &diagnosticEngine,
-                       ParserStatus status)
-    : program_(program), context_(program_, status), options_(options), diagnosticEngine_(diagnosticEngine)
+                       ASTCache *cache, ParserStatus status)
+    : program_(program),
+      context_(program_, status),
+      options_(options),
+      diagnosticEngine_(diagnosticEngine),
+      cache_(cache)
 {
 }
 

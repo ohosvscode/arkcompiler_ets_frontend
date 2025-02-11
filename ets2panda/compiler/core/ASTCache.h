@@ -18,11 +18,18 @@
 
 #include "ir/statements/blockStatement.h"
 
-namespace ark::es2panda::parser::ASTCache {
+namespace ark::es2panda {
 
-void Store(util::StringView key, ir::BlockStatement *ast);
-ir::BlockStatement *Lookup(util::StringView key);
+class ASTCache {
+public:
+    void Store(util::StringView key, ir::BlockStatement *ast);
+    ir::BlockStatement *Lookup(util::StringView key);
 
-}  // namespace ark::es2panda::parser::ASTCache
+private:
+    std::map<util::StringView, ir::BlockStatement *> map_;
+    ArenaAllocator allocator_ {SpaceType::SPACE_TYPE_COMPILER};
+};
+
+}  // namespace ark::es2panda
 
 #endif
