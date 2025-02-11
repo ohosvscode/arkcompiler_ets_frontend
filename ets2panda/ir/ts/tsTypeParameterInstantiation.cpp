@@ -59,7 +59,7 @@ AstNode *TSTypeParameterInstantiation::CloneImpl(ArenaAllocator *allocator, AstN
         return cloneImpl;
     }
 
-    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
 }
 
 void TSTypeParameterInstantiation::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)

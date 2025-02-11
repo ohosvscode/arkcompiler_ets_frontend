@@ -112,7 +112,7 @@ AstNode *AnnotationUsage::CloneImpl(ArenaAllocator *allocator, AstNode *parent, 
         return cloneImpl;
     }
 
-    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
 }
 
 void AnnotationUsage::Compile(compiler::PandaGen *pg) const

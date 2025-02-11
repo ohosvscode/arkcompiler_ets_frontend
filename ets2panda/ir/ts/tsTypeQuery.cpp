@@ -98,6 +98,6 @@ AstNode *TSTypeQuery::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[ma
         return cloneImpl;
     }
 
-    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

@@ -210,7 +210,7 @@ AstNode *TSInterfaceDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *p
         return cloneImpl;
     }
 
-    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
 }
 
 }  // namespace ark::es2panda::ir

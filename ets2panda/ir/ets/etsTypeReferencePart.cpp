@@ -220,6 +220,6 @@ AstNode *ETSTypeReferencePart::CloneImpl(ArenaAllocator *allocator, AstNode *par
         return cloneImpl;
     }
 
-    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

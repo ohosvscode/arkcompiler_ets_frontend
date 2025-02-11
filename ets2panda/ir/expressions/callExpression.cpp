@@ -190,7 +190,7 @@ AstNode *CallExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [
         return clone_->AsCallExpression();
     }
 
-    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
 }
 
 void CallExpression::SetTypeParams(TSTypeParameterInstantiation *typeParams) noexcept

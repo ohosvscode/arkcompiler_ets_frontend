@@ -98,7 +98,7 @@ AstNode *ETSUndefinedType::CloneImpl(ArenaAllocator *allocator, AstNode *parent,
         return clone_->AsETSUndefinedType();
     }
 
-    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
 }
 
 void ETSNullType::TransformChildren([[maybe_unused]] const NodeTransformer &cb,
@@ -180,6 +180,6 @@ AstNode *ETSNullType::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[ma
         return clone_->AsETSNullType();
     }
 
-    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

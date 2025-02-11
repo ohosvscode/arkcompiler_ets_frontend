@@ -85,7 +85,7 @@ AstNode *CharLiteral::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[ma
         return clone_->AsCharLiteral();
     }
 
-    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
 }
 
 std::string CharLiteral::ToString() const

@@ -107,6 +107,6 @@ Type *ShortType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::Clone
         return clone_;
     }
 
-    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::checker

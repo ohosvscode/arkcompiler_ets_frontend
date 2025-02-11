@@ -79,6 +79,6 @@ AstNode *BrokenTypeNode::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [
         return clone_->AsBrokenTypeNode();
     }
 
-    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

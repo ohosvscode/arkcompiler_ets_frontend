@@ -158,7 +158,7 @@ AstNode *ForOfStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [
         return cloneImpl;
     }
 
-    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
 }
 
 checker::Type *ForOfStatement::CheckIteratorMethodForObject(checker::ETSChecker *checker,

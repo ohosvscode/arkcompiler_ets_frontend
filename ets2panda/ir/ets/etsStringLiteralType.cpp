@@ -102,6 +102,6 @@ AstNode *ETSStringLiteralType::CloneImpl(ArenaAllocator *allocator, AstNode *par
         return clone_->AsETSStringLiteralType();
     }
 
-    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir

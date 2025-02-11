@@ -65,7 +65,7 @@ AstNode *Property::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe
         return cloneImpl;
     }
 
-    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
 }
 
 bool Property::ConvertibleToPatternProperty()

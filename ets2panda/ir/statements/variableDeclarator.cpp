@@ -106,7 +106,7 @@ AstNode *VariableDeclarator::CloneImpl(ArenaAllocator *allocator, AstNode *paren
 
         return cloneImpl;
     }
-    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
 }
 
 void VariableDeclarator::Compile([[maybe_unused]] compiler::PandaGen *pg) const

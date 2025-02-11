@@ -87,6 +87,6 @@ AstNode *TSAnyKeyword::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[m
         return clone_->AsTSAnyKeyword();
     }
 
-    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::ir
