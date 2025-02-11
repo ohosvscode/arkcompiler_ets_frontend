@@ -1,4 +1,4 @@
-# Copyright (c) 2024 Huawei Device Co., Ltd.
+# Copyright (c) 2024-2025 Huawei Device Co., Ltd.
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -11,6 +11,11 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-ets2panda_add_gtest(es2panda_arktsconfig_parser_test
-    CPP_SOURCES arktsconfig_include.cpp
-)
+if(NOT PANDA_REGRESSION_TESTS)
+    return()
+endif()
+
+add_subdirectory(arktsconfig_include)
+add_subdirectory(arktsconfig_files)
+add_subdirectory(arktsconfig_exclude)
+add_subdirectory(arktsconfig_outdir)

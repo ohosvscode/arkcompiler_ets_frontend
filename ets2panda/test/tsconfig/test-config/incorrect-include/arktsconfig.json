@@ -1,8 +1,8 @@
 {
-    "include": "./src/**/*.ts",
     "compilerOptions": {
         "outDir": "abc",
         "baseUrl": ".",
-        "paths": {}
+        "paths": {},
+        "include": "./src/**/*.ts"
     }
 }

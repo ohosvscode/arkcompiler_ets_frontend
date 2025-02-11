@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -16,14 +16,17 @@
 #ifndef ES2PANDA_ARKTSCONFIG_PARSER_TEST_H
 #define ES2PANDA_ARKTSCONFIG_PARSER_TEST_H
 
+#include "os/filesystem.h"
+
 #include <gtest/gtest.h>
 
 namespace common {
 
+template <typename T>
 struct Params {
     std::string config;
     std::optional<std::string> path;
-    bool expected;
+    T expected;
 
     friend void PrintTo(const Params &params, std::ostream *os)
     {
@@ -33,11 +36,11 @@ struct Params {
 };
 
 // NOTE(morlovsky): this is hacky and unreliable imho
-inline std::string CurrentSourceFileDir()
+inline std::string CurrentSourceFileDir(const std::string &file)
 {
-    std::string file {__FILE__};
     std::string directory {file.substr(0, file.rfind('/'))};
-    return directory;
+
+    return ark::os::GetAbsolutePath(directory);
 }
 
 }  // namespace common
