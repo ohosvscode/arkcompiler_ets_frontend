@@ -529,6 +529,9 @@ ir::TypeNode *ETSParser::ParseTypeAnnotation(TypeAnnotationParsingOptions *optio
     if (Lexer()->GetToken().KeywordType() == lexer::TokenType::KEYW_READONLY) {
         Lexer()->NextToken();  // eat 'readonly'
         typeAnnotation = ParseTypeAnnotationNoPreferParam(options);
+        if (typeAnnotation == nullptr) {
+            return typeAnnotation;
+        }
         if (!typeAnnotation->IsTSArrayType() && !typeAnnotation->IsETSTuple()) {
             LogSyntaxError("'readonly' type modifier is only permitted on array and tuple types.");
         }
