@@ -213,6 +213,7 @@ extern "C" es2panda_Config *CreateConfig(int args, char const *const *argv)
     auto *res = new ConfigImpl;
     res->options = options;
     res->diagnosticEngine = diagnosticEngine;
+    res->cache = new ASTCache();
     return reinterpret_cast<es2panda_Config *>(res);
 }
 
@@ -228,6 +229,7 @@ extern "C" void DestroyConfig(es2panda_Config *config)
 
     delete cfg->options;
     delete cfg->diagnosticEngine;
+    delete cfg->cache;
     delete cfg;
 }
 
@@ -271,7 +273,8 @@ __attribute__((unused)) static es2panda_Context *CreateContext(es2panda_Config *
         auto *varbinder = res->allocator->New<varbinder::ETSBinder>(res->allocator);
         res->parserProgram = new parser::Program(res->allocator, varbinder);
         res->diagnosticEngine = cfg->diagnosticEngine;
-        res->parser = new parser::ETSParser(res->parserProgram, *cfg->options, *cfg->diagnosticEngine,
+        res->cache = cfg->cache;
+        res->parser = new parser::ETSParser(res->parserProgram, *cfg->options, *cfg->diagnosticEngine, cfg->cache,
                                             parser::ParserStatus::NO_OPTS);
         res->checker = new checker::ETSChecker(*res->diagnosticEngine);
         res->analyzer = new checker::ETSAnalyzer(res->checker);

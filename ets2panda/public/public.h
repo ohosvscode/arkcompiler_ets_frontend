@@ -21,6 +21,7 @@
 #include "assembler/assembly-program.h"
 #include "libpandabase/mem/arena_allocator.h"
 
+#include "compiler/core/ASTCache.h"
 #include "compiler/core/compileQueue.h"
 #include "parser/ETSparser.h"
 #include "checker/checker.h"
@@ -38,6 +39,7 @@ namespace ark::es2panda::public_lib {
 struct ConfigImpl {
     const util::Options *options;
     util::DiagnosticEngine *diagnosticEngine;
+    ASTCache *cache;
 };
 
 struct Context {
@@ -51,6 +53,7 @@ struct Context {
     ArenaAllocator *allocator = nullptr;
     compiler::CompileQueue *queue = nullptr;
     std::vector<util::Plugin> const *plugins = nullptr;
+    ASTCache *cache = nullptr;
     std::vector<compiler::Phase *> phases;
     std::vector<compiler::LiteralBuffer> contextLiterals;
     CodeGenCb codeGenCb;

@@ -18,7 +18,6 @@
 #include <utility>
 
 #include "macros.h"
-#include "parser/ASTCache.h"
 #include "parser/parserFlags.h"
 #include "parser/parserStatusContext.h"
 #include "util/helpers.h"
@@ -80,15 +79,15 @@ class FunctionContext;
 using namespace std::literals::string_literals;
 
 ETSParser::ETSParser(Program *program, const util::Options &options, util::DiagnosticEngine &diagnosticEngine,
-                     ParserStatus status)
-    : TypedParser(program, &options, diagnosticEngine, status), globalProgram_(GetProgram())
+                     ASTCache *cache, ParserStatus status)
+    : TypedParser(program, &options, diagnosticEngine, cache, status), globalProgram_(GetProgram())
 {
     namespaceNestedRank_ = 0;
     importPathManager_ = std::make_unique<util::ImportPathManager>(Allocator(), options, program, diagnosticEngine);
 }
 
 ETSParser::ETSParser(Program *program, std::nullptr_t, util::DiagnosticEngine &diagnosticEngine)
-    : TypedParser(program, nullptr, diagnosticEngine, ParserStatus::NO_OPTS), globalProgram_(GetProgram())
+    : TypedParser(program, nullptr, diagnosticEngine), globalProgram_(GetProgram())
 {
     namespaceNestedRank_ = 0;
 }
@@ -321,17 +320,18 @@ parser::Program *ETSParser::ParseSource(const SourceFile &sourceFile)
         statements.emplace_back(decl);
     }
 
-    auto script = ASTCache::Lookup(sourceFile.filePath);
+    auto script = Cache() != nullptr ? Cache()->Lookup(sourceFile.filePath) : nullptr;
     if (script == nullptr) {
-        if (GetOptions().GetCompilationMode() != CompilationMode::GEN_STD_LIB) {
-            GetContext().Status() |= ParserStatus::SKIP_FUNCTION_BODY;
-        }
+        // if (GetOptions().GetCompilationMode() != CompilationMode::GEN_STD_LIB) {
+        //     GetContext().Status() |= ParserStatus::SKIP_FUNCTION_BODY;
+        // }
         script = ParseETSGlobalScript(startLoc, statements);
-        GetContext().Status() &= ~ParserStatus::SKIP_FUNCTION_BODY;
+        // GetContext().Status() &= ~ParserStatus::SKIP_FUNCTION_BODY;
+        program->SetAst(script);
     } else {
         script = script->DeepClone(Allocator(), nullptr, ir::CloneFlags::NO_OPTS)->AsETSModule();
+        program->SetAst(script, true);
     }
-    program->SetAst(script);
 
     return program;
 }

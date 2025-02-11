@@ -20,17 +20,14 @@
 #include "util/perf.h"
 #include "util/ustring.h"
 
-namespace ark::es2panda::parser::ASTCache {
-std::map<util::StringView, ir::BlockStatement *> Cache;
+namespace ark::es2panda {
 
-void Store(util::StringView key, ir::BlockStatement *ast)
+void ASTCache::Store(util::StringView key, ir::BlockStatement *ast)
 {
-    static ArenaAllocator CacheAllocator {SpaceType::SPACE_TYPE_COMPILER};
-
     util::PerfRecord {"ASTCache::Store"};
     ASSERT(ast->IsETSModule());
-    auto clone = ast->DeepClone(&CacheAllocator, nullptr, ir::CloneFlags::SKIP_FUNCTION_BODY)->AsETSModule();
-    Cache[util::UString {key, &CacheAllocator}.View()] = clone;
+    auto clone = ast->DeepClone(&allocator_, nullptr, ir::CloneFlags::SKIP_FUNCTION_BODY)->AsETSModule();
+    map_[util::UString {key, &allocator_}.View()] = clone;
 
 #if 0
     auto filenameOriginal = (std::string)key + ".original-ast.txt";
@@ -51,8 +48,8 @@ void Store(util::StringView key, ir::BlockStatement *ast)
 #endif
 
 #if 0
-    std::cout << "AST cache size: " << Cache.size() << std::endl;
-    for (auto &item : Cache)
+    std::cout << "AST cache size: " << map_.size() << std::endl;
+    for (auto &item : map_)
     {
         auto &k = item.first;
         auto a = item.second;
@@ -61,15 +58,15 @@ void Store(util::StringView key, ir::BlockStatement *ast)
 #endif
 }
 
-ir::BlockStatement *Lookup(util::StringView key)
+ir::BlockStatement *ASTCache::Lookup(util::StringView key)
 {
     util::PerfRecord {"ASTCache::Lookup"};
 #if 1
-    auto found = Cache.find(key);
-    return found != Cache.end() ? found->second : nullptr;
+    auto found = map_.find(key);
+    return found != map_.end() ? found->second : nullptr;
 #else
     (void)key;
     return nullptr;
 #endif
 }
-}  // namespace ark::es2panda::parser::ASTCache
+}  // namespace ark::es2panda
