@@ -72,6 +72,6 @@ AstNode *ETSModule::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[mayb
         return clone_;
     }
 
-    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+    UNREACHABLE();
 }
 }  // namespace ark::es2panda::ir
