@@ -1149,6 +1149,9 @@ ohos_source_set("libes2panda_frontend_static") {
 ohos_shared_library("libes2panda_public") {
   deps = [ ":libes2panda_public_frontend_static" ]
   output_extension = "so"
+  if (is_mingw || is_win) {
+    output_extension = "dll"
+  }
   part_name = "ets_frontend"
   subsystem_name = "arkcompiler"
 }
@@ -1162,6 +1165,10 @@ ohos_source_set("libes2panda_public_frontend_static") {
 
   if (ark_standalone_build || ark_static_standalone_build) {
     deps += [ "$ark_root/bytecode_optimizer:libarktsbytecodeopt_package" ]
+  }
+
+  if (is_mingw || is_win) {
+    defines = [ "WINDOWS_PLATFORM" ]
   }
 
   external_deps = [
