@@ -17,6 +17,7 @@ import * as fs from 'fs';
 import type { IOptions } from '../configs/IOptions';
 import { performancePrinter } from '../ArkObfuscator';
 import type { IPrinterOption } from '../configs/INameObfuscationOption';
+import path from 'path';
 
 export enum EventList {
   OBFUSCATION_INITIALIZATION = 'Obfuscation initialization',
@@ -89,11 +90,28 @@ export interface TimeAndMemInfo {
   filePath?: string;
 }
 
+export interface TimeInfo {
+  name: string,
+  ph: string,
+  pid: number,
+  tid: number,
+  ts: number,
+  dur: number
+}
+
+export interface MemInfo {
+  name: string,
+  startMemory: string,
+  endMemory: string,
+}
+
 const MILLISECOND_TO_SECOND = 1000;
 const BYTE_TO_MB = 1024 * 1024;
 const SIG_FIGS = 3; // Significant figures
 const INDENT = '    ';
 const DEFAULT_DEPTH = 2; // Default indent length
+
+let obfuscationCacheDir: string = '';
 
 abstract class BasePrinter {
   protected outputPath: string | undefined;
@@ -412,3 +430,69 @@ export function printTimeSumInfo(info: string): void {
 export function printTimeSumData(): void {
   performancePrinter.timeSumPrinter?.summarizeEventDuration();
 }
+
+export function printTimeAndMemory(): void {
+  printTimePerformanceData()
+  printMemoryPerformanceData()
+}
+
+export function printTimePerformanceData(): void {
+  writeArkguardJson(mergeTimePerformanceData(), 'timePerformanceData.json') 
+}
+
+export function printMemoryPerformanceData(): void {
+  writeArkguardJson(mergeMemoryPerformanceData(), 'memoryPerformanceData.json') 
+}
+
+export function writeArkguardJson(data: (TimeInfo | MemInfo)[], fileName: string):void{
+  const filrPath: string = path.join(obfuscationCacheDir, fileName);
+    try{
+      fs.writeFileSync(filrPath, JSON.stringify(data, null, 2));
+    } catch (error) {
+      console.error('write file error:', error);
+    }
+}
+
+export function getObfuscationCacheDir(CacheDir: string):void {
+  if (CacheDir && CacheDir.length > 0) {
+    obfuscationCacheDir = CacheDir
+  }
+}
+
+export function mergeTimePerformanceData(): TimeInfo[] {
+  const Time: TimeInfo[] = [
+    {
+      "name": "Scan system api",
+      "ph": "X",
+      "pid": 19824,
+      "tid": 1,
+      "ts": 3891638974.6999965,
+      "dur": 2361601.6000062227
+    },
+    {
+      "name": "Obfuscation initialization",
+      "ph": "X",
+      "pid": 19824,
+      "tid": 1,
+      "ts": 3891637424.800001,
+      "dur": 2370182.5999990106
+    }
+  ]
+  return Time
+} 
+
+export function mergeMemoryPerformanceData(): MemInfo[] {
+  const Memory: MemInfo[] = [
+    {
+      "name": "Obfuscation initialization",
+      "startMemory": "257.440MB",
+      "endMemory": "310.534MB"
+    },
+    {
+      "name": "Scan source files",
+      "startMemory": "336.163MB",
+      "endMemory": "342.042MB"
+    }
+  ]
+  return Memory
+} 
