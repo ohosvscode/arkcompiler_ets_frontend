@@ -49,7 +49,7 @@ bool ETSEnumType::AssignmentSource(TypeRelation *const relation, Type *const tar
             result = true;
             relation->GetNode()->AddAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
         }
-    } else if (target->HasTypeFlag(TypeFlag::ETS_NUMERIC)) {
+    } else if (target->HasTypeFlag(TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC)) {
         result = IsETSIntEnumType();
         if (result) {
             relation->GetNode()->AddAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
@@ -95,7 +95,7 @@ void ETSEnumType::Cast(TypeRelation *relation, Type *target)
         return;
     }
 
-    if (target->HasTypeFlag(TypeFlag::ETS_NUMERIC)) {
+    if (target->HasTypeFlag(TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC)) {
         relation->Result(true);
         return;
     }

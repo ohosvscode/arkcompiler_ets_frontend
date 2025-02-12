@@ -772,7 +772,7 @@ static bool NeedWidening(ir::Expression *e)
 static bool ShouldPreserveConstantTypeInVariableDeclaration(Type *annotation, Type *init)
 {
     auto const isNumericWithConstTracking = [](Type *type) {
-        return type->HasTypeFlag(TypeFlag::ETS_NUMERIC) || type->IsCharType();
+        return type->HasTypeFlag(TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC) || type->IsCharType();
     };
 
     return ((isNumericWithConstTracking(init) && isNumericWithConstTracking(annotation)) ||
