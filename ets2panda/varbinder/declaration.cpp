@@ -22,11 +22,7 @@ namespace ark::es2panda::varbinder {
 
 Decl *Decl::DeepClone(ArenaAllocator *allocator, ir::CloneFlags options)
 {
-    if (clone_ != nullptr) {
-        return clone_;
-    }
-
-    return CloneImpl(allocator, options);
+    return clone_ != nullptr ? clone_ : CloneImpl(allocator, options);
 }
 
 Decl *EnumLiteralDecl::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)

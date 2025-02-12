@@ -167,8 +167,8 @@ AstNode *TSEnumDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *parent
                                      ? nullptr
                                      : boxedClass_->DeepClone(allocator, cloneImpl, options)->AsClassDefinition();
         cloneImpl->isConst_ = isConst_;
-
-        /// NOTE(mivanov): scope_ not cloned
+        cloneImpl->scope_ =
+            scope_ == nullptr ? nullptr : static_cast<varbinder::LocalScope *>(scope_->DeepClone(allocator, options));
 
         return cloneImpl;
     }

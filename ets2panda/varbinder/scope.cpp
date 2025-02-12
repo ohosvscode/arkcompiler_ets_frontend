@@ -1164,4 +1164,309 @@ Variable *Scope::PropagateBinding(ArenaAllocator *allocator, util::StringView na
     res->second->Reset(std::forward<Args>(args)...);
     return res->second;
 }
+
+Scope *Scope::DeepClone(ArenaAllocator *allocator, ir::CloneFlags options)
+{
+    return clone_ != nullptr ? clone_ : CloneBase(allocator, CloneImpl(allocator, options), options);
+}
+
+Scope *Scope::CloneBase(ArenaAllocator *allocator, Scope *clone, ir::CloneFlags options)
+{
+    clone->parent_ = parent_ == nullptr ? nullptr : parent_->DeepClone(allocator, options);
+    clone->node_ = node_ == nullptr ? nullptr : node_->DeepClone(allocator, nullptr, options);
+    clone->flags_ = flags_;
+
+    for (auto decl : decls_) {
+        clone->decls_.push_back(decl->DeepClone(allocator, options));
+    }
+
+    for (auto &[key, value] : bindings_) {
+        clone->bindings_.insert(
+            std::make_pair(util::UString {key, allocator}.View(), value->DeepClone(allocator, options)));
+    }
+
+    /// NOTE(mivanov): IRNodes not cloned
+    clone->startIns_ = nullptr;
+    clone->endIns_ = nullptr;
+
+    return clone;
+}
+
+Scope *FunctionScope::CloneBase(ArenaAllocator *allocator, Scope *clone, [[maybe_unused]] ir::CloneFlags options)
+{
+    auto cloneImpl = static_cast<FunctionScope *>(clone);
+
+    if (!name_.Empty()) {
+        cloneImpl->name_ = util::UString {name_, allocator}.View();
+    }
+    if (!internalName_.Empty()) {
+        cloneImpl->internalName_ = util::UString {internalName_, allocator}.View();
+    }
+    cloneImpl->typeAliasScope_ =
+        typeAliasScope_ == nullptr
+            ? nullptr
+            : static_cast<varbinder::LocalScope *>(typeAliasScope_->DeepClone(allocator, options));
+
+    return ScopeWithParamScope<VariableScope, FunctionParamScope>::CloneBase(allocator, clone, options);
+}
+
+Scope *FunctionScope::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
+{
+    if (clone_ = allocator->New<FunctionScope>(allocator, nullptr); clone_ != nullptr) {
+        return clone_;
+    }
+
+    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
+}
+
+Scope *LoopScope::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
+{
+    if (clone_ = allocator->New<LoopScope>(allocator, nullptr); clone_ != nullptr) {
+        auto cloneImpl = static_cast<varbinder::LoopScope *>(clone_);
+        cloneImpl->declScope_ =
+            declScope_ == nullptr
+                ? nullptr
+                : static_cast<varbinder::LoopDeclarationScope *>(declScope_->DeepClone(allocator, options));
+        cloneImpl->loopType_ = loopType_;
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
+}
+
+Scope *FunctionParamScope::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
+{
+    if (clone_ = allocator->New<FunctionParamScope>(allocator, nullptr); clone_ != nullptr) {
+        auto cloneImpl = clone_->AsFunctionParamScope();
+        cloneImpl->functionScope_ =
+            functionScope_ == nullptr
+                ? nullptr
+                : static_cast<varbinder::FunctionScope *>(functionScope_->DeepClone(allocator, options));
+        cloneImpl->nameVar_ =
+            nameVar_ == nullptr ? nullptr : nameVar_->DeepClone(allocator, options)->AsLocalVariable();
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
+}
+
+Scope *AnnotationParamScope::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
+{
+    if (clone_ = allocator->New<AnnotationParamScope>(allocator, nullptr); clone_ != nullptr) {
+        return clone_;
+    }
+
+    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
+}
+
+Scope *VariableScope::CloneBase(ArenaAllocator *allocator, Scope *clone, [[maybe_unused]] ir::CloneFlags options)
+{
+    auto cloneImpl = static_cast<VariableScope *>(clone);
+    cloneImpl->evalBindings_ = evalBindings_;
+    cloneImpl->slotIndex_ = slotIndex_;
+
+    return Scope::CloneBase(allocator, clone, options);
+}
+
+#if 0
+Scope *VariableScope::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
+{
+    if (clone_ = allocator->New<VariableScope>(allocator, nullptr); clone_ != nullptr) {
+        return clone_;
+    }
+
+    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
+}
+#endif
+
+Scope *LocalScope::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
+{
+    if (clone_ = allocator->New<LocalScope>(allocator, nullptr); clone_ != nullptr) {
+        return clone_;
+    }
+
+    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
+}
+
+Scope *ModuleScope::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
+{
+    if (clone_ = allocator->New<ModuleScope>(allocator); clone_ != nullptr) {
+        auto cloneImpl = clone_->AsModuleScope();
+
+        for (auto &[declaration, declList] : imports_) {
+            ImportDeclList declClones {allocator->Adapter()};
+            for (auto decl : declList) {
+                declClones.push_back(decl->DeepClone(allocator, options)->AsImportDecl());
+            }
+            cloneImpl->imports_.push_back(
+                std::make_pair(declaration->DeepClone(allocator, nullptr, options)->AsImportDeclaration(), declClones));
+        }
+
+        for (auto &[declaration, declList] : exports_) {
+            ExportDeclList declClones {allocator->Adapter()};
+            for (auto decl : declList) {
+                declClones.push_back(decl->DeepClone(allocator, options)->AsExportDecl());
+            }
+            cloneImpl->exports_.push_back(
+                std::make_pair(declaration->DeepClone(allocator, nullptr, options), declClones));
+        }
+
+        for (auto &[key, value] : localExports_) {
+            cloneImpl->localExports_.insert(
+                std::make_pair(key->DeepClone(allocator, options), util::UString {value, allocator}.View()));
+        }
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
+}
+
+Scope *ParamScope::CloneBase(ArenaAllocator *allocator, Scope *clone, [[maybe_unused]] ir::CloneFlags options)
+{
+    auto cloneImpl = static_cast<ParamScope *>(clone);
+    for (auto param : params_) {
+        cloneImpl->params_.push_back(param->DeepClone(allocator, options)->AsLocalVariable());
+    }
+
+    return Scope::CloneBase(allocator, clone, options);
+}
+
+/// NOTE(mivanov): Delete this definition
+#if 0
+Scope *ParamScope::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
+{
+    if (clone_ = allocator->New<ParamScope>(allocator); clone_ != nullptr) {
+        return clone_;
+    }
+
+    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
+}
+#endif
+
+Scope *LoopDeclarationScope::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
+{
+    if (clone_ = allocator->New<LoopDeclarationScope>(allocator, nullptr); clone_ != nullptr) {
+        auto cloneImpl = static_cast<varbinder::LoopDeclarationScope *>(clone_);
+
+        cloneImpl->loopScope_ = loopScope_ == nullptr
+                                    ? nullptr
+                                    : static_cast<varbinder::LoopScope *>(loopScope_->DeepClone(allocator, options));
+        cloneImpl->initScope_ = initScope_ == nullptr
+                                    ? nullptr
+                                    : static_cast<varbinder::LocalScope *>(initScope_->DeepClone(allocator, options));
+        cloneImpl->loopType_ = loopType_;
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
+}
+
+Scope *GlobalScope::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
+{
+    if (clone_ = allocator->New<GlobalScope>(allocator); clone_ != nullptr) {
+        auto cloneImpl = clone_->AsGlobalScope();
+        for (auto &[key, value] : foreignBindings_) {
+            cloneImpl->foreignBindings_.insert(std::make_pair(util::UString {key, allocator}.View(), value));
+        }
+
+        return cloneImpl;
+    }
+
+    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
+}
+
+Scope *CatchParamScope::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
+{
+    if (clone_ = allocator->New<CatchParamScope>(allocator, nullptr); clone_ != nullptr) {
+        return clone_;
+    }
+
+    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
+}
+
+Scope *LocalScopeWithTypeAlias::CloneBase(ArenaAllocator *allocator, Scope *clone,
+                                          [[maybe_unused]] ir::CloneFlags options)
+{
+    auto cloneImpl = static_cast<LocalScopeWithTypeAlias *>(clone);
+    cloneImpl->typeAliasScope_ =
+        typeAliasScope_ == nullptr
+            ? nullptr
+            : static_cast<varbinder::LocalScope *>(typeAliasScope_->DeepClone(allocator, options));
+
+    return LocalScope::CloneBase(allocator, clone, options);
+}
+
+Scope *ClassScope::CloneBase(ArenaAllocator *allocator, Scope *clone, [[maybe_unused]] ir::CloneFlags options)
+{
+    auto cloneImpl = static_cast<ClassScope *>(clone);
+    cloneImpl->staticDeclScope_ =
+        staticDeclScope_ == nullptr
+            ? nullptr
+            : static_cast<varbinder::LocalScope *>(staticDeclScope_->DeepClone(allocator, options));
+    cloneImpl->staticFieldScope_ =
+        staticFieldScope_ == nullptr
+            ? nullptr
+            : static_cast<varbinder::LocalScope *>(staticFieldScope_->DeepClone(allocator, options));
+    cloneImpl->staticMethodScope_ =
+        staticMethodScope_ == nullptr
+            ? nullptr
+            : static_cast<varbinder::LocalScope *>(staticMethodScope_->DeepClone(allocator, options));
+    cloneImpl->instanceDeclScope_ =
+        instanceDeclScope_ == nullptr
+            ? nullptr
+            : static_cast<varbinder::LocalScope *>(instanceDeclScope_->DeepClone(allocator, options));
+    cloneImpl->instanceFieldScope_ =
+        instanceFieldScope_ == nullptr
+            ? nullptr
+            : static_cast<varbinder::LocalScope *>(instanceFieldScope_->DeepClone(allocator, options));
+    cloneImpl->instanceMethodScope_ =
+        instanceMethodScope_ == nullptr
+            ? nullptr
+            : static_cast<varbinder::LocalScope *>(instanceMethodScope_->DeepClone(allocator, options));
+    cloneImpl->anonymousClassIdx_ = anonymousClassIdx_;
+
+    return LocalScopeWithTypeAlias::CloneBase(allocator, clone, options);
+}
+
+Scope *ClassScope::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
+{
+    if (clone_ = allocator->New<ClassScope>(allocator, nullptr); clone_ != nullptr) {
+        return clone_;
+    }
+
+    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
+}
+
+Scope *AnnotationScope::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
+{
+    if (clone_ = allocator->New<AnnotationScope>(allocator, nullptr); clone_ != nullptr) {
+        return clone_;
+    }
+
+    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
+}
+
+Scope *CatchScope::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
+{
+    if (clone_ = allocator->New<CatchScope>(allocator, nullptr); clone_ != nullptr) {
+        return clone_;
+    }
+
+    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
+}
+
+template <typename E, typename T>
+Scope *ScopeWithParamScope<E, T>::CloneBase(ArenaAllocator *allocator, Scope *clone,
+                                            [[maybe_unused]] ir::CloneFlags options)
+{
+    auto cloneImpl = static_cast<ScopeWithParamScope<E, T> *>(clone);
+    cloneImpl->paramScope_ =
+        paramScope_ == nullptr ? nullptr : static_cast<T *>(paramScope_->DeepClone(allocator, options));
+
+    return E::CloneBase(allocator, clone, options);
+}
 }  // namespace ark::es2panda::varbinder

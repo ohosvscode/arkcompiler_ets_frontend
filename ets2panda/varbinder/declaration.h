@@ -102,11 +102,12 @@ public:
     }
 
     [[nodiscard]] Decl *DeepClone(ArenaAllocator *allocator, ir::CloneFlags options);
-    [[nodiscard]] virtual Decl *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) = 0;
 
 protected:
     explicit Decl(util::StringView name) : name_(name) {}
     explicit Decl(util::StringView name, ir::AstNode *declNode) : name_(name), node_(declNode) {}
+
+    virtual Decl *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) = 0;
 
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
     util::StringView name_;
