@@ -22,6 +22,7 @@
 #include "ir/ts/tsQualifiedName.h"
 #include "ir/expressions/memberExpression.h"
 
+
 namespace ark::es2panda::checker {
 
 DynamicCall::Result DynamicCall::ResolveCall(const varbinder::ETSBinder *varbinder, const ir::Expression *callee)

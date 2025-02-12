@@ -526,6 +526,7 @@ checker::Type *ETSAnalyzer::Check(ir::ETSNewClassInstanceExpression *expr) const
     CheckInstantatedClass(expr, calleeObj);
 
     if (calleeType->IsETSDynamicType() && !calleeType->AsETSDynamicType()->HasDecl()) {
+        std::cout << "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" << std::endl;
         auto lang = calleeType->AsETSDynamicType()->Language();
         expr->SetSignature(checker->ResolveDynamicCallExpression(expr->GetTypeRef(), expr->GetArguments(), lang, true));
     } else {
@@ -546,6 +547,7 @@ checker::Type *ETSAnalyzer::Check(ir::ETSNewClassInstanceExpression *expr) const
         if (calleeType->IsETSDynamicType()) {
             ASSERT(signature->Function()->IsDynamic());
             auto lang = calleeType->AsETSDynamicType()->Language();
+            std::cout << "_____aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" << std::endl;
             expr->SetSignature(
                 checker->ResolveDynamicCallExpression(expr->GetTypeRef(), signature->Params(), lang, true));
         } else {
@@ -1287,6 +1289,7 @@ checker::Type *ETSAnalyzer::GetReturnType(ir::CallExpression *expr, checker::Typ
 
     if (signature->Function() != nullptr && signature->Function()->IsDynamic()) {
         auto lang = signature->Function()->Language();
+        std::cout << "ETSAnalyzer::GetReturnType call ResolveDynamicCallExpression" << std::endl;
         expr->SetSignature(checker->ResolveDynamicCallExpression(expr->Callee(), signature->Params(), lang, false));
     } else {
         expr->SetSignature(signature);
@@ -1350,12 +1353,21 @@ checker::Type *ETSAnalyzer::GetCallExpressionReturnType(ir::CallExpression *expr
 {
     ETSChecker *checker = GetETSChecker();
     checker::Type *returnType = nullptr;
+    Signature *resolvedDynCallExpr = nullptr;
+
     if (calleeType->IsETSDynamicType() && !calleeType->AsETSDynamicType()->HasDecl()) {
         // Trailing lambda for js function call is not supported, check the correctness of `foo() {}`
         checker->EnsureValidCurlyBrace(expr);
         auto lang = calleeType->AsETSDynamicType()->Language();
-        expr->SetSignature(checker->ResolveDynamicCallExpression(expr->Callee(), expr->Arguments(), lang, false));
+        std::cout << "ETSAnalyzer::GetCallExpressionReturnType call ResolveDynamicCallExpression" << std::endl;
+        resolvedDynCallExpr = checker->ResolveDynamicCallExpression(expr->Callee(), expr->Arguments(), lang, false);
+    }
+
+    if (resolvedDynCallExpr != nullptr) {
+        std::cout << "____IM HERE before" << std::endl;
+        expr->SetSignature(resolvedDynCallExpr);
         returnType = expr->Signature()->ReturnType();
+        std::cout << "____IM HERE after" << std::endl;
     } else {
         returnType = GetReturnType(expr, calleeType);
     }

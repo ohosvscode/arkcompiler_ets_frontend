@@ -256,6 +256,7 @@ bool ETSChecker::StartChecker(varbinder::VarBinder *varbinder, const util::Optio
 
     for (auto &entry : etsBinder->DynamicImportVars()) {
         auto &data = entry.second;
+        std::cout << ">>> variable->name = " << data.variable->Name() << std::endl;
         if (data.import->IsPureDynamic()) {
             data.variable->SetTsType(GlobalBuiltinDynamicType(data.import->Language()));
         }
@@ -505,6 +506,7 @@ size_t ETSChecker::GlobalBuiltinFunctionTypeVariadicThreshold() const
 ETSObjectType *ETSChecker::GlobalBuiltinDynamicType(Language lang) const
 {
     if (lang.GetId() == Language::Id::JS) {
+        std::cout << "________________)))))))))))((((((((()))))))))" << std::endl;
         return GlobalBuiltinJSValueType();
     }
     return nullptr;

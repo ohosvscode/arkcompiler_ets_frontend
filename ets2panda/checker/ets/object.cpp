@@ -2013,9 +2013,11 @@ std::vector<ResolveResult *> ETSChecker::ResolveMemberReference(const ir::Member
 
     if (target->IsETSDynamicType() && !target->AsETSDynamicType()->HasDecl()) {
         auto propName = memberExpr->Property()->AsIdentifier()->Name();
-        varbinder::LocalVariable *propVar = target->AsETSDynamicType()->GetPropertyDynamic(propName, this);
-        resolveRes.emplace_back(Allocator()->New<ResolveResult>(propVar, ResolvedKind::PROPERTY));
-        return resolveRes;
+        if (propName != "$_iterator") {
+            varbinder::LocalVariable *propVar = target->AsETSDynamicType()->GetPropertyDynamic(propName, this);
+            resolveRes.emplace_back(Allocator()->New<ResolveResult>(propVar, ResolvedKind::PROPERTY));
+            return resolveRes;
+        }
     }
 
     varbinder::Variable *globalFunctionVar = nullptr;
