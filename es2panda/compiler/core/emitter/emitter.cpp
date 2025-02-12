@@ -207,10 +207,10 @@ void FunctionEmitter::GenInstructionDebugInfo(const IRNode *ins, panda::pandasm:
 
     if (pg_->IsDebug()) {
         size_t insLen = GetIRNodeWholeLength(ins);
-        if (insLen != 0) {
-            pandaIns->ins_debug.bound_left = offset_;
-            pandaIns->ins_debug.bound_right = offset_ + insLen;
-        }
+        // if (insLen != 0) {
+        //     pandaIns->ins_debug.bound_left = offset_;
+        //     pandaIns->ins_debug.bound_right = offset_ + insLen;
+        // }
 
         offset_ += insLen;
         pandaIns->ins_debug.column_number = columnNum;
