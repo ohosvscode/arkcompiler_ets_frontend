@@ -176,8 +176,8 @@ Type *ETSTypeParameter::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir
         auto cloneImpl = clone_->AsETSTypeParameter();
         cloneImpl->default_ = default_ == nullptr ? nullptr : default_->DeepClone(allocator, options);
         cloneImpl->constraint_ = constraint_ == nullptr ? nullptr : constraint_->DeepClone(allocator, options);
-        cloneImpl->declNode_ == nullptr ? nullptr
-                                        : declNode_->DeepClone(allocator, nullptr, options)->AsTSTypeParameter();
+        cloneImpl->declNode_ =
+            declNode_ == nullptr ? nullptr : declNode_->DeepClone(allocator, nullptr, options)->AsTSTypeParameter();
 
         return cloneImpl;
     }

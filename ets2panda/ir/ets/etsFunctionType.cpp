@@ -182,6 +182,7 @@ AstNode *ETSFunctionType::CloneImpl(ArenaAllocator *allocator, AstNode *parent, 
             functionalInterface_ == nullptr
                 ? nullptr
                 : functionalInterface_->DeepClone(allocator, cloneImpl, options)->AsTSInterfaceDeclaration();
+        cloneImpl->scope_ = scope_ == nullptr ? nullptr : scope_->DeepClone(allocator, options);
 
         if (cloneImpl->TypeParams() != nullptr) {
             cloneImpl->TypeParams()->SetParent(cloneImpl);
@@ -194,8 +195,6 @@ AstNode *ETSFunctionType::CloneImpl(ArenaAllocator *allocator, AstNode *parent, 
         for (auto param : cloneImpl->Params()) {
             param->SetParent(cloneImpl);
         }
-
-        /// NOTE(mivanov): scope_ not cloned
 
         return cloneImpl;
     }

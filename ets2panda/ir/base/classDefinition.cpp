@@ -319,8 +319,8 @@ AstNode *ClassDefinition::CloneImpl(ArenaAllocator *allocator, AstNode *parent, 
         cloneImpl->anonClass_ = anonClass_ == nullptr
                                     ? nullptr
                                     : anonClass_->DeepClone(allocator, cloneImpl, options)->AsClassDeclaration();
-
-        /// NOTE(mivanov): scope_ not cloned
+        cloneImpl->scope_ =
+            scope_ == nullptr ? nullptr : static_cast<varbinder::LocalScope *>(scope_->DeepClone(allocator, options));
 
         return cloneImpl;
     }

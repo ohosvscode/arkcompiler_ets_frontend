@@ -84,12 +84,12 @@ AstNode *TSTypeParameterDeclaration::CloneImpl(ArenaAllocator *allocator, AstNod
         }
 
         auto cloneImpl = clone_->AsTSTypeParameterDeclaration();
+        cloneImpl->scope_ =
+            scope_ == nullptr ? nullptr : static_cast<varbinder::LocalScope *>(scope_->DeepClone(allocator, options));
 
         for (auto param : this->params_) {
             cloneImpl->params_.push_back(param->DeepClone(allocator, cloneImpl, options)->AsTSTypeParameter());
         }
-
-        /// NOTE(mivanov): scope_ not cloned
 
         return cloneImpl;
     }

@@ -77,11 +77,12 @@ AstNode *TSModuleBlock::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[
         }
 
         auto cloneImpl = clone_->AsTSModuleBlock();
+        cloneImpl->scope_ =
+            scope_ == nullptr ? nullptr : static_cast<varbinder::LocalScope *>(scope_->DeepClone(allocator, options));
+
         for (auto statement : statements_) {
             cloneImpl->statements_.push_back(statement->DeepClone(allocator, cloneImpl, options)->AsStatement());
         }
-
-        /// NOTE(mivanov): scope_ not cloned
 
         return cloneImpl;
     }

@@ -58,10 +58,12 @@ Type *EnumLiteralType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [
 
 Type *EnumLiteralType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
-    /// NOTE(mivanov): scope_ not cloned
     if (clone_ = allocator->New<EnumLiteralType>(util::UString {name_, allocator}.View(), nullptr, kind_);
         clone_ != nullptr) {
-        return clone_;
+        auto cloneImpl = clone_->AsEnumLiteralType();
+        cloneImpl->scope_ = scope_ == nullptr ? nullptr : scope_->DeepClone(allocator, options);
+
+        return cloneImpl;
     }
 
     throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);

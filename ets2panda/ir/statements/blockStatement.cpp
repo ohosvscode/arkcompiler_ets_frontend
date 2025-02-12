@@ -63,7 +63,7 @@ AstNode *BlockStatement::CloneBase(ArenaAllocator *allocator, AstNode *clone, [[
                            value->DeepClone(allocator, cloneImpl, options)->AsBlockStatement()));
     }
 
-    /// NOTE(mivanov): scope_ not cloned
+    cloneImpl->scope_ = scope_ == nullptr ? nullptr : scope_->DeepClone(allocator, options);
 
     return Statement::CloneBase(allocator, clone, options);
 }

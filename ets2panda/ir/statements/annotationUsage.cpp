@@ -102,12 +102,13 @@ AstNode *AnnotationUsage::CloneImpl(ArenaAllocator *allocator, AstNode *parent, 
 
         auto cloneImpl = clone_->AsAnnotationUsage();
         cloneImpl->expr_ = expr_ != nullptr ? expr_->DeepClone(allocator, cloneImpl, options)->AsExpression() : nullptr;
+        cloneImpl->propertiesScope_ = propertiesScope_ == nullptr
+                                          ? nullptr
+                                          : propertiesScope_->DeepClone(allocator, options)->AsAnnotationParamScope();
 
         for (auto *property : properties_) {
             cloneImpl->AddProperty(property->DeepClone(allocator, cloneImpl, options));
         }
-
-        /// NOTE(mivanov): propertiesScope_ not cloned
 
         return cloneImpl;
     }

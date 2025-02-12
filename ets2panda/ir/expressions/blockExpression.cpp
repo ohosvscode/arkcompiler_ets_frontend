@@ -60,7 +60,7 @@ AstNode *BlockExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent, 
             cloneImpl->statements_.emplace_back(node->DeepClone(allocator, cloneImpl, options)->AsStatement());
         }
 
-        /// NOTE(mivanov): scope_ not cloned
+        cloneImpl->scope_ = scope_ == nullptr ? nullptr : scope_->DeepClone(allocator, options);
 
         return cloneImpl;
     }

@@ -141,10 +141,7 @@ Type *Type::Substitute([[maybe_unused]] TypeRelation *relation, [[maybe_unused]]
 
 Type *Type::DeepClone(ArenaAllocator *allocator, ir::CloneFlags options)
 {
-    if (clone_ != nullptr) {
-        return clone_;
-    }
-    return CloneBase(allocator, CloneImpl(allocator, options), options);
+    return clone_ != nullptr ? clone_ : CloneBase(allocator, CloneImpl(allocator, options), options);
 }
 
 Type *Type::CloneBase(ArenaAllocator *allocator, Type *clone, [[maybe_unused]] ir::CloneFlags options)

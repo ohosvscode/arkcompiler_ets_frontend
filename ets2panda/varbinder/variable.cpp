@@ -65,17 +65,13 @@ void EnumVariable::ResetDecl(Decl *decl)
 
 Variable *Variable::DeepClone(ArenaAllocator *allocator, ir::CloneFlags options)
 {
-    if (clone_ != nullptr) {
-        return clone_;
-    }
-
-    return CloneBase(allocator, CloneImpl(allocator, options), options);
+    return clone_ != nullptr ? clone_ : CloneBase(allocator, CloneImpl(allocator, options), options);
 }
 
 Variable *Variable::CloneBase(ArenaAllocator *allocator, Variable *clone, [[maybe_unused]] ir::CloneFlags options)
 {
     clone->flags_ = flags_;
-    clone->scope_ = nullptr;  /// NOTE(mivanov): scope_ not cloned
+    clone->scope_ = scope_ == nullptr ? nullptr : scope_->DeepClone(allocator, options);
     clone->decl_ = decl_ == nullptr ? nullptr : decl_->DeepClone(allocator, options);
     clone->tsType_ = tsType_ == nullptr ? nullptr : tsType_->DeepClone(allocator, options);
     return clone;

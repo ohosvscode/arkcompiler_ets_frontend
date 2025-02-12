@@ -106,8 +106,7 @@ AstNode *CatchClause::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[ma
             param_ == nullptr ? nullptr : param_->DeepClone(allocator, cloneImpl, options)->AsExpression();
         cloneImpl->body_ =
             body_ == nullptr ? nullptr : body_->DeepClone(allocator, cloneImpl, options)->AsBlockStatement();
-
-        /// NOTE(mivanov): scope_ not cloned
+        cloneImpl->scope_ = scope_ == nullptr ? nullptr : scope_->DeepClone(allocator, options)->AsCatchScope();
 
         return cloneImpl;
     }
