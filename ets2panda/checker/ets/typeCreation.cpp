@@ -482,6 +482,7 @@ ETSObjectType *ETSChecker::CreateETSObjectType(ir::AstNode *declNode, ETSObjectF
     auto const [name, internalName] = GetObjectTypeDeclNames(declNode);
 
     if (auto [lang, hasDecl] = CheckForDynamicLang(declNode, internalName); lang.IsDynamic()) {
+        std::cout << "________ name = " << name << " internalName = " << internalName << std::endl;
         return Allocator()->New<ETSDynamicType>(Allocator(), std::make_tuple(name, internalName, lang),
                                                 std::make_tuple(declNode, flags, Relation()), hasDecl);
     }
