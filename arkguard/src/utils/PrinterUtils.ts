@@ -89,6 +89,7 @@ export interface TimeAndMemInfo {
   filePath?: string;
 }
 
+// TimeInfo 性能数据接口
 export interface TimeInfo {
   name: string,
   ph: string,
