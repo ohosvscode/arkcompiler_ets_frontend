@@ -354,6 +354,14 @@ bool ArkTsConfig::ParseCompilerOptions(std::string &arktsConfigDir, std::unorder
     outDir_ = MakeAbsolute(ValueOrEmptyString(compilerOptions, OUT_DIR), arktsConfigDir);
     rootDir_ = MakeAbsolute(ValueOrEmptyString(compilerOptions, ROOT_DIR), arktsConfigDir);
 
+    // Parse "sourcePrefixes", default value: ["./"]
+    auto concatPath = [this](const auto &val) { return MakeAbsolute(val, baseUrl_); };
+    if (compilerOptions->get()->HasKey(SOURCE_PREFIXES)) {
+        ParseCollection(compilerOptions->get(), sourcePrefixes_, SOURCE_PREFIXES, concatPath);
+    } else {
+        sourcePrefixes_.emplace_back(baseUrl_);
+    }
+
     // Parse "entry"
     if (compilerOptions->get()->HasKey(ENTRY)) {
         entry_ = MakeAbsolute(ValueOrEmptyString(compilerOptions, ENTRY), baseUrl_);

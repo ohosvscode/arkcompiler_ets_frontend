@@ -397,6 +397,7 @@ util::StringView ImportPathManager::FormModuleName(const util::Path &path, const
     if (auto res = tryFormModuleName(arktsConfig_->Package(), arktsConfig_->BaseUrl() + pathDelimiter_.data()); res) {
         return util::UString(res.value(), allocator_).View();
     }
+
     if (!stdLib_.empty()) {
         if (auto res = tryFormModuleName("std", stdLib_ + pathDelimiter_.at(0) + "std"); res) {
             return util::UString(res.value(), allocator_).View();
@@ -405,19 +406,24 @@ util::StringView ImportPathManager::FormModuleName(const util::Path &path, const
             return util::UString(res.value(), allocator_).View();
         }
     }
+
     for (auto const &[unitName, unitPath] : arktsConfig_->Paths()) {
         if (auto res = tryFormModuleName(unitName, unitPath[0]); res) {
             return util::UString(res.value(), allocator_).View();
         }
     }
+
     for (auto const &[unitName, unitPath] : arktsConfig_->DynamicPaths()) {
         if (auto res = tryFormModuleName(unitName, unitName); res) {
             return util::UString(res.value(), allocator_).View();
         }
     }
-    // NOTE (hurton): as a last step, try resolving using the BaseUrl again without a path delimiter at the end
-    if (auto res = tryFormModuleName(arktsConfig_->Package(), arktsConfig_->BaseUrl()); res) {
-        return util::UString(res.value(), allocator_).View();
+
+    // NOTE (hurton): as a last step, try resolving using the SourcePrefixes again without a path delimiter at the end
+    for (auto const &srcRoot : arktsConfig_->SourcePrefixes()) {
+        if (auto res = tryFormModuleName(arktsConfig_->Package(), srcRoot); res) {
+            return util::UString(res.value(), allocator_).View();
+        }
     }
 
     diagnosticEngine_.LogFatalError(
