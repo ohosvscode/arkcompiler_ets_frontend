@@ -15,7 +15,11 @@
 
 import { ApiExtractor } from '../../../src/common/ApiExtractor';
 import { assert, expect } from 'chai';
-import { initScanProjectConfigByMergeConfig, readProjectPropertiesByCollectedPaths } from '../../../src/common/ApiReader';
+import {
+  initScanProjectConfigByMergeConfig,
+  readProjectPropertiesByCollectedPaths,
+  scanProjectConfig
+} from '../../../src/common/ApiReader';
 import { NameGeneratorType } from '../../../src/generator/NameFactory';
 import { MergedConfig } from '../../../src/ArkObfuscator';
 
@@ -671,4 +675,22 @@ describe('test for ApiExtractor', function () {
       expect(ApiExtractor.mEnumMemberSet.size === 0).to.be.true;
     })
   })
+
+  describe('test for parseFileByPaths', function () {
+    it('should collect all export elements from third party into whiteList', function () {
+      scanProjectConfig.mExportObfuscation = true;
+      const thirdPartyFile: string = 'test/ut/utils/oh_modules/thirdPartyFile.ts';
+      const whiteList = ApiExtractor.parseFileByPaths(new Set([thirdPartyFile]), ApiExtractor.ApiType.PROJECT);
+      const exportWhiteList = whiteList.reservedExportNames;
+      expect(exportWhiteList?.has('ExportModule')).to.be.true;
+      expect(exportWhiteList?.has('ExportFunction')).to.be.true;
+      expect(exportWhiteList?.has('HttpClient')).to.be.true;
+      expect(exportWhiteList?.has('exportVar')).to.be.true;
+      for (const key in scanProjectConfig) {
+        if (scanProjectConfig.hasOwnProperty(key)) {
+          delete scanProjectConfig[key];
+        }
+      }
+    });
+  });
 });
