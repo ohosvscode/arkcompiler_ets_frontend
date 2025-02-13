@@ -173,6 +173,8 @@ void ETSChecker::ValidateResolvedIdentifier(ir::Identifier *const ident)
     auto *const resolvedType = GetApparentType(smartType != nullptr ? smartType : GetTypeOfVariable(resolved));
 
     if (resolvedType->IsETSFunctionType() && !resolvedType->IsETSArrowType()) {
+        // NOTE (mmartin): spec update allows selection of the correct overloaded function reference from the target
+        // type (if possible), so error should not be thrown on name resolution in case of multiple call signatures
         ValidateOverloadedFunctionIdentifier(this, ident);
         return;
     }

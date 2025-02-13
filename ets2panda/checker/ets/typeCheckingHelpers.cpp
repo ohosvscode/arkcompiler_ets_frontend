@@ -302,7 +302,24 @@ bool Type::PossiblyETSValueTypedExceptNullish() const
 
 bool Type::IsETSArrowType() const
 {
-    return IsETSFunctionType() && AsETSFunctionType()->CallSignatures().size() == 1;
+    if (!IsETSFunctionType()) {
+        return false;
+    }
+
+    const auto isSignatureNonGenerated = [](const Signature *const sig) {
+        return sig->Function() == nullptr || !sig->Function()->IsOverloadForDefaultParam();
+    };
+
+    const auto callSignatures = AsETSFunctionType()->CallSignatures();
+    const auto numberOfNonGeneratedSigantures =
+        std::count_if(callSignatures.begin(), callSignatures.end(), isSignatureNonGenerated);
+    if (numberOfNonGeneratedSigantures == 1) {
+        // Make sure, that default param signature generating keeps the genuine signature on the front (since the first
+        // signature is usually referenced)
+        ASSERT(isSignatureNonGenerated(callSignatures.front()));
+    }
+
+    return numberOfNonGeneratedSigantures == 1;
 }
 
 [[maybe_unused]] static bool IsSaneETSReferenceType(Type const *type)

@@ -933,19 +933,24 @@ static checker::Signature *CheckAssignableSignatures(checker::ETSChecker *checke
     return sigFound;
 }
 
-static checker::Signature *GuessSignature(checker::ETSChecker *checker, ir::Expression *ast)
+static ArenaVector<checker::Signature *> GuessSignatures(public_lib::Context *ctx, ir::Expression *ast)
 {
+    auto *const allocator = ctx->allocator;
+    auto *const checker = ctx->checker->AsETSChecker();
+
     ASSERT(ast->TsType()->IsETSFunctionType());
     auto *type = ast->TsType()->AsETSFunctionType();
 
     if (type->IsETSArrowType()) {
-        return type->CallSignatures()[0];
+        return type->CallSignatures();
     }
+
+    ArenaVector<checker::Signature *> funcSignatures(allocator->Adapter());
 
     if (!ast->Parent()->IsCallExpression()) {
         checker->LogTypeError(std::initializer_list<checker::DiagnosticMessageElement> {"Cannot deduce call signature"},
                               ast->Start());
-        return nullptr;
+        return funcSignatures;
     }
 
     auto &args = ast->Parent()->AsCallExpression()->Arguments();
@@ -957,12 +962,13 @@ static checker::Signature *GuessSignature(checker::ETSChecker *checker, ir::Expr
         checker::Type *argType = ast->Parent()->AsCallExpression()->Signature()->Params()[ix]->TsType();
         checker::Signature *sigFound = CheckAssignableSignatures(checker, ast, argType, type->CallSignatures());
         if (sigFound != nullptr) {
-            return sigFound;
+            funcSignatures.emplace_back(sigFound);
+            return funcSignatures;
         }
     }
 
     checker->LogTypeError({"Cannot deduce call signature"}, ast->Start());
-    return nullptr;
+    return funcSignatures;
 }
 
 static ir::ScriptFunction *GetWrappingLambdaParentFunction(public_lib::Context *ctx, ir::Expression *funcRef,
@@ -1014,14 +1020,14 @@ static ir::ArrowFunctionExpression *CreateWrappingLambda(public_lib::Context *ct
 {
     auto *allocator = ctx->allocator;
     auto *varBinder = ctx->checker->VarBinder()->AsETSBinder();
-    auto *signature = GuessSignature(ctx->checker->AsETSChecker(), funcRef);
-    if (signature == nullptr) {
+    ArenaVector<checker::Signature *> signatures = GuessSignatures(ctx, funcRef);
+    if (signatures.empty()) {
         return nullptr;
     }
 
     auto *parent = funcRef->Parent();
 
-    auto *func = GetWrappingLambdaParentFunction(ctx, funcRef, signature);
+    auto *func = GetWrappingLambdaParentFunction(ctx, funcRef, signatures[0]);
 
     auto *lambda = util::NodeAllocator::ForceSetParent<ir::ArrowFunctionExpression>(allocator, func, allocator);
     lambda->SetParent(parent);
@@ -1087,12 +1093,11 @@ static ir::AstNode *ConvertFunctionReference(public_lib::Context *ctx, ir::Expre
         info.callReceiver = funcRef->AsMemberExpression()->Object();
     }
 
-    auto *signature = GuessSignature(ctx->checker->AsETSChecker(), funcRef);
-    if (signature == nullptr) {
+    ArenaVector<checker::Signature *> signatures = GuessSignatures(ctx, funcRef);
+    if (signatures.empty()) {
         return funcRef;
     }
-    ArenaVector<checker::Signature *> signatures(allocator->Adapter());
-    signatures.push_back(signature);
+
     auto *lambdaClass = CreateLambdaClass(ctx, signatures, method, &info);
     auto *constructorCall = CreateConstructorCall(ctx, funcRef, lambdaClass, &info);
     return constructorCall;
