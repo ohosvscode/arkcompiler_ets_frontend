@@ -38,9 +38,12 @@ public:
 #undef DECLARE_ETSANALYZER_CHECK_METHOD
     checker::Type *PreferredType(ir::ObjectExpression *expr) const;
     checker::Type *CheckDynamic(ir::ObjectExpression *expr) const;
+    checker::Type *CheckUnion(ETSChecker *checker, ir::ObjectExpression *expr) const;
     checker::Type *GetPreferredType(ir::ArrayExpression *expr) const;
     void GetUnionPreferredType(ir::ArrayExpression *expr) const;
-    void CheckObjectExprProps(const ir::ObjectExpression *expr, checker::PropertySearchFlags searchFlags) const;
+    bool CheckObjectExprProps(const ir::ObjectExpression *expr, ETSObjectType *objType,
+                              checker::PropertySearchFlags searchFlags,
+                              checker::TypeRelationFlag reportFlag = TypeRelationFlag::NONE) const;
     std::tuple<Type *, ir::Expression *> CheckAssignmentExprOperatorType(ir::AssignmentExpression *expr,
                                                                          Type *leftType) const;
     [[nodiscard]] checker::Type *ReturnTypeForStatement([[maybe_unused]] const ir::Statement *const st) const;

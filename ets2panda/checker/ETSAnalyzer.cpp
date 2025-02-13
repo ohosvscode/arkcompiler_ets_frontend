@@ -1673,9 +1673,10 @@ static bool ValidatePreferredType(ir::ObjectExpression *expr, ETSChecker *checke
         return false;
     }
 
-    if (!preferredType->IsETSObjectType()) {
+    if (!preferredType->IsETSObjectType() && !preferredType->IsETSUnionType()) {
         checker->LogTypeError(
-            {"Target type for class composite needs to be an object type, found '", preferredType, "'"}, expr->Start());
+            {"Target type for class composite needs to be an object type or union type, found '", preferredType, "'"},
+            expr->Start());
         return false;
     }
 
@@ -1699,6 +1700,54 @@ static void SetTypeforRecordProperties(const ir::ObjectExpression *expr, checker
     }
 }
 
+static bool HaveEmptyConstructor(ETSChecker *checker, checker::ETSObjectType *objType, ir::ObjectExpression *expr)
+{
+    for (checker::Signature *sig : objType->ConstructSignatures()) {
+        if (sig->Params().empty()) {
+            checker->ValidateSignatureAccessibility(objType, nullptr, sig, expr->Start());
+            return true;
+        }
+    }
+    return false;
+}
+
+checker::Type *ETSAnalyzer::CheckUnion(ETSChecker *checker, ir::ObjectExpression *expr) const
+{
+    ETSUnionType *const preferredUnion = expr->PreferredType()->AsETSUnionType();
+    ArenaVector<ETSObjectType *> matchedType(checker->Allocator()->Adapter());
+    for (auto t : preferredUnion->ConstituentTypes()) {
+        if (!t->IsETSObjectType() || t->ToAssemblerName().str() == "escompat.Record" ||
+            t->ToAssemblerName().str() == "escompat.Map") {
+            continue;
+        }
+
+        ETSObjectType *objType = t->AsETSObjectType();
+        if (!HaveEmptyConstructor(checker, objType, expr)) {
+            continue;
+        }
+        PropertySearchFlags sFlag =
+            objType->HasObjectFlag(ETSObjectFlags::INTERFACE)
+                ? PropertySearchFlags::SEARCH_IN_INTERFACES
+                : PropertySearchFlags::SEARCH_IN_BASE | PropertySearchFlags::SEARCH_INSTANCE_METHOD;
+
+        if (CheckObjectExprProps(expr, objType, sFlag | PropertySearchFlags::SEARCH_INSTANCE_FIELD,
+                                 TypeRelationFlag::NO_THROW)) {
+            matchedType.emplace_back(objType);
+        }
+    }
+
+    if (matchedType.empty()) {
+        expr->SetTsType(checker->GlobalTypeError());
+        return checker->TypeError(expr, {"can't infer suitable type from union type ", preferredUnion}, expr->Start());
+    } else if (matchedType.size() != 1) {
+        expr->SetTsType(checker->GlobalTypeError());
+        return checker->TypeError(expr, {"multiple results are inferred from union type ", preferredUnion},
+                                  expr->Start());
+    }
+    expr->SetTsType(matchedType[0]);
+    return expr->TsType();
+}
+
 checker::Type *ETSAnalyzer::Check(ir::ObjectExpression *expr) const
 {
     ETSChecker *checker = GetETSChecker();
@@ -1715,16 +1764,24 @@ checker::Type *ETSAnalyzer::Check(ir::ObjectExpression *expr) const
         return CheckDynamic(expr);
     }
 
+    if (expr->PreferredType()->IsETSUnionType()) {
+        return CheckUnion(checker, expr);
+    }
+
     checker::ETSObjectType *objType = expr->PreferredType()->AsETSObjectType();
     if (objType->HasObjectFlag(checker::ETSObjectFlags::INTERFACE)) {
         // Object literal of interface tpye
         // Further interfaceObjectLiteralLowering phase will resolve interface type
         // and create corresponding anonymous class and class type
         // Here we just set the type to pass the checker
-        CheckObjectExprProps(expr, checker::PropertySearchFlags::SEARCH_INSTANCE_METHOD |
-                                       checker::PropertySearchFlags::SEARCH_IN_INTERFACES);
-        expr->SetTsType(objType);
-        return objType;
+        if (!CheckObjectExprProps(expr, objType,
+                                  checker::PropertySearchFlags::SEARCH_INSTANCE_METHOD |
+                                      checker::PropertySearchFlags::SEARCH_IN_INTERFACES)) {
+            expr->SetTsType(checker->GlobalTypeError());
+        } else {
+            expr->SetTsType(objType);
+        }
+        return expr->TsType();
     }
 
     if (expr->PreferredType()->ToAssemblerName().str() == "escompat.Record" ||
@@ -1738,35 +1795,32 @@ checker::Type *ETSAnalyzer::Check(ir::ObjectExpression *expr) const
         return objType;
     }
 
-    bool haveEmptyConstructor = false;
-    for (checker::Signature *sig : objType->ConstructSignatures()) {
-        if (sig->Params().empty()) {
-            haveEmptyConstructor = true;
-            checker->ValidateSignatureAccessibility(objType, nullptr, sig, expr->Start());
-            break;
-        }
-    }
-    if (!haveEmptyConstructor) {
+    if (!HaveEmptyConstructor(checker, objType, expr)) {
         return checker->TypeError(expr, {"type ", objType->Name(), " has no parameterless constructor"}, expr->Start());
     }
 
-    CheckObjectExprProps(expr, checker::PropertySearchFlags::SEARCH_INSTANCE_FIELD |
-                                   checker::PropertySearchFlags::SEARCH_IN_BASE |
-                                   checker::PropertySearchFlags::SEARCH_INSTANCE_METHOD);
-
-    expr->SetTsType(objType);
-    return objType;
+    if (!CheckObjectExprProps(expr, objType,
+                              checker::PropertySearchFlags::SEARCH_INSTANCE_FIELD |
+                                  checker::PropertySearchFlags::SEARCH_IN_BASE |
+                                  checker::PropertySearchFlags::SEARCH_INSTANCE_METHOD)) {
+        expr->SetTsType(checker->GlobalTypeError());
+    } else {
+        expr->SetTsType(objType);
+    }
+    return expr->TsType();
 }
 
-void ETSAnalyzer::CheckObjectExprProps(const ir::ObjectExpression *expr, checker::PropertySearchFlags searchFlags) const
+bool ETSAnalyzer::CheckObjectExprProps(const ir::ObjectExpression *expr, ETSObjectType *objType,
+                                       checker::PropertySearchFlags searchFlags, TypeRelationFlag reportFlag) const
 {
     ETSChecker *checker = GetETSChecker();
-    checker::ETSObjectType *objType = expr->PreferredType()->AsETSObjectType();
 
     for (ir::Expression *propExpr : expr->Properties()) {
         if (!propExpr->IsProperty()) {
-            checker->LogTypeError("The object literal properties must be key-value pairs", expr->Start());
-            return;
+            if ((reportFlag & TypeRelationFlag::NO_THROW) == 0) {
+                checker->LogTypeError("The object literal properties must be key-value pairs", expr->Start());
+            }
+            return false;
         }
         ir::Expression *key = propExpr->AsProperty()->Key();
         ir::Expression *value = propExpr->AsProperty()->Value();
@@ -1777,14 +1831,18 @@ void ETSAnalyzer::CheckObjectExprProps(const ir::ObjectExpression *expr, checker
         } else if (key->IsIdentifier()) {
             pname = key->AsIdentifier()->Name();
         } else {
-            checker->LogTypeError("key in class composite should be either identifier or string literal",
-                                  expr->Start());
-            return;
+            if ((reportFlag & TypeRelationFlag::NO_THROW) == 0) {
+                checker->LogTypeError("key in class composite should be either identifier or string literal",
+                                      expr->Start());
+            }
+            return false;
         }
         varbinder::LocalVariable *lv = objType->GetProperty(pname, searchFlags);
         if (lv == nullptr) {
-            checker->LogTypeError({"type ", objType->Name(), " has no property named ", pname}, propExpr->Start());
-            return;
+            if ((reportFlag & TypeRelationFlag::NO_THROW) == 0) {
+                checker->LogTypeError({"type ", objType->Name(), " has no property named ", pname}, propExpr->Start());
+            }
+            return false;
         }
         checker->ValidatePropertyAccess(lv, objType, propExpr->Start());
 
@@ -1794,9 +1852,11 @@ void ETSAnalyzer::CheckObjectExprProps(const ir::ObjectExpression *expr, checker
 
         auto *propType = checker->GetTypeOfVariable(lv);
         if (propType->IsETSFunctionType()) {
-            checker->LogTypeError({"Method '", pname, "' cannot be used as a key of object literal."},
-                                  propExpr->Start());
-            return;
+            if ((reportFlag & TypeRelationFlag::NO_THROW) == 0) {
+                checker->LogTypeError({"Method '", pname, "' cannot be used as a key of object literal."},
+                                      propExpr->Start());
+            }
+            return false;
         }
 
         key->SetTsType(propType);
@@ -1817,6 +1877,8 @@ void ETSAnalyzer::CheckObjectExprProps(const ir::ObjectExpression *expr, checker
     if (objType->HasObjectFlag(ETSObjectFlags::REQUIRED)) {
         checker->ValidateObjectLiteralForRequiredType(objType, expr);
     }
+
+    return true;
 }
 
 checker::Type *ETSAnalyzer::Check(ir::OpaqueTypeNode *expr) const

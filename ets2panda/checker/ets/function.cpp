@@ -377,7 +377,8 @@ bool ETSChecker::ValidateSignatureRequiredParams(Signature *substitutedSig,
         auto &argument = arguments[index];
 
         if (argument->IsObjectExpression()) {
-            if (substitutedSig->Params()[index]->TsType()->IsETSObjectType()) {
+            if (substitutedSig->Params()[index]->TsType()->IsETSObjectType() ||
+                substitutedSig->Params()[index]->TsType()->IsETSUnionType()) {
                 // No chance to check the argument at this point
                 continue;
             }
