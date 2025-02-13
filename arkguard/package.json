@@ -57,6 +57,7 @@
     "bin",
     "lib",
     "package.json",
+    "scripts/timesum.py",
     "tsconfig.base.json",
     "tsconfig.json",
     "README.md",
