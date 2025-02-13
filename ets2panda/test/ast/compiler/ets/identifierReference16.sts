@@ -43,6 +43,6 @@ class A extends B {
   }
 }
 
-/* @@@ label Error SyntaxError: Unexpected token. A constructor, method, accessor, or property was expected.  */
-/* @@? 41:7 Error TypeError: Expected 0 arguments, got 1. */
-/* @@? 41:7 Error TypeError: No matching call signature for foo(int) */
+/* @@@ label Error Syntax error: Unexpected token. A constructor, method, accessor, or property was expected.  */
+/* @@? 41:7 Error Semantic error: Expected 0 arguments, got 1. */
+/* @@? 41:7 Error Semantic error: No matching call signature for foo(int) */

@@ -15,5 +15,5 @@
 
 
 for (;/* @@ label */) {}
-/* @@@ label Error SyntaxError: Unexpected token ')'.  */
-/* @@@ label Error SyntaxError: Unexpected token ')', expected ';'.  */
+/* @@@ label Error Syntax error: Unexpected token ')'.  */
+/* @@@ label Error Syntax error: Unexpected token ')', expected ';'.  */

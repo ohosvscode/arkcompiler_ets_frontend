@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -20,8 +20,8 @@ class A extends MyAnno{}
 class B implements MyAnno{}
 type C = MyAnno
 
-/* @@? 19:17 Error TypeError: Annotations cannot be used as a type.  */
-/* @@? 19:17 Error TypeError: The super type of 'A' class is not extensible. */
-/* @@? 20:20 Error TypeError: Annotations cannot be used as a type.  */ 
-/* @@? 20:20 Error TypeError: Interface expected here. */
-/* @@? 21:10 Error TypeError: Annotations cannot be used as a type.  */ 
+/* @@? 19:17 Error Semantic error: Annotations cannot be used as a type.  */
+/* @@? 19:17 Error Semantic error: The super type of 'A' class is not extensible. */
+/* @@? 20:20 Error Semantic error: Annotations cannot be used as a type.  */ 
+/* @@? 20:20 Error Semantic error: Interface expected here. */
+/* @@? 21:10 Error Semantic error: Annotations cannot be used as a type.  */ 

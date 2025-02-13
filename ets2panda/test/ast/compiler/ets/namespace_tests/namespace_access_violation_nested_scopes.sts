@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -50,15 +50,15 @@ class C{}
 OuterSpace.InnerSpace.privateVariable = 456; // CTE
 
 
-/* @@? 45:16 Error TypeError: 'InnerSpace' is not exported in 'OuterSpace'  */
-/* @@? 45:27 Error TypeError: 'innerClass' is not exported in 'InnerSpace'  */
-/* @@? 40:27 Error TypeError: 'privateVariable' is not exported in 'InnerSpace'  */
-/* @@? 40:27 Error TypeError: 'privateVariable' is not exported in 'InnerSpace'  */
-/* @@? 50:12 Error TypeError: 'InnerSpace' is not exported in 'OuterSpace'  */
-/* @@? 50:23 Error TypeError: 'privateVariable' is not exported in 'InnerSpace'  */
-/* @@? 43:31 Error TypeError: 'InnerSpace' is not exported in 'OuterSpace'  */
-/* @@? 43:42 Error TypeError: 'myInterface' is not exported in 'InnerSpace'  */
-/* @@? 47:13 Error TypeError: 'InnerSpace' is not exported in 'OuterSpace'  */
-/* @@? 47:24 Error TypeError: 'Anno' is not exported in 'InnerSpace'  */
-/* @@? 47:40 Error TypeError: 'InnerSpace' is not exported in 'OuterSpace'  */
-/* @@? 47:51 Error TypeError: 'Color' is not exported in 'InnerSpace'  */
+/* @@? 45:16 Error Semantic error: 'InnerSpace' is not exported in 'OuterSpace'  */
+/* @@? 45:27 Error Semantic error: 'innerClass' is not exported in 'InnerSpace'  */
+/* @@? 40:27 Error Semantic error: 'privateVariable' is not exported in 'InnerSpace'  */
+/* @@? 40:27 Error Semantic error: 'privateVariable' is not exported in 'InnerSpace'  */
+/* @@? 50:12 Error Semantic error: 'InnerSpace' is not exported in 'OuterSpace'  */
+/* @@? 50:23 Error Semantic error: 'privateVariable' is not exported in 'InnerSpace'  */
+/* @@? 43:31 Error Semantic error: 'InnerSpace' is not exported in 'OuterSpace'  */
+/* @@? 43:42 Error Semantic error: 'myInterface' is not exported in 'InnerSpace'  */
+/* @@? 47:13 Error Semantic error: 'InnerSpace' is not exported in 'OuterSpace'  */
+/* @@? 47:24 Error Semantic error: 'Anno' is not exported in 'InnerSpace'  */
+/* @@? 47:40 Error Semantic error: 'InnerSpace' is not exported in 'OuterSpace'  */
+/* @@? 47:51 Error Semantic error: 'Color' is not exported in 'InnerSpace'  */

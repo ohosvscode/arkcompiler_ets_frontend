@@ -977,4 +977,4 @@
     }
   }
 }
-TypeError: Signature a(): void is not visible here. [invalidPrivateAccess5.sts:10:13]
+[invalidPrivateAccess5.sts:10:13] Semantic error: Signature a(): void is not visible here.

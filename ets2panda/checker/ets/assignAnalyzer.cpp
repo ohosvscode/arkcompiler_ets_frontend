@@ -200,14 +200,14 @@ void AssignAnalyzer::Warning(const std::string_view message, const lexer::Source
 {
     ++numErrors_;
     lastWarningPos_ = pos;
-    checker_->Warning(message, pos);
+    checker_->LogWarning(message, pos);
 }
 
 void AssignAnalyzer::Warning(util::DiagnosticMessageParams list, const lexer::SourcePosition &pos)
 {
     ++numErrors_;
     lastWarningPos_ = pos;
-    checker_->ReportWarning(list, pos);
+    checker_->LogWarning(list, pos);
 }
 
 void AssignAnalyzer::AnalyzeNodes(const ir::AstNode *node)

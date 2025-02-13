@@ -20,4 +20,4 @@ function main() {
 }
 
 
-/* @@? 19:13 Error TypeError: Spread expression can be applied only to array or tuple type, but 'Object|null|undefined' is provided */
+/* @@? 19:13 Error Semantic error: Spread expression can be applied only to array or tuple type, but 'Object|null|undefined' is provided */

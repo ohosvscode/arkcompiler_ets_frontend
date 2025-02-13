@@ -15,8 +15,8 @@
 
 
 if /* @@ label */else;
-/* @@@ label Error SyntaxError: Unexpected token 'else', expected '('.  */
-/* @@@ label Error SyntaxError: Unexpected token 'else'.  */
-/* @@@ label Error SyntaxError: Unexpected token 'else', expected ')'.  */
-/* @@@ label Error SyntaxError: Unexpected token 'else'.  */
-/* @@@ label Error SyntaxError: Unexpected token 'else'.  */
+/* @@@ label Error Syntax error: Unexpected token 'else', expected '('.  */
+/* @@@ label Error Syntax error: Unexpected token 'else'.  */
+/* @@@ label Error Syntax error: Unexpected token 'else', expected ')'.  */
+/* @@@ label Error Syntax error: Unexpected token 'else'.  */
+/* @@@ label Error Syntax error: Unexpected token 'else'.  */

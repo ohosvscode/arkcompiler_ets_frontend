@@ -21,4 +21,4 @@ namespace ConflictedSpace {
     }
 }
 
-/* @@? 19:22 Error TypeError: Variable 'InnerSpace' has already been declared.  */
+/* @@? 19:22 Error Semantic error: Variable 'InnerSpace' has already been declared.  */

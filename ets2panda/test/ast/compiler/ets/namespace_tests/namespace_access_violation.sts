@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -56,13 +56,13 @@ let a = new Array<MySpace.C>() // CTE
 
 MySpace.C.a // CTE
 
-/* @@? 55:27 Error TypeError: 'C' is not exported in 'MySpace'  */
-/* @@? 44:13 Error TypeError: 'innerClass' is not exported in 'MySpace'  */
-/* @@? 49:9 Error TypeError: 'privateVariable' is not exported in 'MySpace'  */
-/* @@? 51:9 Error TypeError: 'foo' is not exported in 'MySpace'  */
-/* @@? 53:13 Error TypeError: 'C' is not exported in 'MySpace'  */
-/* @@? 55:27 Error TypeError: 'C' is not exported in 'MySpace'  */
-/* @@? 57:9 Error TypeError: 'C' is not exported in 'MySpace'  */
-/* @@? 42:28 Error TypeError: 'myInterface' is not exported in 'MySpace'  */
-/* @@? 46:10 Error TypeError: 'Anno' is not exported in 'MySpace'  */
-/* @@? 46:23 Error TypeError: 'Color' is not exported in 'MySpace'  */
+/* @@? 55:27 Error Semantic error: 'C' is not exported in 'MySpace'  */
+/* @@? 44:13 Error Semantic error: 'innerClass' is not exported in 'MySpace'  */
+/* @@? 49:9 Error Semantic error: 'privateVariable' is not exported in 'MySpace'  */
+/* @@? 51:9 Error Semantic error: 'foo' is not exported in 'MySpace'  */
+/* @@? 53:13 Error Semantic error: 'C' is not exported in 'MySpace'  */
+/* @@? 55:27 Error Semantic error: 'C' is not exported in 'MySpace'  */
+/* @@? 57:9 Error Semantic error: 'C' is not exported in 'MySpace'  */
+/* @@? 42:28 Error Semantic error: 'myInterface' is not exported in 'MySpace'  */
+/* @@? 46:10 Error Semantic error: 'Anno' is not exported in 'MySpace'  */
+/* @@? 46:23 Error Semantic error: 'Color' is not exported in 'MySpace'  */

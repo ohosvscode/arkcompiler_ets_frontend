@@ -22,5 +22,5 @@ class A {
     }
 }
 
-/* @@@ label Error SyntaxError: Unexpected private identifier  */
-/* @@@ label1 Error SyntaxError: Unexpected token '}'.  */
+/* @@@ label Error Syntax error: Unexpected private identifier  */
+/* @@@ label1 Error Syntax error: Unexpected token '}'.  */

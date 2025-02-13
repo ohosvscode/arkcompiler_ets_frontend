@@ -5931,3 +5931,4 @@
     }
   }
 }
+[memberExpTests.ts:99:1] Semantic error: Type '(a: number[]) => ["foo", "bar", "baz"]' is not assignable to type '(a: number[]) => string[]'.

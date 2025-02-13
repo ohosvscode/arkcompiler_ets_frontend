@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -37,7 +37,7 @@ TEST_F(Es2PandaLibTest, TypeError)
     ASSERT_EQ(impl_->ContextState(ctx), ES2PANDA_STATE_ERROR);
 
     ASSERT_EQ(std::string(impl_->ContextErrorMessage(ctx)),
-              "TypeError: Type '\"\"' cannot be assigned to type 'int'[type-error.sts:1,32]");
+              "Semantic error: Type '\"\"' cannot be assigned to type 'int'[type-error.sts:1,32]");
     impl_->DestroyContext(ctx);
 }
 

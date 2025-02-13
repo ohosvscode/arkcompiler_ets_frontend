@@ -46,11 +46,11 @@ function main(){
     }
 }
 
-/* @@@ label1 Error TypeError: Expected 1 arguments, got 0. */
-/* @@@ label1 Error TypeError: No matching call signature */
-/* @@@ label2 Error TypeError: Expected 1 arguments, got 0. */
-/* @@@ label2 Error TypeError: No matching call signature */
-/* @@@ label1 Error TypeError: Expected 1 arguments, got 0. */
-/* @@@ label1 Error TypeError: No matching call signature */
-/* @@@ label2 Error TypeError: Expected 1 arguments, got 0. */
-/* @@@ label2 Error TypeError: No matching call signature */
+/* @@@ label1 Error Semantic error: Expected 1 arguments, got 0. */
+/* @@@ label1 Error Semantic error: No matching call signature */
+/* @@@ label2 Error Semantic error: Expected 1 arguments, got 0. */
+/* @@@ label2 Error Semantic error: No matching call signature */
+/* @@@ label1 Error Semantic error: Expected 1 arguments, got 0. */
+/* @@@ label1 Error Semantic error: No matching call signature */
+/* @@@ label2 Error Semantic error: Expected 1 arguments, got 0. */
+/* @@@ label2 Error Semantic error: No matching call signature */

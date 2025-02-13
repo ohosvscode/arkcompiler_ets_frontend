@@ -19,7 +19,7 @@ let a = new A();
 class C implements B {};
 let c = new C()
 
-/* @@@ label Error SyntaxError: Type import requires selective binding to define the required imported elements.  */
-/* @@@ label1 Error SyntaxError: Unexpected token, expected 'as'.  */
-/* @@? 16:49 Error TypeError: Class 'C' is already defined. */
-/* @@? 1:1 Error TypeError: Function main is already declared. */
+/* @@@ label Error Syntax error: Type import requires selective binding to define the required imported elements.  */
+/* @@@ label1 Error Syntax error: Unexpected token, expected 'as'.  */
+/* @@? 16:49 Error Semantic error: Class 'C' is already defined. */
+/* @@? 1:1 Error Semantic error: Function main is already declared. */

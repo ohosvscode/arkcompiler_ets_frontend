@@ -17,4 +17,4 @@ function testFunc(): void {}
 
 export default /* @@ err */testFunc;
 
-/* @@@ err Error SyntaxError: Unexpected token 'default'. Only declarations are allowed after 'export default' */
+/* @@@ err Error Syntax error: Unexpected token 'default'. Only declarations are allowed after 'export default' */

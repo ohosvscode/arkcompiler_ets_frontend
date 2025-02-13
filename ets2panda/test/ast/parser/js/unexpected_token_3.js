@@ -15,11 +15,11 @@
 
 (...a*b+c)/(d)-e;
 
-/* @@? 16:6 Error SyntaxError: Rest parameter must be the last formal parameter.  */
-/* @@? 16:6 Error SyntaxError: Unexpected token, expected '=>'.  */
-/* @@? 16:10 Error SyntaxError: Unexpected token ')'. */
-/* @@? 16:10 Error SyntaxError: Unexpected token ')'. */
-/* @@? 16:10 Error SyntaxError: Unexpected token ')'. */
-/* @@? 16:18 Error SyntaxError: Unterminated RegExp  */
-/* @@? 16:18 Error SyntaxError: Expected an identifier */
-/* @@? 16:18 Error SyntaxError: Unexpected token 'eos'. */
+/* @@? 16:6 Error Syntax error: Rest parameter must be the last formal parameter.  */
+/* @@? 16:6 Error Syntax error: Unexpected token, expected '=>'.  */
+/* @@? 16:10 Error Syntax error: Unexpected token ')'. */
+/* @@? 16:10 Error Syntax error: Unexpected token ')'. */
+/* @@? 16:10 Error Syntax error: Unexpected token ')'. */
+/* @@? 16:18 Error Syntax error: Unterminated RegExp  */
+/* @@? 16:18 Error Syntax error: Expected an identifier */
+/* @@? 16:18 Error Syntax error: Unexpected token 'eos'. */

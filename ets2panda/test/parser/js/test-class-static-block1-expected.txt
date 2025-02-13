@@ -1,2 +1,2 @@
-SyntaxError: Unexpected token, expected: ';'. [test-class-static-block1.js:17:13]
-SyntaxError: Unexpected token '}' [test-class-static-block1.js:20:1]
+[test-class-static-block1.js:17:13] Syntax error: Unexpected token, expected: ';'.
+[test-class-static-block1.js:20:1] Syntax error: Unexpected token '}'

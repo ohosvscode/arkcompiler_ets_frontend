@@ -40,7 +40,7 @@ function doSomethingUseful() {
 }
 
 
-/* @@@ label Error TypeError: Type 'Boxx<T>' is generic but type argument were not provided.  */
-/* @@@ label1 Error TypeError: No matching call signature for printBoxedValue(box1)  */
-/* @@@ label2 Error TypeError: Type 'Boxx<T>' is generic but type argument were not provided.  */
-/* @@@ label3 Error TypeError: No matching call signature for printBoxedValue(box2)  */
+/* @@@ label Error Semantic error: Type 'Boxx<T>' is generic but type argument were not provided.  */
+/* @@@ label1 Error Semantic error: No matching call signature for printBoxedValue(box1)  */
+/* @@@ label2 Error Semantic error: Type 'Boxx<T>' is generic but type argument were not provided.  */
+/* @@@ label3 Error Semantic error: No matching call signature for printBoxedValue(box2)  */

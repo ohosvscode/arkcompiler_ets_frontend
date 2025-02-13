@@ -15,5 +15,5 @@
 
 
 if(/* @@ label */)
-/* @@@ label Error SyntaxError: Unexpected token ')'. */
-/* @@? 20:1 Error SyntaxError: Unexpected token 'eos'. */
+/* @@@ label Error Syntax error: Unexpected token ')'. */
+/* @@? 20:1 Error Syntax error: Unexpected token 'eos'. */

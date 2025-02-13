@@ -19,5 +19,5 @@ function main() {
     /* @@ label */foo((/* @@ label1 */value) => {})
 }
 
-/* @@@ label1 Error TypeError: The type of parameter 'value' cannot be determined  */
-/* @@@ label Error TypeError: No matching call signature for foo(...)  */
+/* @@@ label1 Error Semantic error: The type of parameter 'value' cannot be determined  */
+/* @@@ label Error Semantic error: No matching call signature for foo(...)  */

@@ -171,8 +171,8 @@ public:
                   const lexer::SourcePosition &pos);
     void LogTypeError(std::string_view message, const lexer::SourcePosition &pos);
     void LogTypeError(util::DiagnosticMessageParams list, const lexer::SourcePosition &pos);
-    void Warning(std::string_view message, const lexer::SourcePosition &pos) const;
-    void ReportWarning(util::DiagnosticMessageParams list, const lexer::SourcePosition &pos);
+    void LogWarning(std::string_view message, const lexer::SourcePosition &pos) const;
+    void LogWarning(util::DiagnosticMessageParams list, const lexer::SourcePosition &pos);
 
     bool IsTypeIdenticalTo(Type *source, Type *target);
     bool IsTypeIdenticalTo(Type *source, Type *target, const std::string &errMsg, const lexer::SourcePosition &errPos);

@@ -15,4 +15,4 @@
 
 
 declare /* @@ label */a = 5;
-/* @@@ label Error SyntaxError: Unexpected token 'a'.  */
+/* @@@ label Error Syntax error: Unexpected token 'a'.  */

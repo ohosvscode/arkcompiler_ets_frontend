@@ -1,6 +1,6 @@
 
 /*
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -22,5 +22,5 @@ final class B extends A {
   public override fn(): int { return 42; }
 }
 
-/* @@? 22:21 Error TypeError: fn(): int in B cannot override fn(): void in A because overriding return type is not compatible with the other return type.  */
-/* @@? 22:21 Error TypeError: Method fn(): int in B not overriding any method  */
+/* @@? 22:21 Error Semantic error: fn(): int in B cannot override fn(): void in A because overriding return type is not compatible with the other return type.  */
+/* @@? 22:21 Error Semantic error: Method fn(): int in B not overriding any method  */

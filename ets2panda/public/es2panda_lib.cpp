@@ -715,7 +715,7 @@ extern "C" void LogWarning(es2panda_Context *context, const char *warnMsg, es2pa
     auto ctx = reinterpret_cast<Context *>(context);
     auto posE2p = *(reinterpret_cast<lexer::SourcePosition *>(pos));
     ctx->checker->Initialize(ctx->parserProgram->VarBinder());
-    ctx->checker->Warning(warnMsg, posE2p);
+    ctx->checker->LogWarning(warnMsg, posE2p);
 }
 
 extern "C" void LogSyntaxError(es2panda_Context *context, const char *errorMsg, es2panda_SourcePosition *pos)

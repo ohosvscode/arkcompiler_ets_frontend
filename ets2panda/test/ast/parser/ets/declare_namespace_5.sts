@@ -48,11 +48,11 @@ class B {
     }
 }
 
-/* @@@ label Error SyntaxError: Namespace is allowed only at the top level or inside a namespace.  */
-/* @@@ label1 Error SyntaxError: Namespace is allowed only at the top level or inside a namespace.  */
-/* @@@ label2 Error SyntaxError: Namespace is allowed only at the top level or inside a namespace.  */
-/* @@@ label3 Error SyntaxError: Field type annotation expected  */
-/* @@? 23:20 Error TypeError: Unresolved reference foo */
-/* @@? 39:35 Error TypeError: Unresolved reference foo */
-/* @@? 43:11 Error TypeError: Property 'getInstance' does not exist on type 'B' */
-/* @@? 27:11 Error TypeError: Property 'getInstance' does not exist on type 'B' */
+/* @@@ label Error Syntax error: Namespace is allowed only at the top level or inside a namespace.  */
+/* @@@ label1 Error Syntax error: Namespace is allowed only at the top level or inside a namespace.  */
+/* @@@ label2 Error Syntax error: Namespace is allowed only at the top level or inside a namespace.  */
+/* @@@ label3 Error Syntax error: Field type annotation expected  */
+/* @@? 23:20 Error Semantic error: Unresolved reference foo */
+/* @@? 39:35 Error Semantic error: Unresolved reference foo */
+/* @@? 43:11 Error Semantic error: Property 'getInstance' does not exist on type 'B' */
+/* @@? 27:11 Error Semantic error: Property 'getInstance' does not exist on type 'B' */

@@ -17,8 +17,8 @@
     class A{}
 }
 
-/* @@? 17:5 Error SyntaxError: Identifier expected, got ''. */
-/* @@? 17:12 Error SyntaxError: Missing type annotation for property 'A'. */
-/* @@? 17:12 Error SyntaxError: Identifier expected, got '{'. */
-/* @@? 17:13 Error SyntaxError: Identifier expected, got '}'. */
-/* @@? 18:1 Error SyntaxError: Unexpected token '}'. */
+/* @@? 17:5 Error Syntax error: Identifier expected, got ''. */
+/* @@? 17:12 Error Syntax error: Missing type annotation for property 'A'. */
+/* @@? 17:12 Error Syntax error: Identifier expected, got '{'. */
+/* @@? 17:13 Error Syntax error: Identifier expected, got '}'. */
+/* @@? 18:1 Error Syntax error: Unexpected token '}'. */

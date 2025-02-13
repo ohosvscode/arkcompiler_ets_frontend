@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -25,12 +25,12 @@ export {
 
 function s() {}
 
-/* @@? 17:5 Error SyntaxError: 'import' and 'export' may only appear at the top level */
-/* @@? 17:5 Error SyntaxError: 'import' and 'export' may appear only with 'sourceType: module' */
-/* @@? 17:14 Error SyntaxError: Unexpected token '{', expected 'from'. */
-/* @@? 17:14 Error SyntaxError: Unexpected token '{', expected 'string literal'. */
-/* @@? 20:1 Error SyntaxError: 'import' and 'export' may appear only with 'sourceType: module' */
-/* @@? 21:5 Error SyntaxError: Unexpected token ':'. */
-/* @@? 22:5 Error SyntaxError: Unexpected token ':', expected an identifier. */
-/* @@? 23:5 Error SyntaxError: Unexpected token 'number literal'. */
-/* @@? 24:1 Error SyntaxError: Unexpected token 'number literal', expected an identifier. */
+/* @@? 17:5 Error Syntax error: 'import' and 'export' may only appear at the top level */
+/* @@? 17:5 Error Syntax error: 'import' and 'export' may appear only with 'sourceType: module' */
+/* @@? 17:14 Error Syntax error: Unexpected token '{', expected 'from'. */
+/* @@? 17:14 Error Syntax error: Unexpected token '{', expected 'string literal'. */
+/* @@? 20:1 Error Syntax error: 'import' and 'export' may appear only with 'sourceType: module' */
+/* @@? 21:5 Error Syntax error: Unexpected token ':'. */
+/* @@? 22:5 Error Syntax error: Unexpected token ':', expected an identifier. */
+/* @@? 23:5 Error Syntax error: Unexpected token 'number literal'. */
+/* @@? 24:1 Error Syntax error: Unexpected token 'number literal', expected an identifier. */

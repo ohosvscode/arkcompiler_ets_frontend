@@ -16,14 +16,14 @@
 interface MyAnno {}
 /* @@ label */enum MyAnno {one, two, three}
 
-/* @@@ label Error TypeError: Variable 'MyAnno' has already been declared.  */
-/* @@? 1:1 Error TypeError: Property 'one' does not exist on type 'MyAnno' */
-/* @@? 1:1 Error TypeError: Property 'two' does not exist on type 'MyAnno' */
-/* @@? 1:1 Error TypeError: Property 'three' does not exist on type 'MyAnno' */
-/* @@? 1:1 Error TypeError: Property 'one' does not exist on type 'MyAnno' */
-/* @@? 1:1 Error TypeError: Property 'two' does not exist on type 'MyAnno' */
-/* @@? 1:1 Error TypeError: Property 'three' does not exist on type 'MyAnno' */
-/* @@? 1:1 Error TypeError: Cannot cast type 'MyAnno' to 'int' */
-/* @@? 1:1 Error TypeError: Cannot cast type 'int' to 'MyAnno' */
-/* @@? 1:1 Error TypeError: Cannot cast type 'MyAnno' to 'int' */
-/* @@? 1:1 Error TypeError: Cannot cast type 'MyAnno' to 'int' */
+/* @@@ label Error Semantic error: Variable 'MyAnno' has already been declared.  */
+/* @@? 1:1 Error Semantic error: Property 'one' does not exist on type 'MyAnno' */
+/* @@? 1:1 Error Semantic error: Property 'two' does not exist on type 'MyAnno' */
+/* @@? 1:1 Error Semantic error: Property 'three' does not exist on type 'MyAnno' */
+/* @@? 1:1 Error Semantic error: Property 'one' does not exist on type 'MyAnno' */
+/* @@? 1:1 Error Semantic error: Property 'two' does not exist on type 'MyAnno' */
+/* @@? 1:1 Error Semantic error: Property 'three' does not exist on type 'MyAnno' */
+/* @@? 1:1 Error Semantic error: Cannot cast type 'MyAnno' to 'int' */
+/* @@? 1:1 Error Semantic error: Cannot cast type 'int' to 'MyAnno' */
+/* @@? 1:1 Error Semantic error: Cannot cast type 'MyAnno' to 'int' */
+/* @@? 1:1 Error Semantic error: Cannot cast type 'MyAnno' to 'int' */

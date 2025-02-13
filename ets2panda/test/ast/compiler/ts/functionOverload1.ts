@@ -20,4 +20,4 @@ function foo(a: { x: number | string }) {
     return 2;
 }
 
-/* @@? 17:10 Error TypeError: This overload signature is not compatible with its implementation signature  */
+/* @@? 17:10 Error Semantic error: This overload signature is not compatible with its implementation signature  */

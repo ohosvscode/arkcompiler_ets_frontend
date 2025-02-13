@@ -18,6 +18,6 @@ declare namespace /* @@ label */^/* @@ label1 */a {
     let a: int;
 }
 
-/* @@@ label Error SyntaxError: Unexpected token, expected an identifier.  */
-/* @@@ label1 Error SyntaxError: Unexpected token, expected '{'.  */
-/* @@? 24:1 Error SyntaxError: Unexpected token 'eos', expected '}'.  */
+/* @@@ label Error Syntax error: Unexpected token, expected an identifier.  */
+/* @@@ label1 Error Syntax error: Unexpected token, expected '{'.  */
+/* @@? 24:1 Error Syntax error: Unexpected token 'eos', expected '}'.  */

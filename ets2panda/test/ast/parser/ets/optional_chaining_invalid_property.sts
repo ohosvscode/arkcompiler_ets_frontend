@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -25,6 +25,6 @@ let dog: Dog = {
 
 let hasSting = dog?.hasSting;
 
-/* @@? 26:5 Error TypeError: Circular dependency detected for identifier: hasSting  */
-/* @@? 26:21 Error TypeError: Property 'hasSting' does not exist on type 'Dog'  */
-/* @@? 26:21 Error TypeError: Property 'hasSting' does not exist on type 'Dog'  */
+/* @@? 26:5 Error Semantic error: Circular dependency detected for identifier: hasSting  */
+/* @@? 26:21 Error Semantic error: Property 'hasSting' does not exist on type 'Dog'  */
+/* @@? 26:21 Error Semantic error: Property 'hasSting' does not exist on type 'Dog'  */

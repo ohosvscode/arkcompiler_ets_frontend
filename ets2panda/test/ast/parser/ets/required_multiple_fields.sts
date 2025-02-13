@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -32,9 +32,9 @@ function main() {
     let x4: Required<I> = /* @@ label4 */{i: 1.9};
 }
 
-/* @@@ label1 Error TypeError: Class property 'k' needs to be initialized for Required<A>.  */
-/* @@@ label2 Error TypeError: Class property 'j' needs to be initialized for Required<A>.  */
-/* @@@ label2 Error TypeError: Class property 'k' needs to be initialized for Required<A>.  */
-/* @@@ label3 Error TypeError: Class property 'k' needs to be initialized for Required<I>.  */
-/* @@@ label4 Error TypeError: Class property 'j' needs to be initialized for Required<I>.  */
-/* @@@ label4 Error TypeError: Class property 'k' needs to be initialized for Required<I>.  */
+/* @@@ label1 Error Semantic error: Class property 'k' needs to be initialized for Required<A>.  */
+/* @@@ label2 Error Semantic error: Class property 'j' needs to be initialized for Required<A>.  */
+/* @@@ label2 Error Semantic error: Class property 'k' needs to be initialized for Required<A>.  */
+/* @@@ label3 Error Semantic error: Class property 'k' needs to be initialized for Required<I>.  */
+/* @@@ label4 Error Semantic error: Class property 'j' needs to be initialized for Required<I>.  */
+/* @@@ label4 Error Semantic error: Class property 'k' needs to be initialized for Required<I>.  */

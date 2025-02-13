@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -15,6 +15,6 @@
 class A<T extends A/* @@ label */<A<T>>>{}
 class C extends A/* @@ label1 */<A/* @@ label2 */<C>>{}
 
-/* @@@ label Error TypeError: Type A<T> is not assignable to constraint type A<A<A<T>>>  */
-/* @@@ label2 Error TypeError: Type C is not assignable to constraint type A<A<C>>  */
-/* @@@ label1 Error TypeError: Type A<C> is not assignable to constraint type A<A<A<C>>>  */
+/* @@@ label Error Semantic error: Type A<T> is not assignable to constraint type A<A<A<T>>>  */
+/* @@@ label2 Error Semantic error: Type C is not assignable to constraint type A<A<C>>  */
+/* @@@ label1 Error Semantic error: Type A<C> is not assignable to constraint type A<A<A<C>>>  */

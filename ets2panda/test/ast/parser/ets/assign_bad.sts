@@ -20,8 +20,8 @@ function main(): void {
   a := b;
 }
 
-/* @@? 16:5 Error SyntaxError: Unexpected token 'a'. */
-/* @@? 20:6 Error SyntaxError: Label must be followed by a loop statement */
-/* @@? 20:6 Error SyntaxError: Unexpected token '='. */
-/* @@? 16:1 Error TypeError: Unresolved reference dim */
-/* @@? 16:5 Error TypeError: Unresolved reference a */
+/* @@? 16:5 Error Syntax error: Unexpected token 'a'. */
+/* @@? 20:6 Error Syntax error: Label must be followed by a loop statement */
+/* @@? 20:6 Error Syntax error: Unexpected token '='. */
+/* @@? 16:1 Error Semantic error: Unresolved reference dim */
+/* @@? 16:5 Error Semantic error: Unresolved reference a */

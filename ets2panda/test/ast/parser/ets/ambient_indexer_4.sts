@@ -21,11 +21,11 @@ declare class A {
     let a : A = new A();
 }
 
-/* @@@ label Error SyntaxError: An index signature must have a type annotation.  */
-/* @@@ label1 Error SyntaxError: Return type of index signature from exported class or interface need to be identifier  */
-/* @@? 32:1 Error SyntaxError: Unexpected token 'eos', expected '}'. */
-/* @@? 1:31 Error SyntaxError: Invalid Type */
-/* @@? 1:31 Error SyntaxError: Unexpected token, expected ',' or ')'. */
-/* @@? 1:25 Error SyntaxError: Invalid Type */
-/* @@? 20:29 Error TypeError: Native and Declare methods should have explicit return type. */
-/* @@? 1:3 Error TypeError: Native and Declare methods should have explicit return type. */
+/* @@@ label Error Syntax error: An index signature must have a type annotation.  */
+/* @@@ label1 Error Syntax error: Return type of index signature from exported class or interface need to be identifier  */
+/* @@? 32:1 Error Syntax error: Unexpected token 'eos', expected '}'. */
+/* @@? 1:31 Error Syntax error: Invalid Type */
+/* @@? 1:31 Error Syntax error: Unexpected token, expected ',' or ')'. */
+/* @@? 1:25 Error Syntax error: Invalid Type */
+/* @@? 20:29 Error Semantic error: Native and Declare methods should have explicit return type. */
+/* @@? 1:3 Error Semantic error: Native and Declare methods should have explicit return type. */

@@ -19,14 +19,14 @@ function main(): void {
   let object_array: Object[] = arr1 as Object[];
   let object: Object = arr1 as Object;
 
-// TypeError: Cannot access property of non-object or non-enum type
+// Semantic error: Cannot access property of non-object or non-enum type
 // arr1.toString();
 // arr2.toString();
 // object_array.toString();
 
   object.toString();
 
-//  TypeError: Cannot access property of non-object or non-enum type
+//  Semantic error: Cannot access property of non-object or non-enum type
 //  arr1.$_hashCode();
 //  arr2.$_hashCode();
 //  object_array.$_hashCode();

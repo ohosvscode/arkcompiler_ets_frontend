@@ -7883,4 +7883,4 @@
     }
   }
 }
-TypeError: Type 'S' cannot be assigned to type 'T' [partialType_4.sts:77:32]
+[partialType_4.sts:77:32] Semantic error: Type 'S' cannot be assigned to type 'T'

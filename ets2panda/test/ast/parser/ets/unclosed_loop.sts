@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -24,7 +24,7 @@ function main(): int {
     /* @@ label3 */continue
     return 0;
 }
-/* @@@ label Error TypeError: Control flow redirection statement can not be used out of loop or switch statement.  */
-/* @@@ label1 Error TypeError: Control flow redirection statement can not be used out of loop or switch statement.  */
-/* @@@ label2 Error TypeError: Control flow redirection statement can not be used out of loop or switch statement.  */
-/* @@@ label3 Error TypeError: Control flow redirection statement can not be used out of loop or switch statement.  */
+/* @@@ label Error Semantic error: Control flow redirection statement can not be used out of loop or switch statement.  */
+/* @@@ label1 Error Semantic error: Control flow redirection statement can not be used out of loop or switch statement.  */
+/* @@@ label2 Error Semantic error: Control flow redirection statement can not be used out of loop or switch statement.  */
+/* @@@ label3 Error Semantic error: Control flow redirection statement can not be used out of loop or switch statement.  */

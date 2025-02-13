@@ -56,9 +56,9 @@ let non_prim_c: Char = c'b';
 // see 3.1.5 Void type
 function v(): void {}
 
-/* @@@ label Error TypeError: Variable 'prim_b' has already been declared.  */
-/* @@? 46:5 Error TypeError: Variable 'non_prim_b' has already been declared. */
-/* @@? 45:27 Error TypeError: Cannot find type 'bool'. */
-/* @@? 46:17 Error TypeError: Cannot find type 'Bool'. */
-/* @@? 45:34 Error TypeError: Type 'boolean' cannot be assigned to type 'byte' */
-/* @@? 46:24 Error TypeError: Type 'boolean' cannot be assigned to type 'Byte' */
+/* @@@ label Error Semantic error: Variable 'prim_b' has already been declared.  */
+/* @@? 46:5 Error Semantic error: Variable 'non_prim_b' has already been declared. */
+/* @@? 45:27 Error Semantic error: Cannot find type 'bool'. */
+/* @@? 46:17 Error Semantic error: Cannot find type 'Bool'. */
+/* @@? 45:34 Error Semantic error: Type 'boolean' cannot be assigned to type 'byte' */
+/* @@? 46:24 Error Semantic error: Type 'boolean' cannot be assigned to type 'Byte' */

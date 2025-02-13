@@ -18,5 +18,5 @@ function a(): void {
     /* @@ label2 */@a
 /* @@ label */}
 
-/* @@@ label Error SyntaxError: Unexpected token '}'.  */
-/* @@@ label2 Error SyntaxError: Decorators are not valid here */
+/* @@@ label Error Syntax error: Unexpected token '}'.  */
+/* @@@ label2 Error Syntax error: Decorators are not valid here */

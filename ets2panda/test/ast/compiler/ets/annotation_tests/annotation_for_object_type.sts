@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -23,6 +23,6 @@ let obj1: @Anno @Anno() object
 let obj2: @Anno @Anno()MyClass
 let obj3: @Anno @Anno() C
 
-/* @@? 22:18 Error TypeError: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element.  */
-/* @@? 23:18 Error TypeError: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element.  */
-/* @@? 24:18 Error TypeError: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element.  */
+/* @@? 22:18 Error Semantic error: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element.  */
+/* @@? 23:18 Error Semantic error: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element.  */
+/* @@? 24:18 Error Semantic error: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element.  */

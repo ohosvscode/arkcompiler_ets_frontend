@@ -711,5 +711,5 @@
     }
   }
 }
-TypeError: Call to `foo` is ambiguous  [functions_with_ambiguous_rest_parameter.sts:25:5]
-TypeError: Reference to foo is ambiguous [functions_with_ambiguous_rest_parameter.sts:25:5]
+[functions_with_ambiguous_rest_parameter.sts:25:5] Semantic error: Call to `foo` is ambiguous
+[functions_with_ambiguous_rest_parameter.sts:25:5] Semantic error: Reference to foo is ambiguous

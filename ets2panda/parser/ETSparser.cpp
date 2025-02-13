@@ -1238,7 +1238,7 @@ std::pair<ImportSpecifierVector, ImportDefaultSpecifierVector> ETSParser::ParseN
                 auto *specifier = AllocNode<ir::ImportSpecifier>(imported, local);
                 specifier->SetRange({imported->Start(), local->End()});
 
-                util::Helpers::CheckImportedName(result, specifier, fileName);
+                CheckImportedName(result, specifier);
 
                 result.emplace_back(specifier);
             } else {
@@ -1248,6 +1248,27 @@ std::pair<ImportSpecifierVector, ImportDefaultSpecifierVector> ETSParser::ParseN
         },
         nullptr, true);
     return {result, resultDefault};
+}
+
+void ETSParser::CheckImportedName(const ArenaVector<ir::ImportSpecifier *> &specifiers,
+                                  const ir::ImportSpecifier *specifier)
+{
+    auto newIdentName = specifier->Imported()->Name();
+    auto newAliasName = specifier->Local()->Name();
+    std::stringstream message {};
+
+    for (auto *it : specifiers) {
+        auto savedIdentName = it->Imported()->Name();
+        auto savedAliasName = it->Local()->Name();
+        if (savedIdentName == savedAliasName && savedAliasName == newIdentName) {
+            LogWarning({"'", newIdentName, "' has already imported"}, specifier->Start());
+            break;
+        }
+        if (savedIdentName == newIdentName && newAliasName != savedAliasName) {
+            LogWarning({"'", newIdentName, "' is explicitly used with alias several times"}, specifier->Start());
+            break;
+        }
+    }
 }
 
 void ETSParser::ParseNameSpaceSpecifier(ArenaVector<ir::AstNode *> *specifiers, bool isReExport)

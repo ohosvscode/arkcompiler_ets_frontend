@@ -19,39 +19,39 @@ let wont_exist: number = 8;
 
 this file will contain parse error, but compilation of 'package_module_1' is not aborted, file is just ignored
 
-/* @@? 20:6 Error SyntaxError: Unexpected token 'file'. */
-/* @@? 20:11 Error SyntaxError: Unexpected token 'will'. */
-/* @@? 20:16 Error SyntaxError: Unexpected token 'contain'. */
-/* @@? 20:24 Error SyntaxError: Unexpected token 'parse'. */
-/* @@? 20:30 Error SyntaxError: Unexpected token 'error'. */
-/* @@? 20:35 Error SyntaxError: Unexpected token ','. */
-/* @@? 20:35 Error SyntaxError: Unexpected token ','. */
-/* @@? 20:35 Error SyntaxError: Unexpected token ','. */
-/* @@? 20:41 Error SyntaxError: Unexpected token 'compilation'. */
-/* @@? 20:53 Error SyntaxError: Unexpected token 'of'. */
-/* @@? 20:56 Error SyntaxError: Unexpected token 'package_module_1'. */
-/* @@? 20:75 Error SyntaxError: Unexpected token 'is'. */
-/* @@? 20:78 Error SyntaxError: Unexpected token 'not'. */
-/* @@? 20:82 Error SyntaxError: Unexpected token 'aborted'. */
-/* @@? 20:89 Error SyntaxError: Unexpected token ','. */
-/* @@? 20:89 Error SyntaxError: Unexpected token ','. */
-/* @@? 20:89 Error SyntaxError: Unexpected token ','. */
-/* @@? 20:96 Error SyntaxError: Unexpected token 'is'. */
-/* @@? 20:99 Error SyntaxError: Unexpected token 'just'. */
-/* @@? 20:104 Error SyntaxError: Unexpected token 'ignored'. */
-/* @@? 20:1 Error TypeError: Cannot reference 'this' in this context. */
-/* @@? 20:6 Error TypeError: Unresolved reference file */
-/* @@? 20:11 Error TypeError: Unresolved reference will */
-/* @@? 20:16 Error TypeError: Unresolved reference contain */
-/* @@? 20:24 Error TypeError: Unresolved reference parse */
-/* @@? 20:30 Error TypeError: Unresolved reference error */
-/* @@? 20:37 Error TypeError: Unresolved reference but */
-/* @@? 20:41 Error TypeError: Unresolved reference compilation */
-/* @@? 20:53 Error TypeError: Unresolved reference of */
-/* @@? 20:75 Error TypeError: Unresolved reference is */
-/* @@? 20:78 Error TypeError: Unresolved reference not */
-/* @@? 20:82 Error TypeError: Unresolved reference aborted */
-/* @@? 20:91 Error TypeError: Unresolved reference file */
-/* @@? 20:96 Error TypeError: Unresolved reference is */
-/* @@? 20:99 Error TypeError: Unresolved reference just */
-/* @@? 20:104 Error TypeError: Unresolved reference ignored */
+/* @@? 20:6 Error Syntax error: Unexpected token 'file'. */
+/* @@? 20:11 Error Syntax error: Unexpected token 'will'. */
+/* @@? 20:16 Error Syntax error: Unexpected token 'contain'. */
+/* @@? 20:24 Error Syntax error: Unexpected token 'parse'. */
+/* @@? 20:30 Error Syntax error: Unexpected token 'error'. */
+/* @@? 20:35 Error Syntax error: Unexpected token ','. */
+/* @@? 20:35 Error Syntax error: Unexpected token ','. */
+/* @@? 20:35 Error Syntax error: Unexpected token ','. */
+/* @@? 20:41 Error Syntax error: Unexpected token 'compilation'. */
+/* @@? 20:53 Error Syntax error: Unexpected token 'of'. */
+/* @@? 20:56 Error Syntax error: Unexpected token 'package_module_1'. */
+/* @@? 20:75 Error Syntax error: Unexpected token 'is'. */
+/* @@? 20:78 Error Syntax error: Unexpected token 'not'. */
+/* @@? 20:82 Error Syntax error: Unexpected token 'aborted'. */
+/* @@? 20:89 Error Syntax error: Unexpected token ','. */
+/* @@? 20:89 Error Syntax error: Unexpected token ','. */
+/* @@? 20:89 Error Syntax error: Unexpected token ','. */
+/* @@? 20:96 Error Syntax error: Unexpected token 'is'. */
+/* @@? 20:99 Error Syntax error: Unexpected token 'just'. */
+/* @@? 20:104 Error Syntax error: Unexpected token 'ignored'. */
+/* @@? 20:1 Error Semantic error: Cannot reference 'this' in this context. */
+/* @@? 20:6 Error Semantic error: Unresolved reference file */
+/* @@? 20:11 Error Semantic error: Unresolved reference will */
+/* @@? 20:16 Error Semantic error: Unresolved reference contain */
+/* @@? 20:24 Error Semantic error: Unresolved reference parse */
+/* @@? 20:30 Error Semantic error: Unresolved reference error */
+/* @@? 20:37 Error Semantic error: Unresolved reference but */
+/* @@? 20:41 Error Semantic error: Unresolved reference compilation */
+/* @@? 20:53 Error Semantic error: Unresolved reference of */
+/* @@? 20:75 Error Semantic error: Unresolved reference is */
+/* @@? 20:78 Error Semantic error: Unresolved reference not */
+/* @@? 20:82 Error Semantic error: Unresolved reference aborted */
+/* @@? 20:91 Error Semantic error: Unresolved reference file */
+/* @@? 20:96 Error Semantic error: Unresolved reference is */
+/* @@? 20:99 Error Semantic error: Unresolved reference just */
+/* @@? 20:104 Error Semantic error: Unresolved reference ignored */

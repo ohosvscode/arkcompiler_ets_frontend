@@ -28,6 +28,6 @@ set name/* @@ label2 */(this: B, n: string) {
     this.name_ = n;
 }
 
-/* @@@ label1 Error TypeError: Function name with this assembly signature already declared.  */
-/* @@@ label2 Error TypeError: Function name with this assembly signature already declared.  */
-/* @@@ label2 Error TypeError: Function name with this assembly signature already declared.  */
+/* @@@ label1 Error Semantic error: Function name with this assembly signature already declared.  */
+/* @@@ label2 Error Semantic error: Function name with this assembly signature already declared.  */
+/* @@@ label2 Error Semantic error: Function name with this assembly signature already declared.  */

@@ -36,16 +36,16 @@ foo(a[0] /* @@ label6 */a[1]/* @@ label7 */)
 foo(/* @@ label8 */,)
 
 
-/* @@@ label Error SyntaxError: Rest parameter must be the last formal parameter.  */
-/* @@@ label1 Error SyntaxError: Unexpected token, expected '{'.  */
-/* @@@ label2 Error SyntaxError: Unexpected token, expected an identifier.  */
-/* @@@ label3 Error SyntaxError: Unexpected token ','.  */
-/* @@@ label4 Error SyntaxError: Unexpected token ','.  */
-/* @@@ label5 Error SyntaxError: Unexpected token ','.  */
-/* @@@ label6 Error SyntaxError: Unexpected token, expected ',' or ')'.  */
-/* @@@ label6 Error SyntaxError: Unexpected token 'a'. */
-/* @@@ label7 Error SyntaxError: Unexpected token ')'. */
-/* @@@ label7 Error SyntaxError: Unexpected token ')'. */
-/* @@@ label7 Error SyntaxError: Unexpected token ')'. */
-/* @@@ label8 Error SyntaxError: Unexpected token ','. */
-/* @@? 52:1 Error SyntaxError: Unexpected token 'eos', expected '}'.  */
+/* @@@ label Error Syntax error: Rest parameter must be the last formal parameter.  */
+/* @@@ label1 Error Syntax error: Unexpected token, expected '{'.  */
+/* @@@ label2 Error Syntax error: Unexpected token, expected an identifier.  */
+/* @@@ label3 Error Syntax error: Unexpected token ','.  */
+/* @@@ label4 Error Syntax error: Unexpected token ','.  */
+/* @@@ label5 Error Syntax error: Unexpected token ','.  */
+/* @@@ label6 Error Syntax error: Unexpected token, expected ',' or ')'.  */
+/* @@@ label6 Error Syntax error: Unexpected token 'a'. */
+/* @@@ label7 Error Syntax error: Unexpected token ')'. */
+/* @@@ label7 Error Syntax error: Unexpected token ')'. */
+/* @@@ label7 Error Syntax error: Unexpected token ')'. */
+/* @@@ label8 Error Syntax error: Unexpected token ','. */
+/* @@? 52:1 Error Syntax error: Unexpected token 'eos', expected '}'.  */

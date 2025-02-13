@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -21,6 +21,6 @@ function foo2(): /* @@ label1 */MyAnno {}
 
 foo1(new /* @@ label2 */MyAnno())
 
-/* @@@ label1 Error TypeError: Annotations cannot be used as a type.  */
-/* @@@ label Error TypeError: Annotations cannot be used as a type.  */
-/* @@@ label2 Error TypeError: Annotations cannot be used as a type.  */
+/* @@@ label1 Error Semantic error: Annotations cannot be used as a type.  */
+/* @@@ label Error Semantic error: Annotations cannot be used as a type.  */
+/* @@@ label2 Error Semantic error: Annotations cannot be used as a type.  */

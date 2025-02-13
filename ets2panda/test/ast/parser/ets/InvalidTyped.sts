@@ -30,22 +30,22 @@ interface I {
 // This should be the last test to show the absent of the '}'.
 
 
-/* @@@ label Error SyntaxError: Unexpected token, expected ','.  */
-/* @@@ label Error SyntaxError: Identifier expected  */
-/* @@@ label Error TypeError: Interface expected here.  */
-/* @@@ label1 Error SyntaxError: Identifier expected  */
-/* @@@ label1 Error TypeError: Interface expected here.  */
-/* @@? 18:1 Error TypeError: Variable 'C' has already been declared. */
-/* @@@ label2 Error SyntaxError: Unexpected token, expected ','.  */
-/* @@@ label3 Error SyntaxError: Identifier expected  */
-/* @@? 20:1 Error TypeError: Variable 'C' has already been declared. */
-/* @@@ label4 Error SyntaxError: Identifier expected  */
-/* @@@ label5 Error SyntaxError: Implements clause can not be empty  */
-/* @@? 24:7 Error TypeError: Variable 'A' has already been declared. */
-/* @@@ label6 Error SyntaxError: Unexpected token, expected ','.  */
-/* @@@ label6 Error SyntaxError: Unexpected token ',', expected '{'.  */
-/* @@@ label7 Error SyntaxError: Unexpected token '{'.  */
-/* @@@ label8 Error SyntaxError: Interface declaration cannot have 'implements' clause.  */
-/* @@? 28:1 Error TypeError: Variable 'I' has already been declared. */
-/* @@@ label9 Error SyntaxError: 'override' modifier cannot appear in interfaces  */
-/* @@? 52:1 Error SyntaxError: Unexpected token, expected '}'. */
+/* @@@ label Error Syntax error: Unexpected token, expected ','.  */
+/* @@@ label Error Syntax error: Identifier expected  */
+/* @@@ label Error Semantic error: Interface expected here.  */
+/* @@@ label1 Error Syntax error: Identifier expected  */
+/* @@@ label1 Error Semantic error: Interface expected here.  */
+/* @@? 18:1 Error Semantic error: Variable 'C' has already been declared. */
+/* @@@ label2 Error Syntax error: Unexpected token, expected ','.  */
+/* @@@ label3 Error Syntax error: Identifier expected  */
+/* @@? 20:1 Error Semantic error: Variable 'C' has already been declared. */
+/* @@@ label4 Error Syntax error: Identifier expected  */
+/* @@@ label5 Error Syntax error: Implements clause can not be empty  */
+/* @@? 24:7 Error Semantic error: Variable 'A' has already been declared. */
+/* @@@ label6 Error Syntax error: Unexpected token, expected ','.  */
+/* @@@ label6 Error Syntax error: Unexpected token ',', expected '{'.  */
+/* @@@ label7 Error Syntax error: Unexpected token '{'.  */
+/* @@@ label8 Error Syntax error: Interface declaration cannot have 'implements' clause.  */
+/* @@? 28:1 Error Semantic error: Variable 'I' has already been declared. */
+/* @@@ label9 Error Syntax error: 'override' modifier cannot appear in interfaces  */
+/* @@? 52:1 Error Syntax error: Unexpected token, expected '}'. */

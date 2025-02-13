@@ -36,7 +36,7 @@ function labeledTest01(): int {
     return result;
 }
 
-/* @@@ label Error SyntaxError: Unexpected token, expected an identifier.  */
-/* @@@ label1 Error SyntaxError: Unexpected token '^'.  */
-/* @@@ label1 Error SyntaxError: Unexpected token '^'.  */
-/* @@? 27:57 Error TypeError: Unresolved reference label1 */
+/* @@@ label Error Syntax error: Unexpected token, expected an identifier.  */
+/* @@@ label1 Error Syntax error: Unexpected token '^'.  */
+/* @@@ label1 Error Syntax error: Unexpected token '^'.  */
+/* @@? 27:57 Error Semantic error: Unresolved reference label1 */

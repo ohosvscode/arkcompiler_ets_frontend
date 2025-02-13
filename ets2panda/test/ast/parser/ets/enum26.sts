@@ -20,6 +20,6 @@ enum Direction {
   /* @@ label */Right = "RIGHT"
 /* @@ label1 */}
 
-/* @@@ label Error SyntaxError: Unexpected token, expected ',' or '}'.  */
-/* @@@ label1 Error SyntaxError: Unexpected token '}'.  */
-/* @@? 20:17 Error TypeError: Unresolved reference Right */
+/* @@@ label Error Syntax error: Unexpected token, expected ',' or '}'.  */
+/* @@@ label1 Error Syntax error: Unexpected token '}'.  */
+/* @@? 20:17 Error Semantic error: Unresolved reference Right */

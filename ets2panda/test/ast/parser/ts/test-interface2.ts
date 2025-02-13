@@ -15,4 +15,4 @@
 
 
 interface /* @@ label */5 { }
-/* @@@ label Error SyntaxError: Identifier expected, got '5'.  */
+/* @@@ label Error Syntax error: Identifier expected, got '5'.  */

@@ -20,5 +20,5 @@ switch (alma) {
     alma +=10;
 }
 
-/* @@@ label Error SyntaxError: Unexpected token 'zdsdasdasd', expected 'case' or 'default'. */
-/* @@@ label Error SyntaxError: Unexpected token 'zdsdasdasd', expected ':'. */
+/* @@@ label Error Syntax error: Unexpected token 'zdsdasdasd', expected 'case' or 'default'. */
+/* @@@ label Error Syntax error: Unexpected token 'zdsdasdasd', expected ':'. */

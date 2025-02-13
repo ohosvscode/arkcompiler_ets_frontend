@@ -62,23 +62,23 @@ function main(){
     }
 }
 
-/* @@@ label1 Error TypeError: Expected 1 arguments, got 0. */
-/* @@@ label1 Error TypeError: No matching call signature */
-/* @@@ label2 Error TypeError: Expected 1 arguments, got 0. */
-/* @@@ label2 Error TypeError: No matching call signature */
-/* @@@ label3 Error TypeError: Expected 1 arguments, got 0. */
-/* @@@ label3 Error TypeError: No matching call signature */
-/* @@@ label4 Error TypeError: Expected 1 arguments, got 0. */
-/* @@@ label4 Error TypeError: No matching call signature */
-/* @@@ label5 Error TypeError: Expected 1 arguments, got 0. */
-/* @@@ label5 Error TypeError: No matching call signature */
-/* @@@ label6 Error TypeError: Expected 1 arguments, got 0. */
-/* @@@ label6 Error TypeError: No matching call signature */
-/* @@@ label7 Error TypeError: Expected 1 arguments, got 0. */
-/* @@@ label7 Error TypeError: No matching call signature */
-/* @@@ label8 Error TypeError: Expected 1 arguments, got 0. */
-/* @@@ label8 Error TypeError: No matching call signature */
-/* @@@ label5 Error TypeError: Expected 1 arguments, got 0. */
-/* @@@ label5 Error TypeError: No matching call signature */
-/* @@@ label8 Error TypeError: Expected 1 arguments, got 0. */
-/* @@@ label8 Error TypeError: No matching call signature */
+/* @@@ label1 Error Semantic error: Expected 1 arguments, got 0. */
+/* @@@ label1 Error Semantic error: No matching call signature */
+/* @@@ label2 Error Semantic error: Expected 1 arguments, got 0. */
+/* @@@ label2 Error Semantic error: No matching call signature */
+/* @@@ label3 Error Semantic error: Expected 1 arguments, got 0. */
+/* @@@ label3 Error Semantic error: No matching call signature */
+/* @@@ label4 Error Semantic error: Expected 1 arguments, got 0. */
+/* @@@ label4 Error Semantic error: No matching call signature */
+/* @@@ label5 Error Semantic error: Expected 1 arguments, got 0. */
+/* @@@ label5 Error Semantic error: No matching call signature */
+/* @@@ label6 Error Semantic error: Expected 1 arguments, got 0. */
+/* @@@ label6 Error Semantic error: No matching call signature */
+/* @@@ label7 Error Semantic error: Expected 1 arguments, got 0. */
+/* @@@ label7 Error Semantic error: No matching call signature */
+/* @@@ label8 Error Semantic error: Expected 1 arguments, got 0. */
+/* @@@ label8 Error Semantic error: No matching call signature */
+/* @@@ label5 Error Semantic error: Expected 1 arguments, got 0. */
+/* @@@ label5 Error Semantic error: No matching call signature */
+/* @@@ label8 Error Semantic error: Expected 1 arguments, got 0. */
+/* @@@ label8 Error Semantic error: No matching call signature */

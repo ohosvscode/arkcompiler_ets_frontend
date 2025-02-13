@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -29,6 +29,6 @@ namespace A{
 @Anno1
 namespace A.B{}
 
-/* @@? 21:2 Error TypeError: Duplicate annotations are not allowed. The annotation 'Anno2' has already been applied to this element.  */
-/* @@? 24:6 Error TypeError: Duplicate annotations are not allowed. The annotation 'Anno3' has already been applied to this element.  */
-/* @@? 29:2 Error TypeError: Duplicate annotations are not allowed. The annotation 'Anno1' has already been applied to this element.  */
+/* @@? 21:2 Error Semantic error: Duplicate annotations are not allowed. The annotation 'Anno2' has already been applied to this element.  */
+/* @@? 24:6 Error Semantic error: Duplicate annotations are not allowed. The annotation 'Anno3' has already been applied to this element.  */
+/* @@? 29:2 Error Semantic error: Duplicate annotations are not allowed. The annotation 'Anno1' has already been applied to this element.  */
