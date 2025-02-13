@@ -461,7 +461,7 @@ void GlobalClassHandler::SetupGlobalMethods(parser::Program *program, ArenaVecto
         }
     }
 
-    if (program->IsSeparateModule() && !HasMethod(globalClass, compiler::Signatures::MAIN)) {
+    if ((program->IsSeparateModule() || program->IsPackage()) && !HasMethod(globalClass, compiler::Signatures::MAIN)) {
         ir::MethodDefinition *mainMethod =
             CreateGlobalMethod(compiler::Signatures::MAIN, ArenaVector<ir::Statement *>(allocator_->Adapter()));
         insertInGlobal(mainMethod);
