@@ -443,6 +443,7 @@ ohos_static_library("es2panda_lib") {
   }
   if (ark_standalone_build) {
     external_deps += [
+      "abseil-cpp:absl_base_static",
       "protobuf:protobuf_lite_static",
       "protobuf:protobuf_static",
     ]
@@ -450,6 +451,7 @@ ohos_static_library("es2panda_lib") {
   cflags = [
     "-Wno-c++20-designator",
     "-Wno-implicit-fallthrough",
+    "-Wno-gcc-compat",
   ]
 
   part_name = "ets_frontend"
@@ -484,10 +486,12 @@ ohos_executable("es2panda") {
   external_deps = [ "zlib:libz" ]
   if (ark_standalone_build) {
     external_deps += [
+      "abseil-cpp:absl_base_static",
       "protobuf:protobuf_lite_static",
       "protobuf:protobuf_static",
     ]
   }
+  cflags = [ "-Wno-gcc-compat" ]
 
   ldflags = []
   if (is_linux) {
