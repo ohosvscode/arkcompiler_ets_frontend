@@ -16,7 +16,7 @@
 #ifndef ES2PANDA_UTIL_OPTIONS_H
 #define ES2PANDA_UTIL_OPTIONS_H
 
-#include "libpandabase/os/file.h"
+#include "os/file.h"
 #include "es2panda.h"
 #include "util/helpers.h"
 #include "utils/pandargs.h"

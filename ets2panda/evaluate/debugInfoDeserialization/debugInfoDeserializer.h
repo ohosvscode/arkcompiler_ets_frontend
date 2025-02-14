@@ -16,9 +16,9 @@
 #ifndef ES2PANDA_EVALUATE_DEBUG_INFO_DESERIALIZER_H
 #define ES2PANDA_EVALUATE_DEBUG_INFO_DESERIALIZER_H
 
-#include "libpandabase/utils/arena_containers.h"
-#include "libpandafile/debug_info_extractor.h"
-#include "libpandafile/file.h"
+#include "utils/arena_containers.h"
+#include "debug_info_extractor.h"
+#include "file.h"
 
 namespace ark::es2panda::varbinder {
 class Variable;

@@ -16,7 +16,7 @@
 #include "options.h"
 
 #include "bytecode_optimizer/bytecodeopt_options.h"
-#include "compiler_options.h"
+#include "compiler/compiler_options.h"
 #include "utils/timers.h"
 
 #include "mergeProgram.h"

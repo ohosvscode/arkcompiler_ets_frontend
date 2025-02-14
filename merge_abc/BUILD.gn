@@ -254,7 +254,7 @@ ohos_executable("merge_abc") {
       libs = [ libcpp_static_lib ]
     }
 
-    defines = [ "PANDA_TARGET_LINUX" ]
+    defines = [ "PANDA_TARGET_LINUX", "PANDA_USE_FUTEX", "PANDA_TARGET_UNIX" ]
   } else if (is_mac) {
     defines = [ "PANDA_TARGET_MACOS" ]
   } else if (is_mingw) {
