@@ -1053,20 +1053,20 @@ config("libes2panda_config") {
   ]
 }
 
-libes2panda_configs = [
-  # "$ark_root/assembler:arkassembler_public_config",
-  # "$ark_root:ark_config",
-  ":libes2panda_public_config",
-  ":libes2panda_config",
-]
+# libes2panda_configs = [
+#   # "$ark_root/assembler:arkassembler_public_config",
+#   # "$ark_root:ark_config",
+#   ":libes2panda_public_config",
+#   ":libes2panda_config",
+# ]
 
-libes2panda_public_configs = [
-  # "$ark_root/assembler:arkassembler_public_config",
-  # "$ark_root:ark_config",
-  ":libes2panda_public_config",
-  ":libes2panda_config",
-  # "$ark_root/runtime:arkruntime_public_config",
-]
+# libes2panda_public_configs = [
+#   # "$ark_root/assembler:arkassembler_public_config",
+#   # "$ark_root:ark_config",
+#   ":libes2panda_public_config",
+#   ":libes2panda_config",
+#   # "$ark_root/runtime:arkruntime_public_config",
+# ]
 
 ohos_shared_library("libes2panda") {
   deps = [ ":libes2panda_frontend_static" ]
@@ -1078,8 +1078,11 @@ ohos_shared_library("libes2panda") {
 ohos_source_set("libes2panda_frontend_static") {
   sources = libes2panda_sources
 
-  configs = libes2panda_configs
-
+  configs = [ ":libes2panda_config"]
+  include_dirs = [
+    "$target_gen_dir",
+    "$ark_es2panda_root",
+  ]
   deps = [
     ":gen_${LIB_NAME}_decl_inc",
     ":gen_${LIB_NAME}_enums_inc",
@@ -1099,7 +1102,7 @@ ohos_source_set("libes2panda_frontend_static") {
     sdk_libc_secshared_dep,
     "icu:static_icui18n",
     "icu:static_icuuc",
-    "runtime_core:libarkbase_static"
+    "icu:static_icu"
   ]
 
   defines = []
@@ -1126,7 +1129,16 @@ ohos_shared_library("libes2panda_public") {
 ohos_source_set("libes2panda_public_frontend_static") {
   sources = libes2panda_public_sources
 
-  configs = libes2panda_public_configs
+  if(ohos_indep_compiler_enable){
+    configs = [ ":libes2panda_config"]
+    include_dirs = [
+      "$target_gen_dir",
+      "$ark_es2panda_root",
+    ]
+  }else{
+    configs = libes2panda_public_configs
+  }
+
 
   deps = [ ":libes2panda_frontend_static" ]
 
@@ -1136,12 +1148,25 @@ ohos_source_set("libes2panda_public_frontend_static") {
 
   external_deps = [
     "runtime_core:libarktsbytecodeopt_package",
-    "bounds_checking_function:libsec_shared",
+    sdk_libc_secshared_dep,
     "runtime_core:libarktsassembler_package",
-    "runtime_core:libarkcompiler_frontend_static",
+    # "runtime_core:libarkcompiler_frontend_static",
+    "runtime_core:libarktscompiler_package",
     "runtime_core:libarktsbase_package",
     "runtime_core:libarktsfile_package",
   ]
+
+  defines = []
+  if (!is_mingw) {
+    defines += [ "PANDA_TARGET_UNIX" ]
+  } else {
+    defines += [ "PANDA_TARGET_WINDOWS" ]
+  }
+
+  if (!is_mingw && !is_mac && !(target_os == "ios")) {
+    defines += [ "PANDA_USE_FUTEX" ]
+  }
+
   part_name = "ets_frontend"
   subsystem_name = "arkcompiler"
 }
