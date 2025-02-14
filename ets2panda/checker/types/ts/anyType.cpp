@@ -55,6 +55,7 @@ Type *AnyType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe_u
 Type *AnyType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<AnyType>(); clone_ != nullptr) {
+        cloneAllocator_ = allocator;
         return clone_;
     }
 

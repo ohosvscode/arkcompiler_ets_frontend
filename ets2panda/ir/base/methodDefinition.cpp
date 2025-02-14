@@ -274,6 +274,7 @@ AstNode *MethodDefinition::CloneImpl(ArenaAllocator *allocator, AstNode *parent,
             clone_->SetParent(parent);
         }
 
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsMethodDefinition();
         cloneImpl->baseOverloadMethod_ =
             baseOverloadMethod_ == nullptr

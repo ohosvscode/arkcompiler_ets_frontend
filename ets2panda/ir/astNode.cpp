@@ -125,7 +125,9 @@ AstNode *AstNode::Clone([[maybe_unused]] ArenaAllocator *const allocator, [[mayb
 
 AstNode *AstNode::DeepClone(ArenaAllocator *allocator, AstNode *parent, CloneFlags options)
 {
-    return clone_ != nullptr ? clone_ : CloneBase(allocator, CloneImpl(allocator, parent, options), options);
+    return clone_ != nullptr && cloneAllocator_ == allocator
+               ? clone_
+               : CloneBase(allocator, CloneImpl(allocator, parent, options), options);
 }
 
 AstNode *AstNode::CloneBase(ArenaAllocator *allocator, AstNode *clone, [[maybe_unused]] CloneFlags options)

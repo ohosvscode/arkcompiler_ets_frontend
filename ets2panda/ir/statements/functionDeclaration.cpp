@@ -116,6 +116,7 @@ AstNode *FunctionDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *pare
             clone_->SetParent(parent);
         }
 
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsFunctionDeclaration();
         cloneImpl->func_ =
             func_ == nullptr ? nullptr : func_->DeepClone(allocator, cloneImpl, options)->AsScriptFunction();

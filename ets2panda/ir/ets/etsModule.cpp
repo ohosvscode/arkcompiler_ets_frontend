@@ -65,6 +65,7 @@ AstNode *ETSModule::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[mayb
             clone_->SetParent(parent);
         }
 
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsETSModule();
         cloneImpl->ident_ =
             ident_ == nullptr ? nullptr : ident_->DeepClone(allocator, cloneImpl, options)->AsIdentifier();

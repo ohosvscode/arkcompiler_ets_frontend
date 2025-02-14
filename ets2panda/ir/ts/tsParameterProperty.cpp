@@ -81,6 +81,7 @@ AstNode *TSParameterProperty::CloneImpl(ArenaAllocator *allocator, AstNode *pare
             clone_->SetParent(parent);
         }
 
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsTSParameterProperty();
         cloneImpl->parameter_ =
             parameter_ == nullptr ? nullptr : parameter_->DeepClone(allocator, cloneImpl, options)->AsExpression();

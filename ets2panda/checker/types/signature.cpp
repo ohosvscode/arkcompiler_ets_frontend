@@ -321,13 +321,14 @@ Signature *Signature::ToArrowSignature(ETSChecker *checker)
 
 Signature *Signature::DeepClone(ArenaAllocator *allocator, ir::CloneFlags options)
 {
-    return clone_ != nullptr ? clone_ : CloneImpl(allocator, options);
+    return clone_ != nullptr && cloneAllocator_ == allocator ? clone_ : CloneImpl(allocator, options);
 }
 
 Signature *Signature::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     auto signatureInfo = allocator->New<SignatureInfo>(allocator);
     if (clone_ = allocator->New<Signature>(signatureInfo, nullptr); clone_ != nullptr) {
+        clone_->cloneAllocator_ = allocator;
         clone_->func_ = func_ == nullptr ? nullptr : func_->DeepClone(allocator, nullptr, options)->AsScriptFunction();
         clone_->flags_ = flags_;
         if (!internalName_.Empty()) {

@@ -119,6 +119,7 @@ AstNode *ConditionalExpression::CloneImpl(ArenaAllocator *allocator, AstNode *pa
             clone_->SetParent(parent);
         }
 
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsConditionalExpression();
         cloneImpl->test_ = test_ == nullptr ? nullptr : test_->DeepClone(allocator, cloneImpl, options)->AsExpression();
         cloneImpl->consequent_ =

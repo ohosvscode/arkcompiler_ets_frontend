@@ -116,6 +116,7 @@ AstNode *SwitchStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent, 
             clone_->SetParent(parent);
         }
 
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsSwitchStatement();
         cloneImpl->discriminant_ = discriminant_ == nullptr
                                        ? nullptr

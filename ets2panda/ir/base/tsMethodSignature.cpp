@@ -82,6 +82,7 @@ AstNode *TSMethodSignature::CloneImpl(ArenaAllocator *allocator, AstNode *parent
         if (parent != nullptr) {
             clone_->SetParent(parent);
         }
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsTSMethodSignature();
         cloneImpl->key_ = key_ == nullptr ? nullptr : key_->DeepClone(allocator, cloneImpl, options)->AsExpression();
         cloneImpl->signature_ = signature_.DeepClone(allocator, options);

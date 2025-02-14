@@ -27,8 +27,9 @@ void ASTCache::Store(util::StringView key, ir::BlockStatement *ast)
     util::PerfRecord {"ASTCache::Store"};
     ASSERT(ast->IsETSModule());
     auto clone = ast->DeepClone(&allocator_, nullptr,
-                                ir::CloneFlags::SKIP_FUNCTION_BODIES | ir::CloneFlags::RESET_CHECKED_FLAGS |
-                                    ir::CloneFlags::SKIP_SUPER_TYPES | ir::CloneFlags::NO_OPTS)
+                                /*ir::CloneFlags::SKIP_FUNCTION_BODIES | ir::CloneFlags::RESET_CHECKED_FLAGS |
+                                    ir::CloneFlags::SKIP_SUPER_TYPES |*/
+                                ir::CloneFlags::NO_OPTS)
                      ->AsETSModule();
     map_[util::UString {key, &allocator_}.View()] = clone;
 
@@ -64,7 +65,7 @@ void ASTCache::Store(util::StringView key, ir::BlockStatement *ast)
 ir::BlockStatement *ASTCache::Lookup(util::StringView key)
 {
     util::PerfRecord {"ASTCache::Lookup"};
-#if 0
+#if 1
     auto found = map_.find(key);
     return found != map_.end() ? found->second : nullptr;
 #else

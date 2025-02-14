@@ -83,6 +83,7 @@ AstNode *TSNullKeyword::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[
         if (parent != nullptr) {
             clone_->SetParent(parent);
         }
+        cloneAllocator_ = allocator;
         return clone_;
     }
 

@@ -129,6 +129,7 @@ AstNode *TSTypeParameter::CloneImpl(ArenaAllocator *allocator, AstNode *parent, 
             clone_->SetParent(parent);
         }
 
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsTSTypeParameter();
         cloneImpl->name_ = name_ == nullptr ? nullptr : name_->DeepClone(allocator, cloneImpl, options)->AsIdentifier();
         cloneImpl->constraint_ =

@@ -176,6 +176,7 @@ AstNode *ETSFunctionType::CloneImpl(ArenaAllocator *allocator, AstNode *parent, 
             clone_->SetParent(parent);
         }
 
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsETSFunctionType();
         cloneImpl->signature_ = signature_.DeepClone(allocator, options);
         cloneImpl->functionalInterface_ =

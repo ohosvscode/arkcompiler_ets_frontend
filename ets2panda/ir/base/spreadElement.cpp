@@ -49,6 +49,7 @@ AstNode *SpreadElement::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[
             clone_->SetParent(parent);
         }
 
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->IsRestElement() ? clone_->AsRestElement() : clone_->AsSpreadElement();
         cloneImpl->optional_ = optional_;
         cloneImpl->argument_ =

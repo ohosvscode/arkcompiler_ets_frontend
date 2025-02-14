@@ -419,6 +419,7 @@ Type *ETSFunctionType::CloneBase(ArenaAllocator *allocator, Type *clone, [[maybe
 Type *ETSFunctionType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<ETSFunctionType>(allocator); clone_ != nullptr) {
+        cloneAllocator_ = allocator;
         return clone_;
     }
 

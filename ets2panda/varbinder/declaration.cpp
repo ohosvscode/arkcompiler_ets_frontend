@@ -22,7 +22,7 @@ namespace ark::es2panda::varbinder {
 
 Decl *Decl::DeepClone(ArenaAllocator *allocator, ir::CloneFlags options)
 {
-    return clone_ != nullptr ? clone_ : CloneImpl(allocator, options);
+    return clone_ != nullptr && cloneAllocator_ == allocator ? clone_ : CloneImpl(allocator, options);
 }
 
 Decl *EnumLiteralDecl::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
@@ -30,6 +30,7 @@ Decl *EnumLiteralDecl::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir:
     auto name = util::UString {name_, allocator}.View();
 
     if (clone_ = allocator->New<EnumLiteralDecl>(name, nullptr, isConst_); clone_ != nullptr) {
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsEnumLiteralDecl();
         cloneImpl->node_ = node_ == nullptr ? nullptr : node_->DeepClone(allocator, nullptr, options);
         return cloneImpl;
@@ -43,6 +44,7 @@ Decl *EnumLiteralDecl::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir:
     {                                                                                                      \
         auto name = util::UString {name_, allocator}.View();                                               \
         if (clone_ = allocator->New<T>(allocator, name, nullptr); clone_ != nullptr) {                     \
+            cloneAllocator_ = allocator;                                                                   \
             auto cloneImpl = clone_->As##T();                                                              \
             cloneImpl->node_ = node_ == nullptr ? nullptr : node_->DeepClone(allocator, nullptr, options); \
             return cloneImpl;                                                                              \
@@ -67,6 +69,7 @@ Decl *EnumLiteralDecl::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir:
     {                                                                                                      \
         auto name = util::UString {name_, allocator}.View();                                               \
         if (clone_ = allocator->New<T>(name); clone_ != nullptr) {                                         \
+            cloneAllocator_ = allocator;                                                                   \
             auto cloneImpl = clone_->As##T();                                                              \
             cloneImpl->node_ = node_ == nullptr ? nullptr : node_->DeepClone(allocator, nullptr, options); \
             return cloneImpl;                                                                              \
@@ -98,6 +101,7 @@ Decl *ImportDecl::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::Clon
     auto localName = util::UString {name_, allocator}.View();
 
     if (clone_ = allocator->New<ImportDecl>(importName, localName, nullptr); clone_ != nullptr) {
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsImportDecl();
         cloneImpl->node_ = node_ == nullptr ? nullptr : node_->DeepClone(allocator, nullptr, options);
         return cloneImpl;
@@ -111,6 +115,7 @@ Decl *ExportDecl::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::Clon
     auto exportName = util::UString {exportName_, allocator}.View();
     auto localName = util::UString {name_, allocator}.View();
     if (clone_ = allocator->New<ExportDecl>(exportName, localName, nullptr); clone_ != nullptr) {
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsExportDecl();
         cloneImpl->node_ = node_ == nullptr ? nullptr : node_->DeepClone(allocator, nullptr, options);
         return cloneImpl;

@@ -137,6 +137,7 @@ AstNode *IfStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[ma
             clone_->SetParent(parent);
         }
 
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsIfStatement();
         cloneImpl->test_ = test_ == nullptr ? nullptr : test_->DeepClone(allocator, cloneImpl, options)->AsExpression();
         cloneImpl->consequent_ =

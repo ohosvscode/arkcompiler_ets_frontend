@@ -51,6 +51,7 @@ AstNode *NewExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[
             clone_->SetParent(parent);
         }
 
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsNewExpression();
         cloneImpl->callee_ =
             callee_ == nullptr ? nullptr : callee_->DeepClone(allocator, cloneImpl, options)->AsExpression();

@@ -180,6 +180,7 @@ AstNode *TSInterfaceDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *p
             clone_->SetParent(parent);
         }
 
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsTSInterfaceDeclaration();
         cloneImpl->id_ = id_ == nullptr ? nullptr : id_->DeepClone(allocator, cloneImpl, options)->AsIdentifier();
         cloneImpl->typeParams_ =

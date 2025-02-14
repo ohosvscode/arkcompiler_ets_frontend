@@ -89,6 +89,7 @@ AstNode *ContinueStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent
             clone_->SetParent(parent);
         }
 
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsContinueStatement();
         cloneImpl->ident_ =
             ident_ == nullptr ? nullptr : ident_->DeepClone(allocator, cloneImpl, options)->AsIdentifier();

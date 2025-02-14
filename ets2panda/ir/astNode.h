@@ -593,6 +593,7 @@ protected:
     ModifierFlags flags_ {};
     mutable AstNodeFlags astNodeFlags_ {};
     mutable BoxingUnboxingFlags boxingUnboxingFlags_ {};
+    ArenaAllocator *cloneAllocator_ {nullptr};
     AstNode *clone_ {nullptr};
     // NOLINTEND(misc-non-private-member-variables-in-classes)
 

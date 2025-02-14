@@ -163,6 +163,7 @@ AstNode *VariableDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *pare
             clone_->SetParent(parent);
         }
 
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsVariableDeclaration();
 
         for (auto decorator : decorators_) {

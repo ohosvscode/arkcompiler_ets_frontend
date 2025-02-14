@@ -41,6 +41,7 @@ Type *WildcardType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[ma
 Type *WildcardType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<WildcardType>(); clone_ != nullptr) {
+        cloneAllocator_ = allocator;
         return clone_;
     }
 

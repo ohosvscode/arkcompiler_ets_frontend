@@ -74,6 +74,7 @@ AstNode *ImportNamespaceSpecifier::CloneImpl(ArenaAllocator *allocator, AstNode 
             clone_->SetParent(parent);
         }
 
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsImportNamespaceSpecifier();
         cloneImpl->local_ =
             local_ == nullptr ? nullptr : local_->DeepClone(allocator, cloneImpl, options)->AsIdentifier();

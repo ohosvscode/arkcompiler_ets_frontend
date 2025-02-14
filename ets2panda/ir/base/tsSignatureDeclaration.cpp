@@ -77,6 +77,7 @@ AstNode *TSSignatureDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *p
         if (parent != nullptr) {
             clone_->SetParent(parent);
         }
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsTSSignatureDeclaration();
         cloneImpl->signature_ = signature_.DeepClone(allocator, options);
 

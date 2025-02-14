@@ -275,6 +275,7 @@ AstNode *ETSParameterExpression::CloneImpl(ArenaAllocator *allocator, AstNode *p
             clone_->SetParent(parent);
         }
 
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsETSParameterExpression();
         auto identOrSpread =
             spread_ != nullptr

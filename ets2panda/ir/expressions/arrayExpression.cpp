@@ -63,6 +63,7 @@ AstNode *ArrayExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent, 
             clone_->SetParent(parent);
         }
 
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsArrayExpression();
         cloneImpl->preferredType_ = preferredType_ == nullptr ? nullptr : preferredType_->DeepClone(allocator, options);
         cloneImpl->isDeclaration_ = isDeclaration_;

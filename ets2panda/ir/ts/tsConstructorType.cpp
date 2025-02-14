@@ -93,6 +93,7 @@ AstNode *TSConstructorType::CloneImpl(ArenaAllocator *allocator, AstNode *parent
             clone_->SetParent(parent);
         }
 
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsTSConstructorType();
         cloneImpl->signature_ = signature_.DeepClone(allocator, options);
         cloneImpl->scope_ = scope_ == nullptr ? nullptr : scope_->DeepClone(allocator, options);

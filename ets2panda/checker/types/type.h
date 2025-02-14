@@ -299,6 +299,7 @@ protected:
     TypeFlag typeFlags_;
     varbinder::Variable *variable_ {};  // Variable associated with the type if any
     uint64_t id_;
+    ArenaAllocator *cloneAllocator_ {nullptr};
     Type *clone_ {nullptr};
     // NOLINTEND(misc-non-private-member-variables-in-classes)
 };

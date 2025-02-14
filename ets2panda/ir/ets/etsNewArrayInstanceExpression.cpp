@@ -110,6 +110,7 @@ AstNode *ETSNewArrayInstanceExpression::CloneImpl(ArenaAllocator *allocator, Ast
             clone_->SetParent(parent);
         }
 
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsETSNewArrayInstanceExpression();
         cloneImpl->typeReference_ =
             typeReference_ == nullptr

@@ -103,6 +103,7 @@ AstNode *TSTypePredicate::CloneImpl(ArenaAllocator *allocator, AstNode *parent, 
             clone_->SetParent(parent);
         }
 
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsTSTypePredicate();
         cloneImpl->parameterName_ = parameterName_ == nullptr
                                         ? nullptr

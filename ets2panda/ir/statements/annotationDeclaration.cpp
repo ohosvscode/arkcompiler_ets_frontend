@@ -123,6 +123,7 @@ AstNode *AnnotationDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *pa
             clone_->SetParent(parent);
         }
 
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsAnnotationDeclaration();
         cloneImpl->expr_ = expr_ == nullptr ? nullptr : expr_->DeepClone(allocator, cloneImpl, options)->AsExpression();
 

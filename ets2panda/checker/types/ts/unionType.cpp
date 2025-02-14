@@ -194,6 +194,7 @@ Type *UnionType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::Clone
 {
     ArenaVector<Type *> constituentTypes(allocator->Adapter());
     if (clone_ = allocator->New<UnionType>(allocator, std::move(constituentTypes)); clone_ != nullptr) {
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsUnionType();
         for (auto constituentType : constituentTypes_) {
             cloneImpl->constituentTypes_.push_back(constituentType->DeepClone(allocator, options));

@@ -149,6 +149,7 @@ AstNode *ForUpdateStatement::CloneImpl(ArenaAllocator *allocator, AstNode *paren
             clone_->SetParent(parent);
         }
 
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsForUpdateStatement();
         cloneImpl->init_ = init_ == nullptr ? nullptr : init_->DeepClone(allocator, cloneImpl, options);
         cloneImpl->test_ = test_ == nullptr ? nullptr : test_->DeepClone(allocator, cloneImpl, options)->AsExpression();

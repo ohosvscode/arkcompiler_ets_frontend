@@ -100,6 +100,7 @@ AstNode *VariableDeclarator::CloneImpl(ArenaAllocator *allocator, AstNode *paren
             clone_->SetParent(parent);
         }
 
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsVariableDeclarator();
         cloneImpl->id_ = id_ != nullptr ? id_->DeepClone(allocator, cloneImpl, options)->AsExpression() : nullptr;
         cloneImpl->init_ = init_ != nullptr ? init_->DeepClone(allocator, cloneImpl, options)->AsExpression() : nullptr;

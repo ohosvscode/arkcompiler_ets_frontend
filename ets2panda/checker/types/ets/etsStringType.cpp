@@ -98,6 +98,7 @@ bool ETSStringType::IsConvertibleTo(Type const *to) const
 Type *ETSStringType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<ETSStringType>(allocator, nullptr); clone_ != nullptr) {
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsETSStringType();
         cloneImpl->value_ = util::UString {value_, allocator}.View();
 

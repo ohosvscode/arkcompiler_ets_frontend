@@ -148,6 +148,7 @@ protected:
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
     Decl *decl_ {};
     VariableFlags flags_ {};
+    ArenaAllocator *cloneAllocator_ {nullptr};
     Variable *clone_ {};
     // NOLINTEND(misc-non-private-member-variables-in-classes)
 

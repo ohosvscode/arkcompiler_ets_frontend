@@ -330,6 +330,7 @@ Type *ETSTypeAliasType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir
 {
     auto name = util::UString {name_, allocator}.View();
     if (clone_ = allocator->New<ETSTypeAliasType>(allocator, name, nullptr, isRecursive_); clone_ != nullptr) {
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsETSTypeAliasType();
         /// NOTE(mivanov): Make Clone functions to be const, so we do not need to cast the object when it is const.
         cloneImpl->declNode_ = declNode_ == nullptr

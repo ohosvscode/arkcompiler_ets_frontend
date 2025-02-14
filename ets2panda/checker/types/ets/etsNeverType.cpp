@@ -90,6 +90,7 @@ Type *ETSNeverType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[ma
 Type *ETSNeverType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<ETSNeverType>(); clone_ != nullptr) {
+        cloneAllocator_ = allocator;
         return clone_;
     }
 
