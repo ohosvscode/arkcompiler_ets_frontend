@@ -116,7 +116,14 @@ using ENUMBITOPS_OPERATORS;
 
 enum class CloneFlags : uint32_t {
     NO_OPTS = 0U,
-    SKIP_FUNCTION_BODY = 1U << 0U,
+    SKIP_FUNCTION_BODIES = 1U << 0U,
+    RESET_CHECKED_FLAGS = 1U << 1U,
+    SKIP_SUPER_TYPES = 1U << 2U,
+    /// NOTE(mivanov): Implement or remove options below
+    // SKIP_TYPES = 1U << 3U,
+    // SKIP_VARIABLES = 1U << 4U,
+    // SKIP_SCOPES = 1U << 5U,
+    // SKIP_DECLS = 1U << 6U,
 };
 
 class AstNode {

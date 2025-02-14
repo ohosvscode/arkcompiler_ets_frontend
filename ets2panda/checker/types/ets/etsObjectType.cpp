@@ -1319,8 +1319,11 @@ Type *ETSObjectType::CloneBase(ArenaAllocator *allocator, Type *clone, [[maybe_u
         cloneImpl->typeArguments_.push_back(type->DeepClone(allocator, options));
     }
 
-    cloneImpl->superType_ =
-        superType_ == nullptr ? nullptr : superType_->DeepClone(allocator, options)->AsETSObjectType();
+    if ((options & ir::CloneFlags::SKIP_SUPER_TYPES) == 0) {
+        cloneImpl->superType_ =
+            superType_ == nullptr ? nullptr : superType_->DeepClone(allocator, options)->AsETSObjectType();
+    }
+
     cloneImpl->enclosingType_ =
         enclosingType_ == nullptr ? nullptr : enclosingType_->DeepClone(allocator, options)->AsETSObjectType();
     cloneImpl->baseType_ = baseType_ == nullptr ? nullptr : baseType_->DeepClone(allocator, options)->AsETSObjectType();
@@ -1336,8 +1339,13 @@ Type *ETSObjectType::CloneBase(ArenaAllocator *allocator, Type *clone, [[maybe_u
         }
     }
 
-    cloneImpl->flags_ = flags_;
     cloneImpl->propertiesInstantiated_ = propertiesInstantiated_;
+    cloneImpl->flags_ = flags_;
+
+    if ((options & ir::CloneFlags::RESET_CHECKED_FLAGS) != 0) {
+        cloneImpl->RemoveObjectFlag(ETSObjectFlags::CHECKED_COMPATIBLE_ABSTRACTS);
+        cloneImpl->RemoveObjectFlag(ETSObjectFlags::CHECKED_INVOKE_LEGITIMACY);
+    }
 
     return Type::CloneBase(allocator, clone, options);
 }
