@@ -75,7 +75,7 @@ AstNode *BigIntLiteral::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[
             clone_->SetParent(parent);
         }
 
-        return clone_->AsBigIntLiteral();
+        return clone_;
     }
 
     UNREACHABLE();

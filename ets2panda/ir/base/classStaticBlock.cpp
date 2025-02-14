@@ -93,7 +93,7 @@ AstNode *ClassStaticBlock::CloneImpl(ArenaAllocator *allocator, AstNode *parent,
             clone_->SetParent(parent);
         }
 
-        return clone_->AsClassStaticBlock();
+        return clone_;
     }
 
     UNREACHABLE();

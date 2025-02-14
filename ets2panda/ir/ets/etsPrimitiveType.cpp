@@ -183,7 +183,7 @@ AstNode *ETSPrimitiveType::CloneImpl(ArenaAllocator *allocator, AstNode *parent,
             clone_->SetParent(parent);
         }
 
-        return clone_->AsETSPrimitiveType();
+        return clone_;
     }
 
     UNREACHABLE();

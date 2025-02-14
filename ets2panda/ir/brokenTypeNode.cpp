@@ -76,7 +76,7 @@ AstNode *BrokenTypeNode::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [
             clone_->SetParent(parent);
         }
 
-        return clone_->AsBrokenTypeNode();
+        return clone_;
     }
 
     UNREACHABLE();

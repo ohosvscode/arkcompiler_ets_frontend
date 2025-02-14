@@ -74,7 +74,7 @@ AstNode *ThisExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [
         if (parent != nullptr) {
             clone_->SetParent(parent);
         }
-        return clone_->AsThisExpression();
+        return clone_;
     }
     UNREACHABLE();
 }

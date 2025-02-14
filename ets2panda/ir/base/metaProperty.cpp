@@ -88,7 +88,7 @@ AstNode *MetaProperty::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[m
         if (parent != nullptr) {
             clone_->SetParent(parent);
         }
-        return clone_->AsMetaProperty();
+        return clone_;
     }
 
     UNREACHABLE();

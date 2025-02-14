@@ -77,7 +77,7 @@ AstNode *RegExpLiteral::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[
             clone_->SetParent(parent);
         }
 
-        return clone_->AsRegExpLiteral();
+        return clone_;
     }
 
     UNREACHABLE();

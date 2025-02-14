@@ -73,7 +73,7 @@ AstNode *OmittedExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent
         if (parent != nullptr) {
             clone_->SetParent(parent);
         }
-        return clone_->AsOmittedExpression();
+        return clone_;
     }
     UNREACHABLE();
 }

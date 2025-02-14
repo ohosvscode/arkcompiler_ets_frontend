@@ -105,7 +105,7 @@ AstNode *TSThisType::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[may
             clone_->SetParent(parent);
         }
 
-        return clone_->AsTSThisType();
+        return clone_;
     }
 
     UNREACHABLE();

@@ -187,7 +187,7 @@ AstNode *CallExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [
             clone_->SetParent(parent);
         }
 
-        return clone_->AsCallExpression();
+        return clone_;
     }
 
     UNREACHABLE();

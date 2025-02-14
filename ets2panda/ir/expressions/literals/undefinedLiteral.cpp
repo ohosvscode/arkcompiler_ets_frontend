@@ -79,7 +79,7 @@ AstNode *UndefinedLiteral::CloneImpl(ArenaAllocator *allocator, AstNode *parent,
             clone_->SetParent(parent);
         }
 
-        return clone_->AsUndefinedLiteral();
+        return clone_;
     }
 
     UNREACHABLE();
