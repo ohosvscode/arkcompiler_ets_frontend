@@ -339,19 +339,19 @@ action_foreach("gen_keywords_headers") {
 }
 
 # generate headers for es2panda compiler
-if(ohos_indep_compiler_enable){
-  isa_gen = "scripts/gen.rb"
-  isa_gen_data = "//binarys/arkcompiler/runtime_core/innerapis/isa_combine_copy/clang_x64/libs/isa.yaml"
-  isa_gen_require = "scripts/isapi.rb"
-}else{
-  isa_gen = "${ark_root}/isa/gen.rb"
-  isa_gen_data = "$root_gen_dir/isa/isa.yaml"
-  isa_gen_require = "${ark_root}/isa/isapi.rb"
-}
-
 action_foreach("gen_isa_headers") {
   if(ohos_indep_compiler_enable){
-    external_deps = [ "runtime_core:isa_combine_copy" ]
+    isa_gen = "scripts/gen.rb"
+    isa_gen_data = "//binarys/arkcompiler/runtime_core/innerapis/isa_combine_copy/clang_x64/libs/isa.yaml"
+    isa_gen_require = "scripts/isapi.rb"
+  }else{
+    isa_gen = "${ark_root}/isa/gen.rb"
+    isa_gen_data = "$root_gen_dir/isa/isa.yaml"
+    isa_gen_require = "${ark_root}/isa/isapi.rb"
+  }
+
+  if(ohos_indep_compiler_enable){
+    # external_deps = [ "runtime_core:isa_combine_copy" ]
   }else{
     deps = [ "//arkcompiler/runtime_core/isa:isa_combine" ]
   }
@@ -411,7 +411,6 @@ ohos_static_library("es2panda_lib") {
     ":gen_keywords_headers",
     "../merge_abc:panda_assembly_proto_static",
   ]
-
   external_deps = [ 
     "icu:static_icuuc",
     "protobuf:protoc_static_lib",
@@ -524,7 +523,8 @@ ohos_executable("es2panda") {
     "runtime_core:abc2program_frontend_static",
     "runtime_core:libarkfile_static",
     "runtime_core:libarkbase_static",
-    sdk_libc_secshared_dep
+    sdk_libc_secshared_dep,
+    "icu:static_icu"
     ]
   if (ark_standalone_build) {
     external_deps += [

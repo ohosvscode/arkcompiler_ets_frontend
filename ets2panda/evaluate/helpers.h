@@ -21,10 +21,10 @@
 #include "ir/astNodeFlags.h"
 #include "varbinder/ETSBinder.h"
 
-#include "libpandafile/field_data_accessor.h"
-#include "libpandafile/method_data_accessor.h"
-#include "libpandafile/class_data_accessor.h"
-#include "libpandafile/file.h"
+#include "field_data_accessor.h"
+#include "method_data_accessor.h"
+#include "class_data_accessor.h"
+#include "file.h"
 #include "type.h"
 
 #include <optional>

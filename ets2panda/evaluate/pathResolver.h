@@ -16,7 +16,7 @@
 #ifndef ES2PANDA_EVALUATE_PATH_RESOLVER_H
 #define ES2PANDA_EVALUATE_PATH_RESOLVER_H
 
-#include "libpandabase/utils/arena_containers.h"
+#include "utils/arena_containers.h"
 
 namespace ark::es2panda::evaluate {
 
