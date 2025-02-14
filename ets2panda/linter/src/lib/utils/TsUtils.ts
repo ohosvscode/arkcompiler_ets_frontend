@@ -1271,7 +1271,9 @@ export class TsUtils {
     [FaultID.SendableDefiniteAssignment, TsUtils.getSendableDefiniteAssignmentHighlightRange],
     [FaultID.ObjectTypeLiteral, TsUtils.getObjectTypeLiteralHighlightRange],
     [FaultID.StructuralIdentity, TsUtils.getStructuralIdentityHighlightRange],
-    [FaultID.VoidOperator, TsUtils.getVoidOperatorHighlightRange]
+    [FaultID.VoidOperator, TsUtils.getVoidOperatorHighlightRange],
+    [FaultID.TwoWayBinding, TsUtils.getTwoWayBindinglightRange],
+    // [FaultID.ComponentImport, TsUtils.getComponentImport]
   ]);
 
   static getKeywordHighlightRange(nodeOrComment: ts.Node | ts.CommentRange, keyword: string): [number, number] {
@@ -1428,6 +1430,14 @@ export class TsUtils {
   static getVoidOperatorHighlightRange(nodeOrComment: ts.Node | ts.CommentRange): [number, number] | undefined {
     return this.getKeywordHighlightRange(nodeOrComment, 'void');
   }
+
+  static getTwoWayBindinglightRange(nodeOrComment: ts.Node | ts.CommentRange): [number, number] | undefined {
+    return this.getKeywordHighlightRange(nodeOrComment, '!!');
+  }
+
+  // static getComponentImport(nodeOrComment: ts.Node | ts.CommentRange): [number, number] | undefined {
+  //   return this.getKeywordHighlightRange(nodeOrComment, 'Import');
+  // }
 
   isStdRecordType(type: ts.Type): boolean {
 

@@ -1,0 +1,22 @@
+@Entry
+@Component
+struct Test {
+  @State TestColor2: Color = Color.Red
+  @State TestColor2: Color = Color.Blue
+  build() {
+    Button('按钮')
+      .backgroundColor(this.TestColor)
+  }
+}
+
+@Component
+struct Color {
+  build() {
+
+  }
+}
+
+function Text(x: string, y: string) {
+  let z: string = x + y
+  return z
+}

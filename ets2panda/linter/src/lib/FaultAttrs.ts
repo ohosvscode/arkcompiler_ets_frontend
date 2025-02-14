@@ -147,3 +147,4 @@ faultsAttrs[FaultID.ImportType] = new FaultAttributes(185);
 faultsAttrs[FaultID.DynamicCtorCall] = new FaultAttributes(186);
 faultsAttrs[FaultID.VoidOperator] = new FaultAttributes(193);
 faultsAttrs[FaultID.TwoWayBinding] = new FaultAttributes(194);
+faultsAttrs[FaultID.ComponentImport] = new FaultAttributes(195);

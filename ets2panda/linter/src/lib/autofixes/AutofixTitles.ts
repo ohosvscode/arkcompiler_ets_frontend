@@ -33,5 +33,6 @@ export const cookBookRefToFixTitle: Map<number, string> = new Map([
   [113, 'Combine enum declarations'],
   [180, 'Remove the decorator'],
   [193, 'Replace with arrow function'],
-  [194, 'Transform !! to $$']
+  [194, 'Transform !! to $$'],
+  [195, 'Add Component Import']
 ]);

@@ -232,3 +232,4 @@ cookBookTag[185] = 'syntax for import type is disabled (arkts-import-types)';
 cookBookTag[186] = '"new" expression with dynamic constructor type is not supported (arkts-no-dynamic-ctor-call)';
 cookBookTag[193] = '"void" operator is not supported (arkts-no-void-operator)';
 cookBookTag[194] = '"!!" operator for two-way binding is not supported (arkts-no-double-bang-binding)';
+cookBookTag[195] = 'Component usage requires an import statement (arkts-require-import-component)';

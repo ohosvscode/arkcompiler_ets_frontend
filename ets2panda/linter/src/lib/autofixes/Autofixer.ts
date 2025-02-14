@@ -1980,4 +1980,111 @@ export class Autofixer {
     // 如果不是嵌套的 NonNullExpression，不进行修复
     return [];
   }
+
+  readonly componentSet = new Set<string>();
+  readonly decoratorSet = new Set<string>();
+
+  // 组件和装饰器的白名单
+  readonly whitelist_1 = ['Text', 'Column', 'Button', 'Color'];// 组件
+  readonly whitelist_2 = ['Entry', 'Component', 'State'];      // 装饰器
+
+  fixComponentImport(componentExpr: ts.Identifier): void {
+    // 在Set里插入要导入的组件或装饰器名字
+    if (this.whitelist_1.indexOf(componentExpr.text) != -1) {
+      this.componentSet.add(componentExpr.text);
+    } else if (this.whitelist_2.indexOf(componentExpr.text) != -1) {
+      this.decoratorSet.add(componentExpr.text);
+    }
+  }
+
+  createComponentImportAutofix(importExpr: ts.Identifier): Autofix[] {
+    // 创建导入声明节点
+    let moduleName: string = '';
+    if (this.whitelist_1.indexOf(importExpr.text) != -1) {
+      moduleName = `@ohos.arkui.${importExpr.text}`;
+    }
+    
+    const importDeclaration = ts.factory.createImportDeclaration(
+      undefined,
+      ts.factory.createImportClause(
+        false,
+        undefined,
+        ts.factory.createNamedImports([
+          ts.factory.createImportSpecifier(false, undefined, ts.factory.createIdentifier(importExpr.text))
+        ])
+      ),
+      ts.factory.createStringLiteral(moduleName, true),
+      undefined
+    );
+
+    // 生成导入语句文本
+    const text =
+      this.printer.printNode(ts.EmitHint.Unspecified, importDeclaration, importExpr.getSourceFile()); // 确保换行
+
+    return [{ start: 0, end: 0, replacementText: text }];
+  }
+
+  createDecoratorImportAutofix(decoratorMap: Readonly<Map<string, ts.Node>>, importExpr: ts.Identifier): Autofix[] {
+    let decoratorName: string = "";
+    let moduleName: string = '@ohos.arkui';
+    for (const key of decoratorMap.keys()) {
+      decoratorName += key + ", ";
+    }
+    if (decoratorName.length > 0) {
+      // 删除最后一个逗号和空格
+      decoratorName = decoratorName.slice(0, -2);
+    }
+    
+    const importDeclaration = ts.factory.createImportDeclaration(
+      undefined,
+      ts.factory.createImportClause(
+        false,
+        undefined,
+        ts.factory.createNamedImports([
+          ts.factory.createImportSpecifier(false, undefined, ts.factory.createIdentifier(decoratorName))
+        ])
+      ),
+      ts.factory.createStringLiteral(moduleName, true),
+      undefined
+    );
+
+    // 生成导入语句文本
+    const text =
+      this.printer.printNode(ts.EmitHint.Unspecified, importDeclaration, importExpr.getSourceFile()); // 确保换行
+
+    return [{ start: 0, end: 0, replacementText: text }];
+  }
+
+  // fixComponentImport(componentExpr: ts.Identifier): Autofix[] {
+  //   // 组件白名单
+  //   const componentWhitelist_1 = ['Text', 'Column', 'Button', 'Color'];// 组件
+  //   const componentWhitelist_2 = ['Entry', 'Component', 'State'];      // 装饰器
+
+  //   // 创建导入声明节点
+  //   let moduleName: string = "";
+  //   if (componentWhitelist_1.indexOf(componentExpr.text) != -1) {
+  //     moduleName = `@ohos.arkui.${componentExpr.text}`;
+  //   } else if (componentWhitelist_2.indexOf(componentExpr.text) != -1) {
+  //     moduleName = `@ohos.arkui`;
+  //   }
+    
+  //   const importDeclaration = ts.factory.createImportDeclaration(
+  //     undefined,
+  //     ts.factory.createImportClause(
+  //       false,
+  //       undefined,
+  //       ts.factory.createNamedImports([
+  //         ts.factory.createImportSpecifier(false, undefined, ts.factory.createIdentifier(componentExpr.text))
+  //       ])
+  //     ),
+  //     ts.factory.createStringLiteral(moduleName),
+  //     undefined
+  //   );
+
+  //   // 生成导入语句文本
+  //   const text =
+  //     this.printer.printNode(ts.EmitHint.Unspecified, importDeclaration, componentExpr.getSourceFile()) + '\n'; // 确保换行
+
+  //   return [{ start: 0, end: 0, replacementText: text }];
+  // }
 }
