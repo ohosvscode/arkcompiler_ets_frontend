@@ -135,6 +135,7 @@ static void HandleFunctionParam(public_lib::Context *ctx, ir::ETSParameterExpres
     ES2PANDA_ASSERT(initId != nullptr);
     initId->SetVariable(id->Variable());
     initId->SetTsType(oldType);
+    initId->SetRange(id->Range());
 
     // The new variable will have the same name as the parameter. This is not representable in source code.
     auto *boxedType = checker->GlobalBuiltinBoxType(oldType);
@@ -147,6 +148,7 @@ static void HandleFunctionParam(public_lib::Context *ctx, ir::ETSParameterExpres
     auto *newDeclarator = util::NodeAllocator::ForceSetParent<ir::VariableDeclarator>(
         allocator, ir::VariableDeclaratorFlag::CONST, allocator->New<ir::Identifier>(newVarName.View(), allocator),
         newInit);
+    newDeclarator->SetRange(param->Range());
     ArenaVector<ir::VariableDeclarator *> declVec {allocator->Adapter()};
     declVec.emplace_back(newDeclarator);
 
@@ -163,6 +165,7 @@ static void HandleFunctionParam(public_lib::Context *ctx, ir::ETSParameterExpres
     auto *newDeclaration = util::NodeAllocator::ForceSetParent<ir::VariableDeclaration>(
         allocator, ir::VariableDeclaration::VariableDeclarationKind::CONST, allocator, std::move(declVec));
     newDeclaration->SetParent(body);
+    newDeclaration->SetRange(param->Range());
     bodyStmts.insert(bodyStmts.begin(), newDeclaration);
 
     auto lexScope = varbinder::LexicalScope<varbinder::Scope>::Enter(varBinder, scope);
@@ -190,9 +193,11 @@ static ir::AstNode *HandleVariableDeclarator(public_lib::Context *ctx, ir::Varia
     auto initArgs = ArenaVector<ir::Expression *>(allocator->Adapter());
     if (declarator->Init() != nullptr) {
         auto *arg = declarator->Init();
-        if (arg->TsType() != type) {
+        if (!checker->IsTypeIdenticalTo(arg->TsType(), type)) {
             arg = util::NodeAllocator::ForceSetParent<ir::TSAsExpression>(
                 allocator, arg, allocator->New<ir::OpaqueTypeNode>(type, allocator), false);
+            arg->AsTSAsExpression()->TypeAnnotation()->SetRange(declarator->Init()->Range());
+            arg->SetRange(declarator->Init()->Range());
         }
         initArgs.push_back(arg);
     }
@@ -201,6 +206,11 @@ static ir::AstNode *HandleVariableDeclarator(public_lib::Context *ctx, ir::Varia
     auto *newDeclarator = util::NodeAllocator::ForceSetParent<ir::VariableDeclarator>(
         allocator, declarator->Flag(), allocator->New<ir::Identifier>(id->Name(), allocator), newInit);
     newDeclarator->SetParent(declarator->Parent());
+
+    newInit->GetTypeRef()->SetRange(declarator->Range());
+    newInit->SetRange(declarator->Range());
+    newDeclarator->Id()->SetRange(declarator->Range());
+    newDeclarator->SetRange(declarator->Range());
 
     auto *newDecl = allocator->New<varbinder::ConstDecl>(oldVar->Name(), newDeclarator);
     auto *newVar = allocator->New<varbinder::LocalVariable>(newDecl, oldVar->Flags());
@@ -253,7 +263,7 @@ static ir::AstNode *HandleReference(public_lib::Context *ctx, ir::Identifier *id
     auto *checker = ctx->checker->AsETSChecker();
 
     // `as` is needed to account for smart types
-    auto *res = parser->CreateFormattedExpression("@@I1.get() as @@T2", var->Name(), id->TsType());
+    auto *res = parser->CreateFormattedExpression("@@I1.get() as @@T2", var->Name(), id->Variable()->TsType());
     res->SetParent(id->Parent());
     res->AsTSAsExpression()
         ->Expr()
@@ -268,8 +278,7 @@ static ir::AstNode *HandleReference(public_lib::Context *ctx, ir::Identifier *id
     // adjustment later.
     res->Check(checker);
 
-    ES2PANDA_ASSERT(res->TsType() == id->TsType());
-    res->SetBoxingUnboxingFlags(id->GetBoxingUnboxingFlags());
+    ES2PANDA_ASSERT(res->TsType() == id->Variable()->TsType());
 
     return res;
 }
@@ -303,7 +312,6 @@ static ir::AstNode *HandleAssignment(public_lib::Context *ctx, ir::AssignmentExp
     res->Check(checker);
 
     ES2PANDA_ASSERT(res->TsType() == ass->TsType());
-    res->SetBoxingUnboxingFlags(ass->GetBoxingUnboxingFlags());
 
     return res;
 }
@@ -354,6 +362,7 @@ bool BoxingForLocals::PerformForModule(public_lib::Context *ctx, parser::Program
     std::function<void(ir::AstNode *)> searchForFunctions = [&](ir::AstNode *ast) {
         if (ast->IsScriptFunction()) {
             HandleScriptFunction(ctx, ast->AsScriptFunction());  // no recursion
+            RefineSourceRanges(ast);
         } else {
             ast->Iterate(searchForFunctions);
         }

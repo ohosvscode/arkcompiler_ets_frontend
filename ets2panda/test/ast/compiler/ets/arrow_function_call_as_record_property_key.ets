@@ -24,6 +24,6 @@ const b: Record<number, (x: string) => number> = {
     [(():number => +("bar"))()]: (y: string):number => y.length
 };
 
-/* @@? 21:21 Error TypeError: Bad operand type, the type of the operand must be numeric type. */
+/* @@? 21:20 Error TypeError: Wrong operand type for unary expression */
 /* @@? 21:34 Error SyntaxError: Function expressions are not supported, use arrow functions instead */
-/* @@? 24:21 Error TypeError: Bad operand type, the type of the operand must be numeric type. */
+/* @@? 24:20 Error TypeError: Wrong operand type for unary expression */
