@@ -128,15 +128,15 @@ static std::string GenFormatForExpression(ir::Expression *expr, size_t ix1, size
         if ((kind & ir::MemberExpressionKind::PROPERTY_ACCESS) != 0) {
             res += ".@@I" + std::to_string(ix2);
         } else if (kind == ir::MemberExpressionKind::ELEMENT_ACCESS) {
-            res += "[@@I" + std::to_string(ix2) + "]";
+            res += "[@@E" + std::to_string(ix2) + "]";
         }
     }
     return res;
 }
 
-static ir::Identifier *GetClone(ArenaAllocator *allocator, ir::Identifier *node)
+static ir::Expression *GetClone(ArenaAllocator *allocator, ir::Expression *node)
 {
-    return node == nullptr ? nullptr : node->Clone(allocator, nullptr);
+    return node == nullptr ? nullptr : node->Clone(allocator, nullptr)->AsExpression();
 }
 
 static std::string GetFormatPlaceholder(const ir::Expression *expr, const size_t counter)
@@ -292,7 +292,7 @@ ir::AstNode *HandleOpAssignment(public_lib::Context *ctx, ir::AssignmentExpressi
 struct ArgumentInfo {
     std::string newAssignmentStatements {};
     ir::Identifier *id1 = nullptr;
-    ir::Identifier *id2 = nullptr;
+    ir::Expression *id2 = nullptr;
     ir::Identifier *id3 = nullptr;
     ir::Expression *object = nullptr;
     ir::Expression *property = nullptr;
@@ -309,12 +309,12 @@ static void ParseArgument(public_lib::Context *ctx, ir::Expression *argument, Ar
     }
 
     if (argument->IsIdentifier()) {
-        info.id1 = GetClone(allocator, argument->AsIdentifier());
+        info.id1 = GetClone(allocator, argument->AsIdentifier())->AsIdentifier();
     } else if (argument->IsMemberExpression()) {
         auto *memberExpression = argument->AsMemberExpression();
 
         if (info.object = memberExpression->Object(); info.object != nullptr && info.object->IsIdentifier()) {
-            info.id1 = GetClone(allocator, info.object->AsIdentifier());
+            info.id1 = GetClone(allocator, info.object->AsIdentifier())->AsIdentifier();
         } else if (info.object != nullptr) {
             info.id1 = Gensym(allocator);
             info.newAssignmentStatements = "const @@I1 = (@@E2) as @@T3; ";
@@ -323,9 +323,13 @@ static void ParseArgument(public_lib::Context *ctx, ir::Expression *argument, Ar
 
         if (info.property = memberExpression->Property(); info.property != nullptr && info.property->IsIdentifier()) {
             info.id2 = GetClone(allocator, info.property->AsIdentifier());
+        } else if (info.property != nullptr && info.property->IsLiteral()) {
+            // Be careful not to disturb tuple element access
+            info.id2 = GetClone(allocator, info.property);
         } else if (info.property != nullptr) {
             info.id2 = Gensym(allocator);
-            info.newAssignmentStatements += "const @@I4 = (@@E5) as @@T6; ";
+            info.newAssignmentStatements += "const @@I4 = (@@E5) as @@T6;";
+            info.newAssignmentStatements += ";";
             info.propType = info.property->TsType();
         }
     }

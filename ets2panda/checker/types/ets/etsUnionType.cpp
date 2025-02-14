@@ -161,6 +161,7 @@ void ETSUnionType::RelationTarget(TypeRelation *relation, Type *source, RelFN co
         if (relFn(relation, source, checker->MaybeUnboxType(ct))) {
             if (related) {
                 AmbiguousUnionOperation(relation);
+                return;
             }
             relation->GetNode()->SetBoxingUnboxingFlags(checker->GetBoxingFlag(ct));
             related = true;
@@ -225,22 +226,7 @@ void ETSUnionType::CastTarget(TypeRelation *relation, Type *source)
     RelationTarget(relation, source, relFn);
 }
 
-static auto constexpr ETS_NORMALIZABLE_NUMERIC = TypeFlag(TypeFlag::ETS_NUMERIC);
-
-static Type *LargestNumeric(Type *t1, Type *t2)
-{
-    static_assert(TypeFlag::DOUBLE > TypeFlag::FLOAT);
-    static_assert(TypeFlag::FLOAT > TypeFlag::LONG);
-    static_assert(TypeFlag::LONG > TypeFlag::INT);
-    static_assert(TypeFlag::INT > TypeFlag::SHORT);
-    static_assert(TypeFlag::SHORT > TypeFlag::BYTE);
-
-    auto v1 = t1->TypeFlags() & ETS_NORMALIZABLE_NUMERIC;
-    auto v2 = t2->TypeFlags() & ETS_NORMALIZABLE_NUMERIC;
-    ES2PANDA_ASSERT(helpers::math::IsPowerOfTwo(v1));
-    ES2PANDA_ASSERT(helpers::math::IsPowerOfTwo(v2));
-    return v1 > v2 ? t1 : t2;
-}
+static auto constexpr ETS_NORMALIZABLE_NUMERIC = TypeFlag(TypeFlag::ETS_INTEGRAL_NUMERIC);
 
 static std::optional<Type *> TryMergeTypes(TypeRelation *relation, Type *const t1, Type *const t2)
 {
@@ -310,9 +296,29 @@ void ETSUnionType::NormalizeTypes(TypeRelation *relation, ArenaVector<Type *> &t
     if (types.size() == 1) {
         return;
     }
-    auto const isNumeric = [](auto *ct) { return ct->HasTypeFlag(ETS_NORMALIZABLE_NUMERIC); };
+    auto const isNumeric = [relation](auto *ct) {
+        auto *checker = relation->GetChecker()->AsETSChecker();
+        return checker->MaybeUnboxType(ct)->HasTypeFlag(ETS_NORMALIZABLE_NUMERIC);
+    };
+    // CC-OFFNXT(G.FMT.14-CPP) project code style
+    auto const largerNumeric = [relation](Type *t1, Type *t2) -> Type * {
+        static_assert(TypeFlag::LONG > TypeFlag::INT);
+        static_assert(TypeFlag::INT > TypeFlag::SHORT);
+        static_assert(TypeFlag::SHORT > TypeFlag::BYTE);
+
+        auto *checker = relation->GetChecker()->AsETSChecker();
+        auto *unboxedT1 = checker->MaybeUnboxType(t1);
+        auto *unboxedT2 = checker->MaybeUnboxType(t2);
+
+        auto v1 = unboxedT1->TypeFlags() & ETS_NORMALIZABLE_NUMERIC;
+        auto v2 = unboxedT2->TypeFlags() & ETS_NORMALIZABLE_NUMERIC;
+        ES2PANDA_ASSERT(helpers::math::IsPowerOfTwo(v1));
+        ES2PANDA_ASSERT(helpers::math::IsPowerOfTwo(v2));
+        return v1 > v2 ? t1 : t2;
+    };
+
     if (std::all_of(types.begin(), types.end(), isNumeric)) {
-        types[0] = std::accumulate(std::next(types.begin()), types.end(), types[0], LargestNumeric);
+        types[0] = std::accumulate(std::next(types.begin()), types.end(), types[0], largerNumeric);
         types.resize(1);
         return;
     }
@@ -379,7 +385,8 @@ bool ETSUnionType::IsAssignableType(checker::Type *sourceType) const noexcept
 
 //  NOTE! When calling this method we assume that 'AssignmentTarget(...)' check was passes successfully,
 //  thus the required assignable type always exists.
-checker::Type *ETSUnionType::GetAssignableType(checker::ETSChecker *checker, checker::Type *sourceType) const noexcept
+checker::Type *ETSUnionType::GetAssignableType(checker::ETSChecker *checker, checker::Type *sourceType,
+                                               bool narrowingAllowed) const noexcept
 {
     if (IsAssignableType(sourceType)) {
         return sourceType;
@@ -410,7 +417,7 @@ checker::Type *ETSUnionType::GetAssignableType(checker::ETSChecker *checker, che
                 return type;
             }
         }
-        if (sourceType->IsConstantType() && !numericTypes.empty()) {
+        if (narrowingAllowed && !numericTypes.empty()) {
             return numericTypes.begin()->second;
         }
     }
@@ -703,19 +710,6 @@ Type *ETSUnionType::FindExactOrBoxedType(ETSChecker *checker, Type *const type) 
         return *it;
     }
     return nullptr;
-}
-
-std::tuple<bool, bool> ETSUnionType::ResolveConditionExpr() const
-{
-    if (PossiblyETSString()) {
-        return {false, false};
-    }
-    if (std::all_of(ConstituentTypes().begin(), ConstituentTypes().end(),
-                    [](checker::Type const *ct) { return ct->DefinitelyETSNullish(); })) {
-        return {true, false};
-    }
-    // We have to test if union can contain builtin numerics or string types to infer "true"
-    return {false, false};
 }
 
 bool ETSUnionType::HasType(Type *type) const

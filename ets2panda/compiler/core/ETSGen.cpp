@@ -807,7 +807,7 @@ void ETSGen::TestIsInstanceConstituent(const ir::AstNode *const node, std::tuple
     ES2PANDA_ASSERT(!target->IsETSDynamicType());
     auto [ifTrue, ifFalse] = label;
 
-    if (target->IsConstantType()) {
+    if (target->IsConstantType() && (target->IsETSBigIntType() || target->IsETSStringType())) {
         TestIsInstanceConstant(node, ifTrue, srcReg, target);
         return;
     }
@@ -1006,6 +1006,13 @@ void ETSGen::GuardUncheckedType(const ir::AstNode *node, const checker::Type *un
         SetAccumulatorType(unchecked);
         // this check guards possible type violations, **do not relax it**
         CheckedReferenceNarrowing(node, Checker()->MaybeBoxType(target));
+        // Because on previos step accumulator type may be set in CheckerReferenceNarrowing to boxed countepart of
+        // target We need to apply unbox conversion if needed to avoid RTE
+        if (target->IsETSPrimitiveType() && GetAccumulatorType()->IsETSUnboxableObject()) {
+            // NOTE: need to refactor
+            node->AddBoxingUnboxingFlags(Checker()->GetUnboxingFlag(target));
+            ApplyConversion(node, target);
+        }
     }
     SetAccumulatorType(target);
 }
@@ -1024,14 +1031,16 @@ void ETSGen::EmitFailedTypeCastException(const ir::AstNode *node, const VReg src
 
 void ETSGen::LoadConstantObject(const ir::Expression *node, const checker::Type *type)
 {
-    if (type->HasTypeFlag(checker::TypeFlag::BIGINT_LITERAL)) {
+    if (type->IsETSBigIntType()) {
         LoadAccumulatorBigInt(node, type->AsETSObjectType()->AsETSBigIntType()->GetValue());
         const VReg value = AllocReg();
         StoreAccumulator(node, value);
         CreateBigIntObject(node, value);
-    } else {
+    } else if (type->IsETSStringType()) {
         LoadAccumulatorString(node, type->AsETSObjectType()->AsETSStringType()->GetValue());
         SetAccumulatorType(node->TsType());
+    } else {
+        ES2PANDA_UNREACHABLE();
     }
 }
 
@@ -1315,6 +1324,8 @@ void ETSGen::EmitBoxingConversion(const ir::AstNode *node)
         auto boxedType = const_cast<checker::Type *>(GetAccumulatorType());
         const_cast<ir::Expression *>(node->AsExpression())->SetTsType(boxedType);
     }
+
+    node->RemoveBoxingUnboxingFlags(boxingFlag);
 }
 
 void ETSGen::SwapBinaryOpArgs(const ir::AstNode *const node, const VReg lhs)
@@ -1700,9 +1711,13 @@ void ETSGen::CastToInt(const ir::AstNode *node)
 
 void ETSGen::CastToReftype(const ir::AstNode *const node, const checker::Type *const targetType, const bool unchecked)
 {
-    ES2PANDA_ASSERT(GetAccumulatorType()->IsETSReferenceType());
-
     const auto *const sourceType = GetAccumulatorType();
+    // sourceType can be either RefType or CharType
+    ES2PANDA_ASSERT(sourceType->IsETSReferenceType() || sourceType->IsCharType());
+    if (sourceType->IsCharType()) {
+        // NOTE: temporary flag have to be set for CastToString
+        node->SetBoxingUnboxingFlags(ir::BoxingUnboxingFlags::BOX_TO_CHAR);
+    }
 
     if (sourceType->IsETSDynamicType()) {
         CastDynamicToObject(node, targetType);
@@ -1806,6 +1821,7 @@ void ETSGen::CastToString(const ir::AstNode *const node)
     SetAccumulatorType(Checker()->GetGlobalTypesHolder()->GlobalETSStringBuiltinType());
 }
 
+// CC-OFFNXT(huge_method[C++], G.FUN.01-CPP) solid logic, big switch case
 void ETSGen::CastToDynamic(const ir::AstNode *node, const checker::ETSDynamicType *type)
 {
     std::string_view methodName {};
@@ -1840,6 +1856,12 @@ void ETSGen::CastToDynamic(const ir::AstNode *node, const checker::ETSDynamicTyp
         case checker::TypeFlag::ETS_ARRAY:
         case checker::TypeFlag::ETS_TUPLE:
             methodName = compiler::Signatures::Dynamic::NewObjectBuiltin(type->Language());
+            break;
+        case checker::TypeFlag::ETS_UNDEFINED:
+            methodName = compiler::Signatures::Dynamic::GetUndefinedBuiltin(type->Language());
+            break;
+        case checker::TypeFlag::ETS_NULL:
+            methodName = compiler::Signatures::Dynamic::GetNullBuiltin(type->Language());
             break;
         case checker::TypeFlag::ETS_DYNAMIC_TYPE:
             SetAccumulatorType(type);
@@ -2646,15 +2668,6 @@ void ETSGen::RefEqualityLoose(const ir::AstNode *node, VReg lhs, VReg rhs, Label
 
     if (ltype->DefinitelyETSNullish() || rtype->DefinitelyETSNullish()) {
         HandleDefinitelyNullishEquality<IS_STRICT>(node, lhs, rhs, ifFalse);
-    } else if (!ltype->PossiblyETSValueTypedExceptNullish() || !rtype->PossiblyETSValueTypedExceptNullish()) {
-        auto ifTrue = AllocLabel();
-        if ((ltype->PossiblyETSUndefined() && rtype->PossiblyETSNull()) ||
-            (rtype->PossiblyETSUndefined() && ltype->PossiblyETSNull())) {
-            HandlePossiblyNullishEquality(node, lhs, rhs, ifFalse, ifTrue);
-        }
-        LoadAccumulator(node, lhs);
-        Ra().Emit<JneObj>(node, rhs, ifFalse);
-        SetLabel(node, ifTrue);
     } else if (auto spec = SelectLooseObjComparator(  // try to select specific type
                                                       // CC-OFFNXT(G.FMT.06-CPP) project code style
                    const_cast<checker::ETSChecker *>(Checker()), const_cast<checker::Type *>(ltype),

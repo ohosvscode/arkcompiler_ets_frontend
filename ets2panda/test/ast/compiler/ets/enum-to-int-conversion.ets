@@ -20,4 +20,4 @@
 
  let a: int = /* @@ label */E.FIRST
 
- /* @@@ label Error TypeError: Type 'long' cannot be assigned to type 'int' */
+ /* @@@ label Error TypeError: Type 'Long' cannot be assigned to type 'Int' */

@@ -60,8 +60,6 @@ public:
 
     static ArenaVector<Type *> GetNonConstantTypes(ETSChecker *checker, const ArenaVector<Type *> &types);
 
-    std::tuple<bool, bool> ResolveConditionExpr() const override;
-
     // Do not use it anywhere except codegen
     Type *GetAssemblerLUB() const
     {
@@ -74,7 +72,8 @@ public:
         return std::all_of(constituentTypes_.cbegin(), constituentTypes_.cend(), p);
     }
 
-    [[nodiscard]] checker::Type *GetAssignableType(ETSChecker *checker, checker::Type *sourceType) const noexcept;
+    [[nodiscard]] checker::Type *GetAssignableType(ETSChecker *checker, checker::Type *sourceType,
+                                                   bool narrowingAllowed) const noexcept;
     [[nodiscard]] std::pair<checker::Type *, checker::Type *> GetComplimentaryType(ETSChecker *checker,
                                                                                    checker::Type *sourceType);
 

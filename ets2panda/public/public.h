@@ -23,7 +23,7 @@
 
 #include "compiler/core/compileQueue.h"
 #include "parser/ETSparser.h"
-#include "checker/checker.h"
+#include "checker/ETSchecker.h"
 #include "compiler/core/emitter.h"
 
 namespace ark::es2panda::util {

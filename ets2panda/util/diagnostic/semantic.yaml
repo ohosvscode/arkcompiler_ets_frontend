@@ -915,9 +915,9 @@ semantic:
   id: 227
   message: "Array element at index {} with type '{}' is not compatible with the target array element type '{}'"
 
-- name: INIT_NOT_ASSIGNABLE
+- name: TYPEARG_TYPEPARAM_SUBTYPING
   id: 228
-  message: "Type {} is not assignable to constraint type {}"
+  message: "Type argument '{}' should be a subtype of '{}'-constraint"
 
 - name: OVERLOADED_FUNCTION_REFERENCE
   id: 229
@@ -1111,8 +1111,24 @@ semantic:
   id: 279
   message: "Tuple types with arity >16 are not yet implemented"
 
-- name: UNION_METHOD_SIGNATURE
+- name: CONSTANT_FLOATING_POINT_COVERSION
+  id: 279
+  message: "Floating-point value cannot be converted"
+
+- name: CONSTANT_VALUE_OUT_OF_RANGE
   id: 280
+  message: "Value is out of range"
+
+- name: WRONG_OPERAND_TYPE_FOR_BINARY_EXPRESSION
+  id: 281
+  message: "Wrong type of operands for binary expression"
+
+- name: WRONG_OPERAND_TYPE_FOR_UNARY_EXPRESSION
+  id: 282
+  message: "Wrong operand type for unary expression"
+
+- name: UNION_METHOD_SIGNATURE
+  id: 283
   message: "Union constituent types should have only one common method signature."
 
 - name: NOT_ALLOWED_THIS_IN_UNION_TYPE

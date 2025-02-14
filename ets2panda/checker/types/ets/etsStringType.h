@@ -76,11 +76,6 @@ public:
         return value_;
     }
 
-    std::tuple<bool, bool> ResolveConditionExpr() const override
-    {
-        return {IsConstantType(), IsConstantType() ? (GetValue().Length() != 0) : false};
-    }
-
     bool IsConvertibleTo(Type const *to) const;
 
 private:

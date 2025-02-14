@@ -20,5 +20,4 @@ enum Color {
     Red = /* @@ label */b,
 }
 
-/* @@@ label Error SyntaxError: Only constant expression is expected in the field  */
 /* @@@ label Error SyntaxError: Invalid enum initialization value  */

@@ -24,10 +24,6 @@ class A extends Numeric {
         this.value = value;
     }
 
-    public constructor(value: Int) {
-        this.value = value.intValue();
-    }
-
     public override byteValue(): byte {
         return this.value as byte;
     }

@@ -285,33 +285,10 @@ checker::Type *MemberExpression::SetAndAdjustType(checker::ETSChecker *checker, 
 
 std::optional<std::size_t> MemberExpression::GetTupleIndexValue() const
 {
-    auto *propType = property_->TsType();
-    if (object_->TsType() == nullptr || !object_->TsType()->IsETSTupleType() ||
-        !propType->HasTypeFlag(checker::TypeFlag::CONSTANT | checker::TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC)) {
+    if (object_->TsType() == nullptr || !object_->TsType()->IsETSTupleType() || !property_->IsNumberLiteral()) {
         return std::nullopt;
     }
-
-    if (propType->IsByteType()) {
-        return propType->AsByteType()->GetValue();
-    }
-
-    if (propType->IsShortType()) {
-        return propType->AsShortType()->GetValue();
-    }
-
-    if (propType->IsIntType()) {
-        return propType->AsIntType()->GetValue();
-    }
-
-    if (propType->IsLongType()) {
-        if (auto val = propType->AsLongType()->GetValue();
-            val <= std::numeric_limits<int32_t>::max() && val >= std::numeric_limits<int32_t>::min()) {
-            return static_cast<std::size_t>(val);
-        }
-        return std::nullopt;
-    }
-
-    ES2PANDA_UNREACHABLE();
+    return property_->AsNumberLiteral()->Number().GetValueAndCastTo<std::size_t>();
 }
 
 bool MemberExpression::CheckArrayIndexValue(checker::ETSChecker *checker) const
@@ -321,7 +298,7 @@ bool MemberExpression::CheckArrayIndexValue(checker::ETSChecker *checker) const
     auto const &number = property_->AsNumberLiteral()->Number();
 
     if (number.IsInteger()) {
-        auto const value = number.GetLong();
+        auto const value = number.GetValueAndCastTo<long>();
         if (value < 0) {
             checker->LogError(diagnostic::NEGATIVE_INDEX, {}, property_->Start());
             return false;
@@ -329,8 +306,7 @@ bool MemberExpression::CheckArrayIndexValue(checker::ETSChecker *checker) const
         index = static_cast<std::size_t>(value);
     } else {
         ES2PANDA_ASSERT(number.IsReal());
-
-        double value = number.GetDouble();
+        double value = number.GetValueAndCastTo<double>();
         double fraction = std::modf(value, &value);
         if (value < 0.0 || fraction >= std::numeric_limits<double>::epsilon()) {
             checker->LogError(diagnostic::INDEX_NEGATIVE_OR_FRACTIONAL, {}, property_->Start());
@@ -419,15 +395,15 @@ checker::Type *MemberExpression::CheckIndexAccessMethod(checker::ETSChecker *che
 checker::Type *MemberExpression::GetTypeOfTupleElement(checker::ETSChecker *checker, checker::Type *baseType)
 {
     ES2PANDA_ASSERT(baseType->IsETSTupleType());
-    checker::Type *type = nullptr;
+    ir::Expression *expr = nullptr;
     if (Property()->HasBoxingUnboxingFlags(ir::BoxingUnboxingFlags::UNBOXING_FLAG)) {
         ES2PANDA_ASSERT(Property()->Variable()->Declaration()->Node()->AsClassElement()->Value());
-        type = Property()->Variable()->Declaration()->Node()->AsClassElement()->Value()->TsType();
+        expr = Property()->Variable()->Declaration()->Node()->AsClassElement()->Value();
     } else {
-        type = Property()->TsType();
+        expr = Property();
     }
 
-    auto idxIfAny = checker->GetTupleElementAccessValue(type);
+    auto idxIfAny = checker->GetTupleElementAccessValue(expr);
     if (!idxIfAny.has_value()) {
         return nullptr;
     }

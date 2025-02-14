@@ -334,6 +334,11 @@ void ETSCompiler::Compile(const ir::ETSTypeReferencePart *node) const
     ES2PANDA_ASSERT(etsg->Checker()->Relation()->IsIdenticalTo(etsg->GetAccumulatorType(), node->TsType()));
 }
 
+void ETSCompiler::Compile(const ir::OpaqueTypeNode *node) const
+{
+    GetETSGen()->SetAccumulatorType(node->TsType());
+}
+
 void ETSCompiler::Compile([[maybe_unused]] const ir::ETSWildcardType *node) const
 {
     ES2PANDA_UNREACHABLE();
@@ -1524,6 +1529,7 @@ void ETSCompiler::Compile(const ir::VariableDeclarator *st) const
         etsg->LoadDefaultValue(st, st->Id()->AsIdentifier()->Variable()->TsType());
     }
 
+    // ????????????????????????????????????? is this meaningfull????
     etsg->ApplyConversion(st, st->TsType());
     lref.SetValue();
 }

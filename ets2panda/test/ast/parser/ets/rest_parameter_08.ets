@@ -23,6 +23,6 @@ function sum(a: int, ...numbers: [number, number, number]): number {
 /* @@ label4 */sum(11,12,13,15,16)
 
 /* @@@ label1 Error TypeError: No matching call signature */
-/* @@@ label2 Error TypeError: No matching call signature for sum(int) */
-/* @@@ label3 Error TypeError: No matching call signature for sum(int, int, int) */
-/* @@@ label4 Error TypeError: No matching call signature for sum(int, int, int, int, int) */
+/* @@@ label2 Error TypeError: No matching call signature for sum(Int) */
+/* @@@ label3 Error TypeError: No matching call signature for sum(Int, Int, Int) */
+/* @@@ label4 Error TypeError: No matching call signature for sum(Int, Int, Int, Int, Int) */

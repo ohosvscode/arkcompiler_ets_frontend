@@ -522,7 +522,7 @@ void ProcessExclamationMark(ETSChecker *checker, ir::UnaryExpression *expr, chec
         return;
     }
 
-    auto exprRes = operandType->ResolveConditionExpr();
+    auto exprRes = IsConstantTestValue(expr->Argument());
     if (std::get<0>(exprRes)) {
         auto tsType = checker->CreateETSBooleanType(!std::get<1>(exprRes));
         tsType->AddTypeFlag(checker::TypeFlag::CONSTANT);
@@ -559,7 +559,8 @@ void SetTsTypeForUnaryExpression(ETSChecker *checker, ir::UnaryExpression *expr,
                 break;
             }
 
-            expr->Argument()->SetTsType(expr->SetTsType(checker->SelectGlobalIntegerTypeForNumeric(operandType)));
+            expr->SetTsType(checker->SelectGlobalIntegerTypeForNumeric(operandType));
+            expr->Argument()->SetTsType(checker->SelectGlobalIntegerTypeForNumeric(operandType));
             break;
         }
         case lexer::TokenType::PUNCTUATOR_EXCLAMATION_MARK: {
@@ -618,7 +619,8 @@ bool CheckArgumentVoidType(checker::Type *&funcReturnType, ETSChecker *checker, 
                            ir::ReturnStatement *st)
 {
     if (name.find(compiler::Signatures::ETS_MAIN_WITH_MANGLE_BEGIN) != std::string::npos) {
-        if (!funcReturnType->IsETSVoidType() && !funcReturnType->IsIntType()) {
+        if (!funcReturnType->IsETSVoidType() &&
+            !checker->Relation()->IsSupertypeOf(checker->GlobalIntBuiltinType(), funcReturnType)) {
             checker->LogError(diagnostic::MAIN_BAD_RETURN, {}, st->Start());
         }
     }
@@ -813,4 +815,28 @@ void CheckAllConstPropertyInitialized(checker::ETSChecker *checker, ir::ETSModul
         }
     }
 }
+
+// NOLINTBEGIN(readability-else-after-return)
+std::tuple<bool, bool> IsConstantTestValue(ir::Expression const *expr)
+{
+    if (expr->IsNullLiteral() || expr->IsUndefinedLiteral()) {
+        return {true, false};
+    } else if (expr->IsBooleanLiteral()) {
+        return {true, expr->AsBooleanLiteral()->Value()};
+    } else if (expr->IsStringLiteral()) {
+        return {true, expr->AsStringLiteral()->Str().Length() != 0};
+    } else if (expr->IsCharLiteral()) {
+        return {true, expr->AsCharLiteral()->Char() != 0};
+    } else if (expr->IsBigIntLiteral()) {
+        return {true, expr->AsBigIntLiteral()->Str() != "0"};
+    } else if (expr->IsNumberLiteral()) {
+        auto num = expr->AsNumberLiteral()->Number();
+        return {true, !num.IsZero()};
+    } else if (expr->TsType()->IsETSEnumType() && expr->TsType()->IsConstantType()) {
+        // NOTE(gogabr): Should handle enum constants
+        return {false, false};
+    }
+    return {false, false};
+}
+
 }  // namespace ark::es2panda::checker

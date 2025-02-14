@@ -39,11 +39,8 @@ CastingContext::CastingContext(TypeRelation *relation, const diagnostic::Diagnos
         }
     }
 
-    if (isLegalBoxedPrimitiveConversion && !relation->IsTrue()) {
-        auto *const checker = relation->GetChecker()->AsETSChecker();
-        Type *sourceUnboxedType = checker->MaybeUnboxType(data.source);
-        relation->GetNode()->AddBoxingUnboxingFlags(checker->GetUnboxingFlag(sourceUnboxedType));
-        relation->GetNode()->AddBoxingUnboxingFlags(checker->GetBoxingFlag(data.target));
+    if (isLegalBoxedPrimitiveConversion) {
+        relation->Result(true);
     }
 
     uncheckedCast_ = relation->UncheckedCast();

@@ -391,11 +391,13 @@ ir::ScriptFunction *EnumLoweringPhase::CreateFunctionForCtorOfEnumClass(ir::Clas
         thisExpr, fieldIdentifier, ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
     auto *rightHandSide = checker_->AllocNode<ir::Identifier>(PARAM_ORDINAL, Allocator());
     rightHandSide->SetVariable(inputOrdinalParam->Ident()->Variable());
-    auto *initializer = checker_->AllocNode<ir::AssignmentExpression>(leftHandSide, rightHandSide,
-                                                                      lexer::TokenType::PUNCTUATOR_SUBSTITUTION);
-    auto initStatement = checker_->AllocNode<ir::ExpressionStatement>(initializer);
-    initStatement->SetParent(body);
-    body->Statements().push_back(initStatement);
+    if (!enumClass->IsDeclare()) {
+        auto *initializer = checker_->AllocNode<ir::AssignmentExpression>(leftHandSide, rightHandSide,
+                                                                          lexer::TokenType::PUNCTUATOR_SUBSTITUTION);
+        auto initStatement = checker_->AllocNode<ir::ExpressionStatement>(initializer);
+        initStatement->SetParent(body);
+        body->Statements().push_back(initStatement);
+    }
 
     return func;
 }
@@ -407,7 +409,7 @@ void EnumLoweringPhase::CreateCtorForEnumClass(ir::ClassDefinition *const enumCl
 
     auto *const identClone = func->Id()->Clone(Allocator(), nullptr);
     auto *const methodDef = checker_->AllocNode<ir::MethodDefinition>(
-        ir::MethodDefinitionKind::CONSTRUCTOR, identClone, funcExpr, ir::ModifierFlags::PUBLIC, Allocator(), false);
+        ir::MethodDefinitionKind::CONSTRUCTOR, identClone, funcExpr, ir::ModifierFlags::PRIVATE, Allocator(), false);
     methodDef->SetParent(enumClass);
     enumClass->Body().push_back(methodDef);
 }
@@ -596,8 +598,7 @@ ir::Identifier *EnumLoweringPhase::CreateEnumValuesArray(const ir::TSEnumDeclara
                             lexer::Number(member->AsTSEnumMember()
                                                 ->Init()
                                                 ->AsNumberLiteral()
-                                                ->Number()
-                                                .GetValue<std::int64_t>()));
+                                                ->Number()));
                         return enumValueLiteral;
                     });
     // clang-format on
