@@ -389,6 +389,9 @@ Type *ETSChecker::GetNonConstantType(Type *type)
     }
 
     if (!type->IsETSPrimitiveType()) {
+        if (type->IsETSObjectType() && type->AsETSObjectType()->IsBoxedPrimitive()) {
+            type->RemoveTypeFlag(TypeFlag::CONSTANT);
+        }
         return type;
     }
 
@@ -1078,6 +1081,36 @@ void ETSChecker::CheckStandardAnnotation(ir::AnnotationUsage *anno)
     }
 }
 
+static auto IsNonArrayLiteral(ir::Expression *init)
+{
+    if ((init == nullptr) || init->IsLiteral()) {
+        return true;
+    }
+
+    if (init->TsType()->IsETSEnumType() && init->TsType()->AsETSEnumType()->NodeIsEnumLiteral(init)) {
+        init->AddAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
+        return true;
+    }
+    return false;
+}
+
+static auto IsValidAnnotationPropInitializer(ir::Expression *init)
+{
+    if (IsNonArrayLiteral(init)) {
+        return true;
+    }
+
+    if (init->IsArrayExpression()) {
+        for (auto elem : init->AsArrayExpression()->Elements()) {
+            if (!IsValidAnnotationPropInitializer(elem)) {
+                return false;
+            }
+        }
+        return true;
+    }
+    return false;
+}
+
 void ETSChecker::CheckAnnotationPropertyType(ir::ClassProperty *property)
 {
     // typeAnnotation check
@@ -1085,14 +1118,11 @@ void ETSChecker::CheckAnnotationPropertyType(ir::ClassProperty *property)
         LogError(diagnostic::ANNOT_FIELD_INVALID_TYPE, {}, property->Start());
     }
 
-    // The type of the Initializer has been check in the parser,
-    // except for the enumeration type, because it is a member expression,
-    // so here is an additional check to the enumeration type.
-    if (property->Value() != nullptr &&
-        ((property->Value()->IsMemberExpression() && !property->TsType()->IsETSEnumType()) ||
-         property->Value()->IsIdentifier())) {
-        LogError(diagnostic::ANNOTATION_FIELD_NONLITERAL, {}, property->Value()->Start());
+    if (IsValidAnnotationPropInitializer(property->Value())) {
+        return;
     }
+
+    LogError(diagnostic::ANNOTATION_FIELD_NONLITERAL, {}, property->Value()->Start());
 }
 
 void ETSChecker::CheckSinglePropertyAnnotation(ir::AnnotationUsage *st, ir::AnnotationDeclaration *annoDecl)
@@ -1121,6 +1151,7 @@ void ETSChecker::ProcessRequiredFields(ArenaUnorderedMap<util::StringView, ir::C
         // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         auto *clone = entry.second->Clone(checker->ProgramAllocator(), st);
         st->AddProperty(clone);
+        clone->Check(checker);
     }
 }
 
@@ -1462,6 +1493,7 @@ bool ETSChecker::CheckLambdaTypeAnnotation(ir::AstNode *typeAnnotation,
         // #22952: infer optional parameter heuristics
         auto nonNullishParam = param->IsOptional() ? GetNonNullishType(parameterType) : parameterType;
         if (!nonNullishParam->IsETSFunctionType()) {
+            arrowFuncExpr->Check(this);
             return true;
         }
         // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)

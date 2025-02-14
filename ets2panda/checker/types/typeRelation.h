@@ -63,9 +63,10 @@ enum class TypeRelationFlag : uint32_t {
     OVERRIDING_CONTEXT = 1U << 25U,
     IGNORE_REST_PARAM = 1U << 26U,
     STRING_TO_CHAR = 1U << 27U,
+    OVERLOADING_CONTEXT = 1U << 28U,
 
     ASSIGNMENT_CONTEXT = WIDENING | BOXING | UNBOXING,
-    BRIDGE_CHECK = OVERRIDING_CONTEXT | IGNORE_TYPE_PARAMETERS | NO_RETURN_TYPE_CHECK,
+    BRIDGE_CHECK = OVERRIDING_CONTEXT | IGNORE_TYPE_PARAMETERS,
     CASTING_CONTEXT = NARROWING | WIDENING | BOXING | UNBOXING | UNCHECKED_CAST,
 };
 
@@ -302,6 +303,7 @@ public:
     {
         return IsSupertypeOf(const_cast<Type *>(super), const_cast<Type *>(sub));
     }
+    Type *SelectBoxedUnionTargetType(Type *target, Type *source);
     bool IsLegalBoxedPrimitiveConversion(Type *target, Type *source);
     bool IsSupertypeOf(Type *super, Type *sub);
     bool IsIdenticalTo(IndexInfo *source, IndexInfo *target);

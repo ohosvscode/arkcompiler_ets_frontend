@@ -20,7 +20,7 @@ function main() : void {
     let d: char = c'3';
     let e: int = 4;
     let f: long = 5;
-    let g: float = 6.0;
+    let g: float = 6.0f;
     let h: double = 7.0;
     let i: Object = a;
     let j: Object = b;

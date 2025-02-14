@@ -1554,6 +1554,45 @@ checker::Type *ETSAnalyzer::Check(ir::CallExpression *expr) const
     return expr->TsType();
 }
 
+static bool IsNumericType(ETSChecker *checker, Type *type)
+{
+    return checker->Relation()->IsSupertypeOf(checker->GetGlobalTypesHolder()->GlobalNumericBuiltinType(), type);
+}
+
+static Type *BiggerNumericType(ETSChecker *checker, Type *t1, Type *t2)
+{
+    ES2PANDA_ASSERT(IsNumericType(checker, t1));
+    ES2PANDA_ASSERT(IsNumericType(checker, t2));
+
+    auto *rel = checker->Relation();
+
+    if (rel->IsSupertypeOf(checker->GlobalDoubleBuiltinType(), t1) ||
+        rel->IsSupertypeOf(checker->GlobalDoubleBuiltinType(), t2)) {
+        return checker->GlobalDoubleBuiltinType();
+    }
+    if (rel->IsSupertypeOf(checker->GlobalFloatBuiltinType(), t1) ||
+        rel->IsSupertypeOf(checker->GlobalFloatBuiltinType(), t2)) {
+        return checker->GlobalFloatBuiltinType();
+    }
+    if (rel->IsSupertypeOf(checker->GlobalLongBuiltinType(), t1) ||
+        rel->IsSupertypeOf(checker->GlobalLongBuiltinType(), t2)) {
+        return checker->GlobalLongBuiltinType();
+    }
+    if (rel->IsSupertypeOf(checker->GlobalIntBuiltinType(), t1) ||
+        rel->IsSupertypeOf(checker->GlobalIntBuiltinType(), t2)) {
+        return checker->GlobalIntBuiltinType();
+    }
+    if (rel->IsSupertypeOf(checker->GlobalShortBuiltinType(), t1) ||
+        rel->IsSupertypeOf(checker->GlobalShortBuiltinType(), t2)) {
+        return checker->GlobalShortBuiltinType();
+    }
+    if (rel->IsSupertypeOf(checker->GlobalByteBuiltinType(), t1) ||
+        rel->IsSupertypeOf(checker->GlobalByteBuiltinType(), t2)) {
+        return checker->GlobalByteBuiltinType();
+    }
+    ES2PANDA_UNREACHABLE();
+}
+
 checker::Type *ETSAnalyzer::Check(ir::ConditionalExpression *expr) const
 {
     if (expr->TsType() != nullptr) {
@@ -1591,21 +1630,10 @@ checker::Type *ETSAnalyzer::Check(ir::ConditionalExpression *expr) const
 
     if (checker->IsTypeIdenticalTo(consequentType, alternateType)) {
         expr->SetTsType(checker->GetNonConstantType(consequentType));
+    } else if (IsNumericType(GetETSChecker(), consequentType) && IsNumericType(GetETSChecker(), alternateType)) {
+        expr->SetTsType(BiggerNumericType(GetETSChecker(), consequentType, alternateType));
     } else {
-        //  If possible and required update number literal type to the proper value (identical to left-side type)
-        if (alternate->IsNumberLiteral() &&
-            checker->AdjustNumberLiteralType(alternate->AsNumberLiteral(), alternateType, consequentType)) {
-            expr->SetTsType(consequentType);
-        } else if (consequent->IsNumberLiteral() &&
-                   checker->AdjustNumberLiteralType(consequent->AsNumberLiteral(), consequentType, alternateType)) {
-            expr->SetTsType(alternateType);
-        } else {
-            expr->SetTsType(checker->CreateETSUnionType({consequentType, alternateType}));
-            if (expr->TsType()->IsETSReferenceType()) {
-                checker->MaybeBoxExpression(expr->Consequent());
-                checker->MaybeBoxExpression(expr->Alternate());
-            }
-        }
+        expr->SetTsType(checker->CreateETSUnionType({consequentType, alternateType}));
     }
 
     // Restore smart casts to initial state.
@@ -1715,7 +1743,7 @@ checker::Type *ETSAnalyzer::ResolveMemberExpressionByBaseType(ETSChecker *checke
 
     if (baseType->IsETSArrayType()) {
         if (expr->Property()->AsIdentifier()->Name().Is("length")) {
-            return expr->AdjustType(checker, checker->GlobalIntType());
+            return expr->AdjustType(checker, checker->GlobalIntBuiltinType());
         }
 
         return expr->SetAndAdjustType(checker, checker->GlobalETSObjectType());
@@ -2129,8 +2157,6 @@ checker::Type *ETSAnalyzer::Check(ir::UnaryExpression *expr) const
     auto argType = expr->argument_->Check(checker);
     const auto isCondExpr = expr->OperatorType() == lexer::TokenType::PUNCTUATOR_EXCLAMATION_MARK;
     checker::Type *operandType = checker->ApplyUnaryOperatorPromotion(argType, true, true, isCondExpr);
-    auto unboxedOperandType =
-        isCondExpr ? checker->MaybeUnboxConditionalInRelation(argType) : checker->MaybeUnboxInRelation(argType);
 
     if (argType != nullptr && argType->IsETSBigIntType() && argType->HasTypeFlag(checker::TypeFlag::BIGINT_LITERAL)) {
         switch (expr->OperatorType()) {
@@ -2161,11 +2187,6 @@ checker::Type *ETSAnalyzer::Check(ir::UnaryExpression *expr) const
             default:
                 break;
         }
-    }
-
-    if ((argType != nullptr) && argType->IsETSObjectType() && (unboxedOperandType != nullptr) &&
-        unboxedOperandType->IsETSPrimitiveType()) {
-        expr->Argument()->AddBoxingUnboxingFlags(checker->GetUnboxingFlag(unboxedOperandType));
     }
 
     SetTsTypeForUnaryExpression(checker, expr, operandType);
@@ -2219,11 +2240,6 @@ checker::Type *ETSAnalyzer::Check(ir::UpdateExpression *expr) const
         return expr->SetTsType(checker->GlobalTypeError());
     }
 
-    if (operandType->IsETSObjectType()) {
-        expr->Argument()->AddBoxingUnboxingFlags(checker->GetUnboxingFlag(unboxedType) |
-                                                 checker->GetBoxingFlag(unboxedType));
-    }
-
     return expr->SetTsType(operandType);
 }
 
@@ -2239,7 +2255,9 @@ checker::Type *ETSAnalyzer::Check(ir::BooleanLiteral *expr) const
 {
     ETSChecker *checker = GetETSChecker();
     if (expr->TsType() == nullptr) {
-        expr->SetTsType(checker->CreateETSBooleanType(expr->Value()));
+        auto type = checker->GlobalETSBooleanBuiltinType()->Clone(GetChecker());
+        type->AddTypeFlag(TypeFlag::CONSTANT);
+        expr->SetTsType(type);
     }
     return expr->TsType();
 }
@@ -2248,7 +2266,9 @@ checker::Type *ETSAnalyzer::Check(ir::CharLiteral *expr) const
 {
     ETSChecker *checker = GetETSChecker();
     if (expr->TsType() == nullptr) {
-        expr->SetTsType(checker->ProgramAllocator()->New<checker::CharType>(expr->Char()));
+        auto type = checker->GlobalCharBuiltinType()->Clone(GetChecker());
+        type->AddTypeFlag(TypeFlag::CONSTANT);
+        expr->SetTsType(type);
     }
     return expr->TsType();
 }
@@ -2265,23 +2285,52 @@ checker::Type *ETSAnalyzer::Check(ir::NullLiteral *expr) const
 checker::Type *ETSAnalyzer::Check(ir::NumberLiteral *expr) const
 {
     ETSChecker *checker = GetETSChecker();
+    if (expr->TsType() != nullptr) {
+        return expr->TsType();
+    }
     if (expr->Number().IsInt()) {
-        expr->SetTsType(checker->CreateIntType(expr->Number().GetInt()));
+        auto type = checker->GlobalIntBuiltinType()->Clone(GetChecker());
+        type->AddTypeFlag(TypeFlag::CONSTANT);
+        expr->SetTsType(type);
         return expr->TsType();
     }
 
     if (expr->Number().IsLong()) {
-        expr->SetTsType(checker->CreateLongType(expr->Number().GetLong()));
+        auto type = checker->GlobalLongBuiltinType()->Clone(GetChecker());
+        type->AddTypeFlag(TypeFlag::CONSTANT);
+        expr->SetTsType(type);
         return expr->TsType();
     }
 
     if (expr->Number().IsFloat()) {
-        expr->SetTsType(checker->CreateFloatType(expr->Number().GetFloat()));
+        auto type = checker->GlobalFloatBuiltinType()->Clone(GetChecker());
+        type->AddTypeFlag(TypeFlag::CONSTANT);
+        expr->SetTsType(type);
         return expr->TsType();
     }
 
-    expr->SetTsType(checker->CreateDoubleType(expr->Number().GetDouble()));
-    return expr->TsType();
+    if (expr->Number().IsDouble()) {
+        auto type = checker->GlobalDoubleBuiltinType()->Clone(GetChecker());
+        type->AddTypeFlag(TypeFlag::CONSTANT);
+        expr->SetTsType(type);
+        return expr->TsType();
+    }
+
+    if (expr->Number().IsShort()) {
+        auto type = checker->GlobalShortBuiltinType()->Clone(GetChecker());
+        type->AddTypeFlag(TypeFlag::CONSTANT);
+        expr->SetTsType(type);
+        return expr->TsType();
+    }
+
+    if (expr->Number().IsByte()) {
+        auto type = checker->GlobalByteBuiltinType()->Clone(GetChecker());
+        type->AddTypeFlag(TypeFlag::CONSTANT);
+        expr->SetTsType(type);
+        return expr->TsType();
+    }
+
+    return checker->GlobalTypeError();
 }
 
 checker::Type *ETSAnalyzer::Check(ir::StringLiteral *expr) const
@@ -2537,7 +2586,7 @@ static bool ValidateAndProcessIteratorType(ETSChecker *checker, Type *elemType, 
     relation->SetNode(ident);
     if (auto ctx = checker::AssignmentContext(checker->Relation(), ident, elemType, iterType, ident->Start(),
                                               std::nullopt, TypeRelationFlag::NO_THROW);
-        !ctx.IsAssignable()) {
+        !ctx.IsAssignable() && !relation->IsLegalBoxedPrimitiveConversion(iterType, elemType)) {
         checker->LogError(diagnostic::ITERATOR_ELEMENT_TYPE_MISMATCH, {elemType, iterType}, st->Start());
         return false;
     }
@@ -2843,6 +2892,7 @@ checker::Type *ETSAnalyzer::Check(ir::SwitchStatement *st) const
                                                                     checker::TypeRelationFlag::NONE);
 
     auto *comparedExprType = checker->CheckSwitchDiscriminant(st->Discriminant());
+    // may have no meaning to unbox comparedExprType
     auto unboxedDiscType = (st->Discriminant()->GetBoxingUnboxingFlags() & ir::BoxingUnboxingFlags::UNBOXING_FLAG) != 0U
                                ? checker->MaybeUnboxInRelation(comparedExprType)
                                : comparedExprType;

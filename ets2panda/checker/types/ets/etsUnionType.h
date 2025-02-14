@@ -60,8 +60,6 @@ public:
 
     static ArenaVector<Type *> GetNonConstantTypes(ETSChecker *checker, const ArenaVector<Type *> &types);
 
-    std::tuple<bool, bool> ResolveConditionExpr() const override;
-
     // Do not use it anywhere except codegen
     Type *GetAssemblerLUB() const
     {

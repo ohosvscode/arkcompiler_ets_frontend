@@ -91,7 +91,9 @@ static EnumCastType NeedHandleEnumCasting(ir::TSAsExpression *node)
 {
     auto type = node->TsType();
     EnumCastType castType = EnumCastType::NONE;
-    if (type->IsETSStringType()) {
+    if (type == nullptr) {
+        return castType;
+    } else if (type->IsETSStringType()) {
         castType = EnumCastType::CAST_TO_STRING;
     } else if (type->HasTypeFlag(checker::TypeFlag::ETS_NUMERIC) ||
                (type->IsETSObjectType() &&
@@ -323,15 +325,28 @@ ir::AstNode *EnumPostCheckLoweringPhase::GenerateEnumCasting(ir::TSAsExpression 
     return node;
 }
 
+static auto *InlineValueOf(ir::MemberExpression *enumMemberRef, ArenaAllocator *allocator)
+{
+    auto key = enumMemberRef->Property()->AsIdentifier()->Name().Utf8();
+    auto enumType = enumMemberRef->TsType()->AsETSEnumType();
+    auto ord = enumType->GetOrdinalFromMemberName(key);
+    auto origLiteral = enumType->GetValueLiteralFromOrdinal(ord);
+    auto literal = origLiteral->Clone(allocator, enumMemberRef->Parent())->AsExpression();
+    literal->SetTsType(origLiteral->TsType());
+    return literal;
+}
+
 ir::AstNode *EnumPostCheckLoweringPhase::GenerateValueOfCall(ir::AstNode *const node)
 {
-    node->Parent()->AddAstNodeFlags(ir::AstNodeFlags::RECHECK);
+    node->RemoveAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
     if (!node->IsExpression()) {
-        node->RemoveAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
         return node;
     }
+    if (node->AsExpression()->TsType()->AsETSEnumType()->NodeIsEnumLiteral(node->AsExpression())) {
+        return InlineValueOf(node->AsMemberExpression(), checker_->Allocator());
+    }
+    node->Parent()->AddAstNodeFlags(ir::AstNodeFlags::RECHECK);
     auto *callExpr = CreateCallInstanceEnumExpression(context_, node, checker::ETSEnumType::VALUE_OF_METHOD_NAME);
-    node->RemoveAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
     return callExpr;
 }
 
@@ -402,7 +417,7 @@ bool EnumPostCheckLoweringPhase::PerformForModule(public_lib::Context *ctx, pars
                 }
                 return GenerateEnumCasting(node->AsTSAsExpression(), castFlag);
             }
-            if (node->IsSwitchStatement() && node->AsSwitchStatement()->Discriminant()->TsType()->IsETSEnumType()) {
+            if (node->IsSwitchStatement() &&  node->AsSwitchStatement()->Discriminant()->TsType() &&  node->AsSwitchStatement()->Discriminant()->TsType()->IsETSEnumType()) {
                 return GenerateGetOrdinalCallForSwitch(node->AsSwitchStatement());
             }
             return node;

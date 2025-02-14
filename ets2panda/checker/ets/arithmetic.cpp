@@ -16,7 +16,9 @@
 #include "arithmetic.h"
 
 #include "checker/types/ts/nullType.h"
+#include "checker/types/globalTypesHolder.h"
 #include "lexer/token/token.h"
+#include "checker/types/ets/etsEnumType.h"
 
 namespace ark::es2panda::checker {
 
@@ -48,20 +50,6 @@ static void LogOperatorCannotBeApplied(ETSChecker *checker, BinaryArithmOperands
     LogOperatorCannotBeApplied(checker, ops.expr->OperatorType(), ops.typeL, ops.typeR, ops.expr->Start());
 }
 
-static inline void UnboxOperands(ETSChecker *checker, BinaryArithmOperands const &ops)
-{
-    auto const unbox = [checker](ir::Expression *expr, Type *type, Type *reducedType) {
-        if (type != reducedType) {
-            expr->AddBoxingUnboxingFlags(checker->GetUnboxingFlag(reducedType));
-        }
-        if (reducedType->IsETSEnumType()) {
-            expr->AddAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
-        }
-    };
-    unbox(ops.expr->Left(), ops.typeL, ops.reducedL);
-    unbox(ops.expr->Right(), ops.typeR, ops.reducedR);
-}
-
 static inline void RepairTypeErrorsInOperands(Type **left, Type **right)
 {
     if (IsTypeError(*left)) {
@@ -87,11 +75,31 @@ static inline void RepairTypeErrorWithDefault(Type **type, Type *dflt)
     }
 }
 
-static Type *EffectiveTypeOfNumericOp(ETSChecker *checker, Type *left, Type *right)
+static bool CheckOpArgsTypeEq(ETSChecker *checker, Type *left, Type *right, Type *type)
 {
-    ES2PANDA_ASSERT(left->HasTypeFlag(TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC) &&
-                    right->HasTypeFlag(TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC));
+    return ((left != nullptr) && (right != nullptr) && checker->IsTypeIdenticalTo(left, type) &&
+            checker->IsTypeIdenticalTo(right, type));
+}
 
+static bool FindOpArgsType(ETSChecker *checker, Type *left, Type *right, Type *target)
+{
+    return (checker->Relation()->IsSupertypeOf(target, left) || checker->Relation()->IsSupertypeOf(target, right));
+}
+
+bool ETSChecker::CheckIfNumeric(Type *type)
+{
+    if (type == nullptr) {
+        return false;
+    }
+    if (type->IsETSPrimitiveType()) {
+        return type->HasTypeFlag(TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC);
+    }
+    auto *unboxed = MaybeUnboxInRelation(type);
+    return (unboxed != nullptr) && unboxed->HasTypeFlag(TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC);
+}
+
+static Type *EffectivePrimitiveTypeOfNumericOp(ETSChecker *checker, Type *left, Type *right)
+{
     if (left->IsDoubleType() || right->IsDoubleType()) {
         return checker->GlobalDoubleType();
     }
@@ -101,7 +109,10 @@ static Type *EffectiveTypeOfNumericOp(ETSChecker *checker, Type *left, Type *rig
     if (left->IsLongType() || right->IsLongType()) {
         return checker->GlobalLongType();
     }
-    return checker->GlobalIntType();
+    if (left->IsCharType() && right->IsCharType()) {
+        return checker->GlobalCharType();
+    }
+    return checker->GlobalIntType();  // return int in case of primitive types by default
 }
 
 static Type *TryConvertToPrimitiveType(ETSChecker *checker, Type *type)
@@ -113,32 +124,71 @@ static Type *TryConvertToPrimitiveType(ETSChecker *checker, Type *type)
     if (type->IsETSIntEnumType()) {
         return checker->GlobalIntType();
     }
+
     if (type->IsETSStringEnumType()) {
         return checker->GlobalETSStringLiteralType();
     }
     return checker->MaybeUnboxInRelation(type);
 }
 
-static std::pair<Type *, bool> BinaryCoerceToPrimitives(ETSChecker *checker, Type *left, Type *right,
-                                                        bool const promote)
+static Type *EffectiveTypeOfNumericOp(ETSChecker *checker, Type *left, Type *right)
+{
+    ES2PANDA_ASSERT(checker->CheckIfNumeric(left) && checker->CheckIfNumeric(right));
+
+    auto bothBoxed = left->IsETSUnboxableObject() && right->IsETSUnboxableObject();
+    if (!bothBoxed) {
+        return EffectivePrimitiveTypeOfNumericOp(checker, left, right);
+    }
+
+    auto globalTypesHolder = checker->GetGlobalTypesHolder();
+    if (FindOpArgsType(checker, left, right, globalTypesHolder->GlobalDoubleBuiltinType())) {
+        return globalTypesHolder->GlobalDoubleBuiltinType();
+    }
+    if (FindOpArgsType(checker, left, right, globalTypesHolder->GlobalFloatBuiltinType())) {
+        return globalTypesHolder->GlobalFloatBuiltinType();
+    }
+    if (FindOpArgsType(checker, left, right, globalTypesHolder->GlobalLongBuiltinType())) {
+        return globalTypesHolder->GlobalLongBuiltinType();
+    }
+    return globalTypesHolder->GlobalIntegerBuiltinType();  // return Int for Byte, Short, Int
+}
+
+static Type *BinaryGetPromotedType(ETSChecker *checker, Type *left, Type *right, bool const promote)
 {
     Type *const unboxedL = TryConvertToPrimitiveType(checker, left);
     Type *const unboxedR = TryConvertToPrimitiveType(checker, right);
     if (unboxedL == nullptr || unboxedR == nullptr) {
-        return {nullptr, false};
+        return nullptr;
     }
 
-    bool const bothConst = unboxedL->IsConstantType() && unboxedR->IsConstantType();
+    Type *typeL = left;
+    Type *typeR = right;
+
+    bool const bothBoxed = !typeL->IsETSPrimitiveType() && !typeR->IsETSPrimitiveType();
 
     if (!promote) {
-        return {unboxedR, bothConst};
+        return typeR;
     }
 
-    if (unboxedL->HasTypeFlag(TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC) &&
-        unboxedR->HasTypeFlag(TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC)) {
-        return {EffectiveTypeOfNumericOp(checker, unboxedL, unboxedR), bothConst};
+    if (!bothBoxed) {
+        if (unboxedL->IsETSEnumType() || unboxedR->IsETSEnumType()) {
+            return nullptr;
+        }
+        if (!typeL->IsETSPrimitiveType()) {
+            typeL = checker->MaybeUnboxType(typeL);
+        }
+        if (!typeR->IsETSPrimitiveType()) {
+            typeR = checker->MaybeUnboxType(typeR);
+        }
     }
-    return {unboxedR, bothConst};
+
+    if (checker->CheckIfNumeric(typeL) && checker->CheckIfNumeric(typeR)) {
+        return EffectiveTypeOfNumericOp(checker, typeL, typeR);
+    }
+    if (checker->CheckIfNumeric(typeR)) {
+        return typeR;
+    }
+    return typeL;
 }
 
 Type *ETSChecker::NegateNumericType(Type *type, ir::Expression *node)
@@ -186,26 +236,6 @@ Type *ETSChecker::NegateNumericType(Type *type, ir::Expression *node)
     return result;
 }
 
-Type *ETSChecker::HandleRelationOperationOnTypes(Type *left, Type *right, lexer::TokenType operationType)
-{
-    ES2PANDA_ASSERT(left->HasTypeFlag(TypeFlag::CONSTANT | TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC) &&
-                    right->HasTypeFlag(TypeFlag::CONSTANT | TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC));
-
-    if (left->IsDoubleType() || right->IsDoubleType()) {
-        return PerformRelationOperationOnTypes<DoubleType>(left, right, operationType);
-    }
-
-    if (left->IsFloatType() || right->IsFloatType()) {
-        return PerformRelationOperationOnTypes<FloatType>(left, right, operationType);
-    }
-
-    if (left->IsLongType() || right->IsLongType()) {
-        return PerformRelationOperationOnTypes<LongType>(left, right, operationType);
-    }
-
-    return PerformRelationOperationOnTypes<IntType>(left, right, operationType);
-}
-
 bool ETSChecker::CheckBinaryOperatorForBigInt(Type *left, Type *right, lexer::TokenType op)
 {
     if ((left == nullptr) || (right == nullptr)) {
@@ -250,6 +280,20 @@ bool ETSChecker::CheckBinaryPlusMultDivOperandsForUnionType(const Type *leftType
     return true;
 }
 
+void ETSChecker::SetUnboxingFlagsForBinaryExpression(std::tuple<checker::Type *, checker::Type *, Type *, Type *> types,
+                                                     std::tuple<ir::Expression *, ir::Expression *> nodes, bool isBoxed)
+{
+    auto [leftType, rightType, unboxedL, unboxedR] = types;
+    auto [left, right] = nodes;
+    if (isBoxed) {
+        FlagExpressionWithUnboxing(leftType, nullptr, left);
+        FlagExpressionWithUnboxing(rightType, nullptr, right);
+    } else {
+        FlagExpressionWithUnboxing(leftType, unboxedL, left);
+        FlagExpressionWithUnboxing(rightType, unboxedR, right);
+    }
+}
+
 checker::Type *ETSChecker::CheckBinaryOperatorMulDivMod(
     std::tuple<ir::Expression *, ir::Expression *, lexer::TokenType, lexer::SourcePosition> op, bool isEqualOp,
     std::tuple<checker::Type *, checker::Type *, Type *, Type *> types)
@@ -264,17 +308,12 @@ checker::Type *ETSChecker::CheckBinaryOperatorMulDivMod(
         return GlobalTypeError();
     }
 
-    checker::Type *tsType {};
-    auto const [promotedType, bothConst] = BinaryCoerceToPrimitives(this, unboxedL, unboxedR, !isEqualOp);
-    FlagExpressionWithUnboxing(leftType, unboxedL, left);
-    FlagExpressionWithUnboxing(rightType, unboxedR, right);
-
+    auto const promotedType = BinaryGetPromotedType(this, leftType, rightType, !isEqualOp);
     if (!CheckBinaryPlusMultDivOperandsForUnionType(leftType, rightType, left, right)) {
         return GlobalTypeError();
     }
 
-    if (promotedType == nullptr || !unboxedL->HasTypeFlag(TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC) ||
-        !unboxedR->HasTypeFlag(TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC)) {
+    if (promotedType == nullptr || !CheckIfNumeric(leftType) || !CheckIfNumeric(rightType)) {
         auto type = CheckBinaryOperatorForIntEnums(leftType, rightType);
         if (type != nullptr) {
             return type;
@@ -283,31 +322,32 @@ checker::Type *ETSChecker::CheckBinaryOperatorMulDivMod(
         return GlobalTypeError();
     }
 
-    if (bothConst) {
-        tsType = HandleArithmeticOperationOnTypes(leftType, rightType, operationType);
-    }
+    return promotedType;
+}
 
-    return (tsType != nullptr) ? tsType : promotedType;
+bool ETSChecker::CheckType(const checker::Type *type, [[maybe_unused]] ETSChecker *checker)
+{
+    return type->HasTypeFlag(TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC) ||
+           Relation()->IsSupertypeOf(GetGlobalTypesHolder()->GlobalNumericBuiltinType(), type);
 }
 
 checker::Type *ETSChecker::CheckBinaryOperatorForIntEnums(const checker::Type *const leftType,
                                                           const checker::Type *const rightType)
 {
-    if (leftType->HasTypeFlag(TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC) &&
-        rightType->HasTypeFlag(TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC)) {
+    if (CheckType(leftType, this) && CheckType(rightType, this)) {
         if (leftType->IsETSIntEnumType() && rightType->IsETSIntEnumType()) {
-            return GlobalIntType();
+            return GlobalIntBuiltinType();
         }
         if (leftType->IsFloatType() || rightType->IsFloatType()) {
-            return GlobalFloatType();
+            return GlobalFloatBuiltinType();
         }
         if (leftType->IsDoubleType() || rightType->IsDoubleType()) {
-            return GlobalDoubleType();
+            return GlobalDoubleBuiltinType();
         }
         if (leftType->IsLongType() || rightType->IsLongType()) {
-            return GlobalLongType();
+            return GlobalLongBuiltinType();
         }
-        return GlobalIntType();
+        return GlobalIntBuiltinType();
     }
     return nullptr;
 }
@@ -315,21 +355,20 @@ checker::Type *ETSChecker::CheckBinaryOperatorForIntEnums(const checker::Type *c
 checker::Type *ETSChecker::CheckBinaryBitwiseOperatorForIntEnums(const checker::Type *const leftType,
                                                                  const checker::Type *const rightType)
 {
-    if (leftType->HasTypeFlag(TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC) &&
-        rightType->HasTypeFlag(TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC)) {
+    if (CheckType(leftType, this) && CheckType(rightType, this)) {
         if (leftType->IsETSIntEnumType() && rightType->IsETSIntEnumType()) {
-            return GlobalIntType();
+            return GlobalIntBuiltinType();
         }
         if (leftType->IsFloatType() || rightType->IsFloatType()) {
-            return GlobalIntType();
+            return GlobalIntBuiltinType();
         }
         if (leftType->IsDoubleType() || rightType->IsDoubleType()) {
-            return GlobalLongType();
+            return GlobalLongBuiltinType();
         }
         if (leftType->IsLongType() || rightType->IsLongType()) {
-            return GlobalLongType();
+            return GlobalLongBuiltinType();
         }
-        return GlobalIntType();
+        return GlobalIntBuiltinType();
     }
     return nullptr;
 }
@@ -374,29 +413,20 @@ checker::Type *ETSChecker::CheckBinaryOperatorPlus(
     if (!CheckBinaryPlusMultDivOperandsForUnionType(leftType, rightType, left, right)) {
         return GlobalTypeError();
     }
+    auto const promotedType = BinaryGetPromotedType(this, leftType, rightType, !isEqualOp);
 
-    auto const [promotedType, bothConst] = BinaryCoerceToPrimitives(this, unboxedL, unboxedR, !isEqualOp);
-    FlagExpressionWithUnboxing(leftType, unboxedL, left);
-    FlagExpressionWithUnboxing(rightType, unboxedR, right);
-
-    if (promotedType == nullptr || !unboxedL->HasTypeFlag(TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC) ||
-        !unboxedR->HasTypeFlag(TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC)) {
+    if (promotedType == nullptr || !CheckIfNumeric(rightType) || !CheckIfNumeric(leftType)) {
         auto type = CheckBinaryOperatorPlusForEnums(leftType, rightType);
         if (type != nullptr) {
             return type;
         }
         LogError(diagnostic::BINOP_NONARITHMETIC_TYPE, {}, pos);
-        return GlobalTypeError();
-    }
-
-    if (bothConst) {
-        return HandleArithmeticOperationOnTypes(leftType, rightType, operationType);
     }
 
     return promotedType;
 }
 
-static checker::Type *GetBitwiseCompatibleType(ETSChecker *checker, Type *const type)
+[[maybe_unused]] static checker::Type *GetBitwiseCompatibleType(ETSChecker *checker, Type *const type)
 {
     switch (checker->ETSType(type)) {
         case TypeFlag::BYTE: {
@@ -430,8 +460,8 @@ checker::Type *ETSChecker::CheckBinaryOperatorShift(
     auto [left, right, operationType, pos] = op;
     auto [leftType, rightType, unboxedL, unboxedR] = types;
 
-    RepairTypeErrorWithDefault(&leftType, GlobalIntType());
-    RepairTypeErrorWithDefault(&rightType, GlobalIntType());
+    RepairTypeErrorWithDefault(&leftType, GlobalIntBuiltinType());
+    RepairTypeErrorWithDefault(&rightType, GlobalIntBuiltinType());
     RepairTypeErrorWithDefault(&unboxedL, GlobalIntType());
     RepairTypeErrorWithDefault(&unboxedR, GlobalIntType());
 
@@ -440,15 +470,10 @@ checker::Type *ETSChecker::CheckBinaryOperatorShift(
         return GlobalTypeError();
     }
 
-    auto promotedLeftType = ApplyUnaryOperatorPromotion(unboxedL, false, !isEqualOp);
-    auto promotedRightType = ApplyUnaryOperatorPromotion(unboxedR, false, !isEqualOp);
-
-    FlagExpressionWithUnboxing(leftType, unboxedL, left);
-    FlagExpressionWithUnboxing(rightType, unboxedR, right);
-
-    if (promotedLeftType == nullptr || !promotedLeftType->HasTypeFlag(checker::TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC) ||
-        promotedRightType == nullptr ||
-        !promotedRightType->HasTypeFlag(checker::TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC)) {
+    auto promotedLeftType = GetUnaryOperatorPromotedType(leftType, !isEqualOp);
+    auto promotedRightType = GetUnaryOperatorPromotedType(rightType, !isEqualOp);
+    if (promotedLeftType == nullptr || promotedRightType == nullptr || !CheckIfNumeric(promotedLeftType) ||
+        !CheckIfNumeric(promotedRightType)) {
         auto type = CheckBinaryBitwiseOperatorForIntEnums(leftType, rightType);
         if (type != nullptr) {
             return type;
@@ -457,10 +482,22 @@ checker::Type *ETSChecker::CheckBinaryOperatorShift(
         return GlobalTypeError();
     }
 
-    if (promotedLeftType->HasTypeFlag(TypeFlag::CONSTANT) && promotedRightType->HasTypeFlag(TypeFlag::CONSTANT)) {
-        return HandleBitwiseOperationOnTypes(promotedLeftType, promotedRightType, operationType);
+    auto isPrim = promotedLeftType->IsETSPrimitiveType();
+    auto unboxedProm = MaybeUnboxType(promotedLeftType);
+    if (unboxedProm->IsFloatType() || unboxedProm->IsIntType()) {
+        return isPrim ? GlobalIntType() : GetGlobalTypesHolder()->GlobalIntegerBuiltinType();
     }
-    return GetBitwiseCompatibleType(this, promotedLeftType);
+
+    if (unboxedProm->IsLongType() || unboxedProm->IsDoubleType()) {
+        return isPrim ? GlobalLongType() : GetGlobalTypesHolder()->GlobalLongBuiltinType();
+    }
+
+    if (unboxedProm->IsByteType() || unboxedProm->IsShortType() || unboxedProm->IsCharType()) {
+        return promotedLeftType;
+    }
+
+    ES2PANDA_UNREACHABLE();
+    return nullptr;
 }
 
 checker::Type *ETSChecker::CheckBinaryOperatorBitwise(
@@ -481,19 +518,12 @@ checker::Type *ETSChecker::CheckBinaryOperatorBitwise(
         return GlobalTypeError();
     }
 
-    if (unboxedL != nullptr && unboxedL->HasTypeFlag(checker::TypeFlag::ETS_BOOLEAN) && unboxedR != nullptr &&
-        unboxedR->HasTypeFlag(checker::TypeFlag::ETS_BOOLEAN)) {
-        FlagExpressionWithUnboxing(leftType, unboxedL, left);
-        FlagExpressionWithUnboxing(rightType, unboxedR, right);
-        return HandleBooleanLogicalOperators(unboxedL, unboxedR, operationType);
+    if (CheckOpArgsTypeEq(this, unboxedL, unboxedR, GlobalETSBooleanType())) {
+        return GetGlobalTypesHolder()->GlobalETSBooleanBuiltinType();
     }
 
-    auto const [promotedType, bothConst] = BinaryCoerceToPrimitives(this, unboxedL, unboxedR, !isEqualOp);
-    FlagExpressionWithUnboxing(leftType, unboxedL, left);
-    FlagExpressionWithUnboxing(rightType, unboxedR, right);
-
-    if (promotedType == nullptr || !unboxedL->HasTypeFlag(TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC) ||
-        !unboxedR->HasTypeFlag(TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC)) {
+    auto const promotedType = BinaryGetPromotedType(this, leftType, rightType, !isEqualOp);
+    if (promotedType == nullptr || !CheckIfNumeric(rightType) || !CheckIfNumeric(leftType)) {
         auto type = CheckBinaryBitwiseOperatorForIntEnums(leftType, rightType);
         if (type != nullptr) {
             return type;
@@ -501,12 +531,22 @@ checker::Type *ETSChecker::CheckBinaryOperatorBitwise(
         LogError(diagnostic::OP_NONNUMERIC, {}, pos);
         return GlobalTypeError();
     }
+    SetUnboxingFlagsForBinaryExpression(types, {left, right}, promotedType->IsETSUnboxableObject());
 
-    if (bothConst) {
-        return HandleBitwiseOperationOnTypes(leftType, rightType, operationType);
+    auto isPrim = promotedType->IsETSPrimitiveType();
+    auto unboxedProm = MaybeUnboxType(promotedType);
+    if (unboxedProm->IsFloatType() || unboxedProm->IsIntType()) {
+        return isPrim ? GlobalIntType() : GetGlobalTypesHolder()->GlobalIntegerBuiltinType();
     }
 
-    return SelectGlobalIntegerTypeForNumeric(promotedType);
+    if (unboxedProm->IsLongType() || unboxedProm->IsDoubleType()) {
+        return isPrim ? GlobalLongType() : GetGlobalTypesHolder()->GlobalLongBuiltinType();
+    }
+
+    if (unboxedProm->IsByteType() || unboxedProm->IsShortType() || unboxedProm->IsCharType()) {
+        return promotedType;
+    }
+    return nullptr;
 }
 
 checker::Type *ETSChecker::CheckBinaryOperatorLogical(ir::Expression *left, ir::Expression *right,
@@ -540,25 +580,39 @@ checker::Type *ETSChecker::CheckBinaryOperatorLogical(ir::Expression *left, ir::
         return GetNonConstantType(leftType);
     }
 
-    if (IsTypeIdenticalTo(unboxedL, unboxedR)) {
-        FlagExpressionWithUnboxing(leftType, unboxedL, left);
-        FlagExpressionWithUnboxing(rightType, unboxedR, right);
-        return GetNonConstantType(unboxedL);
-    }
-
     if (unboxedL != nullptr && unboxedL->HasTypeFlag(TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC) && unboxedR != nullptr &&
         unboxedR->HasTypeFlag(TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC)) {
-        FlagExpressionWithUnboxing(leftType, unboxedL, left);
-        FlagExpressionWithUnboxing(rightType, unboxedR, right);
-        return EffectiveTypeOfNumericOp(this, unboxedL, unboxedR);
+        SetUnboxingFlagsForBinaryExpression({leftType, rightType, unboxedL, unboxedR}, {left, right},
+                                            (leftType->IsETSUnboxableObject() || rightType->IsETSUnboxableObject()));
+        return EffectiveTypeOfNumericOp(this, leftType, rightType);
     }
 
     return CreateETSUnionType({MaybeBoxExpression(left), MaybeBoxExpression(right)});
 }
 
+static bool ContainsNumbers(ETSChecker *checker, Type *tp)
+{
+    auto isSubtypeOfNumeric = [checker](Type *tp2) {
+        return checker->Relation()->IsSupertypeOf(checker->GetGlobalTypesHolder()->GlobalNumericBuiltinType(), tp2);
+    };
+    if (isSubtypeOfNumeric(tp)) {
+        return true;
+    }
+    if (tp->IsETSUnionType()) {
+        for (auto *constituent : tp->AsETSUnionType()->ConstituentTypes()) {
+            if (isSubtypeOfNumeric(constituent)) {
+                return true;
+            }
+        }
+    }
+
+    return false;
+}
+
+// CC-OFFNXT(huge_cyclomatic_complexity) solid logic
 bool ETSChecker::CheckValidEqualReferenceType(checker::Type *const leftType, checker::Type *const rightType)
 {
-    auto isGlobalObjectType {[](checker::Type *const type) -> bool {
+    auto isGlobalObjectType {[&](checker::Type *const type) -> bool {
         return type->IsETSObjectType() && type->AsETSObjectType()->IsGlobalETSObjectType();
     }};
 
@@ -566,6 +620,18 @@ bool ETSChecker::CheckValidEqualReferenceType(checker::Type *const leftType, che
     if (isGlobalObjectType(leftType) || isGlobalObjectType(rightType) || leftType->IsETSUndefinedType() ||
         rightType->IsETSUndefinedType() || leftType->IsETSNullType() || rightType->IsETSNullType()) {
         return true;
+    }
+
+    // Any two types that can be numeric are comparable
+    if (ContainsNumbers(this, leftType) && ContainsNumbers(this, rightType)) {
+        return true;
+    }
+
+    // Boolean and any type that can be numeric or char are not comparable
+    if ((FindOpArgsType(this, leftType, rightType, GetGlobalTypesHolder()->GlobalNumericBuiltinType()) ||
+         FindOpArgsType(this, leftType, rightType, GetGlobalTypesHolder()->GlobalCharBuiltinType())) &&
+        FindOpArgsType(this, leftType, rightType, GetGlobalTypesHolder()->GlobalETSBooleanBuiltinType())) {
+        return false;
     }
 
     // NOTE (mxlgv): Skip for unions. Required implementation of the specification section:
@@ -592,6 +658,11 @@ bool ETSChecker::CheckValidEqualReferenceType(checker::Type *const leftType, che
             !Relation()->IsIdenticalTo(nonConstRhs, nonConstLhs)) {
             return false;
         }
+    }
+
+    if (FindOpArgsType(this, leftType, rightType, GetGlobalTypesHolder()->GlobalIntegerBuiltinType()) &&
+        (leftType->IsETSEnumType() || rightType->IsETSEnumType())) {
+        return true;
     }
 
     // 7.24.5 Enumeration Relational Operators
@@ -666,10 +737,11 @@ static Type *HandelReferenceBinaryEquality(ETSChecker *checker, BinaryArithmOper
     }
 
     if (typeL->IsETSEnumType() && typeR->IsETSEnumType()) {
-        if (checker->Relation()->IsIdenticalTo(typeL, typeR)) {
-            return typeL;
+        if (!checker->Relation()->IsIdenticalTo(typeL, typeR)) {
+            checker->LogError(diagnostic::BINOP_INCOMPARABLE, {}, expr->Start());
+            return checker->GlobalTypeError();
         }
-        return nullptr;
+        return typeL;
     }
 
     if (typeL->IsETSReferenceType() && typeR->IsETSReferenceType()) {
@@ -709,12 +781,13 @@ static Type *CheckBinaryOperatorEqual(ETSChecker *checker, BinaryArithmOperands 
 
     if (reducedL->IsETSBooleanType() && reducedR->IsETSBooleanType()) {
         if (reducedL->IsConstantType() && reducedR->IsConstantType()) {
-            bool res = reducedL->AsETSBooleanType()->GetValue() == reducedR->AsETSBooleanType()->GetValue();
-            res = ((expr->OperatorType() == lexer::TokenType::PUNCTUATOR_EQUAL) == res);
-            return checker->CreateETSBooleanType(res);
+            return checker->GetGlobalTypesHolder()->GlobalETSBooleanBuiltinType();
         }
-        UnboxOperands(checker, ops);
-        return checker->GlobalETSBooleanType();
+        if (checker->CheckIfNumeric(typeL) && checker->CheckIfNumeric(typeR) && typeL->IsETSUnboxableObject() &&
+            typeR->IsETSUnboxableObject()) {
+            return typeL;
+        }
+        return reducedL;
     }
 
     return HandelReferenceBinaryEquality(checker, ops);
@@ -763,15 +836,14 @@ std::tuple<Type *, Type *> ETSChecker::CheckBinaryOperatorLessGreater(ir::Expres
         return {GlobalETSBooleanType(), leftType};
     }
 
-    auto *const promotedType = std::get<0>(BinaryCoerceToPrimitives(this, unboxedL, unboxedR, !isEqualOp));
-    FlagExpressionWithUnboxing(leftType, unboxedL, left);
-    FlagExpressionWithUnboxing(rightType, unboxedR, right);
+    auto const promotedType = BinaryGetPromotedType(this, leftType, rightType, !isEqualOp);
 
     if (leftType->IsETSUnionType() || rightType->IsETSUnionType()) {
         return {GlobalETSBooleanType(), CreateETSUnionType({MaybeBoxExpression(left), MaybeBoxExpression(right)})};
     }
 
-    if (promotedType != nullptr && (unboxedL->IsETSBooleanType() != unboxedR->IsETSBooleanType())) {
+    if (promotedType != nullptr && unboxedL != nullptr && unboxedR != nullptr &&
+        unboxedL->IsETSBooleanType() != unboxedR->IsETSBooleanType()) {
         LogOperatorCannotBeApplied(this, operationType, leftType, rightType, pos);
         return {GlobalETSBooleanType(), leftType};
     }
@@ -783,7 +855,7 @@ std::tuple<Type *, Type *> ETSChecker::CheckBinaryOperatorLessGreater(ir::Expres
         return {GlobalETSBooleanType(), GlobalETSBooleanType()};
     }
 
-    return {GlobalETSBooleanType(), promotedType};
+    return {GetGlobalTypesHolder()->GlobalETSBooleanBuiltinType(), promotedType};
 }
 
 std::tuple<Type *, Type *> ETSChecker::CheckBinaryOperatorInstanceOf(lexer::SourcePosition pos, checker::Type *leftType,
@@ -903,6 +975,7 @@ struct TypeParams {
     Type *unboxedR;
 };
 
+// CC-OFFNXT(G.FUN.01, huge_method) solid logic
 static std::tuple<Type *, Type *> CheckBinaryOperatorHelper(ETSChecker *checker,
                                                             const BinaryOperatorParams &binaryParams,
                                                             const TypeParams &typeParams)
@@ -927,8 +1000,8 @@ static std::tuple<Type *, Type *> CheckBinaryOperatorHelper(ETSChecker *checker,
         case lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL:
         case lexer::TokenType::PUNCTUATOR_EQUAL:
         case lexer::TokenType::PUNCTUATOR_NOT_EQUAL: {
-            if (Type *res = CheckBinaryOperatorEqual(checker, opsRepaired); res != nullptr) {
-                return {checker->GlobalETSBooleanType(), res};
+            if (auto res = CheckBinaryOperatorEqual(checker, opsRepaired); res != nullptr) {
+                return {checker->GetGlobalTypesHolder()->GlobalETSBooleanBuiltinType(), res};
             }
             [[fallthrough]];
         }
@@ -957,6 +1030,21 @@ static std::tuple<Type *, Type *> CheckBinaryOperatorHelper(ETSChecker *checker,
 }
 
 namespace {
+
+bool IsEnum(const ir::Expression *expr)
+{
+    if (expr == nullptr) {
+        return false;
+    }
+
+    auto type = expr->TsType();
+    if (type == nullptr) {
+        return false;
+    }
+
+    return type->IsETSEnumType();
+}
+
 bool IsStringEnum(const ir::Expression *expr)
 {
     if (expr == nullptr) {
@@ -1026,26 +1114,35 @@ void CheckStringOperatorContext(ir::Expression *expression, checker::Type *other
     }
 }
 
-bool CheckRelationalOperatorsBetweenEnums(ir::Expression *left, ir::Expression *right, lexer::TokenType op)
+bool CheckRelationalOperatorsBetweenEnums(ETSChecker *checker, ir::BinaryExpression *expr)
 {
+    auto left = expr->Left();
+    auto right = expr->Right();
+    auto op = expr->OperatorType();
+
+    if (!IsEnum(left) || !IsEnum(right)) {
+        return false;
+    }
+
+    if (!checker->Relation()->IsIdenticalTo(left->TsType(), right->TsType())) {
+        checker->LogError(diagnostic::BINOP_INCOMPARABLE, {}, expr->Start());
+        return false;
+    }
+
     const bool isRelational =
         op == lexer::TokenType::PUNCTUATOR_GREATER_THAN || op == lexer::TokenType::PUNCTUATOR_GREATER_THAN_EQUAL ||
         op == lexer::TokenType::PUNCTUATOR_LESS_THAN || op == lexer::TokenType::PUNCTUATOR_LESS_THAN_EQUAL;
     const bool isEquality = op == lexer::TokenType::PUNCTUATOR_EQUAL || op == lexer::TokenType::PUNCTUATOR_NOT_EQUAL;
 
-    if (((IsStringEnum(left) && IsStringEnum(right)) ||
-         (IsIntEnum(left) && IsIntEnum(right)))) {  // NOTE(psiket) In case of int enums it has been already checked in
-                                                    // the CheckNumericOperatorContext function
-        if (isRelational || isEquality) {
-            left->AddAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
-            right->AddAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
-            return true;
-        }
+    if (isRelational || isEquality) {
+        left->AddAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
+        right->AddAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
+        return true;
     }
     return false;
 }
 
-void CheckNeedToGenerateGetValueForBinaryExpression(ir::Expression *expression)
+void CheckNeedToGenerateGetValueForBinaryExpression(ir::Expression *expression, ETSChecker *checker)
 {
     if (!expression->IsBinaryExpression()) {
         return;
@@ -1068,7 +1165,7 @@ void CheckNeedToGenerateGetValueForBinaryExpression(ir::Expression *expression)
     CheckStringOperatorContext(rightExp, leftExp->TsType(), op);
 
     // Relational operators if both are enumeration Types
-    if (CheckRelationalOperatorsBetweenEnums(leftExp, rightExp, op)) {
+    if (CheckRelationalOperatorsBetweenEnums(checker, expression->AsBinaryExpression())) {
         return;
     }
 }
@@ -1094,6 +1191,13 @@ std::tuple<Type *, Type *> ETSChecker::CheckArithmeticOperations(
         auto check = checkMap[operationType];
         auto tsType = check(this, std::make_tuple(left, right, operationType, pos), isEqualOp,
                             std::make_tuple(leftType, rightType, unboxedL, unboxedR));
+        if (tsType == nullptr) {
+            return {leftType, rightType};
+        }
+        if (tsType->IsETSPrimitiveType()) {
+            tsType = MaybeBoxType(tsType);
+            expr->AddBoxingUnboxingFlags(GetBoxingFlag(tsType));
+        }
         return {tsType, tsType};
     }
 
@@ -1146,7 +1250,7 @@ std::tuple<Type *, Type *> ETSChecker::CheckBinaryOperator(ir::Expression *left,
         return {leftType, leftType};
     }
 
-    CheckNeedToGenerateGetValueForBinaryExpression(expr);
+    CheckNeedToGenerateGetValueForBinaryExpression(expr, this);
 
     const bool isLogicalExtendedOperator = (operationType == lexer::TokenType::PUNCTUATOR_LOGICAL_AND) ||
                                            (operationType == lexer::TokenType::PUNCTUATOR_LOGICAL_OR);
@@ -1165,46 +1269,6 @@ std::tuple<Type *, Type *> ETSChecker::CheckBinaryOperator(ir::Expression *left,
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     return CheckArithmeticOperations(expr, std::make_tuple(left, right, operationType, pos), isEqualOp,
                                      std::make_tuple(leftType, rightType, unboxedL, unboxedR));
-}
-
-Type *ETSChecker::HandleArithmeticOperationOnTypes(Type *left, Type *right, lexer::TokenType operationType)
-{
-    ES2PANDA_ASSERT(left->HasTypeFlag(TypeFlag::CONSTANT | TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC) &&
-                    right->HasTypeFlag(TypeFlag::CONSTANT | TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC));
-
-    if (left->IsDoubleType() || right->IsDoubleType()) {
-        return PerformArithmeticOperationOnTypes<DoubleType>(left, right, operationType);
-    }
-
-    if (left->IsFloatType() || right->IsFloatType()) {
-        return PerformArithmeticOperationOnTypes<FloatType>(left, right, operationType);
-    }
-
-    if (left->IsLongType() || right->IsLongType()) {
-        return PerformArithmeticOperationOnTypes<LongType>(left, right, operationType);
-    }
-
-    return PerformArithmeticOperationOnTypes<IntType>(left, right, operationType);
-}
-
-Type *ETSChecker::HandleBitwiseOperationOnTypes(Type *left, Type *right, lexer::TokenType operationType)
-{
-    ES2PANDA_ASSERT(left->HasTypeFlag(TypeFlag::CONSTANT | TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC) &&
-                    right->HasTypeFlag(TypeFlag::CONSTANT | TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC));
-
-    if (left->IsDoubleType() || right->IsDoubleType()) {
-        return HandleBitWiseArithmetic<DoubleType, LongType>(left, right, operationType);
-    }
-
-    if (left->IsFloatType() || right->IsFloatType()) {
-        return HandleBitWiseArithmetic<FloatType, IntType>(left, right, operationType);
-    }
-
-    if (left->IsLongType() || right->IsLongType()) {
-        return HandleBitWiseArithmetic<LongType>(left, right, operationType);
-    }
-
-    return HandleBitWiseArithmetic<IntType>(left, right, operationType);
 }
 
 void ETSChecker::FlagExpressionWithUnboxing(Type *type, Type *unboxedType, ir::Expression *typeExpression)

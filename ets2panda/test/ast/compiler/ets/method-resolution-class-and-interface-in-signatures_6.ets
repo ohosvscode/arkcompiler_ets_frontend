@@ -42,4 +42,4 @@ function main(): int {
     let asd5: double = /* @@ label */foo(new A(), 2.1);
     return 0;
 }
-/* @@@ label Error TypeError: Call to `foo` is ambiguous as `2` versions of `foo` are available: `foo(a: J, d: double): double` and `foo(a: I, d: double): double`  */
+/* @@@ label Error TypeError: Call to `foo` is ambiguous as `2` versions of `foo` are available: `foo(a: J, d: Double): Double` and `foo(a: I, d: Double): Double`  */

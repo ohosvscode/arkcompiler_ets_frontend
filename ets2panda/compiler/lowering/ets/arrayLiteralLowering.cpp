@@ -88,15 +88,26 @@ ir::AstNode *ArrayLiteralLowering::TryTransformLiteralArrayToRefArray(ir::ArrayE
     std::vector<ir::AstNode *> newStmts;
     std::stringstream ss;
     auto *genSymIdent = Gensym(Allocator());
+    auto *genSymIdent2 = Gensym(Allocator());
     auto *type = checker_->AllocNode<ir::OpaqueTypeNode>(arrayType, Allocator());
+    // ss << "let @@I1 : FixedArray<@@T2> = @@E3;";
+    // ss << "Array.from<@@T4>(@@I5);";
     ss << "let @@I1 : FixedArray<@@T2> = @@E3;";
-    ss << "Array.from<@@T4>(@@I5);";
+    ss << "let @@I4 : Array<@@T5> = new Array<@@T6>(@@I7.length);";
+    ss << "for (let i = 0; i < @@I8.length; ++i) { @@I9[i] = @@I10[i]}";
+    ss << "@@I11;";
     newStmts.emplace_back(genSymIdent);
     newStmts.emplace_back(type);
-    literalArray->SetTsType(nullptr);
     newStmts.emplace_back(literalArray);
+    literalArray->SetTsType(nullptr);
+    newStmts.emplace_back(genSymIdent2);
+    newStmts.emplace_back(type->Clone(Allocator(), nullptr));
     newStmts.emplace_back(type->Clone(Allocator(), nullptr));
     newStmts.emplace_back(genSymIdent->Clone(Allocator(), nullptr));
+    newStmts.emplace_back(genSymIdent->Clone(Allocator(), nullptr));
+    newStmts.emplace_back(genSymIdent2->Clone(Allocator(), nullptr));
+    newStmts.emplace_back(genSymIdent->Clone(Allocator(), nullptr));
+    newStmts.emplace_back(genSymIdent2->Clone(Allocator(), nullptr));
 
     auto *parent = literalArray->Parent();
     auto *loweringResult = parser_->CreateFormattedExpression(ss.str(), newStmts);

@@ -915,9 +915,9 @@ semantic:
   id: 227
   message: "Array element at index {} with type '{}' is not compatible with the target array element type '{}'"
 
-- name: INIT_NOT_ASSIGNABLE
+- name: TYPEARG_TYPEPARAM_SUBTYPING
   id: 228
-  message: "Type {} is not assignable to constraint type {}"
+  message: "Type argument '{}' should be a subtype of '{}'-constraint"
 
 - name: OVERLOADED_FUNCTION_REFERENCE
   id: 229
@@ -1474,3 +1474,23 @@ semantic:
 - name: MERGED_DECLS
   id: 370
   message: "Merging declarations is not supported, please keep all definitions of classes, interfaces and enums compact in the codebase!"
+
+- name: CONSTANT_FLOATING_POINT_COVERSION
+  id: 371
+  message: "Floating-point value cannot be converted"
+
+- name: CONSTANT_VALUE_OUT_OF_RANGE
+  id: 372
+  message: "Value is out of range"
+
+- name: WRONG_OPERAND_TYPE_FOR_BINARY_EXPRESSION
+  id: 373
+  message: "Wrong type of operands for binary expression"
+
+- name: WRONG_OPERAND_TYPE_FOR_UNARY_EXPRESSION
+  id: 374
+  message: "Wrong operand type for unary expression"
+
+- name: UNION_METHOD_SIGNATURE
+  id: 375
+  message: "Union constituent types should have only one common method signature."

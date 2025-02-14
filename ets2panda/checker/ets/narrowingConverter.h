@@ -173,27 +173,49 @@ private:
         using SType = typename SourceType::UType;
         using TType = typename TargetType::UType;
 
-        if (Source()->HasTypeFlag(TypeFlag::CONSTANT)) {
-            SType value = reinterpret_cast<SourceType *>(Source())->GetValue();
-            if (!Relation()->InCastingContext() && Source()->HasTypeFlag(TypeFlag::ETS_FLOATING_POINT) &&
-                Target()->HasTypeFlag(TypeFlag::ETS_INTEGRAL)) {
-                auto narrowedValue = CalculateNarrowedValue<TType, SType>(Target(), Source(), value);
-                if (narrowedValue != value) {
-                    Relation()->Result(RelationResult::ERROR);
-                    return;
-                }
-            }
-
-            if (Relation()->InCastingContext() || util::Helpers::IsTargetFitInSourceRange<TType, SType>(value)) {
-                Relation()->Result(true);
-                return;
-            }
-
-            Relation()->Result(RelationResult::ERROR);
+        // in case of
+        // let d: Char;
+        // const s: Short = -129
+        // d = s
+        // we have to check for NumberLiteral too, because after ConstantExpressionLowering src will look like
+        // let d: Char;
+        // const s: Short = -129
+        // d = -129
+        // And NumberLiteral "-129" will have type Short. It should be CTE: value out of range
+        // NOTE: The same situation with CharLiteral
+        // NOTE: After complete removing primitive types refactor is needed
+        if (!Source()->HasTypeFlag(TypeFlag::CONSTANT) && !Relation()->GetNode()->IsNumberLiteral() &&
+            !Relation()->GetNode()->IsCharLiteral()) {
+            Relation()->Result(true);
             return;
         }
 
-        Relation()->Result(true);
+        SType value;
+        if (Source()->HasTypeFlag(TypeFlag::CONSTANT)) {
+            value = reinterpret_cast<SourceType *>(Source())->GetValue();
+        } else if (Relation()->GetNode()->IsNumberLiteral()) {
+            // NumberLiteral
+            value = Relation()->GetNode()->AsNumberLiteral()->Number().GetValueAndCastTo<SType>();
+        } else {
+            // CharLiteral
+            value = static_cast<SType>(Relation()->GetNode()->AsCharLiteral()->Char());
+        }
+
+        if (!Relation()->InCastingContext() && Source()->HasTypeFlag(TypeFlag::ETS_FLOATING_POINT) &&
+            Target()->HasTypeFlag(TypeFlag::ETS_INTEGRAL)) {
+            auto narrowedValue = CalculateNarrowedValue<TType, SType>(Target(), Source(), value);
+            if (narrowedValue != value) {
+                Relation()->Result(RelationResult::ERROR);
+                return;
+            }
+        }
+
+        if (Relation()->InCastingContext() || util::Helpers::IsTargetFitInSourceRange<TType, SType>(value)) {
+            Relation()->Result(true);
+            return;
+        }
+
+        Relation()->Result(RelationResult::ERROR);
     }
 };
 }  // namespace ark::es2panda::checker

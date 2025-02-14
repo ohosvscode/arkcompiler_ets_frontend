@@ -267,15 +267,24 @@ public:
         ToAssemblerType(ss);
     }
 
+    std::string ToAssemblerType() const
+    {
+        std::stringstream ss;
+        ToAssemblerType(ss);
+        return ss.str();
+    }
+
+    std::string ToAssemblerTypeWithRank() const
+    {
+        std::stringstream ss;
+        ToAssemblerTypeWithRank(ss);
+        return ss.str();
+    }
+
     virtual uint32_t Rank() const
     {
         return 0;
     }
-
-    virtual std::tuple<bool, bool> ResolveConditionExpr() const
-    {
-        ES2PANDA_UNREACHABLE();
-    };
 
     virtual void Identical(TypeRelation *relation, Type *other);
     virtual void AssignmentTarget(TypeRelation *relation, Type *source) = 0;

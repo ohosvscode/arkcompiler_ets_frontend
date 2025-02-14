@@ -1356,8 +1356,12 @@ static bool IsDefaultValueType(const Type *type, bool isNonReadonlyField)
     if (type == nullptr) {
         return false;
     }
-    return (type->IsETSPrimitiveType() || type->IsETSNeverType() || type->IsETSUndefinedType() ||
-            type->IsETSNullType() ||
+
+    bool isPrimitive = type->IsETSPrimitiveType();
+    bool isBoxedPrimitive = type->IsETSObjectType() && type->AsETSObjectType()->IsBoxedPrimitive();
+
+    return type != nullptr &&
+           ((isPrimitive || isBoxedPrimitive) ||
             (type->PossiblyETSUndefined() && (!type->HasTypeFlag(checker::TypeFlag::GENERIC) ||
                                               (isNonReadonlyField && !CHECK_GENERIC_NON_READONLY_PROPERTIES))));
 }
