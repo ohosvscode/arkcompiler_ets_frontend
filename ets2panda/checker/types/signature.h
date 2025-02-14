@@ -299,6 +299,7 @@ private:
     ETSObjectType *ownerObj_ {};
     varbinder::Variable *ownerVar_ {};
 
+    ArenaAllocator *cloneAllocator_ {nullptr};
     Signature *clone_ {nullptr};
 };
 

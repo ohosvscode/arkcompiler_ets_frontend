@@ -183,6 +183,7 @@ AstNode *ETSPrimitiveType::CloneImpl(ArenaAllocator *allocator, AstNode *parent,
             clone_->SetParent(parent);
         }
 
+        cloneAllocator_ = allocator;
         return clone_;
     }
 

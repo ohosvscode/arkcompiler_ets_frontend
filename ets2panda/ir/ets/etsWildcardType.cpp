@@ -101,6 +101,7 @@ AstNode *ETSWildcardType::CloneImpl(ArenaAllocator *allocator, AstNode *parent, 
             clone_->SetParent(parent);
         }
 
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsETSWildcardType();
         cloneImpl->typeReference_ =
             typeReference_ == nullptr ? nullptr

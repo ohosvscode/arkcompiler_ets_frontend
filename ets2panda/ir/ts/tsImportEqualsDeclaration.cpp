@@ -83,6 +83,7 @@ AstNode *TSImportEqualsDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode
             clone_->SetParent(parent);
         }
 
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsTSImportEqualsDeclaration();
         cloneImpl->id_ = id_ == nullptr ? nullptr : id_->DeepClone(allocator, cloneImpl, options)->AsIdentifier();
         cloneImpl->moduleReference_ = moduleReference_ == nullptr

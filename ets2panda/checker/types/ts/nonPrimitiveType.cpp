@@ -51,6 +51,7 @@ Type *NonPrimitiveType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, 
 Type *NonPrimitiveType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<NonPrimitiveType>(); clone_ != nullptr) {
+        cloneAllocator_ = allocator;
         return clone_;
     }
 

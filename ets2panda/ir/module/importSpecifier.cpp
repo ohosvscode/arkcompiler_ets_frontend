@@ -85,6 +85,7 @@ AstNode *ImportSpecifier::CloneImpl(ArenaAllocator *allocator, AstNode *parent, 
             clone_->SetParent(parent);
         }
 
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsImportSpecifier();
         cloneImpl->imported_ =
             imported_ == nullptr ? nullptr : imported_->DeepClone(allocator, cloneImpl, options)->AsIdentifier();

@@ -99,6 +99,7 @@ AstNode *TSFunctionType::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [
             clone_->SetParent(parent);
         }
 
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsTSFunctionType();
         cloneImpl->SetNullable(nullable_);
         cloneImpl->signature_ = signature_.DeepClone(allocator, options);

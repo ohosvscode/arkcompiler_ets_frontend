@@ -66,6 +66,7 @@ AstNode *ExpressionStatement::CloneImpl(ArenaAllocator *allocator, AstNode *pare
             clone_->SetParent(parent);
         }
 
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsExpressionStatement();
         cloneImpl->expression_ =
             expression_ == nullptr ? nullptr : expression_->DeepClone(allocator, cloneImpl, options)->AsExpression();

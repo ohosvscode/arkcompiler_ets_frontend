@@ -91,6 +91,7 @@ AstNode *TSTypeOperator::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [
             clone_->SetParent(parent);
         }
 
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsTSTypeOperator();
         cloneImpl->type_ =
             type_ == nullptr ? nullptr : type_->DeepClone(allocator, cloneImpl, options)->AsExpression()->AsTypeNode();

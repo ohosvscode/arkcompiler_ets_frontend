@@ -187,6 +187,7 @@ AstNode *CallExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [
             clone_->SetParent(parent);
         }
 
+        cloneAllocator_ = allocator;
         return clone_;
     }
 

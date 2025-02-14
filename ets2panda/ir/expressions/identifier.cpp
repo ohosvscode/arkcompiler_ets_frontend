@@ -80,6 +80,7 @@ AstNode *Identifier::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[may
             clone_->SetParent(parent);
         }
 
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsIdentifier();
         cloneImpl->flags_ = flags_;
 

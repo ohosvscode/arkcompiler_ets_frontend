@@ -119,6 +119,7 @@ AstNode *LabelledStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent
             clone_->SetParent(parent);
         }
 
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsLabelledStatement();
         cloneImpl->ident_ =
             ident_ == nullptr ? nullptr : ident_->DeepClone(allocator, cloneImpl, options)->AsIdentifier();

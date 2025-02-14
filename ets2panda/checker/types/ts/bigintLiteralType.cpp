@@ -55,6 +55,7 @@ Type *BigintLiteralType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] i
 {
     if (clone_ = allocator->New<BigintLiteralType>(util::UString {value_, allocator}.View(), negative_);
         clone_ != nullptr) {
+        cloneAllocator_ = allocator;
         return clone_;
     }
 

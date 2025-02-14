@@ -92,6 +92,7 @@ Type *ObjectLiteralType::Instantiate(ArenaAllocator *allocator, TypeRelation *re
 Type *ObjectLiteralType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<ObjectLiteralType>(nullptr); clone_ != nullptr) {
+        cloneAllocator_ = allocator;
         return clone_;
     }
 

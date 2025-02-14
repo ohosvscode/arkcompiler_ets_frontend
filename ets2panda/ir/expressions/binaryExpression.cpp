@@ -127,6 +127,7 @@ AstNode *BinaryExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent,
             clone_->SetParent(parent);
         }
 
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsBinaryExpression();
         cloneImpl->left_ = left_ == nullptr ? nullptr : left_->DeepClone(allocator, cloneImpl, options)->AsExpression();
         cloneImpl->right_ =

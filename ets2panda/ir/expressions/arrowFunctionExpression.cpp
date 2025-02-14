@@ -119,6 +119,7 @@ AstNode *ArrowFunctionExpression::CloneImpl(ArenaAllocator *allocator, AstNode *
             clone_->SetParent(parent);
         }
 
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsArrowFunctionExpression();
         cloneImpl->func_ =
             func_ == nullptr ? nullptr : func_->DeepClone(allocator, cloneImpl, options)->AsScriptFunction();

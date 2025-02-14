@@ -48,6 +48,7 @@ AstNode *SequenceExpression::CloneImpl(ArenaAllocator *allocator, AstNode *paren
             clone_->SetParent(parent);
         }
 
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsSequenceExpression();
         for (auto expression : sequence_) {
             cloneImpl->sequence_.emplace_back(expression->DeepClone(allocator, cloneImpl, options)->AsExpression());

@@ -186,6 +186,7 @@ AstNode *AssignmentExpression::CloneImpl(ArenaAllocator *allocator, AstNode *par
             clone_->SetParent(parent);
         }
 
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsAssignmentExpression();
         cloneImpl->left_ = left_ == nullptr ? nullptr : left_->DeepClone(allocator, cloneImpl, options)->AsExpression();
         cloneImpl->right_ =

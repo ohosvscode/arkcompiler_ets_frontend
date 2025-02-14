@@ -76,6 +76,7 @@ AstNode *TSInterfaceHeritage::CloneImpl(ArenaAllocator *allocator, AstNode *pare
             clone_->SetParent(parent);
         }
 
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsTSInterfaceHeritage();
         cloneImpl->expr_ =
             expr_ == nullptr ? nullptr : expr_->DeepClone(allocator, cloneImpl, options)->AsExpression()->AsTypeNode();

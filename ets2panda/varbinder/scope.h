@@ -326,8 +326,10 @@ protected:
         UNREACHABLE();
     }
 
-    // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
+    // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
     Scope *clone_ {nullptr};
+    ArenaAllocator *cloneAllocator_ {nullptr};
+    // NOLINTEND(misc-non-private-member-variables-in-classes)
 
 private:
     template <

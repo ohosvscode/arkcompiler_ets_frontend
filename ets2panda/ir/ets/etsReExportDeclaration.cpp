@@ -68,6 +68,7 @@ AstNode *ETSReExportDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *p
             clone_->SetParent(parent);
         }
 
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsETSReExportDeclaration();
         cloneImpl->etsImportDeclarations_ =
             etsImportDeclarations_ == nullptr

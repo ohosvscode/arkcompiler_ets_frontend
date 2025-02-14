@@ -184,6 +184,7 @@ Type *ETSArrayType::CloneBase(ArenaAllocator *allocator, Type *clone, [[maybe_un
 Type *ETSArrayType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<ETSArrayType>(nullptr); clone_ != nullptr) {
+        cloneAllocator_ = allocator;
         return clone_;
     }
 

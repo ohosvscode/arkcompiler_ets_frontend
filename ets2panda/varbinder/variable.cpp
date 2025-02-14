@@ -65,7 +65,9 @@ void EnumVariable::ResetDecl(Decl *decl)
 
 Variable *Variable::DeepClone(ArenaAllocator *allocator, ir::CloneFlags options)
 {
-    return clone_ != nullptr ? clone_ : CloneBase(allocator, CloneImpl(allocator, options), options);
+    return clone_ != nullptr && cloneAllocator_ == allocator
+               ? clone_
+               : CloneBase(allocator, CloneImpl(allocator, options), options);
 }
 
 Variable *Variable::CloneBase(ArenaAllocator *allocator, Variable *clone, [[maybe_unused]] ir::CloneFlags options)
@@ -80,6 +82,7 @@ Variable *Variable::CloneBase(ArenaAllocator *allocator, Variable *clone, [[mayb
 Variable *LocalVariable::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<LocalVariable>(nullptr, flags_); clone_ != nullptr) {
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsLocalVariable();
         cloneImpl->vreg_ = vreg_;
         return cloneImpl;
@@ -91,6 +94,7 @@ Variable *LocalVariable::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] i
 Variable *GlobalVariable::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<GlobalVariable>(nullptr, flags_); clone_ != nullptr) {
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsGlobalVariable();
         return cloneImpl;
     }
@@ -101,6 +105,7 @@ Variable *GlobalVariable::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] 
 Variable *ModuleVariable::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<ModuleVariable>(nullptr, flags_); clone_ != nullptr) {
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsModuleVariable();
         cloneImpl->moduleReg_ = moduleReg_;
         if (!exoticName_.Empty()) {
@@ -115,6 +120,7 @@ Variable *ModuleVariable::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] 
 Variable *EnumVariable::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<EnumVariable>(nullptr, backReference_); clone_ != nullptr) {
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsEnumVariable();
         cloneImpl->value_ = value_;
         return cloneImpl;

@@ -73,6 +73,7 @@ AstNode *TSExternalModuleReference::CloneImpl(ArenaAllocator *allocator, AstNode
             clone_->SetParent(parent);
         }
 
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsTSExternalModuleReference();
         cloneImpl->expr_ = expr_ == nullptr ? nullptr : expr_->DeepClone(allocator, cloneImpl, options)->AsExpression();
 

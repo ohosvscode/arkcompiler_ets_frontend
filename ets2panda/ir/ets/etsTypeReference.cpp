@@ -140,6 +140,7 @@ AstNode *ETSTypeReference::CloneImpl(ArenaAllocator *allocator, AstNode *parent,
             clone_->SetParent(parent);
         }
 
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsETSTypeReference();
         cloneImpl->part_ =
             part_ == nullptr ? nullptr : part_->DeepClone(allocator, cloneImpl, options)->AsETSTypeReferencePart();

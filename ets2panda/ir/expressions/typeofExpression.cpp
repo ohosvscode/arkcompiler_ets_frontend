@@ -87,6 +87,7 @@ AstNode *TypeofExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent,
             clone_->SetParent(parent);
         }
 
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsTypeofExpression();
         cloneImpl->argument_ = argument_->DeepClone(allocator, cloneImpl, options)->AsExpression();
 

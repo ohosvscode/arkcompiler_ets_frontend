@@ -102,6 +102,7 @@ AstNode *ScriptFunction::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [
             clone_->SetParent(parent);
         }
 
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsScriptFunction();
         cloneImpl->irSignature_ = irSignature_.DeepClone(allocator, options);
         cloneImpl->signature_ = signature_ == nullptr ? nullptr : signature_->DeepClone(allocator, options);

@@ -112,6 +112,7 @@ protected:
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
     util::StringView name_;
     ir::AstNode *node_ {};
+    ArenaAllocator *cloneAllocator_ {nullptr};
     Decl *clone_ {};
     // NOLINTEND(misc-non-private-member-variables-in-classes)
 };

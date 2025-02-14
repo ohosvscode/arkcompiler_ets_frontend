@@ -143,6 +143,7 @@ AstNode *TSTypeReference::CloneImpl(ArenaAllocator *allocator, AstNode *parent, 
             clone_->SetParent(parent);
         }
 
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsTSTypeReference();
         cloneImpl->typeName_ =
             typeName_ == nullptr ? nullptr : typeName_->DeepClone(allocator, cloneImpl, options)->AsExpression();

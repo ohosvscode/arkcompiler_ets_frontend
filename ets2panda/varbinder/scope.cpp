@@ -1167,7 +1167,9 @@ Variable *Scope::PropagateBinding(ArenaAllocator *allocator, util::StringView na
 
 Scope *Scope::DeepClone(ArenaAllocator *allocator, ir::CloneFlags options)
 {
-    return clone_ != nullptr ? clone_ : CloneBase(allocator, CloneImpl(allocator, options), options);
+    return clone_ != nullptr && cloneAllocator_ == allocator
+               ? clone_
+               : CloneBase(allocator, CloneImpl(allocator, options), options);
 }
 
 Scope *Scope::CloneBase(ArenaAllocator *allocator, Scope *clone, ir::CloneFlags options)
@@ -1213,6 +1215,7 @@ Scope *FunctionScope::CloneBase(ArenaAllocator *allocator, Scope *clone, [[maybe
 Scope *FunctionScope::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<FunctionScope>(allocator, nullptr); clone_ != nullptr) {
+        cloneAllocator_ = allocator;
         return clone_;
     }
 
@@ -1222,6 +1225,7 @@ Scope *FunctionScope::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::
 Scope *LoopScope::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<LoopScope>(allocator, nullptr); clone_ != nullptr) {
+        cloneAllocator_ = allocator;
         auto cloneImpl = static_cast<varbinder::LoopScope *>(clone_);
         cloneImpl->declScope_ =
             declScope_ == nullptr
@@ -1238,6 +1242,7 @@ Scope *LoopScope::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::Clon
 Scope *FunctionParamScope::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<FunctionParamScope>(allocator, nullptr); clone_ != nullptr) {
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsFunctionParamScope();
         cloneImpl->functionScope_ =
             functionScope_ == nullptr
@@ -1255,6 +1260,7 @@ Scope *FunctionParamScope::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]]
 Scope *AnnotationParamScope::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<AnnotationParamScope>(allocator, nullptr); clone_ != nullptr) {
+        cloneAllocator_ = allocator;
         return clone_;
     }
 
@@ -1274,7 +1280,7 @@ Scope *VariableScope::CloneBase(ArenaAllocator *allocator, Scope *clone, [[maybe
 Scope *VariableScope::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<VariableScope>(allocator, nullptr); clone_ != nullptr) {
-        return clone_;
+        cloneAllocator_ = allocator;return clone_;
     }
 
     throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
@@ -1284,6 +1290,7 @@ Scope *VariableScope::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::
 Scope *LocalScope::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<LocalScope>(allocator, nullptr); clone_ != nullptr) {
+        cloneAllocator_ = allocator;
         return clone_;
     }
 
@@ -1293,6 +1300,7 @@ Scope *LocalScope::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::Clo
 Scope *ModuleScope::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<ModuleScope>(allocator); clone_ != nullptr) {
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsModuleScope();
 
         for (auto &[declaration, declList] : imports_) {
@@ -1339,7 +1347,7 @@ Scope *ParamScope::CloneBase(ArenaAllocator *allocator, Scope *clone, [[maybe_un
 Scope *ParamScope::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<ParamScope>(allocator); clone_ != nullptr) {
-        return clone_;
+        cloneAllocator_ = allocator;return clone_;
     }
 
     throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
@@ -1349,6 +1357,7 @@ Scope *ParamScope::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::Clo
 Scope *LoopDeclarationScope::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<LoopDeclarationScope>(allocator, nullptr); clone_ != nullptr) {
+        cloneAllocator_ = allocator;
         auto cloneImpl = static_cast<varbinder::LoopDeclarationScope *>(clone_);
 
         cloneImpl->loopScope_ = loopScope_ == nullptr
@@ -1368,6 +1377,7 @@ Scope *LoopDeclarationScope::CloneImpl(ArenaAllocator *allocator, [[maybe_unused
 Scope *GlobalScope::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<GlobalScope>(allocator); clone_ != nullptr) {
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsGlobalScope();
         for (auto &[key, value] : foreignBindings_) {
             cloneImpl->foreignBindings_.insert(std::make_pair(util::UString {key, allocator}.View(), value));
@@ -1382,6 +1392,7 @@ Scope *GlobalScope::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::Cl
 Scope *CatchParamScope::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<CatchParamScope>(allocator, nullptr); clone_ != nullptr) {
+        cloneAllocator_ = allocator;
         return clone_;
     }
 
@@ -1435,6 +1446,7 @@ Scope *ClassScope::CloneBase(ArenaAllocator *allocator, Scope *clone, [[maybe_un
 Scope *ClassScope::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<ClassScope>(allocator, nullptr); clone_ != nullptr) {
+        cloneAllocator_ = allocator;
         return clone_;
     }
 
@@ -1444,6 +1456,7 @@ Scope *ClassScope::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::Clo
 Scope *AnnotationScope::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<AnnotationScope>(allocator, nullptr); clone_ != nullptr) {
+        cloneAllocator_ = allocator;
         return clone_;
     }
 
@@ -1453,6 +1466,7 @@ Scope *AnnotationScope::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir
 Scope *CatchScope::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<CatchScope>(allocator, nullptr); clone_ != nullptr) {
+        cloneAllocator_ = allocator;
         return clone_;
     }
 

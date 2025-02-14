@@ -104,6 +104,7 @@ Type *ByteType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe_
 Type *ByteType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<ByteType>(value_); clone_ != nullptr) {
+        cloneAllocator_ = allocator;
         return clone_;
     }
 

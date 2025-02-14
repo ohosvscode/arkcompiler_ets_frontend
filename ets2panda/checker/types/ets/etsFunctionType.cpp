@@ -434,6 +434,7 @@ Type *ETSFunctionType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir:
 {
     auto name = util::UString {name_, allocator}.View();
     if (clone_ = allocator->New<ETSFunctionType>(name, allocator); clone_ != nullptr) {
+        cloneAllocator_ = allocator;
         return clone_;
     }
 

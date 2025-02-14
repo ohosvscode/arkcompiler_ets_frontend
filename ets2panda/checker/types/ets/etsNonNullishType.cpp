@@ -123,6 +123,7 @@ void ETSNonNullishType::CheckVarianceRecursively(TypeRelation *relation, Varianc
 Type *ETSNonNullishType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<ETSNonNullishType>(nullptr); clone_ != nullptr) {
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsETSNonNullishType();
         cloneImpl->tparam_ =
             tparam_ == nullptr ? nullptr : tparam_->DeepClone(allocator, options)->AsETSTypeParameter();

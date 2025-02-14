@@ -147,6 +147,7 @@ AstNode *ETSUnionType::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[m
             clone_->SetParent(parent);
         }
 
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsETSUnionType();
         for (auto type : types_) {
             cloneImpl->types_.push_back(type->DeepClone(allocator, cloneImpl, options)->AsExpression()->AsTypeNode());

@@ -1354,6 +1354,7 @@ Type *ETSObjectType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::C
 {
     if (clone_ = allocator->New<ETSObjectType>(allocator, util::StringView {}, util::StringView {}, nullptr, flags_);
         clone_ != nullptr) {
+        cloneAllocator_ = allocator;
         return clone_;
     }
 

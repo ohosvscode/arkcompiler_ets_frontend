@@ -40,6 +40,7 @@ AstNode *ETSImportDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *par
             clone_->SetParent(parent);
         }
 
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsETSImportDeclaration();
         if (!assemblerName_.Empty()) {
             cloneImpl->assemblerName_ = util::UString {assemblerName_, allocator}.View();

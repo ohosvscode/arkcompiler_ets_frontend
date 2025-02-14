@@ -213,6 +213,7 @@ AstNode *ETSTuple::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe
             clone_->SetParent(parent);
         }
 
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsETSTuple();
         cloneImpl->spreadType_ =
             spreadType_ == nullptr

@@ -80,6 +80,7 @@ AstNode *PrefixAssertionExpression::CloneImpl(ArenaAllocator *allocator, AstNode
             clone_->SetParent(parent);
         }
 
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsPrefixAssertionExpression();
         cloneImpl->expr_ = expr_ == nullptr ? nullptr : expr_->DeepClone(allocator, cloneImpl, options)->AsExpression();
         cloneImpl->type_ =

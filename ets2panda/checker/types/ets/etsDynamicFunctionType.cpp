@@ -22,6 +22,7 @@ Type *ETSDynamicFunctionType::CloneImpl(ArenaAllocator *allocator, [[maybe_unuse
 {
     auto name = util::UString {name_, allocator}.View();
     if (clone_ = allocator->New<ETSDynamicFunctionType>(name, allocator, lang_); clone_ != nullptr) {
+        cloneAllocator_ = allocator;
         return clone_;
     }
 

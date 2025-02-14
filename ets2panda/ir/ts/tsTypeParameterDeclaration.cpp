@@ -83,6 +83,7 @@ AstNode *TSTypeParameterDeclaration::CloneImpl(ArenaAllocator *allocator, AstNod
             clone_->SetParent(parent);
         }
 
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsTSTypeParameterDeclaration();
         cloneImpl->scope_ =
             scope_ == nullptr ? nullptr : static_cast<varbinder::LocalScope *>(scope_->DeepClone(allocator, options));

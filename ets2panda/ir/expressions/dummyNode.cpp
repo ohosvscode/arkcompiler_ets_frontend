@@ -73,6 +73,7 @@ AstNode *DummyNode::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[mayb
             clone_->SetParent(parent);
         }
 
+        cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsDummyNode();
         cloneImpl->returnType_ =
             returnType_ == nullptr

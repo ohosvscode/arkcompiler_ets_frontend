@@ -82,6 +82,7 @@ AstNode *CharLiteral::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[ma
             clone_->SetParent(parent);
         }
 
+        cloneAllocator_ = allocator;
         return clone_;
     }
 
