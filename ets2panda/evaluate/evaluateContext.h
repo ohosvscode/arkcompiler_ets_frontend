@@ -19,9 +19,9 @@
 #include "es2panda.h"
 #include "util/ustring.h"
 
-#include "libpandabase/utils/arena_containers.h"
-#include "libpandafile/debug_info_extractor.h"
-#include "libpandafile/file.h"
+#include "utils/arena_containers.h"
+#include "debug_info_extractor.h"
+#include "file.h"
 
 #include <memory>
 #include <string_view>

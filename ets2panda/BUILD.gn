@@ -1099,7 +1099,6 @@ ohos_source_set("libes2panda_frontend_static") {
     sdk_libc_secshared_dep,
     "icu:static_icui18n",
     "icu:static_icuuc",
-    "runtime_core:libarkbase_static"
   ]
 
   defines = []
