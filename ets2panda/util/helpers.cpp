@@ -18,6 +18,7 @@
 
 #include "parser/program/program.h"
 #include "varbinder/privateBinding.h"
+#include "varbinder/ETSBinder.h"
 #include "lexer/token/letters.h"
 
 #include "ir/base/classDefinition.h"

@@ -348,15 +348,15 @@ checker::Type *MemberExpression::CheckIndexAccessMethod(checker::ETSChecker *che
 checker::Type *MemberExpression::CheckTupleAccessMethod(checker::ETSChecker *checker, checker::Type *baseType)
 {
     ES2PANDA_ASSERT(baseType->IsETSTupleType());
-    checker::Type *type = nullptr;
+    ir::Expression *expr = nullptr;
     if (Property()->HasBoxingUnboxingFlags(ir::BoxingUnboxingFlags::UNBOXING_FLAG)) {
         ES2PANDA_ASSERT(Property()->Variable()->Declaration()->Node()->AsClassElement()->Value());
-        type = Property()->Variable()->Declaration()->Node()->AsClassElement()->Value()->TsType();
+        expr = Property()->Variable()->Declaration()->Node()->AsClassElement()->Value();
     } else {
-        type = Property()->TsType();
+        expr = Property();
     }
 
-    auto idxIfAny = checker->GetTupleElementAccessValue(type);
+    auto idxIfAny = checker->GetTupleElementAccessValue(expr);
     if (!idxIfAny.has_value()) {
         return nullptr;
     }

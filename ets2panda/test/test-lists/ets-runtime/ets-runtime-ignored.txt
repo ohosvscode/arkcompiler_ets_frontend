@@ -92,6 +92,21 @@ function_type_inference1.ets
 GenericBridges_01.ets
 GenericBridges_02.ets
 override_for_partial_01.ets
+# Overloads involving primitives
+Override-4.ets
+boxingUnboxingCalls.ets
+# 22415
+lambda_type_with_rest_param.ets
+lambda_with_rest_param.ets
+lambda_with_restparameter.ets
+lambda_with_restparameter_object.ets
+lambda_with_restparameter_predefinedtypes.ets
+
+# Arrays of primitives used interchangeably with arrays of reference (in generics and forOf)
+ForOfUnion.ets
+SpreadExpressions.ets
+GenericArray_1.ets
+GenericArray_2.ets
 
 #HEAD FILE NO NEED TO RUN
 import_self_head_tests/B/test.d.ets

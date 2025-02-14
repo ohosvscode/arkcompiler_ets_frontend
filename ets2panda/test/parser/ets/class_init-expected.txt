@@ -175,12 +175,12 @@
                               "start": {
                                 "line": 20,
                                 "column": 11,
-                                "program": "class_init.ets"
+                                "program": "class_init.sts"
                               },
                               "end": {
                                 "line": 20,
                                 "column": 13,
-                                "program": "class_init.ets"
+                                "program": "class_init.sts"
                               }
                             }
                           },
@@ -191,12 +191,12 @@
                               "start": {
                                 "line": 20,
                                 "column": 16,
-                                "program": "class_init.ets"
+                                "program": "class_init.sts"
                               },
                               "end": {
                                 "line": 20,
                                 "column": 18,
-                                "program": "class_init.ets"
+                                "program": "class_init.sts"
                               }
                             }
                           },

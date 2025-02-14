@@ -1,0 +1,1187 @@
+/*
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+#include "ir/visitor/IterateAstVisitor.h"
+#include "checker/ETSchecker.h"
+#include "checker/ets/dynamic/dynamicCall.h"
+#include "checker/types/ets/etsTupleType.h"
+#include "checker/types/globalTypesHolder.h"
+#include "compiler/lowering/util.h"
+#include "ir/ets/etsTuple.h"
+
+#include "compiler/lowering/ets/unboxLowering.h"
+#include <cstddef>
+
+namespace ark::es2panda::compiler {
+
+namespace {
+struct UnboxContext {
+    explicit UnboxContext(parser::ETSParser *_parser, varbinder::ETSBinder *_varbinder, checker::ETSChecker *_checker)
+        : parser(_parser), varbinder(_varbinder), checker(_checker), handled(_checker->Allocator()->Adapter())
+    {
+    }
+
+    parser::ETSParser *parser;
+    varbinder::ETSBinder *varbinder;
+    checker::ETSChecker *checker;
+    ArenaSet<ir::AstNode *> handled;
+};
+}  // namespace
+
+static bool IsRecursivelyUnboxedReference(checker::Type *t);
+
+static bool IsRecursivelyUnboxed(checker::Type *t)
+{
+    return t->IsETSPrimitiveType() || IsRecursivelyUnboxedReference(t);
+}
+
+static bool IsRecursivelyUnboxedReference(checker::Type *t)
+{
+    return (t->IsETSTupleType() &&
+            std::any_of(t->AsETSTupleType()->GetTupleTypesList().begin(),
+                        t->AsETSTupleType()->GetTupleTypesList().end(), IsRecursivelyUnboxedReference)) ||
+           (t->IsETSArrayType() && IsRecursivelyUnboxed(t->AsETSArrayType()->ElementType())) ||
+           (t->IsETSUnionType() &&
+            std::any_of(t->AsETSUnionType()->ConstituentTypes().begin(), t->AsETSUnionType()->ConstituentTypes().end(),
+                        IsRecursivelyUnboxedReference)) ||
+           (t->IsETSObjectType() &&
+            std::any_of(t->AsETSObjectType()->TypeArguments().begin(), t->AsETSObjectType()->TypeArguments().end(),
+                        IsRecursivelyUnboxedReference));
+}
+
+static bool TypeIsBoxedPrimitive(checker::Type *tp)
+{
+    return tp->IsETSObjectType() && tp->AsETSObjectType()->IsBoxedPrimitive();
+}
+
+static bool IsUnboxingApplicableReference(checker::Type *t);
+
+static bool IsUnboxingApplicable(checker::Type *t)
+{
+    return TypeIsBoxedPrimitive(t) || IsUnboxingApplicableReference(t);
+}
+
+static bool IsUnboxingApplicableReference(checker::Type *t)
+{
+    return (t->IsETSTupleType() &&
+            std::any_of(t->AsETSTupleType()->GetTupleTypesList().begin(),
+                        t->AsETSTupleType()->GetTupleTypesList().end(), IsUnboxingApplicableReference)) ||
+           (t->IsETSArrayType() && IsUnboxingApplicable(t->AsETSArrayType()->ElementType())) ||
+           (t->IsETSUnionType() &&
+            std::any_of(t->AsETSUnionType()->ConstituentTypes().begin(), t->AsETSUnionType()->ConstituentTypes().end(),
+                        IsUnboxingApplicableReference)) ||
+           (t->IsETSObjectType() &&
+            std::any_of(t->AsETSObjectType()->TypeArguments().begin(), t->AsETSObjectType()->TypeArguments().end(),
+                        IsUnboxingApplicableReference));
+}
+
+static checker::Type *CreateTupleType(UnboxContext *uctx, ArenaVector<checker::Type *> &tpList)
+{
+    auto *checker = uctx->checker;
+    auto *lub = ir::ETSTuple::GetHolderTypeForTuple(checker, tpList);
+    return checker->Allocator()->New<checker::ETSTupleType>(tpList, lub, checker->CreateETSArrayType(lub));
+}
+
+static checker::Type *MaybeRecursivelyUnboxReferenceType(UnboxContext *uctx, checker::Type *t);
+
+static checker::Type *MaybeRecursivelyUnboxType(UnboxContext *uctx, checker::Type *t)
+{
+    if (TypeIsBoxedPrimitive(t)) {
+        return uctx->checker->MaybeUnboxType(t);
+    }
+    return MaybeRecursivelyUnboxReferenceType(uctx, t);
+}
+
+static checker::Type *MaybeRecursivelyUnboxReferenceType(UnboxContext *uctx, checker::Type *t)
+{
+    auto *allocator = uctx->checker->Allocator();
+    bool anyChange = false;
+
+    if (t->IsETSTupleType()) {
+        auto *srcTup = t->AsETSTupleType();
+        ArenaVector<checker::Type *> newTps {allocator->Adapter()};
+        for (auto *e : srcTup->GetTupleTypesList()) {
+            auto *newE = MaybeRecursivelyUnboxReferenceType(uctx, e);
+            newTps.push_back(newE);
+            anyChange |= (newE != e);
+        }
+
+        // NOTE(gogabr): LUB and holder array should not change
+        return anyChange ? CreateTupleType(uctx, newTps) : t;
+    }
+
+    if (t->IsETSArrayType()) {
+        auto *srcArr = t->AsETSArrayType();
+        auto *newE = MaybeRecursivelyUnboxType(uctx, srcArr->ElementType());
+        return (newE == srcArr->ElementType()) ? t : uctx->checker->CreateETSArrayType(newE);
+    }
+
+    if (t->IsETSUnionType()) {
+        auto *srcUnion = t->AsETSUnionType();
+        ArenaVector<checker::Type *> newTps {allocator->Adapter()};
+        for (auto *e : srcUnion->ConstituentTypes()) {
+            auto *newE = MaybeRecursivelyUnboxReferenceType(uctx, e);
+            newTps.push_back(newE);
+            anyChange |= (newE != e);
+        }
+        return anyChange ? uctx->checker->CreateETSUnionType(std::move(newTps)) : t;
+    }
+
+    if (t->IsETSObjectType()) {
+        auto *objTp = t->AsETSObjectType();
+        ArenaVector<checker::Type *> newTps {allocator->Adapter()};
+        for (auto *e : objTp->TypeArguments()) {
+            auto *newE = MaybeRecursivelyUnboxReferenceType(uctx, e);
+            newTps.push_back(newE);
+            anyChange |= (newE != e);
+        }
+        return anyChange
+                   ? objTp->GetOriginalBaseType()->SubstituteArguments(uctx->checker->Relation(), std::move(newTps))
+                   : t;
+    }
+
+    return t;
+}
+
+static void HandleScriptFunctionHeader(UnboxContext *uctx, ir::ScriptFunction *func)
+{
+    auto *sig = func->Signature();
+    if (sig == nullptr) {
+        return;
+    }
+
+    // Special case for primitive `valueOf` functions -- should still return boxed values (used in codegen)
+    if (func->Parent()->Parent()->IsMethodDefinition() &&
+        func->Parent()->Parent()->AsMethodDefinition()->Id()->Name() == "valueOf" &&
+        ContainingClass(func)->AsETSObjectType()->IsBoxedPrimitive() && sig->Params().size() == 1 &&
+        !sig->Params()[0]->TsType()->IsETSEnumType()) {
+        auto *boxed = func->Parent()->Parent()->Parent()->AsTyped()->TsType();
+        auto *unboxed = MaybeRecursivelyUnboxType(uctx, boxed);
+
+        ES2PANDA_ASSERT(sig->ReturnType() == boxed);
+
+        sig->Params()[0]->SetTsType(unboxed);
+        uctx->varbinder->BuildFunctionName(func);
+        return;
+    }
+
+    // Special case for enum boxing function -- this should still return a boxed value
+    if (func->Parent()->Parent()->IsMethodDefinition() &&
+        func->Parent()->Parent()->AsMethodDefinition()->Id()->Name() == "boxedfromInt") {
+        return;
+    }
+
+    for (size_t i = 0; i < func->Signature()->Params().size(); i++) {
+        auto *sigParam = func->Signature()->Params()[i];
+        auto *funcParam = func->Params()[i]->AsETSParameterExpression();
+        if (IsUnboxingApplicable(sigParam->TsType())) {
+            auto *unboxedType = MaybeRecursivelyUnboxType(uctx, sigParam->TsType());
+            sigParam->SetTsType(unboxedType);
+            funcParam->SetTsType(unboxedType);
+            funcParam->Ident()->SetTsType(unboxedType);
+            funcParam->Variable()->SetTsType(unboxedType);
+        }
+    }
+    if (sig->RestVar() != nullptr) {
+        auto *funcRestParam = func->Params()[func->Params().size() - 1]->AsETSParameterExpression();
+        ES2PANDA_ASSERT(funcRestParam != nullptr && funcRestParam->IsRestParameter());
+
+        auto *unboxedType = MaybeRecursivelyUnboxType(uctx, sig->RestVar()->TsType());
+        sig->RestVar()->SetTsType(unboxedType);
+        funcRestParam->Ident()->SetTsType(unboxedType);
+        funcRestParam->Ident()->Variable()->SetTsType(unboxedType);
+    }
+    if (IsUnboxingApplicable(sig->ReturnType())) {
+        sig->SetReturnType(MaybeRecursivelyUnboxType(uctx, sig->ReturnType()));
+    }
+
+    // Signature may have changed, so need to change internal name.
+    uctx->varbinder->BuildFunctionName(func);
+}
+
+static void HandleClassProperty(UnboxContext *uctx, ir::ClassProperty *prop)
+{
+    auto *propType = prop->TsType();
+    if (propType == nullptr) {
+        propType = prop->Key()->Variable()->TsType();
+    }
+    ES2PANDA_ASSERT(propType != nullptr);
+    if (IsUnboxingApplicable(propType) && prop->Key()->IsIdentifier()) {
+        auto *unboxedType = MaybeRecursivelyUnboxType(uctx, propType);
+        prop->SetTsType(unboxedType);
+        prop->Key()->Variable()->SetTsType(unboxedType);
+    }
+}
+
+static void HandleVariableDeclarator(UnboxContext *uctx, ir::VariableDeclarator *vdecl)
+{
+    if (IsUnboxingApplicable(vdecl->Id()->Variable()->TsType())) {
+        auto *unboxedType = MaybeRecursivelyUnboxType(uctx, vdecl->Id()->Variable()->TsType());
+        vdecl->SetTsType(unboxedType);
+        vdecl->Id()->SetTsType(unboxedType);
+        vdecl->Id()->Variable()->SetTsType(unboxedType);
+    }
+}
+
+static void HandleDeclarationNode(UnboxContext *uctx, ir::AstNode *ast)  ///
+{
+    if (uctx->handled.count(ast) > 0) {
+        return;
+    }
+    if (ast->IsScriptFunction()) {
+        HandleScriptFunctionHeader(uctx, ast->AsScriptFunction());
+    } else if (ast->IsMethodDefinition()) {
+        HandleScriptFunctionHeader(uctx, ast->AsMethodDefinition()->Function());
+    } else if (ast->IsClassProperty()) {
+        HandleClassProperty(uctx, ast->AsClassProperty());
+    } else if (ast->IsVariableDeclarator()) {
+        HandleVariableDeclarator(uctx, ast->AsVariableDeclarator());
+    }
+    uctx->handled.insert(ast);
+}
+
+static ir::Expression *InsertUnboxing(UnboxContext *uctx, ir::Expression *expr)
+{
+    auto *boxedType = expr->TsType();
+    auto *unboxedType = MaybeRecursivelyUnboxType(uctx, boxedType);
+    auto *parent = expr->Parent();
+
+    auto *allocator = uctx->checker->Allocator();
+
+    auto *arenaString = allocator->New<ArenaString>(allocator->Adapter());
+    if (unboxedType->IsETSIntEnumType() || unboxedType->IsETSStringEnumType()) {
+        arenaString->append("unbox");
+    } else {
+        arenaString->append("unboxed");
+    }
+    auto *methodId = allocator->New<ir::Identifier>(util::StringView(arenaString), allocator);
+    auto *mexpr = util::NodeAllocator::ForceSetParent<ir::MemberExpression>(
+        allocator, expr, methodId, ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
+    auto *call = util::NodeAllocator::ForceSetParent<ir::CallExpression>(
+        allocator, mexpr, ArenaVector<ir::Expression *>(allocator->Adapter()), nullptr, false);
+    call->SetParent(parent);
+
+    CheckLoweredNode(uctx->varbinder, uctx->checker, call);
+
+    /* Ensure that calleeMethod's signature is updated to return an unboxed value */
+    auto *calleeMethod = methodId->Variable()->Declaration()->Node();
+    HandleDeclarationNode(uctx, calleeMethod);
+    call->SetTsType(unboxedType);
+
+    return call;
+}
+
+static ir::Expression *InsertBoxing(UnboxContext *uctx, ir::Expression *expr)
+{
+    auto *unboxedType = expr->TsType();
+    auto *boxedType = uctx->checker->MaybeBoxType(unboxedType);
+    auto *parent = expr->Parent();
+
+    auto *allocator = uctx->checker->Allocator();
+
+    auto args = ArenaVector<ir::Expression *>(allocator->Adapter());
+
+    if (unboxedType->IsETSIntEnumType() || unboxedType->IsETSStringEnumType()) {
+        auto *memberExpr = util::NodeAllocator::ForceSetParent<ir::MemberExpression>(
+            allocator, allocator->New<ir::OpaqueTypeNode>(boxedType, allocator),
+            allocator->New<ir::Identifier>("boxedfromInt", allocator), ir::MemberExpressionKind::PROPERTY_ACCESS, false,
+            false);
+        auto *asExpr = util::NodeAllocator::ForceSetParent<ir::TSAsExpression>(
+            allocator, expr, allocator->New<ir::OpaqueTypeNode>(uctx->checker->GlobalIntType(), allocator), false);
+        args.push_back(asExpr);
+        auto *call = util::NodeAllocator::ForceSetParent<ir::CallExpression>(allocator, memberExpr, std::move(args),
+                                                                             nullptr, false);
+
+        call->SetParent(parent);
+        CheckLoweredNode(uctx->varbinder, uctx->checker, call);
+        HandleDeclarationNode(uctx, call);
+
+        return call;
+    }
+
+    args.push_back(expr);
+    auto *constrCall = util::NodeAllocator::ForceSetParent<ir::ETSNewClassInstanceExpression>(
+        allocator, allocator->New<ir::OpaqueTypeNode>(boxedType, allocator), std::move(args));
+    constrCall->SetParent(parent);
+
+    CheckLoweredNode(uctx->varbinder, uctx->checker, constrCall);
+
+    /* Ensure that the constructor signature is updated to accept an unboxed value */
+    auto *constructor = constrCall->GetSignature()->Function();
+    HandleDeclarationNode(uctx, constructor);
+
+    return constrCall;
+}
+
+/* NOTE(gogabr): conversions should be inserted at the checker stage. This function is temporary. */
+static ir::Expression *InsertPrimitiveConversionIfNeeded(UnboxContext *uctx, ir::Expression *expr,
+                                                         checker::Type *expectedType)
+{
+    auto *checker = uctx->checker;
+    auto *allocator = checker->Allocator();
+    auto *actualType = expr->TsType();
+    auto *parent = expr->Parent();
+
+    ASSERT(IsRecursivelyUnboxed(actualType));
+
+    if (uctx->checker->Relation()->IsSupertypeOf(expectedType, uctx->checker->MaybeBoxType(actualType))) {
+        return expr;
+    }
+
+    checker::Type *toConvert = nullptr;
+    auto checkSubtyping = [&](checker::Type *tp) {
+        if (toConvert != nullptr) {
+            return;
+        }
+        if (checker->Relation()->IsSupertypeOf(expectedType, checker->MaybeBoxType(tp))) {
+            toConvert = tp;
+        }
+    };
+    checkSubtyping(checker->GlobalByteBuiltinType());
+    checkSubtyping(checker->GlobalShortBuiltinType());
+    checkSubtyping(checker->GlobalIntBuiltinType());
+    checkSubtyping(checker->GlobalLongBuiltinType());
+    checkSubtyping(checker->GlobalFloatBuiltinType());
+    checkSubtyping(checker->GlobalDoubleBuiltinType());
+    if (toConvert == nullptr && actualType->IsCharType() && expectedType->IsETSStringType()) {
+        toConvert = uctx->checker->GlobalBuiltinETSStringType();
+    }
+    ASSERT(toConvert != nullptr);
+    auto *toConvertUnboxed = checker->MaybeUnboxType(toConvert);
+
+    auto *res = util::NodeAllocator::ForceSetParent<ir::TSAsExpression>(
+        allocator, expr, allocator->New<ir::OpaqueTypeNode>(toConvertUnboxed, allocator), false);
+    res->SetParent(parent);
+    res->SetTsType(toConvertUnboxed);
+
+    return res;
+}
+
+static ir::Expression *PerformLiteralConversion(UnboxContext *uctx, lexer::Number const *n, checker::Type *expectedType)
+{
+    auto *allocator = uctx->checker->Allocator();
+    bool isInt = false;
+    long longValue = 0;
+    double doubleValue = 0.0;
+    if (n->IsByte()) {
+        longValue = n->GetByte();
+        isInt = true;
+    } else if (n->IsShort()) {
+        longValue = n->GetShort();
+        isInt = true;
+    } else if (n->IsInt()) {
+        longValue = n->GetInt();
+        isInt = true;
+    } else if (n->IsLong()) {
+        longValue = n->GetLong();
+        isInt = true;
+    } else if (n->IsFloat()) {
+        doubleValue = n->GetFloat();
+        isInt = false;
+    } else if (n->IsDouble()) {
+        doubleValue = n->GetDouble();
+        isInt = false;
+    } else {
+        ES2PANDA_UNREACHABLE();
+    }
+
+    lexer::Number num {};
+    if (expectedType->IsByteType()) {
+        num = lexer::Number {isInt ? (int8_t)longValue : (int8_t)doubleValue};
+    } else if (expectedType->IsShortType()) {
+        num = lexer::Number {isInt ? (int16_t)longValue : (int16_t)doubleValue};
+    } else if (expectedType->IsIntType()) {
+        num = lexer::Number {isInt ? (int32_t)longValue : (int32_t)doubleValue};
+    } else if (expectedType->IsLongType()) {
+        num = lexer::Number {isInt ? longValue : (int64_t)doubleValue};
+    } else if (expectedType->IsFloatType()) {
+        num = lexer::Number {isInt ? (float)longValue : (float)doubleValue};
+    } else if (expectedType->IsDoubleType()) {
+        num = lexer::Number {isInt ? (double)longValue : doubleValue};
+    } else {
+        ES2PANDA_UNREACHABLE();
+    }
+
+    auto *res = allocator->New<ir::NumberLiteral>(num);
+    res->SetTsType(expectedType);
+    return res;
+}
+
+static ir::Expression *InsertConversionBetweenPrimitivesIfNeeded(UnboxContext *uctx, ir::Expression *expr,
+                                                                 checker::Type *expectedType)
+{
+    auto *oldType = expr->TsType();
+    if (uctx->checker->Relation()->IsIdenticalTo(oldType, expectedType)) {
+        return expr;
+    }
+
+    auto *checker = uctx->checker;
+    auto *parent = expr->Parent();
+    ir::Expression *res;
+
+    if (expr->IsNumberLiteral() && expectedType->HasTypeFlag(checker::TypeFlag::ETS_NUMERIC)) {
+        /* Some contexts (namely, annotations) expect literals, so provide them if possible */
+        res = PerformLiteralConversion(uctx, &expr->AsNumberLiteral()->Number(), expectedType);
+    } else {
+        auto *allocator = checker->Allocator();
+        res = util::NodeAllocator::ForceSetParent<ir::TSAsExpression>(
+            allocator, expr, allocator->New<ir::OpaqueTypeNode>(expectedType, allocator), false);
+    }
+
+    res->SetParent(parent);
+    res->SetTsType(expectedType);
+    return res;
+}
+
+static ir::Expression *AdjustType(UnboxContext *uctx, ir::Expression *expr, checker::Type *expectedType)
+{
+    if (expr == nullptr) {
+        return nullptr;
+    }
+    expectedType = uctx->checker->GetApparentType(expectedType);
+    auto *actualType = expr->TsType();
+
+    if (expectedType->IsETSDynamicType()) {
+        return expr;
+    } else if (actualType->IsETSDynamicType()) {
+        auto *parent = expr->Parent();
+        auto *allocator = uctx->checker->Allocator();
+        auto *res = util::NodeAllocator::ForceSetParent<ir::TSAsExpression>(
+            allocator, expr, allocator->New<ir::OpaqueTypeNode>(expectedType, allocator), false);
+        res->SetParent(parent);
+        res->SetTsType(expectedType);
+        return res;
+    }
+
+    expr->SetBoxingUnboxingFlags(ir::BoxingUnboxingFlags::NONE);
+    if (actualType->IsETSPrimitiveType() && uctx->checker->IsReferenceType(expectedType)) {
+        expr = InsertPrimitiveConversionIfNeeded(uctx, expr, expectedType);
+        ASSERT(uctx->checker->Relation()->IsSupertypeOf(expectedType, uctx->checker->MaybeBoxType(expr->TsType())) ||
+               (expr->TsType()->IsCharType() && expectedType->IsETSStringType()));
+        return InsertBoxing(uctx, expr);
+    } else if (TypeIsBoxedPrimitive(actualType) && expectedType->IsETSPrimitiveType()) {
+        return InsertConversionBetweenPrimitivesIfNeeded(uctx, InsertUnboxing(uctx, expr), expectedType);
+    } else if (TypeIsBoxedPrimitive(actualType) && uctx->checker->IsReferenceType(expectedType) &&
+               !uctx->checker->Relation()->IsSupertypeOf(expectedType, actualType)) {
+        return AdjustType(uctx, InsertUnboxing(uctx, expr), expectedType);
+    } else if (actualType->IsETSPrimitiveType() && expectedType->IsETSPrimitiveType()) {
+        return InsertConversionBetweenPrimitivesIfNeeded(uctx, expr, expectedType);
+    }
+    return expr;
+}
+
+static void HandleForOfStatement(UnboxContext *uctx, ir::ForOfStatement *forOf)
+{
+    auto *left = forOf->Left();
+
+    ir::Identifier *id = nullptr;
+    if (left->IsIdentifier()) {
+        id = left->AsIdentifier();
+    } else if (left->IsVariableDeclaration()) {
+        ES2PANDA_ASSERT(left->AsVariableDeclaration()->Declarators().size() == 1);
+        id = left->AsVariableDeclaration()->Declarators()[0]->Id()->AsIdentifier();
+    }
+    ES2PANDA_ASSERT(id != nullptr);
+
+    // NOTE(gogabr): we need to recompute the right side type instead of just unboxing;
+    // this may be, for example, a generic call that returns a boxed array.
+    auto *tp = MaybeRecursivelyUnboxType(uctx, forOf->Right()->TsType());
+
+    checker::Type *elemTp = nullptr;
+    if (tp->IsETSArrayType()) {
+        elemTp = tp->AsETSArrayType()->ElementType();
+    } else if (tp->IsETSStringType()) {
+        elemTp = uctx->checker->GlobalCharType();
+    } else {
+        ES2PANDA_ASSERT(tp->IsETSUnionType());
+        ES2PANDA_ASSERT(id->Variable()->TsType()->IsETSUnionType());
+        elemTp = id->Variable()->TsType();  // always a union type, no need to change
+    }
+
+    /* This type assignment beats other assignment that could be produced during normal handling of id's declaration */
+    id->SetTsType(elemTp);
+    id->Variable()->SetTsType(elemTp);
+    id->Variable()->Declaration()->Node()->AsTyped()->SetTsType(elemTp);
+}
+
+static ir::ScriptFunction *GetOriginalFunction(ir::CallExpression *call)
+{
+    auto *callee = call->Callee();
+    auto *variable = callee->IsIdentifier() ? callee->AsIdentifier()->Variable()
+                     : (callee->IsMemberExpression() &&
+                        callee->AsMemberExpression()->Kind() == ir::MemberExpressionKind::PROPERTY_ACCESS)
+                         ? callee->AsMemberExpression()->Property()->Variable()
+                         : nullptr;
+    if (variable == nullptr || variable->Declaration() == nullptr || variable->Declaration()->Node() == nullptr) {
+        return call->Signature()->Function();
+    }
+    auto *calleeNode = variable->Declaration()->Node();
+    if (calleeNode->IsScriptFunction()) {
+        return calleeNode->AsScriptFunction();
+    }
+    if (calleeNode->IsMethodDefinition()) {
+        return calleeNode->AsMethodDefinition()->Function();
+    }
+    // Some kind of indirect call, should not unbox
+    return nullptr;
+}
+
+// Borrowed from arithmetic.cpp, didn't want to make it public -- gogabr
+static checker::Type *EffectiveTypeOfNumericOrEqualsOp(checker::ETSChecker *checker, checker::Type *left,
+                                                       checker::Type *right)
+{
+    if (left->IsDoubleType() || right->IsDoubleType()) {
+        return checker->GlobalDoubleType();
+    }
+    if (left->IsFloatType() || right->IsFloatType()) {
+        return checker->GlobalFloatType();
+    }
+    if (left->IsLongType() || right->IsLongType()) {
+        return checker->GlobalLongType();
+    }
+    if (left->IsCharType() && right->IsCharType()) {
+        return checker->GlobalCharType();
+    }
+    if (left->IsETSBooleanType() && right->IsETSBooleanType()) {
+        return checker->GlobalETSBooleanType();
+    }
+    return checker->GlobalIntType();
+}
+
+static void ReplaceInParent(ir::AstNode *from, ir::AstNode *to)
+{
+    from->Parent()->TransformChildren([=](ir::AstNode *child) -> ir::AstNode * { return (child == from) ? to : child; },
+                                      "UnboxLoweringReplaceInParent");
+}
+
+namespace {
+struct UnboxVisitor : public ir::visitor::EmptyAstVisitor {
+    UnboxVisitor(UnboxContext *uctx) : uctx_(uctx) {}
+
+    void VisitReturnStatement(ir::ReturnStatement *retStmt) override
+    {
+        ir::ScriptFunction *nearestScriptFunction = nullptr;
+        for (ir::AstNode *curr = retStmt; curr != nullptr; curr = curr->Parent()) {
+            if (curr->IsScriptFunction()) {
+                nearestScriptFunction = curr->AsScriptFunction();
+                break;
+            }
+        }
+        ASSERT(nearestScriptFunction != nullptr);
+
+        retStmt->SetArgument(AdjustType(uctx_, retStmt->Argument(), nearestScriptFunction->Signature()->ReturnType()));
+    }
+
+    void VisitIfStatement(ir::IfStatement *ifStmt) override
+    {
+        if (TypeIsBoxedPrimitive(ifStmt->Test()->TsType())) {
+            ifStmt->SetTest(InsertUnboxing(uctx_, ifStmt->Test()));
+        }
+    }
+
+    void VisitWhileStatement(ir::WhileStatement *whStmt) override
+    {
+        if (TypeIsBoxedPrimitive(whStmt->Test()->TsType())) {
+            whStmt->SetTest(InsertUnboxing(uctx_, whStmt->Test()));
+        }
+    }
+
+    void VisitSwitchStatement(ir::SwitchStatement *swtch) override
+    {
+        auto *discType = uctx_->checker->MaybeUnboxType(swtch->Discriminant()->TsType());
+        if (!discType->IsETSPrimitiveType()) {  // should be string
+            return;
+        }
+        swtch->SetDiscriminant(AdjustType(uctx_, swtch->Discriminant(), discType));
+        for (auto *scase : swtch->Cases()) {
+            scase->SetTest(AdjustType(uctx_, scase->Test(), discType));
+        }
+    }
+
+    void HandleDynamicCall(ir::CallExpression *call)
+    {
+        auto *sig = call->Signature();
+        auto numSysParams = checker::DynamicCall::IsByValue(uctx_->varbinder, call->Callee()) ? 2 : 3;
+        for (size_t ix = 0; ix < call->Arguments().size(); ix++) {
+            auto *expectedType = sig->Params()[numSysParams + ix]->TsType();
+            call->Arguments()[ix] = AdjustType(uctx_, call->Arguments()[ix], expectedType);
+        }
+    }
+
+    void VisitCallExpression(ir::CallExpression *call) override
+    {
+        if (call->Callee()->TsType()->IsETSDynamicType()) {
+            HandleDynamicCall(call);
+            return;
+        }
+
+        auto *func = GetOriginalFunction(call);
+        if (func == nullptr) {
+            // some lambda call,
+        }
+
+        HandleDeclarationNode(uctx_, func);
+        for (size_t i = 0; i < call->Arguments().size(); i++) {
+            auto *arg = call->Arguments()[i];
+
+            if (i >= func->Signature()->Params().size()) {
+                auto *restVar = call->Signature()->RestVar();
+                if (restVar != nullptr &&
+                    !arg->IsSpreadElement()) {  // NOTE(gogabr) should we try to unbox spread elements?
+                    auto *restElemType = restVar->TsType()->AsETSArrayType()->ElementType();
+                    call->Arguments()[i] = AdjustType(uctx_, arg, restElemType);
+                }
+            } else {
+                auto *origSigType = func->Signature()->Params()[i]->TsType();
+                if (origSigType->IsETSPrimitiveType()) {
+                    call->Signature()->Params()[i]->SetTsType(origSigType);
+                    call->Arguments()[i] = AdjustType(uctx_, arg, origSigType);
+                } else {
+                    call->Arguments()[i] = AdjustType(uctx_, arg, call->Signature()->Params()[i]->TsType());
+                }
+            }
+        }
+
+        if (func->Signature()->ReturnType()->IsETSPrimitiveType()) {
+            call->Signature()->SetReturnType(func->Signature()->ReturnType());
+        } else {
+            call->Signature()->SetReturnType(
+                MaybeRecursivelyUnboxReferenceType(uctx_, call->Signature()->ReturnType()));
+        }
+
+        if (call->Signature()->HasSignatureFlag(checker::SignatureFlags::THIS_RETURN_TYPE)) {
+            auto *callee = call->Callee();
+            auto isFuncRefCall = [&]() {
+                if (!callee->IsMemberExpression()) {
+                    return false;
+                };
+                auto *calleeObject = callee->AsMemberExpression()->Object();
+                return (calleeObject)
+                           ->TsType()
+                           ->IsETSFunctionType() ||  // NOTE(gogabr): How can this happen after lambdaLowering?
+                       (calleeObject->TsType()->IsETSObjectType() &&
+                        calleeObject->TsType()->AsETSObjectType()->HasObjectFlag(checker::ETSObjectFlags::FUNCTIONAL));
+            }();
+
+            if (callee->IsMemberExpression() && !isFuncRefCall) {
+                call->SetTsType(callee->AsMemberExpression()->Object()->TsType());
+            } else {
+                // Either a functional reference call, or
+                // function with receiver called in a "normal", "function-like" way:
+                // function f(x: this) : this { return this }
+                // f(new A)
+                ES2PANDA_ASSERT(call->Arguments().size() > 0);
+                call->SetTsType(call->Arguments()[0]->TsType());
+            }
+        } else {
+            call->SetTsType(call->Signature()->ReturnType());
+        }
+    }
+
+    void VisitETSNewClassInstanceExpression(ir::ETSNewClassInstanceExpression *call) override
+    {
+        auto *func = call->GetSignature()->Function();
+        HandleDeclarationNode(uctx_, func);
+
+        for (size_t i = 0; i < call->GetArguments().size(); i++) {
+            auto *arg = call->GetArguments()[i];
+
+            if (i >= func->Signature()->Params().size()) {
+                auto *restVar = call->GetSignature()->RestVar();
+                if (restVar != nullptr &&
+                    !arg->IsSpreadElement()) {  // NOTE(gogabr) should we try to unbox spread elements?
+                    auto *restElemType = restVar->TsType()->AsETSArrayType()->ElementType();
+                    call->GetArguments()[i] = AdjustType(uctx_, arg, restElemType);
+                }
+            } else {
+                auto *origSigType = func->Signature()->Params()[i]->TsType();
+                if (origSigType->IsETSPrimitiveType()) {
+                    call->GetSignature()->Params()[i]->SetTsType(origSigType);
+                    call->GetArguments()[i] = AdjustType(uctx_, arg, origSigType);
+                } else {
+                    call->GetArguments()[i] = AdjustType(uctx_, arg, call->GetSignature()->Params()[i]->TsType());
+                }
+            }
+        }
+
+        call->SetTsType(call->GetTypeRef()->TsType());
+    }
+
+    void VisitSpreadElement(ir::SpreadElement *spread) override
+    {
+        spread->SetTsType(spread->Argument()->TsType());
+    }
+
+    void VisitArrayExpression(ir::ArrayExpression *aexpr) override
+    {
+        auto *unboxedType = MaybeRecursivelyUnboxType(uctx_, aexpr->TsType());
+        aexpr->SetTsType(unboxedType);
+
+        for (size_t i = 0; i < aexpr->Elements().size(); i++) {
+            checker::Type *expectedType;
+            if (aexpr->TsType()->IsETSTupleType()) {
+                expectedType = aexpr->TsType()->AsETSTupleType()->GetTypeAtIndex(i);
+            } else if (aexpr->TsType()->IsETSArrayType()) {
+                expectedType = aexpr->TsType()->AsETSArrayType()->ElementType();
+            } else {
+                UNREACHABLE();
+            }
+            aexpr->Elements()[i] = AdjustType(uctx_, aexpr->Elements()[i], expectedType);
+        }
+    }
+
+    void HandleArithmeticLike(ir::BinaryExpression *bexpr)
+    {
+        bexpr->SetTsType(uctx_->checker->MaybeUnboxType(bexpr->TsType()));
+        bexpr->SetOperationType(uctx_->checker->MaybeUnboxType(bexpr->OperationType()));
+        if (TypeIsBoxedPrimitive(bexpr->Left()->TsType())) {
+            bexpr->SetLeft(InsertUnboxing(uctx_, bexpr->Left()));
+        }
+        if (TypeIsBoxedPrimitive(bexpr->Right()->TsType())) {
+            bexpr->SetRight(InsertUnboxing(uctx_, bexpr->Right()));
+        }
+    }
+
+    void HandleEqualityOrInequality(ir::BinaryExpression *bexpr)
+    {
+        auto *leftTp = bexpr->Left()->TsType();
+        auto *rightTp = bexpr->Right()->TsType();
+
+        checker::Type *opType = nullptr;
+        if ((leftTp->IsETSPrimitiveType() || TypeIsBoxedPrimitive(leftTp)) &&
+            (rightTp->IsETSPrimitiveType() || TypeIsBoxedPrimitive(rightTp))) {
+            auto *newLeftTp = uctx_->checker->MaybeUnboxType(leftTp);
+            auto *newRightTp = uctx_->checker->MaybeUnboxType(rightTp);
+            bexpr->SetLeft(AdjustType(uctx_, bexpr->Left(), newLeftTp));
+            bexpr->SetRight(AdjustType(uctx_, bexpr->Right(), newRightTp));
+
+            opType = EffectiveTypeOfNumericOrEqualsOp(uctx_->checker, newLeftTp, newRightTp);
+            bexpr->SetLeft(InsertConversionBetweenPrimitivesIfNeeded(uctx_, bexpr->Left(), opType));
+            bexpr->SetRight(InsertConversionBetweenPrimitivesIfNeeded(uctx_, bexpr->Right(), opType));
+        } else {
+            bexpr->SetLeft(AdjustType(uctx_, bexpr->Left(), uctx_->checker->MaybeBoxType(leftTp)));
+            bexpr->SetRight(AdjustType(uctx_, bexpr->Right(), uctx_->checker->MaybeBoxType(rightTp)));
+            opType = bexpr->Left()->TsType();
+        }
+
+        bexpr->SetOperationType(opType);
+        bexpr->SetTsType(uctx_->checker->GlobalETSBooleanType());
+    }
+
+    void HandleLogical(ir::BinaryExpression *bexpr)
+    {
+        auto *leftType = bexpr->Left()->TsType();
+        auto *rightType = bexpr->Right()->TsType();
+        if (uctx_->checker->Relation()->IsIdenticalTo(leftType, rightType)) {
+            bexpr->SetTsType(leftType);
+            bexpr->SetOperationType(leftType);
+        } else {
+            // The result is _not_ primitive, so wrap box both operands if needed
+            bexpr->SetLeft(AdjustType(uctx_, bexpr->Left(), uctx_->checker->MaybeBoxType(leftType)));
+            bexpr->SetRight(AdjustType(uctx_, bexpr->Right(), uctx_->checker->MaybeBoxType(rightType)));
+            bexpr->SetTsType(uctx_->checker->CreateETSUnionType({bexpr->Left()->TsType(), bexpr->Right()->TsType()}));
+            bexpr->SetOperationType(bexpr->TsType());
+        }
+    }
+
+    void VisitBinaryExpression(ir::BinaryExpression *bexpr) override
+    {
+        if (bexpr->IsArithmetic() || bexpr->IsBitwise() ||
+            bexpr->OperatorType() == lexer::TokenType::PUNCTUATOR_LESS_THAN ||
+            bexpr->OperatorType() == lexer::TokenType::PUNCTUATOR_LESS_THAN_EQUAL ||
+            bexpr->OperatorType() == lexer::TokenType::PUNCTUATOR_GREATER_THAN ||
+            bexpr->OperatorType() == lexer::TokenType::PUNCTUATOR_GREATER_THAN_EQUAL ||
+            bexpr->OperatorType() == lexer::TokenType::PUNCTUATOR_LEFT_SHIFT ||
+            bexpr->OperatorType() == lexer::TokenType::PUNCTUATOR_RIGHT_SHIFT ||
+            bexpr->OperatorType() == lexer::TokenType::PUNCTUATOR_UNSIGNED_RIGHT_SHIFT) {
+            HandleArithmeticLike(bexpr);
+            return;
+        }
+        if (bexpr->OperatorType() == lexer::TokenType::PUNCTUATOR_STRICT_EQUAL ||
+            bexpr->OperatorType() == lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL ||
+            bexpr->OperatorType() == lexer::TokenType::PUNCTUATOR_EQUAL ||
+            bexpr->OperatorType() == lexer::TokenType::PUNCTUATOR_NOT_EQUAL) {
+            HandleEqualityOrInequality(bexpr);
+            return;
+        }
+        if (bexpr->OperatorType() == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING) {
+            bexpr->SetRight(AdjustType(uctx_, bexpr->Right(), bexpr->TsType()));
+            return;
+        }
+        if (bexpr->OperatorType() == lexer::TokenType::PUNCTUATOR_LOGICAL_AND ||
+            bexpr->OperatorType() == lexer::TokenType::PUNCTUATOR_LOGICAL_OR) {
+            HandleLogical(bexpr);
+            return;
+        }
+
+        if (bexpr->OperatorType() == lexer::TokenType::KEYW_INSTANCEOF) {
+            bexpr->SetLeft(AdjustType(uctx_, bexpr->Left(), uctx_->checker->MaybeBoxType(bexpr->Left()->TsType())));
+            bexpr->SetTsType(uctx_->checker->GlobalETSBooleanType());
+            return;
+        }
+    }
+
+    void VisitUnaryExpression(ir::UnaryExpression *uexpr) override
+    {
+        uexpr->SetTsType(uctx_->checker->MaybeUnboxType(uexpr->TsType()));
+        if (TypeIsBoxedPrimitive(uexpr->Argument()->TsType())) {
+            uexpr->SetArgument(InsertUnboxing(uctx_, uexpr->Argument()));
+        }
+    }
+
+    static bool IsStaticMemberExpression(ir::MemberExpression *mexpr)
+    {
+        ES2PANDA_ASSERT(mexpr->Kind() == ir::MemberExpressionKind::PROPERTY_ACCESS);
+
+        auto *propDeclNode = mexpr->Property()->Variable()->Declaration()->Node();
+        if (propDeclNode->IsMethodDefinition()) {
+            return propDeclNode->AsMethodDefinition()->IsStatic();
+        } else if (propDeclNode->IsClassProperty()) {
+            return propDeclNode->AsClassProperty()->IsStatic();
+        } else if (propDeclNode->IsTSEnumMember()) {
+            return true;
+        }
+
+        return false;
+    }
+
+    static int GetNumberLiteral(ir::Expression *expr)  // NOTE(gogabr): should use code from ConstantExpressionLowering
+    {
+        if (expr->IsNumberLiteral()) {
+            return expr->AsNumberLiteral()->Number().GetInt();
+        }
+        // References to temp variables can appear in lowerings
+        if (expr->IsIdentifier()) {
+            auto *declNode = expr->Variable()->Declaration()->Node()->Parent()->AsVariableDeclarator();
+            auto *initVal = declNode->Init();
+            while (initVal->IsTSAsExpression()) {
+                initVal = initVal->AsTSAsExpression()->Expr();
+            }
+            ES2PANDA_ASSERT(initVal->IsNumberLiteral());
+            return initVal->AsNumberLiteral()->Number().GetInt();
+        }
+        UNREACHABLE();
+    }
+
+    void VisitMemberExpression(ir::MemberExpression *mexpr) override
+    {
+        if (mexpr->Object()->TsType()->IsETSDynamicType()) {
+            return;
+        }
+        if (mexpr->Kind() == ir::MemberExpressionKind::PROPERTY_ACCESS) {
+            if (mexpr->Property()->Variable() != nullptr) {
+                checker::Type *propType = nullptr;
+                if (mexpr->Property()->Variable()->Declaration() != nullptr &&
+                    mexpr->Property()->Variable()->Declaration()->Node() != nullptr &&
+                    mexpr->Property()->Variable()->Declaration()->Node()->IsTyped() &&
+                    mexpr->Property()->Variable()->Declaration()->Node()->AsTyped()->TsType() != nullptr) {
+                    HandleDeclarationNode(uctx_, mexpr->Property()->Variable()->Declaration()->Node());
+                    propType = mexpr->Property()->Variable()->Declaration()->Node()->AsTyped()->TsType();
+                } else if (mexpr->Property()->Variable()->TsType() != nullptr) {
+                    propType = mexpr->Property()->Variable()->TsType();
+                } else {
+                    propType = mexpr->Property()->TsType();
+                }
+                ES2PANDA_ASSERT(propType != nullptr);
+
+                /* Special handling for getters/setters. */
+                if (propType->IsETSMethodType()) {
+                    bool needSetter = mexpr->Parent()->IsAssignmentExpression() &&
+                                      mexpr == mexpr->Parent()->AsAssignmentExpression()->Left();
+                    if (needSetter) {
+                        if (auto *setterSig = propType->AsETSFunctionType()->FindSetter(); setterSig != nullptr) {
+                            HandleDeclarationNode(uctx_, setterSig->Function());
+                            propType = setterSig->Params()[0]->TsType();
+                        }
+                    } else if (auto *getterSig = propType->AsETSFunctionType()->FindGetter(); getterSig != nullptr) {
+                        HandleDeclarationNode(uctx_, getterSig->Function());
+                        propType = getterSig->ReturnType();
+                    }
+                } else if (mexpr->Property()->Variable() != nullptr) {
+                    /* Adjustment needed for Readonly<T> types and possibly some other cases */
+                    mexpr->Property()->Variable()->SetTsType(propType);
+                }
+
+                if (IsRecursivelyUnboxed(propType)) {
+                    //            mexpr->Property()->Variable()->SetTsType(propType);
+                    mexpr->Property()->SetTsType(propType);
+                    mexpr->SetTsType(propType);
+                }
+            } else if (mexpr->Property()->Variable() == nullptr && mexpr->Object()->TsType()->IsETSArrayType() &&
+                       mexpr->Property()->AsIdentifier()->Name() == "length") {
+                mexpr->SetTsType(uctx_->checker->GlobalIntType());
+            }
+            if (mexpr->Object()->TsType()->IsETSPrimitiveType() && !IsStaticMemberExpression(mexpr)) {
+                // NOTE(gogabr): need to handle some elementary method calls as intrinsics
+                mexpr->SetObject(InsertBoxing(uctx_, mexpr->Object()));
+            }
+        } else if (mexpr->Kind() == ir::MemberExpressionKind::ELEMENT_ACCESS) {
+            /* Getters are already handled in a lowering, we need a primtive as an index */
+            if (TypeIsBoxedPrimitive(mexpr->Property()->TsType())) {
+                mexpr->SetProperty(InsertUnboxing(uctx_, mexpr->Property()));
+            }
+
+            if (mexpr->Object()->TsType()->IsETSTupleType()) {
+                auto tupType = mexpr->Object()->TsType()->AsETSTupleType();
+                auto index = GetNumberLiteral(mexpr->Property());
+                ES2PANDA_ASSERT(index >= 0 && (size_t)index < tupType->GetTupleSize());
+                mexpr->SetTsType(tupType->GetTupleTypesList()[index]);
+            } else {
+                auto *objTp = mexpr->Object()->TsType();
+                ES2PANDA_ASSERT(objTp->IsETSArrayType());
+                mexpr->SetTsType(objTp->AsETSArrayType()->ElementType());
+            }
+
+        } else {
+            UNREACHABLE();
+        }
+    }
+
+    void VisitTSAsExpression(ir::TSAsExpression *asExpr) override
+    {
+        auto *exprType = asExpr->Expr()->TsType();
+        auto *targetType = MaybeRecursivelyUnboxReferenceType(uctx_, asExpr->TypeAnnotation()->TsType());  // normalize
+        asExpr->TypeAnnotation()->SetTsType(targetType);
+        if (targetType->IsETSPrimitiveType() || TypeIsBoxedPrimitive(targetType)) {
+            if (exprType->IsETSPrimitiveType() || TypeIsBoxedPrimitive(exprType)) {
+                auto *primTargetType = MaybeRecursivelyUnboxType(uctx_, targetType);
+                asExpr->TypeAnnotation()->SetTsType(primTargetType);
+                asExpr->SetExpr(AdjustType(uctx_, asExpr->Expr(), MaybeRecursivelyUnboxType(uctx_, exprType)));
+                asExpr->SetTsType(primTargetType);
+            } else {
+                auto *boxedTargetType = uctx_->checker->MaybeBoxType(targetType);
+                asExpr->TypeAnnotation()->SetTsType(boxedTargetType);
+                asExpr->SetTsType(boxedTargetType);
+            }
+        } else if (targetType->IsETSStringType() && exprType->IsETSCharType()) {
+            // cast Char to String
+            // ???????
+            asExpr->SetExpr(AdjustType(uctx_, asExpr->Expr(), uctx_->checker->MaybeUnboxType(exprType)));
+        } else if (exprType->IsETSPrimitiveType()) {
+            asExpr->SetExpr(InsertBoxing(uctx_, asExpr->Expr()));
+        }
+        asExpr->SetTsType(asExpr->TypeAnnotation()->TsType());
+    }
+
+    void VisitConditionalExpression(ir::ConditionalExpression *cexpr) override
+    {
+        if (TypeIsBoxedPrimitive(cexpr->Test()->TsType())) {
+            cexpr->SetTest(InsertUnboxing(uctx_, cexpr->Test()));
+        }
+
+        auto *tp = cexpr->TsType();
+        if (!tp->IsETSPrimitiveType() && !TypeIsBoxedPrimitive(tp)) {
+            // Box if needed
+            cexpr->SetConsequent(AdjustType(uctx_, cexpr->Consequent(), tp));
+            cexpr->SetAlternate(AdjustType(uctx_, cexpr->Alternate(), tp));
+        } else {
+            // Unbox if needed
+            auto *primTp = uctx_->checker->MaybeUnboxType(tp);
+            cexpr->SetConsequent(AdjustType(uctx_, cexpr->Consequent(), primTp));
+            cexpr->SetAlternate(AdjustType(uctx_, cexpr->Alternate(), primTp));
+            cexpr->SetTsType(primTp);
+        }
+    }
+
+    void VisitETSNewArrayInstanceExpression(ir::ETSNewArrayInstanceExpression *nexpr) override
+    {
+        auto unboxedType = MaybeRecursivelyUnboxType(uctx_, nexpr->TsType());
+        nexpr->SetTsType(unboxedType);
+        nexpr->TypeReference()->SetTsType(unboxedType->AsETSArrayType()->ElementType());
+
+        nexpr->SetDimension(
+            AdjustType(uctx_, nexpr->Dimension(), uctx_->checker->MaybeUnboxType(nexpr->Dimension()->TsType())));
+    }
+
+    void VisitETSNewMultiDimArrayInstanceExpression(ir::ETSNewMultiDimArrayInstanceExpression *nexpr) override
+    {
+        auto *unboxedType = MaybeRecursivelyUnboxType(uctx_, nexpr->TsType());
+        nexpr->SetTsType(unboxedType);
+
+        auto toUnbox = unboxedType;
+        for (auto &dim : nexpr->Dimensions()) {
+            dim = AdjustType(uctx_, dim, uctx_->checker->MaybeUnboxType(dim->TsType()));
+            toUnbox = toUnbox->AsETSArrayType()->ElementType();
+        }
+
+        nexpr->TypeReference()->SetTsType(toUnbox);
+        nexpr->SetSignature(
+            uctx_->checker->CreateBuiltinArraySignature(unboxedType->AsETSArrayType(), nexpr->Dimensions().size()));
+    }
+
+    void VisitBlockExpression(ir::BlockExpression *bexpr) override
+    {
+        auto &stmts = bexpr->Statements();
+        auto *lastStmt = stmts[stmts.size() - 1];
+        ES2PANDA_ASSERT(lastStmt->IsExpressionStatement());
+
+        bexpr->SetTsType(lastStmt->AsExpressionStatement()->GetExpression()->TsType());
+    }
+
+    void HandleLiteral(ir::Literal *lit)
+    {
+        if (lit->TsType() == nullptr) {
+            return;
+        }
+        lit->SetTsType(uctx_->checker->MaybeUnboxType(lit->TsType()));
+    }
+
+    void VisitBooleanLiteral(ir::BooleanLiteral *blit) override
+    {
+        HandleLiteral(blit);
+    }
+    void VisitCharLiteral(ir::CharLiteral *clit) override
+    {
+        HandleLiteral(clit);
+    }
+    void VisitNumberLiteral(ir::NumberLiteral *nlit) override
+    {
+        HandleLiteral(nlit);
+    }
+
+    void HandleVariableRef(ir::Expression *expr)
+    {
+        auto *var = expr->Variable();
+        if (var == nullptr || var->TsType() == nullptr || expr->TsType() == nullptr ||
+            var->Declaration() == nullptr) {  // lambda invoke function
+            return;
+        }
+        auto *declNode = var->Declaration()->Node();
+        if (declNode->IsClassProperty()) {
+            HandleDeclarationNode(uctx_, declNode);
+        }
+        if (declNode->IsClassDeclaration() || declNode->IsTSEnumDeclaration() || declNode->IsTSInterfaceDeclaration()) {
+            return;
+        }
+        if (expr->Variable()->TsType()->IsETSPrimitiveType()) {
+            expr->SetTsType(expr->Variable()->TsType());
+        } else if (expr->TsType()->IsETSPrimitiveType()) {
+            expr->SetTsType(uctx_->checker->MaybeBoxType(expr->TsType()));
+        } else {
+            expr->SetTsType(MaybeRecursivelyUnboxReferenceType(uctx_, expr->TsType()));
+        }
+    }
+
+    void VisitIdentifier(ir::Identifier *id) override
+    {
+        HandleVariableRef(id);
+    }
+
+    void VisitTSQualifiedName(ir::TSQualifiedName *qname) override
+    {
+        HandleVariableRef(qname);
+    }
+
+    void VisitAssignmentExpression(ir::AssignmentExpression *aexpr) override
+    {
+        aexpr->SetRight(AdjustType(uctx_, aexpr->Right(), aexpr->Left()->TsType()));
+        aexpr->SetTsType(aexpr->Left()->TsType());
+    }
+
+    void VisitClassProperty(ir::ClassProperty *prop) override
+    {
+        prop->SetValue(AdjustType(uctx_, prop->Value(), prop->Key()->Variable()->TsType()));
+    }
+
+    void VisitETSParameterExpression(ir::ETSParameterExpression *pexpr) override
+    {
+        pexpr->AsETSParameterExpression()->SetInitializer(
+            AdjustType(uctx_, pexpr->Initializer(), pexpr->Ident()->TsType()));
+    }
+
+    void VisitVariableDeclarator(ir::VariableDeclarator *vdecl) override
+    {
+        if (vdecl->Init() != nullptr) {
+            vdecl->SetInit(AdjustType(uctx_, vdecl->Init(), vdecl->Id()->Variable()->TsType()));
+        }
+    }
+
+    void VisitTSNonNullExpression(ir::TSNonNullExpression *nnexpr) override
+    {
+        if (nnexpr->Expr()->TsType()->IsETSPrimitiveType()) {
+            ReplaceInParent(nnexpr, nnexpr->Expr());
+            return;
+        }
+        nnexpr->SetTsType(uctx_->checker->GetNonNullishType(nnexpr->Expr()->TsType()));
+        nnexpr->SetOriginalType(nnexpr->TsType());
+    }
+
+    UnboxContext *uctx_;
+};
+}  // namespace
+
+// We need to convert function declarations that can be referenced even without explicit mention
+// in the source code.
+void SetUpBuiltinConstructorsAndMethods(UnboxContext *uctx)
+{
+    auto *checker = uctx->checker;
+    auto setUpType = [&uctx](checker::Type *tp) {
+        if (tp == nullptr || !tp->IsETSObjectType()) {
+            return;
+        }
+        for (auto *sig : tp->AsETSObjectType()->ConstructSignatures()) {
+            HandleDeclarationNode(uctx, sig->Function());
+        }
+        for (auto [_, var] : tp->AsETSObjectType()->InstanceMethods()) {
+            auto *nd = var->Declaration()->Node();
+            HandleDeclarationNode(uctx, nd);
+            if (nd->IsMethodDefinition()) {
+                for (auto overload : nd->AsMethodDefinition()->Overloads()) {
+                    HandleDeclarationNode(uctx, overload);
+                }
+            }
+        }
+        for (auto [_, var] : tp->AsETSObjectType()->StaticMethods()) {
+            auto *nd = var->Declaration()->Node();
+            HandleDeclarationNode(uctx, nd);
+            if (nd->IsMethodDefinition()) {
+                for (auto overload : nd->AsMethodDefinition()->Overloads()) {
+                    HandleDeclarationNode(uctx, overload);
+                }
+            }
+        }
+    };
+
+    for (auto tpix = (size_t)checker::GlobalTypeId::ETS_BOOLEAN; tpix < (size_t)checker::GlobalTypeId::ETS_BIG_INT;
+         tpix++) {
+        setUpType(checker->GetGlobalTypesHolder()->GlobalTypes()[tpix]);
+    }
+}
+
+bool UnboxPhase::PerformForModule(public_lib::Context *ctx, parser::Program *program)
+{
+    auto uctx = UnboxContext(ctx->parser->AsETSParser(), ctx->checker->VarBinder()->AsETSBinder(),
+                             ctx->checker->AsETSChecker());
+
+    SetUpBuiltinConstructorsAndMethods(&uctx);
+
+    program->Ast()->IterateRecursivelyPostorder([&uctx](ir::AstNode *ast) {
+        if (ast->IsClassProperty() || ast->IsScriptFunction() || ast->IsVariableDeclarator()) {
+            HandleDeclarationNode(&uctx, ast);
+        } else if (ast->IsForOfStatement()) {
+            HandleForOfStatement(&uctx, ast->AsForOfStatement());
+        }
+    });
+
+    UnboxVisitor visitor(&uctx);
+    program->Ast()->IterateRecursivelyPostorder([&visitor](ir::AstNode *ast) {
+        ast->SetBoxingUnboxingFlags(ir::BoxingUnboxingFlags::NONE);
+        ast->Accept(&visitor);
+    });
+
+    return true;
+}
+
+}  // namespace ark::es2panda::compiler

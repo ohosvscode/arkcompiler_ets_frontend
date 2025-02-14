@@ -59,7 +59,7 @@ public:
     {
         tupleTypeAtIdx_ = argumentType->AsETSTupleType()->GetTypeAtIndex(
             // After the checker, we are guranteed that the index is correct.
-            *checker_->GetTupleElementAccessValue(argument_->AsMemberExpression()->Property()->TsType()));
+            *checker_->GetTupleElementAccessValue(argument_->AsMemberExpression()->Property()));
 
         tupleElementTypeNode_ = checker_->AllocNode<ir::OpaqueTypeNode>(argumentType->AsETSTupleType()->GetLubType(),
                                                                         checker_->Allocator());

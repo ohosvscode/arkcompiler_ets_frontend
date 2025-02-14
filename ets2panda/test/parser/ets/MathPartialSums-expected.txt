@@ -1199,12 +1199,12 @@
                                 "start": {
                                   "line": 33,
                                   "column": 29,
-                                  "program": "MathPartialSums.ets"
+                                  "program": "MathPartialSums.sts"
                                 },
                                 "end": {
                                   "line": 33,
                                   "column": 32,
-                                  "program": "MathPartialSums.ets"
+                                  "program": "MathPartialSums.sts"
                                 }
                               }
                             },
@@ -1215,12 +1215,12 @@
                                 "start": {
                                   "line": 33,
                                   "column": 35,
-                                  "program": "MathPartialSums.ets"
+                                  "program": "MathPartialSums.sts"
                                 },
                                 "end": {
                                   "line": 33,
                                   "column": 38,
-                                  "program": "MathPartialSums.ets"
+                                  "program": "MathPartialSums.sts"
                                 }
                               }
                             },
@@ -4507,12 +4507,12 @@
                                   "start": {
                                     "line": 74,
                                     "column": 23,
-                                    "program": "MathPartialSums.ets"
+                                    "program": "MathPartialSums.sts"
                                   },
                                   "end": {
                                     "line": 74,
                                     "column": 38,
-                                    "program": "MathPartialSums.ets"
+                                    "program": "MathPartialSums.sts"
                                   }
                                 }
                               },
@@ -4524,12 +4524,12 @@
                                   "start": {
                                     "line": 74,
                                     "column": 39,
-                                    "program": "MathPartialSums.ets"
+                                    "program": "MathPartialSums.sts"
                                   },
                                   "end": {
                                     "line": 74,
                                     "column": 41,
-                                    "program": "MathPartialSums.ets"
+                                    "program": "MathPartialSums.sts"
                                   }
                                 }
                               },
@@ -4538,7 +4538,7 @@
                               "loc": {
                                 "start": {
                                   "line": 74,
-                                  "column": 23,
+                                  "column": 23
                                   "program": "MathPartialSums.ets"
                                 },
                                 "end": {
@@ -4606,12 +4606,12 @@
                               "start": {
                                 "line": 74,
                                 "column": 48,
-                                "program": "MathPartialSums.ets"
+                                "program": "MathPartialSums.sts"
                               },
                               "end": {
                                 "line": 74,
                                 "column": 63,
-                                "program": "MathPartialSums.ets"
+                                "program": "MathPartialSums.sts"
                               }
                             }
                           },
@@ -4623,12 +4623,12 @@
                               "start": {
                                 "line": 74,
                                 "column": 64,
-                                "program": "MathPartialSums.ets"
+                                "program": "MathPartialSums.sts"
                               },
                               "end": {
                                 "line": 74,
                                 "column": 66,
-                                "program": "MathPartialSums.ets"
+                                "program": "MathPartialSums.sts"
                               }
                             }
                           },
@@ -4637,7 +4637,7 @@
                           "loc": {
                             "start": {
                               "line": 74,
-                              "column": 48,
+                              "column": 48
                               "program": "MathPartialSums.ets"
                             },
                             "end": {
@@ -4922,12 +4922,12 @@
                                 "start": {
                                   "line": 78,
                                   "column": 19,
-                                  "program": "MathPartialSums.ets"
+                                  "program": "MathPartialSums.sts"
                                 },
                                 "end": {
                                   "line": 78,
                                   "column": 34,
-                                  "program": "MathPartialSums.ets"
+                                  "program": "MathPartialSums.sts"
                                 }
                               }
                             },
@@ -4939,12 +4939,12 @@
                                 "start": {
                                   "line": 78,
                                   "column": 35,
-                                  "program": "MathPartialSums.ets"
+                                  "program": "MathPartialSums.sts"
                                 },
                                 "end": {
                                   "line": 78,
                                   "column": 43,
-                                  "program": "MathPartialSums.ets"
+                                  "program": "MathPartialSums.sts"
                                 }
                               }
                             },

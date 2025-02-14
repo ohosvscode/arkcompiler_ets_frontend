@@ -389,6 +389,9 @@ Type *ETSChecker::GetNonConstantType(Type *type)
     }
 
     if (!type->IsETSPrimitiveType()) {
+        if (type->IsETSObjectType() && type->AsETSObjectType()->IsBoxedPrimitive()) {
+            type->RemoveTypeFlag(TypeFlag::CONSTANT);
+        }
         return type;
     }
 
@@ -1014,6 +1017,7 @@ void ETSChecker::ProcessRequiredFields(ArenaUnorderedMap<util::StringView, ir::C
         // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         auto *clone = entry.second->Clone(checker->Allocator(), st);
         st->AddProperty(clone);
+        clone->Check(checker);
     }
 }
 

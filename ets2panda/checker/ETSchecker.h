@@ -125,6 +125,15 @@ public:
     Type *GlobalETSBigIntType() const;
     Type *GlobalWildcardType() const;
 
+    Type *GlobalByteBuiltinType() const;
+    Type *GlobalShortBuiltinType() const;
+    Type *GlobalIntBuiltinType() const;
+    Type *GlobalLongBuiltinType() const;
+    Type *GlobalFloatBuiltinType() const;
+    Type *GlobalDoubleBuiltinType() const;
+    Type *GlobalCharBuiltinType() const;
+    Type *GlobalETSBooleanBuiltinType() const;
+
     ETSObjectType *GlobalETSObjectType() const;
     ETSUnionType *GlobalETSNullishType() const;
     ETSUnionType *GlobalETSNullishObjectType() const;
@@ -186,7 +195,7 @@ public:
     void ValidateImplementedInterface(ETSObjectType *type, Type *interface, std::unordered_set<Type *> *extendsSet,
                                       const lexer::SourcePosition &pos);
     void ResolveDeclaredMembersOfObject(const Type *type);
-    std::optional<std::size_t> GetTupleElementAccessValue(const Type *type);
+    std::optional<std::size_t> GetTupleElementAccessValue(const ir::Expression *expr);
     bool ValidateArrayIndex(ir::Expression *expr, bool relaxed = false);
     bool ValidateTupleIndex(const ETSTupleType *tuple, ir::MemberExpression *expr);
     bool ValidateTupleIndexFromEtsObject(const ETSTupleType *const tuple, ir::MemberExpression *expr);
@@ -330,6 +339,8 @@ public:
     checker::Type *CheckBinaryOperatorMulDivMod(
         std::tuple<ir::Expression *, ir::Expression *, lexer::TokenType, lexer::SourcePosition> op, bool isEqualOp,
         std::tuple<checker::Type *, checker::Type *, Type *, Type *> types);
+
+    bool CheckType(const checker::Type *type, ETSChecker *checker);
     checker::Type *CheckBinaryOperatorForIntEnums(const checker::Type *const leftType,
                                                   const checker::Type *const rightType);
     checker::Type *CheckBinaryBitwiseOperatorForIntEnums(const checker::Type *const leftType,
@@ -454,6 +465,7 @@ public:
     Signature *ResolvePotentialTrailingLambdaWithReceiver(ir::CallExpression *callExpr,
                                                           ArenaVector<Signature *> const &signatures,
                                                           ArenaVector<ir::Expression *> &arguments);
+    Signature *MakeSignatureInvocable(Signature *sig, ir::CallExpression *callExpr);
     Signature *ResolveCallExpressionAndTrailingLambda(ArenaVector<Signature *> &signatures,
                                                       ir::CallExpression *callExpr, const lexer::SourcePosition &pos,
                                                       TypeRelationFlag reportFlag = TypeRelationFlag::NONE);
@@ -605,6 +617,7 @@ public:
     void AddBoxingUnboxingFlagsToNode(ir::AstNode *node, Type *boxingUnboxingType);
     ir::BoxingUnboxingFlags GetBoxingFlag(Type *boxingType);
     ir::BoxingUnboxingFlags GetUnboxingFlag(Type const *unboxingType) const;
+    void SetFlagsForLegalBoxedPrimitiveConversion(TypeRelation *relation, Type *source, Type *target);
     Type *MaybeBoxExpression(ir::Expression *expr);
     Type *MaybeUnboxExpression(ir::Expression *expr);
     Type *MaybeBoxType(Type *type) const;

@@ -443,12 +443,12 @@
                               "start": {
                                 "line": 19,
                                 "column": 10,
-                                "program": "unary_op.ets"
+                                "program": "unary_op.sts"
                               },
                               "end": {
                                 "line": 19,
                                 "column": 11,
-                                "program": "unary_op.ets"
+                                "program": "unary_op.sts"
                               }
                             }
                           },
@@ -835,12 +835,12 @@
                               "start": {
                                 "line": 25,
                                 "column": 10,
-                                "program": "unary_op.ets"
+                                "program": "unary_op.sts"
                               },
                               "end": {
                                 "line": 25,
                                 "column": 11,
-                                "program": "unary_op.ets"
+                                "program": "unary_op.sts"
                               }
                             }
                           },
@@ -1172,12 +1172,12 @@
                   "start": {
                     "line": 19,
                     "column": 10,
-                    "program": "unary_op.ets"
+                    "program": "unary_op.sts"
                   },
                   "end": {
                     "line": 19,
                     "column": 11,
-                    "program": "unary_op.ets"
+                    "program": "unary_op.sts"
                   }
                 }
               },
@@ -1580,12 +1580,12 @@
                   "start": {
                     "line": 25,
                     "column": 10,
-                    "program": "unary_op.ets"
+                    "program": "unary_op.sts"
                   },
                   "end": {
                     "line": 25,
                     "column": 11,
-                    "program": "unary_op.ets"
+                    "program": "unary_op.sts"
                   }
                 }
               },

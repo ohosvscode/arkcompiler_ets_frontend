@@ -1367,8 +1367,10 @@ bool AssignAnalyzer::VariableHasDefaultValue(const ir::AstNode *node)
         ES2PANDA_UNREACHABLE();
     }
 
+    bool isPrimitive = type->IsETSPrimitiveType();
+    bool isBoxedPrimitive = type->IsETSObjectType() && type->AsETSObjectType()->IsBoxedPrimitive();
     return type != nullptr &&
-           (type->IsETSPrimitiveType() ||
+           (( isPrimitive || isBoxedPrimitive) ||
             (type->PossiblyETSUndefined() && (!type->HasTypeFlag(checker::TypeFlag::GENERIC) ||
                                               (isNonReadonlyField && !CHECK_GENERIC_NON_READONLY_PROPERTIES))));
 }

@@ -807,7 +807,7 @@ void ETSGen::TestIsInstanceConstituent(const ir::AstNode *const node, std::tuple
     ES2PANDA_ASSERT(!target->IsETSDynamicType());
     auto [ifTrue, ifFalse] = label;
 
-    if (target->IsConstantType()) {
+    if (target->IsConstantType() && (node->IsBigIntLiteral() || node->IsStringLiteral())) {
         TestIsInstanceConstant(node, ifTrue, srcReg, target);
         return;
     }
@@ -1025,15 +1025,17 @@ void ETSGen::EmitFailedTypeCastException(const ir::AstNode *node, const VReg src
 
 void ETSGen::LoadConstantObject(const ir::Expression *node, const checker::Type *type)
 {
-    if (type->HasTypeFlag(checker::TypeFlag::BIGINT_LITERAL)) {
+    /* If the node is anything but a literal, computing it may have side effects */
+    if (node->IsBigIntLiteral()) {
         LoadAccumulatorBigInt(node, type->AsETSObjectType()->AsETSBigIntType()->GetValue());
         const VReg value = AllocReg();
         StoreAccumulator(node, value);
         CreateBigIntObject(node, value);
-    } else {
+    } else if (node->IsStringLiteral()) {
         LoadAccumulatorString(node, type->AsETSObjectType()->AsETSStringType()->GetValue());
         SetAccumulatorType(node->TsType());
     }
+    ES2PANDA_UNREACHABLE();
 }
 
 bool ETSGen::TryLoadConstantExpression(const ir::Expression *node)
@@ -1865,6 +1867,12 @@ void ETSGen::CastToDynamic(const ir::AstNode *node, const checker::ETSDynamicTyp
         case checker::TypeFlag::ETS_ARRAY:
         case checker::TypeFlag::ETS_TUPLE:
             methodName = compiler::Signatures::Dynamic::NewObjectBuiltin(type->Language());
+            break;
+        case checker::TypeFlag::ETS_UNDEFINED:
+            methodName = compiler::Signatures::Dynamic::GetUndefinedBuiltin(type->Language());
+            break;
+        case checker::TypeFlag::ETS_NULL:
+            methodName = compiler::Signatures::Dynamic::GetNullBuiltin(type->Language());
             break;
         case checker::TypeFlag::ETS_DYNAMIC_TYPE:
             SetAccumulatorType(type);

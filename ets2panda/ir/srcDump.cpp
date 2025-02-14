@@ -55,6 +55,16 @@ void SrcDumper::Add(const std::string &str)
     ss_ << str;
 }
 
+void SrcDumper::Add(int8_t i)
+{
+    ss_ << i;
+}
+
+void SrcDumper::Add(int16_t i)
+{
+    ss_ << i;
+}
+
 void SrcDumper::Add(int32_t i)
 {
     ss_ << i;

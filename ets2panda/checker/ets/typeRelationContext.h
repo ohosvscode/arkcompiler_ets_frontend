@@ -55,9 +55,7 @@ public:
 
         if (!relation->IsAssignableTo(source, target)) {
             if (relation->IsLegalBoxedPrimitiveConversion(target, source)) {
-                Type *sourceUnboxedType = etsChecker->MaybeUnboxType(source);
-                relation->GetNode()->AddBoxingUnboxingFlags(etsChecker->GetUnboxingFlag(sourceUnboxedType));
-                relation->GetNode()->AddBoxingUnboxingFlags(etsChecker->GetBoxingFlag(target));
+                relation->Result(true);
             }
             if (((flags_ & TypeRelationFlag::UNBOXING) != 0) && !relation->IsTrue() && source->IsETSObjectType() &&
                 !target->IsETSObjectType()) {
@@ -107,6 +105,9 @@ public:
         relation->SetFlags(flags_ | initialFlags);
 
         if (!relation->IsAssignableTo(source, target)) {
+            if (relation->IsLegalBoxedPrimitiveConversion(target, source)) {
+                relation->Result(true);
+            }
             if (((flags_ & TypeRelationFlag::UNBOXING) != 0U) && !relation->IsTrue() && source->IsETSObjectType() &&
                 !target->IsETSObjectType()) {
                 etsChecker->CheckUnboxedSourceTypeWithWideningAssignable(relation, source, target);

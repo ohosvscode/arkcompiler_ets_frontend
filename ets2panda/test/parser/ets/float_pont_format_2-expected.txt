@@ -214,12 +214,12 @@
                                 "start": {
                                   "line": 17,
                                   "column": 13,
-                                  "program": "float_pont_format_2.ets"
+                                  "program": "float_pont_format_2.sts"
                                 },
                                 "end": {
                                   "line": 17,
                                   "column": 15,
-                                  "program": "float_pont_format_2.ets"
+                                  "program": "float_pont_format_2.sts"
                                 }
                               }
                             },
@@ -230,12 +230,12 @@
                                 "start": {
                                   "line": 17,
                                   "column": 18,
-                                  "program": "float_pont_format_2.ets"
+                                  "program": "float_pont_format_2.sts"
                                 },
                                 "end": {
                                   "line": 17,
                                   "column": 20,
-                                  "program": "float_pont_format_2.ets"
+                                  "program": "float_pont_format_2.sts"
                                 }
                               }
                             },

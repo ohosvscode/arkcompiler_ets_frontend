@@ -14,6 +14,7 @@
  */
 
 #include "checker/types/ets/etsTupleType.h"
+#include "checker/ets/wideningConverter.h"
 #include "varbinder/ETSBinder.h"
 #include "checker/ETSchecker.h"
 #include "checker/ets/function_helpers.h"
@@ -304,11 +305,13 @@ bool ETSChecker::ValidateSignatureRequiredParams(Signature *substitutedSig,
         // #22952: infer optional parameter heuristics
         auto const paramType = GetNonNullishType(substitutedSig->Params()[index]->TsType());
         if (argument->IsObjectExpression()) {
-            if (paramType->IsETSObjectType()) {
-                // No chance to check the argument at this point
-                continue;
+            if (!paramType->IsETSObjectType()) {
+                return false;
             }
-            return false;
+            if (paramType->AsETSObjectType()->IsBoxedPrimitive()) {
+                return false;
+            }
+            argument->AsObjectExpression()->SetPreferredType(paramType);
         }
 
         if (argument->IsMemberExpression()) {
@@ -355,13 +358,13 @@ bool ETSChecker::ValidateSignatureInvocationContext(Signature *substitutedSig, i
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     Type *argumentType = argument->Check(this);
 
-    flags |= TypeRelationFlag::ONLY_CHECK_WIDENING;
+    flags |= (TypeRelationFlag::ONLY_CHECK_WIDENING);
 
     auto const invocationCtx = checker::InvocationContext(
         Relation(), argument, argumentType, targetType, argument->Start(),
         {"Type '", argumentType, "' is not compatible with type '", targetType, "' at index ", index + 1}, flags);
 
-    return invocationCtx.IsInvocable() || CheckOptionalLambdaFunction(argument, substitutedSig, index);
+    return invocationCtx.IsInvocable();
 }
 
 bool ETSChecker::IsValidRestArgument(ir::Expression *const argument, Signature *const substitutedSig,
@@ -543,6 +546,10 @@ ArenaVector<Signature *> ETSChecker::CollectSignatures(ArenaVector<Signature *> 
     std::vector<bool> argTypeInferenceRequired = FindTypeInferenceArguments(arguments);
     Signature *notVisibleSignature = nullptr;
 
+    if (signatures.size() > 1) {
+        resolveFlags |= TypeRelationFlag::OVERLOADING_CONTEXT;
+    }
+
     auto collectSignatures = [&](TypeRelationFlag relationFlags) {
         for (auto *sig : signatures) {
             if (notVisibleSignature != nullptr &&
@@ -693,6 +700,14 @@ Signature *ETSChecker::FindMostSpecificSignature(const ArenaVector<Signature *> 
             continue;
         }
         if (mostSpecificSignature->Owner() == sig->Owner()) {
+            // NOTE: In case when func has two signatures:
+            // func (a: T1)
+            // func (a: T1, ...b: T2[])
+            if (mostSpecificSignature->Params().size() == sig->Params().size() &&
+                !mostSpecificSignature->HasRestParameter()) {
+                mostSpecificSignature = sig;
+                continue;
+            }
             return nullptr;
         }
     }
@@ -705,15 +720,42 @@ static Type *GetParatmeterTypeOrRestAtIdx(Signature *sig, const size_t idx)
                                  : sig->RestVar()->TsType()->AsETSArrayType()->ElementType();
 }
 
-static void InitMostSpecificType(const ArenaVector<Signature *> &signatures, [[maybe_unused]] Type *&mostSpecificType,
-                                 [[maybe_unused]] Signature *&prevSig, const size_t idx)
+static void InitMostSpecificType(TypeRelation *relation, const ArenaVector<Signature *> &signatures,
+                                 [[maybe_unused]] Type *&mostSpecificType, [[maybe_unused]] Signature *&prevSig,
+                                 const size_t idx)
 {
+    // different result for primitive and boxed types
+    // ex: func(Double); func(Int) -> call func(a where a is Byte) -> mostSpecificType will be last ETSObjectType (Int)
+    // ex: func(double); func(int) -> call func(a where a is byte) -> mostSpecificType will be just the first one in the
+    // list (double) and the second one contradicts spec!!!
+    //
+    // Attempt to choose the widest type of available ones
+    SavedTypeRelationFlagsContext ctx {relation, TypeRelationFlag::WIDENING | TypeRelationFlag::ONLY_CHECK_WIDENING};
+    auto checker = relation->GetChecker()->AsETSChecker();
     for (auto *sig : signatures) {
-        if (Type *sigType = GetParatmeterTypeOrRestAtIdx(sig, idx);
-            sigType->IsETSObjectType() && !sigType->AsETSObjectType()->HasObjectFlag(ETSObjectFlags::INTERFACE)) {
+        Type *sigType = idx < sig->Params().size() ? sig->Params().at(idx)->TsType()
+                                                   : sig->RestVar()->TsType()->AsETSArrayType()->ElementType();
+        if (sigType->IsETSObjectType()) {
+            if (sigType->AsETSObjectType()->HasObjectFlag(ETSObjectFlags::INTERFACE)) {
+                continue;
+            } else if (!sigType->AsETSObjectType()->IsBoxedPrimitive()) {
+                // Found "non-primitive" ref type
+                mostSpecificType = sigType;
+                prevSig = sig;
+                return;
+            }
+            relation->SetNode(prevSig->Function()->Params()[idx]->AsETSParameterExpression());
+            if (relation->IsLegalBoxedPrimitiveConversion(sigType, mostSpecificType)) {
+                mostSpecificType = sigType;
+                prevSig = sig;
+                continue;
+            }
+        }
+        WideningConverter(checker, relation, sigType, mostSpecificType);
+        if (relation->IsTrue()) {
             mostSpecificType = sigType;
             prevSig = sig;
-            return;
+            continue;
         }
     }
 }
@@ -729,6 +771,17 @@ void ETSChecker::SearchAmongMostSpecificTypes(Type *&mostSpecificType, Signature
     if (isClassType == lookForClassType) {
         if (Relation()->IsIdenticalTo(sigType, mostSpecificType)) {
             return;
+        }
+        if (isClassType && sigType->AsETSObjectType()->IsBoxedPrimitive() && mostSpecificType->IsETSObjectType() &&
+            mostSpecificType->AsETSObjectType()->IsBoxedPrimitive()) {
+            Relation()->SetNode(prevSig->Function()->Params()[idx]->AsETSParameterExpression());
+            TypeRelationFlag flags = TypeRelationFlag::NO_THROW | TypeRelationFlag::UNBOXING |
+                                     TypeRelationFlag::BOXING | TypeRelationFlag::WIDENING;
+            Relation()->SetFlags(flags);
+            if (Relation()->IsLegalBoxedPrimitiveConversion(mostSpecificType, sigType)) {
+                Relation()->Result(true);
+                return;
+            }
         }
         if (Relation()->IsAssignableTo(sigType, mostSpecificType)) {
             mostSpecificType = sigType;
@@ -771,7 +824,9 @@ ArenaMultiMap<size_t, Signature *> ETSChecker::GetSuitableSignaturesForParameter
         Type *mostSpecificType = signatures.front()->Params().at(i)->TsType();
         Signature *prevSig = signatures.front();
 
-        InitMostSpecificType(signatures, mostSpecificType, prevSig, i);
+        // NOTE: first we choose the some signature with possibly widest argumetns' types
+        // Then we search for the most specific signature
+        InitMostSpecificType(Relation(), signatures, mostSpecificType, prevSig, i);
         for (auto *sig : signatures) {
             SearchAmongMostSpecificTypes(mostSpecificType, prevSig, std::make_tuple(pos, i, sig), true);
         }
@@ -915,6 +970,27 @@ void ETSChecker::UpdateDeclarationFromSignature(ir::CallExpression *expr, checke
     callIdentifier->SetVariable(newVar);
 }
 
+Signature *ETSChecker::MakeSignatureInvocable(Signature *sig, ir::CallExpression *callExpr)
+{
+    if (sig == nullptr) {
+        return nullptr;
+    }
+    std::size_t const argumentCount = callExpr->Arguments().size();
+    std::size_t const parameterCount = sig->Params().size();
+    auto count = std::min(parameterCount, argumentCount);
+    for (std::size_t idx = 0; idx < count; ++idx) {
+        auto ctx = checker::AssignmentContext(Relation(), callExpr->Arguments().at(idx),
+                                              callExpr->Arguments().at(idx)->TsType(), sig->Params().at(idx)->TsType(),
+                                              callExpr->Arguments().at(idx)->Start(),
+                                              {"Type '", callExpr->Arguments().at(idx)->TsType(),
+                                               "' cannot be assigned to type '", sig->Params().at(idx)->TsType(), "'"});
+        if (!ctx.IsAssignable()) {
+            return nullptr;
+        }
+    }
+    return sig;
+}
+
 Signature *ETSChecker::ResolveCallExpressionAndTrailingLambda(ArenaVector<Signature *> &signatures,
                                                               ir::CallExpression *callExpr,
                                                               const lexer::SourcePosition &pos,
@@ -924,6 +1000,7 @@ Signature *ETSChecker::ResolveCallExpressionAndTrailingLambda(ArenaVector<Signat
         auto sig =
             // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
             ValidateSignatures(signatures, callExpr->TypeParams(), callExpr->Arguments(), pos, "call", reportFlag);
+        sig = MakeSignatureInvocable(sig, callExpr);
         UpdateDeclarationFromSignature(callExpr, sig);
         return sig;
     }
@@ -943,6 +1020,7 @@ Signature *ETSChecker::ResolveCallExpressionAndTrailingLambda(ArenaVector<Signat
 
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     sig = ValidateSignatures(signatures, callExpr->TypeParams(), callExpr->Arguments(), pos, "call", reportFlag);
+    sig = MakeSignatureInvocable(sig, callExpr);
     if (sig != nullptr) {
         EnsureValidCurlyBrace(callExpr);
     }

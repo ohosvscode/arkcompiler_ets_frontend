@@ -243,12 +243,12 @@
                                 "start": {
                                   "line": 17,
                                   "column": 18,
-                                  "program": "as_expression_unary_expression.ets"
+                                  "program": "as_expression_unary_expression.sts"
                                 },
                                 "end": {
                                   "line": 17,
                                   "column": 20,
-                                  "program": "as_expression_unary_expression.ets"
+                                  "program": "as_expression_unary_expression.sts"
                                 }
                               }
                             },
@@ -258,12 +258,12 @@
                                 "start": {
                                   "line": 17,
                                   "column": 24,
-                                  "program": "as_expression_unary_expression.ets"
+                                  "program": "as_expression_unary_expression.sts"
                                 },
                                 "end": {
                                   "line": 17,
                                   "column": 28,
-                                  "program": "as_expression_unary_expression.ets"
+                                  "program": "as_expression_unary_expression.sts"
                                 }
                               }
                             },

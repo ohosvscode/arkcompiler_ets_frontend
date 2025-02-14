@@ -243,12 +243,12 @@
                                 "start": {
                                   "line": 17,
                                   "column": 19,
-                                  "program": "conversions.ets"
+                                  "program": "conversions.sts"
                                 },
                                 "end": {
                                   "line": 17,
                                   "column": 20,
-                                  "program": "conversions.ets"
+                                  "program": "conversions.sts"
                                 }
                               }
                             },
@@ -258,12 +258,12 @@
                                 "start": {
                                   "line": 17,
                                   "column": 24,
-                                  "program": "conversions.ets"
+                                  "program": "conversions.sts"
                                 },
                                 "end": {
                                   "line": 17,
                                   "column": 28,
-                                  "program": "conversions.ets"
+                                  "program": "conversions.sts"
                                 }
                               }
                             },

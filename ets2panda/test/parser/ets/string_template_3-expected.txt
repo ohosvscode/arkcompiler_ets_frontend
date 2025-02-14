@@ -218,12 +218,12 @@
                                   "start": {
                                     "line": 17,
                                     "column": 13,
-                                    "program": "string_template_3.ets"
+                                    "program": "string_template_3.sts"
                                   },
                                   "end": {
                                     "line": 17,
                                     "column": 55,
-                                    "program": "string_template_3.ets"
+                                    "program": "string_template_3.sts"
                                   }
                                 }
                               }
@@ -405,12 +405,12 @@
                                     "start": {
                                       "line": 19,
                                       "column": 46,
-                                      "program": "string_template_3.ets"
+                                      "program": "string_template_3.sts"
                                     },
                                     "end": {
                                       "line": 19,
                                       "column": 50,
-                                      "program": "string_template_3.ets"
+                                      "program": "string_template_3.sts"
                                     }
                                   }
                                 },
@@ -421,12 +421,12 @@
                                     "start": {
                                       "line": 19,
                                       "column": 54,
-                                      "program": "string_template_3.ets"
+                                      "program": "string_template_3.sts"
                                     },
                                     "end": {
                                       "line": 19,
                                       "column": 59,
-                                      "program": "string_template_3.ets"
+                                      "program": "string_template_3.sts"
                                     }
                                   }
                                 },
@@ -434,12 +434,12 @@
                                   "start": {
                                     "line": 19,
                                     "column": 46,
-                                    "program": "string_template_3.ets"
+                                    "program": "string_template_3.sts"
                                   },
                                   "end": {
                                     "line": 19,
                                     "column": 59,
-                                    "program": "string_template_3.ets"
+                                    "program": "string_template_3.sts"
                                   }
                                 }
                               }
@@ -455,12 +455,12 @@
                                   "start": {
                                     "line": 19,
                                     "column": 20,
-                                    "program": "string_template_3.ets"
+                                    "program": "string_template_3.sts"
                                   },
                                   "end": {
                                     "line": 19,
                                     "column": 44,
-                                    "program": "string_template_3.ets"
+                                    "program": "string_template_3.sts"
                                   }
                                 }
                               },
@@ -474,12 +474,12 @@
                                   "start": {
                                     "line": 19,
                                     "column": 60,
-                                    "program": "string_template_3.ets"
+                                    "program": "string_template_3.sts"
                                   },
                                   "end": {
                                     "line": 19,
                                     "column": 60,
-                                    "program": "string_template_3.ets"
+                                    "program": "string_template_3.sts"
                                   }
                                 }
                               }

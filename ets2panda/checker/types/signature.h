@@ -99,8 +99,7 @@ enum class SignatureFlags : uint32_t {
 }  // namespace ark::es2panda::checker
 
 template <>
-struct enumbitops::IsAllowedType<ark::es2panda::checker::SignatureFlags> : std::true_type {
-};
+struct enumbitops::IsAllowedType<ark::es2panda::checker::SignatureFlags> : std::true_type {};
 
 namespace ark::es2panda::checker {
 
@@ -219,6 +218,11 @@ public:
     }
 
     [[nodiscard]] const varbinder::LocalVariable *RestVar() const noexcept
+    {
+        return signatureInfo_->restVar;
+    }
+
+    [[nodiscard]] varbinder::LocalVariable *RestVar() noexcept
     {
         return signatureInfo_->restVar;
     }

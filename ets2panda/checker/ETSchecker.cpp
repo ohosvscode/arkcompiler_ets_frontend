@@ -355,9 +355,19 @@ Type *ETSChecker::GlobalByteType() const
     return GetGlobalTypesHolder()->GlobalByteType();
 }
 
+Type *ETSChecker::GlobalByteBuiltinType() const
+{
+    return GetGlobalTypesHolder()->GlobalByteBuiltinType();
+}
+
 Type *ETSChecker::GlobalShortType() const
 {
     return GetGlobalTypesHolder()->GlobalShortType();
+}
+
+Type *ETSChecker::GlobalShortBuiltinType() const
+{
+    return GetGlobalTypesHolder()->GlobalShortBuiltinType();
 }
 
 Type *ETSChecker::GlobalIntType() const
@@ -365,9 +375,19 @@ Type *ETSChecker::GlobalIntType() const
     return GetGlobalTypesHolder()->GlobalIntType();
 }
 
+Type *ETSChecker::GlobalIntBuiltinType() const
+{
+    return GetGlobalTypesHolder()->GlobalIntegerBuiltinType();
+}
+
 Type *ETSChecker::GlobalLongType() const
 {
     return GetGlobalTypesHolder()->GlobalLongType();
+}
+
+Type *ETSChecker::GlobalLongBuiltinType() const
+{
+    return GetGlobalTypesHolder()->GlobalLongBuiltinType();
 }
 
 Type *ETSChecker::GlobalFloatType() const
@@ -375,19 +395,38 @@ Type *ETSChecker::GlobalFloatType() const
     return GetGlobalTypesHolder()->GlobalFloatType();
 }
 
+Type *ETSChecker::GlobalFloatBuiltinType() const
+{
+    return GetGlobalTypesHolder()->GlobalFloatBuiltinType();
+}
+
 Type *ETSChecker::GlobalDoubleType() const
 {
     return GetGlobalTypesHolder()->GlobalDoubleType();
+}
+
+Type *ETSChecker::GlobalDoubleBuiltinType() const
+{
+    return GetGlobalTypesHolder()->GlobalDoubleBuiltinType();
 }
 
 Type *ETSChecker::GlobalCharType() const
 {
     return GetGlobalTypesHolder()->GlobalCharType();
 }
+Type *ETSChecker::GlobalCharBuiltinType() const
+{
+    return GetGlobalTypesHolder()->GlobalCharBuiltinType();
+}
 
 Type *ETSChecker::GlobalETSBooleanType() const
 {
     return GetGlobalTypesHolder()->GlobalETSBooleanType();
+}
+
+Type *ETSChecker::GlobalETSBooleanBuiltinType() const
+{
+    return GetGlobalTypesHolder()->GlobalETSBooleanBuiltinType();
 }
 
 Type *ETSChecker::GlobalVoidType() const
@@ -535,6 +574,22 @@ ETSObjectType *ETSChecker::GlobalBuiltinBoxType(Type *contents)
             substitution->emplace(base->TypeArguments()[0]->AsETSTypeParameter(), contents);
             return base->Substitute(Relation(), substitution);
         }
+    }
+}
+
+void ETSChecker::SetFlagsForLegalBoxedPrimitiveConversion(TypeRelation *relation, Type *source, Type *target)
+{
+    if ((relation->GetTypeRelationFlags() & TypeRelationFlag::OVERLOADING_CONTEXT) != 0 ||
+        (relation->GetTypeRelationFlags() & TypeRelationFlag::ONLY_CHECK_BOXING_UNBOXING) != 0) {
+        return;
+    }
+    Type *sourceUnboxedType = MaybeUnboxType(source);
+    relation->GetNode()->AddBoxingUnboxingFlags(GetUnboxingFlag(sourceUnboxedType));
+    if (target->IsETSUnionType()) {
+        auto *boxedPrimitive = target->AsETSUnionType()->FindUnboxableType();
+        relation->GetNode()->AddBoxingUnboxingFlags(GetBoxingFlag(boxedPrimitive));
+    } else {
+        relation->GetNode()->AddBoxingUnboxingFlags(GetBoxingFlag(target));
     }
 }
 

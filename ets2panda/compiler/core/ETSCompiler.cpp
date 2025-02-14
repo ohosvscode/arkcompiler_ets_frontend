@@ -1577,12 +1577,13 @@ void ETSCompiler::Compile(const ir::VariableDeclarator *st) const
     if (st->Init() != nullptr) {
         if (!etsg->TryLoadConstantExpression(st->Init())) {
             st->Init()->Compile(etsg);
-            etsg->ApplyConversion(st->Init(), nullptr);
+            etsg->ApplyConversion(st->Init(), st->TsType());
         }
     } else {
         etsg->LoadDefaultValue(st, st->Id()->AsIdentifier()->Variable()->TsType());
     }
 
+    // ????????????????????????????????????? is this meaningfull????
     etsg->ApplyConversion(st, st->TsType());
     lref.SetValue();
 }

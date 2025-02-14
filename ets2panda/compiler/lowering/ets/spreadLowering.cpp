@@ -99,7 +99,8 @@ static ir::Identifier *CreateNewArrayDeclareStatement(public_lib::Context *ctx, 
     //       But now cast Expression doesn't support built-in array (cast fatherType[] to sonType[]), so "newArrayName
     //       as arrayType" should be added after cast Expression is implemented completely.
     //       Related issue: #issue20162
-    if (checker->IsReferenceType(arrayElementType)) {
+    if (checker->IsReferenceType(arrayElementType) &&
+        !(arrayElementType->IsETSObjectType() && arrayElementType->AsETSObjectType()->IsBoxedPrimitive())) {
         newArrayElementType = checker->CreateETSUnionType({arrayElementType, checker->GlobalETSUndefinedType()});
     }
 
@@ -114,21 +115,6 @@ static ir::Identifier *CreateNewArrayDeclareStatement(public_lib::Context *ctx, 
     return newArrayId;
 }
 
-static ir::Statement *CreateSpreadArrIteratorStatement(public_lib::Context *ctx, ir::ArrayExpression *array,
-                                                       ir::Identifier *spreadArrIterator)
-{
-    auto *const allocator = ctx->allocator;
-    auto *const parser = ctx->parser->AsETSParser();
-    checker::Type *arrayElementType = array->TsType()->AsETSArrayType()->ElementType();
-
-    std::stringstream spArrIterDeclareStr;
-    spArrIterDeclareStr << "let @@I1: @@T2;" << std::endl;
-    ir::Statement *spArrIterDeclareSt = parser->CreateFormattedStatement(
-        spArrIterDeclareStr.str(), spreadArrIterator->Clone(allocator, nullptr), arrayElementType);
-
-    return spArrIterDeclareSt;
-}
-
 static ir::Statement *CreateElementsAssignStatementBySpreadArr(public_lib::Context *ctx, ir::Identifier *spId,
                                                                std::vector<ir::AstNode *> &newArrayAndIndex,
                                                                ir::Identifier *spreadArrIterator)
@@ -139,7 +125,7 @@ static ir::Statement *CreateElementsAssignStatementBySpreadArr(public_lib::Conte
     auto *const newArrayIndexId = newArrayAndIndex[1];
 
     std::stringstream elementsAssignStr;
-    elementsAssignStr << "for (@@I2 of @@I3) {";
+    elementsAssignStr << "for (const @@I2 of @@I3) {";
     elementsAssignStr << "@@I4[@@I5] = @@I6;";
     elementsAssignStr << "@@I7++;";
     elementsAssignStr << "}";
@@ -215,7 +201,6 @@ static void CreateNewArrayElementsAssignStatement(public_lib::Context *ctx, ir::
                                   newTupleAssignmentStatements.cend());
             } else {
                 ir::Identifier *spreadArrIterator = Gensym(allocator);
-                statements.emplace_back(CreateSpreadArrIteratorStatement(ctx, array, spreadArrIterator));
                 statements.emplace_back(CreateElementsAssignStatementBySpreadArr(ctx, spArrIds[spArrIdx++],
                                                                                  newArrayAndIndex, spreadArrIterator));
             }

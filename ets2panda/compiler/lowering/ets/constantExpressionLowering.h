@@ -55,17 +55,17 @@ private:
     ir::AstNode *FoldBinaryBooleanConstant(ir::BinaryExpression *expr);
 
     template <typename IntegerType>
-    IntegerType PerformBitwiseArithmetic(IntegerType left, IntegerType right, lexer::TokenType operationType);
+    IntegerType PerformBitwiseArithmetic(const IntegerType left, const IntegerType right, lexer::TokenType operationType);
 
     template <typename TargetType>
-    lexer::Number HandleBitwiseOperator(TargetType leftNum, TargetType rightNum, lexer::TokenType operationType,
+    TargetType HandleBitwiseOperator(const TargetType leftNum, const TargetType rightNum, lexer::TokenType operationType,
                                         TypeRank targetRank);
 
     template <typename TargetType>
-    TargetType HandleArithmeticOperation(TargetType leftNum, TargetType rightNum, ir::BinaryExpression *expr);
+    TargetType HandleArithmeticOperation(const TargetType leftNum, const TargetType rightNum, ir::BinaryExpression *expr);
 
     template <typename InputType>
-    ir::AstNode *FoldBinaryNumericConstantHelper(ir::BinaryExpression *expr, TypeRank targetRank);
+    ir::AstNode *FoldBinaryNumericConstantHelper(ir::BinaryExpression *expr, const TypeRank targetRank);
 
     ir::AstNode *FoldBinaryNumericConstant(ir::BinaryExpression *expr);
 
@@ -89,15 +89,19 @@ private:
 
     ir::AstNode *FoldTSAsExpression(ir::TSAsExpression *expr);
 
-    ir::AstNode *FoldMultilineString(ir::TemplateLiteral *expr);
+    ir::AstNode *FoldTemplateLiteral(ir::TemplateLiteral *expr);
 
     ir::AstNode *FoldConstant(ir::AstNode *constantNode);
 
-    varbinder::Variable *FindIdentifier(ir::Identifier *ident);
+    varbinder::Variable *ResolveIdentifier(ir::Identifier *ident);
+    varbinder::Variable *ResolveMemberExpressionProperty(ir::MemberExpression *me);
 
-    ir::AstNode *UnfoldConstIdentifier(ir::AstNode *node, ir::AstNode *originNode);
+    bool IsConstantExpression(ir::AstNode *expr);
+    ir::AstNode *UnfoldResolvedReference(ir::AstNode *node, ir::AstNode *originNode);
 
-    ir::AstNode *UnfoldConstIdentifiers(ir::AstNode *constantNode);
+    ir::AstNode *MaybeUnfold(ir::AstNode *constantNode);
+    ir::AstNode *MaybeUnfoldIdentifier(ir::Identifier *node);
+    ir::AstNode *MaybeUnfoldMemberExpression(ir::MemberExpression *node);
 
     public_lib::Context *context_ {nullptr};
     parser::Program *program_ {nullptr};

@@ -826,12 +826,12 @@
                                               "start": {
                                                 "line": 26,
                                                 "column": 17,
-                                                "program": "rethrow-func-1.ets"
+                                                "program": "rethrow-func-1.sts"
                                               },
                                               "end": {
                                                 "line": 26,
                                                 "column": 18,
-                                                "program": "rethrow-func-1.ets"
+                                                "program": "rethrow-func-1.sts"
                                               }
                                             }
                                           },
@@ -842,12 +842,12 @@
                                               "start": {
                                                 "line": 26,
                                                 "column": 21,
-                                                "program": "rethrow-func-1.ets"
+                                                "program": "rethrow-func-1.sts"
                                               },
                                               "end": {
                                                 "line": 26,
                                                 "column": 22,
-                                                "program": "rethrow-func-1.ets"
+                                                "program": "rethrow-func-1.sts"
                                               }
                                             }
                                           },

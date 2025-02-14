@@ -946,32 +946,37 @@ ir::MethodDefinition *ETSEmitter::FindAsyncImpl(ir::ScriptFunction *asyncFunc)
     const ir::ClassDefinition *classDef = ownerNode->AsClassDefinition();
     ES2PANDA_ASSERT(classDef != nullptr);
 
-    auto it =
-        std::find_if(classDef->Body().rbegin(), classDef->Body().rend(), [&implName, &asyncFunc](ir::AstNode *node) {
-            if (!node->IsMethodDefinition()) {
-                return false;
-            }
-            bool isSameName = node->AsMethodDefinition()->Id()->Name().Utf8() == implName;
-            bool isBothStaticOrInstance =
-                (node->Modifiers() & ir::ModifierFlags::STATIC) == (asyncFunc->Modifiers() & ir::ModifierFlags::STATIC);
-            return isSameName && isBothStaticOrInstance;
-        });
-    if (it == classDef->Body().rend()) {
+    ir::MethodDefinition *method = nullptr;
+    for (auto node : classDef->Body()) {
+        if (!node->IsMethodDefinition()) {
+            continue;
+        }
+        bool isSameName = node->AsMethodDefinition()->Id()->Name().Utf8() == implName;
+        bool isBothStaticOrInstance =
+            (node->Modifiers() & ir::ModifierFlags::STATIC) == (asyncFunc->Modifiers() & ir::ModifierFlags::STATIC);
+        if (isSameName && isBothStaticOrInstance) {
+            method = node->AsMethodDefinition();
+            break;
+        }
+    }
+    if (method == nullptr) {
         return nullptr;
     }
 
-    ir::MethodDefinition *method = (*it)->AsMethodDefinition();
     auto *checker = static_cast<checker::ETSChecker *>(Context()->checker);
     checker::TypeRelation *typeRel = checker->Relation();
     checker::SavedTypeRelationFlagsContext savedFlagsCtx(typeRel, checker::TypeRelationFlag::NO_RETURN_TYPE_CHECK);
     method->Function()->Signature()->IsSubtypeOf(typeRel, asyncFunc->Signature());
-    auto overloadIt = method->Overloads().begin();
-    while (overloadIt != method->Overloads().end() && !typeRel->IsTrue()) {
-        method = *overloadIt;
-        method->Function()->Signature()->IsSubtypeOf(typeRel, asyncFunc->Signature());
-        ++overloadIt;
+    if (typeRel->IsTrue()) {
+        return method;
     }
-    return typeRel->IsTrue() ? method : nullptr;
+    for (auto overload : method->Overloads()) {
+        overload->Function()->Signature()->IsSubtypeOf(typeRel, asyncFunc->Signature());
+        if (typeRel->IsTrue()) {
+            return overload;
+        }
+    }
+    return nullptr;
 }
 
 pandasm::AnnotationData ETSEmitter::GenAnnotationAsync(ir::ScriptFunction *scriptFunc)

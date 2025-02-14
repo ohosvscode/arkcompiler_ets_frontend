@@ -17,6 +17,8 @@
 
 #include "checker/ETSchecker.h"
 #include "compiler/lowering/util.h"
+#include "ir/expressions/literals/undefinedLiteral.h"
+#include "util/helpers.h"
 #include "lexer/token/token.h"
 
 namespace ark::es2panda::compiler {
@@ -401,22 +403,22 @@ IntegerType ConstantExpressionLowering::PerformBitwiseArithmetic(IntegerType lef
 }
 
 template <typename TargetType>
-lexer::Number ConstantExpressionLowering::HandleBitwiseOperator(TargetType leftNum, TargetType rightNum,
-                                                                lexer::TokenType operationType, TypeRank targetRank)
+TargetType ConstantExpressionLowering::HandleBitwiseOperator(TargetType leftNum, TargetType rightNum,
+                                                             lexer::TokenType operationType, TypeRank targetRank)
 {
     switch (targetRank) {
         case TypeRank::DOUBLE: {
-            return lexer::Number(PerformBitwiseArithmetic<int64_t>(leftNum, rightNum, operationType));
+            return PerformBitwiseArithmetic<int64_t>(leftNum, rightNum, operationType);
         }
         case TypeRank::FLOAT: {
-            return lexer::Number(PerformBitwiseArithmetic<int32_t>(leftNum, rightNum, operationType));
+            return PerformBitwiseArithmetic<int32_t>(leftNum, rightNum, operationType);
         }
         case TypeRank::INT64: {
-            return lexer::Number(PerformBitwiseArithmetic<int64_t>(leftNum, rightNum, operationType));
+            return PerformBitwiseArithmetic<int64_t>(leftNum, rightNum, operationType);
         }
         case TypeRank::INT32:
         case TypeRank::CHAR: {
-            return lexer::Number(PerformBitwiseArithmetic<int32_t>(leftNum, rightNum, operationType));
+            return PerformBitwiseArithmetic<int32_t>(leftNum, rightNum, operationType);
         }
         default: {
             ES2PANDA_UNREACHABLE();
@@ -439,7 +441,7 @@ TargetType ConstantExpressionLowering::HandleArithmeticOperation(TargetType left
         }
         case lexer::TokenType::PUNCTUATOR_DIVIDE: {
             if (isForbiddenZeroDivision()) {
-                LogSyntaxError("Division by zero are not allowed in Enum or Annotation", expr->Start());
+                LogSyntaxError("Division by zero is not allowed", expr->Start());
                 return rightNum;
             }
             return leftNum / rightNum;
@@ -449,7 +451,7 @@ TargetType ConstantExpressionLowering::HandleArithmeticOperation(TargetType left
         }
         case lexer::TokenType::PUNCTUATOR_MOD: {
             if (isForbiddenZeroDivision()) {
-                LogSyntaxError("Division by zero are not allowed in Enum or Annotation", expr->Start());
+                LogSyntaxError("Division by zero is not allowed", expr->Start());
                 return rightNum;
             }
             if constexpr (std::is_integral_v<TargetType>) {
@@ -472,14 +474,14 @@ ir::AstNode *ConstantExpressionLowering::FoldBinaryNumericConstantHelper(ir::Bin
     lexer::Number resNum {};
     auto lhsNumber = GetOperand<InputType>(lhs);
     auto rhsNumber = GetOperand<InputType>(rhs);
+    InputType num;
     switch (expr->OperatorType()) {
         case lexer::TokenType::PUNCTUATOR_DIVIDE:
         case lexer::TokenType::PUNCTUATOR_MOD:
         case lexer::TokenType::PUNCTUATOR_PLUS:
         case lexer::TokenType::PUNCTUATOR_MINUS:
         case lexer::TokenType::PUNCTUATOR_MULTIPLY: {
-            auto num = HandleArithmeticOperation(lhsNumber, rhsNumber, expr);
-            resNum = lexer::Number(num);
+            num = HandleArithmeticOperation(lhsNumber, rhsNumber, expr);
             break;
         }
         case lexer::TokenType::PUNCTUATOR_UNSIGNED_RIGHT_SHIFT:
@@ -488,7 +490,7 @@ ir::AstNode *ConstantExpressionLowering::FoldBinaryNumericConstantHelper(ir::Bin
         case lexer::TokenType::PUNCTUATOR_BITWISE_OR:
         case lexer::TokenType::PUNCTUATOR_BITWISE_AND:
         case lexer::TokenType::PUNCTUATOR_BITWISE_XOR: {
-            resNum = HandleBitwiseOperator<InputType>(lhsNumber, rhsNumber, expr->OperatorType(), targetRank);
+            num = HandleBitwiseOperator<InputType>(lhsNumber, rhsNumber, expr->OperatorType(), targetRank);
             break;
         }
         default: {
@@ -496,6 +498,9 @@ ir::AstNode *ConstantExpressionLowering::FoldBinaryNumericConstantHelper(ir::Bin
             return expr;
         }
     }
+
+    resNum = lexer::Number(num);
+    resNum.SetStr(util::UString(std::to_string(num), context_->allocator).View());
 
     ir::TypedAstNode *resNode = util::NodeAllocator::Alloc<ir::NumberLiteral>(context_->allocator, resNum);
     resNode->SetParent(expr->Parent());
@@ -736,62 +741,205 @@ ir::AstNode *ConstantExpressionLowering::FoldTSAsExpression(ir::TSAsExpression *
     return TryFoldTSAsExpressionForString(expr);
 }
 
-ir::AstNode *ConstantExpressionLowering::FoldMultilineString(ir::TemplateLiteral *expr)
+ir::AstNode *ConstantExpressionLowering::FoldTemplateLiteral(ir::TemplateLiteral *expr)
 {
-    auto *result = util::NodeAllocator::Alloc<ir::StringLiteral>(context_->allocator, expr->GetMultilineString());
-    result->SetParent(expr->Parent());
-    result->SetRange(expr->Range());
-    return result;
+    auto litToString = [this](const ir::Literal *lit) {
+        if (lit->IsNumberLiteral()) {
+            return util::UString(lit->AsNumberLiteral()->ToString(), context_->allocator).View();
+        }
+        if (lit->IsCharLiteral()) {
+            return util::UString(lit->AsCharLiteral()->ToString(), context_->allocator).View();
+        }
+        if (lit->IsBooleanLiteral()) {
+            return util::UString(lit->AsBooleanLiteral()->ToString(), context_->allocator).View();
+        }
+        if (lit->IsStringLiteral()) {
+            return lit->AsStringLiteral()->Str();
+        }
+        if (lit->IsUndefinedLiteral()) {
+            return util::UString(lit->AsUndefinedLiteral()->ToString(), context_->allocator).View();
+        }
+        if (lit->IsNullLiteral()) {
+            return util::UString(lit->AsNullLiteral()->ToString(), context_->allocator).View();
+        }
+        UNREACHABLE();
+    };
+
+    util::UString result(context_->allocator);
+    auto quasis = expr->Quasis();
+    auto expressions = expr->Expressions();
+
+    if (!quasis[0]->Raw().Empty()) {
+        result.Append(quasis[0]->Cooked());
+    }
+
+    auto const num = expressions.size();
+    std::size_t i = 0U;
+    while (i < num) {
+        result.Append(litToString(expressions[i]->AsLiteral()));
+        if (!quasis[++i]->Raw().Empty()) {
+            result.Append(quasis[i]->Cooked());
+        }
+    }
+
+    auto *strLit = util::NodeAllocator::Alloc<ir::StringLiteral>(context_->allocator, result.View());
+    strLit->SetParent(expr->Parent());
+    strLit->SetRange(expr->Range());
+    return strLit;
 }
 
-varbinder::Variable *ConstantExpressionLowering::FindIdentifier(ir::Identifier *ident)
+varbinder::Variable *ConstantExpressionLowering::ResolveMemberExpressionProperty(ir::MemberExpression *me)
 {
-    auto localCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(varbinder_, NearestScope(ident));
-    auto option = varbinder::ResolveBindingOptions::ALL_VARIABLES;
-    auto *resolved = localCtx.GetScope()->FindInFunctionScope(ident->Name(), option).variable;
-    if (resolved == nullptr) {
-        resolved = localCtx.GetScope()->FindInGlobal(ident->Name(), option).variable;
+    varbinder::ResolveBindingOptions option =
+        varbinder::ResolveBindingOptions::ALL_DECLARATION | varbinder::ResolveBindingOptions::ALL_VARIABLES;
+
+    varbinder::Variable *var = nullptr;
+    auto meObject = me->Object();
+
+    if (meObject->IsMemberExpression()) {
+        var = ResolveMemberExpressionProperty(meObject->AsMemberExpression());
+    } else if (meObject->IsIdentifier()) {
+        var = ResolveIdentifier(meObject->AsIdentifier());
     }
+
+    if (var == nullptr) {
+        return nullptr;
+    }
+
+    auto decl = var->Declaration();
+    if (decl->IsClassDecl()) {
+        // NOTE(gogabr) : for some reason, ETSGLOBAL points to class declaration instead of definition.
+        auto *declNode = decl->AsClassDecl()->Node();
+        auto *classDef = declNode->IsClassDefinition()    ? declNode->AsClassDefinition()
+                         : declNode->IsClassDeclaration() ? declNode->AsClassDeclaration()->Definition()
+                                                          : nullptr;
+        ES2PANDA_ASSERT(classDef != nullptr);
+
+        auto scope = classDef->Scope();
+        return scope->FindLocal(me->Property()->AsIdentifier()->Name(), option);
+    }
+
+    return nullptr;
+}
+
+varbinder::Variable *ConstantExpressionLowering::ResolveIdentifier(ir::Identifier *ident)
+{
+    if (ident->Variable() != nullptr) {
+        return ident->Variable();
+    }
+
+    varbinder::ResolveBindingOptions option =
+        varbinder::ResolveBindingOptions::ALL_DECLARATION | varbinder::ResolveBindingOptions::ALL_VARIABLES;
+
+    varbinder::Scope *scope = NearestScope(ident);
+    auto *resolved = scope->Find(ident->Name(), option).variable;
     return resolved;
 }
 
-ir::AstNode *ConstantExpressionLowering::UnfoldConstIdentifier(ir::AstNode *node, ir::AstNode *originNode)
+bool ConstantExpressionLowering::IsConstantExpression(ir::AstNode *expr)
 {
-    ir::AstNode *resNode = nullptr;
-    if (node->IsClassProperty()) {
-        auto prop = node->AsClassElement();
-        resNode = prop->Value()->Clone(context_->allocator, originNode->Parent());
-        resNode->SetRange(originNode->Range());
-    }
-    if (node->Parent()->IsVariableDeclarator()) {
-        resNode = node->Parent()->AsVariableDeclarator()->Init()->Clone(context_->allocator, originNode->Parent());
-        resNode->SetRange(originNode->Range());
-    }
-    if (resNode != nullptr) {
-        return UnfoldConstIdentifiers(resNode);
+    if (!expr->IsExpression()) {
+        return false;
     }
 
+    if (expr->IsIdentifier()) {
+        auto var = ResolveIdentifier(expr->AsIdentifier());
+        return var != nullptr && var->Declaration()->IsConstDecl();
+    }
+
+    if (expr->IsMemberExpression()) {
+        auto me = expr->AsMemberExpression();
+        if (me->Kind() != ir::MemberExpressionKind::PROPERTY_ACCESS) {
+            return false;
+        }
+
+        auto var = ResolveMemberExpressionProperty(me);
+        return var != nullptr && var->Declaration()->IsReadonlyDecl();
+    }
+
+    if (IsSupportedLiteral(expr->AsExpression())) {
+        return true;
+    }
+
+    auto isNotConstantExpression = [this](ir::AstNode *node) { return !IsConstantExpression(node); };
+
+    return (expr->IsBinaryExpression() || expr->IsUnaryExpression() || expr->IsTSAsExpression() ||
+            expr->IsConditionalExpression() || expr->IsTemplateLiteral()) &&
+           !expr->IsAnyChild(isNotConstantExpression);
+}
+
+ir::AstNode *ConstantExpressionLowering::UnfoldResolvedReference(ir::AstNode *resolved, ir::AstNode *node)
+{
+    ir::AstNode *resNode = nullptr;
+    if (resolved->IsClassProperty()) {
+        auto propVal = resolved->AsClassElement()->Value();
+        if (propVal != nullptr && IsConstantExpression(propVal)) {
+            resNode = propVal->Clone(context_->allocator, node->Parent());
+            resNode->SetRange(node->Range());
+        }
+    } else if (resolved->Parent()->IsVariableDeclarator()) {
+        auto init = resolved->Parent()->AsVariableDeclarator()->Init();
+        if (init != nullptr && IsConstantExpression(init)) {
+            resNode = init->Clone(context_->allocator, node->Parent());
+            resNode->SetRange(node->Range());
+        }
+    }
+
+    if (resNode != nullptr) {
+        return MaybeUnfold(resNode);
+    }
+
+    // failed to unfold
     return node;
 }
 
-ir::AstNode *ConstantExpressionLowering::UnfoldConstIdentifiers(ir::AstNode *constantNode)
+ir::AstNode *ConstantExpressionLowering::MaybeUnfoldIdentifier(ir::Identifier *node)
 {
-    ir::NodeTransformer handleUnfoldIdentifiers = [this](ir::AstNode *const node) {
-        if (node->IsIdentifier()) {
-            auto *ident = node->AsIdentifier();
-            auto *resolved = FindIdentifier(ident);
-            if (resolved == nullptr) {
-                return node;
-            }
-            if (!resolved->Declaration()->IsConstDecl()) {
-                return node;
-            }
-            return UnfoldConstIdentifier(resolved->Declaration()->Node(), node);
-        }
+    if (!node->IsReference(varbinder_->Extension())) {
         return node;
+    }
+
+    auto *resolved = ResolveIdentifier(node);
+    if (resolved == nullptr || !resolved->Declaration()->IsConstDecl()) {
+        return node;
+    }
+    return UnfoldResolvedReference(resolved->Declaration()->Node(), node);
+}
+
+ir::AstNode *ConstantExpressionLowering::MaybeUnfoldMemberExpression(ir::MemberExpression *node)
+{
+    if (node->Kind() != ir::MemberExpressionKind::PROPERTY_ACCESS) {
+        return node;
+    }
+
+    auto resolved = ResolveMemberExpressionProperty(node);
+    if (resolved == nullptr || !resolved->Declaration()->IsReadonlyDecl()) {
+        return node;
+    }
+    return UnfoldResolvedReference(resolved->Declaration()->Node(), node);
+}
+
+ir::AstNode *ConstantExpressionLowering::MaybeUnfold(ir::AstNode *node)
+{
+    ir::NodeTransformer handleMaybeUnfold = [this](ir::AstNode *const n) {
+        // Stupid workaround
+        if (n->Parent() != nullptr && n->Parent()->IsSwitchCaseStatement()) {
+            return n;
+        }
+
+        if (n->IsIdentifier()) {
+            return MaybeUnfoldIdentifier(n->AsIdentifier());
+        }
+
+        if (n->IsMemberExpression()) {
+            return MaybeUnfoldMemberExpression(n->AsMemberExpression());
+        }
+
+        return n;
     };
-    constantNode->TransformChildrenRecursivelyPostorder(handleUnfoldIdentifiers, Name());
-    return constantNode;
+
+    node->TransformChildrenRecursivelyPostorder(handleMaybeUnfold, Name());
+    return node;
 }
 
 ir::AstNode *ConstantExpressionLowering::FoldConstant(ir::AstNode *constantNode)
@@ -799,38 +947,38 @@ ir::AstNode *ConstantExpressionLowering::FoldConstant(ir::AstNode *constantNode)
     ir::NodeTransformer handleFoldConstant = [this](ir::AstNode *const node) {
         if (node->IsTemplateLiteral()) {
             auto tmpLiteral = node->AsTemplateLiteral();
-            if (tmpLiteral->Expressions().empty()) {
-                return FoldMultilineString(tmpLiteral);
+            auto exprs = tmpLiteral->Expressions();
+            auto notSupportedLit = std::find_if(exprs.begin(), exprs.end(),
+                                                [](ir::Expression *maybeLit) { return !IsSupportedLiteral(maybeLit); });
+            // Cannot fold TemplateLiteral containing unsupported literal
+            if (notSupportedLit != exprs.end()) {
+                return node;
             }
-            LogSyntaxError("String Interpolation Expression is not constant expression", node->Start());
+            return FoldTemplateLiteral(tmpLiteral);
         }
         if (node->IsTSAsExpression()) {
             auto tsAsExpr = node->AsTSAsExpression();
             if (IsSupportedLiteral(tsAsExpr->Expr())) {
                 return FoldTSAsExpression(tsAsExpr);
             }
-            LogSyntaxError("Only constant expression is expected in the field", node->Start());
         }
         if (node->IsUnaryExpression()) {
             auto unaryOp = node->AsUnaryExpression();
             if (IsSupportedLiteral(unaryOp->Argument())) {
                 return FoldUnaryConstant(unaryOp);
             }
-            LogSyntaxError("Only constant expression is expected in the field", node->Start());
         }
         if (node->IsBinaryExpression()) {
             auto binop = node->AsBinaryExpression();
             if (IsSupportedLiteral(binop->Left()) && IsSupportedLiteral(binop->Right())) {
                 return FoldBinaryConstant(binop);
             }
-            LogSyntaxError("Only constant expression is expected in the field", node->Start());
         }
         if (node->IsConditionalExpression()) {
             auto condExp = node->AsConditionalExpression();
             if (IsSupportedLiteral(condExp->Test())) {
                 return FoldTernaryConstant(condExp);
             }
-            LogSyntaxError("Only constant expression is expected in the field", node->Start());
         }
         return node;
     };
@@ -844,13 +992,7 @@ bool ConstantExpressionLowering::PerformForModule(public_lib::Context *ctx, pars
     program_ = program;
     varbinder_ = ctx->parserProgram->VarBinder()->AsETSBinder();
     program->Ast()->TransformChildrenRecursively(
-        [this](ir::AstNode *const node) -> AstNodePtr {
-            if (node->IsAnnotationDeclaration() || node->IsAnnotationUsage() || node->IsTSEnumDeclaration()) {
-                return FoldConstant(UnfoldConstIdentifiers(node));
-            }
-            return node;
-        },
-        Name());
+        [this](ir::AstNode *const node) -> AstNodePtr { return FoldConstant(MaybeUnfold(node)); }, Name());
 
     return true;
 }

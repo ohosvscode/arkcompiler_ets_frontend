@@ -16,6 +16,7 @@
 #include "checker/ETSchecker.h"
 
 #include "checker/types/globalTypesHolder.h"
+#include "checker/checkerContext.h"
 #include "checker/types/ets/etsTupleType.h"
 #include "checker/ets/typeRelationContext.h"
 #include "evaluate/scopedDebugInfoPlugin.h"
@@ -537,12 +538,17 @@ checker::Type *ETSChecker::CheckArrayElements(ir::ArrayExpression *init)
         // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         return Allocator()->New<ETSArrayType>(GlobalETSObjectType());
     }
-    auto const isNumeric = [](checker::Type *ct) { return ct->HasTypeFlag(TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC); };
-    auto const isChar = [](checker::Type *ct) { return ct->HasTypeFlag(TypeFlag::CHAR); };
-    auto const elementType =
-        std::all_of(elementTypes.begin(), elementTypes.end(), isNumeric)
-            ? std::all_of(elementTypes.begin(), elementTypes.end(), isChar) ? GlobalCharType() : GlobalDoubleType()
-            : CreateETSUnionType(std::move(elementTypes));
+    auto const isNumeric = [this](checker::Type *ct) {
+        return Relation()->IsSupertypeOf(GetGlobalTypesHolder()->GlobalNumericBuiltinType(), ct);
+    };
+    auto const isChar = [this](checker::Type *ct) {
+        return Relation()->IsSupertypeOf(GetGlobalTypesHolder()->GlobalCharBuiltinType(), ct);
+    };
+    auto const elementType = std::all_of(elementTypes.begin(), elementTypes.end(), isNumeric)
+                                 ? std::all_of(elementTypes.begin(), elementTypes.end(), isChar)
+                                       ? GlobalCharBuiltinType()
+                                       : GlobalDoubleBuiltinType()
+                                 : CreateETSUnionType(std::move(elementTypes));
 
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     return Allocator()->New<ETSArrayType>(elementType);
@@ -1747,7 +1753,9 @@ void ETSChecker::ConcatConstantString(util::UString &target, Type *type)
 {
     switch (ETSType(type)) {
         case TypeFlag::ETS_OBJECT: {
-            ES2PANDA_ASSERT(type->IsETSStringType());
+            if (!type->IsETSStringType()) {
+                break;
+            }
             target.Append(type->AsETSStringType()->GetValue());
             break;
         }
@@ -2061,7 +2069,7 @@ void ETSChecker::CheckItemCasesConstant(ArenaVector<ir::SwitchCaseStatement *> c
         if (caseTest == nullptr) {
             continue;
         }
-        auto *caseType = caseTest->TsType();
+        auto *caseType = MaybeUnboxType(caseTest->TsType());
         if (caseType->HasTypeFlag(TypeFlag::TYPE_ERROR)) {
             continue;
         }
@@ -2608,10 +2616,13 @@ void ETSChecker::GenerateGetterSetterBody(ArenaVector<ir::Statement *> &stmts, A
     paramExpression->SetVariable(paramVar);
     params.push_back(paramExpression);
 
+    auto assignmentRight = paramIdent->Clone(Allocator(), nullptr);
+    assignmentRight->SetTsTypeAnnotation(nullptr);
+
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto *assignmentExpression = AllocNode<ir::AssignmentExpression>(
         // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-        memberExpression, paramExpression->Clone(Allocator(), nullptr), lexer::TokenType::PUNCTUATOR_SUBSTITUTION);
+        memberExpression, assignmentRight, lexer::TokenType::PUNCTUATOR_SUBSTITUTION);
     assignmentExpression->SetTsType(paramVar->TsType());
 
     assignmentExpression->SetRange({field->Start(), field->End()});
@@ -2815,6 +2826,7 @@ void ETSChecker::GenerateGetterSetterPropertyAndMethod(ir::ClassProperty *origin
         getter->Variable()->TsType()->AsETSFunctionType()->AddCallSignature(
             setter->TsType()->AsETSFunctionType()->CallSignatures()[0]);
         getter->AddOverload(setter);
+        setter->SetParent(getter);
     }
 }
 

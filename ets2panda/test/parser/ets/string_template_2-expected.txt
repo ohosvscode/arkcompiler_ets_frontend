@@ -217,12 +217,12 @@
                                     "start": {
                                       "line": 17,
                                       "column": 47,
-                                      "program": "string_template_2.ets"
+                                      "program": "string_template_2.sts"
                                     },
                                     "end": {
                                       "line": 17,
                                       "column": 49,
-                                      "program": "string_template_2.ets"
+                                      "program": "string_template_2.sts"
                                     }
                                   }
                                 },
@@ -233,12 +233,12 @@
                                     "start": {
                                       "line": 17,
                                       "column": 50,
-                                      "program": "string_template_2.ets"
+                                      "program": "string_template_2.sts"
                                     },
                                     "end": {
                                       "line": 17,
                                       "column": 51,
-                                      "program": "string_template_2.ets"
+                                      "program": "string_template_2.sts"
                                     }
                                   }
                                 },
@@ -246,12 +246,12 @@
                                   "start": {
                                     "line": 17,
                                     "column": 47,
-                                    "program": "string_template_2.ets"
+                                    "program": "string_template_2.sts"
                                   },
                                   "end": {
                                     "line": 17,
                                     "column": 51,
-                                    "program": "string_template_2.ets"
+                                    "program": "string_template_2.sts"
                                   }
                                 }
                               }
@@ -267,12 +267,12 @@
                                   "start": {
                                     "line": 17,
                                     "column": 13,
-                                    "program": "string_template_2.ets"
+                                    "program": "string_template_2.sts"
                                   },
                                   "end": {
                                     "line": 17,
                                     "column": 45,
-                                    "program": "string_template_2.ets"
+                                    "program": "string_template_2.sts"
                                   }
                                 }
                               },
@@ -286,12 +286,12 @@
                                   "start": {
                                     "line": 17,
                                     "column": 52,
-                                    "program": "string_template_2.ets"
+                                    "program": "string_template_2.sts"
                                   },
                                   "end": {
                                     "line": 17,
                                     "column": 52,
-                                    "program": "string_template_2.ets"
+                                    "program": "string_template_2.sts"
                                   }
                                 }
                               }

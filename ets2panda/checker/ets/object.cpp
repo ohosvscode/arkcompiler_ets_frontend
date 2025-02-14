@@ -1494,8 +1494,30 @@ bool ETSChecker::ValidateArrayIndex(ir::Expression *const expr, bool relaxed)
     return true;
 }
 
-std::optional<std::size_t> ETSChecker::GetTupleElementAccessValue(const Type *const type)
+std::optional<std::size_t> ETSChecker::GetTupleElementAccessValue(const ir::Expression *expr)
 {
+    auto checkLongValBounds = [this](int64_t val, const lexer::SourcePosition &p) -> std::optional<size_t> {
+        if (val < 0) {
+            LogError(diagnostic::TUPLE_INDEX_OOB, {}, p);
+            return std::nullopt;
+        }
+        return static_cast<size_t>(val);
+    };
+
+    if (expr->IsNumberLiteral()) {
+        auto num = expr->AsNumberLiteral()->Number();
+        if (num.IsInt()) {
+            return checkLongValBounds(num.GetInt(), expr->Start());
+        }
+        if (num.IsLong()) {
+            return checkLongValBounds(num.GetLong(), expr->Start());
+        }
+        UNREACHABLE();
+    }
+
+    // Below code should be unreachable after removing primitives
+    auto type = expr->TsType();
+
     ES2PANDA_ASSERT(type->HasTypeFlag(TypeFlag::CONSTANT | TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC));
 
     switch (ETSType(type)) {
@@ -1523,14 +1545,9 @@ std::optional<std::size_t> ETSChecker::GetTupleElementAccessValue(const Type *co
 
 bool ETSChecker::ValidateTupleIndex(const ETSTupleType *const tuple, ir::MemberExpression *const expr)
 {
-    auto const expressionType = expr->Property()->Check(this);
-    auto const *const unboxedExpressionType = MaybeUnboxInRelation(expressionType);
+    auto const exprType = expr->Property()->Check(this);
+    auto const *const unboxedExpressionType = MaybeUnboxInRelation(exprType);
 
-    if (expressionType->IsETSObjectType() && (unboxedExpressionType != nullptr)) {
-        expr->Property()->AddBoxingUnboxingFlags(GetUnboxingFlag(unboxedExpressionType));
-    }
-
-    const auto *const exprType = expr->Property()->TsType();
     ES2PANDA_ASSERT(exprType != nullptr);
 
     if (!exprType->HasTypeFlag(TypeFlag::CONSTANT)) {
@@ -1541,12 +1558,13 @@ bool ETSChecker::ValidateTupleIndex(const ETSTupleType *const tuple, ir::MemberE
         return false;
     }
 
-    if (!exprType->HasTypeFlag(TypeFlag::ETS_ARRAY_INDEX | TypeFlag::LONG)) {
+    if (!Relation()->IsSupertypeOf(GlobalIntBuiltinType(), exprType) &&
+        !Relation()->IsSupertypeOf(GlobalLongBuiltinType(), exprType)) {
         LogError(diagnostic::TUPLE_INDEX_NOT_INT, {}, expr->Property()->Start());
         return false;
     }
 
-    auto exprValue = GetTupleElementAccessValue(exprType);
+    auto exprValue = GetTupleElementAccessValue(expr->Property());
     if (!exprValue.has_value() || (*exprValue >= tuple->GetTupleSize())) {
         LogError(diagnostic::TUPLE_INDEX_OOB, {}, expr->Property()->Start());
         return false;
@@ -1574,7 +1592,7 @@ bool ETSChecker::ValidateTupleIndexFromEtsObject(const ETSTupleType *const tuple
         return false;
     }
 
-    auto exprValue = GetTupleElementAccessValue(exprType);
+    auto exprValue = GetTupleElementAccessValue(expr);
     if (!exprValue.has_value() || (*exprValue >= tuple->GetTupleSize())) {
         LogError(diagnostic::TUPLE_INDEX_OOB, {}, expr->Property()->Start());
         return false;
@@ -1859,6 +1877,9 @@ static bool ShouldRemoveStaticSearchFlag(const ir::MemberExpression *const membe
         if (object->IsMemberExpression()) {
             object = object->AsMemberExpression()->Property();
         }
+        if (object->IsTypeNode()) {
+            return false;
+        }
         if (!object->IsIdentifier() || (object->AsIdentifier()->Variable() == nullptr) ||
             object->AsIdentifier()->Variable()->HasFlag(varbinder::VariableFlags::INITIALIZED)) {
             return true;
@@ -1898,6 +1919,9 @@ const varbinder::Variable *ETSChecker::GetTargetRef(const ir::MemberExpression *
     }
     if (memberExpr->Object()->IsMemberExpression()) {
         return memberExpr->Object()->AsMemberExpression()->PropVar();
+    }
+    if (memberExpr->Object()->IsTypeNode() && memberExpr->Object()->TsType()->IsETSObjectType()) {
+        return memberExpr->Object()->TsType()->Variable();
     }
     return nullptr;
 }

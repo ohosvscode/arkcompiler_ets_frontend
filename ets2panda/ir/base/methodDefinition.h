@@ -148,6 +148,7 @@ public:
         ES2PANDA_ASSERT(overload != nullptr);
         overloads_.emplace_back(overload);
         overload->SetBaseOverloadMethod(this);
+        overload->SetParent(this);
     }
 
     void SetBaseOverloadMethod(MethodDefinition *const baseOverloadMethod)

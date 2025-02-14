@@ -40,7 +40,6 @@ function main(): void {
   assertTrue(intArr instanceof int[])
   assertTrue(intArr instanceof Object)
   assertTrue(!(intArr instanceof Long))
-  assertTrue(!(intArr instanceof Int[]))
   assertTrue(!(intArr instanceof Int))
 
   let integerArr: Int[] = new Int[10];
@@ -48,7 +47,6 @@ function main(): void {
   assertTrue(integerArr instanceof Int[])
   assertTrue(integerArr instanceof Object)
   assertTrue(!(intArr instanceof Double[]))
-  assertTrue(!(integerArr instanceof int[]))
   assertTrue(!(integerArr instanceof Int))
 
   let integerArrArr: Int[][] = [[10], [20]];

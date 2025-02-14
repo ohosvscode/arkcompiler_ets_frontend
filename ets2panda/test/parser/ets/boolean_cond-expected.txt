@@ -257,12 +257,12 @@
                             "start": {
                               "line": 20,
                               "column": 7,
-                              "program": "boolean_cond.ets"
+                              "program": "boolean_cond.sts"
                             },
                             "end": {
                               "line": 20,
                               "column": 8,
-                              "program": "boolean_cond.ets"
+                              "program": "boolean_cond.sts"
                             }
                           }
                         },
@@ -273,12 +273,12 @@
                             "start": {
                               "line": 20,
                               "column": 11,
-                              "program": "boolean_cond.ets"
+                              "program": "boolean_cond.sts"
                             },
                             "end": {
                               "line": 20,
                               "column": 12,
-                              "program": "boolean_cond.ets"
+                              "program": "boolean_cond.sts"
                             }
                           }
                         },

@@ -480,6 +480,9 @@ bool ETSObjectType::IsBoxedPrimitive() const
     if (this->IsETSDynamicType()) {
         return false;
     }
+    if (this->IsETSEnumType()) {
+        return false;
+    }
 
     return this->IsETSUnboxableObject();
 }
@@ -612,6 +615,12 @@ bool ETSObjectType::TryCastUnboxable(TypeRelation *const relation, Type *const t
         conversion::WideningReference(relation, this, target->AsETSObjectType());
         return true;
     }
+
+    if (target->IsETSEnumType()) {
+        auto unboxedThis = relation->GetChecker()->AsETSChecker()->MaybeUnboxInRelation(this);
+        return relation->IsCastableTo(unboxedThis, target);
+    }
+
     conversion::Forbidden(relation);
     return true;
 }
@@ -666,6 +675,12 @@ void ETSObjectType::Cast(TypeRelation *const relation, Type *const target)
     }
 
     if (target->HasTypeFlag(TypeFlag::ETS_OBJECT)) {
+        if (target->IsETSStringType() && IsETSCharType()) {
+            // Cast Char to String
+            auto unboxed = relation->GetChecker()->AsETSChecker()->MaybeUnboxType(this);
+            conversion::String(relation, unboxed);
+            return;
+        }
         conversion::WideningReference(relation, this, target->AsETSObjectType());
         if (relation->IsTrue()) {
             return;
@@ -676,6 +691,7 @@ void ETSObjectType::Cast(TypeRelation *const relation, Type *const target)
             return;
         }
     }
+
 
     //  #16485: Probably temporary solution for generic bridges realization. Allows casting of generic classes
     //          in the form C<T> as C<U> (where U extends T) or C<T> as D (where D extends C<U>)

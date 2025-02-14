@@ -568,12 +568,12 @@
                                   "start": {
                                     "line": 23,
                                     "column": 31,
-                                    "program": "tuple_type_1.ets"
+                                    "program": "tuple_type_1.sts"
                                   },
                                   "end": {
                                     "line": 23,
                                     "column": 32,
-                                    "program": "tuple_type_1.ets"
+                                    "program": "tuple_type_1.sts"
                                   }
                                 }
                               },
@@ -583,12 +583,12 @@
                                   "start": {
                                     "line": 23,
                                     "column": 36,
-                                    "program": "tuple_type_1.ets"
+                                    "program": "tuple_type_1.sts"
                                   },
                                   "end": {
                                     "line": 23,
                                     "column": 42,
-                                    "program": "tuple_type_1.ets"
+                                    "program": "tuple_type_1.sts"
                                   }
                                 }
                               },

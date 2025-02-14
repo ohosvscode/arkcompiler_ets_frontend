@@ -339,12 +339,12 @@
                                           "start": {
                                             "line": 17,
                                             "column": 49,
-                                            "program": "lambda_infer_type_param2.ets"
+                                            "program": "lambda_infer_type_param2.sts"
                                           },
                                           "end": {
                                             "line": 17,
                                             "column": 50,
-                                            "program": "lambda_infer_type_param2.ets"
+                                            "program": "lambda_infer_type_param2.sts"
                                           }
                                         }
                                       },
@@ -354,12 +354,12 @@
                                           "start": {
                                             "line": 17,
                                             "column": 54,
-                                            "program": "lambda_infer_type_param2.ets"
+                                            "program": "lambda_infer_type_param2.sts"
                                           },
                                           "end": {
                                             "line": 17,
                                             "column": 59,
-                                            "program": "lambda_infer_type_param2.ets"
+                                            "program": "lambda_infer_type_param2.sts"
                                           }
                                         }
                                       },
