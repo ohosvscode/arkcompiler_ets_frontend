@@ -22,11 +22,3 @@ function main() {
 }
 
 /* @@@ label Error SyntaxError: Unexpected token at  */
-/* @@? 1:7 Error SyntaxError: Unexpected token, expected an identifier. */
-/* @@? 1:7 Error SyntaxError: Parameter declaration should have an explicit type annotation. */
-/* @@? 1:7 Error SyntaxError: Unexpected token, expected ',' or ')'. */
-/* @@? 1:7 Error SyntaxError: Unexpected token, expected an identifier. */
-/* @@? 1:7 Error SyntaxError: Parameter declaration should have an explicit type annotation. */
-/* @@? 1:7 Error SyntaxError: Unexpected token, expected ',' or ')'. */
-/* @@? 1:3 Error TypeError: Native and Declare methods should have explicit return type. */
-/* @@? 1:3 Error TypeError: Native and Declare methods should have explicit return type. */
