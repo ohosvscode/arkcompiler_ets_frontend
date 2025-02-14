@@ -93,11 +93,14 @@ private:
 
     ir::AstNode *FoldConstant(ir::AstNode *constantNode);
 
-    varbinder::Variable *FindIdentifier(ir::Identifier *ident);
+    varbinder::Variable *ResolveIdentifier(ir::Identifier *ident);
+    varbinder::Variable *ResolveMemberExpressionProperty(ir::MemberExpression *me);
 
-    ir::AstNode *UnfoldConstIdentifier(ir::AstNode *node, ir::AstNode *originNode);
+    ir::AstNode *UnfoldResolvedReference(ir::AstNode *node, ir::AstNode *originNode);
 
-    ir::AstNode *UnfoldConstIdentifiers(ir::AstNode *constantNode);
+    ir::AstNode *MaybeUnfold(ir::AstNode *constantNode);
+    ir::AstNode *MaybeUnfoldIdentifier(ir::Identifier *node);
+    ir::AstNode *MaybeUnfoldMemberExpression(ir::MemberExpression *node);
 
     public_lib::Context *context_ {nullptr};
     parser::Program *program_ {nullptr};

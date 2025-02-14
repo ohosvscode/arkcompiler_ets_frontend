@@ -145,6 +145,11 @@ public:
         return str_;
     }
 
+    void SetStr(util::StringView str)
+    {
+        str_ = str;
+    }
+
     void Negate()
     {
         std::visit(overloaded {[](auto &value) { value = -value; }}, num_);
