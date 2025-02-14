@@ -20,4 +20,5 @@ let v2 = `--- ${y + abc /* @@ label */${y} = ${ n*2 }!`/* @@ label1 */} ---`;`
 /* @@@ label Error SyntaxError: Expected '}', got 'identification literal'. */
 /* @@? 16:49 Error TypeError: Unresolved reference n */
 /* @@@ label1 Error SyntaxError: Unexpected token '}'. */
-/* @@@ label1 Error TypeError: Bad operand type, the types of the operands must be numeric type. */
+/* @@? 16:75 Error TypeError: Wrong operand type for unary expression */
+/* @@? 25:1 Error SyntaxError: Invalid left-hand side in prefix operation. */

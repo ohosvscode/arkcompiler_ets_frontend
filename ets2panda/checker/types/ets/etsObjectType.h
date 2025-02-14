@@ -357,9 +357,6 @@ public:
     std::vector<varbinder::LocalVariable *> Fields() const;
     varbinder::LocalVariable *CreateSyntheticVarFromEverySignature(const util::StringView &name,
                                                                    PropertySearchFlags flags) const;
-    varbinder::LocalVariable *CollectSignaturesForSyntheticType(std::vector<Signature *> &signatures,
-                                                                const util::StringView &name,
-                                                                PropertySearchFlags flags) const;
     bool CheckIdenticalFlags(ETSObjectType *other) const;
 
     void Iterate(const PropertyTraverser &cb) const;
@@ -397,11 +394,6 @@ public:
         return allocator_;
     }
 
-    std::tuple<bool, bool> ResolveConditionExpr() const override
-    {
-        return {false, false};
-    }
-
     [[nodiscard]] static std::uint32_t GetPrecedence(checker::ETSChecker *checker, ETSObjectType const *type) noexcept;
 
     bool IsPropertiesInstantiated() const
@@ -413,6 +405,9 @@ protected:
     virtual ETSFunctionType *CreateMethodTypeForProp(const util::StringView &name) const;
 
 private:
+    void CollectSignaturesForSyntheticType(std::multimap<size_t, Signature *> &signatures, const util::StringView &name,
+                                           PropertySearchFlags flags) const;
+
     template <size_t... IS>
     explicit ETSObjectType(ArenaAllocator *allocator, util::StringView name, util::StringView assemblerName,
                            std::tuple<ir::AstNode *, ETSObjectFlags, TypeRelation *> info,
@@ -443,8 +438,7 @@ private:
             propertiesInstantiated_ = true;
         }
     }
-    bool CastWideningNarrowing(TypeRelation *relation, Type *target, TypeFlag unboxFlags, TypeFlag wideningFlags,
-                               TypeFlag narrowingFlags);
+    bool CastWidening(TypeRelation *relation, Type *target, TypeFlag unboxFlags, TypeFlag wideningFlags);
     void IdenticalUptoTypeArguments(TypeRelation *relation, Type *other);
     void SubstitutePartialTypes(TypeRelation *relation, Type *other);
     void IsGenericSupertypeOf(TypeRelation *relation, ETSObjectType *source);

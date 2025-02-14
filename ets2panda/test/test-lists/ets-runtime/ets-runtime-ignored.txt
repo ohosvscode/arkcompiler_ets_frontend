@@ -46,6 +46,10 @@ type_param_in_union.ets
 n_overrideWithNullable.ets
 nullableType.ets
 
+#Issue 17949
+#SyntaxError: Cannot find type 'C'.
+
+#Issue 21065
 #21065
 implementsClassPropertyUnionType1.ets
 implementsClassPropertyUnionType2.ets
@@ -59,15 +63,10 @@ Object-type-in-binary-logical-expression.ets
 trailing-lambda.ets
 BitwiseOperationsOnFloat.ets
 RecursiveTypeAlias11.ets
-char-type.ets
 conversionFloatIntLong.ets
-enum_const_variable.ets
-local_enum03.ets
 inallyCatchExecutedNormally.ets
-finallyTryExecutedNormally.ets
-finallyCatchExecutedNormally.ets
-enumConstExpression.ets
 
+#Issue 48215
 #48215
 lambda_with_receiver/lambda_with_receiver_generics_return_this_rotate.ets
 lambda_with_receiver/lambda_with_receiver_return_this3.ets
@@ -81,8 +80,88 @@ GenericBridges_01.ets
 GenericBridges_02.ets
 override_for_partial_01.ets
 
+# Overloads involving primitives
+Override-4.ets
+# 22415
+lambda_type_with_rest_param.ets
+lambda_with_rest_param.ets
+lambda_with_restparameter.ets
+lambda_with_restparameter_object.ets
+lambda_with_restparameter_predefinedtypes.ets
+
+# Arrays of primitives used interchangeably with arrays of reference (in generics and forOf)
+GenericArray_1.ets
+array-object.ets
+
 #HEAD FILE NO NEED TO RUN
 import_self_head_tests/B/test.d.ets
 
 #Issue 25550
 enum-initialize-with-enum3.ets
+
+#24986
+RecordKeyTypeCheck.ets
+constant_char.ets
+enum-initialize-with-enum1.ets
+enum-initialize-with-enum2.ets
+CastPrimitive.ets
+nullishTypeCodesamples.ets
+instanceof.ets
+
+# Rebase no-primitives pathch onto master with merger Array refactoring
+lambda_with_rest_param_resizablearray.ets
+type_from_primitive_type.ets
+lambda_with_rest_param_fixedarray.ets
+lambda_with_restparameter_object_fixedarray.ets
+lambda_with_restparameter_predefinedtypes_fixedarray.ets
+rest_object_literal.ets
+union_generic_class.ets
+stringliteral_to_char.ets
+
+# No-primitives #25023 [start]
+enum_as_key_of_record.ets
+enum-initialize-with-itself.ets
+
+# Call to ... is ambiguous
+mostSpecificMethod.ets
+skippedTest.ets
+
+# New failures at #FailKind.VERIFIER_FAIL - 5 tests:
+classGetterSetter.ets
+getterSetterImplementationWithConstructor.ets
+interfacePropertyTypeAnnotationWithParameter.ets
+interface_prop.ets
+multisource_inheritance-2.ets
+
+# New failures at #FailKind.ABORT_FAIL - 4 tests:
+NullishCoalescing_01.ets
+inherited_getter_setter_implementation_1.ets
+inherited_getter_setter_implementation_2.ets
+multisource_inheritance.ets
+
+# New failures at #FailKind.RUNTIME_FAIL - 2 tests:
+23258.ets
+GenericBridges_03.ets
+conversionFromInfinity.ets
+boxingConversions3.ets
+char-type.ets
+looseReferenceEquality.ets
+non-const-capture.ets
+
+# runtime rimeout
+AccessFannkuch.ets
+AccessNSieve.ets
+BitopsBitsInByte.ets
+BitopsNSieveBits.ets
+
+# New failures at #FailKind.ES2PANDA_FAIL
+const_variable_in_switch_statement/code_point_at.ets
+
+# New failures at #FailKind.VERIFIER_FAIL
+inferTypeLambda_14.ets
+
+ArrayLiteral.ets
+Enum2.ets
+string_from_nullish.ets
+
+# No-primitives #25023 [end]

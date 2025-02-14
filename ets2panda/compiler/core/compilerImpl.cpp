@@ -184,11 +184,18 @@ static bool RunVerifierAndPhases(public_lib::Context &context, parser::Program &
     }
 
     bool skipPhase = false;
+    bool afterCheckerPhase = false;
+
     while (auto phase = context.phaseManager->NextPhase()) {
         const auto name = std::string {phase->Name()};
-        skipPhase = options.GetSkipPhases().count(name) > 0 ||
-                    (options.IsGenerateDeclEnableIsolated() &&
-                     phase->Name() == compiler::InsertOptionalParametersAnnotation::NAME);
+
+        if (name == compiler::CheckerPhase::NAME) {
+            afterCheckerPhase = true;
+        }
+
+        skipPhase =
+            options.GetSkipPhases().count(name) > 0 ||
+            (options.IsGenerateDeclEnableIsolated() && name == compiler::InsertOptionalParametersAnnotation::NAME);
         if (skipPhase) {
             continue;
         }
@@ -214,7 +221,7 @@ static bool RunVerifierAndPhases(public_lib::Context &context, parser::Program &
         }
 
         // Stop lowerings processing after Checker phase if any error happened.
-        if (phase->Name() == compiler::CheckerPhase::NAME && context.diagnosticEngine->IsAnyError()) {
+        if (afterCheckerPhase && context.diagnosticEngine->IsAnyError()) {
             return false;
         }
 
