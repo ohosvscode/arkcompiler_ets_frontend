@@ -265,19 +265,29 @@ ETSParameterExpression *ETSParameterExpression::Clone(ArenaAllocator *const allo
 AstNode *ETSParameterExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent,
                                            [[maybe_unused]] CloneFlags options)
 {
-    /// NOTE(mivanov): identOrSpread cloned before constructor call (because logic inside constructor) - infinite
-    /// recursion possible here
-    auto identOrSpread = spread_ != nullptr
-                             ? spread_->DeepClone(allocator, nullptr, options)->AsExpression()->AsAnnotatedExpression()
-                             : ident_->DeepClone(allocator, nullptr, options)->AsExpression()->AsAnnotatedExpression();
-    if (clone_ = allocator->New<ETSParameterExpression>(identOrSpread, nullptr, allocator); clone_ != nullptr) {
+    if (clone_ = allocator->New<ETSParameterExpression>(nullptr, allocator); clone_ != nullptr) {
         if (parent != nullptr) {
             clone_->SetParent(parent);
         }
 
         auto cloneImpl = clone_->AsETSParameterExpression();
-        cloneImpl->initializer_ =
-            initializer_ == nullptr ? nullptr : initializer_->DeepClone(allocator, cloneImpl, options)->AsExpression();
+        auto identOrSpread =
+            spread_ != nullptr
+                ? spread_->DeepClone(allocator, cloneImpl, options)->AsExpression()->AsAnnotatedExpression()
+                : ident_->DeepClone(allocator, cloneImpl, options)->AsExpression()->AsAnnotatedExpression();
+
+        if (identOrSpread->IsIdentifier()) {
+            cloneImpl->ident_ = identOrSpread->AsIdentifier();
+            cloneImpl->initializer_ = initializer_ == nullptr
+                                          ? nullptr
+                                          : initializer_->DeepClone(allocator, cloneImpl, options)->AsExpression();
+        } else if (identOrSpread->IsRestElement()) {
+            cloneImpl->spread_ = identOrSpread->AsRestElement();
+            ASSERT(spread_->Argument()->IsIdentifier());
+            cloneImpl->ident_ = cloneImpl->spread_->Argument()->AsIdentifier();
+        } else {
+            UNREACHABLE();
+        }
 
         cloneImpl->SetRequiredParams(extraValue_);
         if (!savedLexer_.Empty()) {

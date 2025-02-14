@@ -62,14 +62,16 @@ Decl *EnumLiteralDecl::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir:
         throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);                                         \
     }
 
-#define DEFINE_CLONE_NAME(T)                                                               \
-    Decl *T::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options) \
-    {                                                                                      \
-        auto name = util::UString {name_, allocator}.View();                               \
-        if (clone_ = allocator->New<T>(name); clone_ != nullptr) {                         \
-            return clone_;                                                                 \
-        }                                                                                  \
-        throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);                         \
+#define DEFINE_CLONE_NAME(T)                                                                               \
+    Decl *T::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)                 \
+    {                                                                                                      \
+        auto name = util::UString {name_, allocator}.View();                                               \
+        if (clone_ = allocator->New<T>(name); clone_ != nullptr) {                                         \
+            auto cloneImpl = clone_->As##T();                                                              \
+            cloneImpl->node_ = node_ == nullptr ? nullptr : node_->DeepClone(allocator, nullptr, options); \
+            return cloneImpl;                                                                              \
+        }                                                                                                  \
+        throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);                                         \
     }
 
 DEFINE_CLONE_ALLOC_NAME_NODE(InterfaceDecl)
@@ -108,7 +110,7 @@ Decl *ExportDecl::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::Clon
 {
     auto exportName = util::UString {exportName_, allocator}.View();
     auto localName = util::UString {name_, allocator}.View();
-    if (clone_ = allocator->New<ImportDecl>(exportName, localName, nullptr); clone_ != nullptr) {
+    if (clone_ = allocator->New<ExportDecl>(exportName, localName, nullptr); clone_ != nullptr) {
         auto cloneImpl = clone_->AsExportDecl();
         cloneImpl->node_ = node_ == nullptr ? nullptr : node_->DeepClone(allocator, nullptr, options);
         return cloneImpl;

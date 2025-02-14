@@ -323,10 +323,10 @@ parser::Program *ETSParser::ParseSource(const SourceFile &sourceFile)
     auto script = Cache() != nullptr ? Cache()->Lookup(sourceFile.filePath) : nullptr;
     if (script == nullptr) {
         // if (GetOptions().GetCompilationMode() != CompilationMode::GEN_STD_LIB) {
-        //     GetContext().Status() |= ParserStatus::SKIP_FUNCTION_BODY;
+        //     GetContext().Status() |= ParserStatus::SKIP_FUNCTION_BODIES;
         // }
         script = ParseETSGlobalScript(startLoc, statements);
-        // GetContext().Status() &= ~ParserStatus::SKIP_FUNCTION_BODY;
+        // GetContext().Status() &= ~ParserStatus::SKIP_FUNCTION_BODIES;
         program->SetAst(script);
     } else {
         script = script->DeepClone(Allocator(), nullptr, ir::CloneFlags::NO_OPTS)->AsETSModule();
@@ -409,7 +409,7 @@ ir::ScriptFunction *ETSParser::ParseFunction(ParserStatus newStatus)
         /// NOTE(mivanov): Implement skipping function body parsing in case we do not need it, instead of full parsing
         // and replacing with empty block statement afterwards
         /*
-        if (GetContext().Status() & ParserStatus::SKIP_FUNCTION_BODY && signature.ReturnType() != nullptr) {
+        if (GetContext().Status() & ParserStatus::SKIP_FUNCTION_BODIES && signature.ReturnType() != nullptr) {
             SkipUntilRightBrace();
             body = AllocNode<ir::BlockStatement>(Allocator(), ArenaVector<ir::Statement *> {Allocator()->Adapter()});
             endLoc = body->End();
@@ -420,7 +420,7 @@ ir::ScriptFunction *ETSParser::ParseFunction(ParserStatus newStatus)
         */
         std::tie(std::ignore, body, endLoc, isOverload) =
             ParseFunctionBody(signature.Params(), newStatus, GetContext().Status());
-        body = GetContext().Status() & ParserStatus::SKIP_FUNCTION_BODY && signature.ReturnType() != nullptr
+        body = GetContext().Status() & ParserStatus::SKIP_FUNCTION_BODIES && signature.ReturnType() != nullptr
                    ? AllocNode<ir::BlockStatement>(Allocator(), ArenaVector<ir::Statement *> {Allocator()->Adapter()})
                    : body;
     } else if (isArrow) {

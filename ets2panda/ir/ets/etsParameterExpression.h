@@ -41,6 +41,8 @@ public:
     explicit ETSParameterExpression(AnnotatedExpression *identOrSpread, ir::Expression *initializer,
                                     ArenaAllocator *const allocator);
 
+    explicit ETSParameterExpression(Expression *initializer, ArenaAllocator *const allocator);
+
     [[nodiscard]] const util::StringView &Name() const noexcept;
 
     [[nodiscard]] const Identifier *Ident() const noexcept;

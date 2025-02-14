@@ -322,6 +322,10 @@ AstNode *ClassDefinition::CloneImpl(ArenaAllocator *allocator, AstNode *parent, 
         cloneImpl->scope_ =
             scope_ == nullptr ? nullptr : static_cast<varbinder::LocalScope *>(scope_->DeepClone(allocator, options));
 
+        if ((options & ir::CloneFlags::RESET_CHECKED_FLAGS) != 0) {
+            cloneImpl->modifiers_ &= ~ClassDefinitionModifiers::CLASSDEFINITION_CHECKED;
+        }
+
         return cloneImpl;
     }
 
