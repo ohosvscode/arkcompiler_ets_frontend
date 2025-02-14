@@ -77,7 +77,7 @@ AstNode *RegExpLiteral::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[
             clone_->SetParent(parent);
         }
 
-        return clone_->AsRegExpLiteral();
+        return clone_;
     }
 
     throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);

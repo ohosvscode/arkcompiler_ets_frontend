@@ -84,7 +84,7 @@ AstNode *TSAnyKeyword::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[m
         if (parent != nullptr) {
             clone_->SetParent(parent);
         }
-        return clone_->AsTSAnyKeyword();
+        return clone_;
     }
 
     throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);

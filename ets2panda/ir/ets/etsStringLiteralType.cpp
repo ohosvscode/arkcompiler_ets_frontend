@@ -99,7 +99,7 @@ AstNode *ETSStringLiteralType::CloneImpl(ArenaAllocator *allocator, AstNode *par
         if (parent != nullptr) {
             clone_->SetParent(parent);
         }
-        return clone_->AsETSStringLiteralType();
+        return clone_;
     }
 
     throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);

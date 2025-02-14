@@ -53,7 +53,7 @@ AstNode *DirectEvalExpression::CloneImpl(ArenaAllocator *allocator, AstNode *par
             clone_->SetParent(parent);
         }
 
-        return clone_->AsDirectEvalExpression();
+        return clone_;
     }
 
     throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);

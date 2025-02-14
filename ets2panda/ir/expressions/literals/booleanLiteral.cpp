@@ -75,7 +75,7 @@ AstNode *BooleanLiteral::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [
             clone_->SetParent(parent);
         }
 
-        return clone_->AsBooleanLiteral();
+        return clone_;
     }
 
     throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);

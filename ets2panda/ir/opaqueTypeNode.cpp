@@ -90,7 +90,7 @@ AstNode *OpaqueTypeNode::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [
             clone_->SetParent(parent);
         }
 
-        return clone_->AsOpaqueTypeNode();
+        return clone_;
     }
 
     throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);

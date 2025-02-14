@@ -69,7 +69,7 @@ AstNode *ETSModule::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[mayb
         cloneImpl->ident_ =
             ident_ == nullptr ? nullptr : ident_->DeepClone(allocator, cloneImpl, options)->AsIdentifier();
 
-        return clone_;
+        return cloneImpl;
     }
 
     throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);

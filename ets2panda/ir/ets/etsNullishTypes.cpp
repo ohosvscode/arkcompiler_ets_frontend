@@ -95,7 +95,7 @@ AstNode *ETSUndefinedType::CloneImpl(ArenaAllocator *allocator, AstNode *parent,
         if (parent != nullptr) {
             clone_->SetParent(parent);
         }
-        return clone_->AsETSUndefinedType();
+        return clone_;
     }
 
     throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
@@ -177,7 +177,7 @@ AstNode *ETSNullType::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[ma
         if (parent != nullptr) {
             clone_->SetParent(parent);
         }
-        return clone_->AsETSNullType();
+        return clone_;
     }
 
     throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
