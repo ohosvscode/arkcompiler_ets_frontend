@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -248,14 +248,10 @@ void ETSGen::LoadAccumulatorDynamicModule(const ir::AstNode *node, const ir::ETS
 util::StringView ETSGen::FormDynamicModulePropReference(const ir::ETSImportDeclaration *import)
 {
     std::stringstream ss;
-
-    if (!VarBinder()->Program()->OmitModuleName()) {
-        ss << VarBinder()->Program()->ModuleName() << compiler::Signatures::METHOD_SEPARATOR;
-    }
-
-    ss << compiler::Signatures::DYNAMIC_MODULE_CLASS << compiler::Signatures::METHOD_SEPARATOR
-       << import->AssemblerName();
-
+    ss << VarBinder()->Program()->ModulePrefix();
+    ss << compiler::Signatures::DYNAMIC_MODULE_CLASS;
+    ss << '.';
+    ss << import->AssemblerName();
     return util::UString(ss.str(), Allocator()).View();
 }
 
@@ -355,24 +351,8 @@ void ETSGen::StoreVar(const ir::Identifier *node, const varbinder::ConstScopeFin
 util::StringView ETSGen::FormClassPropReference(const checker::ETSObjectType *classType, const util::StringView &name)
 {
     std::stringstream ss;
-
-    auto *iter = classType;
-    std::string fullName = classType->AssemblerName().Mutf8();
-    while (iter->EnclosingType() != nullptr) {
-        auto enclosingName = iter->EnclosingType()->Name().Mutf8().append(".").append(fullName);
-        if (iter->EnclosingType()->GetDeclNode()->Type() == ir::AstNodeType::IDENTIFIER) {
-            fullName = enclosingName;
-        }
-        iter = iter->EnclosingType();
-    }
-
-    if (fullName != classType->AssemblerName().Mutf8()) {
-        fullName.append(".").append(Signatures::ETS_GLOBAL);
-    }
-    ss << fullName << '.' << name;
-    auto res = ProgElement()->Strings().emplace(ss.str());
-
-    return util::StringView(*res.first);
+    ss << classType->AssemblerName().Mutf8() << Signatures::METHOD_SEPARATOR << name;
+    return util::StringView(*ProgElement()->Strings().emplace(ss.str()).first);
 }
 
 util::StringView ETSGen::FormClassPropReference(varbinder::Variable const *const var)
@@ -443,34 +423,38 @@ void ETSGen::LoadProperty(const ir::AstNode *const node, const checker::Type *pr
     SetAccumulatorType(propType);
 }
 
-void ETSGen::StoreUnionProperty([[maybe_unused]] const ir::AstNode *node,
-                                [[maybe_unused]] const checker::Type *propType, [[maybe_unused]] VReg objReg,
-                                [[maybe_unused]] const util::StringView &propName)
+void ETSGen::StorePropertyByName([[maybe_unused]] const ir::AstNode *node, [[maybe_unused]] VReg objReg,
+                                 [[maybe_unused]] checker::ETSChecker::NamedAccessMeta const &fieldMeta)
 {
 #ifdef PANDA_WITH_ETS
+    auto [metaObj, propType, propName] = fieldMeta;
+    const auto fullName = FormClassPropReference(metaObj, propName);
+
     if (propType->IsETSReferenceType()) {
-        Ra().Emit<EtsStobjNameObj>(node, objReg, propName);
+        Ra().Emit<EtsStobjNameObj>(node, objReg, fullName);
     } else if (IsWidePrimitiveType(propType)) {
-        Ra().Emit<EtsStobjNameWide>(node, objReg, propName);
+        Ra().Emit<EtsStobjNameWide>(node, objReg, fullName);
     } else {
-        Ra().Emit<EtsStobjName>(node, objReg, propName);
+        Ra().Emit<EtsStobjName>(node, objReg, fullName);
     }
 #else
     UNREACHABLE();
 #endif  // PANDA_WITH_ETS
 }
 
-void ETSGen::LoadUnionProperty([[maybe_unused]] const ir::AstNode *const node,
-                               [[maybe_unused]] const checker::Type *propType, [[maybe_unused]] const VReg objReg,
-                               [[maybe_unused]] const util::StringView &propName)
+void ETSGen::LoadPropertyByName([[maybe_unused]] const ir::AstNode *const node, [[maybe_unused]] VReg objReg,
+                                [[maybe_unused]] checker::ETSChecker::NamedAccessMeta const &fieldMeta)
 {
 #ifdef PANDA_WITH_ETS
+    auto [metaObj, propType, propName] = fieldMeta;
+    const auto fullName = FormClassPropReference(metaObj, propName);
+
     if (propType->IsETSReferenceType()) {
-        Ra().Emit<EtsLdobjNameObj>(node, objReg, propName);
+        Ra().Emit<EtsLdobjNameObj>(node, objReg, fullName);
     } else if (IsWidePrimitiveType(propType)) {
-        Ra().Emit<EtsLdobjNameWide>(node, objReg, propName);
+        Ra().Emit<EtsLdobjNameWide>(node, objReg, fullName);
     } else {
-        Ra().Emit<EtsLdobjName>(node, objReg, propName);
+        Ra().Emit<EtsLdobjName>(node, objReg, fullName);
     }
     SetAccumulatorType(propType);
 #else
@@ -645,7 +629,8 @@ const checker::Type *ETSGen::LoadDefaultValue([[maybe_unused]] const ir::AstNode
     if (type->IsUndefinedType() || type->IsETSUndefinedType() || type->IsETSVoidType()) {
         LoadAccumulatorUndefined(node);
     } else if (type->IsETSObjectType() || type->IsETSArrayType() || type->IsETSTypeParameter() ||
-               type->IsETSNullType() || type->IsETSPartialTypeParameter() || type->IsETSNeverType()) {
+               type->IsETSNullType() || type->IsETSPartialTypeParameter() || type->IsETSNeverType() ||
+               type->IsETSNonNullishType()) {
         // NOTE: need rework about ETSNeverType #20340
         LoadAccumulatorNull(node, type);
     } else if (type->IsETSBooleanType()) {
@@ -2018,20 +2003,20 @@ void ETSGen::Binary(const ir::AstNode *node, lexer::TokenType op, VReg lhs)
 {
     Label *ifFalse = AllocLabel();
     switch (op) {
-        case lexer::TokenType::PUNCTUATOR_EQUAL: {
-            BinaryEquality<JneObj, Jne, Jnez, Jeqz>(node, lhs, ifFalse);
-            break;
-        }
-        case lexer::TokenType::PUNCTUATOR_NOT_EQUAL: {
-            BinaryEquality<JeqObj, Jeq, Jeqz, Jnez>(node, lhs, ifFalse);
-            break;
-        }
         case lexer::TokenType::PUNCTUATOR_STRICT_EQUAL: {
-            RefEqualityStrict<JneObj, Jeqz>(node, lhs, ifFalse);
+            BinaryEquality<Jne, Jnez, Jeqz, true>(node, lhs, ifFalse);
+            break;
+        }
+        case lexer::TokenType::PUNCTUATOR_EQUAL: {
+            BinaryEquality<Jne, Jnez, Jeqz>(node, lhs, ifFalse);
             break;
         }
         case lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL: {
-            RefEqualityStrict<JeqObj, Jnez>(node, lhs, ifFalse);
+            BinaryEquality<Jeq, Jeqz, Jnez, true>(node, lhs, ifFalse);
+            break;
+        }
+        case lexer::TokenType::PUNCTUATOR_NOT_EQUAL: {
+            BinaryEquality<Jeq, Jeqz, Jnez>(node, lhs, ifFalse);
             break;
         }
         case lexer::TokenType::PUNCTUATOR_LESS_THAN: {
@@ -2063,12 +2048,20 @@ void ETSGen::Binary(const ir::AstNode *node, lexer::TokenType op, VReg lhs)
 void ETSGen::Condition(const ir::AstNode *node, lexer::TokenType op, VReg lhs, Label *ifFalse)
 {
     switch (op) {
+        case lexer::TokenType::PUNCTUATOR_STRICT_EQUAL: {
+            BinaryEqualityCondition<Jne, Jnez, true>(node, lhs, ifFalse);
+            break;
+        }
         case lexer::TokenType::PUNCTUATOR_EQUAL: {
-            BinaryEqualityCondition<JneObj, Jne, Jnez>(node, lhs, ifFalse);
+            BinaryEqualityCondition<Jne, Jnez>(node, lhs, ifFalse);
+            break;
+        }
+        case lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL: {
+            BinaryEqualityCondition<Jeq, Jeqz, true>(node, lhs, ifFalse);
             break;
         }
         case lexer::TokenType::PUNCTUATOR_NOT_EQUAL: {
-            BinaryEqualityCondition<JeqObj, Jeq, Jeqz>(node, lhs, ifFalse);
+            BinaryEqualityCondition<Jeq, Jeqz>(node, lhs, ifFalse);
             break;
         }
         case lexer::TokenType::PUNCTUATOR_LESS_THAN: {
@@ -2153,14 +2146,30 @@ void ETSGen::EmitNullishException(const ir::AstNode *node)
     SetAccumulatorType(nullptr);
 }
 
+template <bool IS_STRICT>
 void ETSGen::RefEqualityLooseDynamic(const ir::AstNode *node, VReg lhs, VReg rhs, Label *ifFalse)
 {
     // NOTE(vpukhov): implement
-    EmitEtsEquals(node, lhs, rhs);
+    EmitEtsEquals<IS_STRICT>(node, lhs, rhs);
     BranchIfFalse(node, ifFalse);
 }
 
-void ETSGen::HandleLooseNullishEquality(const ir::AstNode *node, VReg lhs, VReg rhs, Label *ifFalse, Label *ifTrue)
+template <bool IS_STRICT>
+void ETSGen::HandleDefinitelyNullishEquality(const ir::AstNode *node, VReg lhs, VReg rhs, Label *ifFalse)
+{
+    if constexpr (IS_STRICT) {
+        LoadAccumulator(node, lhs);
+        Ra().Emit<JneObj>(node, rhs, ifFalse);
+    } else {
+        auto *checker = const_cast<checker::ETSChecker *>(Checker());
+        auto ltype = checker->GetNonConstantType(const_cast<checker::Type *>(GetVRegType(lhs)));
+        LoadAccumulator(node, ltype->DefinitelyETSNullish() ? rhs : lhs);
+        BranchIfNotNullish(node, ifFalse);
+    }
+}
+
+template <bool IS_STRICT>
+void ETSGen::HandlePossiblyNullishEquality(const ir::AstNode *node, VReg lhs, VReg rhs, Label *ifFalse, Label *ifTrue)
 {
     Label *ifLhsNullish = AllocLabel();
     Label *out = AllocLabel();
@@ -2173,8 +2182,12 @@ void ETSGen::HandleLooseNullishEquality(const ir::AstNode *node, VReg lhs, VReg 
     JumpTo(node, out);
 
     SetLabel(node, ifLhsNullish);
-    LoadAccumulator(node, rhs);
-    BranchIfNotNullish(node, ifFalse);
+    if constexpr (IS_STRICT) {
+        Ra().Emit<JneObj>(node, rhs, ifFalse);
+    } else {
+        LoadAccumulator(node, rhs);
+        BranchIfNotNullish(node, ifFalse);
+    }
     JumpTo(node, ifTrue);
 
     SetLabel(node, out);
@@ -2204,24 +2217,24 @@ static std::optional<std::pair<checker::Type const *, util::StringView>> SelectL
     return std::make_pair(checker->GetNonConstantType(obj), methodSig);
 }
 
+template <bool IS_STRICT>
 void ETSGen::RefEqualityLoose(const ir::AstNode *node, VReg lhs, VReg rhs, Label *ifFalse)
 {
     auto *checker = const_cast<checker::ETSChecker *>(Checker());
     auto ltype = checker->GetNonConstantType(const_cast<checker::Type *>(GetVRegType(lhs)));
     auto rtype = checker->GetNonConstantType(const_cast<checker::Type *>(GetVRegType(rhs)));
     if (ltype->IsETSDynamicType() || rtype->IsETSDynamicType()) {
-        RefEqualityLooseDynamic(node, lhs, rhs, ifFalse);
+        RefEqualityLooseDynamic<IS_STRICT>(node, lhs, rhs, ifFalse);
         return;
     }
 
     if (ltype->DefinitelyETSNullish() || rtype->DefinitelyETSNullish()) {
-        LoadAccumulator(node, ltype->DefinitelyETSNullish() ? rhs : lhs);
-        BranchIfNotNullish(node, ifFalse);
+        HandleDefinitelyNullishEquality<IS_STRICT>(node, lhs, rhs, ifFalse);
     } else if (!ltype->PossiblyETSValueTypedExceptNullish() || !rtype->PossiblyETSValueTypedExceptNullish()) {
         auto ifTrue = AllocLabel();
         if ((ltype->PossiblyETSUndefined() && rtype->PossiblyETSNull()) ||
             (rtype->PossiblyETSUndefined() && ltype->PossiblyETSNull())) {
-            HandleLooseNullishEquality(node, lhs, rhs, ifFalse, ifTrue);
+            HandlePossiblyNullishEquality(node, lhs, rhs, ifFalse, ifTrue);
         }
         LoadAccumulator(node, lhs);
         Ra().Emit<JneObj>(node, rhs, ifFalse);
@@ -2233,7 +2246,7 @@ void ETSGen::RefEqualityLoose(const ir::AstNode *node, VReg lhs, VReg rhs, Label
                spec.has_value()) {                       // CC-OFF(G.FMT.02-CPP) project code style
         auto ifTrue = AllocLabel();
         if (ltype->PossiblyETSNullish() || rtype->PossiblyETSNullish()) {
-            HandleLooseNullishEquality(node, lhs, rhs, ifFalse, ifTrue);
+            HandlePossiblyNullishEquality<IS_STRICT>(node, lhs, rhs, ifFalse, ifTrue);
         }
         LoadAccumulator(node, rhs);
         AssumeNonNullish(node, spec->first);
@@ -2244,7 +2257,7 @@ void ETSGen::RefEqualityLoose(const ir::AstNode *node, VReg lhs, VReg rhs, Label
         BranchIfFalse(node, ifFalse);
         SetLabel(node, ifTrue);
     } else {
-        EmitEtsEquals(node, lhs, rhs);
+        EmitEtsEquals<IS_STRICT>(node, lhs, rhs);
         BranchIfFalse(node, ifFalse);
     }
     SetAccumulatorType(nullptr);
@@ -2559,7 +2572,7 @@ void ETSGen::BuildTemplateString(const ir::TemplateLiteral *node)
 
     CallExact(node, Signatures::BUILTIN_STRING_BUILDER_TO_STRING, builder);
 
-    SetAccumulatorType(Checker()->GlobalBuiltinETSStringType());
+    SetAccumulatorType(node->TsType());
 }
 
 void ETSGen::NewObject(const ir::AstNode *const node, const util::StringView name, VReg athis)
@@ -2777,18 +2790,4 @@ util::StringView ETSGen::ToAssemblerType(const es2panda::checker::Type *type) co
     type->ToAssemblerTypeWithRank(ss);
     return util::UString(ss.str(), Allocator()).View();
 }
-void ETSGen::CastUnionToFunctionType(const ir::AstNode *node, const checker::ETSUnionType *unionType,
-                                     checker::Signature *signatureTarget)
-{
-    for (auto it : unionType->ConstituentTypes()) {
-        for (auto prop : it->AsETSObjectType()->GetAllProperties()) {
-            if (prop->TsType()->IsETSFunctionType() &&
-                prop->TsType()->AsETSFunctionType()->CallSignatures().front() == signatureTarget) {
-                InternalCheckCast(node, it);
-                break;
-            }
-        }
-    }
-}
-
 }  // namespace ark::es2panda::compiler

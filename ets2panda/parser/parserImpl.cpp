@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -17,14 +17,13 @@
 #include "parserStatusContext.h"
 
 #include "varbinder/privateBinding.h"
-#include "ir/astNode.h"
+#include "ir/errorTypeNode.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/classStaticBlock.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/base/spreadElement.h"
-#include "ir/expression.h"
 #include "ir/expressions/arrayExpression.h"
 #include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/callExpression.h"
@@ -35,21 +34,20 @@
 #include "ir/expressions/literals/stringLiteral.h"
 #include "ir/expressions/objectExpression.h"
 #include "ir/expressions/superExpression.h"
+#include "ir/ets/etsParameterExpression.h"
 #include "ir/module/exportNamedDeclaration.h"
 #include "ir/module/exportSpecifier.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/expressionStatement.h"
 #include "ir/statements/functionDeclaration.h"
 #include "lexer/lexer.h"
-#include "lexer/token/letters.h"
-#include "lexer/token/sourceLocation.h"
 #include "parser/ETSparser.h"
 #include "util/errorRecovery.h"
 
 using namespace std::literals::string_literals;
 
 namespace ark::es2panda::parser {
-ParserImpl::ParserImpl(Program *program, const CompilerOptions &options, ParserStatus status)
+ParserImpl::ParserImpl(Program *program, const util::Options *options, ParserStatus status)
     : program_(program), context_(program_, status), options_(options)
 {
 }
@@ -88,7 +86,6 @@ void ParserImpl::ParseProgram(ScriptKind kind)
     blockStmt->SetRange({startLoc, lexer_->GetToken().End()});
 
     program_->SetAst(blockStmt);
-    program_->SetDeclarationModuleInfo();
 }
 
 bool ParserImpl::InAmbientContext()
@@ -392,6 +389,7 @@ ir::Expression *ParserImpl::ParseClassKey(ClassElementDescriptor *desc)
         }
         default: {
             LogSyntaxError("Unexpected token in class property");
+            propName = AllocErrorExpression();
         }
     }
 
@@ -552,10 +550,6 @@ void ParserImpl::ConsumeClassPrivateIdentifier(ClassElementDescriptor *desc, cha
 
 void ParserImpl::AddPrivateElement(const ir::ClassElement *elem)
 {
-    if (elem->Id() == nullptr) {  // Error processing.
-        return;
-    }
-
     if (!classPrivateContext_.AddElement(elem)) {
         LogSyntaxError("Private field has already been declared");
     }
@@ -576,11 +570,9 @@ ir::ClassElement *ParserImpl::ParseClassStaticBlock()
 
     ArenaVector<ir::Statement *> statements = ParseStatementList();
 
-    if (lexer_->GetToken().Type() != lexer::TokenType::PUNCTUATOR_RIGHT_BRACE) {
-        // redundant check -> we have it in parse statements
-        // we even do not do lexer_->NextToken() trying to eat '}' after
-        LogExpectedToken(lexer::TokenType::PUNCTUATOR_RIGHT_BRACE);
-    }
+    // redundant check -> we have it in parse statements
+    // we even do not consume '}' after
+    ExpectToken(lexer::TokenType::PUNCTUATOR_RIGHT_BRACE, false);
 
     auto *body = AllocNode<ir::BlockStatement>(Allocator(), std::move(statements));
     // clang-format off
@@ -626,11 +618,6 @@ ir::AstNode *ParserImpl::ParseClassElement(const ArenaVector<ir::AstNode *> &pro
     }
 
     ir::Expression *propName = ParseClassKey(&desc);
-    if (propName == nullptr) {  // Error processing.
-        context_.Status() &= ~ParserStatus::ALLOW_THIS_TYPE;
-        return nullptr;
-    }
-
     ValidateClassMethodStart(&desc, nullptr);
     ir::ClassElement *property = ParseClassProperty(&desc, properties, propName, nullptr);
 
@@ -725,6 +712,7 @@ ir::Identifier *ParserImpl::ParseClassIdent(ir::ClassDefinitionModifiers modifie
 
     if (idRequired == ir::ClassDefinitionModifiers::DECLARATION_ID_REQUIRED) {
         LogSyntaxError("Unexpected token, expected an identifier.");
+        return AllocErrorExpression();
     }
 
     return nullptr;
@@ -774,7 +762,7 @@ ir::ClassDefinition *ParserImpl::ParseClassDefinition(ir::ClassDefinitionModifie
 
     if (identNode == nullptr && (modifiers & ir::ClassDefinitionModifiers::DECLARATION) != 0U) {
         LogSyntaxError("Unexpected token, expected an identifier.");
-        return nullptr;
+        return nullptr;  // ir::ClassDefinition
     }
 
     varbinder::PrivateBinding privateBinding(Allocator(), classId_++);
@@ -792,9 +780,10 @@ ir::ClassDefinition *ParserImpl::ParseClassDefinition(ir::ClassDefinitionModifie
     auto [ctor, properties, bodyRange] = ParseClassBody(modifiers, flags);
 
     ArenaVector<ir::TSClassImplements *> implements(Allocator()->Adapter());
-    auto *classDefinition = AllocNode<ir::ClassDefinition>(
-        privateBinding.View(), identNode, nullptr, superTypeParams, std::move(implements), ctor, superClass,
-        std::move(properties), modifiers, flags, GetContext().GetLanguage());
+    auto *classDefinition =
+        AllocNode<ir::ClassDefinition>(identNode, nullptr, superTypeParams, std::move(implements), ctor, superClass,
+                                       std::move(properties), modifiers, flags, GetContext().GetLanguage());
+    classDefinition->SetInternalName(privateBinding.View());
 
     classDefinition->SetRange(bodyRange);
 
@@ -824,14 +813,13 @@ ParserImpl::ClassBody ParserImpl::ParseClassBody(ir::ClassDefinitionModifiers mo
     } else {
         while (lexer_->GetToken().Type() != lexer::TokenType::PUNCTUATOR_RIGHT_BRACE &&
                lexer_->GetToken().Type() != lexer::TokenType::EOS) {
-            if (lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_SEMI_COLON) {
-                lexer_->NextToken();
+            if (lexer_->TryEatTokenType(lexer::TokenType::PUNCTUATOR_SEMI_COLON)) {
                 continue;
             }
 
+            util::ErrorRecursionGuard infiniteLoopBlocker(Lexer());
             ir::AstNode *property = ParseClassElement(properties, modifiers, flags);
             if (property == nullptr) {  // Error processing.
-                lexer_->NextToken();
                 continue;
             }
 
@@ -845,7 +833,7 @@ ParserImpl::ClassBody ParserImpl::ParseClassBody(ir::ClassDefinitionModifiers mo
 
     lexer::SourcePosition endLoc = lexer_->GetToken().End();
     CreateImplicitConstructor(ctor, properties, modifiers, flags, endLoc);
-    lexer_->NextToken();
+    ExpectToken(lexer::TokenType::PUNCTUATOR_RIGHT_BRACE);
 
     return {ctor, std::move(properties), lexer::SourceRange {startLoc, endLoc}};
 }
@@ -879,41 +867,33 @@ bool ParserImpl::ValidateContinueLabel(util::StringView label)
 
 ArenaVector<ir::Expression *> ParserImpl::ParseFunctionParams()
 {
-    if (lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS) {
-        lexer_->NextToken();  // eat '('
-    }
+    ExpectToken(lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS);
 
     ArenaVector<ir::Expression *> params(Allocator()->Adapter());
+
+    auto parseFunc = [this, &params]() {
+        ir::Expression *parameter = ParseFunctionParameter();
+        if (parameter == nullptr) {
+            return false;
+        }
+
+        if (parameter->IsETSParameterExpression() && parameter->AsETSParameterExpression()->Ident()->IsReceiver() &&
+            !params.empty()) {
+            LogSyntaxError("Function Parameter 'this' must be the first.");
+            return false;
+        }
+
+        ValidateRestParameter(parameter);
+        params.push_back(parameter);
+        return true;
+    };
 
     if (lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_FORMAT &&
         lexer_->Lookahead() == static_cast<char32_t>(ARRAY_FORMAT_NODE)) {
         params = std::move(ParseExpressionsArrayFormatPlaceholder());
     } else {
-        while (lexer_->GetToken().Type() != lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS &&
-               lexer_->GetToken().Type() != lexer::TokenType::EOS) {
-            util::ErrorRecursionGuard infiniteLoopBlocker(lexer_);
-
-            ir::Expression *parameter = ParseFunctionParameter();
-            if (parameter == nullptr) {  // Error processing.
-                continue;
-            }
-
-            ValidateRestParameter(parameter);
-            params.push_back(parameter);
-
-            if (lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_COMMA) {
-                lexer_->NextToken();
-                // CC-OFFNXT(G.FMT.06-CPP) project code style
-            } else if (lexer_->GetToken().Type() != lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS) {
-                LogSyntaxError("Invalid token: ',' or ')' expected.");
-
-                lexer_->GetToken().SetTokenType(lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS);
-            }
-        }
-    }
-
-    if (lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS) {  // Error processing.
-        lexer_->NextToken();
+        ParseList(lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS, lexer::NextTokenFlags::NONE, parseFunc, nullptr,
+                  true);
     }
 
     return params;
@@ -922,7 +902,7 @@ ArenaVector<ir::Expression *> ParserImpl::ParseFunctionParams()
 ir::Expression *ParserImpl::CreateParameterThis([[maybe_unused]] ir::TypeNode *typeAnnotation)
 {
     LogSyntaxError("Unexpected token, expected function identifier");
-    return nullptr;
+    return AllocErrorExpression();
 }
 
 std::tuple<bool, ir::BlockStatement *, lexer::SourcePosition, bool> ParserImpl::ParseFunctionBody(
@@ -939,7 +919,7 @@ std::tuple<bool, ir::BlockStatement *, lexer::SourcePosition, bool> ParserImpl::
     return {true, body, body->End(), false};
 }
 
-FunctionSignature ParserImpl::ParseFunctionSignature(ParserStatus status, ir::TypeNode *typeAnnotation)
+FunctionSignature ParserImpl::ParseFunctionSignature(ParserStatus status)
 {
     ir::TSTypeParameterDeclaration *typeParamDecl = ParseFunctionTypeParameters();
 
@@ -949,24 +929,25 @@ FunctionSignature ParserImpl::ParseFunctionSignature(ParserStatus status, ir::Ty
 
     FunctionParameterContext funcParamContext(&context_);
 
-    ir::Expression *parameterThis = nullptr;
-    if (typeAnnotation != nullptr) {
-        const auto savedPos = Lexer()->Save();
-        lexer_->NextToken();  // eat '('
-        parameterThis = CreateParameterThis(typeAnnotation);
-        Lexer()->Rewind(savedPos);
-    }
-
     auto params = ParseFunctionParams();
 
-    if (typeAnnotation != nullptr) {
-        params.emplace(params.begin(), parameterThis);
+    ir::TypeNode *returnTypeAnnotation = nullptr;
+    bool hasReceiver = !params.empty() && params[0]->IsETSParameterExpression() &&
+                       params[0]->AsETSParameterExpression()->Ident()->IsReceiver();
+    if (hasReceiver) {
+        SavedParserContext contextAfterParseParams(this, GetContext().Status() | ParserStatus::ALLOW_THIS_TYPE);
+        returnTypeAnnotation = ParseFunctionReturnType(status);
+    } else {
+        returnTypeAnnotation = ParseFunctionReturnType(status);
     }
 
-    ir::TypeNode *returnTypeAnnotation = ParseFunctionReturnType(status);
+    if (GetContext().IsExtensionAccessor() && !hasReceiver) {
+        LogSyntaxError("Extension Accessor must have a receiver.");
+    }
+
     ir::ScriptFunctionFlags throwMarker = ParseFunctionThrowMarker(true);
 
-    auto res = ir::FunctionSignature(typeParamDecl, std::move(params), returnTypeAnnotation);
+    auto res = ir::FunctionSignature(typeParamDecl, std::move(params), returnTypeAnnotation, hasReceiver);
     return {std::move(res), throwMarker};
 }
 
@@ -1013,10 +994,6 @@ ir::SpreadElement *ParserImpl::ParseSpreadElement(ExpressionParseFlags flags)
         }
     } else {
         argument = ParseExpression(flags);
-    }
-
-    if (argument == nullptr) {  // Error processing.
-        return nullptr;
     }
 
     if (inPattern && argument->IsAssignmentExpression()) {
@@ -1230,12 +1207,15 @@ util::StringView ParserImpl::ParseSymbolIteratorIdentifier() const noexcept
     return util::StringView {compiler::Signatures::ITERATOR_METHOD};
 }
 
-ir::Identifier *ParserImpl::ExpectIdentifier([[maybe_unused]] bool isReference, bool isUserDefinedType)
+ir::Identifier *ParserImpl::ExpectIdentifier([[maybe_unused]] bool isReference, bool isUserDefinedType,
+                                             TypeAnnotationParsingOptions options)
 {
     auto const &token = lexer_->GetToken();
     auto const tokenType = token.Type();
     if (tokenType == lexer::TokenType::PUNCTUATOR_FORMAT) {
-        return ParseIdentifierFormatPlaceholder(std::nullopt);
+        if (auto *ident = ParseIdentifierFormatPlaceholder(std::nullopt); ident != nullptr) {
+            return ident;
+        }
     }
 
     if (token.IsDefinableTypeName() && isUserDefinedType) {
@@ -1253,67 +1233,44 @@ ir::Identifier *ParserImpl::ExpectIdentifier([[maybe_unused]] bool isReference, 
     }
 
     if (tokenName.Empty()) {
+        if ((options & TypeAnnotationParsingOptions::REPORT_ERROR) == 0) {
+            return nullptr;
+        }
         LogSyntaxError({"Identifier expected, got '", TokenToString(tokenType), "'."}, tokenStart);
-        tokenName = ERROR_LITERAL;
+        lexer_->NextToken();
+        return AllocErrorExpression();
     }
 
     auto *ident = AllocNode<ir::Identifier>(tokenName, Allocator());
     //  NOTE: here actual token can be changed!
     ident->SetRange({tokenStart, lexer_->GetToken().End()});
-
     lexer_->NextToken();
-
     return ident;
 }
 
 void ParserImpl::ExpectToken(lexer::TokenType tokenType, bool consumeToken)
 {
-    if (lexer_->GetToken().Type() == tokenType) {
+    auto actualType = lexer_->GetToken().Type();
+    if (actualType == tokenType) {
         if (consumeToken) {
             lexer_->NextToken();
         }
         return;
     }
-    LogExpectedToken(tokenType);
-    if (consumeToken) {
+    LogSyntaxError({"Unexpected token '", TokenToString(actualType), "', expected: '", TokenToString(tokenType), "'."});
+    if (!consumeToken) {
+        return;
+    }
+    if (!lexer::Token::IsPunctuatorToken(lexer_->GetToken().Type())) {
+        return;
+    }
+    auto savedPos = lexer_->Save();
+    lexer_->NextToken();
+    if (lexer_->GetToken().Type() == tokenType) {
         lexer_->NextToken();
+        return;
     }
-}
-
-void ParserImpl::ThrowUnexpectedToken(lexer::TokenType const tokenType) const
-{
-    ThrowSyntaxError("Unexpected token: '"s + TokenToString(tokenType) + "'."s);
-}
-
-void ParserImpl::ThrowSyntaxError(std::string_view const errorMessage) const
-{
-    ThrowSyntaxError(errorMessage, lexer_->GetToken().Start());
-}
-
-void ParserImpl::ThrowSyntaxError(std::initializer_list<std::string_view> list) const
-{
-    ThrowSyntaxError(list, lexer_->GetToken().Start());
-}
-
-void ParserImpl::ThrowSyntaxError(std::initializer_list<std::string_view> list, const lexer::SourcePosition &pos) const
-{
-    std::stringstream ss;
-
-    for (const auto &it : list) {
-        ss << it;
-    }
-
-    std::string err = ss.str();
-
-    ThrowSyntaxError(std::string_view {err}, pos);
-}
-
-void ParserImpl::ThrowSyntaxError(std::string_view errorMessage, const lexer::SourcePosition &pos) const
-{
-    lexer::LineIndex index(program_->SourceCode());
-    lexer::SourceLocation loc = index.GetLocation(pos);
-
-    throw Error {ErrorType::SYNTAX, program_->SourceFilePath().Utf8(), errorMessage, loc.line, loc.col};
+    lexer_->Rewind(savedPos);
 }
 
 void ParserImpl::LogUnexpectedToken(lexer::TokenType tokenType)
@@ -1335,13 +1292,17 @@ void ParserImpl::LogExpectedToken(lexer::TokenType tokenType)
     lexer_->GetToken().SetTokenType(tokenType);
 }
 
-void ParserImpl::LogSyntaxError(std::string_view errorMessage, const lexer::SourcePosition &pos)
+void ParserImpl::LogError(ErrorType errorType, std::string_view errorMessage, const lexer::SourcePosition &pos)
 {
     lexer::LineIndex index(program_->SourceCode());
     lexer::SourceLocation loc = index.GetLocation(pos);
 
-    errorLogger_.WriteLog(
-        Error {ErrorType::SYNTAX, program_->SourceFilePath().Utf8(), errorMessage, loc.line, loc.col});
+    errorLogger_.WriteLog(Error {errorType, program_->SourceFilePath().Utf8(), errorMessage, loc.line, loc.col});
+}
+
+void ParserImpl::LogSyntaxError(std::string_view errorMessage, const lexer::SourcePosition &pos)
+{
+    LogError(ErrorType::SYNTAX, errorMessage, pos);
 }
 
 void ParserImpl::LogSyntaxError(std::string_view const errorMessage)
@@ -1367,6 +1328,11 @@ void ParserImpl::LogSyntaxError(std::initializer_list<std::string_view> list, co
     LogSyntaxError(std::string_view {err}, pos);
 }
 
+void ParserImpl::LogGenericError(std::string_view errorMessage)
+{
+    LogError(ErrorType::GENERIC, errorMessage, lexer_->GetToken().Start());
+}
+
 void ParserImpl::ThrowAllocationError(std::string_view message) const
 {
     throw Error(ErrorType::GENERIC, program_->SourceFilePath().Utf8(), message);
@@ -1390,4 +1356,63 @@ bool ParserImpl::CheckModuleAsModifier()
     return true;
 }
 
+bool ParserImpl::ParseList(std::optional<lexer::TokenType> termToken, lexer::NextTokenFlags flags,
+                           const std::function<bool()> &parseElement, lexer::SourcePosition *sourceEnd,
+                           bool allowTrailingSep)
+{
+    bool success = true;
+    auto sep = lexer::TokenType::PUNCTUATOR_COMMA;
+    while (Lexer()->GetToken().Type() != termToken && Lexer()->GetToken().Type() != lexer::TokenType::EOS) {
+        // ErrorRecursionGuard is not feasible because we can break without consuming any tokens
+        auto savedPos = lexer_->Save();
+        auto elemSuccess = parseElement();
+        bool hasSep = false;
+        if (Lexer()->GetToken().Type() == sep) {
+            Lexer()->NextToken(flags);
+            hasSep = true;
+        }
+        if (!elemSuccess) {
+            // list element is invalid
+            success = false;
+            if (savedPos == lexer_->Save()) {
+                lexer_->NextToken();
+            }
+            continue;
+        }
+        if (termToken == Lexer()->GetToken().Type() || (!termToken.has_value() && !hasSep)) {
+            if (hasSep && !allowTrailingSep) {
+                LogSyntaxError("Trailing comma is not allowed in this context");
+            }
+            break;
+        }
+        if (hasSep) {
+            continue;
+        }
+        if (termToken.has_value()) {
+            LogSyntaxError({"Unexpected token, expected '", lexer::TokenToString(sep), "' or '",
+                            lexer::TokenToString(termToken.value()), "'."});
+        } else {
+            LogExpectedToken(sep);
+        }
+        // comma or terminator not found
+        return false;
+    }
+    if (termToken) {
+        if (sourceEnd != nullptr) {
+            *sourceEnd = Lexer()->GetToken().End();
+        }
+        ExpectToken(termToken.value());
+    }
+    return success;
+}
+
+ir::Identifier *ParserImpl::AllocErrorExpression()
+{
+    return AllocNode<ir::Identifier>(Allocator());
+}
+
+ir::TypeNode *ParserImpl::AllocErrorType()
+{
+    return AllocNode<ir::ErrorTypeNode>();
+}
 }  // namespace ark::es2panda::parser

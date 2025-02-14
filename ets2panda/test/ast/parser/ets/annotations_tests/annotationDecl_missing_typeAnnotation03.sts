@@ -17,5 +17,5 @@
     a: @Anno
 }
 
-/* @@? 17:8 Error SyntaxError: Invalid Type  */
-/* @@? 17:8 Error SyntaxError: Missing type annotation for property 'a'.  */
+/* @@? 18:1 Error SyntaxError: Invalid Type */
+/* @@? 18:1 Error SyntaxError: Annotations are not allowed on this type of declaration. */

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -52,7 +52,7 @@ void ProcessCheckerNode(ETSChecker *checker, ir::AstNode *node)
     auto scope = compiler::NearestScope(node);
     if (scope->IsGlobalScope()) {
         // NOTE(aleksisch): All classes are contained in ETSGlobal class scope (not just Global scope),
-        // however it's parent is ETSScript. It should be fixed
+        // however it's parent is ETSModule. It should be fixed
         scope = checker->VarBinder()->Program()->GlobalClassScope();
     }
 
@@ -75,7 +75,7 @@ void ProcessScopesNode(ETSChecker *checker, ir::AstNode *node)
     auto *scope = compiler::NearestScope(node);
     if (scope->IsGlobalScope()) {
         // NOTE(aleksisch): All classes are contained in ETSGlobal scope,
-        // however it's parent is ETSScript (not ETSGlobal). It should be fixed
+        // however it's parent is ETSModule (not ETSGlobal). It should be fixed
         scope = checker->VarBinder()->Program()->GlobalClassScope();
     }
     auto expressionCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(checker->VarBinder(), scope);
@@ -91,7 +91,7 @@ ir::ETSParameterExpression *ETSChecker::AddParam(util::StringView name, ir::Type
         type->SetParent(paramIdent);
     }
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-    return AllocNode<ir::ETSParameterExpression>(paramIdent, nullptr);
+    return AllocNode<ir::ETSParameterExpression>(paramIdent, nullptr, Allocator());
 }
 
 template <typename T>
@@ -153,7 +153,7 @@ ir::MethodDefinition *ETSChecker::CreateDynamicCallIntrinsic(ir::Expression *cal
 static void ToString(ETSChecker *checker, const ArenaVector<ir::Expression *> &arguments, std::stringstream &ss)
 {
     for (auto *arg : arguments) {
-        auto *type = arg->Check(checker);
+        auto type = arg->Check(checker);
         ss << "-";
         type->ToString(ss);
     }
@@ -406,13 +406,12 @@ void ETSChecker::ClassInitializerFromImport(ir::ETSImportDeclaration *import, Ar
         AllocNode<ir::MemberExpression>(classId, methodId, ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
 
     // Note(rsipka): this check could be avoided with appropriate language extensions
-    ArenaVector<ir::Expression *> callParams(Allocator()->Adapter());
-    if (ark::os::file::File::IsRegularFile(import->ResolvedSource()->Str().Mutf8())) {
-        callParams.push_back(AllocNode<ir::StringLiteral>(
-            util::UString(ark::os::RemoveExtension(import->ResolvedSource()->Str().Mutf8()), Allocator()).View()));
-    } else {
-        callParams.push_back(import->ResolvedSource());
+    util::StringView sourceStr = import->ResolvedSource()->Str();
+    if (ark::os::file::File::IsRegularFile(sourceStr.Mutf8())) {
+        sourceStr = util::UString(ark::os::RemoveExtension(sourceStr.Mutf8()), Allocator()).View();
     }
+    ArenaVector<ir::Expression *> callParams({AllocNode<ir::StringLiteral>(sourceStr)}, Allocator()->Adapter());
+
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto *loadCall = AllocNode<ir::CallExpression>(callee, std::move(callParams), nullptr, false);
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)

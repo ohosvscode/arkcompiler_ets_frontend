@@ -24,7 +24,6 @@ namespace ark::es2panda::ir {
 
 class OpaqueTypeNode : public TypeNode {
 public:
-    OpaqueTypeNode() = delete;
     ~OpaqueTypeNode() override = default;
 
     NO_COPY_SEMANTIC(OpaqueTypeNode);
@@ -36,6 +35,8 @@ public:
         SetTsType(type);
     }
 
+    explicit OpaqueTypeNode() : TypeNode(AstNodeType::OPAQUE_TYPE_NODE) {}
+
     void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
@@ -44,7 +45,7 @@ public:
     void Compile([[maybe_unused]] compiler::ETSGen *etsg) const override;
     checker::Type *Check([[maybe_unused]] checker::TSChecker *checker) override;
     checker::Type *GetType([[maybe_unused]] checker::TSChecker *checker) override;
-    checker::Type *Check([[maybe_unused]] checker::ETSChecker *checker) override;
+    checker::VerifiedType Check([[maybe_unused]] checker::ETSChecker *checker) override;
     checker::Type *GetType([[maybe_unused]] checker::ETSChecker *checker) override;
 
     void Accept(ASTVisitorT *v) override

@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -70,107 +70,8 @@ ark::pandasm::Program *CompilerImpl::Emit(public_lib::Context *context)
     auto *emitter = context->emitter;
     queue_.Wait([emitter](CompileJob *job) { emitter->AddProgramElement(job->GetProgramElement()); });
 
-    return emitter->Finalize(context->config->options->CompilerOptions().dumpDebugInfo, Signatures::ETS_GLOBAL);
+    return emitter->Finalize(context->config->options->IsDumpDebugInfo(), Signatures::ETS_GLOBAL);
 }
-
-class ASTVerificationRunner {
-public:
-    class Result {
-    public:
-        explicit Result(JsonArrayBuilder &&warnings, JsonArrayBuilder &&errors)
-            : warnings_ {std::move(warnings)}, errors_ {std::move(errors)}
-        {
-        }
-
-        JsonArrayBuilder &&Warnings()
-        {
-            return std::move(warnings_);
-        }
-
-        JsonArrayBuilder &&Errors()
-        {
-            return std::move(errors_);
-        }
-
-    private:
-        JsonArrayBuilder warnings_;
-        JsonArrayBuilder errors_;
-    };
-
-    using AstPath = std::string;
-    using PhaseName = std::string;
-    using Source = std::tuple<AstPath, PhaseName>;
-    using AstToCheck = ArenaMap<AstPath, const ir::AstNode *>;
-    using GroupedMessages = std::map<Source, ast_verifier::Messages>;
-
-    ASTVerificationRunner(ArenaAllocator &allocator, const public_lib::Context &context)
-        : checkFullProgram_ {context.config->options->CompilerOptions().verifierFullProgram},
-          verifier_ {&allocator},
-          treatAsWarnings_ {context.config->options->CompilerOptions().verifierWarnings},
-          treatAsErrors_ {context.config->options->CompilerOptions().verifierErrors}
-    {
-    }
-
-    void Verify(const AstToCheck &astToCheck, const PhaseName &phaseName,
-                const ast_verifier::InvariantNameSet &accumulatedChecks)
-    {
-        for (const auto &[sourceName, ast] : astToCheck) {
-            const auto source = Source(sourceName, phaseName);
-            auto messages = verifier_.Verify(ast, accumulatedChecks);
-            auto &sourcedReport = report_[source];
-            std::copy(messages.begin(), messages.end(), std::back_inserter(sourcedReport));
-        }
-    }
-
-    Result DumpMessages()
-    {
-        auto warnings = JsonArrayBuilder {};
-        auto errors = JsonArrayBuilder {};
-        const auto filterMessages = [this, &warnings, &errors](const ast_verifier::CheckMessage &message,
-                                                               const std::string &sourceName,
-                                                               const std::string &phaseName) {
-            auto invariant = message.Invariant();
-            if (auto found = treatAsWarnings_.find(invariant); found != treatAsWarnings_.end()) {
-                warnings.Add(message.DumpJSON(ast_verifier::CheckSeverity::WARNING, sourceName, phaseName));
-                return;
-            }
-            if (auto found = treatAsErrors_.find(invariant); found != treatAsErrors_.end()) {
-                errors.Add(message.DumpJSON(ast_verifier::CheckSeverity::ERROR, sourceName, phaseName));
-            }
-        };
-
-        for (const auto &[source, messages] : report_) {
-            const auto &[sourceName, phaseName] = source;
-            for (const auto &message : messages) {
-                filterMessages(message, sourceName, phaseName);
-            }
-        }
-
-        return Result {std::move(warnings), std::move(errors)};
-    }
-
-    ASTVerificationRunner::AstToCheck ExtractAst(const parser::Program &p)
-    {
-        auto &allocator = *p.Allocator();
-        auto astToCheck = ASTVerificationRunner::AstToCheck {allocator.Adapter()};
-        astToCheck.insert(std::make_pair(p.SourceFilePath(), p.Ast()));
-        if (checkFullProgram_) {
-            for (const auto &externalSource : p.ExternalSources()) {
-                for (auto *external : externalSource.second) {
-                    astToCheck.insert(std::make_pair(external->SourceFilePath(), external->Ast()));
-                }
-            }
-        }
-        return astToCheck;
-    }
-
-private:
-    bool checkFullProgram_;
-    GroupedMessages report_;
-    ast_verifier::ASTVerifier verifier_;
-    std::unordered_set<std::string> treatAsWarnings_;
-    std::unordered_set<std::string> treatAsErrors_;
-};
 
 template <typename CodeGen, typename RegSpiller, typename FunctionEmitter, typename Emitter, typename AstCompiler>
 static public_lib::Context::CodeGenCb MakeCompileJob()
@@ -186,14 +87,11 @@ static public_lib::Context::CodeGenCb MakeCompileJob()
     };
 }
 
-#ifndef NDEBUG
-
 static bool RunVerifierAndPhases(CompilerImpl *compilerImpl, public_lib::Context &context,
                                  const std::vector<Phase *> &phases, parser::Program &program)
 {
-    auto runner = ASTVerificationRunner(*context.allocator, context);
-    auto verificationCtx = ast_verifier::VerificationContext {};
-    const auto runAllChecks = context.config->options->CompilerOptions().verifierAllChecks;
+    auto verifier = ast_verifier::ASTVerifier(context, program);
+    const auto verifierEachPhase = context.config->options->IsVerifierInvariantsEachPhase();
 
     for (auto *phase : phases) {
         if (!phase->Apply(&context, &program)) {
@@ -201,31 +99,18 @@ static bool RunVerifierAndPhases(CompilerImpl *compilerImpl, public_lib::Context
                                         context.parser->ErrorLogger()->IsAnyError());
             return false;
         }
-
-        if (runAllChecks) {
-            auto ast = runner.ExtractAst(program);
-            runner.Verify(ast, std::string {phase->Name()}, verificationCtx.AccumulatedChecks());
+        if (verifierEachPhase) {
+            verifier.Verify(phase->Name());
         }
-        verificationCtx.IntroduceNewInvariants(phase->Name());
+        verifier.IntroduceNewInvariants(phase->Name());
     }
 
-    if (!runAllChecks) {
-        auto ast = runner.ExtractAst(program);
-        runner.Verify(ast, "AfterAllPhases", verificationCtx.AccumulatedChecks());
-    }
-
-    auto result = runner.DumpMessages();
-    if (auto warnings = result.Warnings().Build(); warnings != "[]") {
-        LOG(WARNING, ES2PANDA) << warnings;
-    }
-
-    if (auto errors = result.Errors().Build(); errors != "[]") {
-        ASSERT_PRINT(false, errors);
+    if (!verifierEachPhase) {
+        verifier.Verify("AfterAllPhases");
     }
 
     return true;
 }
-#endif
 
 static bool RunPhases(CompilerImpl *compilerImpl, public_lib::Context &context, const std::vector<Phase *> &phases,
                       parser::Program &program)
@@ -241,11 +126,11 @@ static bool RunPhases(CompilerImpl *compilerImpl, public_lib::Context &context, 
 }
 
 static void CreateDebuggerEvaluationPlugin(checker::ETSChecker &checker, ArenaAllocator &allocator,
-                                           parser::Program *program, const CompilerOptions &options)
+                                           parser::Program *program, const util::Options &options)
 {
     // Sometimes evaluation mode might work without project context.
     // In this case, users might omit context files.
-    if (options.debuggerEvalMode && !options.debuggerEvalPandaFiles.empty()) {
+    if (options.IsDebuggerEval() && !options.GetDebuggerEvalPandaFiles().empty()) {
         auto *plugin = allocator.New<evaluate::ScopedDebugInfoPlugin>(program, &checker, options);
         checker.SetDebugInfoPlugin(plugin);
     }
@@ -259,7 +144,7 @@ static bool ParserErrorChecker(bool isAnyError, parser::Program *program, Compil
 {
     if (isAnyError) {
         compilerImpl->SetIsAnyError(isAnyError);
-        if (unit.options.CompilerOptions().dumpAst) {
+        if (unit.options.IsDumpAst()) {
             std::cout << program->Dump() << std::endl;
         }
         return false;
@@ -274,9 +159,7 @@ static pandasm::Program *CreateCompiler(const CompilationUnit &unit, const Phase
 {
     ArenaAllocator allocator(SpaceType::SPACE_TYPE_COMPILER, nullptr, true);
     auto program = parser::Program::NewProgram<VarBinder>(&allocator);
-    program.MarkEntry();
-    auto parser =
-        Parser(&program, unit.options.CompilerOptions(), static_cast<parser::ParserStatus>(unit.rawParserStatus));
+    auto parser = Parser(&program, unit.options, static_cast<parser::ParserStatus>(unit.rawParserStatus));
     auto checker = Checker();
     auto analyzer = Analyzer(&checker);
     checker.SetAnalyzer(&analyzer);
@@ -285,7 +168,7 @@ static pandasm::Program *CreateCompiler(const CompilationUnit &unit, const Phase
     varbinder->SetProgram(&program);
 
     if constexpr (std::is_same_v<Checker, checker::ETSChecker>) {
-        CreateDebuggerEvaluationPlugin(checker, allocator, &program, unit.options.CompilerOptions());
+        CreateDebuggerEvaluationPlugin(checker, allocator, &program, unit.options);
     }
 
     public_lib::Context context;
@@ -308,23 +191,17 @@ static pandasm::Program *CreateCompiler(const CompilationUnit &unit, const Phase
 
     varbinder->SetContext(&context);
 
-    parser.ParseScript(unit.input, unit.options.CompilerOptions().compilationMode == CompilationMode::GEN_STD_LIB);
+    parser.ParseScript(unit.input, unit.options.GetCompilationMode() == CompilationMode::GEN_STD_LIB);
     if (!ParserErrorChecker(parser.ErrorLogger()->IsAnyError(), &program, compilerImpl, unit)) {
         return nullptr;
     }
-#ifndef NDEBUG
-    if (unit.ext == ScriptExtension::ETS) {
+    if (unit.ext == ScriptExtension::STS) {
         if (!RunVerifierAndPhases(compilerImpl, context, getPhases(unit.ext), program)) {
             return nullptr;
         }
     } else if (!RunPhases(compilerImpl, context, getPhases(unit.ext), program)) {
         return nullptr;
     }
-#else
-    if (!RunPhases(compilerImpl, context, getPhases(unit.ext), program)) {
-        return nullptr;
-    }
-#endif
 
     emitter.GenAnnotation();
 
@@ -344,7 +221,7 @@ pandasm::Program *CompilerImpl::Compile(const CompilationUnit &unit)
                                   compiler::JSCompiler, compiler::PandaGen, compiler::DynamicRegSpiller,
                                   compiler::JSFunctionEmitter, compiler::JSEmitter>(unit, compiler::GetPhaseList, this);
         }
-        case ScriptExtension::ETS: {
+        case ScriptExtension::STS: {
             return CreateCompiler<parser::ETSParser, varbinder::ETSBinder, checker::ETSChecker, checker::ETSAnalyzer,
                                   compiler::ETSCompiler, compiler::ETSGen, compiler::StaticRegSpiller,
                                   compiler::ETSFunctionEmitter, compiler::ETSEmitter>(unit, compiler::GetPhaseList,

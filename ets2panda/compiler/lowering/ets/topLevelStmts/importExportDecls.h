@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023 - 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2023 - 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -56,6 +56,8 @@ public:
      * @param global_stmts program global statements
      */
     GlobalClassHandler::ModuleDependencies HandleGlobalStmts(ArenaVector<parser::Program *> &programs);
+    void ProcessProgramStatements(parser::Program *program, const ArenaVector<ir::Statement *> &statements,
+                                  GlobalClassHandler::ModuleDependencies &moduleDependencies);
     void VerifyTypeExports(const ArenaVector<parser::Program *> &programs);
     void VerifyType(ir::Statement *stmt, parser::Program *program, std::set<util::StringView> &exportedTypes,
                     std::set<util::StringView> &exportedStatements,
@@ -70,9 +72,6 @@ public:
     void PopulateAliasMap(const ir::ExportNamedDeclaration *decl, const util::StringView &path);
 
 private:
-    bool MatchResolvedPathWithProgram(std::string_view resolvedPath, parser::Program *prog);
-    void CollectImportedProgramsFromStmts(ark::es2panda::ir::ETSImportDeclaration *stmt, parser::Program *program,
-                                          GlobalClassHandler::ModuleDependencies *moduleDependencies);
     void VisitFunctionDeclaration(ir::FunctionDeclaration *funcDecl) override;
     void VisitVariableDeclaration(ir::VariableDeclaration *varDecl) override;
     void VisitExportNamedDeclaration(ir::ExportNamedDeclaration *exportDecl) override;
@@ -81,6 +80,7 @@ private:
     void VisitTSInterfaceDeclaration(ir::TSInterfaceDeclaration *interfaceDecl) override;
     void VisitETSImportDeclaration(ir::ETSImportDeclaration *importDecl) override;
     void VisitAnnotationDeclaration(ir::AnnotationDeclaration *annotationDecl) override;
+    void VisitETSModule(ir::ETSModule *etsModule) override;
 
 private:
     varbinder::ETSBinder *varbinder_ {nullptr};
@@ -89,6 +89,7 @@ private:
     std::set<util::StringView> exportedTypes_;
     parser::ETSParser *parser_ {nullptr};
     std::set<util::StringView> importedSpecifiersForExportCheck_;
+    lexer::SourcePosition lastExportErrorPos_ {};
 };
 }  // namespace ark::es2panda::compiler
 

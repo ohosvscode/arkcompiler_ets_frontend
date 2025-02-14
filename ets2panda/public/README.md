@@ -59,9 +59,13 @@ Tranformation "one to many" is supported to express map of e.g. `std::vector<int
 
           # Cast C argument to C++ class, to call method from it.
             call_cast:
-              call_var: 'es2panda_FunctionSignature *ast'
+              call_var:
+                name: classInstance
+                type:
+                  name: es2panda_FunctionSignature
+                  ptr_depth: 1
               start: >-
-                (reinterpret_cast<?const? ir::FunctionSignature *>(ast))->
+                (reinterpret_cast<?const? ir::FunctionSignature *>(classInstance))->
 
           # Create new class and return C++ pointer to it.
             constructor_cast:
@@ -84,10 +88,10 @@ Tranformation "one to many" is supported to express map of e.g. `std::vector<int
 4) Modify it for new type. Below you can see [Template description](#template-description).
 
 ## Template description:
-All non-basic types are described in [cppToCTypes.yaml](./cppToCTypes.yaml).  
+All non-basic types are described in [cppToCTypes.yaml](./cppToCTypes.yaml).
 
 There are 4 keys in first layer:
-1) `es2panda_arg`: describes original C++ argument. It is used to match which **template** from `cppToCTypes.yaml` should be used for current argument.  
+1) `es2panda_arg`: describes original C++ argument. It is used to match which **template** from `cppToCTypes.yaml` should be used for current argument.
 
     <details><summary>More info</summary>
 
@@ -108,7 +112,7 @@ There are 4 keys in first layer:
     original_argument['type']['ptr_depth'] >= es2panda_arg['min_ptr_depth'] &&
     original_argument['type']['ptr_depth'] <= es2panda_arg['max_ptr_depth']
     ```
-    If any of the fields are missing, the generator will skip the corresponding check (except for the type::name field).  
+    If any of the fields are missing, the generator will skip the corresponding check (except for the type::name field).
 
     ### What is `|arg_name|`:
     It is placeholder. After matching **template**, generator stores placeholder values:
@@ -125,15 +129,15 @@ There are 4 keys in first layer:
 
     ### Clarification on ptr_depth and ref_depth:
 
-    `ptr_depth` is number of `*` in argument.  
-    `ref_depth` is number of `&` in argument.  
+    `ptr_depth` is number of `*` in argument.
+    `ref_depth` is number of `&` in argument.
 
     #### Why is it needed:
-    `min_ptr_depth` and `max_ptr_depth` are needed to separate 0 and 1+ ptr-cases, because the es2panda API stores pointers to empty structures and is not able to provide an instance of the class, only a pointer to it (except for primitive C types).  
-    For example:  
-        `AstNode` -> `es2panda_AstNode *`  
-        `AstNode *` -> `es2panda_AstNode *`  
-        `AstNode **` -> `es2panda_AstNode **`  
+    `min_ptr_depth` and `max_ptr_depth` are needed to separate 0 and 1+ ptr-cases, because the es2panda API stores pointers to empty structures and is not able to provide an instance of the class, only a pointer to it (except for primitive C types).
+    For example:
+        `AstNode` -> `es2panda_AstNode *`
+        `AstNode *` -> `es2panda_AstNode *`
+        `AstNode **` -> `es2panda_AstNode **`
     Where es2panda_AstNode is pointer to empty structure in es2panda API.
 
     ---
@@ -180,7 +184,7 @@ There are 4 keys in first layer:
     ```
 
     ### When it is needed:
-    If `original_argument` expands to **several argument** and if it is **return type** additional arguments should appear, through which the necessary values will be returned.  
+    If `original_argument` expands to **several argument** and if it is **return type** additional arguments should appear, through which the necessary values will be returned.
     For example:
     ```c++
     // Example: ArenaVector<int> -> int *, size_t *
@@ -220,7 +224,7 @@ There are 4 keys in first layer:
         ```
 
         ### Note:
-        You can see clever placeholder `|es2panda_arg.type.ptr_depth|`. It allows to get value from `es2panda_arg['type']['ptr_depth']`.  
+        You can see clever placeholder `|es2panda_arg.type.ptr_depth|`. It allows to get value from `es2panda_arg['type']['ptr_depth']`.
         If `es2panda_arg['type']['ptr_depth'] = 2`, then `|es2panda_arg.type.ptr_depth|` will be raplaced with `**` and `|es2panda_arg.type.ptr_depth_int|` will be replaced with `2`.
 
         ---
@@ -263,9 +267,13 @@ There are 4 keys in first layer:
         FunctionSignature in `cppToCTypes.yaml`:
         ```yaml
         call_cast:
-            call_var: 'es2panda_FunctionSignature *ast'
+            call_var:
+                name: classInstance
+                type:
+                    name: es2panda_FunctionSignature
+                    ptr_depth: 1
             start: >-
-                (reinterpret_cast<?const? ir::FunctionSignature *>(ast))->
+                (reinterpret_cast<?const? ir::FunctionSignature *>(classInstance))->
         ```
 
         Result:
@@ -276,9 +284,9 @@ There are 4 keys in first layer:
         }
 
         // C-API function
-        void FooInAPI(es2panda_FunctionSignature *ast /* call_var appeared */) {
+        void FooInAPI(es2panda_FunctionSignature *classInstance /* call_var appeared */) {
             // call_cast['start']Foo();
-            (reinterpret_cast<ir::FunctionSignature *>(ast))->Foo();
+            (reinterpret_cast<ir::FunctionSignature *>(classInstance))->Foo();
         }
 
         ```
@@ -362,8 +370,63 @@ ninja gen_api   # only generates *.inc files.
 
 ninja es2panda-public   # compiles es2panda_lib
 ```
-
 You can find generated files in `<build>/tools/es2panda/generated/es2panda_lib`.
+
+## IDL
+
+### How to check IDL for correctness:
+```bash
+# Cmake
+mkdir build && cd build && cmake -GNinja -DCMAKE_BUILD_TYPE=Debug <runtime_core>/static_core
+
+# Run generation
+ninja gen_api
+
+# Cd to generated dir
+cd <build>/tools/es2panda/generated/es2panda_lib
+mkdir test
+
+# Check idl for correctness
+cp ./es2panda_lib.idl ./test/
+npx @azanat/idlize --idl2h --input-dir=<build>/tools/es2panda/generated/es2panda_lib/test
+
+# See results
+cat <build>/tools/es2panda/generated/es2panda_lib/generated/headers/arkoala_api_generated.h
+```
+
+
+### How to interpret type names in .idl:
+For example let's see type `[constant, ptr_2] es2panda_Variable` from `es2panda_lib.idl`:
+
+Read from right:
+- `ptr_2`: means that ptr_depth = 2 e.g. `**` in C/C++.
+- `constant`: means that type has `const` modifier
+- `es2panda_Variable`: base type, that is used in es2panda API
+
+As result:
+```c++
+// Type in .idl:
+[constant, ptr_2] es2panda_Variable
+
+// Equals to
+
+// Type in .h/.cpp
+const es2panda_Variable **
+```
+
+### Cutsom complex types which should be hardcoded when generating from idl:
+Due to the specifics of IDL there are some custom types:
+- `void *` is represented as `void_ptr` in IDL.
+- `void (*func)(es2panda_AstNode *, void *)` argument is represented as `AstNodeForEachFunction func` argument in IDL.
+- `es2panda_AstNode *(*NodeTransformer)(es2panda_AstNode *)` type is represented as `NodeTransformer` type in IDL.
+- `void (*NodeTraverser)(es2panda_AstNode *)` type is represented as `NodeTraverser` type in IDL.
+- `bool (*NodePredicate)(es2panda_AstNode *)` type is represented as `NodePredicate` type in IDL.
+- `es2panda_Variable *(*PropertyProcessor)(es2panda_Variable *, es2panda_Type *)` type is represented as `PropertyProcessor` type in IDL.
+- `void (*PropertyTraverser)(const es2panda_Variable *)` type is represented as `PropertyTraverser` type in IDL.
+- `void (*ClassBuilder)(es2panda_AstNode **nodes, size_t size)` type is represented as `ClassBuilder` type in IDL.
+- `void (*MethodBuilder)(es2panda_AstNode **statements, size_t sizeStatements, es2panda_AstNode **expression, size_t sizeExpression, es2panda_Type **type)` type is represented as `MethodBuilder` type in IDL.
+- `void (*ClassInitializerBuilder)(es2panda_AstNode **statements, size_t sizeStatements, es2panda_AstNode **expression, size_t sizeExpression)` type is represented as `ClassInitializerBuilder` type in IDL.
+
 
 ## Tests:
 Tests are located in `ets_frontend/ets2panda/test/unit/public`, their names start with "e2p_test_plugin".

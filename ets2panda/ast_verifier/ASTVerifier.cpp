@@ -14,93 +14,127 @@
  */
 
 #include "ASTVerifier.h"
-#include "ast_verifier/sequenceExpressionHasLastType.h"
-#include "ast_verifier/checkAbstractMethod.h"
-#include "ast_verifier/checkInfiniteLoop.h"
-#include "ast_verifier/checkContext.h"
-#include "ast_verifier/everyChildHasValidParent.h"
-#include "ast_verifier/everyChildInParentRange.h"
-#include "ast_verifier/getterSetterValidation.h"
-#include "ast_verifier/identifierHasVariable.h"
-#include "ast_verifier/nodeHasParent.h"
-#include "ast_verifier/nodeHasSourceRange.h"
-#include "ast_verifier/nodeHasType.h"
-#include "ast_verifier/referenceTypeAnnotationIsNull.h"
-#include "ast_verifier/variableHasScope.h"
-#include "ast_verifier/variableHasEnclosingScope.h"
-#include "ast_verifier/forLoopCorrectlyInitialized.h"
-#include "ast_verifier/modifierAccessValid.h"
-#include "ast_verifier/importExportAccessValid.h"
-#include "ast_verifier/arithmeticOperationValid.h"
-#include "ast_verifier/variableNameIdentifierNameSame.h"
-#include "ast_verifier/checkScopeDeclaration.h"
-#include "ast_verifier/checkConstProperties.h"
 
 namespace ark::es2panda::compiler::ast_verifier {
 
-ASTVerifier::ASTVerifier(ArenaAllocator *allocator)
-{
-    AddInvariant<NodeHasParent>(allocator, "NodeHasParent");
-    AddInvariant<NodeHasSourceRange>(allocator, "NodeHasSourceRange");
-    AddInvariant<NodeHasType>(allocator, "NodeHasType");
-    AddInvariant<IdentifierHasVariable>(allocator, "IdentifierHasVariable");
-    AddInvariant<VariableHasScope>(allocator, "VariableHasScope");
-    AddInvariant<EveryChildHasValidParent>(allocator, "EveryChildHasValidParent");
-    AddInvariant<EveryChildInParentRange>(allocator, "EveryChildInParentRange");
-    AddInvariant<VariableHasEnclosingScope>(allocator, "VariableHasEnclosingScope");
-    AddInvariant<CheckInfiniteLoop>(allocator, "CheckInfiniteLoop");
-    AddInvariant<ForLoopCorrectlyInitialized>(allocator, "ForLoopCorrectlyInitialized");
-    AddInvariant<ModifierAccessValid>(allocator, "ModifierAccessValid");
-    AddInvariant<ImportExportAccessValid>(allocator, "ImportExportAccessValid");
-    AddInvariant<ArithmeticOperationValid>(allocator, "ArithmeticOperationValid");
-    AddInvariant<SequenceExpressionHasLastType>(allocator, "SequenceExpressionHasLastType");
-    AddInvariant<ReferenceTypeAnnotationIsNull>(allocator, "ReferenceTypeAnnotationIsNull");
-    AddInvariant<VariableNameIdentifierNameSame>(allocator, "VariableNameIdentifierNameSame");
-    AddInvariant<CheckAbstractMethod>(allocator, "CheckAbstractMethod");
-    AddInvariant<GetterSetterValidation>(allocator, "GetterSetterValidation");
-    AddInvariant<CheckScopeDeclaration>(allocator, "CheckScopeDeclaration");
-    AddInvariant<CheckConstProperties>(allocator, "CheckConstProperties");
-}
+using AstToCheck = ArenaMap<ASTVerifier::SourcePath, const ir::AstNode *>;
 
-Messages ASTVerifier::VerifyFull(const ir::AstNode *ast)
-{
-    auto recursiveChecks = InvariantNameSet {};
-    std::copy_if(invariantsNames_.begin(), invariantsNames_.end(),
-                 std::inserter(recursiveChecks, recursiveChecks.end()),
-                 [](const std::string &s) { return s.find(RECURSIVE_SUFFIX) != s.npos; });
-    return Verify(ast, recursiveChecks);
-}
+struct ASTVerifier::SinglePassVerifier {
+    // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
+    ASTVerifier *verifier {nullptr};
+    bool *astCorrect;
+    // NOLINTEND(misc-non-private-member-variables-in-classes)
 
-Messages ASTVerifier::Verify(const ir::AstNode *ast, const InvariantNameSet &invariantSet)
+    void operator()(ir::AstNode *ncnode) const
+    {
+        const auto *node = ncnode;
+        auto enabledSave = verifier->enabled_;
+        LOG_ASTV(DEBUG, "Verify: " << node->DumpJSON());
+
+        std::apply(
+            [this, node](auto &...inv) {
+                InvArray<CheckDecision> decisions {};
+                InvArray<CheckAction> actions {};
+                ((std::tie(decisions[inv.ID], actions[inv.ID]) =
+                      verifier->NeedCheckInvariant(inv)
+                          ? inv.VerifyNode(node)
+                          : CheckResult {CheckDecision::CORRECT, CheckAction::SKIP_SUBTREE}),
+                 ...);
+                // Temporaly disable invariant, the value should be restored after node and its childs are visited:
+                ((verifier->enabled_[inv.ID] &= (actions[inv.ID] == CheckAction::CONTINUE)), ...);
+
+                for (size_t i = 0; i < VerifierInvariants::COUNT; i++) {
+                    LOG_ASTV(DEBUG, (actions[i] == CheckAction::CONTINUE ? "Enabled " : "Disabled ")
+                                        << util::gen::verifier_invariants::ToString(VerifierInvariants {i}));
+                }
+
+                (*astCorrect) &= ((decisions[inv.ID] == CheckDecision::CORRECT) && ...);
+            },
+            verifier->invariants_);
+
+        node->Iterate(*this);
+        verifier->enabled_ = enabledSave;
+    }
+};
+
+static auto ExtractAst(const parser::Program *program, bool checkFullProgram)
 {
-    CheckContext ctx {};
-    const auto containsInvariants =
-        std::includes(invariantsNames_.begin(), invariantsNames_.end(), invariantSet.begin(), invariantSet.end());
-    if (!containsInvariants) {
-        auto invalidInvariants = InvariantNameSet {};
-        for (const auto &invariant : invariantSet) {
-            if (invariantsNames_.find(invariant) == invariantsNames_.end()) {
-                invalidInvariants.insert(invariant);
+    ASSERT(program != nullptr);
+    auto &allocator = *program->Allocator();
+    auto astToCheck = AstToCheck {allocator.Adapter()};
+    astToCheck.insert(std::make_pair(program->SourceFilePath().Utf8(), program->Ast()));
+    if (checkFullProgram) {
+        for (const auto &externalSource : program->ExternalSources()) {
+            for (auto *external : externalSource.second) {
+                ASSERT(external->Ast() != nullptr);
+                astToCheck.insert(std::make_pair(external->SourceFilePath().Utf8(), external->Ast()));
             }
         }
-        for (const auto &invariant : invalidInvariants) {
-            ctx.AddCheckMessage(std::string {"Invariant was not found: "} + invariant, *ast, lexer::SourcePosition {});
-        }
     }
+    return astToCheck;
+}
 
-    for (const auto &name : invariantSet) {
-        if (const auto &found = invariantsChecks_.find(name); found != invariantsChecks_.end()) {
-            if (ast == nullptr) {
-                continue;
+void ASTVerifier::Verify(std::string_view phaseName)
+{
+    auto astToCheck = ExtractAst(program_, options_->IsVerifierInvariantsFullProgram());
+    for (const auto &p : astToCheck) {
+        const auto sourceName = p.first;
+        const auto *ast = p.second;
+        std::apply([](auto &&...inv) { ((inv.Init()), ...); }, invariants_);
+
+        LOG_ASTV(DEBUG, "Begin traversal (" << sourceName << ')');
+
+        bool astCorrect = true;
+        // `const_cast` due to `ir::NodeTraverser` signature:
+        SinglePassVerifier {this, &astCorrect}(const_cast<ir::AstNode *>(ast));
+
+        LOG_ASTV(DEBUG, "End traversal " << sourceName);
+
+        auto reporter = [this, phaseName, sourceName](auto &&inv) {
+            if (inv.HasMessages()) {
+                report_[phaseName][sourceName][TreatAsError(inv.ID) ? "errors" : "warnings"][inv.NAME] =
+                    std::forward<CheckContext>(inv).MoveMessages();
+                (TreatAsError(inv.ID) ? hasErrors_ : hasWarnings_) = true;
             }
-
-            auto invariant = found->second;
-            ctx.SetCheckName(name.data());
-            invariant(ctx, ast);
+        };
+        if (!astCorrect) {
+            std::apply([&reporter](auto &...inv) { (reporter(std::move(inv)), ...); }, invariants_);
         }
     }
+}
 
-    return ctx.GetMessages();
+template <typename T>
+void AddProperty(JsonObjectBuilder &outer, std::string_view k, const T &v)
+{
+    outer.AddProperty(k, [&v](JsonObjectBuilder &inner) {
+        for (const auto &[kInner, vInner] : v) {
+            AddProperty(inner, kInner, vInner);
+        }
+    });
+}
+
+template <>
+void AddProperty<Messages>(JsonObjectBuilder &outer, std::string_view k, const Messages &v)
+{
+    outer.AddProperty(k, [&v](JsonArrayBuilder &msgsBuilder) {
+        for (const auto &msg : v) {
+            msgsBuilder.Add(msg.DumpJSON());
+        }
+    });
+}
+
+void ASTVerifier::DumpMessages() const
+{
+    JsonObjectBuilder reportJson {};
+    for (const auto &[phase, sourceMessages] : report_) {
+        AddProperty(reportJson, phase, sourceMessages);
+    }
+
+    if (hasErrors_) {
+        LOG(FATAL, ES2PANDA) << "ASTVerifier found broken invariants:\n" << std::move(reportJson).Build();
+    } else if (hasWarnings_) {
+        LOG(WARNING, ES2PANDA) << "ASTVerifier found broken invariants:\n" << std::move(reportJson).Build();
+    }
 }
 
 }  // namespace ark::es2panda::compiler::ast_verifier

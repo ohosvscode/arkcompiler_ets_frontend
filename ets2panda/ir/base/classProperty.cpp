@@ -44,10 +44,17 @@ void ClassProperty::TransformChildren(const NodeTransformer &cb, std::string_vie
         }
     }
 
-    for (auto *&it : decorators_) {
+    for (auto *&it : VectorIterationGuard(decorators_)) {
         if (auto *transformedNode = cb(it); it != transformedNode) {
             it->SetTransformedNode(transformationName, transformedNode);
             it = transformedNode->AsDecorator();
+        }
+    }
+
+    for (auto *&it : Annotations()) {
+        if (auto *transformedNode = cb(it); it != transformedNode) {
+            it->SetTransformedNode(transformationName, transformedNode);
+            it = transformedNode->AsAnnotationUsage();
         }
     }
 }
@@ -64,7 +71,11 @@ void ClassProperty::Iterate(const NodeTraverser &cb) const
         cb(typeAnnotation_);
     }
 
-    for (auto *it : decorators_) {
+    for (auto *it : VectorIterationGuard(decorators_)) {
+        cb(it);
+    }
+
+    for (auto *it : Annotations()) {
         cb(it);
     }
 }
@@ -83,11 +94,16 @@ void ClassProperty::Dump(ir::AstDumper *dumper) const
                  {"computed", isComputed_},
                  {"typeAnnotation", AstDumper::Optional(typeAnnotation_)},
                  {"definite", IsDefinite()},
-                 {"decorators", decorators_}});
+                 {"decorators", decorators_},
+                 {"annotations", AstDumper::Optional(Annotations())}});
 }
 
 void ClassProperty::Dump(ir::SrcDumper *dumper) const
 {
+    for (auto *anno : Annotations()) {
+        anno->Dump(dumper);
+    }
+
     if (Parent() != nullptr && Parent()->IsClassDefinition() && !Parent()->AsClassDefinition()->IsLocal()) {
         if (IsPrivate()) {
             dumper->Add("private ");
@@ -145,9 +161,9 @@ checker::Type *ClassProperty::Check(checker::TSChecker *checker)
     return checker->GetAnalyzer()->Check(this);
 }
 
-checker::Type *ClassProperty::Check(checker::ETSChecker *checker)
+checker::VerifiedType ClassProperty::Check(checker::ETSChecker *checker)
 {
-    return checker->GetAnalyzer()->Check(this);
+    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 ClassProperty *ClassProperty::Clone(ArenaAllocator *const allocator, AstNode *const parent)
@@ -173,6 +189,16 @@ ClassProperty *ClassProperty::Clone(ArenaAllocator *const allocator, AstNode *co
         for (auto *const decorator : decorators_) {
             clone->AddDecorator(decorator->Clone(allocator, clone));
         }
+
+        if (!Annotations().empty()) {
+            ArenaVector<AnnotationUsage *> annotationUsages {allocator->Adapter()};
+            for (auto *annotationUsage : Annotations()) {
+                annotationUsages.push_back(annotationUsage->Clone(allocator, clone)->AsAnnotationUsage());
+            }
+            clone->SetAnnotations(std::move(annotationUsages));
+        }
+
+        clone->SetRange(range_);
 
         return clone;
     }

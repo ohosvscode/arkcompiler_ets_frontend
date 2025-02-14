@@ -45,7 +45,15 @@ void TSArrayType::Dump(ir::AstDumper *dumper) const
 void TSArrayType::Dump(ir::SrcDumper *dumper) const
 {
     ASSERT(elementType_);
+    if (elementType_->IsETSUnionType()) {
+        dumper->Add("(");
+    }
+
     elementType_->Dump(dumper);
+
+    if (elementType_->IsETSUnionType()) {
+        dumper->Add(")");
+    }
     dumper->Add("[]");
 }
 
@@ -69,14 +77,14 @@ checker::Type *TSArrayType::GetType([[maybe_unused]] checker::TSChecker *checker
     return checker->Allocator()->New<checker::ArrayType>(elementType_->GetType(checker));
 }
 
-checker::Type *TSArrayType::Check(checker::ETSChecker *checker)
+checker::VerifiedType TSArrayType::Check(checker::ETSChecker *checker)
 {
-    return checker->GetAnalyzer()->Check(this);
+    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 checker::Type *TSArrayType::GetType(checker::ETSChecker *checker)
 {
-    checker::Type *type = checker->CreateETSArrayType(elementType_->GetType(checker));
+    checker::Type *type = checker->CreateETSArrayType(elementType_->GetType(checker), IsReadonlyType());
     if (IsReadonlyType()) {
         type = checker->GetReadonlyType(type);
     }

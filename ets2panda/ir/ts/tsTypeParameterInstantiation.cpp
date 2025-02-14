@@ -49,7 +49,7 @@ TSTypeParameterInstantiation *TSTypeParameterInstantiation::Clone(ArenaAllocator
 
 void TSTypeParameterInstantiation::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
 {
-    for (auto *&it : params_) {
+    for (auto *&it : VectorIterationGuard(params_)) {
         if (auto *transformedNode = cb(it); it != transformedNode) {
             it->SetTransformedNode(transformationName, transformedNode);
             it = static_cast<TypeNode *>(transformedNode);
@@ -59,7 +59,7 @@ void TSTypeParameterInstantiation::TransformChildren(const NodeTransformer &cb, 
 
 void TSTypeParameterInstantiation::Iterate(const NodeTraverser &cb) const
 {
-    for (auto *it : params_) {
+    for (auto *it : VectorIterationGuard(params_)) {
         cb(it);
     }
 }
@@ -71,16 +71,14 @@ void TSTypeParameterInstantiation::Dump(ir::AstDumper *dumper) const
 
 void TSTypeParameterInstantiation::Dump(ir::SrcDumper *dumper) const
 {
-    if (!params_.empty()) {
-        dumper->Add("<");
-        for (auto param : params_) {
-            param->Dump(dumper);
-            if (param != params_.back()) {
-                dumper->Add(", ");
-            }
+    dumper->Add("<");
+    for (auto param : params_) {
+        param->Dump(dumper);
+        if (param != params_.back()) {
+            dumper->Add(", ");
         }
-        dumper->Add(">");
     }
+    dumper->Add(">");
 }
 
 void TSTypeParameterInstantiation::Compile([[maybe_unused]] compiler::PandaGen *pg) const
@@ -97,9 +95,9 @@ checker::Type *TSTypeParameterInstantiation::Check([[maybe_unused]] checker::TSC
     return checker->GetAnalyzer()->Check(this);
 }
 
-checker::Type *TSTypeParameterInstantiation::Check([[maybe_unused]] checker::ETSChecker *checker)
+checker::VerifiedType TSTypeParameterInstantiation::Check([[maybe_unused]] checker::ETSChecker *checker)
 {
-    return checker->GetAnalyzer()->Check(this);
+    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 }  // namespace ark::es2panda::ir

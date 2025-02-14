@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -16,11 +16,13 @@
 #ifndef ES2PANDA_CHECKER_CHECKER_H
 #define ES2PANDA_CHECKER_CHECKER_H
 
-#include "es2panda.h"
-
 #include "checker/checkerContext.h"
 #include "checker/SemanticAnalyzer.h"
 #include "util/errorLogger.h"
+
+namespace ark::es2panda::util {
+class Options;
+}  // namespace ark::es2panda::util
 
 namespace ark::es2panda::parser {
 class Program;
@@ -158,7 +160,7 @@ public:
         return reinterpret_cast<const ETSChecker *>(this);
     }
 
-    virtual bool StartChecker([[maybe_unused]] varbinder::VarBinder *varbinder, const CompilerOptions &options) = 0;
+    virtual bool StartChecker([[maybe_unused]] varbinder::VarBinder *varbinder, const util::Options &options) = 0;
     virtual Type *CheckTypeCached(ir::Expression *expr) = 0;
     virtual Type *GetTypeOfVariable(varbinder::Variable *var) = 0;
     virtual void ResolveStructuredTypeMembers(Type *type) = 0;
@@ -402,6 +404,62 @@ public:
 private:
     Checker *checker_;
     CheckerContext prev_;
+};
+
+// VerifiedType is used to check return type from Expresssion not equal nullptr
+class VerifiedType {
+public:
+    VerifiedType() = delete;
+    ~VerifiedType() = default;
+
+    DEFAULT_MOVE_SEMANTIC(VerifiedType);
+    DEFAULT_COPY_SEMANTIC(VerifiedType);
+
+    VerifiedType([[maybe_unused]] const ir::AstNode *const node, Type *type) : type_(type)
+    {
+        ASSERT(type != nullptr || !node->IsExpression());
+    };
+
+    Type *operator*() const
+    {
+        return type_;
+    }
+
+    // NOLINTNEXTLINE(*-explicit-constructor)
+    operator Type *() const
+    {
+        return type_;
+    }
+
+    Type *operator->() const
+    {
+        return type_;
+    }
+
+    friend bool operator==(const VerifiedType &l, const std::nullptr_t &r)
+    {
+        return l.type_ == r;
+    }
+
+    friend bool operator==(const VerifiedType &l, const VerifiedType &r)
+    {
+        return l.type_ == r.type_;
+    }
+
+    friend bool operator!=(const VerifiedType &l, const std::nullptr_t &r)
+    {
+        return !(l == r);
+    }
+
+    friend bool operator!=(const VerifiedType &l, const VerifiedType &r)
+    {
+        return !(l == r);
+    }
+
+    // Other conparison is should't used with VerificationType
+
+private:
+    Type *type_ {};
 };
 
 }  // namespace ark::es2panda::checker

@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -56,11 +56,11 @@ void MethodDefinition::ResolveReferences(const NodeTraverser &cb) const
     cb(key_);
     cb(value_);
 
-    for (auto *it : overloads_) {
+    for (auto *it : VectorIterationGuard(overloads_)) {
         cb(it);
     }
 
-    for (auto *it : decorators_) {
+    for (auto *it : VectorIterationGuard(decorators_)) {
         cb(it);
     }
 }
@@ -76,7 +76,7 @@ void MethodDefinition::Iterate(const NodeTraverser &cb) const
         }
     }
 
-    for (auto *it : decorators_) {
+    for (auto *it : VectorIterationGuard(decorators_)) {
         cb(it);
     }
 }
@@ -93,14 +93,14 @@ void MethodDefinition::TransformChildren(const NodeTransformer &cb, std::string_
         value_ = transformedNode->AsExpression();
     }
 
-    for (auto *&it : overloads_) {
+    for (auto *&it : VectorIterationGuard(overloads_)) {
         if (auto *transformedNode = cb(it); it != transformedNode) {
             it->SetTransformedNode(transformationName, transformedNode);
             it = transformedNode->AsMethodDefinition();
         }
     }
 
-    for (auto *&it : decorators_) {
+    for (auto *&it : VectorIterationGuard(decorators_)) {
         if (auto *transformedNode = cb(it); it != transformedNode) {
             it->SetTransformedNode(transformationName, transformedNode);
             it = transformedNode->AsDecorator();
@@ -131,6 +131,14 @@ void MethodDefinition::Dump(ir::AstDumper *dumper) const
         }
         case MethodDefinitionKind::SET: {
             kind = "set";
+            break;
+        }
+        case MethodDefinitionKind::EXTENSION_GET: {
+            kind = "extensionget";
+            break;
+        }
+        case MethodDefinitionKind::EXTENSION_SET: {
+            kind = "extensionset";
             break;
         }
         default: {
@@ -237,9 +245,9 @@ checker::Type *MethodDefinition::Check(checker::TSChecker *checker)
     return checker->GetAnalyzer()->Check(this);
 }
 
-checker::Type *MethodDefinition::Check(checker::ETSChecker *checker)
+checker::VerifiedType MethodDefinition::Check(checker::ETSChecker *checker)
 {
-    return checker->GetAnalyzer()->Check(this);
+    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 MethodDefinition *MethodDefinition::Clone(ArenaAllocator *const allocator, AstNode *const parent)

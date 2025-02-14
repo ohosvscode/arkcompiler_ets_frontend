@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -57,7 +57,7 @@
 namespace ark::es2panda::checker {
 void ETSChecker::CheckTruthinessOfType(ir::Expression *expr)
 {
-    auto *const testType = expr->Check(this);
+    auto const testType = expr->Check(this);
     auto *const conditionType = MaybeUnboxConditionalInRelation(testType);
 
     expr->SetTsType(conditionType);
@@ -79,11 +79,16 @@ void ETSChecker::CheckTruthinessOfType(ir::Expression *expr)
 
 bool ETSChecker::CheckNonNullish(ir::Expression const *expr)
 {
-    if (expr->TsType()->PossiblyETSNullish()) {
-        LogTypeError("Value is possibly nullish.", expr->Start());
+    if (!expr->TsType()->PossiblyETSNullish()) {
+        return true;
+    }
+
+    if (HasStatus(checker::CheckerStatus::IN_EXTENSION_ACCESSOR_CHECK)) {
         return false;
     }
-    return true;
+
+    LogTypeError("Value is possibly nullish.", expr->Start());
+    return false;
 }
 
 Type *ETSChecker::GetNonNullishType(Type *type)
@@ -116,7 +121,8 @@ Type *ETSChecker::RemoveNullType(Type *const type)
     }
 
     if (type->IsETSTypeParameter()) {
-        return Allocator()->New<ETSNonNullishType>(type->AsETSTypeParameter());
+        // Strict equality produces incorrect NonNullish types #21526
+        return type;
     }
 
     if (type->IsETSNullType()) {
@@ -143,7 +149,8 @@ Type *ETSChecker::RemoveUndefinedType(Type *const type)
     }
 
     if (type->IsETSTypeParameter()) {
-        return Allocator()->New<ETSNonNullishType>(type->AsETSTypeParameter());
+        // Strict equality produces incorrect NonNullish types #21526
+        return type;
     }
 
     if (type->IsETSUndefinedType()) {
@@ -412,6 +419,7 @@ Type *ETSChecker::GetTypeOfSetterGetter(varbinder::Variable *const var)
     if (propType->HasTypeFlag(checker::TypeFlag::GETTER)) {
         return propType->FindGetter()->ReturnType();
     }
+
     return propType->FindSetter()->Params()[0]->TsType();
 }
 
@@ -571,21 +579,11 @@ Type *ETSChecker::GuaranteedTypeForUncheckedCallReturn(Signature *sig)
     if (sig->HasSignatureFlag(checker::SignatureFlags::THIS_RETURN_TYPE)) {
         return sig->ReturnType();
     }
-    auto *baseSig = sig->Function()->Signature();
-    if (baseSig == sig) {
+    auto *const baseSig = sig->Function() != nullptr ? sig->Function()->Signature() : nullptr;
+    if (baseSig == nullptr || baseSig == sig) {
         return nullptr;
     }
     return GuaranteedTypeForUncheckedCast(baseSig->ReturnType(), sig->ReturnType());
-}
-
-void ETSChecker::CheckEtsFunctionType(ir::Identifier *const ident, ir::Identifier const *const id)
-{
-    const auto *const targetType = GetTypeOfVariable(id->Variable());
-    ASSERT(targetType != nullptr);
-
-    if (!targetType->IsETSObjectType() && !targetType->IsETSUnionType()) {
-        LogTypeError("Initializers type is not assignable to the target type", ident->Start());
-    }
 }
 
 bool ETSChecker::IsAllowedTypeAliasRecursion(const ir::TSTypeAliasDeclaration *typeAliasNode,
@@ -692,7 +690,9 @@ Type *ETSChecker::GetTypeFromClassReference(varbinder::Variable *var)
         return var->TsType();
     }
 
-    auto *classType = BuildBasicClassProperties(var->Declaration()->Node()->AsClassDefinition());
+    auto classDef = var->Declaration()->Node()->AsClassDefinition();
+
+    auto *classType = BuildBasicClassProperties(classDef);
     var->SetTsType(classType);
     return classType;
 }
@@ -830,7 +830,8 @@ void ETSChecker::CheckAmbientAnnotation(ir::AnnotationDeclaration *annoImpl, ir:
         }
 
         auto *fieldDecl = fieldDeclIter->second;
-        if (field->TsType() != fieldDecl->TsType()) {
+        fieldDecl->Check(this);
+        if (!Relation()->IsIdenticalTo(field->TsType(), fieldDecl->TsType())) {
             LogTypeError({"Field '", fieldName, "' has a type mismatch with the ambient annotation '",
                           annoDecl->GetBaseName()->Name(), "'."},
                          field->TypeAnnotation()->Start());
@@ -856,8 +857,24 @@ void ETSChecker::CheckAmbientAnnotation(ir::AnnotationDeclaration *annoImpl, ir:
     }
 }
 
-bool ETSChecker::CheckDuplicateAnnotations(const ArenaVector<ir::AnnotationUsage *> &annotations)
+void ETSChecker::CheckFunctionAnnotations(ir::ScriptFunction *scriptFunc)
 {
+    CheckAnnotations(scriptFunc->Annotations());
+
+    if (!scriptFunc->Params().empty()) {
+        for (ir::Expression *param : scriptFunc->Params()) {
+            if (param->IsETSParameterExpression()) {
+                CheckAnnotations(param->AsETSParameterExpression()->Annotations());
+            }
+        }
+    }
+}
+
+void ETSChecker::CheckAnnotations(const ArenaVector<ir::AnnotationUsage *> &annotations)
+{
+    if (annotations.empty()) {
+        return;
+    }
     std::unordered_set<util::StringView> seenAnnotations;
     for (const auto &anno : annotations) {
         auto annoName = anno->GetBaseName()->Name();
@@ -865,11 +882,10 @@ bool ETSChecker::CheckDuplicateAnnotations(const ArenaVector<ir::AnnotationUsage
             LogTypeError({"Duplicate annotations are not allowed. The annotation '", annoName,
                           "' has already been applied to this element."},
                          anno->Start());
-            return false;
         }
         seenAnnotations.insert(annoName);
+        anno->Check(this);
     }
-    return true;
 }
 
 void ETSChecker::CheckAnnotationPropertyType(ir::ClassProperty *property)
@@ -884,8 +900,9 @@ void ETSChecker::CheckAnnotationPropertyType(ir::ClassProperty *property)
     // The type of the Initializer has been check in the parser,
     // except for the enumeration type, because it is a member expression,
     // so here is an additional check to the enumeration type.
-    if (property->Value() != nullptr && property->Value()->IsMemberExpression() &&
-        !property->TsType()->IsETSEnumType()) {
+    if (property->Value() != nullptr &&
+        ((property->Value()->IsMemberExpression() && !property->TsType()->IsETSEnumType()) ||
+         property->Value()->IsIdentifier())) {
         LogTypeError("Invalid value for annotation field, expected a constant literal.", property->Value()->Start());
     }
 }
@@ -898,14 +915,11 @@ void ETSChecker::CheckSinglePropertyAnnotation(ir::AnnotationUsage *st, ir::Anno
                      st->Start());
     }
     auto singleField = annoDecl->Properties().at(0)->AsClassProperty();
-    auto ctx = checker::AssignmentContext(Relation(), param->Value(), param->TsType(), singleField->TsType(),
-                                          param->Start(), {}, TypeRelationFlag::NO_THROW);
-    if (!ctx.IsAssignable()) {
-        LogTypeError({"The value provided for annotation '", st->GetBaseName()->Name(), "' field '",
-                      param->Id()->Name(), "' is of type '", param->TsType(), "', but expected type is '",
-                      singleField->TsType(), "'."},
-                     param->Start());
-    }
+    auto clone = singleField->TypeAnnotation()->Clone(Allocator(), param);
+    param->SetTypeAnnotation(clone);
+    ScopeContext scopeCtx(this, st->Scope());
+    param->Check(this);
+    CheckAnnotationPropertyType(param);
 }
 
 void ETSChecker::ProcessRequiredFields(ArenaUnorderedMap<util::StringView, ir::ClassProperty *> &fieldMap,
@@ -937,14 +951,11 @@ void ETSChecker::CheckMultiplePropertiesAnnotation(ir::AnnotationUsage *st, ir::
                          param->Start());
             continue;
         }
-        auto ctx = checker::AssignmentContext(Relation(), param->Value(), param->TsType(), result->second->TsType(),
-                                              param->Start(), {}, TypeRelationFlag::NO_THROW);
-        if (!ctx.IsAssignable()) {
-            LogTypeError({"The value provided for annotation '", st->GetBaseName()->Name(), "' field '",
-                          param->Id()->Name(), "' is of type '", param->TsType(), "', but expected type is '",
-                          result->second->TsType(), "'."},
-                         param->Start());
-        }
+        auto clone = result->second->TypeAnnotation()->Clone(Allocator(), param);
+        param->SetTypeAnnotation(clone);
+        ScopeContext scopeCtx(this, st->Scope());
+        param->Check(this);
+        CheckAnnotationPropertyType(param);
         fieldMap.erase(result);
     }
 }
@@ -973,7 +984,7 @@ Type *ETSChecker::MaybeUnboxInRelation(Type *type)
 
 Type *ETSChecker::MaybeUnboxConditionalInRelation(Type *const objectType)
 {
-    if (objectType->IsTypeError()) {
+    if (objectType != nullptr && objectType->IsTypeError()) {
         return objectType;
     }
 
@@ -1200,21 +1211,27 @@ static ir::AstNode *DerefETSTypeReference(ir::AstNode *node)
     return node;
 }
 
-bool ETSChecker::CheckLambdaAssignable(ir::Expression *param, ir::ScriptFunction *lambda)
+bool ETSChecker::CheckLambdaAssignable(ir::Expression *param, ir::ScriptFunction *lambda, TypeRelationFlag flags)
 {
     ASSERT(param->IsETSParameterExpression());
-    ir::AstNode *typeAnn = param->AsETSParameterExpression()->Ident()->TypeAnnotation();
+    ir::AstNode *typeAnn = param->AsETSParameterExpression()->TypeAnnotation();
     if (typeAnn->IsETSTypeReference()) {
         typeAnn = DerefETSTypeReference(typeAnn);
     }
+
     if (!typeAnn->IsETSFunctionType()) {
         if (typeAnn->IsETSUnionType()) {
             return CheckLambdaAssignableUnion(typeAnn, lambda);
         }
-
         return false;
     }
+
     ir::ETSFunctionType *calleeType = typeAnn->AsETSFunctionType();
+    if ((flags & TypeRelationFlag::IN_ASSIGNMENT_CONTEXT) !=
+        static_cast<std::underlying_type_t<TypeRelationFlag>>(0U)) {
+        return lambda->Params().size() <= calleeType->Params().size();
+    }
+
     return lambda->Params().size() == calleeType->Params().size();
 }
 
@@ -1262,7 +1279,7 @@ bool ETSChecker::CheckLambdaTypeAnnotation(ir::AstNode *typeAnnotation,
     ir::ScriptFunction *const lambda = arrowFuncExpr->Function();
     ArenaVector<ir::TypeNode *> lambdaParamTypes {Allocator()->Adapter()};
     for (auto *const lambdaParam : lambda->Params()) {
-        lambdaParamTypes.emplace_back(lambdaParam->AsETSParameterExpression()->Ident()->TypeAnnotation());
+        lambdaParamTypes.emplace_back(lambdaParam->AsETSParameterExpression()->TypeAnnotation());
     }
     auto *const lambdaReturnTypeAnnotation = lambda->ReturnTypeAnnotation();
 
@@ -1279,9 +1296,8 @@ bool ETSChecker::CheckLambdaTypeAnnotation(ir::AstNode *typeAnnotation,
 
         //  Restore inferring lambda types:
         for (std::size_t i = 0U; i < lambda->Params().size(); ++i) {
-            auto *const lambdaParamTypeAnnotation = lambdaParamTypes[i];
-            if (lambdaParamTypeAnnotation == nullptr) {
-                lambda->Params()[i]->AsETSParameterExpression()->Ident()->SetTsTypeAnnotation(nullptr);
+            if (lambdaParamTypes[i] == nullptr) {
+                lambda->Params()[i]->AsETSParameterExpression()->SetTsTypeAnnotation(nullptr);
             }
         }
         if (lambdaReturnTypeAnnotation == nullptr) {
@@ -1316,8 +1332,7 @@ bool ETSChecker::TypeInference(Signature *signature, const ArenaVector<ir::Expre
             continue;
         }
 
-        auto const *const param = signature->Function()->Params()[index]->AsETSParameterExpression()->Ident();
-        ir::AstNode *typeAnn = param->TypeAnnotation();
+        ir::AstNode *typeAnn = signature->Function()->Params()[index]->AsETSParameterExpression()->TypeAnnotation();
         Type *const parameterType = signature->Params()[index]->TsType();
 
         bool const rc = CheckLambdaTypeAnnotation(typeAnn, arrowFuncExpr, parameterType, flags);
@@ -1336,14 +1351,29 @@ bool ETSChecker::TypeInference(Signature *signature, const ArenaVector<ir::Expre
     return invocable;
 }
 
-bool ETSChecker::ExtensionETSFunctionType(checker::Type *type)
+bool ETSChecker::IsExtensionETSFunctionType(checker::Type *type)
 {
-    if (!type->IsETSFunctionType()) {
+    if (type == nullptr || !type->IsETSFunctionType()) {
         return false;
     }
 
     for (auto *signature : type->AsETSFunctionType()->CallSignatures()) {
-        if (signature->Function()->IsExtensionMethod()) {
+        if (signature->Function() != nullptr && signature->Function()->IsExtensionMethod()) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+bool ETSChecker::IsExtensionAccessorFunctionType(checker::Type *type)
+{
+    if (type == nullptr || !type->IsETSFunctionType()) {
+        return false;
+    }
+
+    for (auto *signature : type->AsETSFunctionType()->CallSignatures()) {
+        if (signature->Function()->IsExtensionAccessor()) {
             return true;
         }
     }

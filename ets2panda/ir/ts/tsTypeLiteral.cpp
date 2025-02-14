@@ -28,7 +28,7 @@
 namespace ark::es2panda::ir {
 void TSTypeLiteral::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
 {
-    for (auto *&it : members_) {
+    for (auto *&it : VectorIterationGuard(members_)) {
         if (auto *transformedNode = cb(it); it != transformedNode) {
             it->SetTransformedNode(transformationName, transformedNode);
             it = transformedNode;
@@ -38,7 +38,7 @@ void TSTypeLiteral::TransformChildren(const NodeTransformer &cb, std::string_vie
 
 void TSTypeLiteral::Iterate(const NodeTraverser &cb) const
 {
-    for (auto *it : members_) {
+    for (auto *it : VectorIterationGuard(members_)) {
         cb(it);
     }
 }
@@ -82,8 +82,8 @@ checker::Type *TSTypeLiteral::GetType(checker::TSChecker *checker)
     return TsType();
 }
 
-checker::Type *TSTypeLiteral::Check([[maybe_unused]] checker::ETSChecker *checker)
+checker::VerifiedType TSTypeLiteral::Check([[maybe_unused]] checker::ETSChecker *checker)
 {
-    return checker->GetAnalyzer()->Check(this);
+    return {this, checker->GetAnalyzer()->Check(this)};
 }
 }  // namespace ark::es2panda::ir

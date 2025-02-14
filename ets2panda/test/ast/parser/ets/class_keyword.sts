@@ -13,8 +13,10 @@
  * limitations under the License.
  */
 
-final kngkgj class B {
+final /* @@ label */kngkgj class /* @@ label1 */B /* @@ label2 */{
 
 }
 
-/* @@? 16:7 Error SyntaxError: Unexpected token: 'identification literal'.  */
+/* @@@ label Error SyntaxError: Unexpected token: 'identification literal'.  */
+/* @@@ label1 Error SyntaxError: Unexpected token 'identification literal'. */
+/* @@@ label2 Error SyntaxError: Unexpected token '{'. */

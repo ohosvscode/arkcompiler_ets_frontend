@@ -1,4 +1,4 @@
-# Copyright (c) 2024 Huawei Device Co., Ltd.
+# Copyright (c) 2024-2025 Huawei Device Co., Ltd.
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -165,7 +165,10 @@ module Es2pandaLibApi
         'es2panda_BindingProps',
         'es2panda_BoundContext',
         'es2panda_ErrorLogger',
-        'es2panda_ArkTsConfig'
+        'es2panda_ArkTsConfig',
+        'es2panda_VerificationContext',
+        'es2panda_AstVerifier',
+        'es2panda_VerifierMessage'
       ]
       @es2panda_arg = arg_info
 
@@ -402,6 +405,7 @@ module Es2pandaLibApi
       @lib_args = tmp.lib_args
       @lib_cast = tmp.lib_cast
       @return_args = tmp.return_args || nil
+      return unless !tmp.check_allowed_type(@lib_args[0])
       nested_arg_transform
     end
 
@@ -507,6 +511,12 @@ module Es2pandaLibApi
       end&.join(', ')
     end
 
+    def lib_args_to_idl
+      @lib_args.map do |lib_arg|
+        Arg.arg_to_idl(lib_arg)
+      end.join(', ')
+    end
+
     def self.arg_value(arg)
       ptr_depth = arg['type']['ptr_depth'] || 0
       '*' * ptr_depth + arg['name']
@@ -522,6 +532,23 @@ module Es2pandaLibApi
       ptr_depth = type['ptr_depth'] || 0
       ref_depth = type['ref_depth'] || 0
       res + ' ' + '*' * ptr_depth + '&' * ref_depth
+    end
+
+    def self.arg_to_idl(arg)
+      name = arg['name']
+      name += '_arg' if %w[optional object readonly sequence].include?(name)
+      type_to_idl(arg['type']) + name
+    end
+
+    def self.type_to_idl(type)
+      annotations = []
+      annotations << 'constant' if type['const']
+      annotations << "ptr_#{type['ptr_depth']}" if (type['ptr_depth'] || 0) != 0
+      annotations << "ref_#{type['ref_depth']}" if (type['ref_depth'] || 0) != 0
+
+      return "#{type['name']} " if annotations.empty?
+
+      "[#{annotations.join(', ')}] #{type['name']} "
     end
 
     attr_reader :is_change_type
@@ -563,6 +590,10 @@ module Es2pandaLibApi
       Arg.type_to_str(@lib_type)
     end
 
+    def lib_type_to_idl
+      Arg.type_to_idl(@lib_type)
+    end
+
     def arena_item_type
       type = Marshal.load(Marshal.dump(@lib_type))
       type['ptr_depth'] -= 1
@@ -572,6 +603,10 @@ module Es2pandaLibApi
 
     def call_cast
       if @cast && usage.include?('call')
+        if @cast['call_cast']['call_var']
+          @cast['call_cast']['call_var_str'] = Arg.arg_to_str(@cast['call_cast']['call_var'])
+        end
+
         @cast['call_cast']
       else
         ''
@@ -595,11 +630,11 @@ module Es2pandaLibApi
     end
 
     def return_args_to_str
-      res = ''
-      @return_args&.map do |arg|
-        res += ', ' + Arg.arg_to_str(arg)
-      end
-      res
+      @return_args ? @return_args.map { |arg| ", #{Arg.arg_to_str(arg)}" }.join('') : ''
+    end
+
+    def return_args_to_idl
+      @return_args ? @return_args.map { |arg| ", #{Arg.arg_to_idl(arg)}" }.join('') : ''
     end
 
     def const
@@ -614,7 +649,6 @@ module Es2pandaLibApi
     @class_base_namespace = ''
 
     attr_reader :class_base_namespace
-
     attr_writer :class_base_namespace
 
     def class_name
@@ -734,9 +768,9 @@ module Es2pandaLibApi
               args << Arg.new(arg, class_base_namespace)
             end
           rescue StandardError => e
-            error_catch_log('Constructor', constructor, e, "Create" + class_name)
+            error_catch_log('Constructor', constructor, e, 'Create' + class_name)
           else
-            Es2pandaLibApi.stat_add_constructor(1, class_name, class_base_namespace, "Create" + class_name)
+            Es2pandaLibApi.stat_add_constructor(1, class_name, class_base_namespace, 'Create' + class_name)
             Es2pandaLibApi.stat_add_class(1, class_name)
 
             Es2pandaLibApi.log('info', "Supported constructor for class '#{class_name}'\n")
@@ -752,82 +786,81 @@ module Es2pandaLibApi
     end
 
     def check_no_gen_constructor(constructor)
-      res = false
-      Es2pandaLibApi.no_gen_constructor_info['postfix_contains']&.each do |postfix|
-        res ||= constructor.postfix&.include?(postfix)
+      Es2pandaLibApi.ignored_info['postfix_contains']&.each do |postfix|
+        return false if constructor.postfix&.include?(postfix)
       end
-      Es2pandaLibApi.no_gen_constructor_info['name_starts_with']&.each do |name_starts_with|
-        res ||= constructor.name&.start_with?(name_starts_with)
+      Es2pandaLibApi.ignored_info['constructors']['name_starts_with']&.each do |name_starts_with|
+        return false if constructor.name&.start_with?(name_starts_with)
       end
       constructor.args&.each do |arg|
-        Es2pandaLibApi.no_gen_constructor_info['arg_type']&.each do |arg_type|
-          res ||= Es2pandaLibApi.check_fit(arg.type, arg_type)
+        Es2pandaLibApi.ignored_info['args']&.each do |banned_arg_pattern|
+          return false if Es2pandaLibApi.check_fit(arg, banned_arg_pattern)
         end
-        Es2pandaLibApi.no_gen_method_info['template_type']&.each do |template_type|
-          res ||= Es2pandaLibApi.check_fit_template_type(arg.type, template_type)
-        end
-        Es2pandaLibApi.no_gen_constructor_info['arg_name']&.each do |arg_name|
-          res ||= (arg['name'] == arg_name)
+        Es2pandaLibApi.ignored_info['template_types']&.each do |template_type|
+          return false if Es2pandaLibApi.check_fit_template_type(arg.type, template_type)
         end
       end
-      Es2pandaLibApi.no_gen_constructor_info['call_class']&.each do |call_class|
-        res ||= (call_class['name'] == class_name)
+      Es2pandaLibApi.ignored_info['constructors']['call_class']&.each do |call_class|
+        return false if (call_class['name'] == class_name)
       end
-      !res
+      Es2pandaLibApi.ignored_info['template_names']&.each do |template_name|
+        return false if constructor.respond_to?('template') && (constructor['template'].include?(template_name['name']))
+      end
+      # NOTE(nikozer) Need to ban ast verifier default condtructor, will be removed later
+      if class_name == "ASTVerifier" && constructor.args&.size == 0
+        return false
+      end
+      return true
     end
 
     def check_no_gen_method(method)
-      res = false # = Will be generated
-      Es2pandaLibApi.no_gen_method_info['postfix_contains']&.each do |postfix|
-        res ||= method.postfix&.include?(postfix)
+      return true if Es2pandaLibApi.allowed_info[class_name]&.include?(method.name)
+
+      Es2pandaLibApi.ignored_info['postfix_contains']&.each do |postfix|
+        return false if method.postfix&.include?(postfix)
       end
-      Es2pandaLibApi.no_gen_method_info['name_starts_with']&.each do |name_starts_with|
-        res ||= method.name&.start_with?(name_starts_with)
+      Es2pandaLibApi.ignored_info['methods']['name_starts_with']&.each do |name_starts_with|
+        return false if method.name.start_with?(name_starts_with)
       end
       method.args&.each do |arg|
-        Es2pandaLibApi.no_gen_method_info['arg_type']&.each do |arg_type|
-          res ||= Es2pandaLibApi.check_fit(arg.type, arg_type)
+        Es2pandaLibApi.ignored_info['args']&.each do |banned_arg_pattern|
+          return false if Es2pandaLibApi.check_fit(arg, banned_arg_pattern)
         end
-        Es2pandaLibApi.no_gen_method_info['template_type']&.each do |template_type|
-          res ||= Es2pandaLibApi.check_fit_template_type(arg.type, template_type)
-        end
-        Es2pandaLibApi.no_gen_method_info['arg_name']&.each do |arg_name|
-          res ||= (arg['name'] == arg_name)
+        Es2pandaLibApi.ignored_info['template_types']&.each do |template_type|
+          return false if Es2pandaLibApi.check_fit_template_type(arg.type, template_type)
         end
       end
-      Es2pandaLibApi.no_gen_method_info['return_type']&.each do |return_type|
-        res ||= begin
-                  method.return_type['name'] == return_type['name'] && (!return_type.respond_to?('namespace') ||
-        return_type['namespace'] == method.return_type['namespace'])
-                end
+      Es2pandaLibApi.ignored_info['methods']['return_type']&.each do |return_type|
+        return false if (method.return_type['name'] == return_type['name'] && (!return_type.respond_to?('namespace') ||
+                            return_type['namespace'] == method.return_type['namespace']))
       end
-      Es2pandaLibApi.no_gen_method_info['call_class']&.each do |call_class|
-        res ||= (call_class['name'] == class_name)
+      Es2pandaLibApi.ignored_info['methods']['call_class']&.each do |call_class|
+        return false if (call_class['name'] == class_name)
       end
-      Es2pandaLibApi.no_gen_method_info['template_type']&.each do |template_type|
-        res ||= Es2pandaLibApi.check_fit_template_type(method.return_type, template_type)
+      Es2pandaLibApi.ignored_info['template_types']&.each do |template_type|
+        return false if Es2pandaLibApi.check_fit_template_type(method.return_type, template_type)
       end
-      !res
+      Es2pandaLibApi.ignored_info['template_names']&.each do |template_name|
+        return false if method.respond_to?('template') && (method['template'].include?(template_name['name']))
+      end
+      return true
     end
 
     def check_no_get_field(field)
-      res = false # = Will be generated
-      Es2pandaLibApi.no_gen_method_info['name_starts_with']&.each do |name_starts_with|
-        res ||= field.name&.start_with?(name_starts_with)
+      Es2pandaLibApi.ignored_info['methods']['name_starts_with']&.each do |name_starts_with|
+        return false if field.name&.start_with?(name_starts_with)
       end
-      Es2pandaLibApi.no_gen_method_info['return_type']&.each do |return_type|
-        res ||= begin
-                  field.type['name'] == return_type['name'] && (!return_type.respond_to?('namespace') ||
-        return_type['namespace'] == field.type['namespace'])
-                end
+      Es2pandaLibApi.ignored_info['methods']['return_type']&.each do |return_type|
+        return false if (field.type['name'] == return_type['name'] && (!return_type.respond_to?('namespace') ||
+        return_type['namespace'] == field.type['namespace']))
       end
-      Es2pandaLibApi.no_gen_method_info['call_class']&.each do |call_class|
-        res ||= (call_class['name'] == class_name)
+      Es2pandaLibApi.ignored_info['methods']['call_class']&.each do |call_class|
+        return false if (call_class['name'] == class_name)
       end
-      Es2pandaLibApi.no_gen_method_info['template_type']&.each do |template_type|
-        res ||= Es2pandaLibApi.check_fit_template_type(field.type, template_type)
+      Es2pandaLibApi.ignored_info['template_types']&.each do |template_type|
+        return false if Es2pandaLibApi.check_fit_template_type(field.type, template_type)
       end
-      !res
+      return true
     end
 
     def get_return_expr(return_type, call_cast, consts, method, args, function_type)
@@ -936,7 +969,7 @@ module Es2pandaLibApi
             res << { 'name' => method.name, 'const' => const, 'return_arg_to_str' => return_type.return_args_to_str,
                      'overload_name' => get_new_method_name(function_overload, method.name, const), 'args' => args,
                      'return_type' => return_type, 'return_expr' => return_expr, 'raw_decl' => method.raw_declaration,
-                     'const_return' => const_return }
+                     'const_return' => const_return, 'return_arg_to_idl' => return_type.return_args_to_idl }
           end
         else
           Es2pandaLibApi.log('info', "Banned method\n")
@@ -982,6 +1015,8 @@ module Es2pandaLibApi
   @structs = {}
   @includes = Set.new
   @change_types = []
+  @ignored_info = {}
+  @allowed_info = {}
   @enums = Set.new(%w[AstNodeType ScopeType DeclType])
 
   @all_methods = 0.0
@@ -1025,93 +1060,6 @@ module Es2pandaLibApi
     ] }
   end
 
-  def no_gen_constructor_info
-    { 'name_starts_with' =>
-      [],
-      'postfix_contains' =>
-      ['= delete', 'override'],
-      'arg_type' =>
-      [{ 'name' => 'Tag' }, { 'name' => 'T' }, { 'name' => 'K' },
-       { 'name' => 'Number', 'namespace' => 'lexer' }, { 'name' => 'ModuleEntry', 'namespace' => 'varbinder' },
-       { 'name' => 'Property', 'namespace' => 'AstDumper' },
-       { 'name' => 'TSChecker', 'namespace' => 'checker' }, { 'name' => 'RelationHolder', 'namespace' => 'checker' },
-       { 'name' => 'initializer_list' }, { 'name' => 'stringstream' }, { 'name' => 'Holder' }, { 'name' => 'tuple' },
-       { 'name' => 'UnaryPredicate', 'namespace' => 'checker' }, { 'name' => 'ScopedDebugInfoPlugin' },
-       { 'name' => 'ModulesToExportedNamesWithAliases', 'namespace' => 'varbinder' }, { 'name' => 'SmartCastTypes' },
-       { 'name' => 'VariableType', 'namespace' => 'varbinder' }, { 'name' => 'Args', 'namespace' => 'varbinder' },
-       { 'name' => 'InsertResult', 'namespace' => 'varbinder' }, { 'name' => 'auto' }, { 'name' => 'recursive_mutex' },
-       { 'name' => 'ConstraintCheckRecord' }, { 'name' => 'optional', 'namespace' => 'std' },
-       { 'name' => 'WrapperDesc' }, { 'name' => 'Args', 'namespace' => 'parser' }],
-      'template_type' =>
-      [{ 'name' => 'Checker' }, { 'name' => 'ETSChecker' }, { 'name' => 'Program' }, { 'name' => 'stringstream' },
-       { 'name' => 'TSChecker', 'namespace' => 'checker' }, { 'name' => 'T' }, { 'name' => 'K' }, { 'name' => 'tuple' },
-       { 'name' => 'ModuleEntry', 'namespace' => 'varbinder' }, { 'name' => 'Args' },
-       { 'name' => 'ETSBinder' }, { 'name' => 'InsertResult', 'namespace' => 'varbinder' }, { 'name' => 'pair' },
-       { 'name' => 'SmartCastTypes' }, { 'name' => 'ConstraintCheckRecord' }, { 'name' => 'ArenaVector' },
-       { 'name' => 'optional', 'namespace' => 'std' }, { 'name' => 'ScopedDebugInfoPlugin' }],
-      'call_class' =>
-      [{ 'name' => 'AstNode' }, { 'name' => 'ClassElement' }, { 'name' => 'TypedStatement' }, { 'name' => 'Annotated' },
-       { 'name' => 'Scope' }, { 'name' => 'Type' }, { 'name' => 'ObjectType' }, { 'name' => 'VarBinder' },
-       { 'name' => 'ETSBinder' }, { 'name' => 'BoundContext', 'namespace' => 'varbinder' },
-       { 'name' => 'Checker' }, { 'name' => 'ETSChecker' }, { 'name' => 'ETSParser' }],
-      'arg_name' =>
-      ['[N]'] }
-  end
-
-  def no_gen_method_info
-    { 'name_starts_with' =>
-      ['~', 'HasFloatingPoint', 'AddChildLambda', 'operator=', 'NumericConditionalCheck', 'CompileComputed',
-       'Result', 'GetConstOriginalBaseType', 'GetOwnProperty', 'AddProperty', 'RemoveProperty', 'ReduceSubtypes',
-       'CheckIdenticalVariable', 'CreatePropertyMap', 'AddSpecifiersToTopBindings', 'CheckForRedeclarationError',
-       'CheckExpressionsInConstructor', 'PerformArithmeticOperationOnTypes', 'PerformRelationOperationOnTypes',
-       'BindingsModuleObjectAddProperty', 'MakePropertyNonNullish', 'GetProxyMethodBody', 'GetFlagsForProxyLambda',
-       'ComputeProxyMethods', 'CheckValidUnionEqual', 'TestUnionType', 'IsValidSetterLeftSide', 'CreateProxyFunc',
-       'ApplyModifiersAndRemoveImplementedAbstracts', 'ValidateAbstractSignature', 'ValidateNonOverriddenFunction',
-       'InvalidateType', 'TypeError'],
-      'postfix_contains' =>
-      ['= delete', 'override'],
-      'return_type' =>
-      [{ 'name' => 'Checker' }, { 'name' => 'ETSChecker' }, { 'name' => 'ArenaAllocator' },
-       { 'name' => 'Allocator' }, { 'name' => 'Program' }, { 'name' => 'Tag' }, { 'name' => 'ConstraintCheckRecord' },
-       { 'name' => 'Number', 'namespace' => 'lexer' }, { 'name' => 'Property', 'namespace' => 'AstDumper' },
-       { 'name' => 'TSChecker', 'namespace' => 'checker' }, { 'name' => 'stringstream' }, { 'name' => 'Holder' },
-       { 'name' => 'tuple' }, { 'name' => 'UnaryPredicate', 'namespace' => 'checker' }, { 'name' => 'VarBinder' },
-       { 'name' => 'ModulesToExportedNamesWithAliases', 'namespace' => 'varbinder' }, { 'name' => 'T' },
-       { 'name' => 'K' }, { 'name' => 'ModuleEntry', 'namespace' => 'varbinder' }, { 'name' => 'ETSBinder' },
-       { 'name' => 'Context', 'namespace' => 'public_lib' }, { 'name' => 'VariableType', 'namespace' => 'varbinder' },
-       { 'name' => 'Args', 'namespace' => 'varbinder' }, { 'name' => 'InsertResult', 'namespace' => 'varbinder' },
-       { 'name' => 'RelationHolder', 'namespace' => 'checker' }, { 'name' => 'auto' }, { 'name' => 'recursive_mutex' },
-       { 'name' => 'SmartCastArray' }, { 'name' => 'SmartCastTypes' }, { 'name' => 'SemanticAnalyzer' },
-       { 'name' => 'optional', 'namespace' => 'std' }, { 'name' => 'WrapperDesc' }, { 'name' => 'Language' },
-       { 'name' => 'ScopedDebugInfoPlugin' }, { 'name' => 'Args', 'namespace' => 'parser' }, { 'name' => 'ETSParser' }],
-      'arg_type' =>
-      [{ 'name' => 'Tag' }, { 'name' => 'Number', 'namespace' => 'lexer' }, { 'name' => 'K' },
-       { 'name' => 'Property', 'namespace' => 'AstDumper' }, { 'name' => 'TSChecker', 'namespace' => 'checker' },
-       { 'name' => 'ArenaVector', 'template_args' => [{ 'type' => { 'name' => 'pair' } }] },
-       { 'name' => 'initializer_list' }, { 'name' => 'stringstream' }, { 'name' => 'Holder' }, { 'name' => 'tuple' },
-       { 'name' => 'UnaryPredicate', 'namespace' => 'checker' }, { 'name' => 'ScopedDebugInfoPlugin' },
-       { 'name' => 'ModulesToExportedNamesWithAliases', 'namespace' => 'varbinder' }, { 'name' => 'T' },
-       { 'name' => 'ModuleEntry', 'namespace' => 'varbinder' }, { 'name' => 'Args', 'namespace' => 'varbinder' },
-       { 'name' => 'VariableType', 'namespace' => 'varbinder' }, { 'name' => 'Span' }, { 'name' => 'recursive_mutex' },
-       { 'name' => 'InsertResult', 'namespace' => 'varbinder' }, { 'name' => 'auto' }, { 'name' => 'SmartCastArray' },
-       { 'name' => 'SmartCastTypes' }, { 'name' => 'ConstraintCheckRecord' }, { 'name' => 'WrapperDesc' },
-       { 'name' => 'optional', 'namespace' => 'std' }, { 'name' => 'RelationHolder', 'namespace' => 'checker' },
-       { 'name' => 'Args', 'namespace' => 'parser' }],
-      'template_type' =>
-      [{ 'name' => 'Checker' }, { 'name' => 'ETSChecker' }, { 'name' => 'Program' }, { 'name' => 'stringstream' },
-       { 'name' => 'TSChecker', 'namespace' => 'checker' }, { 'name' => 'T' }, { 'name' => 'K' },
-       { 'name' => 'ModuleEntry', 'namespace' => 'varbinder' }, { 'name' => 'Args' },
-       { 'name' => 'ETSBinder' }, { 'name' => 'InsertResult', 'namespace' => 'varbinder' }, { 'name' => 'pair' },
-       { 'name' => 'RelationHolder', 'namespace' => 'checker' }, { 'name' => 'recursive_mutex' }, { 'name' => 'tuple' },
-       { 'name' => 'SmartCastArray' }, { 'name' => 'SmartCastTypes' }, { 'name' => 'ConstraintCheckRecord' },
-       { 'name' => 'optional', 'namespace' => 'std' }, { 'name' => 'ArenaVector' }, { 'name' => 'WrapperDesc' },
-       { 'name' => 'ScopedDebugInfoPlugin' }],
-      'call_class' =>
-      [{ 'name' => 'Annotated' }],
-      'arg_name' =>
-      ['[N]'] }
-  end
-
   def check_fit(data, pattern)
     return true if data.nil? || pattern.nil?
 
@@ -1145,30 +1093,32 @@ module Es2pandaLibApi
 
   def check_class_type(class_name, class_base_namespace)
     type = ''
-    if ast_nodes.include?(class_name) && class_base_namespace == "ir"
-      type = "AST manipulation"
-    elsif ast_node_additional_children.include?(class_name) && class_base_namespace == "ir"
-      type = "AST manipulation"
-    elsif class_base_namespace == "ir"
-      type = "AST manipulation"
-    elsif ast_types.include?(class_name) && class_base_namespace == "checker"
-      type = "Type manipulation"
-    elsif ast_type_additional_children.include?(class_name) && class_base_namespace == "checker"
-      type = "Type manipulation"
-    elsif class_base_namespace == "checker"
-      type = "Type check"
-    elsif ast_variables.find { |x| x[1] == class_name } && class_base_namespace == "varbinder"
-      type = "Variable manipulation"
-    elsif scopes.include?(class_name) && class_base_namespace == "varbinder"
-      type = "Scope manipulation"
-    elsif declarations.include?(class_name) && class_base_namespace == "varbinder"
-      type = "Declaration"
-    elsif class_base_namespace == "varbinder"
-      type = "Varbinder manipulation"
-    elsif class_base_namespace == "parser"
-      type = "Parser manipulation"
-    elsif class_base_namespace == "es2panda"
-      type = "Getters for compiler options"
+    if ast_nodes.include?(class_name) && class_base_namespace == 'ir'
+      type = 'AST manipulation'
+    elsif ast_node_additional_children.include?(class_name) && class_base_namespace == 'ir'
+      type = 'AST manipulation'
+    elsif class_base_namespace == 'ir'
+      type = 'AST manipulation'
+    elsif ast_types.include?(class_name) && class_base_namespace == 'checker'
+      type = 'Type manipulation'
+    elsif ast_type_additional_children.include?(class_name) && class_base_namespace == 'checker'
+      type = 'Type manipulation'
+    elsif class_base_namespace == 'checker'
+      type = 'Type check'
+    elsif ast_variables.find { |x| x[1] == class_name } && class_base_namespace == 'varbinder'
+      type = 'Variable manipulation'
+    elsif scopes.include?(class_name) && class_base_namespace == 'varbinder'
+      type = 'Scope manipulation'
+    elsif declarations.include?(class_name) && class_base_namespace == 'varbinder'
+      type = 'Declaration'
+    elsif class_base_namespace == 'varbinder'
+      type = 'Varbinder manipulation'
+    elsif class_base_namespace == 'parser'
+      type = 'Parser manipulation'
+    elsif class_base_namespace == 'es2panda'
+      type = 'Getters for compiler options'
+    elsif class_base_namespace == 'compiler::ast_verifier'
+      type = 'AST Verifier functions'
     else
       raise "Unsupported class type for stats class name: \"" +
       class_name + "\" class namespace: \"" + class_base_namespace + "\""
@@ -1235,22 +1185,6 @@ module Es2pandaLibApi
     )
   end
 
-  def ast_nodes
-    @ast_nodes
-  end
-
-  def ast_types
-    @ast_types
-  end
-
-  def scopes
-    @scopes
-  end
-
-  def declarations
-    @declarations
-  end
-
   def ast_variables
     [%w[NO Variable],
      %w[LOCAL LocalVariable],
@@ -1291,6 +1225,8 @@ module Es2pandaLibApi
       RecordTable
       BoundContext
       ETSParser
+      ASTVerifier
+      CheckMessage
     ]
   end
 
@@ -1320,24 +1256,27 @@ module Es2pandaLibApi
     ]
   end
 
-  def classes
-    @classes
-  end
+  attr_reader :ast_nodes
+  attr_reader :ast_types
+  attr_reader :scopes
+  attr_reader :declarations
+  attr_reader :classes
+  attr_reader :structs
+  attr_reader :includes
+  attr_reader :enums
+  attr_reader :change_types
+  attr_reader :ignored_info
+  attr_reader :allowed_info
 
-  def structs
-    @structs
-  end
-
-  def includes
-    @includes
-  end
-
-  def change_types
-    @change_types
-  end
-
-  def enums
-    @enums
+  def deep_to_h(object)
+    case object
+    when OpenStruct
+      object.to_h.transform_keys(&:to_s).transform_values { |value| deep_to_h(value) }
+    when Array
+      object.map { |element| deep_to_h(element) }
+    else
+      object
+    end
   end
 
   def wrap_data(data)
@@ -1376,6 +1315,9 @@ module Es2pandaLibApi
       @change_types << change_type
     end
 
+    @ignored_info = deep_to_h(data.ignored_list) if data.ignored_list
+    @allowed_info = deep_to_h(data.allowed_list) if data.allowed_list
+
     @classes['ir'] = {} unless @classes['ir']
     data['ir']&.class_definitions&.each do |class_definition|
       @classes['ir'][class_definition.name] = ClassData.new(class_definition&.public)
@@ -1409,6 +1351,14 @@ module Es2pandaLibApi
       end
     end
 
+    @classes['ast_verifier'] = {} unless @classes['ast_verifier']
+    data['ast_verifier']&.class_definitions&.each do |class_definition|
+      if additional_classes_to_generate.include?(class_definition.name)
+        @classes['ast_verifier'][class_definition.name] = ClassData.new(class_definition&.public)
+        @classes['ast_verifier'][class_definition.name].class_base_namespace = 'compiler::ast_verifier'
+      end
+    end
+
     data['es2panda']&.structs&.each do |struct|
       if structs_to_generate.include?(struct.name)
         @structs[struct.name] = ClassData.new(struct)
@@ -1424,9 +1374,9 @@ module Es2pandaLibApi
   end
 
   module_function :wrap_data, :classes, :ast_nodes, :includes, :change_types, :enums, :ast_types, :check_fit, :log,
-                  :stat_add_constructor, :stat_add_method, :print_stats, :no_gen_method_info, :no_gen_constructor_info,
+                  :stat_add_constructor, :stat_add_method, :print_stats, :ignored_info, :allowed_info,
                   :stat_add_class, :stat_add_unsupported_type, :ast_node_additional_children, :code_gen_children,
-                  :additional_classes_to_generate, :ast_type_additional_children, :scopes, :ast_variables,
+                  :additional_classes_to_generate, :ast_type_additional_children, :scopes, :ast_variables, :deep_to_h,
                   :no_usings_replace_info, :declarations, :check_fit_template_type, :structs, :structs_to_generate,
                   :additional_containers, :stat_add_constructor_type, :stat_add_method_type, :check_class_type
 end

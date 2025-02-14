@@ -29,7 +29,7 @@
 namespace ark::es2panda::ir {
 void TSTupleType::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
 {
-    for (auto *&it : elementTypes_) {
+    for (auto *&it : VectorIterationGuard(elementTypes_)) {
         if (auto *transformedNode = cb(it); it != transformedNode) {
             it->SetTransformedNode(transformationName, transformedNode);
             it = static_cast<TypeNode *>(transformedNode);
@@ -39,7 +39,7 @@ void TSTupleType::TransformChildren(const NodeTransformer &cb, std::string_view 
 
 void TSTupleType::Iterate(const NodeTraverser &cb) const
 {
-    for (auto *it : elementTypes_) {
+    for (auto *it : VectorIterationGuard(elementTypes_)) {
         cb(it);
     }
 }
@@ -144,8 +144,8 @@ checker::Type *TSTupleType::Check(checker::TSChecker *checker)
     return checker->GetAnalyzer()->Check(this);
 }
 
-checker::Type *TSTupleType::Check([[maybe_unused]] checker::ETSChecker *checker)
+checker::VerifiedType TSTupleType::Check([[maybe_unused]] checker::ETSChecker *checker)
 {
-    return checker->GetAnalyzer()->Check(this);
+    return {this, checker->GetAnalyzer()->Check(this)};
 }
 }  // namespace ark::es2panda::ir

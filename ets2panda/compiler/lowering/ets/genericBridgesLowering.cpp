@@ -18,6 +18,7 @@
 #include "checker/ETSchecker.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "compiler/lowering/util.h"
+#include "util/options.h"
 
 namespace ark::es2panda::compiler {
 
@@ -275,20 +276,9 @@ ir::ClassDefinition *GenericBridgesPhase::ProcessClassDefinition(ir::ClassDefini
     return classDefinition;
 }
 
-bool GenericBridgesPhase::Perform(public_lib::Context *ctx, parser::Program *program)
+bool GenericBridgesPhase::PerformForModule(public_lib::Context *ctx, parser::Program *program)
 {
-    if (context_ == nullptr) {
-        context_ = ctx;
-    }
-
-    if (ctx->config->options->CompilerOptions().compilationMode == CompilationMode::GEN_STD_LIB) {
-        for (auto &[_, ext_programs] : program->ExternalSources()) {
-            (void)_;
-            for (auto *extProg : ext_programs) {
-                Perform(ctx, extProg);
-            }
-        }
-    }
+    context_ = ctx;
 
     program->Ast()->TransformChildrenRecursively(
         // CC-OFFNXT(G.FMT.14-CPP) project code style

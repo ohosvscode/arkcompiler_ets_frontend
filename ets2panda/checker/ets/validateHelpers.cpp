@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -111,15 +111,6 @@ void ETSChecker::ValidateCallExpressionIdentifier(ir::Identifier *const ident, T
         return;
     }
 
-    if (type->IsETSUnionType()) {  // NOTE(vpukhov): #19822
-        for (auto it : type->AsETSUnionType()->ConstituentTypes()) {
-            if (it->IsETSFunctionType() || it->IsETSDynamicType() ||
-                (it->IsETSObjectType() && it->AsETSObjectType()->HasObjectFlag(ETSObjectFlags::FUNCTIONAL))) {
-                return;
-            }
-        }
-    }
-
     std::ignore = TypeError(ident->Variable(), FormatMsg({"This expression is not callable."}), ident->Start());
 }
 
@@ -150,10 +141,8 @@ void ETSChecker::ValidateMemberIdentifier(ir::Identifier *const ident)
 
 void ETSChecker::ValidatePropertyOrDeclaratorIdentifier(ir::Identifier *const ident)
 {
-    const auto [target_ident, typeAnnotation] = GetTargetIdentifierAndType(ident);
     auto const resolved = ident->Variable();
     if ((resolved != nullptr) && resolved->TsType() != nullptr && resolved->TsType()->IsETSFunctionType()) {
-        CheckEtsFunctionType(ident, target_ident);
         return;
     }
 
@@ -261,6 +250,9 @@ void ETSChecker::ValidateResolvedIdentifier(ir::Identifier *const ident)
 
 bool ETSChecker::ValidateAnnotationPropertyType(checker::Type *type)
 {
+    if (type->IsTypeError()) {
+        return false;
+    }
     if (type->IsETSArrayType()) {
         return ValidateAnnotationPropertyType(type->AsETSArrayType()->ElementType());
     }

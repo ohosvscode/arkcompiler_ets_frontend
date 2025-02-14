@@ -108,7 +108,7 @@ bool SpreadElement::ConvertibleToRest(bool isDeclaration, bool allowPattern)
 
 void SpreadElement::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
 {
-    for (auto *&it : decorators_) {
+    for (auto *&it : VectorIterationGuard(decorators_)) {
         if (auto *transformedNode = cb(it); it != transformedNode) {
             it->SetTransformedNode(transformationName, transformedNode);
             it = transformedNode->AsDecorator();
@@ -130,7 +130,7 @@ void SpreadElement::TransformChildren(const NodeTransformer &cb, std::string_vie
 
 void SpreadElement::Iterate(const NodeTraverser &cb) const
 {
-    for (auto *it : decorators_) {
+    for (auto *it : VectorIterationGuard(decorators_)) {
         cb(it);
     }
 
@@ -174,8 +174,8 @@ checker::Type *SpreadElement::Check([[maybe_unused]] checker::TSChecker *checker
     return checker->GetAnalyzer()->Check(this);
 }
 
-checker::Type *SpreadElement::Check([[maybe_unused]] checker::ETSChecker *checker)
+checker::VerifiedType SpreadElement::Check([[maybe_unused]] checker::ETSChecker *checker)
 {
-    return checker->GetAnalyzer()->Check(this);
+    return {this, checker->GetAnalyzer()->Check(this)};
 }
 }  // namespace ark::es2panda::ir

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -15,6 +15,7 @@
 
 #include "boxingForLocals.h"
 
+#include "compiler/lowering/util.h"
 #include "varbinder/ETSBinder.h"
 #include "checker/ETSchecker.h"
 
@@ -139,12 +140,15 @@ static void HandleFunctionParam(public_lib::Context *ctx, ir::ETSParameterExpres
     newInitArgs.push_back(initId);
     auto *newInit = util::NodeAllocator::ForceSetParent<ir::ETSNewClassInstanceExpression>(
         allocator, allocator->New<ir::OpaqueTypeNode>(boxedType), std::move(newInitArgs), nullptr);
-    auto *newDeclarator = util::NodeAllocator::ForceSetParent<ir::VariableDeclarator>(
-        allocator, ir::VariableDeclaratorFlag::CONST, allocator->New<ir::Identifier>(id->Name(), allocator), newInit);
-    ArenaVector<ir::VariableDeclarator *> declVec {allocator->Adapter()};
-    declVec.push_back(newDeclarator);
 
-    auto *newDecl = allocator->New<varbinder::ConstDecl>(id->Name(), newDeclarator);
+    auto const newVarName = GenName(allocator);
+    auto *newDeclarator = util::NodeAllocator::ForceSetParent<ir::VariableDeclarator>(
+        allocator, ir::VariableDeclaratorFlag::CONST, allocator->New<ir::Identifier>(newVarName.View(), allocator),
+        newInit);
+    ArenaVector<ir::VariableDeclarator *> declVec {allocator->Adapter()};
+    declVec.emplace_back(newDeclarator);
+
+    auto *newDecl = allocator->New<varbinder::ConstDecl>(newVarName.View(), newDeclarator);
     auto *newVar = allocator->New<varbinder::LocalVariable>(newDecl, oldVar->Flags());
     newVar->SetTsType(boxedType);
 
@@ -340,18 +344,9 @@ static void HandleScriptFunction(public_lib::Context *ctx, ir::ScriptFunction *f
     func->TransformChildrenRecursivelyPostorder(handleNode, LOWERING_NAME);
 }
 
-bool BoxingForLocals::Perform(public_lib::Context *ctx, parser::Program *program)
+bool BoxingForLocals::PerformForModule(public_lib::Context *ctx, parser::Program *program)
 {
     parser::SavedFormattingFileName savedFormattingName(ctx->parser->AsETSParser(), "boxing-for-lambdas");
-
-    if (ctx->config->options->CompilerOptions().compilationMode == CompilationMode::GEN_STD_LIB) {
-        for (auto &[_, ext_programs] : program->ExternalSources()) {
-            (void)_;
-            for (auto *extProg : ext_programs) {
-                Perform(ctx, extProg);
-            }
-        }
-    }
 
     std::function<void(ir::AstNode *)> searchForFunctions = [&](ir::AstNode *ast) {
         if (ast->IsScriptFunction()) {
@@ -364,17 +359,8 @@ bool BoxingForLocals::Perform(public_lib::Context *ctx, parser::Program *program
     return true;
 }
 
-bool BoxingForLocals::Postcondition([[maybe_unused]] public_lib::Context *ctx, parser::Program const *program)
+bool BoxingForLocals::PostconditionForModule([[maybe_unused]] public_lib::Context *ctx, parser::Program const *program)
 {
-    for (auto &[_, ext_programs] : program->ExternalSources()) {
-        (void)_;
-        for (auto *extProg : ext_programs) {
-            if (!Postcondition(ctx, extProg)) {
-                return false;
-            }
-        }
-    }
-
     return !program->Ast()->IsAnyChild([](const ir::AstNode *node) {
         if (node->IsAssignmentExpression() && node->AsAssignmentExpression()->Left()->IsIdentifier()) {
             auto asExpr = node->AsAssignmentExpression();

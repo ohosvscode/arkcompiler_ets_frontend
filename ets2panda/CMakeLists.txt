@@ -1,4 +1,4 @@
-# Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+# Copyright (c) 2021-2025 Huawei Device Co., Ltd.
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -100,6 +100,15 @@ panda_isa_gen(
 )
 
 panda_gen(
+    DATA ${CMAKE_CURRENT_SOURCE_DIR}/util/options.yaml
+    TARGET_NAME es2panda_options_gen
+    TEMPLATES options.h.erb
+    SOURCE ${PANDA_ROOT}/templates/options
+    DESTINATION ${GENERATED_DIR}
+    API ${PANDA_ROOT}/templates/common.rb
+)
+
+panda_gen(
     DATA ${CMAKE_CURRENT_SOURCE_DIR}/lexer/scripts/keywords.yaml
     TARGET_NAME es2panda_keywords
     TEMPLATES keywords.h.erb
@@ -124,7 +133,6 @@ set(ES2PANDA_LIB_SRC
   ast_verifier/arithmeticOperationValid.cpp
   ast_verifier/checkAbstractMethod.cpp
   ast_verifier/checkConstProperties.cpp
-  ast_verifier/checkContext.cpp
   ast_verifier/checkInfiniteLoop.cpp
   ast_verifier/checkScopeDeclaration.cpp
   ast_verifier/everyChildHasValidParent.cpp
@@ -206,9 +214,12 @@ set(ES2PANDA_LIB_SRC
   compiler/lowering/ets/topLevelStmts/globalDeclTransformer.cpp
   compiler/lowering/ets/topLevelStmts/topLevelStmts.cpp
   compiler/lowering/ets/expressionLambdaLowering.cpp
+  compiler/lowering/ets/extensionAccessorLowering.cpp
   compiler/lowering/ets/genericBridgesLowering.cpp
+  compiler/lowering/ets/boxedTypeLowering.cpp
   compiler/lowering/ets/boxingForLocals.cpp
   compiler/lowering/ets/capturedVariables.cpp
+  compiler/lowering/ets/constantExpressionLowering.cpp
   compiler/lowering/ets/lambdaLowering.cpp
   compiler/lowering/ets/spreadLowering.cpp
   compiler/lowering/ets/localClassLowering.cpp
@@ -242,6 +253,7 @@ set(ES2PANDA_LIB_SRC
   ir/irnode.cpp
   ir/typeNode.cpp
   ir/opaqueTypeNode.cpp
+  ir/errorTypeNode.cpp
   ir/base/catchClause.cpp
   ir/base/classElement.cpp
   ir/base/classDefinition.cpp
@@ -250,7 +262,6 @@ set(ES2PANDA_LIB_SRC
   ir/base/decorator.cpp
   ir/base/metaProperty.cpp
   ir/base/methodDefinition.cpp
-  ir/base/namespaceDefinition.cpp
   ir/base/property.cpp
   ir/base/scriptFunction.cpp
   ir/base/scriptFunctionSignature.cpp
@@ -327,7 +338,6 @@ set(ES2PANDA_LIB_SRC
   ir/statements/ifStatement.cpp
   ir/statements/labelledStatement.cpp
   ir/statements/loopStatement.cpp
-  ir/statements/namespaceDeclaration.cpp
   ir/statements/returnStatement.cpp
   ir/statements/switchCaseStatement.cpp
   ir/statements/switchStatement.cpp
@@ -349,7 +359,7 @@ set(ES2PANDA_LIB_SRC
   ir/ets/etsPrimitiveType.cpp
   ir/ets/etsNullishTypes.cpp
   ir/ets/etsNeverType.cpp
-  ir/ets/etsScript.cpp
+  ir/ets/etsModule.cpp
   ir/ets/etsStringLiteralType.cpp
   ir/ets/etsTuple.cpp
   ir/ets/etsTypeReference.cpp
@@ -426,6 +436,7 @@ set(ES2PANDA_LIB_SRC
   parser/parserImpl.cpp
   parser/ETSFormattedParser.cpp
   parser/ETSparser.cpp
+  parser/ETSparserAnnotations.cpp
   parser/ETSparserClasses.cpp
   parser/ETSparserEnums.cpp
   parser/ETSparserExpressions.cpp
@@ -434,6 +445,7 @@ set(ES2PANDA_LIB_SRC
   parser/ETSparserTypes.cpp
   parser/ETSNolintParser.cpp
   parser/TSparser.cpp
+  parser/ThrowingTypedParser.cpp
   parser/TypedParser.cpp
   parser/program/entityNameVisitor.cpp
   parser/program/program.cpp
@@ -468,7 +480,6 @@ set(ES2PANDA_LIB_SRC
   checker/ets/narrowingConverter.cpp
   checker/ets/narrowingWideningConverter.cpp
   checker/ets/object.cpp
-  checker/ets/primitiveWrappers.cpp
   checker/ets/typeConverter.cpp
   checker/ets/typeCreation.cpp
   checker/ets/typeRelationContext.cpp
@@ -546,6 +557,7 @@ set(ES2PANDA_LIB_SRC
   checker/types/ts/voidType.cpp
   util/arktsconfig.cpp
   util/bitset.cpp
+  util/dtoa_helper.cpp
   util/errorHandler.cpp
   util/errorLogger.cpp
   util/errorRecovery.cpp
@@ -571,7 +583,7 @@ set(ES2PANDA_LIB_SRC
 # libes2panda does not include bytecode optimizer, because it is used in
 # libarkruntime, and conflict with JIT setup ensues
 panda_add_library(es2panda-lib ${PANDA_DEFAULT_LIB_TYPE} ${ES2PANDA_LIB_SRC})
-add_dependencies(es2panda-lib isa_gen_es2panda es2panda_keywords es2panda_signatures)
+add_dependencies(es2panda-lib isa_gen_es2panda es2panda_options_gen es2panda_keywords es2panda_signatures)
 
 set(ICU_INCLUDE_DIRS
     ${PANDA_THIRD_PARTY_SOURCES_DIR}/icu/icu4c/source/common
@@ -613,10 +625,12 @@ panda_add_sanitizers(TARGET es2panda-lib SANITIZERS
   ${PANDA_SANITIZERS_LIST})
 
 SET(ES2PANDA_LIB_DIR public)
+SET(LSP_LIB "es2panda_lsp")
 add_subdirectory(${ES2PANDA_LIB_DIR})
 
 add_subdirectory(aot)
 add_subdirectory(declgen_ets2ts)
+add_subdirectory(lsp)
 
 if(PANDA_WITH_TESTS)
   add_subdirectory(test)

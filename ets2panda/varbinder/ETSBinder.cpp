@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -42,7 +42,7 @@
 #include "ir/ets/etsTypeReference.h"
 #include "ir/ets/etsFunctionType.h"
 #include "ir/ets/etsNeverType.h"
-#include "ir/ets/etsScript.h"
+#include "ir/ets/etsModule.h"
 #include "ir/ets/etsImportDeclaration.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
 #include "ir/ts/tsTypeParameterDeclaration.h"
@@ -100,29 +100,59 @@ void ETSBinder::LookupTypeArgumentReferences(ir::ETSTypeReference *typeRef)
     }
 }
 
+static bool IsSpecialName(const util::StringView &name)
+{
+    return name == compiler::Signatures::UNDEFINED || name == compiler::Signatures::NULL_LITERAL ||
+           name == compiler::Signatures::READONLY_TYPE_NAME || name == compiler::Signatures::PARTIAL_TYPE_NAME ||
+           name == compiler::Signatures::REQUIRED_TYPE_NAME;
+}
+
+bool ETSBinder::HandleDynamicVariables(ir::Identifier *ident, Variable *variable, bool allowDynamicNamespaces)
+{
+    if (IsDynamicModuleVariable(variable)) {
+        ident->SetVariable(variable);
+        return true;
+    }
+
+    if (allowDynamicNamespaces && IsDynamicNamespaceVariable(variable)) {
+        ident->SetVariable(variable);
+        return true;
+    }
+    return false;
+}
+
+bool ETSBinder::LookupInDebugInfoPlugin(ir::Identifier *ident)
+{
+    auto *checker = GetContext()->checker->AsETSChecker();
+    auto *debugInfoPlugin = checker->GetDebugInfoPlugin();
+    if (UNLIKELY(debugInfoPlugin)) {
+        auto *var = debugInfoPlugin->FindClass(ident);
+        if (var != nullptr) {
+            ident->SetVariable(var);
+            return true;
+        }
+    }
+    // NOTE: search an imported module's name in case of 'import "file" as xxx'.
+    return false;
+}
+
 void ETSBinder::LookupTypeReference(ir::Identifier *ident, bool allowDynamicNamespaces)
 {
     const auto &name = ident->Name();
-    if (name == compiler::Signatures::UNDEFINED || name == compiler::Signatures::NULL_LITERAL ||
-        name == compiler::Signatures::READONLY_TYPE_NAME || name == compiler::Signatures::PARTIAL_TYPE_NAME ||
-        name == compiler::Signatures::REQUIRED_TYPE_NAME) {
+    if (IsSpecialName(name)) {
         return;
     }
     auto *iter = GetScope();
 
     while (iter != nullptr) {
-        auto res = iter->Find(name, ResolveBindingOptions::DECLARATION | ResolveBindingOptions::TYPE_ALIASES);
+        auto options = ResolveBindingOptions::DECLARATION | ResolveBindingOptions::TYPE_ALIASES |
+                       ResolveBindingOptions::STATIC_DECLARATION;
+        auto res = iter->Find(name, options);
         if (res.variable == nullptr) {
             break;
         }
 
-        if (IsDynamicModuleVariable(res.variable)) {
-            ident->SetVariable(res.variable);
-            return;
-        }
-
-        if (allowDynamicNamespaces && IsDynamicNamespaceVariable(res.variable)) {
-            ident->SetVariable(res.variable);
+        if (HandleDynamicVariables(ident, res.variable, allowDynamicNamespaces)) {
             return;
         }
 
@@ -145,15 +175,8 @@ void ETSBinder::LookupTypeReference(ir::Identifier *ident, bool allowDynamicName
         }
     }
 
-    auto *checker = GetContext()->checker->AsETSChecker();
-    auto *debugInfoPlugin = checker->GetDebugInfoPlugin();
-    if (UNLIKELY(debugInfoPlugin)) {
-        auto *var = debugInfoPlugin->FindClass(ident);
-        if (var != nullptr) {
-            ident->SetVariable(var);
-            return;
-        }
-        // NOTE: search an imported module's name in case of 'import "file" as xxx'.
+    if (LookupInDebugInfoPlugin(ident)) {
+        return;
     }
 
     ThrowUnresolvableType(ident->Start(), name);
@@ -301,6 +324,10 @@ void ETSBinder::ResolveInterfaceDeclaration(ir::TSInterfaceDeclaration *decl)
 
     for (auto *extend : decl->Extends()) {
         ResolveReference(extend);
+    }
+
+    for (auto *anno : decl->Annotations()) {
+        ResolveReference(anno);
     }
 
     auto scopeCtx = LexicalScope<ClassScope>::Enter(this, decl->Scope()->AsClassScope());
@@ -521,27 +548,17 @@ void ETSBinder::InsertForeignBinding(ir::AstNode *const specifier, const ir::ETS
 std::string RedeclarationErrorMessageAssembler(const Variable *const var, const Variable *const variable,
                                                util::StringView localName)
 {
-    auto type = var->Declaration()->Node()->IsClassDefinition() ? "Class '"
-                : var->Declaration()->IsFunctionDecl()          ? "Function '"
-                                                                : "Variable '";
+    bool isNamespace = var->Declaration()->Node()->IsClassDefinition() &&
+                       var->Declaration()->Node()->AsClassDefinition()->IsNamespaceTransformed();
+    auto type = isNamespace                                       ? "Namespace '"
+                : var->Declaration()->Node()->IsClassDefinition() ? "Class '"
+                : var->Declaration()->IsFunctionDecl()            ? "Function '"
+                                                                  : "Variable '";
     auto str = util::Helpers::AppendAll(type, localName.Utf8(), "'");
     str += variable->Declaration()->Type() == var->Declaration()->Type() ? " is already defined."
                                                                          : " is already defined with different type.";
 
     return str;
-}
-
-static const util::StringView &GetPackageName(varbinder::Variable *var)
-{
-    Scope *scope = var->GetScope();
-
-    while (scope->Parent() != nullptr) {
-        scope = scope->Parent();
-    }
-
-    ASSERT(scope->Node()->IsETSScript());
-
-    return scope->Node()->AsETSScript()->Program()->ModuleName();
 }
 
 void AddOverloadFlag(ArenaAllocator *allocator, bool isStdLib, varbinder::Variable *importedVar,
@@ -551,7 +568,10 @@ void AddOverloadFlag(ArenaAllocator *allocator, bool isStdLib, varbinder::Variab
     auto *const method = importedVar->Declaration()->Node()->AsMethodDefinition();
 
     // Necessary because stdlib and escompat handled as same package, it can be removed after fixing package handling
-    if (isStdLib && (GetPackageName(importedVar) != GetPackageName(variable))) {
+    auto const getPackageName = [](Variable *var) {
+        return var->GetScope()->Node()->GetTopStatement()->AsETSModule()->Program()->ModuleName();
+    };
+    if (isStdLib && (getPackageName(importedVar) != getPackageName(variable))) {
         return;
     }
 
@@ -587,6 +607,7 @@ void ETSBinder::ImportAllForeignBindings(ir::AstNode *const specifier,
             ImportGlobalProperties(classDef);
             continue;
         }
+        ASSERT(bindingName.Utf8().find(compiler::Signatures::ETS_GLOBAL) == std::string::npos);
 
         if (!importGlobalScope->IsForeignBinding(bindingName) && !var->Declaration()->Node()->IsDefaultExported() &&
             (var->AsLocalVariable()->Declaration()->Node()->IsExported() ||
@@ -1090,6 +1111,12 @@ void ETSBinder::BuildProgram()
 
     auto &stmts = Program()->Ast()->Statements();
     const auto etsGlobal = std::find_if(stmts.begin(), stmts.end(), [](const ir::Statement *stmt) {
+        if (stmt->IsClassDeclaration() &&
+            !stmt->AsClassDeclaration()->Definition()->Ident()->Name().Is(compiler::Signatures::ETS_GLOBAL)) {
+            ASSERT(stmt->AsClassDeclaration()->Definition()->Ident()->Name().Utf8().find(
+                       // CC-OFFNXT(G.FMT.06-CPP,G.FMT.05-CPP) project code style
+                       compiler::Signatures::ETS_GLOBAL) == std::string::npos);
+        }
         return stmt->IsClassDeclaration() &&
                stmt->AsClassDeclaration()->Definition()->Ident()->Name().Is(compiler::Signatures::ETS_GLOBAL);
     });
@@ -1310,21 +1337,22 @@ const DynamicImportData *ETSBinder::DynamicImportDataForVar(const Variable *var)
 
 ArenaVector<parser::Program *> ETSBinder::GetProgramList(const util::StringView &path) const
 {
-    for (const auto &extRecords : globalRecordTable_.Program()->ExternalSources()) {
+    auto const *globalProgram = globalRecordTable_.Program();
+
+    for (const auto &extRecords : globalProgram->ExternalSources()) {
         for (const auto &program : extRecords.second) {
             if (program->AbsoluteName() == path) {
                 return extRecords.second;
             }
 
             // in case of importing a package folder, the path could not be resolved to a specific file
-            if (program->IsPackageModule() && program->SourceFileFolder() == path) {
+            if (program->IsPackage() && program->SourceFileFolder() == path) {
                 return extRecords.second;
             }
         }
     }
 
-    bool globalIsPackage = globalRecordTable_.Program()->IsPackageModule();
-    if (globalIsPackage && path.Compare(globalRecordTable_.Program()->SourceFileFolder()) == 0) {
+    if (globalProgram->IsPackage() && path.Compare(globalProgram->SourceFileFolder()) == 0) {
         return ArenaVector<parser::Program *>({GetContext()->parserProgram}, Allocator()->Adapter());
     }
 

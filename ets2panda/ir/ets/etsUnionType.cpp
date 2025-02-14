@@ -23,7 +23,7 @@
 namespace ark::es2panda::ir {
 void ETSUnionType::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
 {
-    for (auto *&it : types_) {
+    for (auto *&it : VectorIterationGuard(types_)) {
         if (auto *transformedNode = cb(it); it != transformedNode) {
             it->SetTransformedNode(transformationName, transformedNode);
             it = static_cast<TypeNode *>(transformedNode);
@@ -33,7 +33,7 @@ void ETSUnionType::TransformChildren(const NodeTransformer &cb, std::string_view
 
 void ETSUnionType::Iterate(const NodeTraverser &cb) const
 {
-    for (auto *it : types_) {
+    for (auto *it : VectorIterationGuard(types_)) {
         cb(it);
     }
 }
@@ -60,13 +60,13 @@ checker::Type *ETSUnionType::Check([[maybe_unused]] checker::TSChecker *checker)
     return nullptr;
 }
 
-checker::Type *ETSUnionType::Check(checker::ETSChecker *checker)
+checker::VerifiedType ETSUnionType::Check(checker::ETSChecker *checker)
 {
     for (auto *it : types_) {
         it->Check(checker);
     }
 
-    return GetType(checker);
+    return {this, GetType(checker)};
 }
 
 static bool CheckConstituentTypesValid(ArenaVector<checker::Type *> const &constituentTypes)

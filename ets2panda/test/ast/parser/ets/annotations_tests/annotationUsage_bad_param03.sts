@@ -17,7 +17,10 @@
     testProperty1: string
 }
 
-@MyAnno(a)
+@MyAnno(/* @@ label */a)
 class B{}
 
-/* @@? 20:9 Error SyntaxError: Invalid value for annotation field, expected a constant literal.  */
+
+/* @@@ label Error TypeError: Unresolved reference a  */
+/* @@@ label Error TypeError: Invalid annotation field type. Only numeric, boolean, string, enum, or arrays of these types are permitted for annotation fields.  */
+/* @@@ label Error TypeError: Invalid value for annotation field, expected a constant literal.  */

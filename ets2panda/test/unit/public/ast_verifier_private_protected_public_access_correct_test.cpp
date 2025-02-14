@@ -16,8 +16,7 @@
 #include "ast_verifier_test.h"
 #include "checker/ETSchecker.h"
 
-using ark::es2panda::compiler::ast_verifier::ASTVerifier;
-using ark::es2panda::compiler::ast_verifier::InvariantNameSet;
+using ark::es2panda::compiler::ast_verifier::ModifierAccessValid;
 using ark::es2panda::ir::AstNode;
 
 constexpr char const *PRIVATE_PROTECTED_PUBLIC_TEST =
@@ -66,16 +65,12 @@ constexpr char const *PRIVATE_PROTECTED_PUBLIC_TEST =
 
 TEST_F(ASTVerifierTest, PrivateProtectedPublicAccessTestCorrect)
 {
-    ASTVerifier verifier {Allocator()};
-
-    es2panda_Context *ctx = impl_->CreateContextFromString(cfg_, PRIVATE_PROTECTED_PUBLIC_TEST, "dummy.sts");
-    impl_->ProceedToState(ctx, ES2PANDA_STATE_CHECKED);
+    es2panda_Context *ctx =
+        CreateContextAndProceedToState(impl_, cfg_, PRIVATE_PROTECTED_PUBLIC_TEST, "dummy.sts", ES2PANDA_STATE_CHECKED);
     ASSERT_EQ(impl_->ContextState(ctx), ES2PANDA_STATE_CHECKED);
 
-    auto *ast = reinterpret_cast<AstNode *>(impl_->ProgramAst(impl_->ContextProgram(ctx)));
-    InvariantNameSet checks;
-    checks.insert("ModifierAccessValidForAll");
-    const auto &messages = verifier.Verify(ast, checks);
+    auto ast = GetAstFromContext<AstNode>(impl_, ctx);
+    const auto &messages = verifier_.Verify<ModifierAccessValid>(ast);
 
     ASSERT_EQ(messages.size(), 0);
     impl_->DestroyContext(ctx);

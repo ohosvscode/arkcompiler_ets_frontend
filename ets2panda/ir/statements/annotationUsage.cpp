@@ -29,7 +29,7 @@ void AnnotationUsage::TransformChildren(const NodeTransformer &cb, std::string_v
         expr_ = transformedNode->AsIdentifier();
     }
 
-    for (auto *&it : properties_) {
+    for (auto *&it : VectorIterationGuard(properties_)) {
         if (auto *transformedNode = cb(it); it != transformedNode) {
             it->SetTransformedNode(transformationName, transformedNode);
             it = transformedNode;
@@ -42,7 +42,7 @@ void AnnotationUsage::Iterate(const NodeTraverser &cb) const
         cb(expr_);
     }
 
-    for (auto *it : properties_) {
+    for (auto *it : VectorIterationGuard(properties_)) {
         cb(it);
     }
 }
@@ -88,8 +88,11 @@ AnnotationUsage *AnnotationUsage::Clone(ArenaAllocator *const allocator, AstNode
         }
 
         for (auto *property : properties_) {
-            clone->AddProperty(property);
+            clone->AddProperty(property->Clone(allocator, clone));
         }
+
+        clone->SetRange(range_);
+        clone->SetScope(propertiesScope_);
         return clone;
     }
 
@@ -111,9 +114,9 @@ checker::Type *AnnotationUsage::Check(checker::TSChecker *checker)
     return checker->GetAnalyzer()->Check(this);
 }
 
-checker::Type *AnnotationUsage::Check(checker::ETSChecker *checker)
+checker::VerifiedType AnnotationUsage::Check(checker::ETSChecker *checker)
 {
-    return checker->GetAnalyzer()->Check(this);
+    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 Identifier *AnnotationUsage::GetBaseName() const

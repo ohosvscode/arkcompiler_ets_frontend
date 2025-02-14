@@ -167,14 +167,14 @@ ValidationInfo ArrayExpression::ValidateExpression()
 
 void ArrayExpression::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
 {
-    for (auto *&it : decorators_) {
+    for (auto *&it : VectorIterationGuard(decorators_)) {
         if (auto *transformedNode = cb(it); it != transformedNode) {
             it->SetTransformedNode(transformationName, transformedNode);
             it = transformedNode->AsDecorator();
         }
     }
 
-    for (auto *&it : elements_) {
+    for (auto *&it : VectorIterationGuard(elements_)) {
         if (auto *transformedNode = cb(it); it != transformedNode) {
             it->SetTransformedNode(transformationName, transformedNode);
             it = transformedNode->AsExpression();
@@ -191,11 +191,11 @@ void ArrayExpression::TransformChildren(const NodeTransformer &cb, std::string_v
 
 void ArrayExpression::Iterate(const NodeTraverser &cb) const
 {
-    for (auto *it : decorators_) {
+    for (auto *it : VectorIterationGuard(decorators_)) {
         cb(it);
     }
 
-    for (auto *it : elements_) {
+    for (auto *it : VectorIterationGuard(elements_)) {
         cb(it);
     }
 
@@ -395,20 +395,19 @@ bool ArrayExpression::HandleNestedArrayExpression(checker::ETSChecker *const che
     return true;
 }
 
-checker::Type *ArrayExpression::Check(checker::ETSChecker *checker)
+checker::VerifiedType ArrayExpression::Check(checker::ETSChecker *checker)
 {
-    return checker->GetAnalyzer()->Check(this);
+    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-void ArrayExpression::GetPrefferedTypeFromFuncParam(checker::ETSChecker *checker, Expression *param,
+void ArrayExpression::GetPrefferedTypeFromFuncParam(checker::ETSChecker *checker, checker::Type *param,
                                                     checker::TypeRelationFlag flags)
 {
     if (preferredType_ != nullptr) {
         return;
     }
-    auto paramType = param->Check(checker);
-    if (paramType->IsETSArrayType()) {
-        auto *elementType = paramType->AsETSArrayType()->ElementType();
+    if (param->IsETSArrayType()) {
+        auto *elementType = param->AsETSArrayType()->ElementType();
         bool isAssignable = true;
         for (auto elem : elements_) {
             auto assignCtx =
@@ -417,7 +416,7 @@ void ArrayExpression::GetPrefferedTypeFromFuncParam(checker::ETSChecker *checker
             isAssignable &= assignCtx.IsAssignable();
         }
         if (isAssignable) {
-            preferredType_ = paramType;
+            preferredType_ = param;
         }
     }
 }

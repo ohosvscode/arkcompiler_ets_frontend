@@ -61,9 +61,9 @@ checker::Type *CharLiteral::Check([[maybe_unused]] checker::TSChecker *checker)
     return checker->GetAnalyzer()->Check(this);
 }
 
-checker::Type *CharLiteral::Check([[maybe_unused]] checker::ETSChecker *checker)
+checker::VerifiedType CharLiteral::Check([[maybe_unused]] checker::ETSChecker *checker)
 {
-    return checker->GetAnalyzer()->Check(this);
+    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 CharLiteral *CharLiteral::Clone(ArenaAllocator *const allocator, AstNode *const parent)
@@ -78,5 +78,12 @@ CharLiteral *CharLiteral::Clone(ArenaAllocator *const allocator, AstNode *const 
     }
 
     throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
+
+std::string CharLiteral::ToString() const
+{
+    std::string charStr;
+    util::StringView::Mutf8Encode(&charStr, char_);
+    return charStr;
 }
 }  // namespace ark::es2panda::ir

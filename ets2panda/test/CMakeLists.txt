@@ -1,4 +1,4 @@
-# Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+# Copyright (c) 2021-2025 Huawei Device Co., Ltd.
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -44,17 +44,24 @@ function(ets2panda_add_gtest TARGET)
     panda_add_gtest(
             NAME ${TARGET}
             SOURCES
+                ${ES2PANDA_ROOT}/test/utils/asm_test.cpp
+                ${ES2PANDA_ROOT}/test/utils/ast_verifier_test.cpp
+                ${ES2PANDA_ROOT}/test/utils/checker_test.cpp
+                ${ES2PANDA_ROOT}/test/utils/scope_init_test.cpp
+                ${ES2PANDA_ROOT}/test/utils/plugin_conversion_rule_test.cpp
                 ${ARG_CPP_SOURCES}
             LIBRARIES
                 es2panda-public
                 es2panda-lib
                 arkassembler
                 arkbytecodeopt
+                ${LSP_LIB}
             INCLUDE_DIRS
                 ${ES2PANDA_PATH}
                 ${ES2PANDA_BINARY_ROOT}
             SANITIZERS
                 ${PANDA_SANITIZERS_LIST}
+            ${ARG_UNPARSED_ARGUMENTS}
     )
 endfunction(ets2panda_add_gtest)
 

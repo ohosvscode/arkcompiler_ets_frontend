@@ -74,8 +74,9 @@ ParserImpl::NodeFormatType ETSParser::GetFormatPlaceholderType()
 ir::Expression *ETSParser::ParseExpressionFormatPlaceholder()
 {
     if (insertingNodes_.empty()) {
-        LogSyntaxError(INSERT_NODE_ABSENT, Lexer()->GetToken().Start());
-        UNREACHABLE();
+        LogUnexpectedToken(lexer::TokenType::PUNCTUATOR_FORMAT);
+        Lexer()->NextToken();
+        return AllocErrorType();
     }
 
     ParserImpl::NodeFormatType nodeFormat = GetFormatPlaceholderType();
@@ -139,13 +140,13 @@ ir::Identifier *ETSParser::ParseIdentifierFormatPlaceholder(std::optional<Parser
     if (!nodeFormat.has_value()) {
         if (insertingNodes_.empty()) {
             LogSyntaxError(INSERT_NODE_ABSENT, Lexer()->GetToken().Start());
-            UNREACHABLE();
+            return nullptr;
         }
 
         nodeFormat = GetFormatPlaceholderType();
         if (std::get<0>(*nodeFormat) || std::get<1>(*nodeFormat) != IDENTIFIER_FORMAT_NODE) {
             LogSyntaxError(INVALID_FORMAT_NODE, Lexer()->GetToken().Start());
-            UNREACHABLE();
+            return nullptr;
         }
     }
 
@@ -433,7 +434,7 @@ ir::ClassDeclaration *ETSParser::CreateClassDeclaration(std::string_view sourceC
     switch (auto tokenType = Lexer()->GetToken().Type(); tokenType) {
         case lexer::TokenType::KEYW_STATIC: {
             if (!allowStatic) {
-                ThrowUnexpectedToken(Lexer()->GetToken().Type());
+                LogUnexpectedToken(Lexer()->GetToken().Type());
             }
             [[fallthrough]];
         }
@@ -445,7 +446,7 @@ ir::ClassDeclaration *ETSParser::CreateClassDeclaration(std::string_view sourceC
             }
 
             if (auto const tokType = Lexer()->GetToken().Type(); tokType != lexer::TokenType::KEYW_CLASS) {
-                ThrowUnexpectedToken(tokType);
+                LogUnexpectedToken(tokType);
             }
             [[fallthrough]];
         }
@@ -453,7 +454,8 @@ ir::ClassDeclaration *ETSParser::CreateClassDeclaration(std::string_view sourceC
             return ParseClassDeclaration(modifiers);
         }
         default: {
-            ThrowUnexpectedToken(tokenType);
+            LogUnexpectedToken(tokenType);
+            return nullptr;
         }
     }
 }

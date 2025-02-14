@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2023-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -88,7 +88,7 @@ void ScopesInitPhase::VisitMethodDefinition(ir::MethodDefinition *methodDefiniti
 }
 
 varbinder::FunctionParamScope *ScopesInitPhase::HandleFunctionSig(ir::TSTypeParameterDeclaration *typeParams,
-                                                                  const ir::FunctionSignature::FunctionParams &params,
+                                                                  const ArenaVector<ir::Expression *> &params,
                                                                   ir::TypeNode *returnType)
 {
     auto typeParamsCtx = varbinder::LexicalScope<varbinder::LocalScope>(VarBinder());
@@ -135,8 +135,8 @@ void ScopesInitPhase::HandleBlockStmt(ir::BlockStatement *block, varbinder::Scop
 void ScopesInitPhase::VisitClassDefinition(ir::ClassDefinition *classDef)
 {
     auto classCtx = LexicalScopeCreateOrEnter<varbinder::LocalScope>(VarBinder(), classDef);
-    AddOrGetDecl<varbinder::ConstDecl>(VarBinder(), classDef->PrivateId(), classDef, classDef->Start(),
-                                       classDef->PrivateId());
+    AddOrGetDecl<varbinder::ConstDecl>(VarBinder(), classDef->InternalName(), classDef, classDef->Start(),
+                                       classDef->InternalName());
     BindClassName(classDef);
 
     auto *classScope = classCtx.GetScope();
@@ -658,8 +658,8 @@ void ScopeInitTyped::VisitClassDefinition(ir::ClassDefinition *classDef)
 
     auto classCtx = LexicalScopeCreateOrEnter<varbinder::LocalScope>(VarBinder(), classDef);
     BindClassName(classDef);
-    AddOrGetDecl<varbinder::ConstDecl>(VarBinder(), classDef->PrivateId(), classDef, classDef->Start(),
-                                       classDef->PrivateId());
+    AddOrGetDecl<varbinder::ConstDecl>(VarBinder(), classDef->InternalName(), classDef, classDef->Start(),
+                                       classDef->InternalName());
     BindScopeNode(classCtx.GetScope(), classDef);
     IterateNoTParams(classDef);
 }
@@ -801,7 +801,7 @@ void InitScopesPhaseETS::HandleProgram(parser::Program *program)
     }
     ASSERT(program->Ast() != nullptr);
 
-    HandleETSScript(program->Ast());
+    HandleETSModule(program->Ast());
 }
 
 void InitScopesPhaseETS::BindVarDecl(ir::Identifier *binding, ir::Expression *init, varbinder::Decl *decl,
@@ -1034,9 +1034,9 @@ void InitScopesPhaseETS::VisitETSNewClassInstanceExpression(ir::ETSNewClassInsta
             parentClassScope = parentClassScope->Parent();
         }
         auto classCtx = LexicalScopeCreateOrEnter<varbinder::ClassScope>(VarBinder(), newClassExpr->ClassDefinition());
-        util::UString anonymousName(util::StringView("#"), Allocator());
+        util::UString anonymousName(classDef->Ident()->Name(), Allocator());
+        anonymousName.Append("#");
         anonymousName.Append(std::to_string(parentClassScope->AsClassScope()->GetAndIncrementAnonymousClassIdx()));
-        classDef->SetInternalName(anonymousName.View());
         classDef->Ident()->SetName(anonymousName.View());
         AddOrGetDecl<varbinder::ClassDecl>(VarBinder(), anonymousName.View(), classDef, classDef->Start(),
                                            anonymousName.View(), classDef);
@@ -1065,6 +1065,7 @@ void InitScopesPhaseETS::VisitTSInterfaceDeclaration(ir::TSInterfaceDeclaration 
         CallNode(interfaceDecl->Extends());
         auto localScope = LexicalScopeCreateOrEnter<varbinder::ClassScope>(VarBinder(), interfaceDecl);
         CallNode(interfaceDecl->Body());
+        CallNode(interfaceDecl->Annotations());
         BindScopeNode(localScope.GetScope(), interfaceDecl);
     }
     auto name = FormInterfaceOrEnumDeclarationIdBinding(interfaceDecl->Id());
@@ -1112,7 +1113,7 @@ void InitScopesPhaseETS::AddGlobalToBinder(parser::Program *program)
     globalId->SetVariable(var);
 }
 
-void InitScopesPhaseETS::HandleETSScript(ir::BlockStatement *script)
+void InitScopesPhaseETS::HandleETSModule(ir::BlockStatement *script)
 {
     for (auto decl : script->Statements()) {
         if (decl->IsETSImportDeclaration()) {
@@ -1180,18 +1181,10 @@ void InitScopesPhaseETS::VisitClassProperty(ir::ClassProperty *classProp)
 {
     auto curScope = VarBinder()->GetScope();
     const auto name = classProp->Key()->AsIdentifier()->Name();
-    if (classProp->IsClassStaticBlock()) {
-        ASSERT(curScope->IsClassScope());
-        auto classCtx = varbinder::LexicalScope<varbinder::LocalScope>::Enter(
-            VarBinder(), curScope->AsClassScope()->StaticMethodScope());
-        auto *var = classProp->Id()->Variable();
-        if (var == nullptr) {
-            var = std::get<1>(VarBinder()->NewVarDecl<varbinder::FunctionDecl>(classProp->Start(), Allocator(),
-                                                                               classProp->Id()->Name(), classProp));
-        }
-        var->AddFlag(varbinder::VariableFlags::METHOD);
-        classProp->AsClassStaticBlock()->Function()->Id()->SetVariable(var);
-    } else if (classProp->IsConst()) {
+
+    ASSERT(!classProp->IsClassStaticBlock());
+
+    if (classProp->IsConst()) {
         ASSERT(curScope->Parent() != nullptr);
         const auto initializer = classProp->Value();
         if (initializer == nullptr && curScope->Parent()->IsGlobalScope() && !classProp->IsDeclare()) {

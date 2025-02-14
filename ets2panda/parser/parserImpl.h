@@ -16,7 +16,6 @@
 #ifndef ES2PANDA_PARSER_CORE_PARSER_IMPL_H
 #define ES2PANDA_PARSER_CORE_PARSER_IMPL_H
 
-#include "es2panda.h"
 #include "forwardDeclForParserImpl.h"
 #include "ir/base/scriptFunctionSignature.h"
 #include "lexer/token/sourceLocation.h"
@@ -30,7 +29,13 @@
 
 namespace ark::es2panda::lexer {
 class RegExpParser;
+enum class NextTokenFlags : uint32_t;
 }  // namespace ark::es2panda::lexer
+
+namespace ark::es2panda::util {
+class Options;
+}  // namespace ark::es2panda::util
+
 namespace ark::es2panda::parser {
 using ENUMBITOPS_OPERATORS;
 
@@ -57,7 +62,7 @@ enum class TypeAnnotationParsingOptions : uint32_t {
 
 class ParserImpl {
 public:
-    explicit ParserImpl(Program *program, const CompilerOptions &options, ParserStatus status = ParserStatus::NO_OPTS);
+    explicit ParserImpl(Program *program, const util::Options *options, ParserStatus status = ParserStatus::NO_OPTS);
     NO_COPY_SEMANTIC(ParserImpl);
     NO_MOVE_SEMANTIC(ParserImpl);
     virtual ~ParserImpl() = default;
@@ -83,7 +88,6 @@ public:
         return reinterpret_cast<const ETSParser *>(this);
     }
 
-    [[noreturn]] void ThrowSyntaxError(std::string_view errorMessage, const lexer::SourcePosition &pos) const;
     void LogSyntaxError(std::string_view errorMessage, const lexer::SourcePosition &pos);
 
     util::ErrorLogger *ErrorLogger()
@@ -127,7 +131,7 @@ protected:
     ir::Expression *SetupChainExpr(ir::Expression *const top, lexer::SourcePosition startLoc);
     ir::MetaProperty *ParsePotentialNewTarget();
     void ValidateParenthesizedExpression(ir::Expression *lhsExpression);
-    bool ValidateGroupedExpression(ir::Expression *lhsExpression);
+    void ValidateGroupedExpression(ir::Expression *lhsExpression);
     ir::Expression *ParseImportExpression();
     ir::Expression *ParseOptionalChain(ir::Expression *leftSideExpr);
     ir::Expression *ParsePropertyKey(ExpressionParseFlags flags);
@@ -170,17 +174,14 @@ protected:
     friend class ETSNolintParser;
     friend class lexer::RegExpParser;
 
-    [[noreturn]] void ThrowUnexpectedToken(lexer::TokenType tokenType) const;
-    [[noreturn]] void ThrowSyntaxError(std::string_view errorMessage) const;
-    [[noreturn]] void ThrowSyntaxError(std::initializer_list<std::string_view> list) const;
-    [[noreturn]] void ThrowSyntaxError(std::initializer_list<std::string_view> list,
-                                       const lexer::SourcePosition &pos) const;
+    void LogError(ErrorType errorType, std::string_view errorMessage, const lexer::SourcePosition &pos);
     void LogExpectedToken(lexer::TokenType tokenType);
     void LogUnexpectedToken(lexer::TokenType tokenType);
     void LogSyntaxError(std::string_view errorMessage);
     void LogSyntaxError(std::initializer_list<std::string_view> list);
     void LogSyntaxError(std::initializer_list<std::string_view> list, const lexer::SourcePosition &pos);
     void LogParameterModifierError(ir::ModifierFlags status);
+    void LogGenericError(std::string_view errorMessage);
 
     template <typename T, typename... Args>
     T *AllocNode(Args &&...args)
@@ -192,6 +193,9 @@ protected:
         }
         return ret;
     }
+
+    ir::Identifier *AllocErrorExpression();
+    ir::TypeNode *AllocErrorType();
 
     ArenaAllocator *Allocator() const
     {
@@ -207,7 +211,8 @@ protected:
     }
 
     util::StringView ParseSymbolIteratorIdentifier() const noexcept;
-    ir::Identifier *ExpectIdentifier(bool isReference = false, bool isUserDefinedType = false);
+    ir::Identifier *ExpectIdentifier(bool isReference = false, bool isUserDefinedType = false,
+                                     TypeAnnotationParsingOptions options = TypeAnnotationParsingOptions::REPORT_ERROR);
     void ExpectToken(lexer::TokenType tokenType, bool consumeToken = true);
 
     // ExpressionParser.cpp
@@ -233,7 +238,7 @@ protected:
                                                               ir::TypeNode *returnTypeAnnotation, bool isAsync);
     ir::CallExpression *ParseCallExpression(ir::Expression *callee, bool isOptionalChain = false,
                                             bool handleEval = true);
-    ArenaVector<ir::Expression *> ParseCallExpressionArguments(bool &trailingComma);
+    ArenaVector<ir::Expression *> ParseCallExpressionArguments(bool &trailingComma, lexer::SourcePosition &endLoc);
 
     ir::TemplateLiteral *ParseTemplateLiteral();
     ir::Expression *ParseLeftHandSideExpression(ExpressionParseFlags flags = ExpressionParseFlags::NO_OPTS);
@@ -321,7 +326,7 @@ protected:
                                                      ir::ModifierFlags flags = ir::ModifierFlags::NONE);
     ir::ClassDeclaration *ParseClassDeclaration(ir::ClassDefinitionModifiers modifiers,
                                                 ir::ModifierFlags flags = ir::ModifierFlags::NONE);
-    FunctionSignature ParseFunctionSignature(ParserStatus status, ir::TypeNode *typeAnnotation = nullptr);
+    FunctionSignature ParseFunctionSignature(ParserStatus status);
 
     [[nodiscard]] virtual std::unique_ptr<lexer::Lexer> InitLexer(const SourceFile &sourceFile);
     // NOLINTNEXTLINE(google-default-arguments)
@@ -348,10 +353,10 @@ protected:
         [[maybe_unused]] ExpressionParseFlags flags = ExpressionParseFlags::NO_OPTS);
     // NOLINTNEXTLINE(google-default-arguments)
     virtual ir::ObjectExpression *ParseObjectExpression(ExpressionParseFlags flags = ExpressionParseFlags::NO_OPTS);
-    bool ParseArrayExpressionRightBracketHelper(bool containsRest, bool trailingComma,
-                                                const lexer::SourcePosition &startLoc);
+    bool ParseArrayExpressionRightBracketHelper(bool containsRest, const lexer::SourcePosition &startLoc);
     // NOLINTNEXTLINE(google-default-arguments)
-    virtual ir::ArrayExpression *ParseArrayExpression(ExpressionParseFlags flags = ExpressionParseFlags::NO_OPTS);
+    virtual ir::ArrayExpression *ParseArrayExpression(ExpressionParseFlags flags, bool allowOmitted);
+    virtual ir::ArrayExpression *ParseArrayExpression(ExpressionParseFlags flags);
     void ParseArrayExpressionErrorCheck(ir::ArrayExpression *arrayExpressionNode, ExpressionParseFlags flags,
                                         bool inPattern);
     virtual ir::ArrowFunctionExpression *ParsePotentialArrowExpression(ir::Expression **returnExpression,
@@ -390,6 +395,7 @@ protected:
     virtual ir::Statement *ParseConstStatement(StatementParsingFlags flags);
 
     virtual ir::AnnotatedExpression *ParseVariableDeclaratorKey(VariableParsingFlags flags);
+    virtual ir::Statement *ParseAnnotationsInStatement(StatementParsingFlags flags);
     virtual ir::VariableDeclarator *ParseVariableDeclarator(ir::Expression *init, lexer::SourcePosition startLoc,
                                                             VariableParsingFlags flags);
     virtual ir::VariableDeclarator *ParseVariableDeclaratorInitializer(ir::Expression *init, VariableParsingFlags flags,
@@ -474,18 +480,20 @@ protected:
     virtual ir::Statement *ParseModuleDeclaration(StatementParsingFlags flags = StatementParsingFlags::NONE)
     {
         return ParsePotentialExpressionStatement(flags);
-    };
+    }
 
     virtual ir::Statement *ParseInterfaceDeclaration([[maybe_unused]] bool isStatic)
     {
-        ThrowUnexpectedToken(lexer::TokenType::KEYW_INTERFACE);
+        LogUnexpectedToken(lexer::TokenType::KEYW_INTERFACE);
+        return nullptr;
     }
 
     // NOLINTNEXTLINE(google-default-arguments)
     virtual ir::Statement *ParseEnumDeclaration([[maybe_unused]] bool isConst = false,
                                                 [[maybe_unused]] bool isStatic = false)
     {
-        ThrowUnexpectedToken(lexer::TokenType::KEYW_ENUM);
+        LogUnexpectedToken(lexer::TokenType::KEYW_ENUM);
+        return nullptr;
     }
 
     virtual std::tuple<ir::Expression *, ir::TSTypeParameterInstantiation *> ParseSuperClass();
@@ -524,15 +532,19 @@ protected:
         return context_;
     }
 
-    const CompilerOptions &GetOptions() const
+    const auto &GetOptions() const
     {
-        return options_;
+        return *options_;
     }
 
     uint32_t &ClassId()
     {
         return classId_;
     }
+
+    bool ParseList(std::optional<lexer::TokenType> termToken, lexer::NextTokenFlags flags,
+                   const std::function<bool()> &parseElement, lexer::SourcePosition *sourceEnd = nullptr,
+                   bool allowTrailingSep = false);
 
 private:
     bool GetCanBeForInOf(ir::Expression *leftNode, ir::AstNode *initNode);
@@ -541,7 +553,7 @@ private:
     ClassPrivateContext classPrivateContext_;
     uint32_t classId_ {};
     lexer::Lexer *lexer_ {};
-    const CompilerOptions &options_;
+    const util::Options *options_;
     util::ErrorLogger errorLogger_;
 };
 }  // namespace ark::es2panda::parser

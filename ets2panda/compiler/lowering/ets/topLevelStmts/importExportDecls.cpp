@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023 - 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2023 - 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -31,44 +31,17 @@ void ImportExportDecls::ParseDefaultSources()
     varbinder_->SetDefaultImports(std::move(imports));
 }
 
-/**
- * @brief checks if `prog` matches with the path in `stmt` (an ImportDeclaration statement)
- *
- * @return true if `prog` is part of a package
- * @return false otherwise
- */
-bool ImportExportDecls::MatchResolvedPathWithProgram(std::string_view resolvedPath, parser::Program *prog)
+void ImportExportDecls::ProcessProgramStatements(parser::Program *program,
+                                                 const ArenaVector<ir::Statement *> &statements,
+                                                 GlobalClassHandler::ModuleDependencies &moduleDependencies)
 {
-    if (util::Helpers::IsStdLib(prog)) {
-        return false;
-    }
-    if (prog->IsDeclarationModule()) {
-        return false;
-    }
-    if (prog->AbsoluteName().Is(resolvedPath)) {
-        return true;
-    }
-    if (prog->IsPackageModule() && prog->SourceFileFolder().Is(resolvedPath)) {
-        return true;
-    }
-    return false;
-}
-
-/**
- * @brief Collects imported programs to initialize from the owner classes of the imported programs
- *
- * If match is found, `prog` is inserted into a container (`moduleDependencies`) that will be used when
- * calling the initializers inside the entrypoint's `_$init$_`.
- */
-void ImportExportDecls::CollectImportedProgramsFromStmts(ark::es2panda::ir::ETSImportDeclaration *stmt,
-                                                         parser::Program *program,
-                                                         GlobalClassHandler::ModuleDependencies *moduleDependencies)
-{
-    for (auto const &[_, programs] : program->DirectExternalSources()) {
-        (void)_;
-        parser::Program *first = programs.front();
-        if (MatchResolvedPathWithProgram(stmt->ResolvedSource()->Str().Utf8(), first)) {
-            moduleDependencies->insert(first);
+    for (auto stmt : statements) {
+        if (stmt->IsETSModule()) {
+            ProcessProgramStatements(program, stmt->AsETSModule()->Statements(), moduleDependencies);
+        }
+        stmt->Accept(this);
+        if (stmt->IsExportNamedDeclaration()) {
+            PopulateAliasMap(stmt->AsExportNamedDeclaration(), program->SourceFilePath());
         }
     }
 }
@@ -85,18 +58,7 @@ GlobalClassHandler::ModuleDependencies ImportExportDecls::HandleGlobalStmts(Aren
         fieldMap_.clear();
         exportNameMap_.clear();
         exportedTypes_.clear();
-        for (auto stmt : program->Ast()->Statements()) {
-            // note (hurton): Current implementation of triggering the imported programs top level statements does
-            // not support type imports and re-exports.
-            if (stmt->IsETSImportDeclaration() && !stmt->AsETSImportDeclaration()->IsTypeKind() &&
-                !util::Helpers::IsStdLib(program) && !program->IsDeclarationModule()) {
-                CollectImportedProgramsFromStmts(stmt->AsETSImportDeclaration(), program, &moduleDependencies);
-            }
-            stmt->Accept(this);
-            if (stmt->IsExportNamedDeclaration()) {
-                PopulateAliasMap(stmt->AsExportNamedDeclaration(), program->SourceFilePath());
-            }
-        }
+        ProcessProgramStatements(program, program->Ast()->Statements(), moduleDependencies);
         for (auto const &[exportName, startLoc] : exportNameMap_) {
             const bool isType = exportedTypes_.find(exportName) != exportedTypes_.end();
             util::StringView originalName = varbinder_->FindNameInAliasMap(program->SourceFilePath(), exportName);
@@ -129,7 +91,8 @@ void ImportExportDecls::PopulateAliasMap(const ir::ExportNamedDeclaration *decl,
             util::ErrorHandler::LogSyntaxError(parser_->ErrorLogger(), varbinder_->Program(),
                                                "The given name '" + spec->Local()->Name().Mutf8() +
                                                    "' is already used in another export",
-                                               spec->Start());
+                                               lastExportErrorPos_);
+            lastExportErrorPos_ = lexer::SourcePosition();
         }
     }
 }
@@ -200,6 +163,14 @@ void ImportExportDecls::VisitAnnotationDeclaration(ir::AnnotationDeclaration *an
     fieldMap_.emplace(annotationDecl->GetBaseName()->Name(), annotationDecl);
 }
 
+void ImportExportDecls::VisitETSModule(ir::ETSModule *etsModule)
+{
+    if (etsModule->IsETSScript()) {
+        return;
+    }
+    fieldMap_.emplace(etsModule->Ident()->Name(), etsModule);
+}
+
 void ImportExportDecls::VisitExportNamedDeclaration(ir::ExportNamedDeclaration *exportDecl)
 {
     for (auto spec : exportDecl->Specifiers()) {
@@ -208,6 +179,7 @@ void ImportExportDecls::VisitExportNamedDeclaration(ir::ExportNamedDeclaration *
             exportedTypes_.insert(local->Name());
         }
         if (!exportNameMap_.emplace(local->Name(), local->Start()).second) {
+            lastExportErrorPos_ = local->Start();
             util::ErrorHandler::LogSyntaxError(
                 parser_->ErrorLogger(), varbinder_->Program(),
                 "The given name '" + local->Name().Mutf8() + "' is already used in another export", local->Start());

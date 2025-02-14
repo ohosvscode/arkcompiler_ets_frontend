@@ -1,0 +1,55 @@
+{
+    "result": [
+        {
+            "line": 5,
+            "column": 30,
+            "endLine": 5,
+            "endColumn": 35,
+            "problem": "ComponentImport",
+            "autofix": [
+                {
+                    "start": 0,
+                    "end": 0,
+                    "replacementText": "import { Color } from '@ohos.arkui.Color';"
+                }
+            ],
+            "suggest": "",
+            "rule": "Component usage requires an import statement (arkts-require-import-component)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 7,
+            "column": 5,
+            "endLine": 7,
+            "endColumn": 11,
+            "problem": "ComponentImport",
+            "autofix": [
+                {
+                    "start": 0,
+                    "end": 0,
+                    "replacementText": "import { Button } from '@ohos.arkui.Button';"
+                }
+            ],
+            "suggest": "",
+            "rule": "Component usage requires an import statement (arkts-require-import-component)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 1,
+            "column": 2,
+            "endLine": 1,
+            "endColumn": 7,
+            "problem": "ComponentImport",
+            "autofix": [
+                {
+                    "start": 0,
+                    "end": 0,
+                    "replacementText": "import { Entry, Component, State } from '@ohos.arkui';"
+                }
+            ],
+            "suggest": "",
+            "rule": "Component usage requires an import statement (arkts-require-import-component)",
+            "severity": "ERROR"
+        }
+    ]
+}

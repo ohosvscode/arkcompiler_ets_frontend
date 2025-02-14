@@ -54,7 +54,7 @@ void NewExpression::TransformChildren(const NodeTransformer &cb, std::string_vie
         callee_ = transformedNode->AsExpression();
     }
 
-    for (auto *&it : arguments_) {
+    for (auto *&it : VectorIterationGuard(arguments_)) {
         if (auto *transformedNode = cb(it); it != transformedNode) {
             it->SetTransformedNode(transformationName, transformedNode);
             it = transformedNode->AsExpression();
@@ -66,7 +66,7 @@ void NewExpression::Iterate(const NodeTraverser &cb) const
 {
     cb(callee_);
 
-    for (auto *it : arguments_) {
+    for (auto *it : VectorIterationGuard(arguments_)) {
         cb(it);
     }
 }
@@ -96,8 +96,8 @@ checker::Type *NewExpression::Check(checker::TSChecker *checker)
     return checker->GetAnalyzer()->Check(this);
 }
 
-checker::Type *NewExpression::Check(checker::ETSChecker *checker)
+checker::VerifiedType NewExpression::Check(checker::ETSChecker *checker)
 {
-    return checker->GetAnalyzer()->Check(this);
+    return {this, checker->GetAnalyzer()->Check(this)};
 }
 }  // namespace ark::es2panda::ir

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2022-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -186,7 +186,10 @@ export class TypeScriptLinter {
     [ts.SyntaxKind.ExportDeclaration, this.handleExportDeclaration],
     [ts.SyntaxKind.ReturnStatement, this.handleReturnStatement],
     [ts.SyntaxKind.Decorator, this.handleDecorator],
-    [ts.SyntaxKind.ImportType, this.handleImportType]
+    [ts.SyntaxKind.ImportType, this.handleImportType],
+    [ts.SyntaxKind.VoidExpression, this.handleVoidExpression],
+    [ts.SyntaxKind.NonNullExpression, this.handleNonNullExpression],
+    [ts.SyntaxKind.Identifier, this.handleImportIdentifier]
   ]);
 
   private getLineAndCharacterOfNode(node: ts.Node | ts.CommentRange): ts.LineAndCharacter {
@@ -197,6 +200,7 @@ export class TypeScriptLinter {
   }
 
   incrementCounters(node: ts.Node | ts.CommentRange, faultId: number, autofix?: Autofix[]): void {
+    Logger.info(`[CX]:incrementCounters`);
     this.nodeCounters[faultId]++;
     const { line, character } = this.getLineAndCharacterOfNode(node);
     if (this.options.ideMode) {
@@ -230,6 +234,7 @@ export class TypeScriptLinter {
   }
 
   private incrementCountersIdeMode(node: ts.Node | ts.CommentRange, faultId: number, autofix?: Autofix[]): void {
+    Logger.info(`[CX]:incrementCountersIdeMode`);
     if (!this.options.ideMode) {
       return;
     }
@@ -2699,6 +2704,8 @@ export class TypeScriptLinter {
     this.fileExportDeclCaches = undefined;
     this.visitSourceFile(this.sourceFile);
     this.handleCommentDirectives(this.sourceFile);
+
+    this.createImportFix();
   }
 
   private handleExportKeyword(node: ts.Node): void {
@@ -2829,5 +2836,81 @@ export class TypeScriptLinter {
       return;
     }
     this.incrementCounters(node, FaultID.ImportType);
+  }
+
+  private handleVoidExpression(node: ts.Node): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+    const autofix = this.autofixer?.fixVoidOperator(node as ts.VoidExpression);
+    this.incrementCounters(node, FaultID.VoidOperator, autofix);
+  }
+
+  private handleNonNullExpression(node: ts.Node): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+    // this.incrementCounters(node, FaultID.TwoWayBinding, autofix);
+
+    if (ts.isNonNullExpression(node) && ts.isNonNullExpression(node.expression)) {
+      const autofix = this.autofixer?.fixTwoWayBinding(node as ts.NonNullExpression);
+      this.incrementCounters(node, FaultID.TwoWayBinding, autofix);
+    }
+  }
+
+  // 建立白名单
+  readonly componentWhitelist = ['Text', 'Column', 'Button', 'Color', 'State', 'Entry', 'Component'];
+  readonly whitelist_1 = ['Text', 'Column', 'Button', 'Color'];// 组件
+  readonly whitelist_2 = ['Entry', 'Component', 'State'];      // 装饰器
+
+  readonly componentMap = new Map<string, ts.Node>();
+  readonly decoratorMap = new Map<string, ts.Node>();
+
+  private handleImportIdentifier(node: ts.Node): void {
+    // if (!this.options.arkts2) {
+    //   return;
+    // }
+
+    if (ts.isIdentifier(node)) {
+      const parentNode = node.parent;
+      if (ts.isExpressionStatement(parentNode) || ts.isFunctionDeclaration(parentNode)) {
+        return;
+      }
+      if (this.whitelist_1.indexOf(node.text) != -1) {
+        this.componentMap.set(node.text, node);
+      } else if (this.whitelist_2.indexOf(node.text) != -1) {
+        this.decoratorMap.set(node.text, node);
+      }
+    }
+
+    // 检查标识符是否在白名单中
+    // if (ts.isIdentifier(node) && this.componentWhitelist.indexOf(node.text) != -1) {
+    //   const autofix = this.autofixer?.fixComponentImport(node as ts.Identifier);
+    //   this.incrementCounters(node, FaultID.ComponentImport, autofix);
+    // }
+  }
+
+  private createImportFix(): void {
+    for (const key of this.componentMap.keys()) {
+      const componentNode = this.componentMap.get(key);
+      if (componentNode !== undefined && ts.isIdentifier(componentNode)) {
+        const componentFix = this.autofixer?.createComponentImportAutofix(componentNode);
+        this.incrementCounters(componentNode, FaultID.ComponentImport, componentFix);
+      }
+    }
+
+    let firstKey: string | undefined;
+    for (const [key, value] of this.decoratorMap) {
+        firstKey = key;
+        break; // 只获取第一个键值对
+    }
+
+    if (firstKey !== undefined) {
+      const decoratorNode = this.decoratorMap.get(firstKey);
+      if (decoratorNode !== undefined && ts.isIdentifier(decoratorNode)) {
+        const autofix = this.autofixer?.createDecoratorImportAutofix(this.decoratorMap, decoratorNode);
+        this.incrementCounters(decoratorNode, FaultID.ComponentImport, autofix);
+      }
+    }
   }
 }

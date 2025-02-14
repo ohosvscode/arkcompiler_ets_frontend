@@ -64,8 +64,23 @@ checker::Type *ThrowStatement::Check([[maybe_unused]] checker::TSChecker *checke
     return checker->GetAnalyzer()->Check(this);
 }
 
-checker::Type *ThrowStatement::Check([[maybe_unused]] checker::ETSChecker *checker)
+checker::VerifiedType ThrowStatement::Check([[maybe_unused]] checker::ETSChecker *checker)
 {
-    return checker->GetAnalyzer()->Check(this);
+    return {this, checker->GetAnalyzer()->Check(this)};
 }
+
+ThrowStatement *ThrowStatement::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    auto *const expression = argument_->Clone(allocator, nullptr)->AsExpression();
+
+    if (auto *const clone = allocator->New<ThrowStatement>(expression); clone != nullptr) {
+        expression->SetParent(clone);
+        if (parent != nullptr) {
+            clone->SetParent(parent);
+        }
+        return clone;
+    }
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
+
 }  // namespace ark::es2panda::ir

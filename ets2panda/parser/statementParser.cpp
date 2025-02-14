@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -154,7 +154,6 @@ ir::Statement *ParserImpl::ParseStatement(StatementParsingFlags flags)
     if (isControlFlowToken) {
         return ParseStatementControlFlowTokenHelper(flags);
     }
-
     return ParseStatementBasedOnTokenType(flags);
 }
 
@@ -191,9 +190,19 @@ ir::Statement *ParserImpl::ParseStatementBasedOnTokenType(StatementParsingFlags 
             return ParseEnumDeclaration();
         case lexer::TokenType::KEYW_INTERFACE:
             return ParseInterfaceDeclaration(false);
+        case lexer::TokenType::PUNCTUATOR_AT:
+            if (IsETSParser()) {
+                return ParseAnnotationsInStatement(flags);
+            }
+            [[fallthrough]];
         default:
             return ParseExpressionStatement(flags);
     }
+}
+
+ir::Statement *ParserImpl::ParseAnnotationsInStatement([[maybe_unused]] StatementParsingFlags flags)
+{
+    UNREACHABLE();
 }
 
 ir::Statement *ParserImpl::ParseVarStatement()
@@ -459,22 +468,14 @@ bool ParserImpl::ValidateLabeledStatement([[maybe_unused]] lexer::TokenType type
 ir::BlockStatement *ParserImpl::ParseBlockStatement()
 {
     lexer::SourcePosition startLoc = lexer_->GetToken().Start();
-    if (lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_BRACE) {
-        lexer_->NextToken();
-    } else {
-        LogSyntaxError({"Expected a '{', got '", TokenToString(lexer_->GetToken().Type()), "'."});
-    }
+    ExpectToken(lexer::TokenType::PUNCTUATOR_LEFT_BRACE);
 
     auto statements = ParseStatementList();
 
     auto *blockNode = AllocNode<ir::BlockStatement>(Allocator(), std::move(statements));
     blockNode->SetRange({startLoc, lexer_->GetToken().End()});
 
-    if (lexer_->GetToken().Type() != lexer::TokenType::PUNCTUATOR_RIGHT_BRACE) {
-        LogSyntaxError({"Expected a '}' got '", TokenToString(lexer_->GetToken().Type()), "'."});
-    } else {
-        lexer_->NextToken();
-    }
+    ExpectToken(lexer::TokenType::PUNCTUATOR_RIGHT_BRACE);
 
     return blockNode;
 }
@@ -615,18 +616,15 @@ ir::DoWhileStatement *ParserImpl::ParseDoWhileStatement()
 
     ir::Expression *test = ParseExpression(ExpressionParseFlags::ACCEPT_COMMA);
 
-    if (lexer_->GetToken().Type() != lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS) {
-        LogExpectedToken(lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS);
-    }
+    auto endLoc = lexer_->GetToken().End();
+    ExpectToken(lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS);
 
-    if (body == nullptr || test == nullptr) {  // Error processing.
+    if (body == nullptr) {  // Error processing.
         return nullptr;
     }
 
     auto *doWhileStatement = AllocNode<ir::DoWhileStatement>(body, test);
-    doWhileStatement->SetRange({startLoc, lexer_->GetToken().End()});
-
-    lexer_->NextToken();
+    doWhileStatement->SetRange({startLoc, endLoc});
 
     if (lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_SEMI_COLON) {
         doWhileStatement->SetEnd(lexer_->GetToken().End());
@@ -725,10 +723,9 @@ ir::Statement *ParserImpl::ParseExpressionStatement(StatementParsingFlags flags)
     }
 
     ir::Expression *exprNode = ParseExpression(ExpressionParseFlags::ACCEPT_COMMA);
-    if (exprNode == nullptr) {  // Error processing.
+    if (exprNode->IsErrorExpression()) {
         return nullptr;
     }
-
     context_.Status() = savedStatus;
     lexer::SourcePosition endPos = exprNode->End();
 
@@ -877,21 +874,13 @@ std::tuple<ForStatementKind, ir::AstNode *, ir::Expression *, ir::Expression *> 
         return {ForStatementKind::UPDATE, initNode, rightNode, updateNode};
     }
 
-    if (lexer_->GetToken().Type() != lexer::TokenType::PUNCTUATOR_SEMI_COLON) {
-        LogExpectedToken(lexer::TokenType::PUNCTUATOR_SEMI_COLON);
-    }
-
-    lexer_->NextToken();
+    ExpectToken(lexer::TokenType::PUNCTUATOR_SEMI_COLON);
 
     if (lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_SEMI_COLON) {
         lexer_->NextToken();
     } else {
         rightNode = ParseExpression(ExpressionParseFlags::ACCEPT_COMMA | ExpressionParseFlags::IN_FOR);
-        if (lexer_->GetToken().Type() != lexer::TokenType::PUNCTUATOR_SEMI_COLON) {
-            // unexpected_token_53.sts
-            LogExpectedToken(lexer::TokenType::PUNCTUATOR_SEMI_COLON);
-        }
-        lexer_->NextToken();
+        ExpectToken(lexer::TokenType::PUNCTUATOR_SEMI_COLON);
     }
 
     if (lexer_->GetToken().Type() != lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS) {
@@ -914,10 +903,7 @@ std::tuple<ir::Expression *, ir::Expression *> ParserImpl::ParseForUpdate(bool i
         lexer_->NextToken();
     } else {
         rightNode = ParseExpression(ExpressionParseFlags::ACCEPT_COMMA | ExpressionParseFlags::IN_FOR);
-        if (lexer_->GetToken().Type() != lexer::TokenType::PUNCTUATOR_SEMI_COLON) {
-            LogExpectedToken(lexer::TokenType::PUNCTUATOR_SEMI_COLON);
-        }
-        lexer_->NextToken();
+        ExpectToken(lexer::TokenType::PUNCTUATOR_SEMI_COLON);
     }
 
     if (lexer_->GetToken().Type() != lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS) {
@@ -936,12 +922,7 @@ std::tuple<ir::Expression *, ir::AstNode *> ParserImpl::ParseForLoopInitializer(
         lexer_->NextToken();
     }
 
-    if (lexer_->GetToken().Type() != lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS) {
-        // missing_in_for_statement_1.sts
-        LogSyntaxError(MISSING_LEFT_IN_FOR, lexer_->GetToken().Start());
-        lexer_->GetToken().SetTokenType(lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS);
-    }
-    lexer_->NextToken();
+    ExpectToken(lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS);
 
     lexer::TokenType tokenType;
     auto const currentPosition = lexer_->Save();
@@ -1064,12 +1045,7 @@ ir::Statement *ParserImpl::ParseForStatement()
     if (lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_EXCLAMATION_MARK) {
         lexer_->NextToken();
     }
-    if (lexer_->GetToken().Type() != lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS) {
-        // missing_in_for_statement_2.sts
-        LogSyntaxError(MISSING_RIGHT_IN_FOR, lexer_->GetToken().Start());
-        lexer_->GetToken().SetTokenType(lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS);
-    }
-    lexer_->NextToken();
+    ExpectToken(lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS);
 
     ir::Statement *bodyNode = ParseStatement();
     return CreateForStatement({initNode, rightNode, updateNode, bodyNode}, forKind, startLoc, isAwait);
@@ -1083,22 +1059,10 @@ ir::IfStatement *ParserImpl::ParseIfStatement()
     lexer::SourcePosition endLoc;
     lexer_->NextToken();
 
-    if (lexer_->GetToken().Type() != lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS) {
-        // missing_in_if_statement_2.sts
-        LogSyntaxError("Expected left parenthesis in an 'IfStatement'");
-        lexer_->GetToken().SetTokenType(lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS);
-    }
-
-    lexer_->NextToken();
+    ExpectToken(lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS);
     ir::Expression *test = ParseExpression(ExpressionParseFlags::ACCEPT_COMMA);
 
-    if (lexer_->GetToken().Type() != lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS) {
-        // missing_in_if_statement_1.sts
-        LogSyntaxError("Expected right parenthesis in an 'IfStatement'");
-        lexer_->GetToken().SetTokenType(lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS);
-    }
-
-    lexer_->NextToken();
+    ExpectToken(lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS);
     ir::Statement *consequent = ParseStatement(StatementParsingFlags::IF_ELSE | StatementParsingFlags::ALLOW_LEXICAL);
 
     ReportIfBodyEmptyError(consequent);
@@ -1225,16 +1189,13 @@ ir::SwitchCaseStatement *ParserImpl::ParseSwitchCaseStatement(bool *seenDefault)
 
     lexer::SourcePosition caseEndLoc = lexer_->GetToken().End();
 
-    if (lexer_->GetToken().Type() != lexer::TokenType::PUNCTUATOR_COLON) {
-        LogSyntaxError({"Unexpected token '", lexer::TokenToString(lexer_->GetToken().Type()), "', expected ':'."});
-    } else {
-        lexer_->NextToken();  // eat ':'
-    }
+    ExpectToken(lexer::TokenType::PUNCTUATOR_COLON);
 
     ArenaVector<ir::Statement *> consequents(Allocator()->Adapter());
     while (lexer_->GetToken().Type() != lexer::TokenType::KEYW_CASE &&
            lexer_->GetToken().KeywordType() != lexer::TokenType::KEYW_DEFAULT &&
-           lexer_->GetToken().Type() != lexer::TokenType::PUNCTUATOR_RIGHT_BRACE) {
+           lexer_->GetToken().Type() != lexer::TokenType::PUNCTUATOR_RIGHT_BRACE &&
+           lexer_->GetToken().Type() != lexer::TokenType::EOS) {
         ir::Statement *consequent = ParseStatement(StatementParsingFlags::ALLOW_LEXICAL);
         if (consequent == nullptr) {  // Error processing.
             break;
@@ -1252,28 +1213,13 @@ ir::SwitchCaseStatement *ParserImpl::ParseSwitchCaseStatement(bool *seenDefault)
 ir::SwitchStatement *ParserImpl::ParseSwitchStatement()
 {
     lexer::SourcePosition startLoc = lexer_->GetToken().Start();
-    lexer_->NextToken();
-    if (!(lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS)) {
-        LogSyntaxError({"Unexpected token '", lexer::TokenToString(lexer_->GetToken().Type()), "', expected '('."});
-    } else {
-        lexer_->NextToken();  // eat '('
-    }
-
+    ExpectToken(lexer::TokenType::KEYW_SWITCH);
+    ExpectToken(lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS);
     ir::Expression *discriminant = ParseExpression(ExpressionParseFlags::ACCEPT_COMMA);
-
-    if (!(lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS)) {
-        LogSyntaxError({"Unexpected token '", lexer::TokenToString(lexer_->GetToken().Type()), "', expected ')'."});
-    } else {
-        lexer_->NextToken();  // eat ')'
-    }
+    ExpectToken(lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS);
 
     SwitchContext switchContext(&context_);
-
-    if (!(lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_BRACE)) {
-        LogSyntaxError({"Unexpected token '", lexer::TokenToString(lexer_->GetToken().Type()), "', expected '{'."});
-    } else {
-        lexer_->NextToken();  // eat '{'
-    }
+    ExpectToken(lexer::TokenType::PUNCTUATOR_LEFT_BRACE);
 
     bool seenDefault = false;
     ArenaVector<ir::SwitchCaseStatement *> cases(Allocator()->Adapter());
@@ -1288,13 +1234,7 @@ ir::SwitchStatement *ParserImpl::ParseSwitchStatement()
     }
 
     auto endLoc = lexer_->GetToken().End();
-    if (lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_RIGHT_BRACE) {
-        lexer_->NextToken();
-    }
-
-    if (discriminant == nullptr) {  // Error processing.
-        return nullptr;
-    }
+    ExpectToken(lexer::TokenType::PUNCTUATOR_RIGHT_BRACE);
 
     auto *switchStatement = AllocNode<ir::SwitchStatement>(discriminant, std::move(cases));
     switchStatement->SetRange({startLoc, endLoc});
@@ -1358,11 +1298,7 @@ ir::Expression *ParserImpl::ParseCatchParam()
         ParseCatchParamTypeAnnotation(param);
     }
 
-    if (lexer_->GetToken().Type() != lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS) {
-        LogSyntaxError({"Unexpected token '", lexer::TokenToString(lexer_->GetToken().Type()), "', expected ')'"});
-    } else {
-        lexer_->NextToken();  // eat ')'
-    }
+    ExpectToken(lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS);
 
     return param;
 }
@@ -1542,9 +1478,7 @@ ir::VariableDeclarator *ParserImpl::ParseVariableDeclarator(VariableParsingFlags
         return nullptr;
     }
 
-    ir::VariableDeclarator *declarator = ParseVariableDeclarator(init, startLoc, flags);
-
-    return declarator;
+    return ParseVariableDeclarator(init, startLoc, flags);
 }
 
 ir::Statement *ParserImpl::ParsePotentialConstEnum([[maybe_unused]] VariableParsingFlags flags)
@@ -1606,19 +1540,11 @@ ir::WhileStatement *ParserImpl::ParseWhileStatement()
 {
     lexer::SourcePosition startLoc = lexer_->GetToken().Start();
     lexer_->NextToken();
-    if (lexer_->GetToken().Type() != lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS) {
-        LogSyntaxError({"Unexpected token '", lexer::TokenToString(lexer_->GetToken().Type()), "', expected '('"});
-    } else {
-        lexer_->NextToken();
-    }
+    ExpectToken(lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS);
 
     ir::Expression *test = ParseExpression(ExpressionParseFlags::ACCEPT_COMMA);
 
-    if (lexer_->GetToken().Type() != lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS) {
-        LogSyntaxError({"Unexpected token '", lexer::TokenToString(lexer_->GetToken().Type()), "', expected ')'."});
-    } else {
-        lexer_->NextToken();
-    }
+    ExpectToken(lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS);
 
     IterationContext iterCtx(&context_);
     ir::Statement *body = ParseStatement();
@@ -1740,42 +1666,40 @@ ir::ExportNamedDeclaration *ParserImpl::ParseExportNamedSpecifiers(const lexer::
     lexer_->NextToken(lexer::NextTokenFlags::KEYWORD_TO_IDENT);  // eat `{` character
 
     ArenaVector<ir::ExportSpecifier *> specifiers(Allocator()->Adapter());
+    lexer::SourcePosition endPos;
 
-    while (lexer_->GetToken().Type() != lexer::TokenType::PUNCTUATOR_RIGHT_BRACE) {
-        if (lexer_->GetToken().Type() != lexer::TokenType::LITERAL_IDENT) {
-            // test exists for ts extension only
-            LogExpectedToken(lexer::TokenType::LITERAL_IDENT);
-        }
+    ParseList(
+        lexer::TokenType::PUNCTUATOR_RIGHT_BRACE, lexer::NextTokenFlags::KEYWORD_TO_IDENT,
+        [this, &specifiers]() {
+            if (lexer_->GetToken().Type() != lexer::TokenType::LITERAL_IDENT) {
+                // test exists for ts extension only
+                LogExpectedToken(lexer::TokenType::LITERAL_IDENT);
+            }
 
-        lexer::Token localToken = lexer_->GetToken();
-        auto *local = AllocNode<ir::Identifier>(lexer_->GetToken().Ident(), Allocator());
-        local->SetRange(lexer_->GetToken().Loc());
+            lexer::Token localToken = lexer_->GetToken();
+            auto *local = AllocNode<ir::Identifier>(lexer_->GetToken().Ident(), Allocator());
+            local->SetRange(lexer_->GetToken().Loc());
 
-        lexer_->NextToken();  // eat local name
+            lexer_->NextToken();  // eat local name
 
-        ir::Identifier *exported = nullptr;
+            ir::Identifier *exported = nullptr;
 
-        if (CheckModuleAsModifier()) {
-            lexer_->NextToken(lexer::NextTokenFlags::KEYWORD_TO_IDENT);  // eat `as` literal
-            exported = ParseNamedExport(&lexer_->GetToken());
-            lexer_->NextToken();  // eat exported name
-        } else {
-            exported = ParseNamedExport(&localToken);
-        }
+            if (CheckModuleAsModifier()) {
+                lexer_->NextToken(lexer::NextTokenFlags::KEYWORD_TO_IDENT);  // eat `as` literal
+                exported = ParseNamedExport(&lexer_->GetToken());
+                lexer_->NextToken();  // eat exported name
+            } else {
+                exported = ParseNamedExport(&localToken);
+            }
 
-        if (exported != nullptr) {  // Error processing.
-            auto *specifier = AllocNode<ir::ExportSpecifier>(local, exported);
-            specifier->SetRange({local->Start(), exported->End()});
-            specifiers.push_back(specifier);
-        }
-
-        if (lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_COMMA) {
-            lexer_->NextToken(lexer::NextTokenFlags::KEYWORD_TO_IDENT);  // eat comma
-        }
-    }
-
-    lexer::SourcePosition endPos = lexer_->GetToken().End();
-    lexer_->NextToken();  // eat right brace
+            if (exported != nullptr) {  // Error processing.
+                auto *specifier = AllocNode<ir::ExportSpecifier>(local, exported);
+                specifier->SetRange({local->Start(), exported->End()});
+                specifiers.push_back(specifier);
+            }
+            return true;
+        },
+        &endPos, true);
 
     ir::StringLiteral *source = nullptr;
 
@@ -1914,37 +1838,35 @@ void ParserImpl::ParseNamedImportSpecifiers(ArenaVector<ir::AstNode *> *specifie
 {
     lexer_->NextToken(lexer::NextTokenFlags::KEYWORD_TO_IDENT);  // eat `{` character
 
-    while (lexer_->GetToken().Type() != lexer::TokenType::PUNCTUATOR_RIGHT_BRACE) {
-        if (lexer_->GetToken().Type() != lexer::TokenType::LITERAL_IDENT) {
-            // test exists for ts extension only
-            LogExpectedToken(lexer::TokenType::LITERAL_IDENT);
-        }
+    ParseList(
+        lexer::TokenType::PUNCTUATOR_RIGHT_BRACE, lexer::NextTokenFlags::KEYWORD_TO_IDENT,
+        [this, specifiers]() {
+            if (lexer_->GetToken().Type() != lexer::TokenType::LITERAL_IDENT) {
+                // test exists for ts extension only
+                LogExpectedToken(lexer::TokenType::LITERAL_IDENT);
+            }
 
-        lexer::Token importedToken = lexer_->GetToken();
-        auto *imported = AllocNode<ir::Identifier>(importedToken.Ident(), Allocator());
-        ir::Identifier *local = nullptr;
-        imported->SetRange(lexer_->GetToken().Loc());
+            lexer::Token importedToken = lexer_->GetToken();
+            auto *imported = AllocNode<ir::Identifier>(importedToken.Ident(), Allocator());
+            ir::Identifier *local = nullptr;
+            imported->SetRange(lexer_->GetToken().Loc());
 
-        lexer_->NextToken();  // eat import name
+            lexer_->NextToken();  // eat import name
 
-        if (CheckModuleAsModifier()) {
-            lexer_->NextToken();  // eat `as` literal
-            local = ParseNamedImport(&lexer_->GetToken());
-            lexer_->NextToken();  // eat local name
-        } else {
-            local = ParseNamedImport(&importedToken);
-        }
+            if (CheckModuleAsModifier()) {
+                lexer_->NextToken();  // eat `as` literal
+                local = ParseNamedImport(&lexer_->GetToken());
+                lexer_->NextToken();  // eat local name
+            } else {
+                local = ParseNamedImport(&importedToken);
+            }
 
-        auto *specifier = AllocNode<ir::ImportSpecifier>(imported, local);
-        specifier->SetRange({imported->Start(), local->End()});
-        specifiers->push_back(specifier);
-
-        if (lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_COMMA) {
-            lexer_->NextToken(lexer::NextTokenFlags::KEYWORD_TO_IDENT);  // eat comma
-        }
-    }
-
-    lexer_->NextToken();  // eat right brace
+            auto *specifier = AllocNode<ir::ImportSpecifier>(imported, local);
+            specifier->SetRange({imported->Start(), local->End()});
+            specifiers->push_back(specifier);
+            return true;
+        },
+        nullptr, true);
 }
 
 ir::AstNode *ParserImpl::ParseImportDefaultSpecifier(ArenaVector<ir::AstNode *> *specifiers)

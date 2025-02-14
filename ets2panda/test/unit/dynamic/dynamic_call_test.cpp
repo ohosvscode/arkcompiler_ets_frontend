@@ -15,7 +15,6 @@
 
 #include "checker/ets/dynamic/dynamicCall.h"
 #include "checker/types/ets/etsDynamicType.h"
-#include "test/unit/es2panda_unit_gtest.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/memberExpression.h"
 #include "ir/expressions/identifier.h"
@@ -27,6 +26,9 @@
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "util/language.h"
 #include "parser/ETSparser.h"
+#include "test/utils/scope_init_test.h"
+
+using Es2pandaUnitGtest = test::utils::ScopeInitTest;
 
 namespace ark::es2panda::testing {
 
@@ -38,7 +40,7 @@ public:
             Allocator()->New<parser::Program>(Allocator(), Allocator()->New<varbinder::ETSBinder>(Allocator()));
         program->VarBinder()->SetProgram(program);
         program->VarBinder()->InitTopScope();
-        auto etsParser = parser::ETSParser(program, CompilerOptions {});
+        auto etsParser = parser::ETSParser(program, nullptr);
         auto expr = etsParser.CreateExpression(strExpr);
         return {program, expr};
     }
@@ -168,7 +170,8 @@ TEST_F(DynamicCall, JoinDynStaticCallMember)
 
     auto bObj = obj->AsMemberExpression()->Object()->AsMemberExpression()->Object();
     ASSERT_EQ(bObj->AsMemberExpression()->Property()->AsIdentifier()->Name(), "c");
-    auto staticType = Allocator()->New<checker::ETSObjectType>(Allocator(), checker::ETSObjectFlags::NO_OPTS);
+    auto staticType =
+        Allocator()->New<checker::ETSObjectType>(Allocator(), "", "", nullptr, checker::ETSObjectFlags::NO_OPTS);
     bObj->AsMemberExpression()->Object()->SetTsType(staticType);
 
     auto [squeezedObj, name] = checker::DynamicCall::SqueezeExpr(Allocator(), obj->AsMemberExpression());

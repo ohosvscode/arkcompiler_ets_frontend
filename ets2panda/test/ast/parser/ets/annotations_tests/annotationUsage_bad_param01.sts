@@ -22,4 +22,7 @@ class A{}
 @MyAnno({testProperty1: A})
 class B{}
 
-/* @@? 22:25 Error SyntaxError: Invalid value for annotation field, expected a constant literal.  */
+
+/* @@? 22:25 Error TypeError: Unresolved reference A  */
+/* @@? 22:25 Error TypeError: Type 'A' cannot be assigned to type 'String'  */
+/* @@? 22:25 Error TypeError: Invalid value for annotation field, expected a constant literal.  */

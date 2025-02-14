@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -17,26 +17,48 @@
 #include "checker/types/ets/etsAsyncFuncReturnType.h"
 
 namespace ark::es2panda::checker {
+
 void CheckExtensionIsShadowedInCurrentClassOrInterface(checker::ETSChecker *checker, checker::ETSObjectType *objType,
                                                        ir::ScriptFunction *extensionFunc, checker::Signature *signature)
 {
     const auto methodName = extensionFunc->Id()->Name();
-    // Only check if there are class and interfaces' instance methods which would shadow instance extension method
-    auto *const variable = objType->GetOwnProperty<checker::PropertyType::INSTANCE_METHOD>(methodName);
-    if (variable == nullptr) {
+
+    // check if there are class and interfaces' instance fields with the same name as extensions.
+    auto *const fieldVariable = objType->GetOwnProperty<checker::PropertyType::INSTANCE_FIELD>(methodName);
+    if (fieldVariable != nullptr) {
+        checker->LogTypeError({"The extension accessor or extension function '", methodName,
+                               "' has the same name with field of class ", objType->Name()},
+                              extensionFunc->Body()->Start());
         return;
     }
 
-    const auto *const funcType = variable->TsType()->AsETSFunctionType();
+    // check if there are class and interfaces' instance methods with the same name as extensions.
+    auto *const methodVariable = objType->GetOwnProperty<checker::PropertyType::INSTANCE_METHOD>(methodName);
+    if (methodVariable == nullptr) {
+        return;
+    }
+
+    const auto *const funcType = methodVariable->TsType()->AsETSFunctionType();
     for (auto *funcSignature : funcType->CallSignatures()) {
         signature->SetReturnType(funcSignature->ReturnType());
-        if (!checker->Relation()->IsCompatibleTo(signature, funcSignature)) {
+        if (!checker->Relation()->IsCompatibleTo(signature, funcSignature) &&
+            !checker->HasSameAssemblySignature(signature, funcSignature)) {
             continue;
         }
 
-        checker->ReportWarning({"extension is shadowed by a instance member function '", funcType->Name(),
-                                funcSignature, "' in class ", objType->Name()},
-                               extensionFunc->Body()->Start());
+        if (signature->Function()->IsGetter() || signature->Function()->IsSetter()) {
+            checker->LogTypeError({"The extension accessor '", funcType->Name(),
+                                   "' has the same name with method in class ", objType->Name()},
+                                  extensionFunc->Body()->Start());
+        } else if (funcSignature->HasSignatureFlag(SignatureFlags::PUBLIC)) {
+            checker->LogTypeError({"The extension function '", funcType->Name(),
+                                   "' has the same name with public method in class ", objType->Name()},
+                                  extensionFunc->Body()->Start());
+        } else {
+            checker->ReportWarning({"The extension function '", funcType->Name(),
+                                    "' has the same name with non-public method in class ", objType->Name()},
+                                   extensionFunc->Body()->Start());
+        }
         return;
     }
 }
@@ -60,8 +82,18 @@ void CheckExtensionIsShadowedByMethod(checker::ETSChecker *checker, checker::ETS
 static void ReplaceThisInExtensionMethod(checker::ETSChecker *checker, ir::ScriptFunction *extensionFunc)
 {
     ASSERT(!extensionFunc->Params().empty());
-    ASSERT(extensionFunc->Params()[0]->AsETSParameterExpression()->Ident()->Name() ==
-           varbinder::TypedBinder::MANDATORY_PARAM_THIS);
+    ASSERT(extensionFunc->Params()[0]->AsETSParameterExpression()->Ident()->IsReceiver());
+
+    if (extensionFunc->ReturnTypeAnnotation() != nullptr && extensionFunc->ReturnTypeAnnotation()->IsTSThisType()) {
+        // when return `this` in extensionFunction, the type of `this` actually should be type of the receiver,
+        // so some substitution should be done
+        auto *const thisType = extensionFunc->Signature()->Params()[0]->TsType();
+        auto *const thisTypeAnnotation =
+            extensionFunc->Params()[0]->AsETSParameterExpression()->Ident()->TypeAnnotation();
+        extensionFunc->Signature()->SetReturnType(thisType);
+        extensionFunc->SetReturnTypeAnnotation(thisTypeAnnotation->Clone(checker->Allocator(), extensionFunc));
+    }
+
     auto thisVariable = extensionFunc->Params()[0]->Variable();
     extensionFunc->Body()->TransformChildrenRecursively(
         [=](ir::AstNode *ast) {
@@ -97,26 +129,48 @@ void CheckExtensionMethod(checker::ETSChecker *checker, ir::ScriptFunction *exte
 
         checker::SignatureInfo *originalExtensionSigInfo = checker->Allocator()->New<checker::SignatureInfo>(
             extensionFunc->Signature()->GetSignatureInfo(), checker->Allocator());
-        originalExtensionSigInfo->minArgCount -= 1;
+        originalExtensionSigInfo->minArgCount -= 1U;
         originalExtensionSigInfo->params.erase(originalExtensionSigInfo->params.begin());
-        checker::Signature *originalExtensionSigature =
+        checker::Signature *originalExtensionSignature =
             checker->CreateSignature(originalExtensionSigInfo, extensionFunc->Signature()->ReturnType(), extensionFunc);
 
         // The shadowing check is only relevant for classes and interfaces,
         // since for arrays there are no other ways to declare a method other than "Extension Functions".
         if (thisType->IsETSObjectType()) {
             CheckExtensionIsShadowedByMethod(checker, thisType->AsETSObjectType(), extensionFunc,
-                                             originalExtensionSigature);
+                                             originalExtensionSignature);
+        }
+
+        // etsArrayType may extends method from GlobalETSObjectType
+        if (thisType->IsETSArrayType()) {
+            CheckExtensionIsShadowedByMethod(checker, checker->GlobalETSObjectType(), extensionFunc,
+                                             originalExtensionSignature);
         }
     } else {
         checker->LogTypeError("Extension function can only defined for class, interface or array.", node->Start());
     }
 }
 
+static void CheckMethodBodyForNativeAbstractDeclare(ETSChecker *checker, ir::MethodDefinition *node,
+                                                    ir::ScriptFunction *scriptFunc)
+{
+    if ((node->IsNative() && !node->IsConstructor()) || node->IsAbstract() || node->IsDeclare()) {
+        checker->LogTypeError("Native, Abstract and Declare methods cannot have body.", scriptFunc->Body()->Start());
+    }
+}
+
+static void CheckNativeConstructorBody(ETSChecker *checker, ir::MethodDefinition *node, ir::ScriptFunction *scriptFunc)
+{
+    if (node->IsNative() && node->IsConstructor()) {
+        checker->LogTypeError("Native constructor declaration cannot have a body.", scriptFunc->Body()->Start());
+    }
+}
+
 void DoBodyTypeChecking(ETSChecker *checker, ir::MethodDefinition *node, ir::ScriptFunction *scriptFunc)
 {
-    if (scriptFunc->HasBody() && (node->IsNative() || node->IsAbstract() || node->IsDeclare())) {
-        checker->LogTypeError("Native, Abstract and Declare methods cannot have body.", scriptFunc->Body()->Start());
+    if (scriptFunc->HasBody()) {
+        CheckMethodBodyForNativeAbstractDeclare(checker, node, scriptFunc);
+        CheckNativeConstructorBody(checker, node, scriptFunc);
     }
 
     if (!scriptFunc->IsAsyncFunc() && scriptFunc->HasBody() &&
@@ -249,6 +303,7 @@ void CheckIteratorMethodReturnType(ETSChecker *checker, ir::ScriptFunction *scri
 
     if (returnType == nullptr) {
         checker->LogTypeError(methodName + "' doesn't have return type.", position);
+        return;
     }
 
     if (returnType->IsETSTypeParameter()) {
@@ -300,20 +355,12 @@ checker::Type *InitAnonymousLambdaCallee(checker::ETSChecker *checker, ir::Expre
     return funcIface;
 }
 
-checker::Signature *ResolveCallExtensionFunction(checker::ETSFunctionType *functionType, checker::ETSChecker *checker,
-                                                 ir::CallExpression *expr)
+static void SwitchMethodCallToFunctionCall(checker::ETSChecker *checker, ir::CallExpression *expr, Signature *signature)
 {
+    ASSERT(expr->Callee()->IsMemberExpression());
     auto *memberExpr = expr->Callee()->AsMemberExpression();
-    expr->Arguments().insert(expr->Arguments().begin(), memberExpr->Object());
-    auto *signature =
-        checker->ResolveCallExpressionAndTrailingLambda(functionType->CallSignatures(), expr, expr->Start());
-    if (signature == nullptr) {
-        return nullptr;
-    }
-    if (!signature->Function()->IsExtensionMethod()) {
-        checker->LogTypeError({"Property '", memberExpr->Property()->AsIdentifier()->Name(),
-                               "' does not exist on type '", memberExpr->ObjType()->Name(), "'"},
-                              memberExpr->Property()->Start());
+    if (expr->Arguments().empty() || expr->Arguments()[0] != memberExpr->Object()) {
+        expr->Arguments().insert(expr->Arguments().begin(), memberExpr->Object());
     }
     expr->SetSignature(signature);
     expr->SetCallee(memberExpr->Property());
@@ -322,26 +369,135 @@ checker::Signature *ResolveCallExtensionFunction(checker::ETSFunctionType *funct
     checker->HandleUpdatedCallExpressionNode(expr);
     // Set TsType for new Callee(original member expression's Object)
     expr->Callee()->Check(checker);
+}
+
+checker::Signature *ResolveCallExtensionFunction(checker::ETSFunctionType *functionType, checker::ETSChecker *checker,
+                                                 ir::CallExpression *expr, const TypeRelationFlag reportFlag)
+{
+    // We have to ways to call ExtensionFunction `function foo(this: A, ...)`:
+    // 1. Make ExtensionFunction as FunctionCall: `foo(a,...);`
+    // 2. Make ExtensionFunction as MethodCall: `a.foo(...)`, here `a` is the receiver;
+    if (expr->Callee()->IsMemberExpression()) {
+        // when handle extension function as MethodCall, we temporarily transfer the expr node from `a.foo(...)` to
+        // `a.foo(a, ...)` and resolve the call. If we find the suitable signature, then switch the expr node to
+        // function call.
+        auto *memberExpr = expr->Callee()->AsMemberExpression();
+        expr->Arguments().insert(expr->Arguments().begin(), memberExpr->Object());
+        auto *signature = checker->ResolveCallExpressionAndTrailingLambda(functionType->CallSignatures(), expr,
+                                                                          expr->Start(), reportFlag);
+        if (signature == nullptr) {
+            expr->Arguments().erase(expr->Arguments().begin());
+            return nullptr;
+        }
+        if (!signature->Function()->IsExtensionMethod()) {
+            checker->LogTypeError({"Property '", memberExpr->Property()->AsIdentifier()->Name(),
+                                   "' does not exist on type '", memberExpr->ObjType()->Name(), "'"},
+                                  memberExpr->Property()->Start());
+            return nullptr;
+        }
+
+        SwitchMethodCallToFunctionCall(checker, expr, signature);
+        return signature;
+    }
+
+    return checker->ResolveCallExpressionAndTrailingLambda(functionType->CallSignatures(), expr, expr->Start());
+}
+
+checker::Signature *ResolveCallForClassMethod(checker::ETSExtensionFuncHelperType *type, checker::ETSChecker *checker,
+                                              ir::CallExpression *expr, const TypeRelationFlag reportFlag)
+{
+    ASSERT(expr->Callee()->IsMemberExpression());
+
+    auto signature = checker->ResolveCallExpressionAndTrailingLambda(type->ClassMethodType()->CallSignatures(), expr,
+                                                                     expr->Start(), reportFlag);
+    if (signature != nullptr) {
+        auto *memberExpr = expr->Callee()->AsMemberExpression();
+        auto *var = type->ClassMethodType()->Variable();
+        memberExpr->Property()->AsIdentifier()->SetVariable(var);
+    }
+    return signature;
+}
+
+checker::Signature *GetMostSpecificSigFromExtensionFuncAndClassMethod(checker::ETSExtensionFuncHelperType *type,
+                                                                      checker::ETSChecker *checker,
+                                                                      ir::CallExpression *expr)
+{
+    // We try to find the most suitable signature for a.foo(...) both in ExtensionFunctionType and ClassMethodType.
+    // So we temporarily transfer expr node from `a.foo(...)` to `a.foo(a, ...)`.
+    // For allCallSignatures in ClassMethodType, temporarily insert the dummyReceiver into their signatureInfo,
+    // otherwise we can't get the most suitable classMethod signature if all the extensionFunction signature mismatched.
+    ArenaVector<Signature *> signatures(checker->Allocator()->Adapter());
+    signatures.insert(signatures.end(), type->ClassMethodType()->CallSignatures().begin(),
+                      type->ClassMethodType()->CallSignatures().end());
+    signatures.insert(signatures.end(), type->ExtensionMethodType()->CallSignatures().begin(),
+                      type->ExtensionMethodType()->CallSignatures().end());
+
+    auto *memberExpr = expr->Callee()->AsMemberExpression();
+    expr->Arguments().insert(expr->Arguments().begin(), memberExpr->Object());
+    auto *dummyReceiver = type->ExtensionMethodType()->CallSignatures()[0]->Params()[0];
+    const bool typeParamsNeeded = dummyReceiver->TsType()->IsETSObjectType();
+
+    for (auto *methodCallSig : type->ClassMethodType()->CallSignatures()) {
+        methodCallSig->GetSignatureInfo()->minArgCount++;
+        auto &params = methodCallSig->Params();
+        params.insert(params.begin(), dummyReceiver);
+        if (typeParamsNeeded) {
+            auto &typeParams = methodCallSig->TypeParams();
+            typeParams.insert(typeParams.end(), dummyReceiver->TsType()->AsETSObjectType()->TypeArguments().begin(),
+                              dummyReceiver->TsType()->AsETSObjectType()->TypeArguments().end());
+        }
+    }
+
+    auto *signature = checker->ResolveCallExpressionAndTrailingLambda(signatures, expr, expr->Start(),
+                                                                      checker::TypeRelationFlag::NO_THROW);
+
+    for (auto *methodCallSig : type->ClassMethodType()->CallSignatures()) {
+        methodCallSig->GetSignatureInfo()->minArgCount--;
+        auto &params = methodCallSig->Params();
+        params.erase(params.begin());
+        if (typeParamsNeeded) {
+            auto &typeParams = methodCallSig->TypeParams();
+            typeParams.resize(typeParams.size() - dummyReceiver->TsType()->AsETSObjectType()->TypeArguments().size());
+        }
+    }
+    expr->Arguments().erase(expr->Arguments().begin());
+
+    if (signature != nullptr) {
+        if (signature->Owner()->Name() == compiler::Signatures::ETS_GLOBAL) {
+            SwitchMethodCallToFunctionCall(checker, expr, signature);
+        } else {
+            auto *var = type->ClassMethodType()->Variable();
+            memberExpr->Property()->AsIdentifier()->SetVariable(var);
+        }
+    }
     return signature;
 }
 
 checker::Signature *ResolveCallForETSExtensionFuncHelperType(checker::ETSExtensionFuncHelperType *type,
                                                              checker::ETSChecker *checker, ir::CallExpression *expr)
 {
-    checker::Signature *signature = checker->ResolveCallExpressionAndTrailingLambda(
-        type->ClassMethodType()->CallSignatures(), expr, expr->Start(), checker::TypeRelationFlag::NO_THROW);
-
-    if (signature != nullptr) {
-        if (expr->Callee()->IsMemberExpression()) {
-            auto memberExpr = expr->Callee()->AsMemberExpression();
-            auto var = type->ClassMethodType()->Variable();
-            memberExpr->Property()->AsIdentifier()->SetVariable(var);
+    ASSERT(expr->Callee()->IsMemberExpression());
+    // for callExpr `a.foo`, there are 3 situations:
+    // 1.`a.foo` is private method call of class A;
+    // 2.`a.foo` is extension function of `A`(function with receiver `A`)
+    // 3.`a.foo` is public method call of class A;
+    Signature *signature = nullptr;
+    if (checker->IsTypeIdenticalTo(checker->Context().ContainingClass(),
+                                   expr->Callee()->AsMemberExpression()->Object()->TsType())) {
+        // When called `a.foo` in `a.anotherFunc`, we should find signature through private or protected method firstly.
+        signature = ResolveCallForClassMethod(type, checker, expr, checker::TypeRelationFlag::NO_THROW);
+        if (signature != nullptr) {
+            return signature;
         }
-
-        return signature;
     }
 
-    return ResolveCallExtensionFunction(type->ExtensionMethodType(), checker, expr);
+    signature = GetMostSpecificSigFromExtensionFuncAndClassMethod(type, checker, expr);
+    if (signature == nullptr) {
+        checker->ThrowSignatureMismatch(type->ExtensionMethodType()->CallSignatures(), expr->Arguments(), expr->Start(),
+                                        "call");
+    }
+
+    return signature;
 }
 
 ArenaVector<checker::Signature *> GetUnionTypeSignatures(ETSChecker *checker, checker::ETSUnionType *etsUnionType)
@@ -404,11 +560,18 @@ checker::ETSObjectType *ChooseCalleeObj(ETSChecker *checker, ir::CallExpression 
     if (isConstructorCall) {
         return calleeType->AsETSObjectType();
     }
-    if (expr->Callee()->IsIdentifier()) {
+
+    auto callee = expr->Callee();
+    if (callee->IsTSNonNullExpression()) {
+        callee = callee->AsTSNonNullExpression()->Expr();
+    }
+
+    if (callee->IsIdentifier() || callee->IsArrowFunctionExpression()) {
         return checker->Context().ContainingClass();
     }
-    ASSERT(expr->Callee()->IsMemberExpression());
-    return expr->Callee()->AsMemberExpression()->ObjType();
+
+    ASSERT(callee->IsMemberExpression());
+    return callee->AsMemberExpression()->ObjType();
 }
 
 void ProcessExclamationMark(ETSChecker *checker, ir::UnaryExpression *expr, checker::Type *operandType)
@@ -490,22 +653,6 @@ void SetTsTypeForUnaryExpression(ETSChecker *checker, ir::UnaryExpression *expr,
     }
 }
 
-checker::ETSObjectType *CreateSyntheticType(ETSChecker *checker, util::StringView const &syntheticName,
-                                            checker::ETSObjectType *lastObjectType, ir::Identifier *id)
-{
-    auto *syntheticObjType = checker->Allocator()->New<checker::ETSObjectType>(
-        checker->Allocator(), syntheticName, syntheticName,
-        std::make_tuple(id, checker::ETSObjectFlags::NO_OPTS, checker->Relation()));
-
-    auto *classDecl = checker->Allocator()->New<varbinder::ClassDecl>(syntheticName);
-    varbinder::LocalVariable *var =
-        checker->Allocator()->New<varbinder::LocalVariable>(classDecl, varbinder::VariableFlags::CLASS);
-    var->SetTsType(syntheticObjType);
-    lastObjectType->AddProperty<checker::PropertyType::STATIC_FIELD>(var);
-    syntheticObjType->SetEnclosingType(lastObjectType);
-    return syntheticObjType;
-}
-
 // NOLINTBEGIN(modernize-avoid-c-arrays)
 static constexpr char const INVALID_CONST_ASSIGNMENT[] = "Cannot assign a value to a constant variable ";
 static constexpr char const INVALID_READONLY_ASSIGNMENT[] = "Cannot assign a value to a readonly variable ";
@@ -566,7 +713,7 @@ bool CheckArgumentVoidType(checker::Type *&funcReturnType, ETSChecker *checker, 
 }
 
 bool CheckReturnType(ETSChecker *checker, checker::Type *funcReturnType, checker::Type *argumentType,
-                     ir::Expression *stArgument, bool isAsync)
+                     ir::Expression *stArgument, ir::ScriptFunction *containingFunc)
 {
     if (funcReturnType->IsETSVoidType() || funcReturnType == checker->GlobalVoidType()) {
         if (argumentType != checker->GlobalVoidType()) {
@@ -586,7 +733,7 @@ bool CheckReturnType(ETSChecker *checker, checker::Type *funcReturnType, checker
         return true;
     }
 
-    if (isAsync && funcReturnType->IsETSObjectType() &&
+    if (containingFunc->IsAsyncFunc() && funcReturnType->IsETSObjectType() &&
         funcReturnType->AsETSObjectType()->GetOriginalBaseType() == checker->GlobalBuiltinPromiseType()) {
         auto promiseArg = funcReturnType->AsETSObjectType()->TypeArguments()[0];
         checker::AssignmentContext(checker->Relation(), stArgument, argumentType, promiseArg, stArgument->Start(), {},
@@ -598,6 +745,7 @@ bool CheckReturnType(ETSChecker *checker, checker::Type *funcReturnType, checker
 
     const Type *targetType = checker->TryGettingFunctionTypeFromInvokeFunction(funcReturnType);
     const Type *sourceType = checker->TryGettingFunctionTypeFromInvokeFunction(argumentType);
+
     if (!checker::AssignmentContext(checker->Relation(), stArgument, argumentType, funcReturnType, stArgument->Start(),
                                     {}, checker::TypeRelationFlag::DIRECT_RETURN | checker::TypeRelationFlag::NO_THROW)
              // CC-OFFNXT(G.FMT.02) project code style
@@ -703,88 +851,66 @@ void ProcessReturnStatements(ETSChecker *checker, ir::ScriptFunction *containing
     }
 }
 
-ETSObjectType *CreateOptionalSignaturesForFunctionalType(ETSChecker *checker, ir::ETSFunctionType *node,
-                                                         ETSObjectType *genericInterfaceType,
-                                                         size_t optionalParameterIndex)
+ETSObjectType *CreateInterfaceTypeForETSFunctionType(ETSChecker *checker, ir::ETSFunctionType *node)
 {
+    auto *genericInterfaceType = checker->GlobalBuiltinFunctionType(node->Params().size(), node->Flags());
+    node->SetFunctionalInterface(genericInterfaceType->GetDeclNode()->AsTSInterfaceDeclaration());
+
+    if (auto *interfaceType = checker->GetCachedFunctionalInterface(node); interfaceType != nullptr) {
+        return interfaceType;
+    }
+
     auto substitution = checker->NewSubstitution();
-    const auto &params = node->Params();
-    auto returnType = node->ReturnType()->GetType(checker);
+    auto const &params = node->Params();
+    std::size_t const paramsNum = params.size();
 
-    for (size_t i = 0; i < optionalParameterIndex; i++) {
-        checker::ETSChecker::EmplaceSubstituted(
-            substitution, genericInterfaceType->TypeArguments()[i]->AsETSTypeParameter()->GetOriginal(),
-            InstantiateBoxedPrimitiveType(checker, params[i],
-                                          params[i]->AsETSParameterExpression()->TypeAnnotation()->GetType(checker)));
+    if (params.size() < checker->GlobalBuiltinFunctionTypeVariadicThreshold()) {
+        for (std::size_t i = 0U; i < paramsNum; ++i) {
+            auto *const param = params[i]->AsETSParameterExpression();
+
+            auto *paramType = param->TypeAnnotation()->GetType(checker);
+            if (param->IsDefault()) {
+                paramType = CreateParamTypeWithDefaultParam(checker, param, paramType);
+            } else if (!param->IsRestParameter()) {
+                paramType = InstantiateBoxedPrimitiveType(checker, param, paramType);
+            }
+
+            checker::ETSChecker::EmplaceSubstituted(
+                substitution, genericInterfaceType->TypeArguments()[i]->AsETSTypeParameter()->GetOriginal(), paramType);
+        }
     }
 
-    for (size_t i = optionalParameterIndex; i < params.size(); i++) {
-        checker::ETSChecker::EmplaceSubstituted(
-            substitution, genericInterfaceType->TypeArguments()[i]->AsETSTypeParameter()->GetOriginal(),
-            CreateParamTypeWithDefaultParam(checker, params[i]));
-    }
-
+    auto *returnType = node->ReturnType()->GetType(checker);
     checker::ETSChecker::EmplaceSubstituted(
-        substitution,
-        genericInterfaceType->TypeArguments()[genericInterfaceType->TypeArguments().size() - 1]
-            ->AsETSTypeParameter()
-            ->GetOriginal(),
+        substitution, genericInterfaceType->TypeArguments()[paramsNum]->AsETSTypeParameter()->GetOriginal(),
         InstantiateBoxedPrimitiveType(checker, node->ReturnType(), returnType));
 
     return genericInterfaceType->Substitute(checker->Relation(), substitution)->AsETSObjectType();
 }
 
-ETSObjectType *CreateInterfaceTypeForETSFunctionType(ETSChecker *checker, ir::ETSFunctionType *node,
-                                                     ETSObjectType *genericInterfaceType)
+Type *CreateParamTypeWithDefaultParam(ETSChecker *checker, ir::Expression *param, Type *paramType)
 {
-    auto substitution = checker->NewSubstitution();
-    size_t i = 0;
-    if (auto const &params = node->Params(); params.size() < checker->GlobalBuiltinFunctionTypeVariadicThreshold()) {
-        for (; i < params.size(); i++) {
-            checker::ETSChecker::EmplaceSubstituted(
-                substitution, genericInterfaceType->TypeArguments()[i]->AsETSTypeParameter()->GetOriginal(),
-                InstantiateBoxedPrimitiveType(
-                    checker, params[i], params[i]->AsETSParameterExpression()->TypeAnnotation()->GetType(checker)));
-        }
-    }
-
-    checker::ETSChecker::EmplaceSubstituted(
-        substitution, genericInterfaceType->TypeArguments()[i]->AsETSTypeParameter()->GetOriginal(),
-        InstantiateBoxedPrimitiveType(checker, node->ReturnType(), node->ReturnType()->GetType(checker)));
-    return genericInterfaceType->Substitute(checker->Relation(), substitution)->AsETSObjectType();
-}
-
-Type *CreateParamTypeWithDefaultParam(ETSChecker *checker, ir::Expression *param)
-{
-    if (!param->AsETSParameterExpression()->IsDefault()) {
-        checker->LogTypeError({"Expected initializer for ", param->AsETSParameterExpression()->Ident()->Name()},
-                              param->Start());
-    }
-
-    ArenaVector<Type *> types(checker->Allocator()->Adapter());
-    types.push_back(InstantiateBoxedPrimitiveType(
-        checker, param, param->AsETSParameterExpression()->TypeAnnotation()->GetType(checker)));
+    paramType = InstantiateBoxedPrimitiveType(checker, param, paramType);
 
     if (param->AsETSParameterExpression()->Initializer()->IsUndefinedLiteral()) {
+        ArenaVector<Type *> types(checker->Allocator()->Adapter());
+        types.push_back(paramType);
         types.push_back(checker->GlobalETSUndefinedType());
+        paramType = checker->CreateETSUnionType(Span<Type *const>(types));
     }
 
-    return checker->CreateETSUnionType(Span<Type *const>(types));
+    return paramType;
 }
 
-Type *InstantiateBoxedPrimitiveType(ETSChecker *checker, ir::Expression *param, Type *paramType)
+Type *InstantiateBoxedPrimitiveType(ETSChecker *const checker, ir::Expression *const param, Type *paramType)
 {
-    if (paramType->IsETSReferenceType()) {
-        return paramType;
+    if (paramType->IsETSPrimitiveType()) {
+        auto node = checker->Relation()->GetNode();
+        checker->Relation()->SetNode(param);
+        paramType = checker->MaybeBoxInRelation(paramType);
+        ASSERT(paramType && paramType->IsETSReferenceType());
+        checker->Relation()->SetNode(node);
     }
-
-    auto node = checker->Relation()->GetNode();
-    checker->Relation()->SetNode(param);
-    auto boxedTypeArg = checker->MaybeBoxInRelation(paramType);
-    paramType = boxedTypeArg->Instantiate(checker->Allocator(), checker->Relation(), checker->GetGlobalTypesHolder());
-    checker->Relation()->SetNode(node);
-    ASSERT(paramType->IsETSReferenceType());
-
     return paramType;
 }
 }  // namespace ark::es2panda::checker
