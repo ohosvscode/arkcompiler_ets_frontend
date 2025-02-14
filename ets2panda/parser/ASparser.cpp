@@ -1235,6 +1235,7 @@ void ASParser::ValidateIndexSignatureTypeAnnotation(ir::TypeNode *typeAnnotation
 {
     if (typeAnnotation == nullptr) {
         ThrowSyntaxError("':' expected");
+        return;
     }
 
     if (!typeAnnotation->IsNamedType()) {

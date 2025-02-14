@@ -551,6 +551,10 @@ Type *ETSChecker::HandleBooleanLogicalOperators(Type *leftType, Type *rightType,
 void ETSChecker::ResolveReturnStatement(checker::Type *funcReturnType, checker::Type *argumentType,
                                         ir::ScriptFunction *containingFunc, ir::ReturnStatement *st)
 {
+    if (funcReturnType == nullptr || argumentType == nullptr) {
+        return;
+    }
+
     if (funcReturnType->IsETSReferenceType() || argumentType->IsETSReferenceType()) {
         // function return type should be of reference (object) type
         Relation()->SetFlags(checker::TypeRelationFlag::NONE);

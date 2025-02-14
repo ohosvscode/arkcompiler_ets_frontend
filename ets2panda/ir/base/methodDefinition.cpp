@@ -211,7 +211,6 @@ void MethodDefinition::Dump(ir::SrcDumper *dumper) const
     for (auto *anno : value_->AsFunctionExpression()->Function()->Annotations()) {
         anno->Dump(dumper);
     }
-    DumpPrefix(dumper);
 
     if (key_ != nullptr) {
         key_->Dump(dumper);

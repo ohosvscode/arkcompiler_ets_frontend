@@ -104,6 +104,7 @@ checker::Type *TSAnalyzer::Check(ir::TSMethodSignature *node) const
         checker->ThrowTypeError(
             "Method signature, which lacks return-type annotation, implicitly has an 'any' return type.",
             node->Start());
+        return nullptr;
     }
 
     returnType->Check(checker);
@@ -1547,6 +1548,7 @@ static varbinder::EnumMemberResult EvaluateIdentifier(checker::TSChecker *checke
     if (enumMember == nullptr) {
         checker->ThrowTypeError({"Cannot find name ", expr->AsIdentifier()->Name()},
                                 enumVar->Declaration()->Node()->Start());
+        return false;
     }
 
     if (enumMember->IsEnumVariable()) {
@@ -1772,13 +1774,13 @@ void TSAnalyzer::InferEnumVariableType(varbinder::EnumVariable *variable, double
     TSChecker *checker = GetTSChecker();
     const ir::Expression *init = variable->Declaration()->Node()->AsTSEnumMember()->Init();
 
-    if (init == nullptr && *initNext) {
-        checker->ThrowTypeError("Enum member must have initializer.", variable->Declaration()->Node()->Start());
-    }
-
-    if (init == nullptr && !*initNext) {
-        variable->SetValue(++(*value));
-        AddEnumValueDeclaration(checker, *value, variable);
+    if (init == nullptr) {
+        if (*initNext) {
+            checker->ThrowTypeError("Enum member must have initializer.", variable->Declaration()->Node()->Start());
+        } else {
+            variable->SetValue(++(*value));
+            AddEnumValueDeclaration(checker, *value, variable);
+        }
         return;
     }
 
