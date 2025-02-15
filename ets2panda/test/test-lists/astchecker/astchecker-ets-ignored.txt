@@ -18,12 +18,6 @@ ast/parser/ets/method_override_throw_4.sts
 ast/parser/ets/method_override_throw_6.sts
 ast/parser/ets/TypeInferFunc.sts
 
-# Issue: #20167
-ast/compiler/ets/union_string_literals_6.sts
-
-# Issue: #19700
-ast/compiler/ets/returnStatementClone.sts
-
 # Issue: #20639
 ast/parser/ets/extension_function_tests/extension_function_array1.sts
 ast/parser/ets/extension_function_tests/extension_function_array1_primitive.sts
@@ -35,3 +29,46 @@ ast/parser/ets/extension_function_tests/extension_function_array_primitive.sts
 ast/parser/ets/extension_function_tests/extension_function_array_typealias.sts
 ast/parser/ets/extension_function_tests/extension_function_class.sts
 ast/parser/ets/extension_function_tests/extension_function_class_typealias.sts
+
+# Issue: #20874
+ast/parser/ets/unexpected_token_16.sts
+ast/parser/ets/unexpected_token_17.sts
+ast/parser/ets/unexpected_token_34.sts
+ast/parser/ets/unexpected_token_54.sts
+
+# Issue: #20875
+ast/parser/js/module/import_meta_3.js
+ast/parser/js/unexpected_token_8.js
+
+# Issue: #20876
+ast/parser/js/rest_params_1.js
+
+# Issue: #21522
+ast/compiler/ts/varRedeclaration9.ts
+
+# Issue #22140
+ast/parser/ets/InvalidLexer.sts
+ast/parser/ts/InvalidLexer.ts
+
+# Issue #22206
+ast/compiler/ets/expression/this_expression/undefined_class_for_this_1.sts
+ast/compiler/ets/expression/this_expression/undefined_class_for_this_2.sts
+
+# Issue #18241
+ast/compiler/ets/implicit_package_import/package_test_5/package_module_1.sts
+ast/parser/ets/ambient_indexer_4.sts
+ast/parser/ets/ambient_indexer_5.sts
+ast/parser/ets/ambient_indexer_7.sts
+ast/parser/ets/ambient_indexer_8.sts
+ast/parser/ets/ambient_indexer_9.sts
+
+# Issue: #22662
+ast/parser/ets/recordKeyTypeCheck04.sts
+ast/compiler/ets/recordWithLambdaFunction1.sts
+
+# Issue: #22663
+ast/compiler/ets/implicit_this_method_trailing.sts
+
+# Issue: #22664
+ast/compiler/ets/recordWithLambdaFunction2.sts
+ast/compiler/ets/extension_accessor_tests/extensionGetterInWrongUsage.sts

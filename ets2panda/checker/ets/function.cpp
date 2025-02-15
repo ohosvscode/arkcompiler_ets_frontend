@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -29,7 +29,6 @@
 #include "ir/ets/etsParameterExpression.h"
 #include "ir/ets/etsTypeReference.h"
 #include "ir/ets/etsTypeReferencePart.h"
-#include "ir/ets/etsUnionType.h"
 #include "ir/expressions/arrowFunctionExpression.h"
 #include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/callExpression.h"
@@ -72,9 +71,9 @@ bool ETSChecker::IsCompatibleTypeArgument(ETSTypeParameter *typeParam, Type *typ
     if (typeArgument->IsETSVoidType()) {
         retVal = Relation()->IsSupertypeOf(constraint, GlobalETSUndefinedType());
     } else if (typeArgument->IsETSFunctionType()) {
-        retVal = Relation()->IsSupertypeOf(
-            constraint,
-            this->FunctionTypeToFunctionalInterfaceType(typeArgument->AsETSFunctionType()->CallSignatures().front()));
+        retVal = Relation()->IsSupertypeOf(constraint, this->FunctionTypeToFunctionalInterfaceType(
+                                                           // CC-OFFNXT(G.FMT.06-CPP) project code style
+                                                           typeArgument->AsETSFunctionType()->CallSignature()));
     } else {
         retVal = Relation()->IsSupertypeOf(constraint, typeArgument);
     }
@@ -170,7 +169,7 @@ bool ETSChecker::EnhanceSubstitutionForType(const ArenaVector<Type *> &typeParam
                 return false;
             }
 
-            ETSChecker::EmplaceSubstituted(substitution, originalTparam, argumentType);
+            EmplaceSubstituted(substitution, originalTparam, argumentType);
             return IsCompatibleTypeArgument(tparam, argumentType, substitution);
         }
     }
@@ -190,6 +189,9 @@ bool ETSChecker::EnhanceSubstitutionForType(const ArenaVector<Type *> &typeParam
     }
     if (paramType->IsETSArrayType()) {
         return EnhanceSubstitutionForArray(typeParams, paramType->AsETSArrayType(), argumentType, substitution);
+    }
+    if (paramType->IsETSFunctionType()) {
+        return EnhanceSubstitutionForFunction(typeParams, paramType->AsETSFunctionType(), argumentType, substitution);
     }
 
     return true;
@@ -294,28 +296,60 @@ bool ETSChecker::EnhanceSubstitutionForArray(const ArenaVector<Type *> &typePara
     return EnhanceSubstitutionForType(typeParams, paramType->ElementType(), elementType, substitution);
 }
 
+bool ETSChecker::EnhanceSubstitutionForFunction(const ArenaVector<Type *> &typeParams, ETSFunctionType *const paramType,
+                                                Type *const argumentType, Substitution *const substitution)
+{
+    ASSERT(paramType->IsETSArrowType());
+    bool res = true;
+
+    if (argumentType->IsETSFunctionType()) {
+        ASSERT(argumentType->IsETSArrowType());
+
+        auto *argumentSignature = argumentType->AsETSFunctionType()->CallSignatures()[0];
+        auto *parameterSignature = paramType->CallSignatures()[0];
+        auto const count = std::min(argumentSignature->Params().size(), parameterSignature->Params().size());
+
+        for (size_t idx = 0U; idx < count && res; ++idx) {
+            res &= EnhanceSubstitutionForType(typeParams, parameterSignature->Params()[idx]->TsType(),
+                                              argumentSignature->Params()[idx]->TsType(), substitution);
+        }
+        res &= EnhanceSubstitutionForType(typeParams, parameterSignature->ReturnType(), argumentSignature->ReturnType(),
+                                          substitution);
+
+        if (argumentSignature->HasRestParameter() && parameterSignature->HasRestParameter()) {
+            res &= EnhanceSubstitutionForType(typeParams, parameterSignature->RestVar()->TsType(),
+                                              argumentSignature->RestVar()->TsType(), substitution);
+        }
+    }
+
+    return res;
+}
+
 Signature *ETSChecker::ValidateParameterlessConstructor(Signature *signature, const lexer::SourcePosition &pos,
                                                         TypeRelationFlag flags)
 {
-    std::size_t const parameterCount = signature->MinArgCount();
+    std::size_t const parameterCount = signature->Params().size();
     auto const reportError = (flags & TypeRelationFlag::NO_THROW) == 0;
 
     if (parameterCount != 0) {
         if (reportError) {
-            LogTypeError({"No Matching Parameterless Constructor, parameter count ", parameterCount}, pos);
+            LogTypeError(util::DiagnosticMessageParams {"No Matching Parameterless Constructor, parameter count ",
+                                                        parameterCount},
+                         pos);
         }
         return nullptr;
     }
     return signature;
 }
 
-bool ETSChecker::CheckOptionalLambdaFunction(ir::Expression *argument, Signature *substitutedSig, std::size_t index)
+bool ETSChecker::CheckOptionalLambdaFunction(ir::Expression *argument, Signature *substitutedSig, std::size_t index,
+                                             TypeRelationFlag flags)
 {
     if (argument->IsArrowFunctionExpression()) {
         auto *const arrowFuncExpr = argument->AsArrowFunctionExpression();
 
         if (ir::ScriptFunction *const lambda = arrowFuncExpr->Function();
-            CheckLambdaAssignable(substitutedSig->Function()->Params()[index], lambda)) {
+            CheckLambdaAssignable(substitutedSig->Function()->Params()[index], lambda, flags)) {
             if (arrowFuncExpr->TsType() != nullptr) {
                 arrowFuncExpr->Check(this);
                 return true;
@@ -337,7 +371,7 @@ bool ETSChecker::ValidateSignatureRequiredParams(Signature *substitutedSig,
                                                  const std::vector<bool> &argTypeInferenceRequired, bool reportError)
 {
     std::size_t const argumentCount = arguments.size();
-    std::size_t const parameterCount = substitutedSig->MinArgCount();
+    std::size_t const parameterCount = substitutedSig->Params().size();
     auto count = std::min(parameterCount, argumentCount);
     for (std::size_t index = 0; index < count; ++index) {
         auto &argument = arguments[index];
@@ -364,7 +398,7 @@ bool ETSChecker::ValidateSignatureRequiredParams(Signature *substitutedSig,
             ASSERT(argument->IsArrowFunctionExpression());
             auto *const arrowFuncExpr = argument->AsArrowFunctionExpression();
             ir::ScriptFunction *const lambda = arrowFuncExpr->Function();
-            if (CheckLambdaAssignable(substitutedSig->Function()->Params()[index], lambda)) {
+            if (CheckLambdaAssignable(substitutedSig->Function()->Params()[index], lambda, flags)) {
                 continue;
             }
             return false;
@@ -372,11 +406,7 @@ bool ETSChecker::ValidateSignatureRequiredParams(Signature *substitutedSig,
 
         if (argument->IsArrayExpression()) {
             argument->AsArrayExpression()->GetPrefferedTypeFromFuncParam(
-                this, substitutedSig->Function()->Params()[index], flags);
-        }
-
-        if (!CheckInvokable(substitutedSig, argument, index, flags)) {
-            return false;
+                this, substitutedSig->Params()[index]->TsType(), flags);
         }
 
         if (argument->IsIdentifier() && ValidateArgumentAsIdentifier(argument->AsIdentifier())) {
@@ -384,11 +414,7 @@ bool ETSChecker::ValidateSignatureRequiredParams(Signature *substitutedSig,
             return false;
         }
 
-        // clang-format off
-        if (!ValidateSignatureInvocationContext(
-            substitutedSig, argument,
-            TryGettingFunctionTypeFromInvokeFunction(substitutedSig->Params()[index]->TsType()), index, flags)) {
-            // clang-format on
+        if (!ValidateSignatureInvocationContext(substitutedSig, argument, index, flags)) {
             return false;
         }
     }
@@ -396,49 +422,27 @@ bool ETSChecker::ValidateSignatureRequiredParams(Signature *substitutedSig,
     return true;
 }
 
-bool ETSChecker::CheckInvokable(Signature *substitutedSig, ir::Expression *argument, std::size_t index,
-                                TypeRelationFlag flags)
-{
-    auto *argumentType = argument->Check(this);
-    if (argumentType->IsTypeError()) {
-        return true;
-    }
-
-    auto *targetType = substitutedSig->Params()[index]->TsType();
-    flags |= TypeRelationFlag::ONLY_CHECK_WIDENING;
-
-    auto const invocationCtx =
-        checker::InvocationContext(Relation(), argument, argumentType, targetType, argument->Start(),
-                                   {"Type '", argumentType, "' is not compatible with type '",
-                                    TryGettingFunctionTypeFromInvokeFunction(targetType), "' at index ", index + 1},
-                                   flags);
-    if (Relation()->IsError()) {
-        return false;
-    }
-    return invocationCtx.IsInvocable() || CheckOptionalLambdaFunction(argument, substitutedSig, index);
-}
-
 bool ETSChecker::ValidateSignatureInvocationContext(Signature *substitutedSig, ir::Expression *argument,
-                                                    const Type *targetType, std::size_t index, TypeRelationFlag flags)
+                                                    std::size_t index, TypeRelationFlag flags)
 {
-    Type *argumentType = argument->Check(this);
+    Type *targetType = substitutedSig->Params()[index]->TsType();
+    Type *argumentType = TryGetTypeFromExtensionAccessor(argument);
+    argumentType = const_cast<Type *>(TryGettingFunctionTypeFromInvokeFunction(argumentType));
+
     flags |= TypeRelationFlag::ONLY_CHECK_WIDENING;
 
     auto const invocationCtx = checker::InvocationContext(
-        Relation(), argument, argumentType, substitutedSig->Params()[index]->TsType(), argument->Start(),
+        Relation(), argument, argumentType, targetType, argument->Start(),
         {"Type '", argumentType, "' is not compatible with type '", targetType, "' at index ", index + 1}, flags);
-    if (!invocationCtx.IsInvocable()) {
-        return CheckOptionalLambdaFunction(argument, substitutedSig, index);
-    }
 
-    return true;
+    return invocationCtx.IsInvocable() || CheckOptionalLambdaFunction(argument, substitutedSig, index, flags);
 }
 
 bool ETSChecker::ValidateSignatureRestParams(Signature *substitutedSig, const ArenaVector<ir::Expression *> &arguments,
-                                             TypeRelationFlag flags, bool reportError)
+                                             TypeRelationFlag flags, bool reportError, const bool unique)
 {
     std::size_t const argumentCount = arguments.size();
-    std::size_t const parameterCount = substitutedSig->MinArgCount();
+    std::size_t const parameterCount = substitutedSig->Params().size();
     auto count = std::min(parameterCount, argumentCount);
     auto const restCount = argumentCount - count;
 
@@ -446,7 +450,7 @@ bool ETSChecker::ValidateSignatureRestParams(Signature *substitutedSig, const Ar
         auto &argument = arguments[index];
 
         if (!argument->IsSpreadElement()) {
-            auto *const argumentType = argument->Check(this);
+            auto const argumentType = argument->Check(this);
             const Type *targetType = TryGettingFunctionTypeFromInvokeFunction(
                 substitutedSig->RestVar()->TsType()->AsETSArrayType()->ElementType());
             const Type *sourceType = TryGettingFunctionTypeFromInvokeFunction(argumentType);
@@ -470,8 +474,13 @@ bool ETSChecker::ValidateSignatureRestParams(Signature *substitutedSig, const Ar
         }
 
         auto *const restArgument = argument->AsSpreadElement()->Argument();
-        auto *const argumentType = restArgument->Check(this);
-        const Type *targetType = TryGettingFunctionTypeFromInvokeFunction(substitutedSig->RestVar()->TsType());
+        Type *targetType = TryGettingFunctionTypeFromInvokeFunction(substitutedSig->RestVar()->TsType());
+        // backing out of check that results in a signature mismatch would be difficult
+        // so only attempt it if there is only one candidate signature
+        if (unique && restArgument->IsArrayExpression()) {
+            restArgument->AsArrayExpression()->SetPreferredType(targetType);
+        }
+        auto const argumentType = restArgument->Check(this);
         const Type *sourceType = TryGettingFunctionTypeFromInvokeFunction(argumentType);
 
         auto const invocationCtx = checker::InvocationContext(
@@ -487,73 +496,10 @@ bool ETSChecker::ValidateSignatureRestParams(Signature *substitutedSig, const Ar
     return true;
 }
 
-void ETSChecker::MaybeSubstituteLambdaArgumentsInFunctionCall(ir::CallExpression *callExpr)
-{
-    ir::AstNode *expr = callExpr;
-
-    while (!expr->IsFunctionExpression()) {
-        if (expr->Parent() == nullptr || expr->Parent()->IsClassDefinition()) {
-            return;
-        }
-        expr = expr->Parent();
-    }
-
-    for (const auto it : expr->AsFunctionExpression()->Function()->Params()) {
-        if (const auto ident = it->AsETSParameterExpression()->Ident();
-            callExpr->Callee()->IsIdentifier() && ident->Name() == callExpr->Callee()->AsIdentifier()->Name() &&
-            ident->IsAnnotatedExpression()) {
-            if (ident->AsAnnotatedExpression()->TypeAnnotation()->IsETSFunctionType()) {
-                MaybeSubstituteLambdaArguments(
-                    ident->AsAnnotatedExpression()->TypeAnnotation()->AsETSFunctionType()->Params(), callExpr);
-            }
-        }
-    }
-}
-
-void ETSChecker::MaybeSubstituteLambdaArgumentsInFunctionCallHelper(ir::CallExpression *callExpr, ir::Identifier *ident)
-{
-    ir::ETSFunctionType *funcType = nullptr;
-    ir::TypeNode *typeAnnotation = ident->TypeAnnotation();
-
-    if (typeAnnotation->IsETSTypeReference()) {
-        auto typeAnnotationIdentifier = ident->TypeAnnotation()->AsETSTypeReference()->Part()->Name()->Variable();
-        typeAnnotation = typeAnnotationIdentifier->Declaration()->Node()->AsTSTypeAliasDeclaration()->TypeAnnotation();
-    }
-
-    if (typeAnnotation->IsETSFunctionType()) {
-        funcType = typeAnnotation->AsETSFunctionType();
-    } else if (typeAnnotation->IsETSUnionType()) {
-        auto found = std::find_if(typeAnnotation->AsETSUnionType()->Types().begin(),
-                                  typeAnnotation->AsETSUnionType()->Types().end(),
-                                  [](ir::TypeNode *const type) { return type->IsETSFunctionType(); });
-        if (found != typeAnnotation->AsETSUnionType()->Types().end()) {
-            funcType = (*found)->AsETSFunctionType();
-        }
-    }
-
-    if (funcType == nullptr) {
-        return;
-    }
-
-    MaybeSubstituteLambdaArguments(funcType->AsETSFunctionType()->Params(), callExpr);
-}
-
-void ETSChecker::MaybeSubstituteLambdaArguments(const ArenaVector<ir::Expression *> &params,
-                                                ir::CallExpression *callExpr)
-{
-    for (size_t i = 0; i < params.size(); i++) {
-        if (params[i]->AsETSParameterExpression()->IsDefault() && callExpr->Arguments().size() <= i &&
-            params[i]->AsETSParameterExpression()->Initializer() != nullptr) {
-            callExpr->Arguments().push_back(
-                params[i]->AsETSParameterExpression()->Initializer()->Clone(Allocator(), callExpr)->AsExpression());
-        }
-    }
-}
-
 Signature *ETSChecker::ValidateSignature(
     std::tuple<Signature *, const ir::TSTypeParameterInstantiation *, TypeRelationFlag> info,
     const ArenaVector<ir::Expression *> &arguments, const lexer::SourcePosition &pos,
-    const std::vector<bool> &argTypeInferenceRequired)
+    const std::vector<bool> &argTypeInferenceRequired, const bool unique)
 {
     auto [signature, typeArguments, flags] = info;
     Signature *substitutedSig = MaybeSubstituteTypeParameters(this, signature, typeArguments, arguments, pos, flags);
@@ -561,14 +507,13 @@ Signature *ETSChecker::ValidateSignature(
         return nullptr;
     }
 
-    fflush(stdout);
-
     auto const hasRestParameter = substitutedSig->RestVar() != nullptr;
     std::size_t const argumentCount = arguments.size();
-    std::size_t const parameterCount = substitutedSig->MinArgCount();
+    std::size_t const minArgumentCount = substitutedSig->MinArgCount();
+    std::size_t const parameterCount = substitutedSig->Params().size();
     auto const reportError = (flags & TypeRelationFlag::NO_THROW) == 0;
 
-    if (argumentCount < parameterCount || (argumentCount > parameterCount && !hasRestParameter)) {
+    if (argumentCount < minArgumentCount || (argumentCount > parameterCount && !hasRestParameter)) {
         if (reportError) {
             LogTypeError({"Expected ", parameterCount, " arguments, got ", argumentCount, "."}, pos);
         }
@@ -579,20 +524,17 @@ Signature *ETSChecker::ValidateSignature(
         return nullptr;
     }
 
-    auto count = std::min(parameterCount, argumentCount);
     // Check all required formal parameter(s) first
     if (!ValidateSignatureRequiredParams(substitutedSig, arguments, flags, argTypeInferenceRequired, reportError)) {
         return nullptr;
     }
 
     // Check rest parameter(s) if any exists
-    if (!hasRestParameter || count >= argumentCount) {
-        return substitutedSig;
+    if (hasRestParameter && argumentCount > parameterCount) {
+        if (!ValidateSignatureRestParams(substitutedSig, arguments, flags, reportError, unique)) {
+            return nullptr;
+        }
     }
-    if (!ValidateSignatureRestParams(substitutedSig, arguments, flags, reportError)) {
-        return nullptr;
-    }
-
     return substitutedSig;
 }
 
@@ -619,7 +561,7 @@ Signature *ETSChecker::CollectParameterlessConstructor(ArenaVector<Signature *> 
 
     if (compatibleSignature == nullptr) {
         if ((resolveFlags & TypeRelationFlag::NO_THROW) == 0) {
-            LogTypeError({"No matching parameterless constructor"}, pos);
+            LogTypeError("No matching parameterless constructor", pos);
         }
     }
     return compatibleSignature;
@@ -665,6 +607,7 @@ std::array<TypeRelationFlag, 9U> GetFlagVariants()
         TypeRelationFlag::NO_THROW | TypeRelationFlag::STRING_TO_CHAR,
     };
 }
+
 ArenaVector<Signature *> ETSChecker::CollectSignatures(ArenaVector<Signature *> &signatures,
                                                        const ir::TSTypeParameterInstantiation *typeArguments,
                                                        const ArenaVector<ir::Expression *> &arguments,
@@ -681,7 +624,7 @@ ArenaVector<Signature *> ETSChecker::CollectSignatures(ArenaVector<Signature *> 
                 continue;
             }
             auto *concreteSig = ValidateSignature(std::make_tuple(sig, typeArguments, relationFlags), arguments, pos,
-                                                  argTypeInferenceRequired);
+                                                  argTypeInferenceRequired, signatures.size() == 1);
             if (concreteSig == nullptr) {
                 continue;
             }
@@ -697,19 +640,26 @@ ArenaVector<Signature *> ETSChecker::CollectSignatures(ArenaVector<Signature *> 
     // If there's only one signature, we don't need special checks for boxing/unboxing/widening.
     // We are also able to provide more specific error messages.
     if (signatures.size() == 1) {
-        TypeRelationFlag flags = TypeRelationFlag::WIDENING | TypeRelationFlag::STRING_TO_CHAR | resolveFlags;
+        TypeRelationFlag flags = TypeRelationFlag::WIDENING | TypeRelationFlag::STRING_TO_CHAR |
+                                 TypeRelationFlag::IN_ASSIGNMENT_CONTEXT | resolveFlags;
         collectSignatures(flags);
     } else {
         for (auto flags : GetFlagVariants()) {
-            flags = flags | resolveFlags;
-            collectSignatures(flags);
+            collectSignatures(flags | resolveFlags);
             if (!compatibleSignatures.empty()) {
-                break;
+                return compatibleSignatures;
+            }
+        }
+        for (auto flags : GetFlagVariants()) {
+            collectSignatures(flags | TypeRelationFlag::IN_ASSIGNMENT_CONTEXT | resolveFlags);
+            if (!compatibleSignatures.empty()) {
+                return compatibleSignatures;
             }
         }
     }
 
-    if (compatibleSignatures.empty() && notVisibleSignature != nullptr) {
+    if (compatibleSignatures.empty() && notVisibleSignature != nullptr &&
+        ((resolveFlags & TypeRelationFlag::NO_THROW) == 0)) {
         LogTypeError(
             {"Signature ", notVisibleSignature->Function()->Id()->Name(), notVisibleSignature, " is not visible here."},
             pos);
@@ -736,6 +686,46 @@ Signature *ETSChecker::GetMostSpecificSignature(ArenaVector<Signature *> &compat
     return mostSpecificSignature;
 }
 
+void ETSChecker::ThrowSignatureMismatch(ArenaVector<Signature *> &signatures,
+                                        const ArenaVector<ir::Expression *> &arguments,
+                                        const lexer::SourcePosition &pos, std::string_view signatureKind)
+{
+    if (!arguments.empty() && !signatures.empty()) {
+        std::string msg {};
+
+        if (signatures[0]->Function() != nullptr) {
+            if (signatures[0]->Function()->IsConstructor()) {
+                msg.append(util::Helpers::GetClassDefiniton(signatures[0]->Function())->InternalName().Utf8());
+            } else if (signatures[0]->Function()->Id() != nullptr) {
+                msg.append(signatures[0]->Function()->Id()->Name().Utf8());
+            }
+        }
+
+        msg += "(";
+
+        for (std::size_t index = 0U; index < arguments.size(); ++index) {
+            auto const &argument = arguments[index];
+            Type const *const argumentType = argument->Check(this);
+            if (!argumentType->IsTypeError()) {
+                msg += argumentType->ToString();
+            } else {
+                //  NOTE (DZ): extra cases for some specific nodes can be added here (as for 'ArrowFunctionExpression')
+                msg += argument->ToString();
+            }
+
+            if (index == arguments.size() - 1U) {
+                msg += ")";
+                LogTypeError({"No matching ", signatureKind, " signature for ", msg.c_str()}, pos);
+                return;
+            }
+
+            msg += ", ";
+        }
+    }
+
+    LogTypeError({"No matching ", signatureKind, " signature"}, pos);
+}
+
 Signature *ETSChecker::ValidateSignatures(ArenaVector<Signature *> &signatures,
                                           const ir::TSTypeParameterInstantiation *typeArguments,
                                           const ArenaVector<ir::Expression *> &arguments,
@@ -747,38 +737,8 @@ Signature *ETSChecker::ValidateSignatures(ArenaVector<Signature *> &signatures,
         return GetMostSpecificSignature(compatibleSignatures, arguments, pos, resolveFlags);
     }
 
-    if ((resolveFlags & TypeRelationFlag::NO_THROW) == 0 && !arguments.empty() && !signatures.empty()) {
-        std::stringstream ss;
-
-        if (signatures[0]->Function()->IsConstructor()) {
-            ss << util::Helpers::GetClassDefiniton(signatures[0]->Function())->PrivateId().Mutf8();
-        } else {
-            ss << signatures[0]->Function()->Id()->Name().Mutf8();
-        }
-
-        ss << "(";
-
-        for (uint32_t index = 0; index < arguments.size(); ++index) {
-            if (arguments[index]->IsArrowFunctionExpression()) {
-                // NOTE(peterseres): Refactor this case and add test case
-                break;
-            }
-
-            arguments[index]->Check(this);
-            arguments[index]->TsType()->ToString(ss);
-
-            if (index == arguments.size() - 1) {
-                ss << ")";
-                LogTypeError({"No matching ", signatureKind, " signature for ", ss.str().c_str()}, pos);
-                return nullptr;
-            }
-
-            ss << ", ";
-        }
-    }
-
     if ((resolveFlags & TypeRelationFlag::NO_THROW) == 0) {
-        LogTypeError({"No matching ", signatureKind, " signature"}, pos);
+        ThrowSignatureMismatch(signatures, arguments, pos, signatureKind);
     }
 
     return nullptr;
@@ -948,6 +908,83 @@ Signature *ETSChecker::ChooseMostSpecificSignature(ArenaVector<Signature *> &sig
     return mostSpecificSignature;
 }
 
+static bool IsLastParameterLambdaWithReceiver(Signature *sig)
+{
+    auto const &params = sig->Function()->Params();
+
+    return !params.empty() && (params.back()->AsETSParameterExpression()->TypeAnnotation() != nullptr) &&
+           params.back()->AsETSParameterExpression()->TypeAnnotation()->IsETSFunctionType() &&
+           params.back()->AsETSParameterExpression()->TypeAnnotation()->AsETSFunctionType()->IsExtensionFunction();
+}
+
+Signature *ETSChecker::ResolvePotentialTrailingLambdaWithReceiver(ir::CallExpression *callExpr,
+                                                                  ArenaVector<Signature *> const &signatures,
+                                                                  ArenaVector<ir::Expression *> &arguments)
+{
+    auto *trailingLambda = arguments.back()->AsArrowFunctionExpression();
+    ArenaVector<Signature *> normalSig(Allocator()->Adapter());
+    ArenaVector<Signature *> sigContainLambdaWithReceiverAsParam(Allocator()->Adapter());
+    Signature *signature = nullptr;
+    for (auto sig : signatures) {
+        if (!IsLastParameterLambdaWithReceiver(sig)) {
+            normalSig.emplace_back(sig);
+            continue;
+        }
+
+        auto *candidateFunctionType =
+            sig->Function()->Params().back()->AsETSParameterExpression()->TypeAnnotation()->AsETSFunctionType();
+        auto *currentReceiver = candidateFunctionType->Params()[0];
+        trailingLambda->Function()->Params().emplace_back(currentReceiver);
+        sigContainLambdaWithReceiverAsParam.emplace_back(sig);
+        signature = ValidateSignatures(sigContainLambdaWithReceiverAsParam, callExpr->TypeParams(), arguments,
+                                       callExpr->Start(), "call",
+                                       TypeRelationFlag::NO_THROW | TypeRelationFlag::NO_CHECK_TRAILING_LAMBDA);
+        if (signature != nullptr) {
+            return signature;
+        }
+        sigContainLambdaWithReceiverAsParam.clear();
+        trailingLambda->Function()->Params().clear();
+    }
+    return ValidateSignatures(normalSig, callExpr->TypeParams(), arguments, callExpr->Start(), "call",
+                              TypeRelationFlag::NO_THROW | TypeRelationFlag::NO_CHECK_TRAILING_LAMBDA);
+}
+
+void ETSChecker::UpdateDeclarationFromSignature(ir::CallExpression *expr, checker::Signature *signature)
+{
+    if (signature == nullptr) {
+        return;
+    }
+
+    ir::AstNode *callIdentifier = expr->Callee();
+    while (callIdentifier != nullptr && callIdentifier->IsMemberExpression()) {
+        callIdentifier = callIdentifier->AsMemberExpression()->Property();
+    }
+    if (callIdentifier == nullptr || !callIdentifier->IsIdentifier()) {
+        return;
+    }
+
+    auto signatureVar = callIdentifier->Variable();
+    if (signatureVar == nullptr || !signatureVar->HasFlag(varbinder::VariableFlags::METHOD) ||
+        signature->Function() == nullptr || signature->Function()->IsDynamic()) {
+        return;
+    }
+
+    auto sigName = signature->Function()->Id()->Name();
+    if (callIdentifier->AsIdentifier()->Name() != sigName) {
+        return;
+    }
+
+    ir::AstNode *declNode = signature->Function();
+    while (!declNode->IsMethodDefinition()) {
+        declNode = declNode->Parent();
+    }
+    auto allocator = Allocator();
+    auto newDecl = allocator->New<varbinder::FunctionDecl>(allocator, sigName, declNode);
+    auto newVar = allocator->New<varbinder::LocalVariable>(newDecl, varbinder::VariableFlags::METHOD |
+                                                                        varbinder::VariableFlags::SYNTHETIC);
+    callIdentifier->SetVariable(newVar);
+}
+
 Signature *ETSChecker::ResolveCallExpressionAndTrailingLambda(ArenaVector<Signature *> &signatures,
                                                               ir::CallExpression *callExpr,
                                                               const lexer::SourcePosition &pos,
@@ -955,26 +992,19 @@ Signature *ETSChecker::ResolveCallExpressionAndTrailingLambda(ArenaVector<Signat
 {
     Signature *sig = nullptr;
     if (callExpr->TrailingBlock() == nullptr) {
-        for (auto it : signatures) {
-            MaybeSubstituteLambdaArguments(it->Function()->Params(), callExpr);
-
-            if (callExpr->Arguments().size() != it->Function()->Params().size()) {
-                MaybeSubstituteLambdaArgumentsInFunctionCall(callExpr);
-            }
-        }
-
         sig = ValidateSignatures(signatures, callExpr->TypeParams(), callExpr->Arguments(), pos, "call", reportFlag);
+        UpdateDeclarationFromSignature(callExpr, sig);
         return sig;
     }
 
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto arguments = ExtendArgumentsWithFakeLamda(callExpr);
-    sig = ValidateSignatures(signatures, callExpr->TypeParams(), arguments, pos, "call",
-                             TypeRelationFlag::NO_THROW | TypeRelationFlag::NO_CHECK_TRAILING_LAMBDA);
+    sig = ResolvePotentialTrailingLambdaWithReceiver(callExpr, signatures, arguments);
     if (sig != nullptr) {
         // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-        TransformTraillingLambda(callExpr);
+        TransformTraillingLambda(callExpr, sig);
         TypeInference(sig, callExpr->Arguments());
+        UpdateDeclarationFromSignature(callExpr, sig);
         return sig;
     }
 
@@ -983,6 +1013,7 @@ Signature *ETSChecker::ResolveCallExpressionAndTrailingLambda(ArenaVector<Signat
         EnsureValidCurlyBrace(callExpr);
     }
 
+    UpdateDeclarationFromSignature(callExpr, sig);
     return sig;
 }
 
@@ -1004,7 +1035,7 @@ void ETSChecker::CheckObjectLiteralArguments(Signature *signature, ArenaVector<i
         }
 
         Type *tp;
-        if (index >= signature->MinArgCount()) {
+        if (index >= signature->Params().size()) {
             ASSERT(signature->RestVar());
             tp = signature->RestVar()->TsType();
         } else {
@@ -1016,7 +1047,7 @@ void ETSChecker::CheckObjectLiteralArguments(Signature *signature, ArenaVector<i
     }
 }
 
-checker::ETSFunctionType *ETSChecker::BuildMethodSignature(ir::MethodDefinition *method)
+checker::Type *ETSChecker::BuildMethodSignature(ir::MethodDefinition *method)
 {
     if (method->TsType() != nullptr) {
         return method->TsType()->AsETSFunctionType();
@@ -1027,8 +1058,9 @@ checker::ETSFunctionType *ETSChecker::BuildMethodSignature(ir::MethodDefinition 
     method->Function()->Id()->SetVariable(method->Id()->Variable());
     BuildFunctionSignature(method->Function(), isConstructSig);
     if (method->Function()->Signature() == nullptr) {
-        return nullptr;
+        return method->Id()->Variable()->SetTsType(GlobalTypeError());
     }
+
     auto *funcType = BuildNamedFunctionType(method->Function());
     std::vector<checker::ETSFunctionType *> overloads;
 
@@ -1036,7 +1068,7 @@ checker::ETSFunctionType *ETSChecker::BuildMethodSignature(ir::MethodDefinition 
         currentFunc->Function()->Id()->SetVariable(currentFunc->Id()->Variable());
         BuildFunctionSignature(currentFunc->Function(), isConstructSig);
         if (currentFunc->Function()->Signature() == nullptr) {
-            return nullptr;
+            return method->Id()->Variable()->SetTsType(GlobalTypeError());
         }
         auto *const overloadType = BuildNamedFunctionType(currentFunc->Function());
         CheckIdenticalOverloads(funcType, overloadType, currentFunc);
@@ -1053,13 +1085,18 @@ checker::ETSFunctionType *ETSChecker::BuildMethodSignature(ir::MethodDefinition 
         }
     }
 
-    method->Id()->Variable()->SetTsType(funcType);
-    return funcType;
+    return method->Id()->Variable()->SetTsType(funcType);
 }
 
 void ETSChecker::CheckIdenticalOverloads(ETSFunctionType *func, ETSFunctionType *overload,
                                          const ir::MethodDefinition *const currentFunc)
 {
+    // Don't necessary to check overload for invalid functions
+    if (func->Name().Is(ERROR_LITERAL)) {
+        ASSERT(IsAnyError());
+        return;
+    }
+
     SavedTypeRelationFlagsContext savedFlagsCtx(Relation(), TypeRelationFlag::NO_RETURN_TYPE_CHECK);
 
     Relation()->IsIdenticalTo(func, overload);
@@ -1087,7 +1124,8 @@ Signature *ETSChecker::ComposeSignature(ir::ScriptFunction *func, SignatureInfo 
     }
 
     if (returnTypeAnnotation != nullptr && returnTypeAnnotation->IsTSThisType()) {
-        signature->AddSignatureFlag(SignatureFlags::THIS_RETURN_TYPE);
+        func->IsExtensionMethod() ? signature->AddSignatureFlag(SignatureFlags::EXTENSION_FUNCTION_RETURN_THIS)
+                                  : signature->AddSignatureFlag(SignatureFlags::THIS_RETURN_TYPE);
     }
 
     if (func->IsAbstract()) {
@@ -1121,6 +1159,12 @@ Signature *ETSChecker::ComposeSignature(ir::ScriptFunction *func, SignatureInfo 
         signature->AddSignatureFlag(SignatureFlags::PRIVATE);
     }
 
+    if (func->IsThrowing()) {
+        signature->AddSignatureFlag(SignatureFlags::THROWS);
+    } else if (func->IsRethrowing()) {
+        signature->AddSignatureFlag(SignatureFlags::RETHROWS);
+    }
+
     return signature;
 }
 
@@ -1135,11 +1179,50 @@ Type *ETSChecker::ComposeReturnType(ir::ScriptFunction *func)
     return GlobalVoidType();
 }
 
+//  Auxilary method extracted from 'ETSChecker::ComposeSignatureInfo(...)' to reduce its size
+static bool AddParameterToSignatureInfo(ETSChecker *checker, SignatureInfo *signatureInfo,
+                                        ir::ETSParameterExpression *parameter)
+{
+    ASSERT(!parameter->IsRestParameter());
+    auto *const paramIdent = parameter->Ident();
+
+    varbinder::Variable *const paramVar = paramIdent->Variable();
+    if (paramVar == nullptr) {
+        ASSERT(checker->IsAnyError());
+        parameter->SetTsType(paramIdent->SetTsType(checker->GlobalTypeError()));
+        return false;
+    }
+
+    auto *const paramTypeAnnotation = parameter->TypeAnnotation();
+    if (paramIdent->TsType() == nullptr && paramTypeAnnotation == nullptr) {
+        if (!paramIdent->IsErrorPlaceHolder()) {
+            checker->LogTypeError({"The type of parameter '", paramIdent->Name(), "' cannot be determined"},
+                                  parameter->Start());
+        }
+        parameter->SetTsType(paramIdent->SetTsType(checker->GlobalTypeError()));
+        paramVar->SetTsType(checker->GlobalTypeError());
+        return false;
+    }
+
+    if (paramIdent->TsType() == nullptr) {
+        paramVar->SetTsType(paramIdent->SetTsType(paramTypeAnnotation->GetType(checker)));
+    } else {
+        paramVar->SetTsType(paramIdent->TsType());
+    }
+
+    if (!parameter->IsDefault()) {
+        ++signatureInfo->minArgCount;
+    } else {
+        paramVar->AddFlag(varbinder::VariableFlags::OPTIONAL);
+    }
+
+    signatureInfo->params.emplace_back(paramVar->AsLocalVariable());
+    return true;
+}
+
 SignatureInfo *ETSChecker::ComposeSignatureInfo(ir::ScriptFunction *func)
 {
     auto *signatureInfo = CreateSignatureInfo();
-    signatureInfo->restVar = nullptr;
-    signatureInfo->minArgCount = 0;
 
     if ((func->IsConstructor() || !func->IsStatic()) && !func->IsArrow()) {
         auto *thisVar = func->Scope()->ParamScope()->Params().front();
@@ -1155,106 +1238,47 @@ SignatureInfo *ETSChecker::ComposeSignatureInfo(ir::ScriptFunction *func)
     }
 
     for (auto *const it : func->Params()) {
+        //  Check possibly invalid parameter
+        if (!it->IsETSParameterExpression()) {
+            ASSERT(IsAnyError());
+            return nullptr;
+        }
         auto *const param = it->AsETSParameterExpression();
 
         if (param->IsRestParameter()) {
             auto const *const restIdent = param->Ident();
-
-            ASSERT(restIdent->Variable());
-            signatureInfo->restVar = restIdent->Variable()->AsLocalVariable();
-
-            auto *const restParamTypeAnnotation = param->TypeAnnotation();
-            ASSERT(restParamTypeAnnotation);
-
-            signatureInfo->restVar->SetTsType(restParamTypeAnnotation->GetType(this));
-            auto arrayType = signatureInfo->restVar->TsType()->AsETSArrayType();
-            CreateBuiltinArraySignature(arrayType, arrayType->Rank());
-        } else {
-            auto *const paramIdent = param->Ident();
-
-            varbinder::Variable *const paramVar = paramIdent->Variable();
-            ASSERT(paramVar);
-
-            auto *const paramTypeAnnotation = param->TypeAnnotation();
-            if (paramIdent->TsType() == nullptr && paramTypeAnnotation == nullptr) {
-                LogTypeError({"The type of parameter '", paramIdent->Name(), "' cannot be determined"}, param->Start());
+            if (restIdent->TsType() != nullptr && restIdent->TsType()->IsTypeError()) {
                 return nullptr;
             }
 
-            if (paramIdent->TsType() == nullptr) {
-                ASSERT(paramTypeAnnotation);
-
-                paramVar->SetTsType(paramTypeAnnotation->GetType(this));
-            } else {
-                paramVar->SetTsType(paramIdent->TsType());
+            if (restIdent->Variable() == nullptr) {
+                ASSERT(IsAnyError());
+                return nullptr;
             }
-            signatureInfo->params.push_back(paramVar->AsLocalVariable());
-            ++signatureInfo->minArgCount;
+
+            signatureInfo->restVar = restIdent->Variable()->AsLocalVariable();
+
+            auto *const restParamTypeAnnotation = param->TypeAnnotation();
+            if (restParamTypeAnnotation == nullptr) {
+                ASSERT(IsAnyError());
+                return nullptr;
+            }
+
+            signatureInfo->restVar->SetTsType(restParamTypeAnnotation->GetType(this));
+            if (!signatureInfo->restVar->TsType()->IsETSArrayType()) {
+                ASSERT(IsAnyError());
+                return nullptr;
+            }
+            auto arrayType = signatureInfo->restVar->TsType()->AsETSArrayType();
+            CreateBuiltinArraySignature(arrayType, arrayType->Rank());
+        } else {
+            if (!AddParameterToSignatureInfo(this, signatureInfo, param)) {
+                return nullptr;
+            }
         }
     }
 
     return signatureInfo;
-}
-
-ArenaVector<SignatureInfo *> ETSChecker::ComposeSignatureInfosForArrowFunction(
-    ir::ArrowFunctionExpression *arrowFuncExpr)
-{
-    ArenaVector<SignatureInfo *> signatureInfos(Allocator()->Adapter());
-
-    for (size_t i = arrowFuncExpr->Function()->DefaultParamIndex(); i < arrowFuncExpr->Function()->Params().size();
-         i++) {
-        auto *signatureInfo = CreateSignatureInfo();
-        signatureInfo->restVar = nullptr;
-        signatureInfo->minArgCount = 0;
-
-        if (arrowFuncExpr->Function()->TypeParams() != nullptr) {
-            signatureInfo->typeParams =
-                CreateUnconstrainedTypeParameters(arrowFuncExpr->Function()->TypeParams()).first;
-        }
-
-        for (size_t j = 0; j < i; j++) {
-            SetParamForSignatureInfoOfArrowFunction(signatureInfo,
-                                                    arrowFuncExpr->Function()->Params()[j]->AsETSParameterExpression());
-        }
-
-        signatureInfos.push_back(signatureInfo);
-    }
-
-    return signatureInfos;
-}
-
-void ETSChecker::SetParamForSignatureInfoOfArrowFunction(SignatureInfo *signatureInfo,
-                                                         ir::ETSParameterExpression *param)
-{
-    if (param->IsRestParameter()) {
-        auto const *const restIdent = param->Ident();
-
-        ASSERT(restIdent->Variable());
-        signatureInfo->restVar = restIdent->Variable()->AsLocalVariable();
-
-        auto *const restParamTypeAnnotation = param->TypeAnnotation();
-        ASSERT(restParamTypeAnnotation);
-
-        signatureInfo->restVar->SetTsType(restParamTypeAnnotation->GetType(this));
-        auto arrayType = signatureInfo->restVar->TsType()->AsETSArrayType();
-        CreateBuiltinArraySignature(arrayType, arrayType->Rank());
-    } else {
-        auto *const paramIdent = param->Ident();
-
-        varbinder::Variable *const paramVar = paramIdent->Variable();
-        ASSERT(paramVar);
-
-        auto *const paramTypeAnnotation = param->TypeAnnotation();
-        if (paramIdent->TsType() == nullptr) {
-            ASSERT(paramTypeAnnotation);
-
-            paramVar->SetTsType(paramTypeAnnotation->GetType(this));
-        } else {
-            paramVar->SetTsType(paramIdent->TsType());
-        }
-        signatureInfo->params.push_back(paramVar->AsLocalVariable());
-        ++signatureInfo->minArgCount;
-    }
 }
 
 void ETSChecker::ValidateMainSignature(ir::ScriptFunction *func)
@@ -1317,6 +1341,12 @@ static void AddSignatureFlags(const ir::ScriptFunction *const func, Signature *c
     } else if (func->IsGetter()) {
         signature->AddSignatureFlag(SignatureFlags::GETTER);
     }
+
+    if (func->IsThrowing()) {
+        signature->AddSignatureFlag(SignatureFlags::THROWS);
+    } else if (func->IsRethrowing()) {
+        signature->AddSignatureFlag(SignatureFlags::RETHROWS);
+    }
 }
 
 void ETSChecker::BuildFunctionSignature(ir::ScriptFunction *func, bool isConstructSig)
@@ -1345,6 +1375,13 @@ void ETSChecker::BuildFunctionSignature(ir::ScriptFunction *func, bool isConstru
     } else {
         signature->AddSignatureFlag(SignatureFlags::CALL);
     }
+
+    if (func->IsThrowing()) {
+        signature->AddSignatureFlag(SignatureFlags::THROWS);
+    } else if (func->IsRethrowing()) {
+        signature->AddSignatureFlag(SignatureFlags::RETHROWS);
+    }
+
     func->SetSignature(signature);
     AddSignatureFlags(func, signature);
     VarBinder()->AsETSBinder()->BuildFunctionName(func);
@@ -1496,7 +1533,7 @@ Signature *ETSChecker::AdjustForTypeParameters(Signature *source, Signature *tar
         if (!targetTypeParams[ix]->IsETSTypeParameter()) {
             continue;
         }
-        ETSChecker::EmplaceSubstituted(substitution, targetTypeParams[ix]->AsETSTypeParameter(), sourceTypeParams[ix]);
+        EmplaceSubstituted(substitution, targetTypeParams[ix]->AsETSTypeParameter(), sourceTypeParams[ix]);
     }
     return target->Substitute(Relation(), substitution);
 }
@@ -1518,6 +1555,12 @@ void ETSChecker::ReportOverrideError(Signature *signature, Signature *overridden
             reason = "overridden method has weaker access privilege.";
             break;
         }
+        case OverrideErrorCode::INCOMPATIBLE_TYPEPARAM: {
+            reason =
+                "overriding type parameter's conatraints are not compatible with type parameter constraints of the "
+                "overridden method.";
+            break;
+        }
         default: {
             UNREACHABLE();
         }
@@ -1527,6 +1570,24 @@ void ETSChecker::ReportOverrideError(Signature *signature, Signature *overridden
                   overriddenSignature->Function()->Id()->Name(), overriddenSignature, " in ",
                   overriddenSignature->Owner(), " because ", reason},
                  signature->Function()->Start());
+}
+
+bool CheckTypeParameterConstraints(ArenaVector<Type *> typeParamList1, ArenaVector<Type *> typeParamList2,
+                                   TypeRelation *relation)
+{
+    if (!typeParamList1.empty() || !typeParamList2.empty()) {
+        if (typeParamList1.size() != typeParamList2.size()) {
+            return false;
+        }
+        for (size_t i = 0; i < typeParamList1.size(); i++) {
+            auto c1 = typeParamList1[i]->AsETSTypeParameter()->GetConstraintType();
+            auto c2 = typeParamList2[i]->AsETSTypeParameter()->GetConstraintType();
+            if (!relation->IsSupertypeOf(c1, c2)) {  // contravariance check
+                return false;
+            }
+        }
+    }
+    return true;
 }
 
 bool ETSChecker::CheckOverride(Signature *signature, ETSObjectType *site)
@@ -1539,6 +1600,11 @@ bool ETSChecker::CheckOverride(Signature *signature, ETSObjectType *site)
     }
 
     for (auto *it : target->TsType()->AsETSFunctionType()->CallSignatures()) {
+        bool typeParamError = false;
+        if (!CheckTypeParameterConstraints(signature->TypeParams(), it->TypeParams(), Relation())) {
+            typeParamError = true;
+        }
+
         auto *itSubst = AdjustForTypeParameters(signature, it);
 
         if (itSubst == nullptr) {
@@ -1558,6 +1624,11 @@ bool ETSChecker::CheckOverride(Signature *signature, ETSObjectType *site)
 
         if (!IsMethodOverridesOther(itSubst, signature)) {
             continue;
+        }
+
+        if (typeParamError) {
+            ReportOverrideError(signature, it, OverrideErrorCode::INCOMPATIBLE_TYPEPARAM);
+            return false;
         }
 
         if (auto err = CheckOverride(signature, itSubst); err != OverrideErrorCode::NO_ERROR) {
@@ -1603,11 +1674,13 @@ void ETSChecker::CheckOverride(Signature *signature)
 
         iter = iter->SuperType();
     }
-
+    lexer::SourcePosition ownerPos = signature->Owner()->GetDeclNode()->Start();
+    lexer::SourcePosition signaturePos = signature->Function()->Start();
+    lexer::SourcePosition pos = signaturePos.line == 0 && signaturePos.index == 0 ? ownerPos : signaturePos;
     if (!isOverriding && signature->Function()->IsOverride()) {
         LogTypeError({"Method ", signature->Function()->Id()->Name(), signature, " in ", signature->Owner(),
                       " not overriding any method"},
-                     signature->Function()->Start());
+                     pos);
     }
 }
 
@@ -1626,13 +1699,23 @@ Signature *ETSChecker::GetSignatureFromMethodDefinition(const ir::MethodDefiniti
     return nullptr;
 }
 
+bool ETSChecker::NeedToVerifySignatureVisibility(Signature *signature, const lexer::SourcePosition &pos)
+{
+    if (signature == nullptr) {
+        LogTypeError("Signature is not available here.", pos);
+        return false;
+    }
+
+    return (Context().Status() & CheckerStatus::IGNORE_VISIBILITY) == 0U &&
+           (signature->HasSignatureFlag(SignatureFlags::PRIVATE) ||
+            signature->HasSignatureFlag(SignatureFlags::PROTECTED));
+}
+
 void ETSChecker::ValidateSignatureAccessibility(ETSObjectType *callee, const ir::CallExpression *callExpr,
                                                 Signature *signature, const lexer::SourcePosition &pos,
                                                 char const *errorMessage)
 {
-    if ((Context().Status() & CheckerStatus::IGNORE_VISIBILITY) != 0U ||
-        (!signature->HasSignatureFlag(SignatureFlags::PRIVATE) &&
-         !signature->HasSignatureFlag(SignatureFlags::PROTECTED))) {
+    if (!NeedToVerifySignatureVisibility(signature, pos)) {
         return;
     }
     const auto *declNode = callee->GetDeclNode();
@@ -1646,7 +1729,7 @@ void ETSChecker::ValidateSignatureAccessibility(ETSObjectType *callee, const ir:
         if (callExpr->Callee()->IsMemberExpression() &&
             callExpr->Callee()->AsMemberExpression()->Object()->IsThisExpression() &&
             signature->Function()->IsPrivate() && !enclosingFunc->IsPrivate()) {
-            LogTypeError({"Cannot reference 'this' in this context."}, enclosingFunc->Start());
+            LogTypeError("Cannot reference 'this' in this context.", enclosingFunc->Start());
         }
 
         if (containingClass == declNode->AsTSInterfaceDeclaration()->TsType() && isContainingSignatureInherited) {
@@ -1765,18 +1848,9 @@ bool ETSChecker::IsReturnTypeSubstitutable(Signature *const s1, Signature *const
     }
 
     // - If R1 is a reference type then R1, adapted to the type parameters of d2 (link to generic methods), is a
-    // subtype of R2.
+    //   subtype of R2.
     ASSERT(IsReferenceType(r1));
-
-    // Starting from this line, everything should be be restored to IsSupertypeOf check, to be reverted in #18866
-    if (Relation()->IsSupertypeOf(r2, r1)) {
-        return true;
-    }
-
-    return s2->Function()->ReturnTypeAnnotation()->IsETSTypeReference() &&
-           s2->Function()->ReturnTypeAnnotation()->GetType(this)->IsETSTypeParameter() &&
-           Relation()->IsSupertypeOf(
-               s2->Function()->ReturnTypeAnnotation()->GetType(this)->AsETSTypeParameter()->GetConstraintType(), r1);
+    return Relation()->IsSupertypeOf(r2, r1);
 }
 
 std::string ETSChecker::GetAsyncImplName(const util::StringView &name)
@@ -1837,8 +1911,8 @@ ir::MethodDefinition *ETSChecker::CreateAsyncImplMethod(ir::MethodDefinition *as
         // Set impl method return type "Object" because it may return Promise as well as Promise parameter's type
         auto *objectId = AllocNode<ir::Identifier>(compiler::Signatures::BUILTIN_OBJECT_CLASS, Allocator());
         VarBinder()->AsETSBinder()->LookupTypeReference(objectId, false);
-        returnTypeAnn =
-            AllocNode<ir::ETSTypeReference>(AllocNode<ir::ETSTypeReferencePart>(objectId, nullptr, nullptr));
+        returnTypeAnn = AllocNode<ir::ETSTypeReference>(
+            AllocNode<ir::ETSTypeReferencePart>(objectId, nullptr, nullptr, Allocator()), Allocator());
         objectId->SetParent(returnTypeAnn->Part());
         returnTypeAnn->Part()->SetParent(returnTypeAnn);
         auto *asyncFuncRetTypeAnn = asyncFunc->ReturnTypeAnnotation();
@@ -1973,13 +2047,18 @@ varbinder::FunctionParamScope *ETSChecker::CopyParams(const ArenaVector<ir::Expr
         // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         auto *const paramNew = paramOld->Clone(Allocator(), paramOld->Parent())->AsETSParameterExpression();
 
-        auto *const var = std::get<1>(VarBinder()->AddParamDecl(paramNew));
+        varbinder::Variable *var = nullptr;
+        Type *paramType = GlobalTypeError();
 
-        var->SetTsType(paramOld->Ident()->Variable()->TsType());
-        var->SetScope(paramCtx.GetScope());
+        if (paramOld->Ident()->Variable() != nullptr) {
+            var = std::get<1>(VarBinder()->AddParamDecl(paramNew));
+            paramType = paramOld->Ident()->Variable()->TsType();
+            var->SetTsType(paramType);
+            var->SetScope(paramCtx.GetScope());
+        }
+
         paramNew->SetVariable(var);
-
-        paramNew->SetTsType(paramOld->Ident()->Variable()->TsType());
+        paramNew->SetTsType(paramType);
 
         outParams.emplace_back(paramNew);
     }
@@ -2028,7 +2107,8 @@ void ETSChecker::MoveTrailingBlockToEnclosingBlockStatement(ir::CallExpression *
     }
 }
 
-void ETSChecker::TransformTraillingLambda(ir::CallExpression *callExpr)
+using SFunctionData = ir::ScriptFunction::ScriptFunctionData;
+void ETSChecker::TransformTraillingLambda(ir::CallExpression *callExpr, Signature *sig)
 {
     auto *trailingBlock = callExpr->TrailingBlock();
     ASSERT(trailingBlock != nullptr);
@@ -2051,10 +2131,23 @@ void ETSChecker::TransformTraillingLambda(ir::CallExpression *callExpr)
     }
 
     ArenaVector<ir::Expression *> params(Allocator()->Adapter());
+    ir::ScriptFunctionFlags flags = ir::ScriptFunctionFlags::ARROW;
+    if (IsLastParameterLambdaWithReceiver(sig)) {
+        auto *actualLambdaType =
+            sig->Function()->Params().back()->AsETSParameterExpression()->TypeAnnotation()->AsETSFunctionType();
+        auto *receiverOfTrailingBlock = actualLambdaType->Params()[0]->Clone(Allocator(), nullptr)->AsExpression();
+        auto *receiverVar = receiverOfTrailingBlock->AsETSParameterExpression()->Ident()->Variable();
+        auto *receiverVarClone =
+            Allocator()->New<varbinder::LocalVariable>(receiverVar->Declaration(), receiverVar->Flags());
+        receiverVarClone->SetTsType(receiverVar->TsType());
+        receiverVarClone->SetScope(funcParamScope);
+        funcScope->InsertBinding(receiverVarClone->Name(), receiverVarClone);
+        receiverOfTrailingBlock->AsETSParameterExpression()->Ident()->SetVariable(receiverVarClone);
+        params.emplace_back(receiverOfTrailingBlock);
+        flags |= ir::ScriptFunctionFlags::INSTANCE_EXTENSION_METHOD;
+    }
     auto *funcNode = AllocNode<ir::ScriptFunction>(
-        Allocator(), ir::ScriptFunction::ScriptFunctionData {trailingBlock,
-                                                             ir::FunctionSignature(nullptr, std::move(params), nullptr),
-                                                             ir::ScriptFunctionFlags::ARROW});
+        Allocator(), SFunctionData {trailingBlock, ir::FunctionSignature(nullptr, std::move(params), nullptr), flags});
     funcNode->SetScope(funcScope);
     funcScope->BindNode(funcNode);
     funcParamScope->BindNode(funcNode);
@@ -2064,7 +2157,7 @@ void ETSChecker::TransformTraillingLambda(ir::CallExpression *callExpr)
     callExpr->SetTrailingBlock(nullptr);
 
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-    auto *arrowFuncNode = AllocNode<ir::ArrowFunctionExpression>(funcNode);
+    auto *arrowFuncNode = AllocNode<ir::ArrowFunctionExpression>(funcNode, Allocator());
     arrowFuncNode->SetRange(trailingBlock->Range());
     arrowFuncNode->SetParent(callExpr);
 
@@ -2088,7 +2181,7 @@ ArenaVector<ir::Expression *> ETSChecker::ExtendArgumentsWithFakeLamda(ir::CallE
                                                 ir::ScriptFunctionFlags::ARROW});
     funcNode->SetScope(funcScope);
     funcScope->BindNode(funcNode);
-    auto *arrowFuncNode = AllocNode<ir::ArrowFunctionExpression>(funcNode);
+    auto *arrowFuncNode = AllocNode<ir::ArrowFunctionExpression>(funcNode, Allocator());
     arrowFuncNode->SetParent(callExpr);
 
     ArenaVector<ir::Expression *> fakeArguments = callExpr->Arguments();
@@ -2107,7 +2200,7 @@ void ETSChecker::EnsureValidCurlyBrace(ir::CallExpression *callExpr)
         return;
     }
 
-    LogTypeError({"No matching call signature with trailing lambda"}, callExpr->Start());
+    LogTypeError("No matching call signature with trailing lambda", callExpr->Start());
 }
 
 ETSObjectType *ETSChecker::GetCachedFunctionalInterface(ir::ETSFunctionType *type)
@@ -2155,7 +2248,7 @@ size_t &ETSChecker::ConstraintCheckScopesCount()
 
 bool ETSChecker::CmpAssemblerTypesWithRank(Signature const *const sig1, Signature const *const sig2) noexcept
 {
-    for (size_t ix = 0; ix < sig1->MinArgCount(); ix++) {
+    for (size_t ix = 0U; ix < sig1->Params().size(); ++ix) {
         std::stringstream s1;
         std::stringstream s2;
         sig1->Params()[ix]->TsType()->ToAssemblerTypeWithRank(s1);
@@ -2170,7 +2263,7 @@ bool ETSChecker::CmpAssemblerTypesWithRank(Signature const *const sig1, Signatur
 
 bool ETSChecker::HasSameAssemblySignature(Signature const *const sig1, Signature const *const sig2) noexcept
 {
-    if (sig1->MinArgCount() != sig2->MinArgCount()) {
+    if (sig1->MinArgCount() != sig2->MinArgCount() || sig1->Params().size() != sig2->Params().size()) {
         return false;
     }
 

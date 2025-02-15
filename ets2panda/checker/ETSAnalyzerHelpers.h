@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -31,7 +31,7 @@ void CheckExtensionIsShadowedInCurrentClassOrInterface(checker::ETSChecker *chec
                                                        checker::Signature *signature);
 void CheckExtensionIsShadowedByMethod(checker::ETSChecker *checker, checker::ETSObjectType *objType,
                                       ir::ScriptFunction *extensionFunc, checker::Signature *signature);
-void CheckExtensionMethod(checker::ETSChecker *checker, ir::ScriptFunction *extensionFunc, ir::MethodDefinition *node);
+void CheckExtensionMethod(checker::ETSChecker *checker, ir::ScriptFunction *extensionFunc, ir::AstNode *node);
 void DoBodyTypeChecking(ETSChecker *checker, ir::MethodDefinition *node, ir::ScriptFunction *scriptFunc);
 void ComposeAsyncImplFuncReturnType(ETSChecker *checker, ir::ScriptFunction *scriptFunc);
 void ComposeAsyncImplMethod(ETSChecker *checker, ir::MethodDefinition *node);
@@ -40,8 +40,20 @@ void CheckIteratorMethodReturnType(ETSChecker *checker, ir::ScriptFunction *scri
                                    const lexer::SourcePosition &position, const std::string &methodName);
 checker::Type *InitAnonymousLambdaCallee(checker::ETSChecker *checker, ir::Expression *callee,
                                          checker::Type *calleeType);
-checker::Signature *ResolveCallExtensionFunction(checker::ETSFunctionType *functionType, checker::ETSChecker *checker,
-                                                 ir::CallExpression *expr);
+checker::Signature *ResolveCallExtensionFunction(checker::Type *functionType, checker::ETSChecker *checker,
+                                                 ir::CallExpression *expr, bool isFunctionalInterface,
+                                                 TypeRelationFlag reportFlag = TypeRelationFlag::NONE);
+checker::Signature *ResolveCallForClassMethod(checker::ETSFunctionType *functionType, checker::ETSChecker *checker,
+                                              ir::CallExpression *expr,
+                                              TypeRelationFlag reportFlag = TypeRelationFlag::NONE);
+checker::Signature *GetMostSpecificSigFromExtensionFuncAndClassMethod(checker::ETSExtensionFuncHelperType *type,
+                                                                      checker::ETSChecker *checker,
+                                                                      ir::CallExpression *expr);
+checker::Signature *MatchSignatureForDummyReceiver(checker::ETSExtensionFuncHelperType *type,
+                                                   checker::ETSChecker *checker, ir::CallExpression *expr,
+                                                   ArenaVector<Signature *> &signatures, ir::Expression *dummyReceiver);
+checker::Signature *GetMostSpecificSigForImplicitThisCall(checker::ETSExtensionFuncHelperType *type,
+                                                          checker::ETSChecker *checker, ir::CallExpression *expr);
 checker::Signature *ResolveCallForETSExtensionFuncHelperType(checker::ETSExtensionFuncHelperType *type,
                                                              checker::ETSChecker *checker, ir::CallExpression *expr);
 ArenaVector<checker::Signature *> GetUnionTypeSignatures(ETSChecker *checker, checker::ETSUnionType *etsUnionType);
@@ -52,26 +64,19 @@ checker::ETSObjectType *ChooseCalleeObj(ETSChecker *checker, ir::CallExpression 
                                         bool isConstructorCall);
 void ProcessExclamationMark(ETSChecker *checker, ir::UnaryExpression *expr, checker::Type *operandType);
 void SetTsTypeForUnaryExpression(ETSChecker *checker, ir::UnaryExpression *expr, checker::Type *operandType);
-checker::ETSObjectType *CreateSyntheticType(ETSChecker *checker, util::StringView const &syntheticName,
-                                            checker::ETSObjectType *lastObjectType, ir::Identifier *id);
 checker::Type *GetIteratorType(ETSChecker *checker, checker::Type *elemType, ir::AstNode *left);
 bool CheckArgumentVoidType(checker::Type *&funcReturnType, ETSChecker *checker, const std::string &name,
                            ir::ReturnStatement *st);
 bool CheckReturnType(ETSChecker *checker, checker::Type *funcReturnType, checker::Type *argumentType,
-                     ir::Expression *stArgument, bool isAsync);
+                     ir::Expression *stArgument, ir::ScriptFunction *containingFunc);
 void InferReturnType(ETSChecker *checker, ir::ScriptFunction *containingFunc, checker::Type *&funcReturnType,
                      ir::Expression *stArgument);
 void ProcessReturnStatements(ETSChecker *checker, ir::ScriptFunction *containingFunc, checker::Type *&funcReturnType,
                              ir::ReturnStatement *st, ir::Expression *stArgument);
 bool IsAsyncMethod(ir::AstNode *node);
 
-ETSObjectType *CreateOptionalSignaturesForFunctionalType(ETSChecker *checker, ir::ETSFunctionType *node,
-                                                         ETSObjectType *genericInterfaceType,
-                                                         size_t optionalParameterIndex);
-ETSObjectType *CreateInterfaceTypeForETSFunctionType(ETSChecker *checker, ir::ETSFunctionType *node,
-                                                     ETSObjectType *genericInterfaceType);
-Type *CreateParamTypeWithDefaultParam(ETSChecker *checker, ir::Expression *params);
-
+ETSObjectType *CreateInterfaceTypeForETSFunctionType(ETSChecker *checker, ir::ETSFunctionType *node);
+Type *CreateParamTypeWithDefaultParam(ETSChecker *checker, ir::Expression *param, Type *paramType);
 Type *InstantiateBoxedPrimitiveType(ETSChecker *checker, ir::Expression *param, Type *paramType);
 }  // namespace ark::es2panda::checker
 

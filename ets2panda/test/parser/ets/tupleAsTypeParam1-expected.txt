@@ -209,6 +209,7 @@
                             }
                           }
                         },
+                        "annotations": [],
                         "loc": {
                           "start": {
                             "line": 16,
@@ -629,7 +630,7 @@
                                 },
                                 "end": {
                                   "line": 21,
-                                  "column": 33
+                                  "column": 31
                                 }
                               }
                             },
@@ -814,7 +815,7 @@
                                 },
                                 "end": {
                                   "line": 22,
-                                  "column": 34
+                                  "column": 32
                                 }
                               }
                             },
@@ -1061,7 +1062,7 @@
                                 },
                                 "end": {
                                   "line": 23,
-                                  "column": 26
+                                  "column": 25
                                 }
                               }
                             }

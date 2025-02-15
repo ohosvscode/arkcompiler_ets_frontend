@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -22,15 +22,6 @@
 #include "checker/ts/destructuringContext.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
-#include "ir/astDump.h"
-#include "ir/base/decorator.h"
-#include "ir/srcDump.h"
-#include "ir/typeNode.h"
-#include "ir/base/spreadElement.h"
-#include "ir/expressions/assignmentExpression.h"
-#include "ir/expressions/identifier.h"
-#include "ir/expressions/objectExpression.h"
-#include "util/helpers.h"
 
 namespace ark::es2panda::ir {
 ArrayExpression::ArrayExpression([[maybe_unused]] Tag const tag, ArrayExpression const &other,
@@ -55,13 +46,12 @@ ArrayExpression::ArrayExpression([[maybe_unused]] Tag const tag, ArrayExpression
 
 ArrayExpression *ArrayExpression::Clone(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    if (auto *const clone = allocator->New<ArrayExpression>(Tag {}, *this, allocator); clone != nullptr) {
-        if (parent != nullptr) {
-            clone->SetParent(parent);
-        }
-        return clone;
+    auto *const clone = allocator->New<ArrayExpression>(Tag {}, *this, allocator);
+    if (parent != nullptr) {
+        clone->SetParent(parent);
     }
-    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+    clone->SetRange(Range());
+    return clone;
 }
 
 bool ArrayExpression::ConvertibleToArrayPattern()
@@ -167,14 +157,14 @@ ValidationInfo ArrayExpression::ValidateExpression()
 
 void ArrayExpression::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
 {
-    for (auto *&it : decorators_) {
+    for (auto *&it : VectorIterationGuard(decorators_)) {
         if (auto *transformedNode = cb(it); it != transformedNode) {
             it->SetTransformedNode(transformationName, transformedNode);
             it = transformedNode->AsDecorator();
         }
     }
 
-    for (auto *&it : elements_) {
+    for (auto *&it : VectorIterationGuard(elements_)) {
         if (auto *transformedNode = cb(it); it != transformedNode) {
             it->SetTransformedNode(transformationName, transformedNode);
             it = transformedNode->AsExpression();
@@ -191,11 +181,11 @@ void ArrayExpression::TransformChildren(const NodeTransformer &cb, std::string_v
 
 void ArrayExpression::Iterate(const NodeTraverser &cb) const
 {
-    for (auto *it : decorators_) {
+    for (auto *it : VectorIterationGuard(decorators_)) {
         cb(it);
     }
 
-    for (auto *it : elements_) {
+    for (auto *it : VectorIterationGuard(elements_)) {
         cb(it);
     }
 
@@ -395,20 +385,19 @@ bool ArrayExpression::HandleNestedArrayExpression(checker::ETSChecker *const che
     return true;
 }
 
-checker::Type *ArrayExpression::Check(checker::ETSChecker *checker)
+checker::VerifiedType ArrayExpression::Check(checker::ETSChecker *checker)
 {
-    return checker->GetAnalyzer()->Check(this);
+    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-void ArrayExpression::GetPrefferedTypeFromFuncParam(checker::ETSChecker *checker, Expression *param,
+void ArrayExpression::GetPrefferedTypeFromFuncParam(checker::ETSChecker *checker, checker::Type *param,
                                                     checker::TypeRelationFlag flags)
 {
     if (preferredType_ != nullptr) {
         return;
     }
-    auto paramType = param->Check(checker);
-    if (paramType->IsETSArrayType()) {
-        auto *elementType = paramType->AsETSArrayType()->ElementType();
+    if (param->IsETSArrayType()) {
+        auto *elementType = param->AsETSArrayType()->ElementType();
         bool isAssignable = true;
         for (auto elem : elements_) {
             auto assignCtx =
@@ -417,7 +406,7 @@ void ArrayExpression::GetPrefferedTypeFromFuncParam(checker::ETSChecker *checker
             isAssignable &= assignCtx.IsAssignable();
         }
         if (isAssignable) {
-            preferredType_ = paramType;
+            preferredType_ = param;
         }
     }
 }

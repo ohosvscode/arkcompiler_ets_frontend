@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2023-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -14,19 +14,30 @@
  */
 
 class Fruit {
-    name(): int {
+    name_(): int {
         return 2;
     }
 
     public price: int = 5;
 }
 
-function Fruit.name(id: int): int {
-    return id + this.name() + this.price;
+function name(this: Fruit, id: int): int {
+    return id + this.name_() + this.price;
+}
+
+function asFuncCall() {
+    let fruit = new Fruit();
+    let res = name(fruit, 1);
+    assertEQ( res, 8 )
+}
+
+function asMethodCall() {
+    let fruit = new Fruit();
+    let res = fruit.name(1);
+    assertEQ( res, 8 )
 }
 
 function main() {
-    let fruit = new Fruit();
-    let res = fruit.name(1);
-    assert res == 8 : "expected: " + 8 + " actual: " + res;
+    asFuncCall();
+    asMethodCall();
 }

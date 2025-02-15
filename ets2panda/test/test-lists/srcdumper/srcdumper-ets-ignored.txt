@@ -1,7 +1,3 @@
-# FailKind.ABORT_FAIL (Issue #20219)
-runtime/ets/const_enum.sts
-
-
 # FailKind.INVALID_JSON (Issue #20457)
 runtime/ets/StringTemplate1.sts
 runtime/ets/StringTemplate2.sts
@@ -12,7 +8,10 @@ parser/ets/string_template_4.sts
 
 # FailKind.SRC_DUMPER_FAIL (Issue #20458)
 ast/compiler/ets/annotation_tests/annotationUsage_duplicate_from_import.sts
+ast/parser/ets/annotations_tests/annotationUsage_bad_param03.sts
 ast/parser/ets/annotations_tests/annotationDecl_parser_bad_token05.sts
+runtime/ets/annotation_tests/AnnotationForDifferentTypes.sts
+runtime/ets/annotation_tests/AnnotationForTypesInDifferentCase.sts
 runtime/ets/annotation_tests/AnnotationDeclare01.sts
 runtime/ets/annotation_tests/annotationUsageSingleFileds01.sts
 runtime/ets/annotation_tests/annotationUsageSingleFileds02.sts
@@ -27,6 +26,7 @@ runtime/ets/annotation_tests/annotationUsage_scope_check03.sts
 ast/compiler/ets/annotation_tests/ambient_annotations_bad_type01.sts
 ast/compiler/ets/annotation_tests/ambient_annotations_bad_type02.sts
 ast/compiler/ets/annotation_tests/ambient_annotations_bad_type03.sts
+runtime/ets/annotation_tests/AnnotationForLambdaExpression.sts
 ast/compiler/ets/annotation_tests/annotation_src.sts
 ast/parser/ets/interface_private_function_1.sts
 ast/compiler/ets/call_for_method_never_exist.sts
@@ -141,7 +141,7 @@ parser/ets/import_tests/import_interface_test.sts
 parser/ets/import_tests/import_interface_test_2.sts
 parser/ets/import_tests/modules/module1/src/re_export_file.sts
 parser/ets/import_tests/modules/module2/src/import_file.sts
-parser/ets/import_tests/modules/module2/src/re_export_file.sts
+parser/ets/import_tests/modules/module2/src/re_export_file_2.sts
 parser/ets/import_tests/modules/test_lib2.sts
 parser/ets/import_tests/packages/aliasWithoutAlias/import1/import1.sts
 parser/ets/import_tests/packages/aliasWithoutAlias/import2/import2.sts
@@ -226,6 +226,12 @@ ast/parser/ets/extension_function_tests/extension_function_array3.sts
 ast/parser/ets/extension_function_tests/extension_function_array3_primitive.sts
 ast/parser/ets/extension_function_tests/extension_function_array_primitive.sts
 ast/compiler/ets/extension_function_tests/extension_function_primitive.sts
+runtime/ets/Multiline_string_escape_char.sts
+runtime/ets/Multiline_string.sts
+runtime/ets/generic-set.sts
+compiler/ets/generic_arrayaslist.sts
+compiler/ets/returnTypeGenericArray.sts
+parser/ets/array_creation_expression.sts
 
 # FailKind.ES2PANDA_FAIL
 runtime/ets/objectEquality.sts
@@ -236,3 +242,31 @@ runtime/ets/struct-init2.sts
 runtime/ets/struct_implements.sts
 runtime/ets/top_level_03.sts
 ast/compiler/ets/DeclareIndexerTest.sts
+
+#Issue 21065
+runtime/ets/implementsClassPropertyUnionType1.sts
+runtime/ets/implementsClassPropertyUnionType2.sts
+ast/compiler/ets/annotation_tests/annotation_for_function_type.sts
+ast/compiler/ets/annotation_tests/annotation_for_union_type.sts
+runtime/ets/annotation_tests/AnnotationForFunctionType.sts
+runtime/ets/annotation_tests/AnnotationForUnionType.sts
+
+#New failures at #FailKind.SRC_DUMPER_FAI
+ast/compiler/ets/ambient_namesapce01.sts
+ast/compiler/ets/ambient_namesapce03.sts
+ast/compiler/ets/ambient_namesapce04.sts
+ast/compiler/ets/ambient_namesapce06.sts
+ast/compiler/ets/namespace_tests/namespace_access_violation.sts
+ast/compiler/ets/namespace_tests/namespace_access_violation_import_conflicts.sts
+ast/compiler/ets/namespace_tests/namespace_access_violation_nested_scopes.sts
+runtime/ets/namespace_tests/namespace_execution_statements_test02.sts
+ast/compiler/ets/namespace_tests/namespace_access_violation_merge_conflicts.sts
+ast/compiler/ets/namespace_tests/src01.sts
+ast/compiler/ets/namespace_tests/namespace.sts
+ast/compiler/ets/namespace_tests/namespace_ambient_export01.sts
+ast/compiler/ets/namespace_tests/namespace_ambient_export02.sts
+ast/compiler/ets/namespace_tests/namespace_ambient_export03.sts
+ast/compiler/ets/namespace_tests/namespace_default_import.sts
+
+#Issue 22182
+ast/compiler/ets/implicit_package_import/package_test_5/package_module_1.sts

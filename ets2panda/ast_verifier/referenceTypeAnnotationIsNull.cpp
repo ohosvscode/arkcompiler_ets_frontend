@@ -20,8 +20,7 @@
 
 namespace ark::es2panda::compiler::ast_verifier {
 
-CheckResult ReferenceTypeAnnotationIsNull::operator()([[maybe_unused]] CheckContext &ctx,
-                                                      [[maybe_unused]] const ir::AstNode *ast)
+CheckResult ReferenceTypeAnnotationIsNull::operator()(const ir::AstNode *ast)
 {
     if (!ast->IsIdentifier()) {
         return {CheckDecision::CORRECT, CheckAction::CONTINUE};
@@ -29,8 +28,8 @@ CheckResult ReferenceTypeAnnotationIsNull::operator()([[maybe_unused]] CheckCont
 
     // We are running AST verifier only for ETS files so it is correct to pass ETS extension here
     auto const *const id = ast->AsIdentifier();
-    if (id->IsReference(ScriptExtension::ETS) && id->TypeAnnotation() != nullptr) {
-        ctx.AddCheckMessage("TYPE_ANNOTATION_NOT_NULLPTR", *ast, ast->Start());
+    if (id->IsReference(ScriptExtension::STS) && id->TypeAnnotation() != nullptr) {
+        AddCheckMessage("TYPE_ANNOTATION_NOT_NULLPTR", *ast);
         return {CheckDecision::INCORRECT, CheckAction::CONTINUE};
     }
 

@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -18,6 +18,7 @@
 #include "lexer/lexer.h"
 #include "ir/expressions/literals/undefinedLiteral.h"
 #include "ir/ets/etsTuple.h"
+#include "util/errorRecovery.h"
 
 namespace ark::es2panda::parser {
 class FunctionContext;
@@ -31,9 +32,9 @@ ir::Expression *ETSParser::ParseLaunchExpression(ExpressionParseFlags flags)
 
     lexer::SourcePosition exprStart = Lexer()->GetToken().Start();
     ir::Expression *expr = ParseLeftHandSideExpression(flags);
-    if (expr == nullptr || !expr->IsCallExpression()) {
+    if (!expr->IsCallExpression()) {
         LogSyntaxError("Only call expressions are allowed after 'launch'", exprStart);
-        return nullptr;
+        return AllocBrokenExpression();
     }
     auto call = expr->AsCallExpression();
     auto *launchExpression = AllocNode<ir::ETSLaunchExpression>(call);
@@ -85,17 +86,16 @@ ir::Expression *ETSParser::ParseFunctionParameterExpression(ir::AnnotatedExpress
         }
 
         auto defaultValue = ParseExpression();
-        if (!paramIdent->IsIdentifier() || defaultValue == nullptr) {  // Error processing.
+        if (!paramIdent->IsIdentifier()) {
+            LogSyntaxError("Identifier is needed here.");
             return nullptr;
         }
 
-        paramExpression = AllocNode<ir::ETSParameterExpression>(paramIdent->AsIdentifier(), defaultValue);
+        paramExpression = AllocNode<ir::ETSParameterExpression>(paramIdent->AsIdentifier(), defaultValue, Allocator());
 
         std::string value = GetArgumentsSourceView(Lexer(), lexerPos);
         paramExpression->SetLexerSaved(util::UString(value, Allocator()).View());
         paramExpression->SetRange({paramIdent->Start(), paramExpression->Initializer()->End()});
-    } else if (paramIdent == nullptr) {  // Error processing.
-        return nullptr;
     } else if (paramIdent->IsIdentifier()) {
         auto *typeAnnotation = paramIdent->AsIdentifier()->TypeAnnotation();
 
@@ -107,14 +107,14 @@ ir::Expression *ETSParser::ParseFunctionParameterExpression(ir::AnnotatedExpress
             return std::make_pair(defaultUndef != nullptr ? AllocNode<ir::UndefinedLiteral>() : nullptr, "undefined");
         }();
 
-        paramExpression =
-            AllocNode<ir::ETSParameterExpression>(paramIdent->AsIdentifier(), std::get<0>(typeAnnotationValue));
+        paramExpression = AllocNode<ir::ETSParameterExpression>(paramIdent->AsIdentifier(),
+                                                                std::get<0>(typeAnnotationValue), Allocator());
         if (defaultUndef != nullptr) {
             paramExpression->SetLexerSaved(util::UString(std::get<1>(typeAnnotationValue), Allocator()).View());
         }
         paramExpression->SetRange({paramIdent->Start(), paramIdent->End()});
     } else {
-        paramExpression = AllocNode<ir::ETSParameterExpression>(paramIdent->AsRestElement(), nullptr);
+        paramExpression = AllocNode<ir::ETSParameterExpression>(paramIdent->AsRestElement(), nullptr, Allocator());
         paramExpression->SetRange({paramIdent->Start(), paramIdent->End()});
     }
     return paramExpression;
@@ -127,7 +127,6 @@ ir::Expression *ETSParser::ResolveArgumentUnaryExpr(ExpressionParseFlags flags)
         case lexer::TokenType::PUNCTUATOR_MINUS:
         case lexer::TokenType::PUNCTUATOR_TILDE:
         case lexer::TokenType::PUNCTUATOR_EXCLAMATION_MARK:
-        case lexer::TokenType::PUNCTUATOR_DOLLAR_DOLLAR:
         case lexer::TokenType::PUNCTUATOR_PLUS_PLUS:
         case lexer::TokenType::PUNCTUATOR_MINUS_MINUS:
         case lexer::TokenType::KEYW_TYPEOF: {
@@ -153,7 +152,6 @@ ir::Expression *ETSParser::ParseUnaryOrPrefixUpdateExpression(ExpressionParseFla
         case lexer::TokenType::PUNCTUATOR_MINUS_MINUS:
         case lexer::TokenType::PUNCTUATOR_PLUS:
         case lexer::TokenType::PUNCTUATOR_TILDE:
-        case lexer::TokenType::PUNCTUATOR_DOLLAR_DOLLAR:
         case lexer::TokenType::PUNCTUATOR_EXCLAMATION_MARK:
         case lexer::TokenType::KEYW_TYPEOF: {
             break;
@@ -225,10 +223,6 @@ ir::Expression *ETSParser::ParsePropertyDefinition(ExpressionParseFlags flags)
     ir::Expression *key = ParsePropertyKey(flags);
 
     ir::Expression *value = ParsePropertyValue(&propertyKind, &methodStatus, flags);
-    if (key == nullptr || value == nullptr) {  // Error processing.
-        return nullptr;
-    }
-
     lexer::SourcePosition end = value->End();
 
     auto *returnProperty =
@@ -275,8 +269,8 @@ ir::Expression *ETSParser::ParseDefaultPrimaryExpression(ExpressionParseFlags fl
         return ParsePrimaryExpressionIdent(flags);
     }
 
-    LogSyntaxError({"Unexpected token '", lexer::TokenToString(Lexer()->GetToken().Type()), "'."});
-    return nullptr;
+    LogUnexpectedToken(Lexer()->GetToken());
+    return AllocBrokenExpression();
 }
 
 ir::Expression *ETSParser::ParsePrimaryExpressionWithLiterals(ExpressionParseFlags flags)
@@ -341,7 +335,7 @@ ir::Expression *ETSParser::ParsePrimaryExpression(ExpressionParseFlags flags)
         case lexer::TokenType::KEYW_TYPE: {
             LogSyntaxError("Type alias is allowed only as top-level declaration");
             ParseTypeAliasDeclaration();  // Try to parse type alias and drop the result.
-            return nullptr;
+            return AllocBrokenExpression();
         }
         case lexer::TokenType::PUNCTUATOR_FORMAT: {
             return ParseExpressionFormatPlaceholder();
@@ -376,12 +370,18 @@ bool IsPunctuartorSpecialCharacter(lexer::TokenType tokenType)
     }
 }
 
-bool ETSParser::IsArrowFunctionExpressionStart()
+// This function was created to reduce the size of `EatArrowFunctionParams`.
+static bool IsValidTokenTypeOfArrowFunctionStart(lexer::TokenType tokenType)
 {
-    const auto savedPos = Lexer()->Save();
-    ASSERT(Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS);
-    Lexer()->NextToken();
-    auto tokenType = Lexer()->GetToken().Type();
+    return (tokenType == lexer::TokenType::LITERAL_IDENT ||
+            tokenType == lexer::TokenType::PUNCTUATOR_PERIOD_PERIOD_PERIOD || tokenType == lexer::TokenType::KEYW_THIS);
+}
+
+static bool EatArrowFunctionParams(lexer::Lexer *lexer)
+{
+    ASSERT(lexer->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS);
+    lexer->NextToken();
+    auto tokenType = lexer->GetToken().Type();
 
     size_t openBrackets = 1;
     bool expectIdentifier = true;
@@ -402,23 +402,39 @@ bool ETSParser::IsArrowFunctionExpressionStart()
                 flag = lexer::NextTokenFlags::UNARY_MINUS;
                 break;
             case lexer::TokenType::PUNCTUATOR_SEMI_COLON:
-                Lexer()->Rewind(savedPos);
+            case lexer::TokenType::PUNCTUATOR_BACK_TICK:
                 return false;
             default:
                 if (!expectIdentifier) {
                     break;
                 }
-                if (tokenType != lexer::TokenType::LITERAL_IDENT &&
-                    tokenType != lexer::TokenType::PUNCTUATOR_PERIOD_PERIOD_PERIOD) {
-                    Lexer()->Rewind(savedPos);
+                if (!IsValidTokenTypeOfArrowFunctionStart(tokenType)) {
                     return false;
                 }
                 expectIdentifier = false;
         }
-        Lexer()->NextToken(flag);
-        tokenType = Lexer()->GetToken().Type();
+        lexer->NextToken(flag);
+        tokenType = lexer->GetToken().Type();
+    }
+    return true;
+}
+
+bool ETSParser::IsArrowFunctionExpressionStart()
+{
+    auto finalizer = [this, savedPos = Lexer()->Save()]([[maybe_unused]] void *ptr) { Lexer()->Rewind(savedPos); };
+    std::unique_ptr<void, decltype(finalizer)> defer(&finalizer, finalizer);
+    if (!EatArrowFunctionParams(Lexer())) {
+        return false;
     }
 
+    if (Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_COLON)) {
+        TypeAnnotationParsingOptions options = TypeAnnotationParsingOptions::RETURN_TYPE;
+        if (ParseTypeAnnotation(&options) == nullptr) {
+            return false;
+        }
+    }
+
+    auto tokenType = Lexer()->GetToken().Type();
     while (tokenType != lexer::TokenType::EOS && tokenType != lexer::TokenType::PUNCTUATOR_ARROW) {
         if (lexer::Token::IsPunctuatorToken(tokenType) && !IsPunctuartorSpecialCharacter(tokenType)) {
             break;
@@ -426,15 +442,17 @@ bool ETSParser::IsArrowFunctionExpressionStart()
         Lexer()->NextToken();
         tokenType = Lexer()->GetToken().Type();
     }
-    Lexer()->Rewind(savedPos);
-    return tokenType == lexer::TokenType::PUNCTUATOR_ARROW;
+    return Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_ARROW;
 }
 
 ir::ArrowFunctionExpression *ETSParser::ParseArrowFunctionExpression()
 {
-    auto newStatus = ParserStatus::ARROW_FUNCTION;
+    auto newStatus = ParserStatus::ARROW_FUNCTION | ParserStatus::ALLOW_RECEIVER;
     auto *func = ParseFunction(newStatus);
-    auto *arrowFuncNode = AllocNode<ir::ArrowFunctionExpression>(func);
+    if (func->HasReceiver()) {
+        func->AddFlag(ir::ScriptFunctionFlags::INSTANCE_EXTENSION_METHOD);
+    }
+    auto *arrowFuncNode = AllocNode<ir::ArrowFunctionExpression>(func, Allocator());
     arrowFuncNode->SetRange(func->Range());
     return arrowFuncNode;
 }
@@ -459,10 +477,6 @@ ir::Expression *ETSParser::ParseCoverParenthesizedExpressionAndArrowParameterLis
 
     if (Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS) {
         LogExpectedToken(lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS);
-    }
-
-    if (expr == nullptr) {  // Error processing.
-        return nullptr;
     }
 
     expr->SetGrouped();
@@ -523,7 +537,7 @@ std::optional<ir::Expression *> ETSParser::GetPostPrimaryExpression(ir::Expressi
         }
         case lexer::TokenType::PUNCTUATOR_FORMAT:
         case lexer::TokenType::PUNCTUATOR_ARROW:
-            LogUnexpectedToken(Lexer()->GetToken().Type());
+            LogUnexpectedToken(Lexer()->GetToken());
             [[fallthrough]];
         default:
             return std::nullopt;
@@ -554,9 +568,9 @@ ir::Expression *ETSParser::ParsePotentialAsExpression(ir::Expression *primaryExp
     ASSERT(Lexer()->GetToken().Type() == lexer::TokenType::KEYW_AS);
     Lexer()->NextToken();
 
-    TypeAnnotationParsingOptions options = TypeAnnotationParsingOptions::REPORT_ERROR;
+    TypeAnnotationParsingOptions options =
+        TypeAnnotationParsingOptions::REPORT_ERROR | TypeAnnotationParsingOptions::ANNOTATION_NOT_ALLOW;
     ir::TypeNode *type = ParseTypeAnnotation(&options);
-
     if (type == nullptr) {
         // Error processing
         // Failed to parse type annotation for AsExpression
@@ -569,50 +583,29 @@ ir::Expression *ETSParser::ParsePotentialAsExpression(ir::Expression *primaryExp
 }
 
 //  Extracted from 'ParseNewExpression()' to reduce function's size
-ir::ClassDefinition *ETSParser::CreateClassDefinitionForNewExpression(ArenaVector<ir::Expression *> &arguments,
-                                                                      ir::TypeNode *typeReference,
-                                                                      ir::TypeNode *baseTypeReference)
+void ETSParser::ParseArgumentsNewExpression(ArenaVector<ir::Expression *> &arguments, ir::TypeNode *typeReference)
 {
     lexer::SourcePosition endLoc = typeReference->End();
 
     if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS) {
-        if (baseTypeReference != nullptr) {
-            LogSyntaxError("Can not use 'new' on primitive types.", baseTypeReference->Start());
-        }
-
         Lexer()->NextToken();
 
-        while (Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS) {
-            ir::Expression *argument = ParseExpression();
-            arguments.push_back(argument);
+        ParseList(
+            lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS, lexer::NextTokenFlags::NONE,
+            [this, &arguments]() {
+                ir::Expression *argument =
+                    Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_PERIOD_PERIOD_PERIOD
+                        ? ParseSpreadElement(ExpressionParseFlags::POTENTIALLY_IN_PATTERN)
+                        : ParseExpression();
 
-            if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_COMMA) {
-                Lexer()->NextToken();
-                continue;
-            }
-        }
-
-        endLoc = Lexer()->GetToken().End();
-        Lexer()->NextToken();
+                if (argument == nullptr) {
+                    return false;
+                }
+                arguments.push_back(argument);
+                return true;
+            },
+            &endLoc, true);
     }
-
-    ir::ClassDefinition *classDefinition {};
-
-    if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_BRACE) {
-        ArenaVector<ir::TSClassImplements *> implements(Allocator()->Adapter());
-        auto modifiers = ir::ClassDefinitionModifiers::ANONYMOUS | ir::ClassDefinitionModifiers::HAS_SUPER;
-        auto [ctor, properties, bodyRange] = ParseClassBody(modifiers);
-
-        auto newIdent = AllocNode<ir::Identifier>("#0", Allocator());
-        classDefinition = AllocNode<ir::ClassDefinition>(
-            "#0", newIdent, nullptr, nullptr, std::move(implements), ctor,  // remove name
-            typeReference->Clone(Allocator(), nullptr), std::move(properties), modifiers, ir::ModifierFlags::NONE,
-            Language(Language::Id::ETS));
-
-        classDefinition->SetRange(bodyRange);
-    }
-
-    return classDefinition;
 }
 
 ir::Expression *ETSParser::ParseNewExpression()
@@ -621,24 +614,11 @@ ir::Expression *ETSParser::ParseNewExpression()
 
     Lexer()->NextToken();  // eat new
 
-    TypeAnnotationParsingOptions options = TypeAnnotationParsingOptions::REPORT_ERROR;
-    ir::TypeNode *baseTypeReference = ParseBaseTypeReference(&options);
-    ir::TypeNode *typeReference = baseTypeReference;
-    if (typeReference == nullptr) {
-        options |= TypeAnnotationParsingOptions::IGNORE_FUNCTION_TYPE | TypeAnnotationParsingOptions::ALLOW_WILDCARD |
-                   TypeAnnotationParsingOptions::POTENTIAL_NEW_ARRAY;
-        typeReference = ParseTypeReference(&options);
-        if (typeReference == nullptr) {
-            typeReference = ParseTypeAnnotation(&options);
-        }
-    } else if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_BRACE) {
-        LogSyntaxError("Invalid { after base types.");
-        Lexer()->NextToken();  // eat '{'
-    }
-
-    if (typeReference == nullptr) {  // Error processing.
-        return nullptr;
-    }
+    TypeAnnotationParsingOptions options =
+        TypeAnnotationParsingOptions::REPORT_ERROR | TypeAnnotationParsingOptions::IGNORE_FUNCTION_TYPE |
+        TypeAnnotationParsingOptions::ALLOW_WILDCARD | TypeAnnotationParsingOptions::POTENTIAL_NEW_ARRAY;
+    auto typeReference = ParseTypeAnnotation(&options);
+    ASSERT(typeReference != nullptr);
 
     if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_SQUARE_BRACKET) {
         Lexer()->NextToken();
@@ -670,11 +650,9 @@ ir::Expression *ETSParser::ParseNewExpression()
     }
 
     ArenaVector<ir::Expression *> arguments(Allocator()->Adapter());
-    ir::ClassDefinition *classDefinition =
-        CreateClassDefinitionForNewExpression(arguments, typeReference, baseTypeReference);
+    ParseArgumentsNewExpression(arguments, typeReference);
 
-    auto *newExprNode =
-        AllocNode<ir::ETSNewClassInstanceExpression>(typeReference, std::move(arguments), classDefinition);
+    auto *newExprNode = AllocNode<ir::ETSNewClassInstanceExpression>(typeReference, std::move(arguments));
     newExprNode->SetRange({start, Lexer()->GetToken().End()});
 
     return newExprNode;
@@ -690,7 +668,10 @@ ir::Expression *ETSParser::ParseAsyncExpression()
 
     auto newStatus = ParserStatus::NEED_RETURN_TYPE | ParserStatus::ARROW_FUNCTION | ParserStatus::ASYNC_FUNCTION;
     auto *func = ParseFunction(newStatus);
-    auto *arrowFuncNode = AllocNode<ir::ArrowFunctionExpression>(func);
+    if (func == nullptr) {  // Error processing.
+        return nullptr;
+    }
+    auto *arrowFuncNode = AllocNode<ir::ArrowFunctionExpression>(func, Allocator());
     arrowFuncNode->SetRange(func->Range());
     return arrowFuncNode;
 }
@@ -717,6 +698,11 @@ ir::Expression *ETSParser::ParseETSImportExpression()
     auto *importExpression = AllocNode<ir::ImportExpression>(source);
     importExpression->SetRange({startLoc, endLoc});
     return importExpression;
+}
+
+ir::ArrayExpression *ETSParser::ParseArrayExpression(ExpressionParseFlags flags)
+{
+    return ParserImpl::ParseArrayExpression(flags, false);
 }
 
 ir::Expression *ETSParser::ParsePotentialExpressionSequence(ir::Expression *expr, ExpressionParseFlags flags)
@@ -766,6 +752,11 @@ void ETSParser::ValidateInstanceOfExpression(ir::Expression *expr)
 // NOLINTNEXTLINE(google-default-arguments)
 ir::Expression *ETSParser::ParseExpression(ExpressionParseFlags flags)
 {
+    ArenaVector<ir::AnnotationUsage *> annotations {Allocator()->Adapter()};
+    if (Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_AT)) {
+        annotations = ParseAnnotations(false);
+    }
+    auto savedPos = Lexer()->GetToken().Start();
     if (Lexer()->GetToken().Type() == lexer::TokenType::KEYW_YIELD &&
         (flags & ExpressionParseFlags::DISALLOW_YIELD) == 0U) {
         ir::YieldExpression *yieldExpr = ParseYieldExpression();
@@ -774,15 +765,12 @@ ir::Expression *ETSParser::ParseExpression(ExpressionParseFlags flags)
     }
 
     ir::Expression *unaryExpressionNode = ParseUnaryOrPrefixUpdateExpression(flags);
-    if (unaryExpressionNode == nullptr) {
-        return nullptr;
-    }
-
     if ((flags & ExpressionParseFlags::INSTANCEOF) != 0) {
         ValidateInstanceOfExpression(unaryExpressionNode);
     }
 
     ir::Expression *assignmentExpression = ParseAssignmentExpression(unaryExpressionNode, flags);
+    ApplyAnnotationsToNode(assignmentExpression, std::move(annotations), savedPos);
 
     if (Lexer()->GetToken().NewLine()) {
         return assignmentExpression;
