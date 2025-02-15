@@ -115,6 +115,7 @@ void InstantiationContext::InstantiateType(ETSObjectType *type, ir::TSTypeParame
     result_->AsETSObjectType()->AddObjectFlag(ETSObjectFlags::NO_OPTS);
 }
 
+// NOLINTNEXTLINE(misc-unused-parameters)
 static void CheckInstantiationConstraints(ETSChecker *checker, ArenaVector<Type *> const &typeParams,
                                           const Substitution *substitution, lexer::SourcePosition pos)
 {
@@ -153,6 +154,7 @@ void ConstraintCheckScope::TryCheckConstraints()
     }
 }
 
+// NOLINTNEXTLINE(misc-unused-parameters)
 void InstantiationContext::InstantiateType(ETSObjectType *type, ArenaVector<Type *> &&typeArgTypes,
                                            const lexer::SourcePosition &pos)
 {
@@ -164,6 +166,7 @@ void InstantiationContext::InstantiateType(ETSObjectType *type, ArenaVector<Type
     }
 
     auto *substitution = checker_->NewSubstitution();
+    // NOLINTNEXTLINE(modernize-loop-convert)
     for (size_t idx = 0; idx < typeParams.size(); idx++) {
         if (!typeParams[idx]->IsETSTypeParameter()) {
             continue;
@@ -181,6 +184,23 @@ void InstantiationContext::InstantiateType(ETSObjectType *type, ArenaVector<Type
     result_->AddTypeFlag(TypeFlag::GENERIC);
 
     ctScope.TryCheckConstraints();
+}
+
+void InvocationContext::validateIntegerLiteralNarrowing(TypeRelation *relation, ir::Expression *node, Type *source, Type *target)
+{
+    auto sourceFlag = static_cast<TypeFlag>(source->TypeFlags() & TypeFlag::ETS_TYPE);
+    auto targetFlag = static_cast<TypeFlag>(target->TypeFlags() & TypeFlag::ETS_TYPE);
+    if (sourceFlag != TypeFlag::INT || (targetFlag != TypeFlag::SHORT && targetFlag != TypeFlag::BYTE)) {
+        return;
+    }
+    if (!source->HasTypeFlag(TypeFlag::CONSTANT)) {
+        return;
+    }
+    auto *numericLiteral = node->AsNumberLiteral();
+    if (numericLiteral == nullptr) {
+        return;
+    }
+    target->AssignmentTarget(relation, source);
 }
 
 }  // namespace ark::es2panda::checker
