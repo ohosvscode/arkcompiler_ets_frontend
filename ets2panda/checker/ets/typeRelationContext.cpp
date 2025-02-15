@@ -115,6 +115,7 @@ void InstantiationContext::InstantiateType(ETSObjectType *type, ir::TSTypeParame
     result_->AsETSObjectType()->AddObjectFlag(ETSObjectFlags::NO_OPTS);
 }
 
+// NOLINTNEXTLINE(misc-unused-parameters)
 static void CheckInstantiationConstraints(ETSChecker *checker, ArenaVector<Type *> const &typeParams,
                                           const Substitution *substitution, lexer::SourcePosition pos)
 {
@@ -153,6 +154,7 @@ void ConstraintCheckScope::TryCheckConstraints()
     }
 }
 
+// NOLINTNEXTLINE(misc-unused-parameters)
 void InstantiationContext::InstantiateType(ETSObjectType *type, ArenaVector<Type *> &&typeArgTypes,
                                            const lexer::SourcePosition &pos)
 {
@@ -164,6 +166,7 @@ void InstantiationContext::InstantiateType(ETSObjectType *type, ArenaVector<Type
     }
 
     auto *substitution = checker_->NewSubstitution();
+    // NOLINTNEXTLINE(modernize-loop-convert)
     for (size_t idx = 0; idx < typeParams.size(); idx++) {
         if (!typeParams[idx]->IsETSTypeParameter()) {
             continue;
@@ -181,6 +184,17 @@ void InstantiationContext::InstantiateType(ETSObjectType *type, ArenaVector<Type
     result_->AddTypeFlag(TypeFlag::GENERIC);
 
     ctScope.TryCheckConstraints();
+}
+
+bool IntegerLiteralNarrowingValidator::IsValueInRange(int32_t value, TypeFlag targetFlag) const
+{
+    if (targetFlag == TypeFlag::SHORT) {
+        return value >= INT16_MIN && value <= INT16_MAX;
+    }
+    if (targetFlag == TypeFlag::BYTE) {
+        return value >= INT8_MIN && value <= INT8_MAX;
+    }
+    return false;
 }
 
 }  // namespace ark::es2panda::checker
