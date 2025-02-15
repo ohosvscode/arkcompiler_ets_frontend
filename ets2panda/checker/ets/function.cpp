@@ -293,6 +293,7 @@ bool ETSChecker::ValidateSignatureRequiredParams(Signature *substitutedSig,
                                                  const std::vector<bool> &argTypeInferenceRequired, bool reportError)
 {
     auto const commonArity = std::min(arguments.size(), substitutedSig->ArgCount());
+
     for (size_t index = 0; index < commonArity; ++index) {
         auto &argument = arguments[index];
 
@@ -334,8 +335,13 @@ bool ETSChecker::ValidateSignatureRequiredParams(Signature *substitutedSig,
             return false;
         }
 
+        TypeRelationFlag localFlags = flags;
+        if (paramType->IsETSArrayType()) {
+            localFlags |= TypeRelationFlag::IS_REST_OR_ARRAY_PARAM;
+        }
+
         // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-        if (!ValidateSignatureInvocationContext(substitutedSig, argument, index, flags)) {
+        if (!ValidateSignatureInvocationContext(substitutedSig, argument, index, localFlags)) {
             return false;
         }
     }
@@ -390,6 +396,7 @@ bool ETSChecker::ValidateSignatureRestParams(Signature *substitutedSig, const Ar
     auto const commonArity = std::min(substitutedSig->ArgCount(), argumentCount);
     auto const restCount = argumentCount - commonArity;
 
+    flags |= TypeRelationFlag::IS_REST_OR_ARRAY_PARAM;
     for (size_t index = commonArity; index < argumentCount; ++index) {
         auto &argument = arguments[index];
 
@@ -425,6 +432,7 @@ bool ETSChecker::ValidateSignatureRestParams(Signature *substitutedSig, const Ar
             return false;
         }
     }
+    flags &= ~TypeRelationFlag::IS_REST_OR_ARRAY_PARAM;
 
     return true;
 }

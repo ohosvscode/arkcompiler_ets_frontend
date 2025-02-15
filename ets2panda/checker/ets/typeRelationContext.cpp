@@ -182,4 +182,21 @@ void InstantiationContext::InstantiateType(ETSObjectType *type, ArenaVector<Type
     ctScope.TryCheckConstraints();
 }
 
+void InvocationContext::ValidateIntegerLiteralNarrowing(TypeRelation *relation, Type *source, Type *target)
+{
+    auto sourceETSTypeFlag = static_cast<TypeFlag>(source->TypeFlags() & TypeFlag::ETS_TYPE);
+    auto targetETSTypeFlag = static_cast<TypeFlag>(target->TypeFlags() & TypeFlag::ETS_TYPE);
+    if (!source->HasTypeFlag(TypeFlag::CONSTANT) ||
+        !IntergerNarrowingETSTypeCheck(sourceETSTypeFlag, targetETSTypeFlag)) {
+        return;
+    }
+    target->AssignmentTarget(relation, source);
+}
+
+bool InvocationContext::IntergerNarrowingETSTypeCheck(TypeFlag sourceETSTypeFlag, TypeFlag targetETSTypeFlag)
+{
+    return sourceETSTypeFlag == TypeFlag::INT && (targetETSTypeFlag == TypeFlag::SHORT ||
+                                        targetETSTypeFlag == TypeFlag::BYTE || targetETSTypeFlag == TypeFlag::CHAR);
+}
+
 }  // namespace ark::es2panda::checker
