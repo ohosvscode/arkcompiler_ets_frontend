@@ -89,6 +89,48 @@ private:
     bool assignable_ {false};
 };
 
+class IntegerLiteralNarrowingValidator {
+public:
+    IntegerLiteralNarrowingValidator(TypeRelation *relation, ir::Expression *node, Type *source, Type *target)
+        : relation_(relation)
+    {
+        auto sourceFlag = static_cast<TypeFlag>(source->TypeFlags() & TypeFlag::ETS_TYPE);
+        auto targetFlag = static_cast<TypeFlag>(target->TypeFlags() & TypeFlag::ETS_TYPE);
+        if (sourceFlag != TypeFlag::INT ||
+            (targetFlag != TypeFlag::SHORT && targetFlag != TypeFlag::BYTE)) {
+            return;
+        }
+        if (!source->HasTypeFlag(TypeFlag::CONSTANT)) {
+            return;
+        }
+        auto *numericLiteral = node->AsNumberLiteral();
+        if (numericLiteral == nullptr) {
+            return;
+        }
+        narrowable_ = IsValueInRange(source->AsIntType()->GetValue(), targetFlag);
+        relation_->Result(narrowable_);
+    }
+
+    bool IsNarrowable() const
+    {
+        return narrowable_;
+    }
+
+private:
+    enum class LiteralBase {
+        DECIMAL,
+        HEXADECIMAL,
+        OCTAL,
+        BINARY
+    };
+
+    LiteralBase GetLiteralBase(const ir::NumberLiteral* literal) const;
+    bool IsValueInRange(int32_t value, TypeFlag targetFlag) const;
+
+    TypeRelation *relation_;
+    bool narrowable_ {false};
+};
+
 class InvocationContext {
 public:
     // CC-OFFNXT(G.FUN.01-CPP) solid logic
@@ -114,6 +156,11 @@ public:
             if (((flags_ & TypeRelationFlag::BOXING) != 0) && target->IsETSObjectType() && !relation->IsTrue()) {
                 etsChecker->CheckBoxedSourceTypeAssignable(relation, source, target);
             }
+        }
+
+        auto validator = IntegerLiteralNarrowingValidator(relation, node, source, target);
+        if (validator.IsNarrowable()) {
+            invocable_ = true;
         }
 
         relation->SetNode(nullptr);
