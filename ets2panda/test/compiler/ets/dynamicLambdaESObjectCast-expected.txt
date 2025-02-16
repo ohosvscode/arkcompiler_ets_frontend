@@ -285,7 +285,7 @@
                                 "type": "ETSTypeReferencePart",
                                 "name": {
                                   "type": "Identifier",
-                                  "name": "JSValue",
+                                  "name": "ESObject",
                                   "decorators": [],
                                   "loc": {
                                     "start": {
@@ -294,7 +294,7 @@
                                     },
                                     "end": {
                                       "line": 17,
-                                      "column": 19
+                                      "column": 20
                                     }
                                   }
                                 },
@@ -305,7 +305,7 @@
                                   },
                                   "end": {
                                     "line": 17,
-                                    "column": 21
+                                    "column": 22
                                   }
                                 }
                               },
@@ -316,7 +316,7 @@
                                 },
                                 "end": {
                                   "line": 17,
-                                  "column": 21
+                                  "column": 22
                                 }
                               }
                             },
@@ -351,11 +351,11 @@
                                       "loc": {
                                         "start": {
                                           "line": 17,
-                                          "column": 26
+                                          "column": 27
                                         },
                                         "end": {
                                           "line": 17,
-                                          "column": 29
+                                          "column": 30
                                         }
                                       }
                                     },
@@ -363,22 +363,22 @@
                                     "loc": {
                                       "start": {
                                         "line": 17,
-                                        "column": 23
+                                        "column": 24
                                       },
                                       "end": {
                                         "line": 17,
-                                        "column": 29
+                                        "column": 30
                                       }
                                     }
                                   },
                                   "loc": {
                                     "start": {
                                       "line": 17,
-                                      "column": 23
+                                      "column": 24
                                     },
                                     "end": {
                                       "line": 17,
-                                      "column": 29
+                                      "column": 30
                                     }
                                   }
                                 }
@@ -388,11 +388,11 @@
                                 "loc": {
                                   "start": {
                                     "line": 17,
-                                    "column": 32
+                                    "column": 33
                                   },
                                   "end": {
                                     "line": 17,
-                                    "column": 35
+                                    "column": 36
                                   }
                                 }
                               },
@@ -411,11 +411,11 @@
                                         "loc": {
                                           "start": {
                                             "line": 17,
-                                            "column": 48
+                                            "column": 49
                                           },
                                           "end": {
                                             "line": 17,
-                                            "column": 49
+                                            "column": 50
                                           }
                                         }
                                       },
@@ -426,33 +426,33 @@
                                         "loc": {
                                           "start": {
                                             "line": 17,
-                                            "column": 52
+                                            "column": 53
                                           },
                                           "end": {
                                             "line": 17,
-                                            "column": 53
+                                            "column": 54
                                           }
                                         }
                                       },
                                       "loc": {
                                         "start": {
                                           "line": 17,
-                                          "column": 48
+                                          "column": 49
                                         },
                                         "end": {
                                           "line": 17,
-                                          "column": 53
+                                          "column": 54
                                         }
                                       }
                                     },
                                     "loc": {
                                       "start": {
                                         "line": 17,
-                                        "column": 41
+                                        "column": 42
                                       },
                                       "end": {
                                         "line": 17,
-                                        "column": 54
+                                        "column": 55
                                       }
                                     }
                                   }
@@ -460,33 +460,33 @@
                                 "loc": {
                                   "start": {
                                     "line": 17,
-                                    "column": 39
+                                    "column": 40
                                   },
                                   "end": {
                                     "line": 17,
-                                    "column": 56
+                                    "column": 57
                                   }
                                 }
                               },
                               "loc": {
                                 "start": {
                                   "line": 17,
-                                  "column": 22
+                                  "column": 23
                                 },
                                 "end": {
                                   "line": 17,
-                                  "column": 56
+                                  "column": 57
                                 }
                               }
                             },
                             "loc": {
                               "start": {
                                 "line": 17,
-                                "column": 22
+                                "column": 23
                               },
                               "end": {
                                 "line": 17,
-                                "column": 56
+                                "column": 57
                               }
                             }
                           },
@@ -497,7 +497,7 @@
                             },
                             "end": {
                               "line": 17,
-                              "column": 56
+                              "column": 57
                             }
                           }
                         }
@@ -510,7 +510,7 @@
                         },
                         "end": {
                           "line": 17,
-                          "column": 56
+                          "column": 57
                         }
                       }
                     },

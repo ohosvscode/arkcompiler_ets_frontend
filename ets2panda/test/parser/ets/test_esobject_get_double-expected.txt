@@ -171,7 +171,7 @@
                         "operator": "=",
                         "left": {
                           "type": "Identifier",
-                          "name": "prop",
+                          "name": "num_v",
                           "decorators": [],
                           "loc": {
                             "start": {
@@ -180,44 +180,14 @@
                             },
                             "end": {
                               "line": 17,
-                              "column": 9
+                              "column": 10
                             }
                           }
                         },
                         "right": {
-                          "type": "MemberExpression",
-                          "object": {
-                            "type": "Identifier",
-                            "name": "v",
-                            "decorators": [],
-                            "loc": {
-                              "start": {
-                                "line": 17,
-                                "column": 21
-                              },
-                              "end": {
-                                "line": 17,
-                                "column": 22
-                              }
-                            }
-                          },
-                          "property": {
-                            "type": "Identifier",
-                            "name": "prop_name",
-                            "decorators": [],
-                            "loc": {
-                              "start": {
-                                "line": 17,
-                                "column": 23
-                              },
-                              "end": {
-                                "line": 17,
-                                "column": 32
-                              }
-                            }
-                          },
-                          "computed": false,
-                          "optional": false,
+                          "type": "Identifier",
+                          "name": "v",
+                          "decorators": [],
                           "loc": {
                             "start": {
                               "line": 17,
@@ -225,7 +195,7 @@
                             },
                             "end": {
                               "line": 17,
-                              "column": 32
+                              "column": 22
                             }
                           }
                         },
@@ -236,7 +206,7 @@
                           },
                           "end": {
                             "line": 17,
-                            "column": 32
+                            "column": 22
                           }
                         }
                       },
@@ -247,7 +217,7 @@
                         },
                         "end": {
                           "line": 17,
-                          "column": 32
+                          "column": 22
                         }
                       }
                     }
@@ -327,7 +297,7 @@
                 "type": "ETSTypeReferencePart",
                 "name": {
                   "type": "Identifier",
-                  "name": "JSValue",
+                  "name": "ESObject",
                   "decorators": [],
                   "loc": {
                     "start": {
@@ -336,7 +306,7 @@
                     },
                     "end": {
                       "line": 16,
-                      "column": 15
+                      "column": 16
                     }
                   }
                 },
@@ -347,7 +317,7 @@
                   },
                   "end": {
                     "line": 16,
-                    "column": 16
+                    "column": 17
                   }
                 }
               },
@@ -358,7 +328,7 @@
                 },
                 "end": {
                   "line": 16,
-                  "column": 16
+                  "column": 17
                 }
               }
             },
@@ -379,7 +349,7 @@
             "type": "ClassProperty",
             "key": {
               "type": "Identifier",
-              "name": "prop",
+              "name": "num_v",
               "decorators": [],
               "loc": {
                 "start": {
@@ -388,7 +358,7 @@
                 },
                 "end": {
                   "line": 17,
-                  "column": 9
+                  "column": 10
                 }
               }
             },
@@ -399,43 +369,15 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSTypeReference",
-              "part": {
-                "type": "ETSTypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "JSValue",
-                  "decorators": [],
-                  "loc": {
-                    "start": {
-                      "line": 17,
-                      "column": 11
-                    },
-                    "end": {
-                      "line": 17,
-                      "column": 18
-                    }
-                  }
-                },
-                "loc": {
-                  "start": {
-                    "line": 17,
-                    "column": 11
-                  },
-                  "end": {
-                    "line": 17,
-                    "column": 20
-                  }
-                }
-              },
+              "type": "ETSPrimitiveType",
               "loc": {
                 "start": {
                   "line": 17,
-                  "column": 11
+                  "column": 12
                 },
                 "end": {
                   "line": 17,
-                  "column": 20
+                  "column": 18
                 }
               }
             },
@@ -448,7 +390,7 @@
               },
               "end": {
                 "line": 17,
-                "column": 32
+                "column": 22
               }
             }
           }

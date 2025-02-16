@@ -1131,7 +1131,7 @@ checker::Type *ETSAnalyzer::Check(ir::ImportExpression *expr) const
         return checker->TypeError(expr, "'import' expressions require string as argument.", expr->Start());
     }
 
-    expr->SetTsType(checker->CreatePromiseOf(checker->GlobalBuiltinJSValueType()));
+    expr->SetTsType(checker->CreatePromiseOf(checker->GlobalBuiltinESObjectType()));
     return expr->TsType();
 }
 

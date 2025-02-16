@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,12 +13,9 @@
  * limitations under the License.
  */
 
-/*---
-flags: [dynamic-ast]
----*/
-
-import { ADeclared } from "dynamic_import_tests/modules/instanceof"
-
-function fn_dyn_decl(o: ADeclared): boolean {
-    return o instanceof JSValue;
+function foo(): int {
+    let f: ESObject = (x: int): int => { return x * x; }
+    let f1: (x: int) => int = f as (x: int) => int;
+    let res = f1(5) as int
+    return res;
 }

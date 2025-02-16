@@ -854,7 +854,7 @@ checker::Type *ETSChecker::ResolveSmartType(checker::Type *sourceType, checker::
     auto *nonConstTargetType = GetNonConstantType(targetType);
 
     if (Relation()->IsIdenticalTo(nonConstSourceType, nonConstTargetType) ||
-        Relation()->IsIdenticalTo(GlobalBuiltinJSValueType(), nonConstTargetType)) {
+        Relation()->IsIdenticalTo(GlobalBuiltinESObjectType(), nonConstTargetType)) {
         return targetType;
     }
 

@@ -13,4 +13,12 @@
  * limitations under the License.
  */
 
-let v: JSValue;
+/*---
+flags: [dynamic-ast]
+---*/
+
+import { A } from "dynamic_js_import_tests"
+
+function fn(o: ESObject): boolean {
+    return o instanceof A;
+}
