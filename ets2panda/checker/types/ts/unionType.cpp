@@ -207,7 +207,7 @@ Type *UnionType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::Clone
 
         cloneImpl->constituentFlags_ = constituentFlags_;
         cloneImpl->mergedObjectType_ =
-            mergedObjectType_ == nullptr ? nullptr : mergedObjectType_->DeepClone(allocator, options)->AsObjectType();
+            mergedObjectType_ == nullptr ? nullptr : mergedObjectType_->DeepClone<ObjectType>(allocator, options);
 
         return cloneImpl;
     }

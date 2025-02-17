@@ -65,7 +65,7 @@ Type *ETSAsyncFuncReturnType::CloneImpl(ArenaAllocator *allocator, [[maybe_unuse
         cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsETSAsyncFuncReturnType();
         cloneImpl->promiseType_ =
-            promiseType_ == nullptr ? nullptr : promiseType_->DeepClone(allocator, options)->AsETSObjectType();
+            promiseType_ == nullptr ? nullptr : promiseType_->DeepClone<ETSObjectType>(allocator, options);
 
         return cloneImpl;
     }

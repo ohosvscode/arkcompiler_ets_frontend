@@ -103,9 +103,10 @@ AstNode *AnnotationUsage::CloneImpl(ArenaAllocator *allocator, AstNode *parent, 
         cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsAnnotationUsage();
         cloneImpl->expr_ = expr_ != nullptr ? expr_->DeepClone(allocator, cloneImpl, options)->AsExpression() : nullptr;
-        cloneImpl->propertiesScope_ = propertiesScope_ == nullptr
-                                          ? nullptr
-                                          : propertiesScope_->DeepClone(allocator, options)->AsAnnotationParamScope();
+        cloneImpl->propertiesScope_ =
+            propertiesScope_ == nullptr
+                ? nullptr
+                : propertiesScope_->DeepClone<varbinder::AnnotationParamScope>(allocator, options);
 
         for (auto *property : properties_) {
             cloneImpl->AddProperty(property->DeepClone(allocator, cloneImpl, options));

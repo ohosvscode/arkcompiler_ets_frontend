@@ -56,7 +56,8 @@ Type *EnumType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneF
         auto cloneImpl = clone_->AsEnumType();
         cloneImpl->enumLiteralVar_ =
             enumLiteralVar_ == nullptr ? nullptr : enumLiteralVar_->DeepClone(allocator, options);
-        cloneImpl->enumVar_ = enumVar_ == nullptr ? nullptr : enumVar_->DeepClone(allocator, options)->AsEnumVariable();
+        cloneImpl->enumVar_ =
+            enumVar_ == nullptr ? nullptr : enumVar_->DeepClone<varbinder::EnumVariable>(allocator, options);
 
         return cloneImpl;
     }

@@ -338,16 +338,15 @@ Signature *Signature::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::
             clone_->signatureInfo_->typeParams.push_back(typeParam->DeepClone(allocator, options));
         }
         for (auto param : signatureInfo_->params) {
-            clone_->signatureInfo_->params.push_back(param->DeepClone(allocator, options)->AsLocalVariable());
+            clone_->signatureInfo_->params.push_back(param->DeepClone<varbinder::LocalVariable>(allocator, options));
         }
         clone_->signatureInfo_->minArgCount = signatureInfo_->minArgCount;
         clone_->signatureInfo_->restVar =
             signatureInfo_->restVar == nullptr
                 ? nullptr
-                : signatureInfo_->restVar->DeepClone(allocator, options)->AsLocalVariable();
+                : signatureInfo_->restVar->DeepClone<varbinder::LocalVariable>(allocator, options);
         clone_->returnType_ = returnType_ == nullptr ? nullptr : returnType_->DeepClone(allocator, options);
-        clone_->ownerObj_ =
-            ownerObj_ == nullptr ? nullptr : ownerObj_->DeepClone(allocator, options)->AsETSObjectType();
+        clone_->ownerObj_ = ownerObj_ == nullptr ? nullptr : ownerObj_->DeepClone<ETSObjectType>(allocator, options);
         clone_->ownerVar_ = ownerVar_ == nullptr ? nullptr : ownerVar_->DeepClone(allocator, options);
 
         return clone_;

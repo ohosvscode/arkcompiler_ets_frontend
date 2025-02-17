@@ -336,14 +336,13 @@ Type *ETSTypeAliasType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir
         cloneImpl->declNode_ = declNode_ == nullptr
                                    ? nullptr
                                    : const_cast<ir::AstNode *>(declNode_)->DeepClone(allocator, nullptr, options);
-        cloneImpl->base_ = base_ == nullptr ? nullptr : base_->DeepClone(allocator, options)->AsETSTypeAliasType();
-        cloneImpl->parent_ =
-            parent_ == nullptr ? nullptr : parent_->DeepClone(allocator, options)->AsETSTypeAliasType();
+        cloneImpl->base_ = base_ == nullptr ? nullptr : base_->DeepClone<ETSTypeAliasType>(allocator, options);
+        cloneImpl->parent_ = parent_ == nullptr ? nullptr : parent_->DeepClone<ETSTypeAliasType>(allocator, options);
         cloneImpl->targetType_ = targetType_ == nullptr ? nullptr : targetType_->DeepClone(allocator, options);
 
         for (auto &[key, value] : instantiationMap_) {
-            cloneImpl->instantiationMap_.insert(std::make_pair(
-                util::UString {key, allocator}.View(), value->DeepClone(allocator, options)->AsETSTypeAliasType()));
+            cloneImpl->instantiationMap_.insert(std::make_pair(util::UString {key, allocator}.View(),
+                                                               value->DeepClone<ETSTypeAliasType>(allocator, options)));
         }
 
         for (auto type : typeArguments_) {

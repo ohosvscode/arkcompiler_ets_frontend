@@ -107,8 +107,7 @@ AstNode *TSModuleDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *pare
         auto cloneImpl = clone_->AsTSModuleDeclaration();
         cloneImpl->name_ = name_ == nullptr ? nullptr : name_->DeepClone(allocator, cloneImpl, options)->AsExpression();
         cloneImpl->body_ = body_ == nullptr ? nullptr : body_->DeepClone(allocator, cloneImpl, options)->AsStatement();
-        cloneImpl->scope_ =
-            scope_ == nullptr ? nullptr : static_cast<varbinder::LocalScope *>(scope_->DeepClone(allocator, options));
+        cloneImpl->scope_ = scope_ == nullptr ? nullptr : scope_->DeepClone<varbinder::LocalScope>(allocator, options);
 
         for (auto decorator : decorators_) {
             cloneImpl->decorators_.push_back(decorator->DeepClone(allocator, cloneImpl, options)->AsDecorator());

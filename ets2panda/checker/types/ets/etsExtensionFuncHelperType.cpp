@@ -54,13 +54,11 @@ Type *ETSExtensionFuncHelperType::CloneImpl(ArenaAllocator *allocator, [[maybe_u
     if (clone_ = allocator->New<ETSExtensionFuncHelperType>(nullptr, nullptr); clone_ != nullptr) {
         cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsETSExtensionFuncHelperType();
-        cloneImpl->classMethodType_ = classMethodType_ == nullptr
-                                          ? nullptr
-                                          : classMethodType_->DeepClone(allocator, options)->AsETSFunctionType();
+        cloneImpl->classMethodType_ =
+            classMethodType_ == nullptr ? nullptr : classMethodType_->DeepClone<ETSFunctionType>(allocator, options);
         cloneImpl->extensionFunctionType_ =
-            extensionFunctionType_ == nullptr
-                ? nullptr
-                : extensionFunctionType_->DeepClone(allocator, options)->AsETSFunctionType();
+            extensionFunctionType_ == nullptr ? nullptr
+                                              : extensionFunctionType_->DeepClone<ETSFunctionType>(allocator, options);
 
         return cloneImpl;
     }

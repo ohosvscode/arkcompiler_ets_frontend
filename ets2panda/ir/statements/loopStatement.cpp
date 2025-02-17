@@ -28,8 +28,7 @@ checker::VerifiedType LoopStatement::Check([[maybe_unused]] checker::ETSChecker 
 AstNode *LoopStatement::CloneBase(ArenaAllocator *allocator, AstNode *clone, [[maybe_unused]] CloneFlags options)
 {
     auto cloneImpl = static_cast<LoopStatement *>(clone);
-    cloneImpl->scope_ =
-        scope_ == nullptr ? nullptr : static_cast<varbinder::LoopScope *>(scope_->DeepClone(allocator, options));
+    cloneImpl->scope_ = scope_ == nullptr ? nullptr : scope_->DeepClone<varbinder::LoopScope>(allocator, options);
 
     return Statement::CloneBase(allocator, clone, options);
 }

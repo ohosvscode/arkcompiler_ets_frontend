@@ -1289,11 +1289,11 @@ Type *ETSObjectType::CloneBase(ArenaAllocator *allocator, Type *clone, [[maybe_u
     }
 
     for (auto interface : interfaces_) {
-        cloneImpl->interfaces_.push_back(interface->DeepClone(allocator, options)->AsETSObjectType());
+        cloneImpl->interfaces_.push_back(interface->DeepClone<ETSObjectType>(allocator, options));
     }
 
     for (auto reExport : reExports_) {
-        cloneImpl->reExports_.push_back(reExport->DeepClone(allocator, options)->AsETSObjectType());
+        cloneImpl->reExports_.push_back(reExport->DeepClone<ETSObjectType>(allocator, options));
     }
 
     for (auto &[key, value] : reExportAlias_) {
@@ -1302,8 +1302,8 @@ Type *ETSObjectType::CloneBase(ArenaAllocator *allocator, Type *clone, [[maybe_u
     }
 
     for (auto &[key, value] : instantiationMap_) {
-        cloneImpl->instantiationMap_.insert(std::make_pair(util::UString {key, allocator}.View(),
-                                                           value->DeepClone(allocator, options)->AsETSObjectType()));
+        cloneImpl->instantiationMap_.insert(
+            std::make_pair(util::UString {key, allocator}.View(), value->DeepClone<ETSObjectType>(allocator, options)));
     }
 
     if (effectiveSubstitution_ != nullptr) {
@@ -1321,12 +1321,12 @@ Type *ETSObjectType::CloneBase(ArenaAllocator *allocator, Type *clone, [[maybe_u
 
     if ((options & ir::CloneFlags::SKIP_SUPER_TYPES) == 0) {
         cloneImpl->superType_ =
-            superType_ == nullptr ? nullptr : superType_->DeepClone(allocator, options)->AsETSObjectType();
+            superType_ == nullptr ? nullptr : superType_->DeepClone<ETSObjectType>(allocator, options);
     }
 
     cloneImpl->enclosingType_ =
-        enclosingType_ == nullptr ? nullptr : enclosingType_->DeepClone(allocator, options)->AsETSObjectType();
-    cloneImpl->baseType_ = baseType_ == nullptr ? nullptr : baseType_->DeepClone(allocator, options)->AsETSObjectType();
+        enclosingType_ == nullptr ? nullptr : enclosingType_->DeepClone<ETSObjectType>(allocator, options);
+    cloneImpl->baseType_ = baseType_ == nullptr ? nullptr : baseType_->DeepClone<ETSObjectType>(allocator, options);
 
     for (auto sigrature : constructSignatures_) {
         cloneImpl->constructSignatures_.push_back(sigrature->DeepClone(allocator, options));
@@ -1334,8 +1334,8 @@ Type *ETSObjectType::CloneBase(ArenaAllocator *allocator, Type *clone, [[maybe_u
 
     for (size_t i = 0; i < properties_.size(); ++i) {
         for (auto &[key, value] : properties_[i]) {
-            cloneImpl->properties_[i].insert(std::make_pair(util::UString {key, allocator}.View(),
-                                                            value->DeepClone(allocator, options)->AsLocalVariable()));
+            cloneImpl->properties_[i].insert(std::make_pair(
+                util::UString {key, allocator}.View(), value->DeepClone<varbinder::LocalVariable>(allocator, options)));
         }
     }
 

@@ -101,6 +101,12 @@ public:
         return IsLetOrConstDecl() || IsParameterDecl();
     }
 
+    template <typename T>
+    [[nodiscard]] T *DeepClone(ArenaAllocator *allocator, ir::CloneFlags options)
+    {
+        return static_cast<T *>(DeepClone(allocator, options));
+    }
+
     [[nodiscard]] Decl *DeepClone(ArenaAllocator *allocator, ir::CloneFlags options);
 
 protected:
