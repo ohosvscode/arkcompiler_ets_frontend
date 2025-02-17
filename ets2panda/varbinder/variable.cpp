@@ -65,9 +65,15 @@ void EnumVariable::ResetDecl(Decl *decl)
 
 Variable *Variable::DeepClone(ArenaAllocator *allocator, ir::CloneFlags options)
 {
-    return clone_ != nullptr && cloneAllocator_ == allocator
-               ? clone_
-               : CloneBase(allocator, CloneImpl(allocator, options), options);
+    if ((options & ir::CloneFlags::SKIP_VARIABLES) != 0) {
+        return nullptr;
+    }
+
+    if (clone_ != nullptr && cloneAllocator_ == allocator) {
+        return clone_;
+    }
+
+    return CloneBase(allocator, CloneImpl(allocator, options), options);
 }
 
 Variable *Variable::CloneBase(ArenaAllocator *allocator, Variable *clone, [[maybe_unused]] ir::CloneFlags options)

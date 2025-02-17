@@ -136,6 +136,12 @@ public:
     [[nodiscard]] const util::StringView &Name() const;
     virtual void SetLexical(Scope *scope) = 0;
 
+    template <typename T>
+    [[nodiscard]] T *DeepClone(ArenaAllocator *allocator, ir::CloneFlags options)
+    {
+        return static_cast<T *>(DeepClone(allocator, options));
+    }
+
     [[nodiscard]] Variable *DeepClone(ArenaAllocator *allocator, ir::CloneFlags options);
 
 protected:

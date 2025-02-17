@@ -289,6 +289,12 @@ public:
     [[nodiscard]] virtual Type *Clone(Checker *checker);
     virtual Type *Substitute(TypeRelation *relation, const Substitution *substitution);
 
+    template <typename T>
+    [[nodiscard]] T *DeepClone(ArenaAllocator *allocator, ir::CloneFlags options)
+    {
+        return static_cast<T *>(DeepClone(allocator, options));
+    }
+
     [[nodiscard]] Type *DeepClone(ArenaAllocator *allocator, ir::CloneFlags options);
 
 protected:

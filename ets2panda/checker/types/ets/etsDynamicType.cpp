@@ -125,8 +125,8 @@ Type *ETSDynamicType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::
         cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsETSDynamicType();
         for (auto &[key, value] : propertiesCache_) {
-            cloneImpl->propertiesCache_.insert(std::make_pair(util::UString {key, allocator}.View(),
-                                                              value->DeepClone(allocator, options)->AsLocalVariable()));
+            cloneImpl->propertiesCache_.insert(std::make_pair(
+                util::UString {key, allocator}.View(), value->DeepClone<varbinder::LocalVariable>(allocator, options)));
         }
 
         return cloneImpl;

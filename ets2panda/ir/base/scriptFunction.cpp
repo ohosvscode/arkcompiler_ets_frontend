@@ -107,9 +107,8 @@ AstNode *ScriptFunction::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [
         cloneImpl->irSignature_ = irSignature_.DeepClone(allocator, options);
         cloneImpl->signature_ = signature_ == nullptr ? nullptr : signature_->DeepClone(allocator, options);
         cloneImpl->id_ = id_ == nullptr ? nullptr : id_->DeepClone(allocator, cloneImpl, options)->AsIdentifier();
-        cloneImpl->scope_ = scope_ == nullptr
-                                ? nullptr
-                                : static_cast<varbinder::FunctionScope *>(scope_->DeepClone(allocator, options));
+        cloneImpl->scope_ =
+            scope_ == nullptr ? nullptr : scope_->DeepClone<varbinder::FunctionScope>(allocator, options);
 
         if ((options & ir::CloneFlags::SKIP_FUNCTION_BODIES) != 0) {
             ArenaVector<Statement *> statements {allocator->Adapter()};

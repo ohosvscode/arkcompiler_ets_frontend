@@ -520,7 +520,7 @@ AstNode *MemberExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent,
             property_ == nullptr ? nullptr : property_->DeepClone(allocator, cloneImpl, options)->AsExpression();
         cloneImpl->uncheckedType_ = uncheckedType_ == nullptr ? nullptr : uncheckedType_->DeepClone(allocator, options);
         cloneImpl->objType_ =
-            objType_ == nullptr ? nullptr : objType_->DeepClone(allocator, options)->AsETSObjectType();
+            objType_ == nullptr ? nullptr : objType_->DeepClone<checker::ETSObjectType>(allocator, options);
         cloneImpl->extensionAccessorReturnType_ = extensionAccessorReturnType_ == nullptr
                                                       ? nullptr
                                                       : extensionAccessorReturnType_->DeepClone(allocator, options);

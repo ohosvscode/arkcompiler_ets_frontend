@@ -289,6 +289,12 @@ public:
 
     Decl *FindDecl(const util::StringView &name) const;
 
+    template <typename T>
+    [[nodiscard]] T *DeepClone(ArenaAllocator *allocator, ir::CloneFlags options)
+    {
+        return static_cast<T *>(DeepClone(allocator, options));
+    }
+
     [[nodiscard]] Scope *DeepClone(ArenaAllocator *allocator, ir::CloneFlags options);
 
 protected:

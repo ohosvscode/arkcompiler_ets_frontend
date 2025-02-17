@@ -206,8 +206,7 @@ AstNode *TSInterfaceDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *p
             cloneImpl->internalName_ = util::UString {internalName_, allocator}.View();
         }
 
-        cloneImpl->scope_ =
-            scope_ == nullptr ? nullptr : static_cast<varbinder::LocalScope *>(scope_->DeepClone(allocator, options));
+        cloneImpl->scope_ = scope_ == nullptr ? nullptr : scope_->DeepClone<varbinder::LocalScope>(allocator, options);
 
         return cloneImpl;
     }

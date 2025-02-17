@@ -405,49 +405,49 @@ Type *ETSEnumType::CloneBase(ArenaAllocator *allocator, Type *clone, [[maybe_unu
         Method {toStringMethod_.globalSignature->DeepClone(allocator, options),
                 toStringMethod_.memberProxyType == nullptr
                     ? nullptr
-                    : toStringMethod_.memberProxyType->DeepClone(allocator, options)->AsETSFunctionType()};
+                    : toStringMethod_.memberProxyType->DeepClone<ETSFunctionType>(allocator, options)};
 
     cloneImpl->valueOfMethod_ =
         Method {valueOfMethod_.globalSignature->DeepClone(allocator, options),
                 valueOfMethod_.memberProxyType == nullptr
                     ? nullptr
-                    : valueOfMethod_.memberProxyType->DeepClone(allocator, options)->AsETSFunctionType()};
+                    : valueOfMethod_.memberProxyType->DeepClone<ETSFunctionType>(allocator, options)};
 
     cloneImpl->getNameMethod_ =
         Method {getNameMethod_.globalSignature->DeepClone(allocator, options),
                 getNameMethod_.memberProxyType == nullptr
                     ? nullptr
-                    : getNameMethod_.memberProxyType->DeepClone(allocator, options)->AsETSFunctionType()};
+                    : getNameMethod_.memberProxyType->DeepClone<ETSFunctionType>(allocator, options)};
 
     cloneImpl->getValueOfMethod_ =
         Method {getValueOfMethod_.globalSignature->DeepClone(allocator, options),
                 getValueOfMethod_.memberProxyType == nullptr
                     ? nullptr
-                    : getValueOfMethod_.memberProxyType->DeepClone(allocator, options)->AsETSFunctionType()};
+                    : getValueOfMethod_.memberProxyType->DeepClone<ETSFunctionType>(allocator, options)};
 
     cloneImpl->valuesMethod_ =
         Method {valuesMethod_.globalSignature->DeepClone(allocator, options),
                 valuesMethod_.memberProxyType == nullptr
                     ? nullptr
-                    : valuesMethod_.memberProxyType->DeepClone(allocator, options)->AsETSFunctionType()};
+                    : valuesMethod_.memberProxyType->DeepClone<ETSFunctionType>(allocator, options)};
 
     cloneImpl->fromIntMethod_ =
         Method {fromIntMethod_.globalSignature->DeepClone(allocator, options),
                 fromIntMethod_.memberProxyType == nullptr
                     ? nullptr
-                    : fromIntMethod_.memberProxyType->DeepClone(allocator, options)->AsETSFunctionType()};
+                    : fromIntMethod_.memberProxyType->DeepClone<ETSFunctionType>(allocator, options)};
 
     cloneImpl->boxedFromIntMethod_ =
         Method {boxedFromIntMethod_.globalSignature->DeepClone(allocator, options),
                 boxedFromIntMethod_.memberProxyType == nullptr
                     ? nullptr
-                    : boxedFromIntMethod_.memberProxyType->DeepClone(allocator, options)->AsETSFunctionType()};
+                    : boxedFromIntMethod_.memberProxyType->DeepClone<ETSFunctionType>(allocator, options)};
 
     cloneImpl->unboxMethod_ =
         Method {unboxMethod_.globalSignature->DeepClone(allocator, options),
                 unboxMethod_.memberProxyType == nullptr
                     ? nullptr
-                    : unboxMethod_.memberProxyType->DeepClone(allocator, options)->AsETSFunctionType()};
+                    : unboxMethod_.memberProxyType->DeepClone<ETSFunctionType>(allocator, options)};
 
     return Type::CloneBase(allocator, clone, options);
 }

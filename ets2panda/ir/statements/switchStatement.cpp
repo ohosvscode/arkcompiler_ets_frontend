@@ -121,8 +121,7 @@ AstNode *SwitchStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent, 
         cloneImpl->discriminant_ = discriminant_ == nullptr
                                        ? nullptr
                                        : discriminant_->DeepClone(allocator, cloneImpl, options)->AsExpression();
-        cloneImpl->scope_ =
-            scope_ == nullptr ? nullptr : static_cast<varbinder::LocalScope *>(scope_->DeepClone(allocator, options));
+        cloneImpl->scope_ = scope_ == nullptr ? nullptr : scope_->DeepClone<varbinder::LocalScope>(allocator, options);
 
         for (auto kase : cases_) {
             cloneImpl->cases_.push_back(kase->DeepClone(allocator, cloneImpl, options)->AsSwitchCaseStatement());
