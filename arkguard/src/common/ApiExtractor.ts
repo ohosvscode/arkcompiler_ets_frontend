@@ -234,7 +234,6 @@ export namespace ApiExtractor {
       if (!notAddParameter || (!isParameter(astNode) && !isTypeParameterDeclaration(astNode))) {
         const nameToAdd = isStringLiteral(astNode.name) ? astNode.name.text : astNode.name.getText();
         mCurrentExportedPropertySet.add(nameToAdd);
-        mCurrentExportNameSet.add(nameToAdd);
       }
     }
 
