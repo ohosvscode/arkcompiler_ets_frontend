@@ -1970,6 +1970,66 @@ export class Autofixer {
     return [{ start: pos, end: pos, replacementText: text }];
   }
 
+  fixAsExpress(asExpression: ts.AsExpression): Autofix[] {
+    const srcFile = asExpression.getSourceFile();
+    let declarationList = asExpression.parent.parent;
+    let text = '';
+    if (ts.isVariableDeclarationList(declarationList)) {
+      const updatedDeclarations = declarationList.declarations.map((declaration) => {
+        if (ts.isVariableDeclaration(declaration) && ts.isAsExpression(declaration.initializer!)) {
+          const expression = declaration.initializer.expression;
+          const typeAnnotation = this.getTypeAnnotation(expression);
+          return ts.factory.updateVariableDeclaration(
+            declaration,
+            declaration.name,
+            undefined,
+            ts.factory.createTypeReferenceNode(typeAnnotation),
+            expression
+          );
+        }
+        return declaration;
+      });
+      const updatedDeclarationList = ts.factory.updateVariableDeclarationList(
+        declarationList,
+        updatedDeclarations
+      );
+      text = this.nonCommentPrinter.printNode(
+        ts.EmitHint.Unspecified,
+        updatedDeclarationList,
+        srcFile
+      );
+    }
+    return [{ start: declarationList.getStart(), end: declarationList.getEnd(), replacementText: text }];
+  }
+
+  getTypeAnnotation(node: ts.Expression): string {
+    if (ts.isStringLiteral(node)) {
+      return `"${node.text}"`;
+    } else if (ts.isNumericLiteral(node)) {
+      return node.text;
+    } else if (node.kind === ts.SyntaxKind.TrueKeyword || node.kind === ts.SyntaxKind.FalseKeyword) {
+      return node.kind === ts.SyntaxKind.TrueKeyword ? 'true' : 'false';
+    } else if (ts.isArrayLiteralExpression(node)) {
+      const tupleType = node.elements.map((element) => this.getTypeAnnotation(element)).join(', ');
+      return `[${tupleType}]`;
+    } else if (ts.isObjectLiteralExpression(node)) {
+      const objectType = node.properties
+        .map((property) => {
+          if (ts.isPropertyAssignment(property)) {
+            const name = property.name.getText();
+            const type = this.getTypeAnnotation(property.initializer);
+            return `${name}: ${type}`;
+          }
+          return '';
+        })
+        .filter(Boolean)
+        .join(', ');
+      return `{ ${objectType} }`;
+    } else {
+      return 'any';
+    }
+  }
+
   fixVoidOperator(voidExpr: ts.VoidExpression): Autofix[] {
     let newExpr = voidExpr.expression;
 
