@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -16,19 +16,19 @@
 #include "ast_verifier_test.h"
 #include "checker/ETSchecker.h"
 #include "ir/astNode.h"
-
+#include "util/diagnosticEngine.h"
 #include <gtest/gtest.h>
 
 using ark::es2panda::checker::ETSChecker;
-using ark::es2panda::compiler::ast_verifier::ASTVerifier;
-using ark::es2panda::compiler::ast_verifier::InvariantNameSet;
+using ark::es2panda::compiler::ast_verifier::GetterSetterValidation;
 using ark::es2panda::ir::AstNode;
+using ark::es2panda::util::DiagnosticEngine;
 
 namespace {
 TEST_F(ASTVerifierTest, ValidateCorrectGetterSetter)
 {
-    ETSChecker checker {};
-    ASTVerifier verifier {Allocator()};
+    DiagnosticEngine de {};
+    ETSChecker checker {de};
 
     char const *text =
         R"(
@@ -44,15 +44,11 @@ TEST_F(ASTVerifierTest, ValidateCorrectGetterSetter)
         }
     )";
 
-    es2panda_Context *ctx = impl_->CreateContextFromString(cfg_, text, "dummy.ets");
-    impl_->ProceedToState(ctx, ES2PANDA_STATE_LOWERED);
+    es2panda_Context *ctx = CreateContextAndProceedToState(impl_, cfg_, text, "dummy.sts", ES2PANDA_STATE_LOWERED);
     ASSERT_EQ(impl_->ContextState(ctx), ES2PANDA_STATE_LOWERED);
 
-    auto *ast = reinterpret_cast<AstNode *>(impl_->ProgramAst(impl_->ContextProgram(ctx)));
-
-    InvariantNameSet checks;
-    checks.insert("GetterSetterValidationForAll");
-    const auto &messages = verifier.Verify(ast, checks);
+    auto ast = GetAstFromContext<AstNode>(impl_, ctx);
+    const auto &messages = Verify<GetterSetterValidation>(ast);
 
     // Expecting no warnings
     ASSERT_EQ(messages.size(), 0);
@@ -62,8 +58,8 @@ TEST_F(ASTVerifierTest, ValidateCorrectGetterSetter)
 
 TEST_F(ASTVerifierTest, ValidateAbstractGettersSetters)
 {
-    ETSChecker checker {};
-    ASTVerifier verifier {Allocator()};
+    DiagnosticEngine de {};
+    ETSChecker checker {de};
 
     char const *text =
         R"(
@@ -74,15 +70,11 @@ TEST_F(ASTVerifierTest, ValidateAbstractGettersSetters)
         }
     )";
 
-    es2panda_Context *ctx = impl_->CreateContextFromString(cfg_, text, "dummy.ets");
-    impl_->ProceedToState(ctx, ES2PANDA_STATE_LOWERED);
+    es2panda_Context *ctx = CreateContextAndProceedToState(impl_, cfg_, text, "dummy.sts", ES2PANDA_STATE_LOWERED);
     ASSERT_EQ(impl_->ContextState(ctx), ES2PANDA_STATE_LOWERED);
 
-    auto *ast = reinterpret_cast<AstNode *>(impl_->ProgramAst(impl_->ContextProgram(ctx)));
-
-    InvariantNameSet checks;
-    checks.insert("GetterSetterValidationForAll");
-    const auto &messages = verifier.Verify(ast, checks);
+    auto ast = GetAstFromContext<AstNode>(impl_, ctx);
+    const auto &messages = Verify<GetterSetterValidation>(ast);
 
     // Expecting no warnings
     ASSERT_EQ(messages.size(), 0);
@@ -92,8 +84,8 @@ TEST_F(ASTVerifierTest, ValidateAbstractGettersSetters)
 
 TEST_F(ASTVerifierTest, ValidateAmbientGettersSetters)
 {
-    ETSChecker checker {};
-    ASTVerifier verifier {Allocator()};
+    DiagnosticEngine de {};
+    ETSChecker checker {de};
 
     char const *text =
         R"(
@@ -103,15 +95,11 @@ TEST_F(ASTVerifierTest, ValidateAmbientGettersSetters)
         }
     )";
 
-    es2panda_Context *ctx = impl_->CreateContextFromString(cfg_, text, "dummy.ets");
-    impl_->ProceedToState(ctx, ES2PANDA_STATE_LOWERED);
+    es2panda_Context *ctx = CreateContextAndProceedToState(impl_, cfg_, text, "dummy.sts", ES2PANDA_STATE_LOWERED);
     ASSERT_EQ(impl_->ContextState(ctx), ES2PANDA_STATE_LOWERED);
 
-    auto *ast = reinterpret_cast<AstNode *>(impl_->ProgramAst(impl_->ContextProgram(ctx)));
-
-    InvariantNameSet checks;
-    checks.insert("GetterSetterValidationForAll");
-    const auto &messages = verifier.Verify(ast, checks);
+    auto ast = GetAstFromContext<AstNode>(impl_, ctx);
+    const auto &messages = Verify<GetterSetterValidation>(ast);
 
     // Expecting no warnings
     ASSERT_EQ(messages.size(), 0);

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -18,12 +18,12 @@
 #include "compiler/base/catchTable.h"
 #include "checker/ets/dynamic/dynamicCall.h"
 #include "compiler/base/condition.h"
+#include "compiler/core/ETSGen-inl.h"
 #include "compiler/base/lreference.h"
 #include "compiler/core/switchBuilder.h"
 #include "compiler/function/functionBuilder.h"
 #include "checker/ETSchecker.h"
 #include "checker/types/ets/etsDynamicFunctionType.h"
-#include "parser/ETSparser.h"
 
 namespace ark::es2panda::compiler {
 
@@ -52,11 +52,17 @@ void ETSCompiler::Compile(const ir::ClassProperty *st) const
     auto ttctx = compiler::TargetTypeContext(etsg, st->TsType());
     compiler::RegScope rs(etsg);
 
+    ir::BoxingUnboxingFlags flags =
+        (st->Value() != nullptr) ? st->Value()->GetBoxingUnboxingFlags() : ir::BoxingUnboxingFlags::NONE;
+
     if (st->Value() == nullptr) {
         etsg->LoadDefaultValue(st, st->TsType());
-    } else if (!etsg->TryLoadConstantExpression(st->Value())) {
-        st->Value()->Compile(etsg);
-        etsg->ApplyConversion(st->Value(), st->TsType());
+    } else {
+        if (!etsg->TryLoadConstantExpression(st->Value())) {
+            st->Value()->Compile(etsg);
+            etsg->ApplyConversion(st->Value(), st->TsType());
+        }
+        st->Value()->SetBoxingUnboxingFlags(flags);
     }
 
     if (st->IsStatic()) {
@@ -96,8 +102,7 @@ void ETSCompiler::Compile(const ir::ETSClassLiteral *expr) const
 void ETSCompiler::Compile(const ir::ETSFunctionType *node) const
 {
     ETSGen *etsg = GetETSGen();
-    etsg->LoadAccumulatorNull(node, node->TsType());
-    ASSERT(etsg->Checker()->Relation()->IsIdenticalTo(etsg->GetAccumulatorType(), node->TsType()));
+    etsg->LoadAccumulatorPoison(node, node->TsType());
 }
 
 void ETSCompiler::Compile([[maybe_unused]] const ir::ETSLaunchExpression *expr) const
@@ -136,8 +141,9 @@ void ETSCompiler::Compile([[maybe_unused]] const ir::ETSLaunchExpression *expr) 
 void ETSCompiler::Compile(const ir::ETSNewArrayInstanceExpression *expr) const
 {
     ETSGen *etsg = GetETSGen();
+    auto const checker = const_cast<checker::ETSChecker *>(etsg->Checker());
     compiler::RegScope rs(etsg);
-    compiler::TargetTypeContext ttctx(etsg, etsg->Checker()->GlobalIntType());
+    compiler::TargetTypeContext ttctx(etsg, checker->GlobalIntType());
 
     expr->Dimension()->Compile(etsg);
 
@@ -146,12 +152,11 @@ void ETSCompiler::Compile(const ir::ETSNewArrayInstanceExpression *expr) const
     etsg->ApplyConversionAndStoreAccumulator(expr, dim, expr->Dimension()->TsType());
     etsg->NewArray(expr, arr, dim, expr->TsType());
 
-    const auto *exprType = expr->TypeReference()->TsType();
-
-    const bool isUnionTypeContainsUndefined =
-        expr->TypeReference()->IsETSTypeReference() && exprType->IsETSUnionType() &&
-        exprType->AsETSUnionType()->HasType(etsg->Checker()->GlobalETSUndefinedType());
-    if (expr->Signature() != nullptr || isUnionTypeContainsUndefined) {
+    const auto *elementType = expr->TypeReference()->TsType();
+    const bool undefAssignable = checker->Relation()->IsSupertypeOf(elementType, checker->GlobalETSUndefinedType());
+    if (elementType->IsETSPrimitiveType() || undefAssignable) {
+        // no-op
+    } else {
         compiler::VReg countReg = etsg->AllocReg();
         auto *startLabel = etsg->AllocLabel();
         auto *endLabel = etsg->AllocLabel();
@@ -165,14 +170,14 @@ void ETSCompiler::Compile(const ir::ETSNewArrayInstanceExpression *expr) const
         etsg->LoadAccumulator(expr, countReg);
         etsg->StoreAccumulator(expr, indexReg);
 
-        const compiler::TargetTypeContext ttctx2(etsg, exprType);
-        ArenaVector<ir::Expression *> arguments(GetCodeGen()->Allocator()->Adapter());
-        if (isUnionTypeContainsUndefined) {
-            exprType = etsg->LoadDefaultValue(expr, exprType);
-        } else {
+        if (expr->Signature() != nullptr) {
+            const compiler::TargetTypeContext ttctx2(etsg, elementType);
+            ArenaVector<ir::Expression *> arguments(GetCodeGen()->Allocator()->Adapter());
             etsg->InitObject(expr, expr->Signature(), arguments);
+        } else {
+            etsg->LoadAccumulatorPoison(expr, elementType);
         }
-        etsg->StoreArrayElement(expr, arr, indexReg, exprType);
+        etsg->StoreArrayElement(expr, arr, indexReg, elementType);
 
         etsg->IncrementImmediateRegister(expr, countReg, checker::TypeFlag::INT, static_cast<std::int32_t>(1));
         etsg->JumpTo(expr, startLabel);
@@ -224,7 +229,7 @@ static void ConvertRestArguments(checker::ETSChecker *const checker, const ir::E
 {
     if (expr->GetSignature()->RestVar() != nullptr) {
         std::size_t const argumentCount = expr->GetArguments().size();
-        std::size_t const parameterCount = expr->GetSignature()->MinArgCount();
+        std::size_t const parameterCount = expr->GetSignature()->Params().size();
         ASSERT(argumentCount >= parameterCount);
 
         auto &arguments = const_cast<ArenaVector<ir::Expression *> &>(expr->GetArguments());
@@ -309,17 +314,6 @@ static void GetSizeInForOf(compiler::ETSGen *etsg, checker::Type const *const ex
     }
 }
 
-static void MaybeCastUnionTypeToFunctionType(compiler::ETSGen *etsg, const ir::CallExpression *expr,
-                                             checker::Signature *signature)
-{
-    expr->Callee()->AsMemberExpression()->Object()->Compile(etsg);
-    auto objType = expr->Callee()->AsMemberExpression()->Object()->TsType();
-    if (auto propType = expr->Callee()->AsMemberExpression()->Property()->TsType();
-        propType != nullptr && propType->IsETSFunctionType() && objType->IsETSUnionType()) {
-        etsg->CastUnionToFunctionType(expr, objType->AsETSUnionType(), signature);
-    }
-}
-
 void ETSCompiler::Compile(const ir::ETSNewClassInstanceExpression *expr) const
 {
     ETSGen *etsg = GetETSGen();
@@ -371,8 +365,7 @@ void ETSCompiler::Compile(const ir::ETSTypeReferencePart *node) const
 
 void ETSCompiler::Compile([[maybe_unused]] const ir::ETSWildcardType *node) const
 {
-    ETSGen *etsg = GetETSGen();
-    etsg->Unimplemented();
+    UNREACHABLE();
 }
 
 void ETSCompiler::Compile(const ir::ArrayExpression *expr) const
@@ -424,16 +417,9 @@ void ETSCompiler::Compile(const ir::AssignmentExpression *expr) const
     auto lref = compiler::ETSLReference::Create(etsg, expr->Left(), false);
     auto ttctx = compiler::TargetTypeContext(etsg, exprType);
 
-    if (expr->Right()->IsNullLiteral()) {
-        etsg->LoadAccumulatorNull(expr, exprType);
-    } else if (expr->Right()->IsUndefinedLiteral()) {
-        etsg->LoadAccumulatorUndefined(expr);
-        etsg->SetAccumulatorType(exprType);
-    } else {
-        expr->Right()->Compile(etsg);
-        etsg->ApplyConversion(expr->Right(), exprType);
-        etsg->SetAccumulatorType(exprType);
-    }
+    expr->Right()->Compile(etsg);
+    etsg->ApplyConversion(expr->Right(), exprType);
+    etsg->SetAccumulatorType(exprType);
 
     if (expr->Right()->TsType()->IsETSBigIntType()) {
         // For bigints we have to copy the bigint object when performing an assignment operation
@@ -471,7 +457,7 @@ void ETSCompiler::UnimplementedPathError(const ir::AstNode *node, util::StringVi
     etsg->LoadAccumulatorString(node, message);
     etsg->StoreAccumulator(node, msgReg);
     etsg->NewObject(node, Signatures::BUILTIN_ERROR, errorReg);
-    etsg->CallExact(node, Signatures::BUILTIN_ERROR_CTOR, errorReg, msgReg);
+    etsg->CallExact(node, "escompat.Error.<ctor>:std.core.String;void;", errorReg, msgReg);
     etsg->EmitThrow(node, errorReg);
 }
 
@@ -700,7 +686,7 @@ static void ConvertRestArguments(checker::ETSChecker *const checker, const ir::C
 {
     if (signature->RestVar() != nullptr) {
         std::size_t const argumentCount = expr->Arguments().size();
-        std::size_t const parameterCount = signature->MinArgCount();
+        std::size_t const parameterCount = signature->Params().size();
         ASSERT(argumentCount >= parameterCount);
 
         auto &arguments = const_cast<ArenaVector<ir::Expression *> &>(expr->Arguments());
@@ -929,7 +915,7 @@ void ETSCompiler::Compile(const ir::CallExpression *expr) const
         EmitCall(expr, calleeReg, signature);
     } else if (!isReference && expr->Callee()->IsMemberExpression()) {
         if (!isStatic) {
-            MaybeCastUnionTypeToFunctionType(etsg, expr, signature);
+            expr->Callee()->AsMemberExpression()->Object()->Compile(etsg);
             etsg->StoreAccumulator(expr, calleeReg);
         }
         EmitCall(expr, calleeReg, signature);
@@ -1017,7 +1003,12 @@ bool ETSCompiler::CompileComputed(compiler::ETSGen *etsg, const ir::MemberExpres
     auto ttctx = compiler::TargetTypeContext(etsg, expr->TsType());
 
     if (objectType->IsETSDynamicType()) {
-        etsg->LoadElementDynamic(expr, objReg);
+        if (etsg->Checker()->AsETSChecker()->Relation()->IsSupertypeOf(etsg->Checker()->GlobalBuiltinETSStringType(),
+                                                                       expr->Property()->TsType())) {
+            etsg->LoadPropertyDynamic(expr, expr->TsType(), objReg, expr->Property());
+        } else {
+            etsg->LoadElementDynamic(expr, objReg);
+        }
     } else {
         etsg->LoadArrayElement(expr, objReg);
     }
@@ -1073,7 +1064,7 @@ void ETSCompiler::Compile(const ir::MemberExpression *expr) const
     } else if (objectType->IsETSDynamicType()) {
         etsg->LoadPropertyDynamic(expr, expr->TsType(), objReg, propName);
     } else if (objectType->IsETSUnionType()) {
-        etsg->LoadUnionProperty(expr, expr->TsType(), objReg, propName);
+        etsg->LoadPropertyByName(expr, objReg, checker::ETSChecker::FormNamedAccessMetadata(expr->PropVar()));
     } else {
         const auto fullName = etsg->FormClassPropReference(objectType->AsETSObjectType(), propName);
         etsg->LoadProperty(expr, variableType, objReg, fullName);
@@ -1116,7 +1107,7 @@ bool ETSCompiler::HandleEnumTypes(const ir::MemberExpression *expr, ETSGen *etsg
 
 bool ETSCompiler::HandleStaticProperties(const ir::MemberExpression *expr, ETSGen *etsg) const
 {
-    auto &propName = expr->Property()->AsIdentifier()->Name();
+    auto &propName = expr->PropVar()->Name();
     auto const *const variable = expr->PropVar();
     if (etsg->Checker()->IsVariableStatic(variable)) {
         auto ttctx = compiler::TargetTypeContext(etsg, expr->TsType());
@@ -1225,7 +1216,7 @@ void ETSCompiler::Compile([[maybe_unused]] const ir::TypeofExpression *expr) con
     }
     auto argReg = etsg->AllocReg();
     etsg->StoreAccumulator(expr, argReg);
-    etsg->CallExact(expr, Signatures::BUILTIN_RUNTIME_TYPEOF, argReg);
+    etsg->EmitEtsTypeof(expr, argReg);
     etsg->SetAccumulatorType(expr->TsType());
 }
 
@@ -1241,12 +1232,7 @@ void ETSCompiler::Compile(const ir::UnaryExpression *expr) const
     etsg->ApplyConversion(expr->Argument(), nullptr);
     etsg->ApplyCast(expr->Argument(), expr->TsType());
 
-    if (expr->OperatorType() == lexer::TokenType::PUNCTUATOR_DOLLAR_DOLLAR) {
-        UnimplementedPathError(expr, "$$ operator can only be used with ARKUI plugin");
-        etsg->SetAccumulatorType(expr->TsType());  // dead code
-    } else {
-        etsg->Unary(expr, expr->OperatorType());
-    }
+    etsg->Unary(expr, expr->OperatorType());
 
     ASSERT(etsg->Checker()->Relation()->IsIdenticalTo(etsg->GetAccumulatorType(), expr->TsType()));
 }
@@ -1280,8 +1266,7 @@ void ETSCompiler::Compile(const ir::CharLiteral *expr) const
 void ETSCompiler::Compile(const ir::NullLiteral *expr) const
 {
     ETSGen *etsg = GetETSGen();
-    etsg->LoadAccumulatorNull(expr, expr->TsType());
-    ASSERT(etsg->Checker()->Relation()->IsIdenticalTo(etsg->GetAccumulatorType(), expr->TsType()));
+    etsg->LoadAccumulatorNull(expr);
 }
 
 void ETSCompiler::Compile(const ir::NumberLiteral *expr) const
@@ -1754,7 +1739,7 @@ void ETSCompiler::Compile(const ir::WhileStatement *st) const
 void ETSCompiler::Compile(const ir::TSArrayType *node) const
 {
     ETSGen *etsg = GetETSGen();
-    etsg->LoadAccumulatorNull(node, node->TsType());
+    etsg->LoadAccumulatorPoison(node, node->TsType());
 }
 
 void ETSCompiler::CompileCastUnboxable(const ir::TSAsExpression *expr) const

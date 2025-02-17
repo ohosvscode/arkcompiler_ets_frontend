@@ -57,73 +57,18 @@
                       "type": "Identifier",
                       "name": "bar",
                       "typeAnnotation": {
-                        "type": "ETSUnionType",
-                        "types": [
+                        "type": "ETSFunctionType",
+                        "params": [
                           {
-                            "type": "ETSFunctionType",
-                            "params": [],
-                            "returnType": {
-                              "type": "ETSPrimitiveType",
-                              "loc": {
-                                "start": {
-                                  "line": 17,
-                                  "column": 31
-                                },
-                                "end": {
-                                  "line": 17,
-                                  "column": 34
-                                }
-                              }
-                            },
-                            "loc": {
-                              "start": {
-                                "line": 1,
-                                "column": 1
-                              },
-                              "end": {
-                                "line": 1,
-                                "column": 1
-                              }
-                            }
-                          },
-                          {
-                            "type": "ETSFunctionType",
-                            "params": [
-                              {
-                                "type": "ETSParameterExpression",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "value",
-                                  "typeAnnotation": {
-                                    "type": "ETSUnionType",
-                                    "types": [
-                                      {
-                                        "type": "ETSPrimitiveType",
-                                        "loc": {
-                                          "start": {
-                                            "line": 17,
-                                            "column": 23
-                                          },
-                                          "end": {
-                                            "line": 17,
-                                            "column": 26
-                                          }
-                                        }
-                                      },
-                                      {
-                                        "type": "ETSUndefinedType",
-                                        "loc": {
-                                          "start": {
-                                            "line": 17,
-                                            "column": 20
-                                          },
-                                          "end": {
-                                            "line": 17,
-                                            "column": 21
-                                          }
-                                        }
-                                      }
-                                    ],
+                            "type": "ETSParameterExpression",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "value",
+                              "typeAnnotation": {
+                                "type": "ETSUnionType",
+                                "types": [
+                                  {
+                                    "type": "ETSPrimitiveType",
                                     "loc": {
                                       "start": {
                                         "line": 17,
@@ -135,69 +80,82 @@
                                       }
                                     }
                                   },
-                                  "decorators": [],
-                                  "loc": {
-                                    "start": {
-                                      "line": 17,
-                                      "column": 15
-                                    },
-                                    "end": {
-                                      "line": 17,
-                                      "column": 26
+                                  {
+                                    "type": "ETSUndefinedType",
+                                    "loc": {
+                                      "start": {
+                                        "line": 17,
+                                        "column": 20
+                                      },
+                                      "end": {
+                                        "line": 17,
+                                        "column": 21
+                                      }
                                     }
                                   }
-                                },
-                                "initializer": {
-                                  "type": "UndefinedLiteral",
-                                  "value": "undefined",
-                                  "loc": {
-                                    "start": {
-                                      "line": 1,
-                                      "column": 1
-                                    },
-                                    "end": {
-                                      "line": 1,
-                                      "column": 1
-                                    }
-                                  }
-                                },
+                                ],
                                 "loc": {
                                   "start": {
                                     "line": 17,
-                                    "column": 15
+                                    "column": 23
                                   },
                                   "end": {
                                     "line": 17,
                                     "column": 26
                                   }
                                 }
-                              }
-                            ],
-                            "returnType": {
-                              "type": "ETSPrimitiveType",
+                              },
+                              "decorators": [],
                               "loc": {
                                 "start": {
                                   "line": 17,
-                                  "column": 31
+                                  "column": 15
                                 },
                                 "end": {
                                   "line": 17,
-                                  "column": 34
+                                  "column": 26
+                                }
+                              }
+                            },
+                            "initializer": {
+                              "type": "UndefinedLiteral",
+                              "value": "undefined",
+                              "loc": {
+                                "start": {
+                                  "line": 1,
+                                  "column": 1
+                                },
+                                "end": {
+                                  "line": 1,
+                                  "column": 1
                                 }
                               }
                             },
                             "loc": {
                               "start": {
-                                "line": 1,
-                                "column": 1
+                                "line": 17,
+                                "column": 15
                               },
                               "end": {
-                                "line": 1,
-                                "column": 1
+                                "line": 17,
+                                "column": 26
                               }
                             }
                           }
                         ],
+                        "returnType": {
+                          "type": "ETSPrimitiveType",
+                          "loc": {
+                            "start": {
+                              "line": 17,
+                              "column": 31
+                            },
+                            "end": {
+                              "line": 17,
+                              "column": 34
+                            }
+                          }
+                        },
                         "loc": {
                           "start": {
                             "line": 17,
@@ -341,6 +299,100 @@
         "superClass": null,
         "implements": [],
         "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "decorators": [],
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "decorators": [],
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 1,
+                    "column": 1
+                  },
+                  "end": {
+                    "line": 1,
+                    "column": 1
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1
+                }
+              }
+            },
+            "overloads": [],
+            "decorators": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1
+              },
+              "end": {
+                "line": 1,
+                "column": 1
+              }
+            }
+          },
           {
             "type": "MethodDefinition",
             "key": {

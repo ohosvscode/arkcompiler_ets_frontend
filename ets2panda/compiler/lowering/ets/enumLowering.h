@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021 - 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -17,18 +17,30 @@
 #define ES2PANDA_COMPILER_ENUM_PRE_CHECK_LOWERING_H
 
 #include "compiler/lowering/phase.h"
-#include "checker/types/ets/etsEnumType.h"
 
 namespace ark::es2panda::compiler {
 
-class EnumLoweringPhase : public Phase {
+class EnumLoweringPhase : public PhaseForDeclarations {
 public:
+    struct DeclarationFlags {
+        // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
+        bool isTopLevel;
+        bool isLocal;
+        bool isNamespace;
+        // NOLINTEND(misc-non-private-member-variables-in-classes)
+
+        [[nodiscard]] bool IsValid() const noexcept
+        {
+            return isTopLevel || isLocal || isNamespace;
+        }
+    };
+
     EnumLoweringPhase() noexcept = default;
     std::string_view Name() const override
     {
         return "EnumLoweringPhase";
     }
-    bool Perform(public_lib::Context *ctx, parser::Program *program) override;
+    bool PerformForModule(public_lib::Context *ctx, parser::Program *program) override;
     static util::UString GetEnumClassName(checker::ETSChecker *checker, const ir::TSEnumDeclaration *const enumDecl);
     checker::ETSChecker *Checker()
     {
@@ -49,15 +61,22 @@ private:
         ir::ModifierFlags flags;
     };
 
+    void LogSyntaxError(std::string_view errorMessage, const lexer::SourcePosition &pos) const;
+
+    template <typename TypeNode>
+    bool CheckEnumMemberType(const ArenaVector<ir::AstNode *> &enumMembers, bool &hasLoggedError);
+
     [[nodiscard]] ir::ScriptFunction *MakeFunction(FunctionInfo &&functionInfo);
-    ir::ClassDeclaration *CreateClass(ir::TSEnumDeclaration *const enumDecl);
+    ir::ClassDeclaration *CreateClass(ir::TSEnumDeclaration *const enumDecl, const DeclarationFlags flags);
     ir::ClassProperty *CreateOrdinalField(ir::ClassDefinition *const enumClass);
     void CreateCCtorForEnumClass(ir::ClassDefinition *const enumClass);
     void CreateCtorForEnumClass(ir::ClassDefinition *const enumClass);
     ir::ScriptFunction *CreateFunctionForCtorOfEnumClass(ir::ClassDefinition *const enumClass);
 
-    void CreateEnumIntClassFromEnumDeclaration(ir::TSEnumDeclaration *const enumDecl);
-    void CreateEnumStringClassFromEnumDeclaration(ir::TSEnumDeclaration *const enumDecl);
+    void ProcessEnumClassDeclaration(ir::TSEnumDeclaration *const enumDecl, const DeclarationFlags &flags,
+                                     ir::ClassDeclaration *enumClassDecl);
+    void CreateEnumIntClassFromEnumDeclaration(ir::TSEnumDeclaration *const enumDecl, const DeclarationFlags flags);
+    void CreateEnumStringClassFromEnumDeclaration(ir::TSEnumDeclaration *const enumDecl, const DeclarationFlags flags);
     static void AppendParentNames(util::UString &qualifiedName, const ir::AstNode *const node);
     template <typename ElementMaker>
     [[nodiscard]] ir::Identifier *MakeArray(const ir::TSEnumDeclaration *const enumDecl, ir::ClassDefinition *enumClass,
@@ -91,6 +110,7 @@ private:
     ArenaAllocator *Allocator();
 
 private:
+    public_lib::Context *context_ {nullptr};
     checker::ETSChecker *checker_ {nullptr};
     parser::Program *program_ {nullptr};
     varbinder::ETSBinder *varbinder_ {nullptr};

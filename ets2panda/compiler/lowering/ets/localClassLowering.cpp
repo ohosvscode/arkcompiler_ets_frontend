@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2023-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -14,8 +14,8 @@
  */
 
 #include "localClassLowering.h"
+
 #include "checker/ETSchecker.h"
-#include "varbinder/ETSBinder.h"
 #include "../util.h"
 
 namespace ark::es2panda::compiler {
@@ -230,7 +230,7 @@ void LocalClassConstructionPhase::HandleLocalClass(
     capturedVarsMap.emplace(classDef, std::move(capturedVars));
 }
 
-bool LocalClassConstructionPhase::Perform(public_lib::Context *ctx, parser::Program *program)
+bool LocalClassConstructionPhase::PerformForModule(public_lib::Context *ctx, parser::Program *program)
 {
     checker::ETSChecker *const checker = ctx->checker->AsETSChecker();
     ArenaUnorderedMap<ir::ClassDefinition *, ArenaSet<varbinder::Variable *>> capturedVarsMap {
@@ -265,10 +265,13 @@ bool LocalClassConstructionPhase::Perform(public_lib::Context *ctx, parser::Prog
         if (ast->IsETSNewClassInstanceExpression()) {
             auto *newExpr = ast->AsETSNewClassInstanceExpression();
             checker::Type *calleeType = newExpr->GetTypeRef()->Check(checker);
+
+            ASSERT(calleeType->IsETSObjectType());
             auto *calleeObj = calleeType->AsETSObjectType();
             if (!calleeObj->GetDeclNode()->IsClassDefinition()) {
                 return;
             }
+
             auto *classDef = calleeObj->GetDeclNode()->AsClassDefinition();
             if (classDef->IsLocal()) {
                 handleLocalClassInstantiation(classDef, newExpr);
