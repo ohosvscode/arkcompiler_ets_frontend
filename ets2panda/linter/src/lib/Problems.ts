@@ -137,6 +137,7 @@ export enum FaultID {
   VoidOperator,
   RegularExpressionLiteral,
   ArgumentsObject,
+  ImportItself,
   // this should always be last enum
   LAST_ID
 }
