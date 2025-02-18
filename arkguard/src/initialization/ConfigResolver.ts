@@ -270,16 +270,13 @@ export class ObConfigResolver {
     this.needConsumerConfigs = needConsumerConfigs;
     this.dependencyConfigs = dependencyConfigs;
 
-    if (needConsumerConfigs && !mergedConfigs.options.enableAtKeep) {
-      let selfConsumerConfig = new MergedConfig();
-      this.getSelfConsumerConfig(selfConsumerConfig);
-      this.genConsumerConfigFiles(sourceObConfig, selfConsumerConfig, dependencyConfigs);
+    if (!mergedConfigs.options.enableAtKeep) {
+      this.emitConsumerConfigFiles();
     }
 
     return mergedConfigs;
   }
 
-  // this function is called only when atKeep is enabled
   public emitConsumerConfigFiles(): void {
     if (this.needConsumerConfigs) {
       let selfConsumerConfig = new MergedConfig();
