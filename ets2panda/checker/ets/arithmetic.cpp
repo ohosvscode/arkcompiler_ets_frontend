@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -15,6 +15,8 @@
 
 #include "arithmetic.h"
 
+#include "lexer/token/token.h"
+
 namespace ark::es2panda::checker {
 
 struct BinaryArithmOperands {
@@ -27,8 +29,8 @@ struct BinaryArithmOperands {
 
 static inline BinaryArithmOperands GetBinaryOperands(ETSChecker *checker, ir::BinaryExpression *expr)
 {
-    auto typeL = expr->Left()->TsType();
-    auto typeR = expr->Right()->TsType();
+    auto typeL = checker->TryGetTypeFromExtensionAccessor(expr->Left());
+    auto typeR = checker->TryGetTypeFromExtensionAccessor(expr->Right());
     auto unboxedL = checker->MaybeUnboxType(typeL);
     auto unboxedR = checker->MaybeUnboxType(typeR);
     return {expr, typeL, typeR, unboxedL, unboxedR};
@@ -889,9 +891,7 @@ static std::tuple<Type *, Type *> CheckBinaryOperatorHelper(ETSChecker *checker,
             break;
         }
         case lexer::TokenType::PUNCTUATOR_STRICT_EQUAL:
-        case lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL: {
-            return checker->CheckBinaryOperatorStrictEqual(left, binaryParams.operationType, pos, leftType, rightType);
-        }
+        case lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL:
         case lexer::TokenType::PUNCTUATOR_EQUAL:
         case lexer::TokenType::PUNCTUATOR_NOT_EQUAL: {
             if (Type *res = CheckBinaryOperatorEqual(checker, opsRepaired); res != nullptr) {
@@ -929,9 +929,6 @@ bool IsStringEnum(const ir::Expression *expr)
     if (expr == nullptr) {
         return false;
     }
-    if (expr->TsType()->IsTypeError()) {
-        return false;
-    }
 
     auto type = expr->TsType();
     if (type == nullptr) {
@@ -944,9 +941,6 @@ bool IsStringEnum(const ir::Expression *expr)
 bool IsIntEnum(const ir::Expression *expr)
 {
     if (expr == nullptr) {
-        return false;
-    }
-    if (expr->TsType()->IsTypeError()) {
         return false;
     }
 
@@ -1070,11 +1064,25 @@ std::tuple<Type *, Type *> ETSChecker::CheckArithmeticOperations(
                                      {leftType, rightType, unboxedL, unboxedR});
 }
 
+static std::tuple<Type *, Type *> ResolveCheckBinaryOperatorForBigInt(ETSChecker *checker, Type *leftType,
+                                                                      Type *rightType, lexer::TokenType operationType)
+{
+    switch (operationType) {
+        case lexer::TokenType::PUNCTUATOR_GREATER_THAN:
+        case lexer::TokenType::PUNCTUATOR_LESS_THAN:
+        case lexer::TokenType::PUNCTUATOR_GREATER_THAN_EQUAL:
+        case lexer::TokenType::PUNCTUATOR_LESS_THAN_EQUAL:
+            return {checker->GlobalETSBooleanType(), checker->GlobalETSBooleanType()};
+        default:
+            return {leftType, rightType};
+    }
+}
+
 std::tuple<Type *, Type *> ETSChecker::CheckBinaryOperator(ir::Expression *left, ir::Expression *right,
                                                            ir::Expression *expr, lexer::TokenType operationType,
                                                            lexer::SourcePosition pos, bool forcePromotion)
 {
-    checker::Type *leftType = left->Check(this);
+    checker::Type *leftType = TryGetTypeFromExtensionAccessor(left);
 
     if (leftType == nullptr) {
         LogTypeError("Unexpected type error in binary expression", left->Start());
@@ -1087,8 +1095,12 @@ std::tuple<Type *, Type *> ETSChecker::CheckBinaryOperator(ir::Expression *left,
     }
 
     Context().CheckTestSmartCastCondition(operationType);
+    checker::Type *rightType = TryGetTypeFromExtensionAccessor(right);
 
-    checker::Type *rightType = right->Check(this);
+    if (rightType == nullptr) {
+        rightType = right->Check(this);
+    }
+
     if (right->IsTypeNode()) {
         rightType = right->AsTypeNode()->GetType(this);
     }
@@ -1107,20 +1119,11 @@ std::tuple<Type *, Type *> ETSChecker::CheckBinaryOperator(ir::Expression *left,
     Type *unboxedR =
         isLogicalExtendedOperator ? MaybeUnboxConditionalInRelation(rightType) : MaybeUnboxInRelation(rightType);
 
-    bool isEqualOp = (operationType > lexer::TokenType::PUNCTUATOR_SUBSTITUTION &&
-                      operationType < lexer::TokenType::PUNCTUATOR_ARROW) &&
-                     !forcePromotion;
+    ASSERT(operationType != lexer::TokenType::PUNCTUATOR_SUBSTITUTION);
+    bool isEqualOp = lexer::Token::IsBinaryLvalueToken(operationType) && !forcePromotion;
 
     if (CheckBinaryOperatorForBigInt(leftType, rightType, operationType)) {
-        switch (operationType) {
-            case lexer::TokenType::PUNCTUATOR_GREATER_THAN:
-            case lexer::TokenType::PUNCTUATOR_LESS_THAN:
-            case lexer::TokenType::PUNCTUATOR_GREATER_THAN_EQUAL:
-            case lexer::TokenType::PUNCTUATOR_LESS_THAN_EQUAL:
-                return {GlobalETSBooleanType(), GlobalETSBooleanType()};
-            default:
-                return {leftType, rightType};
-        }
+        return ResolveCheckBinaryOperatorForBigInt(this, leftType, rightType, operationType);
     }
 
     return CheckArithmeticOperations(expr, std::make_tuple(left, right, operationType, pos), isEqualOp,

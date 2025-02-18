@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -15,20 +15,15 @@
 
 #include "ETSparser.h"
 #include "ETSNolintParser.h"
-#include <utility>
 
 #include "macros.h"
 #include "parser/parserFlags.h"
-#include "parser/parserStatusContext.h"
 #include "util/errorRecovery.h"
 #include "util/helpers.h"
-#include "util/language.h"
 #include "utils/arena_containers.h"
 #include "varbinder/varbinder.h"
 #include "varbinder/ETSBinder.h"
 #include "lexer/lexer.h"
-#include "lexer/ETSLexer.h"
-#include "checker/types/ets/etsEnumType.h"
 #include "ir/astNode.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/decorator.h"
@@ -89,7 +84,7 @@
 #include "ir/ets/etsFunctionType.h"
 #include "ir/ets/etsNewClassInstanceExpression.h"
 #include "ir/ets/etsNewMultiDimArrayInstanceExpression.h"
-#include "ir/ets/etsScript.h"
+#include "ir/ets/etsModule.h"
 #include "ir/ets/etsTypeReference.h"
 #include "ir/ets/etsTypeReferencePart.h"
 #include "ir/ets/etsNullishTypes.h"
@@ -148,6 +143,9 @@ static ir::Statement *ValidateExportableStatement(ETSParser *parser, ir::Stateme
                                                   lexer::SourcePosition pos)
 {
     if (stmt != nullptr) {
+        if (stmt->IsETSModule()) {
+            return stmt;
+        }
         if ((memberModifiers & ir::ModifierFlags::EXPORT_TYPE) != 0U &&
             !(stmt->IsClassDeclaration() || stmt->IsTSInterfaceDeclaration() || stmt->IsTSTypeAliasDeclaration())) {
             parser->LogSyntaxError("Can only type export class or interface!", stmt->Start());
@@ -167,42 +165,31 @@ static ir::Statement *ValidateExportableStatement(ETSParser *parser, ir::Stateme
 
     return stmt;
 }
-
-ir::Statement *ETSParser::ParseAnnotation(StatementParsingFlags flags, ir::ModifierFlags memberModifiers)
+bool ETSParser::IsExportedDeclaration(ir::ModifierFlags memberModifiers)
 {
-    ir::Statement *result = nullptr;
-
-    Lexer()->NextToken();  // eat '@'
-    if (Lexer()->GetToken().Type() == lexer::TokenType::KEYW_INTERFACE) {
-        result = ParseAnnotationDeclaration(memberModifiers);
-    } else {
-        auto annotations = ParseAnnotations(memberModifiers);
-        auto savePos = Lexer()->GetToken().Start();
-        result = ParseTopLevelDeclStatement(flags);
-        if (result != nullptr) {
-            ApplyAnnotationsToNode(result, std::move(annotations), savePos);
-        }
-    }
-
-    return result;
+    return (memberModifiers & ir::ModifierFlags::EXPORTED) != 0U &&
+           (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_MULTIPLY ||
+            Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_BRACE);
 }
 
 ir::Statement *ETSParser::ParseTopLevelDeclStatement(StatementParsingFlags flags)
 {
     auto [memberModifiers, startLoc] = ParseMemberModifiers();
-    if ((memberModifiers & (ir::ModifierFlags::EXPORTED)) != 0U &&
-        (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_MULTIPLY ||
-         Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_BRACE)) {
+    if (IsExportedDeclaration(memberModifiers)) {
         return ParseExport(startLoc, memberModifiers);
+    }
+
+    if (Lexer()->GetToken().KeywordType() == lexer::TokenType::KEYW_GET ||
+        Lexer()->GetToken().KeywordType() == lexer::TokenType::KEYW_SET) {
+        return ParseAccessorWithReceiver(memberModifiers);
     }
 
     ir::Statement *result = nullptr;
     auto token = Lexer()->GetToken();
     switch (token.Type()) {
         case lexer::TokenType::KEYW_FUNCTION: {
-            if (result = ParseFunctionDeclaration(false, memberModifiers); result != nullptr) {  // Error processing.
-                result->SetStart(startLoc);
-            }
+            result = ParseFunctionDeclaration(false, memberModifiers);
+            result->SetStart(startLoc);
             break;
         }
         case lexer::TokenType::KEYW_CONST:
@@ -211,7 +198,10 @@ ir::Statement *ETSParser::ParseTopLevelDeclStatement(StatementParsingFlags flags
         case lexer::TokenType::KEYW_LET:
             result = ParseStatement(flags);
             break;
-        case lexer::TokenType::KEYW_NAMESPACE:
+        case lexer::TokenType::KEYW_NAMESPACE: {
+            result = ParseNamespaceStatement(memberModifiers);
+            break;
+        }
         case lexer::TokenType::KEYW_STATIC:
         case lexer::TokenType::KEYW_ABSTRACT:
         case lexer::TokenType::KEYW_FINAL:
@@ -221,7 +211,7 @@ ir::Statement *ETSParser::ParseTopLevelDeclStatement(StatementParsingFlags flags
             result = ParseTypeDeclaration(false);
             break;
         case lexer::TokenType::PUNCTUATOR_AT:
-            result = ParseAnnotation(flags, memberModifiers);
+            result = ParseTopLevelAnnotation(memberModifiers);
             break;
         case lexer::TokenType::LITERAL_IDENT: {
             result = ParseIdentKeyword();
@@ -248,6 +238,19 @@ ir::Statement *ETSParser::ParseTopLevelStatement()
     return result;
 }
 
+ir::Statement *ETSParser::ParseAnnotationsInStatement(StatementParsingFlags flags)
+{
+    Lexer()->NextToken();  // eat '@'
+
+    auto annotations = ParseAnnotations(false);
+    auto savePos = Lexer()->GetToken().Start();
+    ir::Statement *result = ParseStatement(flags);
+    if (result != nullptr) {
+        ApplyAnnotationsToNode(result, std::move(annotations), savePos);
+    }
+    return result;
+}
+
 ArenaVector<ir::Statement *> ETSParser::ParseTopLevelDeclaration()
 {
     auto topStatements = ParseTopLevelStatements();
@@ -268,14 +271,14 @@ bool ETSParser::ValidateLabeledStatement(lexer::TokenType type)
 
 bool ETSParser::ValidateForInStatement()
 {
-    LogSyntaxError({"Unexpected token: '", lexer::TokenToString(lexer::TokenType::KEYW_IN), "'."});
+    LogUnexpectedToken(lexer::TokenType::KEYW_IN);
     return false;
 }
 
-ir::DebuggerStatement *ETSParser::ParseDebuggerStatement()
+ir::Statement *ETSParser::ParseDebuggerStatement()
 {
-    LogSyntaxError({"Unexpected token: '", lexer::TokenToString(lexer::TokenType::KEYW_DEBUGGER), "'."});
-    return nullptr;
+    LogUnexpectedToken(lexer::TokenType::KEYW_DEBUGGER);
+    return AllocBrokenStatement();
 }
 
 ir::Statement *ETSParser::ParseFunctionStatement(const StatementParsingFlags flags)
@@ -283,7 +286,7 @@ ir::Statement *ETSParser::ParseFunctionStatement(const StatementParsingFlags fla
     ASSERT((flags & StatementParsingFlags::GLOBAL) == 0);
     LogSyntaxError("Nested functions are not allowed");
     ParserImpl::ParseFunctionStatement(flags);  // Try to parse function body but skip result.
-    return nullptr;
+    return AllocBrokenStatement();
 }
 
 ir::Statement *ETSParser::ParseAssertStatement()
@@ -292,19 +295,13 @@ ir::Statement *ETSParser::ParseAssertStatement()
     Lexer()->NextToken();
 
     ir::Expression *test = ParseExpression();
-    if (test == nullptr) {  // Error processing.
-        return nullptr;
-    }
-
     lexer::SourcePosition endLoc = test->End();
     ir::Expression *second = nullptr;
 
     if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_COLON) {
         Lexer()->NextToken();  // eat ':'
         second = ParseExpression();
-        if (second != nullptr) {  // Error processing.
-            endLoc = second->End();
-        }
+        endLoc = second->End();
     }
 
     auto *asStatement = AllocNode<ir::AssertStatement>(test, second);
@@ -324,11 +321,7 @@ ir::Statement *ETSParser::ParseTryStatement()
     ArenaVector<ir::CatchClause *> catchClauses(Allocator()->Adapter());
 
     while (Lexer()->GetToken().KeywordType() == lexer::TokenType::KEYW_CATCH) {
-        ir::CatchClause *clause {};
-
-        clause = ParseCatchClause();
-
-        catchClauses.push_back(clause);
+        catchClauses.push_back(ParseCatchClause());
     }
 
     ir::BlockStatement *finalizer = nullptr;
@@ -355,8 +348,8 @@ ir::Statement *ETSParser::ParseTryStatement()
 }
 
 // NOLINTNEXTLINE(google-default-arguments)
-ir::ClassDeclaration *ETSParser::ParseClassStatement([[maybe_unused]] StatementParsingFlags flags,
-                                                     ir::ClassDefinitionModifiers modifiers, ir::ModifierFlags modFlags)
+ir::Statement *ETSParser::ParseClassStatement([[maybe_unused]] StatementParsingFlags flags,
+                                              ir::ClassDefinitionModifiers modifiers, ir::ModifierFlags modFlags)
 {
     modFlags |= ParseClassModifiers();
     return ParseClassDeclaration(modifiers | ir::ClassDefinitionModifiers::ID_REQUIRED |
@@ -365,15 +358,14 @@ ir::ClassDeclaration *ETSParser::ParseClassStatement([[maybe_unused]] StatementP
 }
 
 // NOLINTNEXTLINE(google-default-arguments)
-ir::ETSStructDeclaration *ETSParser::ParseStructStatement([[maybe_unused]] StatementParsingFlags flags,
-                                                          ir::ClassDefinitionModifiers modifiers,
-                                                          ir::ModifierFlags modFlags)
+ir::Statement *ETSParser::ParseStructStatement([[maybe_unused]] StatementParsingFlags flags,
+                                               ir::ClassDefinitionModifiers modifiers, ir::ModifierFlags modFlags)
 {
     LogSyntaxError("Illegal start of STRUCT expression", Lexer()->GetToken().Start());
     ParseClassDeclaration(modifiers | ir::ClassDefinitionModifiers::ID_REQUIRED |
                               ir::ClassDefinitionModifiers::CLASS_DECL | ir::ClassDefinitionModifiers::LOCAL,
                           modFlags);  // Try to parse struct and drop the result.
-    return nullptr;
+    return AllocBrokenStatement();
 }
 
 }  // namespace ark::es2panda::parser

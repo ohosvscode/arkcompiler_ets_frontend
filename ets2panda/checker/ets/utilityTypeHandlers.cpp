@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -24,13 +24,14 @@
 
 namespace ark::es2panda::checker {
 
-ir::TypeNode *ETSChecker::GetUtilityTypeTypeParamNode(const ir::TSTypeParameterInstantiation *const typeParams,
-                                                      const std::string_view &utilityTypeName)
+std::optional<ir::TypeNode *> ETSChecker::GetUtilityTypeTypeParamNode(
+    const ir::TSTypeParameterInstantiation *const typeParams, const std::string_view &utilityTypeName)
 {
     if (typeParams->Params().size() != 1) {
-        LogTypeError({"Invalid number of type parameters for ", utilityTypeName, " type"}, typeParams->Start());
+        LogTypeError({"Invalid number of type parameters for ", utilityTypeName, " type, should be 1."},
+                     typeParams->Start());
+        return std::nullopt;
     }
-
     return typeParams->Params().front();
 }
 
@@ -40,38 +41,66 @@ Type *ETSChecker::HandleUtilityTypeParameterNode(const ir::TSTypeParameterInstan
     if (typeParams == nullptr) {
         return GlobalTypeError();
     }
-
-    ir::TypeNode *typeParam = GetUtilityTypeTypeParamNode(typeParams, utilityType);
-
-    Type *bareType = typeParam->Check(this);
-
-    if (bareType == nullptr) {
-        bareType = typeParam->GetType(this);
+    std::optional<ir::TypeNode *> possiblyTypeParam = GetUtilityTypeTypeParamNode(typeParams, utilityType);
+    if (!possiblyTypeParam.has_value()) {
+        return GlobalTypeError();
     }
 
-    if (!bareType->IsETSReferenceType()) {
+    Type *baseType = possiblyTypeParam.value()->Check(this);
+
+    if (baseType->IsTypeError()) {
+        return baseType;
+    }
+
+    if (!baseType->IsETSReferenceType()) {
         LogTypeError("Only reference types can be converted to utility types.", typeParams->Start());
         return GlobalTypeError();
     }
 
     if (utilityType == compiler::Signatures::PARTIAL_TYPE_NAME) {
-        return CreatePartialType(bareType);
+        return CreatePartialType(baseType);
     }
 
     if (utilityType == compiler::Signatures::READONLY_TYPE_NAME) {
-        return GetReadonlyType(bareType);
+        return GetReadonlyType(baseType);
     }
 
     if (utilityType == compiler::Signatures::REQUIRED_TYPE_NAME) {
-        return HandleRequiredType(bareType);
+        return HandleRequiredType(baseType);
     }
 
     LogTypeError("This utility type is not yet implemented.", typeParams->Start());
-    return bareType;
+    return baseType;
 }
+
 // +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 // Partial utility type
 // +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+
+static std::pair<util::StringView, util::StringView> GetPartialClassName(ETSChecker *checker, ir::AstNode *typeNode)
+{
+    // Partial class name for class 'T' will be 'T$partial'
+    auto const addSuffix = [checker](util::StringView name) {
+        return util::UString(name.Mutf8() + PARTIAL_CLASS_SUFFIX, checker->Allocator()).View();
+    };
+
+    auto declIdent = typeNode->IsClassDefinition() ? typeNode->AsClassDefinition()->Ident()
+                                                   : typeNode->AsTSInterfaceDeclaration()->Id();
+    auto internalName = typeNode->IsClassDefinition() ? typeNode->AsClassDefinition()->InternalName()
+                                                      : typeNode->AsTSInterfaceDeclaration()->InternalName();
+    return {addSuffix(declIdent->Name()), addSuffix(internalName)};
+}
+
+static std::pair<parser::Program *, varbinder::RecordTable *> GetPartialClassProgram(ETSChecker *checker,
+                                                                                     ir::AstNode *typeNode)
+{
+    auto classDefProgram = typeNode->GetTopStatement()->AsETSModule()->Program();
+    if (classDefProgram == checker->VarBinder()->Program()) {
+        return {classDefProgram, checker->VarBinder()->AsETSBinder()->GetGlobalRecordTable()};
+    }
+    return {classDefProgram, checker->VarBinder()->AsETSBinder()->GetExternalRecordTable().at(classDefProgram)};
+}
+
 template <typename T>
 static T *CloneNodeIfNotNullptr(T *node, ArenaAllocator *allocator)
 {
@@ -90,15 +119,8 @@ Type *ETSChecker::CreatePartialType(Type *const typeToBePartial)
         return HandleUnionForPartialType(typeToBePartial->AsETSUnionType());
     }
 
-    auto typeDeclNode = typeToBePartial->Variable()->Declaration()->Node();
-    if (typeDeclNode->IsClassDefinition() || typeDeclNode->IsTSInterfaceDeclaration()) {
-        // NOTE (mmartin): there is a bug, that modifies the declaration of the variable of a type. That could make the
-        // declaration node of an ETSObjectType eg. a ClassProperty, instead of the actual class declaration. When it's
-        // fixed, remove this.
-        return CreatePartialTypeClass(typeToBePartial->AsETSObjectType(), typeDeclNode);
-    }
-
-    return typeToBePartial;
+    return CreatePartialTypeClass(typeToBePartial->AsETSObjectType(),
+                                  typeToBePartial->Variable()->Declaration()->Node());
 }
 
 Type *ETSChecker::CreatePartialTypeParameter(ETSTypeParameter *typeToBePartial)
@@ -108,33 +130,27 @@ Type *ETSChecker::CreatePartialTypeParameter(ETSTypeParameter *typeToBePartial)
 
 Type *ETSChecker::CreatePartialTypeClass(ETSObjectType *typeToBePartial, ir::AstNode *typeDeclNode)
 {
-    auto *declIdent = typeDeclNode->IsClassDefinition() ? typeDeclNode->AsClassDefinition()->Ident()
-                                                        : typeDeclNode->AsTSInterfaceDeclaration()->Id();
-    const auto partialClassName = util::UString(declIdent->Name(), Allocator()).Append(PARTIAL_CLASS_SUFFIX).View();
-    auto *const classDefProgram = typeDeclNode->GetTopStatement()->AsETSScript()->Program();
-    const bool isClassDeclaredInCurrentFile = classDefProgram == VarBinder()->Program();
-    auto *const programToUse = isClassDeclaredInCurrentFile ? VarBinder()->Program() : classDefProgram;
-    const auto qualifiedClassName = GetQualifiedClassName(programToUse, partialClassName);
+    auto const [partialName, partialQualifiedName] = GetPartialClassName(this, typeDeclNode);
+    auto const [partialProgram, recordTable] = GetPartialClassProgram(this, typeDeclNode);
 
     // Check if we've already generated the partial class, then don't do it again
     const auto classNameToFind =
-        isClassDeclaredInCurrentFile || VarBinder()->IsGenStdLib() ? partialClassName : qualifiedClassName;
+        partialProgram == VarBinder()->Program() || VarBinder()->IsGenStdLib() ? partialName : partialQualifiedName;
     if (auto *var =
-            SearchNamesInMultiplePrograms({programToUse, VarBinder()->Program()}, {classNameToFind, partialClassName});
+            SearchNamesInMultiplePrograms({partialProgram, VarBinder()->Program()}, {classNameToFind, partialName});
         var != nullptr) {
         return var->TsType();
     }
 
     if (typeDeclNode->IsTSInterfaceDeclaration()) {
-        return HandlePartialInterface(typeDeclNode->AsTSInterfaceDeclaration(), isClassDeclaredInCurrentFile,
-                                      partialClassName, programToUse, typeToBePartial);
+        return HandlePartialInterface(typeDeclNode->AsTSInterfaceDeclaration(), typeToBePartial);
     }
 
-    ir::ClassDefinition *partialClassDef = CreateClassPrototype(partialClassName, programToUse);
+    ir::ClassDefinition *partialClassDef = CreateClassPrototype(partialName, partialProgram);
+    partialClassDef->SetInternalName(partialQualifiedName);
 
-    partialClassDef->SetInternalName(
-        util::UString(typeDeclNode->AsClassDefinition()->InternalName().Mutf8() + PARTIAL_CLASS_SUFFIX, Allocator())
-            .View());
+    // Create only class 'header' (no properties and methods, but base type created)
+    BuildBasicClassProperties(partialClassDef);
 
     // If class prototype was created before, then we cached it's type. In that case return it.
     // This handles cases where a Partial<T> presents in class T, because during generating T$partial we'd need the
@@ -144,51 +160,45 @@ Type *ETSChecker::CreatePartialTypeClass(ETSObjectType *typeToBePartial, ir::Ast
         return *found;
     }
 
-    auto *const recordTableToUse = isClassDeclaredInCurrentFile
-                                       ? VarBinder()->AsETSBinder()->GetGlobalRecordTable()
-                                       : VarBinder()->AsETSBinder()->GetExternalRecordTable().at(programToUse);
-    const varbinder::BoundContext boundCtx(recordTableToUse, partialClassDef);
+    const varbinder::BoundContext boundCtx(recordTable, partialClassDef);
 
     NamedTypeStackElement ntse(this, partialClassDef->TsType());
 
     // If class is external, put partial of it in global scope for the varbinder
-    if (!isClassDeclaredInCurrentFile) {
+    if (partialProgram != VarBinder()->Program()) {
         VarBinder()->Program()->GlobalScope()->InsertBinding(partialClassDef->Ident()->Name(),
                                                              partialClassDef->Variable());
     }
 
-    return CreatePartialTypeClassDef(partialClassDef, typeDeclNode->AsClassDefinition(), typeToBePartial,
-                                     recordTableToUse);
+    return CreatePartialTypeClassDef(partialClassDef, typeDeclNode->AsClassDefinition(), typeToBePartial, recordTable);
 }
 
-Type *ETSChecker::HandlePartialInterface(ir::TSInterfaceDeclaration *interfaceDecl, bool isClassDeclaredInCurrentFile,
-                                         util::StringView const &partialClassName, parser::Program *const programToUse,
-                                         ETSObjectType *const typeToBePartial)
+Type *ETSChecker::HandlePartialInterface(ir::TSInterfaceDeclaration *interfaceDecl, ETSObjectType *typeToBePartial)
 {
-    auto *const partialInterDecl = CreateInterfaceProto(partialClassName, interfaceDecl->IsStatic(),
-                                                        isClassDeclaredInCurrentFile, interfaceDecl->Modifiers());
+    auto const [partialName, partialQualifiedName] = GetPartialClassName(this, interfaceDecl);
+    auto const [partialProgram, recordTable] = GetPartialClassProgram(this, interfaceDecl);
 
-    const auto qualifiedName = GetQualifiedClassName(programToUse, partialClassName);
-    partialInterDecl->SetInternalName(qualifiedName);
+    auto *const partialInterDecl =
+        CreateInterfaceProto(partialName, partialProgram, interfaceDecl->IsStatic(), interfaceDecl->Modifiers());
+    partialInterDecl->SetInternalName(partialQualifiedName);
 
     if (const auto found = NamedTypeStack().find(partialInterDecl->TsType()); found != NamedTypeStack().end()) {
         return *found;
     }
 
-    auto *const recordTable = isClassDeclaredInCurrentFile
-                                  ? VarBinder()->AsETSBinder()->GetGlobalRecordTable()
-                                  : VarBinder()->AsETSBinder()->GetExternalRecordTable().at(programToUse);
     const varbinder::BoundContext boundCtx(recordTable, partialInterDecl);
 
-    NamedTypeStackElement ntse(this, partialInterDecl->TsType());
-
     // If class is external, put partial of it in global scope for the varbinder
-    if (!isClassDeclaredInCurrentFile) {
+    if (partialProgram != VarBinder()->Program()) {
         VarBinder()->Program()->GlobalScope()->InsertBinding(partialInterDecl->Id()->Name(),
                                                              partialInterDecl->Variable());
     }
 
-    return CreatePartialTypeInterfaceDecl(interfaceDecl, typeToBePartial, partialInterDecl);
+    auto *partialType = CreatePartialTypeInterfaceDecl(interfaceDecl, typeToBePartial, partialInterDecl);
+    ASSERT(partialType != nullptr);
+    NamedTypeStackElement ntse(this, partialType);
+
+    return partialType;
 }
 
 ir::ClassProperty *ETSChecker::CreateNullishPropertyFromAccessorInInterface(
@@ -222,7 +232,7 @@ ir::ClassProperty *ETSChecker::CreateNullishPropertyFromAccessorInInterface(
 
     auto tsType = accessor->Function()->IsGetter() ? callSign->ReturnType() : callSign->Params()[0]->TsType();
 
-    prop->SetTypeAnnotation(Allocator()->New<ir::OpaqueTypeNode>(tsType));
+    prop->SetTypeAnnotation(Allocator()->New<ir::OpaqueTypeNode>(tsType, Allocator()));
 
     return CreateNullishProperty(prop, newTSInterfaceDefinition);
 }
@@ -255,7 +265,7 @@ ir::ClassProperty *ETSChecker::CreateNullishPropertyFromAccessor(ir::MethodDefin
 
     auto tsType = accessor->Function()->IsGetter() ? callSign->ReturnType() : callSign->Params()[0]->TsType();
 
-    prop->SetTypeAnnotation(Allocator()->New<ir::OpaqueTypeNode>(tsType));
+    prop->SetTypeAnnotation(Allocator()->New<ir::OpaqueTypeNode>(tsType, Allocator()));
 
     return CreateNullishProperty(prop, newClassDefinition);
 }
@@ -268,7 +278,7 @@ ir::ClassProperty *ETSChecker::CreateNullishProperty(ir::ClassProperty *const pr
     // Set value to nullptr to prevent cloning it (as for arrow functions that is not possible yet), we set it
     // to 'undefined' anyway
     prop->SetValue(nullptr);
-    auto *const propClone = prop->Clone(Allocator(), newTSInterfaceDefinition)->AsClassProperty();
+    auto *const propClone = prop->Clone(Allocator(), newTSInterfaceDefinition->Body())->AsClassProperty();
 
     // Revert original property value
     prop->SetValue(propSavedValue);
@@ -279,18 +289,18 @@ ir::ClassProperty *ETSChecker::CreateNullishProperty(ir::ClassProperty *const pr
 
     // Handle implicit type annotation
     if (propTypeAnn == nullptr) {
-        propTypeAnn = Allocator()->New<ir::OpaqueTypeNode>(prop->TsType());
+        propTypeAnn = Allocator()->New<ir::OpaqueTypeNode>(prop->TsType(), Allocator());
     }
 
     // Create new nullish type
     types.push_back(propTypeAnn);
-    types.push_back(AllocNode<ir::ETSUndefinedType>());
-    auto *const unionType = AllocNode<ir::ETSUnionType>(std::move(types));
+    types.push_back(AllocNode<ir::ETSUndefinedType>(Allocator()));
+    auto *const unionType = AllocNode<ir::ETSUnionType>(std::move(types), Allocator());
     propClone->SetTypeAnnotation(unionType);
 
     // Set new parents
     unionType->SetParent(propClone);
-    propClone->SetParent(newTSInterfaceDefinition);
+    propClone->SetParent(newTSInterfaceDefinition->Body());
 
     return propClone;
 }
@@ -312,14 +322,14 @@ ir::ClassProperty *ETSChecker::CreateNullishProperty(ir::ClassProperty *const pr
 
     ir::TypeNode *propertyTypeAnnotation = propClone->TypeAnnotation();
     if (propertyTypeAnnotation == nullptr) {
-        propertyTypeAnnotation = Allocator()->New<ir::OpaqueTypeNode>(prop->Check(this));
+        propertyTypeAnnotation = Allocator()->New<ir::OpaqueTypeNode>(prop->Check(this), Allocator());
     }
 
     // Create new nullish type annotation
     ArenaVector<ir::TypeNode *> types(Allocator()->Adapter());
     types.push_back(propertyTypeAnnotation);
-    types.push_back(AllocNode<ir::ETSUndefinedType>());
-    propertyTypeAnnotation = AllocNode<ir::ETSUnionType>(std::move(types));
+    types.push_back(AllocNode<ir::ETSUndefinedType>(Allocator()));
+    propertyTypeAnnotation = AllocNode<ir::ETSUnionType>(std::move(types), Allocator());
     propClone->SetTypeAnnotation(propertyTypeAnnotation);
     propClone->SetTsType(nullptr);
 
@@ -328,63 +338,6 @@ ir::ClassProperty *ETSChecker::CreateNullishProperty(ir::ClassProperty *const pr
     propClone->SetParent(newClassDefinition);
 
     return propClone;
-}
-
-ir::MethodDefinition *ETSChecker::CreateNullishAccessor(ir::MethodDefinition *const accessor,
-                                                        ir::ClassDefinition *classDefinition)
-{
-    const auto interfaceCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(VarBinder(), classDefinition->Scope());
-    auto *paramScope = Allocator()->New<varbinder::FunctionParamScope>(Allocator(), classDefinition->Scope());
-    auto *functionScope = Allocator()->New<varbinder::FunctionScope>(Allocator(), paramScope);
-    functionScope->BindParamScope(paramScope);
-    paramScope->BindFunctionScope(functionScope);
-
-    {
-        auto paramScopeCtx = varbinder::LexicalScope<varbinder::FunctionParamScope>::Enter(VarBinder(), paramScope);
-        VarBinder()->AddMandatoryParam(varbinder::TypedBinder::MANDATORY_PARAM_THIS);
-    }
-
-    ir::MethodDefinition *nullishAccessor = accessor->Clone(Allocator(), classDefinition);
-
-    auto *decl = Allocator()->New<varbinder::FunctionDecl>(Allocator(), nullishAccessor->Key()->AsIdentifier()->Name(),
-                                                           nullishAccessor);
-    auto *var = Allocator()->New<varbinder::LocalVariable>(decl, varbinder::VariableFlags::VAR);
-    var->AddFlag(varbinder::VariableFlags::METHOD);
-    nullishAccessor->Id()->SetVariable(var);
-    nullishAccessor->SetVariable(var);
-
-    functionScope->BindName(classDefinition->InternalName());
-
-    auto *function = nullishAccessor->Function();
-
-    function->SetVariable(var);
-    function->SetIdent(nullishAccessor->Id());
-    function->SetScope(functionScope);
-    paramScope->BindNode(function);
-    functionScope->BindNode(function);
-
-    if (function->IsGetter()) {
-        auto *propTypeAnn = function->ReturnTypeAnnotation();
-
-        auto *unionType = AllocNode<ir::ETSUnionType>(
-            ArenaVector<ir::TypeNode *>({propTypeAnn, AllocNode<ir::ETSUndefinedType>()}, Allocator()->Adapter()));
-        function->SetReturnTypeAnnotation(unionType);
-    } else {
-        for (auto *params : function->Params()) {
-            auto *paramExpr = params->AsETSParameterExpression();
-
-            auto *unionType = AllocNode<ir::ETSUnionType>(ArenaVector<ir::TypeNode *>(
-                {paramExpr->Ident()->TypeAnnotation(), AllocNode<ir::ETSUndefinedType>()}, Allocator()->Adapter()));
-            paramExpr->Ident()->SetTsTypeAnnotation(unionType);
-
-            auto *const paramVar = std::get<2>(paramScope->AddParamDecl(Allocator(), paramExpr));
-            paramExpr->SetVariable(paramVar);
-        }
-    }
-    ArenaVector<ir::MethodDefinition *> overloads(Allocator()->Adapter());
-    nullishAccessor->SetOverloads(std::move(overloads));
-
-    return nullishAccessor;
 }
 
 ir::TSTypeParameterDeclaration *ETSChecker::ProcessTypeParamAndGenSubstitution(
@@ -400,7 +353,7 @@ ir::TSTypeParameterDeclaration *ETSChecker::ProcessTypeParamAndGenSubstitution(
         auto *newTypeParam = AllocNode<ir::TSTypeParameter>(
             CloneNodeIfNotNullptr(classOrInterfaceDefTypeParam->Name(), Allocator()),
             CloneNodeIfNotNullptr(classOrInterfaceDefTypeParam->Constraint(), Allocator()),
-            CloneNodeIfNotNullptr(classOrInterfaceDefTypeParam->DefaultType(), Allocator()));
+            CloneNodeIfNotNullptr(classOrInterfaceDefTypeParam->DefaultType(), Allocator()), Allocator());
         newTypeParams->AddParam(newTypeParam);
         newTypeParam->SetParent(newTypeParams);
         (*likeSubstitution)[classOrInterfaceDefTypeParam] = newTypeParam;
@@ -430,9 +383,9 @@ ir::TSTypeParameterInstantiation *ETSChecker::CreateNewSuperPartialRefTypeParams
             originRefParams[ix]->AsETSTypeReference()->Part()->TsType()->AsETSTypeParameter()->GetDeclNode());
         if (it != likeSubstitution->end()) {
             auto *typeParamRefPart =
-                AllocNode<ir::ETSTypeReferencePart>(it->second->Name()->Clone(Allocator(), nullptr));
+                AllocNode<ir::ETSTypeReferencePart>(it->second->Name()->Clone(Allocator(), nullptr), Allocator());
             typeParamRefPart->Name()->SetParent(typeParamRefPart);
-            auto *typeParamRef = AllocNode<ir::ETSTypeReference>(typeParamRefPart);
+            auto *typeParamRef = AllocNode<ir::ETSTypeReference>(typeParamRefPart, Allocator());
             typeParamRefPart->SetParent(typeParamRef);
 
             typeParamRef->SetParent(superPartialRefTypeParams);
@@ -451,13 +404,14 @@ ir::ETSTypeReference *ETSChecker::BuildSuperPartialTypeReference(
         auto *clonedId = superPartialDeclNode->IsClassDefinition()
                              ? superPartialDeclNode->AsClassDefinition()->Ident()->Clone(Allocator(), nullptr)
                              : superPartialDeclNode->AsTSInterfaceDeclaration()->Id()->Clone(Allocator(), nullptr);
-        auto *superPartialRefPart = AllocNode<ir::ETSTypeReferencePart>(clonedId, superPartialRefTypeParams, nullptr);
+        auto *superPartialRefPart =
+            AllocNode<ir::ETSTypeReferencePart>(clonedId, superPartialRefTypeParams, nullptr, Allocator());
         superPartialRefPart->Name()->SetParent(superPartialRefPart);
         if (superPartialRefTypeParams != nullptr) {
             superPartialRefTypeParams->SetParent(superPartialRefPart);
         }
 
-        superPartialRef = AllocNode<ir::ETSTypeReference>(superPartialRefPart);
+        superPartialRef = AllocNode<ir::ETSTypeReference>(superPartialRefPart, Allocator());
         superPartialRefPart->SetParent(superPartialRef);
     }
     return superPartialRef;
@@ -469,10 +423,10 @@ void ETSChecker::CreatePartialClassDeclaration(ir::ClassDefinition *const newCla
     if (classDef->TypeParams() != nullptr) {
         ArenaVector<ir::TSTypeParameter *> typeParams(Allocator()->Adapter());
         for (auto *const classDefTypeParam : classDef->TypeParams()->Params()) {
-            auto *const newTypeParam =
-                AllocNode<ir::TSTypeParameter>(CloneNodeIfNotNullptr(classDefTypeParam->Name(), Allocator()),
-                                               CloneNodeIfNotNullptr(classDefTypeParam->Constraint(), Allocator()),
-                                               CloneNodeIfNotNullptr(classDefTypeParam->DefaultType(), Allocator()));
+            auto *const newTypeParam = AllocNode<ir::TSTypeParameter>(
+                CloneNodeIfNotNullptr(classDefTypeParam->Name(), Allocator()),
+                CloneNodeIfNotNullptr(classDefTypeParam->Constraint(), Allocator()),
+                CloneNodeIfNotNullptr(classDefTypeParam->DefaultType(), Allocator()), Allocator());
             typeParams.emplace_back(newTypeParam);
         }
 
@@ -522,24 +476,6 @@ void ETSChecker::CreatePartialClassDeclaration(ir::ClassDefinition *const newCla
     newClassDefinition->Variable()->SetTsType(nullptr);
 }
 
-void ETSChecker::ConvertGetterAndSetterToProperty(ir::TSInterfaceDeclaration *interfaceDecl,
-                                                  ir::TSInterfaceDeclaration *partialInterface)
-{
-    auto *propertyAdded = Allocator()->New<ArenaSet<util::StringView>>(Allocator()->Adapter());
-    for (auto *const prop : interfaceDecl->Body()->Body()) {
-        if (prop->IsMethodDefinition() && (prop->AsMethodDefinition()->Function()->IsGetter() ||
-                                           prop->AsMethodDefinition()->Function()->IsSetter())) {
-            auto *propMethod = prop->AsMethodDefinition();
-            if (propertyAdded->find(propMethod->Id()->Name()) != propertyAdded->end()) {
-                continue;
-            }
-            auto *newProp = CreateNullishPropertyFromAccessorInInterface(propMethod, partialInterface);
-            propertyAdded->insert(propMethod->Id()->Name());
-
-            partialInterface->Body()->Body().emplace_back(newProp);
-        }
-    }
-}
 ir::MethodDefinition *ETSChecker::CreateNullishAccessor(ir::MethodDefinition *const accessor,
                                                         ir::TSInterfaceDeclaration *interface)
 {
@@ -568,7 +504,7 @@ ir::MethodDefinition *ETSChecker::CreateNullishAccessor(ir::MethodDefinition *co
     auto *function = nullishAccessor->Function();
 
     function->SetVariable(var);
-    function->SetIdent(nullishAccessor->Id());
+    function->SetIdent(nullishAccessor->Id()->Clone(Allocator(), function));
     function->SetScope(functionScope);
     paramScope->BindNode(function);
     functionScope->BindNode(function);
@@ -577,15 +513,21 @@ ir::MethodDefinition *ETSChecker::CreateNullishAccessor(ir::MethodDefinition *co
         auto *propTypeAnn = function->ReturnTypeAnnotation();
 
         auto *unionType = AllocNode<ir::ETSUnionType>(
-            ArenaVector<ir::TypeNode *>({propTypeAnn, AllocNode<ir::ETSUndefinedType>()}, Allocator()->Adapter()));
+            ArenaVector<ir::TypeNode *>({propTypeAnn, AllocNode<ir::ETSUndefinedType>(Allocator())},
+                                        Allocator()->Adapter()),
+            Allocator());
         function->SetReturnTypeAnnotation(unionType);
     } else {
         for (auto *params : function->Params()) {
             auto *paramExpr = params->AsETSParameterExpression();
 
-            auto *unionType = AllocNode<ir::ETSUnionType>(ArenaVector<ir::TypeNode *>(
-                {paramExpr->Ident()->TypeAnnotation(), AllocNode<ir::ETSUndefinedType>()}, Allocator()->Adapter()));
+            auto *unionType =
+                AllocNode<ir::ETSUnionType>(ArenaVector<ir::TypeNode *>({paramExpr->Ident()->TypeAnnotation(),
+                                                                         AllocNode<ir::ETSUndefinedType>(Allocator())},
+                                                                        Allocator()->Adapter()),
+                                            Allocator());
             paramExpr->Ident()->SetTsTypeAnnotation(unionType);
+            unionType->SetParent(paramExpr->Ident());
 
             auto *const paramVar = std::get<2>(paramScope->AddParamDecl(Allocator(), paramExpr));
             paramExpr->SetVariable(paramVar);
@@ -597,12 +539,12 @@ ir::MethodDefinition *ETSChecker::CreateNullishAccessor(ir::MethodDefinition *co
     return nullishAccessor;
 }
 
-ir::TSInterfaceDeclaration *ETSChecker::CreateInterfaceProto(util::StringView name, const bool isStatic,
-                                                             const bool isClassDeclaredInCurrentFile,
-                                                             const ir::ModifierFlags flags)
+ir::TSInterfaceDeclaration *ETSChecker::CreateInterfaceProto(util::StringView name,
+                                                             parser::Program *const interfaceDeclProgram,
+                                                             const bool isStatic, const ir::ModifierFlags flags)
 {
     const auto globalCtx =
-        varbinder::LexicalScope<varbinder::GlobalScope>::Enter(VarBinder(), VarBinder()->Program()->GlobalScope());
+        varbinder::LexicalScope<varbinder::GlobalScope>::Enter(VarBinder(), interfaceDeclProgram->GlobalScope());
 
     auto *const interfaceId = AllocNode<ir::Identifier>(name, Allocator());
     const auto [decl, var] =
@@ -617,7 +559,8 @@ ir::TSInterfaceDeclaration *ETSChecker::CreateInterfaceProto(util::StringView na
     auto partialInterface = AllocNode<ir::TSInterfaceDeclaration>(
         Allocator(), std::move(extends),
         ir::TSInterfaceDeclaration::ConstructorData {interfaceId, newTypeParams, body, isStatic,
-                                                     !isClassDeclaredInCurrentFile, Language(Language::Id::ETS)});
+                                                     interfaceDeclProgram != VarBinder()->Program(),
+                                                     Language(Language::Id::ETS)});
 
     const auto classCtx = varbinder::LexicalScope<varbinder::ClassScope>(VarBinder());
     partialInterface->TypeParams()->SetParent(partialInterface);
@@ -625,16 +568,52 @@ ir::TSInterfaceDeclaration *ETSChecker::CreateInterfaceProto(util::StringView na
     partialInterface->SetVariable(var);
     decl->BindNode(partialInterface);
 
+    // Put class declaration in global scope, and in program AST
+    partialInterface->SetParent(interfaceDeclProgram->Ast());
+    interfaceDeclProgram->Ast()->Statements().push_back(partialInterface);
+    interfaceDeclProgram->GlobalScope()->InsertBinding(name, var);
+
     partialInterface->AddModifier(flags);
 
     return partialInterface;
+}
+
+void ETSChecker::CreatePartialTypeInterfaceMethods(ir::TSInterfaceDeclaration *const interfaceDecl,
+                                                   ir::TSInterfaceDeclaration *partialInterface)
+{
+    auto &partialInterfaceMethods = partialInterface->Body()->Body();
+    for (auto *const prop : interfaceDecl->Body()->Body()) {
+        if (prop->IsMethodDefinition() && (prop->AsMethodDefinition()->Function()->IsGetter() ||
+                                           prop->AsMethodDefinition()->Function()->IsSetter())) {
+            auto *propMethod = prop->AsMethodDefinition();
+            auto *method = CreateNullishAccessor(propMethod, partialInterface);
+            partialInterfaceMethods.emplace_back(method);
+        }
+    }
+
+    // In order to set the getter/setter overload, need to ensure that the method is ordered by name and getter/setter
+    std::sort(partialInterfaceMethods.begin(), partialInterfaceMethods.end(), [](ir::AstNode *a, ir::AstNode *b) {
+        return a->AsMethodDefinition()->Id()->Name() == b->AsMethodDefinition()->Id()->Name()
+                   ? a->AsMethodDefinition()->Function()->IsGetter()
+                   : a->AsMethodDefinition()->Id()->Name() > b->AsMethodDefinition()->Id()->Name();
+    });
+
+    ir::MethodDefinition *getter = nullptr;
+    for (auto *partialInterfaceMethod : partialInterfaceMethods) {
+        if (partialInterfaceMethod->AsMethodDefinition()->Function()->IsGetter()) {
+            getter = partialInterfaceMethod->AsMethodDefinition();
+        } else if (getter->Id()->Name() == partialInterfaceMethod->AsMethodDefinition()->Id()->Name()) {
+            getter->AddOverload(partialInterfaceMethod->AsMethodDefinition());
+            partialInterfaceMethod->AsMethodDefinition()->Function()->AddFlag(ir::ScriptFunctionFlags::OVERLOAD);
+        }
+    }
 }
 
 Type *ETSChecker::CreatePartialTypeInterfaceDecl(ir::TSInterfaceDeclaration *const interfaceDecl,
                                                  ETSObjectType *const typeToBePartial,
                                                  ir::TSInterfaceDeclaration *partialInterface)
 {
-    ConvertGetterAndSetterToProperty(interfaceDecl, partialInterface);
+    CreatePartialTypeInterfaceMethods(interfaceDecl, partialInterface);
     // Create nullish properties of the partial class
     // Build the new Partial class based on the 'T' type parameter of 'Partial<T>'
     auto *likeSubstitution =
@@ -647,6 +626,16 @@ Type *ETSChecker::CreatePartialTypeInterfaceDecl(ir::TSInterfaceDeclaration *con
 
     compiler::InitScopesPhaseETS::RunExternalNode(partialInterface, VarBinder());
 
+    auto methodscope = partialInterface->Scope()->AsClassScope()->InstanceMethodScope();
+    // Add getter methods to instancemethodscope.
+    for (auto *const prop : partialInterface->Body()->Body()) {
+        if (prop->IsMethodDefinition() && prop->AsMethodDefinition()->Function()->IsGetter()) {
+            auto *decl = Allocator()->New<varbinder::FunctionDecl>(
+                Allocator(), prop->AsMethodDefinition()->Key()->AsIdentifier()->Name(), prop);
+            methodscope->AddDecl(Allocator(), decl, ScriptExtension::STS);
+        }
+    }
+
     // Create partial type for super type
     for (auto *extend : interfaceDecl->Extends()) {
         auto *t = extend->Expr()->AsETSTypeReference()->Part()->GetType(this);
@@ -657,11 +646,11 @@ Type *ETSChecker::CreatePartialTypeInterfaceDecl(ir::TSInterfaceDeclaration *con
             ir::ETSTypeReference *superPartialRef =
                 BuildSuperPartialTypeReference(superPartialType, superPartialRefTypeParams);
             partialInterface->Extends().push_back(AllocNode<ir::TSInterfaceHeritage>(superPartialRef));
+            partialInterface->Extends().back()->SetParent(partialInterface);
         }
     }
 
     auto *const partialType = partialInterface->Check(this)->AsETSObjectType();
-    partialType->SetAssemblerName(partialInterface->InternalName());
     partialType->SetBaseType(typeToBePartial);
 
     return partialType;
@@ -726,9 +715,6 @@ ir::ClassDefinition *ETSChecker::CreateClassPrototype(util::StringView name, par
     classDeclProgram->Ast()->Statements().push_back(classDecl);
     classDeclProgram->GlobalScope()->InsertBinding(name, var);
 
-    // Create only class 'header' (no properties and methods, but base type created)
-    BuildBasicClassProperties(classDef);
-
     return classDef;
 }
 
@@ -751,17 +737,6 @@ varbinder::Variable *ETSChecker::SearchNamesInMultiplePrograms(const std::set<co
     }
 
     return nullptr;
-}
-
-util::StringView ETSChecker::GetQualifiedClassName(const parser::Program *const classDefProgram,
-                                                   const util::StringView className)
-{
-    auto packageName = classDefProgram->ModuleName().Mutf8();
-    if (!packageName.empty()) {
-        packageName.append(".");
-    }
-
-    return util::UString(packageName + className.Mutf8(), Allocator()).View();
 }
 
 Type *ETSChecker::HandleUnionForPartialType(ETSUnionType *const typeToBePartial)
@@ -795,15 +770,15 @@ Type *ETSChecker::CreatePartialTypeClassDef(ir::ClassDefinition *const partialCl
         partialType->AddInterface(CreatePartialType(interface)->AsETSObjectType());
     }
 
-    partialType->SetAssemblerName(partialClassDef->InternalName());
     partialType->SetBaseType(typeToBePartial);
 
     CreateConstructorForPartialType(partialClassDef, partialType, recordTableToUse);
 
     // Create partial type for super type
     if (typeToBePartial != GlobalETSObjectType()) {
-        auto *const partialSuper =
-            CreatePartialType(classDef->Super() == nullptr ? GlobalETSObjectType() : classDef->Super()->TsType());
+        auto *const partialSuper = CreatePartialType((classDef->Super() == nullptr || !classDef->Super()->IsTypeNode())
+                                                         ? GlobalETSObjectType()
+                                                         : classDef->Super()->TsType());
 
         partialType->SetSuperType(partialSuper->AsETSObjectType());
     }
@@ -872,26 +847,6 @@ ir::MethodDefinition *ETSChecker::CreateNonStaticClassInitializer(varbinder::Cla
     ctor->SetTsType(funcType);
 
     return ctor;
-}
-
-// +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-// Readonly utility type
-// +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-Type *ETSChecker::HandleReadonlyType(const ir::TSTypeParameterInstantiation *const typeParams)
-{
-    if (typeParams == nullptr) {
-        return GlobalTypeError();
-    }
-
-    auto *const typeParamNode = GetUtilityTypeTypeParamNode(typeParams, compiler::Signatures::READONLY_TYPE_NAME);
-    auto *typeToBeReadonly = typeParamNode->Check(this);
-
-    if (auto found = NamedTypeStack().find(typeToBeReadonly); found != NamedTypeStack().end()) {
-        return *found;
-    }
-
-    NamedTypeStackElement ntse(this, typeToBeReadonly);
-    return GetReadonlyType(typeToBeReadonly);
 }
 
 Type *ETSChecker::GetReadonlyType(Type *type)
@@ -1037,8 +992,6 @@ static bool StringEqualsPropertyName(const util::StringView pname1, const ir::Ex
 void ETSChecker::ValidateObjectLiteralForRequiredType(const ETSObjectType *const requiredType,
                                                       const ir::ObjectExpression *const initObjExpr)
 {
-    const std::size_t classPropertyCount = requiredType->InstanceFields().size() + requiredType->StaticFields().size();
-
     auto initObjExprContainsField = [&initObjExpr](const util::StringView pname1) {
         return std::find_if(initObjExpr->Properties().begin(), initObjExpr->Properties().end(),
                             [&pname1](const ir::Expression *const initProp) {
@@ -1046,24 +999,28 @@ void ETSChecker::ValidateObjectLiteralForRequiredType(const ETSObjectType *const
                             }) != initObjExpr->Properties().end();
     };
 
-    if (classPropertyCount > initObjExpr->Properties().size()) {
-        std::string_view missingProp;
+    if (requiredType->HasObjectFlag(ETSObjectFlags::INTERFACE)) {
+        for (const auto *method : requiredType->GetDeclNode()->AsTSInterfaceDeclaration()->Body()->Body()) {
+            if (!method->IsMethodDefinition() || !method->AsMethodDefinition()->Function()->IsGetter()) {
+                continue;
+            }
 
-        for (const auto &[propName, _] : requiredType->InstanceFields()) {
-            if (!initObjExprContainsField(propName)) {
-                missingProp = propName.Utf8();
+            auto fieldname = method->AsMethodDefinition()->Key()->AsIdentifier()->Name();
+            if (!initObjExprContainsField(fieldname)) {
+                LogTypeError({"Class property '", fieldname, "' needs to be initialized for Required<",
+                              requiredType->Name(), ">."},
+                             initObjExpr->Start());
             }
         }
 
-        for (const auto &[propName, _] : requiredType->StaticFields()) {
-            if (!initObjExprContainsField(propName)) {
-                missingProp = propName.Utf8();
-            }
-        }
+        return;
+    }
 
-        if (!missingProp.empty()) {
-            LogTypeError({"Class property '", missingProp, "' needs to be initialized for required type."},
-                         initObjExpr->Start());
+    for (const auto &[propName, _] : requiredType->InstanceFields()) {
+        if (!initObjExprContainsField(propName)) {
+            LogTypeError(
+                {"Class property '", propName, "' needs to be initialized for Required<", requiredType->Name(), ">."},
+                initObjExpr->Start());
         }
     }
 }

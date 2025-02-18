@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -14,49 +14,6 @@
  */
 
 #include "varbinder.h"
-#include "varbinder/privateBinding.h"
-#include "parser/program/program.h"
-#include "util/helpers.h"
-#include "varbinder/scope.h"
-#include "varbinder/tsBinding.h"
-#include "es2panda.h"
-#include "ir/astNode.h"
-#include "ir/base/catchClause.h"
-#include "ir/base/classDefinition.h"
-#include "ir/base/classProperty.h"
-#include "ir/base/classStaticBlock.h"
-#include "ir/base/methodDefinition.h"
-#include "ir/base/property.h"
-#include "ir/base/scriptFunction.h"
-#include "ir/base/spreadElement.h"
-#include "ir/expressions/arrayExpression.h"
-#include "ir/expressions/assignmentExpression.h"
-#include "ir/expressions/blockExpression.h"
-#include "ir/expressions/memberExpression.h"
-#include "ir/expressions/identifier.h"
-#include "ir/expressions/objectExpression.h"
-#include "ir/statements/blockStatement.h"
-#include "ir/statements/doWhileStatement.h"
-#include "ir/statements/forInStatement.h"
-#include "ir/statements/forOfStatement.h"
-#include "ir/statements/forUpdateStatement.h"
-#include "ir/statements/ifStatement.h"
-#include "ir/statements/switchStatement.h"
-#include "ir/statements/variableDeclaration.h"
-#include "ir/statements/variableDeclarator.h"
-#include "ir/statements/whileStatement.h"
-#include "ir/module/exportNamedDeclaration.h"
-#include "ir/module/importDeclaration.h"
-#include "ir/ts/tsFunctionType.h"
-#include "ir/ts/tsConstructorType.h"
-#include "ir/ts/tsTypeParameterDeclaration.h"
-#include "ir/ts/tsTypeAliasDeclaration.h"
-#include "ir/ts/tsTypeReference.h"
-#include "ir/ts/tsInterfaceDeclaration.h"
-#include "ir/ets/etsNewClassInstanceExpression.h"
-#include "ir/ets/etsTypeReference.h"
-#include "ir/base/tsSignatureDeclaration.h"
-#include "ir/base/tsMethodSignature.h"
 #include "public/public.h"
 
 namespace ark::es2panda::varbinder {
@@ -77,11 +34,10 @@ std::tuple<ParameterDecl *, Variable *> VarBinder::AddParamDecl(ir::AstNode *par
     ASSERT(scope_->IsFunctionParamScope() || scope_->IsCatchParamScope());
     auto [decl, node, var] = static_cast<ParamScope *>(scope_)->AddParamDecl(Allocator(), param);
 
-    if (node == nullptr) {
-        return {decl, var};
+    if (node != nullptr) {
+        ThrowRedeclaration(node->Start(), decl->Name());
     }
-
-    ThrowRedeclaration(node->Start(), decl->Name());
+    return {decl, var};
 }
 
 void VarBinder::ThrowRedeclaration(const lexer::SourcePosition &pos, const util::StringView &name) const
@@ -132,7 +88,8 @@ void VarBinder::ThrowError(const lexer::SourcePosition &pos, const std::string_v
     lexer::LineIndex index(program_->SourceCode());
     lexer::SourceLocation loc = index.GetLocation(pos);
 
-    throw Error(ErrorType::SYNTAX, program_->SourceFilePath().Utf8(), msg, loc.line, loc.col);
+    throw util::ThrowableDiagnostic(util::DiagnosticType::SYNTAX, msg, program_->SourceFilePath().Utf8(), loc.line,
+                                    loc.col);
 }
 
 void VarBinder::IdentifierAnalysis()
@@ -226,7 +183,7 @@ void VarBinder::InstantiatePrivateContext(const ir::Identifier *ident) const
 
     while (classDef != nullptr) {
         auto *scope = classDef->Scope();
-        Variable *variable = scope->FindLocal(classDef->PrivateId(), varbinder::ResolveBindingOptions::BINDINGS);
+        Variable *variable = scope->FindLocal(classDef->InternalName(), varbinder::ResolveBindingOptions::BINDINGS);
 
         if (!variable->HasFlag(VariableFlags::INITIALIZED)) {
             break;
@@ -303,7 +260,7 @@ void VarBinder::BuildVarDeclaratorId(ir::AstNode *childNode)
             auto *ident = childNode->AsIdentifier();
             const auto &name = ident->Name();
 
-            if (util::Helpers::IsGlobalIdentifier(name)) {
+            if (util::Helpers::IsGlobalIdentifier(name) || name.Is(ERROR_LITERAL)) {
                 break;
             }
 
@@ -404,7 +361,7 @@ void VarBinder::BuildClassDefinition(ir::ClassDefinition *classDef)
         ResolveReference(classDef->Super());
     }
 
-    Variable *variable = scope_->FindLocal(classDef->PrivateId(), varbinder::ResolveBindingOptions::BINDINGS);
+    Variable *variable = scope_->FindLocal(classDef->InternalName(), varbinder::ResolveBindingOptions::BINDINGS);
     variable->AddFlag(VariableFlags::INITIALIZED);
 
     if (classDef->Ident() != nullptr) {
@@ -656,15 +613,15 @@ void VarBinder::AddMandatoryParams()
 
     ASSERT(funcScope->IsGlobalScope() || funcScope->IsModuleScope());
 
-    const auto &options = context_->config->options->CompilerOptions();
-    if (options.isDirectEval) {
+    const auto *options = context_->config->options;
+    if (options->IsDirectEval()) {
         AddMandatoryParams(EVAL_SCRIPT_MANDATORY_PARAMS);
         topScope_->ParamScope()->Params().back()->SetLexical(topScope_);
     } else {
         AddMandatoryParams(FUNCTION_MANDATORY_PARAMS);
     }
 
-    if (options.isFunctionEval) {
+    if (options->IsFunctionEval()) {
         ASSERT(iter != functionScopes_.end());
         funcScope = *iter++;
         auto scopeCtx = LexicalScope<FunctionScope>::Enter(this, funcScope);
