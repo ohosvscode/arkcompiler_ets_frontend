@@ -46,3 +46,20 @@ class C {
 class D {
   constructor(public a: number, private b: {x: string}) {} // not fixable
 }
+
+class E {
+  b: number = 0;
+  c: number = 0;
+  
+  constructor(readonly a: number) {}
+}
+
+class F extends E {
+  constructor(
+    readonly aa: number,
+    override b: number,
+    public override c: number
+  ){
+    super(aa);
+  }
+}
