@@ -314,8 +314,15 @@ void TSDeclGen::GenObjectType(const checker::ETSObjectType *objectType)
         Warning("Object type name is empty");
         OutDts("any");
     } else {
-        objectArguments_.insert(typeName.Mutf8());
-        OutDts(typeName);
+        std::string typeStr = typeName.Mutf8();
+        size_t partialPos = typeStr.find("$partial");
+        if (partialPos != std::string::npos) {
+            std::string baseType = typeStr.substr(0, partialPos);
+            OutDts("Partial<", baseType, ">");
+        } else {
+            OutDts(typeStr);
+        }
+        objectArguments_.insert(typeStr);
     }
 
     const auto &typeArgs = objectType->TypeArguments();
