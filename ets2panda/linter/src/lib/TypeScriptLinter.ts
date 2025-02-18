@@ -1640,27 +1640,63 @@ export class TypeScriptLinter {
   }
 
   private handleIdentifier(node: ts.Node): void {
-    const tsIdentifier = node as ts.Identifier;
+    if (!ts.isIdentifier(node)) {
+      return;
+    }
+    const tsIdentifier = node;
     const tsIdentSym = this.tsUtils.trueSymbolAtLocation(tsIdentifier);
     if (!tsIdentSym) {
       return;
     }
+
+    const isArkTs2 = this.options.arkts2;
+    const isGlobalThis = tsIdentifier.text === 'globalThis';
+
     if (
+      isGlobalThis &&
       (tsIdentSym.flags & ts.SymbolFlags.Module) !== 0 &&
-      (tsIdentSym.flags & ts.SymbolFlags.Transient) !== 0 &&
-      tsIdentifier.text === 'globalThis'
+      (tsIdentSym.flags & ts.SymbolFlags.Transient) !== 0
     ) {
-      const faultId = this.options.arkts2 ? FaultID.GlobalThisError : FaultID.GlobalThis;
-      this.incrementCounters(node, faultId);
+      this.handleGlobalThisCase(tsIdentifier, isArkTs2);
     } else {
-      if (this.options.arkts2) {
+      if (isArkTs2) {
         this.checkLimitedStdlibApi(tsIdentifier, tsIdentSym);
       }
       this.handleRestrictedValues(tsIdentifier, tsIdentSym);
     }
-    if (this.options.arkts2 && this.tsTypeChecker.isArgumentsSymbol(tsIdentSym)) {
+
+    if (isArkTs2 && this.tsTypeChecker.isArgumentsSymbol(tsIdentSym)) {
       this.incrementCounters(node, FaultID.ArgumentsObject);
     }
+  }
+
+  private handleGlobalThisCase(node: ts.Identifier, isArkTs2: boolean | undefined): void {
+    let faultId = FaultID.GlobalThis;
+    let autofix: Autofix[] | undefined;
+    let targetNode: ts.Node = node;
+
+    if (!isArkTs2) {
+      this.incrementCounters(targetNode, faultId);
+      return;
+    }
+    faultId = FaultID.GlobalThisError;
+
+    if (ts.isPropertyAccessExpression(node.parent)) {
+      const parentExpression = node.parent.parent;
+      if (
+        parentExpression &&
+        ts.isBinaryExpression(parentExpression) &&
+        parentExpression.operatorToken.kind === ts.SyntaxKind.EqualsToken
+      ) {
+        targetNode = parentExpression;
+        autofix = this.autofixer?.fixGlobalThisSet(targetNode as ts.BinaryExpression);
+      } else {
+        targetNode = node.parent;
+        autofix = this.autofixer?.fixGlobalThisGet(targetNode as ts.PropertyAccessExpression);
+      }
+    }
+
+    this.incrementCounters(targetNode, faultId, autofix);
   }
 
   // hard-coded alternative to TypeScriptLinter.advancedClassChecks
