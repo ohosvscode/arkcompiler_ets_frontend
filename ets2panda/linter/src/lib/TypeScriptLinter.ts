@@ -986,8 +986,13 @@ export class TypeScriptLinter {
     this.options.cancellationToken?.throwIfCancellationRequested();
 
     const tsFunctionDeclaration = node as ts.FunctionDeclaration;
-    if (!tsFunctionDeclaration.type) {
+    //TODO:add no-implicit-return-types arkts2 rules
+    if (this.options.arkts2) {
       this.handleMissingReturnType(tsFunctionDeclaration);
+    } else {
+      if (!tsFunctionDeclaration.type) {
+        this.handleMissingReturnType(tsFunctionDeclaration);
+      }
     }
     if (tsFunctionDeclaration.name) {
       this.countDeclarationsWithDuplicateName(tsFunctionDeclaration.name, tsFunctionDeclaration);
@@ -1025,6 +1030,14 @@ export class TypeScriptLinter {
   private handleMissingReturnType(
     funcLikeDecl: ts.FunctionLikeDeclaration | ts.MethodSignature
   ): [boolean, ts.TypeNode | undefined] {
+    //TODO:add no-implicit-return-types arkts2 rules
+    if (this.options.arkts2) {
+      const node = funcLikeDecl as ts.Node;
+      return this.handleLimitReturnType(node);
+    }
+    if (funcLikeDecl.type) {
+      return [false, funcLikeDecl.type];
+    }
     if (this.options.useRtLogic && funcLikeDecl.type) {
       return [false, funcLikeDecl.type];
     }
@@ -1041,6 +1054,107 @@ export class TypeScriptLinter {
     }
 
     return this.tryAutofixMissingReturnType(funcLikeDecl);
+  }
+
+  //TODO:add no-implicit-return-types arkts2 rules
+  private handleLimitReturnType(node: ts.Node): [boolean, ts.TypeNode | undefined] {
+    if (!this.options.arkts2) {
+      return [false, undefined];
+    }
+
+    let autofix: Autofix[] | undefined;
+    const funcLikeDecl = node as ts.FunctionDeclaration;
+    // if (this.options.useRtLogic) {
+    //   return [false, funcLikeDecl.type];
+    // }
+    // Note: Return type can't be inferred for function without body.
+    const isSignature = ts.isMethodSignature(funcLikeDecl);
+
+    const foundOptionalParam = this.checkForOptionalParameters(node);
+    console.log('check for optionalParameters result:', foundOptionalParam);
+    if (foundOptionalParam) {
+      if (this.autofixer !== undefined) {
+        autofix = this.autofixer.fixLimitReturnTypeUnderParametersInitializer(node);
+      }
+      this.incrementCounters(funcLikeDecl, FaultID.LimitedReturnTypeInference, autofix);
+    }
+
+
+    if (!funcLikeDecl.type) {
+      Logger.info('A compile-time error occurs if explicit return type is not specified for an ambient function declaration.');
+      if (isSignature || !funcLikeDecl.body) {
+        if (!funcLikeDecl.body) {
+          if (this.autofixer !== undefined) {
+            autofix = this.autofixer.fixLimitReturnTypeUnderNonBlock(funcLikeDecl);
+          }
+          this.incrementCounters(funcLikeDecl, FaultID.LimitedReturnTypeInference, autofix);
+        } else {
+          this.incrementCounters(funcLikeDecl, FaultID.LimitedReturnTypeInference);
+        }
+      }
+    }
+    return this.tryAutofixLimitReturnType(funcLikeDecl);
+  }
+
+  private checkForOptionalParameters(node: ts.Node): boolean {
+    let foundOptionalParam = false;
+
+    ts.forEachChild(node, (childNode) => {
+      if (ts.isParameter(childNode)) {
+        const isInitializer = !!childNode.initializer;
+        if (isInitializer) {
+          console.log(`  - Default Value: ${childNode.initializer?.getText()}`);
+          foundOptionalParam = true;
+        }
+      }
+      foundOptionalParam ||= this.checkForOptionalParameters(childNode);
+    });
+
+    return foundOptionalParam;
+  }
+  private tryAutofixLimitReturnType(funcLikeDecl: ts.FunctionLikeDeclaration): [boolean, ts.TypeNode | undefined] {
+    if (!funcLikeDecl.body) {
+      return [false, undefined];
+    }
+
+    let autofix: Autofix[] | undefined;
+    let newRetTypeNode: ts.TypeNode | undefined;
+    const isFuncExpr = ts.isFunctionExpression(funcLikeDecl);
+
+    /*
+     * Currently, ArkTS can't infer return type of function, when expression
+     * in the return statement is a call to a function or method whose return
+     * value type is omitted. In that case, we attempt to prepare an autofix.
+     */
+
+    let hasLimitedRetTypeInference = this.hasLimitedTypeInferenceFromReturnExpr(funcLikeDecl.body);
+    const tsSignature = this.tsTypeChecker.getSignatureFromDeclaration(funcLikeDecl);
+    if (tsSignature) {
+      const tsRetType = this.tsTypeChecker.getReturnTypeOfSignature(tsSignature);
+      if (
+        !tsRetType ||
+        !this.options.arkts2 && TsUtils.isUnsupportedType(tsRetType) ||
+        this.options.arkts2 && this.tsUtils.isUnsupportedTypeArkts2(tsRetType)
+      ) {
+        hasLimitedRetTypeInference = true;
+      }
+      if (hasLimitedRetTypeInference && (!funcLikeDecl.type)) {
+        newRetTypeNode = this.tsTypeChecker.typeToTypeNode(tsRetType, funcLikeDecl, ts.NodeBuilderFlags.None);
+        if (this.autofixer !== undefined && newRetTypeNode && !isFuncExpr) {
+          autofix = this.autofixer.fixMissingReturnType(funcLikeDecl, newRetTypeNode);
+        }
+      }
+    }
+
+    /*
+     * Don't report here if in function expression context.
+     * See handleFunctionExpression for details.
+     */
+    if (hasLimitedRetTypeInference && !isFuncExpr && (!funcLikeDecl.type)) {
+      this.incrementCounters(funcLikeDecl, FaultID.LimitedReturnTypeInference, autofix);
+    }
+
+    return [hasLimitedRetTypeInference && !newRetTypeNode, newRetTypeNode];
   }
 
   private tryAutofixMissingReturnType(funcLikeDecl: ts.FunctionLikeDeclaration): [boolean, ts.TypeNode | undefined] {
@@ -1097,6 +1211,9 @@ export class TypeScriptLinter {
         node.expression &&
         this.tsUtils.isCallToFunctionWithOmittedReturnType(TsUtils.unwrapParenthesized(node.expression))
       ) {
+        hasLimitedTypeInference = true;
+      } else if (this.options.arkts2) {
+        //TODO:add no-implicit-return-types arkts2 rules
         hasLimitedTypeInference = true;
       }
     };
