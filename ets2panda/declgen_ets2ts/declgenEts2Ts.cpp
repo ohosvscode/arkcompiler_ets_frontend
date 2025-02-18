@@ -496,11 +496,11 @@ void TSDeclGen::GenModifier(const T *node, bool isProp)
     if (node->IsPublic()) {
         OutDts("public ");
     }
-    if (node->IsReadonly()) {
-        OutDts("readonly ");
-    }
     if (node->IsStatic()) {
         OutDts("static ");
+    }
+    if (node->IsReadonly()) {
+        OutDts("readonly ");
     }
 }
 
