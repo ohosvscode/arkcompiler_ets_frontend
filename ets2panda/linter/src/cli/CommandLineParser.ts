@@ -135,6 +135,10 @@ function formCommandLineOptions(parsedCmd: ParsedCommand): CommandLineOptions {
   if (options.arktsWholeProjectPath) {
     opts.arktsWholeProjectPath = options.arktsWholeProjectPath;
   }
+  if (options.migrate !== undefined) {
+    opts.linterOptions.migratorMode = options.migrate;
+    opts.linterOptions.enableAutofix = true;
+  }
   return opts;
 }
 
@@ -163,7 +167,8 @@ function createCommand(): Command {
     option('--warnings-as-errors', 'treat warnings as errors').
     option('--no-check-ts-as-source', 'check TS files as third-party libary').
     option('--no-use-rt-logic', 'run linter with SDK logic').
-    option('--deveco-plugin-mode', 'run as IDE plugin (obsolete)');
+    option('--deveco-plugin-mode', 'run as IDE plugin (obsolete)').
+    option('--migrate', 'run as ArkTS migrator');
   program.arguments('[srcFile...]').description('files to be verified');
   return program;
 }
