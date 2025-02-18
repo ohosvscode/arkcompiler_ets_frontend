@@ -1970,6 +1970,129 @@ export class Autofixer {
     return [{ start: pos, end: pos, replacementText: text }];
   }
 
+  fixGlobalThisSet(decl: ts.BinaryExpression): Autofix[] {
+    void this;
+    const left = decl.left;
+    const right = decl.right;
+    if (
+      ts.isPropertyAccessExpression(left) &&
+      ts.isIdentifier(left.expression) &&
+      left.expression.text === 'globalThis'
+    ) {
+      const propertyName = left.name.text;
+      const value = right.getText();
+      const replacementText = `specialAutofixLib.globalThis.set("${propertyName}", ${value})`;
+      return [{ start: decl.getStart(), end: decl.getEnd(), replacementText:replacementText }];
+    }
+    return [];
+  }
+
+  fixPolymorphicUnaryOperator(unaryExpr: ts.PrefixUnaryExpression): Autofix[] {
+    const operator = unaryExpr.operator;
+    const operand = unaryExpr.operand;
+
+    let newExpr: ts.Expression | null;
+
+    if (ts.isStringLiteral(operand)) {
+      newExpr = this.processStringLiteral(operand, operator);
+    } else if (ts.isIdentifier(operand) || ts.isCallExpression(operand)) {
+      newExpr = this.processIdentifierOrCallExpression(operand, operator);
+    } else if (ts.isNumericLiteral(operand)) {
+      newExpr = this.processNumericLiteral(operand, operator);
+      if (!newExpr) {
+        return [];
+      }
+    } else {
+      return [];
+    }
+
+    const text = this.printer.printNode(
+      ts.EmitHint.Unspecified,
+      newExpr,
+      unaryExpr.getSourceFile()
+    );
+
+    return [{ start: unaryExpr.getStart(), end: unaryExpr.getEnd(), replacementText: text }];
+  }
+
+  private processStringLiteral(
+    operand: ts.StringLiteral,
+    operator: ts.PrefixUnaryOperator
+  ): ts.Expression {
+    const operandText = operand.text.trim();
+    if ((/^-?\d+(\.\d+)?$/).test(operandText)) {
+      const parseIntCall = this.createNumberParseIntCall(operand);
+      return this.applyPolymorphicUnaryOperator(operator, parseIntCall);
+    } else {
+      const newNumberExpr = ts.factory.createNewExpression(
+        ts.factory.createIdentifier('Number'),
+        undefined,
+        [operand]
+      );
+      return this.applyPolymorphicUnaryOperator(operator, newNumberExpr);
+    }
+  }
+
+  private processIdentifierOrCallExpression(
+    operand: ts.Expression,
+    operator: ts.PrefixUnaryOperator
+  ): ts.Expression {
+    // 假设操作数可能为字符串，使用 Number.parseInt()
+    const parseIntCall = this.createNumberParseIntCall(operand);
+    return this.applyPolymorphicUnaryOperator(operator, parseIntCall);
+  }
+
+  private processNumericLiteral(
+    operand: ts.NumericLiteral,
+    operator: ts.PrefixUnaryOperator
+  ): ts.Expression | null {
+    void this;
+    const operandValue = Number(operand.text);
+
+    if (!Number.isInteger(operandValue) && operator === ts.SyntaxKind.TildeToken) {
+      const floorCall = ts.factory.createCallExpression(
+        ts.factory.createPropertyAccessExpression(
+          ts.factory.createIdentifier('Math'),
+          ts.factory.createIdentifier('floor')
+        ),
+        undefined,
+        [operand]
+      );
+      return ts.factory.createPrefixUnaryExpression(operator, floorCall);
+    }
+
+    return null;
+  }
+
+  private createNumberParseIntCall(operand: ts.Expression): ts.CallExpression {
+    void this;
+    return ts.factory.createCallExpression(
+      ts.factory.createPropertyAccessExpression(
+        ts.factory.createIdentifier('Number'),
+        ts.factory.createIdentifier('parseInt')
+      ),
+      undefined,
+      [operand]
+    );
+  }
+
+  private applyPolymorphicUnaryOperator(
+    operator: ts.PrefixUnaryOperator,
+    expression: ts.Expression
+  ): ts.Expression {
+    void this;
+    if (operator === ts.SyntaxKind.PlusToken) {
+      return expression;
+    } else if (
+      operator === ts.SyntaxKind.MinusToken ||
+      operator === ts.SyntaxKind.TildeToken
+    ) {
+      return ts.factory.createPrefixUnaryExpression(operator, expression);
+    } else {
+      return expression;
+    }
+  }
+
   fixVoidOperator(voidExpr: ts.VoidExpression): Autofix[] {
     let newExpr = voidExpr.expression;
 

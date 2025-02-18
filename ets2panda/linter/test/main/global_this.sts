@@ -24,3 +24,5 @@ function circleArea(r: number): number {
 function foo(x: any): void {
   console.log(x.pi);
 }
+
+globalThis.abc = 200;
