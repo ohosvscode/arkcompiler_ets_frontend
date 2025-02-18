@@ -1135,17 +1135,27 @@ export class TypeScriptLinter {
     const tsUnaryArithm = node as ts.PrefixUnaryExpression;
     const tsUnaryOp = tsUnaryArithm.operator;
     const tsUnaryOperand = tsUnaryArithm.operand;
+    const tsOperatndType = this.tsTypeChecker.getTypeAtLocation(tsUnaryOperand);
     if (
       tsUnaryOp === ts.SyntaxKind.PlusToken ||
       tsUnaryOp === ts.SyntaxKind.MinusToken ||
       tsUnaryOp === ts.SyntaxKind.TildeToken
     ) {
-      const tsOperatndType = this.tsTypeChecker.getTypeAtLocation(tsUnaryOperand);
       const isTilde = tsUnaryOp === ts.SyntaxKind.TildeToken;
       const isInvalidTilde =
         isTilde && ts.isNumericLiteral(tsUnaryOperand) && !this.tsUtils.isIntegerConstantValue(tsUnaryOperand);
       if (!this.isValidTypeForUnaryArithmeticOperator(tsOperatndType) || isInvalidTilde) {
         this.incrementCounters(node, FaultID.UnaryArithmNotNumber);
+      }
+    }
+    if (tsUnaryOp === ts.SyntaxKind.ExclamationToken) {
+      if (!this.options.arkts2) {
+        return;
+      }
+
+      if ((tsOperatndType.flags & ts.TypeFlags.BooleanLike) === 0) {
+        const autofix = this.autofixer?.fixLogicalComplementOperandType(tsUnaryArithm);
+        this.incrementCounters(node, FaultID.LogicalComplementOperandType, autofix);
       }
     }
   }

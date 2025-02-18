@@ -2045,4 +2045,11 @@ export class Autofixer {
     const text = SPECIAL_LIB_NAME + '.debugger()';
     return [{ start: debuggerStmt.getStart(), end: debuggerStmt.getEnd(), replacementText: text }];
   }
+
+  fixLogicalComplementOperandType(expr: ts.PrefixUnaryExpression): Autofix[] {
+    void this;
+    const exprText = expr.operand.getText();
+    const text = SPECIAL_LIB_NAME + '.negation(' + exprText + ')';
+    return [{ start: expr.getStart(), end: expr.getEnd(), replacementText: text }];
+  }
 }
