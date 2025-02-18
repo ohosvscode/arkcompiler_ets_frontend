@@ -1970,6 +1970,23 @@ export class Autofixer {
     return [{ start: pos, end: pos, replacementText: text }];
   }
 
+  fixGlobalThisSet(decl: ts.BinaryExpression): Autofix[] {
+    void this;
+    const left = decl.left;
+    const right = decl.right;
+    if (
+      ts.isPropertyAccessExpression(left) &&
+      ts.isIdentifier(left.expression) &&
+      left.expression.text === 'globalThis'
+    ) {
+      const propertyName = left.name.text;
+      const value = right.getText();
+      const replacementText = `specialAutofixLib.globalThis.set("${propertyName}", ${value})`;
+      return [{ start: decl.getStart(), end: decl.getEnd(), replacementText:replacementText }];
+    }
+    return [];
+  }
+
   fixVoidOperator(voidExpr: ts.VoidExpression): Autofix[] {
     let newExpr = voidExpr.expression;
 

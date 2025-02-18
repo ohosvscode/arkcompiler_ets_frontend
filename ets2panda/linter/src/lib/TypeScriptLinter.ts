@@ -1649,8 +1649,21 @@ export class TypeScriptLinter {
       (tsIdentSym.flags & ts.SymbolFlags.Transient) !== 0 &&
       tsIdentifier.text === 'globalThis'
     ) {
-      const faultId = this.options.arkts2 ? FaultID.GlobalThisError : FaultID.GlobalThis;
-      this.incrementCounters(node, faultId);
+      const isArkTs2 = this.options.arkts2;
+      const faultId = isArkTs2 ? FaultID.GlobalThisError : FaultID.GlobalThis;
+      let autofix : Autofix[] | undefined;
+      let dealNode = node;
+      if (isArkTs2 && node.parent?.parent) {
+        if (
+          ts.isPropertyAccessExpression(node.parent) &&
+          ts.isBinaryExpression(node.parent.parent) &&
+          node.parent.parent.operatorToken.kind === ts.SyntaxKind.EqualsToken
+        ) {
+          dealNode = node.parent.parent;
+          autofix = this.autofixer?.fixGlobalThisSet(dealNode as ts.BinaryExpression);
+        }
+      }
+      this.incrementCounters(dealNode, faultId, autofix);
     } else {
       if (this.options.arkts2) {
         this.checkLimitedStdlibApi(tsIdentifier, tsIdentSym);
