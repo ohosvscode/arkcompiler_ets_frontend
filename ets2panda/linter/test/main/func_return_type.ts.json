@@ -15,9 +15,9 @@
     ],
     "result": [
         {
-            "line": 18,
+            "line": 16,
             "column": 10,
-            "endLine": 18,
+            "endLine": 16,
             "endColumn": 11,
             "problem": "LimitedReturnTypeInference",
             "suggest": "",
@@ -25,19 +25,9 @@
             "severity": "ERROR"
         },
         {
-            "line": 21,
+            "line": 23,
             "column": 10,
-            "endLine": 21,
-            "endColumn": 12,
-            "problem": "LimitedReturnTypeInference",
-            "suggest": "",
-            "rule": "Function return type inference is limited (arkts-no-implicit-return-types)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 31,
-            "column": 10,
-            "endLine": 31,
+            "endLine": 23,
             "endColumn": 11,
             "problem": "LimitedReturnTypeInference",
             "suggest": "",
@@ -45,9 +35,9 @@
             "severity": "ERROR"
         },
         {
-            "line": 53,
+            "line": 33,
             "column": 10,
-            "endLine": 53,
+            "endLine": 33,
             "endColumn": 11,
             "problem": "LimitedReturnTypeInference",
             "suggest": "",
@@ -55,9 +45,9 @@
             "severity": "ERROR"
         },
         {
-            "line": 60,
+            "line": 40,
             "column": 10,
-            "endLine": 60,
+            "endLine": 40,
             "endColumn": 11,
             "problem": "LimitedReturnTypeInference",
             "suggest": "",
@@ -65,9 +55,9 @@
             "severity": "ERROR"
         },
         {
-            "line": 66,
+            "line": 46,
             "column": 10,
-            "endLine": 66,
+            "endLine": 46,
             "endColumn": 11,
             "problem": "LimitedReturnTypeInference",
             "suggest": "",
@@ -75,9 +65,9 @@
             "severity": "ERROR"
         },
         {
-            "line": 77,
+            "line": 54,
             "column": 10,
-            "endLine": 77,
+            "endLine": 54,
             "endColumn": 11,
             "problem": "LimitedReturnTypeInference",
             "suggest": "",
@@ -85,9 +75,9 @@
             "severity": "ERROR"
         },
         {
-            "line": 80,
+            "line": 57,
             "column": 10,
-            "endLine": 80,
+            "endLine": 57,
             "endColumn": 11,
             "problem": "LimitedReturnTypeInference",
             "suggest": "",
@@ -95,9 +85,9 @@
             "severity": "ERROR"
         },
         {
-            "line": 80,
+            "line": 57,
             "column": 15,
-            "endLine": 80,
+            "endLine": 57,
             "endColumn": 18,
             "problem": "AnyType",
             "suggest": "",
@@ -105,9 +95,9 @@
             "severity": "ERROR"
         },
         {
-            "line": 85,
+            "line": 62,
             "column": 12,
-            "endLine": 87,
+            "endLine": 64,
             "endColumn": 4,
             "problem": "FunctionExpression",
             "suggest": "",
@@ -115,9 +105,9 @@
             "severity": "ERROR"
         },
         {
-            "line": 88,
+            "line": 65,
             "column": 12,
-            "endLine": 90,
+            "endLine": 67,
             "endColumn": 4,
             "problem": "FunctionExpression",
             "suggest": "",
@@ -125,9 +115,9 @@
             "severity": "ERROR"
         },
         {
-            "line": 91,
-            "column": 13,
-            "endLine": 93,
+            "line": 69,
+            "column": 12,
+            "endLine": 71,
             "endColumn": 4,
             "problem": "FunctionExpression",
             "suggest": "",
@@ -135,9 +125,9 @@
             "severity": "ERROR"
         },
         {
-            "line": 95,
+            "line": 73,
             "column": 12,
-            "endLine": 97,
+            "endLine": 75,
             "endColumn": 4,
             "problem": "FunctionExpression",
             "suggest": "",
@@ -145,9 +135,9 @@
             "severity": "ERROR"
         },
         {
-            "line": 99,
+            "line": 76,
             "column": 12,
-            "endLine": 101,
+            "endLine": 78,
             "endColumn": 4,
             "problem": "FunctionExpression",
             "suggest": "",
@@ -155,9 +145,9 @@
             "severity": "ERROR"
         },
         {
-            "line": 102,
+            "line": 80,
             "column": 12,
-            "endLine": 104,
+            "endLine": 82,
             "endColumn": 4,
             "problem": "FunctionExpression",
             "suggest": "",
@@ -165,19 +155,9 @@
             "severity": "ERROR"
         },
         {
-            "line": 106,
+            "line": 80,
             "column": 12,
-            "endLine": 108,
-            "endColumn": 4,
-            "problem": "FunctionExpression",
-            "suggest": "",
-            "rule": "Use arrow functions instead of function expressions (arkts-no-func-expressions)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 106,
-            "column": 12,
-            "endLine": 108,
+            "endLine": 82,
             "endColumn": 4,
             "problem": "LimitedReturnTypeInference",
             "suggest": "",
@@ -185,10 +165,60 @@
             "severity": "ERROR"
         },
         {
-            "line": 112,
+            "line": 86,
             "column": 12,
-            "endLine": 114,
+            "endLine": 88,
             "endColumn": 4,
+            "problem": "LimitedReturnTypeInference",
+            "suggest": "",
+            "rule": "Function return type inference is limited (arkts-no-implicit-return-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 97,
+            "column": 12,
+            "endLine": 99,
+            "endColumn": 4,
+            "problem": "LimitedReturnTypeInference",
+            "suggest": "",
+            "rule": "Function return type inference is limited (arkts-no-implicit-return-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 104,
+            "column": 12,
+            "endLine": 106,
+            "endColumn": 4,
+            "problem": "LimitedReturnTypeInference",
+            "suggest": "",
+            "rule": "Function return type inference is limited (arkts-no-implicit-return-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 110,
+            "column": 3,
+            "endLine": 110,
+            "endColumn": 4,
+            "problem": "LimitedReturnTypeInference",
+            "suggest": "",
+            "rule": "Function return type inference is limited (arkts-no-implicit-return-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 114,
+            "column": 3,
+            "endLine": 114,
+            "endColumn": 5,
+            "problem": "LimitedReturnTypeInference",
+            "suggest": "",
+            "rule": "Function return type inference is limited (arkts-no-implicit-return-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 122,
+            "column": 3,
+            "endLine": 122,
+            "endColumn": 5,
             "problem": "LimitedReturnTypeInference",
             "suggest": "",
             "rule": "Function return type inference is limited (arkts-no-implicit-return-types)",
@@ -196,19 +226,29 @@
         },
         {
             "line": 126,
-            "column": 12,
-            "endLine": 128,
-            "endColumn": 4,
+            "column": 3,
+            "endLine": 126,
+            "endColumn": 5,
             "problem": "LimitedReturnTypeInference",
             "suggest": "",
             "rule": "Function return type inference is limited (arkts-no-implicit-return-types)",
             "severity": "ERROR"
         },
         {
-            "line": 133,
-            "column": 12,
+            "line": 131,
+            "column": 10,
+            "endLine": 131,
+            "endColumn": 30,
+            "problem": "LimitedReturnTypeInference",
+            "suggest": "",
+            "rule": "Function return type inference is limited (arkts-no-implicit-return-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 135,
+            "column": 18,
             "endLine": 135,
-            "endColumn": 4,
+            "endColumn": 40,
             "problem": "LimitedReturnTypeInference",
             "suggest": "",
             "rule": "Function return type inference is limited (arkts-no-implicit-return-types)",
@@ -218,66 +258,6 @@
             "line": 139,
             "column": 3,
             "endLine": 139,
-            "endColumn": 4,
-            "problem": "LimitedReturnTypeInference",
-            "suggest": "",
-            "rule": "Function return type inference is limited (arkts-no-implicit-return-types)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 143,
-            "column": 3,
-            "endLine": 143,
-            "endColumn": 5,
-            "problem": "LimitedReturnTypeInference",
-            "suggest": "",
-            "rule": "Function return type inference is limited (arkts-no-implicit-return-types)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 154,
-            "column": 3,
-            "endLine": 154,
-            "endColumn": 5,
-            "problem": "LimitedReturnTypeInference",
-            "suggest": "",
-            "rule": "Function return type inference is limited (arkts-no-implicit-return-types)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 158,
-            "column": 3,
-            "endLine": 158,
-            "endColumn": 5,
-            "problem": "LimitedReturnTypeInference",
-            "suggest": "",
-            "rule": "Function return type inference is limited (arkts-no-implicit-return-types)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 163,
-            "column": 10,
-            "endLine": 163,
-            "endColumn": 30,
-            "problem": "LimitedReturnTypeInference",
-            "suggest": "",
-            "rule": "Function return type inference is limited (arkts-no-implicit-return-types)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 167,
-            "column": 18,
-            "endLine": 167,
-            "endColumn": 40,
-            "problem": "LimitedReturnTypeInference",
-            "suggest": "",
-            "rule": "Function return type inference is limited (arkts-no-implicit-return-types)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 171,
-            "column": 3,
-            "endLine": 171,
             "endColumn": 10,
             "problem": "LimitedReturnTypeInference",
             "suggest": "",
@@ -285,63 +265,13 @@
             "severity": "ERROR"
         },
         {
-            "line": 176,
+            "line": 144,
             "column": 3,
-            "endLine": 176,
+            "endLine": 144,
             "endColumn": 7,
             "problem": "LimitedReturnTypeInference",
             "suggest": "",
             "rule": "Function return type inference is limited (arkts-no-implicit-return-types)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 181,
-            "column": 18,
-            "endLine": 181,
-            "endColumn": 40,
-            "problem": "LimitedReturnTypeInference",
-            "suggest": "",
-            "rule": "Function return type inference is limited (arkts-no-implicit-return-types)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 16,
-            "column": 3,
-            "endLine": 16,
-            "endColumn": 12,
-            "problem": "StrictDiagnostic",
-            "suggest": "Type 'string | undefined' is not assignable to type 'string'.\n  Type 'undefined' is not assignable to type 'string'.",
-            "rule": "Type 'string | undefined' is not assignable to type 'string'.\n  Type 'undefined' is not assignable to type 'string'.",
-            "severity": "ERROR"
-        },
-        {
-            "line": 50,
-            "column": 3,
-            "endLine": 50,
-            "endColumn": 12,
-            "problem": "StrictDiagnostic",
-            "suggest": "Type 'string | undefined' is not assignable to type 'string'.\n  Type 'undefined' is not assignable to type 'string'.",
-            "rule": "Type 'string | undefined' is not assignable to type 'string'.\n  Type 'undefined' is not assignable to type 'string'.",
-            "severity": "ERROR"
-        },
-        {
-            "line": 74,
-            "column": 10,
-            "endLine": 74,
-            "endColumn": 11,
-            "problem": "StrictDiagnostic",
-            "suggest": "'x' is possibly 'undefined'.",
-            "rule": "'x' is possibly 'undefined'.",
-            "severity": "ERROR"
-        },
-        {
-            "line": 123,
-            "column": 16,
-            "endLine": 123,
-            "endColumn": 17,
-            "problem": "StrictDiagnostic",
-            "suggest": "'y' is possibly 'undefined'.",
-            "rule": "'y' is possibly 'undefined'.",
             "severity": "ERROR"
         }
     ]

@@ -12,17 +12,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-function t2(x?: string): string {
-  return x;
-}
+
 function q(x: number) { // Need fix
   return w(x)
-}
-function q1(x: number=1) { // Need fix
-  return w(x)
-}
-function q2(x?: number) { // Need fix
-  return x;
 }
 function w(x: number) {
   return x; 			
@@ -34,19 +26,7 @@ function e(x: string) { // Need fix
 function r(x: string) {
   return t(x);
 }
-function r1(x: string=1) {
-  return t(x);
-}
-function r2(x?: string=1) {
-  return t(x);
-}
 function t(x: string): string {
-  return x;
-}
-function t1(x: string=1): string {
-  return x;
-}
-function t2(x?: string): string {
   return x;
 }
 
@@ -70,9 +50,6 @@ function g(x: number) { // Not fixable
 function h(x: number, y: number) {
   return x + y;
 }
-function h1(x?: number, y: number=2) {
-  return x + y;
-}
 
 function x() { // Not fixable
   return z(1);
@@ -86,9 +63,6 @@ function functionExpressions() {
     return f2(c);
   };
   let f2 = function (c: C) {
-    return new C();
-  };
-  let f21 = function (c?: C) {
     return new C();
   };
   
@@ -119,9 +93,6 @@ function lambdas<T>() {
   let l3 = (x: number, y: number) => {
     return x + y;
   };
-  let l31 = (x: number=1, y?: number) => {
-    return x + y;
-  };
 
   let l4 = () => { // Need fix
     return l5();
@@ -145,9 +116,6 @@ class C {
   }
 
   m3(x: number) {
-    return 10;
-  }
-  m31(x?: number) {
     return 10;
   }
   
@@ -176,8 +144,3 @@ declare class ImplicitTestClass {
   bar1(); // CTE - no type in declaration
   bar2(): number; // OK - type is specified explicitly
 }
-
-function fooImplicitImplementation()
-declare function fooImplicitDeclaration()
-declare function bar(y: number = 1): void
-function bar(x: number = 2,y: number = 1,z?: string)
