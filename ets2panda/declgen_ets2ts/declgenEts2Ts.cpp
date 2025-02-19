@@ -663,7 +663,11 @@ void TSDeclGen::GenPropDeclaration(const ir::ClassProperty *classProp)
     OutDts(propName);
 
     OutDts(": ");
-    GenType(classProp->TsType());
+    if(classProp->IsStatic()){
+        OutDts("any")
+    } else {
+        GenType(classProp->TsType());
+    }
     OutDts(";");
     OutEndlDts();
 }
