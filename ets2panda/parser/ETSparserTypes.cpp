@@ -441,14 +441,15 @@ ir::TypeNode *ETSParser::ParseThisType(TypeAnnotationParsingOptions *options)
     bool parseReturnType = (*options & TypeAnnotationParsingOptions::RETURN_TYPE) != 0;
     bool isExtensionFunction = (GetContext().Status() & ParserStatus::HAS_RECEIVER) != 0;
     bool isInUnion = (*options & TypeAnnotationParsingOptions::DISALLOW_UNION) != 0;
+    bool isSimpleReturnThis = IsSimpleReturnThis(Lexer()->GetToken());
     if (isExtensionFunction) {
-        if (reportErr && (!IsSimpleReturnThis(Lexer()->GetToken()) || isInUnion)) {
+        if (reportErr && (!isSimpleReturnThis || isInUnion)) {
             LogSyntaxError(
                 "A 'this' type is available only as return type in a non-static method of a class or struct and "
                 "extension functions.",
                 startPos);
         }
-    } else if (reportErr && (!allowThisType || !parseReturnType || isArrowFunc)) {
+    } else if (reportErr && (!allowThisType || !parseReturnType || isArrowFunc || !isSimpleReturnThis)) {
         LogSyntaxError(
             "A 'this' type is available only as return type in a non-static method of a class or struct and extension "
             "functions.",
