@@ -14,15 +14,17 @@
  */
 
 import {
-    withStringResult,
     KNativePointer,
     KStringPtr as KString,
     KStringArrayPtr as KStringArray,
     Wrapper,
     withString,
     withStringArray,
+    withStringResult,
+    withStringArrayResult,
+    toPtrArray,
 } from '@koalaui/interop';
-import { NativePtrDecoder } from './bridge'
+import { NativeObjectArrayDecoder } from './bridge'
 
 export class NativeObjectWrapper extends Wrapper {
     private _context: KNativePointer;
@@ -54,6 +56,14 @@ export function passStringArray(strings: string[]): KStringArray {
     return withStringArray(strings, (it: string[]) => it);
 }
 
+export function passNaiveObjectArray<T extends Wrapper>(array: T[]): BigUint64Array {
+    return toPtrArray(array)
+}
+
 export function acceptNativeObjectArrayResult<T extends Wrapper>(arrayObject: KNativePointer, factory: (instance: KNativePointer) => T): T[] {
-    return new NativePtrDecoder().decode(arrayObject).map(factory);
+    return new NativeObjectArrayDecoder().decode(arrayObject).map(factory);
+}
+
+export function acceptStringArrayResult(arrayObject: KNativePointer): string[] {
+    return withStringArrayResult(arrayObject);
 }

@@ -27,6 +27,7 @@
     "generate": "npm run generate:source && npm run compile",
     "generate:source": "python3 ./scripts/generate.py ./node_modules/@panda/sdk/ohos_arm64/include/tools/es2panda/generated/es2panda_lib .",
     "test": "npm run compile && mocha",
-    "clean": "rm -rf dist build output scripts/internal/__pycache__ src/generated native/src/generated"
+    "clean": "rm -rf dist build output scripts/internal/__pycache__",
+    "clean:all": "npm run clean && rm -rf src/generated native/src/generated"
   }
 }

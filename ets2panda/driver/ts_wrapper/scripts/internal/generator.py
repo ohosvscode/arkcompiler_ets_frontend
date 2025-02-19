@@ -34,12 +34,16 @@ import {
 } from '@koalaui/interop';
 import {
     acceptStringResult,
+    acceptStringArrayResult,
     acceptNativeObjectArrayResult,
     passString,
     passStringArray,
+    passNaiveObjectArray,
     NativeObjectWrapper,
 } from '../utils'
 import { Bridge as bridge } from '../bridge';
+
+type KNativePointerArray = BigUint64Array;
 '''
 
 bridgeHeadText = \
@@ -79,6 +83,8 @@ import {
     KStringPtr as KString,
     KStringArrayPtr as KStringArray,
 } from '@koalaui/interop';
+
+type KNativePointerArray = BigUint64Array;
 
 export class Es2panda {
 '''

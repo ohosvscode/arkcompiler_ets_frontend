@@ -63,7 +63,7 @@ class TypeDesc:
     def getPointerLevel(self):
         return self.pointerLevel
 
-tsKeyWords = ['function', 'super', 'var', 'interface']
+tsKeyWords = ['function', 'super', 'var', 'interface', 'arguments']
 
 class ParamDesc:
     def __init__(self, name, paramTypeDesc, defValue = None):
@@ -136,12 +136,6 @@ class TypeDecl:
 
     def getName(self):
         return self.name
-
-class AliasTypeDecl(TypeDecl):
-    pass
-
-class UnionTypeDecl(TypeDecl):
-    pass
 
 class EnumTypeDecl(TypeDecl):
     def __init__(self, name):

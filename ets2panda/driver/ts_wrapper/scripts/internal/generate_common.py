@@ -27,14 +27,17 @@ class ParamConvertor:
     def toBridgeParam(self):
         return '_%s_' % self.name
 
-    def onlyValidAtBridgeBody(self):
+    def skipAtTsDecl(self):
+        return False
+
+    def skipAtTsBody(self):
         return False
 
 class NativeObjectParamConvertor(ParamConvertor):
     def __init__(self, name, tsTypeName, cTypeName = None):
         super().__init__(name, tsTypeName, 'KNativePointer')
         if cTypeName is None:
-            self.cTypeName = 'es2panda_%s *' % tsTypeName
+            self.cTypeName = 'es2panda_%s' % tsTypeName
         else:
             self.cTypeName = cTypeName
 
@@ -42,7 +45,7 @@ class NativeObjectParamConvertor(ParamConvertor):
         return 'let _%s_ = %s.instance;' % (self.name, self.name)
 
     def toBridgeBody(self):
-        return 'auto&& _%s_ = reinterpret_cast<%s>(%s);' % (self.name, self.cTypeName, self.name)
+        return 'auto&& _%s_ = reinterpret_cast<%s*>(%s);' % (self.name, self.cTypeName, self.name)
 
 class StringParamConvertor(ParamConvertor):
     def toTsBody(self):
@@ -88,8 +91,97 @@ class ReturnSizeParamConvertor(ParamConvertor):
     def toBridgeParam(self):
         return '&_resultSize_'
 
-    def onlyValidAtBridgeBody(self):
+    def skipAtTsDecl(self):
         return True
+
+    def skipAtTsBody(self):
+        return True
+
+class ArrayParamConvertor(ParamConvertor):
+    pass
+
+class StringArraySizeParamConvertor(ParamConvertor):
+    def __init__(self, name):
+        super().__init__(name, 'number', 'KInt')
+
+    def toBridgeBody(self):
+        return 'auto&& _%sSize_ = _%s_.size();' % (self.name, self.name)
+
+    def toBridgeParam(self):
+        return '_%sSize_' % self.name
+
+    def skipAtTsDecl(self):
+        return True
+
+    def skipAtTsBody(self):
+        return True
+
+class StringArrayParamConvertor(ArrayParamConvertor):
+    def __init__(self, name):
+        super().__init__(name, 'string[]', 'KStringArray')
+
+    def toTsBody(self):
+        return 'let _%s_ = passStringArray(%s);' % (self.name, self.name)
+
+    def toBridgeBody(self):
+        return 'auto&& _%s_ = MakeArrayObject(%s);' % (self.name, self.name)
+
+    def toBridgeInterface(self):
+        return '%s: %s' % (self.name, self.bridgeTypeName)
+
+    def toTsParam(self):
+        return '_%s_' % self.name
+
+    def toBridgeParam(self):
+        return '_%s_.data()' % self.name
+
+    def createSizeConvertor(self):
+        return StringArraySizeParamConvertor(self.name)
+
+class NativeObjectArraySizeParamConvertor(ParamConvertor):
+    def __init__(self, name):
+        super().__init__(name, 'number', 'KInt')
+
+    def toTsBody(self):
+        return 'let _%sSize_ = %s.length;' % (self.name, self.name)
+
+    def toBridgeDecl(self):
+        return '%s %sSize' % (self.bridgeTypeName, self.name)
+
+    def toBridgeBody(self):
+        return 'auto&& _%sSize_ = %sSize;' % (self.name, self.name)
+
+    def toBridgeInterface(self):
+        return '%sSize: %s' % (self.name, self.bridgeTypeName)
+
+    def toTsParam(self):
+        return '_%sSize_' % self.name
+
+    def toBridgeParam(self):
+        return '_%sSize_' % self.name
+
+    def skipAtTsDecl(self):
+        return True
+
+class NativeObjectArrayParamConvertor(ArrayParamConvertor):
+    def __init__(self, name, tsTypeName, cTypeName = None):
+        super().__init__(name, tsTypeName, 'KNativePointerArray')
+        if cTypeName is None:
+            self.cTypeName = 'es2panda_%s' % tsTypeName
+        else:
+            self.cTypeName = cTypeName
+
+    def toTsDecl(self):
+        return '%s: %s[]' % (self.name, self.tsTypeName)
+
+    def toTsBody(self):
+        return 'let _%s_ = passNaiveObjectArray(%s);' % (self.name, self.name)
+
+    def toBridgeBody(self):
+        return 'auto&& _%s_ = reinterpret_cast<%s**>(%s);' % (self.name, self.cTypeName, self.name)
+
+    def createSizeConvertor(self):
+        return NativeObjectArraySizeParamConvertor(self.name)
 
 class ReturnConvertor:
     def __init__(self, tsTypeName, bridgeTypeName):
@@ -142,23 +234,34 @@ class StringReturnConvertor(ReturnConvertor):
         return 'return MakeResult(_result_);'
 
 class ArrayReturnConvertor(NativeObjectReturnConvertor):
-    pass
+    def toTsDecl(self):
+        return ': %s[]' % self.tsTypeName
 
-class NativeObjectArrayReturnConvertor(ArrayReturnConvertor):
-    def __init__(self, tsTypeName):
-        super().__init__(tsTypeName)
+    def toBridgeBody(self):
+        return 'return MakeResult(_result_, _resultSize_);'
+
+class StringArrayReturnConvertor(ArrayReturnConvertor):
+    def __init__(self):
+        super().__init__('string')
 
     def toTsDecl(self):
         return ': %s[]' % self.tsTypeName
 
     def toTsBody(self):
         if hasattr(self, 'contextFromThis') and self.contextFromThis:
+            return 'return acceptStringArrayResult(_result_);'
+        else:
+            return 'return acceptStringArrayResult(_result_);'
+
+class NativeObjectArrayReturnConvertor(ArrayReturnConvertor):
+    def __init__(self, tsTypeName):
+        super().__init__(tsTypeName)
+
+    def toTsBody(self):
+        if hasattr(self, 'contextFromThis') and self.contextFromThis:
             return 'return acceptNativeObjectArrayResult<%s>(_result_, (instance: KNativePointer) => new %s(this.context, instance));' % (self.tsTypeName, self.tsTypeName)
         else:
             return 'return acceptNativeObjectArrayResult<%s>(_result_, (instance: KNativePointer) => new %s(_context_, instance));' % (self.tsTypeName, self.tsTypeName)
-
-    def toBridgeBody(self):
-        return 'return MakeResult(_result_, _resultSize_);'
 
 def makeAndCheckFunctionName(name):
     newName = name[0].lower() + name[1 :]
@@ -197,7 +300,7 @@ def generateTsApi(output, isStatic, name, cApiName, retType, params):
 
     array = []
     for item in items:
-        if item.onlyValidAtBridgeBody():
+        if item.skipAtTsDecl():
             continue
         array.append(item.toTsDecl())
 
@@ -208,7 +311,7 @@ def generateTsApi(output, isStatic, name, cApiName, retType, params):
     array = []
 
     for item in params:
-        if item.onlyValidAtBridgeBody():
+        if item.skipAtTsBody():
             continue
         output.append('        %s\n' % item.toTsBody())
         array.append(item.toTsParam())
@@ -230,7 +333,7 @@ def generateBridgeCode(output, name, retType, params, staticWithInstance = False
 
     array = []
     for item in params:
-        if item.onlyValidAtBridgeBody():
+        if item.skipAtTsBody():
             continue
         array.append(item.toBridgeDecl())
 
@@ -266,7 +369,7 @@ def generateBridgeCode(output, name, retType, params, staticWithInstance = False
 
     count = 0
     for item in params:
-        if item.onlyValidAtBridgeBody():
+        if item.skipAtTsBody():
             continue
         array.append(item.bridgeTypeName)
         count += 1
@@ -278,7 +381,7 @@ def generateBridgeInterface(output, name, retType, params):
 
     array = []
     for item in params:
-        if item.onlyValidAtBridgeBody():
+        if item.skipAtTsBody():
             continue
         array.append(item.toBridgeInterface())
 

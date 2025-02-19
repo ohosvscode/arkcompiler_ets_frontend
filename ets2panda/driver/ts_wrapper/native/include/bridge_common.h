@@ -36,34 +36,30 @@ inline KString& MakeStringObject(KString& str)
     return str;
 }
 
-template <typename T>
-class ArrayObject;
-
-template <>
-class ArrayObject<KStringArray> {
+class StringArrayObject {
 public:
-    static ArrayObject<KStringArray> Make(KStringArray array)
+    inline static StringArrayObject Make(KStringArray array)
     {
-        return ArrayObject<KStringArray>(makeStringVector(array));
+        return StringArrayObject(makeStringVector(array));
     }
 
-    size_t size() const
+    inline size_t size() const
     {
         return dataArray.size();
     }
 
-    char** data()
+    inline char** data()
     {
         return dataArray.data();
     }                                                                                                                                                                                                                                                                                                                                                                                                          
  
-    char* const* data() const
+    inline char* const* data() const
     {
         return dataArray.data();
     }
 
 private:
-    ArrayObject(std::vector<KString>&& array) : stringArray(std::move(array))
+    inline StringArrayObject(std::vector<KString>&& array) : stringArray(std::move(array))
     {
         for (auto& item : stringArray) {
             dataArray.push_back(item.data());
@@ -73,14 +69,13 @@ private:
     std::vector<KString> stringArray;
     std::vector<char*>  dataArray;
 
-    ArrayObject(const ArrayObject&) = delete;
-    ArrayObject operator=(const ArrayObject&) = delete;
+    StringArrayObject(const StringArrayObject&) = delete;
+    StringArrayObject operator=(const StringArrayObject&) = delete;
 };
 
-template <typename T>
-inline ArrayObject<T> MakeArrayObject(T array)
+inline StringArrayObject MakeArrayObject(KStringArray array)
 {
-    return ArrayObject<T>::Make(array);
+    return StringArrayObject::Make(array);
 }
 
 template <typename T>
@@ -101,6 +96,25 @@ inline KNativePointer MakeResult(T** array, size_t size)
     auto result = new std::vector<void*>();
     for (size_t i = 0; i < size; ++i) {
         result->emplace_back(array[i]);
+    }
+    return MakeResult(result);
+}
+
+template <typename T>
+inline KNativePointer MakeResult(const T** array, size_t size)
+{
+    auto result = new std::vector<void*>();
+    for (size_t i = 0; i < size; ++i) {
+        result->emplace_back(const_cast<T*>(array[i]));
+    }
+    return MakeResult(result);
+}
+
+inline KNativePointer MakeResult(const char** array, size_t size)
+{
+    auto result = new std::vector<void*>();
+    for (size_t i = 0; i < size; ++i) {
+        result->emplace_back(new std::string(array[i]));
     }
     return MakeResult(result);
 }

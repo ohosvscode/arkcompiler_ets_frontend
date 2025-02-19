@@ -90,7 +90,7 @@ class NativeString extends NativeStringBase {
     }
 }
 
-export class NativePtrDecoder extends ArrayDecoder<KNativePointer> {
+export class NativeObjectArrayDecoder extends ArrayDecoder<KNativePointer> {
     getArraySize(blob: KNativePointer) {
         return InteropNativeModule._GetPtrVectorSize(blob);
     }
@@ -102,13 +102,25 @@ export class NativePtrDecoder extends ArrayDecoder<KNativePointer> {
     }
 }
 
+class NativeStringArrayDecoder extends ArrayDecoder<NativeStringBase> {
+    getArraySize(blob: KNativePointer) {
+        return InteropNativeModule._GetPtrVectorSize(blob);
+    }
+    disposeArray(blob: KNativePointer): void {
+        BridgeHelper._FinalizeNativeObjectArray(blob);
+    }
+    getArrayElement(blob: KNativePointer, index: int32): NativeStringBase {
+        return new NativeString(InteropNativeModule._GetPtrVectorElement(blob, index));
+    }
+}
+
 // call provide function to set platform defined data
 providePlatformDefinedData({
     nativeString(ptr: KNativePointer): NativeStringBase {
         return new NativeString(ptr);
     },
     nativeStringArrayDecoder(): ArrayDecoder<NativeStringBase> {
-        throw new Error("Not yet implemented");
+        return new NativeStringArrayDecoder()
     },
     callbackRegistry(): CallbackRegistry | undefined {
         return undefined;

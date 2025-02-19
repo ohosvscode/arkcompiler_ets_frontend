@@ -233,20 +233,6 @@ def parseTypedef(typeDecls, f, l):
         raise Exception('Failed to parse: %s' % l)
 
     types, name = result[0]
-    # typeObj = UnionType(name)
-
-    # if types.startswith('(') and types.endswith(')'):
-    #     types = types[1 : -1]
-    #     types = types.split(' or ')
-    #     for item in types:
-    #         typeObj.addSubType(fixTypeString(item.strip()))
-    # else:
-    #     typeObj.addSubType(fixTypeString(types))
-
-    # if name in typeMap.keys():
-    #     raise Exception('Already have %s in type map' % name)
-
-    # typeMap[name] = typeObj
 
 def parseIdlFile(filename):
     parsers = {

@@ -28,7 +28,7 @@ def makeParamConvertor(typeDeclMap, param):
         if base is None:
             return NativeObjectParamConvertor(name, typeName)
         else:
-            return NativeObjectParamConvertor(name, typeName, 'es2panda_%s *' % base)
+            return NativeObjectParamConvertor(name, typeName, 'es2panda_%s' % base)
     elif isinstance(decl, EnumTypeDecl):
         return EnumParamConvertor(name, typeName)
 
@@ -53,7 +53,7 @@ def makeReturnTypeConvertor(typeDeclMap, desc):
             raise Exception('sequence should only have one template: %s' % str(desc))
 
         template = templates[0]
-        if template in basicTypeMap.keys() or template == 'void':
+        if template.getName() in basicTypeMap.keys() or template.getName() == 'void':
             raise Exception('just support native object array for return value: %s' % str(desc))
 
         return NativeObjectArrayReturnConvertor(template)

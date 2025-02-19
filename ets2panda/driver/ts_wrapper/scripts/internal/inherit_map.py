@@ -350,6 +350,9 @@ def findBaseClass(name, default = None):
     if name == 'Typed':
         return 'AstNode'
 
+    if name == 'AnnotationAllowed':
+        return 'AstNode'
+
     if name == 'CheckMessage':
         return 'VerifierMessage'
 
