@@ -306,12 +306,14 @@ AstNode *ClassDefinition::CloneImpl(ArenaAllocator *allocator, AstNode *parent, 
             cloneImpl->internalName_ = util::UString {internalName_, allocator}.View();
         }
 
-        for (auto variable : this->capturedVars_) {
-            cloneImpl->capturedVars_.insert(variable->DeepClone(allocator, options));
-        }
+        if ((options & ir::CloneFlags::SKIP_VARIABLES) == 0) {
+            for (auto variable : this->capturedVars_) {
+                cloneImpl->capturedVars_.insert(variable->DeepClone(allocator, options));
+            }
 
-        for (auto variable : this->localVariableIsNeeded_) {
-            cloneImpl->localVariableIsNeeded_.insert(variable->DeepClone(allocator, options));
+            for (auto variable : this->localVariableIsNeeded_) {
+                cloneImpl->localVariableIsNeeded_.insert(variable->DeepClone(allocator, options));
+            }
         }
 
         cloneImpl->origEnumDecl_ = origEnumDecl_ == nullptr

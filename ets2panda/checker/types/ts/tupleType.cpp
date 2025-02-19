@@ -182,9 +182,12 @@ Type *TupleType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::Clone
         clone_ != nullptr) {
         cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsObjectType()->AsTupleType();
-        for (auto &[key, value] : namedMembers_) {
-            cloneImpl->namedMembers_.insert(std::make_pair(key->DeepClone<varbinder::LocalVariable>(allocator, options),
-                                                           util::UString {value, allocator}.View()));
+        if ((options & ir::CloneFlags::SKIP_VARIABLES) == 0) {
+            for (auto &[key, value] : namedMembers_) {
+                cloneImpl->namedMembers_.insert(
+                    std::make_pair(key->DeepClone<varbinder::LocalVariable>(allocator, options),
+                                   util::UString {value, allocator}.View()));
+            }
         }
 
         return cloneImpl;

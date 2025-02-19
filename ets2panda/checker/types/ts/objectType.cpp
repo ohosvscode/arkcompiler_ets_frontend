@@ -278,8 +278,10 @@ Type *ObjectType::CloneBase(ArenaAllocator *allocator, Type *clone, [[maybe_unus
     cloneImpl->objFlag_ = objFlag_;
     cloneImpl->desc_ = allocator->New<ObjectDescriptor>(allocator);
 
-    for (auto property : Properties()) {
-        cloneImpl->AddProperty(property->DeepClone<varbinder::LocalVariable>(allocator, options));
+    if ((options & ir::CloneFlags::SKIP_VARIABLES) == 0) {
+        for (auto property : Properties()) {
+            cloneImpl->AddProperty(property->DeepClone<varbinder::LocalVariable>(allocator, options));
+        }
     }
 
     for (auto signature : CallSignatures()) {
