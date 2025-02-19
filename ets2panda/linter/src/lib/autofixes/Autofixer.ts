@@ -1419,9 +1419,12 @@ export class Autofixer {
 
     if (this.utils.hasAccessModifier(param)) {
       const propIdent = ts.factory.createIdentifier(param.name.text);
-
+      const modifiers = ts.getModifiers(param);
+      const paramModifiers = modifiers?.filter((x) => {
+        return x.kind !== ts.SyntaxKind.OverrideKeyword;
+      });
       const newFieldNode = ts.factory.createPropertyDeclaration(
-        ts.getModifiers(param),
+        paramModifiers,
         propIdent,
         undefined,
         paramType,
