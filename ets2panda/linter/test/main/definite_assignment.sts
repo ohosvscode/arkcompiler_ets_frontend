@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2023-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -27,14 +27,18 @@ initializeY();
 console.log(y! + y!); // it's not a definite assignment assertion, it's the 'Ensure Not-Null expression', see 7.16 ArkTS spec
 function initializeY() {
   y = 20;
+  let m! = 100;
 }
 
 class ArticleMeta {
   private wordsPerMinute!: number;
+  private wordsPerMinute2!: string;
+  private wordsPerMinute3!
   private secondsPerImage: number;
 
   constructor(wordsPerMinute: number) {
       this.secondsPerImage = 15;
+      const wordsPerMinute4! = 'hi';
   }
 }
 
@@ -53,3 +57,11 @@ let persons : Record<string, OptionalPerson> = {
   }
 }
 console.log(persons["Bob"]!.age)
+
+let x!: string;
+let x!: null;
+let x!: undefined;
+let x!: aaa;
+let x!;
+let f2! = new Person();
+const p! = new Person();

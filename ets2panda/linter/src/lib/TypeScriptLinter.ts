@@ -2455,7 +2455,16 @@ export class TypeScriptLinter {
       }
     }
     const faultId = this.options.arkts2 ? FaultID.DefiniteAssignmentError : FaultID.DefiniteAssignment;
-    this.incrementCounters(decl, faultId);
+    if (this.options.arkts2) {
+      this.tryAutoFixDefiniteAssignmentAssertion(decl);
+    } else {
+      this.incrementCounters(decl, faultId);
+    }
+  }
+
+  private tryAutoFixDefiniteAssignmentAssertion(node: ts.VariableDeclaration | ts.PropertyDeclaration): void {
+    const autofix = this.autofixer?.fixDefiniteAssignmentAssertion(node);
+    this.incrementCounters(node, FaultID.DefiniteAssignmentError, autofix);
   }
 
   private readonly validatedTypesSet = new Set<ts.Type>();

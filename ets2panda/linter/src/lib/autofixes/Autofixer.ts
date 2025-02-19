@@ -2045,4 +2045,54 @@ export class Autofixer {
     const text = SPECIAL_LIB_NAME + '.debugger()';
     return [{ start: debuggerStmt.getStart(), end: debuggerStmt.getEnd(), replacementText: text }];
   }
+  
+  fixDefiniteAssignmentAssertion(node: ts.VariableDeclaration | ts.PropertyDeclaration): Autofix[] | undefined {
+    if (!node.initializer && !Autofixer.getDefaultForTypeName(node.type?.getText())) {
+      return undefined;
+    }
+    let text = '';
+    let startPos = 0;
+    let endPos = 0;
+    if (ts.isVariableDeclaration(node)) {
+      const newNode = ts.factory.updateVariableDeclaration(
+        node,
+        node.name,
+        undefined,
+        node.type,
+        node.initializer ? node.initializer : Autofixer.getDefaultForTypeName(node.type?.getText())
+      );
+      text = this.printer.printNode(ts.EmitHint.Unspecified, newNode, node.getSourceFile());
+    }
+    if (ts.isPropertyDeclaration(node)) {
+      const newNode = ts.factory.updatePropertyDeclaration(
+        node,
+        node.modifiers,
+        node.name,
+        node.questionToken,
+        node.type,
+        node.initializer ? node.initializer : Autofixer.getDefaultForTypeName(node.type?.getText())
+      );
+      text = this.printer.printNode(ts.EmitHint.Unspecified, newNode, node.getSourceFile());
+    }
+    startPos = node.getStart();
+    endPos = node.getEnd();
+    return [{ start: startPos, end: endPos, replacementText: text }];
+  }
+
+  private static getDefaultForTypeName(typeName: string | undefined): any {
+    if (typeName === 'number') {
+      return ts.factory.createNumericLiteral(0);
+    } else if (typeName === 'string') {
+      return ts.factory.createStringLiteral('');
+    } else if (typeName === 'boolean') {
+      return ts.factory.createFalse();
+    } else if (typeName === 'bigint') {
+      return ts.factory.createBigIntLiteral('0');
+    } else if (typeName === 'null') {
+      return ts.factory.createNull();
+    } else if (typeName === 'undefined') {
+      return ts.factory.createIdentifier('undefined');
+    }
+    return undefined;
+  }
 }
