@@ -95,10 +95,11 @@ def generateFromIdlApi(output, typeDeclMap, decl, function, onlyGenTsCode):
     if isinstance(returnType, ArrayReturnConvertor):
         params.append(ReturnSizeParamConvertor())
 
-    if not isStatic and len(originParams) > 0 and originParams[0].getType().getName() == 'Context':
-        params[0] = ThisContextParamConvertor()
-    elif isStatic and len(originParams) > 0 and originParams[0].getType().getName() == 'Context':
-        params[0] = NativeObjectParamConvertor('context', 'Context')
+    if len(originParams) > 0 and originParams[0].getType().getName() == 'Context':
+        if isStatic:
+            params[0] = ContextParamConvertor()
+        else:
+            params[0] = ThisContextParamConvertor()
 
     if not isStatic:
         if decl.getName() == 'NumberLiteral':

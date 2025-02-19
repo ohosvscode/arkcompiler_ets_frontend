@@ -228,7 +228,7 @@ def generateFromCApi(output, typeDeclMap, decl, function, functions, onlyGenTsCo
         params.insert(0, ThisParamConvertor(findBaseClass(interfaceName, interfaceName)))
         params.insert(0, ThisContextParamConvertor())
     else:
-        params.insert(0, NativeObjectParamConvertor('context', 'Context'))
+        params.insert(0, ContextParamConvertor())
 
     staticWithInstance = False
 

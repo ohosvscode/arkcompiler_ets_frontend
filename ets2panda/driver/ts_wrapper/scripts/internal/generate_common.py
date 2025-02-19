@@ -47,6 +47,19 @@ class NativeObjectParamConvertor(ParamConvertor):
     def toBridgeBody(self):
         return 'auto&& _%s_ = reinterpret_cast<%s*>(%s);' % (self.name, self.cTypeName, self.name)
 
+class ContextParamConvertor(NativeObjectParamConvertor):
+    def __init__(self):
+        super().__init__('context', 'Context')
+
+    def toTsBody(self):
+        return 'let _%s_ = Context.current.instance;' % self.name
+
+    def toBridgeBody(self):
+        return 'auto&& _%s_ = reinterpret_cast<%s*>(%s);' % (self.name, self.cTypeName, self.name)
+
+    def skipAtTsDecl(self):
+        return True
+
 class StringParamConvertor(ParamConvertor):
     def toTsBody(self):
         return 'let _%s_ = passString(%s);' % (self.name, self.name)

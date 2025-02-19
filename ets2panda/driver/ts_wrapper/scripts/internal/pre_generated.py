@@ -54,11 +54,26 @@ configBridgeDeclText = \
 contextClassText = \
 '''
 export class Context extends Wrapper {
+    private static _context: Context | undefined;
+
+    static get current(): Context {
+        if (Context._context === undefined) {
+            throw new Error("MUST create context first!!!");
+        }
+        return Context._context;
+    }
+
+    static set current(context: Context) {
+        Context._context = context;
+    }
+
     static createFromFile(config: Config, fileName: string): Context {
         let _config_ = config.instance;
         let _fileName_ = passString(fileName);
         let _result_ = bridge.es2panda._CreateContextFromFile(_config_, _fileName_);
-        return new Context(_result_);
+        let context = new Context(_result_);
+        Context.current = context;
+        return context;
     }
 
     static createFromString(config: Config, source: string, fileName: string): Context {
@@ -66,7 +81,9 @@ export class Context extends Wrapper {
         let _source_ = passString(source);
         let _fileName_ = passString(fileName);
         let _result_ = bridge.es2panda._CreateContextFromString(_config_, _source_, _fileName_);
-        return new Context(_result_);
+        let context = new Context(_result_);
+        Context.current = context;
+        return context;
     }
 
     get instance(): KNativePointer {
@@ -81,6 +98,10 @@ export class Context extends Wrapper {
     }
 
     destroy() {
+        if (Context.current === this) {
+            Context._context = undefined;
+        }
+
         let _this_ = this.instance;
         bridge.es2panda._DestroyContext(_this_);
     }
