@@ -143,12 +143,12 @@ public:
 
     bool IsETSBinder() const
     {
-        return Extension() == ScriptExtension::STS;
+        return Extension() == ScriptExtension::ETS;
     }
 
     ETSBinder *AsETSBinder()
     {
-        ES2PANDA_ASSERT(Extension() == ScriptExtension::STS);
+        ES2PANDA_ASSERT(Extension() == ScriptExtension::ETS);
         return reinterpret_cast<ETSBinder *>(this);
     }
 

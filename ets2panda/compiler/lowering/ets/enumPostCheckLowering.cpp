@@ -103,7 +103,7 @@ static ir::CallExpression *GenerateValueOfCall(checker::ETSChecker *checker, ir:
 
 bool EnumPostCheckLoweringPhase::PerformForModule(public_lib::Context *ctx, parser::Program *program)
 {
-    if (program->Extension() != ScriptExtension::STS) {
+    if (program->Extension() != ScriptExtension::ETS) {
         return true;
     }
 

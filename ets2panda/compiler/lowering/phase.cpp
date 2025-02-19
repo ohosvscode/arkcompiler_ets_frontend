@@ -189,7 +189,7 @@ std::vector<Phase *> GetJSPhaseList()
 std::vector<Phase *> GetPhaseList(ScriptExtension ext)
 {
     switch (ext) {
-        case ScriptExtension::STS:
+        case ScriptExtension::ETS:
             return GetETSPhaseList();
         case ScriptExtension::AS:
             return GetASPhaseList();

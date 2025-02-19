@@ -227,7 +227,7 @@ bool Options::Parse(Span<const char *const> args)
         return false;
     }
 
-    if ((WasSetDumpEtsSrcBeforePhases() || WasSetDumpEtsSrcAfterPhases()) && extension_ != ScriptExtension::STS) {
+    if ((WasSetDumpEtsSrcBeforePhases() || WasSetDumpEtsSrcAfterPhases()) && extension_ != ScriptExtension::ETS) {
         diagnosticEngine_.LogFatalError("--dump-ets-src-* option is valid only with ETS extension");
         return false;
     }
@@ -322,10 +322,10 @@ bool Options::DetermineExtension()
 {
     if (compilationMode_ == CompilationMode::PROJECT) {
         if (WasSetExtension() && gen::Options::GetExtension() != "sts") {
-            diagnosticEngine_.LogFatalError("Error: only '--extension=sts' is supported for project compilation mode.");
+            diagnosticEngine_.LogFatalError("Error: only '--extension=ets' is supported for project compilation mode.");
             return false;
         }
-        extension_ = ScriptExtension::STS;
+        extension_ = ScriptExtension::ETS;
         return true;
     }
     std::string sourceFileExtension = SourceFileName().substr(SourceFileName().find_last_of('.') + 1);
@@ -352,7 +352,7 @@ bool Options::DetermineExtension()
             return false;
         }
 #endif
-        case ScriptExtension::STS: {
+        case ScriptExtension::ETS: {
             std::ifstream inputStream(GetArktsconfig());
             if (inputStream.fail()) {
                 diagnosticEngine_.LogFatalError(
@@ -368,7 +368,7 @@ bool Options::DetermineExtension()
 
 bool Options::ProcessEtsSpecificOptions()
 {
-    if (GetExtension() != ScriptExtension::STS) {
+    if (GetExtension() != ScriptExtension::ETS) {
         return true;
     }
 

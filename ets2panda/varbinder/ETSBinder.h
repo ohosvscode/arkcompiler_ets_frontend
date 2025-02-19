@@ -77,7 +77,7 @@ public:
 
     ScriptExtension Extension() const override
     {
-        return ScriptExtension::STS;
+        return ScriptExtension::ETS;
     }
 
     ResolveBindingOptions BindingOptions() const override

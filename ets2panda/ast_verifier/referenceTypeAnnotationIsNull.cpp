@@ -28,7 +28,7 @@ CheckResult ReferenceTypeAnnotationIsNull::operator()(const ir::AstNode *ast)
 
     // We are running AST verifier only for ETS files so it is correct to pass ETS extension here
     auto const *const id = ast->AsIdentifier();
-    if (id->IsReference(ScriptExtension::STS) && id->TypeAnnotation() != nullptr) {
+    if (id->IsReference(ScriptExtension::ETS) && id->TypeAnnotation() != nullptr) {
         AddCheckMessage("TYPE_ANNOTATION_NOT_NULLPTR", *ast);
         return {CheckDecision::INCORRECT, CheckAction::CONTINUE};
     }
