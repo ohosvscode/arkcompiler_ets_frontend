@@ -334,12 +334,20 @@ Signature *Signature::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::
         if (!internalName_.Empty()) {
             clone_->internalName_ = util::UString {internalName_, allocator}.View();
         }
-        for (auto typeParam : signatureInfo_->typeParams) {
-            clone_->signatureInfo_->typeParams.push_back(typeParam->DeepClone(allocator, options));
+
+        if ((options & ir::CloneFlags::SKIP_TYPES) == 0) {
+            for (auto typeParam : signatureInfo_->typeParams) {
+                clone_->signatureInfo_->typeParams.push_back(typeParam->DeepClone(allocator, options));
+            }
         }
-        for (auto param : signatureInfo_->params) {
-            clone_->signatureInfo_->params.push_back(param->DeepClone<varbinder::LocalVariable>(allocator, options));
+
+        if ((options & ir::CloneFlags::SKIP_VARIABLES) == 0) {
+            for (auto param : signatureInfo_->params) {
+                clone_->signatureInfo_->params.push_back(
+                    param->DeepClone<varbinder::LocalVariable>(allocator, options));
+            }
         }
+
         clone_->signatureInfo_->minArgCount = signatureInfo_->minArgCount;
         clone_->signatureInfo_->restVar =
             signatureInfo_->restVar == nullptr

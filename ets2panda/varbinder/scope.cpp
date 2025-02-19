@@ -1184,13 +1184,17 @@ Scope *Scope::CloneBase(ArenaAllocator *allocator, Scope *clone, ir::CloneFlags 
     clone->node_ = node_ == nullptr ? nullptr : node_->DeepClone(allocator, nullptr, options);
     clone->flags_ = flags_;
 
-    for (auto decl : decls_) {
-        clone->decls_.push_back(decl->DeepClone(allocator, options));
+    if ((options & ir::CloneFlags::SKIP_DECLS) == 0) {
+        for (auto decl : decls_) {
+            clone->decls_.push_back(decl->DeepClone(allocator, options));
+        }
     }
 
-    for (auto &[key, value] : bindings_) {
-        clone->bindings_.insert(
-            std::make_pair(util::UString {key, allocator}.View(), value->DeepClone(allocator, options)));
+    if ((options & ir::CloneFlags::SKIP_VARIABLES) == 0) {
+        for (auto &[key, value] : bindings_) {
+            clone->bindings_.insert(
+                std::make_pair(util::UString {key, allocator}.View(), value->DeepClone(allocator, options)));
+        }
     }
 
     /// NOTE(mivanov): IRNodes not cloned
@@ -1305,27 +1309,31 @@ Scope *ModuleScope::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::Cl
         cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsModuleScope();
 
-        for (auto &[declaration, declList] : imports_) {
-            ImportDeclList declClones {allocator->Adapter()};
-            for (auto decl : declList) {
-                declClones.push_back(decl->DeepClone<ImportDecl>(allocator, options));
+        if ((options & ir::CloneFlags::SKIP_DECLS) == 0) {
+            for (auto &[declaration, declList] : imports_) {
+                ImportDeclList declClones {allocator->Adapter()};
+                for (auto decl : declList) {
+                    declClones.push_back(decl->DeepClone<ImportDecl>(allocator, options));
+                }
+                cloneImpl->imports_.push_back(std::make_pair(
+                    declaration->DeepClone(allocator, nullptr, options)->AsImportDeclaration(), declClones));
             }
-            cloneImpl->imports_.push_back(
-                std::make_pair(declaration->DeepClone(allocator, nullptr, options)->AsImportDeclaration(), declClones));
+
+            for (auto &[declaration, declList] : exports_) {
+                ExportDeclList declClones {allocator->Adapter()};
+                for (auto decl : declList) {
+                    declClones.push_back(decl->DeepClone<ExportDecl>(allocator, options));
+                }
+                cloneImpl->exports_.push_back(
+                    std::make_pair(declaration->DeepClone(allocator, nullptr, options), declClones));
+            }
         }
 
-        for (auto &[declaration, declList] : exports_) {
-            ExportDeclList declClones {allocator->Adapter()};
-            for (auto decl : declList) {
-                declClones.push_back(decl->DeepClone<ExportDecl>(allocator, options));
+        if ((options & ir::CloneFlags::SKIP_VARIABLES) == 0) {
+            for (auto &[key, value] : localExports_) {
+                cloneImpl->localExports_.insert(
+                    std::make_pair(key->DeepClone(allocator, options), util::UString {value, allocator}.View()));
             }
-            cloneImpl->exports_.push_back(
-                std::make_pair(declaration->DeepClone(allocator, nullptr, options), declClones));
-        }
-
-        for (auto &[key, value] : localExports_) {
-            cloneImpl->localExports_.insert(
-                std::make_pair(key->DeepClone(allocator, options), util::UString {value, allocator}.View()));
         }
 
         return cloneImpl;
@@ -1337,8 +1345,10 @@ Scope *ModuleScope::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::Cl
 Scope *ParamScope::CloneBase(ArenaAllocator *allocator, Scope *clone, [[maybe_unused]] ir::CloneFlags options)
 {
     auto cloneImpl = static_cast<ParamScope *>(clone);
-    for (auto param : params_) {
-        cloneImpl->params_.push_back(param->DeepClone<LocalVariable>(allocator, options));
+    if ((options & ir::CloneFlags::SKIP_VARIABLES) == 0) {
+        for (auto param : params_) {
+            cloneImpl->params_.push_back(param->DeepClone<LocalVariable>(allocator, options));
+        }
     }
 
     return Scope::CloneBase(allocator, clone, options);

@@ -163,8 +163,10 @@ AstNode *TSTypeAliasDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *p
                 annotation->DeepClone(allocator, cloneImpl, options)->AsAnnotationUsage());
         }
 
-        for (auto type : typeParamTypes_) {
-            cloneImpl->typeParamTypes_.push_back(type->DeepClone(allocator, options));
+        if ((options & ir::CloneFlags::SKIP_TYPES) == 0) {
+            for (auto type : typeParamTypes_) {
+                cloneImpl->typeParamTypes_.push_back(type->DeepClone(allocator, options));
+            }
         }
 
         return cloneImpl;

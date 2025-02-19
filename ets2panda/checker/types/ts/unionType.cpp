@@ -200,9 +200,11 @@ Type *UnionType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::Clone
             cloneImpl->constituentTypes_.push_back(constituentType->DeepClone(allocator, options));
         }
 
-        for (auto &[key, value] : cachedSyntheticProperties_) {
-            cloneImpl->cachedSyntheticProperties_.insert(
-                std::make_pair(util::UString {key, allocator}.View(), value->DeepClone(allocator, options)));
+        if ((options & ir::CloneFlags::SKIP_VARIABLES) == 0) {
+            for (auto &[key, value] : cachedSyntheticProperties_) {
+                cloneImpl->cachedSyntheticProperties_.insert(
+                    std::make_pair(util::UString {key, allocator}.View(), value->DeepClone(allocator, options)));
+            }
         }
 
         cloneImpl->constituentFlags_ = constituentFlags_;
