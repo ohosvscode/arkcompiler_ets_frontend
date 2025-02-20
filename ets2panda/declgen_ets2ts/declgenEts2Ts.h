@@ -148,6 +148,7 @@ private:
         bool inInterface {false};
         bool inGlobalClass {false};
         std::string currentClassDescriptor {};
+        std::stack<bool> inUnionBodyStack {};
     } state_ {};
 
     std::stringstream outputDts_;
