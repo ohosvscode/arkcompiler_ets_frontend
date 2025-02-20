@@ -31,6 +31,8 @@ bool ResolveIdentifierPhase::Perform(public_lib::Context *ctx, parser::Program *
         }
     }
 
+    scope_ = program->VarBinder()->TopScope();  // NOTE(pantos) Checker::Initialize-ben inicializal igy
+
     program->Ast()->Accept(this);
 
     return true;
@@ -174,6 +176,7 @@ void ResolveIdentifierPhase::VisitIdentifier(ir::Identifier *identifierExpressio
                        ? varbinder::ResolveBindingOptions::TYPE_ALIASES
                        : varbinder::ResolveBindingOptions::ALL_NON_TYPE;
 
+    ASSERT(scope_ != nullptr);
     auto *resolved = scope_->FindInFunctionScope(identifierExpression->Name(), options).variable;
     if (resolved == nullptr) {
         // If the reference is not found already in the current class, then it is not bound to the class, so we have to
