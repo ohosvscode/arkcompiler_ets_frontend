@@ -12,7 +12,8 @@
       "run": "npm run generate_abc && npm run run_abc",
       "generate_abc:helloworld": "npm run build && node ./dist/entry.js test/demo_helloworld/build_config.json",
       "run_abc:helloworld": "./node_modules/libarkts/incremental/tools/panda/node_modules/@panda/sdk/linux_host_tools/bin/ark --load-runtimes=ets --boot-panda-files=./node_modules/libarkts/incremental/tools/panda/node_modules/@panda/sdk/ets/etsstdlib.abc dist/modules_static.abc a.ETSGLOBAL::main",
-      "run:helloworld": "PANDA_SDK_PATH=./node_modules/libarkts/incremental/tools/panda/node_modules/@panda/sdk npm run generate_abc:helloworld && npm run run_abc:helloworld"
+      "run:helloworld": "PANDA_SDK_PATH=./node_modules/libarkts/incremental/tools/panda/node_modules/@panda/sdk npm run generate_abc:helloworld && npm run run_abc:helloworld",
+      "build:helloworld": "PANDA_SDK_PATH=./node_modules/libarkts/incremental/tools/panda/node_modules/@panda/sdk npm run generate_abc:helloworld"
     },
     "devDependencies": {
       "typescript": "^5.0.0",
@@ -21,6 +22,6 @@
       "rimraf": "6.0.1"
     },
     "dependencies": {
-      "libarkts": "file:${absolute_path_to}/arkcompiler-sig/arkcompiler_ets_frontend"
+      "libarkts": "file:/home/kee/ark/koala"
     }
   }
