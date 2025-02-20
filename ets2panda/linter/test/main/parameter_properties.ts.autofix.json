@@ -1,6 +1,6 @@
 {
     "copyright": [
-        "Copyright (c) 2024 Huawei Device Co., Ltd.",
+        "Copyright (c) 2025 Huawei Device Co., Ltd.",
         "Licensed under the Apache License, Version 2.0 (the 'License');",
         "you may not use this file except in compliance with the License.",
         "You may obtain a copy of the License at",
@@ -249,6 +249,144 @@
             ],
             "suggest": "",
             "rule": "Object literals cannot be used as type declarations (arkts-no-obj-literals-as-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 54,
+            "column": 15,
+            "endLine": 54,
+            "endColumn": 33,
+            "problem": "ParameterProperties",
+            "autofix": [
+                {
+                    "start": 1275,
+                    "end": 1275,
+                    "replacementText": "readonly a: number;\n"
+                },
+                {
+                    "start": 1287,
+                    "end": 1305,
+                    "replacementText": "a: number"
+                },
+                {
+                    "start": 1307,
+                    "end": 1309,
+                    "replacementText": "{\n    this.a = a;\n}"
+                }
+            ],
+            "suggest": "",
+            "rule": "Declaring fields in \"constructor\" is not supported (arkts-no-ctor-prop-decls)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 59,
+            "column": 5,
+            "endLine": 59,
+            "endColumn": 24,
+            "problem": "ParameterProperties",
+            "autofix": [
+                {
+                    "start": 1335,
+                    "end": 1335,
+                    "replacementText": "readonly aa: number;\nb: number;\npublic c: number;\n"
+                },
+                {
+                    "start": 1352,
+                    "end": 1371,
+                    "replacementText": "aa: number"
+                },
+                {
+                    "start": 1377,
+                    "end": 1395,
+                    "replacementText": "b: number"
+                },
+                {
+                    "start": 1401,
+                    "end": 1426,
+                    "replacementText": "c: number"
+                },
+                {
+                    "start": 1430,
+                    "end": 1450,
+                    "replacementText": "{\n    this.aa = aa;\n    this.b = b;\n    this.c = c;\n    super(aa);\n}"
+                }
+            ],
+            "suggest": "",
+            "rule": "Declaring fields in \"constructor\" is not supported (arkts-no-ctor-prop-decls)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 60,
+            "column": 5,
+            "endLine": 60,
+            "endColumn": 23,
+            "problem": "ParameterProperties",
+            "autofix": [
+                {
+                    "start": 1335,
+                    "end": 1335,
+                    "replacementText": "readonly aa: number;\nb: number;\npublic c: number;\n"
+                },
+                {
+                    "start": 1352,
+                    "end": 1371,
+                    "replacementText": "aa: number"
+                },
+                {
+                    "start": 1377,
+                    "end": 1395,
+                    "replacementText": "b: number"
+                },
+                {
+                    "start": 1401,
+                    "end": 1426,
+                    "replacementText": "c: number"
+                },
+                {
+                    "start": 1430,
+                    "end": 1450,
+                    "replacementText": "{\n    this.aa = aa;\n    this.b = b;\n    this.c = c;\n    super(aa);\n}"
+                }
+            ],
+            "suggest": "",
+            "rule": "Declaring fields in \"constructor\" is not supported (arkts-no-ctor-prop-decls)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 61,
+            "column": 5,
+            "endLine": 61,
+            "endColumn": 11,
+            "problem": "ParameterProperties",
+            "autofix": [
+                {
+                    "start": 1335,
+                    "end": 1335,
+                    "replacementText": "readonly aa: number;\nb: number;\npublic c: number;\n"
+                },
+                {
+                    "start": 1352,
+                    "end": 1371,
+                    "replacementText": "aa: number"
+                },
+                {
+                    "start": 1377,
+                    "end": 1395,
+                    "replacementText": "b: number"
+                },
+                {
+                    "start": 1401,
+                    "end": 1426,
+                    "replacementText": "c: number"
+                },
+                {
+                    "start": 1430,
+                    "end": 1450,
+                    "replacementText": "{\n    this.aa = aa;\n    this.b = b;\n    this.c = c;\n    super(aa);\n}"
+                }
+            ],
+            "suggest": "",
+            "rule": "Declaring fields in \"constructor\" is not supported (arkts-no-ctor-prop-decls)",
             "severity": "ERROR"
         }
     ]
