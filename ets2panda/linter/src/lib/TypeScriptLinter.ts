@@ -2206,7 +2206,8 @@ export class TypeScriptLinter {
   private handleAsExpression(node: ts.Node): void {
     const tsAsExpr = node as ts.AsExpression;
     if (tsAsExpr.type.getText() === 'const') {
-      this.incrementCounters(node, FaultID.ConstAssertion);
+      const autofix = this.autofixer?.fixAsExpress(node as ts.AsExpression);
+      this.incrementCounters(node, FaultID.ConstAssertion, autofix);
     }
     const targetType = this.tsTypeChecker.getTypeAtLocation(tsAsExpr.type).getNonNullableType();
     const exprType = this.tsTypeChecker.getTypeAtLocation(tsAsExpr.expression).getNonNullableType();
