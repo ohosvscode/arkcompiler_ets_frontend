@@ -2049,6 +2049,74 @@ export class Autofixer {
     return [{ start: node.getStart(), end: node.getEnd(), replacementText: replacement }];
   }
 
+  private static isValidConstExpression(expression: ts.Expression): boolean {
+    if (ts.isStringLiteral(expression)) {
+      return true;
+    }
+    if (ts.isArrayLiteralExpression(expression)) {
+      let isStrArray = true;
+      expression.elements.forEach((element) => {
+        if (!ts.isStringLiteral(element)) {
+          isStrArray = false;
+        }
+      });
+      return isStrArray;
+    }
+    return false;
+  }
+
+  fixAsConstExpression(asExpression: ts.AsExpression): Autofix[] | undefined {
+    const srcFile = asExpression.getSourceFile();
+    if (ts.isVariableDeclaration(asExpression.parent) && asExpression.parent.initializer === asExpression) {
+      const declaration = asExpression.parent;
+      const expression = asExpression.expression;
+      if (!Autofixer.isValidConstExpression(expression)) {
+        return undefined;
+      }
+      const typeAnnotation = this.getTypeAnnotation(expression);
+      const updatedDeclaration = ts.factory.updateVariableDeclaration(
+        declaration,
+        declaration.name,
+        undefined,
+        ts.factory.createTypeReferenceNode(typeAnnotation),
+        expression
+      );
+      const text = this.nonCommentPrinter.printNode(ts.EmitHint.Unspecified, updatedDeclaration, srcFile);
+      return [{ start: declaration.getStart(), end: declaration.getEnd(), replacementText: text }];
+    }
+    return undefined;
+  }
+
+  getTypeAnnotation(node: ts.Expression): string {
+    if (ts.isStringLiteral(node)) {
+      return `"${node.text}"`;
+    } else if (ts.isNumericLiteral(node)) {
+      return node.text;
+    } else if (node.kind === ts.SyntaxKind.TrueKeyword || node.kind === ts.SyntaxKind.FalseKeyword) {
+      return node.kind === ts.SyntaxKind.TrueKeyword ? 'true' : 'false';
+    } else if (ts.isArrayLiteralExpression(node)) {
+      const elements = node.elements.map((element) => {
+        return this.getTypeAnnotation(element);
+      });
+      const tupleType = elements.join(', ');
+      return `[${tupleType}]`;
+    } else if (ts.isObjectLiteralExpression(node)) {
+      const objectType = node.properties.
+        map((property) => {
+          if (ts.isPropertyAssignment(property)) {
+            const name = property.name.getText();
+            const type = this.getTypeAnnotation(property.initializer);
+            return `${name}: ${type}`;
+          }
+          return '';
+        }).
+        filter(Boolean).
+        join(', ');
+      return `{ ${objectType} }`;
+    }
+    return 'any';
+  }
+
   fixVoidOperator(voidExpr: ts.VoidExpression): Autofix[] {
     let newExpr = voidExpr.expression;
 
