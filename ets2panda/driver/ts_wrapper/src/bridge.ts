@@ -66,6 +66,7 @@ export class Bridge {
 
     static get es2panda(): Es2panda {
         if (Bridge._es2panda === undefined) {
+            console.log("Kee Bridge initEs2panda")
             Bridge._es2panda = Bridge.initEs2panda();
         }
         return Bridge._es2panda;
