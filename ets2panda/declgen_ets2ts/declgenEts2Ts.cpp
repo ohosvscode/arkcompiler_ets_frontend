@@ -449,7 +449,9 @@ void TSDeclGen::GenTypeAliasDeclaration(const ir::TSTypeAliasDeclaration *typeAl
         return;
     }
     const auto *aliasedType = typeAlias->TypeAnnotation()->GetType(checker_);
-    OutDts("export type ", name, " = ");
+    OutDts("export type ", name);
+    GenTypeParameters(typeAlias->TypeParams());
+    OutDts(" = ");
     GenType(aliasedType);
     OutDts(";");
     OutEndlDts();
