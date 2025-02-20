@@ -142,7 +142,6 @@ export abstract class BaseMode {
       arktsGlobal.config = arkts.Config.create(ets2pandaCmd).peer;
       const source = fs.readFileSync(fileInfo.filePath).toString();
       arktsGlobal.context = arkts.Context.createFromString(source).peer;
-
       arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_PARSED);
       this.logger.printInfo('parsed');
       let ast = arkts.EtsScript.fromContext();
@@ -162,6 +161,23 @@ export abstract class BaseMode {
       ast = arkts.EtsScript.fromContext();
       PluginDriver.getInstance().getPluginContext().setArkTSAst(ast);
       PluginDriver.getInstance().runPluginHook(PluginHook.CHECKED);
+
+      console.log("----------------------------------------------------------------")
+      console.log("Kee global context: " + arktsGlobal.context)
+      let context: wrapper.Context = new wrapper.Context(arktsGlobal.context);
+      let program: wrapper.Program = context.program()
+      let externalSources: wrapper.ExternalSource[] = program.externalSources()
+      externalSources.forEach((source: wrapper.ExternalSource) => {
+        console.log("Kee externalSources: " + source.getName());
+        let externalPrograms: wrapper.Program[] = source.programs()
+        externalPrograms.forEach((program: wrapper.Program) => {
+          console.log("Kee external grogram start")
+          console.log("Kee external grogram ast: " + program.astNode());
+          // console.log("Kee external grogram ast dump: " + program.astNode.dumpSrc());
+          console.log("Kee external grogram end")
+        })
+      })
+      console.log("----------------------------------------------------------------")
       console.log('after checked finished');
 
       ast = arkts.EtsScript.fromContext();
