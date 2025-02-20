@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,9 +13,8 @@
  * limitations under the License.
  */
 
-import {^} from "./import_tests/modules/module"
+import {/* @@ label */^} from /* @@ label1 */"./import_tests/modules/module"
 
-/* @@? 16:9 Error SyntaxError: Unexpected token, expected identifier or '}'.  */
-/* @@? 1:1 Node {
-    "type": "Program"
-}  */
+/* @@@ label Error SyntaxError: Unexpected token '^', expected identifier.  */
+/* @@@ label1 Error SyntaxError: Unexpected token './import_tests/modules/module'.  */
+/* @@? 16:26 Error TypeError: Unresolved reference from */

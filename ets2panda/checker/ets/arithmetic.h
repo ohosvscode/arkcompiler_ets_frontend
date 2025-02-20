@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -17,6 +17,7 @@
 #define ES2PANDA_COMPILER_CHECKER_ETS_ARITHMETIC_H
 
 #include "checker/ETSchecker.h"
+#include "checker/ETSAnalyzer.h"
 
 namespace ark::es2panda::checker {
 
@@ -80,10 +81,12 @@ Type *ETSChecker::PerformRelationOperationOnTypes(Type *left, Type *right, lexer
             result = leftValue >= rightValue;
             break;
         }
+        case lexer::TokenType::PUNCTUATOR_STRICT_EQUAL:
         case lexer::TokenType::PUNCTUATOR_EQUAL: {
             result = leftValue == rightValue;
             break;
         }
+        case lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL:
         case lexer::TokenType::PUNCTUATOR_NOT_EQUAL: {
             result = leftValue != rightValue;
             break;

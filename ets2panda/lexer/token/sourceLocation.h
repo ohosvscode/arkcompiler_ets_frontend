@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -18,12 +18,16 @@
 
 #include "macros.h"
 #include "util/ustring.h"
-
 #include <cstddef>
 #include <cstdint>
 #include <vector>
 
+namespace ark::es2panda::parser {
+class Program;
+}  // namespace ark::es2panda::parser
 namespace ark::es2panda::lexer {
+
+class SourceLocation;
 class SourcePosition {
 public:
     explicit SourcePosition() noexcept = default;
@@ -31,7 +35,7 @@ public:
     DEFAULT_COPY_SEMANTIC(SourcePosition);
     DEFAULT_MOVE_SEMANTIC(SourcePosition);
     ~SourcePosition() = default;
-
+    SourceLocation ToLocation(const parser::Program *program) const;
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
     size_t index {};
     size_t line {};
@@ -107,6 +111,7 @@ public:
     ~LineIndex() = default;
 
     SourceLocation GetLocation(SourcePosition pos) const noexcept;
+    size_t GetOffset(SourceLocation loc) const noexcept;
 
 private:
     std::vector<OffsetEntry> entries_;
