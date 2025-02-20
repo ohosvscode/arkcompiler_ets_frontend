@@ -229,7 +229,11 @@ void TSDeclGen::GenFunctionType(const checker::ETSFunctionType *etsFunctionType,
     OutDts("(");
 
     GenSeparated(sig->Params(), [this](varbinder::LocalVariable *param) {
-        OutDts(param->Name());
+        std::string name = param->Name().Mutf8();
+        if (!name.empty() && name[0] == '=') {
+            name = name.substr(1);
+        }
+        OutDts(name);
         const auto *paramType = param->TsType();
 
         if (param->HasFlag(varbinder::VariableFlags::OPTIONAL)) {
@@ -437,6 +441,7 @@ void TSDeclGen::GenImportDeclaration(const ir::ETSImportDeclaration *importDecla
     });
 
     auto source = importDeclaration->Source()->Str().Mutf8();
+    source = ark::os::RemoveExtension(source);
     OutDts(" } from \"", source, "\";");
     OutEndlDts();
 }
