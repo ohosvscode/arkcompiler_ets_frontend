@@ -1076,11 +1076,13 @@ libes2panda_public_configs = [
   "$ark_root/runtime:arkruntime_public_config",
 ]
 
-ohos_shared_library("libes2panda") {
-  deps = [ ":libes2panda_frontend_static" ]
-  output_extension = "so"
-  part_name = "ets_frontend"
-  subsystem_name = "arkcompiler"
+if (current_cpu != "loongarch64") {
+  ohos_shared_library("libes2panda") {
+    deps = [ ":libes2panda_frontend_static" ]
+    output_extension = "so"
+    part_name = "ets_frontend"
+    subsystem_name = "arkcompiler"
+  }
 }
 
 ohos_source_set("libes2panda_frontend_static") {
@@ -1112,11 +1114,13 @@ ohos_source_set("libes2panda_frontend_static") {
   subsystem_name = "arkcompiler"
 }
 
-ohos_shared_library("libes2panda_public") {
-  deps = [ ":libes2panda_public_frontend_static" ]
-  output_extension = "so"
-  part_name = "ets_frontend"
-  subsystem_name = "arkcompiler"
+if (current_cpu != "loongarch64") {
+  ohos_shared_library("libes2panda_public") {
+    deps = [ ":libes2panda_public_frontend_static" ]
+    output_extension = "so"
+    part_name = "ets_frontend"
+    subsystem_name = "arkcompiler"
+  }
 }
 
 ohos_source_set("libes2panda_public_frontend_static") {
