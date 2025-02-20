@@ -43,11 +43,6 @@ export class NativeObjectWrapper extends Wrapper {
     }
 }
 
-export function acceptStringResult(str: KNativePointer): string {
-    let ret = withStringResult(str);
-    return ret !== undefined ? ret : '';
-}
-
 export function passString(str: string): KString {
     return withString(str, (it: string[]) => it);
 }
@@ -60,10 +55,16 @@ export function passNaiveObjectArray<T extends Wrapper>(array: T[]): BigUint64Ar
     return toPtrArray(array)
 }
 
-export function acceptNativeObjectArrayResult<T extends Wrapper>(arrayObject: KNativePointer, factory: (instance: KNativePointer) => T): T[] {
-    return new NativeObjectArrayDecoder().decode(arrayObject).map(factory);
+export function acceptStringResult(str: KNativePointer): string {
+    let ret = withStringResult(str);
+    return ret !== undefined ? ret : '';
 }
 
 export function acceptStringArrayResult(arrayObject: KNativePointer): string[] {
     return withStringArrayResult(arrayObject);
+}
+
+export function acceptNativeObjectArrayResult<T extends Wrapper>(
+    arrayObject: KNativePointer, factory: (instance: KNativePointer) => T): T[] {
+    return new NativeObjectArrayDecoder().decode(arrayObject).map(factory);
 }

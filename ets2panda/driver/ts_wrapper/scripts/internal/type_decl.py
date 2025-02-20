@@ -17,7 +17,7 @@ class TypeDesc:
         result = TypeDesc.typePattern.findall(typeString)
         if len(result) != 1:
             raise Exception('Failed to parse: %s' % typeString)
-        
+
         _, _, namespace, name, _, templateString, _, _, refSign, _ = result[0]
 
         templates = []
@@ -63,11 +63,11 @@ class TypeDesc:
     def getPointerLevel(self):
         return self.pointerLevel
 
-tsKeyWords = ['function', 'super', 'var', 'interface', 'arguments']
-
 class ParamDesc:
+    tsKeyWords = ['function', 'super', 'var', 'interface', 'arguments']
+
     def __init__(self, name, paramTypeDesc, defValue = None):
-        if name in tsKeyWords:
+        if name in ParamDesc.tsKeyWords:
             self.name = '_%s_' % name
         else:
             self.name = name
@@ -103,9 +103,9 @@ class FunctionDesc:
             funcString = '%s(%s)' % (self.name, ', '.join(params))
         else:
             funcString = '%s(%s): %s' % (self.name, ', '.join(params), str(self.retTypeDesc))
-            
+
         return funcString if not self.isStatic else 'static ' + funcString
-    
+
     def setName(self, name):
         self.name = name
 

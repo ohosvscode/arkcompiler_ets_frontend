@@ -2,7 +2,7 @@
 
 from .common          import *
 from .generate_common import *
-from .inherit_map     import inheritMap, findBaseClass
+from .inherit_map     import inheritMap
 from .type_decl       import *
 
 basicTypeMap = {
@@ -74,24 +74,14 @@ def makeParamConvertor(typeDeclMap, param):
         templateName = template.getName()
         decl = typeDeclMap.get(templateName)
         if isinstance(decl, InterfaceTypeDecl) and template.getPointerLevel() == 1:
-            base = findBaseClass(templateName)
-            if base is None:
-                return NativeObjectArrayParamConvertor(name, templateName)
-            else:
-                return NativeObjectArrayParamConvertor(name, templateName, 'es2panda_%s' % base)
-            return None
+            return NativeObjectArrayParamConvertor(name, templateName)
 
         namespace = template.getNamespace()
         if not namespace is None and len(namespace) > 0:
             alias = templateName + namespace[0].upper() + namespace[1 :]
             decl = typeDeclMap.get(alias)
             if isinstance(decl, InterfaceTypeDecl) and template.getPointerLevel() == 1:
-                base = findBaseClass(alias)
-                if base is None:
-                    return NativeObjectArrayParamConvertor(name, alias)
-                else:
-                    return NativeObjectArrayParamConvertor(name, alias, 'es2panda_%s' % base)
-                return None
+                return NativeObjectArrayParamConvertor(name, alias)
 
         result = basicTypeMap.get(templateName)
         if not result is None and result[0] == 'string':
@@ -101,31 +91,25 @@ def makeParamConvertor(typeDeclMap, param):
 
     decl = typeDeclMap.get(typeDesc.getName())
     if isinstance(decl, InterfaceTypeDecl) and typeDesc.getPointerLevel() == 1:
-        base = findBaseClass(typeName)
-        if base is None:
-            return NativeObjectParamConvertor(name, typeName)
-        else:
-            return NativeObjectParamConvertor(name, typeName, 'es2panda_%s' % base)
+        return NativeObjectParamConvertor(name, typeName)
+
     elif isinstance(decl, EnumTypeDecl):
         return EnumParamConvertor(name, typeName)
+
     else:
         namespace = typeDesc.getNamespace()
         if not namespace is None and len(namespace) > 0:
             alias = typeDesc.getName() + namespace[0].upper() + namespace[1 :]
             decl = typeDeclMap.get(alias)
             if isinstance(decl, InterfaceTypeDecl) and typeDesc.getPointerLevel() == 1:
-                base = findBaseClass(alias)
-                if base is None:
-                    return NativeObjectParamConvertor(name, alias)
-                else:
-                    return NativeObjectParamConvertor(name, alias, 'es2panda_%s' % base)
+                return NativeObjectParamConvertor(name, alias)
 
     result = basicTypeMap.get(typeName)
     if result is None:
         return None
 
     if result[0] == 'string':
-        return StringParamConvertor(name, 'string', 'KString')
+        return StringParamConvertor(name)
 
     return ParamConvertor(name, result[0], result[1])
 
@@ -198,16 +182,13 @@ def generateFromCApi(output, typeDeclMap, decl, function, functions, onlyGenTsCo
     else:
         nameCApi = name
 
-    _, _, paramsCApi = functionCApi
-
-    name = function.getName()
-    params = []
-
     returnType = makeReturnTypeConvertor(typeDeclMap, function.getReturnType())
     if returnType is None:
         generateFaultTsApi(output.tsStream(), isStatic, name, function.getReturnType(), 'Return Type')
         return False
 
+    # Visit all parameters of this function
+    params = []
     for item in function.getParams():
         if str(item.getType()) in ignoredType:
             continue
@@ -216,32 +197,35 @@ def generateFromCApi(output, typeDeclMap, decl, function, functions, onlyGenTsCo
         if param is None:
             generateFaultTsApi(output.tsStream(), isStatic, name, item.getType(), 'Param Type')
             return False
+
         params.append(param)
 
+        # Add size parameter after array parameter
         if isinstance(param, ArrayParamConvertor):
             params.append(param.createSizeConvertor())
 
+    # Add return size parameter at end of the parameter list
     if isinstance(returnType, ArrayReturnConvertor):
         params.append(ReturnSizeParamConvertor())
 
-    if not isStatic:
-        params.insert(0, ThisParamConvertor(findBaseClass(interfaceName, interfaceName)))
-        params.insert(0, ThisContextParamConvertor())
+    if isStatic:
+        # Add context parameter at start of the parameter list
+        params.insert(0, ImplicitContextParamConvertor())
     else:
-        params.insert(0, ContextParamConvertor())
+        # Add context and this parameters at start of parameter list
+        params.insert(0, ThisParamConvertor(interfaceName))
+        params.insert(0, ThisContextParamConvertor())
 
-    staticWithInstance = False
-
+    _, _, paramsCApi = functionCApi
     if len(params) != len(paramsCApi):
         if isStatic and len(paramsCApi) > 1 and paramsCApi[1][1] == 'classInstance' and len(params) + 1 == len(paramsCApi):
-            staticWithInstance = True
+            params.insert(1, NullNativeObjectParamConvertor())
         else:
-            print(function)
             generateFaultTsApi(output.tsStream(), isStatic, name, function, 'ERROR: parameters not matched')
             return False
 
     generateTsApi(output.tsStream(), isStatic, name, nameCApi, returnType, params)
     if not onlyGenTsCode:
-        generateBridgeCode(output.bridgeStream(), nameCApi, returnType, params, staticWithInstance)
+        generateBridgeCode(output.bridgeStream(), nameCApi, returnType, params)
         generateBridgeInterface(output.bridgeDeclStream(), nameCApi, returnType, params)
     return True

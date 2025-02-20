@@ -2,7 +2,7 @@
 
 from .common          import *
 from .generate_common import *
-from .inherit_map     import inheritMap, findBaseClass
+from .inherit_map     import inheritMap
 from .type_decl       import *
 
 basicTypeMap = {
@@ -24,11 +24,8 @@ def makeParamConvertor(typeDeclMap, param):
 
     decl = typeDeclMap.get(typeName)
     if isinstance(decl, InterfaceTypeDecl):
-        base = findBaseClass(typeName)
-        if base is None:
-            return NativeObjectParamConvertor(name, typeName)
-        else:
-            return NativeObjectParamConvertor(name, typeName, 'es2panda_%s' % base)
+        return NativeObjectParamConvertor(name, typeName)
+
     elif isinstance(decl, EnumTypeDecl):
         return EnumParamConvertor(name, typeName)
 
@@ -37,7 +34,7 @@ def makeParamConvertor(typeDeclMap, param):
         return None
 
     if result[0] == 'string':
-        return StringParamConvertor(name, 'string', 'KString')
+        return StringParamConvertor(name)
 
     return ParamConvertor(name, result[0], result[1])
 
@@ -74,17 +71,19 @@ def generateFromIdlApi(output, typeDeclMap, decl, function, onlyGenTsCode):
     isStatic = function.getIsStatic()
     name = function.getName()
     alias = function.getAlias()
-    params = []
 
     returnType = makeReturnTypeConvertor(typeDeclMap, function.getReturnType())
     if returnType is None:
         generateFaultTsApi(output.tsStream(), isStatic, name, function.getReturnType(), 'Return Type')
         return False
 
+    # Do not parse last parameter, while return value is an array
     originParams = function.getParams()
     if isinstance(returnType, ArrayReturnConvertor):
-        originParams = originParams[: -1]
+        if str(originParams[-1].getType()) == 'sequence<u32>':
+            originParams = originParams[: -1]
 
+    params = []
     for item in originParams:
         param = makeParamConvertor(typeDeclMap, item)
         if param is None:
@@ -92,23 +91,20 @@ def generateFromIdlApi(output, typeDeclMap, decl, function, onlyGenTsCode):
             return False
         params.append(param)
 
+    # Add return size parameter at end of the parameter list
     if isinstance(returnType, ArrayReturnConvertor):
         params.append(ReturnSizeParamConvertor())
 
-    if len(originParams) > 0 and originParams[0].getType().getName() == 'Context':
+    if len(originParams) > 0 and str(originParams[0].getType()) == 'Context':
         if isStatic:
-            params[0] = ContextParamConvertor()
+            params[0] = ImplicitContextParamConvertor()
         else:
             params[0] = ThisContextParamConvertor()
+            params[1] = ThisParamConvertor(decl.getName())
 
-    if not isStatic:
-        if decl.getName() == 'NumberLiteral':
-            params[0] = ThisParamConvertor('AstNode')
-        else:
-            for i in range(len(params)):
-                if params[i].tsTypeName == decl.getName():
-                    params[i] = ThisParamConvertor(decl.getName())
-                    break
+    else:
+        if not isStatic:
+            params[0] = ThisParamConvertor(decl.getName())
 
     generateTsApi(output.tsStream(), isStatic, name, alias, returnType, params)
     if not onlyGenTsCode:

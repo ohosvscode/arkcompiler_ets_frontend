@@ -9,91 +9,6 @@ from .inherit_map               import inheritMap
 from .pre_generated             import *
 from .type_decl                 import *
 
-copyRightText = \
-'''/*
- * Copyright (c) 2025 Huawei Device Co., Ltd.
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- * http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
- '''
-
-tsHeadText = \
-'''
-import {
-    KNativePointer,
-    Wrapper,
-} from '@koalaui/interop';
-import {
-    acceptStringResult,
-    acceptStringArrayResult,
-    acceptNativeObjectArrayResult,
-    passString,
-    passStringArray,
-    passNaiveObjectArray,
-    NativeObjectWrapper,
-} from '../utils'
-import { Bridge as bridge } from '../bridge';
-
-type KNativePointerArray = BigUint64Array;
-'''
-
-bridgeHeadText = \
-'''
-#include <string>
-#include <vector>
-
-#include "common-interop.h"
-#include "es2panda_lib.h"
-
-#include "bridge_common.h"
-
-#ifdef KOALA_INTEROP_MODULE
-#undef KOALA_INTEROP_MODULE
-#endif
-
-#define KOALA_INTEROP_MODULE Es2panda
-
-namespace Es2panda::Bridge {
-'''
-
-bridgeTailText = \
-'''
-} // namespace Es2panda::Bridge
-'''
-
-bridgeDeclHeadText = \
-'''
-import {
-    KInt,
-    KUInt,
-    KLong,
-    KDouble,
-    KFloat,
-    KBoolean,
-    KNativePointer,
-    KStringPtr as KString,
-    KStringArrayPtr as KStringArray,
-} from '@koalaui/interop';
-
-type KNativePointerArray = BigUint64Array;
-
-export class Es2panda {
-'''
-
-bridgeDeclTailText = \
-'''
-}
-'''
-
 def generateEnums(outputFolder, typeDeclMap):
     output = OutputStream()
     output.append(copyRightText)
@@ -195,7 +110,7 @@ def generateInterfaces(outputFolder, typeDeclMap, functions):
     for key, item in typeDeclMap.items():
         if not isinstance(item, InterfaceTypeDecl):
             continue
-    
+
         if item.getName() in classes:
             continue
 

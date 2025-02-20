@@ -13,5 +13,5 @@
  * limitations under the License.
  */
 
-let str: string = "hello world"
-console.log(str)
+let str: string = "hello world";
+console.log(str);

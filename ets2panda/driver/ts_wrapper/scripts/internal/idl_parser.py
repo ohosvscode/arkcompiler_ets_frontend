@@ -92,6 +92,7 @@ def parseCppApiInComments(decl, statement, comments):
     count = 0
     functionName = newFunction.getName()
     for function in decl.getFunctions():
+        # skip same function will leads wrong suffix
         # if str(function) == str(newFunction):
         #     return
 
@@ -130,7 +131,7 @@ def parseInterfaceNamedImpl(typeDecls, l, f):
         parseInterfaceBody(declMap, f, parseInterfaceNamedImplStatement)
 
     typeDecls.extend(declMap.values())
-    
+
 
 def parseInterface(typeDecls, f, l):
     result = interfacePattern.findall(l)

@@ -134,7 +134,7 @@ describe('ArkTsWrapper', function () {
         assert.equal(externalPrograms.length, 1);
 
         assert.notEqual(externalPrograms[0].instance, nullptr);
-    
+
         const externalAstNode = externalPrograms[0].astNode();
         assert.notEqual(externalAstNode.instance, nullptr);
 

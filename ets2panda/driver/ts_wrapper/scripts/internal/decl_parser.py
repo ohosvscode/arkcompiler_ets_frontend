@@ -38,7 +38,7 @@ def parseDeclFile(filename):
 
             if len(l) == 0 or l.startswith('//'):
                 continue
-            
+
             statement = readStatement(l, f)
 
             retType, funcName, params = parseStatement(statement)

@@ -51,8 +51,8 @@ public:
     inline char** data()
     {
         return dataArray.data();
-    }                                                                                                                                                                                                                                                                                                                                                                                                          
- 
+    }
+
     inline char* const* data() const
     {
         return dataArray.data();
