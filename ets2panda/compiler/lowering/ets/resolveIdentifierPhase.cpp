@@ -58,8 +58,10 @@ void ResolveIdentifierPhase::VisitAnnotationUsage(ir::AnnotationUsage *annotatio
     }
 
     annotationUsage->Expr()->Accept(this);
-    annotationUsage->GetBaseName()->Variable()->Declaration()->Node()->Accept(
-        this);  // ??????? It is visited by the checker
+    if (annotationUsage->GetBaseName()->Variable() != nullptr) {  // NOTE(pantos) enelkul NPE
+        annotationUsage->GetBaseName()->Variable()->Declaration()->Node()->Accept(
+            this);  // ??????? It is visited by the checker
+    }
     ScopeHandler scopeHandler(this, annotationUsage->Scope());
     for (auto *it : annotationUsage->Properties()) {
         it->Accept(this);
