@@ -1650,6 +1650,18 @@ Type *ETSChecker::TryToInstantiate(Type *const type, ArenaAllocator *const alloc
     return returnType;
 }
 
+static bool IsAccessibleInNamespace(const ir::Identifier *ident, const ir::AstNode *namespaceNode)
+{
+    auto iter = ident->Parent();
+    while (iter != nullptr) {
+        if (iter == namespaceNode) {
+            return true;
+        }
+        iter = iter->Parent();
+    }
+    return false;
+}
+
 void ETSChecker::ValidateNamespaceProperty(varbinder::Variable *property, const ETSObjectType *target,
                                            const ir::Identifier *ident)
 {
@@ -1674,7 +1686,8 @@ void ETSChecker::ValidateNamespaceProperty(varbinder::Variable *property, const 
         parent = node->Parent();
     }
 
-    if (parent != nullptr && parent->IsClassDefinition() && parent->AsClassDefinition()->IsNamespaceTransformed() &&
+    if (!IsAccessibleInNamespace(ident, target->GetDeclNode()) && parent != nullptr && parent->IsClassDefinition() &&
+        parent->AsClassDefinition()->IsNamespaceTransformed() &&
         !(node->IsExported() || node->IsExportedType() || node->IsDefaultExported())) {
         LogTypeError({"'", ident->Name(), "' is not exported in '", target->Name(), "'"}, ident->Start());
     }
