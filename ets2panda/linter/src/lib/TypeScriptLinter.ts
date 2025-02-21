@@ -203,7 +203,8 @@ export class TypeScriptLinter {
     [ts.SyntaxKind.Decorator, this.handleDecorator],
     [ts.SyntaxKind.ImportType, this.handleImportType],
     [ts.SyntaxKind.VoidExpression, this.handleVoidExpression],
-    [ts.SyntaxKind.RegularExpressionLiteral, this.handleRegularExpressionLiteral]
+    [ts.SyntaxKind.RegularExpressionLiteral, this.handleRegularExpressionLiteral],
+    [ts.SyntaxKind.ConditionalExpression, this.handleConditionalExpressionTestType]
   ]);
 
   private getLineAndCharacterOfNode(node: ts.Node | ts.CommentRange): ts.LineAndCharacter {
@@ -2920,5 +2921,13 @@ export class TypeScriptLinter {
     }
     const autofix = this.autofixer?.fixRegularExpressionLiteral(node as ts.RegularExpressionLiteral);
     this.incrementCounters(node, FaultID.RegularExpressionLiteral, autofix);
+  }
+
+  private handleConditionalExpressionTestType(node: ts.Node): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+    const autofix = Autofixer.fixConditionalExpressionTestTypes(node as ts.ConditionalExpression);
+    this.incrementCounters(node, FaultID.ConditionalExpressionTestType, autofix);
   }
 }
