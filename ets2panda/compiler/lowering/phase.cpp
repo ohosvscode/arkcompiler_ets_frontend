@@ -22,6 +22,7 @@
 #include "compiler/lowering/ets/stringConstantsLowering.h"
 #include "compiler/lowering/ets/constantExpressionLowering.h"
 #include "compiler/lowering/ets/constStringToCharLowering.h"
+#include "compiler/lowering/ets/constCharToStringLowering.h"
 #include "compiler/lowering/ets/defaultParameterLowering.h"
 #include "compiler/lowering/ets/expandBrackets.h"
 #include "compiler/lowering/ets/recordLowering.h"
@@ -67,6 +68,7 @@ static BigIntLowering g_bigintLowering;
 static StringConstructorLowering g_stringConstructorLowering;
 static ConstantExpressionLowering g_constantExpressionLowering;
 static ConstStringToCharLowering g_constStringToCharLowering;
+static ConstCharToStringLowering g_constCharToStringLowering;
 static InterfacePropertyDeclarationsPhase g_interfacePropDeclPhase;
 static EnumLoweringPhase g_enumLoweringPhase;
 static EnumPostCheckLoweringPhase g_enumPostCheckLoweringPhase;
@@ -138,6 +140,7 @@ std::vector<Phase *> GetETSPhaseList()
         &g_opAssignmentLowering,
         &g_extensionAccessorPhase,
         &g_constStringToCharLowering,
+        &g_constCharToStringLowering,
         &g_boxingForLocals,
         &g_recordLowering,
         &g_boxedTypeLowering,

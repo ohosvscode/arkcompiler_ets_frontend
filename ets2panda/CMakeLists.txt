@@ -254,6 +254,7 @@ set(ES2PANDA_LIB_SRC
   compiler/lowering/ets/opAssignment.cpp
   compiler/lowering/ets/ambientLowering.cpp
   compiler/lowering/ets/bigintLowering.cpp
+  compiler/lowering/ets/constCharToStringLowering.cpp
   compiler/lowering/ets/constStringToCharLowering.cpp
   compiler/lowering/ets/recordLowering.cpp
   compiler/lowering/ets/tupleLowering.cpp
