@@ -734,7 +734,7 @@ export class TypeScriptLinter {
 
   private handlePropertyDeclaration(node: ts.PropertyDeclaration): void {
     const propName = node.name;
-    if (!!propName && ts.isNumericLiteral(propName)) {
+    if (!!propName && (ts.isNumericLiteral(propName) || this.options.arkts2 && ts.isStringLiteral(propName))) {
       const autofix = this.autofixer?.fixLiteralAsPropertyNamePropertyName(propName);
       this.incrementCounters(node.name, FaultID.LiteralAsPropertyName, autofix);
     }
@@ -811,7 +811,7 @@ export class TypeScriptLinter {
 
   private handlePropertySignature(node: ts.PropertySignature): void {
     const propName = node.name;
-    if (!!propName && ts.isNumericLiteral(propName)) {
+    if (!!propName && (ts.isNumericLiteral(propName) || this.options.arkts2 && ts.isStringLiteral(propName))) {
       const autofix = this.autofixer?.fixLiteralAsPropertyNamePropertyName(propName);
       this.incrementCounters(node.name, FaultID.LiteralAsPropertyName, autofix);
     }
@@ -1822,6 +1822,12 @@ export class TypeScriptLinter {
     const tsEnumMember = node as ts.EnumMember;
     const tsEnumMemberType = this.tsTypeChecker.getTypeAtLocation(tsEnumMember);
     const constVal = this.tsTypeChecker.getConstantValue(tsEnumMember);
+    const tsEnumMemberName = tsEnumMember.name;
+    if (this.options.arkts2 && ts.isStringLiteral(tsEnumMemberName)) {
+      const autofix = this.autofixer?.fixLiteralAsPropertyNamePropertyName(tsEnumMemberName);
+      this.incrementCounters(node, FaultID.LiteralAsPropertyName, autofix);
+    }
+
     if (tsEnumMember.initializer && !this.tsUtils.isValidEnumMemberInit(tsEnumMember.initializer)) {
       this.incrementCounters(node, FaultID.EnumMemberNonConstInit);
     }
