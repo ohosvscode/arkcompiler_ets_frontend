@@ -18,8 +18,8 @@ import * as path from 'path';
 import * as fs from 'fs';
 import * as child_process from 'child_process';
 
-import { arkts, arktsGlobal } from 'libarkts/arkoala-arkts/libarkts/build/src/es2panda';
-import  * as wrapper from "../../../ts_wrapper"
+import { arkts, arktsGlobal } from 'libarkts/build/src/es2panda';
+import  * as wrapper from "libarkts2"
 
 import {
   ABC_SUFFIX,
@@ -127,12 +127,9 @@ export abstract class BaseMode {
       console.log('parsed');
       let ast = arkts.EtsScript.fromContext();
 
+      // enbale ts_wrapper
       wrapper.setGlobalContext(arktsGlobal.context);
       wrapper.setGlobalConfig(arktsGlobal.config);
-      // process external program
-      // PluginDriver.getInstance().getPluginContext().setArkTSProgram(arktsGlobal.context.program);
-
-      console.log("Kee external end")
 
       PluginDriver.getInstance().getPluginContext().setArkTSAst(ast);
       PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
@@ -145,24 +142,6 @@ export abstract class BaseMode {
       ast = arkts.EtsScript.fromContext();
       PluginDriver.getInstance().getPluginContext().setArkTSAst(ast);
       PluginDriver.getInstance().runPluginHook(PluginHook.CHECKED);
-      console.log('after checked finished');
-
-      console.log("----------------------------------------------------------------")
-      console.log("Kee global context: " + arktsGlobal.context)
-      let context: wrapper.Context = new wrapper.Context(arktsGlobal.context);
-      let program: wrapper.Program = context.program()
-      let externalSources: wrapper.ExternalSource[] = program.externalSources()
-      externalSources.forEach((source: wrapper.ExternalSource) => {
-        console.log("Kee externalSources: " + source.getName());
-        let externalPrograms: wrapper.Program[] = source.programs()
-        externalPrograms.forEach((program: wrapper.Program) => {
-          console.log("Kee external grogram start")
-          console.log("Kee external grogram ast: " + program.astNode());
-          // console.log("Kee external grogram ast dump: " + program.astNode.dumpSrc());
-          console.log("Kee external grogram end")
-        })
-      })
-      console.log("----------------------------------------------------------------")
       console.log('after checked finished');
 
       ast = arkts.EtsScript.fromContext();

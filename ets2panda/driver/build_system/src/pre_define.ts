@@ -22,4 +22,4 @@ export const ABC_SUFFIX: string = '.abc';
 
 export const BUILD_TYPE_BUILD: string = 'build';
 
-export const PANDA_SDK_PATH_FROM_SDK: string = './node_modules/libarkts/incremental/tools/panda/node_modules/@panda/sdk';
+export const PANDA_SDK_PATH_FROM_SDK: string = '../koala_wrapper/node_modules/@panda/sdk';
