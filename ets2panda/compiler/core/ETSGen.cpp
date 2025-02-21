@@ -1822,6 +1822,10 @@ void ETSGen::CastToString(const ir::AstNode *const node)
     // caller must ensure parameter is not null
     Ra().Emit<CallVirtAccShort, 0>(node, Signatures::BUILTIN_OBJECT_TO_STRING, dummyReg_, 0);
     SetAccumulatorType(Checker()->GetGlobalTypesHolder()->GlobalETSStringBuiltinType());
+    if (node->IsExpression()) {
+        const_cast<ir::Expression *>(node->AsExpression())
+            ->SetTsType(const_cast<checker::Type *>(GetAccumulatorType()));
+    }
 }
 
 void ETSGen::CastToDynamic(const ir::AstNode *node, const checker::ETSDynamicType *type)
