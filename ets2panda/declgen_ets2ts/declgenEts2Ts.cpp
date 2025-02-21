@@ -170,9 +170,20 @@ void TSDeclGen::GenType(const checker::Type *checkerType)
             GenObjectType(checkerType->AsETSObjectType());
             return;
         case checker::TypeFlag::ETS_ARRAY:
-            GenType(checkerType->AsETSArrayType()->ElementType());
-            OutDts("[]");
-            return;
+            {
+                std::string elementTypeStr = checkerType->AsETSArrayType()->ElementType()->ToString();
+                bool isUnionType = elementTypeStr.find('|') != std::string::npos;
+                if (isUnionType) {
+                    OutDts("(");
+                    GenType(checkerType->AsETSArrayType()->ElementType());
+                    OutDts(")");
+                    OutDts("[]");
+                } else {
+                    GenType(checkerType->AsETSArrayType()->ElementType());
+                    OutDts("[]");
+                }
+                return;
+            }
         case checker::TypeFlag::ETS_UNION:
             GenUnionType(checkerType->AsETSUnionType());
             return;
@@ -183,29 +194,32 @@ void TSDeclGen::GenType(const checker::Type *checkerType)
 
 void TSDeclGen::GenLiteral(const ir::Literal *literal)
 {
-    if (!literal->IsNumberLiteral()) {
-        LogError(diagnostic::UNSUPPORTED_LITERAL_TYPE, {}, literal->Start());
-    }
-
-    const auto number = literal->AsNumberLiteral()->Number();
-    if (number.IsInt()) {
-        OutDts(std::to_string(number.GetInt()));
+    if (literal->IsNumberLiteral()) {
+        const auto number = literal->AsNumberLiteral()->Number();
+        if (number.IsInt()) {
+            OutDts(std::to_string(number.GetInt()));
+         return;
+        }
+        if (number.IsLong()) {
+            OutDts(std::to_string(number.GetLong()));
+            return;
+        }
+        if (number.IsFloat()) {
+            OutDts(std::to_string(number.GetFloat()));
+            return;
+        }
+        if (number.IsDouble()) {
+            OutDts(std::to_string(number.GetDouble()));
+            return;
+        }
+        LogError(diagnostic::UNEXPECTED_NUMBER_LITERAL_TYPE, {}, literal->Start());
+    } else if (literal->IsStringLiteral()) {
+        const auto str = literal->AsStringLiteral()->Str();
+        OutDts("\'", str ,"\'");
         return;
+    } else {
+        LogError(diagnostic::UNEXPECTED_NUMBER_LITERAL_TYPE, {}, literal->Start());
     }
-    if (number.IsLong()) {
-        OutDts(std::to_string(number.GetLong()));
-        return;
-    }
-    if (number.IsFloat()) {
-        OutDts(std::to_string(number.GetFloat()));
-        return;
-    }
-    if (number.IsDouble()) {
-        OutDts(std::to_string(number.GetDouble()));
-        return;
-    }
-
-    LogError(diagnostic::UNEXPECTED_NUMBER_LITERAL_TYPE, {}, literal->Start());
 }
 
 void TSDeclGen::GenFunctionType(const checker::ETSFunctionType *etsFunctionType, const ir::MethodDefinition *methodDef)
