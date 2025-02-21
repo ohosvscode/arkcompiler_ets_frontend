@@ -1,5 +1,5 @@
 {
-  "name": "@panda/ts_wrapper",
+  "name": "@koalaui/libarkts2",
   "private": true,
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

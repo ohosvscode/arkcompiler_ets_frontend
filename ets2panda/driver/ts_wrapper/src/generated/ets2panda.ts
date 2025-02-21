@@ -133,6 +133,10 @@ export function setGlobalContext(context: KNativePointer) {
     global.context = context
 }
 
+export function getGlobalContext(context: KNativePointer): KNativePointer {
+    return global.context
+}
+
 export function setGlobalConfig(config: KNativePointer) {
     global.config = config
 }
