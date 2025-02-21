@@ -870,7 +870,11 @@ void TSDeclGen::GenMethodDeclaration(const ir::MethodDefinition *methodDef)
     }
 
     DebugPrint("  GenMethodDeclaration: " + methodName);
-    OutDts(methodName);
+    if (methodName.find("$_iterator") != std::string::npos) {
+        OutDts("[Symbol.iterator]");
+    } else {
+        OutDts(methodName);
+    }
 
     if (methodDef->TsType() == nullptr) {
         LogWarning(diagnostic::UNTYPED_METHOD, {methodName}, methodIdent->Start());
