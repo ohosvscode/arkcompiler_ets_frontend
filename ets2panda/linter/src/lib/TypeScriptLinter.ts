@@ -204,7 +204,8 @@ export class TypeScriptLinter {
     [ts.SyntaxKind.ImportType, this.handleImportType],
     [ts.SyntaxKind.VoidExpression, this.handleVoidExpression],
     [ts.SyntaxKind.RegularExpressionLiteral, this.handleRegularExpressionLiteral],
-    [ts.SyntaxKind.DebuggerStatement, this.handleDebuggerStatement]
+    [ts.SyntaxKind.DebuggerStatement, this.handleDebuggerStatement],
+    [ts.SyntaxKind.SwitchStatement, this.handleSwitchStatement]
   ]);
 
   private getLineAndCharacterOfNode(node: ts.Node | ts.CommentRange): ts.LineAndCharacter {
@@ -2932,5 +2933,40 @@ export class TypeScriptLinter {
     }
     const autofix = this.autofixer?.fixDebuggerStatement(node as ts.DebuggerStatement);
     this.incrementCounters(node, FaultID.DebuggerStatement, autofix);
+  }
+
+  private handleSwitchStatement(node: ts.Node): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+    const switchStatement = node as ts.SwitchStatement;
+
+    if (!this.isValidSwitchExpr(switchStatement)) {
+      this.incrementCounters(switchStatement.expression, FaultID.SwitchExpression);
+    }
+  }
+
+  private isValidSwitchExpr(switchStatement: ts.SwitchStatement): boolean {
+    const expressionType = this.tsTypeChecker.getTypeAtLocation(switchStatement.expression);
+    if (!expressionType) {
+      return false;
+    }
+    if (TypeScriptLinter.isSwitchAllowedType(expressionType)) {
+      return true;
+    }
+    if (expressionType.isUnion()) {
+      const unionTypes = expressionType.types;
+      return unionTypes.every(TypeScriptLinter.isSwitchAllowedType);
+    }
+    return false;
+  }
+
+  private static isSwitchAllowedType(type: ts.Type): boolean {
+    const flags = type.flags;
+    return (
+      (flags & ts.TypeFlags.NumberLike) !== 0 ||
+      (flags & ts.TypeFlags.StringLike) !== 0 ||
+      (flags & ts.TypeFlags.EnumLike) !== 0
+    );
   }
 }
