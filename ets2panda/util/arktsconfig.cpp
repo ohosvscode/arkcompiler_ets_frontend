@@ -21,6 +21,8 @@
 #include "generated/signatures.h"
 
 #include <fstream>
+#include <functional>
+#include <memory>
 #include <regex>
 #include <sstream>
 #include <system_error>
@@ -177,7 +179,8 @@ static std::string ResolveConfigLocation(const std::string &relPath, const std::
 }
 
 static std::optional<ArkTsConfig> ParseExtends(const std::string &configPath, const std::string &extends,
-                                               const std::string &configDir)
+                                               const std::string &configDir,
+                                               std::unordered_set<std::string> &parsedConfigPath)
 {
     auto basePath = ResolveConfigLocation(extends, configDir);
     if (!Check(!basePath.empty(), "Can't resolve config path: ", extends)) {
@@ -189,7 +192,7 @@ static std::optional<ArkTsConfig> ParseExtends(const std::string &configPath, co
     }
 
     auto base = ArkTsConfig(basePath);
-    if (!Check(base.Parse(), "Failed to parse base config: ", extends)) {
+    if (!Check(base.Parse(parsedConfigPath), "Failed to parse base config: ", extends)) {
         return {};
     }
 
@@ -310,6 +313,19 @@ static bool ParseCollection(const JsonObject *config, Collection &out, const std
     return true;
 }
 
+static void ResolveConfigDependencies(std::unordered_map<std::string, std::shared_ptr<ArkTsConfig>> &dependencies, 
+                                      std::vector<std::string> &dependency_paths,
+                                      std::unordered_set<std::string> &parsedConfigPath)
+{
+    for (auto dependency : dependency_paths) {
+        auto config = std::make_shared<ArkTsConfig>(std::string_view(dependency));
+        if (!Check(config->Parse(parsedConfigPath), "Invalid ArkTsConfig path: ", dependency)) {
+            continue;
+        }
+        dependencies.emplace(config->Package(), std::move(config));
+    }
+}
+
 static std::optional<std::string> ReadConfig(const std::string &path)
 {
     std::ifstream inputStream(path);
@@ -328,9 +344,33 @@ static std::string ValueOrEmptyString(const JsonObject::JsonObjPointer *json, co
     return (res != nullptr) ? *res : "";
 }
 
-// CC-OFFNXT(huge_method[C++], G.FUN.01-CPP, G.FUD.05) solid logic
-bool ArkTsConfig::Parse()
+static void ResolvePathInDependenciesImpl(ArkTsConfig *arktsConfig,
+                                          std::map<std::string, std::vector<std::string>, CompareByLength> &paths,
+                                          std::unordered_map<std::string, std::string> &entries)
 {
+    for (const auto &dependency_path : arktsConfig->Paths() ) {
+        paths.emplace(dependency_path.first, dependency_path.second);
+    }
+    entries.emplace(arktsConfig->Package(), arktsConfig->Entry());
+    for (const auto& config : arktsConfig->Dependencies()) {
+        ResolvePathInDependenciesImpl(config.second.get(), paths, entries);
+    }
+}
+
+void ArkTsConfig::ResolveAllDependenciesInArkTsConfig()
+{
+    ResolvePathInDependenciesImpl(this, paths_, entries_);
+}
+
+// CC-OFFNXT(huge_method[C++], G.FUN.01-CPP, G.FUD.05) solid logic
+bool ArkTsConfig::Parse(std::unordered_set<std::string> &parsedConfigPath)
+{
+    // For circurlar dependencies, just skip parsing
+    if (parsedConfigPath.find(configPath_) != parsedConfigPath.end()) {
+        return true;
+    }
+    parsedConfigPath.emplace(configPath_);
+
     ES2PANDA_ASSERT(!isParsed_);
     isParsed_ = true;
     auto arktsConfigDir = ParentPath(ark::os::GetAbsolutePath(configPath_));
@@ -354,7 +394,7 @@ bool ArkTsConfig::Parse()
         if (!Check(extends != nullptr, "'", EXTENDS, "'", " must be a string")) {
             return false;
         }
-        const auto &base = ParseExtends(configPath_, *extends, arktsConfigDir);
+        const auto &base = ParseExtends(configPath_, *extends, arktsConfigDir, parsedConfigPath);
         if (!base.has_value()) {
             return false;
         }
@@ -372,7 +412,21 @@ bool ArkTsConfig::Parse()
         baseUrl_ = MakeAbsolute(ValueOrEmptyString(compilerOptions, BASE_URL), arktsConfigDir);
         outDir_ = MakeAbsolute(ValueOrEmptyString(compilerOptions, OUT_DIR), arktsConfigDir);
         rootDir_ = MakeAbsolute(ValueOrEmptyString(compilerOptions, ROOT_DIR), arktsConfigDir);
+        
+        // Parse "entry"
+        if (compilerOptions->get()->HasKey(ENTRY)) {
+            entry_ = MakeAbsolute(ValueOrEmptyString(compilerOptions, ENTRY), baseUrl_);
+        }
 
+        // Parse "dependencies"
+        auto concatPath = [this](const auto &val) { return MakeAbsolute(val, baseUrl_); };
+        std::vector<std::string> dependency_paths;
+        if (compilerOptions->get()->HasKey(DEPENDENCIES)) {
+            ParseCollection(compilerOptions->get(), dependency_paths, DEPENDENCIES, concatPath);
+        }
+        if (!dependency_paths.empty()) {
+            ResolveConfigDependencies(dependencies_, dependency_paths, parsedConfigPath);
+        }
         // Parse "paths"
         if (!ParsePaths(compilerOptions, paths_, baseUrl_)) {
             return false;

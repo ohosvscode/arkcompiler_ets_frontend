@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2023-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2023-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -16,9 +16,11 @@
 #ifndef ES2PANDA_AOT_ARKTSCONFIG_H
 #define ES2PANDA_AOT_ARKTSCONFIG_H
 
+#include <functional>
 #include <memory>
 #include <string>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 #include "util/language.h"
@@ -32,6 +34,12 @@
 #endif
 
 namespace ark::es2panda {
+
+struct CompareByLength {
+    bool operator()(const std::string& x, const std::string& y) const {
+        return x.size() == y.size() ? x > y : x.size() > y.size();
+    }
+};
 
 class ArkTsConfig {
 public:
@@ -78,9 +86,11 @@ public:
     };
 
     explicit ArkTsConfig(std::string_view configPath) : configPath_(configPath) {}
-    bool Parse();
+    bool Parse(std::unordered_set<std::string> &parsedConfigPath);
 
     std::optional<std::string> ResolvePath(const std::string &path) const;
+
+    void ResolveAllDependenciesInArkTsConfig();
 
     const std::string &ConfigPath() const
     {
@@ -103,15 +113,28 @@ public:
     {
         return outDir_;
     }
+    const std::unordered_map<std::string, std::shared_ptr<ArkTsConfig>> &Dependencies() const {
+        return dependencies_;
+    }
+    void ResetDependencies() {
+        return dependencies_.clear();
+    }
+    const std::string &Entry() const
+    {
+        return entry_;
+    }
+    const std::unordered_map<std::string, std::string> &Entries() const {
+        return entries_;
+    }
     const std::vector<std::string> &Files() const
     {
         return files_;
     }
-    const std::unordered_map<std::string, std::vector<std::string>> &Paths() const
+    const std::map<std::string, std::vector<std::string>, CompareByLength> &Paths() const
     {
         return paths_;
     }
-    const std::unordered_map<std::string, DynamicImportData> &DynamicPaths() const
+    const std::map<std::string, DynamicImportData, CompareByLength> &DynamicPaths() const
     {
         return dynamicPaths_;
     }
@@ -136,6 +159,8 @@ private:
     static constexpr const char *INCLUDE = "include";
     static constexpr const char *OUT_DIR = "outDir";
     static constexpr const char *ROOT_DIR = "rootDir";
+    static constexpr const char *DEPENDENCIES = "dependencies";
+    static constexpr const char *ENTRY = "entry";
 
     void Inherit(const ArkTsConfig &base);
 
@@ -146,9 +171,13 @@ private:
     std::string baseUrl_ {};
     std::string outDir_ {};
     std::string rootDir_ {};
-    std::unordered_map<std::string, std::vector<std::string>> paths_ {};
-    std::unordered_map<std::string, DynamicImportData> dynamicPaths_ {};
+    std::string entry_ {};
+    std::map<std::string, std::vector<std::string>, CompareByLength> paths_ {};
+    std::map<std::string, DynamicImportData, CompareByLength> dynamicPaths_ {};
     std::vector<std::string> files_ {};
+    std::unordered_map<std::string, std::shared_ptr<ArkTsConfig>> dependencies_ {};
+    // key: package name; value: entry's absolute path
+    std::unordered_map<std::string, std::string> entries_;
 #ifdef ARKTSCONFIG_USE_FILESYSTEM
     std::vector<Pattern> include_ {};
     std::vector<Pattern> exclude_ {};

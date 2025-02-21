@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#include <string>
+#include <unordered_set>
 #include "common.h"
 #include "util/arktsconfig.h"
 
@@ -65,7 +67,8 @@ TEST_P(ArkTsConfigInclude, CheckInclude)
 {
     auto param = GetParam();
     auto config = ark::es2panda::ArkTsConfig {*param.path};
-    ASSERT_EQ(config.Parse(), param.expected);
+    std::unordered_set<std::string> parsedSet;
+    ASSERT_EQ(config.Parse(parsedSet), param.expected);
 }
 
 INSTANTIATE_TEST_SUITE_P(ArkTsConfigIncludeSuite, ArkTsConfigInclude,
