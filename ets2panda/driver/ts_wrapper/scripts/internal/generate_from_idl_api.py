@@ -14,12 +14,12 @@ basicTypeMap = {
     'f64'       : ('number',  'KFloat'  ), # KDouble
     'boolean'   : ('boolean', 'KBoolean'),
     'String'    : ('string',  'KString' ),
+    'void'      : ('void',    'void'    ),
 }
 
 def makeParamConvertor(typeDeclMap, param):
     name = param.getName()
     typeDesc = param.getType()
-
     typeName = typeDesc.getName()
 
     decl = typeDeclMap.get(typeName)
@@ -40,11 +40,7 @@ def makeParamConvertor(typeDeclMap, param):
 
 def makeReturnTypeConvertor(typeDeclMap, desc):
     name = desc.getName()
-    if name == 'void':
-        return ReturnConvertor('void', 'void')
-    elif name == 'String':
-        return StringReturnConvertor()
-    elif name == 'sequence':
+    if name == 'sequence':
         templates = desc.getTemplates()
         if len(templates) != 1:
             raise Exception('sequence should only have one template: %s' % str(desc))
@@ -64,6 +60,9 @@ def makeReturnTypeConvertor(typeDeclMap, desc):
     result = basicTypeMap.get(name)
     if result is None:
         return None
+
+    if result[0] == 'string':
+        return StringReturnConvertor()
 
     return ReturnConvertor(result[0], result[1])
 

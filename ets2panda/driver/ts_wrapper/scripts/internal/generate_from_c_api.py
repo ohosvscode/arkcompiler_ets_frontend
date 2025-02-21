@@ -38,11 +38,11 @@ basicTypeMap = {
 
     'bool'              : ('boolean',   'KBoolean'),
 
-    # typedef
-    # 'TypeFlag'                                      : 'number',
-    # 'VariableFlags'                                 : 'number',
+    'void'              : ('void',      'void'    ),
 
-    # 'TupleSizeType'                                 : 'number',
+    # typedef
+    'TypeFlag'          : ('number',    'KUInt'   ), # KULong
+    'VariableFlags'     : ('number',    'KUInt'   ), # KULong
 }
 
 ignoredType = [
@@ -54,119 +54,109 @@ ignoredType = [
     'parser::Program *',
     'public_lib::Context',
     'public_lib::Context *',
-
-    # 'Language',
-    # 'ScriptExtension',
+    'Language',
+    'ScriptExtension',
 ]
 
-def makeParamConvertor(typeDeclMap, param):
-    name = param.getName()
-    typeDesc = param.getType()
+arrayParamFactoryMap = {
+    'basic'     : lambda types  : lambda name: None,
+    'string'    : lambda        : lambda name: StringArrayParamConvertor(name),
+    'native'    : lambda tsType : lambda name: NativeObjectArrayParamConvertor(name, tsType),
+    'enum'      : lambda tsType : lambda name: None,
+    'miss'      : lambda        : lambda name: None,
+}
 
-    typeName = makeInterfaceName(typeDesc)
+paramFactoryMap = {
+    'basic'     : lambda types  : lambda name: ParamConvertor(name, types[0], types[1]),
+    'string'    : lambda        : lambda name: StringParamConvertor(name),
+    'native'    : lambda tsType : lambda name: NativeObjectParamConvertor(name, tsType),
+    'enum'      : lambda tsType : lambda name: EnumParamConvertor(name, tsType),
+    'miss'      : lambda        : lambda name: None,
+    'array'     : arrayParamFactoryMap,
+}
 
-    if typeDesc.getName() == 'ArenaVector' or typeDesc.getName() == 'vector':
-        templates = typeDesc.getTemplates()
-        if len(templates) != 1:
-            raise Exception('vector should only have one template: %s' % str(desc))
+returnArrayParamFactoryMap = {
+    'basic'     : lambda types  : lambda : None,
+    'string'    : lambda        : lambda : StringArrayReturnConvertor(),
+    'native'    : lambda tsType : lambda : NativeObjectArrayReturnConvertor(tsType),
+    'enum'      : lambda tsType : lambda : None,
+    'miss'      : lambda        : lambda : None,
+}
 
-        template = templates[0]
-        templateName = template.getName()
-        decl = typeDeclMap.get(templateName)
-        if isinstance(decl, InterfaceTypeDecl) and template.getPointerLevel() == 1:
-            return NativeObjectArrayParamConvertor(name, templateName)
+returnTypeFactoryMap = {
+    'basic'     : lambda types  : lambda : ReturnConvertor(types[0], types[1]),
+    'string'    : lambda        : lambda : StringReturnConvertor(),
+    'native'    : lambda tsType : lambda : NativeObjectReturnConvertor(tsType),
+    'enum'      : lambda tsType : lambda : ReturnConvertor(tsType, 'KInt'),
+    'miss'      : lambda        : lambda : None,
+    'array'     : returnArrayParamFactoryMap,
+    'set'       : returnArrayParamFactoryMap,
+}
 
-        namespace = template.getNamespace()
-        if not namespace is None and len(namespace) > 0:
-            alias = templateName + namespace[0].upper() + namespace[1 :]
-            decl = typeDeclMap.get(alias)
-            if isinstance(decl, InterfaceTypeDecl) and template.getPointerLevel() == 1:
-                return NativeObjectArrayParamConvertor(name, alias)
+collectionMap = {
+    'ArenaVector'   : ('array', 1),
+    'vector'        : ('array', 1),
+    'ArenaSet'      : ('set',   1),
+    'ArenaMap'      : ('map',   2),
+}
 
-        result = basicTypeMap.get(templateName)
-        if not result is None and result[0] == 'string':
-            return StringArrayParamConvertor(name)
+def makeNameWithNamespace(classDecl, desc):
+    namespace = desc.getNamespace()
+    if namespace is None or len(namespace) == 0:
+        namespace = classDecl.getExtraInfo().get('cpp_namespace')
 
-        return None
+    if not namespace is None and len(namespace) > 0:
+        return desc.getName() + namespace[0].upper() + namespace[1 :]
 
-    decl = typeDeclMap.get(typeDesc.getName())
-    if isinstance(decl, InterfaceTypeDecl) and typeDesc.getPointerLevel() == 1:
-        return NativeObjectParamConvertor(name, typeName)
+    return None
 
-    elif isinstance(decl, EnumTypeDecl):
-        return EnumParamConvertor(name, typeName)
-
-    else:
-        namespace = typeDesc.getNamespace()
-        if not namespace is None and len(namespace) > 0:
-            alias = typeDesc.getName() + namespace[0].upper() + namespace[1 :]
-            decl = typeDeclMap.get(alias)
-            if isinstance(decl, InterfaceTypeDecl) and typeDesc.getPointerLevel() == 1:
-                return NativeObjectParamConvertor(name, alias)
-
-    result = basicTypeMap.get(typeName)
-    if result is None:
-        return None
-
-    if result[0] == 'string':
-        return StringParamConvertor(name)
-
-    return ParamConvertor(name, result[0], result[1])
-
-def makeReturnTypeConvertor(typeDeclMap, desc):
+def typeConvertorFactory(desc, classDecl, typeDeclMap, factoryMap):
     name = desc.getName()
-    if name == 'void':
-        return ReturnConvertor('void', 'void')
-
-    if name == 'ArenaVector' or name == 'vector':
+    result = collectionMap.get(name)
+    if not result is None:
+        collectionType, templateSize = result
         templates = desc.getTemplates()
-        if len(templates) != 1:
-            raise Exception('vector should only have one template: %s' % str(desc))
+        if len(templates) != templateSize:
+            raise Exception('%s should only have %d templates: %s' % (collectionType, templateSize, str(desc)))
 
-        template = templates[0]
-        name = template.getName()
+        subFactoryMap = factoryMap.get(collectionType)
+        if subFactoryMap is None:
+            return factoryMap.get('miss')()
 
-        decl = typeDeclMap.get(name)
-        if isinstance(decl, InterfaceTypeDecl):
-            return NativeObjectArrayReturnConvertor(decl.getName())
+        return typeConvertorFactory(templates[0], classDecl, typeDeclMap, subFactoryMap)
 
-        namespace = template.getNamespace()
-        if not namespace is None and len(namespace) > 0:
-            decl = typeDeclMap.get(name + namespace[0].upper() + namespace[1 :])
-            if isinstance(decl, InterfaceTypeDecl):
-                return NativeObjectArrayReturnConvertor(decl.getName())
-
-        result = basicTypeMap.get(name)
-        if result[0] == 'string':
-            return StringArrayReturnConvertor()
-
-        return None
-
-    alias = makeInterfaceName(desc)
-
+    typeName = makeInterfaceName(desc)
     decl = typeDeclMap.get(name)
-    if isinstance(decl, InterfaceTypeDecl):
-        return NativeObjectReturnConvertor(alias)
-    elif isinstance(decl, EnumTypeDecl):
-        return ReturnConvertor(alias, 'KInt')
-    else:
-        namespace = desc.getNamespace()
-        if not namespace is None and len(namespace) > 0:
-            alias = name + namespace[0].upper() + namespace[1 :]
-            decl = typeDeclMap.get(alias)
-            if isinstance(decl, InterfaceTypeDecl):
-                return NativeObjectReturnConvertor(alias)
+    if isinstance(decl, InterfaceTypeDecl) and desc.getPointerLevel() <= 1:
+        return factoryMap.get('native')(typeName)
+
+    if isinstance(decl, EnumTypeDecl):
+        return factoryMap.get('enum')(typeName)
+
+    alias = makeNameWithNamespace(classDecl, desc)
+    if not alias is None:
+        decl = typeDeclMap.get(alias)
+        if isinstance(decl, InterfaceTypeDecl) and desc.getPointerLevel() <= 1:
+            return factoryMap.get('native')(alias)
 
     result = basicTypeMap.get(name)
     if result is None:
         result = basicTypeMap.get(str(desc))
         if result is None:
-            return None
+            return factoryMap.get('miss')()
 
     if result[0] == 'string':
-        return StringReturnConvertor()
+        return factoryMap.get('string')()
 
-    return ReturnConvertor(result[0], result[1])
+    return factoryMap.get('basic')(result)
+
+def makeParamConvertor(classDecl, typeDeclMap, param):
+    factory = typeConvertorFactory(param.getType(), classDecl, typeDeclMap, paramFactoryMap)
+    return factory(param.getName())
+
+def makeReturnTypeConvertor(classDecl, typeDeclMap, desc):
+    factory = typeConvertorFactory(desc, classDecl, typeDeclMap, returnTypeFactoryMap)
+    return factory()
 
 def generateFromCApi(output, typeDeclMap, decl, function, functions, onlyGenTsCode):
     isStatic = function.getIsStatic()
@@ -182,7 +172,7 @@ def generateFromCApi(output, typeDeclMap, decl, function, functions, onlyGenTsCo
     else:
         nameCApi = name
 
-    returnType = makeReturnTypeConvertor(typeDeclMap, function.getReturnType())
+    returnType = makeReturnTypeConvertor(decl, typeDeclMap, function.getReturnType())
     if returnType is None:
         generateFaultTsApi(output.tsStream(), isStatic, name, function.getReturnType(), 'Return Type')
         return False
@@ -193,7 +183,7 @@ def generateFromCApi(output, typeDeclMap, decl, function, functions, onlyGenTsCo
         if str(item.getType()) in ignoredType:
             continue
 
-        param = makeParamConvertor(typeDeclMap, item)
+        param = makeParamConvertor(decl, typeDeclMap, item)
         if param is None:
             generateFaultTsApi(output.tsStream(), isStatic, name, item.getType(), 'Param Type')
             return False
@@ -217,12 +207,12 @@ def generateFromCApi(output, typeDeclMap, decl, function, functions, onlyGenTsCo
         params.insert(0, ThisContextParamConvertor())
 
     _, _, paramsCApi = functionCApi
+    if isStatic and len(paramsCApi) > 1 and paramsCApi[1][1] == 'classInstance':
+        params.insert(1, NullNativeObjectParamConvertor())
+
     if len(params) != len(paramsCApi):
-        if isStatic and len(paramsCApi) > 1 and paramsCApi[1][1] == 'classInstance' and len(params) + 1 == len(paramsCApi):
-            params.insert(1, NullNativeObjectParamConvertor())
-        else:
-            generateFaultTsApi(output.tsStream(), isStatic, name, function, 'ERROR: parameters not matched')
-            return False
+        generateFaultTsApi(output.tsStream(), isStatic, name, function, 'ERROR: parameters not matched')
+        return False
 
     generateTsApi(output.tsStream(), isStatic, name, nameCApi, returnType, params)
     if not onlyGenTsCode:

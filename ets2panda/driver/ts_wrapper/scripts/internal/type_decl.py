@@ -64,7 +64,7 @@ class TypeDesc:
         return self.pointerLevel
 
 class ParamDesc:
-    tsKeyWords = ['function', 'super', 'var', 'interface', 'arguments']
+    tsKeyWords = ['function', 'super', 'var', 'interface', 'arguments', 'implements']
 
     def __init__(self, name, paramTypeDesc, defValue = None):
         if name in ParamDesc.tsKeyWords:
