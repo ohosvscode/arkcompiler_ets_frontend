@@ -1,0 +1,1 @@
+{"version":3,"file":"FunctionDecl.d.ts","sourceRoot":"","sources":["../../../../src/generated/peers/FunctionDecl.ts"],"names":[],"mappings":"AAeA,OAAO,EAQH,OAAO,EAEP,cAAc,EAEjB,MAAM,8BAA8B,CAAA;AAErC,OAAO,EAAE,cAAc,EAAE,MAAM,kBAAkB,CAAA;AACjD,8BAAsB,YAAa,SAAQ,cAAc;gBACxC,OAAO,EAAE,cAAc;CAIvC;AACD,wBAAgB,cAAc,CAAC,IAAI,EAAE,OAAO,GAAG,IAAI,IAAI,YAAY,CAElE"}

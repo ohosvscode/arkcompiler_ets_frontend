@@ -1,0 +1,1 @@
+{"version":3,"file":"ArktsObject.d.ts","sourceRoot":"","sources":["../../../../src/arkts-api/peers/ArktsObject.ts"],"names":[],"mappings":"AAeA,OAAO,EAAE,cAAc,EAAE,MAAM,kBAAkB,CAAA;AAEjD,8BAAsB,WAAW;IAC7B,SAAS,aAAa,IAAI,EAAE,cAAc;IAI1C,QAAQ,CAAC,IAAI,EAAE,cAAc,CAAA;CAChC"}

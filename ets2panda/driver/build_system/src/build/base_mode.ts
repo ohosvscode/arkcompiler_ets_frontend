@@ -164,24 +164,6 @@ export abstract class BaseMode {
       PluginDriver.getInstance().runPluginHook(PluginHook.CHECKED);
       console.log('after checked finished');
 
-      console.log("----------------------------------------------------------------")
-      console.log("Kee global context: " + arktsGlobal.context)
-      let context: wrapper.Context = new wrapper.Context(arktsGlobal.context);
-      let program: wrapper.Program = context.program()
-      let externalSources: wrapper.ExternalSource[] = program.externalSources()
-      externalSources.forEach((source: wrapper.ExternalSource) => {
-        console.log("Kee externalSources: " + source.getName());
-        let externalPrograms: wrapper.Program[] = source.programs()
-        externalPrograms.forEach((program: wrapper.Program) => {
-          console.log("Kee external grogram start")
-          console.log("Kee external grogram ast: " + program.astNode());
-          // console.log("Kee external grogram ast dump: " + program.astNode.dumpSrc());
-          console.log("Kee external grogram end")
-        })
-      })
-      console.log("----------------------------------------------------------------")
-      console.log('after checked finished');
-
       ast = arkts.EtsScript.fromContext();
       arkts.Context.destroyAndRecreate(ast);
       arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_BIN_GENERATED);
