@@ -111,7 +111,7 @@ export class PluginDriver {
     }
     const pluginResults: RawPlugins[] = Object.entries(pluginConfig).map(([key, value]) => {
       try {
-        let pluginObject = require(value as string);
+        let pluginObject = require(path.resolve(value as string));
         let initFunction = Object.values(pluginObject)[0] as PluginInitFunction;
         if (typeof initFunction !== 'function') {
           throw('Failed to load plugin: plugin in wrong format');

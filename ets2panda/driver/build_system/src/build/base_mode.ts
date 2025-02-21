@@ -90,11 +90,11 @@ export abstract class BaseMode {
     this.entryFiles = new Set<string>(buildConfig.compileFiles as string[]);
     this.outputDir = buildConfig.loaderOutPath as string;
     this.cacheDir = buildConfig.cachePath as string;
-    this.pandaSdkPath = buildConfig.pandaSdkPath as string;
-    this.buildSdkPath = buildConfig.buildSdkPath as string;
+    this.pandaSdkPath = path.resolve(buildConfig.pandaSdkPath as string);
+    this.buildSdkPath = path.resolve(buildConfig.buildSdkPath as string);
     this.packageName = buildConfig.packageName as string;
     this.sourceRoots = buildConfig.sourceRoots as string[];
-    this.moduleRootPath = buildConfig.moduleRootPath as string;
+    this.moduleRootPath = path.resolve(buildConfig.moduleRootPath as string);
     this.dependentModuleList = buildConfig.dependentModuleList as DependentModule[];
 
     this.moduleInfos = new Map<string, ModuleInfo>();
@@ -122,6 +122,7 @@ export abstract class BaseMode {
       arktsGlobal.config = arkts.Config.create(ets2pandaCmd).peer;
       const source = fs.readFileSync(fileInfo.filePath).toString();
       arktsGlobal.context = arkts.Context.createFromString(source).peer;
+
       arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_PARSED);
       console.log('parsed');
       let ast = arkts.EtsScript.fromContext();
@@ -144,6 +145,7 @@ export abstract class BaseMode {
       ast = arkts.EtsScript.fromContext();
       PluginDriver.getInstance().getPluginContext().setArkTSAst(ast);
       PluginDriver.getInstance().runPluginHook(PluginHook.CHECKED);
+      console.log('after checked finished');
 
       console.log("----------------------------------------------------------------")
       console.log("Kee global context: " + arktsGlobal.context)
@@ -238,6 +240,17 @@ export abstract class BaseMode {
     // TODO: read all sdk path from a config file (400+)
     pathSection['@ohos.hilog'] = [path.resolve(systemSdkPath, '@ohos.hilog')];
     pathSection['@ohos.arkui'] = [path.resolve(systemSdkPath, '@ohos.arkui')];
+    pathSection['@ohos.arkui.arkui'] = [path.resolve(systemSdkPath, '@ohos.arkui.arkui')];
+    pathSection['@koalaui.arkui.Text'] = [path.resolve(systemSdkPath, '@koalaui.arkui.Text')];
+    pathSection['@koalaui.arkui.Button'] = [path.resolve(systemSdkPath, '@koalaui.arkui.Button')];
+    pathSection['@koalaui.arkui.Column'] = [path.resolve(systemSdkPath, '@koalaui.arkui.Column')];
+    pathSection['@koalaui.arkui.StructBase'] = [path.resolve(systemSdkPath, '@koalaui.arkui.StructBase')];
+    pathSection['@koalaui.arkui.Common'] = [path.resolve(systemSdkPath, '@koalaui.arkui.Common')];
+    pathSection['@koalaui.arkts-arkui.Text'] = [path.resolve(systemSdkPath, '@koalaui.arkts-arkui.Text')];
+    pathSection['@koalaui.arkts-arkui.Button'] = [path.resolve(systemSdkPath, '@koalaui.arkts-arkui.Button')];
+    pathSection['@koalaui.arkts-arkui.Column'] = [path.resolve(systemSdkPath, '@koalaui.arkts-arkui.Column')];
+    pathSection['@koalaui.arkts-arkui.StructBase'] = [path.resolve(systemSdkPath, '@koalaui.arkts-arkui.StructBase')];
+    pathSection['@koalaui.arkts-arkui.Common'] = [path.resolve(systemSdkPath, '@koalaui.arkts-arkui.Common')];
 
     this.moduleInfos.forEach((moduleInfo: ModuleInfo, moduleRootPath: string) => {
       pathSection[moduleInfo.packageName] = [
@@ -281,14 +294,15 @@ export abstract class BaseMode {
     });
 
     this.entryFiles.forEach((file: string) => {
+      const _file = path.resolve(file);
       for (const [modulePath, moduleInfo] of this.moduleInfos) {
-        if (file.startsWith(modulePath)) {
-          let filePathFromModuleRoot: string = path.relative(modulePath, file);
+        if (_file.startsWith(modulePath)) {
+          let filePathFromModuleRoot: string = path.relative(modulePath, _file);
           let filePathInCache: string = path.join(this.cacheDir, moduleInfo.packageName, filePathFromModuleRoot);
           let abcFilePath: string = path.resolve(changeFileExtension(filePathInCache, ABC_SUFFIX));
 
           let fileInfo: CompileFileInfo = {
-            filePath: file,
+            filePath: _file,
             dependentFiles: [],
             abcFilePath: abcFilePath,
             arktsConfigFile: moduleInfo.arktsConfigFile
@@ -297,7 +311,7 @@ export abstract class BaseMode {
           return;
         }
       }
-      console.error(`ERROR: File "${file}" does not belong to any module in moduleInfos.`);
+      console.error(`ERROR: File "${_file}" does not belong to any module in moduleInfos.`);
     });
   }
 

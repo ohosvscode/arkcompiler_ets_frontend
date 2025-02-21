@@ -1,17 +1,17 @@
 {
     "plugins": {
-        "ArkUI": "/home/kee/ark/etsfrontend/ets2panda/driver/build_system/node_modules/libarkts/arkoala-arkts/libarkts/plugins/build/src/index"
+        "ArkUI": "${absolute_path_to_build_system}/node_modules/libarkts/arkoala-arkts/libarkts/plugins/build/src/index"
     },
 
     "compileFiles": [
-        "/home/kee/ark/etsfrontend/ets2panda/driver/build_system/test/demo_helloworld/entry/a.ets"
+        "${absolute_path_to_build_system}/test/demo_helloworld/entry/a.ets"
     ],
 
     "packageName" : "entry",
 
     "buildType": "build",
     "buildMode": "Debug",
-    "moduleRootPath": "/home/kee/ark/etsfrontend/ets2panda/driver/build_system/test/demo_helloworld/entry/",
+    "moduleRootPath": "${absolute_path_to_build_system}/test/demo_helloworld/entry/",
     "sourceRoots": ["./", "src/main1/ets"],
 
     "loaderOutPath": "./dist",
@@ -24,7 +24,7 @@
             "packageName": "@koalaui/runtime",
             "moduleName": "@koalaui/runtime",
             "moduleType": "har",
-            "modulePath": "/home/kee/ark/etsfrontend/ets2panda/driver/build_system/test/demo_helloworld/runtime-api",
+            "modulePath": "${absolute_path_to_build_system}/test/demo_helloworld/runtime-api",
             "sourceRoots": ["./"],
             "entryFile": "index.sts"
         }

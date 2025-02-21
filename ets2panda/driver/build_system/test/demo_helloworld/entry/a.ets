@@ -13,28 +13,21 @@
  * limitations under the License.
  */
 
-import { Text } from "@ohos.arkui"
-import { Column, ColumnOptions } from "@ohos.arkui"
-import { Button } from "@ohos.arkui"
-import { Component, Entry, memo } from "@ohos.arkui"
-import { Color } from "@ohos.arkui"
+import { Text } from "@koalaui.arkui.Text"
+import { Column } from "@koalaui.arkui.Column"
+import { Button } from "@koalaui.arkui.Button"
+import { Component, State, Entry } from "@koalaui.arkui.Common"
+
+import { memo } from "@koalaui/runtime"
 
 @Entry
 @Component
 struct MyStateSample {
-    color: Color = Color.White
     build() {
-        Column({ space: 20 } as ColumnOptions) {
+        Column() {
             Text("Hello World!")
-                .fontColor(this.color)
             Button('change')
-                .onClick(() => {
-                    this.color = Color.Red
-                })
-
         }
-            .width(100)
-            .height(300)
 
     }
 }
@@ -52,3 +45,4 @@ export class ArkUIEntry {
         )
     }
 }
+

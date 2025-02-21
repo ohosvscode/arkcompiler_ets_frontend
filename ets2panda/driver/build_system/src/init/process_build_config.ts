@@ -29,7 +29,8 @@ export type BuildConfigType = string | string[] | object;
 export function processBuildConfig(projectConfig: Record<string, BuildConfigType>): Record<string, BuildConfigType> {
   let buildConfig: Record<string, BuildConfigType> = { ...projectConfig };
   let buildSdkPath: string = buildConfig.buildSdkPath as string;
-  buildConfig.pandaSdkPath = path.resolve(buildSdkPath, PANDA_SDK_PATH_FROM_SDK);
+
+  buildConfig.pandaSdkPath = buildConfig.pandaSdkPath ?? path.resolve(buildSdkPath, PANDA_SDK_PATH_FROM_SDK);
 
   initPlatformSpecificConfig(buildConfig);
   initBuildEnv(buildConfig);
