@@ -28,6 +28,7 @@ namespace ark::es2panda::declgen_ets2ts {
 struct DeclgenOptions {
     bool exportAll = false;
     std::string outputDts;
+    std::string outputStaticDts;
     std::string outputTs;
 };
 
@@ -66,6 +67,11 @@ public:
     std::string GetTsOutput() const
     {
         return outputTs_.str();
+    }
+
+    std::string GetStaticDtsOutput() const
+    {
+        return outputStaticDts_.str();
     }
 
     static constexpr std::string_view INDENT = "    ";
@@ -119,6 +125,15 @@ private:
         OutDts(std::forward<T>(rest)...);
     }
 
+    void OutStaticDts() {}
+
+    template <class F, class... T>
+    void OutStaticDts(F &&first, T &&...rest)
+    {
+        outputStaticDts_ << first;
+        OutStaticDts(std::forward<T>(rest)...);
+    }
+
     void OutTs() {}
 
     template <class F, class... T>
@@ -131,6 +146,11 @@ private:
     void OutEndlDts(const std::size_t count = 1)
     {
         ark::os::file::File::GetEndLine(outputDts_, count);
+    }
+
+    void OutEndlStaticDts(const std::size_t count = 1)
+    {
+        ark::os::file::File::GetEndLine(outputStaticDts_, count);
     }
 
     void OutEndlTs(const std::size_t count = 1)
@@ -151,6 +171,7 @@ private:
     } state_ {};
 
     std::stringstream outputDts_;
+    std::stringstream outputStaticDts_;
     std::stringstream outputTs_;
     checker::ETSChecker *checker_ {};
     const ark::es2panda::parser::Program *program_ {};
