@@ -33,6 +33,7 @@ import {
 import { Es2pandaClassDefinitionModifiers, Es2pandaModifierFlags } from "../generated/Es2pandaEnums"
 import { nullptr } from "@koalaui/interop"
 import { AstNode } from "./peers/AstNode"
+import { isClassDefinition, isMethodDefinition, isScriptFunction } from "./factory/nodeTests"
 import { MemberExpression } from "./to-be-generated/MemberExpression"
 import { TSInterfaceBody, TSInterfaceDeclaration } from "../generated"
 
@@ -151,7 +152,7 @@ export function visitEachChild(
             nodeVisitor(node.definition, visitor)
         )
     }
-    if (node instanceof ClassDefinition) {
+    if (isClassDefinition(node)) {
         // TODO: fix
         return factory.updateClassDefinition(
             node,
@@ -166,9 +167,9 @@ export function visitEachChild(
             nodeVisitor(node.superClass, visitor),
         )
     }
-    if (node instanceof MethodDefinition) {
+    if (isMethodDefinition(node)) {
         // TODO: fix
-        return factory.updateMethodDefinition(
+        const _node = factory.updateMethodDefinition(
             node,
             node.kind,
             node.name,
@@ -189,19 +190,18 @@ export function visitEachChild(
             node.modifiers,
             false
         )
+
+        // TODO: something need to fix with annotation assignments
+        try {
+            _node.scriptFunction.annotations = node.scriptFunction.annotations;
+        } catch (e) {
+
+        }
+
+        return _node;
     }
-    if (node instanceof ScriptFunction) {
-        return factory.updateScriptFunction(
-            node,
-            nodeVisitor(node.body, visitor),
-            node.scriptFunctionFlags,
-            Es2pandaModifierFlags.MODIFIER_FLAGS_NONE,
-            false,
-            nodeVisitor(node.ident, visitor),
-            nodesVisitor(node.parameters, visitor),
-            nodeVisitor(node.typeParamsDecl, visitor),
-            nodeVisitor(node.returnTypeAnnotation, visitor)
-        )
+    if (isScriptFunction(node)) {
+        return node;
     }
     if (node instanceof EtsImportDeclaration) {
         return factory.updateImportDeclaration(

@@ -617,11 +617,14 @@ export class ScriptFunction extends AstNode {
     readonly ident?: Identifier
 
     get annotations(): AnnotationUsage[] {
-        return unpackNodeArray(global.es2panda._ScriptFunctionAnnotations(
+        const a = unpackNodeArray(global.es2panda._ScriptFunctionAnnotations(
             global.context, 
             this.peer, 
             nullptr
-        ));
+        )) as AnnotationUsage[];
+        console.log("Script function annotations: ", a.length);
+
+        return a;
     }
 
     set annotations(newAnnotations: AnnotationUsage[]) {
@@ -1081,42 +1084,42 @@ export class ClassProperty extends ClassElement {
         )
     }
 
-    get annotations(): AnnotationUsage[] {
-        return unpackNodeArray(
-            global.es2panda._ScriptFunctionAnnotations(
-                global.context,
-                this.peer,
-                nullptr
-            )
-        )
-    }
-
-    set annotations(newAnnotations: AnnotationUsage[]) {
-        global.es2panda._ScriptFunctionSetAnnotations(
-            global.context,
-            this.peer,
-            passNodeArray(newAnnotations),
-            newAnnotations.length
-        );
-    }
-
-    // from old version, need to double check
     // get annotations(): AnnotationUsage[] {
-    //     return unpackNodeArray(global.es2panda._ClassPropertyAnnotations(
-    //         global.context,
-    //         this.peer,
-    //         nullptr
-    //     ));
+    //     return unpackNodeArray(
+    //         global.es2panda._ScriptFunctionAnnotations(
+    //             global.context,
+    //             this.peer,
+    //             nullptr
+    //         )
+    //     )
     // }
 
     // set annotations(newAnnotations: AnnotationUsage[]) {
-    //     global.es2panda._ClassPropertySetAnnotations(
+    //     global.es2panda._ScriptFunctionSetAnnotations(
     //         global.context,
     //         this.peer,
     //         passNodeArray(newAnnotations),
     //         newAnnotations.length
     //     );
     // }
+
+    // from old version, need to double check
+    get annotations(): AnnotationUsage[] {
+        return unpackNodeArray(global.es2panda._ClassPropertyAnnotations(
+            global.context,
+            this.peer,
+            nullptr
+        ));
+    }
+
+    set annotations(newAnnotations: AnnotationUsage[]) {
+        global.es2panda._ClassPropertySetAnnotations(
+            global.context,
+            this.peer,
+            passNodeArray(newAnnotations),
+            newAnnotations.length
+        );
+    }
     readonly typeAnnotation: ETSTypeReference;
 }
 
