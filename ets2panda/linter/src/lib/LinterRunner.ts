@@ -14,7 +14,7 @@
  */
 
 import * as path from 'node:path';
-import type * as ts from 'typescript';
+import * as ts from 'typescript';
 import type { CommandLineOptions } from './CommandLineOptions';
 import { faultsAttrs } from './FaultAttrs';
 import { faultDesc } from './FaultDesc';
@@ -37,6 +37,9 @@ import {
 import { mergeArrayMaps } from './utils/functions/MergeArrayMaps';
 import { clearPathHelperCache, pathContainsDirectory } from './utils/functions/PathHelper';
 import { LibraryTypeCallDiagnosticChecker } from './utils/functions/LibraryTypeCallDiagnosticChecker';
+import * as crypto from 'crypto';
+export let fastBuildLogger: Object;
+import fs from 'fs';
 
 export function consoleLog(linterOptions: LinterOptions, ...args: unknown[]): void {
   if (linterOptions.ideMode) {
@@ -96,10 +99,15 @@ function countProblems(linter: TypeScriptLinter | InteropTypescriptLinter): [num
 
   return [errorNodesTotal, warningNodes];
 }
-
+export let rootFileNames: string[] = ["",""];
+export let pkgJsonFileHash: string = "";
 export function lint(config: LinterConfig, etsLoaderPath: string | undefined): LintRunResult {
   const { cmdOptions, tscCompiledProgram } = config;
-  const tsProgram = tscCompiledProgram.getProgram();
+  let languageService = createLanguageService(rootFileNames, pkgJsonFileHash);
+  let tsProgram = languageService.getProgram(/*withLinterProgram*/);
+  if (!tsProgram) {
+    tsProgram = tscCompiledProgram.getProgram();
+  }
   const options = cmdOptions.linterOptions;
 
   // Prepare list of input files for linter and retrieve AST for those files.
@@ -285,4 +293,171 @@ function shouldProcessFile(options: LinterOptions, fileFsPath: string): boolean 
 
 function freeMemory(): void {
   clearPathHelperCache();
+}
+
+type Cache = Record<string, CacheFileName>;
+
+interface CacheFileName {
+  mtimeMs: number,
+  children: string[],
+  parent: string[],
+  error: boolean,
+  errorCodes?: number[]
+}
+export let cache: Cache;
+
+export function readDeaclareFiles(): string[] {
+  const declarationsFileNames: string[] = [];
+  fs.readdirSync(path.resolve(__dirname, '../declarations'))
+    .forEach((fileName: string) => {
+      if (/\.d\.ts$/.test(fileName)) {
+        declarationsFileNames.push(path.resolve(__dirname, '../declarations', fileName));
+      }
+    });
+  return declarationsFileNames;
+}
+
+function createHash(str: string): string {
+  const hash = crypto.createHash('sha256');
+  hash.update(str);
+  return hash.digest('hex');
+}
+
+export const fileHashScriptVersion: (fileName: string) => string = (fileName: string) => {
+  if (!fs.existsSync(fileName)) {
+    return '0';
+  }
+
+  let fileContent: string = fs.readFileSync(fileName).toString();
+  let cacheInfo: CacheFileName = cache[path.resolve(fileName)];
+
+  // Error code corresponding to message `Cannot find module xx or its corresponding type declarations`
+  const errorCodeRequireRecheck: number = 2307;
+
+  if (cacheInfo && cacheInfo.error === true && cacheInfo.errorCodes && cacheInfo.errorCodes.includes(errorCodeRequireRecheck)) {
+    // If this file had errors that require recheck in the last compilation,
+    // mark the file as modified by modifying its hash value, thereby triggering tsc to recheck.
+    fileContent += Date.now().toString();
+  }
+  return createHash(fileContent);
+};
+
+export const appComponentCollection: Map<string, Set<string>> = new Map();
+
+interface extendInfo {
+  start: number,
+  end: number,
+  compName: string
+}
+export const compilerOptions: ts.CompilerOptions = ts.readConfigFile(
+  path.resolve(__dirname, '../tsconfig.json'), ts.sys.readFile).config.compilerOptions;
+export function createLanguageService(rootFileNames: string[], pkgJsonFileHash: string): ts.LanguageService {
+  // setCompilerOptions(resolveModulePaths);
+  const servicesHost: ts.LanguageServiceHost = {
+    getScriptFileNames: () => [...rootFileNames, ...readDeaclareFiles()],
+    getScriptVersion: fileHashScriptVersion,
+    getScriptSnapshot: function(fileName) {
+      return ts.ScriptSnapshot.fromString(fs.readFileSync(fileName).toString());
+    },
+    getCurrentDirectory: () => process.cwd(),
+    getCompilationSettings: () => compilerOptions,
+    getDefaultLibFileName: options => ts.getDefaultLibFilePath(options),
+    fileExists: ts.sys.fileExists,
+    readFile: ts.sys.readFile,
+    readDirectory: ts.sys.readDirectory,
+    directoryExists: ts.sys.directoryExists,
+    getDirectories: ts.sys.getDirectories,
+    getFileCheckedModuleInfo: (containFilePath: string) => {
+      return {
+        fileNeedCheck: true,
+        checkPayload: undefined,
+        currentFileName: containFilePath
+      };
+    },
+    uiProps: []
+  };
+
+  if (process.env.watchMode === 'true') {
+    const tsLanguageService = ts.createLanguageService(servicesHost, ts.createDocumentRegistry());
+    return tsLanguageService;
+  }
+  const tsLanguageService = getOrCreateLanguageService(servicesHost, true, pkgJsonFileHash);
+  return tsLanguageService;
+}
+
+export function collectExtend(collectionSet: Map<string, Set<string>>, component: string, attribute: string): void {
+  if (collectionSet.has(component)) {
+    collectionSet.get(component)?.add(attribute);
+  } else {
+    collectionSet.set(component, new Set([attribute]));
+  }
+}
+export const EXTEND_ATTRIBUTE: Map<string, Set<string>> = new Map();
+export function preprocessExtend(content: string, extendCollection?: Set<string>): string {
+  const REG_EXTEND: RegExp = /@Extend(\s+)([^\.\s]+)\.([^\(]+)\(/gm;
+  return content.replace(REG_EXTEND, (item, item1, item2, item3) => {
+    collectExtend(EXTEND_ATTRIBUTE, item2, '__' + item2 + '__' + item3);
+    collectExtend(EXTEND_ATTRIBUTE, item2, item3);
+    if (extendCollection) {
+      extendCollection.add(item3);
+    }
+    return `@Extend(${item2})${item1}function __${item2}__${item3}(`;
+  });
+}
+
+export function preprocessNewExtend(content: string, extendCollection?: Set<string>): string {
+  const REG_EXTEND: RegExp = /@Extend\s*\([^\)]+\)\s*function\s+([^\(\s]+)\s*\(/gm;
+  return content.replace(REG_EXTEND, (item, item1) => {
+    if (extendCollection) {
+      extendCollection.add(item1);
+    }
+    return item;
+  });
+}
+
+export function instanceInsteadThis(content: string, extendFunctionInfo: extendInfo[]): string {
+  extendFunctionInfo.reverse().forEach((item) => {
+    const subStr: string = content.substring(item.start, item.end);
+    const insert: string = subStr.replace(/(\s)\$(\.)/g, (origin, item1, item2) => {
+      return item1 + item.compName + 'Instance' + item2;
+    });
+    content = content.slice(0, item.start) + insert + content.slice(item.end);
+  });
+  return content;
+}
+
+export const extendCollection: Set<string> = new Set();
+
+
+export interface LanguageServiceCache {
+  service?: ts.LanguageService;
+  pkgJsonFileHash?: string;
+  targetESVersion?: ts.ScriptTarget;
+  maxFlowDepth?: number;
+  preTsImportSendable?: boolean;
+}
+
+function getOrCreateLanguageService(servicesHost: ts.LanguageServiceHost, tsImportSendable: boolean, pkgJsonFileHash: string): ts.LanguageService {
+  let cache: LanguageServiceCache | undefined;
+
+  let service: ts.LanguageService | undefined = cache?.service;
+  const currentHash: string | undefined = pkgJsonFileHash;
+  const currentTargetESVersion: ts.ScriptTarget | undefined = compilerOptions.target;
+  const currentMaxFlowDepth: number | undefined = compilerOptions.maxFlowDepth;
+  const lastHash: string | undefined = cache?.pkgJsonFileHash;
+  const lastTargetESVersion: ts.ScriptTarget | undefined = cache?.targetESVersion;
+  const lastMaxFlowDepth: number | undefined = cache?.maxFlowDepth;
+  const hashDiffers: boolean | "" | undefined = currentHash && lastHash && currentHash !== lastHash;
+  const targetESVersionDiffers: boolean | ts.ScriptTarget.ES3 | undefined = lastTargetESVersion && currentTargetESVersion && lastTargetESVersion !== currentTargetESVersion;
+  const maxFlowDepthDiffers: boolean | 0 | undefined = lastMaxFlowDepth && currentMaxFlowDepth && lastMaxFlowDepth !== currentMaxFlowDepth;
+  const tsImportSendableDiff: boolean = (cache?.preTsImportSendable === undefined && !tsImportSendable) ?
+    false :
+    cache?.preTsImportSendable !== tsImportSendable;
+  const shouldRebuild: boolean | 0 | undefined = targetESVersionDiffers || tsImportSendableDiff || maxFlowDepthDiffers;
+
+  if (!service || shouldRebuild) {
+    service = ts.createLanguageService(servicesHost, ts.createDocumentRegistry());
+  }
+
+  return service;
 }
