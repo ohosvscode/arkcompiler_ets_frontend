@@ -22,9 +22,11 @@ namespace ark::es2panda::declgen_ets2ts {
 static void PrintUsage()
 {
     std::cerr << "Usage: declgen_ets2ts [OPTIONS] [input]\n";
-    std::cerr << "    --export-all        Treat all top level statements as exported\n";
-    std::cerr << "    --output-dts=[FILE] Path to output .d.ts file\n";
-    std::cerr << "    --help              Print this message and exit. Default: false\n";
+    std::cerr << "    --export-all                    Treat all top level statements as exported\n";
+    std::cerr << "    --output-dts=[FILE]             Path to output .d.ts file\n";
+    std::cerr << "    --output-ts=[FILE]              Path to output .ts file\n";
+    std::cerr << "    --output-static-dets=[FILE]     Path to output static .d.ets file\n";
+    std::cerr << "    --help                          Print this message and exit. Default: false\n";
     std::cerr << "Tail arguments:\n";
     std::cerr << "input: input file\n";
 }
@@ -37,7 +39,8 @@ void FilterArgs(Span<const char *const> args, int &newArgc, const char **&newArg
     for (size_t i = 1; i < args.size(); ++i) {
         if (std::strcmp(args[i], "--export-all") == 0 ||
             std::strncmp(args[i], "--output-dts", std::strlen("--output-dts")) == 0 ||
-            std::strncmp(args[i], "--output-ts", std::strlen("--output-ts")) == 0) {
+            std::strncmp(args[i], "--output-ts", std::strlen("--output-ts")) == 0 ||
+            std::strncmp(args[i], "--output-static-dets", std::strlen("--output-static-dets")) == 0) {
             continue;
         }
         filteredArgs.push_back(args[i]);
@@ -65,6 +68,10 @@ static DeclgenOptions ParseOptions(Span<const char *const> args)
                    std::strchr(args[i], '=') != nullptr) {
             std::string arg = args[i];
             options.outputTs = arg.substr(std::strlen("--output-ts="));
+        } else if (std::strncmp(args[i], "--output-static-dets", std::strlen("--output-static-dets")) == 0 &&
+                   std::strchr(args[i], '=') != nullptr) {
+            std::string arg = args[i];
+            options.outputStaticDeclEts = arg.substr(std::strlen("--output-static-dets="));
         }
     }
     return options;
@@ -97,7 +104,7 @@ static int Run(int argc, const char **argv)
     impl->ProceedToState(ctx, ES2PANDA_STATE_CHECKED);
 
     int res = 0;
-    if (!GenerateTsDeclarations(checker, ctxImpl->parserProgram, cfgImpl->options, declgenOptions)) {
+    if (!GenerateTsDeclarations(checker, ctxImpl->parserProgram, declgenOptions)) {
         res = 1;
     }
 

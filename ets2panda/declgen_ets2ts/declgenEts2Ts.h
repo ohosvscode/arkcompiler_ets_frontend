@@ -28,12 +28,13 @@ namespace ark::es2panda::declgen_ets2ts {
 struct DeclgenOptions {
     bool exportAll = false;
     std::string outputDts;
+    std::string outputStaticDeclEts;
     std::string outputTs;
 };
 
 // Consume program after checker stage and generate out_path typescript file with declarations
 bool GenerateTsDeclarations(checker::ETSChecker *checker, const ark::es2panda::parser::Program *program,
-                            const util::Options *options, const DeclgenOptions &declgenOptions);
+                            const DeclgenOptions &declgenOptions);
 
 class TSDeclGen {
 public:
@@ -68,6 +69,11 @@ public:
         return outputTs_.str();
     }
 
+    std::string GetStaticDeclOutput() const
+    {
+        return outputStaticDeclEts_.str();
+    }
+
     static constexpr std::string_view INDENT = "    ";
 
 private:
@@ -93,6 +99,7 @@ private:
     void GenPropDeclaration(const ir::ClassProperty *classProp);
     void GenGlobalVarDeclaration(const ir::ClassProperty *globalVar);
     void GenLiteral(const ir::Literal *literal);
+    void GenRestVar(const checker::Signature *sig);
 
     template <class T>
     void GenModifier(const T *node);
@@ -110,6 +117,8 @@ private:
     void HandleClassDeclarationTypeInfo(const ir::ClassDefinition *classDef, const std::string_view &className);
     void ProcessClassBody(const ir::ClassDefinition *classDef, const bool isInGlobalClass);
 
+    void EmitMethodGlueCode(const std::string &methodName, const ir::Identifier *methodIdentifier);
+
     void OutDts() {}
 
     template <class F, class... T>
@@ -117,6 +126,15 @@ private:
     {
         outputDts_ << first;
         OutDts(std::forward<T>(rest)...);
+    }
+
+    void OutStaticDets() {}
+
+    template <class F, class... T>
+    void OutStaticDets(F &&first, T &&...rest)
+    {
+        outputStaticDeclEts_ << first;
+        OutStaticDets(std::forward<T>(rest)...);
     }
 
     void OutTs() {}
@@ -131,6 +149,11 @@ private:
     void OutEndlDts(const std::size_t count = 1)
     {
         ark::os::file::File::GetEndLine(outputDts_, count);
+    }
+
+    void OutEndlStaticDets(const std::size_t count = 1)
+    {
+        ark::os::file::File::GetEndLine(outputStaticDeclEts_, count);
     }
 
     void OutEndlTs(const std::size_t count = 1)
@@ -151,6 +174,7 @@ private:
     } state_ {};
 
     std::stringstream outputDts_;
+    std::stringstream outputStaticDeclEts_;
     std::stringstream outputTs_;
     checker::ETSChecker *checker_ {};
     const ark::es2panda::parser::Program *program_ {};
