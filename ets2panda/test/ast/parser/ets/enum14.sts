@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -15,6 +15,48 @@
  
 enum Color { Red, Green, Blue }
 
+enum ColorB {
+    A = Color.Red,
+    B = Color.Green
+}
+enum ColorC {
+    C = Color.Green,
+    D
+}
+enum ColorD {
+    E = Color.Red,
+    F = 1
+}
+enum ColorE {
+    G = Color.Red | 1
+}
+enum ColorF {
+    H = Color.Red | 1,
+    I
+}
+enum ColorG {
+    Red = "O",
+    Green = "O"
+}
+enum ColorH {
+    J = ColorG.Green,
+    K = "O"
+}
+enum ColorI {
+    L = ColorH.J
+}
+enum Colorj {
+    M = Color.Red + Color.Green
+}
+
+class A {
+    Red: number = 1
+}
+const AInstance = new A();
+enum ColorA {
+    A = /* @@ label */AInstance.Red
+}
+
 function main(): void {
   const red = Color.Red;
   switch (Color.Green) {
@@ -23,3 +65,5 @@ function main(): void {
     case Color.Green: break;
   }
 }
+
+/* @@@ label Error SyntaxError: Invalid enum initialization value */

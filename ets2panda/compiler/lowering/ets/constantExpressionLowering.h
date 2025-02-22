@@ -91,6 +91,10 @@ private:
 
     ir::AstNode *FoldMultilineString(ir::TemplateLiteral *expr);
 
+    ir::AstNode *UnFoldEnumMemberExpression(ir::AstNode *constantNode);
+
+    ir::AstNode *FindAndReplaceEnumMember(ir::MemberExpression *expr, ir::AstNode *node);
+
     ir::AstNode *FoldConstant(ir::AstNode *constantNode);
 
     varbinder::Variable *FindIdentifier(ir::Identifier *ident);
