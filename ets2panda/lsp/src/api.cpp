@@ -274,7 +274,11 @@ LSPAPI g_lspImpl = {GetDefinitionAtPosition,
                     GetSuggestionDiagnostics};
 }  // namespace ark::es2panda::lsp
 
+#ifdef _WIN32
+LSPAPI __declspec(dllexport) const *GetImpl()
+#else
 LSPAPI const *GetImpl()
+#endif
 {
     return &ark::es2panda::lsp::g_lspImpl;
 }

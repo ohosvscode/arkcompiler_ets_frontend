@@ -358,7 +358,11 @@ typedef struct LSPAPI {
     std::vector<FileDiagnostic> (*getSuggestionDiagnostics)(es2panda_Context *context);
 } LSPAPI;
 
+#ifdef _WIN32
+LSPAPI __declspec(dllexport) const *GetImpl();
+#else
 LSPAPI const *GetImpl();
+#endif
 
 // NOLINTEND
 
