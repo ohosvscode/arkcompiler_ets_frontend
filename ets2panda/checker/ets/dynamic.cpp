@@ -173,6 +173,8 @@ template <typename T>
 Signature *ETSChecker::ResolveDynamicCallExpression(ir::Expression *callee, const ArenaVector<T *> &arguments,
                                                     Language lang, bool isConstruct)
 {
+    std::cout << "ResolveDynamicCallExpression: entry, lang = " << static_cast<int>(lang.GetId()) << std::endl;
+
     auto &dynamicIntrinsics = *DynamicCallIntrinsics(isConstruct);
 
     auto mapIt = dynamicIntrinsics.find(lang);
@@ -188,12 +190,22 @@ Signature *ETSChecker::ResolveDynamicCallExpression(ir::Expression *callee, cons
         ss << "-byvalue";
     } else {
         const auto callNames = DynamicCall::ResolveCall(VarBinder()->AsETSBinder(), callee);
+        size_t idx = 0;
+        for (auto it : callNames.name) {
+            std::cout << "ResolveDynamicCallExpression: callNames.name = " << it << "; idx = " << idx++ << std::endl;
+        }
+
+        if (callNames.name[0] == compiler::Signatures::ITERATOR_METHOD) {
+            return nullptr;
+        }
+        
         DynamicCallNames(isConstruct)->try_emplace(callNames.name, 0);
     }
 
     ToString(this, arguments, ss);
 
     auto key = ss.str();
+    std::cout << "ResolveDynamicCallExpression: key = " << key << std::endl;
     auto it = map.find(util::StringView(key));
     if (it == map.end()) {
         auto klass = GetDynamicClass(lang, isConstruct);
@@ -213,6 +225,7 @@ Signature *ETSChecker::ResolveDynamicCallExpression(ir::Expression *callee, cons
         method->Function()->Signature()->SetReturnType(GlobalBuiltinDynamicType(lang));
 
         map.emplace(util::UString(key, Allocator()).View(), method->Function());
+        std::cout << "ResolveDynamicCallExpression: signature = " << method->Function()->Signature()->InternalName() << std::endl;
         return method->Function()->Signature();
     }
 

@@ -2025,10 +2025,16 @@ std::vector<ResolveResult *> ETSChecker::ResolveMemberReference(const ir::Member
     std::vector<ResolveResult *> resolveRes {};
 
     if (target->IsETSDynamicType() && !target->AsETSDynamicType()->HasDecl()) {
+        std::cout << "TARGET_TYPE NAME = " << target->AssemblerName() << std::endl;
         auto propName = memberExpr->Property()->AsIdentifier()->Name();
-        varbinder::LocalVariable *propVar = target->AsETSDynamicType()->GetPropertyDynamic(propName, this);
-        resolveRes.emplace_back(Allocator()->New<ResolveResult>(propVar, ResolvedKind::PROPERTY));
-        return resolveRes;
+        std::cout << "ResolveMemberReference propName = " << propName.Utf8() << std::endl;
+        if (propName != "$_iterator") {
+            varbinder::LocalVariable *propVar = target->AsETSDynamicType()->GetPropertyDynamic(propName, this);
+            resolveRes.emplace_back(Allocator()->New<ResolveResult>(propVar, ResolvedKind::PROPERTY));
+            return resolveRes;
+        } else {
+            std::cout << "else" << std::endl;
+        }
     }
 
     varbinder::Variable *globalFunctionVar = nullptr;
@@ -2044,6 +2050,7 @@ std::vector<ResolveResult *> ETSChecker::ResolveMemberReference(const ir::Member
     }
 
     auto searchName = target->GetReExportAliasValue(memberExpr->Property()->AsIdentifier()->Name());
+    std::cout << "____SEARCH NAME = " << searchName << std::endl;
     auto *prop = target->GetProperty(searchName, searchFlag);
 
     if ((memberExpr->Parent()->IsCallExpression() &&
@@ -2087,7 +2094,6 @@ std::vector<ResolveResult *> ETSChecker::ResolveMemberReference(const ir::Member
     resolveRes.emplace_back(Allocator()->New<ResolveResult>(prop, ResolvedKind::PROPERTY));
 
     ResolveMemberReferenceValidate(prop, searchFlag, memberExpr);
-
     return resolveRes;
 }
 

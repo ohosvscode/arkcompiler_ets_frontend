@@ -23,6 +23,7 @@ namespace ark::es2panda::checker {
 varbinder::LocalVariable *ETSDynamicType::GetPropertyDynamic(const util::StringView &name,
                                                              const ETSChecker *checker) const
 {
+    std::cout << "GetPropertyDynamic = " << name << std::endl;
     auto it = propertiesCache_.find(name);
     if (it != propertiesCache_.end()) {
         return it->second;

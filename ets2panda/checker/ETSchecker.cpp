@@ -256,6 +256,7 @@ bool ETSChecker::StartChecker(varbinder::VarBinder *varbinder, const util::Optio
 
     for (auto &entry : etsBinder->DynamicImportVars()) {
         auto &data = entry.second;
+        std::cout << ">>> variable->name = " << data.variable->Name() << std::endl;
         if (data.import->IsPureDynamic()) {
             data.variable->SetTsType(GlobalBuiltinDynamicType(data.import->Language()));
         }

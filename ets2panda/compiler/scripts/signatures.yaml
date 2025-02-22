@@ -296,6 +296,9 @@ builtins:
   - name: JSValue
     package: PKG_STD_INTEROP_JS
     ref: BUILTIN_JSVALUE
+  - name: JSValueIterator
+    package: PKG_STD_INTEROP_JS
+    ref: BUILTIN_JSVALUE_ITERATOR_CLASS
   - name: Box
     package: PKG_STD_CORE
     ref: BUILTIN_BOX
@@ -1446,6 +1449,12 @@ signatures:
     params: []
     return_type: BUILTIN_JSVALUE
     ref: BUILTIN_JSRUNTIME_CREATE_OBJECT
+
+  - callee: BUILTIN_JSVALUE
+    method_name: $ITERATOR_METHOD
+    params: []
+    return_type: BUILTIN_JSVALUE_ITERATOR_CLASS
+    ref: BUILTIN_JSVALUE_ITERATOR
 
 dynamiclangs:
   - name: js
