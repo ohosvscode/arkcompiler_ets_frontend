@@ -14,11 +14,12 @@ class TypeDesc:
     typePattern = re.compile(r'^(const\s+)?((\w+)::)?(\w+)\s*(<(.*)>)?\s*((const)?\s*([\*\&]+)?\s*(const)?)?$')
 
     def fromString(typeString):
-        result = TypeDesc.typePattern.findall(typeString)
+        result = TypeDesc.typePattern.findall(typeString.strip())
         if len(result) != 1:
             raise Exception('Failed to parse: %s' % typeString)
 
         _, _, namespace, name, _, templateString, _, _, refSign, _ = result[0]
+        name = removePrefixOfTypeName(name)
 
         templates = []
         if len(templateString) > 0:
@@ -87,12 +88,14 @@ class ParamDesc:
         return self.defValue
 
 class FunctionDesc:
-    def __init__(self, name, isStatic, retTypeDesc, params):
+    def __init__(self, name, isStatic, retTypeDesc, params, extraInfo = None):
         self.name = name
         self.isStatic = isStatic
         self.retTypeDesc = retTypeDesc
         self.params = params
         self.alias = None
+        self.extraInfo = extraInfo
+        self.delegate = None
 
     def __str__(self):
         params = []
@@ -126,6 +129,18 @@ class FunctionDesc:
 
     def getIsStatic(self):
         return self.isStatic
+
+    def getExtraInfo(self):
+        return self.extraInfo
+
+    def setDelegate(self, delegate):
+        if not isinstance(delegate, FunctionDesc):
+            raise Exception('Function delegate MUST be a function')
+
+        self.delegate = delegate
+
+    def getDelegate(self):
+        return self.delegate
 
 class TypeDecl:
     def __init__(self, name):

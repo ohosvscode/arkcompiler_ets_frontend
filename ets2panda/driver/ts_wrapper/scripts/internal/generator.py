@@ -43,12 +43,8 @@ def generateInterface(output, typeDeclMap, decl, name, base, functions, onlyGenT
     if name == 'Context':
         return generateInterfaceContext(output, typeDeclMap, decl)
 
-    entity = 'interface'
-    if decl is None or decl.getExtraInfo().get('Entity') == 'Class':
-        entity = 'class'
-
     output.tsStream().append('\n')
-    output.tsStream().append('export %s %s ' % (entity, name))
+    output.tsStream().append('export class %s ' % name)
     if base is None:
         output.tsStream().append('extends NativeObjectWrapper {')
     else:
@@ -103,32 +99,27 @@ def generateInterfaces(outputFolder, typeDeclMap, functions):
     classes = []
     classes.extend(inheritMap.keys())
 
-    total = 0
-    success = 0
     generatedInterfaces = []
+    summary = []
 
-    for key, item in typeDeclMap.items():
+    for name, item in typeDeclMap.items():
         if not isinstance(item, InterfaceTypeDecl):
             continue
 
-        if item.getName() in classes:
+        if name in classes:
             continue
 
         found = False
         for key in classes:
             desc = TypeDesc.fromString(key)
-            if item.getName() == desc.getName():
+            if name == desc.getName():
                 found = True
                 break
 
         if found:
             continue
 
-        onlyGenTsCode = checkIfOnlyGenTsCode(item.getName(), generatedInterfaces)
-
-        m, n = generateInterface(output, typeDeclMap, item, item.getName(), None, functions, onlyGenTsCode)
-        total += m
-        success += n
+        summary.append(generateInterface(output, typeDeclMap, item, name, None, functions, False))
 
     for name, base in inheritMap.items():
         desc = TypeDesc.fromString(name)
@@ -139,13 +130,7 @@ def generateInterfaces(outputFolder, typeDeclMap, functions):
         onlyGenTsCode = checkIfOnlyGenTsCode(desc.getName(), generatedInterfaces)
 
         decl = typeDeclMap.get(desc.getName())
-        if decl is None:
-            m, n = generateInterface(output, typeDeclMap, None, name, base, functions, onlyGenTsCode)
-        else:
-            m, n = generateInterface(output, typeDeclMap, decl, name, base, functions, onlyGenTsCode)
-
-        total += m
-        success += n
+        summary.append(generateInterface(output, typeDeclMap, decl, name, base, functions, onlyGenTsCode))
 
     # write file tail
     output.bridgeStream().append(bridgeTailText)
@@ -168,6 +153,12 @@ def generateInterfaces(outputFolder, typeDeclMap, functions):
         f.write(output.bridgeStream().getBuffer())
 
     # print function generation rate
+    total = 0
+    success = 0
+    for count, suc in summary:
+        total += count
+        success += suc
+
     print('total:', total, 'success:', success, '%02.2f' % (success * 100 / total))
 
 def generate(outputFolder, typeDeclMap, functions):

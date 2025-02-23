@@ -27,6 +27,8 @@ import {
     acceptStringResult,
     acceptStringArrayResult,
     acceptNativeObjectArrayResult,
+    acceptNativeObjectSetResult,
+
     passString,
     passStringArray,
     passNaiveObjectArray,

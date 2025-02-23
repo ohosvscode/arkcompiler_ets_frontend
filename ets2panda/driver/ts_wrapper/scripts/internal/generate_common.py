@@ -1,6 +1,6 @@
 #!/usr/bin/python3
 
-from .inherit_map import findBaseClass
+from .inherit_map import matchCApiType
 
 class ParamConvertor:
     def __init__(self, name, tsTypeName, bridgeTypeName):
@@ -38,10 +38,13 @@ class ParamConvertor:
     def skipAtBridgeBody(self):
         return False
 
+    def addToParamsArray(self, params):
+        params.append(self)
+
 class NativeObjectParamConvertor(ParamConvertor):
     def __init__(self, name, tsTypeName):
         super().__init__(name, tsTypeName, 'KNativePointer')
-        self.cTypeName = 'es2panda_%s' % findBaseClass(tsTypeName, tsTypeName)
+        self.cTypeName = 'es2panda_%s' % matchCApiType(tsTypeName)
 
     def toTsBody(self):
         return 'let _%s_ = %s.instance;' % (self.name, self.name)
@@ -80,7 +83,7 @@ class StringParamConvertor(ParamConvertor):
 
 class ThisParamConvertor(NativeObjectParamConvertor):
     def __init__(self, tsTypeName):
-        super().__init__('instance', findBaseClass(tsTypeName, tsTypeName))
+        super().__init__('instance', matchCApiType(tsTypeName))
 
     def toTsBody(self):
         return 'let _instance_ = this.instance;'
@@ -119,7 +122,7 @@ class ArrayParamConvertor(ParamConvertor):
     def toTsDecl(self):
         return '%s: %s[]' % (self.name, self.tsTypeName)
 
-class ArraySizeParamConvertor(ParamConvertor):
+class CollectionSizeParamConvertor(ParamConvertor):
     def __init__(self, name):
         super().__init__('%sSize' % name, 'number', 'KInt')
         self.arrayName = name
@@ -127,7 +130,7 @@ class ArraySizeParamConvertor(ParamConvertor):
     def skipAtTsDecl(self):
         return True
 
-class StringArraySizeParamConvertor(ArraySizeParamConvertor):
+class StringCollectionSizeParamConvertor(CollectionSizeParamConvertor):
     def toBridgeBody(self):
         return 'auto&& _%s_ = _%s_.size();' % (self.name, self.arrayName)
 
@@ -147,17 +150,18 @@ class StringArrayParamConvertor(ArrayParamConvertor):
     def toBridgeParam(self):
         return '_%s_.data()' % self.name
 
-    def createSizeConvertor(self):
-        return StringArraySizeParamConvertor(self.name)
+    def addToParamsArray(self, params):
+        super().addToParamsArray(params)
+        StringCollectionSizeParamConvertor(self.name).addToParamsArray(params)
 
-class NativeObjectArraySizeParamConvertor(ArraySizeParamConvertor):
+class NativeObjectCollectionSizeParamConvertor(CollectionSizeParamConvertor):
     def toTsBody(self):
         return 'let _%s_ = %s.length;' % (self.name, self.arrayName)
 
 class NativeObjectArrayParamConvertor(ArrayParamConvertor):
     def __init__(self, name, tsTypeName):
         super().__init__(name, tsTypeName, 'KNativePointerArray')
-        self.cTypeName = 'es2panda_%s' % findBaseClass(tsTypeName, tsTypeName)
+        self.cTypeName = 'es2panda_%s' % matchCApiType(tsTypeName)
 
     def toTsBody(self):
         return 'let _%s_ = passNaiveObjectArray(%s);' % (self.name, self.name)
@@ -165,8 +169,9 @@ class NativeObjectArrayParamConvertor(ArrayParamConvertor):
     def toBridgeBody(self):
         return 'auto&& _%s_ = reinterpret_cast<%s**>(%s);' % (self.name, self.cTypeName, self.name)
 
-    def createSizeConvertor(self):
-        return NativeObjectArraySizeParamConvertor(self.name)
+    def addToParamsArray(self, params):
+        super().addToParamsArray(params)
+        NativeObjectCollectionSizeParamConvertor(self.name).addToParamsArray(params)
 
 class NullNativeObjectParamConvertor(ParamConvertor):
     def __init__(self):
@@ -242,9 +247,6 @@ class StringArrayReturnConvertor(ArrayReturnConvertor):
     def __init__(self):
         super().__init__('string')
 
-    def toTsDecl(self):
-        return ': %s[]' % self.tsTypeName
-
     def toTsBody(self):
         return 'return acceptStringArrayResult(_result_);'
 
@@ -259,6 +261,21 @@ class NativeObjectArrayReturnConvertor(ArrayReturnConvertor):
             factory = '(instance: KNativePointer) => new %s(_context_, instance)' % self.tsTypeName
 
         return 'return acceptNativeObjectArrayResult<%s>(_result_, %s);' % (self.tsTypeName, factory)
+
+class NativeObjectSetReturnConvertor(ArrayReturnConvertor):
+    def __init__(self, tsTypeName):
+        super().__init__(tsTypeName)
+
+    def toTsDecl(self):
+        return ': Set<%s>' % self.tsTypeName
+
+    def toTsBody(self):
+        if self.contextFromThis:
+            factory = '(instance: KNativePointer) => new %s(this.context, instance)' % self.tsTypeName
+        else:
+            factory = '(instance: KNativePointer) => new %s(_context_, instance)' % self.tsTypeName
+
+        return 'return acceptNativeObjectSetResult<%s>(_result_, %s);' % (self.tsTypeName, factory)
 
 def makeAndCheckFunctionName(name):
     return name[0].lower() + name[1 :]

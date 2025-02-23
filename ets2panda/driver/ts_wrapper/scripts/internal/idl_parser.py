@@ -14,6 +14,44 @@ typedefPattern      = re.compile(r'^typedef\s+(\(.*\)|\w+)\s+(\w+)\s*;$')
 enumItemPattern     = re.compile(r'^\w+\s+(\w+)\s*=\s*(\d+);$')
 functionPattern     = re.compile(r'^((((virtual|inline|explicit|static)\s+)*)(.*[^\w]+)?)?(\w+)\s*\((.*)\)\s*(const)?.*$')
 paramPattern        = re.compile(r'^([^=]*[^\w])(\w+)\s*(=\s*(.*))?$')
+statementPattern    = re.compile(r'^(\[(\w+)\]\s+)?((static)\s+)?([^\s]+)\s+(\w+)\s*\((.*)\);.*$')
+
+ignoredTypes = [
+    'ArenaAllocator *',
+    'Checker *',
+    'ETSChecker *',
+    'checker::ETSChecker *',
+    'parser::Program',
+    'parser::Program *',
+    'public_lib::Context',
+    'public_lib::Context *',
+    'Language',
+    'ScriptExtension',
+]
+
+typedefMap = {
+    'TypeFlag'                  : 'uint64_t',
+    'VariableFlags'             : 'uint64_t',
+    'ImportDeclList'            : 'ArenaVector<ImportDecl *>',
+    'ExportDeclList'            : 'ArenaVector<ExportDecl *>',
+    'OverloadsT'                : 'ArenaVector<MethodDefinition *>',
+    'VariableMap'               : 'ArenaUnorderedMap<util::StringView, Variable *>',
+    'CapturedVarsMap'           : 'ArenaUnorderedMap<varbinder::Variable *, lexer::SourcePosition>',
+    'InstantiationMap'          : 'ArenaUnorderedMap<util::StringView, ETSObjectType *>',
+    'PropertyMap'               : 'ArenaUnorderedMap<util::StringView, varbinder::LocalVariable *>',
+    'Substitution'              : 'ArenaMap<ETSTypeParameter *, Type *>',
+    'LocalExportNameMap'        : 'ArenaMultiMap<varbinder::Variable *, util::StringView>',
+    'EnumMemberResult'          : 'std::variant<double, util::StringView, bool>',
+    'VariableMap::size_type'    : 'uint32_t',
+    'VerifierInvariants'        : 'Enum',
+    'ConstScopeFindResult'      : 'ScopeFindResult',
+    'ASTVisitorT'               : 'AstVisitor',
+    'VerifiedType'              : 'Type *',
+    'Type **'                   : 'TypeRef *',
+    'checker::Type **'          : 'TypeRef *',
+    'TupleSizeType'             : '_FollowCApi',
+    'UType'                     : '_FollowCApi',
+}
 
 def generateWithConstructor(decl, statement, params):
     name = 'Create'
@@ -43,7 +81,63 @@ def generateWithConstructor(decl, statement, params):
 
     return FunctionDesc(name, True, retType, params)
 
+def makeTypeDesc(typeString):
+    desc = TypeDesc.fromString(typeString.strip())
+    realType = typedefMap.get(desc.getName())
+    if not realType is None:
+        typeString = typeString.replace(desc.getName(), realType)
+        return TypeDesc.fromString(typeString.strip())
+
+    realType = typedefMap.get(str(desc))
+    if not realType is None:
+        return TypeDesc.fromString(realType)
+
+    return desc
+
+def parseFunction(decl, isStatic, retType, name, params, statement, extraInfo = None):
+    if len(params) == 0:
+        params = []
+    else:
+        items = params.split(',')
+        params = []
+        for item in items:
+            result = paramPattern.findall(item)
+            if len(result) != 1:
+                raise Exception('Failed to parse: %s' % item)
+
+            paramType, paramName, _, defValue = result[0]
+            if len(defValue) == 0:
+                defValue = None
+
+            paramType = makeTypeDesc(paramType)
+            if str(paramType) in ignoredTypes:
+                continue
+
+            params.append(ParamDesc(paramName, paramType, defValue))
+
+    if decl.getName() in ['ETSParser', 'ETSBinder', 'ETSChecker']:
+        isStatic = True
+
+    if len(retType) == 0:
+        isStatic = True
+        return generateWithConstructor(decl, statement, params)
+    else:
+        retType = makeTypeDesc(retType)
+        return FunctionDesc(name, isStatic, retType, params, extraInfo)
+
+def parseIdlFunction(decl, statement):
+    result = statementPattern.findall(statement)
+    if len(result) != 1:
+        raise Exception('Failed to parse: %s' % statement)
+
+    _, extraInfo, _, isStatic, retType, name, params = result[0]
+    isStatic = isStatic == 'static'
+
+    return parseFunction(decl, isStatic, retType.strip(), name, params.strip(), statement, extraInfo)
+
 def parseCppApiInComments(decl, statement, comments):
+    idlFunction = parseIdlFunction(decl, statement)
+
     comments = comments[2 : -2].strip()
     if comments.startswith('[[nodiscard]]'):
         comments = comments[len('[[nodiscard]]') :].strip()
@@ -60,34 +154,11 @@ def parseCppApiInComments(decl, statement, comments):
     if constWord == 'const':
         name += 'Const'
 
-    if decl.getName() == 'ETSParser' or decl.getName() == 'ETSBinder':
-        isStatic = True
-
-    params = params.strip()
-    if len(params) == 0:
-        params = []
-    else:
-        items = params.split(',')
-        params = []
-        for item in items:
-            result = paramPattern.findall(item)
-            if len(result) != 1:
-                raise Exception('Failed to parse: %s' % item)
-
-            paramType, paramName, _, defValue = result[0]
-            if len(defValue) == 0:
-                defValue = None
-
-            paramType = TypeDesc.fromString(paramType.strip())
-            params.append(ParamDesc(paramName, paramType, defValue))
-
     retType = retType.strip()
-    if len(retType) == 0:
-        isStatic = True
-        newFunction = generateWithConstructor(decl, statement, params)
-    else:
-        retType = TypeDesc.fromString(retType)
-        newFunction = FunctionDesc(name, isStatic, retType, params)
+    params = params.strip()
+
+    newFunction = parseFunction(decl, isStatic, retType, name, params, statement)
+    newFunction.setDelegate(idlFunction)
 
     count = 0
     functionName = newFunction.getName()
@@ -96,7 +167,7 @@ def parseCppApiInComments(decl, statement, comments):
         # if str(function) == str(newFunction):
         #     return
 
-        if function.getName() == newFunction.getName() and function.isStatic == isStatic:
+        if function.getName() == newFunction.getName() and function.isStatic == newFunction.isStatic:
             count += 1
             newFunction.setName(functionName + str(count))
 
@@ -131,7 +202,6 @@ def parseInterfaceNamedImpl(typeDecls, l, f):
         parseInterfaceBody(declMap, f, parseInterfaceNamedImplStatement)
 
     typeDecls.extend(declMap.values())
-
 
 def parseInterface(typeDecls, f, l):
     result = interfacePattern.findall(l)
@@ -313,6 +383,7 @@ def parseIdlFile(filename):
         desc = TypeDesc.fromString(name)
         decl = typeDeclMap.get(desc.getName())
         if decl is None:
+            typeDeclMap[desc.getName()] = InterfaceTypeDecl(desc.getName())
             continue
 
         ancestors = {}
@@ -337,6 +408,5 @@ def parseIdlFile(filename):
                 continue
 
             function.setName(makeCApiName(decl.getName(), function))
-            # print('Same function name:', name, 'vs', base, function.getName(), str(function))
 
     return typeDeclMap

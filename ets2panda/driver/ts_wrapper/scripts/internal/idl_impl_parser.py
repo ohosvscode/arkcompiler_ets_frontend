@@ -45,8 +45,8 @@ functionMap = {
     'AstNodeFindNearestScope'            : (False,      'AstNode',          'FindNearestScope'                  ),
     'AstNodeRebind'                      : (False,      'AstNode',          'Rebind'                            ),
     'AstNodeRecheck'                     : (False,      'AstNode',          'Recheck'                           ),
-    'Es2pandaEnumFromString'             : (True,       'Utils',            'Es2pandaEnumFromString'            ),
-    'Es2pandaEnumToString'               : (True,       'Utils',            'Es2pandaEnumToString'              ),
+    'Es2pandaEnumFromString'             : (True,       'Utils',            'EnumFromString'                    ),
+    'Es2pandaEnumToString'               : (True,       'Utils',            'EnumToString'                      ),
     'AstNodeName'                        : (False,      'AstNode',          'Name'                              ),
 }
 
@@ -67,10 +67,8 @@ def parseIdlApi(statement, interfaceName = None):
             raise Exception('Failed to parse: %s' % item)
 
         paramType, paramName = result[0]
-        paramType = removePrefixOfTypeName(paramType)
         params.append(ParamDesc(paramName, TypeDesc.fromString(paramType)))
 
-    retType = removePrefixOfTypeName(retType)
     retType = TypeDesc.fromString(retType.strip())
     alias = name
 

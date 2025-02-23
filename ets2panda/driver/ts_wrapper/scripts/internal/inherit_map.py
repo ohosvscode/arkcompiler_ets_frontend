@@ -332,6 +332,9 @@ inheritMap = {
     'ETSDynamicType'                                                 : 'ETSObjectType',
     'ETSStringType'                                                  : 'ETSObjectType',
 
+    # Type **
+    'TypeRef'                                                        : None,
+
     # TypeRelation
     'TypeRelation'                                                   : None,
 
@@ -346,12 +349,15 @@ inheritMap = {
     'ModuleVariable'                                                 : 'Variable',
 }
 
-def findBaseClass(name, default = None):
+def matchCApiType(name):
     if name == 'Typed':
         return 'AstNode'
 
     if name == 'AnnotationAllowed':
         return 'AstNode'
+
+    if name == 'TypeRef':
+        return 'Type*'
 
     if name == 'CheckMessage':
         return 'VerifierMessage'
@@ -359,14 +365,15 @@ def findBaseClass(name, default = None):
     if name == 'ASTVerifier':
         return 'AstVerifier'
 
-    while name in inheritMap.keys():
-        base = inheritMap[name]
+    key = name
+    while key in inheritMap.keys():
+        base = inheritMap[key]
         if base is None:
-            return name
+            return key
 
-        name = base
+        key = base
 
-    return default
+    return name
 
 def checkInheritMap(inheritMap):
     for key in inheritMap.keys():

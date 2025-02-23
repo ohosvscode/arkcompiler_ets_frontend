@@ -68,3 +68,12 @@ export function acceptNativeObjectArrayResult<T extends Wrapper>(
     arrayObject: KNativePointer, factory: (instance: KNativePointer) => T): T[] {
     return new NativeObjectArrayDecoder().decode(arrayObject).map(factory);
 }
+
+export function acceptNativeObjectSetResult<T extends Wrapper>(
+    arrayObject: KNativePointer, factory: (instance: KNativePointer) => T): Set<T> {
+    let newSet = new Set<T>();
+    new NativeObjectArrayDecoder().decode(arrayObject).forEach((instance: KNativePointer) => {
+        newSet.add(factory(instance));
+    });
+    return newSet;
+}

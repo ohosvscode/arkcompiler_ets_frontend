@@ -8,10 +8,6 @@ from .type_decl       import *
 basicTypeMap = {
     'char *'            : ('string',    'KString' ),
     'const char *'      : ('string',    'KString' ),
-    'std::string'       : ('string',    'KString' ),
-    'std::string_view'  : ('string',    'KString' ),
-    'util::StringView'  : ('string',    'KString' ),
-
     'string'            : ('string',    'KString' ),
     'string_view'       : ('string',    'KString' ),
     'StringView'        : ('string',    'KString' ),
@@ -39,24 +35,7 @@ basicTypeMap = {
     'bool'              : ('boolean',   'KBoolean'),
 
     'void'              : ('void',      'void'    ),
-
-    # typedef
-    'TypeFlag'          : ('number',    'KUInt'   ), # KULong
-    'VariableFlags'     : ('number',    'KUInt'   ), # KULong
 }
-
-ignoredType = [
-    'ArenaAllocator *',
-    'Checker *',
-    'ETSChecker *',
-    'checker::ETSChecker *',
-    'parser::Program',
-    'parser::Program *',
-    'public_lib::Context',
-    'public_lib::Context *',
-    'Language',
-    'ScriptExtension',
-]
 
 arrayParamFactoryMap = {
     'basic'     : lambda types  : lambda name: None,
@@ -83,6 +62,14 @@ returnArrayParamFactoryMap = {
     'miss'      : lambda        : lambda : None,
 }
 
+returnSetParamFactoryMap = {
+    'basic'     : lambda types  : lambda : None,
+    'string'    : lambda        : lambda : None,
+    'native'    : lambda tsType : lambda : NativeObjectSetReturnConvertor(tsType),
+    'enum'      : lambda tsType : lambda : None,
+    'miss'      : lambda        : lambda : None,
+}
+
 returnTypeFactoryMap = {
     'basic'     : lambda types  : lambda : ReturnConvertor(types[0], types[1]),
     'string'    : lambda        : lambda : StringReturnConvertor(),
@@ -90,14 +77,18 @@ returnTypeFactoryMap = {
     'enum'      : lambda tsType : lambda : ReturnConvertor(tsType, 'KInt'),
     'miss'      : lambda        : lambda : None,
     'array'     : returnArrayParamFactoryMap,
-    'set'       : returnArrayParamFactoryMap,
+    'set'       : returnSetParamFactoryMap,
 }
 
-collectionMap = {
-    'ArenaVector'   : ('array', 1),
-    'vector'        : ('array', 1),
-    'ArenaSet'      : ('set',   1),
-    'ArenaMap'      : ('map',   2),
+templateMap = {
+    'ArenaVector'       : ('array',     1),
+    'vector'            : ('array',     1),
+    'ArenaSet'          : ('set',       1),
+    'ArenaMap'          : ('map',       2),
+    'ArenaUnorderedMap' : ('map',       2),
+    'ArenaMultiMap'     : ('multi-map', 2),
+    'pair'              : ('pair',      2),
+    'variant'           : ('variant',  -1),
 }
 
 def makeNameWithNamespace(classDecl, desc):
@@ -110,13 +101,13 @@ def makeNameWithNamespace(classDecl, desc):
 
     return None
 
-def typeConvertorFactory(desc, classDecl, typeDeclMap, factoryMap):
+def typeConvertorFactory(desc, classDecl, typeDeclMap, factoryMap, cApiType = None):
     name = desc.getName()
-    result = collectionMap.get(name)
+    result = templateMap.get(name)
     if not result is None:
         collectionType, templateSize = result
         templates = desc.getTemplates()
-        if len(templates) != templateSize:
+        if templateSize >= 0 and len(templates) != templateSize:
             raise Exception('%s should only have %d templates: %s' % (collectionType, templateSize, str(desc)))
 
         subFactoryMap = factoryMap.get(collectionType)
@@ -124,6 +115,9 @@ def typeConvertorFactory(desc, classDecl, typeDeclMap, factoryMap):
             return factoryMap.get('miss')()
 
         return typeConvertorFactory(templates[0], classDecl, typeDeclMap, subFactoryMap)
+
+    if name == '_FollowCApi':
+        return typeConvertorFactory(TypeDesc.fromString(cApiType), classDecl, typeDeclMap, factoryMap)
 
     typeName = makeInterfaceName(desc)
     decl = typeDeclMap.get(name)
@@ -150,12 +144,12 @@ def typeConvertorFactory(desc, classDecl, typeDeclMap, factoryMap):
 
     return factoryMap.get('basic')(result)
 
-def makeParamConvertor(classDecl, typeDeclMap, param):
-    factory = typeConvertorFactory(param.getType(), classDecl, typeDeclMap, paramFactoryMap)
+def makeParamConvertor(param, cApiType, classDecl, typeDeclMap):
+    factory = typeConvertorFactory(param.getType(), classDecl, typeDeclMap, paramFactoryMap, cApiType)
     return factory(param.getName())
 
-def makeReturnTypeConvertor(classDecl, typeDeclMap, desc):
-    factory = typeConvertorFactory(desc, classDecl, typeDeclMap, returnTypeFactoryMap)
+def makeReturnTypeConvertor(desc, cApiType, classDecl, typeDeclMap):
+    factory = typeConvertorFactory(desc, classDecl, typeDeclMap, returnTypeFactoryMap, cApiType)
     return factory()
 
 def generateFromCApi(output, typeDeclMap, decl, function, functions, onlyGenTsCode):
@@ -172,43 +166,39 @@ def generateFromCApi(output, typeDeclMap, decl, function, functions, onlyGenTsCo
     else:
         nameCApi = name
 
-    returnType = makeReturnTypeConvertor(decl, typeDeclMap, function.getReturnType())
-    if returnType is None:
-        generateFaultTsApi(output.tsStream(), isStatic, name, function.getReturnType(), 'Return Type')
-        return False
+    retTypeCApi, _, paramsCApi = functionCApi
+    params = []
+
+    if isStatic:
+        # Add context parameter at start of the parameter list
+        params.append(ImplicitContextParamConvertor())
+
+        if len(paramsCApi) > 1 and paramsCApi[1][1] == 'classInstance':
+            params.append(NullNativeObjectParamConvertor())
+
+    else:
+        # Add context and this parameters at start of parameter list
+        params.append(ThisContextParamConvertor())
+        params.append(ThisParamConvertor(interfaceName))
 
     # Visit all parameters of this function
-    params = []
     for item in function.getParams():
-        if str(item.getType()) in ignoredType:
-            continue
-
-        param = makeParamConvertor(decl, typeDeclMap, item)
+        param = makeParamConvertor(item, paramsCApi[len(params)][0], decl, typeDeclMap)
         if param is None:
             generateFaultTsApi(output.tsStream(), isStatic, name, item.getType(), 'Param Type')
             return False
 
-        params.append(param)
+        param.addToParamsArray(params)
 
-        # Add size parameter after array parameter
-        if isinstance(param, ArrayParamConvertor):
-            params.append(param.createSizeConvertor())
+    # Visit return type of this function
+    returnType = makeReturnTypeConvertor(function.getReturnType(), retTypeCApi, decl, typeDeclMap)
+    if returnType is None:
+        generateFaultTsApi(output.tsStream(), isStatic, name, function.getReturnType(), 'Return Type')
+        return False
 
     # Add return size parameter at end of the parameter list
     if isinstance(returnType, ArrayReturnConvertor):
-        params.append(ReturnSizeParamConvertor())
-
-    if isStatic:
-        # Add context parameter at start of the parameter list
-        params.insert(0, ImplicitContextParamConvertor())
-    else:
-        # Add context and this parameters at start of parameter list
-        params.insert(0, ThisParamConvertor(interfaceName))
-        params.insert(0, ThisContextParamConvertor())
-
-    _, _, paramsCApi = functionCApi
-    if isStatic and len(paramsCApi) > 1 and paramsCApi[1][1] == 'classInstance':
-        params.insert(1, NullNativeObjectParamConvertor())
+        ReturnSizeParamConvertor().addToParamsArray(params)
 
     if len(params) != len(paramsCApi):
         generateFaultTsApi(output.tsStream(), isStatic, name, function, 'ERROR: parameters not matched')
