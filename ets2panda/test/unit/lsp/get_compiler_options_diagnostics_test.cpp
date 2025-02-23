@@ -107,10 +107,13 @@ import { test } from "@unknown/package";
 
 TEST_F(LSPGetCompilerOptionsDiagnosticsTests, GetGlobalDiagnostics3)
 {
-    std::vector<std::string> files = {"main.sts"};
+    std::vector<std::string> files = {"main.sts", "helper.sts"};
     std::vector<std::string> texts = {
         R"(
-import { test2 } from "./non_existent.sts";
+import { test2 } from "./non_existent";
+)",
+        R"(
+import { helper } from "./helper.sts";
 )"};
 
     DiagnosticReferences diagnostics = MockGetGlobalDiagnostics(files, texts);
@@ -122,7 +125,8 @@ import { test2 } from "./non_existent.sts";
     ASSERT_EQ(diag.severity_, DiagnosticSeverity::Error);
 
     bool isPathError = (diag.message_.find("Not supported path:") != std::string::npos) ||
-                       (diag.message_.find("Not an available source path:") != std::string::npos);
+                       (diag.message_.find("Not an available source path:") != std::string::npos) ||
+                       (diag.message_.find("Import path should not include extensions like") != std::string::npos);
     ASSERT_TRUE(isPathError);
 }
 
@@ -131,9 +135,9 @@ TEST_F(LSPGetCompilerOptionsDiagnosticsTests, GetGlobalDiagnostics4)
     std::vector<std::string> files = {"main.sts", "helper.sts", "utils.sts"};
     std::vector<std::string> texts = {
         R"(
-import { helper } from "./helper.sts";
-import { utils } from "./utils.sts";
-import { missing } from "./missing.sts";
+import { helper } from "./helper";
+import { utils } from "./utils";
+import { missing } from "./missing";
  
 function main() {
     helper(utils.getValue());
@@ -146,7 +150,7 @@ export function helper(value: number) {
 }
 )",
         R"(
-import { test2 } from "./non_existent.sts";
+import { test2 } from "./non_existent";
 export const utils = {
     getValue: () => helper(5)
 })"};

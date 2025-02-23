@@ -13,5 +13,5 @@
  * limitations under the License.
  */
 
-export * from "./re_export_13.sts"
+export * from "./re_export_13"
 

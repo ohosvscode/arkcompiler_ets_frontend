@@ -59,7 +59,7 @@ export function B(a:number, b:number): number {
   return a + b;
 })",
         R"(import {A} from "./refer-1";
-import {B} from "./refer-1.sts";
+import {B} from "./refer-1";
 A(1, 2);
 B(1, 2);)"};
     auto filePaths = CreateTempFile(files, texts);
@@ -68,7 +68,7 @@ B(1, 2);)"};
 
     References result = MockGetFileReferences(filePaths[0].c_str(), filePaths);
     // NOLINTBEGIN(readability-magic-numbers)
-    std::vector<ReferenceInfo> expectedResult {{filePaths[1], 16, 11}, {filePaths[1], 45, 15}};
+    std::vector<ReferenceInfo> expectedResult {{filePaths[1], 16, 11}, {filePaths[1], 45, 11}};
     // NOLINTEND(readability-magic-numbers)
     ASSERT_EQ(result.referenceInfos.size(), expectedResult.size());
     for (size_t i = 0; i < expectedResult.size(); i++) {
@@ -89,7 +89,7 @@ export function B(a:number, b:number): number {
   return a + b;
 })",
         R"(import {A} from "./refer-2";
-import {B} from "./refer-2.ts";
+import {B} from "./refer-2";
 A(1, 2);
 B(1, 2);)"};
     auto filePaths = CreateTempFile(files, texts);
@@ -98,7 +98,7 @@ B(1, 2);)"};
 
     References result = MockGetFileReferences(filePaths[0].c_str(), filePaths);
     // NOLINTBEGIN(readability-magic-numbers)
-    std::vector<ReferenceInfo> expectedResult {{filePaths[1], 16, 11}, {filePaths[1], 45, 14}};
+    std::vector<ReferenceInfo> expectedResult {{filePaths[1], 16, 11}, {filePaths[1], 45, 11}};
     // NOLINTEND(readability-magic-numbers)
     ASSERT_EQ(result.referenceInfos.size(), expectedResult.size());
     for (size_t i = 0; i < expectedResult.size(); i++) {

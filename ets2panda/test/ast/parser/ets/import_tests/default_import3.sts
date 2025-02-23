@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-import {default/* @@ label */} from /* @@ label1 */"./modules/class_default_module.sts"/* @@ label2 */;
+import {default/* @@ label */} from /* @@ label1 */"./modules/class_default_module"/* @@ label2 */;
 
 /* @@@ label Error SyntaxError: Unexpected token, expected 'as'. */
 /* @@@ label Error SyntaxError: Unexpected token, expected an identifier. */
