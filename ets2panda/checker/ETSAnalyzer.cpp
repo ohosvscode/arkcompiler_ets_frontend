@@ -2112,11 +2112,6 @@ checker::Type *ETSAnalyzer::Check(ir::UpdateExpression *expr) const
         return expr->SetTsType(checker->GlobalTypeError());
     }
 
-    if (operandType->IsETSObjectType()) {
-        expr->Argument()->AddBoxingUnboxingFlags(checker->GetUnboxingFlag(unboxedType) |
-                                                 checker->GetBoxingFlag(unboxedType));
-    }
-
     return expr->SetTsType(operandType);
 }
 

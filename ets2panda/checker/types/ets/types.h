@@ -41,5 +41,7 @@
 #include "checker/types/signature.h"
 #include "etsReadonlyType.h"
 #include "etsNeverType.h"
+#include "etsEnumType.h"
+
 
 #endif /* TYPES_H */

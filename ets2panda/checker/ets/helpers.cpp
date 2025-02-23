@@ -369,6 +369,27 @@ checker::Type *ETSChecker::ApplyConditionalOperatorPromotion(checker::ETSChecker
     ES2PANDA_UNREACHABLE();
 }
 
+Type *ETSChecker::GetUnaryOperatorPromotedType(Type *type, const bool doPromotion, const bool isCondExpr)
+{
+    auto globalTypesHolder = GetGlobalTypesHolder();
+
+    if (doPromotion) {
+        if (type == globalTypesHolder->GlobalByteBuiltinType() || type == globalTypesHolder->GlobalShortBuiltinType() ||
+            type == globalTypesHolder->GlobalCharBuiltinType() ||
+            type == globalTypesHolder->GlobalIntegerBuiltinType()) {
+            return globalTypesHolder->GlobalIntegerBuiltinType();
+        }
+
+        Type *unboxedType = isCondExpr ? MaybeUnboxConditionalInRelation(type) : MaybeUnboxInRelation(type);
+
+        if (type->IsIntType() || type->IsByteType() || type->IsShortType() || type->IsCharType()) {
+            return CreateIntTypeFromType(unboxedType);
+        }
+    }
+
+    return type;
+}
+
 Type *ETSChecker::ApplyUnaryOperatorPromotion(Type *type, const bool createConst, const bool doPromotion,
                                               const bool isCondExpr)
 {

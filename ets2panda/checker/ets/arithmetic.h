@@ -18,6 +18,7 @@
 
 #include "checker/ETSchecker.h"
 #include "checker/ETSAnalyzer.h"
+#include "checker/types/globalTypesHolder.h"
 
 namespace ark::es2panda::checker {
 
@@ -104,8 +105,8 @@ Type *ETSChecker::PerformArithmeticOperationOnTypes(Type *left, Type *right, lex
 {
     using UType = typename TargetType::UType;
 
-    UType leftValue = GetOperand<TargetType>(left);
-    UType rightValue = GetOperand<TargetType>(right);
+    UType leftValue = GetOperand<TargetType>(MaybeUnboxType(left));
+    UType rightValue = GetOperand<TargetType>(MaybeUnboxType(right));
     auto result = leftValue;
     auto isForbiddenZeroDivision = [&rightValue]() { return std::is_integral<UType>::value && rightValue == 0; };
 
