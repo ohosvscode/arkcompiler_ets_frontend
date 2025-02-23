@@ -183,4 +183,15 @@ void InstantiationContext::InstantiateType(ETSObjectType *type, ArenaVector<Type
     ctScope.TryCheckConstraints();
 }
 
+bool IntegerLiteralNarrowingValidator::IsValueInRange(int32_t value, TypeFlag targetFlag) const
+{
+    if (targetFlag == TypeFlag::SHORT) {
+        return value >= INT16_MIN && value <= INT16_MAX;
+    }
+    if (targetFlag == TypeFlag::BYTE) {
+        return value >= INT8_MIN && value <= INT8_MAX;
+    }
+    return false;
+}
+
 }  // namespace ark::es2panda::checker
