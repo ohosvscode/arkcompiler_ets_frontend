@@ -18,6 +18,7 @@
 
 #include "checker/ETSchecker.h"
 #include "checker/ETSAnalyzer.h"
+#include "checker/types/globalTypesHolder.h"
 
 namespace ark::es2panda::checker {
 
