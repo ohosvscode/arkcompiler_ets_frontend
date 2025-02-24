@@ -288,6 +288,7 @@ set (HEADERS_TO_BE_PARSED
     ${ES2PANDA_ROOT}/es2panda.h
     ${ES2PANDA_ROOT}/ast_verifier/ASTVerifier.h
     ${ES2PANDA_ROOT}/ast_verifier/checkContext.h
+    ${ES2PANDA_ROOT}/declgen_ets2ts/declgenEts2Ts.h
 )
 
 set (ES2PANDA_API_GENERATED

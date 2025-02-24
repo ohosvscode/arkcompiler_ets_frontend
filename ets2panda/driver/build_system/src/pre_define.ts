@@ -19,6 +19,7 @@ export const LINKER_INPUT_FILE: string = 'fileInfo.txt';
 
 export const ETS_SUFFIX: string = '.ets';
 export const ABC_SUFFIX: string = '.abc';
+export const DETS_SUFFIX = '.d.ets';
 
 export const BUILD_TYPE_BUILD: string = 'build';
 
