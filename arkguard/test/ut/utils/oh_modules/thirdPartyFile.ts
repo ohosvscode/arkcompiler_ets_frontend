@@ -18,3 +18,14 @@ export default function ExportFunction(): void {}
 export class HttpClient {}
 let exportVar = 1;
 export { exportVar };
+export { default as ModuleNs } from './exportFile1';
+export var exportVar2 = 1;
+export var {
+  a,
+  e: [c],
+  b,
+} = { a: 1, e: [1], b: 3 };
+export default function* foo() {}
+namespace ns {
+  export function foo1() {}
+}

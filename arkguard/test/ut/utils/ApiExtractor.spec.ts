@@ -686,6 +686,11 @@ describe('test for ApiExtractor', function () {
       expect(exportWhiteList?.has('ExportFunction')).to.be.true;
       expect(exportWhiteList?.has('HttpClient')).to.be.true;
       expect(exportWhiteList?.has('exportVar')).to.be.true;
+      expect(exportWhiteList?.has('default')).to.be.true;
+      expect(exportWhiteList?.has('ModuleNs')).to.be.true;
+      expect(exportWhiteList?.has('exportVar2')).to.be.true;
+      expect(exportWhiteList?.has('foo')).to.be.true;
+      expect(exportWhiteList?.has('foo1')).to.be.true;
       for (const key in scanProjectConfig) {
         if (scanProjectConfig.hasOwnProperty(key)) {
           delete scanProjectConfig[key];
