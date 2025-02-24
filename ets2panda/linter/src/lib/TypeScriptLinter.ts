@@ -1820,6 +1820,9 @@ export class TypeScriptLinter {
       const faultId = this.options.arkts2 ? FaultID.EsObjectTypeError : FaultID.EsObjectType;
       this.incrementCounters(node, faultId);
     }
+    if (this.tsUtils.isOrDerivedFrom(tsElemAccessBaseExprType, this.tsUtils.isIndexableArray)) {
+      this.handleIndexNegative(node);
+    }
   }
 
   private handleEnumMember(node: ts.Node): void {
@@ -2932,5 +2935,28 @@ export class TypeScriptLinter {
     }
     const autofix = this.autofixer?.fixDebuggerStatement(node as ts.DebuggerStatement);
     this.incrementCounters(node, FaultID.DebuggerStatement, autofix);
+  }
+
+  private handleIndexNegative(node: ts.Node): void {
+    if (!this.options.arkts2 || !ts.isElementAccessExpression(node)) {
+      return;
+    }
+    const indexNode = node.argumentExpression;
+    if (indexNode) {
+      let isInvalidIndex = false;
+      if (ts.isNumericLiteral(indexNode)) {
+        isInvalidIndex = parseInt(indexNode.text) < 0;
+      }
+      if (
+        ts.isPrefixUnaryExpression(indexNode) &&
+        indexNode.operator === ts.SyntaxKind.MinusToken &&
+        ts.isNumericLiteral(indexNode.operand)
+      ) {
+        isInvalidIndex = true;
+      }
+      if (isInvalidIndex) {
+        this.incrementCounters(node, FaultID.IndexNegative);
+      }
+    }
   }
 }
