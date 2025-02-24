@@ -19,6 +19,7 @@ import * as fs from 'fs';
 import * as child_process from 'child_process';
 
 import { arkts, arktsGlobal } from 'libarkts/arkoala-arkts/libarkts/build/src/es2panda';
+import  * as wrapper from "../../../ts_wrapper"
 
 import {
   ABC_SUFFIX,
@@ -117,17 +118,53 @@ export abstract class BaseMode {
     ets2pandaCmd.push(fileInfo.filePath);
     console.log("ets2pandaCmd: ", ets2pandaCmd);
     try {
-      arktsGlobal.config = arkts.createConfig(ets2pandaCmd);
+      arktsGlobal.filePath = fileInfo.filePath;
+      arktsGlobal.config = arkts.Config.create(ets2pandaCmd).peer;
       const source = fs.readFileSync(fileInfo.filePath).toString();
-      arktsGlobal.context = arkts.createContextFromString(arktsGlobal.config, source, fileInfo.filePath);
-
+      arktsGlobal.context = arkts.Context.createFromString(source).peer;
       arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_PARSED);
       console.log('parsed');
+      let ast = arkts.EtsScript.fromContext();
+
+      wrapper.setGlobalContext(arktsGlobal.context);
+      wrapper.setGlobalConfig(arktsGlobal.config);
+      // process external program
+      // PluginDriver.getInstance().getPluginContext().setArkTSProgram(arktsGlobal.context.program);
+
+      console.log("Kee external end")
+
+      PluginDriver.getInstance().getPluginContext().setArkTSAst(ast);
       PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
 
+      ast = arkts.EtsScript.fromContext();
+      arkts.Context.destroyAndRecreate(ast);
       arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_CHECKED);
+
+      console.log('checked');
+      ast = arkts.EtsScript.fromContext();
+      PluginDriver.getInstance().getPluginContext().setArkTSAst(ast);
       PluginDriver.getInstance().runPluginHook(PluginHook.CHECKED);
 
+      console.log("----------------------------------------------------------------")
+      console.log("Kee global context: " + arktsGlobal.context)
+      let context: wrapper.Context = new wrapper.Context(arktsGlobal.context);
+      let program: wrapper.Program = context.program()
+      let externalSources: wrapper.ExternalSource[] = program.externalSources()
+      externalSources.forEach((source: wrapper.ExternalSource) => {
+        console.log("Kee externalSources: " + source.getName());
+        let externalPrograms: wrapper.Program[] = source.programs()
+        externalPrograms.forEach((program: wrapper.Program) => {
+          console.log("Kee external grogram start")
+          console.log("Kee external grogram ast: " + program.astNode());
+          // console.log("Kee external grogram ast dump: " + program.astNode.dumpSrc());
+          console.log("Kee external grogram end")
+        })
+      })
+      console.log("----------------------------------------------------------------")
+      console.log('after checked finished');
+
+      ast = arkts.EtsScript.fromContext();
+      arkts.Context.destroyAndRecreate(ast);
       arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_BIN_GENERATED);
       console.log('bin generated');
     } catch (error) {
@@ -197,8 +234,10 @@ export abstract class BaseMode {
     let systemSdkPath: string = path.resolve(this.buildSdkPath, 'local', 'sdk');
     pathSection['std'] = [path.resolve(es2pandLibPath, 'stdlib', 'std')];
     pathSection['escompat'] = [path.resolve(es2pandLibPath, 'stdlib', 'escompat')];
+
     // TODO: read all sdk path from a config file (400+)
     pathSection['@ohos.hilog'] = [path.resolve(systemSdkPath, '@ohos.hilog')];
+    pathSection['@ohos.arkui'] = [path.resolve(systemSdkPath, '@ohos.arkui')];
 
     this.moduleInfos.forEach((moduleInfo: ModuleInfo, moduleRootPath: string) => {
       pathSection[moduleInfo.packageName] = [
