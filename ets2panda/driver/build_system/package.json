@@ -9,7 +9,15 @@
       "build_debug": "npm run clean && tsc --sourceMap",
       "generate_abc": "npm run build && node ./dist/entry.js test/demo_hap/build_config.json",
       "run_abc": "./node_modules/libarkts/arkoala-arkts/node_modules/@panda/sdk/linux_host_tools/bin/ark --load-runtimes=ets --boot-panda-files=./node_modules/libarkts/arkoala-arkts/node_modules/@panda/sdk/ets/etsstdlib.abc dist/modules_static.abc entry.b.ETSGLOBAL::main",
-      "run": "npm run generate_abc && npm run run_abc"
+      "run": "npm run generate_abc && npm run run_abc",
+      "generate_abc:helloworld": "npm run build && node ./dist/entry.js test/demo_helloworld/build_config.json",
+      "run_abc:helloworld": "./node_modules/libarkts/incremental/tools/panda/node_modules/@panda/sdk/linux_host_tools/bin/ark --load-runtimes=ets --boot-panda-files=./node_modules/libarkts/incremental/tools/panda/node_modules/@panda/sdk/ets/etsstdlib.abc dist/modules_static.abc a.ETSGLOBAL::main",
+      "run:helloworld": "PANDA_SDK_PATH=./node_modules/libarkts/incremental/tools/panda/node_modules/@panda/sdk npm run generate_abc:helloworld && npm run run_abc:helloworld",
+      "build:helloworld": "PANDA_SDK_PATH=./node_modules/libarkts/incremental/tools/panda/node_modules/@panda/sdk npm run generate_abc:helloworld",
+      "build:koala_wrapper": "npm run --prefix ../koala_wrapper compile",
+      "build:ts_wrapper": "npm run --prefix ../ts_wrapper compile",
+      "build:all": "npm run build:koala_wrapper && npm run build:ts_wrapper && npm install && npm run build"
+
     },
     "devDependencies": {
       "typescript": "^5.0.0",
@@ -18,6 +26,7 @@
       "rimraf": "6.0.1"
     },
     "dependencies": {
-      "libarkts": "file:${absolute_path_to}/arkcompiler-sig/arkcompiler_ets_frontend"
+      "libarkts": "../koala_wrapper",
+      "libarkts2": "../ts_wrapper"
     }
   }
