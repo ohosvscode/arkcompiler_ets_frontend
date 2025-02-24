@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+export const TS_DRIVER: string = 'ts_driver';
+
 export const ARKTSCONFIG_JSON_FILE: string = 'arktsconfig.json';
 export const MERGED_ABC_FILE: string = 'modules_static.abc';
 export const LINKER_INPUT_FILE: string = 'fileInfo.txt';
