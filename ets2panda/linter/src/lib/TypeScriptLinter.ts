@@ -203,7 +203,8 @@ export class TypeScriptLinter {
     [ts.SyntaxKind.Decorator, this.handleDecorator],
     [ts.SyntaxKind.ImportType, this.handleImportType],
     [ts.SyntaxKind.VoidExpression, this.handleVoidExpression],
-    [ts.SyntaxKind.RegularExpressionLiteral, this.handleRegularExpressionLiteral]
+    [ts.SyntaxKind.RegularExpressionLiteral, this.handleRegularExpressionLiteral],
+    [ts.SyntaxKind.SwitchStatement, this.handleSwitchStatement]
   ]);
 
   private getLineAndCharacterOfNode(node: ts.Node | ts.CommentRange): ts.LineAndCharacter {
@@ -2920,5 +2921,58 @@ export class TypeScriptLinter {
     }
     const autofix = this.autofixer?.fixRegularExpressionLiteral(node as ts.RegularExpressionLiteral);
     this.incrementCounters(node, FaultID.RegularExpressionLiteral, autofix);
+  }
+
+  private handleSwitchStatement(node: ts.Node): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+    const switchStatement = node as ts.SwitchStatement;
+
+    const duplicateCases = this.findDuplicateCases(switchStatement);
+    if (duplicateCases.length > 0) {
+      for (const duplicateCase of duplicateCases) {
+        this.incrementCounters(duplicateCase.expression, FaultID.CaseExpression);
+      }
+    }
+  }
+
+  private findDuplicateCases(switchStatement: ts.SwitchStatement): ts.CaseClause[] {
+    const seenValues = new Map<string | number | boolean, ts.CaseClause>();
+    const duplicates: ts.CaseClause[] = [];
+
+    for (const clause of switchStatement.caseBlock.clauses) {
+      if (ts.isCaseClause(clause) && clause.expression) {
+        const value = this.getConstantValue(clause.expression);
+        const key = value !== undefined ? value : clause.expression.getText();
+        if (seenValues.has(key)) {
+          duplicates.push(clause);
+        } else {
+          seenValues.set(key, clause);
+        }
+      }
+    }
+    return duplicates;
+  }
+
+  private getConstantValue(expression: ts.Expression): string | number | boolean | undefined {
+    if (ts.isLiteralExpression(expression)) {
+      return ts.isNumericLiteral(expression) ? Number(expression.text) : expression.text;
+    }
+
+    switch (expression.kind) {
+      case ts.SyntaxKind.TrueKeyword:
+        return true;
+      case ts.SyntaxKind.FalseKeyword:
+        return false;
+      default:
+        if (ts.isElementAccessExpression(expression) || ts.isPropertyAccessExpression(expression)) {
+          const constantValue = this.tsTypeChecker.getConstantValue(expression);
+          if (constantValue !== undefined) {
+            return constantValue;
+          }
+        }
+        return undefined;
+    }
   }
 }
