@@ -33,7 +33,7 @@ public:
         ASSERT_NE(program, nullptr);
 
         CheckAnnotations(program.get());
-        CheckInterfaceAnnotations(program.get());
+        CheckClassAnnotations(program.get());
         CheckFunctionAnnotations(program.get());
     }
 
@@ -50,7 +50,7 @@ public:
         AnnotationEmitTest::CheckAnnoDecl(program, annoName, expectedAnnotations);
     }
 
-    void CheckInterfaceAnnotations(pandasm::Program *program)
+    void CheckClassAnnotations(pandasm::Program *program)
     {
         const std::string recordName = "A";
         const AnnotationMap expectedClassAnnotations = {
