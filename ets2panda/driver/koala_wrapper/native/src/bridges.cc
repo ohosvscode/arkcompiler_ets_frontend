@@ -284,3 +284,9 @@ KNativePointer impl_DeclarationFromIdentifier(KNativePointer context, KNativePoi
     return result;
 }
 KOALA_INTEROP_2(DeclarationFromIdentifier, KNativePointer, KNativePointer, KNativePointer)
+
+KBoolean impl_IsClassProperty(KNativePointer nodePtr) {
+    auto node = reinterpret_cast<es2panda_AstNode*>(nodePtr);
+    return GetImpl()->IsClassProperty(node);
+}
+KOALA_INTEROP_1(IsClassProperty, KBoolean, KNativePointer)
