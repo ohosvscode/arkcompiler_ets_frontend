@@ -249,6 +249,7 @@ public:
     void CheckProperties(ETSObjectType *classType, ir::ClassDefinition *classDef, varbinder::LocalVariable *it,
                          varbinder::LocalVariable *found, ETSObjectType *interfaceFound);
     void TransformProperties(ETSObjectType *classType);
+    void TransformOptionalFieldTypeAnnotation(ir::ClassProperty *const field);
     void CheckGetterSetterProperties(ETSObjectType *classType);
     void AddElementsToModuleObject(ETSObjectType *moduleObj, const util::StringView &str);
     void ComputeApparentType(Type *type)

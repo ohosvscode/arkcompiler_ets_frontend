@@ -2295,6 +2295,37 @@ ir::Expression *ETSChecker::GenerateImplicitInstantiateArg(const std::string &cl
     return argExpr;
 }
 
+void ETSChecker::TransformOptionalFieldTypeAnnotation(ir::ClassProperty *const field)
+{
+    if (!field->IsOptionalDeclaration()) {
+        return;
+    }
+
+    if (field->IsETSUnionType()) {
+        bool alreadyHasUndefined = false;
+        auto unionTypes = field->AsETSUnionType()->Types();
+        for (const auto &type : unionTypes) {
+            if (type->IsETSUndefinedType()) {
+                alreadyHasUndefined = true;
+                break;
+            }
+        }
+        if (!alreadyHasUndefined) {
+            ArenaVector<ir::TypeNode *> types(field->AsETSUnionType()->Types(), Allocator()->Adapter());
+            types.push_back(AllocNode<ir::ETSUndefinedType>(Allocator()));
+            auto *const unionType = AllocNode<ir::ETSUnionType>(std::move(types), Allocator());
+            field->SetTypeAnnotation(unionType);
+        }
+    } else {
+        ArenaVector<ir::TypeNode *> types(Allocator()->Adapter());
+        types.push_back(field->TypeAnnotation());
+        types.push_back(AllocNode<ir::ETSUndefinedType>(Allocator()));
+        auto *const unionType = AllocNode<ir::ETSUnionType>(std::move(types), Allocator());
+        field->SetTypeAnnotation(unionType);
+    }
+    field->ClearModifier(ir::ModifierFlags::OPTIONAL);
+}
+
 ir::ClassProperty *ETSChecker::ClassPropToImplementationProp(ir::ClassProperty *classProp, varbinder::ClassScope *scope)
 {
     classProp->Key()->AsIdentifier()->SetName(
@@ -2495,6 +2526,7 @@ static void SetupGetterSetterFlags(ir::ClassProperty *originalProp, ETSObjectTyp
 
 void ETSChecker::GenerateGetterSetterPropertyAndMethod(ir::ClassProperty *originalProp, ETSObjectType *classType)
 {
+    TransformOptionalFieldTypeAnnotation(originalProp);
     auto *const classDef = classType->GetDeclNode()->AsClassDefinition();
     auto *interfaceProp = originalProp->Clone(Allocator(), originalProp->Parent());
     interfaceProp->ClearModifier(ir::ModifierFlags::GETTER_SETTER);
