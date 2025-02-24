@@ -24,7 +24,7 @@ export var {
   a,
   e: [c],
   b,
-} = { a: 1, e: [1], b: 3 };
+} = { a: 1, e: [1], b: 3 }; // a, c, b will not be collected into export whiteList yet
 export default function* foo() {}
 namespace ns {
   export function foo1() {}
