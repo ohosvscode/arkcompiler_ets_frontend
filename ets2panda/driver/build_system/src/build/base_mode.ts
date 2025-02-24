@@ -218,18 +218,12 @@ export abstract class BaseMode {
 
     // TODO: read all sdk path from a config file (400+)
     pathSection['@ohos.hilog'] = [path.resolve(systemSdkPath, '@ohos.hilog')];
-    pathSection['@ohos.arkui'] = [path.resolve(systemSdkPath, '@ohos.arkui')];
-    pathSection['@ohos.arkui.arkui'] = [path.resolve(systemSdkPath, '@ohos.arkui.arkui')];
-    pathSection['@koalaui.arkui.Text'] = [path.resolve(systemSdkPath, '@koalaui.arkui.Text')];
-    pathSection['@koalaui.arkui.Button'] = [path.resolve(systemSdkPath, '@koalaui.arkui.Button')];
-    pathSection['@koalaui.arkui.Column'] = [path.resolve(systemSdkPath, '@koalaui.arkui.Column')];
-    pathSection['@koalaui.arkui.StructBase'] = [path.resolve(systemSdkPath, '@koalaui.arkui.StructBase')];
-    pathSection['@koalaui.arkui.Common'] = [path.resolve(systemSdkPath, '@koalaui.arkui.Common')];
     pathSection['@koalaui.arkts-arkui.Text'] = [path.resolve(systemSdkPath, '@koalaui.arkts-arkui.Text')];
     pathSection['@koalaui.arkts-arkui.Button'] = [path.resolve(systemSdkPath, '@koalaui.arkts-arkui.Button')];
     pathSection['@koalaui.arkts-arkui.Column'] = [path.resolve(systemSdkPath, '@koalaui.arkts-arkui.Column')];
     pathSection['@koalaui.arkts-arkui.StructBase'] = [path.resolve(systemSdkPath, '@koalaui.arkts-arkui.StructBase')];
     pathSection['@koalaui.arkts-arkui.Common'] = [path.resolve(systemSdkPath, '@koalaui.arkts-arkui.Common')];
+    pathSection['@koalaui.arkts-arkui.UserView'] = [path.resolve(systemSdkPath, '@koalaui.arkts-arkui.UserView')];
 
     this.moduleInfos.forEach((moduleInfo: ModuleInfo, moduleRootPath: string) => {
       pathSection[moduleInfo.packageName] = [
