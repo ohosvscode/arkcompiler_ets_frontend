@@ -36,6 +36,7 @@ const GENERATED_DESTRUCT_OBJECT_TRESHOLD = 1000;
 
 const GENERATED_DESTRUCT_ARRAY_NAME = 'GeneratedDestructArray_';
 const GENERATED_DESTRUCT_ARRAY_TRESHOLD = 1000;
+const SPECIAL_LIB = 'specialAutofixLib';
 
 export interface Autofix {
   replacementText: string;
@@ -2002,6 +2003,29 @@ export class Autofixer {
 
     const text = this.printer.printNode(ts.EmitHint.Unspecified, callExpr, voidExpr.getSourceFile());
     return [{ start: voidExpr.getStart(), end: voidExpr.getEnd(), replacementText: text }];
+  }
+
+  fixEqulityExpression(tsBinaryExpr: ts.BinaryExpression): Autofix[] {
+    const tsLhsExpr = tsBinaryExpr.left;
+    const tsRhsExpr = tsBinaryExpr.right;
+    const leftOperandType = this.typeChecker.getTypeAtLocation(tsLhsExpr);
+    const rightOperandType = this.typeChecker.getTypeAtLocation(tsRhsExpr);
+    const leftType = this.typeChecker.typeToString(this.typeChecker.getBaseTypeOfLiteralType(leftOperandType));
+    const rightType = this.typeChecker.typeToString(this.typeChecker.getBaseTypeOfLiteralType(rightOperandType));
+    let rightContent = this.typeChecker.typeToString(rightOperandType);
+    let text = '';
+    if (leftType !== rightType) {
+      if (ts.isIdentifier(tsRhsExpr)) {
+        rightContent = tsRhsExpr.getText();
+      }
+      const leftContent = this.typeChecker.typeToString(leftOperandType);
+      if (tsBinaryExpr.operatorToken.kind === ts.SyntaxKind.EqualsEqualsToken) {
+        text = SPECIAL_LIB + '.equals(' + leftContent + ', ' + rightContent + ')';
+      } else if (tsBinaryExpr.operatorToken.kind === ts.SyntaxKind.ExclamationEqualsToken) {
+        text = SPECIAL_LIB + '.NoEquals(' + leftContent + ', ' + rightContent + ')';
+      }
+    }
+    return [{ start: tsBinaryExpr.getStart(), end: tsBinaryExpr.getEnd(), replacementText: text }];
   }
 
   private static needParenthesesForVoidOperator(expr: ts.Expression): boolean {
