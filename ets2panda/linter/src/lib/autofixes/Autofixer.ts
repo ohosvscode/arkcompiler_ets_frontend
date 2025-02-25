@@ -697,8 +697,8 @@ export class Autofixer {
       );
       // Create statement for the assignment expression, with or without parentheses based on the flag
       const statement = needParentheses[index] ?
-        ts.factory.createExpressionStatement(ts.factory.createParenthesizedExpression(assignmentExpr)) :
-        ts.factory.createExpressionStatement(assignmentExpr);
+      ts.factory.createExpressionStatement(ts.factory.createParenthesizedExpression(assignmentExpr)) :
+      ts.factory.createExpressionStatement(assignmentExpr);
 
       // Append the generated text for the destructuring assignment
       destructElementText += printer.printNode(ts.EmitHint.Unspecified, statement, binaryExpr.getSourceFile());
@@ -985,16 +985,16 @@ export class Autofixer {
   private static isNodeInWhileOrIf(node: ts.Node): boolean {
     return (
       node.kind === ts.SyntaxKind.WhileStatement ||
-      node.kind === ts.SyntaxKind.DoStatement ||
-      node.kind === ts.SyntaxKind.IfStatement
+        node.kind === ts.SyntaxKind.DoStatement ||
+        node.kind === ts.SyntaxKind.IfStatement
     );
   }
 
   private static isNodeInForLoop(node: ts.Node): boolean {
     return (
       node.kind === ts.SyntaxKind.ForInStatement ||
-      node.kind === ts.SyntaxKind.ForOfStatement ||
-      node.kind === ts.SyntaxKind.ForStatement
+        node.kind === ts.SyntaxKind.ForOfStatement ||
+        node.kind === ts.SyntaxKind.ForStatement
     );
   }
 
@@ -1296,8 +1296,8 @@ export class Autofixer {
       for (const member of (decl as ts.EnumDeclaration).members) {
         if (
           member.initializer &&
-          member.initializer.kind !== ts.SyntaxKind.NumericLiteral &&
-          member.initializer.kind !== ts.SyntaxKind.StringLiteral
+            member.initializer.kind !== ts.SyntaxKind.NumericLiteral &&
+            member.initializer.kind !== ts.SyntaxKind.StringLiteral
         ) {
           result = undefined;
           return;
@@ -1342,8 +1342,8 @@ export class Autofixer {
        * first closing parenthesis.
        */
       const postParametersPosition = ts.isArrowFunction(funcLikeDecl) ?
-        funcLikeDecl.equalsGreaterThanToken.getStart() :
-        funcLikeDecl.body.getStart();
+      funcLikeDecl.equalsGreaterThanToken.getStart() :
+      funcLikeDecl.body.getStart();
 
       const children = funcLikeDecl.getChildren();
       for (let i = children.length - 1; i >= 0; i--) {
@@ -1368,8 +1368,8 @@ export class Autofixer {
       ts.isTypeOfExpression(parent) ||
       ts.isVoidExpression(parent) ||
       ts.isAwaitExpression(parent) ||
-      ts.isCallExpression(parent) && node === parent.expression ||
-      ts.isBinaryExpression(parent) && !isAssignmentOperator(parent.operatorToken)
+        ts.isCallExpression(parent) && node === parent.expression ||
+        ts.isBinaryExpression(parent) && !isAssignmentOperator(parent.operatorToken)
     );
   }
 
@@ -1793,9 +1793,9 @@ export class Autofixer {
      */
     if (
       (ts.isVariableDeclaration(objectLiteralExpr.parent) ||
-        ts.isPropertyDeclaration(objectLiteralExpr.parent) ||
-        ts.isParameter(objectLiteralExpr.parent)) &&
-      !objectLiteralExpr.parent.type
+      ts.isPropertyDeclaration(objectLiteralExpr.parent) ||
+      ts.isParameter(objectLiteralExpr.parent)) &&
+        !objectLiteralExpr.parent.type
     ) {
       const text = ': ' + newInterfaceName;
       const pos = Autofixer.getDeclarationTypePositionForObjectLiteral(objectLiteralExpr.parent);
