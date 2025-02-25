@@ -97,10 +97,18 @@ void TSTypeAliasDeclaration::Dump(ir::AstDumper *dumper) const
 void TSTypeAliasDeclaration::Dump(ir::SrcDumper *dumper) const
 {
     ES2PANDA_ASSERT(id_);
+    if (!id_->Parent()->IsDefaultExported() && !id_->Parent()->IsExported() && !id_->Parent()->IsExportedType() &&
+        dumper->IsDeclgen() && !dumper->IsIndirectDepPhase()) {
+        auto name = id_->Name().Mutf8();
+        dumper->AddNode(name, this);
+        return;
+    }
     for (auto *anno : Annotations()) {
         anno->Dump(dumper);
     }
-
+    if (id_->Parent()->IsExportedType()) {
+        dumper->Add("export ");
+    }
     dumper->Add("type ");
     id_->Dump(dumper);
     if (typeParams_ != nullptr) {
