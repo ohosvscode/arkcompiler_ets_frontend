@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-import {dbl as c} from /* @@ label */"./imported_module_1.sts";
-import * as c from "./imported_module_2.sts";
+import {dbl as c} from /* @@ label */"./imported_module_1";
+import * as c from "./imported_module_2";
 
 
 function main() {

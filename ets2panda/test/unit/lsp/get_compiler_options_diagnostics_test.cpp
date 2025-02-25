@@ -110,7 +110,7 @@ TEST_F(LSPGetCompilerOptionsDiagnosticsTests, GetGlobalDiagnostics3)
     std::vector<std::string> files = {"main.sts"};
     std::vector<std::string> texts = {
         R"(
-import { test2 } from "./non_existent.sts";
+import { test2 } from "./non_existent";
 )"};
 
     DiagnosticReferences diagnostics = MockGetGlobalDiagnostics(files, texts);
@@ -131,9 +131,9 @@ TEST_F(LSPGetCompilerOptionsDiagnosticsTests, GetGlobalDiagnostics4)
     std::vector<std::string> files = {"main.sts", "helper.sts", "utils.sts"};
     std::vector<std::string> texts = {
         R"(
-import { helper } from "./helper.sts";
-import { utils } from "./utils.sts";
-import { missing } from "./missing.sts";
+import { helper } from "./helper";
+import { utils } from "./utils";
+import { missing } from "./missing";
  
 function main() {
     helper(utils.getValue());
@@ -146,7 +146,7 @@ export function helper(value: number) {
 }
 )",
         R"(
-import { test2 } from "./non_existent.sts";
+import { test2 } from "./non_existent";
 export const utils = {
     getValue: () => helper(5)
 })"};

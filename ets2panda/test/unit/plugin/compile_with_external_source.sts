@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-import { foo } from "./x.sts"
-import { too } from "./y.sts"
+import { foo } from "./x"
+import { too } from "./y"
 
 function main () {
     foo()

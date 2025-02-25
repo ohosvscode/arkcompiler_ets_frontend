@@ -245,7 +245,7 @@ export function B(a:number, b:number): number {
   return a + b;
 })",
         R"(import {A} from "./export1";
-import {B} from "./export1.sts";
+import {B} from "./export1";
 A(1, 2);
 B(1, 2);)"};
     auto filePaths = CreateTempFile(files, texts);
@@ -272,7 +272,7 @@ B(1, 2);)"};
     size_t const expectedLength1 = 11;
     auto expectedFileName2 = filePaths[1];
     size_t const expectedStartPos2 = 45;
-    size_t const expectedLength2 = 15;
+    size_t const expectedLength2 = 11;
     ASSERT_EQ(result.referenceInfos.at(0).fileName, expectedFileName1);
     ASSERT_EQ(result.referenceInfos.at(0).start, expectedStartPos1);
     ASSERT_EQ(result.referenceInfos.at(0).length, expectedLength1);
@@ -294,7 +294,7 @@ export function B(a:number, b:number): number {
   return a + b;
 })",
         R"(import {A} from "./export2";
-import {B} from "./export2.ts";
+import {B} from "./export2";
 A(1, 2);
 B(1, 2);)"};
     auto filePaths = CreateTempFile(files, texts);
@@ -321,7 +321,7 @@ B(1, 2);)"};
     size_t const expectedLength1 = 11;
     auto expectedFileName2 = filePaths[1];
     size_t const expectedStartPos2 = 45;
-    size_t const expectedLength2 = 14;
+    size_t const expectedLength2 = 11;
     ASSERT_EQ(result.referenceInfos.at(0).fileName, expectedFileName1);
     ASSERT_EQ(result.referenceInfos.at(0).start, expectedStartPos1);
     ASSERT_EQ(result.referenceInfos.at(0).length, expectedLength1);

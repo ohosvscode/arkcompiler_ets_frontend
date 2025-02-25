@@ -158,7 +158,7 @@ vector<string> fileContents = {
         abc(4);
         )",
     R"(
-        import { dummy, abc, Foo  } from "./findReferencesOne.sts";
+        import { dummy, abc, Foo  } from "./findReferencesOne";
 
         dummy(4);
         dummy(44);
@@ -222,7 +222,7 @@ TEST_F(LspFindRefTests, FindReferencesImportSpecifier)
     }
     ASSERT_TRUE(sourceFiles.size() == fileNames.size());
 
-    // Case 3: Search for the first occurance of "abc" within "findReferencesTwo.sts" which is an import specifier
+    // Case 3: Search for the first occurance of "abc" within "findReferencesTwo" which is an import specifier
     {
         auto srcIndex = 1;
         auto tknIndex = 0;
@@ -328,7 +328,7 @@ TEST_F(LspFindRefTests, FindReferencesMemberAccess)
         // Second file references
         {
             auto fp = string {sourceFiles[1].filePath};
-            expectedRefMap[fp] = {SourcePosition {343, 14}};
+            expectedRefMap[fp] = {SourcePosition {339, 14}};
         }
 
         testCase(sourceFiles, sourceFiles[srcIndex], "name", tknIndex, expectedRefMap);
