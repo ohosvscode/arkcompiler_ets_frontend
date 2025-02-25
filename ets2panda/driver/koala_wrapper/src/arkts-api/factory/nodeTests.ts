@@ -20,7 +20,7 @@ import {
     ClassProperty,
 } from "../types"
 
-export { isETSImportDeclaration } from "../../generated"
+export { isETSImportDeclaration, isTSInterfaceDeclaration } from "../../generated"
 import { MemberExpression } from "../to-be-generated/MemberExpression"
 import { AstNode } from "../peers/AstNode"
 

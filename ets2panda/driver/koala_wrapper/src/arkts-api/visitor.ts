@@ -46,6 +46,8 @@ export interface DoubleNode {
 
 export class StructInfo {
     stateVariables: Set<DoubleNode> = new Set();
+    initializeBody: AstNode[] = [];
+    updateBody: AstNode[] = [];
 }
 
 export class GlobalInfo {

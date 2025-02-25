@@ -1,11 +1,12 @@
 {
     "name": "@koalaui/libarkts",
+    "version": "1.0.0",
     "private": true,
-    "main": "./build/src/es2panda.js",
+    "main": "./build/lib/es2panda.js",
     "types": "./build/src/arkts-api/index.d.ts",
     "exports": {
-        ".": "./build/src/arkts-api/index.js",
-        "./build/src/es2panda": "./build/src/es2panda.js"
+        ".": "./build/lib/arkts-api/index.js",
+        "./build/src/es2panda": "./build/lib/es2panda.js"
     },
     "files": [
         "./build/*"
@@ -13,9 +14,17 @@
     "config": {
         "gen_version": "3.0.19"
     },
+    "devDependencies": {
+        "@babel/cli": "7.20.7",
+        "@babel/core": "7.20.12",
+        "@babel/plugin-proposal-class-properties": "7.18.6",
+        "@babel/preset-env": "7.20.2",
+        "@babel/preset-typescript": "7.18.6",
+        "@babel/runtime": "7.20.13"
+    },
     "dependencies": {
         "@koalaui/interop": "1.5.5+devel",
-        "@panda/sdk": "^1.5.0-dev.15484",
+        "@panda/sdk": "1.5.0-dev.19585",
         "@tsconfig/recommended": "1.0.8",
         "mocha": "^11.1.0",
         "node-addon-api": "^8.3.0",
@@ -30,9 +39,10 @@
         "compile:meson": "cd native && meson setup build && meson compile -C build",
         "copy:.node": "mkdir -p ./build/native/build && cp ./native/build/es2panda.node ./build/native/build",
         "compile:native": "npm run compile:meson && npm run copy:.node",
-        "compile:src": "npx ets-tsc -p ./tsconfig.json",
+        "compile:src": "./node_modules/.bin/babel ./src --out-dir build/lib --extensions .ts",
+        "compile:types": "npx ets-tsc -p ./tsconfig.json --emitDeclarationOnly",
         "compile:src:tsc": "tsc -p ./tsconfig.json",
-        "compile": "npm run compile:native && npm run compile:src",
+        "compile": "npm run compile:native && npm run compile:src && npm run compile:types",
         "compile:plugins": "npx ets-tsc -p plugins/tsconfig.json",
         "restart": "PANDA_SDK_PATH=../../incremental/tools/panda/node_modules/@panda/sdk node . --file ./plugins/input/main.sts --output ./build/abc/main.abc --dump-plugin-ast --arktsconfig ./arktsconfig.json --restart-stages",
         "direct": "PANDA_SDK_PATH=../../incremental/tools/panda/node_modules/@panda/sdk node . --file ./plugins/input/no-import-no-struct.sts --output ./build/abc/no-import-no-struct.abc --dump-plugin-ast --arktsconfig ./arktsconfig-print-only.json",

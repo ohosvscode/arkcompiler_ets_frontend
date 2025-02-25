@@ -35,6 +35,7 @@ import * as koala from "./koala"
 export class NativeObjectWrapper extends Wrapper {
     private _context: KNativePointer;
 
+    readonly peer: KNativePointer;
     // constructor(context: KNativePointer, instance: KNativePointer) {
     //     super(instance);
     //     this._context = context;
@@ -42,6 +43,7 @@ export class NativeObjectWrapper extends Wrapper {
     constructor(instance: KNativePointer) {
         super(instance);
         this._context = global.context;
+        this.peer = instance;
     }
 
     get context(): KNativePointer {

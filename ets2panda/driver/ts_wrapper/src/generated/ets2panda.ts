@@ -161,7 +161,7 @@ export function assertValidPeer(peer: KPtr, expectedKind: Es2pandaAstNodeType): 
     }
 }
 
-export class Config extends Wrapper {
+export class Config extends NativeObjectWrapper {
     static create(argv: string[]): Config {
         let _argv_ = passStringArray(argv);
         let _result_ = bridge.es2panda._CreateConfig(_argv_);

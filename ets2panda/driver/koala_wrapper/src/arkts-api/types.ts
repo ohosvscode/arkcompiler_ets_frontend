@@ -50,12 +50,13 @@ import { Context } from "./peers/Context"
 import * as path from "node:path"
 import { nodeByType } from "./class-by-peer"
 import { MemberExpression } from "./to-be-generated/MemberExpression"
-import { AnnotationUsage, Expression } from "../generated"
+import { AnnotationUsage, Expression, TSInterfaceDeclaration } from "../generated"
 
 export class EtsScript extends AstNode {
     constructor(peer: KPtr) {
         assertValidPeer(peer, Es2pandaAstNodeType.AST_NODE_TYPE_ETS_MODULE)
         super(peer)
+        // this.part = unpackNonNullableNode(global.generatedEs2panda._ETSTypeReferencePart(global.context, this.peer));
     }
 
     // TODO:
@@ -101,6 +102,8 @@ export class EtsScript extends AstNode {
     set statements(nodes: readonly AstNode[]) {
         global.generatedEs2panda._BlockStatementSetStatements(global.context, this.peer, passNodeArray(nodes), nodes.length)
     }
+
+    // readonly part: ETSTypeReferencePart;
 }
 
 export class ExpressionStatement extends AstNode {
@@ -261,7 +264,7 @@ export class ETSTypeReference extends AstNode {
         return new ETSTypeReference(
             global.generatedEs2panda._CreateETSTypeReference(
                 global.context,
-                ETSTypeReferencePart.create(typeName).peer
+                ETSTypeReferencePart.create(typeName, undefined).peer
             )
         )
     }
@@ -276,12 +279,16 @@ export class ETSTypeReferencePart extends AstNode {
         assertValidPeer(peer, Es2pandaAstNodeType.AST_NODE_TYPE_ETS_TYPE_REFERENCE_PART)
         super(peer)
         this.typeName = unpackNonNullableNode(global.generatedEs2panda._ETSTypeReferencePartName(global.context, this.peer));
+        const tsTypeParameterInstantiation = unpackNode(global.generatedEs2panda._CallExpressionTypeParams(global.context, this.peer));
+        this.typeArguments = tsTypeParameterInstantiation 
+            ? unpackNodeArray(global.generatedEs2panda._TSTypeParameterInstantiationParamsConst(global.context, tsTypeParameterInstantiation.peer)) 
+            : undefined;
     }
 
     // TODO: support type params and prev
     static create(
         typeName: Identifier,
-        typeParamsDecl?: AstNode,
+        typeArguments: readonly ETSTypeReference[] | undefined,
     ) {
         // typeName.setReference(true)
         // TODO: support type params and prev
@@ -289,13 +296,14 @@ export class ETSTypeReferencePart extends AstNode {
             global.generatedEs2panda._CreateETSTypeReferencePart(
                 global.context,
                 passNode(typeName),
-                passNode(typeParamsDecl),
+                typeArguments ? passNode(TSTypeParameterInstantiation.create(typeArguments)) : nullptr,
                 nullptr
             )
         )
     }
 
     readonly typeName: Identifier
+    readonly typeArguments: readonly ETSTypeReference[] | undefined
 }
 
 export class TSUnionType extends AstNode {
@@ -1067,7 +1075,7 @@ export class ClassProperty extends ClassElement {
 
     static create(
         key: AstNode,
-        value: AstNode,
+        value: AstNode | undefined,
         typeAnnotation: AstNode,
         modifiers: KInt,
         isComputed: boolean
@@ -1302,34 +1310,34 @@ export class TSTypeParameterInstantiation extends AstNode {
     }
 }
 
-export class TSInterfaceDeclaration extends AstNode {
-    constructor(peer: KPtr) {
-        assertValidPeer(peer, Es2pandaAstNodeType.AST_NODE_TYPE_TS_INTERFACE_DECLARATION)
-        super(peer)
-    }
+// export class TSInterfaceDeclaration extends AstNode {
+//     constructor(peer: KPtr) {
+//         assertValidPeer(peer, Es2pandaAstNodeType.AST_NODE_TYPE_TS_INTERFACE_DECLARATION)
+//         super(peer)
+//     }
 
-    static create(
-        extendsParams: readonly AstNode[],
-        id: AstNode,
-        typeParams: AstNode,
-        body: AstNode,
-        isStatic: KBoolean,
-        isExternal: KBoolean,
-    ): TSInterfaceDeclaration {
-        return new TSInterfaceDeclaration(
-            global.generatedEs2panda._CreateTSInterfaceDeclaration(
-                global.context,
-                passNodeArray(extendsParams),
-                extendsParams.length,
-                passNode(id),
-                passNode(typeParams),
-                passNode(body),
-                isStatic,
-                isExternal,
-            )
-        )
-    }
-}
+//     static create(
+//         extendsParams: readonly AstNode[],
+//         id: AstNode,
+//         typeParams: AstNode,
+//         body: AstNode,
+//         isStatic: KBoolean,
+//         isExternal: KBoolean,
+//     ): TSInterfaceDeclaration {
+//         return new TSInterfaceDeclaration(
+//             global.generatedEs2panda._CreateTSInterfaceDeclaration(
+//                 global.context,
+//                 passNodeArray(extendsParams),
+//                 extendsParams.length,
+//                 passNode(id),
+//                 passNode(typeParams),
+//                 passNode(body),
+//                 isStatic,
+//                 isExternal,
+//             )
+//         )
+//     }
+// }
 
 export class UndefinedLiteral extends AstNode {
     constructor(peer: KPtr) {
@@ -1400,5 +1408,6 @@ const pairs: [Es2pandaAstNodeType, { new(peer: KNativePointer): AstNode }][] = [
     [Es2pandaAstNodeType.AST_NODE_TYPE_SUPER_EXPRESSION, SuperExpression],
     [Es2pandaAstNodeType.AST_NODE_TYPE_ETS_IMPORT_DECLARATION, EtsImportDeclaration],
     [Es2pandaAstNodeType.AST_NODE_TYPE_IMPORT_SPECIFIER, ImportSpecifier],
+    [Es2pandaAstNodeType.AST_NODE_TYPE_TS_INTERFACE_DECLARATION, TSInterfaceDeclaration]
 ]
 pairs.forEach(([tp, cctor]) => nodeByType.set(tp, cctor))
