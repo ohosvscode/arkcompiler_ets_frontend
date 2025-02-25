@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-import type {BType as A} from "./imported_module_1.sts"
-import type {CType as A} from /* @@ label */"./imported_module_2.sts"
+import type {BType as A} from "./imported_module_1"
+import type {CType as A} from /* @@ label */"./imported_module_2"
 
 function main() : void {}
 

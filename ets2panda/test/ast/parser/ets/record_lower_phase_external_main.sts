@@ -14,4 +14,4 @@
  */
 
 
-import {foo} from "./record_lower_phase_external_proxy.sts"
+import {foo} from "./record_lower_phase_external_proxy"

@@ -278,6 +278,18 @@ StringView ImportPathManager::AppendExtensionOrIndexFileIfOmitted(const StringVi
         fixedPath.begin(), fixedPath.end(), [&](auto &c) { return ((delim != c) && ((c == '\\') || (c == '/'))); },
         delim);
     auto path = UString(fixedPath, allocator_).View();
+    std::array<std::string, SUPPORTED_EXTENSIONS_SIZE> supportedExtensions = {".sts", ".d.sts", ".ets", ".d.ets", ".ts", ".d.ts"};
+    for (const auto &extension : supportedExtensions) {
+        if (fixedPath.find(extension) != std::string::npos) {
+            diagnosticEngine_.LogFatalError(program_, util::DiagnosticMessageParams{
+                "Import path should not include extensions like \"" + extension + "\": ",}, srcPos);
+            return "";
+        }
+        if (ark::os::file::File::IsRegularFile(path.Mutf8() + extension)) {
+            return GetRealPath(UString(path.Mutf8().append(extension), allocator_).View());
+        }
+    }
+
     StringView realPath = GetRealPath(path);
     if (ark::os::file::File::IsRegularFile(realPath.Mutf8())) {
         return realPath;
@@ -295,15 +307,6 @@ StringView ImportPathManager::AppendExtensionOrIndexFileIfOmitted(const StringVi
         }
 
         return realPath;
-    }
-
-    // Supported extensions: keep this checking order
-    std::array<std::string, SUPPORTED_EXTENSIONS_SIZE> supportedExtensions = {".sts",   ".d.sts", ".ets",
-                                                                              ".d.ets", ".ts",    ".d.ts"};
-    for (const auto &extension : supportedExtensions) {
-        if (ark::os::file::File::IsRegularFile(path.Mutf8() + extension)) {
-            return GetRealPath(UString(path.Mutf8().append(extension), allocator_).View());
-        }
     }
 
     auto &dynamicPaths = arktsConfig_->DynamicPaths();

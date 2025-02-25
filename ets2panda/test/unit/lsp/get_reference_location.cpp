@@ -53,7 +53,7 @@ TEST_F(LspGetReferenceLocationTests, GetReferenceLocationAtPosition2)
         "\nexport class Foo {\nname: string = \"unassigned\";\nx: number = 1;\ny: number = 2;\nz: number = 3;"
         "\nconstructor(name: string, x: number, y: number, z: number) {\nthis.name = name;\nthis.x = x;\nthis.y = "
         "y;\nthis.z = z;\n}\n};",
-        "import {dummy, abc} from \"./firstFile.sts\";\n\ndummy(123);\ndummy(1992);\nabc(1);\nabc(2);",
+        "import {dummy, abc} from \"./firstFile\";\n\ndummy(123);\ndummy(1992);\nabc(1);\nabc(2);",
         "import { dummy, abc } from "
         "\"./firstFile.sts\";\n\ndummy(123);\ndummy(1992);\nabc(3);\nabc(4);\nabc(5);\n"};
     auto filePaths = CreateTempFile(fileNames, fileContents);
@@ -92,7 +92,7 @@ TEST_F(LspGetReferenceLocationTests, GetReferenceLocationAtPosition3)
         "\nexport class Foo {\nname: string = \"unassigned\";\nx: number = 1;\ny: number = 2;\nz: number = 3;"
         "\nconstructor(name: string, x: number, y: number, z: number) {\nthis.name = name;\nthis.x = x;\nthis.y = "
         "y;\nthis.z = z;\n}\n};",
-        "import {dummy, abc} from \"./firstFile.sts\";\n\ndummy(123);\ndummy(1992);\nabc(1);\nabc(2);",
+        "import {dummy, abc} from \"./firstFile\";\n\ndummy(123);\ndummy(1992);\nabc(1);\nabc(2);",
         "import { dummy, abc } from "
         "\"./firstFile.sts\";\n\ndummy(123);\ndummy(1992);\nabc(3);\nabc(4);\nabc(5);\n"};
     auto filePaths = CreateTempFile(fileNames, fileContents);
@@ -132,7 +132,7 @@ TEST_F(LspGetReferenceLocationTests, GetReferenceLocationAtPosition4)
         "\nexport class Foo {\nname: string = \"unassigned\";\nx: number = 1;\ny: number = 2;\nz: number = 3;"
         "\nconstructor(name: string, x: number, y: number, z: number) {\nthis.name = name;\nthis.x = x;\nthis.y = "
         "y;\nthis.z = z;\n}\n};",
-        "import {dummy, abc} from \"./firstFile.sts\";\n\ndummy(123);\ndummy(1992);\nabc(1);\nabc(2);",
+        "import {dummy, abc} from \"./firstFile\";\n\ndummy(123);\ndummy(1992);\nabc(1);\nabc(2);",
         "import { dummy, abc } from "
         "\"./firstFile.sts\";\n\ndummy(123);\ndummy(1992);\nabc(3);\nabc(4);\nabc(5);\n"};
     auto filePaths = CreateTempFile(fileNames, fileContents);
