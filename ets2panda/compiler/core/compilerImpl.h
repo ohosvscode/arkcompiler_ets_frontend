@@ -85,7 +85,7 @@ private:
 
     CompileQueue queue_;
     std::vector<util::Plugin> const *plugins_;
-    ASTCache cache_;
+    ASTCache cache_ {256_KB, 128_MB};
     bool isAnyError_ = false;
 };
 }  // namespace ark::es2panda::compiler
