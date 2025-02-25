@@ -181,32 +181,45 @@ void ScriptFunction::Dump(ir::SrcDumper *dumper) const
         dumper->Add(": ");
         ReturnTypeAnnotation()->Dump(dumper);
     }
-
     if (IsThrowing()) {
         dumper->Add(" throws");
     } else if (IsRethrowing()) {
         dumper->Add(" rethrows");
     }
-
-    if (HasBody()) {
-        if (IsArrow()) {
-            dumper->Add(" =>");
-        }
-        if (body_->IsBlockStatement()) {
-            dumper->Add(" {");
-            if (!body_->AsBlockStatement()->Statements().empty()) {
-                dumper->IncrIndent();
-                dumper->Endl();
-                body_->Dump(dumper);
-                dumper->DecrIndent();
-                dumper->Endl();
-            }
-            dumper->Add("}");
-        } else {
-            dumper->Add(" ");
-            body_->Dump(dumper);
-        }
+    if (dumper->IsDeclgen()) {
+        dumper->Add(";");
+        dumper->Endl();
+        return;
     }
+    DumpBody(dumper);
+}
+
+void ScriptFunction::DumpBody(ir::SrcDumper *dumper) const
+{
+    if (!HasBody()) {
+        return;
+    }
+
+    if (IsArrow()) {
+        dumper->Add(" =>");
+    }
+
+    if (body_->IsBlockStatement()) {
+        dumper->Add(" {");
+        const auto &statements = body_->AsBlockStatement()->Statements();
+        if (!statements.empty()) {
+            dumper->IncrIndent();
+            dumper->Endl();
+            body_->Dump(dumper);
+            dumper->DecrIndent();
+            dumper->Endl();
+        }
+        dumper->Add("}");
+    } else {
+        dumper->Add(" ");
+        body_->Dump(dumper);
+    }
+
     if (!IsArrow()) {
         dumper->Endl();
     }

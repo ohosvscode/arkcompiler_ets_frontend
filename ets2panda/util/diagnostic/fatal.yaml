@@ -111,3 +111,7 @@ fatal:
 - name: MISSING_OUTPUT_FILE
   id: 25
   message: "Output file path must be specified."
+
+- name: MISSING_OUTPUT_DECL
+  id: 26
+  message: "Output declaration file path is not specified. Please use the --output-decl option to provide a valid file path."
