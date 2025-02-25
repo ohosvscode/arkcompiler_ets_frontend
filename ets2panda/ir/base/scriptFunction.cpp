@@ -112,7 +112,8 @@ AstNode *ScriptFunction::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [
 
         if ((options & ir::CloneFlags::SKIP_FUNCTION_BODIES) != 0) {
             ArenaVector<Statement *> statements {allocator->Adapter()};
-            cloneImpl->body_ = allocator->New<BlockStatement>(allocator, std::move(statements));
+            cloneImpl->body_ =
+                body_ == nullptr ? nullptr : allocator->New<BlockStatement>(allocator, std::move(statements));
         } else {
             cloneImpl->body_ = body_ == nullptr ? nullptr : body_->DeepClone(allocator, cloneImpl, options);
         }

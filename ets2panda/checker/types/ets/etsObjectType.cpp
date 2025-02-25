@@ -1280,7 +1280,10 @@ Type *ETSObjectType::CloneBase(ArenaAllocator *allocator, Type *clone, [[maybe_u
 {
     auto cloneImpl = clone_->AsETSObjectType();
 
-    cloneImpl->declNode_ = declNode_ == nullptr ? nullptr : declNode_->DeepClone(allocator, nullptr, options);
+    if ((options & ir::CloneFlags::SKIP_OBJECT_TYPE_DECL_NODES) == 0) {
+        cloneImpl->declNode_ = declNode_ == nullptr ? nullptr : declNode_->DeepClone(allocator, nullptr, options);
+    }
+
     if (!name_.Empty()) {
         cloneImpl->name_ = util::UString {name_, allocator}.View();
     }
@@ -1288,58 +1291,80 @@ Type *ETSObjectType::CloneBase(ArenaAllocator *allocator, Type *clone, [[maybe_u
         cloneImpl->internalName_ = util::UString {internalName_, allocator}.View();
     }
 
-    for (auto interface : interfaces_) {
-        cloneImpl->interfaces_.push_back(interface->DeepClone<ETSObjectType>(allocator, options));
-    }
-
-    for (auto reExport : reExports_) {
-        cloneImpl->reExports_.push_back(reExport->DeepClone<ETSObjectType>(allocator, options));
-    }
-
-    for (auto &[key, value] : reExportAlias_) {
-        cloneImpl->reExportAlias_.insert(
-            std::make_pair(util::UString {key, allocator}.View(), util::UString {value, allocator}.View()));
-    }
-
-    for (auto &[key, value] : instantiationMap_) {
-        cloneImpl->instantiationMap_.insert(
-            std::make_pair(util::UString {key, allocator}.View(), value->DeepClone<ETSObjectType>(allocator, options)));
-    }
-
-    if (effectiveSubstitution_ != nullptr) {
-        auto substitution = allocator->New<Substitution>(allocator->Adapter());
-        for (auto &[key, value] : *effectiveSubstitution_) {
-            substitution->insert(std::make_pair(key->DeepClone(allocator, options)->AsETSTypeParameter(),
-                                                value->DeepClone(allocator, options)));
+    if ((options & ir::CloneFlags::SKIP_OBJECT_TYPE_INTREFACES) == 0) {
+        for (auto interface : interfaces_) {
+            cloneImpl->interfaces_.push_back(interface->DeepClone<ETSObjectType>(allocator, options));
         }
-        cloneImpl->effectiveSubstitution_ = substitution;
     }
 
-    for (auto type : typeArguments_) {
-        cloneImpl->typeArguments_.push_back(type->DeepClone(allocator, options));
+    if ((options & ir::CloneFlags::SKIP_OBJECT_TYPE_REEXPORTS) == 0) {
+        for (auto reExport : reExports_) {
+            cloneImpl->reExports_.push_back(reExport->DeepClone<ETSObjectType>(allocator, options));
+        }
     }
 
-    if ((options & ir::CloneFlags::SKIP_SUPER_TYPES) == 0) {
+    if ((options & ir::CloneFlags::SKIP_OBJECT_TYPE_REEXPORT_ALIASES) == 0) {
+        for (auto &[key, value] : reExportAlias_) {
+            cloneImpl->reExportAlias_.insert(
+                std::make_pair(util::UString {key, allocator}.View(), util::UString {value, allocator}.View()));
+        }
+    }
+
+    if ((options & ir::CloneFlags::SKIP_OBJECT_TYPE_INSTANTIATION_MAPS) == 0) {
+        for (auto &[key, value] : instantiationMap_) {
+            cloneImpl->instantiationMap_.insert(std::make_pair(util::UString {key, allocator}.View(),
+                                                               value->DeepClone<ETSObjectType>(allocator, options)));
+        }
+    }
+
+    if ((options & ir::CloneFlags::SKIP_OBJECT_TYPE_EFFECTIVE_SUBSTITUTIONS) == 0) {
+        if (effectiveSubstitution_ != nullptr) {
+            auto substitution = allocator->New<Substitution>(allocator->Adapter());
+            for (auto &[key, value] : *effectiveSubstitution_) {
+                substitution->insert(std::make_pair(key->DeepClone(allocator, options)->AsETSTypeParameter(),
+                                                    value->DeepClone(allocator, options)));
+            }
+            cloneImpl->effectiveSubstitution_ = substitution;
+        }
+    }
+
+    if ((options & ir::CloneFlags::SKIP_OBJECT_TYPE_TYPE_ARGUMENTS) == 0) {
+        for (auto type : typeArguments_) {
+            cloneImpl->typeArguments_.push_back(type->DeepClone(allocator, options));
+        }
+    }
+
+    if ((options & ir::CloneFlags::SKIP_OBJECT_TYPE_SUPER_TYPES) == 0) {
         cloneImpl->superType_ =
             superType_ == nullptr ? nullptr : superType_->DeepClone<ETSObjectType>(allocator, options);
     }
 
-    cloneImpl->enclosingType_ =
-        enclosingType_ == nullptr ? nullptr : enclosingType_->DeepClone<ETSObjectType>(allocator, options);
-    cloneImpl->baseType_ = baseType_ == nullptr ? nullptr : baseType_->DeepClone<ETSObjectType>(allocator, options);
-
-    for (auto sigrature : constructSignatures_) {
-        cloneImpl->constructSignatures_.push_back(sigrature->DeepClone(allocator, options));
+    if ((options & ir::CloneFlags::SKIP_OBJECT_TYPE_ENCLOSING_TYPES) == 0) {
+        cloneImpl->enclosingType_ =
+            enclosingType_ == nullptr ? nullptr : enclosingType_->DeepClone<ETSObjectType>(allocator, options);
     }
 
-    for (size_t i = 0; i < properties_.size(); ++i) {
-        for (auto &[key, value] : properties_[i]) {
-            cloneImpl->properties_[i].insert(std::make_pair(
-                util::UString {key, allocator}.View(), value->DeepClone<varbinder::LocalVariable>(allocator, options)));
+    if ((options & ir::CloneFlags::SKIP_OBJECT_TYPE_BASE_TYPES) == 0) {
+        cloneImpl->baseType_ = baseType_ == nullptr ? nullptr : baseType_->DeepClone<ETSObjectType>(allocator, options);
+    }
+
+    if ((options & ir::CloneFlags::SKIP_OBJECT_TYPE_CONSTRUCT_SIGNATURES) == 0) {
+        for (auto sigrature : constructSignatures_) {
+            cloneImpl->constructSignatures_.push_back(sigrature->DeepClone(allocator, options));
         }
     }
 
-    cloneImpl->propertiesInstantiated_ = propertiesInstantiated_;
+    if ((options & (ir::CloneFlags::SKIP_VARIABLES | ir::CloneFlags::SKIP_SKIP_OBJECT_TYPE_PROPERTY_VARIABLES)) == 0) {
+        for (size_t i = 0; i < properties_.size(); ++i) {
+            for (auto &[key, value] : properties_[i]) {
+                cloneImpl->properties_[i].insert(
+                    std::make_pair(util::UString {key, allocator}.View(),
+                                   value->DeepClone<varbinder::LocalVariable>(allocator, options)));
+            }
+        }
+        cloneImpl->propertiesInstantiated_ = propertiesInstantiated_;
+    }
+
     cloneImpl->flags_ = flags_;
 
     if ((options & ir::CloneFlags::RESET_CHECKED_FLAGS) != 0) {

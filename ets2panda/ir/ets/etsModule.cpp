@@ -55,6 +55,14 @@ void ETSModule::Dump(ir::SrcDumper *dumper) const
 
 AstNode *ETSModule::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
+    if ((options & ir::CloneFlags::SKIP_MODULES) != 0) {
+        return nullptr;
+    }
+
+    if ((options & ir::CloneFlags::SINGLE_MODULE_ONLY) != 0) {
+        options |= ir::CloneFlags::SKIP_MODULES;
+    }
+
     ArenaVector<Statement *> statements {allocator->Adapter()};
 
     /// NOTE(mivanov): program_ not cloned
