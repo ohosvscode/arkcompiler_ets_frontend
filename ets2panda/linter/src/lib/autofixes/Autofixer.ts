@@ -37,6 +37,8 @@ const GENERATED_DESTRUCT_OBJECT_TRESHOLD = 1000;
 const GENERATED_DESTRUCT_ARRAY_NAME = 'GeneratedDestructArray_';
 const GENERATED_DESTRUCT_ARRAY_TRESHOLD = 1000;
 
+const SPECIAL_LIB_NAME = 'specialAutofixLib';
+
 export interface Autofix {
   replacementText: string;
   start: number;
@@ -2036,5 +2038,12 @@ export class Autofixer {
       pattern = literalText.slice(1, lastSlashIndex);
     }
     return { pattern, flag };
+  }
+
+  fixLogicalComplementOperandType(expr: ts.PrefixUnaryExpression): Autofix[] {
+    void this;
+    const exprText = expr.operand.getText();
+    const text = SPECIAL_LIB_NAME + '.negation(' + exprText + ')';
+    return [{ start: expr.getStart(), end: expr.getEnd(), replacementText: text}];
   }
 }
