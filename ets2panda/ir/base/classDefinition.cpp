@@ -187,9 +187,10 @@ void ClassDefinition::Dump(ir::AstDumper *dumper) const
 // This method is needed by OHOS CI code checker
 void ClassDefinition::DumpBody(ir::SrcDumper *dumper) const
 {
-    dumper->Add(" {");
     if (!body_.empty()) {
-        dumper->IncrIndent();
+        if (!IsGlobal()) {
+            dumper->IncrIndent();
+        }
         dumper->Endl();
         for (auto elem : body_) {
             elem->Dump(dumper);
@@ -199,7 +200,35 @@ void ClassDefinition::DumpBody(ir::SrcDumper *dumper) const
             dumper->Endl();
         }
     }
-    dumper->Add("}");
+}
+
+void ClassDefinition::DumpPrefix(ir::SrcDumper *dumper) const
+{
+    if (IsExported()) {
+        dumper->Add("export ");
+    } else if (IsDefaultExported()) {
+        dumper->Add("export default ");
+    }
+
+    if (IsDeclare() || (dumper->IsDeclgen() && !IsNamespaceTransformed())) {
+        dumper->Add("declare ");
+    }
+
+    if (IsFinal()) {
+        dumper->Add("final ");
+    }
+
+    if (IsAbstract() && !IsNamespaceTransformed()) {
+        dumper->Add("abstract ");
+    }
+
+    if (parent_->IsETSStructDeclaration() || IsFromStruct()) {
+        dumper->Add("struct ");
+    } else if (IsNamespaceTransformed()) {
+        dumper->Add("namespace ");
+    } else {
+        dumper->Add("class ");
+    }
 }
 
 void ClassDefinition::Dump(ir::SrcDumper *dumper) const
@@ -212,28 +241,18 @@ void ClassDefinition::Dump(ir::SrcDumper *dumper) const
         anno->Dump(dumper);
     }
     ES2PANDA_ASSERT(ident_ != nullptr);
-
-    if (IsExtern()) {
-        dumper->Add("extern ");
+    if (IsGlobal()) {
+        dumper->SetGlobal(true);
+        DumpBody(dumper);
+        dumper->SetGlobal(false);
+        return;
     }
-
-    if (IsExported()) {
-        dumper->Add("export ");
+    if (!IsExported() && !IsDefaultExported() && dumper->IsDeclgen() && !dumper->IsIndirectDepPhase()) {
+        const auto className = ident_->Name().Mutf8();
+        dumper->AddNode(className, this);
+        return;
     }
-
-    if (IsDeclare()) {
-        dumper->Add("declare ");
-    }
-
-    if (IsFinal()) {
-        dumper->Add("final ");
-    }
-
-    if (IsAbstract()) {
-        dumper->Add("abstract ");
-    }
-
-    dumper->Add(parent_->IsETSStructDeclaration() ? "struct " : "class ");
+    DumpPrefix(dumper);
     ident_->Dump(dumper);
 
     if (typeParams_ != nullptr) {
@@ -248,10 +267,11 @@ void ClassDefinition::Dump(ir::SrcDumper *dumper) const
     }
 
     DumpItems(dumper, " implements ", implements_);
-
+    dumper->Add(" {");
     if (!IsDeclare() || !body_.empty()) {
         DumpBody(dumper);
     }
+    dumper->Add("}");
     if (IsLocal()) {
         dumper->Add(";");
     }

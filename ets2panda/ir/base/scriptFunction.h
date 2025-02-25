@@ -367,6 +367,8 @@ public:
     }
 
 private:
+    void DumpBody(ir::SrcDumper *dumper) const;
+
     Identifier *id_ {};
     FunctionSignature irSignature_;
     AstNode *body_;

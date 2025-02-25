@@ -27,6 +27,7 @@
 #include "checker/ETSAnalyzer.h"
 #include "checker/ETSchecker.h"
 #include "compiler/core/compileQueue.h"
+#include "compiler/core/compilerImpl.h"
 #include "compiler/core/ETSCompiler.h"
 #include "compiler/core/ETSemitter.h"
 #include "compiler/core/ETSGen.h"
@@ -754,6 +755,21 @@ extern "C" __attribute__((unused)) int GenerateTsDeclarationsFromContext(es2pand
                                                                                                                   : 1;
 }
 
+extern "C" __attribute__((unused)) int GenerateStaticDeclarationsFromContext(es2panda_Context *ctx,
+                                                                             const char *outputPath)
+{
+    auto *ctxImpl = reinterpret_cast<Context *>(ctx);
+    while (auto phase = ctxImpl->phaseManager->NextPhase()) {
+        const auto name = std::string {phase->Name()};
+        if (name == compiler::CheckerPhase::NAME) {
+            compiler::HandleGenerateDecl(*ctxImpl->parserProgram, ctxImpl->diagnosticEngine, outputPath);
+            break;
+        }
+    }
+
+    return ctxImpl->diagnosticEngine->IsAnyError() ? 1 : 0;
+}
+
 extern "C" void InsertETSImportDeclarationAndParse(es2panda_Context *context, es2panda_Program *program,
                                                    es2panda_AstNode *importDeclaration)
 {
@@ -819,6 +835,7 @@ es2panda_Impl g_impl = {
     DeclarationFromIdentifier,
     GenerateTsDeclarationsFromContext,
     InsertETSImportDeclarationAndParse,
+    GenerateStaticDeclarationsFromContext,
 
 #include "generated/es2panda_lib/es2panda_lib_list.inc"
 

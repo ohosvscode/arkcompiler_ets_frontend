@@ -18,10 +18,10 @@
 
 #include "varbinder/scope.h"
 #include "varbinder/variable.h"
+#include "ir/srcDump.h"
 #include "ir/annotationAllowed.h"
 #include "ir/astNode.h"
 #include "ir/expressions/identifier.h"
-#include "ir/srcDump.h"
 #include "ir/statements/annotationUsage.h"
 #include "util/language.h"
 
@@ -475,6 +475,7 @@ private:
 
     // This method is needed by OHOS CI code checker
     void DumpBody(ir::SrcDumper *dumper) const;
+    void DumpPrefix(ir::SrcDumper *dumper) const;
 
     varbinder::LocalScope *scope_ {nullptr};
     util::StringView internalName_ {};

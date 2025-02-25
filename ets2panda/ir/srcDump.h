@@ -23,12 +23,26 @@
 
 #include <sstream>
 #include <variant>
+#include <future>
 
 namespace ark::es2panda::ir {
+
+// Forward declarations
+class ClassDefinition;
+class TSTypeAliasDeclaration;
+class ClassProperty;
+class TSInterfaceDeclaration;
+class TSEnumDeclaration;
+
+using NodeVariant =
+    std::variant<std::monostate, const ark::es2panda::ir::ClassDefinition *,
+                 const ark::es2panda::ir::TSTypeAliasDeclaration *, const ark::es2panda::ir::ClassProperty *,
+                 const ark::es2panda::ir::TSInterfaceDeclaration *, const ark::es2panda::ir::TSEnumDeclaration *>;
 
 class SrcDumper {
 public:
     explicit SrcDumper(const ir::AstNode *node);
+    explicit SrcDumper(const ir::AstNode *node, bool isDeclgen);
 
     void Add(const std::string &str);
     void Add(int32_t i);
@@ -45,9 +59,56 @@ public:
     void DecrIndent();
     void Endl(size_t num = 1);
 
+    bool IsDeclgen() const;
+    void SetGlobal(bool is);
+    bool IsGlobal() const;
+    void DumpVariant(NodeVariant &node);
+    void DumpNode(const std::string &key);
+
+    template <typename T>
+    void DumpNodeIfPointer(T *value);
+
+    template <typename T>
+    void AddNode(const std::string &key, T *value)
+    {
+        unExportNode_[key] = NodeVariant(value);
+    }
+
+    void RemoveNode(const std::string &key)
+    {
+        unExportNode_.erase(key);
+    }
+
+    bool IsIndirectDepPhase() const
+    {
+        return isIndirectDepPhase_;
+    }
+
+    template <typename T>
+    void PushTask(T &&task)
+    {
+        {
+            std::lock_guard<std::mutex> lock(taskQueue_.mutex);
+            taskQueue_.tasks.emplace(std::forward<T>(task));
+        }
+        taskQueue_.cv.notify_one();
+    }
+
+    void Run();
+
 private:
     std::stringstream ss_;
     std::string indent_;
+    bool isDeclgen_ = false;
+    bool isGlobal_ = false;
+    bool isIndirectDepPhase_ = false;
+    std::unordered_map<std::string, NodeVariant> unExportNode_;
+
+    struct DumperTaskQueue {
+        std::queue<std::function<void()>> tasks;
+        std::mutex mutex;
+        std::condition_variable cv;
+    } taskQueue_;
 };
 }  // namespace ark::es2panda::ir
 
