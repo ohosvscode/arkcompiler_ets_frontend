@@ -40,49 +40,58 @@ Decl *EnumLiteralDecl::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir:
     if (clone_ = allocator->New<EnumLiteralDecl>(name, nullptr, isConst_); clone_ != nullptr) {
         cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsEnumLiteralDecl();
-        cloneImpl->node_ = node_ == nullptr ? nullptr : node_->DeepClone(allocator, nullptr, options);
+        if ((options & ir::CloneFlags::SKIP_DECL_NODES) == 0) {
+            cloneImpl->node_ = node_ == nullptr ? nullptr : node_->DeepClone(allocator, nullptr, options);
+        }
         return cloneImpl;
     }
 
     UNREACHABLE();
 }
 
-#define DEFINE_CLONE_ALLOC_NAME_NODE(T)                                                                    \
-    Decl *T::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)                 \
-    {                                                                                                      \
-        auto name = util::UString {name_, allocator}.View();                                               \
-        if (clone_ = allocator->New<T>(allocator, name, nullptr); clone_ != nullptr) {                     \
-            cloneAllocator_ = allocator;                                                                   \
-            auto cloneImpl = clone_->As##T();                                                              \
-            cloneImpl->node_ = node_ == nullptr ? nullptr : node_->DeepClone(allocator, nullptr, options); \
-            return cloneImpl;                                                                              \
-        }                                                                                                  \
-        UNREACHABLE();                                                                                     \
+#define DEFINE_CLONE_ALLOC_NAME_NODE(T)                                                                        \
+    Decl *T::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)                     \
+    {                                                                                                          \
+        auto name = util::UString {name_, allocator}.View();                                                   \
+        if (clone_ = allocator->New<T>(allocator, name, nullptr); clone_ != nullptr) {                         \
+            cloneAllocator_ = allocator;                                                                       \
+            auto cloneImpl = clone_->As##T();                                                                  \
+            if ((options & ir::CloneFlags::SKIP_DECL_NODES) == 0) {                                            \
+                cloneImpl->node_ = node_ == nullptr ? nullptr : node_->DeepClone(allocator, nullptr, options); \
+            }                                                                                                  \
+            return cloneImpl;                                                                                  \
+        }                                                                                                      \
+        UNREACHABLE();                                                                                         \
     }
 
-#define DEFINE_CLONE_NAME_NODE(T)                                                                          \
-    Decl *T::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)                 \
-    {                                                                                                      \
-        auto name = util::UString {name_, allocator}.View();                                               \
-        if (clone_ = allocator->New<T>(name, nullptr); clone_ != nullptr) {                                \
-            auto cloneImpl = clone_->As##T();                                                              \
-            cloneImpl->node_ = node_ == nullptr ? nullptr : node_->DeepClone(allocator, nullptr, options); \
-            return cloneImpl;                                                                              \
-        }                                                                                                  \
-        UNREACHABLE();                                                                                     \
+#define DEFINE_CLONE_NAME_NODE(T)                                                                              \
+    Decl *T::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)                     \
+    {                                                                                                          \
+        auto name = util::UString {name_, allocator}.View();                                                   \
+        if (clone_ = allocator->New<T>(name, nullptr); clone_ != nullptr) {                                    \
+            cloneAllocator_ = allocator;                                                                       \
+            auto cloneImpl = clone_->As##T();                                                                  \
+            if ((options & ir::CloneFlags::SKIP_DECL_NODES) == 0) {                                            \
+                cloneImpl->node_ = node_ == nullptr ? nullptr : node_->DeepClone(allocator, nullptr, options); \
+            }                                                                                                  \
+            return cloneImpl;                                                                                  \
+        }                                                                                                      \
+        UNREACHABLE();                                                                                         \
     }
 
-#define DEFINE_CLONE_NAME(T)                                                                               \
-    Decl *T::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)                 \
-    {                                                                                                      \
-        auto name = util::UString {name_, allocator}.View();                                               \
-        if (clone_ = allocator->New<T>(name); clone_ != nullptr) {                                         \
-            cloneAllocator_ = allocator;                                                                   \
-            auto cloneImpl = clone_->As##T();                                                              \
-            cloneImpl->node_ = node_ == nullptr ? nullptr : node_->DeepClone(allocator, nullptr, options); \
-            return cloneImpl;                                                                              \
-        }                                                                                                  \
-        UNREACHABLE();                                                                                     \
+#define DEFINE_CLONE_NAME(T)                                                                                   \
+    Decl *T::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)                     \
+    {                                                                                                          \
+        auto name = util::UString {name_, allocator}.View();                                                   \
+        if (clone_ = allocator->New<T>(name); clone_ != nullptr) {                                             \
+            cloneAllocator_ = allocator;                                                                       \
+            auto cloneImpl = clone_->As##T();                                                                  \
+            if ((options & ir::CloneFlags::SKIP_DECL_NODES) == 0) {                                            \
+                cloneImpl->node_ = node_ == nullptr ? nullptr : node_->DeepClone(allocator, nullptr, options); \
+            }                                                                                                  \
+            return cloneImpl;                                                                                  \
+        }                                                                                                      \
+        UNREACHABLE();                                                                                         \
     }
 
 DEFINE_CLONE_ALLOC_NAME_NODE(InterfaceDecl)
@@ -111,7 +120,9 @@ Decl *ImportDecl::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::Clon
     if (clone_ = allocator->New<ImportDecl>(importName, localName, nullptr); clone_ != nullptr) {
         cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsImportDecl();
-        cloneImpl->node_ = node_ == nullptr ? nullptr : node_->DeepClone(allocator, nullptr, options);
+        if ((options & ir::CloneFlags::SKIP_DECL_NODES) == 0) {
+            cloneImpl->node_ = node_ == nullptr ? nullptr : node_->DeepClone(allocator, nullptr, options);
+        }
         return cloneImpl;
     }
 
@@ -125,7 +136,9 @@ Decl *ExportDecl::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::Clon
     if (clone_ = allocator->New<ExportDecl>(exportName, localName, nullptr); clone_ != nullptr) {
         cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsExportDecl();
-        cloneImpl->node_ = node_ == nullptr ? nullptr : node_->DeepClone(allocator, nullptr, options);
+        if ((options & ir::CloneFlags::SKIP_DECL_NODES) == 0) {
+            cloneImpl->node_ = node_ == nullptr ? nullptr : node_->DeepClone(allocator, nullptr, options);
+        }
         return cloneImpl;
     }
 

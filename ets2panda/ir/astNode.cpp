@@ -125,13 +125,42 @@ AstNode *AstNode::Clone([[maybe_unused]] ArenaAllocator *const allocator, [[mayb
 
 AstNode *AstNode::DeepClone(ArenaAllocator *allocator, AstNode *parent, CloneFlags options)
 {
+    CloneFlags nodeOptions = options;
+    if ((options & CloneFlags::SKIP_NODE_INTERNALS) != 0) {
+        nodeOptions |= CloneFlags::SKIP_ALL;
+    }
+
     return clone_ != nullptr && cloneAllocator_ == allocator
                ? clone_
-               : CloneBase(allocator, CloneImpl(allocator, parent, options), options);
+               : CloneBase(allocator, CloneImpl(allocator, parent, nodeOptions), nodeOptions);
 }
+
+std::array<size_t, (size_t)AstNodeType::REST_ELEMENT + 1> Types;
+std::map<AstNodeType, std::string> TypeNames = {
+#define DECLARE_NODE_TYPES(nodeType, className) {AstNodeType::nodeType, #nodeType},
+    AST_NODE_MAPPING(DECLARE_NODE_TYPES)
+#undef DECLARE_NODE_TYPES
+/* CC-OFFNXT(G.PRE.02,G.PRE.09) name part*/
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
+#define DECLARE_NODE_TYPES(nodeType1, nodeType2, baseClass, reinterpretClass) \
+    {AstNodeType::nodeType1, #nodeType1}, {AstNodeType::nodeType2, #nodeType2},
+        AST_NODE_REINTERPRET_MAPPING(DECLARE_NODE_TYPES)
+#undef DECLARE_NODE_TYPES
+};
 
 AstNode *AstNode::CloneBase(ArenaAllocator *allocator, AstNode *clone, [[maybe_unused]] CloneFlags options)
 {
+    bool print = false;
+    if (print) {
+        for (size_t type = 0; type < Types.size(); ++type) {
+            if (Types[type] > 0) {
+                std::cout << TypeNames[(AstNodeType)type] << " = " << Types[type] << std::endl;
+                Types[type] = 0;
+            }
+        }
+    }
+    Types[(size_t)type_]++;
+
     clone->range_ = range_;
     clone->type_ = type_;
     clone->flags_ = flags_;

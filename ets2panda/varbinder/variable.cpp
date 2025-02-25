@@ -79,9 +79,19 @@ Variable *Variable::DeepClone(ArenaAllocator *allocator, ir::CloneFlags options)
 Variable *Variable::CloneBase(ArenaAllocator *allocator, Variable *clone, [[maybe_unused]] ir::CloneFlags options)
 {
     clone->flags_ = flags_;
-    clone->scope_ = scope_ == nullptr ? nullptr : scope_->DeepClone(allocator, options);
-    clone->decl_ = decl_ == nullptr ? nullptr : decl_->DeepClone(allocator, options);
-    clone->tsType_ = tsType_ == nullptr ? nullptr : tsType_->DeepClone(allocator, options);
+
+    if ((options & ir::CloneFlags::SKIP_VARIABLE_SCOPES) == 0) {
+        clone->scope_ = scope_ == nullptr ? nullptr : scope_->DeepClone(allocator, options);
+    }
+
+    if ((options & ir::CloneFlags::SKIP_VARIABLE_DECLS) == 0) {
+        clone->decl_ = decl_ == nullptr ? nullptr : decl_->DeepClone(allocator, options);
+    }
+
+    if ((options & ir::CloneFlags::SKIP_VARIABLE_TYPES) == 0) {
+        clone->tsType_ = tsType_ == nullptr ? nullptr : tsType_->DeepClone(allocator, options);
+    }
+
     return clone;
 }
 
@@ -128,6 +138,7 @@ Variable *EnumVariable::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir
     if (clone_ = allocator->New<EnumVariable>(nullptr, backReference_); clone_ != nullptr) {
         cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsEnumVariable();
+        /// NOTE(mivanov): value_ may hold StringView, which is not cloned here
         cloneImpl->value_ = value_;
         return cloneImpl;
     }

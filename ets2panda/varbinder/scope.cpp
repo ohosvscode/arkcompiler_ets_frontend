@@ -1180,17 +1180,27 @@ Scope *Scope::DeepClone(ArenaAllocator *allocator, ir::CloneFlags options)
 
 Scope *Scope::CloneBase(ArenaAllocator *allocator, Scope *clone, ir::CloneFlags options)
 {
-    clone->parent_ = parent_ == nullptr ? nullptr : parent_->DeepClone(allocator, options);
-    clone->node_ = node_ == nullptr ? nullptr : node_->DeepClone(allocator, nullptr, options);
     clone->flags_ = flags_;
 
-    if ((options & ir::CloneFlags::SKIP_DECLS) == 0) {
+    if ((options & ir::CloneFlags::SKIP_SCOPE_PARENTS) == 0) {
+        clone->parent_ = parent_ == nullptr ? nullptr : parent_->DeepClone(allocator, options);
+    }
+
+    if ((options & ir::CloneFlags::SKIP_SCOPE_NODES) == 0) {
+        ir::CloneFlags nodeOptions = options;
+        if ((options & ir::CloneFlags::SKIP_SCOPE_NODE_INTERNALS) != 0) {
+            nodeOptions |= ir::CloneFlags::SKIP_NODE_INTERNALS;
+        }
+        clone->node_ = node_ == nullptr ? nullptr : node_->DeepClone(allocator, nullptr, nodeOptions);
+    }
+
+    if ((options & (ir::CloneFlags::SKIP_DECLS | ir::CloneFlags::SKIP_SCOPE_DECLS)) == 0) {
         for (auto decl : decls_) {
             clone->decls_.push_back(decl->DeepClone(allocator, options));
         }
     }
 
-    if ((options & ir::CloneFlags::SKIP_VARIABLES) == 0) {
+    if ((options & (ir::CloneFlags::SKIP_VARIABLES | ir::CloneFlags::SKIP_SCOPE_BINDING_VARIABLES)) == 0) {
         for (auto &[key, value] : bindings_) {
             clone->bindings_.insert(
                 std::make_pair(util::UString {key, allocator}.View(), value->DeepClone(allocator, options)));
@@ -1387,8 +1397,10 @@ Scope *GlobalScope::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::Cl
     if (clone_ = allocator->New<GlobalScope>(allocator); clone_ != nullptr) {
         cloneAllocator_ = allocator;
         auto cloneImpl = clone_->AsGlobalScope();
-        for (auto &[key, value] : foreignBindings_) {
-            cloneImpl->foreignBindings_.insert(std::make_pair(util::UString {key, allocator}.View(), value));
+        if ((options & ir::CloneFlags::SKIP_GLOBAL_SCOPE_FOREING_BINDINGS) == 0) {
+            for (auto &[key, value] : foreignBindings_) {
+                cloneImpl->foreignBindings_.insert(std::make_pair(util::UString {key, allocator}.View(), value));
+            }
         }
 
         return cloneImpl;
