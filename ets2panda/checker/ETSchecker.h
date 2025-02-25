@@ -238,6 +238,7 @@ public:
                                                         const ETSObjectType *target);
     void WarnForEndlessLoopInGetterSetter(const ir::MemberExpression *const memberExpr);
     varbinder::Variable *GetExtensionFuncVarInGlobalFunction(const ir::MemberExpression *const memberExpr);
+    varbinder::Variable *GetExtensionFuncVarInGlobalFunction(const ir::Identifier *const identifier);
     varbinder::Variable *GetExtensionFuncVarInGlobalField(const ir::MemberExpression *const memberExpr);
     varbinder::Variable *GetExtensionFuncVarInFunctionScope(const ir::MemberExpression *const memberExpr);
     varbinder::Variable *ResolveInstanceExtension(const ir::MemberExpression *memberExpr);
@@ -567,6 +568,9 @@ public:
     void ConcatConstantString(util::UString &target, Type *type);
     Type *HandleStringConcatenation(Type *leftType, Type *rightType);
     Type *ResolveIdentifier(ir::Identifier *ident);
+    Type *ResolveImplicitThisIdentifier(ir::Identifier *ident, varbinder::Variable *resolved);
+    std::pair<checker::Type *, varbinder::Variable *> MatchFunctionForImplicitThis(ir::Identifier *ident,
+                                                                                   checker::Type *receiverType);
     ETSFunctionType *FindFunctionInVectorGivenByName(util::StringView name, ArenaVector<ETSFunctionType *> &list);
     void MergeComputedAbstracts(ArenaVector<ETSFunctionType *> &merged, ArenaVector<ETSFunctionType *> &current);
     void MergeSignatures(ETSFunctionType *target, ETSFunctionType *source);
@@ -894,6 +898,7 @@ private:
     Signature *GetMostSpecificSignature(ArenaVector<Signature *> &compatibleSignatures,
                                         const ArenaVector<ir::Expression *> &arguments,
                                         const lexer::SourcePosition &pos, TypeRelationFlag resolveFlags);
+    ArenaVector<Signature *> CollectSignatureWithReceiver(ArenaVector<Signature *> &compatibleSignatures);
     ArenaVector<Signature *> CollectSignatures(ArenaVector<Signature *> &signatures,
                                                const ir::TSTypeParameterInstantiation *typeArguments,
                                                const ArenaVector<ir::Expression *> &arguments,

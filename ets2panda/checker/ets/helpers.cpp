@@ -242,6 +242,93 @@ void ETSChecker::SaveCapturedVariable(varbinder::Variable *const var, ir::Identi
     }
 }
 
+std::pair<checker::Type *, varbinder::Variable *> ETSChecker::MatchFunctionForImplicitThis(ir::Identifier *ident,
+                                                                                           checker::Type *receiverType)
+{
+    Type *implicitThisType = nullptr;
+    auto *receiverVar =
+        receiverType->IsETSObjectType()
+            ? receiverType->AsETSObjectType()->GetProperty(ident->Name(), PropertySearchFlags::SEARCH_METHOD)
+            : nullptr;
+
+    auto *globalFunctionVar = GetExtensionFuncVarInGlobalFunction(ident);
+
+    if (receiverVar == nullptr && globalFunctionVar == nullptr) {
+        return {nullptr, nullptr};
+    }
+
+    // If the identifier is matched in Receiver or Global, FunctionType is returned directly. Otherwise return
+    // CreateETSExtensionFuncHelperType
+    if (globalFunctionVar == nullptr) {
+        ValidatePropertyAccess(receiverVar, receiverType->AsETSObjectType(), ident->Start());
+        implicitThisType = GetTypeOfVariable(receiverVar);
+    } else {
+        implicitThisType =
+            receiverVar == nullptr
+                ? GetTypeOfVariable(globalFunctionVar)
+                : CreateETSExtensionFuncHelperType(GetTypeOfVariable(receiverVar)->AsETSFunctionType(),
+                                                   GetTypeOfVariable(globalFunctionVar)->AsETSFunctionType());
+    }
+
+    return {implicitThisType, receiverVar == nullptr ? globalFunctionVar : receiverVar};
+}
+
+Type *ETSChecker::ResolveImplicitThisIdentifier(ir::Identifier *ident, varbinder::Variable *resolved)
+{
+    Type *implicitThisType = nullptr;
+    // Implicit this call in lambda with receiver body, setting up filter conditions
+    if (!HasStatus(CheckerStatus::IN_EXTENSION_METHOD) || !HasStatus(CheckerStatus::IN_LAMBDA)) {
+        return implicitThisType;
+    }
+    auto *receiverType = Context().ContainingSignature()->Params().front()->TsType();
+
+    if (ident->Parent()->IsCallExpression() && ident->Parent()->AsCallExpression()->Callee() == ident) {
+        auto *callExpression = ident->Parent()->AsCallExpression();
+        /*
+            If it's a function call, it may be (1)function, (2)function with receiver, (3)receiver.method
+
+            Example code:
+                class C{
+                    foo():string{
+                        return "c.foo()"
+                    }
+                }
+
+                function process1(con: (this:C)=>void){
+                    let c = new C();
+                    c.con();
+                }
+
+                function main(){
+                    process1((this:C):void => {
+                        foo() // foo() could be 1.Receiver.method c.foo()  2.function with receiver c.foo()  3.normal
+           function foo()
+                    })
+                }
+        */
+        if (callExpression->Arguments().empty() || !callExpression->Arguments().front()->IsIdentifier() ||
+            !callExpression->Arguments().front()->AsIdentifier()->IsReceiver()) {
+            std::tie(implicitThisType, resolved) = MatchFunctionForImplicitThis(ident, receiverType);
+        }
+    } else {
+        // If it's a field, match it directly in the receiver's properties.
+        auto *receiverVar =
+            receiverType->AsETSObjectType()->GetProperty(ident->Name(), PropertySearchFlags::SEARCH_FIELD);
+        if (receiverVar == nullptr) {
+            return implicitThisType;
+        }
+        implicitThisType = GetTypeOfVariable(receiverVar);
+        resolved = receiverVar;
+    }
+
+    if (implicitThisType == nullptr) {
+        return nullptr;
+    }
+
+    ident->SetVariable(resolved);
+    return implicitThisType;
+}
+
 Type *ETSChecker::ResolveIdentifier(ir::Identifier *ident)
 {
     if (ident->Variable() != nullptr) {
@@ -254,6 +341,15 @@ Type *ETSChecker::ResolveIdentifier(ir::Identifier *ident)
                                                                : varbinder::ResolveBindingOptions::ALL_NON_TYPE;
 
     auto *resolved = FindVariableInFunctionScope(ident->Name(), options);
+
+    // If don't find in functionscope, need to match the implicit this.
+    if (resolved == nullptr) {
+        auto *implicitThisType = ResolveImplicitThisIdentifier(ident, resolved);
+        if (implicitThisType != nullptr) {
+            return implicitThisType;
+        }
+    }
+
     if (resolved == nullptr) {
         // If the reference is not found already in the current class, then it is not bound to the class, so we have to
         // find the reference in the global class first, then in the global scope

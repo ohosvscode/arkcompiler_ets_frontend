@@ -1727,6 +1727,17 @@ varbinder::Variable *ETSChecker::GetExtensionFuncVarInGlobalFunction(const ir::M
     return globalFunctionVar;
 }
 
+varbinder::Variable *ETSChecker::GetExtensionFuncVarInGlobalFunction(const ir::Identifier *const identifier)
+{
+    auto propertyName = identifier->Name();
+    auto *globalFunctionVar = Scope()->FindInGlobal(propertyName, VO::STATIC_METHODS).variable;
+    if (globalFunctionVar == nullptr || !IsExtensionETSFunctionType(this->GetTypeOfVariable(globalFunctionVar))) {
+        return nullptr;
+    }
+
+    return globalFunctionVar;
+}
+
 varbinder::Variable *ETSChecker::GetExtensionFuncVarInGlobalField(const ir::MemberExpression *const memberExpr)
 {
     auto propertyName = memberExpr->Property()->AsIdentifier()->Name();
@@ -2003,9 +2014,7 @@ std::vector<ResolveResult *> ETSChecker::ResolveMemberReference(const ir::Member
     auto searchName = target->GetReExportAliasValue(memberExpr->Property()->AsIdentifier()->Name());
     auto *prop = target->GetProperty(searchName, searchFlag);
 
-    if ((memberExpr->Parent()->IsCallExpression() &&
-         memberExpr->Parent()->AsCallExpression()->Callee() == memberExpr) ||
-        prop == nullptr) {
+    if (memberExpr->Parent()->IsCallExpression() || prop == nullptr) {
         globalFunctionVar = ResolveInstanceExtension(memberExpr);
     }
     if (globalFunctionVar == nullptr ||
