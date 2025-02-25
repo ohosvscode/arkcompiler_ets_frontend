@@ -1820,6 +1820,31 @@ export class TypeScriptLinter {
       const faultId = this.options.arkts2 ? FaultID.EsObjectTypeError : FaultID.EsObjectType;
       this.incrementCounters(node, faultId);
     }
+
+    this.checkArrayIndexType(node, tsElemAccessBaseExprType, tsElemAccessArgType, tsElementAccessExpr);
+  }
+
+  private checkArrayIndexType(
+    node: ts.Node,
+    exprType: ts.Type,
+    argType: ts.Type,
+    expr: ts.ElementAccessExpression
+  ): void {
+    const argExpr = expr.argumentExpression;
+
+    if (!this.options.arkts2) {
+      return;
+    }
+
+    if (this.tsUtils.isOrDerivedFrom(exprType, this.tsUtils.isIndexableArray)) {
+      if (this.tsUtils.isNumberLikeType(argType)) {
+        if (ts.isNumericLiteral(argExpr) && !Number.isInteger(Number(argExpr.text))) {
+          this.incrementCounters(argExpr, FaultID.ArrayIndexExprType);
+        }
+      } else {
+        this.incrementCounters(argExpr, FaultID.ArrayIndexExprType);
+      }
+    }
   }
 
   private handleEnumMember(node: ts.Node): void {

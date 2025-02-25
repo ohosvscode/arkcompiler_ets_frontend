@@ -138,6 +138,7 @@ export enum FaultID {
   RegularExpressionLiteral,
   ArgumentsObject,
   DebuggerStatement,
+  ArrayIndexExprType,
   // this should always be last enum
   LAST_ID
 }
