@@ -100,6 +100,7 @@ static constexpr std::string_view BUILTINS_TO_INIT[] = {
     compiler::Signatures::BUILTIN_LONG_CLASS,
     compiler::Signatures::BUILTIN_FLOAT_CLASS,
     compiler::Signatures::BUILTIN_DOUBLE_CLASS,
+    compiler::Signatures::BUILTIN_NUMERIC_CLASS,
     compiler::Signatures::BUILTIN_FUNCTION0_CLASS,
     compiler::Signatures::BUILTIN_FUNCTION1_CLASS,
     compiler::Signatures::BUILTIN_FUNCTION2_CLASS,

@@ -122,7 +122,7 @@ static void CheckInstantiationConstraints(ETSChecker *checker, ArenaVector<Type 
                                           const Substitution *substitution, lexer::SourcePosition pos)
 {
     auto relation = checker->Relation();
-
+    relation->SetNode(nullptr);
     for (auto type : typeParams) {
         if (!type->IsETSTypeParameter()) {
             continue;

@@ -58,6 +58,7 @@ enum class GlobalTypeId : std::size_t {
     ETS_NULL,
     ETS_UNDEFINED,
     ETS_NULLISH_TYPE,
+    ETS_NUMERIC_BUILTIN,
     ETS_NEVER,
     ETS_NULLISH_OBJECT,
     ETS_WILDCARD,

@@ -304,6 +304,8 @@ static ETSObjectType *InitializeGlobalBuiltinObjectType(ETSChecker *checker, Glo
             return create(ETSObjectFlags::BUILTIN_FLOAT);
         case GlobalTypeId::ETS_DOUBLE_BUILTIN:
             return create(ETSObjectFlags::BUILTIN_DOUBLE);
+        case GlobalTypeId::ETS_NUMERIC_BUILTIN:
+            return create(ETSObjectFlags::BUILTIN_ABSTRACT_NUMERIC);
         default:
             return create();
     }
