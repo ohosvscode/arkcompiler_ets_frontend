@@ -17,17 +17,112 @@
 #define ES2PANDA_PARSER_AST_CACHE_H
 
 #include "ir/statements/blockStatement.h"
+#include "mem/arena_allocator.h"
+
+#include <unordered_map>
 
 namespace ark::es2panda {
 
+#define AST_CACHE_VER_1
+
 class ASTCache {
 public:
+#if defined(AST_CACHE_VER_1)
+    ASTCache([[maybe_unused]] size_t arenaSize = DEFAULT_ARENA_SIZE, [[maybe_unused]] size_t memoryLimit = UNLIMITED) {}
+
     void Store(util::StringView key, ir::BlockStatement *ast);
     ir::BlockStatement *Lookup(util::StringView key);
 
+#elif defined(AST_CACHE_VER_2)
+    ASTCache(size_t arenaSize = DEFAULT_ARENA_SIZE, size_t memoryLimit = UNLIMITED)
+        : permanent_ {arenaSize, UNLIMITED}, limited_ {arenaSize, memoryLimit}
+    {
+        ASSERT(helpers::math::IsPowerOfTwo(arenaSize));
+        ASSERT(arenaSize == AlignUp(arenaSize, PANDA_POOL_ALIGNMENT_IN_BYTES));
+    }
+
+    void StorePermanent(util::StringView key, ir::BlockStatement *ast);
+    void StoreLimited(util::StringView key, ir::BlockStatement *ast);
+    ir::BlockStatement *Lookup(util::StringView key);
+    ir::BlockStatement *LookupPermanent(util::StringView key);
+    ir::BlockStatement *LookupLimited(util::StringView key);
+    void Erase(util::StringView key);
+
+    void Optimize();
+#endif
+
+    static constexpr size_t UNLIMITED = std::numeric_limits<size_t>::max();
+
 private:
+#if defined(AST_CACHE_VER_1)
+
     std::map<util::StringView, ir::BlockStatement *> map_;
     ArenaAllocator allocator_ {SpaceType::SPACE_TYPE_COMPILER};
+
+#elif defined(AST_CACHE_VER_2)
+    // AST cache constists of two storages: permanent and limited.
+    // Each storage is based on double linked list and a map over list items.
+    // List is used for fast modification of cache storage: append (at the end) and remove;
+    // and stores AST in order from least recently accessed (head) to most recently accessed (tail).
+    // Map is used for fast access to cached items by key.
+
+    struct Entry {
+        std::unique_ptr<ArenaAllocator> allocator {};
+        ir::BlockStatement *ast {nullptr};
+        util::StringView key {};
+        size_t size {0};
+    };
+
+    template <typename T>
+    class DoubleLinkedList {
+    public:
+        struct Item {
+            T *data {nullptr};
+            Item *next {nullptr};
+            Item *prev {nullptr};
+        };
+
+        Item *Head()
+        {
+            return head_;
+        }
+
+        Item *Tail()
+        {
+            return tail_;
+        }
+
+        Item *EmplaceBack(T *data, ArenaAllocator *allocator);
+        void Append(Item *item);
+        void Erase(Item *item);
+
+        bool Empty()
+        {
+            return head_ == nullptr;
+        };
+
+    private:
+        Item *head_ {nullptr};
+        Item *tail_ {nullptr};
+    };
+
+    struct CacheStorage {
+        CacheStorage(size_t size, size_t limit) : arenaSize {size}, memoryLimit {limit} {}
+
+        std::unordered_map<util::StringView, DoubleLinkedList<Entry>::Item *> map;
+        DoubleLinkedList<Entry> list;
+        size_t arenaSize;
+        size_t memoryLimit;
+        size_t memoryAllocated {0};
+    };
+
+    void Store(CacheStorage &storage, util::StringView key, ir::BlockStatement *ast);
+    ir::BlockStatement *Lookup(CacheStorage &storage, util::StringView key);
+    bool Erase(CacheStorage &storage, util::StringView key);
+
+    CacheStorage permanent_;
+    CacheStorage limited_;
+#endif
 };
 
 }  // namespace ark::es2panda
