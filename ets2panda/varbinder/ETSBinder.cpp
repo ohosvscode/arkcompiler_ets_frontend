@@ -796,7 +796,17 @@ static util::StringView ImportLocalName(const ir::ImportSpecifier *importSpecifi
         auto fnc = [&importPath, &imported](const auto &savedSpecifier) {
             return importPath->Str() != savedSpecifier.first && imported == savedSpecifier.second;
         };
-        if (!std::any_of(importSpecifiers.begin(), importSpecifiers.end(), fnc)) {
+        auto searchNameInScope = [&topScope, &imported]() -> bool {
+            auto tmp = topScope->Find(imported).variable;
+            if (tmp == nullptr || tmp->GetScope() == nullptr) {
+                return true;
+            }
+            auto decls = tmp->GetScope()->Decls();
+            return !std::any_of(decls.begin(), decls.end(), [&](const auto &decl) {
+                return decl->Name().Is(imported.Mutf8()) && decl->Node()->IsExported();
+            });
+        };
+        if (!std::any_of(importSpecifiers.begin(), importSpecifiers.end(), fnc) && searchNameInScope()) {
             topScope->EraseBinding(imported);
         }
 
