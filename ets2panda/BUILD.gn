@@ -1105,7 +1105,10 @@ libes2panda_public_configs = [
 ]
 
 ohos_shared_library("libes2panda") {
-  deps = [ ":libes2panda_frontend_static" ]
+  deps = [ 
+    ":libes2panda_frontend_static",
+    "./driver:ets2panda_wrapper",
+    ]
   output_extension = "so"
   part_name = "ets_frontend"
   subsystem_name = "arkcompiler"
