@@ -1173,6 +1173,14 @@ export class TypeScriptLinter {
         this.checkAssignmentMatching(tsBinaryExpr, leftOperandType, tsRhsExpr);
         this.handleEsObjectAssignment(tsBinaryExpr, typeNode, tsRhsExpr);
         break;
+      case ts.SyntaxKind.AsteriskAsteriskEqualsToken:
+      case ts.SyntaxKind.AsteriskAsteriskToken: {
+        if (this.options.arkts2) {
+          const autofix = this.autofixer?.fixExponentOperation(tsBinaryExpr);
+          this.incrementCounters(node, FaultID.ExponentOperation, autofix);
+        }
+        break;
+      }
       default:
     }
   }

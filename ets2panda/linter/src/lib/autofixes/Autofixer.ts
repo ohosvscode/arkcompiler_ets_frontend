@@ -2004,6 +2004,29 @@ export class Autofixer {
     return [{ start: voidExpr.getStart(), end: voidExpr.getEnd(), replacementText: text }];
   }
 
+  fixExponentOperation(expr: ts.BinaryExpression): Autofix[] | undefined {
+    const isExponentiation = expr.operatorToken.kind === ts.SyntaxKind.AsteriskAsteriskToken;
+    const isExponentiationAssignment = expr.operatorToken.kind === ts.SyntaxKind.AsteriskAsteriskEqualsToken;
+
+    if (isExponentiation || isExponentiationAssignment) {
+      const powExpr = ts.factory.createCallExpression(
+        ts.factory.createPropertyAccessExpression(
+          ts.factory.createIdentifier('Math'),
+          ts.factory.createIdentifier('pow')
+        ),
+        undefined,
+        [expr.left, expr.right]
+      );
+
+      const replacementExpr = isExponentiation ?
+        powExpr :
+        ts.factory.createBinaryExpression(expr.left, ts.SyntaxKind.EqualsToken, powExpr);
+      const text = this.printer.printNode(ts.EmitHint.Unspecified, replacementExpr, replacementExpr.getSourceFile());
+      return [{ start: expr.getStart(), end: expr.getEnd(), replacementText: text }];
+    }
+    return undefined;
+  }
+
   private static needParenthesesForVoidOperator(expr: ts.Expression): boolean {
     return ts.isObjectLiteralExpression(expr) || ts.isFunctionExpression(expr) || ts.isClassExpression(expr);
   }
