@@ -203,7 +203,8 @@ export class TypeScriptLinter {
     [ts.SyntaxKind.Decorator, this.handleDecorator],
     [ts.SyntaxKind.ImportType, this.handleImportType],
     [ts.SyntaxKind.VoidExpression, this.handleVoidExpression],
-    [ts.SyntaxKind.RegularExpressionLiteral, this.handleRegularExpressionLiteral]
+    [ts.SyntaxKind.RegularExpressionLiteral, this.handleRegularExpressionLiteral],
+    [ts.SyntaxKind.VariableStatement, this.handleVariableStatement]
   ]);
 
   private getLineAndCharacterOfNode(node: ts.Node | ts.CommentRange): ts.LineAndCharacter {
@@ -2920,5 +2921,20 @@ export class TypeScriptLinter {
     }
     const autofix = this.autofixer?.fixRegularExpressionLiteral(node as ts.RegularExpressionLiteral);
     this.incrementCounters(node, FaultID.RegularExpressionLiteral, autofix);
+  }
+
+  private handleVariableStatement(node: ts.Node): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+    if (ts.isVariableStatement(node)) {
+      const isAmbient = node.modifiers?.some((modifier) => {
+        return modifier.kind === ts.SyntaxKind.DeclareKeyword;
+      });
+      const usesLet = node.declarationList.flags & ts.NodeFlags.Let;
+      if (isAmbient && usesLet) {
+        this.incrementCounters(node, FaultID.AmbientLet);
+      }
+    }
   }
 }
