@@ -211,7 +211,10 @@ void TSDeclGen::GenType(const checker::Type *checkerType)
     const auto var_name = checkerType->Variable() == nullptr ? "" : checkerType->Variable()->Name().Mutf8();
     DebugPrint(std::string("  Converting type: ") + GetDebugTypeName(checkerType) + " (" + var_name + ")");
 #endif
-
+    if (checkerType->IsETSEnumType()) {
+        OutDts(checkerType->ToString());
+        return;
+    }
     if (checkerType->HasTypeFlag(checker::TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC)) {
         OutDts("number");
         return;
@@ -252,33 +255,36 @@ void TSDeclGen::GenType(const checker::Type *checkerType)
 
 void TSDeclGen::GenLiteral(const ir::Literal *literal)
 {
-    if (!literal->IsNumberLiteral()) {
+    if (literal->IsNumberLiteral()) {
+        const auto number = literal->AsNumberLiteral()->Number();
+        if (number.IsInt()) {
+            OutDts(std::to_string(number.GetInt()));
+            OutTs(std::to_string(number.GetInt()));
+            return;
+        }
+        if (number.IsLong()) {
+            OutDts(std::to_string(number.GetLong()));
+            OutTs(std::to_string(number.GetLong()));
+            return;
+        }
+        if (number.IsFloat()) {
+            OutDts(std::to_string(number.GetFloat()));
+            OutTs(std::to_string(number.GetFloat()));
+            return;
+        }
+        if (number.IsDouble()) {
+            OutDts(std::to_string(number.GetDouble()));
+            OutTs(std::to_string(number.GetDouble()));
+            return;
+        }
+        LogError(diagnostic::UNEXPECTED_NUMBER_LITERAL_TYPE, {}, literal->Start());
+    } else if (literal->IsStringLiteral()) {
+        const auto string = literal->AsStringLiteral()->ToString();
+        OutDts("\"" + string + "\"");
+        OutTs("\"" + string + "\"");
+    } else {
         LogError(diagnostic::UNSUPPORTED_LITERAL_TYPE, {}, literal->Start());
     }
-
-    const auto number = literal->AsNumberLiteral()->Number();
-    if (number.IsInt()) {
-        OutDts(std::to_string(number.GetInt()));
-        OutTs(std::to_string(number.GetInt()));
-        return;
-    }
-    if (number.IsLong()) {
-        OutDts(std::to_string(number.GetLong()));
-        OutTs(std::to_string(number.GetLong()));
-        return;
-    }
-    if (number.IsFloat()) {
-        OutDts(std::to_string(number.GetFloat()));
-        OutTs(std::to_string(number.GetFloat()));
-        return;
-    }
-    if (number.IsDouble()) {
-        OutDts(std::to_string(number.GetDouble()));
-        OutTs(std::to_string(number.GetDouble()));
-        return;
-    }
-
-    LogError(diagnostic::UNEXPECTED_NUMBER_LITERAL_TYPE, {}, literal->Start());
 }
 
 void TSDeclGen::GenFunctionType(const checker::ETSFunctionType *etsFunctionType, const ir::MethodDefinition *methodDef)
@@ -332,7 +338,7 @@ void TSDeclGen::GenFunctionType(const checker::ETSFunctionType *etsFunctionType,
     }
 }
 
-void TSDeclGen::GenEnumType(const checker::ETSIntEnumType *enumType)
+void TSDeclGen::GenEnumType(const checker::ETSEnumType *enumType)
 {
     for (auto *member : enumType->GetMembers()) {
         auto indent = GetIndent();
@@ -618,8 +624,10 @@ void TSDeclGen::GenEnumDeclaration(const ir::TSEnumDeclaration *enumDecl)
     OutEndlDts();
     OutTs("export const enum ", enumName, " {");
     OutEndlTs();
-    ES2PANDA_ASSERT(enumDecl->TsType()->IsETSIntEnumType());
-    GenEnumType(enumDecl->TsType()->AsETSIntEnumType());
+
+    ES2PANDA_ASSERT(enumDecl->TsType()->IsETSEnumType());
+    GenEnumType(enumDecl->TsType()->AsETSEnumType());
+
     OutTs("}");
     OutEndlTs();
     OutDts("}");
