@@ -31,47 +31,12 @@
 
 namespace ark::es2panda::compiler {
 
-namespace {
-
-void TransformOptionalFieldTypeAnnotation(checker::ETSChecker *const checker, ir::ClassProperty *const field)
-{
-    if (!field->IsOptionalDeclaration()) {
-        return;
-    }
-
-    if (field->IsETSUnionType()) {
-        bool alreadyHasUndefined = false;
-        auto unionTypes = field->AsETSUnionType()->Types();
-        for (const auto &type : unionTypes) {
-            if (type->IsETSUndefinedType()) {
-                alreadyHasUndefined = true;
-                break;
-            }
-        }
-        if (!alreadyHasUndefined) {
-            ArenaVector<ir::TypeNode *> types(field->AsETSUnionType()->Types(), checker->Allocator()->Adapter());
-            types.push_back(checker->AllocNode<ir::ETSUndefinedType>(checker->Allocator()));
-            auto *const unionType = checker->AllocNode<ir::ETSUnionType>(std::move(types), checker->Allocator());
-            field->SetTypeAnnotation(unionType);
-        }
-    } else {
-        ArenaVector<ir::TypeNode *> types(checker->Allocator()->Adapter());
-        types.push_back(field->TypeAnnotation());
-        types.push_back(checker->AllocNode<ir::ETSUndefinedType>(checker->Allocator()));
-        auto *const unionType = checker->AllocNode<ir::ETSUnionType>(std::move(types), checker->Allocator());
-        field->SetTypeAnnotation(unionType);
-    }
-    field->ClearModifier(ir::ModifierFlags::OPTIONAL);
-}
-
-}  // namespace
-
 static ir::FunctionSignature GenerateGetterOrSetterSignature(checker::ETSChecker *const checker,
                                                              varbinder::ETSBinder *varbinder,
                                                              ir::ClassProperty *const field, bool isSetter,
                                                              varbinder::FunctionParamScope *paramScope)
 {
-    TransformOptionalFieldTypeAnnotation(checker, field);
+    checker->TransformOptionalFieldTypeAnnotation(field);
     ArenaVector<ir::Expression *> params(checker->Allocator()->Adapter());
 
     if (isSetter) {
@@ -153,7 +118,7 @@ static ir::MethodDefinition *GenerateGetterOrSetter(checker::ETSChecker *const c
     return method;
 }
 
-static ir::Expression *UpdateInterfacePropertys(checker::ETSChecker *const checker, varbinder::ETSBinder *varbinder,
+static ir::Expression *UpdateInterfaceProperties(checker::ETSChecker *const checker, varbinder::ETSBinder *varbinder,
                                                 ir::TSInterfaceBody *const interface)
 {
     if (interface->Body().empty()) {
@@ -216,7 +181,7 @@ bool InterfacePropertyDeclarationsPhase::PerformForModule(public_lib::Context *c
     varbinder::ETSBinder *const varbinder = ctx->parserProgram->VarBinder()->AsETSBinder();
 
     ir::NodeTransformer handleInterfacePropertyDecl = [checker, varbinder](ir::AstNode *const ast) {
-        return ast->IsTSInterfaceBody() ? UpdateInterfacePropertys(checker, varbinder, ast->AsTSInterfaceBody()) : ast;
+        return ast->IsTSInterfaceBody() ? UpdateInterfaceProperties(checker, varbinder, ast->AsTSInterfaceBody()) : ast;
     };
 
     program->Ast()->TransformChildrenRecursively(handleInterfacePropertyDecl, Name());
