@@ -95,13 +95,13 @@ void ClassProperty::Dump(ir::AstDumper *dumper) const
                  {"annotations", AstDumper::Optional(Annotations())}});
 }
 
-void ClassProperty::Dump(ir::SrcDumper *dumper) const
+void ClassProperty::DumpAccessModifierPrefix(ir::SrcDumper *dumper) const
 {
-    for (auto *anno : Annotations()) {
-        anno->Dump(dumper);
-    }
-
-    if (Parent() != nullptr && Parent()->IsClassDefinition() && !Parent()->AsClassDefinition()->IsLocal()) {
+    bool isNamespaceTransformed =
+        Parent() != nullptr && Parent()->IsClassDefinition() && Parent()->AsClassDefinition()->IsNamespaceTransformed();
+    bool isGlobal = dumper->IsGlobal();
+    if (Parent() != nullptr && Parent()->IsClassDefinition() && !Parent()->AsClassDefinition()->IsLocal() &&
+        !isNamespaceTransformed && !isGlobal) {
         if (IsPrivate()) {
             dumper->Add("private ");
         } else if (IsProtected()) {
@@ -112,15 +112,50 @@ void ClassProperty::Dump(ir::SrcDumper *dumper) const
             dumper->Add("public ");
         }
     }
+}
 
-    if (IsStatic()) {
-        dumper->Add("static ");
+void ClassProperty::DumpPrefix(ir::SrcDumper *dumper) const
+{
+    bool isNamespaceTransformed =
+        Parent() != nullptr && Parent()->IsClassDefinition() && Parent()->AsClassDefinition()->IsNamespaceTransformed();
+    bool isDeclgen = dumper->IsDeclgen();
+    bool isGlobal = dumper->IsGlobal();
+    if (key_ == nullptr) {
+        return;
     }
-
-    if (IsReadonly()) {
-        dumper->Add("readonly ");
+    if (key_->Parent()->IsExported() && isDeclgen && !isNamespaceTransformed) {
+        dumper->Add("export declare ");
+    } else if (key_->Parent()->IsDefaultExported() && isDeclgen && !isNamespaceTransformed) {
+        dumper->Add("export default declare ");
     }
+    DumpAccessModifierPrefix(dumper);
+    if (key_->Parent()->IsConst()) {
+        dumper->Add("const ");
+    } else if (isGlobal || isNamespaceTransformed) {
+        dumper->Add("let ");
+    }
+    if (!isNamespaceTransformed && !isGlobal) {
+        if (IsStatic()) {
+            dumper->Add("static ");
+        }
+        if (IsReadonly()) {
+            dumper->Add("readonly ");
+        }
+    }
+}
 
+void ClassProperty::Dump(ir::SrcDumper *dumper) const
+{
+    for (auto *anno : Annotations()) {
+        anno->Dump(dumper);
+    }
+    if (dumper->IsGlobal() && key_ != nullptr && !key_->Parent()->IsDefaultExported() &&
+        !key_->Parent()->IsExported() && !key_->Parent()->IsExportedType() && !dumper->IsIndirectDepPhase()) {
+        auto name = key_->AsIdentifier()->Name().Mutf8();
+        dumper->AddNode(name, this);
+        return;
+    }
+    DumpPrefix(dumper);
     if (key_ != nullptr) {
         key_->Dump(dumper);
     }
@@ -134,7 +169,7 @@ void ClassProperty::Dump(ir::SrcDumper *dumper) const
         typeAnnotation_->Dump(dumper);
     }
 
-    if (value_ != nullptr) {
+    if (value_ != nullptr && !dumper->IsDeclgen()) {
         dumper->Add(" = ");
         value_->Dump(dumper);
     }
