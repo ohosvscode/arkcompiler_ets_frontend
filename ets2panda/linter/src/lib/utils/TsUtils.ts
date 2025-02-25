@@ -87,7 +87,7 @@ export class TsUtils {
       if (
         ts.isBinaryExpression(tsParent) &&
         isAssignmentOperator(tsParent.operatorToken) &&
-        tsParent.left === tsCurrentExpr
+          tsParent.left === tsCurrentExpr
       ) {
         return true;
       }
@@ -95,7 +95,7 @@ export class TsUtils {
       if (
         (ts.isForStatement(tsParent) || ts.isForInStatement(tsParent) || ts.isForOfStatement(tsParent)) &&
         tsParent.initializer &&
-        tsParent.initializer === tsCurrentExpr
+          tsParent.initializer === tsCurrentExpr
       ) {
         return true;
       }
@@ -170,10 +170,10 @@ export class TsUtils {
   private static isTypeDeclSyntaxKind(kind: ts.SyntaxKind): boolean {
     return (
       isStructDeclarationKind(kind) ||
-      kind === ts.SyntaxKind.EnumDeclaration ||
-      kind === ts.SyntaxKind.ClassDeclaration ||
-      kind === ts.SyntaxKind.InterfaceDeclaration ||
-      kind === ts.SyntaxKind.TypeAliasDeclaration
+        kind === ts.SyntaxKind.EnumDeclaration ||
+        kind === ts.SyntaxKind.ClassDeclaration ||
+        kind === ts.SyntaxKind.InterfaceDeclaration ||
+        kind === ts.SyntaxKind.TypeAliasDeclaration
     );
   }
 
@@ -191,7 +191,7 @@ export class TsUtils {
         // we relax arkts-unique-names for namespace collision with class/interface/enum/type/struct
         const isNamespaceTypeCollision =
           TsUtils.isTypeDeclSyntaxKind(declKind) && tsDeclKind === ts.SyntaxKind.ModuleDeclaration ||
-          TsUtils.isTypeDeclSyntaxKind(tsDeclKind) && declKind === ts.SyntaxKind.ModuleDeclaration;
+            TsUtils.isTypeDeclSyntaxKind(tsDeclKind) && declKind === ts.SyntaxKind.ModuleDeclaration;
 
         /*
          * Don't count declarations with 'Identifier' syntax kind as those
@@ -210,22 +210,22 @@ export class TsUtils {
     const f = type.getFlags();
     return (
       (f & ts.TypeFlags.Boolean) !== 0 ||
-      (f & ts.TypeFlags.BooleanLiteral) !== 0 ||
-      (f & ts.TypeFlags.Number) !== 0 ||
-      (f & ts.TypeFlags.NumberLiteral) !== 0
+        (f & ts.TypeFlags.BooleanLiteral) !== 0 ||
+        (f & ts.TypeFlags.Number) !== 0 ||
+        (f & ts.TypeFlags.NumberLiteral) !== 0
 
-    /*
-     *  In ArkTS 'string' is not a primitive type. So for the common subset 'string'
-     *  should be considered as a reference type. That is why next line is commented out.
-     * (f & ts.TypeFlags.String) != 0 || (f & ts.TypeFlags.StringLiteral) != 0
-     */
+      /*
+       *  In ArkTS 'string' is not a primitive type. So for the common subset 'string'
+       *  should be considered as a reference type. That is why next line is commented out.
+       * (f & ts.TypeFlags.String) != 0 || (f & ts.TypeFlags.StringLiteral) != 0
+       */
     );
   }
 
   static isPrimitiveLiteralType(type: ts.Type): boolean {
     return !!(
       type.flags &
-      (ts.TypeFlags.BooleanLiteral |
+        (ts.TypeFlags.BooleanLiteral |
         ts.TypeFlags.NumberLiteral |
         ts.TypeFlags.StringLiteral |
         ts.TypeFlags.BigIntLiteral)
@@ -239,8 +239,8 @@ export class TsUtils {
   static isTypeSymbol(symbol: ts.Symbol | undefined): boolean {
     return (
       !!symbol &&
-      !!symbol.flags &&
-      ((symbol.flags & ts.SymbolFlags.Class) !== 0 || (symbol.flags & ts.SymbolFlags.Interface) !== 0)
+        !!symbol.flags &&
+        ((symbol.flags & ts.SymbolFlags.Class) !== 0 || (symbol.flags & ts.SymbolFlags.Interface) !== 0)
     );
   }
 
@@ -249,9 +249,9 @@ export class TsUtils {
     return (
       !(this.options.arkts2 && !isStdLibraryType(tsType)) &&
       TsUtils.isTypeReference(tsType) &&
-      tsType.typeArguments?.length === 1 &&
-      tsType.target.typeParameters?.length === 1 &&
-      tsType.getSymbol()?.getName() === 'Array'
+        tsType.typeArguments?.length === 1 &&
+        tsType.target.typeParameters?.length === 1 &&
+        tsType.getSymbol()?.getName() === 'Array'
     );
   }
 
@@ -259,9 +259,9 @@ export class TsUtils {
     return (
       !(this.options.arkts2 && !isStdLibraryType(tsType)) &&
       TsUtils.isTypeReference(tsType) &&
-      tsType.typeArguments?.length === 1 &&
-      tsType.target.typeParameters?.length === 1 &&
-      tsType.getSymbol()?.getName() === 'ReadonlyArray'
+        tsType.typeArguments?.length === 1 &&
+        tsType.target.typeParameters?.length === 1 &&
+        tsType.getSymbol()?.getName() === 'ReadonlyArray'
     );
   }
 
@@ -269,9 +269,9 @@ export class TsUtils {
     return (
       isStdLibraryType(tsType) &&
       TsUtils.isTypeReference(tsType) &&
-      tsType.typeArguments?.length === 1 &&
-      tsType.target.typeParameters?.length === 1 &&
-      tsType.getSymbol()?.getName() === 'ConcatArray'
+        tsType.typeArguments?.length === 1 &&
+        tsType.target.typeParameters?.length === 1 &&
+        tsType.getSymbol()?.getName() === 'ConcatArray'
     );
   }
 
@@ -279,9 +279,9 @@ export class TsUtils {
     return (
       isStdLibraryType(tsType) &&
       TsUtils.isTypeReference(tsType) &&
-      tsType.typeArguments?.length === 1 &&
-      tsType.target.typeParameters?.length === 1 &&
-      tsType.getSymbol()?.getName() === 'ArrayLike'
+        tsType.typeArguments?.length === 1 &&
+        tsType.target.typeParameters?.length === 1 &&
+        tsType.getSymbol()?.getName() === 'ArrayLike'
     );
   }
 
@@ -353,7 +353,7 @@ export class TsUtils {
   static isTypeReference(tsType: ts.Type): tsType is ts.TypeReference {
     return (
       (tsType.getFlags() & ts.TypeFlags.Object) !== 0 &&
-      ((tsType as ts.ObjectType).objectFlags & ts.ObjectFlags.Reference) !== 0
+        ((tsType as ts.ObjectType).objectFlags & ts.ObjectFlags.Reference) !== 0
     );
   }
 
@@ -382,9 +382,9 @@ export class TsUtils {
   static isUnsupportedType(tsType: ts.Type): boolean {
     return (
       !!tsType.flags &&
-      ((tsType.flags & ts.TypeFlags.Any) !== 0 ||
-        (tsType.flags & ts.TypeFlags.Unknown) !== 0 ||
-        (tsType.flags & ts.TypeFlags.Intersection) !== 0)
+        ((tsType.flags & ts.TypeFlags.Any) !== 0 ||
+          (tsType.flags & ts.TypeFlags.Unknown) !== 0 ||
+          (tsType.flags & ts.TypeFlags.Intersection) !== 0)
     );
   }
 
@@ -458,7 +458,7 @@ export class TsUtils {
   isCompileTimeExpression(tsExpr: ts.Expression): boolean {
     if (
       ts.isParenthesizedExpression(tsExpr) ||
-      ts.isAsExpression(tsExpr) && tsExpr.type.kind === ts.SyntaxKind.NumberKeyword
+        ts.isAsExpression(tsExpr) && tsExpr.type.kind === ts.SyntaxKind.NumberKeyword
     ) {
       return this.isCompileTimeExpression(tsExpr.expression);
     }
@@ -505,33 +505,33 @@ export class TsUtils {
     const tsDecl = TsUtils.getDeclaration(tsSymbol);
     return (
       !!tsDecl &&
-      (TsUtils.isVarDeclaration(tsDecl) && TsUtils.isConst(tsDecl.parent) || tsDecl.kind === ts.SyntaxKind.EnumMember)
+        (TsUtils.isVarDeclaration(tsDecl) && TsUtils.isConst(tsDecl.parent) || tsDecl.kind === ts.SyntaxKind.EnumMember)
     );
   }
 
   private static isUnaryOpAllowedForEnumMemberInit(tsPrefixUnaryOp: ts.PrefixUnaryOperator): boolean {
     return (
       tsPrefixUnaryOp === ts.SyntaxKind.PlusToken ||
-      tsPrefixUnaryOp === ts.SyntaxKind.MinusToken ||
-      tsPrefixUnaryOp === ts.SyntaxKind.TildeToken
+        tsPrefixUnaryOp === ts.SyntaxKind.MinusToken ||
+        tsPrefixUnaryOp === ts.SyntaxKind.TildeToken
     );
   }
 
   private static isBinaryOpAllowedForEnumMemberInit(tsBinaryOp: ts.BinaryOperatorToken): boolean {
     return (
       tsBinaryOp.kind === ts.SyntaxKind.AsteriskToken ||
-      tsBinaryOp.kind === ts.SyntaxKind.SlashToken ||
-      tsBinaryOp.kind === ts.SyntaxKind.PercentToken ||
-      tsBinaryOp.kind === ts.SyntaxKind.MinusToken ||
-      tsBinaryOp.kind === ts.SyntaxKind.PlusToken ||
-      tsBinaryOp.kind === ts.SyntaxKind.LessThanLessThanToken ||
-      tsBinaryOp.kind === ts.SyntaxKind.GreaterThanGreaterThanToken ||
-      tsBinaryOp.kind === ts.SyntaxKind.BarBarToken ||
-      tsBinaryOp.kind === ts.SyntaxKind.GreaterThanGreaterThanGreaterThanToken ||
-      tsBinaryOp.kind === ts.SyntaxKind.AmpersandToken ||
-      tsBinaryOp.kind === ts.SyntaxKind.CaretToken ||
-      tsBinaryOp.kind === ts.SyntaxKind.BarToken ||
-      tsBinaryOp.kind === ts.SyntaxKind.AmpersandAmpersandToken
+        tsBinaryOp.kind === ts.SyntaxKind.SlashToken ||
+        tsBinaryOp.kind === ts.SyntaxKind.PercentToken ||
+        tsBinaryOp.kind === ts.SyntaxKind.MinusToken ||
+        tsBinaryOp.kind === ts.SyntaxKind.PlusToken ||
+        tsBinaryOp.kind === ts.SyntaxKind.LessThanLessThanToken ||
+        tsBinaryOp.kind === ts.SyntaxKind.GreaterThanGreaterThanToken ||
+        tsBinaryOp.kind === ts.SyntaxKind.BarBarToken ||
+        tsBinaryOp.kind === ts.SyntaxKind.GreaterThanGreaterThanGreaterThanToken ||
+        tsBinaryOp.kind === ts.SyntaxKind.AmpersandToken ||
+        tsBinaryOp.kind === ts.SyntaxKind.CaretToken ||
+        tsBinaryOp.kind === ts.SyntaxKind.BarToken ||
+        tsBinaryOp.kind === ts.SyntaxKind.AmpersandAmpersandToken
     );
   }
 
@@ -544,8 +544,8 @@ export class TsUtils {
   ): boolean {
     const tsConstValue =
       tsExpr.kind === ts.SyntaxKind.NumericLiteral ?
-        Number(tsExpr.getText()) :
-        this.tsTypeChecker.getConstantValue(tsExpr);
+      Number(tsExpr.getText()) :
+      this.tsTypeChecker.getConstantValue(tsExpr);
 
     return tsConstValue !== undefined && typeof tsConstValue === 'number';
   }
@@ -555,12 +555,12 @@ export class TsUtils {
   ): boolean {
     const tsConstValue =
       tsExpr.kind === ts.SyntaxKind.NumericLiteral ?
-        Number(tsExpr.getText()) :
-        this.tsTypeChecker.getConstantValue(tsExpr);
+      Number(tsExpr.getText()) :
+      this.tsTypeChecker.getConstantValue(tsExpr);
     return (
       tsConstValue !== undefined &&
-      typeof tsConstValue === 'number' &&
-      tsConstValue.toFixed(0) === tsConstValue.toString()
+        typeof tsConstValue === 'number' &&
+        tsConstValue.toFixed(0) === tsConstValue.toString()
     );
   }
 
@@ -692,7 +692,7 @@ export class TsUtils {
     return (
       lhsType.isClassOrInterface() &&
       rhsType.isClassOrInterface() &&
-      !this.relatedByInheritanceOrIdentical(rhsType, lhsType)
+        !this.relatedByInheritanceOrIdentical(rhsType, lhsType)
     );
   }
 
@@ -700,8 +700,8 @@ export class TsUtils {
     return (
       !!this.options.advancedClassChecks &&
       TsUtils.isClassValueType(rhsType) &&
-      lhsType !== rhsType &&
-      !TsUtils.isObjectType(lhsType)
+        lhsType !== rhsType &&
+        !TsUtils.isObjectType(lhsType)
     );
   }
 
@@ -780,7 +780,7 @@ export class TsUtils {
       const baseType = TsUtils.reduceReference(this.tsTypeChecker.getTypeAtLocation(baseTypeExpr));
       if (
         baseType &&
-        baseType.isClass() !== processInterfaces &&
+          baseType.isClass() !== processInterfaces &&
         this.relatedByInheritanceOrIdentical(baseType, typeB)
       ) {
         return true;
@@ -840,7 +840,7 @@ export class TsUtils {
     type.symbol.members.forEach((value) => {
       if (
         value.declarations !== undefined &&
-        value.declarations.length > 0 &&
+          value.declarations.length > 0 &&
         ts.isPropertyDeclaration(value.declarations[0])
       ) {
         const propmMods = ts.getModifiers(value.declarations[0]);
@@ -905,8 +905,8 @@ export class TsUtils {
     return (
       type.isClassOrInterface() &&
       TsUtils.hasDefaultCtor(type) &&
-      !TsUtils.hasReadonlyFields(type) &&
-      !TsUtils.isAbstractClass(type)
+        !TsUtils.hasReadonlyFields(type) &&
+        !TsUtils.isAbstractClass(type)
     );
   }
 
@@ -1018,10 +1018,10 @@ export class TsUtils {
     if (isStdLibraryType(lhsType) || TsUtils.isPrimitiveType(lhsType)) {
       // eslint-disable-next-line no-nested-ternary
       const rhsSym = ts.isCallExpression(rhsExpr) ?
-        this.getSymbolOfCallExpression(rhsExpr) :
+      this.getSymbolOfCallExpression(rhsExpr) :
         this.options.useRtLogic ?
-          this.trueSymbolAtLocation(rhsExpr) :
-          this.tsTypeChecker.getSymbolAtLocation(rhsExpr);
+        this.trueSymbolAtLocation(rhsExpr) :
+        this.tsTypeChecker.getSymbolAtLocation(rhsExpr);
       if (rhsSym && this.isLibrarySymbol(rhsSym)) {
         return true;
       }
@@ -1045,10 +1045,10 @@ export class TsUtils {
     const propNameSymbol = this.tsTypeChecker.getSymbolAtLocation(prop.name);
     // eslint-disable-next-line no-nested-ternary
     const propName = propNameSymbol ?
-      ts.symbolName(propNameSymbol) :
+    ts.symbolName(propNameSymbol) :
       ts.isMemberName(prop.name) ?
-        ts.idText(prop.name) :
-        prop.name.getText();
+      ts.idText(prop.name) :
+      prop.name.getText();
     const propSym = this.findProperty(type, propName);
     return propSym;
   }
@@ -1070,7 +1070,7 @@ export class TsUtils {
     } else {
       // Only check for structural sub-typing.
       if (
-        this.needToDeduceStructuralIdentity(propType, rhsType, initExpr, this.needStrictMatchType(propType, rhsType))
+      this.needToDeduceStructuralIdentity(propType, rhsType, initExpr, this.needStrictMatchType(propType, rhsType))
       ) {
         return false;
       }
@@ -1101,12 +1101,12 @@ export class TsUtils {
   private static isSupportedTypeNodeKind(kind: ts.SyntaxKind): boolean {
     return (
       kind !== ts.SyntaxKind.AnyKeyword &&
-      kind !== ts.SyntaxKind.UnknownKeyword &&
-      kind !== ts.SyntaxKind.SymbolKeyword &&
-      kind !== ts.SyntaxKind.IndexedAccessType &&
-      kind !== ts.SyntaxKind.ConditionalType &&
-      kind !== ts.SyntaxKind.MappedType &&
-      kind !== ts.SyntaxKind.InferType
+        kind !== ts.SyntaxKind.UnknownKeyword &&
+        kind !== ts.SyntaxKind.SymbolKeyword &&
+        kind !== ts.SyntaxKind.IndexedAccessType &&
+        kind !== ts.SyntaxKind.ConditionalType &&
+        kind !== ts.SyntaxKind.MappedType &&
+        kind !== ts.SyntaxKind.InferType
     );
   }
 
@@ -1159,8 +1159,8 @@ export class TsUtils {
 
     return (
       !ts.isTypeLiteralNode(typeNode) &&
-      (this.options.advancedClassChecks || !ts.isTypeQueryNode(typeNode)) &&
-      !ts.isIntersectionTypeNode(typeNode) &&
+        (this.options.advancedClassChecks || !ts.isTypeQueryNode(typeNode)) &&
+        !ts.isIntersectionTypeNode(typeNode) &&
       TsUtils.isSupportedTypeNodeKind(typeNode.kind)
     );
   }
@@ -1229,15 +1229,15 @@ export class TsUtils {
   static getStartPos(nodeOrComment: ts.Node | ts.CommentRange): number {
     return nodeOrComment.kind === ts.SyntaxKind.SingleLineCommentTrivia ||
       nodeOrComment.kind === ts.SyntaxKind.MultiLineCommentTrivia ?
-      (nodeOrComment as ts.CommentRange).pos :
-      (nodeOrComment as ts.Node).getStart();
+    (nodeOrComment as ts.CommentRange).pos :
+    (nodeOrComment as ts.Node).getStart();
   }
 
   static getEndPos(nodeOrComment: ts.Node | ts.CommentRange): number {
     return nodeOrComment.kind === ts.SyntaxKind.SingleLineCommentTrivia ||
       nodeOrComment.kind === ts.SyntaxKind.MultiLineCommentTrivia ?
-      (nodeOrComment as ts.CommentRange).end :
-      (nodeOrComment as ts.Node).getEnd();
+    (nodeOrComment as ts.CommentRange).end :
+    (nodeOrComment as ts.Node).getEnd();
   }
 
   static getHighlightRange(nodeOrComment: ts.Node | ts.CommentRange, faultId: number): [number, number] {
@@ -1654,7 +1654,7 @@ export class TsUtils {
       !!typeNode &&
       ts.isTypeReferenceNode(typeNode) &&
       ts.isIdentifier(typeNode.typeName) &&
-      typeNode.typeName.text === ES_OBJECT
+        typeNode.typeName.text === ES_OBJECT
     );
   }
 
@@ -1712,8 +1712,8 @@ export class TsUtils {
     return (
       !!decl &&
       ts.isTypeAliasDeclaration(decl) &&
-      decl.name.escapedText === ES_OBJECT &&
-      decl.type.kind === ts.SyntaxKind.AnyKeyword
+        decl.name.escapedText === ES_OBJECT &&
+        decl.type.kind === ts.SyntaxKind.AnyKeyword
     );
   }
 
@@ -1744,7 +1744,7 @@ export class TsUtils {
   static isClassValueType(type: ts.Type): boolean {
     if (
       (type.flags & ts.TypeFlags.Object) === 0 ||
-      ((type as ts.ObjectType).objectFlags & ts.ObjectFlags.Anonymous) === 0
+        ((type as ts.ObjectType).objectFlags & ts.ObjectFlags.Anonymous) === 0
     ) {
       return false;
     }
@@ -1807,7 +1807,7 @@ export class TsUtils {
   private areCompatibleFunctionals(lhsType: ts.Type, rhsType: ts.Type): boolean {
     return (
       (this.isStdFunctionType(lhsType) || TsUtils.isFunctionalType(lhsType)) &&
-      (this.isStdFunctionType(rhsType) || TsUtils.isFunctionalType(rhsType))
+        (this.isStdFunctionType(rhsType) || TsUtils.isFunctionalType(rhsType))
     );
   }
 
@@ -1870,9 +1870,9 @@ export class TsUtils {
     return (
       isEts &&
       sourceFile.isDeclarationFile &&
-      !!decl.modifiers?.some((m) => {
-        return m.kind === ts.SyntaxKind.PrivateKeyword;
-      })
+        !!decl.modifiers?.some((m) => {
+          return m.kind === ts.SyntaxKind.PrivateKeyword;
+        })
     );
   }
 
@@ -1880,7 +1880,7 @@ export class TsUtils {
     const modifiers = ts.getModifiers(decl);
     return (
       !!modifiers &&
-      (!this.options.useRtLogic && TsUtils.hasModifier(modifiers, ts.SyntaxKind.ReadonlyKeyword) ||
+        (!this.options.useRtLogic && TsUtils.hasModifier(modifiers, ts.SyntaxKind.ReadonlyKeyword) ||
         TsUtils.hasModifier(modifiers, ts.SyntaxKind.PublicKeyword) ||
         TsUtils.hasModifier(modifiers, ts.SyntaxKind.ProtectedKeyword) ||
         TsUtils.hasModifier(modifiers, ts.SyntaxKind.PrivateKeyword))
@@ -1939,7 +1939,7 @@ export class TsUtils {
       }
       if (
         ts.isPropertyAssignment(x) &&
-        (ts.isObjectLiteralExpression(x.initializer) || ts.isArrayLiteralExpression(x.initializer))
+          (ts.isObjectLiteralExpression(x.initializer) || ts.isArrayLiteralExpression(x.initializer))
       ) {
         return TsUtils.destructuringAssignmentHasSpreadOperator(x.initializer);
       }
@@ -1981,7 +1981,7 @@ export class TsUtils {
       }
       if (
         ts.isPropertyAssignment(x) &&
-        (ts.isObjectLiteralExpression(x.initializer) || ts.isArrayLiteralExpression(x.initializer))
+          (ts.isObjectLiteralExpression(x.initializer) || ts.isArrayLiteralExpression(x.initializer))
       ) {
         return TsUtils.destructuringAssignmentHasDefaultValue(x.initializer);
       }
@@ -2140,9 +2140,9 @@ export class TsUtils {
         const typeArgs = (typeNode as ts.TypeReferenceNode).typeArguments;
         if (
           typeArgs &&
-          !typeArgs.every((typeArg) => {
-            return this.isSendableTypeNode(typeArg);
-          })
+            !typeArgs.every((typeArg) => {
+              return this.isSendableTypeNode(typeArg);
+            })
         ) {
           return false;
         }
@@ -2168,13 +2168,13 @@ export class TsUtils {
     if (
       (type.flags &
         (ts.TypeFlags.Boolean |
-          ts.TypeFlags.Number |
-          ts.TypeFlags.String |
-          ts.TypeFlags.BigInt |
-          ts.TypeFlags.Null |
-          ts.TypeFlags.Undefined |
-          ts.TypeFlags.TypeParameter)) !==
-      0
+        ts.TypeFlags.Number |
+        ts.TypeFlags.String |
+        ts.TypeFlags.BigInt |
+        ts.TypeFlags.Null |
+        ts.TypeFlags.Undefined |
+        ts.TypeFlags.TypeParameter)) !==
+        0
     ) {
       return true;
     }
@@ -2568,8 +2568,8 @@ export class TsUtils {
     for (const propDecl of symbol.declarations) {
       if (
         !ts.isPropertyDeclaration(propDecl) &&
-        !ts.isPropertyAssignment(propDecl) &&
-        !ts.isPropertySignature(propDecl)
+          !ts.isPropertyAssignment(propDecl) &&
+          !ts.isPropertySignature(propDecl)
       ) {
         return undefined;
       }
@@ -2653,16 +2653,16 @@ export class TsUtils {
     const kind = node.kind;
     return (
       kind === ts.SyntaxKind.FunctionDeclaration ||
-      kind === ts.SyntaxKind.ModuleDeclaration ||
-      kind === ts.SyntaxKind.ClassDeclaration ||
-      kind === ts.SyntaxKind.StructDeclaration ||
-      kind === ts.SyntaxKind.TypeAliasDeclaration ||
-      kind === ts.SyntaxKind.InterfaceDeclaration ||
-      kind === ts.SyntaxKind.EnumDeclaration ||
-      kind === ts.SyntaxKind.MissingDeclaration ||
-      kind === ts.SyntaxKind.ImportEqualsDeclaration ||
-      kind === ts.SyntaxKind.ImportDeclaration ||
-      kind === ts.SyntaxKind.NamespaceExportDeclaration
+        kind === ts.SyntaxKind.ModuleDeclaration ||
+        kind === ts.SyntaxKind.ClassDeclaration ||
+        kind === ts.SyntaxKind.StructDeclaration ||
+        kind === ts.SyntaxKind.TypeAliasDeclaration ||
+        kind === ts.SyntaxKind.InterfaceDeclaration ||
+        kind === ts.SyntaxKind.EnumDeclaration ||
+        kind === ts.SyntaxKind.MissingDeclaration ||
+        kind === ts.SyntaxKind.ImportEqualsDeclaration ||
+        kind === ts.SyntaxKind.ImportDeclaration ||
+        kind === ts.SyntaxKind.NamespaceExportDeclaration
     );
   }
 
@@ -2743,14 +2743,14 @@ export class TsUtils {
         stmt.body!.statements.some((innerStmt) => {
           return TsUtils.checkDeclarationInVariableStatement(innerStmt, name);
         }) ||
-        stmt.name !== undefined && ts.isIdentifier(stmt.name) && stmt.name.text === name
+          stmt.name !== undefined && ts.isIdentifier(stmt.name) && stmt.name.text === name
       );
     }
     return (
       TsUtils.isDeclarationStatement(stmt) &&
-      stmt.name !== undefined &&
+        stmt.name !== undefined &&
       ts.isIdentifier(stmt.name) &&
-      stmt.name.text === name
+        stmt.name.text === name
     );
   }
 
@@ -2778,7 +2778,7 @@ export class TsUtils {
       return (
         ts.isExpressionStatement(statement) &&
         ts.isStringLiteral(statement.expression) &&
-        statement.expression.text === USE_SHARED
+          statement.expression.text === USE_SHARED
       );
     }
     return false;
@@ -2806,8 +2806,8 @@ export class TsUtils {
     // CC-OFFNXT(no_explicit_any) std lib
     const typeNode = (decl as any)?.type;
     return typeNode && !TsUtils.isFunctionLikeDeclaration(decl!) ?
-      this.isSendableTypeNode(typeNode, true) :
-      this.isShareableType(this.tsTypeChecker.getTypeAtLocation(decl ? decl : node));
+    this.isSendableTypeNode(typeNode, true) :
+    this.isShareableType(this.tsTypeChecker.getTypeAtLocation(decl ? decl : node));
   }
 
   isSendableClassOrInterfaceEntity(node: ts.Node): boolean {
@@ -2827,8 +2827,8 @@ export class TsUtils {
   static isInImportWhiteList(resolvedModule: ts.ResolvedModuleFull): boolean {
     if (
       !resolvedModule.resolvedFileName ||
-      path.basename(resolvedModule.resolvedFileName).toLowerCase() !== ARKTS_LANG_D_ETS &&
-        path.basename(resolvedModule.resolvedFileName).toLowerCase() !== ARKTS_COLLECTIONS_D_ETS
+        path.basename(resolvedModule.resolvedFileName).toLowerCase() !== ARKTS_LANG_D_ETS &&
+          path.basename(resolvedModule.resolvedFileName).toLowerCase() !== ARKTS_COLLECTIONS_D_ETS
     ) {
       return false;
     }
@@ -2974,9 +2974,9 @@ export class TsUtils {
     const setParams = setMethodDecl.parameters;
     if (
       setMethodDecl.type !== undefined ||
-      setParams.length !== 2 ||
-      setParams[0].type === undefined ||
-      setParams[1].type === undefined
+        setParams.length !== 2 ||
+        setParams[0].type === undefined ||
+        setParams[1].type === undefined
     ) {
       return false;
     }
