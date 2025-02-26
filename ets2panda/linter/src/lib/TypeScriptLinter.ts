@@ -69,6 +69,7 @@ import { identiferUseInValueContext } from './utils/functions/identiferUseInValu
 import { isAssignmentOperator } from './utils/functions/isAssignmentOperator';
 import { StdClassVarDecls } from './utils/consts/StdClassVariableDeclarations';
 import type { LinterOptions } from './LinterOptions';
+import { BUILTIN_GENERIC_CONSTRUCTORS } from './utils/consts/BuiltinGenericConstructor';
 
 export class TypeScriptLinter {
   totalVisitedNodes: number = 0;
@@ -1879,7 +1880,6 @@ export class TypeScriptLinter {
 
     const calleeSym = this.tsUtils.trueSymbolAtLocation(tsCallExpr.expression);
     const callSignature = this.tsTypeChecker.getResolvedSignature(tsCallExpr);
-
     this.handleImportCall(tsCallExpr);
     this.handleRequireCall(tsCallExpr);
     if (calleeSym !== undefined) {
@@ -1963,11 +1963,33 @@ export class TypeScriptLinter {
      * became redundant. Therefore, it was reverted. See #13721 comments
      * for a detailed analysis.
      */
+    if (this.options.arkts2 && TypeScriptLinter.isInvalidBuiltinGenericConstructorCall(callLikeExpr)) {
+      this.incrementCounters(callLikeExpr, FaultID.GenericCallNoTypeArgs);
+      return;
+    }
+    this.checkTypeArgumentsForGenericCallWithNoTypeArgs(callLikeExpr, callSignature);
+  }
+
+  private static isInvalidBuiltinGenericConstructorCall(
+    newExpression: ts.CallExpression | ts.NewExpression
+  ): boolean {
+    if (!ts.isNewExpression(newExpression)) {
+      return false;
+    }
+    const isBuiltin = BUILTIN_GENERIC_CONSTRUCTORS.has(
+      newExpression.expression.getText().replace(/Constructor$/, '')
+    );
+    return isBuiltin && (!newExpression.typeArguments || newExpression.typeArguments.length === 0);
+  }
+
+  private checkTypeArgumentsForGenericCallWithNoTypeArgs(
+    callLikeExpr: ts.CallExpression | ts.NewExpression,
+    callSignature: ts.Signature
+  ): void {
     const tsSyntaxKind = ts.isNewExpression(callLikeExpr) ?
       ts.SyntaxKind.Constructor :
       ts.SyntaxKind.FunctionDeclaration;
     const signFlags = ts.NodeBuilderFlags.WriteTypeArgumentsOfSignature | ts.NodeBuilderFlags.IgnoreErrors;
-
     const signDecl = this.tsTypeChecker.signatureToSignatureDeclaration(
       callSignature,
       tsSyntaxKind,
@@ -1977,6 +1999,7 @@ export class TypeScriptLinter {
     if (!signDecl?.typeArguments) {
       return;
     }
+
     const resolvedTypeArgs = signDecl.typeArguments;
     const startTypeArg = callLikeExpr.typeArguments?.length ?? 0;
     for (let i = startTypeArg; i < resolvedTypeArgs.length; ++i) {

@@ -65,6 +65,16 @@
             "severity": "ERROR"
         },
         {
+            "line": 56,
+            "column": 14,
+            "endLine": 56,
+            "endColumn": 27,
+            "problem": "GenericCallNoTypeArgs",
+            "suggest": "",
+            "rule": "Type inference in case of generic function calls is limited (arkts-no-inferred-generic-params)",
+            "severity": "ERROR"
+        },
+        {
             "line": 107,
             "column": 5,
             "endLine": 107,
