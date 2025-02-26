@@ -68,9 +68,11 @@ type RawPlugins = {
 
 class PluginContext {
   private ast: object | undefined;
+  private program: object | undefined;
 
   constructor() {
     this.ast = undefined;
+    this.program = undefined
   }
 
   public setArkTSAst(ast: object): void {
@@ -79,6 +81,14 @@ class PluginContext {
 
   public getArkTSAst(): object | undefined {
     return this.ast;
+  }
+
+  public setArkTSProgram(program: object): void {
+    this.program = program;
+  }
+
+  public getArkTSProgram(): object | undefined {
+    return this.program;
   }
 }
 
@@ -108,7 +118,7 @@ export class PluginDriver {
     }
     const pluginResults: RawPlugins[] = Object.entries(pluginConfig).map(([key, value]) => {
       try {
-        let pluginObject = require(value as string);
+        let pluginObject = require(path.resolve(value as string));
         let initFunction = Object.values(pluginObject)[0] as PluginInitFunction;
         if (typeof initFunction !== 'function') {
           throw('Failed to load plugin: plugin in wrong format');
