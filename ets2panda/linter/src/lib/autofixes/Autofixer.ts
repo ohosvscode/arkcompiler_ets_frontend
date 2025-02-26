@@ -2037,4 +2037,42 @@ export class Autofixer {
     }
     return { pattern, flag };
   }
+
+  private static fixConditional(conditionalExpression: ts.ConditionalExpression): Autofix {
+    const condition = conditionalExpression.condition;
+    const newConditionText = `!!${condition.getText()}`;
+    const newConditionStart = condition.pos;
+    const newConditionEnd = condition.end;
+
+    return {
+      replacementText: newConditionText,
+      start: newConditionStart,
+      end: newConditionEnd
+    };
+  }
+
+  private static isBooleanValue(node: ts.Node): boolean {
+    if (
+      ts.isLiteralExpression(node) &&
+      (node.kind === ts.SyntaxKind.TrueKeyword || node.kind === ts.SyntaxKind.FalseKeyword)
+    ) {
+      return true;
+    }
+    if (ts.isPrefixUnaryExpression(node) && node.operator === ts.SyntaxKind.ExclamationToken) {
+      return true;
+    }
+    if (ts.isCallExpression(node) && node.expression.getText() === 'Boolean') {
+      return true;
+    }
+    return false;
+  }
+
+  static fixConditionalExpressionTestTypes(breakStmt: ts.ConditionalExpression): Autofix[] {
+    const autofixes: Autofix[] = [];
+    const condition = breakStmt.condition;
+    if (!Autofixer.isBooleanValue(condition)) {
+      autofixes.push(Autofixer.fixConditional(breakStmt));
+    }
+    return autofixes;
+  }
 }
