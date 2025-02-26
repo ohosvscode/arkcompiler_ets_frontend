@@ -39,7 +39,7 @@ public:
 
     void CheckAnnotations(pandasm::Program *program)
     {
-        const std::string annoName = "Anno";
+        const std::string annoName = "annotation.Anno";
         const std::vector<std::pair<std::string, std::string>> expectedAnnotations = {
             {
                 {"authorName", ""},
@@ -52,9 +52,9 @@ public:
 
     void CheckClassAnnotations(pandasm::Program *program)
     {
-        const std::string recordName = "A";
+        const std::string recordName = "annotation.A";
         const AnnotationMap expectedClassAnnotations = {
-            {"Anno",
+            {"annotation.Anno",
              {
                  {"authorName", "Mike"},
                  {"authorAge", "18"},
@@ -66,9 +66,9 @@ public:
 
     void CheckFunctionAnnotations(pandasm::Program *program)
     {
-        const std::string funcName = "A.foo:void;";
+        const std::string funcName = "annotation.A.foo:void;";
         const AnnotationMap expectedFuncAnnotations = {
-            {"Anno",
+            {"annotation.Anno",
              {
                  {"authorName", "John"},
                  {"authorAge", "23"},
@@ -80,10 +80,10 @@ public:
 
     void CheckClassPropertyAnnotations(pandasm::Program *program)
     {
-        const std::string record = "A";
-        const std::string fieldName = "x";
+        const std::string record = "annotation.A";
+        const std::string fieldName = "annotation.x";
         const AnnotationMap expectedFuncAnnotations = {
-            {"Anno",
+            {"annotation.Anno",
              {
                  {"authorName", ""},
                  {"authorAge", "0"},

@@ -39,7 +39,7 @@ public:
 
     void CheckAnnotations(pandasm::Program *program)
     {
-        const std::string annoName0 = "Anno1";
+        const std::string annoName0 = "annotation.Anno1";
         const std::vector<std::pair<std::string, std::string>> expectedAnnotation0 = {
             {
                 {"param", "1"},
@@ -47,18 +47,18 @@ public:
         };
         AnnotationEmitTest::CheckAnnoDecl(program, annoName0, expectedAnnotation0);
 
-        const std::string annoName1 = "Anno2";
+        const std::string annoName1 = "annotation.Anno2";
         const std::vector<std::pair<std::string, std::string>> expectedAnnotation1 = {
             {
-                {"param", "ETSGLOBAL$Anno2$param$0"},
+                {"param", "annotation.ETSGLOBAL$Anno2$param$0"},
             },
         };
         AnnotationEmitTest::CheckAnnoDecl(program, annoName1, expectedAnnotation1);
 
-        const std::string annoName2 = "Anno3";
+        const std::string annoName2 = "annotation.Anno3";
         const std::vector<std::pair<std::string, std::string>> expectedAnnotation2 = {
             {
-                {"param", "ETSGLOBAL$Anno3$param$10"},
+                {"param", "annotation.ETSGLOBAL$Anno3$param$10"},
             },
         };
         AnnotationEmitTest::CheckAnnoDecl(program, annoName2, expectedAnnotation2);
@@ -66,21 +66,21 @@ public:
 
     void CheckFunctionAnnotations(pandasm::Program *program)
     {
-        const std::string functionName1 = "ETSGLOBAL.foo:void;";
-        const std::string functionName2 = "ETSGLOBAL.foo1:void;";
-        const AnnotationMap expectedFuncAnnotations1 = {{"Anno1",
+        const std::string functionName1 = "annotation.ETSGLOBAL.foo:void;";
+        const std::string functionName2 = "annotation.ETSGLOBAL.foo1:void;";
+        const AnnotationMap expectedFuncAnnotations1 = {{"annotation.Anno1",
                                                          {
                                                              {"value", "2"},
                                                          }},
-                                                        {"Anno2",
+                                                        {"annotation.Anno2",
                                                          {
-                                                             {"value", "ETSGLOBAL.foo:void;$Anno2$value$11"},
+                                                             {"value", "annotation.ETSGLOBAL.foo:void;$Anno2$value$11"},
                                                          }},
-                                                        {"Anno3",
+                                                        {"annotation.Anno3",
                                                          {
-                                                             {"param", "ETSGLOBAL.foo:void;$Anno3$param$21"},
+                                                             {"param", "annotation.ETSGLOBAL.foo:void;$Anno3$param$21"},
                                                          }}};
-        const AnnotationMap expectedFuncAnnotations2 = {{"Anno1",
+        const AnnotationMap expectedFuncAnnotations2 = {{"annotation.Anno1",
                                                          {
                                                              {"value", "2"},
                                                          }}};
@@ -91,43 +91,43 @@ public:
     void CheckLiteralArrayTable(pandasm::Program *program)
     {
         std::vector<std::pair<std::string, std::vector<AnnotationValueType>>> expectedLiteralArrayTable = {
-            {"ETSGLOBAL$Anno2$param$0", std::vector<AnnotationValueType> {VALUE_1, VALUE_2, VALUE_3, VALUE_4}},
-            {"ETSGLOBAL$Anno3$param$1", std::vector<AnnotationValueType> {VALUE_1}},
-            {"ETSGLOBAL$Anno3$param$2", std::vector<AnnotationValueType> {VALUE_2}},
-            {"ETSGLOBAL$Anno3$param$3", std::vector<AnnotationValueType> {std::string("ETSGLOBAL$Anno3$param$1"),
-                                                                          std::string("ETSGLOBAL$Anno3$param$2")}},
-            {"ETSGLOBAL$Anno3$param$4", std::vector<AnnotationValueType> {VALUE_2}},
-            {"ETSGLOBAL$Anno3$param$5", std::vector<AnnotationValueType> {VALUE_3}},
-            {"ETSGLOBAL$Anno3$param$6", std::vector<AnnotationValueType> {std::string("ETSGLOBAL$Anno3$param$4"),
-                                                                          std::string("ETSGLOBAL$Anno3$param$5")}},
-            {"ETSGLOBAL$Anno3$param$7", std::vector<AnnotationValueType> {VALUE_3}},
-            {"ETSGLOBAL$Anno3$param$8", std::vector<AnnotationValueType> {VALUE_4}},
-            {"ETSGLOBAL$Anno3$param$9", std::vector<AnnotationValueType> {std::string("ETSGLOBAL$Anno3$param$7"),
-                                                                          std::string("ETSGLOBAL$Anno3$param$8")}},
-            {"ETSGLOBAL$Anno3$param$10", std::vector<AnnotationValueType> {std::string("ETSGLOBAL$Anno3$param$3"),
-                                                                           std::string("ETSGLOBAL$Anno3$param$6"),
-                                                                           std::string("ETSGLOBAL$Anno3$param$9")}},
-            {"ETSGLOBAL.foo:void;$Anno2$value$11",
+            {"annotation.ETSGLOBAL$Anno2$param$0", std::vector<AnnotationValueType> {VALUE_1, VALUE_2, VALUE_3, VALUE_4}},
+            {"annotation.ETSGLOBAL$Anno3$param$1", std::vector<AnnotationValueType> {VALUE_1}},
+            {"annotation.ETSGLOBAL$Anno3$param$2", std::vector<AnnotationValueType> {VALUE_2}},
+            {"annotation.ETSGLOBAL$Anno3$param$3", std::vector<AnnotationValueType> {std::string("annotation.ETSGLOBAL$Anno3$param$1"),
+                                                                          std::string("annotation.ETSGLOBAL$Anno3$param$2")}},
+            {"annotation.ETSGLOBAL$Anno3$param$4", std::vector<AnnotationValueType> {VALUE_2}},
+            {"annotation.ETSGLOBAL$Anno3$param$5", std::vector<AnnotationValueType> {VALUE_3}},
+            {"annotation.ETSGLOBAL$Anno3$param$6", std::vector<AnnotationValueType> {std::string("annotation.ETSGLOBAL$Anno3$param$4"),
+                                                                          std::string("annotation.ETSGLOBAL$Anno3$param$5")}},
+            {"annotation.ETSGLOBAL$Anno3$param$7", std::vector<AnnotationValueType> {VALUE_3}},
+            {"annotation.ETSGLOBAL$Anno3$param$8", std::vector<AnnotationValueType> {VALUE_4}},
+            {"annotation.ETSGLOBAL$Anno3$param$9", std::vector<AnnotationValueType> {std::string("annotation.ETSGLOBAL$Anno3$param$7"),
+                                                                          std::string("annotation.ETSGLOBAL$Anno3$param$8")}},
+            {"annotation.ETSGLOBAL$Anno3$param$10", std::vector<AnnotationValueType> {std::string("annotation.ETSGLOBAL$Anno3$param$3"),
+                                                                           std::string("annotation.ETSGLOBAL$Anno3$param$6"),
+                                                                           std::string("annotation.ETSGLOBAL$Anno3$param$9")}},
+            {"annotation.ETSGLOBAL.foo:void;$Anno2$value$11",
              std::vector<AnnotationValueType> {VALUE_4, VALUE_5, VALUE_6, VALUE_7}},
-            {"ETSGLOBAL.foo:void;$Anno3$param$12", std::vector<AnnotationValueType> {VALUE_1}},
-            {"ETSGLOBAL.foo:void;$Anno3$param$13", std::vector<AnnotationValueType> {VALUE_2}},
-            {"ETSGLOBAL.foo:void;$Anno3$param$14",
-             std::vector<AnnotationValueType> {std::string("ETSGLOBAL.foo:void;$Anno3$param$12"),
-                                               std::string("ETSGLOBAL.foo:void;$Anno3$param$13")}},
-            {"ETSGLOBAL.foo:void;$Anno3$param$15", std::vector<AnnotationValueType> {VALUE_2}},
-            {"ETSGLOBAL.foo:void;$Anno3$param$16", std::vector<AnnotationValueType> {VALUE_3}},
-            {"ETSGLOBAL.foo:void;$Anno3$param$17",
-             std::vector<AnnotationValueType> {std::string("ETSGLOBAL.foo:void;$Anno3$param$15"),
-                                               std::string("ETSGLOBAL.foo:void;$Anno3$param$16")}},
-            {"ETSGLOBAL.foo:void;$Anno3$param$18", std::vector<AnnotationValueType> {VALUE_3}},
-            {"ETSGLOBAL.foo:void;$Anno3$param$19", std::vector<AnnotationValueType> {VALUE_4}},
-            {"ETSGLOBAL.foo:void;$Anno3$param$20",
-             std::vector<AnnotationValueType> {std::string("ETSGLOBAL.foo:void;$Anno3$param$18"),
-                                               std::string("ETSGLOBAL.foo:void;$Anno3$param$19")}},
-            {"ETSGLOBAL.foo:void;$Anno3$param$21",
-             std::vector<AnnotationValueType> {std::string("ETSGLOBAL.foo:void;$Anno3$param$14"),
-                                               std::string("ETSGLOBAL.foo:void;$Anno3$param$17"),
-                                               std::string("ETSGLOBAL.foo:void;$Anno3$param$20")}},
+            {"annotation.ETSGLOBAL.foo:void;$Anno3$param$12", std::vector<AnnotationValueType> {VALUE_1}},
+            {"annotation.ETSGLOBAL.foo:void;$Anno3$param$13", std::vector<AnnotationValueType> {VALUE_2}},
+            {"annotation.ETSGLOBAL.foo:void;$Anno3$param$14",
+             std::vector<AnnotationValueType> {std::string("annotation.ETSGLOBAL.foo:void;$Anno3$param$12"),
+                                               std::string("annotation.ETSGLOBAL.foo:void;$Anno3$param$13")}},
+            {"annotation.ETSGLOBAL.foo:void;$Anno3$param$15", std::vector<AnnotationValueType> {VALUE_2}},
+            {"annotation.ETSGLOBAL.foo:void;$Anno3$param$16", std::vector<AnnotationValueType> {VALUE_3}},
+            {"annotation.ETSGLOBAL.foo:void;$Anno3$param$17",
+             std::vector<AnnotationValueType> {std::string("annotation.ETSGLOBAL.foo:void;$Anno3$param$15"),
+                                               std::string("annotation.ETSGLOBAL.foo:void;$Anno3$param$16")}},
+            {"annotation.ETSGLOBAL.foo:void;$Anno3$param$18", std::vector<AnnotationValueType> {VALUE_3}},
+            {"annotation.ETSGLOBAL.foo:void;$Anno3$param$19", std::vector<AnnotationValueType> {VALUE_4}},
+            {"annotation.ETSGLOBAL.foo:void;$Anno3$param$20",
+             std::vector<AnnotationValueType> {std::string("annotation.ETSGLOBAL.foo:void;$Anno3$param$18"),
+                                               std::string("annotation.ETSGLOBAL.foo:void;$Anno3$param$19")}},
+            {"annotation.ETSGLOBAL.foo:void;$Anno3$param$21",
+             std::vector<AnnotationValueType> {std::string("annotation.ETSGLOBAL.foo:void;$Anno3$param$14"),
+                                               std::string("annotation.ETSGLOBAL.foo:void;$Anno3$param$17"),
+                                               std::string("annotation.ETSGLOBAL.foo:void;$Anno3$param$20")}},
         };
 
         AnnotationEmitTest::CheckLiteralArrayTable(program, expectedLiteralArrayTable);

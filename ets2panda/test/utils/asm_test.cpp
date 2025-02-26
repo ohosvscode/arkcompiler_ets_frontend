@@ -74,6 +74,9 @@ void AsmTest::CheckAnnoDecl(ark::pandasm::Program *program, const std::string &a
 {
     const auto &recordTable = program->recordTable;
     ASSERT_FALSE(recordTable.empty()) << "No records found in the program.";
+    for(const auto &it : recordTable) {
+        std::cout << "annoName " << annoName << " it.first " << it.first << std::endl;
+    }
     auto found = recordTable.find(annoName);
     ASSERT_NE(found, recordTable.end());
 
@@ -129,7 +132,6 @@ void AsmTest::CheckRecordAnnotations(ark::pandasm::Program *program, const std::
                                [&expected](const ark::pandasm::AnnotationData &annotation) {
                                    return annotation.GetName() == expected.first;
                                });
-
         ASSERT_NE(it, annotations.end()) << recordName << " missing expected annotation: " << expected.first;
 
         // Check the fields for the matched annotation name
@@ -141,6 +143,9 @@ void AsmTest::CheckRecordWithoutAnnotations(ark::pandasm::Program *program, cons
 {
     const auto &recordTable = program->recordTable;
     ASSERT_FALSE(recordTable.empty()) << "No records found in the program.";
+    for(const auto &it : recordTable) {
+        std::cout << "recordName " << recordName << " it.first " << it.first << std::endl;
+    }
     auto found = recordTable.find(recordName);
     ASSERT_NE(found, recordTable.end());
     ASSERT(found->second.metadata->GetAnnotations().empty());
@@ -260,8 +265,7 @@ void AsmTest::SetCurrentProgram(std::string_view src)
 std::unique_ptr<ark::pandasm::Program> AsmTest::GetCurrentProgram(std::string_view src)
 {
     static constexpr std::string_view FILE_NAME = "annotation.sts";
-    std::array<char const *, 2> args = {"../../../../../bin/es2panda",
-                                        "--ets-unnamed"};  // NOLINT(modernize-avoid-c-arrays)
+    std::array<char const *, 1> args = {"../../../../../bin/es2panda"};  // NOLINT(modernize-avoid-c-arrays)
 
     auto program = GetProgram(args.size(), args.data(), FILE_NAME, src);
     return program;

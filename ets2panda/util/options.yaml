@@ -290,11 +290,6 @@ options:
   default: false
   description: Dump list of available phases
 
-- name: ets-unnamed
-  type: bool
-  default: false
-  description: Legacy option to compile a module as unnamed
-
 - name: ets-path
   type: std::string
   default: ""

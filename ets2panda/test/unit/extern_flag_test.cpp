@@ -41,8 +41,7 @@ public:
     void SetCurrentProgram(std::string_view src)
     {
         static constexpr std::string_view FILE_NAME = "ets_decl_test.sts";
-        std::array<char const *, 2> args = {"../../../../bin/es2panda",
-                                            "--ets-unnamed"};  // NOLINT(modernize-avoid-c-arrays)
+        std::array<char const *, 1> args = {"../../../../bin/es2panda"};  // NOLINT(modernize-avoid-c-arrays)
 
         program_ = GetProgram({args.data(), args.size()}, FILE_NAME, src);
         ASSERT_NE(program_.get(), nullptr);
@@ -65,6 +64,12 @@ public:
 
     void CheckFunctionNoExternalFlag(std::string_view functionName, bool isStatic = false)
     {
+        for (const auto& pair : program_->functionStaticTable) {
+            std::cout << "static functionName " << functionName <<  ", Value: " << pair.first << std::endl;
+        }
+        for (const auto& pair : program_->functionInstanceTable) {
+            std::cout << " functionName " << functionName <<  ", Value: " << pair.first << std::endl;
+        }
         pandasm::Function *fn =
             GetFunction(functionName, isStatic ? program_->functionStaticTable : program_->functionInstanceTable);
         ASSERT_TRUE(fn != nullptr) << "Function '" << functionName << "' not found";
@@ -106,6 +111,8 @@ private:
 
     pandasm::Function *GetFunction(std::string_view functionName, const std::map<std::string, pandasm::Function> &table)
     {
+
+     
         auto it = table.find(functionName.data());
         if (it == table.end()) {
             return nullptr;
@@ -132,7 +139,7 @@ TEST_F(DeclareTest, function_without_overloads_0)
     SetCurrentProgram(R"(
         declare function foo(tmp: double): string
     )");
-    CheckFunctionExternalFlag("ETSGLOBAL.foo:f64;std.core.String;", true);
+    CheckFunctionExternalFlag("ets_decl_test.ETSGLOBAL.foo:f64;std.core.String;", true);
 }
 
 TEST_F(DeclareTest, function_with_overloads_0)
@@ -140,7 +147,7 @@ TEST_F(DeclareTest, function_with_overloads_0)
     SetCurrentProgram(R"(
         declare function foo(tmp?: double): string
     )");
-    CheckFunctionExternalFlag("ETSGLOBAL.foo:std.core.Double;std.core.String;", true);
+    CheckFunctionExternalFlag("ets_decl_test.ETSGLOBAL.foo:std.core.Double;std.core.String;", true);
 }
 
 // === Method of class ===
@@ -151,7 +158,7 @@ TEST_F(DeclareTest, noImplclass_def_with_overload_0)
             public foo(arg?: int): string
         }
     )");
-    CheckFunctionExternalFlag("my_class.foo:std.core.Int;std.core.String;");
+    CheckFunctionExternalFlag("ets_decl_test.my_class.foo:std.core.Int;std.core.String;");
 }
 
 // === Constructor of class ===
@@ -162,7 +169,7 @@ TEST_F(DeclareTest, class_constructor_without_parameters_0)
             static x: double
         }
     )");
-    CheckFunctionExternalFlag("A_class.<ctor>:void;");
+    CheckFunctionExternalFlag("ets_decl_test.A_class.<ctor>:void;");
 }
 
 TEST_F(DeclareTest, class_constructor_without_parameters_1)
@@ -172,7 +179,7 @@ TEST_F(DeclareTest, class_constructor_without_parameters_1)
             constructor();
         }
     )");
-    CheckFunctionExternalFlag("A.<ctor>:void;");
+    CheckFunctionExternalFlag("ets_decl_test.A.<ctor>:void;");
 }
 
 TEST_F(DeclareTest, class_implicit_constructor_0)
@@ -181,7 +188,7 @@ TEST_F(DeclareTest, class_implicit_constructor_0)
         declare class A {
         }
     )");
-    CheckFunctionExternalFlag("A.<ctor>:void;");
+    CheckFunctionExternalFlag("ets_decl_test.A.<ctor>:void;");
 }
 
 // === Method of interface ===
@@ -192,7 +199,7 @@ TEST_F(DeclareTest, noImplinterface_def_with_overload_0)
             foo(arg?: int): void
         }
     )");
-    CheckFunctionExternalFlag("my_inter.foo:std.core.Int;void;");
+    CheckFunctionExternalFlag("ets_decl_test.my_inter.foo:std.core.Int;void;");
 }
 
 TEST_F(DeclareTest, namespace_0)
@@ -201,7 +208,7 @@ TEST_F(DeclareTest, namespace_0)
         declare namespace A {
         }
     )");
-    CheckRecordExternalFlag("A");
+    CheckRecordExternalFlag("ets_decl_test.A");
 }
 
 }  // namespace ark::es2panda::compiler::test
