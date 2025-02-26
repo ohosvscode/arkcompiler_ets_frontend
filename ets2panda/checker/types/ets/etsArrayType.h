@@ -33,6 +33,10 @@ public:
         return element_;
     }
 
+    void SetElementType(Type *elemType) {
+        element_ = elemType;
+    }
+
     std::tuple<bool, bool> ResolveConditionExpr() const override
     {
         return {false, false};

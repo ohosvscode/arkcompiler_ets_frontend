@@ -364,16 +364,17 @@ bool ETSChecker::ValidateSignatureRestParams(Signature *substitutedSig, const Ar
     size_t const argumentCount = arguments.size();
     auto const commonArity = std::min(substitutedSig->ArgCount(), argumentCount);
     auto const restCount = argumentCount - commonArity;
-
+    flags |= TypeRelationFlag::ONLY_CHECK_WIDENING;
     for (size_t index = commonArity; index < argumentCount; ++index) {
         auto &argument = arguments[index];
-
         if (!argument->IsSpreadElement()) {
             auto const argumentType = argument->Check(this);
-            auto const targetType = substitutedSig->RestVar()->TsType()->AsETSArrayType()->ElementType();
+            auto targetType = substitutedSig->RestVar()->TsType()->AsETSArrayType()->ElementType();
+            if (substitutedSig->OwnerVar() == nullptr) {
+                targetType = MaybeBoxType(targetType);
+            }
             auto const invocationCtx = checker::InvocationContext(
-                Relation(), argument, argumentType,
-                substitutedSig->RestVar()->TsType()->AsETSArrayType()->ElementType(), argument->Start(),
+                Relation(), argument, argumentType, targetType, argument->Start(),
                 {"Type '", argumentType, "' is not compatible with rest parameter type '", targetType, "' at index ",
                  index + 1},
                 flags);

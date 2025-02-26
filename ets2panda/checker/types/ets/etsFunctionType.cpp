@@ -59,18 +59,9 @@ static ETSObjectType *FunctionTypeToFunctionalInterfaceType(ETSChecker *checker,
     // #22951: remove flags that affect ETSObjectType::Substitute
     bool isExtensionHack = signature->HasSignatureFlag(SignatureFlags::EXTENSION_FUNCTION);
 
-    if (signature->RestVar() != nullptr) {
-        auto *functionN = checker
-                              ->GlobalBuiltinFunctionType(checker->GlobalBuiltinFunctionTypeVariadicThreshold(),
-                                                          signature->GetThrowFlags())
-                              ->AsETSObjectType();
-        auto *substitution = checker->NewSubstitution();
-        substitution->emplace(functionN->TypeArguments()[0]->AsETSTypeParameter(),
-                              checker->MaybeBoxType(signature->ReturnType()));
-        return functionN->Substitute(checker->Relation(), substitution, true, isExtensionHack);
+    if(!(arity >= signature->MinArgCount() && arity <= signature->ArgCount())) {
+        arity = signature->MinArgCount();
     }
-
-    ASSERT(arity >= signature->MinArgCount() && arity <= signature->ArgCount());
 
     // Note: FunctionN is not supported yet
     if (arity >= checker->GetGlobalTypesHolder()->VariadicFunctionTypeThreshold()) {
@@ -118,7 +109,10 @@ ETSFunctionType *ETSFunctionType::MethodToArrow(ETSChecker *checker)
         return cached;
     }
 
-    ASSERT(!IsETSArrowType() && CallSignatures().size() == 1);
+    ASSERT(!IsETSArrowType());
+    if (CallSignatures().size() > 1) {
+        return cached = checker->CreateETSArrowType(CallSignatures()[1]);
+    }
     return cached = checker->CreateETSArrowType(CallSignatures()[0]);
 }
 
