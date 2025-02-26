@@ -203,7 +203,8 @@ export class TypeScriptLinter {
     [ts.SyntaxKind.Decorator, this.handleDecorator],
     [ts.SyntaxKind.ImportType, this.handleImportType],
     [ts.SyntaxKind.VoidExpression, this.handleVoidExpression],
-    [ts.SyntaxKind.RegularExpressionLiteral, this.handleRegularExpressionLiteral]
+    [ts.SyntaxKind.RegularExpressionLiteral, this.handleRegularExpressionLiteral],
+    [ts.SyntaxKind.LabeledStatement, this.handleInvalidLabel]
   ]);
 
   private getLineAndCharacterOfNode(node: ts.Node | ts.CommentRange): ts.LineAndCharacter {
@@ -264,7 +265,7 @@ export class TypeScriptLinter {
     const badNodeInfo: ProblemInfo = {
       line: startPos.line + 1,
       column: startPos.character + 1,
-      endLine: endPos.line + 1,
+      endLine: faultDescr == "Invalid label" ? startPos.line + 1 : endPos.line + 1,
       endColumn: endPos.character + 1,
       start: startOffset,
       end: endOffset,
@@ -2920,5 +2921,13 @@ export class TypeScriptLinter {
     }
     const autofix = this.autofixer?.fixRegularExpressionLiteral(node as ts.RegularExpressionLiteral);
     this.incrementCounters(node, FaultID.RegularExpressionLiteral, autofix);
+  }
+
+  private handleInvalidLabel(node: ts.Node): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+    const autofix = Autofixer.fixInvalidLabel(node as ts.BreakStatement);
+    this.incrementCounters(node, FaultID.InvalidLabel, autofix);
   }
 }

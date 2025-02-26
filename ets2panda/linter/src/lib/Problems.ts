@@ -136,6 +136,7 @@ export enum FaultID {
   DynamicCtorCall,
   VoidOperator,
   RegularExpressionLiteral,
+  InvalidLabel,
   // this should always be last enum
   LAST_ID
 }
