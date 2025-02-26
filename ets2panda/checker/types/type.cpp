@@ -141,11 +141,13 @@ Type *Type::Substitute([[maybe_unused]] TypeRelation *relation, [[maybe_unused]]
 
 Type *Type::DeepClone(ArenaAllocator *allocator, ir::CloneFlags options)
 {
+    bool allowAllocatorMismatch = options & ir::CloneFlags::ALLOW_ALLOCATOR_MISMATCH;
+
     if ((options & ir::CloneFlags::SKIP_TYPES) != 0) {
-        return nullptr;
+        return (cloneAllocator_ == allocator || allowAllocatorMismatch) ? clone_ : nullptr;
     }
 
-    if (clone_ != nullptr && cloneAllocator_ == allocator) {
+    if (clone_ != nullptr && (cloneAllocator_ == allocator || allowAllocatorMismatch)) {
         return clone_;
     }
 

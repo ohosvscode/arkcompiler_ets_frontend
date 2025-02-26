@@ -30,9 +30,6 @@ public:
 #if defined(AST_CACHE_VER_1)
     ASTCache([[maybe_unused]] size_t arenaSize = DEFAULT_ARENA_SIZE, [[maybe_unused]] size_t memoryLimit = UNLIMITED) {}
 
-    void Store(util::StringView key, ir::BlockStatement *ast);
-    ir::BlockStatement *Lookup(util::StringView key);
-
 #elif defined(AST_CACHE_VER_2)
     ASTCache(size_t arenaSize = DEFAULT_ARENA_SIZE, size_t memoryLimit = UNLIMITED)
         : permanent_ {arenaSize, UNLIMITED}, limited_ {arenaSize, memoryLimit}
@@ -41,23 +38,27 @@ public:
         ASSERT(arenaSize == AlignUp(arenaSize, PANDA_POOL_ALIGNMENT_IN_BYTES));
     }
 
-    void StorePermanent(util::StringView key, ir::BlockStatement *ast);
-    void StoreLimited(util::StringView key, ir::BlockStatement *ast);
-    ir::BlockStatement *Lookup(util::StringView key);
     ir::BlockStatement *LookupPermanent(util::StringView key);
     ir::BlockStatement *LookupLimited(util::StringView key);
     void Erase(util::StringView key);
-
     void Optimize();
 #endif
+
+    void StorePermanent(util::StringView key, ir::BlockStatement *ast);
+    void StoreLimited(util::StringView key, ir::BlockStatement *ast);
+    ir::BlockStatement *Lookup(util::StringView key);
 
     static constexpr size_t UNLIMITED = std::numeric_limits<size_t>::max();
 
 private:
 #if defined(AST_CACHE_VER_1)
 
+    void Store(ArenaAllocator &allocator, util::StringView key, ir::BlockStatement *ast,
+               ir::CloneFlags options = ir::CloneFlags::NO_OPTS);
+
     std::map<util::StringView, ir::BlockStatement *> map_;
-    ArenaAllocator allocator_ {SpaceType::SPACE_TYPE_COMPILER};
+    ArenaAllocator permanent_ {SpaceType::SPACE_TYPE_COMPILER};
+    ArenaAllocator limited_ {SpaceType::SPACE_TYPE_COMPILER};
 
 #elif defined(AST_CACHE_VER_2)
     // AST cache constists of two storages: permanent and limited.
@@ -116,7 +117,8 @@ private:
         size_t memoryAllocated {0};
     };
 
-    void Store(CacheStorage &storage, util::StringView key, ir::BlockStatement *ast);
+    void Store(CacheStorage &storage, util::StringView key, ir::BlockStatement *ast,
+               ir::CloneFlags options = ir::CloneFlags::NO_OPTS);
     ir::BlockStatement *Lookup(CacheStorage &storage, util::StringView key);
     bool Erase(CacheStorage &storage, util::StringView key);
 

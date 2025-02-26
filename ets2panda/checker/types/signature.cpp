@@ -321,7 +321,13 @@ Signature *Signature::ToArrowSignature(ETSChecker *checker)
 
 Signature *Signature::DeepClone(ArenaAllocator *allocator, ir::CloneFlags options)
 {
-    return clone_ != nullptr && cloneAllocator_ == allocator ? clone_ : CloneImpl(allocator, options);
+    bool allowAllocatorMismatch = options & ir::CloneFlags::ALLOW_ALLOCATOR_MISMATCH;
+
+    if (clone_ != nullptr && (cloneAllocator_ == allocator || allowAllocatorMismatch)) {
+        return clone_;
+    }
+
+    return CloneImpl(allocator, options);
 }
 
 Signature *Signature::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)

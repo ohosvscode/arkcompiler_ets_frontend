@@ -55,8 +55,10 @@ void ETSModule::Dump(ir::SrcDumper *dumper) const
 
 AstNode *ETSModule::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
 {
+    bool allowAllocatorMismatch = options & ir::CloneFlags::ALLOW_ALLOCATOR_MISMATCH;
+
     if ((options & ir::CloneFlags::SKIP_MODULES) != 0) {
-        return nullptr;
+        return (cloneAllocator_ == allocator || allowAllocatorMismatch) ? clone_ : nullptr;
     }
 
     if ((options & ir::CloneFlags::SINGLE_MODULE_ONLY) != 0) {

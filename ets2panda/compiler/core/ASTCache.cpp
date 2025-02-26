@@ -26,20 +26,26 @@ namespace ark::es2panda {
 
 #if defined(AST_CACHE_VER_1)
 
-void ASTCache::Store(util::StringView key, ir::BlockStatement *ast)
+void ASTCache::Store(ArenaAllocator &allocator, util::StringView key, ir::BlockStatement *ast, ir::CloneFlags options)
 {
     util::PerfRecord {"ASTCache::Store"};
 #if ENABLE_CACHE
     ASSERT(ast->IsETSModule());
-    auto size = allocator_.GetAllocatedSize();
-    auto clone = ast->DeepClone(&allocator_, nullptr,
-                                /*ir::CloneFlags::SKIP_FUNCTION_BODIES | ir::CloneFlags::RESET_CHECKED_FLAGS |
-                                    ir::CloneFlags::SKIP_SUPER_TYPES |*/
+    auto size = allocator.GetAllocatedSize();
+
+    // clang-format off
+    auto clone = ast->DeepClone(&allocator, nullptr,
+                                options |
+                                ir::CloneFlags::SKIP_FUNCTION_BODIES |
+                                ir::CloneFlags::SINGLE_MODULE_ONLY |
+                                ir::CloneFlags::RESET_CHECKED_FLAGS |
                                 ir::CloneFlags::NO_OPTS)
                      ->AsETSModule();
-    map_[util::UString {key, &allocator_}.View()] = clone;
+    // clang-format on
 
-    std::cout << "Clone: " << allocator_.GetAllocatedSize() - size << " | " << key << std::endl;
+    map_[util::UString {key, &allocator}.View()] = clone;
+
+    std::cout << "Clone: " << allocator.GetAllocatedSize() - size << " | " << key << std::endl;
 
 #endif
 
@@ -60,16 +66,16 @@ void ASTCache::Store(util::StringView key, ir::BlockStatement *ast)
         std::cout << "diff -B -w " << filenameOriginal << " " << filenameCloned << " &&\\" << std::endl;
     }
 #endif
+}
 
-#if 0
-    std::cout << "AST cache size: " << map_.size() << std::endl;
-    for (auto &item : map_)
-    {
-        auto &k = item.first;
-        auto a = item.second;
-        std::cout << "Key: " << k.Utf8() << " key bytes: " << (void *)k.Bytes() << " AST: " << a << std::endl;
-    }
-#endif
+void ASTCache::StorePermanent(util::StringView key, ir::BlockStatement *ast)
+{
+    Store(permanent_, key, ast);
+}
+
+void ASTCache::StoreLimited(util::StringView key, ir::BlockStatement *ast)
+{
+    Store(limited_, key, ast, ir::CloneFlags::ALLOW_ALLOCATOR_MISMATCH);
 }
 
 ir::BlockStatement *ASTCache::Lookup(util::StringView key)
@@ -86,7 +92,7 @@ ir::BlockStatement *ASTCache::Lookup(util::StringView key)
 
 #elif defined(AST_CACHE_VER_2)
 
-void ASTCache::Store(CacheStorage &storage, util::StringView key, ir::BlockStatement *ast)
+void ASTCache::Store(CacheStorage &storage, util::StringView key, ir::BlockStatement *ast, ir::CloneFlags options)
 {
     util::PerfRecord {"ASTCache::Store"};
 
@@ -101,42 +107,43 @@ void ASTCache::Store(CacheStorage &storage, util::StringView key, ir::BlockState
 
     // clang-format off
     entry->ast = ast->DeepClone(entry->allocator.get(), nullptr,
+                                options |
                                 ir::CloneFlags::SKIP_FUNCTION_BODIES |
-                                    ir::CloneFlags::SINGLE_MODULE_ONLY |
-                                    ir::CloneFlags::RESET_CHECKED_FLAGS |
+                                ir::CloneFlags::SINGLE_MODULE_ONLY |
+                                ir::CloneFlags::RESET_CHECKED_FLAGS |
 
-                                    // ir::CloneFlags::SKIP_SCOPES |
-                                    // ir::CloneFlags::SKIP_SCOPE_NODES |
-                                    ir::CloneFlags::SKIP_SCOPE_NODE_INTERNALS |
-                                    // ir::CloneFlags::SKIP_SCOPE_PARENTS |
-                                    ir::CloneFlags::SKIP_SCOPE_DECLS |
-                                    ir::CloneFlags::SKIP_SCOPE_BINDING_VARIABLES |
-                                    ir::CloneFlags::SKIP_GLOBAL_SCOPE_FOREING_BINDINGS |
+                                // ir::CloneFlags::SKIP_SCOPES |
+                                // ir::CloneFlags::SKIP_SCOPE_NODES |
+                                ir::CloneFlags::SKIP_SCOPE_NODE_INTERNALS |
+                                // ir::CloneFlags::SKIP_SCOPE_PARENTS |
+                                ir::CloneFlags::SKIP_SCOPE_DECLS |
+                                ir::CloneFlags::SKIP_SCOPE_BINDING_VARIABLES |
+                                ir::CloneFlags::SKIP_GLOBAL_SCOPE_FOREING_BINDINGS |
 
-                                    // ir::CloneFlags::SKIP_DECLS |
-                                    ir::CloneFlags::SKIP_DECL_NODES |
+                                // ir::CloneFlags::SKIP_DECLS |
+                                ir::CloneFlags::SKIP_DECL_NODES |
 
-                                    // ir::CloneFlags::SKIP_VARIABLES |
-                                    // ir::CloneFlags::SKIP_VARIABLE_DECLS |
-                                    // ir::CloneFlags::SKIP_VARIABLE_SCOPES |
-                                    // ir::CloneFlags::SKIP_VARIABLE_TYPES |
+                                // ir::CloneFlags::SKIP_VARIABLES |
+                                // ir::CloneFlags::SKIP_VARIABLE_DECLS |
+                                // ir::CloneFlags::SKIP_VARIABLE_SCOPES |
+                                // ir::CloneFlags::SKIP_VARIABLE_TYPES |
 
-                                    // ir::CloneFlags::SKIP_TYPES |
-                                    // ir::CloneFlags::SKIP_OBJECT_TYPE_SUPER_TYPES |
-                                    // ir::CloneFlags::SKIP_OBJECT_TYPE_BASE_TYPES |
-                                    // ir::CloneFlags::SKIP_OBJECT_TYPE_ENCLOSING_TYPES |
-                                    ir::CloneFlags::SKIP_OBJECT_TYPE_DECL_NODES |
-                                    // ir::CloneFlags::SKIP_OBJECT_TYPE_INTREFACES |
-                                    // ir::CloneFlags::SKIP_OBJECT_TYPE_REEXPORTS |
-                                    // ir::CloneFlags::SKIP_OBJECT_TYPE_TYPE_ARGUMENTS |
-                                    // ir::CloneFlags::SKIP_OBJECT_TYPE_REEXPORT_ALIASES |
-                                    ir::CloneFlags::SKIP_OBJECT_TYPE_INSTANTIATION_MAPS |
-                                    // ir::CloneFlags::SKIP_OBJECT_TYPE_EFFECTIVE_SUBSTITUTIONS |
-                                    // ir::CloneFlags::SKIP_OBJECT_TYPE_CONSTRUCT_SIGNATURES |
-                                    // ir::CloneFlags::SKIP_OBJECT_TYPE_CALL_SIGNATURES |
-                                    // ir::CloneFlags::SKIP_OBJECT_TYPE_INDEX_INFOS |
-                                    ir::CloneFlags::SKIP_SKIP_OBJECT_TYPE_PROPERTY_VARIABLES |
-                                    ir::CloneFlags::NO_OPTS)
+                                // ir::CloneFlags::SKIP_TYPES |
+                                // ir::CloneFlags::SKIP_OBJECT_TYPE_SUPER_TYPES |
+                                // ir::CloneFlags::SKIP_OBJECT_TYPE_BASE_TYPES |
+                                // ir::CloneFlags::SKIP_OBJECT_TYPE_ENCLOSING_TYPES |
+                                ir::CloneFlags::SKIP_OBJECT_TYPE_DECL_NODES |
+                                // ir::CloneFlags::SKIP_OBJECT_TYPE_INTREFACES |
+                                // ir::CloneFlags::SKIP_OBJECT_TYPE_REEXPORTS |
+                                // ir::CloneFlags::SKIP_OBJECT_TYPE_TYPE_ARGUMENTS |
+                                // ir::CloneFlags::SKIP_OBJECT_TYPE_REEXPORT_ALIASES |
+                                ir::CloneFlags::SKIP_OBJECT_TYPE_INSTANTIATION_MAPS |
+                                // ir::CloneFlags::SKIP_OBJECT_TYPE_EFFECTIVE_SUBSTITUTIONS |
+                                // ir::CloneFlags::SKIP_OBJECT_TYPE_CONSTRUCT_SIGNATURES |
+                                // ir::CloneFlags::SKIP_OBJECT_TYPE_CALL_SIGNATURES |
+                                // ir::CloneFlags::SKIP_OBJECT_TYPE_INDEX_INFOS |
+                                ir::CloneFlags::SKIP_SKIP_OBJECT_TYPE_PROPERTY_VARIABLES |
+                                ir::CloneFlags::NO_OPTS)
                      ->AsETSModule();
     // clang-format on
 
@@ -170,16 +177,6 @@ void ASTCache::Store(CacheStorage &storage, util::StringView key, ir::BlockState
     (void)key;
     (void)ast;
 #endif
-}
-
-void ASTCache::StorePermanent(util::StringView key, ir::BlockStatement *ast)
-{
-    Store(permanent_, key, ast);
-}
-
-void ASTCache::StoreLimited(util::StringView key, ir::BlockStatement *ast)
-{
-    Store(limited_, key, ast);
 }
 
 ir::BlockStatement *ASTCache::Lookup(CacheStorage &storage, util::StringView key)
