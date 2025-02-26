@@ -1146,7 +1146,11 @@ ohos_source_set("libes2panda_frontend_static") {
 
 ohos_shared_library("libes2panda_public") {
   deps = [ ":libes2panda_public_frontend_static" ]
-  output_extension = "so"
+  if (is_mingw || is_win) {
+    output_extension = "dll"
+  } else {
+    output_extension = "so"
+  }
   part_name = "ets_frontend"
   subsystem_name = "arkcompiler"
 }
