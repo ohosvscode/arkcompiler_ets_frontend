@@ -1294,6 +1294,7 @@ export class TypeScriptLinter {
     this.handleEsObjectDelaration(tsVarDecl);
     this.handleDeclarationInferredType(tsVarDecl);
     this.handleDefiniteAssignmentAssertion(tsVarDecl);
+    this.handleLimitedVoidType(node);
   }
 
   private handleDeclarationDestructuring(decl: ts.VariableDeclaration | ts.ParameterDeclaration): void {
@@ -2920,5 +2921,29 @@ export class TypeScriptLinter {
     }
     const autofix = this.autofixer?.fixRegularExpressionLiteral(node as ts.RegularExpressionLiteral);
     this.incrementCounters(node, FaultID.RegularExpressionLiteral, autofix);
+  }
+  
+  private handleLimitedVoidType(node: ts.Node): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+    if (!ts.isVariableDeclaration(node)) {
+      return;
+    }
+    
+    const initializer = node.initializer;
+    if (!initializer || !ts.isCallExpression(initializer)) {
+        return;
+    }
+    
+    const signature = this.tsTypeChecker.getResolvedSignature(initializer);
+    if (!signature) {
+        return;
+    }
+    
+    const returnType = this.tsTypeChecker.getReturnTypeOfSignature(signature);
+    if (this.tsTypeChecker.typeToString(returnType) === 'void') {
+        this.incrementCounters(node, FaultID.LimitedVoidType);
+    }
   }
 }
