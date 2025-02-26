@@ -72,6 +72,7 @@ set(BINDINGS_NAPI_SRC
   ./src/callback-resource.cpp
   ./src/generated/bridges.cpp
   ./src/lsp.cpp
+  ./../../declgen_ets2ts/declgenEts2Ts.cpp
 )
 
 # PUBLIC arkbase es2panda-lib es2panda-public
@@ -80,6 +81,8 @@ set(ES2PANDA_LIBS
   es2panda-lib
   es2panda-public
   es2panda_lsp
+  arkbase
+  arkbytecodeopt
 )
 
 set(TS_INTEROP_MODULE 

@@ -56,7 +56,6 @@
 #include "util/options.h"
 #include "compiler/lowering/util.h"
 #include "generated/es2panda_lib/es2panda_lib_include.inc"
-#include "declgen_ets2ts/declgenEts2Ts.h"
 
 // NOLINTBEGIN
 
@@ -874,22 +873,6 @@ extern "C" es2panda_AstNode **AllDeclarationsByNameFromProgram([[maybe_unused]] 
     return apiRes;
 }
 
-extern "C" __attribute__((unused)) int GenerateTsDeclarationsFromContext(es2panda_Context *ctx,
-                                                                         const char *outputDeclEts,
-                                                                         const char *outputEts, bool exportAll)
-{
-    auto *ctxImpl = reinterpret_cast<Context *>(ctx);
-    auto *checker = reinterpret_cast<ark::es2panda::checker::ETSChecker *>(ctxImpl->checker);
-
-    ark::es2panda::declgen_ets2ts::DeclgenOptions declgenOptions;
-    declgenOptions.exportAll = exportAll;
-    declgenOptions.outputDeclEts = outputDeclEts ? outputDeclEts : "";
-    declgenOptions.outputEts = outputEts ? outputEts : "";
-
-    return ark::es2panda::declgen_ets2ts::GenerateTsDeclarations(checker, ctxImpl->parserProgram, declgenOptions) ? 0
-                                                                                                                  : 1;
-}
-
 extern "C" void InsertETSImportDeclarationAndParse(es2panda_Context *context, es2panda_Program *program,
                                                    es2panda_AstNode *importDeclaration)
 {
@@ -957,7 +940,6 @@ es2panda_Impl g_impl = {
     FirstDeclarationByNameFromProgram,
     AllDeclarationsByNameFromNode,
     AllDeclarationsByNameFromProgram,
-    GenerateTsDeclarationsFromContext,
     InsertETSImportDeclarationAndParse,
 
 #include "generated/es2panda_lib/es2panda_lib_list.inc"

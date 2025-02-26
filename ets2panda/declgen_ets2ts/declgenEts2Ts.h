@@ -35,6 +35,8 @@ struct DeclgenOptions {
 bool GenerateTsDeclarations(checker::ETSChecker *checker, const ark::es2panda::parser::Program *program,
                             const DeclgenOptions &declgenOptions);
 
+bool GenerateTsDeclarations(es2panda_Context *ctx, const DeclgenOptions &declgenOptions);
+
 class TSDeclGen {
 public:
     TSDeclGen(checker::ETSChecker *checker, const ark::es2panda::parser::Program *program)

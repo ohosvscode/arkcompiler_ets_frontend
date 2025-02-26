@@ -15,6 +15,9 @@
 
 #include "common.h"
 
+#include "public/es2panda_lib.h"
+#include "declgen_ets2ts/declgenEts2Ts.h"
+
 KNativePointer impl_ProceedToState(KNativePointer contextPtr, KInt state)
 {
     auto context = reinterpret_cast<es2panda_Context *>(contextPtr);
@@ -39,9 +42,11 @@ TS_INTEROP_3(CreateContextFromString, KNativePointer, KNativePointer, KStringPtr
 KInt impl_GenerateTsDeclarationsFromContext(KNativePointer contextPtr, KStringPtr &outputDeclEts, KStringPtr &outputEts,
                                             KBoolean exportAll)
 {
-    auto context = reinterpret_cast<es2panda_Context *>(contextPtr);
-    return static_cast<KInt>(GetPublicImpl()->GenerateTsDeclarationsFromContext(context, outputDeclEts.data(),
-                                                                                outputEts.data(), exportAll != 0));
+    using ark::es2panda::declgen_ets2ts::DeclgenOptions;
+    using ark::es2panda::declgen_ets2ts::GenerateTsDeclarations;
+    auto *context = reinterpret_cast<es2panda_Context *>(contextPtr);
+    DeclgenOptions declgenOpts = {exportAll != 0, GetStringCopy(outputDeclEts), GetStringCopy(outputEts)};
+    return static_cast<KInt>(GenerateTsDeclarations(context, declgenOpts));
 }
 TS_INTEROP_4(GenerateTsDeclarationsFromContext, KInt, KNativePointer, KStringPtr, KStringPtr, KBoolean)
 

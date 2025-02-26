@@ -21,6 +21,9 @@ import cluster, {
   Cluster,
   Worker
 } from 'cluster';
+
+import { DriverHelper, Es2pandaContextState } from "@es2panda/bindings"
+
 import {
   ABC_SUFFIX,
   ARKTSCONFIG_JSON_FILE,
@@ -121,51 +124,24 @@ export abstract class BaseMode {
     );
     ensurePathExists(declEtsOutputPath);
     ensurePathExists(etsOutputPath);
-    let arktsGlobal = this.buildConfig.arktsGlobal as any;
-    let arkts = this.buildConfig.arkts as any;
-    try {
-      arktsGlobal.filePath = fileInfo.filePath;
-      arktsGlobal.config = arkts.Config.create([
-        '_',
-        '--extension',
-        'ets',
-        '--arktsconfig',
-        fileInfo.arktsConfigFile,
-        fileInfo.filePath
-      ]).peer;
-      arktsGlobal.compilerContext = arkts.Context.createFromString(source);
-      PluginDriver.getInstance().getPluginContext().setArkTSProgram(arktsGlobal.compilerContext.program);
-
-      arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_PARSED, true);
-
-      let ast = arkts.EtsScript.fromContext();
-      PluginDriver.getInstance().getPluginContext().setArkTSAst(ast);
-      PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
-
-      arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_CHECKED, true);
-
-      ast = arkts.EtsScript.fromContext();
-      PluginDriver.getInstance().getPluginContext().setArkTSAst(ast);
-      PluginDriver.getInstance().runPluginHook(PluginHook.CHECKED);
-
-      arkts.generateTsDeclarationsFromContext(
-        declEtsOutputPath,
-        etsOutputPath,
-        false
-      ); // Generate 1.0 declaration files & 1.0 glue code
-      this.logger.printInfo("declaration files generated");
-    } catch (error) {
-      if (error instanceof Error) {
-        const logData: LogData = LogDataFactory.newInstance(
-          ErrorCode.BUILDSYSTEM_DECLGEN_FAIL,
-          'Generate declaration files failed.',
-          error.message
-        );
-        this.logger.printError(logData);
-      }
-    } finally {
-      arkts.destroyConfig(arktsGlobal.config);
-    }
+    let ets2pandaDeclGenCmd: string[] = [
+      '_',
+      '--extension',
+      'ets',
+      '--arktsconfig',
+      fileInfo.arktsConfigFile,
+      fileInfo.filePath
+    ]
+    let helper = new DriverHelper(fileInfo.filePath, ets2pandaDeclGenCmd)
+    helper.createCtx(source)
+    helper.proceedToState(Es2pandaContextState.ES2PANDA_STATE_PARSED)
+    PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
+    helper.proceedToState(Es2pandaContextState.ES2PANDA_STATE_CHECKED)
+    PluginDriver.getInstance().runPluginHook(PluginHook.CHECKED);
+    helper.proceedToState(Es2pandaContextState.ES2PANDA_STATE_CHECKED)
+    helper.generateTsDecl(declEtsOutputPath, etsOutputPath, false) // Generate 1.0 declaration files & 1.0 glue code
+    helper.finalize()
+    this.logger.printInfo("declaration files generated")
   }
 
   public compile(fileInfo: CompileFileInfo): void {
@@ -186,31 +162,25 @@ export abstract class BaseMode {
     }
     ets2pandaCmd.push(fileInfo.filePath);
     this.logger.printInfo('ets2pandaCmd: ' + ets2pandaCmd.join(' '));
+    let helper = new DriverHelper(fileInfo.filePath, ets2pandaCmd)
 
-    let arktsGlobal = this.buildConfig.arktsGlobal as any;
-    let arkts = this.buildConfig.arkts as any;
+    const source = fs.readFileSync(fileInfo.filePath).toString();
+    let plugDriver: PluginDriver = PluginDriver.getInstance()
     try {
-      arktsGlobal.filePath = fileInfo.filePath;
-      arktsGlobal.config = arkts.Config.create(ets2pandaCmd).peer;
-      const source = fs.readFileSync(fileInfo.filePath).toString();
-      arktsGlobal.compilerContext = arkts.Context.createFromString(source);
-      PluginDriver.getInstance().getPluginContext().setArkTSProgram(arktsGlobal.compilerContext.program);
+      let ctx = helper.createCtx(source)
+      plugDriver.setPluginContext(ctx)
 
-      arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_PARSED);
-      this.logger.printInfo('es2panda proceedToState parsed');
-      let ast = arkts.EtsScript.fromContext();
-      PluginDriver.getInstance().getPluginContext().setArkTSAst(ast);
-      PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
+      helper.proceedToState(Es2pandaContextState.ES2PANDA_STATE_PARSED)
+      this.logger.printInfo('parsed');
+      plugDriver.runPluginHook(PluginHook.PARSED);
       this.logger.printInfo('plugin parsed finished');
 
-      arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_CHECKED);
+      helper.proceedToState(Es2pandaContextState.ES2PANDA_STATE_CHECKED)
       this.logger.printInfo('es2panda proceedToState checked');
-      ast = arkts.EtsScript.fromContext();
-      PluginDriver.getInstance().getPluginContext().setArkTSAst(ast);
-      PluginDriver.getInstance().runPluginHook(PluginHook.CHECKED);
+      plugDriver.runPluginHook(PluginHook.CHECKED);
       this.logger.printInfo('plugin checked finished');
 
-      arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_BIN_GENERATED);
+      helper.proceedToState(Es2pandaContextState.ES2PANDA_STATE_BIN_GENERATED)
       this.logger.printInfo('es2panda bin generated');
     } catch (error) {
       if (error instanceof Error) {
@@ -222,8 +192,9 @@ export abstract class BaseMode {
         this.logger.printError(logData);
       }
     } finally {
-      PluginDriver.getInstance().runPluginHook(PluginHook.CLEAN);
-      arkts.destroyConfig(arktsGlobal.config);
+      plugDriver.runPluginHook(PluginHook.CLEAN);
+      // Note(nojpg): we should return err code to not to continue compilation after first fail
+      helper.finalize()
     }
   }
 
@@ -424,7 +395,7 @@ export abstract class BaseMode {
     await Promise.all(compilePromises);
   }
 
-  public async run(): Promise<void> {
+  public run(): void {
     this.generateModuleInfos();
     this.generateArkTSConfigForModules();
 
@@ -435,7 +406,6 @@ export abstract class BaseMode {
         resolve();
       }));
     });
-    await Promise.all(compilePromises);
 
     this.mergeAbcFiles();
   }

@@ -17,7 +17,6 @@ import { CompileFileInfo } from '../types';
 import * as fs from 'fs';
 import * as path from 'path';
 import { ensurePathExists } from '../utils';
-import { KOALA_WRAPPER_PATH_FROM_SDK } from '../pre_define';
 import { PluginDriver, PluginHook } from '../plugins/plugins_driver';
 import {
   BuildConfig,
@@ -31,6 +30,7 @@ import {
   Logger
 } from '../logger';
 import { ErrorCode } from '../error_code';
+import { DriverHelper, Es2pandaContextState } from '@es2panda/bindings';
 
 
 process.on('message', (message: {
@@ -45,8 +45,6 @@ process.on('message', (message: {
 
   Logger.getInstance(buildConfig);
   PluginDriver.getInstance().initPlugins(buildConfig);
-  const koalaWrapperPath = path.resolve(buildConfig.buildSdkPath, KOALA_WRAPPER_PATH_FROM_SDK);
-  let { arkts, arktsGlobal } = require(koalaWrapperPath);
 
   for (const fileInfo of taskList) {
     try {
@@ -60,20 +58,15 @@ process.on('message', (message: {
       ];
       if (isDebug) ets2pandaCmd.push('--debug-info');
       ets2pandaCmd.push(fileInfo.filePath);
-
-      arktsGlobal.filePath = fileInfo.filePath;
-      arktsGlobal.config = arkts.Config.create(ets2pandaCmd).peer;
-      arktsGlobal.compilerContext = arkts.Context.createFromString(source);
-
-      PluginDriver.getInstance().getPluginContext().setArkTSProgram(arktsGlobal.compilerContext.program);
-
-      arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_PARSED);
+      let helper = new DriverHelper(fileInfo.filePath, ets2pandaCmd)
+      helper.createCtx(source)
+      helper.proceedToState(Es2pandaContextState.ES2PANDA_STATE_PARSED)
       PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
-
-      arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_CHECKED);
+      helper.proceedToState(Es2pandaContextState.ES2PANDA_STATE_CHECKED)
       PluginDriver.getInstance().runPluginHook(PluginHook.CHECKED);
-
-      arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_BIN_GENERATED);
+      helper.proceedToState(Es2pandaContextState.ES2PANDA_STATE_CHECKED)
+      // NOTE(nojpg) move finilize or remove catch with plugindriverhook
+      helper.finalize()
     } catch (error) {
       if (error instanceof Error) {
         const logData: LogData = LogDataFactory.newInstance(
@@ -90,7 +83,6 @@ process.on('message', (message: {
       });
     } finally {
       PluginDriver.getInstance().runPluginHook(PluginHook.CLEAN);
-      arkts.destroyConfig(arktsGlobal.config);
     }
   }
 

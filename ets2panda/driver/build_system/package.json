@@ -5,21 +5,23 @@
   "private": true,
   "main": "dist/index.js",
   "scripts": {
-    "clean": "rimraf dist",
+    "clean": "rimraf dist build",
     "build": "npm run clean && tsc",
     "build_debug": "npm run clean && tsc --sourceMap",
-
     "mixed_hap:gen_decl": "npm run build && node ./dist/entry.js test/demo_mix_hap/build_config_decl.json",
     "mixed_hap:gen_abc": "node ./dist/entry.js test/demo_mix_hap/build_config.json",
     "mixed_hap:run": "npm run mixed_hap:gen_decl && npm run mixed_hap:gen_abc",
 
-    "demo_hap:gen_abc": "npm run build && node ./dist/entry.js test/demo_hap/build_config.json"
+    "demo_hap:gen_abc": "npm run build && node ./dist/entry.js test/demo_hap/build_config.json",
+    "gen_abc_single": "npm run build && node ./dist/entry.js test/single_file/build_config.json",
+    "gen_abc_two": "npm run build && node ./dist/entry.js test/two_files/build_config.json"
   },
   "devDependencies": {
     "typescript": "^5.0.0",
     "@types/node": "22.10.7",
     "@tsconfig/recommended": "1.0.8",
-    "rimraf": "6.0.1"
+    "rimraf": "6.0.1",
+    "@es2panda/bindings": "file:../../bindings"
   },
   "dependencies": {
 
