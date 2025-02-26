@@ -203,7 +203,8 @@ export class TypeScriptLinter {
     [ts.SyntaxKind.Decorator, this.handleDecorator],
     [ts.SyntaxKind.ImportType, this.handleImportType],
     [ts.SyntaxKind.VoidExpression, this.handleVoidExpression],
-    [ts.SyntaxKind.RegularExpressionLiteral, this.handleRegularExpressionLiteral]
+    [ts.SyntaxKind.RegularExpressionLiteral, this.handleRegularExpressionLiteral],
+    [ts.SyntaxKind.LabeledStatement, this.handleInvalidLabel]
   ]);
 
   private getLineAndCharacterOfNode(node: ts.Node | ts.CommentRange): ts.LineAndCharacter {
@@ -265,6 +266,78 @@ export class TypeScriptLinter {
       line: startPos.line + 1,
       column: startPos.character + 1,
       endLine: endPos.line + 1,
+      endColumn: endPos.character + 1,
+      start: startOffset,
+      end: endOffset,
+      type: faultType,
+      severity: severity,
+      problem: FaultID[faultId],
+      suggest: '',
+      // eslint-disable-next-line no-nested-ternary
+      rule: isMsgNumValid && cookBookTg !== '' ? cookBookTg : faultDescr ? faultDescr : faultType,
+      ruleTag: cookBookMsgNum,
+      autofix: autofix,
+      autofixTitle: isMsgNumValid && autofix !== undefined ? cookBookRefToFixTitle.get(cookBookMsgNum) : undefined
+    };
+    this.problemsInfos.push(badNodeInfo);
+    // problems with autofixes might be collected separately
+    if (this.options.reportAutofixCb && badNodeInfo.autofix) {
+      this.options.reportAutofixCb(badNodeInfo);
+    }
+  }
+
+  incrementCountersLabel(node: ts.Node | ts.CommentRange, faultId: number, autofix?: Autofix[]): void {
+    this.nodeCounters[faultId]++;
+    const { line, character } = this.getLineAndCharacterOfNode(node);
+    if (this.options.ideMode) {
+      this.incrementCountersIdeModes(node, faultId, autofix);
+    } else {
+      const faultDescr = faultDesc[faultId];
+      const faultType = LinterConfig.tsSyntaxKindNames[node.kind];
+      Logger.info(
+        `Warning: ${this.sourceFile!.fileName} (${line}, ${character}): ${faultDescr ? faultDescr : faultType}`
+      );
+    }
+    this.lineCounters[faultId]++;
+    switch (faultsAttrs[faultId].severity) {
+      case ProblemSeverity.ERROR: {
+        this.currentErrorLine = line;
+        ++this.totalErrorLines;
+        this.errorLineNumbersString += line + ', ';
+        break;
+      }
+      case ProblemSeverity.WARNING: {
+        if (line === this.currentWarningLine) {
+          break;
+        }
+        this.currentWarningLine = line;
+        ++this.totalWarningLines;
+        this.warningLineNumbersString += line + ', ';
+        break;
+      }
+      default:
+    }
+  }
+
+  private incrementCountersIdeModes(node: ts.Node | ts.CommentRange, faultId: number, autofix?: Autofix[]): void {
+    if (!this.options.ideMode) {
+      return;
+    }
+    const [startOffset, endOffset] = TsUtils.getHighlightRange(node, faultId);
+    const startPos = this.sourceFile!.getLineAndCharacterOfPosition(startOffset);
+    const endPos = this.sourceFile!.getLineAndCharacterOfPosition(endOffset);
+
+    const faultDescr = faultDesc[faultId];
+    const faultType = LinterConfig.tsSyntaxKindNames[node.kind];
+
+    const cookBookMsgNum = faultsAttrs[faultId] ? faultsAttrs[faultId].cookBookRef : 0;
+    const cookBookTg = cookBookTag[cookBookMsgNum];
+    const severity = faultsAttrs[faultId]?.severity ?? ProblemSeverity.ERROR;
+    const isMsgNumValid = cookBookMsgNum > 0;
+    const badNodeInfo: ProblemInfo = {
+      line: startPos.line + 1,
+      column: startPos.character + 1,
+      endLine: startPos.line + 1,
       endColumn: endPos.character + 1,
       start: startOffset,
       end: endOffset,
@@ -2920,5 +2993,13 @@ export class TypeScriptLinter {
     }
     const autofix = this.autofixer?.fixRegularExpressionLiteral(node as ts.RegularExpressionLiteral);
     this.incrementCounters(node, FaultID.RegularExpressionLiteral, autofix);
+  }
+
+  private handleInvalidLabel(node: ts.Node): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+    const autofix = Autofixer.fixInvalidLabel(node as ts.BreakStatement);
+    this.incrementCountersLabel(node, FaultID.InvalidLabel, autofix);
   }
 }

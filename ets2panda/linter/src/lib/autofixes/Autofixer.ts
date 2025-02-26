@@ -2037,4 +2037,60 @@ export class Autofixer {
     }
     return { pattern, flag };
   }
+
+  /*
+   * private static findLabelStatement(labelName: string, node: ts.Node): ts.LabeledStatement | undefined {
+   *   if (ts.isLabeledStatement(node) && node.label.text === labelName) {
+   *     return node;
+   *   }
+   *   return node.forEachChild((child) => {
+   *     return this.findLabelStatement(labelName, child);
+   *   });
+   * }
+   */
+  private static findLabelStatement(labelName: string, node: ts.Node): ts.LabeledStatement | undefined {
+    if (ts.isLabeledStatement(node)) {
+      if (node.label.text === labelName) {
+        return node;
+      }
+    }
+    let result: ts.LabeledStatement | undefined;
+    ts.forEachChild(node, (child) => {
+      const found = this.findLabelStatement(labelName, child);
+      if (found) {
+        result = found;
+      }
+    });
+    return result;
+  }
+
+  static fixInvalidLabel(breakStmt: ts.BreakStatement): Autofix[] {
+    const label = breakStmt.label;
+    if (!label) {
+      return [];
+    }
+    const labelText = label.getText();
+    const labelStatement = Autofixer.findLabelStatement(labelText, breakStmt.getSourceFile());
+    if (!labelStatement) {
+      return [];
+    }
+    const nextStatement = labelStatement.statement;
+    if (!nextStatement || !Autofixer.isLoopStatement(nextStatement)) {
+      const start = label.pos;
+      const end = label.end;
+      const replacementText = '\'\':' + nextStatement.getText();
+      return [
+        {
+          start,
+          end,
+          replacementText
+        }
+      ];
+    }
+    return [];
+  }
+
+  private static isLoopStatement(node: ts.Node): boolean {
+    return ts.isForStatement(node) || ts.isForOfStatement(node) || ts.isDoStatement(node) || ts.isWhileStatement(node);
+  }
 }
