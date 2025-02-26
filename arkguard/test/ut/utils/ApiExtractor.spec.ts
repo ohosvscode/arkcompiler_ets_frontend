@@ -697,5 +697,17 @@ describe('test for ApiExtractor', function () {
         }
       }
     });
+    it('should collect none of export elements from project file into whiteList', function () {
+      scanProjectConfig.mExportObfuscation = true;
+      const thirdPartyFile: string = 'test/ut/utils/export_whitelist_testfiles/projectFile.ts';
+      const whiteList = ApiExtractor.parseFileByPaths(new Set([thirdPartyFile]), ApiExtractor.ApiType.PROJECT);
+      const exportWhiteList = whiteList.reservedExportNames;
+      expect(exportWhiteList?.size === 0).to.be.true;
+      for (const key in scanProjectConfig) {
+        if (scanProjectConfig.hasOwnProperty(key)) {
+          delete scanProjectConfig[key];
+        }
+      }
+    });
   });
 });
