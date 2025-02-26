@@ -512,22 +512,30 @@ void TSDeclGen::GenImportDeclaration(const ir::ETSImportDeclaration *importDecla
     }
 
     const auto &specifiers = importDeclaration->Specifiers();
-    OutDts("import { ");
-    GenSeparated(specifiers, [this, &importDeclaration](ir::AstNode *specifier) {
-        if (!specifier->IsImportSpecifier()) {
-            LogError(diagnostic::IMPORT_SPECIFIERS_SUPPORT, {}, importDeclaration->Start());
-        }
-
-        const auto local = specifier->AsImportSpecifier()->Local()->Name();
-        const auto imported = specifier->AsImportSpecifier()->Imported()->Name();
-        OutDts(local);
-        if (local != imported) {
-            LogError(diagnostic::UNSUPPORTED_LOCAL_BINDINGS, {}, importDeclaration->Start());
-        }
-    });
-
+    if (specifiers.empty()) {
+        return;
+    }
     auto source = importDeclaration->Source()->Str().Mutf8();
-    OutDts(" } from \"", source, "\";");
+    const auto specifierFirst = specifiers[0];
+    if (specifierFirst->IsImportNamespaceSpecifier()) {
+        const auto local = specifierFirst->AsImportNamespaceSpecifier()->Local()->Name();
+        OutDts("import * as ", local, " from \"", source, "\";");
+    } else if (specifierFirst->IsImportSpecifier()) {
+        OutDts("import { ");
+        GenSeparated(specifiers, [this, &importDeclaration](ir::AstNode *specifier) {
+            if (!specifier->IsImportSpecifier()) {
+                LogError(diagnostic::IMPORT_SPECIFIERS_SUPPORT, {}, importDeclaration->Start());
+            }
+
+            const auto local = specifier->AsImportSpecifier()->Local()->Name();
+            const auto imported = specifier->AsImportSpecifier()->Imported()->Name();
+            OutDts(local);
+            if (local != imported) {
+                LogError(diagnostic::UNSUPPORTED_LOCAL_BINDINGS, {}, importDeclaration->Start());
+            }
+        });
+        OutDts(" } from \"", source, "\";");
+    }
     OutEndlDts();
 }
 
