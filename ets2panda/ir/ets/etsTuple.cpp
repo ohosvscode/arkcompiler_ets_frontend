@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2023-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2023-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -16,7 +16,6 @@
 #include "etsTuple.h"
 
 #include "checker/types/ets/etsTupleType.h"
-#include "ir/astDump.h"
 
 namespace ark::es2panda::ir {
 
@@ -35,6 +34,12 @@ void ETSTuple::TransformChildren(const NodeTransformer &cb, std::string_view con
             spreadType_ = static_cast<TypeNode *>(transformedNode);
         }
     }
+    for (auto *&it : VectorIterationGuard(Annotations())) {
+        if (auto *transformedNode = cb(it); it != transformedNode) {
+            it->SetTransformedNode(transformationName, transformedNode);
+            it = transformedNode->AsAnnotationUsage();
+        }
+    }
 }
 
 void ETSTuple::Iterate(const NodeTraverser &cb) const
@@ -46,17 +51,25 @@ void ETSTuple::Iterate(const NodeTraverser &cb) const
     if (HasSpreadType()) {
         cb(spreadType_);
     }
+
+    for (auto *it : VectorIterationGuard(Annotations())) {
+        cb(it);
+    }
 }
 
 void ETSTuple::Dump(ir::AstDumper *const dumper) const
 {
     dumper->Add({{"type", "ETSTuple"},
                  {"types", AstDumper::Optional(typeAnnotationList_)},
-                 {"spreadType", AstDumper::Nullish(spreadType_)}});
+                 {"spreadType", AstDumper::Nullish(spreadType_)},
+                 {"annotations", AstDumper::Optional(Annotations())}});
 }
 
 void ETSTuple::Dump(ir::SrcDumper *const dumper) const
 {
+    for (auto *anno : Annotations()) {
+        anno->Dump(dumper);
+    }
     dumper->Add("[");
     for (const auto *const typeAnnot : typeAnnotationList_) {
         typeAnnot->Dump(dumper);
@@ -79,9 +92,9 @@ checker::Type *ETSTuple::Check([[maybe_unused]] checker::TSChecker *const checke
     return nullptr;
 }
 
-checker::Type *ETSTuple::Check([[maybe_unused]] checker::ETSChecker *const checker)
+checker::VerifiedType ETSTuple::Check([[maybe_unused]] checker::ETSChecker *const checker)
 {
-    return GetType(checker);
+    return {this, GetType(checker)};
 }
 
 checker::Type *ETSTuple::CalculateLUBForTuple(checker::ETSChecker *const checker,
@@ -125,6 +138,7 @@ checker::Type *ETSTuple::GetType(checker::ETSChecker *const checker)
     if (TsType() != nullptr) {
         return TsType();
     }
+    checker->CheckAnnotations(Annotations());
 
     ArenaVector<checker::Type *> typeList(checker->Allocator()->Adapter());
 
@@ -133,14 +147,20 @@ checker::Type *ETSTuple::GetType(checker::ETSChecker *const checker)
         typeList.emplace_back(checkedType);
     }
 
+    checker::Type *spreadElementType = nullptr;
+
     if (HasSpreadType()) {
-        ASSERT(spreadType_->IsTSArrayType());
-        auto *const arrayType = spreadType_->GetType(checker);
-        ASSERT(arrayType->IsETSArrayType());
-        spreadType_->SetTsType(arrayType->AsETSArrayType()->ElementType());
+        if (spreadType_->IsTSArrayType()) {
+            auto *const arrayType = spreadType_->GetType(checker);
+            spreadType_->SetTsType(arrayType->IsETSArrayType() ? arrayType->AsETSArrayType()->ElementType()
+                                                               : checker->GlobalTypeError());
+        } else {
+            spreadType_->SetTsType(checker->GlobalTypeError());
+        }
+        spreadElementType = spreadType_->TsType();
     }
 
-    auto *spreadElementType = spreadType_ != nullptr ? spreadType_->TsType() : nullptr;
+    ES2PANDA_ASSERT(spreadElementType == nullptr || !spreadElementType->IsTypeError() || checker->IsAnyError());
 
     checker::Type *tupleType = checker->Allocator()->New<checker::ETSTupleType>(
         typeList, CalculateLUBForTuple(checker, typeList, &spreadElementType), spreadElementType);
@@ -154,29 +174,36 @@ checker::Type *ETSTuple::GetType(checker::ETSChecker *const checker)
 
 ETSTuple *ETSTuple::Clone(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    if (auto *const clone = allocator->New<ETSTuple>(allocator, size_); clone != nullptr) {
-        clone->AddModifier(flags_);
+    auto *const clone = allocator->New<ETSTuple>(allocator, size_);
 
-        if (parent != nullptr) {
-            clone->SetParent(parent);
-        }
+    clone->AddModifier(flags_);
 
-        if (spreadType_ != nullptr) {
-            auto *const spreadType = spreadType_->Clone(allocator, clone)->AsTypeNode();
-            clone->SetSpreadType(spreadType);
-        }
-
-        ArenaVector<TypeNode *> typeList(allocator->Adapter());
-        for (auto *const type : typeAnnotationList_) {
-            auto *const t = type->Clone(allocator, clone);
-            typeList.push_back(t);
-        }
-
-        clone->SetTypeAnnotationsList(std::move(typeList));
-        return clone;
+    if (parent != nullptr) {
+        clone->SetParent(parent);
     }
 
-    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+    if (spreadType_ != nullptr) {
+        auto *const spreadType = spreadType_->Clone(allocator, clone)->AsTypeNode();
+        clone->SetSpreadType(spreadType);
+    }
+
+    ArenaVector<TypeNode *> typeList(allocator->Adapter());
+    for (auto *const type : typeAnnotationList_) {
+        auto *const t = type->Clone(allocator, clone);
+        typeList.push_back(t);
+    }
+
+    if (!Annotations().empty()) {
+        ArenaVector<AnnotationUsage *> annotationUsages {allocator->Adapter()};
+        for (auto *annotationUsage : Annotations()) {
+            annotationUsages.push_back(annotationUsage->Clone(allocator, clone)->AsAnnotationUsage());
+        }
+        clone->SetAnnotations(std::move(annotationUsages));
+    }
+    clone->SetTypeAnnotationsList(std::move(typeList));
+
+    clone->SetRange(Range());
+    return clone;
 }
 
 }  // namespace ark::es2panda::ir

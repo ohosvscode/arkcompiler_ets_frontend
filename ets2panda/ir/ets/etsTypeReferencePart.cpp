@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -20,8 +20,6 @@
 #include "checker/TSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
-#include "ir/astDump.h"
-#include "ir/srcDump.h"
 
 namespace ark::es2panda::ir {
 void ETSTypeReferencePart::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
@@ -69,7 +67,7 @@ void ETSTypeReferencePart::Dump(ir::AstDumper *dumper) const
 
 void ETSTypeReferencePart::Dump(ir::SrcDumper *dumper) const
 {
-    ASSERT(name_ != nullptr);
+    ES2PANDA_ASSERT(name_ != nullptr);
     name_->Dump(dumper);
     if (typeParams_ != nullptr) {
         typeParams_->Dump(dumper);
@@ -90,9 +88,9 @@ checker::Type *ETSTypeReferencePart::Check(checker::TSChecker *checker)
     return checker->GetAnalyzer()->Check(this);
 }
 
-checker::Type *ETSTypeReferencePart::Check(checker::ETSChecker *checker)
+checker::VerifiedType ETSTypeReferencePart::Check(checker::ETSChecker *checker)
 {
-    return checker->GetAnalyzer()->Check(this);
+    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 checker::Type *ETSTypeReferencePart::HandleInternalTypes(checker::ETSChecker *const checker,
@@ -120,24 +118,37 @@ checker::Type *ETSTypeReferencePart::HandleInternalTypes(checker::ETSChecker *co
     }
 
     if (ident->Name() == compiler::Signatures::PARTIAL_TYPE_NAME) {
-        auto *baseType = checker->HandleUtilityTypeParameterNode(typeParams_, ident->Name().Utf8());
-        if (baseType->IsETSObjectType() && !baseType->AsETSObjectType()->TypeArguments().empty()) {
-            // we treat Partial<A<T,D>> class as a different copy from A<T,D> now,
-            // but not a generic type param for Partial<>
+        return HandlePartialType(checker, ident);
+    }
+
+    return nullptr;
+}
+
+checker::Type *ETSTypeReferencePart::HandlePartialType(checker::ETSChecker *const checker,
+                                                       const Identifier *const ident)
+{
+    auto *baseType = checker->HandleUtilityTypeParameterNode(typeParams_, ident->Name().Utf8());
+    if (baseType != nullptr && baseType->IsETSObjectType() && !baseType->AsETSObjectType()->TypeArguments().empty()) {
+        // we treat Partial<A<T,D>> class as a different copy from A<T,D> now,
+        // but not a generic type param for Partial<>
+        if (typeParams_ != nullptr) {
             for (auto &typeRef : typeParams_->Params()) {
                 checker::InstantiationContext ctx(checker, baseType->AsETSObjectType(),
                                                   typeRef->AsETSTypeReference()->Part()->typeParams_, Start());
                 baseType = ctx.Result();
             }
         }
-        return baseType;
     }
-
-    return nullptr;
+    return baseType;
 }
 
 checker::Type *ETSTypeReferencePart::GetType(checker::ETSChecker *checker)
 {
+    if (TypeParams() != nullptr) {
+        for (auto *param : TypeParams()->Params()) {
+            checker->CheckAnnotations(param->Annotations());
+        }
+    }
     if (prev_ == nullptr) {
         if (name_->IsIdentifier()) {
             SetTsType(HandleInternalTypes(checker, name_->AsIdentifier()));
@@ -146,7 +157,7 @@ checker::Type *ETSTypeReferencePart::GetType(checker::ETSChecker *checker)
         if (TsType() == nullptr) {
             checker::Type *baseType = checker->GetReferencedTypeBase(name_);
 
-            ASSERT(baseType != nullptr);
+            ES2PANDA_ASSERT(baseType != nullptr);
             if (baseType->IsETSObjectType()) {
                 checker::InstantiationContext ctx(checker, baseType->AsETSObjectType(), typeParams_, Start());
                 SetTsType(ctx.Result());
@@ -167,28 +178,25 @@ ETSTypeReferencePart *ETSTypeReferencePart::Clone(ArenaAllocator *const allocato
     auto *const typeParamsClone =
         typeParams_ != nullptr ? typeParams_->Clone(allocator, nullptr)->AsTSTypeParameterInstantiation() : nullptr;
     auto *const prevClone = prev_ != nullptr ? prev_->Clone(allocator, nullptr)->AsETSTypeReferencePart() : nullptr;
-    if (auto *const clone = allocator->New<ETSTypeReferencePart>(nameClone, typeParamsClone, prevClone);
-        clone != nullptr) {
-        if (nameClone != nullptr) {
-            nameClone->SetParent(clone);
-        }
+    auto *const clone = allocator->New<ETSTypeReferencePart>(nameClone, typeParamsClone, prevClone, allocator);
 
-        if (typeParamsClone != nullptr) {
-            typeParamsClone->SetParent(clone);
-        }
-
-        if (prevClone != nullptr) {
-            prevClone->SetParent(clone);
-        }
-
-        if (parent != nullptr) {
-            clone->SetParent(parent);
-        }
-
-        clone->SetRange(Range());
-        return clone;
+    if (nameClone != nullptr) {
+        nameClone->SetParent(clone);
     }
 
-    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+    if (typeParamsClone != nullptr) {
+        typeParamsClone->SetParent(clone);
+    }
+
+    if (prevClone != nullptr) {
+        prevClone->SetParent(clone);
+    }
+
+    if (parent != nullptr) {
+        clone->SetParent(parent);
+    }
+
+    clone->SetRange(Range());
+    return clone;
 }
 }  // namespace ark::es2panda::ir

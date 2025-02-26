@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -16,13 +16,12 @@
 #ifndef ES2PANDA_COMPILER_SCOPES_SCOPE_H
 #define ES2PANDA_COMPILER_SCOPES_SCOPE_H
 
-#include "varbinder/declaration.h"
-#include "varbinder/variable.h"
 #include "es2panda.h"
+#include "varbinder/declaration.h"
 #include "util/enumbitops.h"
 #include "util/ustring.h"
+#include "varbinder/variableFlags.h"
 
-#include <map>
 #include <unordered_map>
 #include <vector>
 
@@ -34,6 +33,11 @@ namespace ark::es2panda::compiler {
 class IRNode;
 }  // namespace ark::es2panda::compiler
 
+namespace ark::es2panda::ir {
+class AstNode;
+class Identifier;
+}  // namespace ark::es2panda::ir
+
 namespace ark::es2panda::varbinder {
 // CC-OFFNXT(G.PRE.09) code gen
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
@@ -44,6 +48,7 @@ SCOPE_TYPES(DECLARE_CLASSES)
 class Scope;
 class VariableScope;
 class Variable;
+class LocalVariable;
 
 template <typename ScopeT,
           std::enable_if_t<std::is_pointer_v<ScopeT> && std::is_base_of_v<Scope, std::remove_pointer_t<ScopeT>>, bool> =
@@ -92,13 +97,13 @@ public:
     /* CC-OFFNXT(G.PRE.02) name part */                                                      \
     className *As##className()                                                               \
     {                                                                                        \
-        ASSERT(Is##className());                                                             \
+        ES2PANDA_ASSERT(Is##className());                                                    \
         /* CC-OFFNXT(G.PRE.05) The macro is used to generate a function. Return is needed*/  \
         return reinterpret_cast<className *>(this); /* CC-OFF(G.PRE.02) name part */         \
     }                                                                                        \
     const className *As##className() const                                                   \
     {                                                                                        \
-        ASSERT(Is##className());                                                             \
+        ES2PANDA_ASSERT(Is##className());                                                    \
         /* CC-OFFNXT(G.PRE.05) The macro is used to generate a function. Return is needed */ \
         return reinterpret_cast<const className *>(this);                                    \
     }
@@ -117,25 +122,25 @@ public:
 
     FunctionScope *AsFunctionVariableScope()
     {
-        ASSERT(IsFunctionVariableScope());
+        ES2PANDA_ASSERT(IsFunctionVariableScope());
         return reinterpret_cast<FunctionScope *>(this);
     }
 
     const FunctionScope *AsFunctionVariableScope() const
     {
-        ASSERT(IsFunctionVariableScope());
+        ES2PANDA_ASSERT(IsFunctionVariableScope());
         return reinterpret_cast<const FunctionScope *>(this);
     }
 
     VariableScope *AsVariableScope()
     {
-        ASSERT(IsVariableScope());
+        ES2PANDA_ASSERT(IsVariableScope());
         return reinterpret_cast<VariableScope *>(this);
     }
 
     const VariableScope *AsVariableScope() const
     {
-        ASSERT(IsVariableScope());
+        ES2PANDA_ASSERT(IsVariableScope());
         return reinterpret_cast<const VariableScope *>(this);
     }
 
@@ -221,7 +226,7 @@ public:
         node_ = node;
     }
 
-    Variable *AddDecl(ArenaAllocator *allocator, Decl *decl, [[maybe_unused]] ScriptExtension extension)
+    Variable *AddDecl(ArenaAllocator *allocator, Decl *decl, ScriptExtension extension)
     {
         decls_.push_back(decl);
         auto options = decl->IsTypeAliasDecl() ? varbinder::ResolveBindingOptions::TYPE_ALIASES
@@ -229,7 +234,7 @@ public:
         return AddBinding(allocator, FindLocal(decl->Name(), options), decl, extension);
     }
 
-    Variable *AddTsDecl(ArenaAllocator *allocator, Decl *decl, [[maybe_unused]] ScriptExtension extension)
+    Variable *AddTsDecl(ArenaAllocator *allocator, Decl *decl, ScriptExtension extension)
     {
         decls_.push_back(decl);
         return AddBinding(allocator, FindLocal(decl->Name(), ResolveBindingOptions::ALL), decl, extension);
@@ -312,6 +317,7 @@ protected:
                        [[maybe_unused]] ScriptExtension extension);
 
     Variable *AddLocalVar(ArenaAllocator *allocator, Decl *newDecl);
+    Variable *AddLocalInterfaceVariable(ArenaAllocator *allocator, Decl *newDecl);
 
 private:
     template <
@@ -510,7 +516,7 @@ public:
 
     void AssignParamScope(T *paramScope)
     {
-        ASSERT(this->Parent() == paramScope);
+        ES2PANDA_ASSERT(this->Parent() == paramScope);
         paramScope_ = paramScope;
     }
 
@@ -617,6 +623,8 @@ public:
 
     Variable *AddBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl,
                          [[maybe_unused]] ScriptExtension extension) override;
+    Variable *InsertBindingIfAbsentInScope(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl,
+                                           VariableFlags flag);
 
 private:
     util::StringView name_ {};
@@ -975,72 +983,6 @@ private:
     LocalExportNameMap localExports_;
 };
 
-template <typename T>
-Variable *VariableScope::AddVar(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl)
-{
-    if (!currentVariable) {
-        return InsertBinding(newDecl->Name(), allocator->New<T>(newDecl, VariableFlags::HOIST_VAR)).first->second;
-    }
-
-    switch (currentVariable->Declaration()->Type()) {
-        case DeclType::VAR: {
-            currentVariable->Reset(newDecl, VariableFlags::HOIST_VAR);
-            [[fallthrough]];
-        }
-        case DeclType::PARAM:
-        case DeclType::FUNC: {
-            return currentVariable;
-        }
-        default: {
-            return nullptr;
-        }
-    }
-}
-
-template <typename T>
-Variable *VariableScope::AddFunction(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl,
-                                     [[maybe_unused]] ScriptExtension extension)
-{
-    VariableFlags flags = (extension == ScriptExtension::JS) ? VariableFlags::HOIST_VAR : VariableFlags::HOIST;
-
-    if (!currentVariable) {
-        return InsertBinding(newDecl->Name(), allocator->New<T>(newDecl, flags)).first->second;
-    }
-
-    if (extension != ScriptExtension::JS || IsModuleScope()) {
-        return nullptr;
-    }
-
-    switch (currentVariable->Declaration()->Type()) {
-        case DeclType::VAR:
-        case DeclType::FUNC: {
-            currentVariable->Reset(newDecl, VariableFlags::HOIST_VAR);
-            return currentVariable;
-        }
-        default: {
-            return nullptr;
-        }
-    }
-}
-
-template <typename T>
-Variable *VariableScope::AddTSBinding(ArenaAllocator *allocator, [[maybe_unused]] Variable *currentVariable,
-                                      Decl *newDecl, VariableFlags flags)
-{
-    ASSERT(!currentVariable);
-    return InsertBinding(newDecl->Name(), allocator->New<T>(newDecl, flags)).first->second;
-}
-
-template <typename T>
-Variable *VariableScope::AddLexical(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl)
-{
-    if (currentVariable) {
-        return nullptr;
-    }
-
-    return InsertBinding(newDecl->Name(), allocator->New<T>(newDecl, VariableFlags::NONE)).first->second;
-}
-
 template <typename T, typename... Args>
 T *Scope::NewDecl(ArenaAllocator *allocator, Args &&...args)
 {
@@ -1076,17 +1018,6 @@ VariableType *Scope::CreateVar(ArenaAllocator *allocator, util::StringView name,
     return variable;
 }
 
-template <typename T, typename... Args>
-Variable *Scope::PropagateBinding(ArenaAllocator *allocator, util::StringView name, Args &&...args)
-{
-    auto res = bindings_.find(name);
-    if (res == bindings_.end()) {
-        return bindings_.insert({name, allocator->New<T>(std::forward<Args>(args)...)}).first->second;
-    }
-
-    res->second->Reset(std::forward<Args>(args)...);
-    return res->second;
-}
 }  // namespace ark::es2panda::varbinder
 
 #endif

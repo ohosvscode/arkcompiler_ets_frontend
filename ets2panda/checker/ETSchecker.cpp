@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -37,17 +37,41 @@ static util::StringView InitBuiltin(ETSChecker *checker, std::string_view signat
 {
     const auto varMap = checker->VarBinder()->TopScope()->Bindings();
     const auto iterator = varMap.find(signature);
-    ASSERT(iterator != varMap.end());
+    ES2PANDA_ASSERT(iterator != varMap.end());
     auto *var = iterator->second;
     Type *type {nullptr};
     if (var->Declaration()->Node()->IsClassDefinition()) {
         type = checker->BuildBasicClassProperties(var->Declaration()->Node()->AsClassDefinition());
     } else {
-        ASSERT(var->Declaration()->Node()->IsTSInterfaceDeclaration());
+        ES2PANDA_ASSERT(var->Declaration()->Node()->IsTSInterfaceDeclaration());
         type = checker->BuildBasicInterfaceProperties(var->Declaration()->Node()->AsTSInterfaceDeclaration());
     }
     checker->GetGlobalTypesHolder()->InitializeBuiltin(iterator->first, type);
     return iterator->first;
+}
+
+void ETSChecker::CheckObjectLiteralKeys(const ArenaVector<ir::Expression *> &properties)
+{
+    static std::set<util::StringView> names;
+    names.clear();
+
+    for (auto property : properties) {
+        if (!property->IsProperty()) {
+            continue;
+        }
+        auto propertyDecl = property->AsProperty();
+        auto propKey = propertyDecl->Key();
+        if (!propKey->IsIdentifier()) {
+            continue;
+        }
+
+        // number kind only used here
+        auto propName = propKey->AsIdentifier()->Name();
+        if (names.find(propName) != names.end()) {
+            LogTypeError("An object literal cannot have multiple properties with the same name.", property->Start());
+        }
+        names.insert(propName);
+    }
 }
 
 static void SetupFunctionalInterface(ETSObjectType *type)
@@ -55,7 +79,7 @@ static void SetupFunctionalInterface(ETSObjectType *type)
     type->AddObjectFlag(ETSObjectFlags::FUNCTIONAL);
     auto *invoke = type->GetOwnProperty<PropertyType::INSTANCE_METHOD>(FUNCTIONAL_INTERFACE_INVOKE_METHOD_NAME);
     auto *invokeType = invoke->TsType()->AsETSFunctionType();
-    ASSERT(invokeType->IsETSArrowType());
+    ES2PANDA_ASSERT(invokeType->IsETSArrowType());
     auto *signature = invokeType->CallSignatures()[0];
     signature->AddSignatureFlag(SignatureFlags::FUNCTIONAL_INTERFACE_SIGNATURE);
 }
@@ -70,6 +94,13 @@ static void SetupBuiltinMember(varbinder::Variable *var)
 
 // NOLINTNEXTLINE(modernize-avoid-c-arrays)
 static constexpr std::string_view BUILTINS_TO_INIT[] = {
+    compiler::Signatures::BUILTIN_OBJECT_CLASS,
+    compiler::Signatures::BUILTIN_STRING_CLASS,
+    compiler::Signatures::BUILTIN_BIGINT_CLASS,
+    compiler::Signatures::BUILTIN_EXCEPTION_CLASS,
+    compiler::Signatures::BUILTIN_ERROR_CLASS,
+    compiler::Signatures::BUILTIN_TYPE_CLASS,
+    compiler::Signatures::BUILTIN_PROMISE_CLASS,
     compiler::Signatures::BUILTIN_BOOLEAN_CLASS,
     compiler::Signatures::BUILTIN_BYTE_CLASS,
     compiler::Signatures::BUILTIN_CHAR_CLASS,
@@ -206,17 +237,17 @@ void ETSChecker::InitializeBuiltin(varbinder::Variable *var, const util::StringV
     if (var->Declaration()->Node()->IsClassDefinition()) {
         type = BuildBasicClassProperties(var->Declaration()->Node()->AsClassDefinition());
     } else {
-        ASSERT(var->Declaration()->Node()->IsTSInterfaceDeclaration());
+        ES2PANDA_ASSERT(var->Declaration()->Node()->IsTSInterfaceDeclaration());
         type = BuildBasicInterfaceProperties(var->Declaration()->Node()->AsTSInterfaceDeclaration());
     }
     GetGlobalTypesHolder()->InitializeBuiltin(name, type);
 }
 
-bool ETSChecker::StartChecker(varbinder::VarBinder *varbinder, const CompilerOptions &options)
+bool ETSChecker::StartChecker(varbinder::VarBinder *varbinder, const util::Options &options)
 {
     Initialize(varbinder);
 
-    if (options.parseOnly) {
+    if (options.IsParseOnly()) {
         return false;
     }
 
@@ -245,19 +276,17 @@ bool ETSChecker::StartChecker(varbinder::VarBinder *varbinder, const CompilerOpt
 
 #ifndef NDEBUG
     for (auto *func : varbinder->Functions()) {
-        ASSERT(!func->Node()->AsScriptFunction()->Scope()->Name().Empty());
+        ES2PANDA_ASSERT(!func->Node()->AsScriptFunction()->Scope()->Name().Empty());
     }
 #endif
 
-    if (options.dumpCheckedAst) {
+    if (options.IsDumpDynamicAst()) {
         std::cout << Program()->Dump() << std::endl;
     }
 
-    if (options.etsHasWarnings) {
-        CheckWarnings(Program(), options);
-    }
+    CheckWarnings(Program(), options);
 
-    return !ErrorLogger()->IsAnyError();
+    return !IsAnyError();
 }
 
 evaluate::ScopedDebugInfoPlugin *ETSChecker::GetDebugInfoPlugin()
@@ -289,28 +318,24 @@ void ETSChecker::CheckProgram(parser::Program *program, bool runAnalysis)
         }
     }
 
-    ASSERT(Program()->Ast()->IsProgram());
+    ES2PANDA_ASSERT(Program()->Ast()->IsProgram());
     Program()->Ast()->Check(this);
 
-    if (ErrorLogger()->IsAnyError()) {
-        return;
-    }
-
-    if (runAnalysis) {
+    if (runAnalysis && !IsAnyError()) {
         AliveAnalyzer aliveAnalyzer(Program()->Ast(), this);
         AssignAnalyzer(this).Analyze(Program()->Ast());
     }
 
-    ASSERT(VarBinder()->AsETSBinder()->GetExternalRecordTable().find(program)->second);
+    ES2PANDA_ASSERT(VarBinder()->AsETSBinder()->GetExternalRecordTable().find(program)->second);
 
     SetProgram(savedProgram);
 }
 
-void ETSChecker::CheckWarnings(parser::Program *program, const CompilerOptions &options)
+void ETSChecker::CheckWarnings(parser::Program *program, const util::Options &options)
 {
-    const auto etsWarningCollection = options.etsWarningCollection;
+    const auto &etsWarningCollection = options.GetEtsWarningCollection();
     for (const auto warning : etsWarningCollection) {
-        ETSWarningAnalyzer(Program()->Ast(), program, warning, options.etsWerror);
+        ETSWarningAnalyzer(Program()->Ast(), program, warning, DiagnosticEngine());
     }
 }
 
@@ -530,8 +555,7 @@ Type *ETSChecker::GlobalTypeError() const
 
 Type *ETSChecker::InvalidateType(ir::Typed<ir::AstNode> *node)
 {
-    node->SetTsType(GlobalTypeError());
-    return node->TsType();
+    return node->SetTsType(GlobalTypeError());
 }
 
 Type *ETSChecker::TypeError(ir::Typed<ir::AstNode> *node, std::string_view message, const lexer::SourcePosition &at)
@@ -540,9 +564,24 @@ Type *ETSChecker::TypeError(ir::Typed<ir::AstNode> *node, std::string_view messa
     return InvalidateType(node);
 }
 
+Type *ETSChecker::TypeError(ir::Typed<ir::AstNode> *node, util::DiagnosticMessageParams list,
+                            const lexer::SourcePosition &at)
+{
+    LogTypeError(list, at);
+    return InvalidateType(node);
+}
+
 Type *ETSChecker::TypeError(varbinder::Variable *var, std::string_view message, const lexer::SourcePosition &at)
 {
     LogTypeError(message, at);
+    var->SetTsType(GlobalTypeError());
+    return var->TsType();
+}
+
+Type *ETSChecker::TypeError(varbinder::Variable *var, util::DiagnosticMessageParams list,
+                            const lexer::SourcePosition &at)
+{
+    LogTypeError(list, at);
     var->SetTsType(GlobalTypeError());
     return var->TsType();
 }

@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -71,7 +71,7 @@ enum class GlobalTypeId : std::size_t {
     ETS_EXCEPTION_BUILTIN,
     ETS_FLOAT_BUILTIN,
     ETS_FLOATING_BUILTIN,
-    ETS_INTEGER_BUILTIN,
+    ETS_INT_BUILTIN,
     ETS_INTEGRAL_BUILTIN,
     ETS_LONG_BUILTIN,
     ETS_MAP_BUILTIN,
@@ -82,13 +82,9 @@ enum class GlobalTypeId : std::size_t {
     ETS_SHORT_BUILTIN,
     ETS_STACK_TRACE_ELEMENT_BUILTIN,
     ETS_STACK_TRACE_BUILTIN,
-    ETS_NULL_POINTER_EXCEPTION_BUILTIN,
     ETS_ARRAY_INDEX_OUT_OF_BOUNDS_ERROR_BUILTIN,
     ETS_ARITHMETIC_ERROR_BUILTIN,
-    ETS_CLASS_NOT_FOUND_EXCEPTION_BUILTIN,
     ETS_CLASS_CAST_ERROR_BUILTIN,
-    ETS_OUT_OF_MEMORY_ERROR_BUILTIN,
-    ETS_NO_SUCH_METHOD_ERROR_BUILTIN,
     ETS_ASSERTION_ERROR_BUILTIN,
     ETS_DIVIDE_BY_ZERO_ERROR_BUILTIN,
     ETS_NULL_POINTER_ERROR_BUILTIN,
@@ -249,10 +245,8 @@ public:
     Type *GlobalShortBuiltinType();
     Type *GlobalStackTraceElementBuiltinType();
     Type *GlobalStackTraceBuiltinType();
-    Type *GlobalNullPointerExceptionBuiltinType();
     Type *GlobalArrayIndexOutOfBoundsErrorBuiltinType();
     Type *GlobalArithmeticErrorBuiltinType();
-    Type *GlobalClassNotFoundExceptionBuiltinType();
     [[nodiscard]] Type *GlobalClassCastErrorBuiltinType() const noexcept;
     Type *GlobalETSStringBuiltinType();
     Type *GlobalETSBigIntBuiltinType();
@@ -277,8 +271,6 @@ public:
 
     // ETS escompat layer
     Type *GlobalArrayBuiltinType();
-    Type *GlobalClassOutOfMemoryErrorBuiltinType();
-    Type *GlobalNoSuchMethodErrorBuiltinType();
     Type *GlobalAssertionErrorBuiltinType();
     Type *GlobalDivideByZeroErrorBuiltinType();
     Type *GlobalNullPointerErrorBuiltinType();
@@ -305,6 +297,14 @@ public:
     const Holder &GlobalTypes() const
     {
         return globalTypes_;
+    }
+
+    std::optional<GlobalTypeId> NameToId(util::StringView name) const
+    {
+        if (auto it = builtinNameMappings_.find(name); it != builtinNameMappings_.end()) {
+            return it->second;
+        }
+        return std::nullopt;
     }
 
 private:
