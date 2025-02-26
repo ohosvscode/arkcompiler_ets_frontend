@@ -130,9 +130,13 @@ AstNode *AstNode::DeepClone(ArenaAllocator *allocator, AstNode *parent, CloneFla
         nodeOptions |= CloneFlags::SKIP_ALL;
     }
 
-    return clone_ != nullptr && cloneAllocator_ == allocator
-               ? clone_
-               : CloneBase(allocator, CloneImpl(allocator, parent, nodeOptions), nodeOptions);
+    bool allowAllocatorMismatch = options & CloneFlags::ALLOW_ALLOCATOR_MISMATCH;
+
+    if (clone_ != nullptr && (cloneAllocator_ == allocator || allowAllocatorMismatch)) {
+        return clone_;
+    }
+
+    return CloneBase(allocator, CloneImpl(allocator, parent, nodeOptions), nodeOptions);
 }
 
 std::array<size_t, (size_t)AstNodeType::REST_ELEMENT + 1> Types;

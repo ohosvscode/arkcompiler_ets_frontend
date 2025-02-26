@@ -20,7 +20,17 @@ bool StoreASTCache::Perform(public_lib::Context *ctx, parser::Program *program)
 {
     for (auto &[name, extPrograms] : program->ExternalSources()) {
         for (auto extProgram : extPrograms) {
-            HandleProgram(ctx, extProgram);
+            if (util::Helpers::IsStdLib(extProgram)) {
+                HandleProgram(ctx, extProgram);
+            }
+        }
+    }
+
+    for (auto &[name, extPrograms] : program->ExternalSources()) {
+        for (auto extProgram : extPrograms) {
+            if (!util::Helpers::IsStdLib(extProgram)) {
+                HandleProgram(ctx, extProgram);
+            }
         }
     }
 
@@ -37,24 +47,12 @@ void StoreASTCache::HandleProgram(public_lib::Context *ctx, parser::Program *pro
 {
     auto key = program->SourceFile().GetAbsolutePath();
 
-#if defined(AST_CACHE_VER_1)
-
     if (ctx->cache->Lookup(key) == nullptr) {
-        ctx->cache->Store(key, program->Ast());
-    }
-
-#elif defined(AST_CACHE_VER_2)
-
-    if (util::Helpers::IsStdLib(program)) {
-        if (ctx->cache->LookupPermanent(key) == nullptr) {
+        if (util::Helpers::IsStdLib(program)) {
             ctx->cache->StorePermanent(key, program->Ast());
-        }
-    } else {
-        if (ctx->cache->LookupLimited(key) == nullptr) {
+        } else {
             ctx->cache->StoreLimited(key, program->Ast());
         }
     }
-
-#endif
 }
 }  // namespace ark::es2panda::compiler

@@ -65,11 +65,13 @@ void EnumVariable::ResetDecl(Decl *decl)
 
 Variable *Variable::DeepClone(ArenaAllocator *allocator, ir::CloneFlags options)
 {
+    bool allowAllocatorMismatch = options & ir::CloneFlags::ALLOW_ALLOCATOR_MISMATCH;
+
     if ((options & ir::CloneFlags::SKIP_VARIABLES) != 0) {
         return nullptr;
     }
 
-    if (clone_ != nullptr && cloneAllocator_ == allocator) {
+    if (clone_ != nullptr && (cloneAllocator_ == allocator || allowAllocatorMismatch)) {
         return clone_;
     }
 
