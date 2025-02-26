@@ -137,5 +137,6 @@ export enum FaultID {
   VoidOperator,
   RegularExpressionLiteral,
   // this should always be last enum
-  LAST_ID
+  LAST_ID,
+  AmbientLet
 }
