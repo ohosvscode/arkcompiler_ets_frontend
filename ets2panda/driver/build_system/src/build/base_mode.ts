@@ -23,6 +23,7 @@ import { arkts, arktsGlobal } from 'libarkts/arkoala-arkts/libarkts/build/src/es
 import {
   ABC_SUFFIX,
   ARKTSCONFIG_JSON_FILE,
+  DETS_SUFFIX,
   LINKER_INPUT_FILE,
   MERGED_ABC_FILE,
 } from '../pre_define';
@@ -54,15 +55,19 @@ interface CompileFileInfo {
   filePath: string,
   dependentFiles: string[],
   abcFilePath: string,
-  arktsConfigFile: string
+  arktsConfigFile: string,
+  moduleInfo: ModuleInfo,
 };
 
 interface ModuleInfo {
+  isMainModule: boolean,
   packageName: string,
   moduleRootPath: string,
+  moduleType: string,
   sourceRoots: string[],
   entryFile: string,
   arktsConfigFile: string,
+  declgenStaticDeclEtsOutPath: string | undefined,
   compileFileInfos: CompileFileInfo[]
 }
 
@@ -72,9 +77,14 @@ interface DependentModule {
   moduleType: string,
   modulePath: string,
   sourceRoots: string[],
-  entryFile: string
+  entryFile: string,
 }
 
+/*
+ * Base class for build mode
+ * 
+ * run() -> genereate 2.0 declaration files + compile 2.0 code
+ */
 export abstract class BaseMode {
   buildConfig: Record<string, BuildConfigType>;
   entryFiles: Set<string>;
@@ -83,9 +93,12 @@ export abstract class BaseMode {
   pandaSdkPath: string;
   buildSdkPath: string;
   packageName: string;
+  moduleType: string;
   sourceRoots: string[];
   moduleRootPath: string;
   dependentModuleList: DependentModule[];
+  enableDeclgenEts2Ts: boolean;
+  declgenStaticDeclEtsOutPath: string | undefined;
   moduleInfos: Map<string, ModuleInfo>;
   mergedAbcFile: string;
   abcLinkerCmd: string[];
@@ -99,9 +112,13 @@ export abstract class BaseMode {
     this.pandaSdkPath = buildConfig.pandaSdkPath as string;
     this.buildSdkPath = buildConfig.buildSdkPath as string;
     this.packageName = buildConfig.packageName as string;
+    this.moduleType = buildConfig.moduleType as string;
     this.sourceRoots = buildConfig.sourceRoots as string[];
     this.moduleRootPath = buildConfig.moduleRootPath as string;
     this.dependentModuleList = buildConfig.dependentModuleList as DependentModule[];
+
+    this.enableDeclgenEts2Ts = buildConfig.enableDeclgenEts2Ts as boolean;
+    this.declgenStaticDeclEtsOutPath = buildConfig.declgenStaticDeclEtsOutPath? buildConfig.declgenStaticDeclEtsOutPath as string : undefined;
 
     this.moduleInfos = new Map<string, ModuleInfo>();
     this.mergedAbcFile = path.resolve(this.outputDir, MERGED_ABC_FILE);
@@ -134,6 +151,25 @@ export abstract class BaseMode {
       PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
 
       arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_CHECKED);
+      if (
+        fileInfo.moduleInfo.declgenStaticDeclEtsOutPath &&
+        fileInfo.moduleInfo.isMainModule &&
+        (fileInfo.moduleInfo.moduleType === 'har' || fileInfo.moduleInfo.moduleType ==='shared')
+      ) {
+        let filePathFromModuleRoot: string = path.relative(fileInfo.moduleInfo.moduleRootPath, fileInfo.filePath);
+        let staticDeclEtsOutputPath = changeFileExtension(
+          path.join(fileInfo.moduleInfo.declgenStaticDeclEtsOutPath, fileInfo.moduleInfo.packageName, filePathFromModuleRoot),
+          DETS_SUFFIX
+        );
+        ensurePathExists(staticDeclEtsOutputPath);
+        arkts.generateTsDeclarationsFromContext(
+          arktsGlobal.context,
+          "",
+          staticDeclEtsOutputPath,
+          "",
+          false
+        ); // Generate 2.0 declaration files
+      }
       PluginDriver.getInstance().runPluginHook(PluginHook.CHECKED);
 
       arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_BIN_GENERATED);
@@ -241,7 +277,7 @@ export abstract class BaseMode {
     });
   }
 
-  private generateModuleInfos(): void {
+  private collectModuleInfos(): void {
     if (!this.packageName || !this.moduleRootPath || !this.sourceRoots) { // BUILDSYSTEM_MODULE_INFO_NOT_CORRECT_FAIL
       const logData: LogData = LogDataFactory.newInstance(
         ErrorCode.BUILDSYSTEM_MODULE_INFO_NOT_CORRECT_FAIL,
@@ -249,12 +285,16 @@ export abstract class BaseMode {
       );
       this.logger.printError(logData);
     }
+    
     let mainModuleInfo: ModuleInfo = {
+      isMainModule: true,
       packageName: this.packageName,
       moduleRootPath: this.moduleRootPath,
+      moduleType: this.moduleType,
       sourceRoots: this.sourceRoots,
       entryFile: '',
       arktsConfigFile: path.join(this.cacheDir, this.packageName, ARKTSCONFIG_JSON_FILE),
+      declgenStaticDeclEtsOutPath: this.declgenStaticDeclEtsOutPath,
       compileFileInfos: []
     }
     this.moduleInfos.set(this.moduleRootPath, mainModuleInfo);
@@ -267,16 +307,21 @@ export abstract class BaseMode {
         this.logger.printError(logData);
       }
       let moduleInfo: ModuleInfo = {
+        isMainModule: false,
         packageName: module.packageName,
         moduleRootPath: module.modulePath,
+        moduleType: module.moduleType,
         sourceRoots: module.sourceRoots,
         entryFile: module.entryFile,
         arktsConfigFile: path.join(this.cacheDir, module.packageName, ARKTSCONFIG_JSON_FILE),
+        declgenStaticDeclEtsOutPath: undefined,
         compileFileInfos: []
       }
       this.moduleInfos.set(module.modulePath, moduleInfo);
     });
+  }
 
+  private collectEntryFiles(): void {
     this.entryFiles.forEach((file: string) => {
       for (const [modulePath, moduleInfo] of this.moduleInfos) {
         if (file.startsWith(modulePath)) {
@@ -284,13 +329,14 @@ export abstract class BaseMode {
           let filePathInCache: string = path.join(this.cacheDir, moduleInfo.packageName, filePathFromModuleRoot);
           let abcFilePath: string = path.resolve(changeFileExtension(filePathInCache, ABC_SUFFIX));
 
-          let fileInfo: CompileFileInfo = {
+          let compileFileInfo: CompileFileInfo = {
             filePath: file,
             dependentFiles: [],
             abcFilePath: abcFilePath,
-            arktsConfigFile: moduleInfo.arktsConfigFile
+            arktsConfigFile: moduleInfo.arktsConfigFile,
+            moduleInfo: moduleInfo,
           };
-          moduleInfo.compileFileInfos.push(fileInfo);
+          moduleInfo.compileFileInfos.push(compileFileInfo);
           return;
         }
       }
@@ -304,6 +350,18 @@ export abstract class BaseMode {
     });
   }
 
+  private generateModuleInfos(): void {
+    this.collectModuleInfos();
+
+    this.collectEntryFiles();
+  }
+
+  /*
+   * generate 2.0 declaration files + compile 2.0 code
+   *
+   * @param {void}
+   * @return {Promise<void>}
+   * */
   public async run(): Promise<void> {
     this.generateModuleInfos();
     this.generateArkTSConfigForModules();

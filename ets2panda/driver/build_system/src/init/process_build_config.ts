@@ -30,7 +30,7 @@ import {
 } from '../logger';
 import { ErrorCode } from '../error_code';
 
-export type BuildConfigType = string | string[] | object;
+export type BuildConfigType = boolean | string | string[] | object;
 
 export function processBuildConfig(projectConfig: Record<string, BuildConfigType>): Record<string, BuildConfigType> {
   let buildConfig: Record<string, BuildConfigType> = { ...projectConfig };
