@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-import { baz } from "./file2.sts"
+import { baz } from "./file2"
 
 export function baz(): void {
     baz();

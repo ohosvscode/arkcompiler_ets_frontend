@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-import {A, foo} from "./export.sts"
+import {A, foo} from "./export"
 
 function main() {
     let a: A = new A();

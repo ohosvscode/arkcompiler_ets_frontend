@@ -279,9 +279,6 @@ StringView ImportPathManager::AppendExtensionOrIndexFileIfOmitted(const StringVi
         delim);
     auto path = UString(fixedPath, allocator_).View();
     StringView realPath = GetRealPath(path);
-    if (ark::os::file::File::IsRegularFile(realPath.Mutf8())) {
-        return realPath;
-    }
 
     if (ark::os::file::File::IsDirectory(realPath.Mutf8())) {
         // Supported index files: keep this checking order
@@ -303,6 +300,13 @@ StringView ImportPathManager::AppendExtensionOrIndexFileIfOmitted(const StringVi
     for (const auto &extension : supportedExtensions) {
         if (ark::os::file::File::IsRegularFile(path.Mutf8() + extension)) {
             return GetRealPath(UString(path.Mutf8().append(extension), allocator_).View());
+        }
+        if (path.Mutf8().compare(path.Mutf8().length() - extension.length(), extension.length(), extension) == 0) {
+            diagnosticEngine_.LogFatalError(program_,
+                                            util::DiagnosticMessageParams {
+                                                "Import path should not include extensions like \"" + extension + "\" ",
+                                            },
+                                            srcPos);
         }
     }
 

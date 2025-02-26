@@ -13,5 +13,5 @@
  * limitations under the License.
  */
 
-import * as AA from "./export_class_with_static_field.sts";
+import * as AA from "./export_class_with_static_field";
 AA.MyClass.a += 50

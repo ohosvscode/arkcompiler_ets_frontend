@@ -14,7 +14,7 @@
  */
 
 import {foo} from "./import_extension_1";
-import {goo} from "./import_extension_2.sts";
+import {goo} from "./import_extension_2";
 
 function main(): void {
     let bar = foo + goo;
