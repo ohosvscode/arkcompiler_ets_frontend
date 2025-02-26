@@ -18,6 +18,7 @@ import {
     StructDeclaration,
     VariableDeclaration,
     ClassProperty,
+    TSInterfaceDeclaration
 } from "../types"
 
 export { isETSImportDeclaration } from "../../generated"
@@ -98,4 +99,8 @@ export function isClassDefinition(node: AstNode): node is ClassDefinition {
 
 export function isClassProperty(node: AstNode): node is ClassProperty {
     return node instanceof ClassProperty
+}
+
+export function isTSInterfaceDeclaration(node: AstNode): node is TSInterfaceDeclaration {
+    return global.es2panda._IsTSInterfaceDeclaration(node.peer);
 }

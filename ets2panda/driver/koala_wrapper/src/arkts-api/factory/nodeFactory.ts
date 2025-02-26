@@ -48,7 +48,10 @@ import {
     TSTypeParameterInstantiation,
     UndefinedLiteral,
     VariableDeclaration,
-    VariableDeclarator
+    VariableDeclarator,
+    AssignmentExpression,
+    FunctionSignature,
+    ETSUndefinedType
 } from "../types"
 import { MemberExpression } from "../to-be-generated/MemberExpression"
 import { AstNode } from "../peers/AstNode"
@@ -299,5 +302,17 @@ export const factory = {
     },
     get updateAnnotationUsageIr() {
         return compose(UndefinedLiteral.create)
+    },
+    get createAssignmentExpression() {
+        return AssignmentExpression.create
+    },
+    get updateAssignmentExpression() {
+        return compose(AssignmentExpression.create)
+    },
+    get createFunctionSignature() {
+        return FunctionSignature.create
+    },
+    get createUndefinedType() {
+        return ETSUndefinedType.create
     },
 }

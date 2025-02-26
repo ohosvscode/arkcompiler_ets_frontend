@@ -230,6 +230,7 @@ export abstract class BaseMode {
     pathSection['@koalaui.arkts-arkui.Column'] = [path.resolve(systemSdkPath, '@koalaui.arkts-arkui.Column')];
     pathSection['@koalaui.arkts-arkui.StructBase'] = [path.resolve(systemSdkPath, '@koalaui.arkts-arkui.StructBase')];
     pathSection['@koalaui.arkts-arkui.Common'] = [path.resolve(systemSdkPath, '@koalaui.arkts-arkui.Common')];
+    pathSection['@koalaui.arkts-arkui.UserView'] = [path.resolve(systemSdkPath, '@koalaui.arkts-arkui.UserView')];
 
     this.moduleInfos.forEach((moduleInfo: ModuleInfo, moduleRootPath: string) => {
       pathSection[moduleInfo.packageName] = [

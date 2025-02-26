@@ -36,6 +36,7 @@ import { AstNode } from "./peers/AstNode"
 import { isClassDefinition, isMethodDefinition, isScriptFunction } from "./factory/nodeTests"
 import { MemberExpression } from "./to-be-generated/MemberExpression"
 import { TSInterfaceBody, TSInterfaceDeclaration } from "../generated"
+import { arkts } from "src/es2panda"
 
 type Visitor = (node: AstNode) => AstNode
 
@@ -46,6 +47,8 @@ export interface DoubleNode {
 
 export class StructInfo {
     stateVariables: Set<DoubleNode> = new Set();
+    initializeBody: arkts.AstNode[] = [];
+    updateBody:arkts.AstNode[] = [];
 }
 
 export class GlobalInfo {
