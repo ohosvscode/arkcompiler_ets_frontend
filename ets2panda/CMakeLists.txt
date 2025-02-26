@@ -657,6 +657,13 @@ if((CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_CXX_COMPILER_VERSION VERSION_
     )
 endif()
 
+if(CMAKE_SYSTEM_NAME STREQUAL "Windows")
+  set(WINDOWS_PLATFORM TRUE)
+  add_definitions("-DWINDOWS_PLATFORM")
+else()
+  set(WINDOWS_PLATFORM FALSE)
+endif()
+
 if (PANDA_FUZZILLI)
   panda_target_compile_options(es2panda-lib
       PRIVATE -fPIC
