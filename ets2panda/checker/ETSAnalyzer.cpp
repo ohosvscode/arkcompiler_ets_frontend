@@ -223,7 +223,7 @@ checker::Type *ETSAnalyzer::Check(ir::MethodDefinition *node) const
         return returnErrorType();
     }
 
-    if (scriptFunc->ReturnTypeAnnotation() == nullptr &&
+    if (scriptFunc->ReturnTypeAnnotation() == nullptr && !scriptFunc->IsSetter() &&
         ((node->IsNative() || node->IsDeclare()) && !node->IsConstructor())) {
         checker->LogTypeError("Native and Declare methods should have explicit return type.", scriptFunc->Start());
         return returnErrorType();
