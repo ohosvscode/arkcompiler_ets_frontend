@@ -745,6 +745,10 @@ static bool CheckElement(ir::ArrayExpression *expr, ETSChecker *checker, std::ve
                 checkResult = false;
                 continue;
             }
+            if (currentElement->IsNumberLiteral() &&
+                currentElement->AsNumberLiteral()->HasBoxingUnboxingFlags(ir::BoxingUnboxingFlags::BOXING_FLAG)) {
+                currentElement->AsNumberLiteral()->SetBoxingUnboxingFlags(checker->GetBoxingFlag(compareType));
+            }
             auto ctx = AssignmentContext(checker->Relation(), currentElement, elementType, compareType,
                                          currentElement->Start(), {}, TypeRelationFlag::NO_THROW);
             if (!ctx.IsAssignable()) {
