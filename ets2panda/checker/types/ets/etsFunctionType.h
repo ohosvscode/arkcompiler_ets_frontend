@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -24,117 +24,105 @@ namespace ark::es2panda::checker {
 
 class ETSFunctionType : public Type {
 public:
+    // create an "arrow" type
+    explicit ETSFunctionType(ETSChecker *checker, Signature *signature);
+
+    // create a "method" or "function" ETSFunctionType
     explicit ETSFunctionType(ETSChecker *checker, util::StringView name, ArenaVector<Signature *> &&signatures);
 
-    explicit ETSFunctionType(util::StringView name, Signature *signature, ArenaAllocator *allocator)
-        : Type(TypeFlag::FUNCTION), callSignatures_(allocator->Adapter()), name_(name), funcInterface_(nullptr)
+    [[nodiscard]] ArenaVector<Signature *> &CallSignatures()
     {
-        callSignatures_.push_back(signature);
-    }
-    explicit ETSFunctionType(util::StringView name, ArenaAllocator *allocator)
-        : Type(TypeFlag::FUNCTION), callSignatures_(allocator->Adapter()), name_(name), funcInterface_(nullptr)
-    {
+        ASSERT(!IsETSArrowType());
+        return callSignatures_;
     }
 
-    ArenaVector<Signature *> &CallSignatures()
+    [[nodiscard]] const ArenaVector<Signature *> &CallSignatures() const
+    {
+        ASSERT(!IsETSArrowType());
+        return callSignatures_;
+    }
+
+    // #22952: used temporarily as arrow and method types share the ETSFunctionType representation
+    [[nodiscard]] ArenaVector<Signature *> &CallSignaturesOfMethodOrArrow()
     {
         return callSignatures_;
     }
 
-    const ArenaVector<Signature *> &CallSignatures() const
+    [[nodiscard]] util::StringView Name() const
     {
-        return callSignatures_;
-    }
-
-    util::StringView Name() const
-    {
+        ASSERT(!IsETSArrowType());
         return name_;
     }
 
-    Type *FunctionalInterface() const
+    void AddCallSignature(Signature *signature);
+
+    template <class UnaryPredicate>
+    Signature *FindSpecificSignature(UnaryPredicate predicate) const noexcept
     {
-        return funcInterface_;
+        ASSERT(!IsETSArrowType());
+        auto const it = std::find_if(callSignatures_.cbegin(), callSignatures_.cend(), predicate);
+        return it != callSignatures_.cend() ? *it : nullptr;
     }
 
-    void AddCallSignature(Signature *signature)
+    [[nodiscard]] Signature *FindSignature(const ir::ScriptFunction *func) const noexcept
     {
-        if (signature->Function()->IsGetter()) {
-            AddTypeFlag(TypeFlag::GETTER);
-        } else if (signature->Function()->IsSetter()) {
-            AddTypeFlag(TypeFlag::SETTER);
-        }
-        callSignatures_.push_back(signature);
+        return FindSpecificSignature([func](auto const *const sig) -> bool { return sig->Function() == func; });
     }
 
-    void SetReferencedSignature(Signature *refSignature)
+    [[nodiscard]] Signature *FindGetter() const noexcept
     {
-        refSignature_ = refSignature;
+        return FindSpecificSignature([](auto const *const sig) -> bool { return sig->Function()->IsGetter(); });
     }
 
-    Signature *GetReferencedSignature() const
+    [[nodiscard]] Signature *FindSetter() const noexcept
     {
-        return refSignature_;
+        return FindSpecificSignature([](auto const *const sig) -> bool { return sig->Function()->IsSetter(); });
     }
 
-    Signature *FindSignature(const ir::ScriptFunction *func) const
+    [[nodiscard]] Signature *FirstAbstractSignature() const noexcept
     {
-        for (auto *it : callSignatures_) {
-            if (it->Function() == func) {
-                return it;
-            }
-        }
-
-        return nullptr;
+        return FindSpecificSignature(
+            [](auto const *const sig) -> bool { return sig->HasSignatureFlag(SignatureFlags::ABSTRACT); });
     }
 
-    Signature *FindGetter() const
+    Signature *ArrowSignature() const
     {
-        for (auto *sig : callSignatures_) {
-            if (sig->Function()->IsGetter()) {
-                return sig;
-            }
-        }
-        return nullptr;
+        ASSERT(IsETSArrowType());
+        ASSERT(callSignatures_.size() == 1);
+        auto sig = callSignatures_[0];
+        ASSERT(!sig->HasFunction());
+        return sig;
     }
 
-    Signature *FindSetter() const
-    {
-        for (auto *sig : callSignatures_) {
-            if (sig->Function()->IsSetter()) {
-                return sig;
-            }
-        }
-        return nullptr;
-    }
+    ETSFunctionType *MethodToArrow(ETSChecker *checker);
+    ETSObjectType *ArrowToFunctionalInterface(ETSChecker *checker);
+    ETSObjectType *ArrowToFunctionalInterfaceDesiredArity(ETSChecker *checker, size_t arity);
 
-    void ToAssemblerType([[maybe_unused]] std::stringstream &ss) const override
-    {
-        funcInterface_->ToAssemblerType(ss);
-    }
+    void ToAssemblerType(std::stringstream &ss) const override;
+    void ToDebugInfoType(std::stringstream &ss) const override;
 
-    void ToDebugInfoType([[maybe_unused]] std::stringstream &ss) const override
-    {
-        UNREACHABLE();
-    }
-
-    Signature *FirstAbstractSignature();
     void ToString(std::stringstream &ss, bool precise) const override;
     void Identical(TypeRelation *relation, Type *other) override;
     void AssignmentTarget(TypeRelation *relation, Type *source) override;
     bool AssignmentSource(TypeRelation *relation, Type *target) override;
     void IsSupertypeOf(TypeRelation *relation, Type *source) override;
+    void IsSubtypeOf(TypeRelation *relation, Type *target) override;
     Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
     ETSFunctionType *Substitute(TypeRelation *relation, const Substitution *substitution) override;
     void Cast(TypeRelation *relation, Type *target) override;
-    checker::RelationResult CastFunctionParams(TypeRelation *relation, Signature *targetInvokeSig);
-    ETSFunctionType *BoxPrimitives(ETSChecker *checker);
-    void IsSubtypeOf(TypeRelation *relation, Type *target) override;
+    void CastTarget(TypeRelation *relation, Type *source) override;
+
+    std::tuple<bool, bool> ResolveConditionExpr() const override
+    {
+        return {false, false};
+    }
 
 private:
     ArenaVector<Signature *> callSignatures_;
-    util::StringView name_;
-    Signature *refSignature_ {};
-    Type *const funcInterface_;
+    util::StringView const name_;
+    util::StringView const assemblerName_;
+    ETSFunctionType *invokeToArrowSignature_;
+    ETSObjectType *arrowToFuncInterface_;
 };
 }  // namespace ark::es2panda::checker
 

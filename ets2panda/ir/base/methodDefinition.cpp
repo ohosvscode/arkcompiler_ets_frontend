@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -18,8 +18,6 @@
 #include "checker/TSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
-#include "ir/astDump.h"
-#include "ir/srcDump.h"
 
 namespace ark::es2panda::ir {
 
@@ -56,11 +54,11 @@ void MethodDefinition::ResolveReferences(const NodeTraverser &cb) const
     cb(key_);
     cb(value_);
 
-    for (auto *it : overloads_) {
+    for (auto *it : VectorIterationGuard(overloads_)) {
         cb(it);
     }
 
-    for (auto *it : decorators_) {
+    for (auto *it : VectorIterationGuard(decorators_)) {
         cb(it);
     }
 }
@@ -76,7 +74,7 @@ void MethodDefinition::Iterate(const NodeTraverser &cb) const
         }
     }
 
-    for (auto *it : decorators_) {
+    for (auto *it : VectorIterationGuard(decorators_)) {
         cb(it);
     }
 }
@@ -93,14 +91,14 @@ void MethodDefinition::TransformChildren(const NodeTransformer &cb, std::string_
         value_ = transformedNode->AsExpression();
     }
 
-    for (auto *&it : overloads_) {
+    for (auto *&it : VectorIterationGuard(overloads_)) {
         if (auto *transformedNode = cb(it); it != transformedNode) {
             it->SetTransformedNode(transformationName, transformedNode);
             it = transformedNode->AsMethodDefinition();
         }
     }
 
-    for (auto *&it : decorators_) {
+    for (auto *&it : VectorIterationGuard(decorators_)) {
         if (auto *transformedNode = cb(it); it != transformedNode) {
             it->SetTransformedNode(transformationName, transformedNode);
             it = transformedNode->AsDecorator();
@@ -131,6 +129,14 @@ void MethodDefinition::Dump(ir::AstDumper *dumper) const
         }
         case MethodDefinitionKind::SET: {
             kind = "set";
+            break;
+        }
+        case MethodDefinitionKind::EXTENSION_GET: {
+            kind = "extensionget";
+            break;
+        }
+        case MethodDefinitionKind::EXTENSION_SET: {
+            kind = "extensionset";
             break;
         }
         default: {
@@ -202,12 +208,6 @@ void MethodDefinition::Dump(ir::SrcDumper *dumper) const
         dumper->Endl();
     }
 
-    // Do not dump default constructor
-    if (Parent() != nullptr && Parent()->IsClassDefinition() && value_->IsFunctionExpression() &&
-        value_->AsFunctionExpression()->Function() != nullptr &&
-        value_->AsFunctionExpression()->Function()->IsImplicitSuperCallNeeded()) {
-        return;
-    }
     for (auto *anno : value_->AsFunctionExpression()->Function()->Annotations()) {
         anno->Dump(dumper);
     }
@@ -237,41 +237,32 @@ checker::Type *MethodDefinition::Check(checker::TSChecker *checker)
     return checker->GetAnalyzer()->Check(this);
 }
 
-checker::Type *MethodDefinition::Check(checker::ETSChecker *checker)
+checker::VerifiedType MethodDefinition::Check(checker::ETSChecker *checker)
 {
-    return checker->GetAnalyzer()->Check(this);
+    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 MethodDefinition *MethodDefinition::Clone(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto *const key = key_ != nullptr ? key_->Clone(allocator, nullptr)->AsExpression() : nullptr;
-    auto *const value = value_ != nullptr ? value_->Clone(allocator, nullptr)->AsExpression() : nullptr;
+    auto *const key = key_->Clone(allocator, nullptr)->AsExpression();
+    auto *const value = value_->Clone(allocator, nullptr)->AsExpression();
+    auto *const clone = allocator->New<MethodDefinition>(kind_, key, value, flags_, allocator, isComputed_);
 
-    if (auto *const clone = allocator->New<MethodDefinition>(kind_, key, value, flags_, allocator, isComputed_);
-        clone != nullptr) {
-        if (parent != nullptr) {
-            clone->SetParent(parent);
-        }
-
-        if (key != nullptr) {
-            key->SetParent(clone);
-        }
-
-        if (value != nullptr) {
-            value->SetParent(clone);
-        }
-
-        for (auto *const decorator : decorators_) {
-            clone->AddDecorator(decorator->Clone(allocator, clone));
-        }
-
-        for (auto *const overloads : overloads_) {
-            clone->AddOverload(overloads->Clone(allocator, clone));
-        }
-
-        return clone;
+    if (parent != nullptr) {
+        clone->SetParent(parent);
     }
 
-    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+    key->SetParent(clone);
+    value->SetParent(clone);
+
+    for (auto *const decorator : decorators_) {
+        clone->AddDecorator(decorator->Clone(allocator, clone));
+    }
+
+    for (auto *const overloads : overloads_) {
+        clone->AddOverload(overloads->Clone(allocator, clone));
+    }
+
+    return clone;
 }
 }  // namespace ark::es2panda::ir

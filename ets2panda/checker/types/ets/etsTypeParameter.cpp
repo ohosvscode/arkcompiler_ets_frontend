@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -59,10 +59,9 @@ void ETSTypeParameter::Cast(TypeRelation *relation, Type *target)
     }
 
     // NOTE(vpukhov): adjust UNCHECKED_CAST flags
-    if (target->IsETSObjectType()) {
-        relation->RemoveFlags(TypeRelationFlag::UNCHECKED_CAST);
+    if (target->IsETSReferenceType()) {
+        relation->Result(relation->InCastingContext());
     }
-    relation->Result(relation->InCastingContext());
 }
 
 void ETSTypeParameter::CastTarget(TypeRelation *relation, Type *source)
@@ -109,6 +108,7 @@ Type *ETSTypeParameter::Substitute([[maybe_unused]] TypeRelation *relation, cons
         return this;
     }
     if (auto repl = substitution->find(GetOriginal()); repl != substitution->end()) {
+        // 22955: The result is sometimes primitve. Can be reproduced for type aliases
         return repl->second;
     }
     return this;

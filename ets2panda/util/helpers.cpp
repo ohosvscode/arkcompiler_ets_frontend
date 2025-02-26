@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -153,7 +153,7 @@ util::StringView Helpers::ToStringView(ArenaAllocator *allocator, double number)
 
 util::StringView Helpers::ToStringView(ArenaAllocator *allocator, uint32_t number)
 {
-    ASSERT(number <= static_cast<uint32_t>(std::numeric_limits<int32_t>::max()));
+    ES2PANDA_ASSERT(number <= static_cast<uint32_t>(std::numeric_limits<int32_t>::max()));
     return ToStringView(allocator, static_cast<int32_t>(number));
 }
 
@@ -304,7 +304,7 @@ const ir::ScriptFunction *Helpers::GetContainingConstructor(const ir::ClassPrope
 {
     for (const auto *parent = node->Parent(); parent != nullptr; parent = parent->Parent()) {
         if (parent->IsClassDefinition()) {
-            ASSERT(parent->AsClassDefinition()->Ctor() != nullptr);
+            ES2PANDA_ASSERT(parent->AsClassDefinition()->Ctor() != nullptr);
             return parent->AsClassDefinition()->Ctor()->Function();
         }
     }
@@ -325,10 +325,10 @@ const ir::ScriptFunction *Helpers::GetContainingFunction(const ir::AstNode *node
 
 const ir::ClassDefinition *Helpers::GetClassDefiniton(const ir::ScriptFunction *node)
 {
-    ASSERT(node->IsConstructor());
-    ASSERT(node->Parent()->IsFunctionExpression());
-    ASSERT(node->Parent()->Parent()->IsMethodDefinition());
-    ASSERT(node->Parent()->Parent()->Parent()->IsClassDefinition());
+    ES2PANDA_ASSERT(node->IsConstructor());
+    ES2PANDA_ASSERT(node->Parent()->IsFunctionExpression());
+    ES2PANDA_ASSERT(node->Parent()->Parent()->IsMethodDefinition());
+    ES2PANDA_ASSERT(node->Parent()->Parent()->Parent()->IsClassDefinition());
 
     return node->Parent()->Parent()->Parent()->AsClassDefinition();
 }
@@ -518,7 +518,7 @@ static util::StringView FunctionNameFromParent(const ir::AstNode *parent, ArenaA
 
             if (methodDef->Key()->IsIdentifier()) {
                 auto *ident = methodDef->Id();
-                ASSERT(ident != nullptr);
+                ES2PANDA_ASSERT(ident != nullptr);
 
                 if (!ident->IsPrivateIdent()) {
                     return ident->Name();
@@ -612,7 +612,7 @@ std::tuple<util::StringView, bool> Helpers::ParamName(ArenaAllocator *allocator,
             return ParamName(allocator, param->AsTSParameterProperty()->Parameter(), index);
         }
         case ir::AstNodeType::ETS_PARAMETER_EXPRESSION: {
-            return {param->AsETSParameterExpression()->Ident()->Name(), false};
+            return {param->AsETSParameterExpression()->Name(), false};
         }
         default:
             break;
@@ -699,29 +699,38 @@ std::pair<std::string_view, std::string_view> Helpers::SplitSignature(std::strin
     return {className, methodName};
 }
 
-std::vector<std::string> &Helpers::StdLib()
+std::vector<std::string> const &Helpers::StdLib()
 {
-    static std::vector<std::string> stdlib {"std/core",       "std/math",  "std/containers",        "std/time",
-                                            "std/interop/js", "std/debug", "std/debug/concurrency", "std/testing",
-                                            "escompat"};
+    static std::vector<std::string> stdlib {"std/core",       "std/math",        "std/containers",        "std/time",
+                                            "std/interop/js", "std/debug",       "std/debug/concurrency", "std/testing",
+                                            "escompat",       "std/concurrency", "std/annotations"};
     return stdlib;
 }
 
 bool Helpers::IsStdLib(const parser::Program *program)
 {
-    auto stdlib = StdLib();
-
-    // NOTE(rsipka): early check: if program is not a package module then it is not part of the stdlib either
-    if (!program->IsPackageModule()) {
+    // NOTE(rsipka): early check: if program is not in a package then it is not part of the stdlib either
+    if (!program->IsPackage()) {
         return false;
     }
-
-    stdlib.emplace_back("std/math/consts");
 
     auto fileFolder = program->ModuleName().Mutf8();
     std::replace(fileFolder.begin(), fileFolder.end(), *compiler::Signatures::METHOD_SEPARATOR.begin(),
                  *compiler::Signatures::NAMESPACE_SEPARATOR.begin());
+
+    if (fileFolder == "std/math/consts") {
+        return true;
+    }
+
+    auto const &stdlib = StdLib();
     return std::count(stdlib.begin(), stdlib.end(), fileFolder) != 0;
+}
+
+checker::Type *Helpers::CheckReturnTypeOfCheck([[maybe_unused]] const ir::AstNode *const node,
+                                               checker::Type *const type)
+{
+    ES2PANDA_ASSERT(type != nullptr || !node->IsExpression());
+    return type;
 }
 
 }  // namespace ark::es2panda::util

@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -20,8 +20,6 @@
 #include "checker/types/ets/etsTupleType.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
-#include "ir/astDump.h"
-#include "ir/srcDump.h"
 
 namespace ark::es2panda::ir {
 MemberExpression::MemberExpression([[maybe_unused]] Tag const tag, MemberExpression const &other,
@@ -67,8 +65,8 @@ void MemberExpression::Dump(ir::AstDumper *dumper) const
 
 void MemberExpression::Dump(ir::SrcDumper *dumper) const
 {
-    ASSERT(object_ != nullptr);
-    ASSERT(property_ != nullptr);
+    ES2PANDA_ASSERT(object_ != nullptr);
+    ES2PANDA_ASSERT(property_ != nullptr);
 
     object_->Dump(dumper);
     if (IsOptional()) {
@@ -156,7 +154,7 @@ static varbinder::LocalVariable *GetEnumMethodVariable(checker::ETSEnumType cons
     varbinder::LocalVariable *methodVar = nullptr;
 
     const auto *const boxedClass = enumInterface->GetDecl()->BoxedClass();
-    ASSERT(boxedClass->TsType()->IsETSObjectType());
+    ES2PANDA_ASSERT(boxedClass->TsType()->IsETSObjectType());
     const auto *const obj = boxedClass->TsType()->AsETSObjectType();
 
     std::string_view methodName = propName.Utf8();
@@ -203,6 +201,12 @@ std::pair<checker::Type *, varbinder::LocalVariable *> MemberExpression::Resolve
                 checker->ValidatePropertyAccess(var, objType_, property_->Start());
                 return {checker->GetTypeOfVariable(var), var};
             }
+
+            if (resolveRes[0]->Kind() == checker::ResolvedKind::EXTENSION_ACCESSOR) {
+                auto *callee = const_cast<ir::Expression *>(this->AsExpression());
+                callee->AsMemberExpression()->AddMemberKind(ir::MemberExpressionKind::EXTENSION_ACCESSOR);
+            }
+
             return {checker->GetTypeOfVariable(resolveRes[0]->Variable()), nullptr};
         }
         case 2U: {
@@ -210,7 +214,7 @@ std::pair<checker::Type *, varbinder::LocalVariable *> MemberExpression::Resolve
             auto extensionMethodType = checker->GetTypeOfVariable(resolveRes[0]->Variable());
             auto *resolvedType = extensionMethodType;
             if (classMethodType->IsETSFunctionType()) {
-                ASSERT(extensionMethodType->IsETSFunctionType());
+                ES2PANDA_ASSERT(extensionMethodType->IsETSFunctionType());
                 resolvedType = checker->CreateETSExtensionFuncHelperType(classMethodType->AsETSFunctionType(),
                                                                          extensionMethodType->AsETSFunctionType());
             }
@@ -253,6 +257,46 @@ checker::Type *MemberExpression::CheckUnionMember(checker::ETSChecker *checker, 
     return commonPropType;
 }
 
+// Note: extension accessor looks same as member expression in checker phase, but its return type is FunctionType,
+// we need to get type of extension accessor in checker. For getter, its type is the return type of the function.
+// and for setter, it was a member expression set as left child of an assignment expression, we temporarily set its
+// type the same as the right child type. Further work will be done in lowering.
+checker::Type *MemberExpression::GetExtensionAccessorReturnType(checker::ETSChecker *checker)
+{
+    ES2PANDA_ASSERT(checker->IsExtensionETSFunctionType(TsType()));
+
+    bool isExtensionSetter =
+        Parent()->IsAssignmentExpression() && (Parent()->AsAssignmentExpression()->Left() == this) &&
+        (Parent()->AsAssignmentExpression()->OperatorType() == lexer::TokenType::PUNCTUATOR_SUBSTITUTION);
+
+    if (ExtensionAccessorReturnType() != nullptr) {
+        return ExtensionAccessorReturnType();
+    }
+    auto *dummyCallee = this->Clone(checker->Allocator(), nullptr);
+    dummyCallee->SetTsType(TsType());
+    auto *dummyCallExpr = checker->CreateExtensionAccessorCall(
+        checker, dummyCallee, ArenaVector<ir::Expression *>(checker->Allocator()->Adapter()));
+
+    if (dummyCallExpr->Callee()->IsMemberExpression()) {
+        dummyCallExpr->Arguments().insert(dummyCallExpr->Arguments().begin(), dummyCallee->Object());
+    }
+
+    if (isExtensionSetter) {
+        dummyCallExpr->Arguments().emplace_back(Parent()->AsAssignmentExpression()->Right());
+    }
+    auto *signature = checker->ResolveCallExpressionAndTrailingLambda(TsType()->AsETSFunctionType()->CallSignatures(),
+                                                                      dummyCallExpr, Start());
+    if (signature == nullptr) {
+        checker->LogTypeError("Can't find the extension accessor.", Start());
+        return checker->GlobalVoidType();
+    }
+
+    checker::Type *dummyCallReturnType =
+        isExtensionSetter ? Parent()->AsAssignmentExpression()->Right()->TsType() : signature->ReturnType();
+    SetExtensionAccessorReturnType(dummyCallReturnType);
+    return dummyCallReturnType;
+}
+
 checker::Type *MemberExpression::AdjustType(checker::ETSChecker *checker, checker::Type *type)
 {
     auto *const objType = checker->GetApparentType(Object()->TsType());
@@ -260,6 +304,9 @@ checker::Type *MemberExpression::AdjustType(checker::ETSChecker *checker, checke
         uncheckedType_ = checker->GuaranteedTypeForUncheckedPropertyAccess(PropVar());
     } else if (IsComputed() && objType->IsETSArrayType()) {  // access erased array or tuple type
         uncheckedType_ = checker->GuaranteedTypeForUncheckedCast(objType->AsETSArrayType()->ElementType(), type);
+    } else if (checker->IsExtensionAccessorFunctionType(type)) {
+        SetTsType(type);
+        return GetExtensionAccessorReturnType(checker);
     }
     SetTsType(type == nullptr ? checker->GlobalTypeError() : type);
     return TsType();
@@ -312,8 +359,7 @@ bool MemberExpression::CheckArrayIndexValue(checker::ETSChecker *checker) const
 
 checker::Type *MemberExpression::CheckIndexAccessMethod(checker::ETSChecker *checker)
 {
-    checker::PropertySearchFlags searchFlag =
-        checker::PropertySearchFlags::SEARCH_METHOD | checker::PropertySearchFlags::IS_FUNCTIONAL;
+    checker::PropertySearchFlags searchFlag = checker::PropertySearchFlags::SEARCH_METHOD;
     searchFlag |= checker::PropertySearchFlags::SEARCH_IN_BASE | checker::PropertySearchFlags::SEARCH_IN_INTERFACES;
     // NOTE(DZ) maybe we need to exclude static methods: search_flag &= ~(checker::PropertySearchFlags::SEARCH_STATIC);
 
@@ -352,7 +398,7 @@ checker::Type *MemberExpression::CheckIndexAccessMethod(checker::ETSChecker *che
     checker->ValidateSignatureAccessibility(objType_, nullptr, signature, Start(),
                                             "Index access method is not visible here.");
 
-    ASSERT(signature->Function() != nullptr);
+    ES2PANDA_ASSERT(signature->Function() != nullptr);
 
     if (signature->Function()->IsThrowing() || signature->Function()->IsRethrowing()) {
         checker->CheckThrowingStatements(this);
@@ -369,7 +415,7 @@ checker::Type *MemberExpression::CheckIndexAccessMethod(checker::ETSChecker *che
 
 checker::Type *MemberExpression::CheckTupleAccessMethod(checker::ETSChecker *checker, checker::Type *baseType)
 {
-    ASSERT(baseType->IsETSTupleType());
+    ES2PANDA_ASSERT(baseType->IsETSTupleType());
 
     auto idxIfAny = checker->GetTupleElementAccessValue(Property()->TsType(), Property()->Start());
     if (!idxIfAny.has_value()) {
@@ -393,7 +439,9 @@ checker::Type *MemberExpression::CheckTupleAccessMethod(checker::ETSChecker *che
 checker::Type *MemberExpression::CheckComputed(checker::ETSChecker *checker, checker::Type *baseType)
 {
     if (baseType->IsETSDynamicType()) {
-        checker->ValidateArrayIndex(property_);
+        if (!property_->Check(checker)->IsETSStringType()) {
+            checker->ValidateArrayIndex(property_);
+        }
         return checker->GlobalBuiltinDynamicType(baseType->AsETSDynamicType()->Language());
     }
 
@@ -440,23 +488,39 @@ checker::Type *MemberExpression::CheckComputed(checker::ETSChecker *checker, che
     return nullptr;
 }
 
-checker::Type *MemberExpression::Check(checker::ETSChecker *checker)
+checker::VerifiedType MemberExpression::Check(checker::ETSChecker *checker)
 {
-    return checker->GetAnalyzer()->Check(this);
+    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 MemberExpression *MemberExpression::Clone(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    if (auto *const clone = allocator->New<MemberExpression>(Tag {}, *this, allocator); clone != nullptr) {
-        if (parent != nullptr) {
-            clone->SetParent(parent);
-        }
-
-        clone->SetRange(Range());
-        return clone;
+    auto *const clone = allocator->New<MemberExpression>(Tag {}, *this, allocator);
+    if (parent != nullptr) {
+        clone->SetParent(parent);
     }
 
-    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+    clone->SetRange(Range());
+    return clone;
 }
 
+std::string MemberExpression::ToString() const
+{
+    auto str1 = object_ != nullptr ? object_->ToString() : std::string {INVALID_EXPRESSION};
+    if (str1 == INVALID_EXPRESSION) {
+        return str1;
+    }
+
+    auto str2 = property_ != nullptr ? property_->ToString() : std::string {INVALID_EXPRESSION};
+
+    if (kind_ == MemberExpressionKind::ELEMENT_ACCESS) {
+        return str1 + '[' + str2 + ']';
+    }
+
+    if (str2 == INVALID_EXPRESSION) {
+        return str1 + str2;
+    }
+
+    return str1 + '.' + str2;
+}
 }  // namespace ark::es2panda::ir

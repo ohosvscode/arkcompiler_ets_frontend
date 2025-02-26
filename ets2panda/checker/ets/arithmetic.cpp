@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -15,6 +15,8 @@
 
 #include "arithmetic.h"
 
+#include "lexer/token/token.h"
+
 namespace ark::es2panda::checker {
 
 struct BinaryArithmOperands {
@@ -27,8 +29,8 @@ struct BinaryArithmOperands {
 
 static inline BinaryArithmOperands GetBinaryOperands(ETSChecker *checker, ir::BinaryExpression *expr)
 {
-    auto typeL = expr->Left()->TsType();
-    auto typeR = expr->Right()->TsType();
+    auto typeL = checker->TryGetTypeFromExtensionAccessor(expr->Left());
+    auto typeR = checker->TryGetTypeFromExtensionAccessor(expr->Right());
     auto unboxedL = checker->MaybeUnboxType(typeL);
     auto unboxedR = checker->MaybeUnboxType(typeR);
     return {expr, typeL, typeR, unboxedL, unboxedR};
@@ -86,8 +88,8 @@ static inline void RepairTypeErrorWithDefault(Type **type, Type *dflt)
 
 static Type *EffectiveTypeOfNumericOp(ETSChecker *checker, Type *left, Type *right)
 {
-    ASSERT(left->HasTypeFlag(TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC) &&
-           right->HasTypeFlag(TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC));
+    ES2PANDA_ASSERT(left->HasTypeFlag(TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC) &&
+                    right->HasTypeFlag(TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC));
 
     if (left->IsDoubleType() || right->IsDoubleType()) {
         return checker->GlobalDoubleType();
@@ -136,7 +138,7 @@ static std::pair<Type *, bool> BinaryCoerceToPrimitives(ETSChecker *checker, Typ
 
 Type *ETSChecker::NegateNumericType(Type *type, ir::Expression *node)
 {
-    ASSERT(type->HasTypeFlag(TypeFlag::CONSTANT | TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC));
+    ES2PANDA_ASSERT(type->HasTypeFlag(TypeFlag::CONSTANT | TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC));
 
     TypeFlag typeKind = ETSType(type);
     Type *result = nullptr;
@@ -181,7 +183,7 @@ Type *ETSChecker::NegateNumericType(Type *type, ir::Expression *node)
 
 Type *ETSChecker::BitwiseNegateNumericType(Type *type, ir::Expression *node)
 {
-    ASSERT(type->HasTypeFlag(TypeFlag::CONSTANT | TypeFlag::ETS_INTEGRAL));
+    ES2PANDA_ASSERT(type->HasTypeFlag(TypeFlag::CONSTANT | TypeFlag::ETS_INTEGRAL));
 
     TypeFlag typeKind = ETSType(type);
 
@@ -229,8 +231,8 @@ Type *ETSChecker::BitwiseNegateNumericType(Type *type, ir::Expression *node)
 
 Type *ETSChecker::HandleRelationOperationOnTypes(Type *left, Type *right, lexer::TokenType operationType)
 {
-    ASSERT(left->HasTypeFlag(TypeFlag::CONSTANT | TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC) &&
-           right->HasTypeFlag(TypeFlag::CONSTANT | TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC));
+    ES2PANDA_ASSERT(left->HasTypeFlag(TypeFlag::CONSTANT | TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC) &&
+                    right->HasTypeFlag(TypeFlag::CONSTANT | TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC));
 
     if (left->IsDoubleType() || right->IsDoubleType()) {
         return PerformRelationOperationOnTypes<DoubleType>(left, right, operationType);
@@ -771,6 +773,7 @@ std::tuple<Type *, Type *> ETSChecker::CheckBinaryOperatorInstanceOf(lexer::Sour
     }
 
     checker::Type *opType = rightType->IsETSDynamicType() ? GlobalBuiltinJSValueType() : GlobalETSObjectType();
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     ComputeApparentType(rightType);
     RemoveStatus(checker::CheckerStatus::IN_INSTANCEOF_CONTEXT);
 
@@ -889,9 +892,7 @@ static std::tuple<Type *, Type *> CheckBinaryOperatorHelper(ETSChecker *checker,
             break;
         }
         case lexer::TokenType::PUNCTUATOR_STRICT_EQUAL:
-        case lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL: {
-            return checker->CheckBinaryOperatorStrictEqual(left, binaryParams.operationType, pos, leftType, rightType);
-        }
+        case lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL:
         case lexer::TokenType::PUNCTUATOR_EQUAL:
         case lexer::TokenType::PUNCTUATOR_NOT_EQUAL: {
             if (Type *res = CheckBinaryOperatorEqual(checker, opsRepaired); res != nullptr) {
@@ -929,9 +930,6 @@ bool IsStringEnum(const ir::Expression *expr)
     if (expr == nullptr) {
         return false;
     }
-    if (expr->TsType()->IsTypeError()) {
-        return false;
-    }
 
     auto type = expr->TsType();
     if (type == nullptr) {
@@ -944,9 +942,6 @@ bool IsStringEnum(const ir::Expression *expr)
 bool IsIntEnum(const ir::Expression *expr)
 {
     if (expr == nullptr) {
-        return false;
-    }
-    if (expr->TsType()->IsTypeError()) {
         return false;
     }
 
@@ -1066,15 +1061,31 @@ std::tuple<Type *, Type *> ETSChecker::CheckArithmeticOperations(
         return {tsType, tsType};
     }
 
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     return CheckBinaryOperatorHelper(this, {left, right, expr, operationType, pos, isEqualOp},
                                      {leftType, rightType, unboxedL, unboxedR});
+}
+
+static std::tuple<Type *, Type *> ResolveCheckBinaryOperatorForBigInt(ETSChecker *checker, Type *leftType,
+                                                                      Type *rightType, lexer::TokenType operationType)
+{
+    switch (operationType) {
+        case lexer::TokenType::PUNCTUATOR_GREATER_THAN:
+        case lexer::TokenType::PUNCTUATOR_LESS_THAN:
+        case lexer::TokenType::PUNCTUATOR_GREATER_THAN_EQUAL:
+        case lexer::TokenType::PUNCTUATOR_LESS_THAN_EQUAL:
+            return {checker->GlobalETSBooleanType(), checker->GlobalETSBooleanType()};
+        default:
+            return {leftType, rightType};
+    }
 }
 
 std::tuple<Type *, Type *> ETSChecker::CheckBinaryOperator(ir::Expression *left, ir::Expression *right,
                                                            ir::Expression *expr, lexer::TokenType operationType,
                                                            lexer::SourcePosition pos, bool forcePromotion)
 {
-    checker::Type *leftType = left->Check(this);
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    checker::Type *leftType = TryGetTypeFromExtensionAccessor(left);
 
     if (leftType == nullptr) {
         LogTypeError("Unexpected type error in binary expression", left->Start());
@@ -1087,8 +1098,13 @@ std::tuple<Type *, Type *> ETSChecker::CheckBinaryOperator(ir::Expression *left,
     }
 
     Context().CheckTestSmartCastCondition(operationType);
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    checker::Type *rightType = TryGetTypeFromExtensionAccessor(right);
 
-    checker::Type *rightType = right->Check(this);
+    if (rightType == nullptr) {
+        rightType = right->Check(this);
+    }
+
     if (right->IsTypeNode()) {
         rightType = right->AsTypeNode()->GetType(this);
     }
@@ -1107,30 +1123,22 @@ std::tuple<Type *, Type *> ETSChecker::CheckBinaryOperator(ir::Expression *left,
     Type *unboxedR =
         isLogicalExtendedOperator ? MaybeUnboxConditionalInRelation(rightType) : MaybeUnboxInRelation(rightType);
 
-    bool isEqualOp = (operationType > lexer::TokenType::PUNCTUATOR_SUBSTITUTION &&
-                      operationType < lexer::TokenType::PUNCTUATOR_ARROW) &&
-                     !forcePromotion;
+    ASSERT(operationType != lexer::TokenType::PUNCTUATOR_SUBSTITUTION);
+    bool isEqualOp = lexer::Token::IsBinaryLvalueToken(operationType) && !forcePromotion;
 
     if (CheckBinaryOperatorForBigInt(leftType, rightType, operationType)) {
-        switch (operationType) {
-            case lexer::TokenType::PUNCTUATOR_GREATER_THAN:
-            case lexer::TokenType::PUNCTUATOR_LESS_THAN:
-            case lexer::TokenType::PUNCTUATOR_GREATER_THAN_EQUAL:
-            case lexer::TokenType::PUNCTUATOR_LESS_THAN_EQUAL:
-                return {GlobalETSBooleanType(), GlobalETSBooleanType()};
-            default:
-                return {leftType, rightType};
-        }
+        return ResolveCheckBinaryOperatorForBigInt(this, leftType, rightType, operationType);
     }
 
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     return CheckArithmeticOperations(expr, std::make_tuple(left, right, operationType, pos), isEqualOp,
                                      std::make_tuple(leftType, rightType, unboxedL, unboxedR));
 }
 
 Type *ETSChecker::HandleArithmeticOperationOnTypes(Type *left, Type *right, lexer::TokenType operationType)
 {
-    ASSERT(left->HasTypeFlag(TypeFlag::CONSTANT | TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC) &&
-           right->HasTypeFlag(TypeFlag::CONSTANT | TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC));
+    ES2PANDA_ASSERT(left->HasTypeFlag(TypeFlag::CONSTANT | TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC) &&
+                    right->HasTypeFlag(TypeFlag::CONSTANT | TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC));
 
     if (left->IsDoubleType() || right->IsDoubleType()) {
         return PerformArithmeticOperationOnTypes<DoubleType>(left, right, operationType);
@@ -1149,8 +1157,8 @@ Type *ETSChecker::HandleArithmeticOperationOnTypes(Type *left, Type *right, lexe
 
 Type *ETSChecker::HandleBitwiseOperationOnTypes(Type *left, Type *right, lexer::TokenType operationType)
 {
-    ASSERT(left->HasTypeFlag(TypeFlag::CONSTANT | TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC) &&
-           right->HasTypeFlag(TypeFlag::CONSTANT | TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC));
+    ES2PANDA_ASSERT(left->HasTypeFlag(TypeFlag::CONSTANT | TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC) &&
+                    right->HasTypeFlag(TypeFlag::CONSTANT | TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC));
 
     if (left->IsDoubleType() || right->IsDoubleType()) {
         return HandleBitWiseArithmetic<DoubleType, LongType>(left, right, operationType);

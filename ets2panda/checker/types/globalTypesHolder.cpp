@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -59,8 +59,6 @@ void GlobalTypesHolder::AddETSEscompatLayer()
     builtinNameMappings_.emplace("Array", GlobalTypeId::ETS_ARRAY_BUILTIN);
     builtinNameMappings_.emplace("Date", GlobalTypeId::ETS_DATE_BUILTIN);
     builtinNameMappings_.emplace("Error", GlobalTypeId::ETS_ERROR_BUILTIN);
-    builtinNameMappings_.emplace("OutOfMemoryError", GlobalTypeId::ETS_OUT_OF_MEMORY_ERROR_BUILTIN);
-    builtinNameMappings_.emplace("NoSuchMethodError", GlobalTypeId::ETS_NO_SUCH_METHOD_ERROR_BUILTIN);
     builtinNameMappings_.emplace("DivideByZeroError", GlobalTypeId::ETS_DIVIDE_BY_ZERO_ERROR_BUILTIN);
     builtinNameMappings_.emplace("NullPointerError", GlobalTypeId::ETS_NULL_POINTER_ERROR_BUILTIN);
     builtinNameMappings_.emplace("UncaughtExceptionError", GlobalTypeId::ETS_UNCAUGHT_EXCEPTION_ERROR_BUILTIN);
@@ -71,32 +69,24 @@ void GlobalTypesHolder::AddETSEscompatLayer()
 
 void GlobalTypesHolder::AddFunctionTypes(ArenaAllocator *allocator)
 {
-    // ETS throwing functional types
-    for (size_t id = static_cast<size_t>(GlobalTypeId::ETS_THROWING_FUNCTION0_CLASS), nargs = 0;
-         id < static_cast<size_t>(GlobalTypeId::ETS_THROWING_FUNCTIONN_CLASS); id++, nargs++) {
-        builtinNameMappings_.emplace(util::UString("ThrowingFunction" + std::to_string(nargs), allocator).View(),
-                                     static_cast<GlobalTypeId>(id));
-    }
+    auto addTypes = [this, allocator](std::string name, GlobalTypeId from, GlobalTypeId to) {
+        for (size_t id = static_cast<size_t>(from), nargs = 0; id < static_cast<size_t>(to); id++, nargs++) {
+            builtinNameMappings_.emplace(util::UString(name + std::to_string(nargs), allocator).View(),
+                                         static_cast<GlobalTypeId>(id));
+        }
+        builtinNameMappings_.emplace(util::UString((name + "N"), allocator).View(), to);
+    };
 
-    builtinNameMappings_.emplace("ThrowingFunctionN", GlobalTypeId::ETS_THROWING_FUNCTIONN_CLASS);
+    addTypes("ThrowingFunction", GlobalTypeId::ETS_THROWING_FUNCTION0_CLASS,
+             GlobalTypeId::ETS_THROWING_FUNCTIONN_CLASS);
+    addTypes("RethrowingFunction", GlobalTypeId::ETS_RETHROWING_FUNCTION0_CLASS,
+             GlobalTypeId::ETS_RETHROWING_FUNCTIONN_CLASS);
+    addTypes("Function", GlobalTypeId::ETS_FUNCTION0_CLASS, GlobalTypeId::ETS_FUNCTIONN_CLASS);
 
-    // ETS rethrowing functional types
-    for (size_t id = static_cast<size_t>(GlobalTypeId::ETS_RETHROWING_FUNCTION0_CLASS), nargs = 0;
-         id < static_cast<size_t>(GlobalTypeId::ETS_RETHROWING_FUNCTIONN_CLASS); id++, nargs++) {
-        builtinNameMappings_.emplace(util::UString("RethrowingFunction" + std::to_string(nargs), allocator).View(),
-                                     static_cast<GlobalTypeId>(id));
-    }
-
-    builtinNameMappings_.emplace("RethrowingFunctionN", GlobalTypeId::ETS_RETHROWING_FUNCTIONN_CLASS);
-
-    // ETS functional types
-    for (size_t id = static_cast<size_t>(GlobalTypeId::ETS_FUNCTION0_CLASS), nargs = 0;
-         id < static_cast<size_t>(GlobalTypeId::ETS_FUNCTIONN_CLASS); id++, nargs++) {
-        builtinNameMappings_.emplace(util::UString("Function" + std::to_string(nargs), allocator).View(),
-                                     static_cast<GlobalTypeId>(id));
-    }
-
-    builtinNameMappings_.emplace("FunctionN", GlobalTypeId::ETS_FUNCTIONN_CLASS);
+    addTypes("ThrowingLambda", GlobalTypeId::ETS_THROWING_LAMBDA0_CLASS, GlobalTypeId::ETS_THROWING_LAMBDAN_CLASS);
+    addTypes("RethrowingLambda", GlobalTypeId::ETS_RETHROWING_LAMBDA0_CLASS,
+             GlobalTypeId::ETS_RETHROWING_LAMBDAN_CLASS);
+    addTypes("Lambda", GlobalTypeId::ETS_LAMBDA0_CLASS, GlobalTypeId::ETS_LAMBDAN_CLASS);
 }
 
 void GlobalTypesHolder::AddTSSpecificTypes(ArenaAllocator *allocator)
@@ -161,7 +151,7 @@ void GlobalTypesHolder::AddEtsSpecificBuiltinTypes()
     builtinNameMappings_.emplace("Exception", GlobalTypeId::ETS_EXCEPTION_BUILTIN);
     builtinNameMappings_.emplace("Float", GlobalTypeId::ETS_FLOAT_BUILTIN);
     builtinNameMappings_.emplace("Floating", GlobalTypeId::ETS_FLOATING_BUILTIN);
-    builtinNameMappings_.emplace("Int", GlobalTypeId::ETS_INTEGER_BUILTIN);
+    builtinNameMappings_.emplace("Int", GlobalTypeId::ETS_INT_BUILTIN);
     builtinNameMappings_.emplace("Integral", GlobalTypeId::ETS_INTEGRAL_BUILTIN);
     builtinNameMappings_.emplace("Long", GlobalTypeId::ETS_LONG_BUILTIN);
     builtinNameMappings_.emplace("Object", GlobalTypeId::ETS_OBJECT_BUILTIN);
@@ -170,11 +160,9 @@ void GlobalTypesHolder::AddEtsSpecificBuiltinTypes()
     builtinNameMappings_.emplace("Short", GlobalTypeId::ETS_SHORT_BUILTIN);
     builtinNameMappings_.emplace("StackTraceElement", GlobalTypeId::ETS_STACK_TRACE_ELEMENT_BUILTIN);
     builtinNameMappings_.emplace("StackTrace", GlobalTypeId::ETS_STACK_TRACE_BUILTIN);
-    builtinNameMappings_.emplace("NullPointerException", GlobalTypeId::ETS_NULL_POINTER_EXCEPTION_BUILTIN);
     builtinNameMappings_.emplace("ArrayIndexOutOfBoundsError",
                                  GlobalTypeId::ETS_ARRAY_INDEX_OUT_OF_BOUNDS_ERROR_BUILTIN);
     builtinNameMappings_.emplace("ArithmeticError", GlobalTypeId::ETS_ARITHMETIC_ERROR_BUILTIN);
-    builtinNameMappings_.emplace("ClassNotFoundException", GlobalTypeId::ETS_CLASS_NOT_FOUND_EXCEPTION_BUILTIN);
     builtinNameMappings_.emplace("ClassCastError", GlobalTypeId::ETS_CLASS_CAST_ERROR_BUILTIN);
     builtinNameMappings_.emplace("String", GlobalTypeId::ETS_STRING_BUILTIN);
     builtinNameMappings_.emplace("BigInt", GlobalTypeId::ETS_BIG_INT_BUILTIN);
@@ -472,7 +460,7 @@ Type *GlobalTypesHolder::GlobalFloatingBuiltinType()
 
 Type *GlobalTypesHolder::GlobalIntegerBuiltinType()
 {
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_INTEGER_BUILTIN));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_INT_BUILTIN));
 }
 
 Type *GlobalTypesHolder::GlobalIntegralBuiltinType()
@@ -520,11 +508,6 @@ Type *GlobalTypesHolder::GlobalStackTraceBuiltinType()
     return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_STACK_TRACE_BUILTIN));
 }
 
-Type *GlobalTypesHolder::GlobalNullPointerExceptionBuiltinType()
-{
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_NULL_POINTER_EXCEPTION_BUILTIN));
-}
-
 Type *GlobalTypesHolder::GlobalArrayIndexOutOfBoundsErrorBuiltinType()
 {
     return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_ARRAY_INDEX_OUT_OF_BOUNDS_ERROR_BUILTIN));
@@ -535,24 +518,9 @@ Type *GlobalTypesHolder::GlobalArithmeticErrorBuiltinType()
     return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_ARITHMETIC_ERROR_BUILTIN));
 }
 
-Type *GlobalTypesHolder::GlobalClassNotFoundExceptionBuiltinType()
-{
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_CLASS_NOT_FOUND_EXCEPTION_BUILTIN));
-}
-
 Type *GlobalTypesHolder::GlobalClassCastErrorBuiltinType() const noexcept
 {
     return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_CLASS_CAST_ERROR_BUILTIN));
-}
-
-Type *GlobalTypesHolder::GlobalClassOutOfMemoryErrorBuiltinType()
-{
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_OUT_OF_MEMORY_ERROR_BUILTIN));
-}
-
-Type *GlobalTypesHolder::GlobalNoSuchMethodErrorBuiltinType()
-{
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_NO_SUCH_METHOD_ERROR_BUILTIN));
 }
 
 Type *GlobalTypesHolder::GlobalAssertionErrorBuiltinType()
@@ -679,29 +647,50 @@ size_t GlobalTypesHolder::VariadicFunctionTypeThreshold()
 {
     auto val =
         static_cast<size_t>(GlobalTypeId::ETS_FUNCTIONN_CLASS) - static_cast<size_t>(GlobalTypeId::ETS_FUNCTION0_CLASS);
-    ASSERT(val == (static_cast<size_t>(GlobalTypeId::ETS_THROWING_FUNCTIONN_CLASS) -
-                   static_cast<size_t>(GlobalTypeId::ETS_THROWING_FUNCTION0_CLASS)));
-    ASSERT(val == (static_cast<size_t>(GlobalTypeId::ETS_RETHROWING_FUNCTIONN_CLASS) -
-                   static_cast<size_t>(GlobalTypeId::ETS_RETHROWING_FUNCTION0_CLASS)));
+    ES2PANDA_ASSERT(val == (static_cast<size_t>(GlobalTypeId::ETS_THROWING_FUNCTIONN_CLASS) -
+                            static_cast<size_t>(GlobalTypeId::ETS_THROWING_FUNCTION0_CLASS)));
+    ES2PANDA_ASSERT(val == (static_cast<size_t>(GlobalTypeId::ETS_RETHROWING_FUNCTIONN_CLASS) -
+                            static_cast<size_t>(GlobalTypeId::ETS_RETHROWING_FUNCTION0_CLASS)));
     return val;
 }
 
-Type *GlobalTypesHolder::GlobalFunctionBuiltinType(size_t nargs, ir::ScriptFunctionFlags flags)
+Type *GlobalTypesHolder::GlobalFunctionBuiltinType(size_t nargs, ThrowMarker flags)
 {
     Type *type = globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_FUNCTION0_CLASS) + nargs);
 
     if (nargs >= VariadicFunctionTypeThreshold()) {
-        if ((flags & ir::ScriptFunctionFlags::THROWS) != 0U) {
+        if ((flags == ThrowMarker::THROWS) != 0U) {
             type = globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_THROWING_FUNCTIONN_CLASS));
-        } else if ((flags & ir::ScriptFunctionFlags::RETHROWS) != 0U) {
+        } else if ((flags == ThrowMarker::RETHROWS) != 0U) {
             type = globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_RETHROWING_FUNCTIONN_CLASS));
         } else {
             type = globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_FUNCTIONN_CLASS));
         }
-    } else if ((flags & ir::ScriptFunctionFlags::THROWS) != 0U) {
+    } else if ((flags == ThrowMarker::THROWS) != 0U) {
         type = globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_THROWING_FUNCTION0_CLASS) + nargs);
-    } else if ((flags & ir::ScriptFunctionFlags::RETHROWS) != 0U) {
+    } else if ((flags == ThrowMarker::RETHROWS) != 0U) {
         type = globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_RETHROWING_FUNCTION0_CLASS) + nargs);
+    }
+
+    return type;
+}
+
+Type *GlobalTypesHolder::GlobalLambdaBuiltinType(size_t nargs, ThrowMarker flags)
+{
+    Type *type = globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_LAMBDA0_CLASS) + nargs);
+
+    if (nargs >= VariadicFunctionTypeThreshold()) {
+        if ((flags == ThrowMarker::THROWS) != 0U) {
+            type = globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_THROWING_LAMBDAN_CLASS));
+        } else if ((flags == ThrowMarker::RETHROWS) != 0U) {
+            type = globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_RETHROWING_LAMBDAN_CLASS));
+        } else {
+            type = globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_LAMBDAN_CLASS));
+        }
+    } else if ((flags == ThrowMarker::THROWS) != 0U) {
+        type = globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_THROWING_LAMBDA0_CLASS) + nargs);
+    } else if ((flags == ThrowMarker::RETHROWS) != 0U) {
+        type = globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_RETHROWING_LAMBDA0_CLASS) + nargs);
     }
 
     return type;
@@ -716,7 +705,7 @@ void GlobalTypesHolder::InitializeBuiltin(const util::StringView name, Type *typ
 {
     const auto typeId = builtinNameMappings_.find(name);
     if (typeId == builtinNameMappings_.end()) {
-        util::Helpers::LogDebug("Did not find '", name, "' builtin in GlobalTypesHolder, it should be added.");
+        LOG(DEBUG, ES2PANDA) << "Did not find '" << name << "' builtin in GlobalTypesHolder, it should be added.";
         return;
     }
     globalTypes_.at(static_cast<size_t>(typeId->second)) = type;
