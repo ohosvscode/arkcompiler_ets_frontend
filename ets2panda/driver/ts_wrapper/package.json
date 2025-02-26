@@ -1,0 +1,30 @@
+{
+  "name": "@koalaui/libarkts2",
+  "private": true,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": "./dist/index.js"
+  },
+  "files": [
+    "./dist/*"
+  ],
+  "dependencies": {
+    "typescript": "^5.0.0",
+    "@tsconfig/recommended": "1.0.8",
+    "mocha": "^11.1.0",
+    "node-addon-api": "^8.3.0",
+    "node-api-headers": "^1.4.0"
+  },
+  "scripts": {
+    "copy:.node": "mkdir -p ./dist/native && cp ./build/es2panda.node ./dist/native/",
+    "compile:meson": "cd native && meson setup ../build && meson compile -C ../build",
+    "compile:native": "npm run compile:meson && npm run copy:.node",
+    "compile:src": "tsc",
+    "compile": "npm run compile:native && npm run compile:src",
+    "generate": "npm run generate:source && npm run compile",
+    "generate:source": "python3 ./scripts/generate.py ./node_modules/@panda/sdk/ohos_arm64/include/tools/es2panda/generated/es2panda_lib .",
+    "test": "npm run compile && mocha",
+    "clean": "rm -rf dist build output scripts/internal/__pycache__ src/generated native/src/generated"
+  }
+}
