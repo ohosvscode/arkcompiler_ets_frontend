@@ -1,17 +1,23 @@
 {
-  "extends": "@tsconfig/recommended/tsconfig.json",
   "compilerOptions": {
-    "target": "ES2021",
-    "module": "commonjs",
-    "moduleResolution": "node",
-    "outDir": "./dist",
-    "rootDir": "./src",
-    "strict": true,
-    "esModuleInterop": true,
-    "skipLibCheck": true,
-    "declaration": true,
+      "target": "es2017",
+      "lib": ["ESNext", "ESNext.WeakRef"],
+      "moduleResolution": "node",
+      "composite": true,
+      "incremental": true,
+      "declarationMap": true,
+      "sourceMap": true,
+      "declaration": true,
+      "noEmitOnError": true,
+      "strict": true,
+      "skipLibCheck": true,
+      "removeComments": false,
+      "outDir": "dist",
+      "baseUrl": ".",
+      "rootDir": ".",
+      "module": "CommonJS"
   },
   "include": [
-    "./src/**/*.ts",
+      "./src/**/*.ts",
   ]
 }

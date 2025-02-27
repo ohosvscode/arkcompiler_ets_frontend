@@ -11,9 +11,9 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-import("//build/ohos.gni")
+# import("//build/ohos.gni")
 
-ohos_shared_library("es2panda") {
+shared_library("es2panda") {
   sources = [
     "./src/bridge_common.cc",
     "./src/generated/bridge.cc",
@@ -23,22 +23,67 @@ ohos_shared_library("es2panda") {
   ]
 
   include_dirs = [
+    "../node_modules/@panda/sdk/ohos_arm64/include/tools/es2panda/public",
+    "../node_modules/@panda/sdk/ohos_arm64/include/tools/es2panda",
+    "../node_modules/@koalaui/interop/src/cpp",
+    "../node_modules/@koalaui/interop/src/cpp/types",
+    "../node_modules/@koalaui/interop/src/cpp/napi",
+    "../node_modules/node-api-headers/include",
+    "../node_modules/node-addon-api",
     "./include",
   ]
 
   defines = [
-    "-DKOALA_INTEROP_MODULE=NativeModule",
-    "-DINTEROP_LIBRARY_NAME=es2panda",
-    "-DKOALA_USE_NODE_VM",
-    "-DKOALA_NAPI",
+    "KOALA_INTEROP_MODULE=NativeModule",
+    "INTEROP_LIBRARY_NAME=es2panda",
+    "KOALA_USE_NODE_VM",
+    "KOALA_NAPI",
+    "NODE_ADDON_API_DISABLE_CPP_EXCEPTIONS",
   ]
+  print("Keeeeeee: ts_wrapper current_os: ${current_os}")
+  print("Keeeeeee: ts_wrapper target_os: ${target_os}")
+  if (current_os == "linux") {
+    print("Keeeeeee: is_linux")
+      defines += [
+        "KOALA_LINUX"
+      ]
+  }else if (current_os == "win") {
+    print("Keeeeeee: is_win")
+    sources += [
+      "../node_modules/@koalaui/interop/src/cpp/napi/win-dynamic-node.cc"
+    ]
+    defines += [
+      "KOALA_WINDOWS"
+      ]
+  }
+
   cflags_cc = [
     "-std=c++17",
     "-Wall",
     "-Werror",
+    "-Wno-unused-variable",
+    "-fPIC",
   ]
 
+  ldflags = [
+    "-Wl,--allow-shlib-undefined",
+    "-Wl,--fatal-warnings",
+    "-Wl,--build-id=md5",
+    "-fPIC",
+    "-Wl,-z,noexecstack",
+    "-Wl,-z,now",
+    "-Wl,-z,relro",
+    # "-Wl,-z,defs",
+    "-Wl,--as-needed",
+    "-fuse-ld=lld",
+    "-Wl,--icf=all",
+    "-Wl,--color-diagnostics",
+    "-m64",
+  ]
+
+  configs -= [ "//build/config/compiler:compiler" ]
+
   output_extension = "node"
-  part_name = "ets_frontend"
-  subsystem_name = "arkcompiler"
+#  part_name = "ets_frontend"
+#  subsystem_name = "arkcompiler"
 }
