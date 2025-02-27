@@ -232,3 +232,5 @@ cookBookTag[185] = 'syntax for import type is disabled (arkts-import-types)';
 cookBookTag[186] = '"new" expression with dynamic constructor type is not supported (arkts-no-dynamic-ctor-call)';
 cookBookTag[193] = '"void" operator is not supported (arkts-no-void-operator)';
 cookBookTag[207] = 'Special arguments object inside functions are not supported (arkts-no-arguments-obj)';
+cookBookTag[216] =
+  'First operand of the conditional expression must be of boolean or Boolean type(arkts-conditional-expression-test-type)';
