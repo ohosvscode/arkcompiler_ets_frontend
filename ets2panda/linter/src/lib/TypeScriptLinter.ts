@@ -221,6 +221,7 @@ export class TypeScriptLinter {
     [ts.SyntaxKind.UnionType, this.handleUnionType],
     [ts.SyntaxKind.ArrayType, this.handleArrayType],
     [ts.SyntaxKind.LiteralType, this.handleLimitedLiteralType],
+    [ts.SyntaxKind.TypeOperator, this.handleKeyOfTypeOperator],
     [ts.SyntaxKind.NonNullExpression, this.handleNonNullExpression],
     [ts.SyntaxKind.HeritageClause, this.checkExtendsExpression]
   ]);
@@ -1821,6 +1822,15 @@ export class TypeScriptLinter {
         default:
           this.incrementCounters(tsModuleStmt, FaultID.NonDeclarationInNamespace);
           break;
+      }
+    }
+  }
+
+  private handleKeyOfTypeOperator(node: ts.Node): void {
+    const typeOperatorNode = node as ts.TypeOperatorNode;
+    if (this.options.arkts2) {
+      if (typeOperatorNode.operator === ts.SyntaxKind.KeyOfKeyword) {
+        this.incrementCounters(typeOperatorNode, FaultID.KeyOfKeyword);
       }
     }
   }

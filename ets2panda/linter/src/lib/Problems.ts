@@ -165,6 +165,7 @@ export enum FaultID {
   InvalidIdentifier,
   ExtendsExpression,
   NumericSemantics,
+  KeyOfKeyword,
   AnimatableExtendDecoratorTransform,
   NoDuplicateFunctionName,
   // this should always be last enum
