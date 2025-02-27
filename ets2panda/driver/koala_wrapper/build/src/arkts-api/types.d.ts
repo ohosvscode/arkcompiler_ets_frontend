@@ -50,8 +50,9 @@ export declare class ETSTypeReference extends AstNode {
 }
 export declare class ETSTypeReferencePart extends AstNode {
     constructor(peer: KPtr);
-    static create(typeName: Identifier, typeParamsDecl?: AstNode): ETSTypeReferencePart;
+    static create(typeName: Identifier, typeArguments: readonly ETSTypeReference[] | undefined): ETSTypeReferencePart;
     readonly typeName: Identifier;
+    readonly typeArguments: readonly ETSTypeReference[] | undefined;
 }
 export declare class TSUnionType extends AstNode {
     constructor(peer: KPtr);
@@ -206,7 +207,7 @@ export declare class ClassElement extends AstNode {
 }
 export declare class ClassProperty extends ClassElement {
     constructor(peer: KPtr);
-    static create(key: AstNode, value: AstNode, typeAnnotation: AstNode, modifiers: KInt, isComputed: boolean): ClassProperty;
+    static create(key: AstNode, value: AstNode | undefined, typeAnnotation: AstNode, modifiers: KInt, isComputed: boolean): ClassProperty;
     get annotations(): AnnotationUsage[];
     set annotations(newAnnotations: AnnotationUsage[]);
     readonly typeAnnotation: ETSTypeReference;
