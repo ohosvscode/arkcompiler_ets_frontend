@@ -314,7 +314,7 @@ void TSDeclGen::GenObjectType(const checker::ETSObjectType *objectType)
     }
 
     auto typeName = objectType->Name();
-    if (typeName.Empty()) {
+    if (typeName.Empty() || typeName == "Floating") {
         LogWarning(diagnostic::EMPTY_TYPE_NAME);
         OutDts("any");
     } else {
