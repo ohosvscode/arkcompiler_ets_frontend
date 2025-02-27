@@ -218,6 +218,7 @@ export abstract class BaseMode {
 
   private generateSystemSdkPathSection(pathSection: Record<string, string[]>): void {
     let systemSdkPath: string = path.resolve(this.buildSdkPath, SYSTEM_SDK_PATH_FROM_SDK);
+    console.log("systemSdkPath: ", systemSdkPath);
     function traverse(currentDir: string) {
       const items = fs.readdirSync(currentDir);
       for (const item of items) {
@@ -307,18 +308,9 @@ export abstract class BaseMode {
   private generateArkTSConfigForModules(): void {
     let pathSection: Record<string, string[]> = {};
     let es2pandLibPath: string = path.resolve(this.pandaSdkPath, 'ets');
-    let systemSdkPath: string = path.resolve(this.buildSdkPath, 'local', 'sdk');
     pathSection['std'] = [path.resolve(es2pandLibPath, 'stdlib', 'std')];
     pathSection['escompat'] = [path.resolve(es2pandLibPath, 'stdlib', 'escompat')];
 
-    // TODO: read all sdk path from a config file (400+)
-    pathSection['@ohos.hilog'] = [path.resolve(systemSdkPath, '@ohos.hilog')];
-    pathSection['@koalaui.arkts-arkui.Text'] = [path.resolve(systemSdkPath, '@koalaui.arkts-arkui.Text')];
-    pathSection['@koalaui.arkts-arkui.Button'] = [path.resolve(systemSdkPath, '@koalaui.arkts-arkui.Button')];
-    pathSection['@koalaui.arkts-arkui.Column'] = [path.resolve(systemSdkPath, '@koalaui.arkts-arkui.Column')];
-    pathSection['@koalaui.arkts-arkui.StructBase'] = [path.resolve(systemSdkPath, '@koalaui.arkts-arkui.StructBase')];
-    pathSection['@koalaui.arkts-arkui.Common'] = [path.resolve(systemSdkPath, '@koalaui.arkts-arkui.Common')];
-    pathSection['@koalaui.arkts-arkui.UserView'] = [path.resolve(systemSdkPath, '@koalaui.arkts-arkui.UserView')];
     this.generateSystemSdkPathSection(pathSection);
 
     this.moduleInfos.forEach((moduleInfo: ModuleInfo, moduleRootPath: string) => {

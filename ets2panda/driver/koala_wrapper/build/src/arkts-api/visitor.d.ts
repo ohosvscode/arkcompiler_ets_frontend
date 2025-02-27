@@ -6,6 +6,8 @@ export interface DoubleNode {
 }
 export declare class StructInfo {
     stateVariables: Set<DoubleNode>;
+    initializeBody: AstNode[];
+    updateBody: AstNode[];
 }
 export declare class GlobalInfo {
     private _structCollection;
