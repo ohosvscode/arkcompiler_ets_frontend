@@ -1,0 +1,17 @@
+const mycolor: string = "#ffff00"
+
+@Styles
+function testStyle() 
+{
+    .backgroundColor("#ffff00");
+    .backgroundColor("#00ffff")
+    .backgroundColor("#ff00ff");
+    .backgroundColor(color)
+    .backgroundColor(Color.Red)
+    .borderRadius(8);
+    .padding(8);
+    .backgroundImagePosition({
+        x: 0,
+        y: 0
+    });
+}

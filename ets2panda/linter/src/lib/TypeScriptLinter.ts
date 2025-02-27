@@ -2877,6 +2877,8 @@ export class TypeScriptLinter {
   }
 
   private handleDecorator(node: ts.Node): void {
+    this.handleGlobalStyles(node);
+
     const decorator: ts.Decorator = node as ts.Decorator;
     if (TsUtils.getDecoratorName(decorator) === SENDABLE_DECORATOR) {
       const parent: ts.Node = decorator.parent;
@@ -2923,5 +2925,20 @@ export class TypeScriptLinter {
     }
     const autofix = this.autofixer?.fixRegularExpressionLiteral(node as ts.RegularExpressionLiteral);
     this.incrementCounters(node, FaultID.RegularExpressionLiteral, autofix);
+  }
+
+  private handleGlobalStyles (node: ts.Node): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+
+    if (!ts.isFunctionDeclaration(node.parent) || !ts.isDecorator(node)) {
+      return;
+    }
+
+    if (ts.isIdentifier(node.expression) && node.expression.text === 'Styles') {
+      const autofix = this.autofixer?.fixGlobalStyles(node);
+      this.incrementCounters(node.parent, FaultID.GlobalStyles, autofix);
+    }
   }
 }
