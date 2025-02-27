@@ -22,5 +22,3 @@ function foo(a : Int, b : string = "a", c : Int = 30) : Int
 {
     return 2;
 }
-
-/* @@? 21:1 Error TypeError: Function foo is already declared.  */
