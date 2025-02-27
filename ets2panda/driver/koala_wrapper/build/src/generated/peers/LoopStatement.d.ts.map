@@ -1,0 +1,1 @@
+{"version":3,"file":"LoopStatement.d.ts","sourceRoot":"","sources":["../../../../src/generated/peers/LoopStatement.ts"],"names":[],"mappings":"AAeA,OAAO,EAQH,OAAO,EAEP,cAAc,EAEjB,MAAM,8BAA8B,CAAA;AAErC,OAAO,EAAE,SAAS,EAAE,MAAM,aAAa,CAAA;AACvC,8BAAsB,aAAc,SAAQ,SAAS;gBACpC,OAAO,EAAE,cAAc;CAIvC;AACD,wBAAgB,eAAe,CAAC,IAAI,EAAE,OAAO,GAAG,IAAI,IAAI,aAAa,CAEpE"}

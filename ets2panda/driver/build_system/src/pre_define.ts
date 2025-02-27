@@ -26,5 +26,5 @@ export enum BUILD_MODE {
     RELEASE = 'Release'
 };
 
-export const PANDA_SDK_PATH_FROM_SDK: string = './build-tools/ets2panda';
+export const PANDA_SDK_PATH_FROM_SDK: string = '../koala_wrapper/node_modules/@panda/sdk';
 export const SYSTEM_SDK_PATH_FROM_SDK: string = './';
