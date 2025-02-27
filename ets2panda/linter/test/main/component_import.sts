@@ -1,0 +1,24 @@
+//import { Circle } from './shape'
+
+@Entry
+@Component
+struct Test {
+  @State TestColor1: Color = Color.Red
+  @State TestColor2: Color = Color.Blue
+  build() {
+    Column() {
+      Button('按钮')
+        .backgroundColor(this.TestColor1)
+      Circle()
+    } 
+  }
+}
+
+function Circle() {
+
+}
+
+enum Color {
+  Red,
+  Blue
+}

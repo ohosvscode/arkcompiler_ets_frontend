@@ -1,0 +1,21 @@
+{
+    "result": [
+        {
+            "line": 7,
+            "column": 9,
+            "endLine": 7,
+            "endColumn": 22,
+            "problem": "DollarBind",
+            "autofix": [
+                {
+                    "start": 112,
+                    "end": 125,
+                    "replacementText": "count: this.count"
+                }
+            ],
+            "suggest": "",
+            "rule": "\"$value\" transform to \"this.value\"",
+            "severity": "ERROR"
+        }
+    ]
+}

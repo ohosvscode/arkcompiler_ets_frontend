@@ -1,0 +1,24 @@
+@Component
+struct Myomponent {
+  @State value: number = 0;
+  build() {
+    Row() {
+      Slider({
+        value: $$this.value;
+      })
+    }
+  }
+}
+
+@Component
+struct Test {
+  @State checked: boolean = false;
+  build() {
+    Row() {
+      Checkbox()
+        .checked($$this.checked)
+      Blank()
+      Text(this.checked ? '开启': '关闭')
+    }
+  }
+}
