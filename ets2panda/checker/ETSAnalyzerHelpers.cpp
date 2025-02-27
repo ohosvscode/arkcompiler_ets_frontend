@@ -649,6 +649,9 @@ checker::Type *GetIteratorType(ETSChecker *checker, checker::Type *elemType, ir:
                     decl->IsConstDecl() ? INVALID_CONST_ASSIGNMENT : INVALID_READONLY_ASSIGNMENT;
                 checker->LogTypeError({errorMsg, variable->Name()}, decl->Node()->Start());
             }
+            // Do not need smart cast for iterator
+            left->AsIdentifier()->SetTsType(variable->TsType());
+            checker->Context().RemoveSmartCast(variable);
         }
         iterType = left->AsIdentifier()->TsType();
     } else if (left->IsVariableDeclaration()) {
