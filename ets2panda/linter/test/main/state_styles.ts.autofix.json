@@ -1,0 +1,38 @@
+{
+    "result": [
+        {
+            "line": 6,
+            "column": 18,
+            "endLine": 6,
+            "endColumn": 22,
+            "problem": "VoidOperator",
+            "autofix": [
+                {
+                    "start": 86,
+                    "end": 90,
+                    "replacementText": "(() => {\n    ;\n    return undefined;\n})()"
+                }
+            ],
+            "suggest": "",
+            "rule": "\"void\" operator is not supported (arkts-no-void-operator)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 12,
+            "column": 18,
+            "endLine": 25,
+            "endColumn": 6,
+            "problem": "AnonStateStyles",
+            "autofix": [
+                {
+                    "start": 162,
+                    "end": 431,
+                    "replacementText": "{\n    normal: <T extends commonMethod>(this: T): this => {\n        instance.backgroundColor(\"#00ffff\");\n        instance.borderWidth(8);\n        return this;\n    },\n    pressed: <T extends commonMethod>(this: T): this => {\n        instance.backgroundColor(Color.Red);\n        instance.backgroundImagePosition({\n            x: 0,\n            y: 0\n        });\n        instance.backgroundColor(\"#ffff00\");\n        return this;\n    }\n}"
+                }
+            ],
+            "suggest": "",
+            "rule": "State styles with anonymous code block use receiver (arkts-StateStyles-use-receiver)",
+            "severity": "ERROR"
+        }
+    ]
+}

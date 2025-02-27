@@ -22,6 +22,7 @@ import { NameGenerator } from '../utils/functions/NameGenerator';
 import { isAssignmentOperator } from '../utils/functions/isAssignmentOperator';
 import { SymbolCache } from './SymbolCache';
 import { SENDABLE_DECORATOR } from '../utils/consts/SendableAPI';
+import test from 'node:test';
 
 const UNDEFINED_NAME = 'undefined';
 
@@ -2036,5 +2037,410 @@ export class Autofixer {
       pattern = literalText.slice(1, lastSlashIndex);
     }
     return { pattern, flag };
+  }
+
+  fixTwoWayBinding(twoWayExpr: ts.NonNullExpression): Autofix[] {
+    if (ts.isNonNullExpression(twoWayExpr.expression)) {
+      const originalExpr = twoWayExpr.expression.expression;
+      const doubleDollarIdentifier = ts.factory.createIdentifier("$$");
+      const callExpr = ts.factory.createCallExpression(
+          doubleDollarIdentifier,
+          undefined,
+          [originalExpr]
+      );
+
+      const text = this.printer.printNode(ts.EmitHint.Unspecified, callExpr, twoWayExpr.getSourceFile());
+      return [{ start: twoWayExpr.getStart(), end: twoWayExpr.getEnd(), replacementText: text }];
+    }
+    return [];
+  }
+
+  fixdollar(dollarExpr: ts.PropertyAccessExpression): Autofix[] {
+    const dollarValue = dollarExpr.name.escapedText as string;
+    const dollarValueExpr = ts.factory.createPropertyAccessExpression(
+      ts.factory.createThis(),
+      ts.factory.createIdentifier(dollarValue)
+    );
+    const doubleDollarIdentifier = ts.factory.createIdentifier("$$");
+    const callExpr = ts.factory.createCallExpression(
+      doubleDollarIdentifier,
+      undefined,
+      [dollarValueExpr]
+    );
+
+    const text = this.printer.printNode(ts.EmitHint.Unspecified, callExpr, dollarExpr.getSourceFile());
+    return [{ start: dollarExpr.getStart(), end: dollarExpr.getEnd(), replacementText: text }];
+  }
+
+  fixDollarBind(property: ts.PropertyAssignment): Autofix[] {
+    const identifier = property.initializer;
+    const paramName = identifier.getText().substring(1);
+    const newProperty = ts.factory.createPropertyAssignment(
+      property.name,
+      ts.factory.createPropertyAccessExpression(
+        ts.factory.createThis(),
+        ts.factory.createIdentifier(paramName)
+      )
+    );
+
+    const text = ts.createPrinter().printNode(ts.EmitHint.Unspecified, newProperty, property.getSourceFile());
+    return [{ start: property.getStart(), end: property.getEnd(), replacementText: text }];
+  }
+
+  fixExtendDecorator(extendDecorator: ts.Decorator): Autofix[] {
+    const funcDecl = extendDecorator.parent;
+    if (!ts.isFunctionDeclaration(funcDecl)) {
+      return [];
+    }
+
+    const block = funcDecl.body;
+    if (!block) {
+      return [];
+    }
+
+    const parameters: any[] = [];
+    const values: any[] = [];
+    const statements = block.statements;
+    for (let i = 0; i < statements.length; i++) {
+      const statement = statements[i];
+      const tempParas: any[] = [];
+      const tempVals: any[] = [];
+      this.traverseNodes(statement, tempParas, tempVals);
+      if (ts.isExpressionStatement(statement) && ts.isCallExpression(statement.expression) 
+        && ts.isPropertyAccessExpression(statement.expression.expression)) {
+          tempParas.reverse();
+          tempVals.reverse();
+      }
+      for (let j = 0; j < tempParas.length; j++) {
+        parameters.push(tempParas[j]);
+        values.push(tempVals[j]);
+      }
+    }
+
+    const newStatements: ts.Statement[] = [];
+    for (let i = 0; i < parameters.length; i++) {
+      const parameter = parameters[i];
+      const value = values[i];
+
+      const statement = ts.factory.createExpressionStatement(
+        ts.factory.createCallExpression(
+          ts.factory.createPropertyAccessExpression(
+            ts.factory.createThis(),
+            parameter
+          ),
+          undefined,
+          [value]
+        ) 
+      );
+      newStatements.push(statement);
+    }
+
+    newStatements.push(ts.factory.createReturnStatement(ts.factory.createThis()));
+
+    const newBlock = ts.factory.createBlock(
+      newStatements,
+      true
+    );
+
+    if (!ts.isCallExpression(extendDecorator.expression)) {
+      return [];
+    }
+
+    const componentName = extendDecorator.expression.arguments[0]?.getText();
+    if (!componentName) {
+      return [];
+    }
+
+    const newParam = ts.factory.createParameterDeclaration(
+      undefined,
+      undefined,
+      ts.factory.createIdentifier("this"),
+      undefined,
+      ts.factory.createTypeReferenceNode(
+        ts.factory.createIdentifier(componentName),
+        undefined
+      ),
+      undefined
+    );
+
+    const returnType = ts.factory.createThisTypeNode();
+
+    const newFuncDecl = ts.factory.createFunctionDeclaration(
+      undefined,
+      undefined,
+      funcDecl.name,
+      undefined,
+      [newParam],
+      returnType,
+      newBlock
+    );
+
+    const text = ts.createPrinter().printNode(ts.EmitHint.Unspecified, newFuncDecl, funcDecl.getSourceFile());
+    return [{ start: funcDecl.getStart(), end: funcDecl.getEnd(), replacementText: text }];
+  }
+
+  traverseNodes(node: ts.Node, parameters: any[], values: any[]): void {
+    if (ts.isCallExpression(node)) {
+      if (ts.isPropertyAccessExpression(node.expression)) {
+        const propertyAccess = node.expression as ts.PropertyAccessExpression;
+        parameters.push(propertyAccess.name);
+      } else if (ts.isIdentifier(node.expression)) {
+        parameters.push(node.expression);
+      }
+
+      if (node.arguments.length > 0) {
+          values.push(node.arguments[0]);
+      }
+    }
+
+    ts.forEachChild(node, (child) => this.traverseNodes(child, parameters, values));
+  }
+
+  readonly whitelist = ['Text', 'Column', 'Button', 'Color', 'Circle', 'Entry', 'Component', 'State'];
+
+  createImportAutofix(decoratorMap: Readonly<Map<string, ts.Node>>, importExpr: ts.Identifier): Autofix[] {
+    let decoratorName: string = "";
+    let moduleName: string = '@ohos.arkui.components';
+    for (const key of decoratorMap.keys()) {
+      decoratorName += key + ", ";
+    }
+    if (decoratorName.length > 0) {
+      decoratorName = decoratorName.slice(0, -2);
+    }
+    
+    const importDeclaration = ts.factory.createImportDeclaration(
+      undefined,
+      ts.factory.createImportClause(
+        false,
+        undefined,
+        ts.factory.createNamedImports([
+          ts.factory.createImportSpecifier(false, undefined, ts.factory.createIdentifier(decoratorName))
+        ])
+      ),
+      ts.factory.createStringLiteral(moduleName, true),
+      undefined
+    );
+
+    const text = this.printer.printNode(ts.EmitHint.Unspecified, importDeclaration, importExpr.getSourceFile());
+
+    return [{ start: 0, end: 0, replacementText: text }];
+  }
+
+  fixStateStyles (objeExpr: ts.ObjectLiteralExpression): Autofix[] {
+    const properties = objeExpr.properties;
+ 
+    const stateStyles: ts.Identifier[] = [];
+    const stateParams: any[][] = [];
+    const sateValues: any[][] = [];
+
+    for (let i = 0; i < properties.length; i++) {
+      const property = properties[i];
+      const stateStyle = property.name;
+      if (stateStyle && ts.isIdentifier(stateStyle)) {
+        stateStyles.push(stateStyle);
+      }
+      if (!ts.isPropertyAssignment(property)) {
+        return [];
+      }
+      const object = property.initializer;
+      if (!ts.isObjectLiteralExpression(object)) {
+        return [];
+      }
+      const propAssignments = object.properties;
+      const parameters: any[] = [];
+      const values: any[] = [];
+      for (let j = 0; j < propAssignments.length; j++) {
+        const propAssignment = propAssignments[j];
+        const tempParas: any[] = [];
+        const tempVals: any[] = [];
+        this.traverseNodes(propAssignment, tempParas, tempVals);
+        if (ts.isPropertyAssignment(propAssignment) && ts.isCallExpression(propAssignment.initializer) 
+          && ts.isPropertyAccessExpression(propAssignment.initializer.expression)
+          && ts.isCallExpression(propAssignment.initializer.expression.expression)) {
+            tempParas.reverse();
+            tempVals.reverse();
+        }
+        for (let k = 0; k < tempParas.length; k++) {
+          parameters.push(tempParas[k]);
+          values.push(tempVals[k]);
+        }
+      }
+      stateParams.push(parameters);
+      sateValues.push(values);
+    }
+
+    const blocks: ts.Block[] = [];
+    for (let i = 0; i < stateParams.length; i++) {
+      const parameters = stateParams[i];
+      const values = sateValues[i];
+      const statements: ts.Statement[] = [];
+      for (let j = 0; j < parameters.length; j++) {
+        const parameter = parameters[j];
+        const value = values[j];
+        const statement = ts.factory.createExpressionStatement(
+          ts.factory.createCallExpression(
+            ts.factory.createPropertyAccessExpression(
+              ts.factory.createIdentifier("instance"),
+              parameter
+            ),
+            undefined,
+            [value]
+        ));
+        statements.push(statement);
+      }
+      
+      const returnStatement = ts.factory.createReturnStatement(ts.factory.createThis());
+      statements.push(returnStatement);
+
+      const block = ts.factory.createBlock(
+        statements,
+        true
+      );
+      blocks.push(block);
+    }
+
+    const attributeType = "commonMethod";
+    const typeParameter = ts.factory.createTypeParameterDeclaration(
+      undefined,
+      ts.factory.createIdentifier("T"),
+      ts.factory.createTypeReferenceNode(
+        ts.factory.createIdentifier(attributeType),
+        undefined
+      ),
+      undefined
+    );
+    const parameterDecl = ts.factory.createParameterDeclaration(
+      undefined,
+      undefined,
+      ts.factory.createIdentifier("this"),
+      undefined,
+      ts.factory.createTypeReferenceNode(
+        ts.factory.createIdentifier("T"),
+        undefined
+      ),
+      undefined
+    );
+    const typeReference = ts.factory.createTypeReferenceNode(
+      ts.factory.createIdentifier("this"),
+      undefined
+    );
+    const token = ts.factory.createToken(ts.SyntaxKind.EqualsGreaterThanToken);
+
+    const newProperties: ts.PropertyAssignment[] = [];
+    for (let i = 0; i < blocks.length; i++) {
+      const property = ts.factory.createPropertyAssignment(
+        stateStyles[i],
+        ts.factory.createArrowFunction(
+          undefined,
+          [typeParameter],
+          [parameterDecl],
+          typeReference,
+          token,
+          blocks[i]
+        )
+      );
+      newProperties.push(property);
+    }
+
+    const newExpr = ts.factory.createObjectLiteralExpression(
+      newProperties,
+      true
+    );
+
+    const text = ts.createPrinter().printNode(ts.EmitHint.Unspecified, newExpr, objeExpr.getSourceFile());
+    return [{ start: objeExpr.getStart(), end: objeExpr.getEnd(), replacementText: text }];
+  }
+
+  fixGlobalStyles(globalStyles: ts.Decorator): Autofix[] {
+    const funcDecl = globalStyles.parent;
+    if (!ts.isFunctionDeclaration(funcDecl)) {
+      return [];
+    }
+
+    const block = funcDecl.body;
+    if (!block) {
+      return [];
+    }
+
+    const parameters: any[] = [];
+    const values: any[] = [];
+    const statements = block.statements;
+    for (let i = 0; i < statements.length; i++) {
+      const statement = statements[i];
+      const tempParas: any[] = [];
+      const tempVals: any[] = [];
+      this.traverseNodes(statement, tempParas, tempVals);
+      if (ts.isExpressionStatement(statement) && ts.isCallExpression(statement.expression) 
+        && ts.isPropertyAccessExpression(statement.expression.expression)) {
+          tempParas.reverse();
+          tempVals.reverse();
+      }
+      for (let j = 0; j < tempParas.length; j++) {
+        parameters.push(tempParas[j]);
+        values.push(tempVals[j]);
+      }
+    }
+
+    const newStatements: ts.Statement[] = [];
+    for (let i = 0; i < parameters.length; i++) {
+      const parameter = parameters[i];
+      const value = values[i];
+      const statement = ts.factory.createExpressionStatement(
+        ts.factory.createCallExpression(
+          ts.factory.createPropertyAccessExpression(
+            ts.factory.createThis(),
+            parameter
+          ),
+          undefined,
+          [value]
+        ) 
+      );
+      newStatements.push(statement);
+    }
+
+    const returnStatement = ts.factory.createReturnStatement(ts.factory.createThis());
+    newStatements.push(returnStatement);
+
+    const newBlock = ts.factory.createBlock(
+      newStatements,
+      true
+    );
+
+    const attributeType = "commonMethod";
+    const typeParameter = ts.factory.createTypeParameterDeclaration(
+      undefined,
+      ts.factory.createIdentifier("T"),
+      ts.factory.createTypeReferenceNode(
+        ts.factory.createIdentifier(attributeType),
+        undefined
+      ),
+      undefined
+    );
+    const parameterDecl = ts.factory.createParameterDeclaration(
+      undefined,
+      undefined,
+      ts.factory.createIdentifier("this"),
+      undefined,
+      ts.factory.createTypeReferenceNode(
+        ts.factory.createIdentifier("T"),
+        undefined
+      ),
+      undefined
+    );
+
+    const returnType = ts.factory.createThisTypeNode();
+
+    const newFuncDecl = ts.factory.createFunctionDeclaration(
+      undefined,
+      undefined,
+      funcDecl.name,
+      [typeParameter],
+      [parameterDecl],
+      returnType,
+      newBlock
+    );
+
+    const text = ts.createPrinter().printNode(ts.EmitHint.Unspecified, newFuncDecl, funcDecl.getSourceFile());
+    return [{ start: funcDecl.getStart(), end: funcDecl.getEnd(), replacementText: text }];
   }
 }

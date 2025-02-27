@@ -137,6 +137,13 @@ export enum FaultID {
   VoidOperator,
   RegularExpressionLiteral,
   ArgumentsObject,
+  TwoWayBinding,
+  DoubleDollar,
+  DollarBind,
+  ExtendDecorator,
+  ComponentImport,
+  AnonStateStyles,
+  GlobalStyles,
   // this should always be last enum
   LAST_ID
 }
