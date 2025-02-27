@@ -255,4 +255,4 @@ cookBookTag[252] = '"$$" for bidirectional data binding is not supported (arkui-
 cookBookTag[253] = '"${variable}" for decorator binding is not supported (arkui-link-decorator-passing)';
 cookBookTag[254] = '"@Extend" decorator is not supported (arkui-no-extend-decorator)';
 cookBookTag[300] = 'The function type should be explicit (arkts-no-ts-like-function)';
-
+cookBookTag[220] = '"Ambient let declaration"  is not supported (arkts-no-ambient-let)';

@@ -217,7 +217,8 @@ export class TypeScriptLinter {
     [ts.SyntaxKind.UnionType, this.handleUnionType],
     [ts.SyntaxKind.ArrayType, this.handleArrayType],
     [ts.SyntaxKind.LiteralType, this.handleLimitedLiteralType],
-    [ts.SyntaxKind.NonNullExpression, this.handleNonNullExpression]
+    [ts.SyntaxKind.NonNullExpression, this.handleNonNullExpression],
+    [ts.SyntaxKind.VariableStatement, this.handleVariableStatement]
   ]);
 
   private getLineAndCharacterOfNode(node: ts.Node | ts.CommentRange): ts.LineAndCharacter {
@@ -3524,5 +3525,20 @@ export class TypeScriptLinter {
         }
       }
     });
+  }
+  
+  private handleVariableStatement(node: ts.Node): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+    if (ts.isVariableStatement(node)) {
+      const isAmbient = node.modifiers?.some(modifier => {
+        return modifier.kind === ts.SyntaxKind.DeclareKeyword;
+      });
+      const usesLet = node.declarationList.flags & ts.NodeFlags.Let;
+      if (isAmbient && usesLet) {
+        this.incrementCounters(node, FaultID.AmbientLet);
+      }
+    }
   }
 }

@@ -170,3 +170,5 @@ faultsAttrs[FaultID.DoubleDollarBindingNotSupported] = new FaultAttributes(252);
 faultsAttrs[FaultID.DollarBindingNotSupported] = new FaultAttributes(253);
 faultsAttrs[FaultID.ExtendDecoratorNotSupported] = new FaultAttributes(254);
 faultsAttrs[FaultID.ExplicitFunctionType] = new FaultAttributes(300);
+faultsAttrs[FaultID.NoTuplesArrays] = new FaultAttributes(237);
+faultsAttrs[FaultID.AmbientLet] = new FaultAttributes(220);
