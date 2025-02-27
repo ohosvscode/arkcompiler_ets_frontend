@@ -974,7 +974,10 @@ void ETSBinder::AddSpecifiersToTopBindings(ir::AstNode *const specifier, const i
                                                   import) ||
         AddImportSpecifiersToTopBindings(specifier, globalBindings, import, record, std::move(viewedReExport))) {
     } else if (specifier->IsImportDefaultSpecifier()) {
-        auto predicateFunc = [](const auto &item) { return item.second->Declaration()->Node()->IsDefaultExported(); };
+        auto predicateFunc = [importGlobalScope](const auto &item) {
+            return item.second->Declaration()->Node()->IsDefaultExported() &&
+                   !importGlobalScope->IsForeignBinding(item.first);
+        };
 
         auto item = std::find_if(globalBindings.begin(), globalBindings.end(), predicateFunc);
         if (item == globalBindings.end()) {
