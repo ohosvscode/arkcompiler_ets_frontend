@@ -18,7 +18,8 @@ import * as path from 'path';
 import * as fs from 'fs';
 import * as child_process from 'child_process';
 
-import { arkts, arktsGlobal } from 'libarkts/arkoala-arkts/libarkts/build/src/es2panda';
+import { arkts, arktsGlobal } from 'libarkts/build/src/es2panda';
+import  * as wrapper from "libarkts2"
 
 import {
   ABC_SUFFIX,
@@ -103,11 +104,11 @@ export abstract class BaseMode {
     this.entryFiles = new Set<string>(buildConfig.compileFiles as string[]);
     this.outputDir = buildConfig.loaderOutPath as string;
     this.cacheDir = buildConfig.cachePath as string;
-    this.pandaSdkPath = buildConfig.pandaSdkPath as string;
-    this.buildSdkPath = buildConfig.buildSdkPath as string;
+    this.pandaSdkPath = path.resolve(buildConfig.pandaSdkPath as string);
+    this.buildSdkPath = path.resolve(buildConfig.buildSdkPath as string);
     this.packageName = buildConfig.packageName as string;
     this.sourceRoots = buildConfig.sourceRoots as string[];
-    this.moduleRootPath = buildConfig.moduleRootPath as string;
+    this.moduleRootPath = path.resolve(buildConfig.moduleRootPath as string);
     this.dependentModuleList = buildConfig.dependentModuleList as DependentModule[];
     this.isDebug = buildConfig.buildMode as string === BUILD_MODE.DEBUG;
 
@@ -137,17 +138,34 @@ export abstract class BaseMode {
     ets2pandaCmd.push(fileInfo.filePath);
     this.logger.printInfo('ets2pandaCmd: ' + ets2pandaCmd.join(' '));
     try {
-      arktsGlobal.config = arkts.createConfig(ets2pandaCmd);
+      arktsGlobal.filePath = fileInfo.filePath;
+      arktsGlobal.config = arkts.Config.create(ets2pandaCmd).peer;
       const source = fs.readFileSync(fileInfo.filePath).toString();
-      arktsGlobal.context = arkts.createContextFromString(arktsGlobal.config, source, fileInfo.filePath);
+      arktsGlobal.context = arkts.Context.createFromString(source).peer;
 
       arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_PARSED);
       this.logger.printInfo('parsed');
+      let ast = arkts.EtsScript.fromContext();
+
+      // enbale ts_wrapper
+      wrapper.setGlobalContext(arktsGlobal.context);
+      wrapper.setGlobalConfig(arktsGlobal.config);
+
+      PluginDriver.getInstance().getPluginContext().setArkTSAst(ast);
       PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
 
+      ast = arkts.EtsScript.fromContext();
+      arkts.Context.destroyAndRecreate(ast);
       arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_CHECKED);
-      PluginDriver.getInstance().runPluginHook(PluginHook.CHECKED);
 
+      console.log('checked');
+      ast = arkts.EtsScript.fromContext();
+      PluginDriver.getInstance().getPluginContext().setArkTSAst(ast);
+      PluginDriver.getInstance().runPluginHook(PluginHook.CHECKED);
+      console.log('after checked finished');
+
+      ast = arkts.EtsScript.fromContext();
+      arkts.Context.destroyAndRecreate(ast);
       arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_BIN_GENERATED);
       this.logger.printInfo('bin generated');
     } catch (error) {
@@ -288,8 +306,19 @@ export abstract class BaseMode {
 
   private generateArkTSConfigForModules(): void {
     let pathSection: Record<string, string[]> = {};
-    pathSection['std'] = [path.resolve(this.pandaSdkPath, 'lib', 'stdlib', 'std')];
-    pathSection['escompat'] = [path.resolve(this.pandaSdkPath, 'lib', 'stdlib', 'escompat')];
+    let es2pandLibPath: string = path.resolve(this.pandaSdkPath, 'ets');
+    let systemSdkPath: string = path.resolve(this.buildSdkPath, 'local', 'sdk');
+    pathSection['std'] = [path.resolve(es2pandLibPath, 'stdlib', 'std')];
+    pathSection['escompat'] = [path.resolve(es2pandLibPath, 'stdlib', 'escompat')];
+
+    // TODO: read all sdk path from a config file (400+)
+    pathSection['@ohos.hilog'] = [path.resolve(systemSdkPath, '@ohos.hilog')];
+    pathSection['@koalaui.arkts-arkui.Text'] = [path.resolve(systemSdkPath, '@koalaui.arkts-arkui.Text')];
+    pathSection['@koalaui.arkts-arkui.Button'] = [path.resolve(systemSdkPath, '@koalaui.arkts-arkui.Button')];
+    pathSection['@koalaui.arkts-arkui.Column'] = [path.resolve(systemSdkPath, '@koalaui.arkts-arkui.Column')];
+    pathSection['@koalaui.arkts-arkui.StructBase'] = [path.resolve(systemSdkPath, '@koalaui.arkts-arkui.StructBase')];
+    pathSection['@koalaui.arkts-arkui.Common'] = [path.resolve(systemSdkPath, '@koalaui.arkts-arkui.Common')];
+    pathSection['@koalaui.arkts-arkui.UserView'] = [path.resolve(systemSdkPath, '@koalaui.arkts-arkui.UserView')];
     this.generateSystemSdkPathSection(pathSection);
 
     this.moduleInfos.forEach((moduleInfo: ModuleInfo, moduleRootPath: string) => {
@@ -344,14 +373,15 @@ export abstract class BaseMode {
     });
 
     this.entryFiles.forEach((file: string) => {
+      const _file = path.resolve(file);
       for (const [modulePath, moduleInfo] of this.moduleInfos) {
-        if (file.startsWith(modulePath)) {
-          let filePathFromModuleRoot: string = path.relative(modulePath, file);
+        if (_file.startsWith(modulePath)) {
+          let filePathFromModuleRoot: string = path.relative(modulePath, _file);
           let filePathInCache: string = path.join(this.cacheDir, moduleInfo.packageName, filePathFromModuleRoot);
           let abcFilePath: string = path.resolve(changeFileExtension(filePathInCache, ABC_SUFFIX));
 
           let fileInfo: CompileFileInfo = {
-            filePath: file,
+            filePath: _file,
             dependentFiles: [],
             abcFilePath: abcFilePath,
             arktsConfigFile: moduleInfo.arktsConfigFile
@@ -364,7 +394,7 @@ export abstract class BaseMode {
         ErrorCode.BUILDSYSTEM_FILE_NOT_BELONG_TO_ANY_MODULE_FAIL,
         'File does not belong to any module in moduleInfos.',
         '',
-        file
+        _file
       );
       this.logger.printError(logData);
     });
