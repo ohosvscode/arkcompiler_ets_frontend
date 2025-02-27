@@ -1,0 +1,14 @@
+{
+    "result": [
+        {
+            "line": 12,
+            "column": 18,
+            "endLine": 25,
+            "endColumn": 6,
+            "problem": "StylesDecorator",
+            "suggest": "",
+            "rule": "\"Styles\" is not supported (arkui-no-styles-decorator)",
+            "severity": "ERROR"
+        }
+    ]
+}
