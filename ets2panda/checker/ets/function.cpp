@@ -373,6 +373,7 @@ bool ETSChecker::ValidateSignatureRestParams(Signature *substitutedSig, const Ar
         if (!argument->IsSpreadElement()) {
             auto const argumentType = argument->Check(this);
             auto const targetType = substitutedSig->RestVar()->TsType()->AsETSArrayType()->ElementType();
+            flags |= TypeRelationFlag::IS_REST_PARAM;
             auto const invocationCtx = checker::InvocationContext(
                 Relation(), argument, argumentType,
                 substitutedSig->RestVar()->TsType()->AsETSArrayType()->ElementType(), argument->Start(),
