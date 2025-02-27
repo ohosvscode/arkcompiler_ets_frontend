@@ -1,4 +1,4 @@
-import { ArrowFunctionExpression, BinaryExpression, BlockStatement, CallExpression, ClassDeclaration, ClassDefinition, ClassProperty, ETSFunctionType, EtsImportDeclaration, ETSParameterExpression, ETSPrimitiveType, EtsScript, ETSTypeReference, ETSTypeReferencePart, ETSUnionType, ExpressionStatement, FunctionDeclaration, FunctionExpression, Identifier, IfStatement, ImportSpecifier, MethodDefinition, NumberLiteral, ReturnStatement, ScriptFunction, StringLiteral, StructDeclaration, SuperExpression, TSTypeParameter, TSTypeParameterDeclaration, TSTypeParameterInstantiation, UndefinedLiteral, VariableDeclaration, VariableDeclarator } from "../types";
+import { ArrowFunctionExpression, BinaryExpression, BlockStatement, CallExpression, ClassDeclaration, ClassDefinition, ClassProperty, ETSFunctionType, EtsImportDeclaration, ETSParameterExpression, ETSPrimitiveType, EtsScript, ETSTypeReference, ETSTypeReferencePart, ETSUnionType, ExpressionStatement, FunctionDeclaration, FunctionExpression, Identifier, IfStatement, ImportSpecifier, MethodDefinition, NumberLiteral, ReturnStatement, ScriptFunction, StringLiteral, StructDeclaration, SuperExpression, TSTypeParameter, TSTypeParameterDeclaration, TSTypeParameterInstantiation, UndefinedLiteral, VariableDeclaration, VariableDeclarator, AssignmentExpression, FunctionSignature } from "../types";
 import { MemberExpression } from "../to-be-generated/MemberExpression";
 import { AstNode } from "../peers/AstNode";
 import { AnnotationUsage, TSInterfaceBody, TSInterfaceDeclaration } from "../../generated";
@@ -38,7 +38,7 @@ export declare const factory: {
     readonly createTypeReferenceFromId: typeof ETSTypeReference.createFromId;
     readonly updateTypeReferenceFromId: (node: ETSTypeReference, typeName: Identifier) => ETSTypeReference;
     readonly createTypeReferencePart: typeof ETSTypeReferencePart.create;
-    readonly updateTypeReferencePart: (node: ETSTypeReferencePart, typeName: Identifier, typeParamsDecl?: AstNode | undefined) => ETSTypeReferencePart;
+    readonly updateTypeReferencePart: (node: ETSTypeReferencePart, typeName: Identifier, typeArguments: readonly ETSTypeReference[] | undefined) => ETSTypeReferencePart;
     readonly createImportDeclaration: typeof EtsImportDeclaration.create;
     readonly updateImportDeclaration: (node: EtsImportDeclaration, source: StringLiteral, specifiers: readonly ImportSpecifier[], importKind: import("..").Es2pandaImportKinds, hasDecl: boolean) => EtsImportDeclaration;
     readonly createImportSpecifier: typeof ImportSpecifier.create;
@@ -62,9 +62,9 @@ export declare const factory: {
     readonly createClassDefinition: typeof ClassDefinition.create;
     readonly updateClassDefinition: (node: ClassDefinition, name: Identifier | undefined, members: readonly AstNode[], modifiers: int32, classFlags: int32, typeParamsDecl: TSTypeParameterDeclaration | undefined, superClass?: AstNode | undefined) => ClassDefinition;
     readonly createClassProperty: typeof ClassProperty.create;
-    readonly updateClassProperty: (node: ClassProperty, key: AstNode, value: AstNode, typeAnnotation: AstNode, modifiers: int32, isComputed: boolean) => ClassProperty;
+    readonly updateClassProperty: (node: ClassProperty, key: AstNode, value: AstNode | undefined, typeAnnotation: AstNode, modifiers: int32, isComputed: boolean) => ClassProperty;
     readonly createFunctionType: typeof ETSFunctionType.create;
-    readonly updateFunctionType: (node: ETSFunctionType, signature: import("../types").FunctionSignature, scriptFunctionFlags: import("..").Es2pandaScriptFunctionFlags) => ETSFunctionType;
+    readonly updateFunctionType: (node: ETSFunctionType, signature: FunctionSignature, scriptFunctionFlags: import("..").Es2pandaScriptFunctionFlags) => ETSFunctionType;
     readonly createFunctionExpression: typeof FunctionExpression.create;
     readonly updateFunctionExpression: (node: FunctionExpression, expression: ScriptFunction) => FunctionExpression;
     readonly createMethodDefinition: typeof MethodDefinition.create;
@@ -81,5 +81,8 @@ export declare const factory: {
     readonly updateUndefinedLiteral: (node: UndefinedLiteral) => UndefinedLiteral;
     readonly createAnnotationUsage: typeof AnnotationUsage.createAnnotationUsage;
     readonly updateAnnotationUsageIr: (node: UndefinedLiteral) => UndefinedLiteral;
+    readonly createAssignmentExpression: typeof AssignmentExpression.create;
+    readonly updateAssignmentExpression: (node: AssignmentExpression, left: AstNode, assignmentOperator: import("..").Es2pandaTokenType, right: AstNode) => AssignmentExpression;
+    readonly createFunctionSignature: typeof FunctionSignature.create;
 };
 //# sourceMappingURL=nodeFactory.d.ts.map
