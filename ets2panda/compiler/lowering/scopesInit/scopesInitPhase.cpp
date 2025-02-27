@@ -212,6 +212,7 @@ void ScopesInitPhase::VisitCatchClause(ir::CatchClause *catchClause)
         if (auto *const var = std::get<1>(VarBinder()->AddParamDecl(param)); var != nullptr) {
             if (param->IsIdentifier()) {
                 var->SetScope(catchParamScope);
+                var->AddFlag(varbinder::VariableFlags::INITIALIZED);
                 param->AsIdentifier()->SetVariable(var);
             }
         } else {
