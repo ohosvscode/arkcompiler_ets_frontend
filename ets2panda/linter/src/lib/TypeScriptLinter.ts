@@ -467,6 +467,7 @@ export class TypeScriptLinter {
 
     if (this.options.arkts2) {
       this.handleObjectLiteralProperties(objectLiteralType, objectLiteralExpr);
+      this.handleNotContainMethods(objectLiteralExpr);
     }
   }
 
@@ -2923,5 +2924,19 @@ export class TypeScriptLinter {
     }
     const autofix = this.autofixer?.fixRegularExpressionLiteral(node as ts.RegularExpressionLiteral);
     this.incrementCounters(node, FaultID.RegularExpressionLiteral, autofix);
+  }
+
+  private handleNotContainMethods(node: ts.ObjectLiteralExpression): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+
+    node.properties.forEach((prop: ts.Node) => {
+      if (ts.isMethodDeclaration(prop)) {
+        const method = prop as ts.MethodDeclaration;
+        const autofix = this.autofixer?.fixNotContainMethods(method);
+        this.incrementCounters(prop, FaultID.NotContainMethods, autofix);
+      }
+    });
   }
 }
