@@ -1,0 +1,21 @@
+{
+    "result": [
+        {
+            "line": 3,
+            "column": 1,
+            "endLine": 17,
+            "endColumn": 2,
+            "problem": "GlobalStyles",
+            "autofix": [
+                {
+                    "start": 35,
+                    "end": 331,
+                    "replacementText": "function testStyle<T extends commonMethod>(this: T): this {\n    this.backgroundColor(\"#ffff00\");\n    this.backgroundColor(\"#00ffff\");\n    this.backgroundColor(\"#ff00ff\");\n    this.backgroundColor(color);\n    this.backgroundColor(Color.Red);\n    this.borderRadius(8);\n    this.padding(8);\n    this.backgroundImagePosition({\n        x: 0,\n        y: 0\n    });\n    return this;\n}"
+                }
+            ],
+            "suggest": "",
+            "rule": "\"@Styles\" transform to function with receiver (arkts-@Styles-use-receiver)",
+            "severity": "ERROR"
+        }
+    ]
+}
