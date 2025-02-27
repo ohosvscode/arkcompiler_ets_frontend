@@ -2037,4 +2037,144 @@ export class Autofixer {
     }
     return { pattern, flag };
   }
+
+  fixStateStyles (objeExpr: ts.ObjectLiteralExpression): Autofix[] {
+    const properties = objeExpr.properties;
+ 
+    const stateStyles: ts.Identifier[] = [];
+    const stateParams: any[][] = [];
+    const sateValues: any[][] = [];
+
+    for (let i = 0; i < properties.length; i++) {
+      const property = properties[i];
+      const stateStyle = property.name;
+      if (stateStyle && ts.isIdentifier(stateStyle)) {
+        stateStyles.push(stateStyle);
+      }
+      if (!ts.isPropertyAssignment(property)) {
+        return [];
+      }
+      const object = property.initializer;
+      if (!ts.isObjectLiteralExpression(object)) {
+        return [];
+      }
+      const propAssignments = object.properties;
+      const parameters: any[] = [];
+      const values: any[] = [];
+      for (let j = 0; j < propAssignments.length; j++) {
+        const propAssignment = propAssignments[j];
+        const tempParas: any[] = [];
+        const tempVals: any[] = [];
+        this.traverseNodes(propAssignment, tempParas, tempVals);
+        if (ts.isPropertyAssignment(propAssignment) && ts.isCallExpression(propAssignment.initializer) 
+          && ts.isPropertyAccessExpression(propAssignment.initializer.expression)
+          && ts.isCallExpression(propAssignment.initializer.expression.expression)) {
+            tempParas.reverse();
+            tempVals.reverse();
+        }
+        for (let k = 0; k < tempParas.length; k++) {
+          parameters.push(tempParas[k]);
+          values.push(tempVals[k]);
+        }
+      }
+      stateParams.push(parameters);
+      sateValues.push(values);
+    }
+
+    const blocks: ts.Block[] = [];
+    for (let i = 0; i < stateParams.length; i++) {
+      const parameters = stateParams[i];
+      const values = sateValues[i];
+      const statements: ts.Statement[] = [];
+      for (let j = 0; j < parameters.length; j++) {
+        const parameter = parameters[j];
+        const value = values[j];
+        const statement = ts.factory.createExpressionStatement(
+          ts.factory.createCallExpression(
+            ts.factory.createPropertyAccessExpression(
+              ts.factory.createIdentifier("instance"),
+              parameter
+            ),
+            undefined,
+            [value]
+        ));
+        statements.push(statement);
+      }
+      
+      const returnStatement = ts.factory.createReturnStatement(ts.factory.createThis());
+      statements.push(returnStatement);
+
+      const block = ts.factory.createBlock(
+        statements,
+        true
+      );
+      blocks.push(block);
+    }
+
+    const attributeType = "commonMethod";
+    const typeParameter = ts.factory.createTypeParameterDeclaration(
+      undefined,
+      ts.factory.createIdentifier("T"),
+      ts.factory.createTypeReferenceNode(
+        ts.factory.createIdentifier(attributeType),
+        undefined
+      ),
+      undefined
+    );
+    const parameterDecl = ts.factory.createParameterDeclaration(
+      undefined,
+      undefined,
+      ts.factory.createIdentifier("this"),
+      undefined,
+      ts.factory.createTypeReferenceNode(
+        ts.factory.createIdentifier("T"),
+        undefined
+      ),
+      undefined
+    );
+    const typeReference = ts.factory.createTypeReferenceNode(
+      ts.factory.createIdentifier("this"),
+      undefined
+    );
+    const token = ts.factory.createToken(ts.SyntaxKind.EqualsGreaterThanToken);
+
+    const newProperties: ts.PropertyAssignment[] = [];
+    for (let i = 0; i < blocks.length; i++) {
+      const property = ts.factory.createPropertyAssignment(
+        stateStyles[i],
+        ts.factory.createArrowFunction(
+          undefined,
+          [typeParameter],
+          [parameterDecl],
+          typeReference,
+          token,
+          blocks[i]
+        )
+      );
+      newProperties.push(property);
+    }
+
+    const newExpr = ts.factory.createObjectLiteralExpression(
+      newProperties,
+      true
+    );
+
+    const text = ts.createPrinter().printNode(ts.EmitHint.Unspecified, newExpr, objeExpr.getSourceFile());
+    return [{ start: objeExpr.getStart(), end: objeExpr.getEnd(), replacementText: text }];
+  }
+
+  traverseNodes(node: ts.Node, parameters: any[], values: any[]): void {
+    if (ts.isCallExpression(node)) {
+        if (ts.isPropertyAccessExpression(node.expression)) {
+            const propertyAccess = node.expression as ts.PropertyAccessExpression;
+            parameters.push(propertyAccess.name);
+        } else if (ts.isIdentifier(node.expression)) {
+            parameters.push(node.expression);
+        }
+        if (node.arguments.length > 0) {
+            values.push(node.arguments[0]);
+        }
+    }
+    ts.forEachChild(node, (child) => this.traverseNodes(child, parameters, values));
+  }
 }

@@ -136,3 +136,4 @@ faultDesc[FaultID.DynamicCtorCall] = 'Dynamic constructor call';
 faultDesc[FaultID.VoidOperator] = 'Void operator';
 faultDesc[FaultID.RegularExpressionLiteral] = 'Regex literals';
 faultDesc[FaultID.ArgumentsObject] = 'Special arguments object inside functions';
+faultDesc[FaultID.AnonStateStyles] = 'State styles with anonymous code block use receiver';
