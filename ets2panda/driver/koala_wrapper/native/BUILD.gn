@@ -1,0 +1,86 @@
+# Copyright (c) 2025 Huawei Device Co., Ltd.
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# import("//build/ohos.gni")
+
+shared_library("es2panda") {
+  sources = [
+    "./src/bridge_common.cc",
+    "./src/generated/bridge.cc",
+    "../node_modules/@koalaui/interop/src/cpp/common-interop.cc",
+    "../node_modules/@koalaui/interop/src/cpp/interop-logging.cc",
+    "../node_modules/@koalaui/interop/src/cpp/napi/convertors-napi.cc",
+  ]
+
+  include_dirs = [
+    "../node_modules/@panda/sdk/ohos_arm64/include/tools/es2panda/public",
+    "../node_modules/@panda/sdk/ohos_arm64/include/tools/es2panda",
+    "../node_modules/@koalaui/interop/src/cpp",
+    "../node_modules/@koalaui/interop/src/cpp/types",
+    "../node_modules/@koalaui/interop/src/cpp/napi",
+    "../node_modules/node-api-headers/include",
+    "../node_modules/node-addon-api",
+    "./include",
+  ]
+
+  defines = [
+    "KOALA_INTEROP_MODULE=NativeModule",
+    "INTEROP_LIBRARY_NAME=es2panda",
+    "KOALA_USE_NODE_VM",
+    "KOALA_NAPI",
+    "NODE_ADDON_API_DISABLE_CPP_EXCEPTIONS",
+  ]
+
+  if (current_os == "linux") {
+      defines += [
+        "KOALA_LINUX"
+      ]
+  }else if (current_os == "win") {
+    sources += [
+      "../node_modules/@koalaui/interop/src/cpp/napi/win-dynamic-node.cc"
+    ]
+    defines += [
+      "KOALA_WINDOWS"
+      ]
+  }
+
+  cflags_cc = [
+    "-std=c++17",
+    "-Wall",
+    "-Werror",
+    "-Wno-unused-variable",
+    "-fPIC",
+  ]
+
+  ldflags = [
+    "-Wl,--allow-shlib-undefined",
+    "-Wl,--fatal-warnings",
+    "-Wl,--build-id=md5",
+    "-fPIC",
+    "-Wl,-z,noexecstack",
+    "-Wl,-z,now",
+    "-Wl,-z,relro",
+    # "-Wl,-z,defs",
+    "-Wl,--as-needed",
+    "-fuse-ld=lld",
+    "-Wl,--icf=all",
+    "-Wl,--color-diagnostics",
+    "-m64",
+  ]
+
+  configs -= [ "//build/config/compiler:compiler" ]
+
+  output_extension = "node"
+#  part_name = "ets_frontend"
+#  subsystem_name = "arkcompiler"
+}
