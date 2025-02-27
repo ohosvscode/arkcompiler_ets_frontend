@@ -1,0 +1,355 @@
+/*
+ * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+// Test case 1: Simple object literal with a method
+class NotContainMethods1 {
+    foo: () => void = () => {};
+}
+let notContainMethods1: NotContainMethods1 = {
+    foo() {
+        console.log('hello');
+    }
+};
+
+// Test case 2: Object literal with multiple methods
+class NotContainMethods2 {
+    bar: () => void = () => {};
+    baz: () => void = () => {};
+}
+let notContainMethods2: NotContainMethods2 = {
+    bar() {
+        console.log('bar');
+    },
+    baz() {
+        console.log('baz');
+    }
+};
+
+// Test case 3: Nested object literal with a method
+class NotContainMethods3 {
+    nested: { inner: () => void } = { inner: () => {} };
+}
+let notContainMethods3: NotContainMethods3 = {
+    nested: {
+        inner() {
+            console.log('inner');
+        }
+    }
+};
+
+// Test case 4: Object literal with a method and other properties
+class NotContainMethods4 {
+    prop: string;
+    method: () => void = () => {};
+}
+let notContainMethods4: NotContainMethods4 = {
+    prop: 'value',
+    method() {
+        console.log('method');
+    }
+};
+
+// Test case 5: Object literal with a method and a constructor
+class NotContainMethods5 {
+    constructor() {}
+    method: () => void = () => {};
+}
+let notContainMethods5: NotContainMethods5 = {
+    method() {
+        console.log('method');
+    }
+};
+
+// Test case 6: Object literal with a method and a static property
+class NotContainMethods6 {
+    static staticProp: string = 'static';
+    method: () => void = () => {};
+}
+let notContainMethods6: NotContainMethods6 = {
+    method() {
+        console.log('method');
+    }
+};
+
+// Test case 7: Object literal with a method and a get accessor
+class NotContainMethods7 {
+    get accessor(): string {
+        return 'accessor';
+    }
+    method: () => void = () => {};
+}
+let notContainMethods7: NotContainMethods7 = {
+    method() {
+        console.log('method');
+    },
+    accessor: ""
+};
+
+// Test case 8: Object literal with a method and a set accessor
+class NotContainMethods8 {
+    value: string;
+    set accessor(value: string) {
+        this.value = value;
+    }
+    method: () => void = () => {};
+}
+let notContainMethods8: NotContainMethods8 = {
+    method() {
+        console.log('method');
+    },
+    value: "",
+    accessor: ""
+};
+
+// Test case 9: Object literal with a method and a generator method
+class NotContainMethods9 {
+    * generator(): IterableIterator<number> {
+        yield 1;
+    }
+    method: () => void = () => {};
+}
+let notContainMethods9: NotContainMethods9 = {
+    method() {
+        console.log('method');
+    },
+    generator: function (): IterableIterator<number> {
+        throw new Error("Function not implemented.");
+    }
+};
+
+// Test case 10: Object literal with a method and an async method
+class NotContainMethods10 {
+    async asyncMethod(): Promise<void> {
+        await new Promise(resolve => setTimeout(resolve, 100));
+    }
+    method: () => void = () => {};
+}
+let notContainMethods10: NotContainMethods10 = {
+    method() {
+        console.log('method');
+    },
+    asyncMethod: function (): Promise<void> {
+        throw new Error("Function not implemented.");
+    }
+};
+
+// Test case 11: Object literal with a method and a method with parameters
+class NotContainMethods11 {
+    methodWithParams: (a: number, b: number) => number = (a, b) => a + b;
+}
+let notContainMethods11: NotContainMethods11 = {
+    methodWithParams(a: number, b: number) {
+        return a + b;
+    }
+};
+
+// Test case 12: Object literal with a method and a method with a rest parameter
+class NotContainMethods12 {
+    methodWithRest: (...args: number[]) => number = (...args) => args.reduce((sum, val) => sum + val, 0);
+}
+let notContainMethods12: NotContainMethods12 = {
+    methodWithRest(...args: number[]) {
+        return args.reduce((sum, val) => sum + val, 0);
+    }
+};
+
+// Test case 13: Object literal with a method and a method with a default parameter
+class NotContainMethods13 {
+    methodWithDefault: (a: number) => number = (a) => a;
+}
+let notContainMethods13: NotContainMethods13 = {
+    methodWithDefault(a: number = 0) {
+        return a;
+    }
+};
+
+// Test case 14: Object literal with a method and a method with a destructured parameter
+class NotContainMethods14 {
+    methodWithDestructuring: ({ a, b }: { a: number; b: number }) => number = ({ a, b }) => a + b;
+}
+let notContainMethods14: NotContainMethods14 = {
+    methodWithDestructuring({ a, b }: { a: number; b: number }) {
+        return a + b;
+    }
+};
+
+// Test case 15: Object literal with a method and a method with a generic parameter
+class NotContainMethods15 {
+    methodWithGeneric: <T>(arg: T) => T = <T>(arg: T) => arg;
+}
+let notContainMethods15: NotContainMethods15 = {
+    methodWithGeneric<T>(arg: T) {
+        return arg;
+    }
+};
+
+// Test case 16: Object literal with a method and a method with a type parameter constraint
+class NotContainMethods16 {
+    methodWithConstraint: <T extends number>(arg: T) => T = <T extends number>(arg: T) => arg;
+}
+let notContainMethods16: NotContainMethods16 = {
+    methodWithConstraint<T extends number>(arg: T) {
+        return arg;
+    }
+};
+
+// Test case 17: Object literal with a method and a method with an optional parameter
+class NotContainMethods17 {
+    methodWithOptional: (a?: number) => number = (a) => a || 0;
+}
+let notContainMethods17: NotContainMethods17 = {
+    methodWithOptional(a?: number) {
+        return a || 0;
+    }
+};
+
+// Test case 18: Object literal with a method and a method with a readonly parameter
+class NotContainMethods18 {
+    methodWithReadonly: (arg: number) => number = (arg) => arg;
+}
+let notContainMethods18: NotContainMethods18 = {
+    methodWithReadonly(arg: number) {
+        return arg;
+    }
+};
+
+// Test case 19: Object literal with a method and a method with a parameter property
+class NotContainMethods19 {
+    constructor(prop: number) {}
+    method: () => void = () => {};
+}
+let notContainMethods19: NotContainMethods19 = {
+    method() {
+        console.log('method');
+    }
+};
+
+// Test case 20: Object literal with a method and a method with a private parameter
+class NotContainMethods20 {
+    methodWithPrivate: (arg: number) => number = (arg) => arg;
+}
+let notContainMethods20: NotContainMethods20 = {
+    methodWithPrivate(arg: number) {
+        return arg;
+    }
+};
+
+// Test case 21: Object literal with a method and a method with a protected parameter
+class NotContainMethods21 {
+    methodWithProtected: (arg: number) => number = (arg) => arg;
+}
+let notContainMethods21: NotContainMethods21 = {
+    methodWithProtected(arg: number) {
+        return arg;
+    }
+};
+
+// Test case 22: Object literal with a method and a method with a public parameter
+class NotContainMethods22 {
+    methodWithPublic: (arg: number) => number = (arg) => arg;
+}
+let notContainMethods22: NotContainMethods22 = {
+    methodWithPublic(arg: number) {
+        return arg;
+    }
+};
+
+// Test case 23: Object literal with a method and a method with a static parameter
+class NotContainMethods23 {
+    static methodWithStatic: (arg: number) => number = (arg) => arg;
+}
+let notContainMethods23: NotContainMethods23 = {
+    methodWithStatic(arg: number) {
+        return arg;
+    }
+};
+
+// Test case 24: Object literal with a method and a method with an abstract parameter
+abstract class NotContainMethods24 {
+    abstract methodWithAbstract: (arg: number) => number;
+}
+let notContainMethods24: NotContainMethods24 = {
+    methodWithAbstract(arg: number) {
+        return arg;
+    }
+} as NotContainMethods24;
+
+// Test case 25: Object literal with a method and a method with an async generator parameter
+class NotContainMethods25 {
+    async * asyncGeneratorMethod(): AsyncGenerator<number, void, unknown> {
+        yield 1;
+    }
+    method: () => void = () => {};
+}
+let notContainMethods25: NotContainMethods25 = {
+    method() {
+        console.log('method');
+    },
+    asyncGeneratorMethod: function (): AsyncGenerator<number, void, unknown> {
+        throw new Error("Function not implemented.");
+    }
+};
+
+// Test case 26: Object literal with a method and a method with a namespace
+namespace NS {
+    export class NotContainMethods26 {
+        method: () => void = () => {};
+    }
+}
+let notContainMethods26: NS.NotContainMethods26 = {
+    method() {
+        console.log('method');
+    }
+};
+
+// Test case 27: Object literal with a method and a method with an enum
+enum Color {
+    Red,
+    Green,
+    Blue
+}
+class NotContainMethods27 {
+    methodWithEnum: (color: Color) => void = (color) => {};
+}
+let notContainMethods27: NotContainMethods27 = {
+    methodWithEnum(color: Color) {
+        console.log(color);
+    }
+};
+
+// Test case 28: Object literal with a method and a method with a type alias
+type Point = { x: number; y: number };
+class NotContainMethods28 {
+    methodWithTypeAlias: (point: Point) => void = (point) => {};
+}
+let notContainMethods28: NotContainMethods28 = {
+    methodWithTypeAlias(point: Point) {
+        console.log(point);
+    }
+};
+
+// Test case 29: Object literal with a method and a method with an interface
+interface Person {
+    name: string;
+    age: number;
+}
+class NotContainMethods29 {
+    methodWithInterface: (person: Person) => void = (person) => {};
+}
+let notContainMethods29: NotContainMethods29 = {
+    methodWithInterface(person: Person) {
+        console.log(person);
+    }
+};

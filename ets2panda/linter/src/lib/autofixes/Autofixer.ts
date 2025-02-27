@@ -2037,4 +2037,29 @@ export class Autofixer {
     }
     return { pattern, flag };
   }
+
+  fixNotContainMethods(prop: ts.MethodDeclaration): Autofix[] {
+    const autofixes: Autofix[] = [];
+    if (!prop.body) {
+      return autofixes;
+    }
+    const arrowFunction = ts.factory.createArrowFunction(
+        undefined,
+        undefined,
+        prop.parameters,
+        prop.type,
+        undefined,
+        prop.body
+    );
+    const propertyAssignment = ts.factory.createPropertyAssignment(
+        prop.name.getText(this.sourceFile),
+        arrowFunction
+    );
+    const printer = ts.createPrinter();
+    const text = printer.printNode(ts.EmitHint.Unspecified, propertyAssignment, this.sourceFile);
+    const start = prop.getStart();
+    const end = prop.getEnd();
+    autofixes.push({start, end, replacementText: text});
+    return autofixes;
+  }
 }
