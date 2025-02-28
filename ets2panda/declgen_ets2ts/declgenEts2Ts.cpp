@@ -510,18 +510,25 @@ void TSDeclGen::GenImportDeclaration(const ir::ETSImportDeclaration *importDecla
     if (importDeclaration->IsPureDynamic()) {
         return;
     }
-
+    static std::unordered_map<std::string,int> importedSymbols;
     const auto &specifiers = importDeclaration->Specifiers();
     OutDts("import { ");
     GenSeparated(specifiers, [this, &importDeclaration](ir::AstNode *specifier) {
         if (!specifier->IsImportSpecifier()) {
             LogError(diagnostic::IMPORT_SPECIFIERS_SUPPORT, {}, importDeclaration->Start());
         }
+        const auto local =specifier->AsImportSpecifier()->Local()->Name().Mutf8();
+        const auto imported = specifier->AsImportSpecifier()->Imported()->Name().Mutf8();
+        std::string outputName = local;
+        if (importedSymbols.find(local) != importedSymbols.end()){
+            int count = ++importedSymbols[local];
+            outputName = local + "_" +std::to_string(count);
+        } else {
+            importedSymbols[local] = 0;
+        }
 
-        const auto local = specifier->AsImportSpecifier()->Local()->Name();
-        const auto imported = specifier->AsImportSpecifier()->Imported()->Name();
-        OutDts(local);
-        if (local != imported) {
+        OutDts(outputName);
+        if (outputName != imported) {
             LogError(diagnostic::UNSUPPORTED_LOCAL_BINDINGS, {}, importDeclaration->Start());
         }
     });
@@ -648,13 +655,19 @@ void TSDeclGen::GenInterfaceDeclaration(const ir::TSInterfaceDeclaration *interf
     OutDts(" {");
     OutEndlDts();
 
+    std::unordered_set<std::string> processedMethods;
     for (auto *prop : interfaceDecl->Body()->Body()) {
         if (prop->IsMethodDefinition()) {
-            GenMethodDeclaration(prop->AsMethodDefinition());
-            for (const auto *methodDef : prop->AsMethodDefinition()->Overloads()) {
+            const auto *methodDef = prop->AsMethodDefinition();
+            const auto methodName = GetKeyIdent(methodDef->Key())->Name().Mutf8();
+            if (methodDef->Kind() == ir::MethodDefinitionKind::SET) {
+                if (processedMethods.find(methodName) != processedMethods.end()) {
+                    continue;
+                }
+                processedMethods.insert(methodName);
+            }
                 GenMethodDeclaration(methodDef);
             }
-        }
         if (prop->IsClassProperty()) {
             GenPropDeclaration(prop->AsClassProperty());
         }
@@ -790,7 +803,6 @@ void TSDeclGen::GenClassDeclaration(const ir::ClassDeclaration *classDecl)
     const auto *classDef = classDecl->Definition();
     PrepareClassDeclaration(classDef);
     const auto className = classDef->Ident()->Name().Mutf8();
-
     DebugPrint("GenClassDeclaration: " + className);
     if (ShouldSkipClassDeclaration(className)) {
         return;
@@ -867,18 +879,19 @@ void TSDeclGen::GenMethodDeclaration(const ir::MethodDefinition *methodDef)
     }
     if (methodDef->Kind() == ir::MethodDefinitionKind::SET) {
         OutDts("set ");
-    }
-
-    DebugPrint("  GenMethodDeclaration: " + methodName);
-    OutDts(methodName);
-
-    if (methodDef->TsType() == nullptr) {
-        LogWarning(diagnostic::UNTYPED_METHOD, {methodName}, methodIdent->Start());
-        OutDts(": any");
+        OutDts(methodName, "(value: ");
+        GenType(methodDef->TsType()->AsETSFunctionType()->CallSignatures()[0]->Params()[0]->TsType());
+        OutDts(")");
     } else {
-        GenFunctionType(methodDef->TsType()->AsETSFunctionType(), methodDef);
+        DebugPrint("  GenMethodDeclaration: " + methodName);
+        OutDts(methodName);
+        if (methodDef->TsType() == nullptr) {
+            LogWarning(diagnostic::UNTYPED_METHOD, {methodName}, methodIdent->Start());
+            OutDts(": any");
+        } else {
+            GenFunctionType(methodDef->TsType()->AsETSFunctionType(), methodDef);
+        }
     }
-
     OutDts(";");
     OutEndlDts();
 }
@@ -919,7 +932,11 @@ void TSDeclGen::GenPropDeclaration(const ir::ClassProperty *classProp)
     OutDts(propName);
 
     OutDts(": ");
-    GenType(classProp->TsType());
+    if (classProp->IsStatic()){
+        OutDts("any");
+    } else {
+        GenType(classProp->TsType());
+    }
     OutDts(";");
     OutEndlDts();
 
