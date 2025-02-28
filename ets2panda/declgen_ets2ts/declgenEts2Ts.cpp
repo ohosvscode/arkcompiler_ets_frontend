@@ -235,9 +235,15 @@ void TSDeclGen::GenType(const checker::Type *checkerType)
             OutDts(checkerType->ToString());
             return;
         case checker::TypeFlag::ETS_OBJECT:
-        case checker::TypeFlag::ETS_DYNAMIC_TYPE:
-            GenObjectType(checkerType->AsETSObjectType());
+        case checker::TypeFlag::ETS_DYNAMIC_TYPE: {
+            const auto *objectType = checkerType->AsETSObjectType();
+            if (objectType == currentClassType_) {
+                OutDts("this");
+            } else {
+                GenObjectType(objectType);
+            }
             return;
+        }
         case checker::TypeFlag::ETS_ARRAY:
             GenType(checkerType->AsETSArrayType()->ElementType());
             OutDts("[]");
@@ -690,7 +696,11 @@ void TSDeclGen::EmitClassDeclaration(const ir::ClassDefinition *classDef, const 
     } else if (classNode_.isIndirect) {
         OutDts("declare class ", className);
     } else {
-        OutDts("export declare class ", className);
+        if (classDef->IsAbstract()){
+            OutDts("export declare abstract class ", className);
+        } else {
+            OutDts("export declare class ", className);
+        }
     }
     OutEndlTs();
 }
@@ -757,9 +767,6 @@ void TSDeclGen::ProcessClassBody(const ir::ClassDefinition *classDef)
     for (const auto *prop : classDef->Body()) {
         if (prop->IsMethodDefinition()) {
             GenMethodDeclaration(prop->AsMethodDefinition());
-            for (const auto *methodDef : prop->AsMethodDefinition()->Overloads()) {
-                GenMethodDeclaration(methodDef);
-            }
         } else if (prop->IsClassProperty()) {
             GenPropDeclaration(prop->AsClassProperty());
         } else if (prop->IsClassDeclaration() && classDef->IsNamespaceTransformed()) {
@@ -792,6 +799,7 @@ void TSDeclGen::GenClassDeclaration(const ir::ClassDeclaration *classDecl)
     const auto className = classDef->Ident()->Name().Mutf8();
 
     DebugPrint("GenClassDeclaration: " + className);
+    currentClassType_ = classDef->TsType()->AsETSObjectType();
     if (ShouldSkipClassDeclaration(className)) {
         return;
     }
@@ -842,8 +850,8 @@ void TSDeclGen::GenMethodDeclaration(const ir::MethodDefinition *methodDef)
 {
     const auto methodIdent = GetKeyIdent(methodDef->Key());
     const auto methodName = methodIdent->Name().Mutf8();
-    if (methodName.find('#') != std::string::npos ||
-        (!state_.inGlobalClass && methodName == compiler::Signatures::INIT_METHOD)) {
+    if (methodName.find('#') != std::string::npos || methodName.find("$asyncimpl") != std::string::npos
+     || (!state_.inGlobalClass && methodName == compiler::Signatures::INIT_METHOD)) {
         return;
     }
     if (methodName == compiler::Signatures::INIT_METHOD) {
@@ -862,6 +870,9 @@ void TSDeclGen::GenMethodDeclaration(const ir::MethodDefinition *methodDef)
     }
     EmitMethodGlueCode(methodName, methodIdent);
 
+    if (methodDef->IsAbstract() && !state_.inInterface){
+        OutDts("abstract ");
+    }
     if (methodDef->Kind() == ir::MethodDefinitionKind::GET) {
         OutDts("get ");
     }
