@@ -115,6 +115,7 @@ public:
                 etsChecker->CheckBoxedSourceTypeAssignable(relation, source, target);
             }
         }
+        validateIntegerLiteralNarrowing(relation, node, source, target);
 
         relation->SetNode(nullptr);
         relation->SetFlags(TypeRelationFlag::NONE);
@@ -136,6 +137,7 @@ public:
     }
 
 private:
+    void validateIntegerLiteralNarrowing(TypeRelation *relation, ir::Expression *node, Type *source, Type *target);
     TypeRelationFlag flags_ = TypeRelationFlag::NONE;
     bool invocable_ {false};
 };
@@ -185,6 +187,7 @@ public:
         InstantiateType(type, typeArgs);
     }
 
+    // NOLINTNEXTLINE(misc-unused-parameters)
     InstantiationContext(ETSChecker *checker, ETSObjectType *type, ArenaVector<Type *> &&typeArgs,
                          const lexer::SourcePosition &pos)
         : checker_(checker)
