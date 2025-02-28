@@ -67,9 +67,11 @@ ir::MethodDefinition *MakeMethodDef(checker::ETSChecker *const checker, ir::Clas
 
 }  // namespace
 
-void EnumLoweringPhase::LogSyntaxError(std::string_view errorMessage, const lexer::SourcePosition &pos) const
+void EnumLoweringPhase::LogError(const diagnostic::DiagnosticKind &diagnostic,
+                                 const util::DiagnosticMessageParams &diagnosticParams,
+                                 const lexer::SourcePosition &pos)
 {
-    context_->diagnosticEngine->LogSyntaxError(program_, errorMessage, pos);
+    context_->diagnosticEngine->LogDiagnostic(diagnostic, std::move(diagnosticParams), program_, pos);
 }
 
 template <typename TypeNode>
@@ -79,16 +81,16 @@ bool EnumLoweringPhase::CheckEnumMemberType(const ArenaVector<ir::AstNode *> &en
         auto *init = member->AsTSEnumMember()->Init();
         if constexpr (std::is_same_v<TypeNode, ir::NumberLiteral>) {
             if (!init->IsNumberLiteral() || !init->AsNumberLiteral()->Number().IsInt()) {
-                LogSyntaxError("Invalid enum initialization value", init->Start());
+                LogError(diagnostic::INVALID_ENUM_VALUE, {}, init->Start());
                 hasLoggedError = true;
             }
         } else if constexpr (std::is_same_v<TypeNode, ir::StringLiteral>) {
             if (!init->IsStringLiteral()) {
-                LogSyntaxError("Invalid enum initialization value", init->Start());
+                LogError(diagnostic::INVALID_ENUM_VALUE, {}, init->Start());
                 hasLoggedError = true;
             }
             if (member->AsTSEnumMember()->IsGenerated()) {
-                LogSyntaxError("All items of string-type enumeration should be explicitly initialized.", init->Start());
+                LogError(diagnostic::ENUM_STRING_TYPE_ALL_ITEMS_INIT, {}, init->Start());
                 hasLoggedError = true;
             }
         } else {
@@ -416,7 +418,7 @@ bool EnumLoweringPhase::PerformForModule(public_lib::Context *ctx, parser::Progr
                        CheckEnumMemberType<ir::StringLiteral>(enumDecl->Members(), hasLoggedError)) {
                 CreateEnumStringClassFromEnumDeclaration(enumDecl, flags);
             } else if (!hasLoggedError) {
-                LogSyntaxError("Invalid enum initialization value", itemInit->Start());
+                LogError(diagnostic::INVALID_ENUM_VALUE, {}, itemInit->Start());
                 isPerformedSuccess = false;
             } else {
                 isPerformedSuccess = false;

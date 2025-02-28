@@ -12,609 +12,609 @@
 # limitations under the License.
 
 syntax:
-- name: MISSING_TYPE_ANNOTATION
+- name: NO_ERROR
   id: 1
+  message: "No error."
+
+- name: MISSING_TYPE_ANNOTATION
+  id: 2
   message: "Missing type annotation for property '{}'."
 
 - name: DIFFERENT_PACKAGE_NAME
-  id: 2
+  id: 3
   message: "Files '{}' and '{}' are in the same folder, but have different package names."
 
 - name: PACKAGE_MODULE_IMPORT_OWN_PACKAGE
-  id: 3
+  id: 4
   message: "Package module cannot import from a file in it's own package."
 
 - name: AMBIENT_CLASS_MISSING_BODY
-  id: 4
+  id: 5
   message: "Ambient class declarations must have a body."
 
 - name: EXPORT_DEFAULT_WITH_MUPLTIPLE_SPECIFIER
-  id: 5
+  id: 6
   message: "export default is not allowed to export multiple specifiers."
 
 - name: NAMESPACE_MERGE_ERROR
-  id: 6
+  id: 7
   message: "Unable to merge namespaces '{}', because their modifiers are different."
 
 - name: NAMESPACE_ANNOTATION_CONFLICT
-  id: 7
+  id: 8
   message: "Annotation conflict! Multiple namespace declarations for '{}' cannot each have annotations."
 
 - name: INVALID_NODE_NUMBER
-  id: 8
+  id: 9
   message: "Invalid node number in format expression."
 
 - name: INVALID_NODE_TYPE
-  id: 9
+  id: 10
   message: "Invalid node type in format expression."
 
 - name: INSERT_NODE_ABSENT
-  id: 10
+  id: 11
   message: "There is no any node to insert at the placeholder position."
 
 - name: INVALID_INSERT_NODE
-  id: 11
+  id: 12
   message: "Inserting node type differs from that required by format specification."
 
 - name: INVALID_CLASS_FIELD
-  id: 12
+  id: 13
   message: "Cannot parse class field definition property."
 
 - name: INVALID_CLASS_METHOD
-  id: 13
+  id: 14
   message: "Cannot parse class method definition property."
 
 - name: REQUIRED_PARAM_AFTER_DEFAULT
-  id: 14
+  id: 15
   message: "Required parameter follows default parameter(s)."
 
 - name: REST_AND_DEFAULT_SAME_TIME
-  id: 15
+  id: 16
   message: "Both optional and rest parameters are not allowed in function's parameter list."
 
 - name: UNEXPECTED_TOKEN
-  id: 16
+  id: 17
   message: "Unexpected token at"
 
 - name: INDEX_TYPE_EXPECTED
-  id: 17
+  id: 18
   message: "Index type expected in index signature."
 
 - name: INDEX_TYPE_NOT_NUMBER
-  id: 18
+  id: 19
   message: "Index type must be number in index signature."
 
 - name: EXPECTED_BRACKETS_IN_INDEX
-  id: 19
+  id: 20
   message: "] expected in index signature."
 
 - name: INDEX_MISSING_TYPE
-  id: 20
+  id: 21
   message: "An index signature must have a type annotation."
 
 - name: INDEX_MISSING_IDENTIFIER
-  id: 21
+  id: 22
   message: "Return type of index signature from exported class or interface need to be identifier."
 
 - name: EXTENSION_GETTER_WRONG_PARAM
-  id: 22
+  id: 23
   message: "Extension Getter can only have 1 parameter."
 
 - name: EXTENSION_SETTER_WRONG_PARAM
-  id: 23
+  id: 24
   message: "Extension Setter can only have 2 parameters."
 
 - name: ANNOTATION_PROPERTY_ACCESS_MODIFIERS
-  id: 24
+  id: 25
   message: "Annotation property can not have access modifiers."
 
 - name: ANNOTATION_METHOD_AS_PROP
-  id: 25
+  id: 26
   message: "Annotation can not have method as property."
 
 - name: INVALID_ARGUMENT_PASSED
-  id: 26
+  id: 27
   message: "Invalid argument passed to '{}'."
 
 - name: INVALID_VAL_ANNOTATION_FIELD
-  id: 27
+  id: 28
   message: "Invalid value for annotation field, expected a constant literal."
 
 - name: ANNOTATION_WRONG_DEC
-  id: 28
+  id: 29
   message: "Annotations are not allowed on this type of declaration."
 
 - name: ANNOTATION_ABSTRACT
-  id: 29
+  id: 30
   message: "Annotations are not allowed on an abstract class or methods."
 
 - name: LOCAL_CLASS_ACCESS_MOD
-  id: 30
+  id: 31
   message: "Local class or interface declaration members can not have access modifies."
 
 - name: GETTER_SETTER_NOT_ABSTRACT
-  id: 31
+  id: 32
   message: "Getter and setter methods must be abstracts in the interface body."
 
 - name: PRIVATE_INTERFACE_MISSING_BODY
-  id: 32
+  id: 33
   message: "Private interface methods must have body."
 
 - name: READONLY_INTERFACE_METHOD
-  id: 33
+  id: 34
   message: "Modifier 'readonly' cannot be applied to an interface method."
 
 - name: MULTIPLE_STATIC_BLOCK
-  id: 34
+  id: 35
   message: "Only one static block is allowed."
 
 - name: INVALID_ENUM_TYPE
-  id: 35
+  id: 36
   message: "Invalid enum initialization type."
 
 - name: INVALID_ENUM_VALUE
-  id: 36
+  id: 37
   message: "Invalid enum initialization value."
 
 - name: ONLY_CALL_AFTER_LAUNCH
-  id: 37
+  id: 38
   message: "Only call expressions are allowed after 'launch'."
 
 - name: MISSING_LOOP_AFTER_LABEL
-  id: 38
+  id: 39
   message: "Label must be followed by a loop statement."
 
 - name: MISSING_CATCH_OR_FINALLY_AFTER_TRY
-  id: 39
+  id: 40
   message: "A try statement should contain either finally clause or at least one catch clause."
 
 - name: ILLEGAL_START_STRUCT
-  id: 40
+  id: 41
   message: "Illegal start of STRUCT expression."
 
 - name: ONLY_EXPORT_CLASS_OR_INTERFACE
-  id: 41
+  id: 42
   message: "Can only type export class or interface."
 
 - name: INVALID_EXPORT_DEFAULT
-  id: 42
+  id: 43
   message: "Can not export annotation default."
 
 - name: EXPORT_NON_DECLARATION
-  id: 43
+  id: 44
   message: "Export is allowed only for declarations."
 
 - name: THIS_IN_NON_STATIC_METHOD
-  id: 44
+  id: 45
   message: "A 'this' type is available only as return type in a non-static method of a class or struct and extension functions."
 
 - name: UNEXPECTED_ID
-  id: 45
+  id: 46
   message: "Unexpected identifier."
 
 - name: AWAIT_IN_ARROW_FUN_PARAM
-  id: 46
+  id: 47
   message: "await is not allowed in arrow function parameters."
 
 - name: UNEXPECTED_PRIVATE
-  id: 47
+  id: 48
   message: "Unexpected private identifier."
 
 - name: IMPORT_META_DIRECT_EVAL
-  id: 48
+  id: 49
   message: "'import.Meta' is not allowed in direct eval in module code."
 
 - name: INVALID_DESTRUCTURING_TARGET
-  id: 49
+  id: 50
   message: "Invalid destructuring assignment target."
 
 - name: DELETING_LOCAL_VAR
-  id: 50
+  id: 51
   message: "Deleting local variable in strict mode."
 
 - name: ASSIGN_TO_EVAL_INVALID
-  id: 51
+  id: 52
   message: "Assigning to 'eval' in strict mode is invalid."
 
 - name: EXPECTED_EXPRESSION_GOT_ARROW
-  id: 52
+  id: 53
   message: "Expected expression, got '=>'."
 
 - name: INVALID_LEFT_SITE_OPERATOR
-  id: 53
+  id: 54
   message: "Invalid left-hand side operator."
 
 - name: YIELD_IN_GENERATOR_PARAM
-  id: 54
+  id: 55
   message: "Yield is not allowed in generator parameters."
 
 - name: INVALID_REST_ELEMENT
-  id: 55
+  id: 56
   message: "Invalid rest element."
 
 - name: TAGGED_TEMPLATE_LITERALS_IN_OPTIONALCHAIN
-  id: 56
+  id: 57
   message: "Tagged Template Literals are not allowed in optionalChain."
 
 - name: ASSIGN_TO_ARGS_INVALID
-  id: 57
+  id: 58
   message: "Assigning to 'arguments' in strict mode is invalid."
 
 - name: GETTER_FORMAL_PARAMS
-  id: 58
+  id: 59
   message: "Getter must not have formal parameters."
 
 - name: NULLISH_COALESCING_MISSING_PARENS
-  id: 59
+  id: 60
   message: "Nullish coalescing operator ?? requires parens when mixing with logical operators."
 
 - name: NEW_WITH_IMPORT
-  id: 60
+  id: 61
   message: "Cannot use new with import(...)."
 
 - name: UNEXPECTED_SUPER
-  id: 61
+  id: 62
   message: "Unexpected super keyword."
 
 - name: OBJECT_PATTER_CONTAIN_METHODS
-  id: 62
+  id: 63
   message: "Object pattern can't contain methods."
 
 - name: SETTER_FORMAL_PARAMS
-  id: 63
+  id: 64
   message: "Setter must have exactly one formal parameter."
 
 - name: INSUFFICIENT_PARAM_IN_ARROW_FUN
-  id: 64
+  id: 65
   message: "Insufficient formal parameter in arrow function."
 
 - name: ILLEGAL_AWAIT_IN_ASYNC_FUN
-  id: 65
+  id: 66
   message: "Illegal await-expression in formal parameters of async function."
 
 - name: YIELD_IN_ARROW_FUN_PARAM
-  id: 66
+  id: 67
   message: "yield is not allowed in arrow function parameters."
 
 - name: REST_PARAM_NOT_LAST
-  id: 67
+  id: 68
   message: "Rest parameter must be the last formal parameter."
 
 - name: META_PROP_FOR_IMPORT
-  id: 68
+  id: 69
   message: "The only valid meta property for import is import.Meta."
 
 - name: IMPORT_META_ONLY_MODULE
-  id: 69
+  id: 70
   message: "'import.Meta' may appear only with 'sourceType: module'."
 
 - name: DELETING_PRIVATE_FIELDS
-  id: 70
+  id: 71
   message: "Private fields can not be deleted."
 
 - name: INVALID_LEFT_IN_PREFIX
-  id: 71
+  id: 72
   message: "Invalid left-hand side in prefix operation."
 
 - name: INVALID_LEFT_SIDE_IN_ASSIGNMENT
-  id: 72
+  id: 73
   message: "Invalid left-hand side in assignment expression."
 
 - name: NEW_TARGET_IS_NOT_ALLOWED
-  id: 73
+  id: 74
   message: "'new.Target' is not allowed here."
 
 - name: NEW_TARGET_WITH_ESCAPED_CHARS
-  id: 74
+  id: 75
   message: "'new.Target' must not contain escaped characters."
 
 - name: INVALID_CLOSING_PARENTHESIS
-  id: 75
+  id: 76
   message: "Invalid closing parenthesis."
 
 - name: INVALID_CAPTURING_GROUP
-  id: 76
+  id: 77
   message: "Invalid capturing group."
 
 - name: INVALID_CHAR
-  id: 77
+  id: 78
   message: "Invalid character."
 
 - name: QUANTIFIER_OUT_OF_ORDER
-  id: 78
+  id: 79
   message: "Quantifier range out of order."
 
 - name: INVALIDE_CHAR_CLASS
-  id: 79
+  id: 80
   message: "Invalid character class."
 
 - name: CLASS_OUT_OF_ORDER
-  id: 80
+  id: 81
   message: "Class range out of order."
 
 - name: INVALID_DECIMAL_ESCAPE
-  id: 81
+  id: 82
   message: "Invalid decimal escape."
 
 - name: DUPLICATE_GROUP_NAME
-  id: 82
+  id: 83
   message: "Duplicate group name."
 
 - name: INVALID_HEX_ESCAPE
-  id: 83
+  id: 84
   message: "Invalid hex escape."
 
 - name: INVALID_GROUP_NAME
-  id: 84
+  id: 85
   message: "Invalid group name."
 
 - name: INVALID_GROUP
-  id: 85
+  id: 86
   message: "Invalid group."
 
 - name: UNTERMINATED_UNICODE_PROP_ESCAPE
-  id: 86
+  id: 87
   message: "Unterminated Unicode property escape."
 
 - name: INVALID_ESCAPE
-  id: 87
+  id: 88
   message: "Invalid escape."
 
 - name: INVALID_QUANTIFIER
-  id: 88
+  id: 89
   message: "Invalid quantifier, nothing to repeat."
 
 - name: INVALID_NAME_BACKREFERENCE
-  id: 89
+  id: 90
   message: "Invalid named backreference."
 
 - name: INVALID_NON_CAPTURING_GROUP
-  id: 90
+  id: 91
   message: "Invalid non-capturing group."
 
 - name: INVALID_UNICODE_ESCAPE
-  id: 91
+  id: 92
   message: "Invalid Unicode escape."
 
 - name: INVALID_CONTROL_ESCAPE
-  id: 92
+  id: 93
   message: "Invalid control escape."
 
 - name: INVALID_ASSERT
-  id: 93
+  id: 94
   message: "Invalid assertion."
 
 - name: INVALID_UNICODE_PROP_ESCAPE
-  id: 94
+  id: 95
   message: "Invalid Unicode property escape."
 
 - name: UNEXPECTED_TOKEN_AS
-  id: 95
+  id: 96
   message: "Unexpected token, expected 'as'."
 
 - name: OPTIONAL_VAR_IN_FOR_OF
-  id: 96
+  id: 97
   message: "Optional variable is not allowed in for of statements."
 
 - name: FOR_AWAIT_OF_VAR_NOT_INIT
-  id: 97
+  id: 98
   message: "for-await-of loop variable declaration may not have an initializer."
 
 - name: VARIANCE_NOD_ALLOWED
-  id: 98
+  id: 99
   message: "Variance modifier is not allowed here."
 
 - name: FUN_PARAM_THIS_MISSING_TYPE
-  id: 99
+  id: 100
   message: "The function parameter 'this' must explicitly specify the typeAnnotation."
 
 - name: MISSING_INIT_OR_CONST_DEC
-  id: 100
+  id: 101
   message: "Missing initializer in const declaration."
 
 - name: CATCH_CLAUSE_VAR_HAS_INIT
-  id: 101
+  id: 102
   message: "Catch clause variable cannot have an initializer."
 
 - name: ASTERIKS_NOT_ALLOWED_IN_SELECTIVE_BINDING
-  id: 102
+  id: 103
   message: "The '*' token is not allowed as a selective binding (between braces)."
 
 - name: ONLY_THROWS_IN_FUN_TYPE
-  id: 103
+  id: 104
   message: "Only 'throws' can be used with function types."
 
 - name: DECALRE_IN_AMBIENT_CONTEXT
-  id: 104
+  id: 105
   message: "A 'declare' modifier cannot be used in an already ambient context."
 
 - name: MISSING_INIT_OR_TYPE
-  id: 105
+  id: 106
   message: "Variable must be initialized or it's type must be declared."
 
 - name: ASYNC_IN_AMBIENT_CONTEXT
-  id: 106
+  id: 107
   message: "The modifier async cannot be used in an ambient context."
 
 - name: MODIFIERS_OF_GET_SET_LIMITED
-  id: 107
+  id: 108
   message: "Modifiers of getter and setter are limited to ('abstract', 'static', 'final', 'override')."
 
 - name: ESCAPE_SEQUENCES_IN_AS
-  id: 108
+  id: 109
   message: "Escape sequences are not allowed in 'as' keyword."
 
 - name: LOCAL_TYPE_DEC_NO_IMPLEMENTED
-  id: 109
+  id: 110
   message: "Local type declaration (class, struct, interface and enum) support is not yet implemented."
 
 - name: TYPE_IMPORT_MISSING_SELECTIVE_BINDING
-  id: 110
+  id: 111
   message: "Type import requires selective binding to define the required imported elements."
 
 - name: EXPORT_IN_NAMESPACE
-  id: 111
+  id: 112
   message: "Export declarations are not permitted in a namespace."
 
 - name: UNEXPECTED_TOKEN_ID
-  id: 112
+  id: 113
   message: "Unexpected token, expected an identifier."
 
 - name: ANNOTATION_NOT_ALLOWED
-  id: 113
+  id: 114
   message: "Annotations cannot be applied here."
 
 - name: ANNOTATION_ONLY_TOP_LEVEL
-  id: 114
+  id: 115
   message: "Annotations can only be declared at the top level."
 
 - name: DUPLICATED_MODIFIER
-  id: 115
+  id: 116
   message: "Duplicated modifier is not allowed."
 
 - name: NATIVE_METHOD_ASYNC
-  id: 116
+  id: 117
   message: "Native method cannot be async."
 
 - name: KEYWORD_CONTAINS_ESCAPED_CHARS
-  id: 117
+  id: 118
   message: "Keyword must not contain escaped characters."
 
 - name: ABSTRACT_METHOD_ASYNC
-  id: 118
+  id: 119
   message: "Abstract method cannot be async."
 
 - name: INTERFACE_FIELDS_TYPE_ANNOTATION
-  id: 119
+  id: 120
   message: "Interface fields must have type annotation."
 
 - name: ACCESS_BEFORE_FIELD_METHOD
-  id: 120
+  id: 121
   message: "Access modifier must precede field and method modifiers."
 
 - name: FIELD_TPYE_ANNOTATION_MISSING
-  id: 121
+  id: 122
   message: "Field type annotation expected."
 
 - name: ID_EXPECTED
-  id: 122
+  id: 123
   message: "Identifier expected."
 
 - name: INITIALIZERS_INTERFACE_PROPS
-  id: 123
+  id: 124
   message: "Initializers are not allowed on interface properties."
 
 - name: UNEXPECTED_TOKEN_PRIVATE_ID
-  id: 124
+  id: 125
   message: "Unexpected token, expected 'private' or identifier."
 
 - name: INITIALIZERS_IN_AMBIENT_CONTEXTS
-  id: 125
+  id: 126
   message: "Initializers are not allowed in ambient contexts."
 
 - name: VAR_DEC_EXPECTED
-  id: 126
+  id: 127
   message: "Variable declaration expected."
 
 - name: ENUM_MUST_HAVE_ONE_CONST
-  id: 127
+  id: 128
   message: "An enum must have at least one enum constant."
 
 - name: VALUE_IS_NOT_SET
-  id: 128
+  id: 129
   message: "You didn't set the value."
 
 - name: TYPE_ALIAS_ONLY_TOP_LEVEL
-  id: 129
+  id: 130
   message: "Type alias is allowed only as top-level declaration."
 
 - name: INVALID_RIGHT_INSTANCEOF
-  id: 130
+  id: 131
   message: "Invalid right-hand side in 'instanceof' expression."
 
 - name: IDENTIFIER_EXPECTED
-  id: 131
+  id: 132
   message: "Identifier is needed here."
 
 - name: DEFAULT_UNDEF_NOT_ALLOWED
-  id: 132
+  id: 133
   message: "Not enable default value with default undefined."
 
 - name: DEFAULT_ONLY_FOR_OPTIONAL
-  id: 133
+  id: 134
   message: "Default value is allowed only for optional parameters."
 
 - name: NAMESPACE_ONLY_TOP_OR_IN_NAMESPACE
-  id: 134
+  id: 135
   message: "Namespace is allowed only at the top level or inside a namespace."
 
 - name: NESTED_FUNCTIONS_NOT_ALLOWED
-  id: 135
+  id: 136
   message: "Nested functions are not allowed."
 
 - name: SPREAD_MUST_BE_LAST_IN_TUPLE
-  id: 136
+  id: 137
   message: "Spread type must be at the last index in the tuple type."
 
 - name: PRIMITIVE_NOT_ALLOWED
-  id: 137
+  id: 138
   message: "Primitive type is not allowed here."
 
 - name: INVALID_TYPE
-  id: 138
+  id: 139
   message: "Invalid Type."
 
 - name: SPREAD_TYPE_MUST_BE_ARRAY
-  id: 139
+  id: 140
   message: "Spread type must be an array type."
 
 - name: TYPE_ANNOTATION_FOR_CONSTRUCTOR
-  id: 140
+  id: 141
   message: "Type annotation isn't allowed for constructor."
 
 - name: READONLY_ONLY_ON_ARRAY_OR_TUPLE
-  id: 141
+  id: 142
   message: "'readonly' type modifier is only permitted on array and tuple types."
 
 - name: OPTIONAL_TYPES_IN_TUPLE_NOT_IMPLEMENTED
-  id: 142
+  id: 143
   message: "Optional types in tuples are not yet implemented."
 
 - name: ONLY_SPREAD_AT_LAST_INDEX
-  id: 143
+  id: 144
   message: "Only one spread type declaration allowed, at the last index."
 
 - name: CLASS_FIELD_CONSTRUCTOR
-  id: 144
+  id: 145
   message: "Classes may not have a field named 'constructor'."
 
 - name: NOT_ALLOWED_USER_DEFINED_TYPE
-  id: 145
+  id: 146
   message: "Cannot be used as user-defined type."
 
 - name: EXTENSION_ACCESSOR_RECEIVER
-  id: 146
+  id: 147
   message: "Extension Accessor must have a receiver."
 
 - name: UNEXPECTED_TOKEN_ID_FUN
-  id: 147
+  id: 148
   message: "Unexpected token, expected function identifier."
 
 - name: UNEXPECTED_ARROWPARAM_ELEMENT
-  id: 148
+  id: 149
   message: "Unexpected ArrowParameter element."
 
 - name: SPECIAL_METHOD_CONSTRUCTOR
-  id: 149
+  id: 150
   message: "Constructor can not be special method."
 
 - name: TRAILING_COMMA_NOT_ALLOWED
-  id: 150
-  message: "Trailing comma is not allowed in this context."
-
-- name: STATIC_PROPERTY_PROTOTYPE_REMOOOVE
   id: 151
-  message: "Classes may not have a static property named 'prototype'."
+  message: "Trailing comma is not allowed in this context."
 
 - name: UNEXPECTED_TOKEN_STRING_LITERAL
   id: 152
@@ -967,3 +967,179 @@ syntax:
 - name: READONLY_TYPE_EXPECTED
   id: 239
   message: "Readonly<T> utility type expected but readonly<T> found."
+
+- name: INVALID_OCTAL_DIGIT
+  id: 240
+  message: "Invalid octal digit."
+
+- name: UNTERMINATED_MULTI_LINE_COMMENT
+  id: 241
+  message: "Unterminated multi-line comment."
+
+- name: INVALID_REGEX_FLAG
+  id: 242
+  message: "Invalid RegExp flag."
+
+- name: OCTAL_ESCAPE_IN_TEMPLATE_STRINGS
+  id: 243
+  message: "Octal escape sequences are not allowed in template strings."
+
+- name: HEXADECIMAL_EXPECTED
+  id: 244
+  message: "Hexadecimal digit expected."
+
+- name: INVALID_NUM
+  id: 245
+  message: "Invalid number."
+
+- name: INVALID_NUMERIC_SEP_AT_END_OF_NUM
+  id: 246
+  message: "Numeric separators are not allowed at the end of numeric literals."
+
+- name: INVALID_NUMERIC_LIT
+  id: 247
+  message: "Invalid numeric literal."
+
+- name: NUMERIC_SEP_UNDERSCORE_IN_NUMBER
+  id: 248
+  message: "Numeric separator '_' is not allowed in numbers that start with '0'."
+
+- name: UNTERMINATED_STRING
+  id: 249
+  message: "Unterminated string."
+
+- name: INVALID_NUMERIC_SEP
+  id: 250
+  message: "Invalid numeric separator."
+
+- name: INVALID_BIGINT
+  id: 251
+  message: "Invalid BigInt number."
+
+- name: NON_OCTAL_DECIAML_INTEGER_LIT_IN_STRICT_MODE
+  id: 252
+  message: "NonOctalDecimalIntegerLiteral is not enabled in strict mode code."
+
+- name: IMPLICIT_OCTAL_NOT_ALLOWED
+  id: 253
+  message: "Implicit octal literal not allowed."
+
+- name: INVALID_CHAR_ESCAPE
+  id: 254
+  message: "Invalid character escape sequence."
+
+- name: UNEXPECTED_TOKEN_EXPECTED_BACKTICK_OR_DOLLAR_LBRACE
+  id: 255
+  message: "Unexpected token, expected '${' or '`'"
+
+- name: UNTERMINATED_REGEX
+  id: 256
+  message: "Unterminated RegExp."
+
+- name: UNSUPPORTED_CHAR_LIT
+  id: 257
+  message: "Unsupported character literal."
+
+- name: TOO_LARGE_NUM
+  id: 258
+  message: "Number is too large."
+
+- name: INVALID_IDENTIFIER_PART
+  id: 259
+  message: "Invalid identifier part."
+
+- name: UNEXPECTED_STRICT_MODE_RESERVED_KEYWORD
+  id: 260
+  message: "Unexpected strict mode reserved keyword."
+
+- name: NEWLINE_NOT_ALLOWED_IN_STRING
+  id: 261
+  message: "Newline is not allowed in strings."
+
+- name: INVALID_DIGIT
+  id: 262
+  message: "Invalid digit."
+
+- name: EXPORT_DEFAULT_IN_REEXPORT
+  id: 263
+  message: "Cannot use 'export default' in re-export context."
+
+- name: PRIVATE_IDENTIFIER_NOT_CONSTRUCTOR
+  id: 264
+  message: "Private identifier can not be constructor."
+
+- name: PRIVATE_IDENTIFIER_STRING
+  id: 265
+  message: "Private identifier name can not be string."
+
+- name: PRIVATE_IDENTIFIER_NUMBER
+  id: 266
+  message: "Private identifier name can not be number."
+
+- name: UNEXPECTED_CHAR_PRIVATE_IDENTIFIER
+  id: 267
+  message: "Unexpected character in private identifier."
+
+- name: ESCAPE_SEQUENCES_IN_KEYWORD
+  id: 268
+  message: "Escape sequences are not allowed in keyword."
+
+- name: ONLY_CONSTANT_EXPRESSION
+  id: 269
+  message: "Only constant expression is expected in the field."
+
+- name: DIVISION_BY_ZERO
+  id: 270
+  message: "Division by zero are not allowed in Enum or Annotation."
+
+- name: UNSUPPORTED_OPERATOR_FOR_STRING
+  id: 271
+  message: "Unsupported operator for String."
+
+- name: STRING_INTERPOLATION_NOT_CONSTANT
+  id: 272
+  message: "String Interpolation Expression is not constant expression."
+
+- name: ENUM_STRING_TYPE_ALL_ITEMS_INIT
+  id: 273
+  message: "All items of string-type enumeration should be explicitly initialized."
+
+- name: UNEXPECTED_CHAR_ETSNOLINT
+  id: 274
+  message: "Unexpected character for ETSNOLINT argument! [VALID ONLY: a-z, '-']."
+
+- name: INVALID_ARGUMENT_ETSNOLINT
+  id: 275
+  message: "Invalid argument for ETSNOLINT!"
+
+- name: CAN_NOT_FIND_NAME_TO_EXPORT
+  id: 276
+  message: "Cannot find name '{}' to export."
+
+- name: CAN_NOT_RENAME_ANNOTATION
+  id: 277
+  message: "Can not rename annotation '{}' in export or import statements."
+
+- name: DUPLICATE_EXPORT_NAME
+  id: 278
+  message: "The given name '{}' is already used in another export."
+
+- name: ALREADY_EXPORTED
+  id: 279
+  message: "Cannot export '{}', it was already exported."
+
+- name: NAME_CANNOT_BE_EXPORTED_AND_TYPE_EXPORTED
+  id: 280
+  message: "Name '{}' cannot be exported and type exported at the same time."
+
+- name: CANNOT_EXPORT_SAME_TYPE_TWICE
+  id: 281
+  message: "Cannot export the same '{}' type twice."
+
+- name: DUPLICATE_PROTO_FIELDS
+  id: 282
+  message: "Duplicate __proto__ fields are not allowed in object literals."
+
+- name: INVALID_SHORTHAND_PROPERTY_INITIALIZER
+  id: 283
+  message: "Invalid shorthand property initializer."

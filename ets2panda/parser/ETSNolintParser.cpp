@@ -228,13 +228,18 @@ std::set<ETSWarnings> ETSNolintParser::ParseETSNolintArgs()
         cp = PeekSymbol();
         if (cp != lexer::LEX_CHAR_MINUS && cp != lexer::LEX_CHAR_COMMA && cp != lexer::LEX_CHAR_RIGHT_PAREN &&
             (cp < lexer::LEX_CHAR_LOWERCASE_A || cp > lexer::LEX_CHAR_LOWERCASE_Z)) {
-            parser_->DiagnosticEngine().LogSyntaxError(
-                parser_->GetProgram(), "Unexpected character for ETSNOLINT argument! [VALID ONLY: a-z, '-'].",
-                lexer::SourceLocation {line_ + 1, 0});
+            auto loc = lexer::SourceLocation {line_ + 1, 0};
+            util::DiagnosticMessageParams diagnosticParams = {};
+            parser_->DiagnosticEngine().LogDiagnostic(
+                diagnostic::UNEXPECTED_CHAR_ETSNOLINT, std::move(diagnosticParams),
+                parser_->GetProgram()->SourceFilePath().Utf8(), loc.line, loc.col);
         }
         if ((cp == lexer::LEX_CHAR_COMMA || cp == lexer::LEX_CHAR_RIGHT_PAREN) && !ValidETSNolintArg(warningName)) {
-            parser_->DiagnosticEngine().LogSyntaxError(parser_->GetProgram(), "Invalid argument for ETSNOLINT!",
-                                                       lexer::SourceLocation {line_ + 1, 0});
+            auto loc = lexer::SourceLocation {line_ + 1, 0};
+            util::DiagnosticMessageParams diagnosticParams = {};
+            parser_->DiagnosticEngine().LogDiagnostic(
+                diagnostic::INVALID_ARGUMENT_ETSNOLINT, std::move(diagnosticParams),
+                parser_->GetProgram()->SourceFilePath().Utf8(), loc.line, loc.col);
         }
         if ((cp == lexer::LEX_CHAR_COMMA || cp == lexer::LEX_CHAR_RIGHT_PAREN) && ValidETSNolintArg(warningName)) {
             warningsCollection.insert(MapETSNolintArg(warningName));
