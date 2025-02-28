@@ -1,7 +1,9 @@
-import { AnnotationDeclaration, ArrowFunctionExpression, BlockStatement, CallExpression, ClassDeclaration, ClassDefinition, ETSParameterExpression, EtsScript, ExpressionStatement, FunctionDeclaration, FunctionExpression, Identifier, MethodDefinition, ScriptFunction, StringLiteral, StructDeclaration, VariableDeclaration, ClassProperty } from "../types";
+import { AnnotationDeclaration, ArrowFunctionExpression, BlockStatement, CallExpression, ClassDeclaration, ClassDefinition, ETSParameterExpression, EtsScript, ExpressionStatement, FunctionDeclaration, FunctionExpression, Identifier, MethodDefinition, ScriptFunction, StringLiteral, StructDeclaration, VariableDeclaration, ClassProperty, ETSUnionType, ETSFunctionType } from "../types";
 export { isETSImportDeclaration, isTSInterfaceDeclaration } from "../../generated";
 import { MemberExpression } from "../to-be-generated/MemberExpression";
 import { AstNode } from "../peers/AstNode";
+export declare function isFunctionType(node: AstNode): node is ETSFunctionType;
+export declare function isUnionType(node: AstNode): node is ETSUnionType;
 export declare function isAnnotationDeclaration(node: AstNode): node is AnnotationDeclaration;
 export declare function isIdentifier(node: AstNode): node is Identifier;
 export declare function isCallExpression(node: AstNode): node is CallExpression;

@@ -183,6 +183,8 @@ export declare class Es2pandaNativeModule {
     _IsAnnotationUsage(ast: KNativePointer): KBoolean;
     _IsClassProperty(ast: KNativePointer): KBoolean;
     _CreateAnnotationUsageIr(context: KPtr, ast: KPtr): KPtr;
+    _IsETSUnionType(ast: KNativePointer): KBoolean;
+    _IsETSFunctionType(ast: KNativePointer): KBoolean;
 }
 export declare function initEs2panda(): Es2pandaNativeModule;
 export declare function initGeneratedEs2panda(): GeneratedEs2pandaNativeModule;

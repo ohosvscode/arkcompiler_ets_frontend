@@ -1,7 +1,7 @@
 import { ArrowFunctionExpression, BinaryExpression, BlockStatement, CallExpression, ClassDeclaration, ClassDefinition, ClassProperty, ETSFunctionType, EtsImportDeclaration, ETSParameterExpression, ETSPrimitiveType, EtsScript, ETSTypeReference, ETSTypeReferencePart, ETSUnionType, ExpressionStatement, FunctionDeclaration, FunctionExpression, Identifier, IfStatement, ImportSpecifier, MethodDefinition, NumberLiteral, ReturnStatement, ScriptFunction, StringLiteral, StructDeclaration, SuperExpression, TSTypeParameter, TSTypeParameterDeclaration, TSTypeParameterInstantiation, UndefinedLiteral, VariableDeclaration, VariableDeclarator, AssignmentExpression, FunctionSignature } from "../types";
 import { MemberExpression } from "../to-be-generated/MemberExpression";
 import { AstNode } from "../peers/AstNode";
-import { AnnotationUsage, TSInterfaceBody, TSInterfaceDeclaration } from "../../generated";
+import { AnnotationUsage, ConditionalExpression, TSInterfaceBody, TSInterfaceDeclaration } from "../../generated";
 export declare const factory: {
     readonly createIdentifier: typeof Identifier.create;
     readonly updateIdentifier: (node: Identifier, name: string, typeAnnotation?: AstNode | undefined, isAnnotation?: boolean | undefined) => Identifier;
@@ -84,5 +84,7 @@ export declare const factory: {
     readonly createAssignmentExpression: typeof AssignmentExpression.create;
     readonly updateAssignmentExpression: (node: AssignmentExpression, left: AstNode, assignmentOperator: import("..").Es2pandaTokenType, right: AstNode) => AssignmentExpression;
     readonly createFunctionSignature: typeof FunctionSignature.create;
+    readonly createConditionalExpression: typeof ConditionalExpression.createConditionalExpression;
+    readonly updateConditionalExpression: (node: ConditionalExpression, test?: import("../../generated").Expression | undefined, consequent?: import("../../generated").Expression | undefined, alternate?: import("../../generated").Expression | undefined) => ConditionalExpression;
 };
 //# sourceMappingURL=nodeFactory.d.ts.map

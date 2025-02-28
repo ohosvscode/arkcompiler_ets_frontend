@@ -15,6 +15,7 @@
 
 import { factory } from "./factory/nodeFactory"
 import {
+    ArrowFunctionExpression,
     BlockStatement,
     CallExpression,
     ClassDeclaration,
@@ -29,13 +30,15 @@ import {
     ScriptFunction,
     StructDeclaration,
     TSTypeParameterInstantiation,
+    VariableDeclaration,
+    VariableDeclarator,
 } from "./types"
-import { Es2pandaClassDefinitionModifiers, Es2pandaModifierFlags } from "../generated/Es2pandaEnums"
+import { Es2pandaClassDefinitionModifiers, Es2pandaModifierFlags, Es2pandaVariableDeclaratorFlag } from "../generated/Es2pandaEnums"
 import { nullptr } from "@koalaui/interop"
 import { AstNode } from "./peers/AstNode"
 import { isClassDefinition, isMethodDefinition, isScriptFunction } from "./factory/nodeTests"
 import { MemberExpression } from "./to-be-generated/MemberExpression"
-import { TSInterfaceBody, TSInterfaceDeclaration } from "../generated"
+import { ConditionalExpression, TSInterfaceBody, TSInterfaceDeclaration } from "../generated"
 
 type Visitor = (node: AstNode) => AstNode
 
@@ -250,6 +253,36 @@ export function visitEachChild(
             nodeVisitor(node.test, visitor),
             nodeVisitor(node.consequent, visitor),
             nodeVisitor(node.alternate, visitor),
+        )
+    }
+    if (node instanceof ConditionalExpression) {
+        return factory.updateConditionalExpression(
+            node,
+            nodeVisitor(node.test, visitor),
+            nodeVisitor(node.consequent, visitor),
+            nodeVisitor(node.alternate, visitor),
+        )
+    }
+    if (node instanceof VariableDeclaration) {
+        return factory.updateVariableDeclaration(
+            node,
+            0,
+            node.declarationKind,
+            nodesVisitor(node.declarators, visitor),
+        )
+    }
+    if (node instanceof VariableDeclarator) {
+        return factory.updateVariableDeclarator(
+            node,
+            Es2pandaVariableDeclaratorFlag.VARIABLE_DECLARATOR_FLAG_UNKNOWN,
+            nodeVisitor(node.name, visitor),
+            nodeVisitor(node.initializer, visitor),
+        )
+    }
+    if (node instanceof ArrowFunctionExpression) {
+        return factory.updateArrowFunction(
+            node,
+            nodeVisitor(node.scriptFunction, visitor),
         )
     }
     // TODO
