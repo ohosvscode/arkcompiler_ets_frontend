@@ -329,7 +329,9 @@ parser::Program *ETSParser::ParseSource(const SourceFile &sourceFile)
         // GetContext().Status() &= ~ParserStatus::SKIP_FUNCTION_BODIES;
         program->SetAst(script);
     } else {
-        script = script->DeepClone(Allocator(), nullptr, ir::CloneFlags::NO_OPTS)->AsETSModule();
+        /*if (!util::Helpers::IsStdLib(program)) */ {
+            script = script->DeepClone(Allocator(), nullptr, ir::CloneFlags::NO_OPTS)->AsETSModule();
+        }
         program->SetAst(script, true);
     }
 
