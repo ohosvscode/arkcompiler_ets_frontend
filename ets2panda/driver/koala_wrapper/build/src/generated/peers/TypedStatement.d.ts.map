@@ -1,1 +1,0 @@
-{"version":3,"file":"TypedStatement.d.ts","sourceRoot":"","sources":["../../../../src/generated/peers/TypedStatement.ts"],"names":[],"mappings":"AAeA,OAAO,EAQH,OAAO,EAEP,cAAc,EAEjB,MAAM,8BAA8B,CAAA;AAErC,OAAO,EAAE,SAAS,EAAE,MAAM,aAAa,CAAA;AACvC,8BAAsB,cAAe,SAAQ,SAAS;gBACrC,OAAO,EAAE,cAAc;CAIvC;AACD,wBAAgB,gBAAgB,CAAC,IAAI,EAAE,OAAO,GAAG,IAAI,IAAI,cAAc,CAEtE"}
