@@ -290,3 +290,15 @@ KBoolean impl_IsClassProperty(KNativePointer nodePtr) {
     return GetImpl()->IsClassProperty(node);
 }
 KOALA_INTEROP_1(IsClassProperty, KBoolean, KNativePointer)
+
+KBoolean impl_IsETSUnionType(KNativePointer nodePtr) {
+    auto node = reinterpret_cast<es2panda_AstNode*>(nodePtr);
+    return GetImpl()->IsETSUnionType(node);
+}
+KOALA_INTEROP_1(IsETSUnionType, KBoolean, KNativePointer)
+
+KBoolean impl_IsETSFunctionType(KNativePointer nodePtr) {
+    auto node = reinterpret_cast<es2panda_AstNode*>(nodePtr);
+    return GetImpl()->IsETSFunctionType(node);
+}
+KOALA_INTEROP_1(IsETSFunctionType, KBoolean, KNativePointer)

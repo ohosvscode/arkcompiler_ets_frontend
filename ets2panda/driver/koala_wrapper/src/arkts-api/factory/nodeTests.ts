@@ -18,11 +18,21 @@ import {
     StructDeclaration,
     VariableDeclaration,
     ClassProperty,
+    ETSUnionType,
+    ETSFunctionType,
 } from "../types"
 
 export { isETSImportDeclaration, isTSInterfaceDeclaration } from "../../generated"
 import { MemberExpression } from "../to-be-generated/MemberExpression"
 import { AstNode } from "../peers/AstNode"
+
+export function isFunctionType(node: AstNode): node is ETSFunctionType {
+    return global.es2panda._IsETSFunctionType(node.peer);
+}
+
+export function isUnionType(node: AstNode): node is ETSUnionType {
+    return global.es2panda._IsETSUnionType(node.peer);
+}
 
 export function isAnnotationDeclaration(node: AstNode): node is AnnotationDeclaration {
     return global.es2panda._IsAnnotationDeclaration(node.peer);

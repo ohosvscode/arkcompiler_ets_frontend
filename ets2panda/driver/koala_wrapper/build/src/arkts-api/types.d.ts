@@ -147,6 +147,8 @@ export declare class ETSParameterExpression extends AstNode {
     static create(identifier: Identifier, initializer: AstNode | undefined): ETSParameterExpression;
     get annotations(): AnnotationUsage[];
     set annotations(newAnnotations: AnnotationUsage[]);
+    get type(): AstNode | undefined;
+    set type(t: AstNode | undefined);
     identifier: Identifier;
 }
 export declare class TSTypeParameterDeclaration extends AstNode {
@@ -222,6 +224,7 @@ export declare class VariableDeclarator extends AstNode {
     constructor(peer: KPtr);
     static create(flag: Es2pandaVariableDeclaratorFlag, name: Identifier, initializer: AstNode | undefined): VariableDeclarator;
     readonly name: Identifier;
+    readonly initializer: AstNode | undefined;
 }
 export declare class ETSUndefinedType extends AstNode {
     constructor(peer: KPtr);
