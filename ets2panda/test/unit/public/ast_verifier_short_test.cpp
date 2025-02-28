@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -15,21 +15,26 @@
 
 #include "ast_verifier_test.h"
 #include "checker/ETSchecker.h"
+#include "es2panda.h"
 #include "ir/expressions/literals/stringLiteral.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/literals/numberLiteral.h"
 #include "ir/expressions/literals/booleanLiteral.h"
 #include "macros.h"
-#include "parser/ETSparser.h"
 #include "varbinder/ETSBinder.h"
+#include "util/diagnosticEngine.h"
 
-#include <gtest/gtest.h>
-
-using ark::es2panda::CompilerOptions;
 using ark::es2panda::ScriptExtension;
 using ark::es2panda::checker::ETSChecker;
-using ark::es2panda::compiler::ast_verifier::ASTVerifier;
-using ark::es2panda::compiler::ast_verifier::InvariantNameSet;
+using ark::es2panda::compiler::ast_verifier::ArithmeticOperationValid;
+using ark::es2panda::compiler::ast_verifier::NodeHasParent;
+using ark::es2panda::compiler::ast_verifier::NodeHasSourceRange;
+using ark::es2panda::compiler::ast_verifier::NodeHasType;
+using ark::es2panda::compiler::ast_verifier::NoPrimitiveTypes;
+using ark::es2panda::compiler::ast_verifier::SequenceExpressionHasLastType;
+using ark::es2panda::compiler::ast_verifier::VariableHasEnclosingScope;
+using ark::es2panda::compiler::ast_verifier::VariableHasScope;
+using ark::es2panda::compiler::ast_verifier::VariableNameIdentifierNameSame;
 using ark::es2panda::ir::BinaryExpression;
 using ark::es2panda::ir::BooleanLiteral;
 using ark::es2panda::ir::Expression;
@@ -39,10 +44,8 @@ using ark::es2panda::ir::SequenceExpression;
 using ark::es2panda::ir::StringLiteral;
 using ark::es2panda::lexer::Number;
 using ark::es2panda::lexer::TokenType;
-using ark::es2panda::parser::ETSParser;
-using ark::es2panda::parser::Program;
+using ark::es2panda::util::DiagnosticEngine;
 using ark::es2panda::util::StringView;
-using ark::es2panda::varbinder::ETSBinder;
 using ark::es2panda::varbinder::FunctionScope;
 using ark::es2panda::varbinder::LetDecl;
 using ark::es2panda::varbinder::LocalScope;
@@ -51,67 +54,40 @@ using ark::es2panda::varbinder::VariableFlags;
 
 TEST_F(ASTVerifierTest, NullParent)
 {
-    ark::es2panda::compiler::ast_verifier::ASTVerifier verifier {Allocator()};
     StringLiteral emptyNode;
-
-    const auto check = "NodeHasParent";
-    auto checks = ark::es2panda::compiler::ast_verifier::InvariantNameSet {};
-    checks.insert(check);
-    const auto &messages = verifier.Verify(&emptyNode, checks);
+    const auto &messages = VerifyNode<NodeHasParent>(&emptyNode);
     bool hasParent = messages.empty();
     ASSERT_FALSE(hasParent);
     ASSERT_EQ(messages.size(), 1);
-
-    ASSERT_EQ(messages[0].Invariant(), check);
 }
 
 TEST_F(ASTVerifierTest, NullRange)
 {
-    ark::es2panda::compiler::ast_verifier::ASTVerifier verifier {Allocator()};
     StringLiteral emptyNode;
-
-    const auto check = "NodeHasSourceRange";
-    auto checks = ark::es2panda::compiler::ast_verifier::InvariantNameSet {};
-    checks.insert(check);
-    const auto &messages = verifier.Verify(&emptyNode, checks);
+    const auto &messages = VerifyNode<NodeHasSourceRange>(&emptyNode);
     bool hasSourceRange = messages.empty();
     ASSERT_FALSE(hasSourceRange);
     ASSERT_EQ(messages.size(), 1);
-
-    ASSERT_EQ(messages[0].Invariant(), check);
 }
 
 TEST_F(ASTVerifierTest, NullType)
 {
-    ASTVerifier verifier {Allocator()};
     StringLiteral emptyNode;
-
-    auto check = "NodeHasType";
-    auto checks = InvariantNameSet {};
-    checks.insert(check);
-    const auto &messages = verifier.Verify(&emptyNode, checks);
+    const auto &messages = VerifyNode<NodeHasType>(&emptyNode);
     bool hasType = messages.empty();
     ASSERT_EQ(hasType, false);
     ASSERT_NE(messages.size(), 0);
-
-    ASSERT_EQ(messages[0].Invariant(), check);
 }
 
 TEST_F(ASTVerifierTest, WithoutScope)
 {
-    ASTVerifier verifier {Allocator()};
     StringLiteral emptyNode;
-
-    auto checks = InvariantNameSet {};
-    checks.insert("VariableHasScope");
-    const auto &messages = verifier.Verify(&emptyNode, checks);
-
+    const auto &messages = VerifyNode<VariableHasScope>(&emptyNode);
     ASSERT_EQ(messages.size(), 0);
 }
 
 TEST_F(ASTVerifierTest, ScopeTest)
 {
-    ASTVerifier verifier {Allocator()};
     Identifier ident(StringView("var_decl"), Allocator());
     LetDecl decl("test", &ident);
     LocalVariable local(&decl, VariableFlags::LOCAL);
@@ -120,21 +96,17 @@ TEST_F(ASTVerifierTest, ScopeTest)
     LocalScope scope(Allocator(), nullptr);
     FunctionScope parentScope(Allocator(), nullptr);
     scope.SetParent(&parentScope);
-    scope.AddDecl(Allocator(), &decl, ScriptExtension::ETS);
+    scope.AddDecl(Allocator(), &decl, ScriptExtension::STS);
     scope.BindNode(&ident);
 
     local.SetScope(&scope);
 
-    auto checks = InvariantNameSet {};
-    checks.insert("VariableHasScope");
-    const auto &messages = verifier.Verify(&ident, checks);
-
+    const auto &messages = VerifyNode<VariableHasScope>(&ident);
     ASSERT_EQ(messages.size(), 0);
 }
 
 TEST_F(ASTVerifierTest, ScopeNodeTest)
 {
-    ASTVerifier verifier {Allocator()};
     Identifier ident(StringView("var_decl"), Allocator());
     LetDecl decl("test", &ident);
     LocalVariable local(&decl, VariableFlags::LOCAL);
@@ -143,25 +115,20 @@ TEST_F(ASTVerifierTest, ScopeNodeTest)
     LocalScope scope(Allocator(), nullptr);
     FunctionScope parentScope(Allocator(), nullptr);
     scope.SetParent(&parentScope);
-    scope.AddDecl(Allocator(), &decl, ScriptExtension::ETS);
+    scope.AddDecl(Allocator(), &decl, ScriptExtension::STS);
     scope.BindNode(&ident);
     parentScope.BindNode(&ident);
 
     local.SetScope(&scope);
 
-    auto checks = InvariantNameSet {};
-    checks.insert("VariableHasEnclosingScope");
-    const auto &messages = verifier.Verify(&ident, checks);
-
+    const auto &messages = VerifyNode<VariableHasEnclosingScope>(&ident);
     ASSERT_EQ(messages.size(), 0);
 }
 
 TEST_F(ASTVerifierTest, ArithmeticExpressionCorrect1)
 {
-    ETSChecker etschecker {};
-    ASTVerifier verifier {Allocator()};
-    auto program = Program::NewProgram<ETSBinder>(Allocator());
-    auto parser = ETSParser(&program, CompilerOptions {});
+    DiagnosticEngine de {};
+    ETSChecker etschecker {de};
 
     auto left = NumberLiteral(Number {1});
     auto right = NumberLiteral(Number {6});
@@ -170,18 +137,14 @@ TEST_F(ASTVerifierTest, ArithmeticExpressionCorrect1)
     left.SetTsType(etschecker.GlobalIntType());
     right.SetTsType(etschecker.GlobalIntType());
 
-    auto checks = InvariantNameSet {};
-    checks.insert("ArithmeticOperationValid");
-    const auto &messages = verifier.Verify(arithmeticExpression.AsBinaryExpression(), checks);
+    const auto &messages = VerifyNode<ArithmeticOperationValid>(arithmeticExpression.AsBinaryExpression());
     ASSERT_EQ(messages.size(), 0);
 }
 
 TEST_F(ASTVerifierTest, ArithmeticExpressionCorrect2)
 {
-    ETSChecker etschecker {};
-    ASTVerifier verifier {Allocator()};
-    auto program = Program::NewProgram<ETSBinder>(Allocator());
-    auto parser = ETSParser(&program, CompilerOptions {});
+    DiagnosticEngine de {};
+    ETSChecker etschecker {de};
 
     constexpr uint32_t LEFT1_PARAM = 1;
     constexpr uint32_t LEFT2_PARAM = 12;
@@ -197,18 +160,14 @@ TEST_F(ASTVerifierTest, ArithmeticExpressionCorrect2)
     left2.SetTsType(etschecker.GlobalIntType());
     right2.SetTsType(etschecker.GlobalIntType());
 
-    auto checks = InvariantNameSet {};
-    checks.insert("ArithmeticOperationValid");
-    const auto &messages = verifier.Verify(arithmeticExpression.AsBinaryExpression(), checks);
+    const auto &messages = VerifyNode<ArithmeticOperationValid>(arithmeticExpression.AsBinaryExpression());
     ASSERT_EQ(messages.size(), 0);
 }
 
 TEST_F(ASTVerifierTest, ArithmeticExpressionNegative1)
 {
-    ETSChecker etschecker {};
-    ASTVerifier verifier {Allocator()};
-    auto program = Program::NewProgram<ETSBinder>(Allocator());
-    auto parser = ETSParser(&program, CompilerOptions {});
+    DiagnosticEngine de {};
+    ETSChecker etschecker {de};
 
     const StringView leftParam("1");
     constexpr uint32_t RIGHT_PARAM = 1;
@@ -219,19 +178,15 @@ TEST_F(ASTVerifierTest, ArithmeticExpressionNegative1)
     left.SetTsType(etschecker.GlobalETSStringLiteralType());
     right.SetTsType(etschecker.GlobalIntType());
 
-    auto checks = InvariantNameSet {};
-    checks.insert("ArithmeticOperationValid");
-    const auto &messages = verifier.Verify(arithmeticExpression.AsBinaryExpression(), checks);
-
+    const auto &messages = VerifyNode<ArithmeticOperationValid>(arithmeticExpression.AsBinaryExpression());
     ASSERT_EQ(messages.size(), 1);
 }
 
 TEST_F(ASTVerifierTest, ArithmeticExpressionNegative2)
 {
-    ETSChecker etschecker {};
-    ASTVerifier verifier {Allocator()};
-    auto program = Program::NewProgram<ETSBinder>(Allocator());
-    auto parser = ETSParser(&program, CompilerOptions {});
+    DiagnosticEngine de {};
+    ETSChecker etschecker {de};
+
     auto left = BooleanLiteral(true);
     auto right = NumberLiteral(Number {1});
     auto arithmeticExpression = BinaryExpression(&left, &right, TokenType::PUNCTUATOR_DIVIDE);
@@ -239,17 +194,30 @@ TEST_F(ASTVerifierTest, ArithmeticExpressionNegative2)
     left.SetTsType(etschecker.GlobalETSStringLiteralType());
     right.SetTsType(etschecker.GlobalIntType());
 
-    auto checks = InvariantNameSet {};
-    checks.insert("ArithmeticOperationValid");
-    const auto &messages = verifier.Verify(arithmeticExpression.AsBinaryExpression(), checks);
-
+    const auto &messages = VerifyNode<ArithmeticOperationValid>(arithmeticExpression.AsBinaryExpression());
     ASSERT_EQ(messages.size(), 1);
+}
+
+TEST_F(ASTVerifierTest, PrimitiveType)
+{
+    DiagnosticEngine de {};
+    ETSChecker etschecker {de};
+
+    auto ast = BooleanLiteral(true);
+    ast.SetTsType(etschecker.CreateETSBooleanType(true));
+
+    auto messages = VerifyNode<NoPrimitiveTypes>(&ast);
+    ASSERT_EQ(messages.size(), 1);
+    std::get<NoPrimitiveTypes>(invariants_).SetNumberLoweringOccured();
+    messages = VerifyNode<NoPrimitiveTypes>(&ast);
+    ASSERT_EQ(messages.size(), 0);
+    std::get<NoPrimitiveTypes>(invariants_).SetNumberLoweringOccured(false);
 }
 
 TEST_F(ASTVerifierTest, SequenceExpressionType)
 {
-    ASTVerifier verifier {Allocator()};
-    auto checker = ETSChecker();
+    auto de = DiagnosticEngine();
+    auto checker = ETSChecker(de);
     auto *last = Tree(Node<NumberLiteral>(Number {3}));
     auto *sequenceExpression = Tree(Node<SequenceExpression>(
         Nodes<Expression>(Node<NumberLiteral>(Number {1}), Node<NumberLiteral>(Number {2}), last)));
@@ -257,16 +225,12 @@ TEST_F(ASTVerifierTest, SequenceExpressionType)
     last->SetTsType(checker.GlobalIntType());
     sequenceExpression->SetTsType(checker.GlobalIntType());
 
-    auto checks = InvariantNameSet {};
-    checks.insert("SequenceExpressionHasLastType");
-    const auto &messages = verifier.Verify(sequenceExpression, checks);
-
+    const auto &messages = VerifyNode<SequenceExpressionHasLastType>(sequenceExpression);
     ASSERT_EQ(messages.size(), 0);
 }
 
 TEST_F(ASTVerifierTest, VariableNameIdentifierNameSameNegative)
 {
-    ark::es2panda::compiler::ast_verifier::ASTVerifier verifier {Allocator()};
     char const *text = R"(
         function main(): void {
             let tmp = 1;
@@ -280,13 +244,12 @@ TEST_F(ASTVerifierTest, VariableNameIdentifierNameSameNegative)
         }
     )";
 
-    es2panda_Context *ctx = impl_->CreateContextFromString(cfg_, text, "dummy.sts");
-    impl_->ProceedToState(ctx, ES2PANDA_STATE_CHECKED);
+    es2panda_Context *ctx = CreateContextAndProceedToState(impl_, cfg_, text, "dummy.sts", ES2PANDA_STATE_CHECKED);
 
-    auto *ast = reinterpret_cast<ark::es2panda::ir::ETSScript *>(impl_->ProgramAst(impl_->ContextProgram(ctx)));
+    auto ast = GetAstFromContext<ark::es2panda::ir::ETSModule>(impl_, ctx);
 
     // Note(@kirillbychkov): Change Identifier name in variable lambda2
-    ast->AsETSScript()
+    ast->AsETSModule()
         ->Statements()[0]
         ->AsClassDeclaration()
         ->Definition()
@@ -307,20 +270,14 @@ TEST_F(ASTVerifierTest, VariableNameIdentifierNameSameNegative)
         ->AsIdentifier()
         ->SetName("not_name");
 
-    const auto check = "VariableNameIdentifierNameSameForAll";
-    auto checks = ark::es2panda::compiler::ast_verifier::InvariantNameSet {};
-    checks.insert(check);
-    const auto &messages = verifier.Verify(ast, checks);
+    const auto &messages = Verify<VariableNameIdentifierNameSame>(ast);
     ASSERT_EQ(messages.size(), 1);
-
-    ASSERT_EQ(messages[0].Invariant(), check);
 
     impl_->DestroyContext(ctx);
 }
 
 TEST_F(ASTVerifierTest, VariableNameIdentifierNameSame)
 {
-    ark::es2panda::compiler::ast_verifier::ASTVerifier verifier {Allocator()};
     char const *text = R"(
         function main(): void {
             let tmp = 1;
@@ -334,14 +291,10 @@ TEST_F(ASTVerifierTest, VariableNameIdentifierNameSame)
         }
     )";
 
-    es2panda_Context *ctx = impl_->CreateContextFromString(cfg_, text, "dummy.sts");
-    impl_->ProceedToState(ctx, ES2PANDA_STATE_CHECKED);
+    es2panda_Context *ctx = CreateContextAndProceedToState(impl_, cfg_, text, "dummy.sts", ES2PANDA_STATE_CHECKED);
 
-    auto *ast = reinterpret_cast<ark::es2panda::ir::ETSScript *>(impl_->ProgramAst(impl_->ContextProgram(ctx)));
-
-    auto checks = ark::es2panda::compiler::ast_verifier::InvariantNameSet {};
-    checks.insert("VariableNameIdentifierNameSameForAll");
-    const auto &messages = verifier.Verify(ast, checks);
+    auto ast = GetAstFromContext<ark::es2panda::ir::ETSModule>(impl_, ctx);
+    const auto &messages = Verify<VariableNameIdentifierNameSame>(ast);
     ASSERT_EQ(messages.size(), 0);
     impl_->DestroyContext(ctx);
 }

@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -17,6 +17,7 @@
 #define ES2PANDA_PARSER_INCLUDE_AST_SCRIPT_FUNCTION_H
 
 #include "checker/types/signature.h"
+#include "ir/annotationAllowed.h"
 #include "ir/statements/annotationUsage.h"
 #include "ir/statements/returnStatement.h"
 #include "ir/astNode.h"
@@ -35,7 +36,7 @@ class TSTypeParameterDeclaration;
 class TypeNode;
 class AnnotationUsage;
 
-class ScriptFunction : public AstNode {
+class ScriptFunction : public AnnotationAllowed<AstNode> {
 public:
     // Need to reduce the number of constructor parameters to pass OHOS CI code check
     struct ScriptFunctionData {
@@ -74,24 +75,14 @@ public:
         return signature_;
     }
 
-    [[nodiscard]] FunctionSignature IrSignature() noexcept
-    {
-        return irSignature_;
-    }
-
-    [[nodiscard]] const ArenaVector<Expression *> &Params() const noexcept
+    [[nodiscard]] const ArenaVector<ir::Expression *> &Params() const noexcept
     {
         return irSignature_.Params();
     }
 
-    [[nodiscard]] ArenaVector<Expression *> &Params() noexcept
+    [[nodiscard]] ArenaVector<ir::Expression *> &Params() noexcept
     {
         return irSignature_.Params();
-    }
-
-    size_t DefaultParamIndex() const noexcept
-    {
-        return this->irSignature_.DefaultParamIndex();
     }
 
     const ArenaVector<ReturnStatement *> &ReturnStatements() const
@@ -196,6 +187,11 @@ public:
         return (funcFlags_ & ir::ScriptFunctionFlags::SETTER) != 0;
     }
 
+    [[nodiscard]] bool IsExtensionAccessor() const noexcept
+    {
+        return IsExtensionMethod() && (IsGetter() || IsSetter());
+    }
+
     [[nodiscard]] bool IsMethod() const noexcept
     {
         return (funcFlags_ & ir::ScriptFunctionFlags::METHOD) != 0;
@@ -276,6 +272,11 @@ public:
         return funcFlags_;
     }
 
+    [[nodiscard]] bool HasReceiver() const noexcept
+    {
+        return irSignature_.HasReceiver();
+    }
+
     void SetIdent(Identifier *id) noexcept;
 
     void SetSignature(checker::Signature *signature) noexcept
@@ -320,29 +321,6 @@ public:
         return lang_;
     }
 
-    [[nodiscard]] ArenaVector<ir::AnnotationUsage *> &Annotations() noexcept
-    {
-        return annotations_;
-    }
-
-    [[nodiscard]] const ArenaVector<ir::AnnotationUsage *> &Annotations() const noexcept
-    {
-        return annotations_;
-    }
-
-    void SetAnnotations(ArenaVector<ir::AnnotationUsage *> &&annotations)
-    {
-        annotations_ = std::move(annotations);
-        for (auto anno : annotations_) {
-            anno->SetParent(this);
-        }
-    }
-
-    void AddAnnotations(AnnotationUsage *const annotations)
-    {
-        annotations_.emplace_back(annotations);
-    }
-
     [[nodiscard]] ScriptFunction *Clone(ArenaAllocator *allocator, AstNode *parent) override;
 
     void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
@@ -353,7 +331,7 @@ public:
     void Compile(compiler::PandaGen *pg) const override;
     void Compile(compiler::ETSGen *etsg) const override;
     checker::Type *Check(checker::TSChecker *checker) override;
-    checker::Type *Check(checker::ETSChecker *checker) override;
+    checker::VerifiedType Check(checker::ETSChecker *checker) override;
 
     void Accept(ASTVisitorT *v) override
     {
@@ -369,7 +347,6 @@ private:
     checker::Signature *signature_ {};
     es2panda::Language lang_;
     ArenaVector<ReturnStatement *> returnStatements_;
-    ArenaVector<AnnotationUsage *> annotations_;
 };
 }  // namespace ark::es2panda::ir
 

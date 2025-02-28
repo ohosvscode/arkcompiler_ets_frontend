@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -22,11 +22,28 @@
 #include "ir/ets/etsReExportDeclaration.h"
 #include "ir/expressions/identifier.h"
 #include "ir/module/importSpecifier.h"
-#include "parser/program/program.h"
-#include "util/importPathManager.h"
+#include "ir/statements/annotationDeclaration.h"
+
+namespace ark::es2panda::ir {
+class ETSImportDeclaration;
+class AstNode;
+class Identifier;
+class ObjectExpression;
+class ETSTypeReference;
+class MethodDefinition;
+class AnnotationUsage;
+class StringLiteral;
+class ETSReExportDeclaration;
+class TSEnumDeclaration;
+class TSQualifiedName;
+class ClassElement;
+class ImportSpecifier;
+class ETSNewClassInstanceExpression;
+
+}  // namespace ark::es2panda::ir
 
 namespace ark::es2panda::varbinder {
-using AliasesByExportedNames = ArenaMap<util::StringView, util::StringView>;
+using AliasesByExportedNames = ArenaMap<util::StringView, std::pair<util::StringView, ir::AstNode const *>>;
 using ModulesToExportedNamesWithAliases = ArenaMap<util::StringView, AliasesByExportedNames>;
 
 struct DynamicImportData {
@@ -61,7 +78,7 @@ public:
 
     ScriptExtension Extension() const override
     {
-        return ScriptExtension::ETS;
+        return ScriptExtension::STS;
     }
 
     ResolveBindingOptions BindingOptions() const override
@@ -115,6 +132,8 @@ public:
     bool BuildInternalName(ir::ScriptFunction *scriptFunc) override;
     void AddCompilableFunction(ir::ScriptFunction *func) override;
 
+    bool HandleDynamicVariables(ir::Identifier *ident, Variable *variable, bool allowDynamicNamespaces);
+    bool LookupInDebugInfoPlugin(ir::Identifier *ident);
     void LookupTypeReference(ir::Identifier *ident, bool allowDynamicNamespaces);
     void LookupTypeArgumentReferences(ir::ETSTypeReference *typeRef);
     void BuildInterfaceDeclaration(ir::TSInterfaceDeclaration *decl);
@@ -149,7 +168,7 @@ public:
                                           const ir::ETSImportDeclaration *import,
                                           const ArenaVector<parser::Program *> &recordRes,
                                           std::vector<ir::ETSImportDeclaration *> viewedReExport);
-    void ValidateImportVariable(varbinder::Variable *const var, const ir::ETSImportDeclaration *const import,
+    void ValidateImportVariable(const ir::AstNode *var, const ir::ETSImportDeclaration *const import,
                                 const util::StringView &imported, const ir::StringLiteral *const importPath);
     Variable *FindImportSpecifiersVariable(const util::StringView &imported,
                                            const varbinder::Scope::VariableMap &globalBindings,
@@ -173,16 +192,14 @@ public:
     void BuildProxyMethod(ir::ScriptFunction *func, const util::StringView &containingClassName, bool isExternal);
     void AddFunctionThisParam(ir::ScriptFunction *func);
 
+    void ThrowError(const lexer::SourcePosition &pos, const std::string_view &msg) const override;
+
     void SetDefaultImports(ArenaVector<ir::ETSImportDeclaration *> defaultImports)
     {
         defaultImports_ = std::move(defaultImports);
     }
 
-    void AddDynamicImport(ir::ETSImportDeclaration *import)
-    {
-        ASSERT(import->Language().IsDynamic());
-        dynamicImports_.push_back(import);
-    }
+    void AddDynamicImport(ir::ETSImportDeclaration *import);
 
     const ArenaVector<ir::ETSImportDeclaration *> &DynamicImports() const
     {
@@ -226,57 +243,19 @@ public:
 
     void ResolveReferencesForScopeWithContext(ir::AstNode *node, Scope *scope);
 
-    bool CheckForRedeclarationError(const util::StringView &localName, Variable *const var,
-                                    const ir::StringLiteral *const importPath);
-
     bool AddSelectiveExportAlias(util::StringView const &path, util::StringView const &key,
-                                 util::StringView const &value)
-    {
-        if (auto foundMap = selectiveExportAliasMultimap_.find(path); foundMap != selectiveExportAliasMultimap_.end()) {
-            return foundMap->second.insert({key, value}).second;
-        }
-
-        ArenaMap<util::StringView, util::StringView> map(Allocator()->Adapter());
-        bool insertResult = map.insert({key, value}).second;
-        selectiveExportAliasMultimap_.insert({path, map});
-        return insertResult;
-    }
+                                 util::StringView const &value, ir::AstNode const *decl);
 
     [[nodiscard]] const ModulesToExportedNamesWithAliases &GetSelectiveExportAliasMultimap() const noexcept
     {
         return selectiveExportAliasMultimap_;
     }
 
-    util::StringView FindNameInAliasMap(const util::StringView &pathAsKey, const util::StringView &aliasName)
-    {
-        if (auto relatedMap = selectiveExportAliasMultimap_.find(pathAsKey);
-            relatedMap != selectiveExportAliasMultimap_.end()) {
-            if (auto item = relatedMap->second.find(aliasName); item != relatedMap->second.end()) {
-                return item->second;
-            }
-        }
-
-        return "";
-    }
+    util::StringView FindNameInAliasMap(const util::StringView &pathAsKey, const util::StringView &aliasName);
+    const ir::AstNode *FindNodeInAliasMap(const util::StringView &pathAsKey, const util::StringView &aliasName);
 
     util::StringView FindLocalNameForImport(const ir::ImportSpecifier *const importSpecifier,
-                                            util::StringView &imported, const ir::StringLiteral *const importPath)
-    {
-        if (importSpecifier->Local() != nullptr) {
-            auto checkImportPathAndName = [&importPath, &imported](const auto &savedSpecifier) {
-                return importPath->Str() != savedSpecifier.first && imported == savedSpecifier.second;
-            };
-            if (!std::any_of(importSpecifiers_.begin(), importSpecifiers_.end(), checkImportPathAndName)) {
-                TopScope()->EraseBinding(imported);
-            }
-
-            importSpecifiers_.emplace_back(importPath->Str(), imported);
-
-            return importSpecifier->Local()->Name();
-        }
-
-        return imported;
-    }
+                                            util::StringView &imported, const ir::StringLiteral *const importPath);
 
 private:
     void BuildClassDefinitionImpl(ir::ClassDefinition *classDef);
@@ -312,7 +291,9 @@ public:
     RecordTableContext(ETSBinder *varBinder, parser::Program *extProgram)
         : varBinder_(varBinder), savedRecordTable_(varBinder->recordTable_)
     {
-        varBinder->recordTable_ = varBinder->externalRecordTable_[extProgram];
+        if (extProgram != nullptr) {
+            varBinder->recordTable_ = varBinder->externalRecordTable_[extProgram];
+        }
     }
 
     NO_COPY_SEMANTIC(RecordTableContext);
