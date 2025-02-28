@@ -1,1 +1,0 @@
-{"version":3,"file":"TypedAstNode.d.ts","sourceRoot":"","sources":["../../../../src/generated/peers/TypedAstNode.ts"],"names":[],"mappings":"AAeA,OAAO,EAQH,OAAO,EAEP,cAAc,EAEjB,MAAM,8BAA8B,CAAA;AAErC,8BAAsB,YAAa,SAAQ,OAAO;gBACjC,OAAO,EAAE,cAAc;CAIvC;AACD,wBAAgB,cAAc,CAAC,IAAI,EAAE,OAAO,GAAG,IAAI,IAAI,YAAY,CAElE"}
