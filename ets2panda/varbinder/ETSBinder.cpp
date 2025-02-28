@@ -1229,7 +1229,7 @@ void ETSBinder::BuildExternalProgram(parser::Program *extProgram)
 
     auto flags = Program()->VarBinder()->IsGenStdLib() ? RecordTableFlags::NONE : RecordTableFlags::EXTERNAL;
     auto *extRecordTable = Allocator()->New<RecordTable>(Allocator(), extProgram, flags);
-    externalRecordTable_.insert({extProgram, extRecordTable});
+    externalRecordTable_.insert({extProgram->ModuleName(), extRecordTable});
 
     ResetTopScope(extProgram->GlobalScope());
     recordTable_ = extRecordTable;

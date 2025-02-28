@@ -45,6 +45,7 @@ class ETSNewClassInstanceExpression;
 namespace ark::es2panda::varbinder {
 using AliasesByExportedNames = ArenaMap<util::StringView, std::pair<util::StringView, ir::AstNode const *>>;
 using ModulesToExportedNamesWithAliases = ArenaMap<util::StringView, AliasesByExportedNames>;
+using ExternalRecordTable = ArenaMap<util::StringView, RecordTable *>;
 
 struct DynamicImportData {
     const ir::ETSImportDeclaration *import;
@@ -111,12 +112,12 @@ public:
         return &globalRecordTable_;
     }
 
-    ArenaMap<parser::Program *, RecordTable *> &GetExternalRecordTable()
+    ExternalRecordTable &GetExternalRecordTable()
     {
         return externalRecordTable_;
     }
 
-    const ArenaMap<parser::Program *, RecordTable *> &GetExternalRecordTable() const
+    const ExternalRecordTable &GetExternalRecordTable() const
     {
         return externalRecordTable_;
     }
@@ -272,7 +273,7 @@ private:
 
     RecordTable globalRecordTable_;
     RecordTable *recordTable_;
-    ArenaMap<parser::Program *, RecordTable *> externalRecordTable_;
+    ExternalRecordTable externalRecordTable_;
     ArenaVector<ir::ETSImportDeclaration *> defaultImports_;
     ArenaVector<ir::ETSImportDeclaration *> dynamicImports_;
     ArenaVector<ir::ETSReExportDeclaration *> reExportImports_;
@@ -292,7 +293,7 @@ public:
         : varBinder_(varBinder), savedRecordTable_(varBinder->recordTable_)
     {
         if (extProgram != nullptr) {
-            varBinder->recordTable_ = varBinder->externalRecordTable_[extProgram];
+            varBinder->recordTable_ = varBinder->externalRecordTable_[extProgram->ModuleName()];
         }
     }
 

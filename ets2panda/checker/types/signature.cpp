@@ -332,8 +332,7 @@ Signature *Signature::DeepClone(ArenaAllocator *allocator, ir::CloneFlags option
 
 Signature *Signature::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
-    auto signatureInfo = allocator->New<SignatureInfo>(allocator);
-    if (clone_ = allocator->New<Signature>(signatureInfo, nullptr); clone_ != nullptr) {
+    if (clone_ = allocator->New<Signature>(nullptr, nullptr); clone_ != nullptr) {
         clone_->cloneAllocator_ = allocator;
         clone_->func_ = func_ == nullptr ? nullptr : func_->DeepClone(allocator, nullptr, options)->AsScriptFunction();
         clone_->flags_ = flags_;
@@ -341,6 +340,7 @@ Signature *Signature::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::
             clone_->internalName_ = util::UString {internalName_, allocator}.View();
         }
 
+        clone_->signatureInfo_ = allocator->New<SignatureInfo>(allocator);
         if ((options & ir::CloneFlags::SKIP_TYPES) == 0) {
             for (auto typeParam : signatureInfo_->typeParams) {
                 clone_->signatureInfo_->typeParams.push_back(typeParam->DeepClone(allocator, options));

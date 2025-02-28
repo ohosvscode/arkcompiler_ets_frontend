@@ -2546,6 +2546,7 @@ void ETSChecker::GenerateGetterSetterPropertyAndMethod(ir::ClassProperty *origin
         for (const auto &method : {getter, setter}) {
             if (method != nullptr) {
                 prevDecl->Node()->AsMethodDefinition()->AddOverload(method);
+                method->Function()->AddFlag(ir::ScriptFunctionFlags::OVERLOAD);
             }
         }
         var = methodScope->FindLocal(name, varbinder::ResolveBindingOptions::BINDINGS);
@@ -2559,6 +2560,7 @@ void ETSChecker::GenerateGetterSetterPropertyAndMethod(ir::ClassProperty *origin
         getter->Variable()->TsType()->AsETSFunctionType()->AddCallSignature(
             setter->TsType()->AsETSFunctionType()->CallSignatures()[0]);
         getter->AddOverload(setter);
+        setter->Function()->AddFlag(ir::ScriptFunctionFlags::OVERLOAD);
     }
 }
 

@@ -277,8 +277,6 @@ bool ETSEnumType::IsEnumTypeExpression(const ir::Expression *const expression) c
         return expression->AsIdentifier()->Variable()->AsLocalVariable();
     }();
     // clang-format on
-    ES2PANDA_ASSERT(localVar->Declaration() == decl_->Key()->AsIdentifier()->Variable()->Declaration() ||
-                    !localVar->HasFlag(varbinder::VariableFlags::ENUM_LITERAL));
     return localVar->HasFlag(varbinder::VariableFlags::ENUM_LITERAL);
 }
 

@@ -31,7 +31,7 @@ void ASTCache::Store(ArenaAllocator &allocator, util::StringView key, ir::BlockS
     util::PerfRecord {"ASTCache::Store"};
 #if ENABLE_CACHE
     ASSERT(ast->IsETSModule());
-    auto size = allocator.GetAllocatedSize();
+    // auto size = allocator.GetAllocatedSize();
 
     // clang-format off
     auto clone = ast->DeepClone(&allocator, nullptr,
@@ -45,8 +45,13 @@ void ASTCache::Store(ArenaAllocator &allocator, util::StringView key, ir::BlockS
 
     map_[util::UString {key, &allocator}.View()] = clone;
 
-    std::cout << "Clone: " << allocator.GetAllocatedSize() - size << " | " << key << std::endl;
+    // std::cout << "Clone: " << allocator.GetAllocatedSize() - size << " | " << key << std::endl;
 
+#else
+    (void)allocator;
+    (void)key;
+    (void)ast;
+    (void)options;
 #endif
 
 #if 0

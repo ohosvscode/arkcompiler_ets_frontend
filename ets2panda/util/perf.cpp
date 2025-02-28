@@ -64,6 +64,7 @@ public:
 void RecordPerf(std::string_view name, double nsec)
 {
     PerfData[name] += nsec;
+    // std::cout << "Performance record: " << name << " | " << nsec << " ns" << std::endl;
 }
 
 }  // namespace ark::es2panda::util

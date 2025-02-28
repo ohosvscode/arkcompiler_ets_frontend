@@ -369,7 +369,7 @@ void ETSChecker::CheckProgram(parser::Program *program, bool runAnalysis)
         AssignAnalyzer(this).Analyze(Program()->Ast());
     }
 
-    ES2PANDA_ASSERT(VarBinder()->AsETSBinder()->GetExternalRecordTable().find(program)->second);
+    ES2PANDA_ASSERT(VarBinder()->AsETSBinder()->GetExternalRecordTable().find(program->ModuleName())->second);
 
     SetProgram(savedProgram);
 }
