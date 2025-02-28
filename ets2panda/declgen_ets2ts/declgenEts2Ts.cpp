@@ -96,6 +96,7 @@ void TSDeclGen::GenSeparated(const T &container, const CB &cb, const char *separ
     cb(container[0]);
     for (std::size_t i = 1; i < container.size(); ++i) {
         OutDts(separator);
+        OutStaticDets(separator);
         cb(container[i]);
     }
 }
@@ -145,6 +146,7 @@ void TSDeclGen::GenType(const checker::Type *checkerType)
 
     if (checkerType->HasTypeFlag(checker::TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC)) {
         OutDts("number");
+        OutStaticDets(checkerType->ToString());
         return;
     }
     if (checkerType->IsETSFunctionType()) {
@@ -164,6 +166,7 @@ void TSDeclGen::GenType(const checker::Type *checkerType)
         case checker::TypeFlag::ETS_READONLY:
         case checker::TypeFlag::ETS_INT_ENUM:
             OutDts(checkerType->ToString());
+            OutStaticDets(checkerType->ToString());
             return;
         case checker::TypeFlag::ETS_OBJECT:
         case checker::TypeFlag::ETS_DYNAMIC_TYPE:
@@ -172,6 +175,7 @@ void TSDeclGen::GenType(const checker::Type *checkerType)
         case checker::TypeFlag::ETS_ARRAY:
             GenType(checkerType->AsETSArrayType()->ElementType());
             OutDts("[]");
+            OutStaticDets("[]");
             return;
         case checker::TypeFlag::ETS_UNION:
             GenUnionType(checkerType->AsETSUnionType());
@@ -190,22 +194,40 @@ void TSDeclGen::GenLiteral(const ir::Literal *literal)
     const auto number = literal->AsNumberLiteral()->Number();
     if (number.IsInt()) {
         OutDts(std::to_string(number.GetInt()));
+        OutStaticDets(std::to_string(number.GetInt()));
         return;
     }
     if (number.IsLong()) {
         OutDts(std::to_string(number.GetLong()));
+        OutStaticDets(std::to_string(number.GetLong()));
         return;
     }
     if (number.IsFloat()) {
         OutDts(std::to_string(number.GetFloat()));
+        OutStaticDets(std::to_string(number.GetFloat()));
         return;
     }
     if (number.IsDouble()) {
         OutDts(std::to_string(number.GetDouble()));
+        OutStaticDets(std::to_string(number.GetDouble()));
         return;
     }
 
     LogError(diagnostic::UNEXPECTED_NUMBER_LITERAL_TYPE, {}, literal->Start());
+}
+
+void TSDeclGen::GenRestVar(const checker::Signature *sig)
+{
+    const auto *sigInfo = sig->GetSignatureInfo();
+    if (sigInfo->restVar != nullptr) {
+        if (!sig->Params().empty()) {
+            OutDts(", ");
+            OutStaticDets(", ");
+        }
+        OutDts("...", sigInfo->restVar->Name().Mutf8(), ": ");
+        OutStaticDets("...", sigInfo->restVar->Name().Mutf8(), ": ");
+        GenType(sigInfo->restVar->TsType());
+    }
 }
 
 void TSDeclGen::GenFunctionType(const checker::ETSFunctionType *etsFunctionType, const ir::MethodDefinition *methodDef)
@@ -231,30 +253,26 @@ void TSDeclGen::GenFunctionType(const checker::ETSFunctionType *etsFunctionType,
         GenTypeParameters(sig->Function()->TypeParams());
     }
     OutDts("(");
-
+    OutStaticDets("(");
     GenSeparated(sig->Params(), [this](varbinder::LocalVariable *param) {
         OutDts(param->Name());
+        OutStaticDets(param->Name());
         const auto *paramType = param->TsType();
 
         if (param->HasFlag(varbinder::VariableFlags::OPTIONAL)) {
             OutDts("?");
+            OutStaticDets("?");
         }
         OutDts(": ");
+        OutStaticDets(": ");
         GenType(paramType);
     });
-
-    const auto *sigInfo = sig->GetSignatureInfo();
-    if (sigInfo->restVar != nullptr) {
-        if (!sig->Params().empty()) {
-            OutDts(", ");
-        }
-        OutDts("...", sigInfo->restVar->Name().Mutf8(), ": ");
-        GenType(sigInfo->restVar->TsType());
-    }
+    GenRestVar(sig);
     OutDts(")");
-
+    OutStaticDets(")");
     if (!isSetter && !isConstructor) {
         OutDts(methodDef != nullptr ? ": " : " => ");
+        OutStaticDets(methodDef != nullptr ? ": " : " => ");
         GenType(sig->ReturnType());
     }
 }
@@ -263,15 +281,18 @@ void TSDeclGen::GenEnumType(const checker::ETSIntEnumType *enumType)
 {
     for (auto *member : enumType->GetMembers()) {
         OutDts(INDENT);
+        OutStaticDets(INDENT);
         if (!member->IsTSEnumMember()) {
             LogError(diagnostic::INCORRECT_ENUM_MEMBER, {}, member->Start());
         }
 
         const auto *enumMember = member->AsTSEnumMember();
         OutDts(GetKeyIdent(enumMember->Key())->Name().Mutf8());
+        OutStaticDets(GetKeyIdent(enumMember->Key())->Name().Mutf8());
         const auto *init = enumMember->Init();
         if (init != nullptr) {
             OutDts(" = ");
+            OutStaticDets(" = ");
 
             if (!init->IsLiteral()) {
                 LogError(diagnostic::NOT_LITERAL_ENUM_INITIALIZER, {}, member->Start());
@@ -281,7 +302,9 @@ void TSDeclGen::GenEnumType(const checker::ETSIntEnumType *enumType)
         }
 
         OutDts(",");
+        OutStaticDets(",");
         OutEndlDts();
+        OutEndlStaticDets();
     }
 }
 
@@ -295,10 +318,13 @@ void TSDeclGen::GenObjectType(const checker::ETSObjectType *objectType)
 {
     if (objectType->IsETSStringType()) {
         OutDts("string");
+        OutStaticDets("string");
         return;
     }
     if (objectType->IsETSUnboxableObject()) {
-        OutDts("number");  // NOTE(ivagin): create precise builtin type
+        // NOTE(ivagin): create precise builtin type
+        OutDts("number");
+        OutStaticDets(objectType->Name());
         return;
     }
     if (objectType->HasObjectFlag(checker::ETSObjectFlags::FUNCTIONAL)) {
@@ -310,6 +336,7 @@ void TSDeclGen::GenObjectType(const checker::ETSObjectType *objectType)
     }
     if (objectType->HasObjectFlag(checker::ETSObjectFlags::DYNAMIC)) {
         OutDts("any");
+        OutStaticDets("Object");
         return;
     }
 
@@ -317,16 +344,20 @@ void TSDeclGen::GenObjectType(const checker::ETSObjectType *objectType)
     if (typeName.Empty()) {
         LogWarning(diagnostic::EMPTY_TYPE_NAME);
         OutDts("any");
+        OutStaticDets("Object");
     } else {
         objectArguments_.insert(typeName.Mutf8());
         OutDts(typeName);
+        OutStaticDets(typeName);
     }
 
     const auto &typeArgs = objectType->TypeArguments();
     if (!typeArgs.empty()) {
         OutDts("<");
+        OutStaticDets("<");
         GenSeparated(typeArgs, [this](checker::Type *arg) { GenType(arg); });
         OutDts(">");
+        OutStaticDets(">");
     }
 }
 
@@ -334,15 +365,19 @@ void TSDeclGen::GenTypeParameters(const ir::TSTypeParameterDeclaration *typePara
 {
     if (typeParams != nullptr) {
         OutDts("<");
+        OutStaticDets("<");
         GenSeparated(typeParams->Params(), [this](ir::TSTypeParameter *param) {
             OutDts(param->Name()->Name());
+            OutStaticDets(param->Name()->Name());
             auto *constraint = param->Constraint();
             if (constraint != nullptr) {
                 OutDts(" extends ");
+                OutStaticDets(" extends ");
                 GenType(constraint->GetType(checker_));
             }
         });
         OutDts(">");
+        OutStaticDets(">");
     }
 }
 
@@ -350,33 +385,45 @@ void TSDeclGen::GenExport(const ir::Identifier *symbol)
 {
     const auto symbolName = symbol->Name().Mutf8();
     OutDts("export {", symbolName, "};");
+    OutStaticDets("export {", symbolName, "};");
     OutEndlDts();
+    OutEndlStaticDets();
     if (!symbol->Parent()->IsTSTypeAliasDeclaration() && !symbol->Parent()->IsTSInterfaceDeclaration()) {
         OutDts("exports.", symbolName, " = ", symbolName, ";");
+        OutStaticDets("exports.", symbolName, " = ", symbolName, ";");
     }
     OutEndlDts();
+    OutEndlStaticDets();
 }
 
 void TSDeclGen::GenExport(const ir::Identifier *symbol, const std::string &alias)
 {
     const auto symbolName = symbol->Name().Mutf8();
     OutDts("export {", symbolName, " as ", alias, "};");
+    OutStaticDets("export {", symbolName, " as ", alias, "};");
     OutEndlDts();
+    OutEndlStaticDets();
     if (!symbol->Parent()->IsTSTypeAliasDeclaration() && !symbol->Parent()->IsTSInterfaceDeclaration()) {
         OutDts("exports.", alias, " = ", symbolName, ";");
+        OutStaticDets("exports.", alias, " = ", symbolName, ";");
     }
     OutEndlDts();
+    OutEndlStaticDets();
 }
 
 void TSDeclGen::GenDefaultExport(const ir::Identifier *symbol)
 {
     const auto symbolName = symbol->Name().Mutf8();
     OutDts("export default ", symbolName, ";");
+    OutStaticDets("export default ", symbolName, ";");
     OutEndlDts();
+    OutEndlStaticDets();
     if (!symbol->Parent()->IsTSTypeAliasDeclaration() && !symbol->Parent()->IsTSInterfaceDeclaration()) {
         OutDts("exports.default = ", symbolName, ";");
+        OutStaticDets("exports.default = ", symbolName, ";");
     }
     OutEndlDts();
+    OutEndlStaticDets();
 }
 
 bool TSDeclGen::ShouldEmitDeclarationSymbol(const ir::Identifier *symbol)
@@ -403,18 +450,23 @@ void TSDeclGen::GenModifier(const T *node)
 
     if (node->IsPrivate()) {
         OutDts("private ");
+        OutStaticDets("private ");
     }
     if (node->IsProtected()) {
         OutDts("protected ");
+        OutStaticDets("protected ");
     }
     if (node->IsPublic()) {
         OutDts("public ");
+        OutStaticDets("public ");
     }
     if (node->IsReadonly()) {
         OutDts("readonly ");
+        OutStaticDets("readonly ");
     }
     if (node->IsStatic()) {
         OutDts("static ");
+        OutStaticDets("static ");
     }
 }
 
@@ -427,6 +479,7 @@ void TSDeclGen::GenImportDeclaration(const ir::ETSImportDeclaration *importDecla
 
     const auto &specifiers = importDeclaration->Specifiers();
     OutDts("import { ");
+    OutStaticDets("import { ");
     GenSeparated(specifiers, [this, &importDeclaration](ir::AstNode *specifier) {
         if (!specifier->IsImportSpecifier()) {
             LogError(diagnostic::IMPORT_SPECIFIERS_SUPPORT, {}, importDeclaration->Start());
@@ -435,6 +488,7 @@ void TSDeclGen::GenImportDeclaration(const ir::ETSImportDeclaration *importDecla
         const auto local = specifier->AsImportSpecifier()->Local()->Name();
         const auto imported = specifier->AsImportSpecifier()->Imported()->Name();
         OutDts(local);
+        OutStaticDets(local);
         if (local != imported) {
             LogError(diagnostic::UNSUPPORTED_LOCAL_BINDINGS, {}, importDeclaration->Start());
         }
@@ -442,7 +496,9 @@ void TSDeclGen::GenImportDeclaration(const ir::ETSImportDeclaration *importDecla
 
     auto source = importDeclaration->Source()->Str().Mutf8();
     OutDts(" } from \"", source, "\";");
+    OutStaticDets(" } from \"", source, "\";");
     OutEndlDts();
+    OutEndlStaticDets();
 }
 
 void TSDeclGen::GenTypeAliasDeclaration(const ir::TSTypeAliasDeclaration *typeAlias)
@@ -454,9 +510,12 @@ void TSDeclGen::GenTypeAliasDeclaration(const ir::TSTypeAliasDeclaration *typeAl
     }
     const auto *aliasedType = typeAlias->TypeAnnotation()->GetType(checker_);
     OutDts("export type ", name, " = ");
+    OutStaticDets("export type ", name, " = ");
     GenType(aliasedType);
     OutDts(";");
+    OutStaticDets(";");
     OutEndlDts();
+    OutEndlStaticDets();
 }
 
 void TSDeclGen::GenEnumDeclaration(const ir::TSEnumDeclaration *enumDecl)
@@ -468,13 +527,17 @@ void TSDeclGen::GenEnumDeclaration(const ir::TSEnumDeclaration *enumDecl)
         return;
     }
     OutDts("export declare enum ", enumName, " {");
+    OutStaticDets("export declare enum ", enumName, " {");
     OutEndlDts();
+    OutEndlStaticDets();
 
     ES2PANDA_ASSERT(enumDecl->TsType()->IsETSIntEnumType());
     GenEnumType(enumDecl->TsType()->AsETSIntEnumType());
 
     OutDts("}");
+    OutStaticDets("}");
     OutEndlDts();
+    OutEndlStaticDets();
 }
 
 void TSDeclGen::GenInterfaceDeclaration(const ir::TSInterfaceDeclaration *interfaceDecl)
@@ -489,11 +552,14 @@ void TSDeclGen::GenInterfaceDeclaration(const ir::TSInterfaceDeclaration *interf
         return;
     }
     OutDts("export declare interface ", interfaceName);
+    OutStaticDets("export declare interface ", interfaceName);
 
     GenTypeParameters(interfaceDecl->TypeParams());
 
     OutDts(" {");
+    OutStaticDets(" {");
     OutEndlDts();
+    OutEndlStaticDets();
 
     for (auto *prop : interfaceDecl->Body()->Body()) {
         if (prop->IsMethodDefinition()) {
@@ -508,7 +574,9 @@ void TSDeclGen::GenInterfaceDeclaration(const ir::TSInterfaceDeclaration *interf
     }
 
     OutDts("}");
+    OutStaticDets("}");
     OutEndlDts(2U);
+    OutEndlStaticDets();
 }
 
 void TSDeclGen::PrepareClassDeclaration(const ir::ClassDefinition *classDef)
@@ -531,24 +599,29 @@ void TSDeclGen::HandleClassDeclarationTypeInfo(const ir::ClassDefinition *classD
         return;
     }
     OutDts("export declare class ", className);
+    OutStaticDets("export declare class ", className);
     GenTypeParameters(classDef->TypeParams());
 
     const auto *super = classDef->Super();
     state_.super = super;
     if (super != nullptr) {
         OutDts(" extends ");
+        OutStaticDets(" extends ");
         GenType(super->TsType());
     }
 
     const auto &interfaces = classDef->TsType()->AsETSObjectType()->Interfaces();
     if (!interfaces.empty()) {
         OutDts(" implements ");
+        OutStaticDets(" implements ");
         ES2PANDA_ASSERT(classDef->TsType()->IsETSObjectType());
         GenSeparated(interfaces, [this](checker::ETSObjectType *interface) { GenType(interface); });
     }
 
     OutDts(" {");
+    OutStaticDets(" {");
     OutEndlDts();
+    OutEndlStaticDets();
 }
 
 void TSDeclGen::ProcessClassBody(const ir::ClassDefinition *classDef, const bool isInGlobalClass)
@@ -582,7 +655,9 @@ void TSDeclGen::GenClassDeclaration(const ir::ClassDeclaration *classDecl)
         HandleClassDeclarationTypeInfo(classDef, className);
         ProcessClassBody(classDef, false);
         OutDts("}");
+        OutStaticDets("}");
         OutEndlDts(2U);
+        OutEndlStaticDets();
         if (classDef->Parent()->IsDefaultExported()) {
             OutTs("const ", className, " = (globalThis as any).Panda.getClass('", state_.currentClassDescriptor, "');");
             OutEndlTs();
@@ -593,6 +668,24 @@ void TSDeclGen::GenClassDeclaration(const ir::ClassDeclaration *classDecl)
                   "');");
             OutEndlTs();
         }
+    }
+}
+
+void TSDeclGen::EmitMethodGlueCode(const std::string &methodName, const ir::Identifier *methodIdentifier)
+{
+    if (!ShouldEmitDeclarationSymbol(methodIdentifier)) {
+        return;
+    }
+    if (methodIdentifier->Parent()->IsDefaultExported()) {
+        OutTs("const ", methodName, " = (globalThis as any).Panda.getFunction('", state_.currentClassDescriptor, "', '",
+              methodName, "');");
+        OutEndlTs();
+        OutTs("export default ", methodName, ";");
+        OutEndlTs();
+    } else {
+        OutTs("export const ", methodName, " = (globalThis as any).Panda.getFunction('", state_.currentClassDescriptor,
+              "', '", methodName, "');");
+        OutEndlTs();
     }
 }
 
@@ -609,47 +702,41 @@ void TSDeclGen::GenMethodDeclaration(const ir::MethodDefinition *methodDef, cons
         return;
     }
     if (state_.inGlobalClass) {
-        if (methodIdent->Parent()->IsDefaultExported()) {
-            OutTs("const ", methodName, " = (globalThis as any).Panda.getFunction('", state_.currentClassDescriptor,
-                  "', '", methodName, "');");
-            OutEndlTs();
-            OutTs("export default ", methodName, ";");
-            OutEndlTs();
-        } else {
-            OutTs("export const ", methodName, " = (globalThis as any).Panda.getFunction('",
-                  state_.currentClassDescriptor, "', '", methodName, "');");
-            OutEndlTs();
-        }
+        EmitMethodGlueCode(methodName, methodIdent);
     }
     if (isInGlobalClass && !ShouldEmitDeclarationSymbol(methodIdent)) {
         return;
     }
     if (state_.inGlobalClass) {
         OutDts("export declare function ");
+        OutStaticDets("export declare function ");
     } else {
         OutDts(INDENT);
+        OutStaticDets(INDENT);
         GenModifier(methodDef);
     }
-
     if (methodDef->Kind() == ir::MethodDefinitionKind::GET) {
         OutDts("get ");
+        OutStaticDets("get ");
     }
     if (methodDef->Kind() == ir::MethodDefinitionKind::SET) {
         OutDts("set ");
+        OutStaticDets("set ");
     }
-
     DebugPrint("  GenMethodDeclaration: " + methodName);
     OutDts(methodName);
-
+    OutStaticDets(methodName);
     if (methodDef->TsType() == nullptr) {
         LogWarning(diagnostic::UNTYPED_METHOD, {methodName}, methodIdent->Start());
-        OutDts(": any");
+        OutDts("any");
+        OutStaticDets("Object");
     } else {
         GenFunctionType(methodDef->TsType()->AsETSFunctionType(), methodDef);
     }
-
     OutDts(";");
+    OutStaticDets(";");
     OutEndlDts();
+    OutEndlStaticDets();
 }
 
 void TSDeclGen::GenPropDeclaration(const ir::ClassProperty *classProp)
@@ -663,13 +750,18 @@ void TSDeclGen::GenPropDeclaration(const ir::ClassProperty *classProp)
     DebugPrint("  GenPropDeclaration: " + propName);
 
     OutDts(INDENT);
+    OutStaticDets(INDENT);
     GenModifier(classProp);
     OutDts(propName);
+    OutStaticDets(propName);
 
     OutDts(": ");
+    OutStaticDets(": ");
     GenType(classProp->TsType());
     OutDts(";");
+    OutStaticDets(";");
     OutEndlDts();
+    OutEndlStaticDets();
 }
 
 void TSDeclGen::GenGlobalVarDeclaration(const ir::ClassProperty *globalVar)
@@ -683,9 +775,12 @@ void TSDeclGen::GenGlobalVarDeclaration(const ir::ClassProperty *globalVar)
     DebugPrint("GenGlobalVarDeclaration: " + varName);
     if (!globalVar->IsConst()) {
         OutDts("export declare let ", varName, ": ");
+        OutStaticDets("export declare let ", varName, ": ");
         GenType(globalVar->TsType());
         OutDts(";");
+        OutStaticDets(";");
         OutEndlDts();
+        OutEndlStaticDets();
 
         if (globalVar->IsDefaultExported()) {
             OutTs("let ", varName, " = (globalThis as any).Panda.getClass('", globalDesc_, "').", varName, ";");
@@ -699,51 +794,71 @@ void TSDeclGen::GenGlobalVarDeclaration(const ir::ClassProperty *globalVar)
     }
 
     OutDts("export declare const ", varName, ": ");
+    OutStaticDets("export declare const ", varName, ": ");
     GenType(globalVar->TsType());
     OutDts(";");
+    OutStaticDets(";");
     OutEndlDts();
+    OutEndlStaticDets();
 
     OutTs("export const ", varName, " = (globalThis as any).Panda.getClass('", globalDesc_, "').", varName, ";");
     OutEndlTs();
 }
 
+bool WriteToFile(const std::string &path, const std::string &content, checker::ETSChecker *checker)
+{
+    std::ofstream outStream(path);
+    if (outStream.fail()) {
+        checker->DiagnosticEngine().LogFatalError(util::DiagnosticMessageParams {"Failed to open file: ", path});
+        return false;
+    }
+    outStream << content;
+    outStream.close();
+    return true;
+}
+
 bool GenerateTsDeclarations(checker::ETSChecker *checker, const ark::es2panda::parser::Program *program,
-                            const util::Options *options, const DeclgenOptions &declgenOptions)
+                            const DeclgenOptions &declgenOptions)
 {
     TSDeclGen declBuilder(checker, program);
     declBuilder.SetDeclgenOptions(declgenOptions);
+
+    if ((declBuilder.GetDeclgenOptions().outputDts.empty() && !declBuilder.GetDeclgenOptions().outputTs.empty()) ||
+        (!declBuilder.GetDeclgenOptions().outputDts.empty() && declBuilder.GetDeclgenOptions().outputTs.empty())) {
+        checker->DiagnosticEngine().LogFatalError(util::DiagnosticMessageParams {
+            "Genate dynamic declarations, outputDts and outputTs must be set together."});
+        return false;
+    }
+    if (declBuilder.GetDeclgenOptions().outputDts.empty() && declBuilder.GetDeclgenOptions().outputTs.empty() &&
+        declBuilder.GetDeclgenOptions().outputStaticDeclEts.empty()) {
+        checker->DiagnosticEngine().LogFatalError(
+            util::DiagnosticMessageParams {"Output file path must be specified."});
+        return false;
+    }
+
     declBuilder.Generate();
 
-    std::string outDtsPath;
-    if (declBuilder.GetDeclgenOptions().outputDts.empty()) {
-        outDtsPath = ark::os::RemoveExtension(util::BaseName(options->SourceFileName())).append(".d.ts");
-    } else {
-        outDtsPath = declBuilder.GetDeclgenOptions().outputDts;
+    if (!declBuilder.GetDeclgenOptions().outputDts.empty()) {
+        auto outDtsPath = declBuilder.GetDeclgenOptions().outputDts;
+        if (!WriteToFile(outDtsPath, declBuilder.GetDtsOutput(), checker)) {
+            return false;
+        }
     }
 
-    std::ofstream outDtsStream(outDtsPath);
-    if (outDtsStream.fail()) {
-        checker->DiagnosticEngine().LogFatalError(util::DiagnosticMessageParams {"Failed to open file: ", outDtsPath});
-        return false;
+    if (!declBuilder.GetDeclgenOptions().outputStaticDeclEts.empty()) {
+        auto outStaticDeclEtsPath = declBuilder.GetDeclgenOptions().outputStaticDeclEts;
+        auto content = "// use static\n" + declBuilder.GetStaticDeclOutput();
+        if (!WriteToFile(outStaticDeclEtsPath, content, checker)) {
+            return false;
+        }
     }
 
-    outDtsStream << declBuilder.GetDtsOutput();
-    outDtsStream.close();
-
-    std::string outTsPath;
-    if (declBuilder.GetDeclgenOptions().outputTs.empty()) {
-        outTsPath = ark::os::RemoveExtension(util::BaseName(options->SourceFileName())).append(".ts");
-    } else {
-        outTsPath = declBuilder.GetDeclgenOptions().outputTs;
+    if (!declBuilder.GetDeclgenOptions().outputTs.empty()) {
+        auto outTsPath = declBuilder.GetDeclgenOptions().outputTs;
+        if (!WriteToFile(outTsPath, declBuilder.GetTsOutput(), checker)) {
+            return false;
+        }
     }
-    std::ofstream outTsStream(outTsPath);
-    if (outTsStream.fail()) {
-        std::cerr << "Failed to open file: " << outTsPath << std::endl;
-        return false;
-    }
-
-    outTsStream << declBuilder.GetTsOutput();
-    outTsStream.close();
 
     return true;
 }
