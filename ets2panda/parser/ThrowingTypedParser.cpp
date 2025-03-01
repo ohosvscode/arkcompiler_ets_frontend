@@ -18,6 +18,8 @@
 
 namespace ark::es2panda::parser {
 
+inline constexpr char const UNEXPECTED_TOKEN[] = "Unexpected token '";
+
 void ThrowingTypedParser::ThrowUnexpectedToken(lexer::TokenType tokenType) const
 {
     ThrowSyntaxError({UNEXPECTED_TOKEN, lexer::TokenToString(tokenType), "'."});

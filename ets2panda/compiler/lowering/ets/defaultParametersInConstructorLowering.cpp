@@ -35,7 +35,9 @@ static bool HasDefaultParameters(const ir::ScriptFunction *function, parser::Pro
         }
 
         if (hasRestParameter) {
-            diagnosticEngine.LogSyntaxError(program, "Rest parameter should be the last one.", param->Start());
+            util::DiagnosticMessageParams diagnosticParams = {};
+            diagnosticEngine.LogDiagnostic(diagnostic::REST_PARAM_LAST, std::move(diagnosticParams), program,
+                                           param->Start());
         }
 
         if (param->IsOptional()) {
@@ -44,15 +46,16 @@ static bool HasDefaultParameters(const ir::ScriptFunction *function, parser::Pro
         }
 
         if (hasDefaultParameter) {
-            diagnosticEngine.LogSyntaxError(program, "Required parameter follows default parameter(s).",
-                                            param->Start());
+            util::DiagnosticMessageParams diagnosticParams = {};
+            diagnosticEngine.LogDiagnostic(diagnostic::REQUIRED_PARAM_AFTER_DEFAULT, std::move(diagnosticParams),
+                                           program, param->Start());
         }
     }
 
     if (hasDefaultParameter && hasRestParameter) {
-        diagnosticEngine.LogSyntaxError(
-            program, "Both optional and rest parameters are not allowed in function's parameter list.",
-            function->Start());
+        util::DiagnosticMessageParams diagnosticParams = {};
+        diagnosticEngine.LogDiagnostic(diagnostic::REST_AND_DEFAULT_SAME_TIME, std::move(diagnosticParams), program,
+                                       function->Start());
     }
 
     return hasDefaultParameter;

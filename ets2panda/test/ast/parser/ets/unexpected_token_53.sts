@@ -31,8 +31,13 @@ export class MathSpectralNorm {
 /* @@? 19:22 Error SyntaxError: Unexpected token ':'. */
 /* @@? 19:22 Error SyntaxError: Expected ')', got ':'. */
 /* @@? 19:22 Error SyntaxError: Unexpected token ':'. */
+/* @@? 19:22 Error SyntaxError: Unexpected token ':'. */
+/* @@? 19:22 Error SyntaxError: Unexpected token ':'. */
+/* @@? 19:22 Error SyntaxError: Unexpected token ':'. */
 /* @@? 19:22 Error SyntaxError: Expected ';', got ':'. */
 /* @@? 19:24 Error TypeError: Unresolved reference i */
+/* @@? 19:27 Error SyntaxError: Unexpected token ')'. */
+/* @@? 19:27 Error SyntaxError: Unexpected token ')'. */
 /* @@? 19:27 Error SyntaxError: Unexpected token ')'. */
 /* @@? 20:7 Error TypeError: Unresolved reference vbv */
 /* @@? 20:14 Error TypeError: Unresolved reference u */

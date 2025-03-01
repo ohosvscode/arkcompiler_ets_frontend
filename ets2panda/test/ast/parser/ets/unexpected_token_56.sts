@@ -26,6 +26,8 @@ for (let i? : Number = 1;;)  { break; }
 /* @@? 16:68 Error SyntaxError: Expected ')', got ';'. */
 /* @@? 16:72 Error TypeError: Unresolved reference i */
 /* @@? 16:87 Error SyntaxError: Unexpected token ')'. */
+/* @@? 16:87 Error SyntaxError: Unexpected token ')'. */
+/* @@? 16:87 Error SyntaxError: Unexpected token ')'. */
 /* @@? 17:5 Error TypeError: Unresolved reference result */
 /* @@? 17:14 Error TypeError: Unresolved reference result */
 /* @@? 17:23 Error TypeError: Unresolved reference p */
