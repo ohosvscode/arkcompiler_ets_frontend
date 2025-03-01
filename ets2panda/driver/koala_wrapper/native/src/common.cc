@@ -22,7 +22,7 @@ static es2panda_Impl *impl = nullptr;
 #ifdef KOALA_WINDOWS
     #include <windows.h>
     #define PLUGIN_DIR "windows_host_tools"
-    #define LIB_PREFIX ""
+    #define LIB_PREFIX "lib"
     #define LIB_SUFFIX ".dll"
 #endif
 
@@ -39,16 +39,18 @@ static es2panda_Impl *impl = nullptr;
     #define LIB_SUFFIX ".so"
 #endif
 
-const char* defaultSdkPath = "../../../incremental/tools/panda/node_modules/@panda/sdk" ;
-const char* name = LIB_PREFIX "es2panda-public" LIB_SUFFIX;
+// const char* defaultSdkPath = "../../../incremental/tools/panda/node_modules/@panda/sdk" ;
+const char* name = LIB_PREFIX "es2panda_public" LIB_SUFFIX;
+// const char* libraryName = "/home/kee/ark/koala/incremental/tools/panda/node_modules/@panda/sdk/linux_host_tools/lib/libes2panda-public.so";
 
 void* findLibrary() {
+    std::string libraryName(name);
     char* envValue = getenv("PANDA_SDK_PATH");
-    if (!envValue) {
-        std::cout << "PANDA_SDK_PATH not specified, assuming " << defaultSdkPath << std::endl;
+    if (envValue) {
+        std::cout << "PANDA_SDK_PATH Set to : " << envValue << std::endl;
+        libraryName = std::string(envValue);
     }
-    std::string prefix = envValue ? std::string(envValue) : defaultSdkPath;
-    std::string libraryName = prefix + ("/" PLUGIN_DIR "/lib/") + name;
+    std::cout << "Kee libraryName = " << libraryName.c_str() << std::endl;
     return loadLibrary(libraryName);
 }
 
@@ -58,13 +60,16 @@ es2panda_Impl *GetImpl() {
     }
     auto library = findLibrary();
     if (!library) {
-        throw std::runtime_error("No library (es2panda_lib.cc)");
+        // throw std::runtime_error("No library (es2panda_lib.cc)");
+        std::cout << "No 1108 library (bridge_common.cc)" << std::endl;
     }
     auto symbol = findSymbol(library, "es2panda_GetImpl");
     if (!symbol) {
-        throw std::runtime_error("No entry point");
+        // throw std::runtime_error("No entry point");
+        std::cout << "No 1108 es2panda_GetImpl" << std::endl;
     }
     impl = reinterpret_cast<es2panda_Impl *(*)(int)>(symbol)(ES2PANDA_LIB_VERSION);
+    std::cout << "Kee 1108 GetImpl:" << impl << std::endl;
     return impl;
 }
 
@@ -85,7 +90,7 @@ inline KUInt unpackUInt(const KByte* bytes) {
 }
 
 KNativePointer impl_CreateConfig(KInt argc, KStringArray argvPtr) {
-    fprintf(stdout, "Kee Koala impl_CreateConfig start\n");
+    fprintf(stdout, "Kee 1108 Koala common impl_CreateConfig start\n");
     const std::size_t HEADER_LEN = 4;
 
     const char** argv = new const char*[argc];
@@ -97,10 +102,8 @@ KNativePointer impl_CreateConfig(KInt argc, KStringArray argvPtr) {
         argv[i] = strdup(std::string(reinterpret_cast<const char*>(argvPtr + position), str_len).c_str());
         position += str_len;
     }
-    fprintf(stdout, "Kee Koala impl_CreateConfig argc %d\n", (int)argc);
-    fprintf(stdout, "Kee Koala impl_CreateConfig argv %d\n", (int)argv);
     auto ret = GetImpl()->CreateConfig(argc, argv);
-    fprintf(stdout, "Kee Koala impl_CreateConfig end: result = %p\n", _result_);
+    fprintf(stdout, "Kee 1108 Koala common impl_CreateConfig end: result = %p\n", ret);
     return ret;
 }
 KOALA_INTEROP_2(CreateConfig, KNativePointer, KInt, KStringArray)

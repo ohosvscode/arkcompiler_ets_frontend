@@ -29,22 +29,53 @@
 
 namespace Es2panda::Bridge {
 
-static KNativePointer impl_CreateConfig(KStringArray argv)
-{
-    fprintf(stdout, "Kee bridge impl_CreateConfig start\n");
-    auto&& _argv_ = MakeArrayObject(argv);
-    auto&& _argv_size_ = static_cast<int32_t>(_argv_.size());
-    auto&& _argv_data_ = _argv_.data();
-    fprintf(stdout, "Kee bridge impl_CreateConfig 1\n");
-    auto imp = GetImpl();
-    fprintf(stdout, "Kee bridge impl_CreateConfig 2 %p\n", imp->CreateConfig);
-    fprintf(stdout, "Kee bridge impl_CreateConfig _argv_size_ %d\n", _argv_size_);
-    fprintf(stdout, "Kee bridge impl_CreateConfig _argv_data_ %p\n", _argv_data_);
-    auto&& _result_ = GetImpl()->CreateConfig(_argv_size_, _argv_data_);
-    fprintf(stdout, "Kee bridge impl_CreateConfig end: result = %p\n", _result_);
-    return reinterpret_cast<KNativePointer>(_result_);
+// static KNativePointer impl_CreateConfig(KStringArray argv)
+// {
+//     fprintf(stdout, "Kee bridge impl_CreateConfig start\n");
+//     auto&& _argv_ = MakeArrayObject(argv);
+//     auto&& _argv_size_ = static_cast<int32_t>(_argv_.size());
+//     auto&& _argv_data_ = _argv_.data();
+//     fprintf(stdout, "Kee bridge impl_CreateConfig 1\n");
+//     auto imp = GetImpl();
+//     fprintf(stdout, "Kee bridge impl_CreateConfig 2 %p\n", imp->CreateConfig);
+//     fprintf(stdout, "Kee bridge impl_CreateConfig _argv_size_ %d\n", _argv_size_);
+//     fprintf(stdout, "Kee bridge impl_CreateConfig _argv_data_ %p\n", _argv_data_);
+//     auto&& _result_ = GetImpl()->CreateConfig(_argv_size_, _argv_data_);
+//     fprintf(stdout, "Kee bridge impl_CreateConfig end: result = %p\n", _result_);
+//     return reinterpret_cast<KNativePointer>(_result_);
+// }
+// KOALA_INTEROP_1(CreateConfig, KNativePointer, KStringArray);
+
+
+inline KUInt unpackUInt(const KByte* bytes) {
+    return (bytes[0] | (bytes[1] << 8) | (bytes[2] << 16) | (bytes[3] << 24));
 }
-KOALA_INTEROP_1(CreateConfig, KNativePointer, KStringArray);
+
+KNativePointer impl_CreateConfig(KInt argc, KStringArray argvPtr) {
+    // int argc = 7;
+    fprintf(stdout, "Kee Koala impl_CreateConfig start 111\n");
+    const std::size_t HEADER_LEN = 4;
+
+    const char** argv = new const char*[argc];
+    std::size_t position = HEADER_LEN;
+    std::size_t str_len;
+    for (std::size_t i = 0; i < static_cast<std::size_t>(argc); ++i) {
+        fprintf(stdout, "Kee Koala impl_CreateConfig start index = %d\n", (int)i);
+        str_len = unpackUInt(argvPtr + position);
+        fprintf(stdout, "Kee Koala impl_CreateConfig start index = %d str_len =%d \n", (int)i, (int)str_len);
+        position += HEADER_LEN;
+        argv[i] = strdup(std::string(reinterpret_cast<const char*>(argvPtr + position), str_len).c_str());
+        fprintf(stdout, "Kee Koala impl_CreateConfig argv  = %s \n", argv[i]);
+        position += str_len;
+        fprintf(stdout, "Kee Koala impl_CreateConfig end index = %d\n", (int)i);
+    }
+    fprintf(stdout, "Kee Koala impl_CreateConfig argc %d\n", (int)argc);
+    fprintf(stdout, "Kee Koala impl_CreateConfig argv %p\n", argv);
+    auto ret = GetImpl()->CreateConfig(argc, argv);
+    fprintf(stdout, "Kee Koala impl_CreateConfig end: result = %p\n", ret);
+    return ret;
+}
+KOALA_INTEROP_2(CreateConfig, KNativePointer, KInt, KStringArray)
 
 static void impl_DestroyConfig(KNativePointer config)
 {

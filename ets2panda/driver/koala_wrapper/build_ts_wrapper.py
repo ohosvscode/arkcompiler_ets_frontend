@@ -44,17 +44,14 @@ def run_cmd(cmd, execution_path=None):
 
 def build(options):
     build_cmd = [options.npm, 'run', 'compile:src']
-    print(options.source_path)
+    print("Keeeeeeeeeeeeeeeee py : source_path {options.source_path}")
     run_cmd(build_cmd, options.source_path)
 
 
 def copy_output(options):
     run_cmd(['rm', '-rf', options.output_path])
-    copy_files(os.path.join(options.source_path, 'build'),
-               os.path.join(options.output_path, 'build'))
-
-    copy_files(os.path.join(options.source_path, 'node_modules'),
-               os.path.join(options.output_path, 'node_modules'))
+    copy_files(os.path.join(options.source_path, 'build/src'),
+               os.path.join(options.output_path, 'src'))
 
     copy_files(os.path.join(options.source_path, 'package.json'),
                os.path.join(options.output_path, 'package.json'), True)

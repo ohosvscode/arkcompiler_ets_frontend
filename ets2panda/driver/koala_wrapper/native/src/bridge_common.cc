@@ -26,7 +26,6 @@
 #ifdef KOALA_WINDOWS
     #include <windows.h>
     #define PLUGIN_DIR "windows_host_tools"
-    #define LIB_NAME "es2panda-public"
     #define LIB_PREFIX "lib"
     #define LIB_SUFFIX ".dll"
 #endif
@@ -39,7 +38,6 @@
     #else
         #define PLUGIN_DIR "linux_arm64_host_tools"
     #endif
-    #define LIB_NAME "es2panda_public"
     #define LIB_PREFIX "lib"
     #define LIB_SUFFIX ".so"
 #endif
@@ -54,7 +52,7 @@ namespace Es2panda::Bridge {
 
 static std::string g_pandaSdkPath;
 // static const char* g_libraryPath = PLUGIN_DIR "/lib/" LIB_PREFIX "es2panda-public" LIB_SUFFIX;
-static const char* g_libraryPath = LIB_PREFIX LIB_NAME LIB_SUFFIX;
+static const char* g_libraryPath = LIB_PREFIX "es2panda_public" LIB_SUFFIX;
 // 只用library name
 es2panda_Impl *GetImpl()
 {
@@ -70,20 +68,20 @@ es2panda_Impl *GetImpl()
     //     libraryPath += '/';
     // }
     libraryPath += g_libraryPath;
-    std::cout << "Kee es2panda library path: " << libraryPath << std::endl;
+    std::cout << "Kee 1108 es2panda library path: " << libraryPath << std::endl;
 
     auto library = loadLibrary(g_libraryPath);
-    std::cout << "Kee libraryPath.c_str() = " << libraryPath.c_str() << std::endl;
+    std::cout << "Kee 1108 libraryPath.c_str() = " << libraryPath.c_str() << std::endl;
     if (!library) {
         // const char* error = dlerror();
-        std::cout << "No library (bridge_common.cc)" << std::endl;
+        std::cout << "No 1108 library (bridge_common.cc)" << std::endl;
     }
     auto symbol = findSymbol(library, "es2panda_GetImpl");
     if (!symbol) {
-        std::cout <<"No entry point\n";
+        std::cout <<"No 1108 entry point\n";
     }
     impl = reinterpret_cast<es2panda_Impl* (*)(int)>(symbol)(ES2PANDA_LIB_VERSION);
-    std::cout << "Kee es2panda_Impl:" << impl << std::endl;
+    std::cout << "Kee 1108 es2panda_Impl:" << impl << std::endl;
     return impl;
 }
 

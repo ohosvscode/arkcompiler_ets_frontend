@@ -15,8 +15,11 @@ import("//build/ohos.gni")
 
 shared_library("es2panda") {
   sources = [
+    "./src/common.cc",
+    "./src/bridges.cc",
     "./src/bridge_common.cc",
     "./src/generated/bridge.cc",
+    "./src/generated/bridges.cc",
     "../node_modules/@koalaui/interop/src/cpp/common-interop.cc",
     "../node_modules/@koalaui/interop/src/cpp/interop-logging.cc",
     "../node_modules/@koalaui/interop/src/cpp/napi/convertors-napi.cc",
@@ -31,6 +34,7 @@ shared_library("es2panda") {
     "../node_modules/node-api-headers/include",
     "../node_modules/node-addon-api",
     "./include",
+    "./src/",
   ]
 
   defines = [
