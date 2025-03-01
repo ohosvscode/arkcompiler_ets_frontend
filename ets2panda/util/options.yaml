@@ -215,6 +215,9 @@ options:
     - CheckStructDeclaration
     AfterScopesInitPhase:
     - VariableHasScope
+    AfterResolveIdentifiersPhase:
+    - CheckParametersDefaultValue
+    - OnlyHaveGettersAndSetters
     AfterCheckerPhase:
     - NodeHasType
     - NoPrimitiveTypes
@@ -231,6 +234,7 @@ options:
     - GetterSetterValidation
     - CheckScopeDeclaration
     - CheckConstProperties
+  #  AfterGenericBridgesLoweringPhase:
     # - ImportExportAccessValid
   sub_options:
   - name: warnings
@@ -249,6 +253,8 @@ options:
     # - CheckInfiniteLoop
     # - CheckScopeDeclaration
     - CheckStructDeclaration
+    - CheckParametersDefaultValue
+    - OnlyHaveGettersAndSetters
     - EveryChildHasValidParent
     # - EveryChildInParentRange
     - ForLoopCorrectlyInitialized

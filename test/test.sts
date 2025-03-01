@@ -1,0 +1,9 @@
+function greetWithDefault(name: string = "hello") {
+    console.println(`${name}`);
+}
+
+function main() {
+	greetWithDefault("name");
+}
+
+
