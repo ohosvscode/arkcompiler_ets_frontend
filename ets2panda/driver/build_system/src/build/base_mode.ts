@@ -18,6 +18,7 @@ import * as path from 'path';
 import * as fs from 'fs';
 import * as child_process from 'child_process';
 
+// @ts-ignore
 import { arkts, arktsGlobal } from 'libarkts/build/src/es2panda';
 import  * as wrapper from "libarkts2"
 
@@ -307,10 +308,8 @@ export abstract class BaseMode {
 
   private generateArkTSConfigForModules(): void {
     let pathSection: Record<string, string[]> = {};
-    let es2pandLibPath: string = path.resolve(this.pandaSdkPath, 'ets');
-    pathSection['std'] = [path.resolve(es2pandLibPath, 'stdlib', 'std')];
-    pathSection['escompat'] = [path.resolve(es2pandLibPath, 'stdlib', 'escompat')];
-
+    pathSection['std'] = [path.resolve(this.pandaSdkPath, 'lib', 'stdlib', 'std')];
+    pathSection['escompat'] = [path.resolve(this.pandaSdkPath, 'lib', 'stdlib', 'escompat')];
     this.generateSystemSdkPathSection(pathSection);
 
     this.moduleInfos.forEach((moduleInfo: ModuleInfo, moduleRootPath: string) => {
