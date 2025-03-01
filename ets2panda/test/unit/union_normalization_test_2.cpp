@@ -68,7 +68,7 @@ TEST_F(UnionNormalizationTest, UnionWithSubTypes)
     unionConstituents1.emplace_back(derived1Type);
     unionConstituents1.emplace_back(baseType);
 
-    // Create union type, which will be normalized inside creation function
+    // Create union type, which  will be normalized inside creation function
     auto *const normalizedType1 = checker->CreateETSUnionType(std::move(unionConstituents1));
     ASSERT_NE(normalizedType1, nullptr);
     ASSERT_TRUE(normalizedType1->IsETSObjectType());
