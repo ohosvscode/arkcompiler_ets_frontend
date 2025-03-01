@@ -52,7 +52,7 @@
 namespace Es2panda::Bridge {
 
 static std::string g_pandaSdkPath;
-static const char* g_libraryPath = PLUGIN_DIR "/lib/" LIB_PREFIX "es2panda-public" LIB_SUFFIX;
+static const char* LIBRARY_PATH = PLUGIN_DIR "/lib/" LIB_PREFIX "es2panda-public" LIB_SUFFIX;
 
 es2panda_Impl *GetImpl()
 {
@@ -66,7 +66,7 @@ es2panda_Impl *GetImpl()
     if (!libraryPath.empty() && libraryPath.back() != '/') {
         libraryPath += '/';
     }
-    libraryPath += g_libraryPath;
+    libraryPath += LIBRARY_PATH;
     std::cout << "es2panda library path: " << libraryPath << std::endl;
 
     auto library = loadLibrary(libraryPath.c_str());
