@@ -22,7 +22,7 @@ static es2panda_Impl *impl = nullptr;
 #ifdef KOALA_WINDOWS
     #include <windows.h>
     #define PLUGIN_DIR "windows_host_tools"
-    #define LIB_PREFIX ""
+    #define LIB_PREFIX "lib"
     #define LIB_SUFFIX ".dll"
 #endif
 
@@ -39,16 +39,19 @@ static es2panda_Impl *impl = nullptr;
     #define LIB_SUFFIX ".so"
 #endif
 
-const char* DEFAULT_SDK_PATH = "../../../incremental/tools/panda/node_modules/@panda/sdk" ;
-const char* NAME = LIB_PREFIX "es2panda-public" LIB_SUFFIX;
+const char* LIB_ES2PANDA_PUBLIC = LIB_PREFIX "es2panda_public" LIB_SUFFIX;
 
 void* FindLibrary() {
+    std::string libraryName;
     char* envValue = getenv("PANDA_SDK_PATH");
-    if (!envValue) {
-        std::cout << "PANDA_SDK_PATH not specified, assuming " << DEFAULT_SDK_PATH << std::endl;
+    if (envValue) {
+        libraryName = std::string(envValue)  + ("/" PLUGIN_DIR "/lib/") + NAME;
+    } else {
+        std::cout << "PANDA_SDK_PATH not specified, \
+            assuming using ohos sdk path: ${path_to_ohos_sdk}/ets/ets1.2/ets2panda/lib " << std::endl;
+        libraryName = LIB_ES2PANDA_PUBLIC;
     }
-    std::string prefix = envValue ? std::string(envValue) : DEFAULT_SDK_PATH;
-    std::string libraryName = prefix + ("/" PLUGIN_DIR "/lib/") + NAME;
+    std::cout << "Kee FindLibrary libraryName " << libraryName.c_str()<< endl;
     return loadLibrary(libraryName);
 }
 
@@ -58,11 +61,12 @@ es2panda_Impl *GetImpl() {
     }
     auto library = FindLibrary();
     if (!library) {
-        throw std::runtime_error("No library (es2panda_lib.cc)");
+        std::cout << "Cannot find " << LIB_ES2PANDA_PUBLIC << << endl;
     }
     auto symbol = findSymbol(library, "es2panda_GetImpl");
     if (!symbol) {
         throw std::runtime_error("No entry point");
+        std::cout << "Cannot find Impl Entry point" << << endl;
     }
     impl = reinterpret_cast<es2panda_Impl *(*)(int)>(symbol)(ES2PANDA_LIB_VERSION);
     return impl;
