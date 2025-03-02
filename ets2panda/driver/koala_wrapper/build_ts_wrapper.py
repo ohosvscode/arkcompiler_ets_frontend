@@ -24,6 +24,7 @@ import tarfile
 def copy_files(source_path, dest_path, is_file=False):
     try:
         if is_file:
+            os.makedirs(os.path.dirname(dest_path), exist_ok=True)
             shutil.copy(source_path, dest_path)
         else:
             shutil.copytree(source_path, dest_path, dirs_exist_ok=True,
@@ -56,12 +57,16 @@ def copy_output(options):
     copy_files(os.path.join(options.source_path, 'package.json'),
                os.path.join(options.output_path, 'package.json'), True)
 
+    copy_files(os.path.join(options.root_out_dir, 'libes2panda.dll'),
+               os.path.join(options.output_path, 'native/es2panda.node'), True)
+
 
 def parse_args():
     parser = argparse.ArgumentParser()
     parser.add_argument('--npm', help='path to a npm exetuable')
     parser.add_argument('--source_path', help='path to build system source')
     parser.add_argument('--output_path', help='path to output')
+    parser.add_argument('--root_out_dir', help='path to root out')
 
     options = parser.parse_args()
     # print("PY: main" + options)
