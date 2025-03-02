@@ -34,8 +34,6 @@ bool StoreASTCache::Perform(public_lib::Context *ctx, parser::Program *program)
         }
     }
 
-    HandleProgram(ctx, program);
-
 #if defined(AST_CACHE_VER_2)
     ctx->cache->Optimize();
 #endif
@@ -43,7 +41,7 @@ bool StoreASTCache::Perform(public_lib::Context *ctx, parser::Program *program)
     return true;
 }
 
-void StoreASTCache::HandleProgram(public_lib::Context *ctx, parser::Program *program)
+void StoreASTCache::HandleProgram([[maybe_unused]]public_lib::Context *ctx, [[maybe_unused]]parser::Program *program)
 {
     auto key = program->SourceFile().GetAbsolutePath();
 

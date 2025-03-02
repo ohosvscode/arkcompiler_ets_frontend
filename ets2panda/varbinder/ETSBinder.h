@@ -23,6 +23,7 @@
 #include "ir/expressions/identifier.h"
 #include "ir/module/importSpecifier.h"
 #include "ir/statements/annotationDeclaration.h"
+#include "parser/program/program.h"
 
 namespace ark::es2panda::ir {
 class ETSImportDeclaration;

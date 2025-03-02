@@ -320,20 +320,8 @@ parser::Program *ETSParser::ParseSource(const SourceFile &sourceFile)
         statements.emplace_back(decl);
     }
 
-    auto script = Cache() != nullptr ? Cache()->Lookup(sourceFile.filePath) : nullptr;
-    if (script == nullptr) {
-        // if (GetOptions().GetCompilationMode() != CompilationMode::GEN_STD_LIB) {
-        //     GetContext().Status() |= ParserStatus::SKIP_FUNCTION_BODIES;
-        // }
-        script = ParseETSGlobalScript(startLoc, statements);
-        // GetContext().Status() &= ~ParserStatus::SKIP_FUNCTION_BODIES;
-        program->SetAst(script);
-    } else {
-        /*if (!util::Helpers::IsStdLib(program)) */ {
-            script = script->DeepClone(Allocator(), nullptr, ir::CloneFlags::NO_OPTS)->AsETSModule();
-        }
-        program->SetAst(script, true);
-    }
+    auto *script = ParseETSGlobalScript(startLoc, statements);
+    program->SetAst(script);
 
     return program;
 }

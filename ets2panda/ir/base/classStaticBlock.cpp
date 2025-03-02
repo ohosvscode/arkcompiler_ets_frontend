@@ -92,6 +92,15 @@ AstNode *ClassStaticBlock::CloneImpl(ArenaAllocator *allocator, AstNode *parent,
         if (parent != nullptr) {
             clone_->SetParent(parent);
         }
+        auto *cloneImpl = clone_->AsClassStaticBlock();
+        cloneImpl->key_ = key_ != nullptr ? key_->DeepClone(allocator, nullptr, options)->AsExpression() : nullptr;
+        cloneImpl->value_ = value_ != nullptr ? value_->DeepClone(allocator, nullptr, options)->AsExpression() : nullptr;
+
+        for (auto decorator : decorators_) {
+            cloneImpl->decorators_.push_back(decorator->DeepClone(allocator, cloneImpl, options)->AsDecorator());
+        }
+
+        clone_->SetRange(range_);
 
         cloneAllocator_ = allocator;
         return clone_;
