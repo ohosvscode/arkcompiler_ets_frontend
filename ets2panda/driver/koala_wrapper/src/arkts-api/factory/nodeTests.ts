@@ -18,6 +18,7 @@ import {
     StructDeclaration,
     VariableDeclaration,
     ClassProperty,
+    ETSFunctionType,
 } from "../types"
 
 export { isETSImportDeclaration, isTSInterfaceDeclaration } from "../../generated"
@@ -98,4 +99,8 @@ export function isClassDefinition(node: AstNode): node is ClassDefinition {
 
 export function isClassProperty(node: AstNode): node is ClassProperty {
     return node instanceof ClassProperty
+}
+
+export function isEtsFunctionType(node: AstNode): node is ETSFunctionType {
+    return node instanceof ETSFunctionType
 }

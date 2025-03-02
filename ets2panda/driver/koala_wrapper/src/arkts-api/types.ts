@@ -663,6 +663,23 @@ export class ArrowFunctionExpression extends AstNode {
         )
     }
 
+    get annotations(): AnnotationUsage[] {
+        return unpackNodeArray(global.es2panda._ArrowFunctionExpressionAnnotations(
+            global.context,
+            this.peer,
+            nullptr
+        ));
+    }
+
+    set annotations(newAnnotations: AnnotationUsage[]) {
+        global.es2panda._ArrowFunctionExpressionSetAnnotations(
+            global.context,
+            this.peer,
+            passNodeArray(newAnnotations),
+            newAnnotations.length
+        );
+    }
+
     readonly scriptFunction: ScriptFunction
 }
 
@@ -696,6 +713,23 @@ export class FunctionDeclaration extends AstNode {
         // TODO: maybe wrong
         res.modifiers = scriptFunction.modifiers
         return res
+    }
+
+    get annotations(): AnnotationUsage[] {
+        return unpackNodeArray(global.es2panda._FunctionDeclarationAnnotations(
+            global.context,
+            this.peer,
+            nullptr
+        ));
+    }
+
+    set annotations(newAnnotations: AnnotationUsage[]) {
+        global.es2panda._FunctionDeclarationSetAnnotations(
+            global.context,
+            this.peer,
+            passNodeArray(newAnnotations),
+            newAnnotations.length
+        );
     }
 
     readonly scriptFunction: ScriptFunction

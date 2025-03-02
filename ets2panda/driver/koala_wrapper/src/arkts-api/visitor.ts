@@ -29,25 +29,23 @@ import {
     ScriptFunction,
     StructDeclaration,
     TSTypeParameterInstantiation,
+    ArrowFunctionExpression,
+    ClassProperty
 } from "./types"
 import { Es2pandaClassDefinitionModifiers, Es2pandaModifierFlags } from "../generated/Es2pandaEnums"
 import { nullptr } from "@koalaui/interop"
 import { AstNode } from "./peers/AstNode"
-import { isClassDefinition, isMethodDefinition, isScriptFunction } from "./factory/nodeTests"
+import { isClassDefinition, isClassProperty, isMethodDefinition, isScriptFunction } from "./factory/nodeTests"
 import { MemberExpression } from "./to-be-generated/MemberExpression"
 import { TSInterfaceBody, TSInterfaceDeclaration } from "../generated"
 
 type Visitor = (node: AstNode) => AstNode
 
-export interface DoubleNode {
-    originNode: AstNode;
-    translatedNode: AstNode;
-}
-
 export class StructInfo {
-    stateVariables: Set<DoubleNode> = new Set();
+    stateVariables: Set<AstNode> = new Set();
     initializeBody: AstNode[] = [];
     updateBody: AstNode[] = [];
+    builderParamArray: string[] = [];
 }
 
 export class GlobalInfo {
@@ -124,11 +122,13 @@ export function visitEachChild(
         )
     }
     if (node instanceof FunctionDeclaration) {
-        return factory.updateFunctionDeclaration(
+        const _node: FunctionDeclaration = factory.updateFunctionDeclaration(
             node,
             nodeVisitor(node.scriptFunction, visitor),
             node.isAnon
         )
+        _node.annotations = node.annotations;
+        return node;
     }
     if (node instanceof BlockStatement) {
         return factory.updateBlock(
@@ -202,6 +202,14 @@ export function visitEachChild(
 
         return _node;
     }
+    if (node instanceof ArrowFunctionExpression) {
+        const _node = factory.updateArrowFunction(
+            node,
+            nodeVisitor(node.scriptFunction, visitor)
+        )
+        _node.annotations = node.scriptFunction.annotations;
+        return _node;
+    }
     if (isScriptFunction(node)) {
         return node;
     }
@@ -251,6 +259,18 @@ export function visitEachChild(
             nodeVisitor(node.consequent, visitor),
             nodeVisitor(node.alternate, visitor),
         )
+    }
+    if (isClassProperty(node)) {
+        const _node = factory.updateClassProperty(
+            node,
+            nodeVisitor(node.key, visitor),
+            nodeVisitor(node.value, visitor),
+            nodeVisitor(node.typeAnnotation, visitor),
+            node.modifiers,
+            false // TODO: fix
+        )
+        _node.annotations = node.annotations;
+        return _node;
     }
     // TODO
     return node

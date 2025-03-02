@@ -591,6 +591,22 @@ export class Es2pandaNativeModule {
     _CreateAnnotationUsageIr(context: KPtr, ast: KPtr): KPtr {
         throw new Error("Not implemented")
     }
+    _ArrowFunctionExpressionSetAnnotations(context: KPtr, ast: KPtr, annotations: KPtrArray, annotationsLen: KInt): KPtr
+    {
+        throw new Error("Not implemented")
+    }
+    _ArrowFunctionExpressionAnnotations(context: KPtr, node: KPtr, returnLen: KPtr): KPtr
+    {
+        throw new Error("Not implemented")
+    }
+    _FunctionDeclarationSetAnnotations(context: KPtr, ast: KPtr, annotations: KPtrArray, annotationsLen: KInt): KPtr
+    {
+        throw new Error("Not implemented")
+    }
+    _FunctionDeclarationAnnotations(context: KPtr, node: KPtr, returnLen: KPtr): KPtr
+    {
+        throw new Error("Not implemented")
+    }
 }
 
 export function initEs2panda(): Es2pandaNativeModule {
