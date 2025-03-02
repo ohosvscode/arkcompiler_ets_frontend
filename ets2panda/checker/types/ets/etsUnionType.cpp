@@ -120,7 +120,7 @@ static void AmbiguousUnionOperation(TypeRelation *relation)
 {
     auto checker = relation->GetChecker()->AsETSChecker();
     if (!relation->NoThrow()) {
-        checker->LogTypeError("Ambiguous union type operation", relation->GetNode()->Start());
+        checker->LogError(diagnostic::AMBIGUOUS_UNION_TYPE_OP, {}, relation->GetNode()->Start());
     }
     conversion::Forbidden(relation);
 }
@@ -349,6 +349,13 @@ void ETSUnionType::IsSubtypeOf(TypeRelation *relation, Type *target)
         if (!relation->IsSupertypeOf(target, ctype)) {
             return;
         }
+    }
+}
+
+void ETSUnionType::CheckVarianceRecursively(TypeRelation *relation, VarianceFlag varianceFlag)
+{
+    for (auto const &ctype : ConstituentTypes()) {
+        relation->CheckVarianceRecursively(ctype, relation->TransferVariant(varianceFlag, VarianceFlag::COVARIANT));
     }
 }
 

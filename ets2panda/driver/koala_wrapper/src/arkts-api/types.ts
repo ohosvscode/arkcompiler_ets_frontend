@@ -793,6 +793,26 @@ export class ETSParameterExpression extends AstNode {
         );
     }
 
+    get type(): AstNode | undefined {
+        return unpackNode(
+            global.generatedEs2panda._ETSParameterExpressionTypeAnnotation(
+                global.context,
+                this.peer
+            )
+        )
+    }
+
+    set type(t: AstNode | undefined) {
+        if (t === undefined) {
+            return;
+        }
+        global.generatedEs2panda._ETSParameterExpressionSetTsTypeAnnotation(
+            global.context,
+            this.peer,
+            t.peer
+        )
+    }
+
     identifier: Identifier
 }
 
@@ -1170,6 +1190,7 @@ export class VariableDeclarator extends AstNode {
         assertValidPeer(peer, Es2pandaAstNodeType.AST_NODE_TYPE_VARIABLE_DECLARATOR)
         super(peer)
         this.name = unpackNonNullableNode(global.generatedEs2panda._VariableDeclaratorId(global.context, this.peer))
+        this.initializer = unpackNode(global.generatedEs2panda._VariableDeclaratorInit(global.context, this.peer))
     }
 
     static create(
@@ -1189,6 +1210,7 @@ export class VariableDeclarator extends AstNode {
     }
 
     readonly name: Identifier
+    readonly initializer: AstNode | undefined
 }
 
 export class ETSUndefinedType extends AstNode {
@@ -1202,7 +1224,7 @@ export class SuperExpression extends AstNode {
     constructor(peer: KPtr) {
         assertValidPeer(peer, Es2pandaAstNodeType.AST_NODE_TYPE_SUPER_EXPRESSION)
         super(peer)
-        this.id = unpackNonNullableNode(global.generatedEs2panda._TSInterfaceDeclarationId(global.context, this.peer));
+        this.id = unpackNode(global.generatedEs2panda._TSInterfaceDeclarationId(global.context, this.peer));
     }
 
     static create(

@@ -56,7 +56,12 @@ import {
 } from "../types"
 import { MemberExpression } from "../to-be-generated/MemberExpression"
 import { AstNode } from "../peers/AstNode"
-import { AnnotationUsage, TSInterfaceBody, TSInterfaceDeclaration } from "../../generated"
+import { 
+    AnnotationUsage, 
+    ConditionalExpression, 
+    TSInterfaceBody, 
+    TSInterfaceDeclaration 
+} from "../../generated"
 
 function compose<T extends AstNode, ARGS extends any[]>(
     create: (...args: ARGS) => T,
@@ -315,5 +320,11 @@ export const factory = {
     },
     get createETSNewClassInstanceExpression(){
         return ETSNewClassInstanceExpression.create
+    },
+    get createConditionalExpression() {
+        return ConditionalExpression.createConditionalExpression
+    },
+    get updateConditionalExpression() {
+        return compose(ConditionalExpression.createConditionalExpression)
     }
 }
