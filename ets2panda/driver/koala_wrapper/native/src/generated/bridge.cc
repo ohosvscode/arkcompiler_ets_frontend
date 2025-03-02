@@ -18197,24 +18197,24 @@ KOALA_INTEROP_2(ModuleVariableExoticName, KNativePointer, KNativePointer, KNativ
 
 // from koala
 
-es2panda_AstNode * __parentNode;
-es2panda_Context * __context;
-std::vector<void*> __children;
+es2panda_AstNode * cachedParentNode;
+es2panda_Context * cachedContext;
+std::vector<void*> cachedChildren;
  
 static void visitChild(es2panda_AstNode *node) {
-    __children.emplace_back(node);
+    cachedChildren.emplace_back(node);
 }
 
 static void changeParent(es2panda_AstNode *child)
 {
-    GetImpl()->AstNodeSetParent(__context, child, __parentNode);
+    GetImpl()->AstNodeSetParent(cachedContext, child, cachedParentNode);
 }
 
 static void SetRightParent(es2panda_AstNode *node, void *arg)
 {
     es2panda_Context *ctx = static_cast<es2panda_Context *>(arg);
-    __context = ctx;
-    __parentNode = node;
+    cachedContext = ctx;
+    cachedParentNode = node;
 
     GetImpl()->AstNodeIterateConst(ctx, node, changeParent);
 }
@@ -18240,18 +18240,18 @@ KNativePointer impl_AstNodeChildren(
 ) {
     auto context = reinterpret_cast<es2panda_Context*>(contextPtr);
     auto node = reinterpret_cast<es2panda_AstNode*>(nodePtr);
-    __context = context;
-    __children.clear();
+    cachedContext = context;
+    cachedChildren.clear();
 
     GetImpl()->AstNodeIterateConst(context, node, visitChild);
-    return new std::vector(__children);
+    return new std::vector(cachedChildren);
 }
 KOALA_INTEROP_2(AstNodeChildren, KNativePointer, KNativePointer, KNativePointer)
 
 KNativePointer impl_AstNodeUpdateChildren(KNativePointer contextPtr, KNativePointer nodePtr) {
     auto context = reinterpret_cast<es2panda_Context*>(contextPtr);
     auto node = reinterpret_cast<es2panda_AstNode*>(nodePtr);
-    __parentNode = node;
+    cachedParentNode = node;
 
     GetImpl()->AstNodeIterateConst(context, node, changeParent);
     return node;

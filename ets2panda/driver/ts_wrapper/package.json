@@ -10,13 +10,13 @@
     "./dist/*"
   ],
   "dependencies": {
+    "@koalaui/ets-tsc": "4.9.5-r4",
     "@koalaui/interop": "1.4.1-dev.2604",
     "@panda/sdk": "1.5.0-dev.19585",
     "@tsconfig/recommended": "1.0.8",
     "mocha": "^11.1.0",
     "node-addon-api": "^8.3.0",
-    "node-api-headers": "^1.4.0",
-    "typescript": "^5.0.0"
+    "node-api-headers": "^1.4.0"
   },
   "scripts": {
     "copy:.node": "mkdir -p ./dist/native && cp ./build/es2panda.node ./dist/native/",

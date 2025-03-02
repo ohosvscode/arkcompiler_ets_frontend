@@ -607,6 +607,14 @@ export class Es2pandaNativeModule {
     {
         throw new Error("Not implemented")
     }
+
+    _IsETSUnionType(ast: KNativePointer): KBoolean {
+        throw new Error("Not implemented")
+    }
+
+    _IsETSFunctionType(ast: KNativePointer): KBoolean {
+        throw new Error("Not implemented")
+    }
 }
 
 export function initEs2panda(): Es2pandaNativeModule {

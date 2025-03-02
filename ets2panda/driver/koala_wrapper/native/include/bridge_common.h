@@ -57,7 +57,7 @@ public:
         return dataArray.data();
     }                                                                                                                                                                                                                                                                                                                                                                                                          
  
-    char* const* data() const
+    char* const * data() const
     {
         return dataArray.data();
     }

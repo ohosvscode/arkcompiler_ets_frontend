@@ -25,7 +25,8 @@ KNativePointer impl_FunctionSignatureParamsConst(KNativePointer context, KNative
 }
 KOALA_INTEROP_2(FunctionSignatureParamsConst, KNativePointer, KNativePointer, KNativePointer);
 
-KNativePointer impl_AstNodeRecheck(KNativePointer contextPtr, KNativePointer nodePtr) {
+KNativePointer impl_AstNodeRecheck(KNativePointer contextPtr, KNativePointer nodePtr)
+{
     auto context = reinterpret_cast<es2panda_Context*>(contextPtr);
     auto node = reinterpret_cast<es2panda_AstNode*>(nodePtr);
     GetImpl()->AstNodeRecheck(context, node);
@@ -33,7 +34,8 @@ KNativePointer impl_AstNodeRecheck(KNativePointer contextPtr, KNativePointer nod
 }
 KOALA_INTEROP_2(AstNodeRecheck, KNativePointer, KNativePointer, KNativePointer)
 
-KNativePointer impl_AstNodeRebind(KNativePointer contextPtr, KNativePointer nodePtr) {
+KNativePointer impl_AstNodeRebind(KNativePointer contextPtr, KNativePointer nodePtr)
+{
     auto context = reinterpret_cast<es2panda_Context*>(contextPtr);
     auto node = reinterpret_cast<es2panda_AstNode*>(nodePtr);
     GetImpl()->AstNodeRebind(context, node);
@@ -41,7 +43,8 @@ KNativePointer impl_AstNodeRebind(KNativePointer contextPtr, KNativePointer node
 }
 KOALA_INTEROP_2(AstNodeRebind, KNativePointer, KNativePointer, KNativePointer)
 
-KNativePointer impl_AnnotationAllowedAnnotations(KNativePointer contextPtr, KNativePointer nodePtr, KNativePointer returnLen) {
+KNativePointer impl_AnnotationAllowedAnnotations(KNativePointer contextPtr, KNativePointer nodePtr, KNativePointer returnLen)
+{
     auto context = reinterpret_cast<es2panda_Context*>(contextPtr);
     auto node = reinterpret_cast<es2panda_AstNode*>(nodePtr);
     std::size_t params_len = 0;
@@ -50,7 +53,8 @@ KNativePointer impl_AnnotationAllowedAnnotations(KNativePointer contextPtr, KNat
 }
 KOALA_INTEROP_3(AnnotationAllowedAnnotations, KNativePointer, KNativePointer, KNativePointer, KNativePointer)
 
-KNativePointer impl_AnnotationAllowedAnnotationsConst(KNativePointer contextPtr, KNativePointer nodePtr, KNativePointer returnLen) {
+KNativePointer impl_AnnotationAllowedAnnotationsConst(KNativePointer contextPtr, KNativePointer nodePtr, KNativePointer returnLen)
+{
     auto context = reinterpret_cast<es2panda_Context*>(contextPtr);
     auto node = reinterpret_cast<es2panda_AstNode*>(nodePtr);
     std::size_t params_len = 0;
@@ -59,7 +63,8 @@ KNativePointer impl_AnnotationAllowedAnnotationsConst(KNativePointer contextPtr,
 }
 KOALA_INTEROP_3(AnnotationAllowedAnnotationsConst, KNativePointer, KNativePointer, KNativePointer, KNativePointer)
 
-KNativePointer impl_AstNodeVariableConst(KNativePointer contextPtr, KNativePointer nodePtr) {
+KNativePointer impl_AstNodeVariableConst(KNativePointer contextPtr, KNativePointer nodePtr)
+{
     auto context = reinterpret_cast<es2panda_Context*>(contextPtr);
     auto node = reinterpret_cast<es2panda_AstNode*>(nodePtr);
 
@@ -67,7 +72,8 @@ KNativePointer impl_AstNodeVariableConst(KNativePointer contextPtr, KNativePoint
 }
 KOALA_INTEROP_2(AstNodeVariableConst, KNativePointer, KNativePointer, KNativePointer)
 
-KNativePointer impl_VariableDeclaration(KNativePointer contextPtr, KNativePointer variablePtr) {
+KNativePointer impl_VariableDeclaration(KNativePointer contextPtr, KNativePointer variablePtr)
+{
     auto context = reinterpret_cast<es2panda_Context*>(contextPtr);
     auto variable = reinterpret_cast<es2panda_Variable*>(variablePtr);
 
@@ -75,7 +81,8 @@ KNativePointer impl_VariableDeclaration(KNativePointer contextPtr, KNativePointe
 }
 KOALA_INTEROP_2(VariableDeclaration, KNativePointer, KNativePointer, KNativePointer)
 
-KNativePointer impl_DeclNode(KNativePointer contextPtr, KNativePointer declPtr) {
+KNativePointer impl_DeclNode(KNativePointer contextPtr, KNativePointer declPtr)
+{
     auto context = reinterpret_cast<es2panda_Context*>(contextPtr);
     auto decl = reinterpret_cast<es2panda_Declaration*>(declPtr);
 
@@ -83,14 +90,16 @@ KNativePointer impl_DeclNode(KNativePointer contextPtr, KNativePointer declPtr) 
 }
 KOALA_INTEROP_2(DeclNode, KNativePointer, KNativePointer, KNativePointer)
 
-KNativePointer impl_AstNodeScopeConst(KNativePointer contextPtr, KNativePointer nodePtr) {
+KNativePointer impl_AstNodeScopeConst(KNativePointer contextPtr, KNativePointer nodePtr)
+{
     auto context = reinterpret_cast<es2panda_Context*>(contextPtr);
     auto node = reinterpret_cast<es2panda_AstNode*>(nodePtr);
     return GetImpl()->AstNodeScopeConst(context, node);
 }
 KOALA_INTEROP_2(AstNodeScopeConst, KNativePointer, KNativePointer, KNativePointer)
 
-KNativePointer impl_ScopeSetParent(KNativePointer contextPtr, KNativePointer nodePtr, KNativePointer parentPtr) {
+KNativePointer impl_ScopeSetParent(KNativePointer contextPtr, KNativePointer nodePtr, KNativePointer parentPtr)
+{
     auto context = reinterpret_cast<es2panda_Context*>(contextPtr);
     auto node = reinterpret_cast<es2panda_Scope*>(nodePtr);
     auto parent = reinterpret_cast<es2panda_Scope*>(parentPtr);
@@ -104,7 +113,8 @@ KNativePointer impl_CreateImportSource(
     KNativePointer sourcePtr,
     KNativePointer resolvedSourcePtr,
     KBoolean hasDeclT
-) {
+)
+{
     auto context = reinterpret_cast<es2panda_Context*>(contextPtr);
     auto source = reinterpret_cast<es2panda_AstNode*>(sourcePtr);
     auto resolvedSource = reinterpret_cast<es2panda_AstNode*>(resolvedSourcePtr);
@@ -114,7 +124,8 @@ KNativePointer impl_CreateImportSource(
 }
 KOALA_INTEROP_4(CreateImportSource, KNativePointer, KNativePointer, KNativePointer, KNativePointer, KBoolean)
 
-KNativePointer impl_FunctionSignatureTypeParams(KNativePointer contextPtr, KNativePointer nodePtr) {
+KNativePointer impl_FunctionSignatureTypeParams(KNativePointer contextPtr, KNativePointer nodePtr)
+{
     auto context = reinterpret_cast<es2panda_Context*>(contextPtr);
     auto node = reinterpret_cast<es2panda_FunctionSignature*>(nodePtr);
 
@@ -122,7 +133,8 @@ KNativePointer impl_FunctionSignatureTypeParams(KNativePointer contextPtr, KNati
 }
 KOALA_INTEROP_2(FunctionSignatureTypeParams, KNativePointer, KNativePointer, KNativePointer)
 
-KNativePointer impl_FunctionSignatureReturnType(KNativePointer contextPtr, KNativePointer nodePtr) {
+KNativePointer impl_FunctionSignatureReturnType(KNativePointer contextPtr, KNativePointer nodePtr)
+{
     auto context = reinterpret_cast<es2panda_Context*>(contextPtr);
     auto node = reinterpret_cast<es2panda_FunctionSignature*>(nodePtr);
 
@@ -134,7 +146,8 @@ KNativePointer impl_ScriptFunctionSetScope(
     KNativePointer contextPtr,
     KNativePointer astPtr,
     KNativePointer scopePtr
-) {
+)
+{
     auto context = reinterpret_cast<es2panda_Context*>(contextPtr);
     auto ast = reinterpret_cast<es2panda_AstNode*>(astPtr);
     auto scope = reinterpret_cast<es2panda_Scope*>(scopePtr);
@@ -148,7 +161,8 @@ KNativePointer impl_CreateAstDumper(
     KNativePointer contextPtr,
     KNativePointer nodePtr,
     KStringPtr& sourcePtr
-) {
+)
+{
     auto context = reinterpret_cast<es2panda_Context*>(contextPtr);
     auto node = reinterpret_cast<es2panda_AstNode*>(nodePtr);
 
@@ -163,7 +177,8 @@ KNativePointer impl_CreateFunctionSignature(
     KInt paramsLen,
     KNativePointer returnTypeAnnotationPtr,
     KBoolean hasReceiver
-) {
+)
+{
     auto context = reinterpret_cast<es2panda_Context*>(contextPtr);
     auto typeParams = reinterpret_cast<es2panda_AstNode*>(typeParamsPtr);
     auto params = reinterpret_cast<es2panda_AstNode**>(paramsPtr);
@@ -174,20 +189,23 @@ KNativePointer impl_CreateFunctionSignature(
 KOALA_INTEROP_6(CreateFunctionSignature, KNativePointer, KNativePointer, KNativePointer, KNativePointerArray, KInt, KNativePointer, KBoolean)
 
 
-KNativePointer impl_CreateNumberLiteral(KNativePointer contextPtr, KDouble value) {
+KNativePointer impl_CreateNumberLiteral(KNativePointer contextPtr, KDouble value)
+{
     auto context = reinterpret_cast<es2panda_Context*>(contextPtr);
 
     return GetImpl()->CreateNumberLiteral(context, value);
 }
 KOALA_INTEROP_2(CreateNumberLiteral, KNativePointer, KNativePointer, KDouble)
 
-KNativePointer impl_CreateStringLiteral(KNativePointer contextPtr, KStringPtr& stringPtr) {
+KNativePointer impl_CreateStringLiteral(KNativePointer contextPtr, KStringPtr& stringPtr)
+{
     auto context = reinterpret_cast<es2panda_Context*>(contextPtr);
     return GetImpl()->CreateStringLiteral1(context, getStringCopy(stringPtr));
 }
 KOALA_INTEROP_2(CreateStringLiteral, KNativePointer, KNativePointer, KStringPtr)
 
-KNativePointer impl_ETSParserCreateExpression(KNativePointer contextPtr, KStringPtr& sourceCodePtr, KInt flagsT) {
+KNativePointer impl_ETSParserCreateExpression(KNativePointer contextPtr, KStringPtr& sourceCodePtr, KInt flagsT)
+{
     auto context = reinterpret_cast<es2panda_Context*>(contextPtr);
     auto flags = static_cast<Es2pandaExpressionParseFlags>(flagsT);
 
@@ -195,63 +213,73 @@ KNativePointer impl_ETSParserCreateExpression(KNativePointer contextPtr, KString
 }
 KOALA_INTEROP_3(ETSParserCreateExpression, KNativePointer, KNativePointer, KStringPtr, KInt)
 
-KBoolean impl_IsProgram(KNativePointer contextPtr, KNativePointer nodePtr) {
+KBoolean impl_IsProgram(KNativePointer contextPtr, KNativePointer nodePtr)
+{
     auto context = reinterpret_cast<es2panda_Context*>(contextPtr);
     auto node = reinterpret_cast<es2panda_AstNode*>(nodePtr);
     return GetImpl()->AstNodeIsProgramConst(context, node);
 }
 KOALA_INTEROP_2(IsProgram, KBoolean, KNativePointer, KNativePointer)
 
-KBoolean impl_IsBlockStatement(KNativePointer nodePtr) {
+KBoolean impl_IsBlockStatement(KNativePointer nodePtr)
+{
     auto node = reinterpret_cast<es2panda_AstNode*>(nodePtr);
     return GetImpl()->IsBlockStatement(node);
 }
 KOALA_INTEROP_1(IsBlockStatement, KBoolean, KNativePointer)
 
-KNativePointer impl_ProceedToState(KNativePointer contextPtr, KInt state) {
+KNativePointer impl_ProceedToState(KNativePointer contextPtr, KInt state)
+{
     auto context = reinterpret_cast<es2panda_Context*>(contextPtr);
     return GetImpl()->ProceedToState(context, intToState(state));
 }
 KOALA_INTEROP_2(ProceedToState, KNativePointer, KNativePointer, KInt)
 
-KNativePointer impl_ContextProgram(KNativePointer contextPtr) {
+KNativePointer impl_ContextProgram(KNativePointer contextPtr)
+{
     auto context = reinterpret_cast<es2panda_Context*>(contextPtr);
     return GetImpl()->ContextProgram(context);
 }
 KOALA_INTEROP_1(ContextProgram, KNativePointer, KNativePointer)
 
-KNativePointer impl_ProgramAst(KNativePointer programPtr) {
+KNativePointer impl_ProgramAst(KNativePointer programPtr)
+{
     auto program = reinterpret_cast<es2panda_Program*>(programPtr);
     return GetImpl()->ProgramAst(program);
 }
 KOALA_INTEROP_1(ProgramAst, KNativePointer, KNativePointer)
 
-KBoolean impl_IsIdentifier(KNativePointer nodePtr) {
+KBoolean impl_IsIdentifier(KNativePointer nodePtr)
+{
     auto node = reinterpret_cast<es2panda_AstNode*>(nodePtr);
     return GetImpl()->IsIdentifier(node);
 }
 KOALA_INTEROP_1(IsIdentifier, KBoolean, KNativePointer)
 
-KNativePointer impl_CreateContextFromString(KNativePointer configPtr, KStringPtr& sourcePtr, KStringPtr& filenamePtr) {
+KNativePointer impl_CreateContextFromString(KNativePointer configPtr, KStringPtr& sourcePtr, KStringPtr& filenamePtr)
+{
     auto config = reinterpret_cast<es2panda_Config*>(configPtr);
     return GetImpl()->CreateContextFromString(config, sourcePtr.data(), filenamePtr.data());
 }
 KOALA_INTEROP_3(CreateContextFromString, KNativePointer, KNativePointer, KStringPtr, KStringPtr)
 
-KNativePointer impl_CreateContextFromFile(KNativePointer configPtr, KStringPtr& filenamePtr) {
+KNativePointer impl_CreateContextFromFile(KNativePointer configPtr, KStringPtr& filenamePtr)
+{
     auto config = reinterpret_cast<es2panda_Config*>(configPtr);
     return GetImpl()->CreateContextFromFile(config, getStringCopy(filenamePtr));
 }
 KOALA_INTEROP_2(CreateContextFromFile, KNativePointer, KNativePointer, KStringPtr)
 
-KInt impl_ContextState(KNativePointer contextPtr) {
+KInt impl_ContextState(KNativePointer contextPtr)
+{
     auto context = reinterpret_cast<es2panda_Context*>(contextPtr);
 
     return static_cast<KInt>(GetImpl()->ContextState(context));
 }
 KOALA_INTEROP_1(ContextState, KInt, KNativePointer)
 
-KNativePointer impl_ContextErrorMessage(KNativePointer contextPtr) {
+KNativePointer impl_ContextErrorMessage(KNativePointer contextPtr)
+{
     auto context = reinterpret_cast<es2panda_Context*>(contextPtr);
 
     return new string(GetImpl()->ContextErrorMessage(context));
@@ -285,8 +313,23 @@ KNativePointer impl_DeclarationFromIdentifier(KNativePointer context, KNativePoi
 }
 KOALA_INTEROP_2(DeclarationFromIdentifier, KNativePointer, KNativePointer, KNativePointer)
 
-KBoolean impl_IsClassProperty(KNativePointer nodePtr) {
+KBoolean impl_IsClassProperty(KNativePointer nodePtr)
+{
     auto node = reinterpret_cast<es2panda_AstNode*>(nodePtr);
     return GetImpl()->IsClassProperty(node);
 }
 KOALA_INTEROP_1(IsClassProperty, KBoolean, KNativePointer)
+
+KBoolean impl_IsETSUnionType(KNativePointer nodePtr)
+{
+    auto node = reinterpret_cast<es2panda_AstNode*>(nodePtr);
+    return GetImpl()->IsETSUnionType(node);
+}
+KOALA_INTEROP_1(IsETSUnionType, KBoolean, KNativePointer)
+
+KBoolean impl_IsETSFunctionType(KNativePointer nodePtr)
+{
+    auto node = reinterpret_cast<es2panda_AstNode*>(nodePtr);
+    return GetImpl()->IsETSFunctionType(node);
+}
+KOALA_INTEROP_1(IsETSFunctionType, KBoolean, KNativePointer)
