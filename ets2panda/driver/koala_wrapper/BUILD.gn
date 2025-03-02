@@ -26,12 +26,12 @@ action("gen_sdk_ts_wrapper") {
     rebase_path(get_path_info(".", "abspath")),
     "--output_path",
     rebase_path("$target_gen_dir"),
-    "--root_out_dir",
-    rebase_path("$root_out_dir"),
     "--npm",
     rebase_path(npm_path),
     "--current_os",
     "$current_os",
+    "--root_out_dir",
+    rebase_path(root_out_dir),
   ]
 
   outputs = [ "$target_gen_dir" ]
@@ -40,7 +40,7 @@ action("gen_sdk_ts_wrapper") {
 ohos_copy("ets2panda_koala_wrapper") {
   deps = [ 
     "./native:es2panda",
-    # ":gen_sdk_ts_wrapper",
+    ":gen_sdk_ts_wrapper",
   ]
   sources = [ rebase_path("$target_gen_dir") ]
   outputs = [ target_out_dir + "/$target_name" ]

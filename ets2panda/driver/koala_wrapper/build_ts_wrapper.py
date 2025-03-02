@@ -61,9 +61,8 @@ def copy_output(options):
                 os.path.join(options.output_path, 'native/es2panda.node'), True)
     
     if options.current_os == "linux" :
-        copy_files(os.path.join(options.root_out_dir, 'libes2panda.so'),
+        copy_files(os.path.join(options.root_out_dir, 'libes2panda.node'),
                 os.path.join(options.output_path, 'native/es2panda.node'), True)
-
 
 
 def parse_args():
