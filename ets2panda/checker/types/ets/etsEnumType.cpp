@@ -459,7 +459,7 @@ Type *ETSEnumType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::Clo
         return clone_;
     }
 
-    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);
 }
 
 Type *ETSIntEnumType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
@@ -469,7 +469,7 @@ Type *ETSIntEnumType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::
         return clone_;
     }
 
-    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);
 }
 
 Type *ETSStringEnumType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
@@ -479,6 +479,6 @@ Type *ETSStringEnumType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] i
         return clone_;
     }
 
-    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::checker

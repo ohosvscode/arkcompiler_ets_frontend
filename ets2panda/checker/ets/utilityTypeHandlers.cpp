@@ -94,13 +94,12 @@ static std::pair<util::StringView, util::StringView> GetPartialClassName(ETSChec
 static std::pair<parser::Program *, varbinder::RecordTable *> GetPartialClassProgram(ETSChecker *checker,
                                                                                      ir::AstNode *typeNode)
 {
-    auto etsModule = typeNode->GetTopStatement()->AsETSModule();
-    auto classDefProgram = etsModule->Program();
+    auto classDefProgram = typeNode->GetTopStatement()->AsETSModule()->Program();
     if (classDefProgram == checker->VarBinder()->Program()) {
         return {checker->VarBinder()->Program(), checker->VarBinder()->AsETSBinder()->GetGlobalRecordTable()};
     }
 
-    auto recordTable = checker->VarBinder()->AsETSBinder()->GetExternalRecordTable().at(etsModule->ModuleName());
+    auto recordTable = checker->VarBinder()->AsETSBinder()->GetExternalRecordTable().at(classDefProgram);
     return {recordTable->Program(), recordTable};
 }
 

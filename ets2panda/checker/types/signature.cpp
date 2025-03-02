@@ -332,9 +332,9 @@ Signature *Signature::DeepClone(ArenaAllocator *allocator, ir::CloneFlags option
 
 Signature *Signature::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
-    if (clone_ = allocator->New<Signature>(nullptr, nullptr); clone_ != nullptr) {
+    auto func = func_ == nullptr ? nullptr : func_->DeepClone(allocator, nullptr, options)->AsScriptFunction();
+    if (clone_ = allocator->New<Signature>(nullptr, nullptr, func); clone_ != nullptr) {
         clone_->cloneAllocator_ = allocator;
-        clone_->func_ = func_ == nullptr ? nullptr : func_->DeepClone(allocator, nullptr, options)->AsScriptFunction();
         clone_->flags_ = flags_;
         if (!internalName_.Empty()) {
             clone_->internalName_ = util::UString {internalName_, allocator}.View();
@@ -366,6 +366,6 @@ Signature *Signature::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::
         return clone_;
     }
 
-    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::checker

@@ -127,7 +127,7 @@ AstNode *ArrowFunctionExpression::CloneImpl(ArenaAllocator *allocator, AstNode *
         return cloneImpl;
     }
 
-    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);;
 }
 
 ir::TypeNode *ArrowFunctionExpression::CreateReturnNodeFromType(checker::ETSChecker *checker, checker::Type *returnType)

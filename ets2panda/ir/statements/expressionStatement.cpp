@@ -73,7 +73,7 @@ AstNode *ExpressionStatement::CloneImpl(ArenaAllocator *allocator, AstNode *pare
 
         return cloneImpl;
     }
-    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);;
 }
 
 void ExpressionStatement::Compile(compiler::PandaGen *pg) const

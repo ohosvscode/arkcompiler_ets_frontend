@@ -106,7 +106,7 @@ Variable *LocalVariable::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] i
         return cloneImpl;
     }
 
-    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);
 }
 
 Variable *GlobalVariable::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
@@ -117,7 +117,7 @@ Variable *GlobalVariable::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] 
         return cloneImpl;
     }
 
-    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);
 }
 
 Variable *ModuleVariable::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
@@ -132,7 +132,7 @@ Variable *ModuleVariable::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] 
         return cloneImpl;
     }
 
-    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);
 }
 
 Variable *EnumVariable::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
@@ -145,7 +145,7 @@ Variable *EnumVariable::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir
         return cloneImpl;
     }
 
-    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);
 }
 
 }  // namespace ark::es2panda::varbinder

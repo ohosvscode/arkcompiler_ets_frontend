@@ -82,6 +82,6 @@ AstNode *ImportNamespaceSpecifier::CloneImpl(ArenaAllocator *allocator, AstNode 
         return cloneImpl;
     }
 
-    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);;
 }
 }  // namespace ark::es2panda::ir

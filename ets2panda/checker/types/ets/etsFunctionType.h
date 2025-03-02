@@ -28,8 +28,12 @@ public:
     explicit ETSFunctionType(ETSChecker *checker, Signature *signature);
 
     // create a "method" or "function" ETSFunctionType
-    explicit ETSFunctionType(ETSChecker *checker, util::StringView name, ArenaVector<Signature *> &&signatures);
+    explicit ETSFunctionType(util::StringView name, ArenaVector<Signature *> &&signatures);
 
+    // create a clone ETSFunctionType
+    explicit ETSFunctionType(util::StringView name, ArenaVector<Signature *> &&signatures,
+                             util::StringView assemblerName, ETSFunctionType *invokeToArrowSignature,
+                             ETSObjectType *arrowToFuncInterface, Signature *refSignature);
     [[nodiscard]] ArenaVector<Signature *> &CallSignatures()
     {
         ASSERT(!IsETSArrowType());

@@ -56,7 +56,7 @@ AstNode *SequenceExpression::CloneImpl(ArenaAllocator *allocator, AstNode *paren
 
         return cloneImpl;
     }
-    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);;
 }
 
 void SequenceExpression::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)

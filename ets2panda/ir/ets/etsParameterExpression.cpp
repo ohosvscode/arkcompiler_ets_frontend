@@ -28,7 +28,7 @@ ETSParameterExpression::ETSParameterExpression(AnnotatedExpression *const identO
 {
     SetOptional(isOptional);
 
-    ASSERT(identOrSpread != nullptr);
+    ES2PANDA_ASSERT(identOrSpread != nullptr);
     identOrSpread->SetParent(this);
 
     if (identOrSpread->IsIdentifier()) {
@@ -46,6 +46,12 @@ ETSParameterExpression::ETSParameterExpression(AnnotatedExpression *const identO
 ETSParameterExpression::ETSParameterExpression(AnnotatedExpression *const identOrSpread, ir::Expression *initializer,
                                                ArenaAllocator *const allocator)
     : ETSParameterExpression(identOrSpread, true, allocator)
+{
+    SetInitializer(initializer);
+}
+
+ETSParameterExpression::ETSParameterExpression(ir::Expression *initializer, ArenaAllocator *const allocator)
+    : AnnotationAllowed<Expression>(AstNodeType::ETS_PARAMETER_EXPRESSION, allocator)
 {
     SetInitializer(initializer);
 }
@@ -274,9 +280,8 @@ AstNode *ETSParameterExpression::CloneImpl(ArenaAllocator *allocator, AstNode *p
         auto cloneImpl = clone_->AsETSParameterExpression();
         auto identOrSpread =
             spread_ != nullptr
-                ? spread_->DeepClone(allocator, cloneImpl, options)->AsExpression()->AsAnnotatedExpression()
-                : ident_->DeepClone(allocator, cloneImpl, options)->AsExpression()->AsAnnotatedExpression();
-
+                ? spread_->DeepClone(allocator, nullptr, options)->AsExpression()->AsAnnotatedExpression()
+                : ident_->DeepClone(allocator, nullptr, options)->AsExpression()->AsAnnotatedExpression();
         if (identOrSpread->IsIdentifier()) {
             cloneImpl->ident_ = identOrSpread->AsIdentifier();
             cloneImpl->initializer_ = initializer_ == nullptr
@@ -289,7 +294,6 @@ AstNode *ETSParameterExpression::CloneImpl(ArenaAllocator *allocator, AstNode *p
         } else {
             UNREACHABLE();
         }
-
         cloneImpl->SetRequiredParams(extraValue_);
         if (!savedLexer_.Empty()) {
             cloneImpl->savedLexer_ = util::UString {savedLexer_, allocator}.View();
@@ -298,6 +302,7 @@ AstNode *ETSParameterExpression::CloneImpl(ArenaAllocator *allocator, AstNode *p
         return cloneImpl;
     }
 
-    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);
+    ;
 }
 }  // namespace ark::es2panda::ir

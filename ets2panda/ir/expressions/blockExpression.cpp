@@ -65,7 +65,7 @@ AstNode *BlockExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent, 
 
         return cloneImpl;
     }
-    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);;
 }
 
 void BlockExpression::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)

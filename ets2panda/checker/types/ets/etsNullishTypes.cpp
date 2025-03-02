@@ -80,7 +80,7 @@ Type *ETSNullType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::Clo
         return clone_;
     }
 
-    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);
 }
 
 void ETSUndefinedType::Identical(TypeRelation *relation, Type *other)
@@ -141,6 +141,6 @@ Type *ETSUndefinedType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir
         return clone_;
     }
 
-    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);
 }
 }  // namespace ark::es2panda::checker

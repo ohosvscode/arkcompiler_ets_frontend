@@ -651,7 +651,7 @@ void ETSChecker::CreateFunctionTypesFromAbstracts(const std::vector<Signature *>
 
 void ETSChecker::ComputeAbstractsFromInterface(ETSObjectType *interfaceType)
 {
-    auto cached = cachedComputedAbstracts_.find(interfaceType->Id());
+    auto cached = cachedComputedAbstracts_.find(interfaceType);
     if (cached != cachedComputedAbstracts_.end()) {
         return;
     }
@@ -668,18 +668,18 @@ void ETSChecker::ComputeAbstractsFromInterface(ETSObjectType *interfaceType)
         auto found = cachedComputedAbstracts_.find(interface);
         ES2PANDA_ASSERT(found != cachedComputedAbstracts_.end());
 
-        if (!abstractInheritanceTarget.insert(std::get<0>(found->second)).second) {
+        if (!abstractInheritanceTarget.insert(found->first).second) {
             continue;
         }
 
-        MergeComputedAbstracts(merged, std::get<1>(found->second));
+        MergeComputedAbstracts(merged, found->second.first);
 
-        for (auto *base : std::get<2>(found->second)) {
+        for (auto *base : found->second.second) {
             abstractInheritanceTarget.insert(base);
         }
     }
 
-    cachedComputedAbstracts_.insert({interfaceType->Id(), {interfaceType, merged, abstractInheritanceTarget}});
+    cachedComputedAbstracts_.insert({interfaceType, {merged, abstractInheritanceTarget}});
 }
 
 ArenaVector<ETSFunctionType *> &ETSChecker::GetAbstractsForClass(ETSObjectType *classType)
@@ -693,8 +693,8 @@ ArenaVector<ETSFunctionType *> &ETSChecker::GetAbstractsForClass(ETSObjectType *
         ES2PANDA_ASSERT(base != cachedComputedAbstracts_.end());
         MergeComputedAbstracts(merged, base->second.first);
 
-        abstractInheritanceTarget.insert(std::get<0>(base->second));
-        for (auto *it : std::get<2>(base->second)) {
+        abstractInheritanceTarget.insert(base->first);
+        for (auto *it : base->second.second) {
             abstractInheritanceTarget.insert(it);
         }
     }
@@ -704,20 +704,18 @@ ArenaVector<ETSFunctionType *> &ETSChecker::GetAbstractsForClass(ETSObjectType *
         auto found = cachedComputedAbstracts_.find(it);
         ES2PANDA_ASSERT(found != cachedComputedAbstracts_.end());
 
-        if (!abstractInheritanceTarget.insert(std::get<0>(found->second)).second) {
+        if (!abstractInheritanceTarget.insert(found->first).second) {
             continue;
         }
 
-        MergeComputedAbstracts(merged, std::get<1>(found->second));
+        MergeComputedAbstracts(merged, found->second.first);
 
-        for (auto *interface : std::get<2>(found->second)) {
+        for (auto *interface : found->second.second) {
             abstractInheritanceTarget.insert(interface);
         }
     }
 
-    return std::get<1>(
-        cachedComputedAbstracts_.insert({classType->Id(), {classType, merged, abstractInheritanceTarget}})
-            .first->second);
+    return cachedComputedAbstracts_.insert({classType, {merged, abstractInheritanceTarget}}).first->second.first;
 }
 
 static bool DoObjectImplementInterface(const ETSObjectType *interfaceType, const ETSObjectType *target)

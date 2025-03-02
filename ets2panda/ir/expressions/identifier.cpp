@@ -90,7 +90,7 @@ AstNode *Identifier::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[may
 
         return cloneImpl;
     }
-    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);;
 }
 
 Identifier *Identifier::CloneReference(ArenaAllocator *const allocator, AstNode *const parent)

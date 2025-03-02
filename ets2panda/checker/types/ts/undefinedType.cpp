@@ -56,6 +56,6 @@ Type *UndefinedType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::C
         return clone_;
     }
 
-    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);;
 }
 }  // namespace ark::es2panda::checker

@@ -187,6 +187,6 @@ AstNode *ETSPrimitiveType::CloneImpl(ArenaAllocator *allocator, AstNode *parent,
         return clone_;
     }
 
-    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);;
 }
 }  // namespace ark::es2panda::ir

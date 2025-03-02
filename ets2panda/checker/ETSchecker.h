@@ -17,6 +17,7 @@
 #define ES2PANDA_CHECKER_ETS_CHECKER_H
 
 #include <mutex>
+#include <utility>
 
 #include "checker/checker.h"
 
@@ -25,6 +26,7 @@
 #include "ir/ts/tsInterfaceDeclaration.h"
 #include "ir/visitor/AstVisitor.h"
 #include "util/helpers.h"
+#include "utils/arena_containers.h"
 
 namespace ark::es2panda::varbinder {
 class VarBinder;
@@ -60,8 +62,7 @@ struct PairHash {
     }
 };
 using ComputedAbstracts =
-    ArenaUnorderedMap<uint64_t,
-                      std::tuple<ETSObjectType *, ArenaVector<ETSFunctionType *>, ArenaUnorderedSet<ETSObjectType *>>>;
+    ArenaUnorderedMap<ETSObjectType *, std::pair<ArenaVector<ETSFunctionType *>, ArenaUnorderedSet<ETSObjectType *>>>;
 using ArrayMap = ArenaUnorderedMap<std::pair<Type *, bool>, ETSArrayType *, PairHash>;
 using GlobalArraySignatureMap = ArenaUnorderedMap<ETSArrayType *, Signature *>;
 using DynamicCallIntrinsicsMap = ArenaUnorderedMap<Language, ArenaUnorderedMap<util::StringView, ir::ScriptFunction *>>;

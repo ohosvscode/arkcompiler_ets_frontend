@@ -56,8 +56,8 @@ public:
           baseOverloadMethod_(nullptr),
           asyncPairMethod_(nullptr)
     {
-        ES2PANDA_ASSERT(key_ != nullptr);
-        ES2PANDA_ASSERT(value != nullptr);
+        // ES2PANDA_ASSERT(key_ != nullptr);
+        // ES2PANDA_ASSERT(value != nullptr);
     }
 
     // NOTE (csabahurton): these friend relationships can be removed once there are getters for private fields

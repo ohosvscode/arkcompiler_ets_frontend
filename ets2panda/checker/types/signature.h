@@ -291,7 +291,7 @@ private:
 
     Signature *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options);
 
-    checker::SignatureInfo *const signatureInfo_;
+    checker::SignatureInfo *signatureInfo_;
     Type *returnType_;
     ir::ScriptFunction *const func_ {};
     SignatureFlags flags_ {SignatureFlags::NO_OPTS};

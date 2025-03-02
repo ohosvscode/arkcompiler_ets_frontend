@@ -1239,7 +1239,7 @@ Scope *FunctionScope::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::
         return clone_;
     }
 
-    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);
 }
 
 Scope *LoopScope::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
@@ -1255,7 +1255,7 @@ Scope *LoopScope::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::Clon
         return cloneImpl;
     }
 
-    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);
 }
 
 Scope *FunctionParamScope::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
@@ -1272,7 +1272,7 @@ Scope *FunctionParamScope::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]]
         return cloneImpl;
     }
 
-    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);
 }
 
 Scope *AnnotationParamScope::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
@@ -1282,7 +1282,7 @@ Scope *AnnotationParamScope::CloneImpl(ArenaAllocator *allocator, [[maybe_unused
         return clone_;
     }
 
-    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);
 }
 
 Scope *VariableScope::CloneBase(ArenaAllocator *allocator, Scope *clone, [[maybe_unused]] ir::CloneFlags options)
@@ -1301,7 +1301,7 @@ Scope *VariableScope::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::
         cloneAllocator_ = allocator;return clone_;
     }
 
-    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);
 }
 #endif
 
@@ -1312,7 +1312,7 @@ Scope *LocalScope::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::Clo
         return clone_;
     }
 
-    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);
 }
 
 Scope *ModuleScope::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
@@ -1351,7 +1351,7 @@ Scope *ModuleScope::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::Cl
         return cloneImpl;
     }
 
-    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);
 }
 
 Scope *ParamScope::CloneBase(ArenaAllocator *allocator, Scope *clone, [[maybe_unused]] ir::CloneFlags options)
@@ -1374,7 +1374,7 @@ Scope *ParamScope::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::Clo
         cloneAllocator_ = allocator;return clone_;
     }
 
-    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);
 }
 #endif
 
@@ -1391,7 +1391,7 @@ Scope *LoopDeclarationScope::CloneImpl(ArenaAllocator *allocator, [[maybe_unused
         return cloneImpl;
     }
 
-    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);
 }
 
 Scope *GlobalScope::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
@@ -1408,7 +1408,7 @@ Scope *GlobalScope::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::Cl
         return cloneImpl;
     }
 
-    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);
 }
 
 Scope *CatchParamScope::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
@@ -1418,7 +1418,7 @@ Scope *CatchParamScope::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir
         return clone_;
     }
 
-    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);
 }
 
 Scope *LocalScopeWithTypeAlias::CloneBase(ArenaAllocator *allocator, Scope *clone,
@@ -1458,7 +1458,7 @@ Scope *ClassScope::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::Clo
         return clone_;
     }
 
-    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);
 }
 
 Scope *AnnotationScope::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
@@ -1468,7 +1468,7 @@ Scope *AnnotationScope::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir
         return clone_;
     }
 
-    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);
 }
 
 Scope *CatchScope::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
@@ -1478,7 +1478,7 @@ Scope *CatchScope::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::Clo
         return clone_;
     }
 
-    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);
 }
 
 template <typename E, typename T>

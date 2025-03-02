@@ -13,13 +13,27 @@
  * limitations under the License.
  */
 
+#include <utility>
 #include "checker/ETSchecker.h"
 #include "checker/types/globalTypesHolder.h"
+#include "utils/arena_containers.h"
 
 namespace ark::es2panda::checker {
 
-ETSFunctionType::ETSFunctionType([[maybe_unused]] ETSChecker *checker, util::StringView name,
-                                 ArenaVector<Signature *> &&signatures)
+ETSFunctionType::ETSFunctionType(util::StringView name, ArenaVector<Signature *> &&signatures,
+                                 util::StringView assemblerName, ETSFunctionType *invokeToArrowSignature,
+                                 ETSObjectType *arrowToFuncInterface, Signature *refSignature)
+    : Type(TypeFlag::FUNCTION | TypeFlag::ETS_METHOD),
+      callSignatures_(std::move(signatures)),
+      name_(name),
+      assemblerName_(assemblerName),
+      invokeToArrowSignature_(invokeToArrowSignature),
+      arrowToFuncInterface_(arrowToFuncInterface),
+      refSignature_(refSignature)
+{
+}
+
+ETSFunctionType::ETSFunctionType(util::StringView name, ArenaVector<Signature *> &&signatures)
     : Type(TypeFlag::FUNCTION | TypeFlag::ETS_METHOD), callSignatures_(std::move(signatures)), name_(name)
 {
     auto flag = TypeFlag::NONE;
@@ -277,7 +291,7 @@ Type *ETSFunctionType::Instantiate(ArenaAllocator *allocator, TypeRelation *rela
     for (auto *const signature : callSignatures_) {
         signatures.emplace_back(signature->Copy(allocator, relation, globalTypes));
     }
-    return allocator->New<ETSFunctionType>(checker, name_, std::move(signatures));
+    return allocator->New<ETSFunctionType>(name_, std::move(signatures));
 }
 
 ETSFunctionType *ETSFunctionType::Substitute(TypeRelation *relation, const Substitution *substitution)
@@ -299,7 +313,7 @@ ETSFunctionType *ETSFunctionType::Substitute(TypeRelation *relation, const Subst
             if (IsETSArrowType()) {
                 return allocator->New<ETSFunctionType>(checker, signatures[0]);
             }
-            return allocator->New<ETSFunctionType>(checker, name_, std::move(signatures));
+            return allocator->New<ETSFunctionType>(name_, std::move(signatures));
         }
     }
 
@@ -390,54 +404,30 @@ void ETSFunctionType::CheckVarianceRecursively(TypeRelation *relation, VarianceF
     }
 }
 
-        if (relation->IsTrue()) {
-            relation->SetNode(savedNode);
-            return;
-        }
-    } else if (target->IsETSFunctionType()) {
-        Identical(relation, target);
-    }
-}
-
-void ETSFunctionType::CastTarget(TypeRelation *const relation, Type *source)
-{
-    Cast(relation, relation->GetChecker()->AsETSChecker()->GetNonNullishType(source));
-}
-
-ETSFunctionType *ETSFunctionType::BoxPrimitives(ETSChecker *checker) const
-{
-    auto *allocator = checker->Allocator();
-
-    auto signatures = ArenaVector<Signature *>(allocator->Adapter());
-    for (auto *const signature : callSignatures_) {
-        signatures.emplace_back(signature->BoxPrimitives(checker));
-    }
-
-    return allocator->New<ETSFunctionType>(checker, name_, std::move(signatures));
-}
-
 Type *ETSFunctionType::CloneBase(ArenaAllocator *allocator, Type *clone, [[maybe_unused]] ir::CloneFlags options)
 {
-    auto cloneImpl = clone_->AsETSFunctionType();
-
-    for (auto signature : callSignatures_) {
-        cloneImpl->callSignatures_.push_back(signature->DeepClone(allocator, options));
+    ArenaVector<Signature *> callSignatures {allocator->Adapter()};
+    for (auto *signature : callSignatures_) {
+        callSignatures.push_back(signature->DeepClone(allocator, options));
     }
+    auto invokeToArrowSignature = invokeToArrowSignature_ == nullptr
+                                      ? nullptr
+                                      : invokeToArrowSignature_->DeepClone(allocator, options)->AsETSFunctionType();
+    auto arrowToFuncInterface = arrowToFuncInterface_ == nullptr
+                                    ? nullptr
+                                    : arrowToFuncInterface_->DeepClone(allocator, options)->AsETSObjectType();
+    auto refSignature = refSignature_ == nullptr ? nullptr : refSignature_->DeepClone(allocator, options);
 
-    cloneImpl->refSignature_ = refSignature_ == nullptr ? nullptr : refSignature_->DeepClone(allocator, options);
-    cloneImpl->funcInterface_ = funcInterface_ == nullptr ? nullptr : funcInterface_->DeepClone(allocator, options);
+    clone = allocator
+                ->New<checker::ETSFunctionType>(name_, std::move(callSignatures), assemblerName_,
+                                                invokeToArrowSignature, arrowToFuncInterface, refSignature)
+                ->AsETSFunctionType();
 
     return Type::CloneBase(allocator, clone, options);
 }
 
-Type *ETSFunctionType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
+Type *ETSFunctionType::CloneImpl([[maybe_unused]] ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
-    auto name = util::UString {name_, allocator}.View();
-    if (clone_ = allocator->New<ETSFunctionType>(name, allocator); clone_ != nullptr) {
-        cloneAllocator_ = allocator;
-        return clone_;
-    }
-
-    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
+    return nullptr;
 }
 }  // namespace ark::es2panda::checker

@@ -119,7 +119,10 @@ AstNode *AnnotationDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *pa
                                           [[maybe_unused]] CloneFlags options)
 {
     ArenaVector<AstNode *> properties {allocator->Adapter()};
-    if (clone_ = allocator->New<AnnotationDeclaration>(nullptr, std::move(properties)); clone_ != nullptr) {
+    for (auto property : Properties()) {
+        properties.push_back(property->DeepClone(allocator, nullptr, options));
+    }
+    if (clone_ = allocator->New<AnnotationDeclaration>(nullptr, std::move(properties), allocator); clone_ != nullptr) {
         if (parent != nullptr) {
             clone_->SetParent(parent);
         }
@@ -128,12 +131,6 @@ AstNode *AnnotationDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *pa
         auto cloneImpl = clone_->AsAnnotationDeclaration();
         cloneImpl->expr_ = expr_ == nullptr ? nullptr : expr_->DeepClone(allocator, cloneImpl, options)->AsExpression();
 
-        properties = ArenaVector<AstNode *> {allocator->Adapter()};
-        for (auto property : this->properties_) {
-            properties.push_back(property->DeepClone(allocator, cloneImpl, options));
-        }
-        cloneImpl->AddProperties(std::move(properties));
-
         if (!internalName_.Empty()) {
             cloneImpl->internalName_ = util::UString {internalName_, allocator}.View();
         }
@@ -141,6 +138,6 @@ AstNode *AnnotationDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *pa
         return cloneImpl;
     }
 
-    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);;
 }
 }  // namespace ark::es2panda::ir

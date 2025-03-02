@@ -48,7 +48,7 @@ Decl *EnumLiteralDecl::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir:
         return cloneImpl;
     }
 
-    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);
 }
 
 #define DEFINE_CLONE_ALLOC_NAME_NODE(T)                                                                        \
@@ -63,7 +63,7 @@ Decl *EnumLiteralDecl::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir:
             }                                                                                                  \
             return cloneImpl;                                                                                  \
         }                                                                                                      \
-        throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);                                             \
+        throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);                                             \
     }
 
 #define DEFINE_CLONE_NAME_NODE(T)                                                                              \
@@ -77,7 +77,7 @@ Decl *EnumLiteralDecl::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir:
             }                                                                                                  \
             return cloneImpl;                                                                                  \
         }                                                                                                      \
-        throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);                                             \
+        throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);                                             \
     }
 
 #define DEFINE_CLONE_NAME(T)                                                                                   \
@@ -92,7 +92,7 @@ Decl *EnumLiteralDecl::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir:
             }                                                                                                  \
             return cloneImpl;                                                                                  \
         }                                                                                                      \
-        throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);                                             \
+        throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);                                             \
     }
 
 DEFINE_CLONE_ALLOC_NAME_NODE(InterfaceDecl)
@@ -127,7 +127,7 @@ Decl *ImportDecl::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::Clon
         return cloneImpl;
     }
 
-    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);
 }
 
 Decl *ExportDecl::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
@@ -143,7 +143,7 @@ Decl *ExportDecl::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::Clon
         return cloneImpl;
     }
 
-    throw Error(ErrorType::FATAL, "", CLONE_ALLOCATION_ERROR);
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);
 }
 
 }  // namespace ark::es2panda::varbinder
