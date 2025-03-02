@@ -142,7 +142,8 @@ export abstract class BaseMode {
       arktsGlobal.filePath = fileInfo.filePath;
       arktsGlobal.config = arkts.Config.create(ets2pandaCmd).peer;
       const source = fs.readFileSync(fileInfo.filePath).toString();
-      arktsGlobal.context = arkts.Context.createFromString(source).peer;
+      let context = arkts.Context.createFromString(source);
+      arktsGlobal.context = context.peer;
 
       arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_PARSED);
       this.logger.printInfo('parsed');
@@ -153,6 +154,7 @@ export abstract class BaseMode {
       wrapper.setGlobalConfig(arktsGlobal.config);
 
       PluginDriver.getInstance().getPluginContext().setArkTSAst(ast);
+      PluginDriver.getInstance().getPluginContext().setArkTSProgram(context.program);
       PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
 
       ast = arkts.EtsScript.fromContext();

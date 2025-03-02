@@ -15,11 +15,11 @@
 
 import { ArktsObject } from "./ArktsObject"
 import { global } from "../static/global"
-import { throwError } from "../../utils"
+import { throwError, filterSource } from "../../utils"
 import { passString } from "../utilities/private"
 import { KNativePointer } from "@koalaui/interop"
 import { AstNode } from "./AstNode"
-import { filterSource } from "../../utils"
+import { Program } from "./Program"
 export class Context extends ArktsObject {
     constructor(peer: KNativePointer) {
         super(peer)
@@ -47,5 +47,9 @@ export class Context extends ArktsObject {
         global.context = Context.createFromString(source).peer
 
         return new Context(global.context);
+    }
+
+    get program(): Program {
+        return new Program(global.es2panda._ContextProgram(this.peer));
     }
 }

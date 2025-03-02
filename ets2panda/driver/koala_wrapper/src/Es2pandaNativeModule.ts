@@ -17,7 +17,6 @@ import {
     KNativePointer as KPtr,
     KInt,
     KBoolean,
-    KNativePointer,
     registerNativeModuleLibraryName,
     loadNativeModuleLibrary,
     KDouble
@@ -251,7 +250,7 @@ export class Es2pandaNativeModule {
     _CreateClassProperty(context: KPtr, key: KPtr, value: KPtr, typeAnnotation: KPtr, modifiers: KInt, isComputed: KBoolean): KPtr {
         throw new Error("Not implemented")
     }
-    _CreateETSImportDeclaration(context: KPtr, source: KPtr, specifiers: KPtrArray, specifiersLen: KInt, importKind: KInt): KNativePointer {
+    _CreateETSImportDeclaration(context: KPtr, source: KPtr, specifiers: KPtrArray, specifiersLen: KInt, importKind: KInt): KPtr {
         throw new Error("Not implemented")
     }
     _ETSImportDeclarationSourceConst(context: KPtr, node: KPtr): KPtr {
@@ -263,10 +262,10 @@ export class Es2pandaNativeModule {
     _ETSImportDeclarationHasDeclConst(context: KPtr, node: KPtr): KBoolean {
         throw new Error("Not implemented")
     }
-    _CreateImportSource(context: KPtr, source: KPtr, resolvedSource: KPtr, hasDecl: KBoolean): KNativePointer {
+    _CreateImportSource(context: KPtr, source: KPtr, resolvedSource: KPtr, hasDecl: KBoolean): KPtr {
         throw new Error("Not implemented")
     }
-    _CreateImportSpecifier(context: KPtr, imported: KPtr, local: KPtr): KNativePointer {
+    _CreateImportSpecifier(context: KPtr, imported: KPtr, local: KPtr): KPtr {
         throw new Error("Not implemented")
     }
 
@@ -386,7 +385,7 @@ export class Es2pandaNativeModule {
     _CreateETSPrimitiveType(context: KPtr, type: KInt): KPtr {
         throw new Error("Not implemented")
     }
-    _ETSPrimitiveTypeGetPrimitiveTypeConst(context: KPtr, node: KNativePointer): KInt {
+    _ETSPrimitiveTypeGetPrimitiveTypeConst(context: KPtr, node: KPtr): KInt {
         throw new Error("Not implemented")
     }
     _CreateETSTypeReference(context: KPtr, part: KPtr): KPtr {
@@ -572,19 +571,19 @@ export class Es2pandaNativeModule {
     _DeclarationFromIdentifier(context: KPtr, identifier: KPtr): KPtr {
         throw new Error("Not implemented")
     }
-    _IsTSInterfaceDeclaration(ast: KNativePointer): KBoolean {
+    _IsTSInterfaceDeclaration(ast: KPtr): KBoolean {
         throw new Error("Not implemented")
     }
 
-    _IsAnnotationDeclaration(ast: KNativePointer): KBoolean {
+    _IsAnnotationDeclaration(ast: KPtr): KBoolean {
         throw new Error("Not implemented")
     }
 
-    _IsAnnotationUsage(ast: KNativePointer): KBoolean {
+    _IsAnnotationUsage(ast: KPtr): KBoolean {
         throw new Error("Not implemented")
     }
 
-    _IsClassProperty(ast: KNativePointer): KBoolean {
+    _IsClassProperty(ast: KPtr): KBoolean {
         throw new Error("Not implemented")
     }
 
@@ -592,12 +591,24 @@ export class Es2pandaNativeModule {
         throw new Error("Not implemented")
     }
 
-    _IsETSUnionType(ast: KNativePointer): KBoolean {
+    _IsETSUnionType(ast: KPtr): KBoolean {
         throw new Error("Not implemented")
     }
 
-    _IsETSFunctionType(ast: KNativePointer): KBoolean {
+    _IsETSFunctionType(ast: KPtr): KBoolean {
         throw new Error("Not implemented")
+    }
+
+    _ProgramExternalSources(instance: KPtr): KPtr {
+        throw new Error("Not implemented");
+    }
+
+    _ExternalSourceName(instance: KPtr): KPtr {
+        throw new Error("Not implemented");
+    }
+
+    _ExternalSourcePrograms(instance: KPtr): KPtr {
+        throw new Error("Not implemented");
     }
 }
 

@@ -333,3 +333,29 @@ KBoolean impl_IsETSFunctionType(KNativePointer nodePtr)
     return GetImpl()->IsETSFunctionType(node);
 }
 KOALA_INTEROP_1(IsETSFunctionType, KBoolean, KNativePointer)
+
+static KNativePointer impl_ProgramExternalSources(KNativePointer instance)
+{
+    auto&& _instance_ = reinterpret_cast<es2panda_Program *>(instance);
+    std::size_t source_len = 0;
+    auto external_sources = GetImpl()->ProgramExternalSources(_instance_, &source_len);
+    return new std::vector<void*>(external_sources, external_sources + source_len);
+}
+KOALA_INTEROP_1(ProgramExternalSources, KNativePointer, KNativePointer);
+
+static KNativePointer impl_ExternalSourceName(KNativePointer instance)
+{
+    auto&& _instance_ = reinterpret_cast<es2panda_ExternalSource *>(instance);
+    auto&& _result_ = GetImpl()->ExternalSourceName(_instance_);
+    return new std::string(_result_);
+}
+KOALA_INTEROP_1(ExternalSourceName, KNativePointer, KNativePointer);
+
+static KNativePointer impl_ExternalSourcePrograms(KNativePointer instance)
+{
+    auto&& _instance_ = reinterpret_cast<es2panda_ExternalSource *>(instance);
+    std::size_t program_len = 0;
+    auto programs = GetImpl()->ExternalSourcePrograms(_instance_, &program_len);
+    return new std::vector<void*>(programs, programs + program_len);
+}
+KOALA_INTEROP_1(ExternalSourcePrograms, KNativePointer, KNativePointer);

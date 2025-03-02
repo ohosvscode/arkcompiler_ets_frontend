@@ -52,6 +52,10 @@ export function assertValidPeer(peer: KPtr, expectedKind: Es2pandaAstNodeType): 
     }
 }
 
+export function acceptNativeObjectArrayResult<T extends ArktsObject>(arrayObject: KNativePointer, factory: (instance: KNativePointer) => T): T[] {
+    return new NativePtrDecoder().decode(arrayObject).map(factory);
+}
+
 export function unpackNonNullableNode<T extends AstNode>(peer: KNativePointer): T {
     if (peer === nullptr) {
         throwError('peer is NULLPTR (maybe you should use unpackNode)')
