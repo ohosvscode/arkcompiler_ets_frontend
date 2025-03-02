@@ -24,6 +24,7 @@ import {
     ClassProperty,
     ETSFunctionType,
     EtsImportDeclaration,
+    ETSNewClassInstanceExpression,
     ETSParameterExpression,
     ETSPrimitiveType,
     EtsScript,
@@ -311,5 +312,8 @@ export const factory = {
     },
     get createFunctionSignature() {
         return FunctionSignature.create
+    },
+    get createETSNewClassInstanceExpression(){
+        return ETSNewClassInstanceExpression.create
     }
 }

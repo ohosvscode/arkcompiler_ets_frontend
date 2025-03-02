@@ -49,8 +49,14 @@ import { Config } from "./peers/Config"
 import { Context } from "./peers/Context"
 import * as path from "node:path"
 import { nodeByType } from "./class-by-peer"
-import { MemberExpression } from "./to-be-generated/MemberExpression"
+// import { MemberExpression } from "./to-be-generated/MemberExpression"
+import {
+    Es2pandaMemberExpressionKind,
+} from "../reexport-for-generated"
+
 import { AnnotationUsage, Expression, TSInterfaceDeclaration } from "../generated"
+
+export { Property } from "../generated"
 
 export class EtsScript extends AstNode {
     constructor(peer: KPtr) {
@@ -1369,6 +1375,119 @@ export class AnnotationDeclaration extends AstNode {
         )
     }
 }
+
+export class ETSNewClassInstanceExpression extends AstNode {
+    constructor(peer: KPtr) {
+        assertValidPeer(peer, Es2pandaAstNodeType.AST_NODE_TYPE_ETS_NEW_CLASS_INSTANCE_EXPRESSION);
+        super(peer)
+    }
+    static create(
+        type: AstNode,
+        args: AstNode[]
+    ): ETSNewClassInstanceExpression {
+        return new ETSNewClassInstanceExpression (
+            global.generatedEs2panda._CreateETSNewClassInstanceExpression(
+                global.context,
+                passNode(type),
+                passNodeArray(args),
+                args.length
+            )
+        )
+    }
+}
+
+export class ObjectExpression extends AstNode {
+    constructor(peer: KPtr) {
+        assertValidPeer(peer, Es2pandaAstNodeType.AST_NODE_TYPE_OBJECT_EXPRESSION);
+        super(peer)
+    }static create(
+        properties: AstNode[],
+        trailingComma: KBoolean
+    ):ObjectExpression {
+        return new ObjectExpression (
+            global.generatedEs2panda._CreateObjectExpression(
+                global.context,
+                Es2pandaAstNodeType.AST_NODE_TYPE_OBJECT_EXPRESSION,
+                passNodeArray(properties),
+                properties.length,
+                trailingComma
+            )
+        )
+    }
+}
+
+
+export class ChainExpression extends Expression {
+    constructor(pointer: KNativePointer) {
+       assertValidPeer(pointer, 12)
+       super(pointer)
+       console.warn("Warning: stub node ChainExpression")
+   }
+   static createChainExpression(expression?: Expression): ChainExpression {
+       return new ChainExpression(global.generatedEs2panda._CreateChainExpression(global.context, passNode(expression)))
+   }
+   static updateChainExpression(original?: ChainExpression, expression?: Expression): ChainExpression {
+       return new ChainExpression(global.generatedEs2panda._UpdateChainExpression(global.context, passNode(original), passNode(expression)))
+   }
+   get getExpressionConst(): Expression | undefined {
+       return unpackNode(global.generatedEs2panda._ChainExpressionGetExpressionConst(global.context, this.peer))
+   }
+   get getExpression(): Expression | undefined {
+       return unpackNode(global.generatedEs2panda._ChainExpressionGetExpression(global.context, this.peer))
+   }
+}
+
+export class MemberExpression extends Expression {
+    constructor(peer: KNativePointer) {
+        assertValidPeer(peer, Es2pandaAstNodeType.AST_NODE_TYPE_MEMBER_EXPRESSION)
+        super(peer)
+    }
+
+    static create(
+        object: AstNode,
+        property: AstNode,
+        kind: Es2pandaMemberExpressionKind,
+        computed: boolean,
+        optional: boolean
+    ): MemberExpression {
+        return new MemberExpression(
+            global.generatedEs2panda._CreateMemberExpression(
+                global.context,
+                passNode(object),
+                passNode(property),
+                kind,
+                computed,
+                optional
+            )
+        )
+    }
+
+    protected override dumpMessage(): string {
+        return ` <kind: ${this.kind}>`
+    }
+
+    get object(): AstNode {
+        return unpackNonNullableNode(global.generatedEs2panda._MemberExpressionObject(global.context, this.peer))
+    }
+
+    get property(): AstNode {
+        return unpackNonNullableNode(global.generatedEs2panda._MemberExpressionProperty(global.context, this.peer))
+    }
+
+    get kind(): Es2pandaMemberExpressionKind {
+        return global.generatedEs2panda._MemberExpressionKindConst(global.context, this.peer)
+    }
+
+    get computed(): boolean {
+        return global.generatedEs2panda._MemberExpressionIsComputedConst(global.context, this.peer)
+    }
+
+    get optional(): boolean {
+        return false // todo: no corresponding method in es2panda
+    }
+}
+
+
 
 const pairs: [Es2pandaAstNodeType, { new(peer: KNativePointer): AstNode }][] = [
     [Es2pandaAstNodeType.AST_NODE_TYPE_ETS_MODULE, EtsScript],
