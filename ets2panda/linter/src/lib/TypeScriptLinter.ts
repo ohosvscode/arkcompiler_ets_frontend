@@ -655,8 +655,13 @@ export class TypeScriptLinter {
   private handleImportDeclaration(node: ts.Node): void {
     // early exit via exception if cancellation was requested
     this.options.cancellationToken?.throwIfCancellationRequested();
-
     const importDeclNode = node as ts.ImportDeclaration;
+    if (this.options.arkts2) {
+      const importClause = importDeclNode.importClause;
+      if (!importClause || !importClause.name && !importClause.namedBindings) {
+        this.incrementCounters(node, FaultID.NoSideEffectImport);
+      }
+    }
     for (const stmt of importDeclNode.parent.statements) {
       if (stmt === importDeclNode) {
         break;
