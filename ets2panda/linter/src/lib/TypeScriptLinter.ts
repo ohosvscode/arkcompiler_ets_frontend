@@ -1173,6 +1173,13 @@ export class TypeScriptLinter {
         this.checkAssignmentMatching(tsBinaryExpr, leftOperandType, tsRhsExpr);
         this.handleEsObjectAssignment(tsBinaryExpr, typeNode, tsRhsExpr);
         break;
+      case ts.SyntaxKind.EqualsEqualsToken:
+      case ts.SyntaxKind.ExclamationEqualsToken:
+        if (this.options.arkts2) {
+          const autofix = this.autofixer?.fixEqulityExpression(node as ts.BinaryExpression);
+          this.incrementCounters(tsBinaryExpr.operatorToken, FaultID.EqualityExpressions, autofix);
+        }
+        break;
       default:
     }
   }
