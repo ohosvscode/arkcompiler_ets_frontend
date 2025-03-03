@@ -446,6 +446,8 @@ export class TypeScriptLinter {
   }
 
   private handleObjectLiteralExpression(node: ts.Node): void {
+    this.handleStateStyles(node);
+
     const objectLiteralExpr = node as ts.ObjectLiteralExpression;
     // If object literal is a part of destructuring assignment, then don't process it further.
     if (TsUtils.isDestructuringAssignmentLHS(objectLiteralExpr)) {
@@ -2923,5 +2925,18 @@ export class TypeScriptLinter {
     }
     const autofix = this.autofixer?.fixRegularExpressionLiteral(node as ts.RegularExpressionLiteral);
     this.incrementCounters(node, FaultID.RegularExpressionLiteral, autofix);
+  }
+
+  private handleStateStyles (node: ts.Node): void {
+    // if (!this.options.arkts2) {
+    //   return;
+    // }
+
+    if (!ts.isCallExpression(node.parent) || !(node.parent.expression.getFullText() === "stateStyles")) {
+      return;
+    }
+
+    const autofix = this.autofixer?.fixStateStyles(node as ts.ObjectLiteralExpression);
+    this.incrementCounters(node, FaultID.AnonStateStyles, autofix);
   }
 }
