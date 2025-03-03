@@ -1,0 +1,27 @@
+@Entry
+@Component
+struct TestStateStyle {
+  @BuilderParam
+  @Require
+  content: () => void;
+
+  build() {
+    Button() {
+      this.content
+    }
+    .stateStyles({
+      normal: {
+        .backgroundColor("#00ffff");
+        .borderWidth(8);
+      },
+      pressed: {
+        .backgroundColor(Color.Red)
+        .backgroundImagePosition({
+          x: 0,
+          y: 0
+        });
+        .backgroundColor("#ffff00")
+      }
+    })
+  }
+}

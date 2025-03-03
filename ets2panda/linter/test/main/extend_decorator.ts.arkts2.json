@@ -1,0 +1,14 @@
+{
+    "result": [
+        {
+            "line": 3,
+            "column": 1,
+            "endLine": 17,
+            "endColumn": 2,
+            "problem": "ExtendDecorator",
+            "suggest": "",
+            "rule": "\"@Extend\" transform to function with receiver (arkts-@Extend-transform-receiver)",
+            "severity": "ERROR"
+        }
+    ]
+}

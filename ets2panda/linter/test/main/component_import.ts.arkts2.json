@@ -1,0 +1,24 @@
+{
+    "result": [
+        {
+            "line": 6,
+            "column": 22,
+            "endLine": 6,
+            "endColumn": 27,
+            "problem": "ClassAsObjectError",
+            "suggest": "",
+            "rule": "Classes cannot be used as objects (arkts-no-classes-as-obj)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 7,
+            "column": 22,
+            "endLine": 7,
+            "endColumn": 27,
+            "problem": "ClassAsObjectError",
+            "suggest": "",
+            "rule": "Classes cannot be used as objects (arkts-no-classes-as-obj)",
+            "severity": "ERROR"
+        }
+    ]
+}

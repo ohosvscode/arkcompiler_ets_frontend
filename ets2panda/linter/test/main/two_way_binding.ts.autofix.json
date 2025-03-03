@@ -1,0 +1,31 @@
+{
+    "result": [
+        {
+            "line": 10,
+            "column": 21,
+            "endLine": 10,
+            "endColumn": 34,
+            "problem": "TwoWayBinding",
+            "autofix": [
+                {
+                    "start": 175,
+                    "end": 188,
+                    "replacementText": "$$(this.isShow)"
+                }
+            ],
+            "suggest": "",
+            "rule": "\"!!\" operator for two-way binding is not supported (arkts-no-double-bang-binding)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 30,
+            "column": 13,
+            "endLine": 30,
+            "endColumn": 17,
+            "problem": "FunctionContainsThis",
+            "suggest": "",
+            "rule": "Using \"this\" inside stand-alone functions is not supported (arkts-no-standalone-this)",
+            "severity": "ERROR"
+        }
+    ]
+}

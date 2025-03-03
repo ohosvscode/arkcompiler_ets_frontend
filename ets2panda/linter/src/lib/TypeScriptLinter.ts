@@ -203,7 +203,8 @@ export class TypeScriptLinter {
     [ts.SyntaxKind.Decorator, this.handleDecorator],
     [ts.SyntaxKind.ImportType, this.handleImportType],
     [ts.SyntaxKind.VoidExpression, this.handleVoidExpression],
-    [ts.SyntaxKind.RegularExpressionLiteral, this.handleRegularExpressionLiteral]
+    [ts.SyntaxKind.RegularExpressionLiteral, this.handleRegularExpressionLiteral],
+    [ts.SyntaxKind.NonNullExpression, this.handleNonNullExpression]
   ]);
 
   private getLineAndCharacterOfNode(node: ts.Node | ts.CommentRange): ts.LineAndCharacter {
@@ -446,6 +447,8 @@ export class TypeScriptLinter {
   }
 
   private handleObjectLiteralExpression(node: ts.Node): void {
+    this.handleStateStyles(node);
+
     const objectLiteralExpr = node as ts.ObjectLiteralExpression;
     // If object literal is a part of destructuring assignment, then don't process it further.
     if (TsUtils.isDestructuringAssignmentLHS(objectLiteralExpr)) {
@@ -697,6 +700,8 @@ export class TypeScriptLinter {
   }
 
   private handlePropertyAccessExpression(node: ts.Node): void {
+    this.handleDollarExpression(node);
+
     if (ts.isCallExpression(node.parent) && node === node.parent.expression) {
       return;
     }
@@ -783,6 +788,8 @@ export class TypeScriptLinter {
   }
 
   private handlePropertyAssignment(node: ts.PropertyAssignment): void {
+    this.handleDollarBind(node);
+
     const propName = node.name;
     if (!(!!propName && ts.isNumericLiteral(propName))) {
       return;
@@ -1639,6 +1646,8 @@ export class TypeScriptLinter {
   }
 
   private handleIdentifier(node: ts.Node): void {
+    this.handleImportIdentifier(node);
+
     const tsIdentifier = node as ts.Identifier;
     const tsIdentSym = this.tsUtils.trueSymbolAtLocation(tsIdentifier);
     if (!tsIdentSym) {
@@ -2777,6 +2786,7 @@ export class TypeScriptLinter {
     this.fileExportSendableDeclCaches = undefined;
     this.visitSourceFile(this.sourceFile);
     this.handleCommentDirectives(this.sourceFile);
+    this.createImportFix();
   }
 
   private handleExportKeyword(node: ts.Node): void {
@@ -2877,6 +2887,9 @@ export class TypeScriptLinter {
   }
 
   private handleDecorator(node: ts.Node): void {
+    this.handleExtendExpression(node);
+    this.handleGlobalStyles(node);
+
     const decorator: ts.Decorator = node as ts.Decorator;
     if (TsUtils.getDecoratorName(decorator) === SENDABLE_DECORATOR) {
       const parent: ts.Node = decorator.parent;
@@ -2923,5 +2936,121 @@ export class TypeScriptLinter {
     }
     const autofix = this.autofixer?.fixRegularExpressionLiteral(node as ts.RegularExpressionLiteral);
     this.incrementCounters(node, FaultID.RegularExpressionLiteral, autofix);
+  }
+
+  private handleNonNullExpression(node: ts.Node): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+
+    if (ts.isNonNullExpression(node) && ts.isNonNullExpression(node.expression)) {
+      const autofix = this.autofixer?.fixTwoWayBinding(node as ts.NonNullExpression);
+      this.incrementCounters(node, FaultID.TwoWayBinding, autofix);
+    }
+  }
+
+  private handleDollarExpression(node: ts.Node): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+
+    if (ts.isPropertyAccessExpression(node) && ts.isIdentifier(node.expression) && node.expression.escapedText === "$$this") {
+      const autofix = this.autofixer?.fixdollar(node as ts.PropertyAccessExpression);
+      this.incrementCounters(node, FaultID.DoubleDollar, autofix);
+    }
+  }
+
+  private handleDollarBind (node: ts.Node): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+
+    if (ts.isPropertyAssignment(node)) {
+      const text = node.initializer.getText();
+      if (!/^\$\w+$/.test(text)) {
+        return;
+      }
+      const autofix = this.autofixer?.fixDollarBind(node as ts.PropertyAssignment);
+      this.incrementCounters(node, FaultID.DollarBind, autofix);
+    }
+  }
+
+  private handleExtendExpression(node: ts.Node): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+
+    if (!ts.isFunctionDeclaration(node.parent) || !ts.isDecorator(node)) {
+      return;
+    }
+
+    if (ts.isCallExpression(node.expression) && ts.isIdentifier(node.expression.expression) &&node.expression.expression.text === 'Extend') {
+      const autofix = this.autofixer?.fixExtendDecorator(node);
+      this.incrementCounters(node.parent, FaultID.ExtendDecorator, autofix);
+    }
+  }
+
+  readonly whitelist = ['Text', 'Column', 'Button', 'Color', 'Circle', 'Entry', 'Component', 'State'];
+  readonly importMap = new Map<string, ts.Node>();
+
+  private handleImportIdentifier(node: ts.Node): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+
+    if (ts.isIdentifier(node)) {
+      const symbol = this.tsTypeChecker.getSymbolAtLocation(node);
+      if (symbol) {
+        return;
+      }
+
+      if (this.whitelist.indexOf(node.text) != -1) {
+        this.importMap.set(node.text, node);
+      }
+    }
+  }
+
+  private createImportFix(): void {
+    let firstKey: string | undefined;
+    for (const [key] of this.importMap) {
+        firstKey = key;
+        break;
+    }
+
+    if (firstKey !== undefined) {
+      const decoratorNode = this.importMap.get(firstKey);
+      if (decoratorNode !== undefined && ts.isIdentifier(decoratorNode)) {
+        const autofix = this.autofixer?.createImportAutofix(this.importMap, decoratorNode);
+        this.incrementCounters(decoratorNode, FaultID.ComponentImport, autofix);
+      }
+    }
+  }
+
+  private handleStateStyles (node: ts.Node): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+
+    if (!ts.isCallExpression(node.parent) || !(node.parent.expression.getFullText() === "stateStyles")) {
+      return;
+    }
+
+    const autofix = this.autofixer?.fixStateStyles(node as ts.ObjectLiteralExpression);
+    this.incrementCounters(node, FaultID.AnonStateStyles, autofix);
+  }
+
+  private handleGlobalStyles (node: ts.Node): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+
+    if (!ts.isFunctionDeclaration(node.parent) || !ts.isDecorator(node)) {
+      return;
+    }
+
+    if (ts.isIdentifier(node.expression) && node.expression.text === 'Styles') {
+      const autofix = this.autofixer?.fixGlobalStyles(node);
+      this.incrementCounters(node.parent, FaultID.GlobalStyles, autofix);
+    }
   }
 }

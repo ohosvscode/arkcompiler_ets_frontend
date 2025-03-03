@@ -1,0 +1,14 @@
+{
+    "result": [
+        {
+            "line": 3,
+            "column": 1,
+            "endLine": 17,
+            "endColumn": 2,
+            "problem": "GlobalStyles",
+            "suggest": "",
+            "rule": "\"@Styles\" transform to function with receiver (arkts-@Styles-use-receiver)",
+            "severity": "ERROR"
+        }
+    ]
+}
