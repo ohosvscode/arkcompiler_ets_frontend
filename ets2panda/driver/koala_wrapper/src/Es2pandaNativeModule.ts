@@ -613,14 +613,14 @@ export class Es2pandaNativeModule {
 }
 
 export function initEs2panda(): Es2pandaNativeModule {
-    registerNativeModuleLibraryName("NativeModule", path.resolve(__dirname, "../native/build/es2panda.node"))
+    registerNativeModuleLibraryName("NativeModule", path.resolve(__dirname, "../native/es2panda.node"))
     const instance = new Es2pandaNativeModule()
     loadNativeModuleLibrary("NativeModule", instance)
     return instance
 }
 
 export function initGeneratedEs2panda(): GeneratedEs2pandaNativeModule {
-    registerNativeModuleLibraryName("NativeModule", path.resolve(__dirname, "../native/build/es2panda.node"))
+    registerNativeModuleLibraryName("NativeModule", path.resolve(__dirname, "../native/es2panda.node"))
     const instance = new GeneratedEs2pandaNativeModule()
     // registerNativeModule("InteropNativeModule", NativeModule)
     loadNativeModuleLibrary("NativeModule", instance)

@@ -25,7 +25,6 @@ import {
     Es2pandaAstNodeType,
     KNativePointer,
     nodeByType,
-    ArktsObject,
     unpackString
 } from "../../reexport-for-generated"
 

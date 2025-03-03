@@ -6,7 +6,7 @@
     "types": "./build/src/arkts-api/index.d.ts",
     "exports": {
         ".": "./build/lib/arkts-api/index.js",
-        "./build/src/es2panda": "./build/lib/es2panda.js"
+        "./build/lib/es2panda": "./build/lib/es2panda.js"
     },
     "files": [
         "./build/*"
@@ -34,11 +34,12 @@
         "clean": "rimraf build native/build*",
         "compile:koala:interop": "npm run --prefix ../../interop compile",
         "compile:meson": "cd native && meson setup build && meson compile -C build",
-        "copy:.node": "mkdir -p ./build/native/build && cp ./native/build/es2panda.node ./build/native/build",
+        "copy:.node": "mkdir -p ./build/lib/native/ && cp ./native/build/es2panda.node ./build/lib/native",
         "compile:native": "npm run compile:meson && npm run copy:.node",
         "compile:src": "./node_modules/.bin/babel ./src --out-dir build/lib --extensions .ts",
         "compile:types": "npx tsc -p ./tsconfig.json --emitDeclarationOnly",
         "compile:src:tsc": "tsc -p ./tsconfig.json",
+        "compile:ts": "npm run compile:src && npm run compile:types",
         "compile": "npm run compile:native && npm run compile:src && npm run compile:types",
         "compile:plugins": "npx ets-tsc -p plugins/tsconfig.json",
         "restart": "PANDA_SDK_PATH=../../incremental/tools/panda/node_modules/@panda/sdk node . --file ./plugins/input/main.sts --output ./build/abc/main.abc --dump-plugin-ast --arktsconfig ./arktsconfig.json --restart-stages",

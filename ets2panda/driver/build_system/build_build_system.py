@@ -70,10 +70,11 @@ def parse_args():
 
 
 def main():
-    options = parse_args()
+    print("")
+    # options = parse_args()
 
-    build(options)
-    copy_output(options)
+    # build(options)
+    # copy_output(options)
 
 
 if __name__ == '__main__':

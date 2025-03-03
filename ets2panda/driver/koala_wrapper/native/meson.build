@@ -11,7 +11,6 @@ project(
 sources = [
     './src/common.cc',
     './src/bridges.cc',
-    './src/bridge_common.cc',
     './src/generated/bridges.cc',
     get_option('interop_src_dir') / 'common-interop.cc',
     get_option('interop_src_dir') / 'callback-resource.cc',
