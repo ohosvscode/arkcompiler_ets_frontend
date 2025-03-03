@@ -1920,6 +1920,8 @@ export class TypeScriptLinter {
   private handleImportCall(tsCallExpr: ts.CallExpression): void {
     if (tsCallExpr.expression.kind !== ts.SyntaxKind.ImportKeyword) {
       return;
+    } else if (this.options.arkts2) {
+      this.incrementCounters(tsCallExpr, FaultID.DynamicImport);
     }
 
     // relax rule#133 "arkts-no-runtime-import"

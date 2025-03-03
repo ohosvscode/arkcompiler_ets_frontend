@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -18,3 +18,15 @@ async function getZipFile(name: string, files: File[]): Promise<File> {
   const zipContents = zipUtil.getContentAsBlob(files);
   return new File(zipContents, name);
 }
+
+import { Data } from './file'
+
+function main(): void {
+  import('./file').then((m) => {
+    console.log(m.Data.name)
+  })
+}
+
+import('./file').then((m) => {
+  console.log(m.Data.name)
+}) 
