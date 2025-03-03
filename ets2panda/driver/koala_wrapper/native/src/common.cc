@@ -45,7 +45,7 @@ void* FindLibrary() {
     std::string libraryName;
     char* envValue = getenv("PANDA_SDK_PATH");
     if (envValue) {
-        libraryName = std::string(envValue)  + ("/" PLUGIN_DIR "/lib/") + NAME;
+        libraryName = std::string(envValue)  + ("/" PLUGIN_DIR "/lib/") + LIB_ES2PANDA_PUBLIC;
     } else {
         std::cout << "PANDA_SDK_PATH not specified, \
             assuming using ohos sdk path: ${path_to_ohos_sdk}/ets/ets1.2/ets2panda/lib " << std::endl;
@@ -61,12 +61,11 @@ es2panda_Impl *GetImpl() {
     }
     auto library = FindLibrary();
     if (!library) {
-        std::cout << "Cannot find " << LIB_ES2PANDA_PUBLIC << << endl;
+        std::cout << "Cannot find " << LIB_ES2PANDA_PUBLIC << endl;
     }
     auto symbol = findSymbol(library, "es2panda_GetImpl");
     if (!symbol) {
-        throw std::runtime_error("No entry point");
-        std::cout << "Cannot find Impl Entry point" << << endl;
+        std::cout << "Cannot find Impl Entry point" << endl;
     }
     impl = reinterpret_cast<es2panda_Impl *(*)(int)>(symbol)(ES2PANDA_LIB_VERSION);
     return impl;

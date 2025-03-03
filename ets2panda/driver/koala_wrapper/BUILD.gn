@@ -20,7 +20,9 @@ npm_path = "//prebuilts/build-tools/common/nodejs/current/bin/npm"
 
 action("gen_sdk_ts_wrapper") {
   script = "build_ts_wrapper.py"
-
+  deps = [
+    "./native:es2panda"
+  ]
   args = [
     "--source_path",
     rebase_path(get_path_info(".", "abspath")),
@@ -38,8 +40,7 @@ action("gen_sdk_ts_wrapper") {
 }
 
 ohos_copy("ets2panda_koala_wrapper") {
-  deps = [ 
-    "./native:es2panda",
+  deps = [
     ":gen_sdk_ts_wrapper",
   ]
   sources = [ rebase_path("$target_gen_dir") ]
