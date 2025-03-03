@@ -242,12 +242,13 @@ KNativePointer impl_ContextProgram(KNativePointer contextPtr)
 }
 KOALA_INTEROP_1(ContextProgram, KNativePointer, KNativePointer)
 
-KNativePointer impl_ProgramAst(KNativePointer programPtr)
+KNativePointer impl_ProgramAst(KNativePointer contextPtr, KNativePointer programPtr)
 {
+    auto context = reinterpret_cast<es2panda_Context*>(contextPtr);
     auto program = reinterpret_cast<es2panda_Program*>(programPtr);
-    return GetImpl()->ProgramAst(program);
+    return GetImpl()->ProgramAst(context, program);
 }
-KOALA_INTEROP_1(ProgramAst, KNativePointer, KNativePointer)
+KOALA_INTEROP_2(ProgramAst, KNativePointer, KNativePointer, KNativePointer)
 
 KBoolean impl_IsIdentifier(KNativePointer nodePtr)
 {

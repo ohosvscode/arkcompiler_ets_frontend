@@ -1960,10 +1960,10 @@ export class Es2pandaNativeModule {
     _ExpressionStatementSetExpression(context: KNativePointer, receiver: KNativePointer, expr: KNativePointer): void {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _CreateETSModule(context: KNativePointer, statementList: BigUint64Array, statementListLen: KUInt, ident: KNativePointer, flag: KInt): KNativePointer {
+    _CreateETSModule(context: KNativePointer, statementList: BigUint64Array, statementListLen: KUInt, ident: KNativePointer, flag: KInt, program: KNativePointer): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _UpdateETSModule(context: KNativePointer, original: KNativePointer, statementList: BigUint64Array, statementListLen: KUInt, ident: KNativePointer, flag: KInt): KNativePointer {
+    _UpdateETSModule(context: KNativePointer, original: KNativePointer, statementList: BigUint64Array, statementListLen: KUInt, ident: KNativePointer, flag: KInt, program: KNativePointer): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _ETSModuleIdent(context: KNativePointer, receiver: KNativePointer): KNativePointer {
@@ -2584,7 +2584,7 @@ export class Es2pandaNativeModule {
     _ETSParameterExpressionTypeAnnotation(context: KNativePointer, receiver: KNativePointer): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _ETSParameterExpressionSetTsTypeAnnotation(context: KNativePointer, receiver: KNativePointer, typeAnnotation: KNativePointer): void {
+    _ETSParameterExpressionSetTypeAnnotation(context: KNativePointer, receiver: KNativePointer, typeAnnotation: KNativePointer): void {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _ETSParameterExpressionIsDefaultConst(context: KNativePointer, receiver: KNativePointer): KBoolean {

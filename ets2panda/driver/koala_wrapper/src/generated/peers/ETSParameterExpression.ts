@@ -42,9 +42,9 @@ export class ETSParameterExpression extends Expression {
     static updateETSParameterExpression(original?: ETSParameterExpression, identOrSpread?: AnnotatedExpression, initializer?: Expression): ETSParameterExpression {
         return new ETSParameterExpression(global.generatedEs2panda._UpdateETSParameterExpression(global.context, passNode(original), passNode(identOrSpread), passNode(initializer)))
     }
-    get isDefaultConst(): boolean {
-        return global.generatedEs2panda._ETSParameterExpressionIsDefaultConst(global.context, this.peer)
-    }
+    // get isDefaultConst(): boolean {
+    //     return global.generatedEs2panda._ETSParameterExpressionIsDefaultConst(global.context, this.peer)
+    // }
     get isRestParameterConst(): boolean {
         return global.generatedEs2panda._ETSParameterExpressionIsRestParameterConst(global.context, this.peer)
     }

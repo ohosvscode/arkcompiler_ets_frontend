@@ -66,7 +66,8 @@ export class EtsScript extends AstNode {
     // }
 
     static fromContext(): EtsScript {
-        return new EtsScript(global.es2panda._ProgramAst(global.es2panda._ContextProgram(global.context)))
+        return new EtsScript(global.es2panda._ProgramAst(global.context,
+            global.es2panda._ContextProgram(global.context)))
     }
 
     /**
@@ -81,7 +82,8 @@ export class EtsScript extends AstNode {
         }
         global.context = Context.createFromString(source).peer
         proceedToState(state)
-        return new EtsScript(global.es2panda._ProgramAst(global.es2panda._ContextProgram(global.context)))
+        return new EtsScript(global.es2panda._ProgramAst(global.context,
+            global.es2panda._ContextProgram(global.context)))
     }
 
     /**
@@ -800,7 +802,7 @@ export class ETSParameterExpression extends AstNode {
         if (t === undefined) {
             return;
         }
-        global.generatedEs2panda._ETSParameterExpressionSetTsTypeAnnotation(
+        global.generatedEs2panda._ETSParameterExpressionSetTypeAnnotation(
             global.context,
             this.peer,
             t.peer

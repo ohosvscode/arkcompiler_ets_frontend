@@ -106,7 +106,7 @@ export class Es2pandaNativeModule {
     _ContextProgram(context: KPtr): KPtr {
         throw new Error("Not implemented")
     }
-    _ProgramAst(program: KPtr): KPtr {
+    _ProgramAst(context: KPtr, program: KPtr): KPtr {
         throw new Error("Not implemented")
     }
     _CheckerStartChecker(context: KPtr): KBoolean {
