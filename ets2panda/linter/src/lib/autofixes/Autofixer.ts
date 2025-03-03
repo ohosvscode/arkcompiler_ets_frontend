@@ -1970,6 +1970,10 @@ export class Autofixer {
     return [{ start: pos, end: pos, replacementText: text }];
   }
 
+  static fixImportItself(importDecl: ts.ImportDeclaration): Autofix[] {
+    return [{ start: importDecl.getStart(), end: importDecl.getEnd(), replacementText: '' }];
+  }
+
   fixVoidOperator(voidExpr: ts.VoidExpression): Autofix[] {
     let newExpr = voidExpr.expression;
 

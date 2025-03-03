@@ -653,29 +653,60 @@ export class TypeScriptLinter {
   }
 
   private handleImportDeclaration(node: ts.Node): void {
-    // early exit via exception if cancellation was requested
     this.options.cancellationToken?.throwIfCancellationRequested();
 
     const importDeclNode = node as ts.ImportDeclaration;
+    this.handleArkts2Import(importDeclNode);
+    this.checkImportOrder(importDeclNode);
+    this.checkImportSpecifier(importDeclNode);
+    this.handleSharedModuleNoSideEffectImport(importDeclNode);
+  }
+
+  private handleArkts2Import(importDeclNode: ts.ImportDeclaration): void {
+    if (this.options.arkts2 && this.isImportingSelf(importDeclNode)) {
+      let autofix;
+      const importClause = importDeclNode.importClause;
+      if (importClause?.namedBindings && ts.isNamedImports(importClause.namedBindings)) {
+        if (importClause.namedBindings.elements?.length === 0) {
+          autofix = Autofixer.fixImportItself(importDeclNode);
+        }
+      }
+      this.incrementCounters(importDeclNode, FaultID.ImportItself, autofix);
+    }
+  }
+
+  private isImportingSelf(importDecl: ts.ImportDeclaration): boolean {
+    void this;
+    if (!ts.isStringLiteral(importDecl.moduleSpecifier)) {
+      return false;
+    }
+    const currentFile = importDecl.getSourceFile();
+    const currentPath = path.resolve(path.normalize(currentFile.fileName));
+    const importPath = path.normalize(path.resolve(path.dirname(currentPath), importDecl.moduleSpecifier.text));
+
+    const currentBase = currentPath.replace(/\.(ts|tsx)$/, '');
+    const importBase = importPath.replace(/\.(ts|tsx)$/, '');
+
+    return currentBase === importBase;
+  }
+
+  private checkImportOrder(importDeclNode: ts.ImportDeclaration): void {
     for (const stmt of importDeclNode.parent.statements) {
       if (stmt === importDeclNode) {
         break;
       }
       if (!ts.isImportDeclaration(stmt)) {
-        this.incrementCounters(node, FaultID.ImportAfterStatement);
+        this.incrementCounters(importDeclNode, FaultID.ImportAfterStatement);
         break;
       }
     }
+  }
 
+  private checkImportSpecifier(importDeclNode: ts.ImportDeclaration): void {
     const expr = importDeclNode.moduleSpecifier;
-    if (expr.kind === ts.SyntaxKind.StringLiteral) {
-      if (importDeclNode.assertClause) {
-        this.incrementCounters(importDeclNode.assertClause, FaultID.ImportAssertion);
-      }
+    if (expr.kind === ts.SyntaxKind.StringLiteral && importDeclNode.assertClause) {
+      this.incrementCounters(importDeclNode.assertClause, FaultID.ImportAssertion);
     }
-
-    // handle no side effect import in sendable module
-    this.handleSharedModuleNoSideEffectImport(importDeclNode);
   }
 
   private handleSharedModuleNoSideEffectImport(node: ts.ImportDeclaration): void {
