@@ -1561,6 +1561,9 @@ export class TypeScriptLinter {
 
   private handleImportClause(node: ts.Node): void {
     const tsImportClause = node as ts.ImportClause;
+    if (this.options.arkts2 && tsImportClause.isLazy) {
+      this.incrementCounters(node, FaultID.ImportLazyIdentifier);
+    }
     if (tsImportClause.name) {
       this.countDeclarationsWithDuplicateName(tsImportClause.name, tsImportClause);
     }
