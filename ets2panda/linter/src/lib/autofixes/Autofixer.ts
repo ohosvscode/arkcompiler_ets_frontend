@@ -2037,4 +2037,13 @@ export class Autofixer {
     }
     return { pattern, flag };
   }
+
+  fixOverrideFields(propDecl: ts.PropertyDeclaration): Autofix[] | undefined {
+    void this;
+    const overrideModifier = TsUtils.getModifier(ts.getModifiers(propDecl), ts.SyntaxKind.OverrideKeyword);
+    if (!overrideModifier) {
+      return undefined;
+    }
+    return [{ start: overrideModifier.getStart(), end: overrideModifier.getEnd(), replacementText: '' }];
+  }
 }

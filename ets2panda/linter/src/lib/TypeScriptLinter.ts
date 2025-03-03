@@ -761,6 +761,16 @@ export class TypeScriptLinter {
     this.handleDeclarationInferredType(node);
     this.handleDefiniteAssignmentAssertion(node);
     this.handleSendableClassProperty(node);
+
+    const isOverride =
+      !!node.modifiers &&
+      node.modifiers.some((modifier) => {
+        return modifier.kind === ts.SyntaxKind.OverrideKeyword;
+      });
+    if (isOverride && this.options.arkts2) {
+      const autofix = this.autofixer?.fixOverrideFields(node);
+      this.incrementCounters(node, FaultID.OverrideFields, autofix);
+    }
   }
 
   private handleSendableClassProperty(node: ts.PropertyDeclaration): void {
