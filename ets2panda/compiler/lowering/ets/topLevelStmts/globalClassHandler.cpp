@@ -40,6 +40,7 @@ using util::NodeAllocator;
 
 void GlobalClassHandler::AddStaticBlockToClass(ir::AstNode *node)
 {
+    // hurton
     if (node->IsClassDefinition() && !node->AsClassDefinition()->IsDeclare()) {
         auto classDef = node->AsClassDefinition();
         if (auto staticBlock = CreateStaticBlock(classDef); staticBlock != nullptr) {
