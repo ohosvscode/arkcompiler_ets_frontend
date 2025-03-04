@@ -15,6 +15,8 @@
 
 #include "booleanType.h"
 
+#include "es2panda.h"
+
 namespace ark::es2panda::checker {
 void BooleanType::ToString(std::stringstream &ss, [[maybe_unused]] bool precise) const
 {
@@ -44,5 +46,15 @@ Type *BooleanType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[may
                                [[maybe_unused]] GlobalTypesHolder *globalTypes)
 {
     return this;
+}
+
+Type *BooleanType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
+{
+    if (clone_ = allocator->New<BooleanType>(); clone_ != nullptr) {
+        cloneAllocator_ = allocator;
+        return clone_;
+    }
+
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);;
 }
 }  // namespace ark::es2panda::checker

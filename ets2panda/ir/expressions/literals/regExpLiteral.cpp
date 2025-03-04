@@ -67,4 +67,20 @@ RegExpLiteral *RegExpLiteral::Clone(ArenaAllocator *const allocator, AstNode *co
     clone->SetRange(Range());
     return clone;
 }
+
+AstNode *RegExpLiteral::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
+{
+    if (clone_ = allocator->New<RegExpLiteral>(util::UString {pattern_, allocator}.View(), flags_,
+                                               util::UString {flagsStr_, allocator}.View());
+        clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        cloneAllocator_ = allocator;
+        return clone_;
+    }
+
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);;
+}
 }  // namespace ark::es2panda::ir

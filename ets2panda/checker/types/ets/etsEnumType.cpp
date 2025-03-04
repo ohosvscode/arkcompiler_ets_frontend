@@ -386,4 +386,99 @@ ETSFunctionType *ETSEnumType::LookupTypeMethod(ETSChecker *const checker, const 
     return nullptr;
 }
 
+Type *ETSEnumType::CloneBase(ArenaAllocator *allocator, Type *clone, [[maybe_unused]] ir::CloneFlags options)
+{
+    auto cloneImpl = clone->AsETSEnumType();
+
+    /// NOTE(mivanov): Make Clone functions to be const, so we do not need to cast the object when it is const.
+    cloneImpl->decl_ =
+        decl_ == nullptr
+            ? nullptr
+            : const_cast<ir::TSEnumDeclaration *>(decl_)->DeepClone(allocator, nullptr, options)->AsTSEnumDeclaration();
+
+    cloneImpl->member_ =
+        member_ == nullptr
+            ? nullptr
+            : const_cast<ir::TSEnumMember *>(member_)->DeepClone(allocator, nullptr, options)->AsTSEnumMember();
+
+    cloneImpl->toStringMethod_ =
+        Method {toStringMethod_.globalSignature->DeepClone(allocator, options),
+                toStringMethod_.memberProxyType == nullptr
+                    ? nullptr
+                    : toStringMethod_.memberProxyType->DeepClone<ETSFunctionType>(allocator, options)};
+
+    cloneImpl->valueOfMethod_ =
+        Method {valueOfMethod_.globalSignature->DeepClone(allocator, options),
+                valueOfMethod_.memberProxyType == nullptr
+                    ? nullptr
+                    : valueOfMethod_.memberProxyType->DeepClone<ETSFunctionType>(allocator, options)};
+
+    cloneImpl->getNameMethod_ =
+        Method {getNameMethod_.globalSignature->DeepClone(allocator, options),
+                getNameMethod_.memberProxyType == nullptr
+                    ? nullptr
+                    : getNameMethod_.memberProxyType->DeepClone<ETSFunctionType>(allocator, options)};
+
+    cloneImpl->getValueOfMethod_ =
+        Method {getValueOfMethod_.globalSignature->DeepClone(allocator, options),
+                getValueOfMethod_.memberProxyType == nullptr
+                    ? nullptr
+                    : getValueOfMethod_.memberProxyType->DeepClone<ETSFunctionType>(allocator, options)};
+
+    cloneImpl->valuesMethod_ =
+        Method {valuesMethod_.globalSignature->DeepClone(allocator, options),
+                valuesMethod_.memberProxyType == nullptr
+                    ? nullptr
+                    : valuesMethod_.memberProxyType->DeepClone<ETSFunctionType>(allocator, options)};
+
+    cloneImpl->fromIntMethod_ =
+        Method {fromIntMethod_.globalSignature->DeepClone(allocator, options),
+                fromIntMethod_.memberProxyType == nullptr
+                    ? nullptr
+                    : fromIntMethod_.memberProxyType->DeepClone<ETSFunctionType>(allocator, options)};
+
+    cloneImpl->boxedFromIntMethod_ =
+        Method {boxedFromIntMethod_.globalSignature->DeepClone(allocator, options),
+                boxedFromIntMethod_.memberProxyType == nullptr
+                    ? nullptr
+                    : boxedFromIntMethod_.memberProxyType->DeepClone<ETSFunctionType>(allocator, options)};
+
+    cloneImpl->unboxMethod_ =
+        Method {unboxMethod_.globalSignature->DeepClone(allocator, options),
+                unboxMethod_.memberProxyType == nullptr
+                    ? nullptr
+                    : unboxMethod_.memberProxyType->DeepClone<ETSFunctionType>(allocator, options)};
+
+    return Type::CloneBase(allocator, clone, options);
+}
+
+Type *ETSEnumType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
+{
+    if (clone_ = allocator->New<ETSEnumType>(nullptr, ordinal_, nullptr, typeFlags_); clone_ != nullptr) {
+        cloneAllocator_ = allocator;
+        return clone_;
+    }
+
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);
+}
+
+Type *ETSIntEnumType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
+{
+    if (clone_ = allocator->New<ETSIntEnumType>(nullptr, ordinal_, nullptr); clone_ != nullptr) {
+        cloneAllocator_ = allocator;
+        return clone_;
+    }
+
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);
+}
+
+Type *ETSStringEnumType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
+{
+    if (clone_ = allocator->New<ETSStringEnumType>(nullptr, ordinal_, nullptr); clone_ != nullptr) {
+        cloneAllocator_ = allocator;
+        return clone_;
+    }
+
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::checker

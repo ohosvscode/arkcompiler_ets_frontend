@@ -166,4 +166,40 @@ ETSFunctionType *ETSFunctionType::Clone(ArenaAllocator *const allocator, AstNode
 
     return clone;
 }
+
+AstNode *ETSFunctionType::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
+{
+    ArenaVector<Expression *> params {allocator->Adapter()};
+    FunctionSignature signature {nullptr, std::move(params), nullptr};
+    if (clone_ = allocator->New<ETSFunctionType>(std::move(signature), funcFlags_, allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        cloneAllocator_ = allocator;
+        auto cloneImpl = clone_->AsETSFunctionType();
+        cloneImpl->signature_ = signature_.DeepClone(allocator, options);
+        cloneImpl->functionalInterface_ =
+            functionalInterface_ == nullptr
+                ? nullptr
+                : functionalInterface_->DeepClone(allocator, cloneImpl, options)->AsTSInterfaceDeclaration();
+        cloneImpl->scope_ = scope_ == nullptr ? nullptr : scope_->DeepClone(allocator, options);
+
+        if (cloneImpl->TypeParams() != nullptr) {
+            cloneImpl->TypeParams()->SetParent(cloneImpl);
+        }
+
+        if (cloneImpl->ReturnType() != nullptr) {
+            cloneImpl->ReturnType()->SetParent(cloneImpl);
+        }
+
+        for (auto param : cloneImpl->Params()) {
+            param->SetParent(cloneImpl);
+        }
+
+        return cloneImpl;
+    }
+
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);;
+}
 }  // namespace ark::es2panda::ir

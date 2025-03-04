@@ -222,6 +222,9 @@ public:
         v->Accept(this);
     }
 
+protected:
+    AstNode *CloneImpl(ArenaAllocator *allocator, AstNode *parent, CloneFlags options) override;
+
 private:
     bool CheckDeclarationsPart2(const ir::AstNode *parent, ScriptExtension ext) const;
     bool CheckDeclarationsPart1(const ir::AstNode *parent, ScriptExtension ext) const;

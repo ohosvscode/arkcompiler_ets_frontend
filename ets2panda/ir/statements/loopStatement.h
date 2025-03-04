@@ -28,6 +28,8 @@ public:
     NO_COPY_SEMANTIC(LoopStatement);
     NO_MOVE_SEMANTIC(LoopStatement);
 
+    explicit LoopStatement(AstNodeType type) : Statement(type) {}
+
     [[nodiscard]] bool IsScopeBearer() const noexcept override
     {
         return true;
@@ -70,6 +72,11 @@ public:
         UNREACHABLE();
     }
 
+    void Dump([[maybe_unused]] SrcDumper *dumper) const override
+    {
+        UNREACHABLE();
+    }
+
     checker::Type *Check([[maybe_unused]] checker::TSChecker *checker) override
     {
         UNREACHABLE();
@@ -78,8 +85,14 @@ public:
 
     checker::VerifiedType Check([[maybe_unused]] checker::ETSChecker *checker) override;
 
+    void Accept([[maybe_unused]] ASTVisitorT *v) override
+    {
+        UNREACHABLE();
+    }
+
 protected:
-    explicit LoopStatement(AstNodeType type) : Statement(type) {}
+    AstNode *CloneBase(ArenaAllocator *allocator, AstNode *clone, CloneFlags options) override;
+    AstNode *CloneImpl(ArenaAllocator *allocator, AstNode *parent, CloneFlags options) override;
 
 private:
     varbinder::LoopScope *scope_ {nullptr};

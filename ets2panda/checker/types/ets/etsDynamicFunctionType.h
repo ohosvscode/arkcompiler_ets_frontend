@@ -23,9 +23,9 @@ namespace ark::es2panda::checker {
 
 class ETSDynamicFunctionType : public ETSFunctionType {
 public:
-    explicit ETSDynamicFunctionType(ETSChecker *checker, util::StringView name, ArenaVector<Signature *> &&signatures,
+    explicit ETSDynamicFunctionType(util::StringView name, ArenaVector<Signature *> &&signatures,
                                     Language lang)
-        : ETSFunctionType(checker, name, std::move(signatures)), lang_(lang)
+        : ETSFunctionType(name, std::move(signatures)), lang_(lang)
     {
         AddTypeFlag(TypeFlag::ETS_DYNAMIC_FUNCTION_TYPE);
     }
@@ -45,6 +45,8 @@ public:
     {
         return lang_;
     }
+
+    Type *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) override;
 
 private:
     es2panda::Language lang_;

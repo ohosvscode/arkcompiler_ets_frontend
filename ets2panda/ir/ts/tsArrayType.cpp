@@ -127,4 +127,24 @@ TSArrayType *TSArrayType::Clone(ArenaAllocator *const allocator, AstNode *const 
     clone->SetRange(range_);
     return clone;
 }
+
+AstNode *TSArrayType::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
+{
+    if (clone_ = allocator->New<TSArrayType>(nullptr, allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        cloneAllocator_ = allocator;
+        auto cloneImpl = clone_->AsTSArrayType();
+        cloneImpl->elementType_ =
+            elementType_ == nullptr
+                ? nullptr
+                : elementType_->DeepClone(allocator, cloneImpl, options)->AsExpression()->AsTypeNode();
+
+        return cloneImpl;
+    }
+
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);;
+}
 }  // namespace ark::es2panda::ir

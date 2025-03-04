@@ -177,4 +177,29 @@ AssignmentExpression *AssignmentExpression::Clone(ArenaAllocator *const allocato
     clone->SetRange(Range());
     return clone;
 }
+
+AstNode *AssignmentExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent,
+                                         [[maybe_unused]] CloneFlags options)
+{
+    if (clone_ = allocator->New<AssignmentExpression>(type_, nullptr, nullptr, operator_); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        cloneAllocator_ = allocator;
+        auto cloneImpl = clone_->AsAssignmentExpression();
+        cloneImpl->left_ = left_ == nullptr ? nullptr : left_->DeepClone(allocator, cloneImpl, options)->AsExpression();
+        cloneImpl->right_ =
+            right_ == nullptr ? nullptr : right_->DeepClone(allocator, cloneImpl, options)->AsExpression();
+        cloneImpl->result_ =
+            result_ == nullptr ? nullptr : result_->DeepClone(allocator, cloneImpl, options)->AsExpression();
+        cloneImpl->target_ = target_ == nullptr ? nullptr : target_->DeepClone(allocator, options);
+        cloneImpl->operationType_ = operationType_ == nullptr ? nullptr : operationType_->DeepClone(allocator, options);
+        cloneImpl->ignoreConstAssign_ = ignoreConstAssign_;
+
+        return cloneImpl;
+    }
+
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);;
+}
 }  // namespace ark::es2panda::ir

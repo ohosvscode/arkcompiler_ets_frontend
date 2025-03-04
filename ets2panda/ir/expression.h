@@ -110,6 +110,8 @@ protected:
         grouped_ = other.grouped_;
     }
 
+    AstNode *CloneBase(ArenaAllocator *allocator, AstNode *clone, CloneFlags options) override;
+
 private:
     bool grouped_ {};
 };
@@ -166,6 +168,8 @@ protected:
     {
         optional_ = other.optional_;
     }
+
+    AstNode *CloneBase(ArenaAllocator *allocator, AstNode *clone, CloneFlags options) override;
 
 private:
     bool optional_;

@@ -67,6 +67,9 @@ public:
         return expr_;
     }
 
+protected:
+    AstNode *CloneImpl(ArenaAllocator *allocator, AstNode *parent, CloneFlags options) override;
+
 private:
     CallExpression *expr_;
 };

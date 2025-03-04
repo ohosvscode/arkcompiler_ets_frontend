@@ -89,4 +89,17 @@ ETSNeverType *ETSNeverType::Clone(ArenaAllocator *allocator, AstNode *parent)
     clone->SetRange(Range());
     return clone;
 }
+
+AstNode *ETSNeverType::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
+{
+    if (clone_ = allocator->New<ETSNeverType>(allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+        cloneAllocator_ = allocator;
+        return clone_;
+    }
+
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);;
+}
 }  // namespace ark::es2panda::ir

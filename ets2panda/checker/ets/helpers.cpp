@@ -1610,7 +1610,7 @@ util::StringView ETSChecker::GetContainingObjectNameFromSignature(Signature *sig
     return {""};
 }
 
-std::optional<const ir::AstNode *> ETSChecker::FindJumpTarget(ir::AstNode *node)
+std::optional<ir::AstNode *> ETSChecker::FindJumpTarget(ir::AstNode *node)
 {
     ES2PANDA_ASSERT(node->IsBreakStatement() || node->IsContinueStatement());
 
@@ -1630,7 +1630,7 @@ std::optional<const ir::AstNode *> ETSChecker::FindJumpTarget(ir::AstNode *node)
     }
 
     // No label, find the nearest loop or switch statement
-    const auto *iter = node->Parent();
+    auto *iter = node->Parent();
     while (iter != nullptr) {
         switch (iter->Type()) {
             case ir::AstNodeType::DO_WHILE_STATEMENT:
@@ -2546,6 +2546,7 @@ void ETSChecker::GenerateGetterSetterPropertyAndMethod(ir::ClassProperty *origin
         for (const auto &method : {getter, setter}) {
             if (method != nullptr) {
                 prevDecl->Node()->AsMethodDefinition()->AddOverload(method);
+                method->Function()->AddFlag(ir::ScriptFunctionFlags::OVERLOAD);
             }
         }
         var = methodScope->FindLocal(name, varbinder::ResolveBindingOptions::BINDINGS);
@@ -2559,6 +2560,7 @@ void ETSChecker::GenerateGetterSetterPropertyAndMethod(ir::ClassProperty *origin
         getter->Variable()->TsType()->AsETSFunctionType()->AddCallSignature(
             setter->TsType()->AsETSFunctionType()->CallSignatures()[0]);
         getter->AddOverload(setter);
+        setter->Function()->AddFlag(ir::ScriptFunctionFlags::OVERLOAD);
     }
 }
 

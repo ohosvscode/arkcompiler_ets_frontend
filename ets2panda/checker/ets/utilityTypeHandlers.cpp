@@ -96,9 +96,11 @@ static std::pair<parser::Program *, varbinder::RecordTable *> GetPartialClassPro
 {
     auto classDefProgram = typeNode->GetTopStatement()->AsETSModule()->Program();
     if (classDefProgram == checker->VarBinder()->Program()) {
-        return {classDefProgram, checker->VarBinder()->AsETSBinder()->GetGlobalRecordTable()};
+        return {checker->VarBinder()->Program(), checker->VarBinder()->AsETSBinder()->GetGlobalRecordTable()};
     }
-    return {classDefProgram, checker->VarBinder()->AsETSBinder()->GetExternalRecordTable().at(classDefProgram)};
+
+    auto recordTable = checker->VarBinder()->AsETSBinder()->GetExternalRecordTable().at(classDefProgram);
+    return {recordTable->Program(), recordTable};
 }
 
 template <typename T>

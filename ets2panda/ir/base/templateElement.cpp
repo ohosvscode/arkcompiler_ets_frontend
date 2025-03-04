@@ -68,4 +68,20 @@ TemplateElement *TemplateElement::Clone(ArenaAllocator *const allocator, AstNode
     }
     return clone;
 }
+
+AstNode *TemplateElement::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
+{
+    auto raw = util::UString {raw_, allocator}.View();
+    auto cooked = util::UString {cooked_, allocator}.View();
+
+    if (clone_ = allocator->New<TemplateElement>(raw, cooked); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+        cloneAllocator_ = allocator;
+        return clone_;
+    }
+
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);;
+}
 }  // namespace ark::es2panda::ir

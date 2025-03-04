@@ -17,6 +17,7 @@
 #define ES2PANDA_CHECKER_ETS_CHECKER_H
 
 #include <mutex>
+#include <utility>
 
 #include "checker/checker.h"
 
@@ -25,6 +26,7 @@
 #include "ir/ts/tsInterfaceDeclaration.h"
 #include "ir/visitor/AstVisitor.h"
 #include "util/helpers.h"
+#include "utils/arena_containers.h"
 
 namespace ark::es2panda::varbinder {
 class VarBinder;
@@ -587,7 +589,7 @@ public:
     {
         return type->IsETSReferenceType();
     }
-    std::optional<const ir::AstNode *> FindJumpTarget(ir::AstNode *node);
+    std::optional<ir::AstNode *> FindJumpTarget(ir::AstNode *node);
     void ValidatePropertyAccess(varbinder::Variable *var, ETSObjectType *obj, const lexer::SourcePosition &pos);
     varbinder::VariableFlags GetAccessFlagFromNode(const ir::AstNode *node);
     Type *CheckSwitchDiscriminant(ir::Expression *discriminant);

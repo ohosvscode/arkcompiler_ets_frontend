@@ -34,7 +34,7 @@ namespace ark::es2panda::parser {
 class ETSParser final : public TypedParser {
 public:
     ETSParser(Program *program, const util::Options &options, util::DiagnosticEngine &diagnosticEngine,
-              ParserStatus status);
+              ASTCache *cache = nullptr, ParserStatus status = ParserStatus::NO_OPTS);
     ETSParser(Program *program, std::nullptr_t options, util::DiagnosticEngine &diagnosticEngine);
 
     ETSParser() = delete;
@@ -534,6 +534,8 @@ private:
     void ParseTrailingBlock([[maybe_unused]] ir::CallExpression *callExpr) override;
 
     void CheckDeclare();
+
+    void SkipUntilRightBrace();
 
     friend class ExternalSourceParser;
     friend class InnerSourceParser;

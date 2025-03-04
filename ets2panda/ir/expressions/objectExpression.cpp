@@ -50,6 +50,34 @@ ObjectExpression *ObjectExpression::Clone(ArenaAllocator *const allocator, AstNo
     return clone;
 }
 
+AstNode *ObjectExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
+{
+    ArenaVector<Expression *> properties {allocator->Adapter()};
+    if (clone_ = allocator->New<ObjectExpression>(type_, allocator, std::move(properties), trailingComma_);
+        clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        cloneAllocator_ = allocator;
+        auto cloneImpl = clone_->AsObjectExpression();
+        cloneImpl->preferredType_ = preferredType_ == nullptr ? nullptr : preferredType_->DeepClone(allocator, options);
+        cloneImpl->isDeclaration_ = isDeclaration_;
+        cloneImpl->optional_ = optional_;
+
+        for (auto property : properties_) {
+            cloneImpl->properties_.emplace_back(property->DeepClone(allocator, cloneImpl, options)->AsExpression());
+        }
+
+        for (auto decorator : decorators_) {
+            cloneImpl->decorators_.emplace_back(decorator->DeepClone(allocator, cloneImpl, options)->AsDecorator());
+        }
+
+        return cloneImpl;
+    }
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);;
+}
+
 static std::pair<ValidationInfo, bool> ValidateProperty(Property *prop, bool &foundProto)
 {
     ValidationInfo info = prop->ValidateExpression();

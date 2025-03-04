@@ -92,4 +92,24 @@ checker::VerifiedType TSIntersectionType::Check([[maybe_unused]] checker::ETSChe
 {
     return {this, checker->GetAnalyzer()->Check(this)};
 }
+
+AstNode *TSIntersectionType::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
+{
+    ArenaVector<Expression *> types(allocator->Adapter());
+    if (clone_ = allocator->New<TSIntersectionType>(std::move(types), allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        cloneAllocator_ = allocator;
+        auto cloneImpl = clone_->AsTSIntersectionType();
+        for (auto type : types_) {
+            cloneImpl->types_.push_back(type->DeepClone(allocator, cloneImpl, options)->AsExpression());
+        }
+
+        return cloneImpl;
+    }
+
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);;
+}
 }  // namespace ark::es2panda::ir

@@ -69,6 +69,9 @@ public:
         v->Accept(this);
     }
 
+protected:
+    AstNode *CloneImpl(ArenaAllocator *allocator, AstNode *parent, CloneFlags options) override;
+
 private:
     Expression *callee_ = nullptr;
     ArenaVector<Expression *> arguments_;

@@ -75,6 +75,20 @@ CharLiteral *CharLiteral::Clone(ArenaAllocator *const allocator, AstNode *const 
     return clone;
 }
 
+AstNode *CharLiteral::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
+{
+    if (clone_ = allocator->New<CharLiteral>(char_); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        cloneAllocator_ = allocator;
+        return clone_;
+    }
+
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);;
+}
+
 std::string CharLiteral::ToString() const
 {
     std::string charStr;

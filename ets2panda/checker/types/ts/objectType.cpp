@@ -270,4 +270,52 @@ void ObjectType::AssignmentTarget(TypeRelation *relation, Type *source)
         }
     }
 }
+
+Type *ObjectType::CloneBase(ArenaAllocator *allocator, Type *clone, [[maybe_unused]] ir::CloneFlags options)
+{
+    auto cloneImpl = clone_->AsObjectType();
+    cloneImpl->kind_ = kind_;
+    cloneImpl->objFlag_ = objFlag_;
+    cloneImpl->desc_ = allocator->New<ObjectDescriptor>(allocator);
+
+    if ((options & ir::CloneFlags::SKIP_VARIABLES) == 0) {
+        for (auto property : Properties()) {
+            cloneImpl->AddProperty(property->DeepClone<varbinder::LocalVariable>(allocator, options));
+        }
+    }
+
+    if ((options & ir::CloneFlags::SKIP_OBJECT_TYPE_CALL_SIGNATURES) == 0) {
+        for (auto signature : CallSignatures()) {
+            cloneImpl->AddCallSignature(signature->DeepClone(allocator, options));
+        }
+    }
+
+    if ((options & ir::CloneFlags::SKIP_OBJECT_TYPE_CONSTRUCT_SIGNATURES) == 0) {
+        for (auto signature : ConstructSignatures()) {
+            cloneImpl->AddConstructSignature(signature->DeepClone(allocator, options));
+        }
+    }
+
+    if ((options & ir::CloneFlags::SKIP_OBJECT_TYPE_INDEX_INFOS) == 0) {
+        auto stringIndexInfo = Desc()->stringIndexInfo;
+        if (stringIndexInfo != nullptr) {
+            auto type = stringIndexInfo->GetType() == nullptr
+                            ? nullptr
+                            : stringIndexInfo->GetType()->DeepClone(allocator, options);
+            cloneImpl->Desc()->stringIndexInfo = allocator->New<IndexInfo>(
+                type, util::UString {stringIndexInfo->ParamName(), allocator}.View(), stringIndexInfo->Readonly());
+        }
+
+        auto numberIndexInfo = Desc()->numberIndexInfo;
+        if (numberIndexInfo != nullptr) {
+            auto type = numberIndexInfo->GetType() == nullptr
+                            ? nullptr
+                            : numberIndexInfo->GetType()->DeepClone(allocator, options);
+            cloneImpl->Desc()->numberIndexInfo = allocator->New<IndexInfo>(
+                type, util::UString {numberIndexInfo->ParamName(), allocator}.View(), numberIndexInfo->Readonly());
+        }
+    }
+
+    return Type::CloneBase(allocator, clone, options);
+}
 }  // namespace ark::es2panda::checker

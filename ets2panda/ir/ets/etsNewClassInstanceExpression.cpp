@@ -115,6 +115,31 @@ ETSNewClassInstanceExpression *ETSNewClassInstanceExpression::Clone(ArenaAllocat
     return clone;
 }
 
+AstNode *ETSNewClassInstanceExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent,
+                                                  [[maybe_unused]] CloneFlags options)
+{
+    ArenaVector<ir::Expression *> arguments {allocator->Adapter()};
+    if (clone_ = allocator->New<ETSNewClassInstanceExpression>(nullptr, std::move(arguments)); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        cloneAllocator_ = allocator;
+        auto cloneImpl = clone_->AsETSNewClassInstanceExpression();
+        cloneImpl->typeReference_ = typeReference_ == nullptr
+                                        ? nullptr
+                                        : typeReference_->DeepClone(allocator, cloneImpl, options)->AsExpression();
+        for (auto argument : arguments_) {
+            cloneImpl->arguments_.emplace_back(argument->DeepClone(allocator, cloneImpl, options)->AsExpression());
+        }
+        cloneImpl->signature_ = signature_ == nullptr ? nullptr : signature_->DeepClone(allocator, options);
+
+        return cloneImpl;
+    }
+
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);;
+}
+
 bool ETSNewClassInstanceExpression::TypeIsAllowedForInstantiation(checker::Type *type)
 {
     return !(type->IsETSNullType() || type->IsETSUndefinedType() || type->IsETSNeverType() || type->IsETSVoidType());

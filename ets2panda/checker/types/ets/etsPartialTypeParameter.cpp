@@ -111,4 +111,18 @@ void ETSPartialTypeParameter::CheckVarianceRecursively(TypeRelation *relation, V
                                        relation->TransferVariant(varianceFlag, VarianceFlag::COVARIANT));
 }
 
+
+Type *ETSPartialTypeParameter::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
+{
+    if (clone_ = allocator->New<ETSPartialTypeParameter>(nullptr, nullptr); clone_ != nullptr) {
+        cloneAllocator_ = allocator;
+        auto cloneImpl = clone_->AsETSPartialTypeParameter();
+        cloneImpl->typeParameter_ =
+            typeParameter_ == nullptr ? nullptr : typeParameter_->DeepClone(allocator, options)->AsETSTypeParameter();
+
+        return cloneImpl;
+    }
+
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);;
+}
 }  // namespace ark::es2panda::checker

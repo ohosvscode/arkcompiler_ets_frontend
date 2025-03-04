@@ -1,5 +1,6 @@
 /**
  * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -140,5 +141,26 @@ ForUpdateStatement *ForUpdateStatement::Clone(ArenaAllocator *const allocator, A
     clone->SetRange(Range());
     ASSERT(clone->Scope() == nullptr);
     return clone;
+}
+
+AstNode *ForUpdateStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
+{
+    if (clone_ = allocator->New<ForUpdateStatement>(nullptr, nullptr, nullptr, nullptr); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        cloneAllocator_ = allocator;
+        auto cloneImpl = clone_->AsForUpdateStatement();
+        cloneImpl->init_ = init_ == nullptr ? nullptr : init_->DeepClone(allocator, cloneImpl, options);
+        cloneImpl->test_ = test_ == nullptr ? nullptr : test_->DeepClone(allocator, cloneImpl, options)->AsExpression();
+        cloneImpl->update_ =
+            update_ == nullptr ? nullptr : update_->DeepClone(allocator, cloneImpl, options)->AsExpression();
+        cloneImpl->body_ = body_ == nullptr ? nullptr : body_->DeepClone(allocator, cloneImpl, options)->AsStatement();
+
+        return cloneImpl;
+    }
+
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);;
 }
 }  // namespace ark::es2panda::ir

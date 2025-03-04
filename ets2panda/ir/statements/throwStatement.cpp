@@ -77,4 +77,21 @@ ThrowStatement *ThrowStatement::Clone(ArenaAllocator *const allocator, AstNode *
     clone->SetRange(range_);
     return clone;
 }
+
+AstNode *ThrowStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
+{
+    if (clone_ = allocator->New<ThrowStatement>(nullptr); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        cloneAllocator_ = allocator;
+        auto cloneImpl = clone_->AsThrowStatement();
+        cloneImpl->argument_ =
+            argument_ == nullptr ? nullptr : argument_->DeepClone(allocator, cloneImpl, options)->AsExpression();
+
+        return cloneImpl;
+    }
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);;
+}
 }  // namespace ark::es2panda::ir

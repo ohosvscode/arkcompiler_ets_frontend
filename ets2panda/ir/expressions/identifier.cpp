@@ -72,6 +72,27 @@ Identifier *Identifier::Clone(ArenaAllocator *const allocator, AstNode *const pa
     return clone;
 }
 
+AstNode *Identifier::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
+{
+    auto name = util::UString {name_, allocator}.View();
+    if (clone_ = allocator->New<Identifier>(name, allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        cloneAllocator_ = allocator;
+        auto cloneImpl = clone_->AsIdentifier();
+        cloneImpl->flags_ = flags_;
+
+        for (auto decorator : decorators_) {
+            cloneImpl->decorators_.emplace_back(decorator->DeepClone(allocator, cloneImpl, options)->AsDecorator());
+        }
+
+        return cloneImpl;
+    }
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);;
+}
+
 Identifier *Identifier::CloneReference(ArenaAllocator *const allocator, AstNode *const parent)
 {
     auto *const clone = Clone(allocator, parent);

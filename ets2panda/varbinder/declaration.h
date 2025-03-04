@@ -16,13 +16,13 @@
 #ifndef ES2PANDA_COMPILER_SCOPES_DECLARATION_H
 #define ES2PANDA_COMPILER_SCOPES_DECLARATION_H
 
+#include "ir/astNode.h"
 #include "varbinder/variableFlags.h"
 #include "macros.h"
 #include "util/diagnosticEngine.h"
 #include "util/ustring.h"
 
 namespace ark::es2panda::ir {
-class AstNode;
 class ScriptFunction;
 class TSInterfaceDeclaration;
 class ImportDeclaration;
@@ -101,13 +101,25 @@ public:
         return IsLetOrConstDecl() || IsParameterDecl();
     }
 
+    template <typename T>
+    [[nodiscard]] T *DeepClone(ArenaAllocator *allocator, ir::CloneFlags options)
+    {
+        return static_cast<T *>(DeepClone(allocator, options));
+    }
+
+    [[nodiscard]] Decl *DeepClone(ArenaAllocator *allocator, ir::CloneFlags options);
+
 protected:
     explicit Decl(util::StringView name) : name_(name) {}
     explicit Decl(util::StringView name, ir::AstNode *declNode) : name_(name), node_(declNode) {}
 
+    virtual Decl *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) = 0;
+
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
     util::StringView name_;
     ir::AstNode *node_ {};
+    ArenaAllocator *cloneAllocator_ {nullptr};
+    Decl *clone_ {};
     // NOLINTEND(misc-non-private-member-variables-in-classes)
 };
 
@@ -166,6 +178,8 @@ public:
         return scope_;
     }
 
+    Decl *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) override;
+
 private:
     LocalScope *scope_ {};
     bool isConst_ {};
@@ -183,6 +197,8 @@ public:
     {
         return DeclType::INTERFACE;
     }
+
+    Decl *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) override;
 };
 
 class ClassDecl : public Decl {
@@ -194,6 +210,8 @@ public:
     {
         return DeclType::CLASS;
     }
+
+    Decl *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) override;
 };
 
 class FunctionDecl : public MultiDecl<ir::ScriptFunction> {
@@ -208,6 +226,8 @@ public:
     {
         return DeclType::FUNC;
     }
+
+    Decl *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) override;
 };
 
 class TypeParameterDecl : public Decl {
@@ -218,6 +238,8 @@ public:
     {
         return DeclType::TYPE_PARAMETER;
     }
+
+    Decl *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) override;
 };
 
 class PropertyDecl : public Decl {
@@ -228,6 +250,8 @@ public:
     {
         return DeclType::PROPERTY;
     }
+
+    Decl *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) override;
 };
 
 class MethodDecl : public Decl {
@@ -238,6 +262,8 @@ public:
     {
         return DeclType::METHOD;
     }
+
+    Decl *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) override;
 };
 
 class EnumDecl : public Decl {
@@ -248,6 +274,8 @@ public:
     {
         return DeclType::ENUM;
     }
+
+    Decl *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) override;
 };
 
 class TypeAliasDecl : public Decl {
@@ -259,6 +287,8 @@ public:
     {
         return DeclType::TYPE_ALIAS;
     }
+
+    Decl *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) override;
 };
 
 class NameSpaceDecl : public Decl {
@@ -269,6 +299,8 @@ public:
     {
         return DeclType::NAMESPACE;
     }
+
+    Decl *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) override;
 };
 
 class VarDecl : public Decl {
@@ -279,6 +311,8 @@ public:
     {
         return DeclType::VAR;
     }
+
+    Decl *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) override;
 };
 
 class LetDecl : public Decl {
@@ -290,6 +324,8 @@ public:
     {
         return DeclType::LET;
     }
+
+    Decl *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) override;
 };
 
 class ConstDecl : public Decl {
@@ -301,6 +337,8 @@ public:
     {
         return DeclType::CONST;
     }
+
+    Decl *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) override;
 };
 
 class LabelDecl : public Decl {
@@ -312,6 +350,8 @@ public:
     {
         return DeclType::LABEL;
     }
+
+    Decl *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) override;
 };
 
 class ReadonlyDecl : public Decl {
@@ -323,6 +363,8 @@ public:
     {
         return DeclType::READONLY;
     }
+
+    Decl *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) override;
 };
 
 class ParameterDecl : public Decl {
@@ -333,6 +375,8 @@ public:
     {
         return DeclType::PARAM;
     }
+
+    Decl *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) override;
 };
 
 class AnnotationDecl : public Decl {
@@ -344,6 +388,8 @@ public:
     {
         return DeclType::ANNOTATIONDECL;
     }
+
+    Decl *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) override;
 };
 
 class AnnotationUsage : public Decl {
@@ -355,6 +401,8 @@ public:
     {
         return DeclType::ANNOTATIONUSAGE;
     }
+
+    Decl *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) override;
 };
 
 class ImportDecl : public Decl {
@@ -384,6 +432,8 @@ public:
     {
         return DeclType::IMPORT;
     }
+
+    Decl *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) override;
 
 private:
     util::StringView importName_;
@@ -416,6 +466,8 @@ public:
     {
         return DeclType::EXPORT;
     }
+
+    Decl *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) override;
 
 private:
     util::StringView exportName_;

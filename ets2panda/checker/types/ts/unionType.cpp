@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -17,6 +17,9 @@
 #include <algorithm>
 
 #include "checker/types/globalTypesHolder.h"
+#include "objectType.h"
+#include "varbinder/variable.h"
+#include "es2panda.h"
 
 namespace ark::es2panda::checker {
 void UnionType::ToString(std::stringstream &ss, bool precise) const
@@ -185,5 +188,32 @@ Type *UnionType::Instantiate(ArenaAllocator *allocator, TypeRelation *relation, 
     Type *newUnionType = allocator->New<UnionType>(allocator, std::move(copiedConstituents));
 
     return HandleUnionType(newUnionType->AsUnionType(), globalTypes);
+}
+
+Type *UnionType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
+{
+    ArenaVector<Type *> constituentTypes(allocator->Adapter());
+    if (clone_ = allocator->New<UnionType>(allocator, std::move(constituentTypes)); clone_ != nullptr) {
+        cloneAllocator_ = allocator;
+        auto cloneImpl = clone_->AsUnionType();
+        for (auto constituentType : constituentTypes_) {
+            cloneImpl->constituentTypes_.push_back(constituentType->DeepClone(allocator, options));
+        }
+
+        if ((options & ir::CloneFlags::SKIP_VARIABLES) == 0) {
+            for (auto &[key, value] : cachedSyntheticProperties_) {
+                cloneImpl->cachedSyntheticProperties_.insert(
+                    std::make_pair(util::UString {key, allocator}.View(), value->DeepClone(allocator, options)));
+            }
+        }
+
+        cloneImpl->constituentFlags_ = constituentFlags_;
+        cloneImpl->mergedObjectType_ =
+            mergedObjectType_ == nullptr ? nullptr : mergedObjectType_->DeepClone<ObjectType>(allocator, options);
+
+        return cloneImpl;
+    }
+
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);;
 }
 }  // namespace ark::es2panda::checker

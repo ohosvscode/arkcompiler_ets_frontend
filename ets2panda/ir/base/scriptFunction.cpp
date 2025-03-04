@@ -91,6 +91,71 @@ ScriptFunction *ScriptFunction::Clone(ArenaAllocator *allocator, AstNode *parent
     return res;
 }
 
+AstNode *ScriptFunction::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
+{
+    ArenaVector<ir::Expression *> params {allocator->Adapter()};
+    FunctionSignature signature {nullptr, std::move(params), nullptr};
+    ScriptFunctionData data {nullptr, std::move(signature), funcFlags_, flags_, lang_};
+
+    if (clone_ = allocator->New<ScriptFunction>(allocator, std::move(data)); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        cloneAllocator_ = allocator;
+        auto cloneImpl = clone_->AsScriptFunction();
+        cloneImpl->irSignature_ = irSignature_.DeepClone(allocator, options);
+        cloneImpl->signature_ = signature_ == nullptr ? nullptr : signature_->DeepClone(allocator, options);
+        cloneImpl->id_ = id_ == nullptr ? nullptr : id_->DeepClone(allocator, cloneImpl, options)->AsIdentifier();
+        cloneImpl->scope_ =
+            scope_ == nullptr ? nullptr : scope_->DeepClone<varbinder::FunctionScope>(allocator, options);
+
+        if ((options & ir::CloneFlags::SKIP_FUNCTION_BODIES) != 0) {
+            ArenaVector<Statement *> statements {allocator->Adapter()};
+            cloneImpl->body_ =
+                body_ == nullptr ? nullptr : allocator->New<BlockStatement>(allocator, std::move(statements));
+        } else {
+            cloneImpl->body_ = body_ == nullptr ? nullptr : body_->DeepClone(allocator, cloneImpl, options);
+        }
+
+        for (auto returnStatement : returnStatements_) {
+            cloneImpl->returnStatements_.push_back(
+                returnStatement->DeepClone(allocator, cloneImpl, options)->AsReturnStatement());
+        }
+
+        if (cloneImpl->TypeParams() != nullptr) {
+            cloneImpl->TypeParams()->SetParent(cloneImpl);
+        }
+
+        if (cloneImpl->ReturnTypeAnnotation() != nullptr) {
+            cloneImpl->ReturnTypeAnnotation()->SetParent(cloneImpl);
+        }
+
+        for (auto param : cloneImpl->Params()) {
+            param->SetParent(cloneImpl);
+        }
+
+        /// NOTE(mivanov): Delete lines below
+#if 0
+        for (auto param : cloneImpl->signature_->TypeParams()) {
+            param->Variable()->Declaration()->Node()->SetParent(cloneImpl);
+        }
+
+        if (cloneImpl->signature_->ReturnType() != nullptr) {
+            cloneImpl->signature_->ReturnType()->Variable()->Declaration()->Node()->SetParent(cloneImpl);
+        }
+
+        for (auto param : cloneImpl->signature_->Params()) {
+            param->Declaration()->Node()->SetParent(cloneImpl);
+        }
+#endif
+
+        return cloneImpl;
+    }
+
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);;
+}
+
 void ScriptFunction::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
 {
     if (id_ != nullptr) {

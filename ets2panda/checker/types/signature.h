@@ -17,8 +17,8 @@
 #define ES2PANDA_COMPILER_CHECKER_TYPES_SIGNATURE_H
 
 #include "type.h"
+#include "ir/astNode.h"
 #include "ets/etsObjectType.h"
-
 #include "varbinder/variable.h"
 
 namespace ark::es2panda::public_lib {
@@ -284,17 +284,25 @@ public:
     [[nodiscard]] Signature *ToArrowSignature(ETSChecker *checker);
     friend class ETSExtensionFuncHelperType;
 
+    Signature *DeepClone(ArenaAllocator *allocator, ir::CloneFlags options);
+
 private:
     Signature *CreateSignatureForSubstitute(ArenaAllocator *allocator, SignatureInfo *sigInfo, Type *returnType);
 
-    checker::SignatureInfo *const signatureInfo_;
+    Signature *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options);
+
+    checker::SignatureInfo *signatureInfo_;
     Type *returnType_;
     ir::ScriptFunction *const func_ {};
     SignatureFlags flags_ {SignatureFlags::NO_OPTS};
     util::StringView internalName_ {};
     ETSObjectType *ownerObj_ {};
     varbinder::Variable *ownerVar_ {};
+
+    ArenaAllocator *cloneAllocator_ {nullptr};
+    Signature *clone_ {nullptr};
 };
+
 }  // namespace ark::es2panda::checker
 
 #endif /* TYPESCRIPT_TYPES_SIGNATURE_H */

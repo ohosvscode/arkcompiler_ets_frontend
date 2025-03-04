@@ -142,10 +142,11 @@ public:
         return ast_;
     }
 
-    void SetAst(ir::BlockStatement *ast)
+    void SetAst(ir::BlockStatement *ast, bool cached = false)
     {
         ast_ = ast;
         MaybeTransformToDeclarationModule();
+        cached_ = cached;
     }
 
     ir::ClassDefinition *GlobalClass()
@@ -266,6 +267,11 @@ public:
     void AddNodeToETSNolintCollection(const ir::AstNode *node, const std::set<ETSWarnings> &warningsCollection);
     bool NodeContainsETSNolint(const ir::AstNode *node, ETSWarnings warning);
 
+    bool Cached() const
+    {
+        return cached_;
+    }
+
 private:
     struct ModuleInfo {          // NOLINT(cppcoreguidelines-pro-type-member-init)
         ModuleInfo() = default;  // NOLINT(cppcoreguidelines-pro-type-member-init)
@@ -295,6 +301,7 @@ private:
     ModuleInfo moduleInfo_;
     bool isASTchecked_ {};
     lexer::SourcePosition packageStartPosition_ {};
+    bool cached_ {false};
 };
 }  // namespace ark::es2panda::parser
 

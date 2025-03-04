@@ -40,6 +40,25 @@ SequenceExpression *SequenceExpression::Clone(ArenaAllocator *const allocator, A
     return clone;
 }
 
+AstNode *SequenceExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
+{
+    ArenaVector<Expression *> sequence {allocator->Adapter()};
+    if (clone_ = allocator->New<SequenceExpression>(std::move(sequence)); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        cloneAllocator_ = allocator;
+        auto cloneImpl = clone_->AsSequenceExpression();
+        for (auto expression : sequence_) {
+            cloneImpl->sequence_.emplace_back(expression->DeepClone(allocator, cloneImpl, options)->AsExpression());
+        }
+
+        return cloneImpl;
+    }
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);;
+}
+
 void SequenceExpression::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
 {
     for (auto *&it : VectorIterationGuard(sequence_)) {

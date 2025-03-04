@@ -28,7 +28,7 @@ ETSParameterExpression::ETSParameterExpression(AnnotatedExpression *const identO
 {
     SetOptional(isOptional);
 
-    ASSERT(identOrSpread != nullptr);
+    ES2PANDA_ASSERT(identOrSpread != nullptr);
     identOrSpread->SetParent(this);
 
     if (identOrSpread->IsIdentifier()) {
@@ -46,6 +46,12 @@ ETSParameterExpression::ETSParameterExpression(AnnotatedExpression *const identO
 ETSParameterExpression::ETSParameterExpression(AnnotatedExpression *const identOrSpread, ir::Expression *initializer,
                                                ArenaAllocator *const allocator)
     : ETSParameterExpression(identOrSpread, true, allocator)
+{
+    SetInitializer(initializer);
+}
+
+ETSParameterExpression::ETSParameterExpression(ir::Expression *initializer, ArenaAllocator *const allocator)
+    : AnnotationAllowed<Expression>(AstNodeType::ETS_PARAMETER_EXPRESSION, allocator)
 {
     SetInitializer(initializer);
 }
@@ -260,5 +266,43 @@ ETSParameterExpression *ETSParameterExpression::Clone(ArenaAllocator *const allo
     }
 
     return clone;
+}
+
+AstNode *ETSParameterExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent,
+                                           [[maybe_unused]] CloneFlags options)
+{
+    if (clone_ = allocator->New<ETSParameterExpression>(nullptr, allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        cloneAllocator_ = allocator;
+        auto cloneImpl = clone_->AsETSParameterExpression();
+        auto identOrSpread =
+            spread_ != nullptr
+                ? spread_->DeepClone(allocator, nullptr, options)->AsExpression()->AsAnnotatedExpression()
+                : ident_->DeepClone(allocator, nullptr, options)->AsExpression()->AsAnnotatedExpression();
+        if (identOrSpread->IsIdentifier()) {
+            cloneImpl->ident_ = identOrSpread->AsIdentifier();
+            cloneImpl->initializer_ = initializer_ == nullptr
+                                          ? nullptr
+                                          : initializer_->DeepClone(allocator, cloneImpl, options)->AsExpression();
+        } else if (identOrSpread->IsRestElement()) {
+            cloneImpl->spread_ = identOrSpread->AsRestElement();
+            ASSERT(spread_->Argument()->IsIdentifier());
+            cloneImpl->ident_ = cloneImpl->spread_->Argument()->AsIdentifier();
+        } else {
+            UNREACHABLE();
+        }
+        cloneImpl->SetRequiredParams(extraValue_);
+        if (!savedLexer_.Empty()) {
+            cloneImpl->savedLexer_ = util::UString {savedLexer_, allocator}.View();
+        }
+
+        return cloneImpl;
+    }
+
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);
+    ;
 }
 }  // namespace ark::es2panda::ir

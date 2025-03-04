@@ -41,10 +41,6 @@ class Scope;
 }  // namespace ark::es2panda::varbinder
 
 namespace ark::es2panda::ir {
-// NOLINTBEGIN(modernize-avoid-c-arrays)
-inline constexpr char const CLONE_ALLOCATION_ERROR[] = "Unsuccessful allocation during cloning.";
-// NOLINTEND(modernize-avoid-c-arrays)
-
 class AstNode;
 class TypeNode;
 
@@ -115,6 +111,52 @@ AST_NODE_MAPPING(DECLARE_CLASSES)
 #define DECLARE_CLASSES(nodeType1, nodeType2, baseClass, reinterpretClass) class baseClass;
 AST_NODE_REINTERPRET_MAPPING(DECLARE_CLASSES)
 #undef DECLARE_CLASSES
+
+using ENUMBITOPS_OPERATORS;
+
+enum class CloneFlags : uint64_t {
+    NO_OPTS = 0U,
+
+    ALLOW_ALLOCATOR_MISMATCH = 1U << 0U,
+    RESET_CHECKED_FLAGS = 1U << 1U,
+    SINGLE_MODULE_ONLY = 1U << 2U,
+    SKIP_MODULES = 1U << 3U,
+
+    SKIP_FUNCTION_BODIES = 1U << 4U,
+    SKIP_OBJECT_TYPE_SUPER_TYPES = 1U << 5U,
+    SKIP_TYPES = 1U << 6U,
+    SKIP_VARIABLES = 1U << 7U,
+    SKIP_SCOPES = 1U << 8U,
+    SKIP_DECLS = 1U << 9U,
+    SKIP_SCOPE_NODES = 1U << 10U,
+    SKIP_DECL_NODES = 1U << 11U,
+    SKIP_OBJECT_TYPE_DECL_NODES = 1U << 12U,
+    SKIP_OBJECT_TYPE_INTREFACES = 1U << 13U,
+    SKIP_OBJECT_TYPE_REEXPORTS = 1U << 14U,
+    SKIP_OBJECT_TYPE_TYPE_ARGUMENTS = 1U << 15U,
+    SKIP_OBJECT_TYPE_ENCLOSING_TYPES = 1U << 16U,
+    SKIP_OBJECT_TYPE_BASE_TYPES = 1U << 17U,
+    SKIP_VARIABLE_SCOPES = 1U << 18U,
+    SKIP_VARIABLE_DECLS = 1U << 19U,
+    SKIP_VARIABLE_TYPES = 1U << 20U,
+    SKIP_OBJECT_TYPE_REEXPORT_ALIASES = 1U << 21U,
+    SKIP_OBJECT_TYPE_INSTANTIATION_MAPS = 1U << 22U,
+    SKIP_OBJECT_TYPE_EFFECTIVE_SUBSTITUTIONS = 1U << 23U,
+    SKIP_OBJECT_TYPE_CONSTRUCT_SIGNATURES = 1U << 24U,
+    SKIP_OBJECT_TYPE_CALL_SIGNATURES = 1U << 25U,
+    SKIP_OBJECT_TYPE_INDEX_INFOS = 1U << 26U,
+    SKIP_SCOPE_PARENTS = 1U << 27U,
+    SKIP_SCOPE_DECLS = 1U << 28U,
+    SKIP_SCOPE_BINDING_VARIABLES = 1U << 29U,
+    SKIP_SKIP_OBJECT_TYPE_PROPERTY_VARIABLES = 1U << 30U,
+    SKIP_GLOBAL_SCOPE_FOREING_BINDINGS = 1U << 31U,
+
+    SKIP_SCOPE_NODE_INTERNALS = 1UL << 32UL,
+    SKIP_NODE_INTERNALS = 1UL << 33UL,
+
+    SKIP_ALL = std::numeric_limits<uint64_t>::max() & (~ALLOW_ALLOCATOR_MISMATCH) & (~RESET_CHECKED_FLAGS) &
+               (~SINGLE_MODULE_ONLY) & (~SKIP_MODULES),
+};
 
 class AstNode {
 public:
@@ -524,9 +566,13 @@ public:
     [[nodiscard]] const ir::BlockStatement *GetTopStatement() const;
 
     [[nodiscard]] virtual AstNode *Clone(ArenaAllocator *const allocator, AstNode *const parent);
+    [[nodiscard]] AstNode *DeepClone(ArenaAllocator *allocator, AstNode *parent, CloneFlags options);
 
     virtual void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) = 0;
     virtual void Iterate(const NodeTraverser &cb) const = 0;
+
+    void DualTransform(ir::AstNode *oldNode, ir::AstNode *newNode, ArenaMap<ir::AstNode *, ir::AstNode *> &nodeMap,
+                       const std::function<void(ir::AstNode *, ir::AstNode *)> cb);
 
     void TransformChildrenRecursively(const NodeTransformer &cb, std::string_view transformationName);
     void TransformChildrenRecursivelyPreorder(const NodeTransformer &cb, std::string_view transformationName);
@@ -572,6 +618,9 @@ protected:
         type_ = type;
     }
 
+    virtual AstNode *CloneBase(ArenaAllocator *allocator, AstNode *clone, CloneFlags options);
+    virtual AstNode *CloneImpl(ArenaAllocator *allocator, AstNode *parent, CloneFlags options) = 0;
+
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
     AstNode *parent_ {};
     lexer::SourceRange range_ {};
@@ -579,6 +628,8 @@ protected:
     ModifierFlags flags_ {};
     mutable AstNodeFlags astNodeFlags_ {};
     mutable BoxingUnboxingFlags boxingUnboxingFlags_ {};
+    ArenaAllocator *cloneAllocator_ {nullptr};
+    AstNode *clone_ {nullptr};
     // NOLINTEND(misc-non-private-member-variables-in-classes)
 
 private:
@@ -618,6 +669,8 @@ protected:
     explicit Annotated(AstNodeType const type, ModifierFlags const flags) : T(type, flags) {}
 
     Annotated(Annotated const &other) : T(static_cast<T const &>(other)) {}
+
+    AstNode *CloneBase(ArenaAllocator *allocator, AstNode *clone, CloneFlags options) override;
 
 private:
     TypeNode *typeAnnotation_ {};
@@ -660,4 +713,9 @@ private:
 };
 
 }  // namespace ark::es2panda::ir
+
+template <>
+struct enumbitops::IsAllowedType<ark::es2panda::ir::CloneFlags> : std::true_type {
+};
+
 #endif

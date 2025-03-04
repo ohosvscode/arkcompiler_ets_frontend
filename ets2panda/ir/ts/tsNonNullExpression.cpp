@@ -78,4 +78,21 @@ TSNonNullExpression *TSNonNullExpression::Clone(ArenaAllocator *const allocator,
     return clone;
 }
 
+AstNode *TSNonNullExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
+{
+    if (clone_ = allocator->New<TSNonNullExpression>(nullptr); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        cloneAllocator_ = allocator;
+        auto cloneImpl = clone_->AsTSNonNullExpression();
+        cloneImpl->expr_ = expr_ == nullptr ? nullptr : expr_->DeepClone(allocator, cloneImpl, options)->AsExpression();
+        cloneImpl->originalType_ = originalType_ == nullptr ? nullptr : originalType_->DeepClone(allocator, options);
+
+        return cloneImpl;
+    }
+
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);;
+}
 }  // namespace ark::es2panda::ir

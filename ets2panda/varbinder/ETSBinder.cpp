@@ -599,7 +599,7 @@ void AddOverloadFlag(ArenaAllocator *allocator, bool isStdLib, varbinder::Variab
 
     // Necessary because stdlib and escompat handled as same package, it can be removed after fixing package handling
     auto const getPackageName = [](Variable *var) {
-        return var->GetScope()->Node()->GetTopStatement()->AsETSModule()->Program()->ModuleName();
+        return var->GetScope()->Node()->GetTopStatement()->AsETSModule()->ModuleName();
     };
     if (isStdLib && (getPackageName(importedVar) != getPackageName(variable))) {
         return;

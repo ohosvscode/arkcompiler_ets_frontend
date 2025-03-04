@@ -24,7 +24,7 @@ namespace ark::es2panda::varbinder {
 
 LocalVariable::LocalVariable(Decl *decl, VariableFlags flags) : Variable(decl, flags)
 {
-    if (decl->IsConstDecl() || decl->IsReadonlyDecl()) {
+    if (decl != nullptr && (decl->IsConstDecl() || decl->IsReadonlyDecl())) {
         flags_ |= VariableFlags::READONLY;
     }
 }
@@ -62,4 +62,90 @@ void EnumVariable::ResetDecl(Decl *decl)
 {
     decl_ = decl;
 }
+
+Variable *Variable::DeepClone(ArenaAllocator *allocator, ir::CloneFlags options)
+{
+    bool allowAllocatorMismatch = options & ir::CloneFlags::ALLOW_ALLOCATOR_MISMATCH;
+
+    if ((options & ir::CloneFlags::SKIP_VARIABLES) != 0) {
+        return nullptr;
+    }
+
+    if (clone_ != nullptr && (cloneAllocator_ == allocator || allowAllocatorMismatch)) {
+        return clone_;
+    }
+
+    return CloneBase(allocator, CloneImpl(allocator, options), options);
+}
+
+Variable *Variable::CloneBase(ArenaAllocator *allocator, Variable *clone, [[maybe_unused]] ir::CloneFlags options)
+{
+    clone->flags_ = flags_;
+
+    if ((options & ir::CloneFlags::SKIP_VARIABLE_SCOPES) == 0) {
+        clone->scope_ = scope_ == nullptr ? nullptr : scope_->DeepClone(allocator, options);
+    }
+
+    if ((options & ir::CloneFlags::SKIP_VARIABLE_DECLS) == 0) {
+        clone->decl_ = decl_ == nullptr ? nullptr : decl_->DeepClone(allocator, options);
+    }
+
+    if ((options & ir::CloneFlags::SKIP_VARIABLE_TYPES) == 0) {
+        clone->tsType_ = tsType_ == nullptr ? nullptr : tsType_->DeepClone(allocator, options);
+    }
+
+    return clone;
+}
+
+Variable *LocalVariable::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
+{
+    if (clone_ = allocator->New<LocalVariable>(nullptr, flags_); clone_ != nullptr) {
+        cloneAllocator_ = allocator;
+        auto cloneImpl = clone_->AsLocalVariable();
+        cloneImpl->vreg_ = vreg_;
+        return cloneImpl;
+    }
+
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);
+}
+
+Variable *GlobalVariable::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
+{
+    if (clone_ = allocator->New<GlobalVariable>(nullptr, flags_); clone_ != nullptr) {
+        cloneAllocator_ = allocator;
+        auto cloneImpl = clone_->AsGlobalVariable();
+        return cloneImpl;
+    }
+
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);
+}
+
+Variable *ModuleVariable::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
+{
+    if (clone_ = allocator->New<ModuleVariable>(nullptr, flags_); clone_ != nullptr) {
+        cloneAllocator_ = allocator;
+        auto cloneImpl = clone_->AsModuleVariable();
+        cloneImpl->moduleReg_ = moduleReg_;
+        if (!exoticName_.Empty()) {
+            cloneImpl->exoticName_ = util::UString {exoticName_, allocator}.View();
+        }
+        return cloneImpl;
+    }
+
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);
+}
+
+Variable *EnumVariable::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
+{
+    if (clone_ = allocator->New<EnumVariable>(nullptr, backReference_); clone_ != nullptr) {
+        cloneAllocator_ = allocator;
+        auto cloneImpl = clone_->AsEnumVariable();
+        /// NOTE(mivanov): value_ may hold StringView, which is not cloned here
+        cloneImpl->value_ = value_;
+        return cloneImpl;
+    }
+
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);
+}
+
 }  // namespace ark::es2panda::varbinder

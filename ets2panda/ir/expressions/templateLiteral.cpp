@@ -48,6 +48,32 @@ TemplateLiteral *TemplateLiteral::Clone(ArenaAllocator *const allocator, AstNode
     return clone;
 }
 
+AstNode *TemplateLiteral::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
+{
+    ArenaVector<TemplateElement *> quasis {allocator->Adapter()};
+    ArenaVector<Expression *> expressions {allocator->Adapter()};
+    auto multilineString = util::UString {multilineString_, allocator}.View();
+    if (clone_ = allocator->New<TemplateLiteral>(std::move(quasis), std::move(expressions), multilineString);
+        clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        cloneAllocator_ = allocator;
+        auto cloneImpl = clone_->AsTemplateLiteral();
+        for (auto *quasy : quasis_) {
+            cloneImpl->quasis_.emplace_back(quasy->DeepClone(allocator, cloneImpl, options)->AsTemplateElement());
+        }
+
+        for (auto *expression : expressions_) {
+            cloneImpl->expressions_.emplace_back(expression->DeepClone(allocator, cloneImpl, options)->AsExpression());
+        }
+
+        return cloneImpl;
+    }
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);;
+}
+
 void TemplateLiteral::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
 {
     for (auto *&it : VectorIterationGuard(expressions_)) {

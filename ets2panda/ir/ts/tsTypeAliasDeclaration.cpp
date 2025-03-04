@@ -138,4 +138,40 @@ checker::VerifiedType TSTypeAliasDeclaration::Check([[maybe_unused]] checker::ET
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
+AstNode *TSTypeAliasDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *parent,
+                                           [[maybe_unused]] CloneFlags options)
+{
+    if (clone_ = allocator->New<TSTypeAliasDeclaration>(allocator, nullptr, nullptr, nullptr); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        cloneAllocator_ = allocator;
+        auto cloneImpl = clone_->AsTSTypeAliasDeclaration();
+        cloneImpl->id_ = id_ == nullptr ? nullptr : id_->DeepClone(allocator, cloneImpl, options)->AsIdentifier();
+        cloneImpl->typeParams_ =
+            typeParams_ == nullptr
+                ? nullptr
+                : typeParams_->DeepClone(allocator, cloneImpl, options)->AsTSTypeParameterDeclaration();
+
+        for (auto decorator : decorators_) {
+            cloneImpl->decorators_.push_back(decorator->DeepClone(allocator, cloneImpl, options)->AsDecorator());
+        }
+
+        for (auto annotation : annotations_) {
+            cloneImpl->annotations_.push_back(
+                annotation->DeepClone(allocator, cloneImpl, options)->AsAnnotationUsage());
+        }
+
+        if ((options & ir::CloneFlags::SKIP_TYPES) == 0) {
+            for (auto type : typeParamTypes_) {
+                cloneImpl->typeParamTypes_.push_back(type->DeepClone(allocator, options));
+            }
+        }
+
+        return cloneImpl;
+    }
+
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);;
+}
 }  // namespace ark::es2panda::ir

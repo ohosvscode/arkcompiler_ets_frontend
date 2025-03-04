@@ -41,6 +41,8 @@ public:
     explicit ETSParameterExpression(AnnotatedExpression *identOrSpread, ir::Expression *initializer,
                                     ArenaAllocator *const allocator);
 
+    explicit ETSParameterExpression(ir::Expression *initializer, ArenaAllocator *const allocator);
+
     [[nodiscard]] const util::StringView &Name() const noexcept;
 
     [[nodiscard]] const Identifier *Ident() const noexcept;
@@ -116,6 +118,9 @@ public:
     {
         v->Accept(this);
     }
+
+protected:
+    AstNode *CloneImpl(ArenaAllocator *allocator, AstNode *parent, CloneFlags options) override;
 
 private:
     Identifier *ident_;

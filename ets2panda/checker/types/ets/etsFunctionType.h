@@ -28,8 +28,12 @@ public:
     explicit ETSFunctionType(ETSChecker *checker, Signature *signature);
 
     // create a "method" or "function" ETSFunctionType
-    explicit ETSFunctionType(ETSChecker *checker, util::StringView name, ArenaVector<Signature *> &&signatures);
+    explicit ETSFunctionType(util::StringView name, ArenaVector<Signature *> &&signatures);
 
+    // create a clone ETSFunctionType
+    explicit ETSFunctionType(util::StringView name, ArenaVector<Signature *> &&signatures,
+                             util::StringView assemblerName, ETSFunctionType *invokeToArrowSignature,
+                             ETSObjectType *arrowToFuncInterface, Signature *refSignature);
     [[nodiscard]] ArenaVector<Signature *> &CallSignatures()
     {
         ASSERT(!IsETSArrowType());
@@ -118,12 +122,16 @@ public:
         return {false, false};
     }
 
-private:
+protected:
+    Type *CloneBase(ArenaAllocator *allocator, Type *clone, ir::CloneFlags options) override;
+    Type *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) override;
+
     ArenaVector<Signature *> callSignatures_;
     util::StringView const name_;
     util::StringView const assemblerName_;
     ETSFunctionType *invokeToArrowSignature_;
     ETSObjectType *arrowToFuncInterface_;
+    Signature *refSignature_ {};
 };
 }  // namespace ark::es2panda::checker
 

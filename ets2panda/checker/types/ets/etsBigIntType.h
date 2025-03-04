@@ -62,6 +62,9 @@ public:
         return value_;
     }
 
+protected:
+    Type *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) override;
+
 private:
     util::StringView value_ {};
 };

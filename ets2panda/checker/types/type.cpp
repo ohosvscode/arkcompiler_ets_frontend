@@ -139,6 +139,29 @@ Type *Type::Substitute([[maybe_unused]] TypeRelation *relation, [[maybe_unused]]
     return this;
 }
 
+Type *Type::DeepClone(ArenaAllocator *allocator, ir::CloneFlags options)
+{
+    bool allowAllocatorMismatch = options & ir::CloneFlags::ALLOW_ALLOCATOR_MISMATCH;
+
+    if ((options & ir::CloneFlags::SKIP_TYPES) != 0) {
+        return (cloneAllocator_ == allocator || allowAllocatorMismatch) ? clone_ : nullptr;
+    }
+
+    if (clone_ != nullptr && (cloneAllocator_ == allocator || allowAllocatorMismatch)) {
+        return clone_;
+    }
+
+    return CloneBase(allocator, CloneImpl(allocator, options), options);
+}
+
+Type *Type::CloneBase(ArenaAllocator *allocator, Type *clone, [[maybe_unused]] ir::CloneFlags options)
+{
+    clone->typeFlags_ = typeFlags_;
+    clone->variable_ = variable_ == nullptr ? nullptr : variable_->DeepClone(allocator, options);
+    clone->id_ = id_;
+    return clone;
+}
+
 std::uint32_t Type::GetPrecedence(Type const *type) noexcept
 {
     ES2PANDA_ASSERT(type != nullptr);

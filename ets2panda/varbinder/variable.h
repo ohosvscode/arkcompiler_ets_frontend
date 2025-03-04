@@ -18,6 +18,7 @@
 
 #include "varbinder/enumMemberResult.h"
 #include "varbinder/variableFlags.h"
+#include "ir/astNode.h"
 #include "ir/irnode.h"
 
 namespace ark::es2panda::checker {
@@ -135,13 +136,26 @@ public:
     [[nodiscard]] const util::StringView &Name() const;
     virtual void SetLexical(Scope *scope) = 0;
 
+    template <typename T>
+    [[nodiscard]] T *DeepClone(ArenaAllocator *allocator, ir::CloneFlags options)
+    {
+        return static_cast<T *>(DeepClone(allocator, options));
+    }
+
+    [[nodiscard]] Variable *DeepClone(ArenaAllocator *allocator, ir::CloneFlags options);
+
 protected:
     explicit Variable(Decl *decl, VariableFlags flags) : decl_(decl), flags_(flags) {}
     explicit Variable(VariableFlags flags) : flags_(flags) {}
 
+    Variable *CloneBase(ArenaAllocator *allocator, Variable *clone, ir::CloneFlags options);
+    virtual Variable *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) = 0;
+
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
     Decl *decl_ {};
     VariableFlags flags_ {};
+    ArenaAllocator *cloneAllocator_ {nullptr};
+    Variable *clone_ {};
     // NOLINTEND(misc-non-private-member-variables-in-classes)
 
 private:
@@ -191,6 +205,9 @@ public:
     void SetLexical([[maybe_unused]] Scope *scope) override;
     LocalVariable *Copy(ArenaAllocator *allocator, Decl *decl) const;
 
+protected:
+    Variable *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) override;
+
 private:
     compiler::VReg vreg_ {};
 };
@@ -205,6 +222,9 @@ public:
     }
 
     void SetLexical([[maybe_unused]] Scope *scope) override;
+
+protected:
+    Variable *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) override;
 };
 
 class ModuleVariable : public Variable {
@@ -237,6 +257,9 @@ public:
     }
 
     void SetLexical([[maybe_unused]] Scope *scope) override;
+
+protected:
+    Variable *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) override;
 
 private:
     compiler::VReg moduleReg_ {};
@@ -278,6 +301,9 @@ public:
     void ResetDecl(Decl *decl);
 
     void SetLexical([[maybe_unused]] Scope *scope) override;
+
+protected:
+    Variable *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) override;
 
 private:
     EnumMemberResult value_ {};

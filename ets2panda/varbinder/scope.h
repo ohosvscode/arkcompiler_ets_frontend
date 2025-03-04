@@ -17,11 +17,13 @@
 #define ES2PANDA_COMPILER_SCOPES_SCOPE_H
 
 #include "es2panda.h"
+#include "utils/arena_containers.h"
 #include "varbinder/declaration.h"
 #include "util/enumbitops.h"
 #include "util/ustring.h"
 #include "varbinder/variableFlags.h"
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 namespace ark::es2panda::public_lib {
@@ -289,6 +291,14 @@ public:
 
     Decl *FindDecl(const util::StringView &name) const;
 
+    template <typename T>
+    [[nodiscard]] T *DeepClone(ArenaAllocator *allocator, ir::CloneFlags options)
+    {
+        return static_cast<T *>(DeepClone(allocator, options));
+    }
+
+    [[nodiscard]] Scope *DeepClone(ArenaAllocator *allocator, ir::CloneFlags options);
+
 protected:
     explicit Scope(ArenaAllocator *allocator, Scope *parent)
         : parent_(parent), decls_(allocator->Adapter()), bindings_(allocator->Adapter())
@@ -317,6 +327,17 @@ protected:
 
     Variable *AddLocalVar(ArenaAllocator *allocator, Decl *newDecl);
     Variable *AddLocalInterfaceVariable(ArenaAllocator *allocator, Decl *newDecl);
+
+    virtual Scope *CloneBase(ArenaAllocator *allocator, Scope *clone, ir::CloneFlags options);
+    virtual Scope *CloneImpl([[maybe_unused]] ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
+    {
+        UNREACHABLE();
+    }
+
+    // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
+    Scope *clone_ {nullptr};
+    ArenaAllocator *cloneAllocator_ {nullptr};
+    // NOLINTEND(misc-non-private-member-variables-in-classes)
 
 private:
     template <
@@ -423,6 +444,8 @@ protected:
     template <typename T>
     Variable *AddLexical(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl);
 
+    Scope *CloneBase(ArenaAllocator *allocator, Scope *clone, ir::CloneFlags options) override;
+
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
     uint32_t evalBindings_ {};
     uint32_t slotIndex_ {};
@@ -434,6 +457,12 @@ public:
     ScopeType Type() const override
     {
         return ScopeType::PARAM;
+    }
+
+    void SetParams(ArenaVector<LocalVariable *> &&params)
+    {
+        params_.clear();
+        params_ = std::move(params);
     }
 
     ArenaVector<LocalVariable *> &Params()
@@ -456,6 +485,11 @@ protected:
 
     Variable *AddParam(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl, VariableFlags flags);
 
+    Scope *CloneBase(ArenaAllocator *allocator, Scope *clone, ir::CloneFlags options) override;
+    /// NOTE(mivanov): Delete this declaration
+#if 0
+    Scope *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) override;
+#endif
     // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
     ArenaVector<LocalVariable *> params_;
 };
@@ -495,6 +529,9 @@ public:
     template <typename E, typename T>
     friend class ScopeWithParamScope;
 
+protected:
+    Scope *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) override;
+
 private:
     FunctionScope *functionScope_ {};
     LocalVariable *nameVar_ {};
@@ -530,6 +567,8 @@ public:
     }
 
 protected:
+    Scope *CloneBase(ArenaAllocator *allocator, Scope *clone, ir::CloneFlags options) override;
+
     // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
     T *paramScope_;
 };
@@ -546,6 +585,9 @@ public:
 
     Variable *AddBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl,
                          [[maybe_unused]] ScriptExtension extension) override;
+
+protected:
+    Scope *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) override;
 };
 
 class LocalScopeWithTypeAlias : public LocalScope {
@@ -575,6 +617,9 @@ public:
     {
         return typeAliasScope_;
     }
+
+protected:
+    Scope *CloneBase(ArenaAllocator *allocator, Scope *clone, ir::CloneFlags options) override;
 
 private:
     LocalScope *typeAliasScope_;
@@ -624,6 +669,10 @@ public:
                          [[maybe_unused]] ScriptExtension extension) override;
     Variable *InsertBindingIfAbsentInScope(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl,
                                            VariableFlags flag);
+
+protected:
+    Scope *CloneBase(ArenaAllocator *allocator, Scope *clone, ir::CloneFlags options) override;
+    Scope *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) override;
 
 private:
     util::StringView name_ {};
@@ -754,6 +803,10 @@ public:
 
     void SetBindingProps(Decl *newDecl, BindingProps *props, bool isStatic);
 
+protected:
+    Scope *CloneBase(ArenaAllocator *allocator, Scope *clone, ir::CloneFlags options) override;
+    Scope *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) override;
+
 private:
     LocalScope *staticDeclScope_;
     LocalScope *staticFieldScope_;
@@ -772,6 +825,9 @@ public:
     {
         return ScopeType::ANNOTATION;
     }
+
+protected:
+    Scope *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) override;
 };
 
 class AnnotationParamScope : public ParamScope {
@@ -785,6 +841,9 @@ public:
 
     Variable *AddBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl,
                          [[maybe_unused]] ScriptExtension extension) override;
+
+protected:
+    Scope *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) override;
 };
 
 class CatchParamScope : public ParamScope {
@@ -800,6 +859,9 @@ public:
                          [[maybe_unused]] ScriptExtension extension) override;
 
     friend class CatchScope;
+
+protected:
+    Scope *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) override;
 };
 
 class CatchScope : public ScopeWithParamScope<LocalScopeWithTypeAlias, CatchParamScope> {
@@ -813,6 +875,9 @@ public:
 
     Variable *AddBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl,
                          [[maybe_unused]] ScriptExtension extension) override;
+
+protected:
+    Scope *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) override;
 };
 
 class LoopScope;
@@ -842,6 +907,9 @@ public:
     }
 
     void ConvertToVariableScope(ArenaAllocator *allocator);
+
+protected:
+    Scope *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) override;
 
 private:
     friend class LoopScope;
@@ -885,6 +953,8 @@ public:
     }
 
 protected:
+    Scope *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) override;
+
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
     LoopDeclarationScope *declScope_ {};
     ScopeType loopType_ {ScopeType::LOCAL};
@@ -918,6 +988,9 @@ public:
     [[nodiscard]] bool IsForeignBinding(const util::StringView &name) const;
 
     InsertResult InsertDynamicBinding(const util::StringView &name, Variable *var);
+
+protected:
+    Scope *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) override;
 
 private:
     InsertResult InsertImpl(const util::StringView &name, Variable *var, bool isForeign, bool isDynamic);
@@ -972,6 +1045,9 @@ public:
                          [[maybe_unused]] ScriptExtension extension) override;
 
     bool ExportAnalysis();
+
+protected:
+    Scope *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) override;
 
 private:
     Variable *AddImport(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl);

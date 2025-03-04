@@ -305,7 +305,7 @@ Type *ETSChecker::CreateETSUnionType(Span<Type *const> constituentTypes)
 ETSTypeAliasType *ETSChecker::CreateETSTypeAliasType(util::StringView name, const ir::AstNode *declNode,
                                                      bool isRecursive)
 {
-    return Allocator()->New<ETSTypeAliasType>(this, name, declNode, isRecursive);
+    return Allocator()->New<ETSTypeAliasType>(Allocator(), name, declNode, isRecursive);
 }
 
 ETSFunctionType *ETSChecker::CreateETSArrowType(Signature *signature)
@@ -315,7 +315,7 @@ ETSFunctionType *ETSChecker::CreateETSArrowType(Signature *signature)
 
 ETSFunctionType *ETSChecker::CreateETSMethodType(util::StringView name, ArenaVector<Signature *> &&signatures)
 {
-    return Allocator()->New<ETSFunctionType>(this, name, std::move(signatures));
+    return Allocator()->New<ETSFunctionType>(name, std::move(signatures));
 }
 
 ETSFunctionType *ETSChecker::CreateETSDynamicArrowType(Signature *signature, Language lang)
@@ -326,7 +326,7 @@ ETSFunctionType *ETSChecker::CreateETSDynamicArrowType(Signature *signature, Lan
 ETSFunctionType *ETSChecker::CreateETSDynamicMethodType(util::StringView name, ArenaVector<Signature *> &&signatures,
                                                         Language lang)
 {
-    return Allocator()->New<ETSDynamicFunctionType>(this, name, std::move(signatures), lang);
+    return Allocator()->New<ETSDynamicFunctionType>(name, std::move(signatures), lang);
 }
 
 static SignatureFlags ConvertToSignatureFlags(ir::ModifierFlags inModifiers, ir::ScriptFunctionFlags inFunctionFlags)

@@ -114,4 +114,30 @@ Identifier *AnnotationDeclaration::GetBaseName() const
     auto *part = expr_->AsETSTypeReference()->Part();
     return part->Name()->AsTSQualifiedName()->Right();
 }
+
+AstNode *AnnotationDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *parent,
+                                          [[maybe_unused]] CloneFlags options)
+{
+    ArenaVector<AstNode *> properties {allocator->Adapter()};
+    for (auto property : Properties()) {
+        properties.push_back(property->DeepClone(allocator, nullptr, options));
+    }
+    if (clone_ = allocator->New<AnnotationDeclaration>(nullptr, std::move(properties), allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        cloneAllocator_ = allocator;
+        auto cloneImpl = clone_->AsAnnotationDeclaration();
+        cloneImpl->expr_ = expr_ == nullptr ? nullptr : expr_->DeepClone(allocator, cloneImpl, options)->AsExpression();
+
+        if (!internalName_.Empty()) {
+            cloneImpl->internalName_ = util::UString {internalName_, allocator}.View();
+        }
+
+        return cloneImpl;
+    }
+
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);;
+}
 }  // namespace ark::es2panda::ir

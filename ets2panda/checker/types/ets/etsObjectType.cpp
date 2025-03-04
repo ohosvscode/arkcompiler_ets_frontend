@@ -1276,4 +1276,113 @@ void ETSObjectType::CheckVarianceRecursively(TypeRelation *relation, VarianceFla
     }
 }
 
+Type *ETSObjectType::CloneBase(ArenaAllocator *allocator, Type *clone, [[maybe_unused]] ir::CloneFlags options)
+{
+    auto cloneImpl = clone_->AsETSObjectType();
+
+    if ((options & ir::CloneFlags::SKIP_OBJECT_TYPE_DECL_NODES) == 0) {
+        cloneImpl->declNode_ = declNode_ == nullptr ? nullptr : declNode_->DeepClone(allocator, nullptr, options);
+    }
+
+    if (!name_.Empty()) {
+        cloneImpl->name_ = util::UString {name_, allocator}.View();
+    }
+    if (!internalName_.Empty()) {
+        cloneImpl->internalName_ = util::UString {internalName_, allocator}.View();
+    }
+
+    if ((options & ir::CloneFlags::SKIP_OBJECT_TYPE_INTREFACES) == 0) {
+        for (auto interface : interfaces_) {
+            cloneImpl->interfaces_.push_back(interface->DeepClone<ETSObjectType>(allocator, options));
+        }
+    }
+
+    if ((options & ir::CloneFlags::SKIP_OBJECT_TYPE_REEXPORTS) == 0) {
+        for (auto reExport : reExports_) {
+            cloneImpl->reExports_.push_back(reExport->DeepClone<ETSObjectType>(allocator, options));
+        }
+    }
+
+    if ((options & ir::CloneFlags::SKIP_OBJECT_TYPE_REEXPORT_ALIASES) == 0) {
+        for (auto &[key, value] : reExportAlias_) {
+            cloneImpl->reExportAlias_.insert(
+                std::make_pair(util::UString {key, allocator}.View(), util::UString {value, allocator}.View()));
+        }
+    }
+
+    if ((options & ir::CloneFlags::SKIP_OBJECT_TYPE_INSTANTIATION_MAPS) == 0) {
+        for (auto &[key, value] : instantiationMap_) {
+            cloneImpl->instantiationMap_.insert(std::make_pair(util::UString {key, allocator}.View(),
+                                                               value->DeepClone<ETSObjectType>(allocator, options)));
+        }
+    }
+
+    if ((options & ir::CloneFlags::SKIP_OBJECT_TYPE_EFFECTIVE_SUBSTITUTIONS) == 0) {
+        if (effectiveSubstitution_ != nullptr) {
+            auto substitution = allocator->New<Substitution>(allocator->Adapter());
+            for (auto &[key, value] : *effectiveSubstitution_) {
+                substitution->insert(std::make_pair(key->DeepClone(allocator, options)->AsETSTypeParameter(),
+                                                    value->DeepClone(allocator, options)));
+            }
+            cloneImpl->effectiveSubstitution_ = substitution;
+        }
+    }
+
+    if ((options & ir::CloneFlags::SKIP_OBJECT_TYPE_TYPE_ARGUMENTS) == 0) {
+        for (auto type : typeArguments_) {
+            cloneImpl->typeArguments_.push_back(type->DeepClone(allocator, options));
+        }
+    }
+
+    if ((options & ir::CloneFlags::SKIP_OBJECT_TYPE_SUPER_TYPES) == 0) {
+        cloneImpl->superType_ =
+            superType_ == nullptr ? nullptr : superType_->DeepClone<ETSObjectType>(allocator, options);
+    }
+
+    if ((options & ir::CloneFlags::SKIP_OBJECT_TYPE_ENCLOSING_TYPES) == 0) {
+        cloneImpl->enclosingType_ =
+            enclosingType_ == nullptr ? nullptr : enclosingType_->DeepClone<ETSObjectType>(allocator, options);
+    }
+
+    if ((options & ir::CloneFlags::SKIP_OBJECT_TYPE_BASE_TYPES) == 0) {
+        cloneImpl->baseType_ = baseType_ == nullptr ? nullptr : baseType_->DeepClone<ETSObjectType>(allocator, options);
+    }
+
+    if ((options & ir::CloneFlags::SKIP_OBJECT_TYPE_CONSTRUCT_SIGNATURES) == 0) {
+        for (auto sigrature : constructSignatures_) {
+            cloneImpl->constructSignatures_.push_back(sigrature->DeepClone(allocator, options));
+        }
+    }
+
+    if ((options & (ir::CloneFlags::SKIP_VARIABLES | ir::CloneFlags::SKIP_SKIP_OBJECT_TYPE_PROPERTY_VARIABLES)) == 0) {
+        for (size_t i = 0; i < properties_.size(); ++i) {
+            for (auto &[key, value] : properties_[i]) {
+                cloneImpl->properties_[i].insert(
+                    std::make_pair(util::UString {key, allocator}.View(),
+                                   value->DeepClone<varbinder::LocalVariable>(allocator, options)));
+            }
+        }
+        cloneImpl->propertiesInstantiated_ = propertiesInstantiated_;
+    }
+
+    cloneImpl->flags_ = flags_;
+
+    if ((options & ir::CloneFlags::RESET_CHECKED_FLAGS) != 0) {
+        cloneImpl->RemoveObjectFlag(ETSObjectFlags::CHECKED_COMPATIBLE_ABSTRACTS);
+        cloneImpl->RemoveObjectFlag(ETSObjectFlags::CHECKED_INVOKE_LEGITIMACY);
+    }
+
+    return Type::CloneBase(allocator, clone, options);
+}
+
+Type *ETSObjectType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
+{
+    if (clone_ = allocator->New<ETSObjectType>(allocator, util::StringView {}, util::StringView {}, nullptr, flags_);
+        clone_ != nullptr) {
+        cloneAllocator_ = allocator;
+        return clone_;
+    }
+
+    throw util::ThrowableDiagnostic(util::DiagnosticType::FATAL, CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::checker
