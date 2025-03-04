@@ -75,6 +75,16 @@
             "severity": "ERROR"
         },
         {
+            "line": 108,
+            "column": 9,
+            "endLine": 108,
+            "endColumn": 19,
+            "problem": "LogicalComplementOperandType",
+            "suggest": "",
+            "rule": "Operand of the logical complement expression must be of boolean or Boolean type (arkts-logical-complement-operand-type)",
+            "severity": "ERROR"
+        },
+        {
             "line": 117,
             "column": 5,
             "endLine": 117,
@@ -82,6 +92,16 @@
             "problem": "AnyType",
             "suggest": "",
             "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 118,
+            "column": 9,
+            "endLine": 118,
+            "endColumn": 17,
+            "problem": "LogicalComplementOperandType",
+            "suggest": "",
+            "rule": "Operand of the logical complement expression must be of boolean or Boolean type (arkts-logical-complement-operand-type)",
             "severity": "ERROR"
         },
         {
