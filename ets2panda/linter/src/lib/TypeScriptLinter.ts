@@ -1314,6 +1314,25 @@ export class TypeScriptLinter {
     this.handleDeclarationInferredType(tsVarDecl);
     this.handleDefiniteAssignmentAssertion(tsVarDecl);
     this.handleLimitedVoidType(tsVarDecl);
+    this.handleExplicitFunctionType(tsVarDecl);
+  }
+
+  private handleExplicitFunctionType(node: ts.VariableDeclaration): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+    const functionStr = 'Function';
+    const type = node.type;
+    const initializer = node.initializer;
+    const isFunctionType = type?.kind === ts.SyntaxKind.FunctionType;
+    const isFunctionLiteral =
+      type?.kind === ts.SyntaxKind.TypeReference && (type as ts.TypeReferenceNode).typeName?.getText() === functionStr;
+    const isNewFunctionConstructor =
+      initializer && ts.isNewExpression(initializer) && initializer.expression.getText() === functionStr;
+
+    if (type && (isFunctionType || isFunctionLiteral) || initializer && isNewFunctionConstructor) {
+      this.incrementCounters(node, FaultID.ExplicitFunctionType);
+    }
   }
 
   private handleDeclarationDestructuring(decl: ts.VariableDeclaration | ts.ParameterDeclaration): void {
