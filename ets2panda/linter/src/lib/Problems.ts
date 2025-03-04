@@ -149,6 +149,7 @@ export enum FaultID {
   IndexNegative,
   ArrayIndexExprType,
   NoTuplesArrays,
+  ClassstaticInitialization,
   // this should always be last enum
   LAST_ID
 }

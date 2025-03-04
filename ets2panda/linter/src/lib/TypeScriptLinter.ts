@@ -1442,6 +1442,7 @@ export class TypeScriptLinter {
     }
 
     this.processClassStaticBlocks(tsClassDecl);
+    this.handleClassStaticPropInit(tsClassDecl);
   }
 
   private handleNotSupportCustomDecorators(decorator: ts.Decorator): void {
@@ -3232,5 +3233,21 @@ export class TypeScriptLinter {
     ) {
       this.incrementCounters(node, FaultID.NoTuplesArrays);
     }
+  }
+  
+  private handleClassStaticPropInit(classDecl: ts.ClassDeclaration | ts.ClassExpression): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+    classDecl.members?.forEach((member) => {
+      if (
+        ts.isPropertyDeclaration(member) &&
+        member.modifiers?.some((modifier) =>  modifier.kind === ts.SyntaxKind.StaticKeyword)
+      ) {
+        if (!member.initializer) {
+          this.incrementCounters(member, FaultID.ClassstaticInitialization);
+        }
+      }
+    });
   }
 }
