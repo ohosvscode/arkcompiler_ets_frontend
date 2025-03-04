@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { TypeNode } from "./TypeNode"
@@ -34,13 +36,13 @@ export class TSTypeLiteral extends TypeNode {
         super(pointer)
         console.warn("Warning: stub node TSTypeLiteral")
     }
-    static createTSTypeLiteral(members: readonly AstNode[], membersLen: number): TSTypeLiteral {
-        return new TSTypeLiteral(global.generatedEs2panda._CreateTSTypeLiteral(global.context, passNodeArray(members), membersLen))
+    static createTSTypeLiteral(members: readonly AstNode[]): TSTypeLiteral {
+        return new TSTypeLiteral(global.generatedEs2panda._CreateTSTypeLiteral(global.context, passNodeArray(members), members.length))
     }
-    static updateTSTypeLiteral(original: TSTypeLiteral | undefined, members: readonly AstNode[], membersLen: number): TSTypeLiteral {
-        return new TSTypeLiteral(global.generatedEs2panda._UpdateTSTypeLiteral(global.context, passNode(original), passNodeArray(members), membersLen))
+    static updateTSTypeLiteral(original: TSTypeLiteral | undefined, members: readonly AstNode[]): TSTypeLiteral {
+        return new TSTypeLiteral(global.generatedEs2panda._UpdateTSTypeLiteral(global.context, passNode(original), passNodeArray(members), members.length))
     }
-    get membersConst(): readonly AstNode[] {
+    get members(): readonly AstNode[] {
         return unpackNodeArray(global.generatedEs2panda._TSTypeLiteralMembersConst(global.context, this.peer))
     }
 }

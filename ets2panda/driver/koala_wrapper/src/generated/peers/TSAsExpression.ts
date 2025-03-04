@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { AnnotatedExpression } from "./AnnotatedExpression"
@@ -42,14 +44,29 @@ export class TSAsExpression extends AnnotatedExpression {
     static updateTSAsExpression(original: TSAsExpression | undefined, expression: Expression | undefined, typeAnnotation: TypeNode | undefined, isConst: boolean): TSAsExpression {
         return new TSAsExpression(global.generatedEs2panda._UpdateTSAsExpression(global.context, passNode(original), passNode(expression), passNode(typeAnnotation), isConst))
     }
-    get exprConst(): Expression | undefined {
+    get expr(): Expression | undefined {
         return unpackNode(global.generatedEs2panda._TSAsExpressionExprConst(global.context, this.peer))
     }
-    get isConstConst(): boolean {
+    /** @deprecated */
+    setExpr(expr: Expression): this {
+        global.generatedEs2panda._TSAsExpressionSetExpr(global.context, this.peer, passNode(expr))
+        return this
+    }
+    get isConst(): boolean {
         return global.generatedEs2panda._TSAsExpressionIsConstConst(global.context, this.peer)
     }
-    get typeAnnotationConst(): TypeNode | undefined {
+    /** @deprecated */
+    setUncheckedCast(isUncheckedCast: boolean): this {
+        global.generatedEs2panda._TSAsExpressionSetUncheckedCast(global.context, this.peer, isUncheckedCast)
+        return this
+    }
+    get typeAnnotation(): TypeNode | undefined {
         return unpackNode(global.generatedEs2panda._TSAsExpressionTypeAnnotationConst(global.context, this.peer))
+    }
+    /** @deprecated */
+    setTsTypeAnnotation(typeAnnotation: TypeNode): this {
+        global.generatedEs2panda._TSAsExpressionSetTsTypeAnnotation(global.context, this.peer, passNode(typeAnnotation))
+        return this
     }
 }
 export function isTSAsExpression(node: AstNode): node is TSAsExpression {

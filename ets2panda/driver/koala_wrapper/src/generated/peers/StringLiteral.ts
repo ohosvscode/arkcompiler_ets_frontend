@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { Literal } from "./Literal"
@@ -33,6 +35,9 @@ export class StringLiteral extends Literal {
         assertValidPeer(pointer, 61)
         super(pointer)
         console.warn("Warning: stub node StringLiteral")
+    }
+    static createStringLiteral(): StringLiteral {
+        return new StringLiteral(global.generatedEs2panda._CreateStringLiteral(global.context))
     }
     static updateStringLiteral(original?: StringLiteral): StringLiteral {
         return new StringLiteral(global.generatedEs2panda._UpdateStringLiteral(global.context, passNode(original)))
@@ -43,8 +48,8 @@ export class StringLiteral extends Literal {
     static update1StringLiteral(original: StringLiteral | undefined, str: string): StringLiteral {
         return new StringLiteral(global.generatedEs2panda._UpdateStringLiteral1(global.context, passNode(original), str))
     }
-    get strConst(): string {
-        return global.generatedEs2panda._StringLiteralStrConst(global.context, this.peer)
+    get str(): string {
+        return unpackString(global.generatedEs2panda._StringLiteralStrConst(global.context, this.peer))
     }
 }
 export function isStringLiteral(node: AstNode): node is StringLiteral {

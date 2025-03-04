@@ -22,7 +22,6 @@
       "rimraf": "6.0.1"
     },
     "dependencies": {
-      "libarkts": "../koala_wrapper",
-      "libarkts2": "../ts_wrapper"
+      "libarkts": "../koala_wrapper"
     }
   }

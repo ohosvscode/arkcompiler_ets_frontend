@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { Statement } from "./Statement"
@@ -35,14 +37,17 @@ export class LabelledStatement extends Statement {
         super(pointer)
         console.warn("Warning: stub node LabelledStatement")
     }
-    get bodyConst(): Statement | undefined {
+    static createLabelledStatement(ident?: Identifier, body?: Statement): LabelledStatement {
+        return new LabelledStatement(global.generatedEs2panda._CreateLabelledStatement(global.context, passNode(ident), passNode(body)))
+    }
+    static updateLabelledStatement(original?: LabelledStatement, ident?: Identifier, body?: Statement): LabelledStatement {
+        return new LabelledStatement(global.generatedEs2panda._UpdateLabelledStatement(global.context, passNode(original), passNode(ident), passNode(body)))
+    }
+    get body(): Statement | undefined {
         return unpackNode(global.generatedEs2panda._LabelledStatementBodyConst(global.context, this.peer))
     }
-    get identConst(): Identifier | undefined {
-        return unpackNode(global.generatedEs2panda._LabelledStatementIdentConst(global.context, this.peer))
-    }
     get ident(): Identifier | undefined {
-        return unpackNode(global.generatedEs2panda._LabelledStatementIdent(global.context, this.peer))
+        return unpackNode(global.generatedEs2panda._LabelledStatementIdentConst(global.context, this.peer))
     }
 }
 export function isLabelledStatement(node: AstNode): node is LabelledStatement {

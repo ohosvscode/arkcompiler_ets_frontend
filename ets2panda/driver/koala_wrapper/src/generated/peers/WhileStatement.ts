@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { LoopStatement } from "./LoopStatement"
@@ -36,17 +38,17 @@ export class WhileStatement extends LoopStatement {
         super(pointer)
         console.warn("Warning: stub node WhileStatement")
     }
-    get testConst(): Expression | undefined {
-        return unpackNode(global.generatedEs2panda._WhileStatementTestConst(global.context, this.peer))
+    static createWhileStatement(test?: Expression, body?: Statement): WhileStatement {
+        return new WhileStatement(global.generatedEs2panda._CreateWhileStatement(global.context, passNode(test), passNode(body)))
+    }
+    static updateWhileStatement(original?: WhileStatement, test?: Expression, body?: Statement): WhileStatement {
+        return new WhileStatement(global.generatedEs2panda._UpdateWhileStatement(global.context, passNode(original), passNode(test), passNode(body)))
     }
     get test(): Expression | undefined {
-        return unpackNode(global.generatedEs2panda._WhileStatementTest(global.context, this.peer))
-    }
-    get bodyConst(): Statement | undefined {
-        return unpackNode(global.generatedEs2panda._WhileStatementBodyConst(global.context, this.peer))
+        return unpackNode(global.generatedEs2panda._WhileStatementTestConst(global.context, this.peer))
     }
     get body(): Statement | undefined {
-        return unpackNode(global.generatedEs2panda._WhileStatementBody(global.context, this.peer))
+        return unpackNode(global.generatedEs2panda._WhileStatementBodyConst(global.context, this.peer))
     }
 }
 export function isWhileStatement(node: AstNode): node is WhileStatement {

@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { TypeNode } from "./TypeNode"
@@ -40,7 +42,7 @@ export class TSArrayType extends TypeNode {
     static updateTSArrayType(original?: TSArrayType, elementType?: TypeNode): TSArrayType {
         return new TSArrayType(global.generatedEs2panda._UpdateTSArrayType(global.context, passNode(original), passNode(elementType)))
     }
-    get elementTypeConst(): TypeNode | undefined {
+    get elementType(): TypeNode | undefined {
         return unpackNode(global.generatedEs2panda._TSArrayTypeElementTypeConst(global.context, this.peer))
     }
 }

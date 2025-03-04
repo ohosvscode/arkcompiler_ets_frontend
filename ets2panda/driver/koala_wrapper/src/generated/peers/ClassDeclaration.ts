@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { Statement } from "./Statement"
@@ -43,12 +45,9 @@ export class ClassDeclaration extends Statement {
         return new ClassDeclaration(global.generatedEs2panda._UpdateClassDeclaration(global.context, passNode(original), passNode(def)))
     }
     get definition(): ClassDefinition | undefined {
-        return unpackNode(global.generatedEs2panda._ClassDeclarationDefinition(global.context, this.peer))
-    }
-    get definitionConst(): ClassDefinition | undefined {
         return unpackNode(global.generatedEs2panda._ClassDeclarationDefinitionConst(global.context, this.peer))
     }
-    get decoratorsConst(): readonly Decorator[] {
+    get decorators(): readonly Decorator[] {
         return unpackNodeArray(global.generatedEs2panda._ClassDeclarationDecoratorsConst(global.context, this.peer))
     }
 }

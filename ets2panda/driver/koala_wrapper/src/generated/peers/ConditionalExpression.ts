@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { Expression } from "./Expression"
@@ -40,23 +42,29 @@ export class ConditionalExpression extends Expression {
     static updateConditionalExpression(original?: ConditionalExpression, test?: Expression, consequent?: Expression, alternate?: Expression): ConditionalExpression {
         return new ConditionalExpression(global.generatedEs2panda._UpdateConditionalExpression(global.context, passNode(original), passNode(test), passNode(consequent), passNode(alternate)))
     }
-    get testConst(): Expression | undefined {
+    get test(): Expression | undefined {
         return unpackNode(global.generatedEs2panda._ConditionalExpressionTestConst(global.context, this.peer))
     }
-    get test(): Expression | undefined {
-        return unpackNode(global.generatedEs2panda._ConditionalExpressionTest(global.context, this.peer))
-    }
-    get consequentConst(): Expression | undefined {
-        return unpackNode(global.generatedEs2panda._ConditionalExpressionConsequentConst(global.context, this.peer))
+    /** @deprecated */
+    setTest(expr: Expression): this {
+        global.generatedEs2panda._ConditionalExpressionSetTest(global.context, this.peer, passNode(expr))
+        return this
     }
     get consequent(): Expression | undefined {
-        return unpackNode(global.generatedEs2panda._ConditionalExpressionConsequent(global.context, this.peer))
+        return unpackNode(global.generatedEs2panda._ConditionalExpressionConsequentConst(global.context, this.peer))
     }
-    get alternateConst(): Expression | undefined {
-        return unpackNode(global.generatedEs2panda._ConditionalExpressionAlternateConst(global.context, this.peer))
+    /** @deprecated */
+    setConsequent(expr: Expression): this {
+        global.generatedEs2panda._ConditionalExpressionSetConsequent(global.context, this.peer, passNode(expr))
+        return this
     }
     get alternate(): Expression | undefined {
-        return unpackNode(global.generatedEs2panda._ConditionalExpressionAlternate(global.context, this.peer))
+        return unpackNode(global.generatedEs2panda._ConditionalExpressionAlternateConst(global.context, this.peer))
+    }
+    /** @deprecated */
+    setAlternate(expr: Expression): this {
+        global.generatedEs2panda._ConditionalExpressionSetAlternate(global.context, this.peer, passNode(expr))
+        return this
     }
 }
 export function isConditionalExpression(node: AstNode): node is ConditionalExpression {

@@ -24,11 +24,13 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { ScriptFunction } from "./ScriptFunction"
-export abstract class FunctionDecl extends ScriptFunction {
+export class FunctionDecl extends ScriptFunction {
      constructor(pointer: KNativePointer) {
         super(pointer)
         console.warn("Warning: stub node FunctionDecl")

@@ -25,15 +25,16 @@ export class Program extends ArktsObject {
     }
 
     get astNode(): EtsScript {
-        return new EtsScript(global.es2panda._ProgramAst(this.peer));
+        return new EtsScript(global.es2panda._ProgramAst(global.context, this.peer));
     }
 
     get externalSources(): ExternalSource[] {
         return acceptNativeObjectArrayResult<ExternalSource>(
-            global.es2panda._ProgramExternalSources(this.peer), 
+            global.es2panda._ProgramExternalSources(global.context, this.peer),
             (instance: KNativePointer) => new ExternalSource(instance)
         );
     }
+
 }
 
 export class ExternalSource extends ArktsObject {

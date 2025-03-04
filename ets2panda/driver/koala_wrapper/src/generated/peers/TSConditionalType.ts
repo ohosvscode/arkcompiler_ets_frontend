@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { TypeNode } from "./TypeNode"
@@ -41,16 +43,16 @@ export class TSConditionalType extends TypeNode {
     static updateTSConditionalType(original?: TSConditionalType, checkType?: Expression, extendsType?: Expression, trueType?: Expression, falseType?: Expression): TSConditionalType {
         return new TSConditionalType(global.generatedEs2panda._UpdateTSConditionalType(global.context, passNode(original), passNode(checkType), passNode(extendsType), passNode(trueType), passNode(falseType)))
     }
-    get checkTypeConst(): Expression | undefined {
+    get checkType(): Expression | undefined {
         return unpackNode(global.generatedEs2panda._TSConditionalTypeCheckTypeConst(global.context, this.peer))
     }
-    get extendsTypeConst(): Expression | undefined {
+    get extendsType(): Expression | undefined {
         return unpackNode(global.generatedEs2panda._TSConditionalTypeExtendsTypeConst(global.context, this.peer))
     }
-    get trueTypeConst(): Expression | undefined {
+    get trueType(): Expression | undefined {
         return unpackNode(global.generatedEs2panda._TSConditionalTypeTrueTypeConst(global.context, this.peer))
     }
-    get falseTypeConst(): Expression | undefined {
+    get falseType(): Expression | undefined {
         return unpackNode(global.generatedEs2panda._TSConditionalTypeFalseTypeConst(global.context, this.peer))
     }
 }

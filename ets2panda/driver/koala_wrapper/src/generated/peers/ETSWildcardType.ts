@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { TypeNode } from "./TypeNode"
@@ -43,9 +45,6 @@ export class ETSWildcardType extends TypeNode {
         return new ETSWildcardType(global.generatedEs2panda._UpdateETSWildcardType(global.context, passNode(original), passNode(typeReference), flags))
     }
     get typeReference(): ETSTypeReference | undefined {
-        return unpackNode(global.generatedEs2panda._ETSWildcardTypeTypeReference(global.context, this.peer))
-    }
-    get typeReferenceConst(): ETSTypeReference | undefined {
         return unpackNode(global.generatedEs2panda._ETSWildcardTypeTypeReferenceConst(global.context, this.peer))
     }
 }

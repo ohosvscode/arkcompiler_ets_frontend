@@ -24,11 +24,14 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { Expression } from "./Expression"
 import { Es2pandaPropertyKind } from "./../Es2pandaEnums"
+import { ValidationInfo } from "./ValidationInfo"
 export class Property extends Expression {
      constructor(pointer: KNativePointer) {
         assertValidPeer(pointer, 55)
@@ -48,30 +51,24 @@ export class Property extends Expression {
         return new Property(global.generatedEs2panda._UpdateProperty1(global.context, passNode(original), kind, passNode(key), passNode(value), isMethod, isComputed))
     }
     get key(): Expression | undefined {
-        return unpackNode(global.generatedEs2panda._PropertyKey(global.context, this.peer))
-    }
-    get keyConst(): Expression | undefined {
         return unpackNode(global.generatedEs2panda._PropertyKeyConst(global.context, this.peer))
     }
-    get valueConst(): Expression | undefined {
+    get value(): Expression | undefined {
         return unpackNode(global.generatedEs2panda._PropertyValueConst(global.context, this.peer))
     }
-    get value(): Expression | undefined {
-        return unpackNode(global.generatedEs2panda._PropertyValue(global.context, this.peer))
-    }
-    get kindConst(): Es2pandaPropertyKind {
+    get kind(): Es2pandaPropertyKind {
         return global.generatedEs2panda._PropertyKindConst(global.context, this.peer)
     }
-    get isMethodConst(): boolean {
+    get isMethod(): boolean {
         return global.generatedEs2panda._PropertyIsMethodConst(global.context, this.peer)
     }
-    get isShorthandConst(): boolean {
+    get isShorthand(): boolean {
         return global.generatedEs2panda._PropertyIsShorthandConst(global.context, this.peer)
     }
-    get isComputedConst(): boolean {
+    get isComputed(): boolean {
         return global.generatedEs2panda._PropertyIsComputedConst(global.context, this.peer)
     }
-    get isAccessorConst(): boolean {
+    get isAccessor(): boolean {
         return global.generatedEs2panda._PropertyIsAccessorConst(global.context, this.peer)
     }
 }

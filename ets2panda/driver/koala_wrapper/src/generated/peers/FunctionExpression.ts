@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { Expression } from "./Expression"
@@ -48,13 +50,10 @@ export class FunctionExpression extends Expression {
     static update1FunctionExpression(original?: FunctionExpression, namedExpr?: Identifier, func?: ScriptFunction): FunctionExpression {
         return new FunctionExpression(global.generatedEs2panda._UpdateFunctionExpression1(global.context, passNode(original), passNode(namedExpr), passNode(func)))
     }
-    get functionConst(): ScriptFunction | undefined {
+    get function(): ScriptFunction | undefined {
         return unpackNode(global.generatedEs2panda._FunctionExpressionFunctionConst(global.context, this.peer))
     }
-    get function(): ScriptFunction | undefined {
-        return unpackNode(global.generatedEs2panda._FunctionExpressionFunction(global.context, this.peer))
-    }
-    get isAnonymousConst(): boolean {
+    get isAnonymous(): boolean {
         return global.generatedEs2panda._FunctionExpressionIsAnonymousConst(global.context, this.peer)
     }
     get id(): Identifier | undefined {

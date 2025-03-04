@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { Literal } from "./Literal"
@@ -40,7 +42,7 @@ export class BooleanLiteral extends Literal {
     static updateBooleanLiteral(original: BooleanLiteral | undefined, value: boolean): BooleanLiteral {
         return new BooleanLiteral(global.generatedEs2panda._UpdateBooleanLiteral(global.context, passNode(original), value))
     }
-    get valueConst(): boolean {
+    get value(): boolean {
         return global.generatedEs2panda._BooleanLiteralValueConst(global.context, this.peer)
     }
 }

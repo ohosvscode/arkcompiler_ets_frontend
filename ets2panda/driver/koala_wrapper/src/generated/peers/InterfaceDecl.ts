@@ -24,11 +24,13 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { TSInterfaceDeclaration } from "./TSInterfaceDeclaration"
-export abstract class InterfaceDecl extends TSInterfaceDeclaration {
+export class InterfaceDecl extends TSInterfaceDeclaration {
      constructor(pointer: KNativePointer) {
         super(pointer)
         console.warn("Warning: stub node InterfaceDecl")

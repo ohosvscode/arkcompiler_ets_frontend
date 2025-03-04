@@ -24,25 +24,35 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { TypedAstNode } from "./TypedAstNode"
-export abstract class Expression extends TypedAstNode {
+import { Literal } from "./Literal"
+import { TypeNode } from "./TypeNode"
+import { AnnotatedExpression } from "./AnnotatedExpression"
+export class Expression extends TypedAstNode {
      constructor(pointer: KNativePointer) {
         super(pointer)
         console.warn("Warning: stub node Expression")
     }
-    get isGroupedConst(): boolean {
+    get isGrouped(): boolean {
         return global.generatedEs2panda._ExpressionIsGroupedConst(global.context, this.peer)
     }
-    get isLiteralConst(): boolean {
+    /** @deprecated */
+    setGrouped(): this {
+        global.generatedEs2panda._ExpressionSetGrouped(global.context, this.peer)
+        return this
+    }
+    get isLiteral(): boolean {
         return global.generatedEs2panda._ExpressionIsLiteralConst(global.context, this.peer)
     }
-    get isTypeNodeConst(): boolean {
+    get isTypeNode(): boolean {
         return global.generatedEs2panda._ExpressionIsTypeNodeConst(global.context, this.peer)
     }
-    get isAnnotatedExpressionConst(): boolean {
+    get isAnnotatedExpression(): boolean {
         return global.generatedEs2panda._ExpressionIsAnnotatedExpressionConst(global.context, this.peer)
     }
 }

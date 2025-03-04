@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { Statement } from "./Statement"
@@ -42,13 +44,13 @@ export class TSImportEqualsDeclaration extends Statement {
     static updateTSImportEqualsDeclaration(original: TSImportEqualsDeclaration | undefined, id: Identifier | undefined, moduleReference: Expression | undefined, isExport: boolean): TSImportEqualsDeclaration {
         return new TSImportEqualsDeclaration(global.generatedEs2panda._UpdateTSImportEqualsDeclaration(global.context, passNode(original), passNode(id), passNode(moduleReference), isExport))
     }
-    get idConst(): Identifier | undefined {
+    get id(): Identifier | undefined {
         return unpackNode(global.generatedEs2panda._TSImportEqualsDeclarationIdConst(global.context, this.peer))
     }
-    get moduleReferenceConst(): Expression | undefined {
+    get moduleReference(): Expression | undefined {
         return unpackNode(global.generatedEs2panda._TSImportEqualsDeclarationModuleReferenceConst(global.context, this.peer))
     }
-    get isExportConst(): boolean {
+    get isExport(): boolean {
         return global.generatedEs2panda._TSImportEqualsDeclarationIsExportConst(global.context, this.peer)
     }
 }

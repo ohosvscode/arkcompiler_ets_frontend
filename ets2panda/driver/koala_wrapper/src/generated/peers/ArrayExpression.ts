@@ -24,35 +24,55 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { AnnotatedExpression } from "./AnnotatedExpression"
 import { Expression } from "./Expression"
 import { Decorator } from "./Decorator"
+import { ValidationInfo } from "./ValidationInfo"
 import { TypeNode } from "./TypeNode"
-export abstract class ArrayExpression extends AnnotatedExpression {
+export class ArrayExpression extends AnnotatedExpression {
      constructor(pointer: KNativePointer) {
         super(pointer)
         console.warn("Warning: stub node ArrayExpression")
     }
-    get elementsConst(): readonly Expression[] {
+    get elements(): readonly Expression[] {
         return unpackNodeArray(global.generatedEs2panda._ArrayExpressionElementsConst(global.context, this.peer))
     }
-    get elements(): readonly Expression[] {
-        return unpackNodeArray(global.generatedEs2panda._ArrayExpressionElements(global.context, this.peer))
+    /** @deprecated */
+    setElements(elements: readonly Expression[]): this {
+        global.generatedEs2panda._ArrayExpressionSetElements(global.context, this.peer, passNodeArray(elements), elements.length)
+        return this
     }
-    get isDeclarationConst(): boolean {
+    get isDeclaration(): boolean {
         return global.generatedEs2panda._ArrayExpressionIsDeclarationConst(global.context, this.peer)
     }
-    get isOptionalConst(): boolean {
+    get isOptional(): boolean {
         return global.generatedEs2panda._ArrayExpressionIsOptionalConst(global.context, this.peer)
     }
-    get decoratorsConst(): readonly Decorator[] {
+    /** @deprecated */
+    setDeclaration(): this {
+        global.generatedEs2panda._ArrayExpressionSetDeclaration(global.context, this.peer)
+        return this
+    }
+    /** @deprecated */
+    setOptional(optional_arg: boolean): this {
+        global.generatedEs2panda._ArrayExpressionSetOptional(global.context, this.peer, optional_arg)
+        return this
+    }
+    get decorators(): readonly Decorator[] {
         return unpackNodeArray(global.generatedEs2panda._ArrayExpressionDecoratorsConst(global.context, this.peer))
     }
-    get typeAnnotationConst(): TypeNode | undefined {
+    get typeAnnotation(): TypeNode | undefined {
         return unpackNode(global.generatedEs2panda._ArrayExpressionTypeAnnotationConst(global.context, this.peer))
+    }
+    /** @deprecated */
+    setTsTypeAnnotation(typeAnnotation: TypeNode): this {
+        global.generatedEs2panda._ArrayExpressionSetTsTypeAnnotation(global.context, this.peer, passNode(typeAnnotation))
+        return this
     }
 }
 export function isArrayExpression(node: AstNode): node is ArrayExpression {

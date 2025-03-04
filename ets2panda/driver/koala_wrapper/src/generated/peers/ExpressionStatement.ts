@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { Statement } from "./Statement"
@@ -41,11 +43,13 @@ export class ExpressionStatement extends Statement {
     static updateExpressionStatement(original?: ExpressionStatement, expr?: Expression): ExpressionStatement {
         return new ExpressionStatement(global.generatedEs2panda._UpdateExpressionStatement(global.context, passNode(original), passNode(expr)))
     }
-    get getExpressionConst(): Expression | undefined {
+    get getExpression(): Expression | undefined {
         return unpackNode(global.generatedEs2panda._ExpressionStatementGetExpressionConst(global.context, this.peer))
     }
-    get getExpression(): Expression | undefined {
-        return unpackNode(global.generatedEs2panda._ExpressionStatementGetExpression(global.context, this.peer))
+    /** @deprecated */
+    setExpression(expr: Expression): this {
+        global.generatedEs2panda._ExpressionStatementSetExpression(global.context, this.peer, passNode(expr))
+        return this
     }
 }
 export function isExpressionStatement(node: AstNode): node is ExpressionStatement {

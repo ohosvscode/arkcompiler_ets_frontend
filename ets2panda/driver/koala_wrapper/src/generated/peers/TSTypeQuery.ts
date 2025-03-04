@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { TypeNode } from "./TypeNode"
@@ -41,7 +43,7 @@ export class TSTypeQuery extends TypeNode {
     static updateTSTypeQuery(original?: TSTypeQuery, exprName?: Expression): TSTypeQuery {
         return new TSTypeQuery(global.generatedEs2panda._UpdateTSTypeQuery(global.context, passNode(original), passNode(exprName)))
     }
-    get exprNameConst(): Expression | undefined {
+    get exprName(): Expression | undefined {
         return unpackNode(global.generatedEs2panda._TSTypeQueryExprNameConst(global.context, this.peer))
     }
 }

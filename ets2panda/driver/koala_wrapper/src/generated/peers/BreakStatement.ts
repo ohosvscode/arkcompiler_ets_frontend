@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { Statement } from "./Statement"
@@ -47,14 +49,16 @@ export class BreakStatement extends Statement {
     static update1BreakStatement(original?: BreakStatement, ident?: Identifier): BreakStatement {
         return new BreakStatement(global.generatedEs2panda._UpdateBreakStatement1(global.context, passNode(original), passNode(ident)))
     }
-    get identConst(): Identifier | undefined {
+    get ident(): Identifier | undefined {
         return unpackNode(global.generatedEs2panda._BreakStatementIdentConst(global.context, this.peer))
     }
-    get ident(): Identifier | undefined {
-        return unpackNode(global.generatedEs2panda._BreakStatementIdent(global.context, this.peer))
-    }
-    get targetConst(): AstNode | undefined {
+    get target(): AstNode | undefined {
         return unpackNode(global.generatedEs2panda._BreakStatementTargetConst(global.context, this.peer))
+    }
+    /** @deprecated */
+    setTarget(target: AstNode): this {
+        global.generatedEs2panda._BreakStatementSetTarget(global.context, this.peer, passNode(target))
+        return this
     }
 }
 export function isBreakStatement(node: AstNode): node is BreakStatement {

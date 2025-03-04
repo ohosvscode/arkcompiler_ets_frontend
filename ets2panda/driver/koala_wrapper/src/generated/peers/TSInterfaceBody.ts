@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { Expression } from "./Expression"
@@ -34,19 +36,16 @@ export class TSInterfaceBody extends Expression {
         super(pointer)
         console.warn("Warning: stub node TSInterfaceBody")
     }
-    static createTSInterfaceBody(body: readonly AstNode[], bodyLen: number): TSInterfaceBody {
-        return new TSInterfaceBody(global.generatedEs2panda._CreateTSInterfaceBody(global.context, passNodeArray(body), bodyLen))
+    static createTSInterfaceBody(body: readonly AstNode[]): TSInterfaceBody {
+        return new TSInterfaceBody(global.generatedEs2panda._CreateTSInterfaceBody(global.context, passNodeArray(body), body.length))
     }
-    static updateTSInterfaceBody(original: TSInterfaceBody | undefined, body: readonly AstNode[], bodyLen: number): TSInterfaceBody {
-        return new TSInterfaceBody(global.generatedEs2panda._UpdateTSInterfaceBody(global.context, passNode(original), passNodeArray(body), bodyLen))
+    static updateTSInterfaceBody(original: TSInterfaceBody | undefined, body: readonly AstNode[]): TSInterfaceBody {
+        return new TSInterfaceBody(global.generatedEs2panda._UpdateTSInterfaceBody(global.context, passNode(original), passNodeArray(body), body.length))
     }
     get bodyPtr(): readonly AstNode[] {
         return unpackNodeArray(global.generatedEs2panda._TSInterfaceBodyBodyPtr(global.context, this.peer))
     }
     get body(): readonly AstNode[] {
-        return unpackNodeArray(global.generatedEs2panda._TSInterfaceBodyBody(global.context, this.peer))
-    }
-    get bodyConst(): readonly AstNode[] {
         return unpackNodeArray(global.generatedEs2panda._TSInterfaceBodyBodyConst(global.context, this.peer))
     }
 }

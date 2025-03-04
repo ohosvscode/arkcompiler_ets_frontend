@@ -24,11 +24,13 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { Expression } from "./Expression"
-export abstract class Literal extends Expression {
+export class Literal extends Expression {
      constructor(pointer: KNativePointer) {
         super(pointer)
         console.warn("Warning: stub node Literal")

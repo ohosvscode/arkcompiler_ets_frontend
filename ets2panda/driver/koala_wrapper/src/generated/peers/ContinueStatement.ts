@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { Statement } from "./Statement"
@@ -47,14 +49,16 @@ export class ContinueStatement extends Statement {
     static update1ContinueStatement(original?: ContinueStatement, ident?: Identifier): ContinueStatement {
         return new ContinueStatement(global.generatedEs2panda._UpdateContinueStatement1(global.context, passNode(original), passNode(ident)))
     }
-    get identConst(): Identifier | undefined {
+    get ident(): Identifier | undefined {
         return unpackNode(global.generatedEs2panda._ContinueStatementIdentConst(global.context, this.peer))
     }
-    get ident(): Identifier | undefined {
-        return unpackNode(global.generatedEs2panda._ContinueStatementIdent(global.context, this.peer))
-    }
-    get targetConst(): AstNode | undefined {
+    get target(): AstNode | undefined {
         return unpackNode(global.generatedEs2panda._ContinueStatementTargetConst(global.context, this.peer))
+    }
+    /** @deprecated */
+    setTarget(target: AstNode): this {
+        global.generatedEs2panda._ContinueStatementSetTarget(global.context, this.peer, passNode(target))
+        return this
     }
 }
 export function isContinueStatement(node: AstNode): node is ContinueStatement {

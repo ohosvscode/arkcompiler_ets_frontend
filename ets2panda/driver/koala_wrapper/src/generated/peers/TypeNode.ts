@@ -24,21 +24,25 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { Expression } from "./Expression"
 import { AnnotationUsage } from "./AnnotationUsage"
-export abstract class TypeNode extends Expression {
+export class TypeNode extends Expression {
      constructor(pointer: KNativePointer) {
         super(pointer)
         console.warn("Warning: stub node TypeNode")
     }
     get annotations(): readonly AnnotationUsage[] {
-        return unpackNodeArray(global.generatedEs2panda._TypeNodeAnnotations(global.context, this.peer))
-    }
-    get annotationsConst(): readonly AnnotationUsage[] {
         return unpackNodeArray(global.generatedEs2panda._TypeNodeAnnotationsConst(global.context, this.peer))
+    }
+    /** @deprecated */
+    setAnnotations(annotations: readonly AnnotationUsage[]): this {
+        global.generatedEs2panda._TypeNodeSetAnnotations(global.context, this.peer, passNodeArray(annotations), annotations.length)
+        return this
     }
 }
 export function isTypeNode(node: AstNode): node is TypeNode {

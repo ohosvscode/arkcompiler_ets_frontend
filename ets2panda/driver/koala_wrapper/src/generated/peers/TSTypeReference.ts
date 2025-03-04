@@ -24,12 +24,15 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { TypeNode } from "./TypeNode"
 import { Expression } from "./Expression"
 import { TSTypeParameterInstantiation } from "./TSTypeParameterInstantiation"
+import { Identifier } from "./Identifier"
 export class TSTypeReference extends TypeNode {
      constructor(pointer: KNativePointer) {
         assertValidPeer(pointer, 127)
@@ -42,10 +45,10 @@ export class TSTypeReference extends TypeNode {
     static updateTSTypeReference(original?: TSTypeReference, typeName?: Expression, typeParams?: TSTypeParameterInstantiation): TSTypeReference {
         return new TSTypeReference(global.generatedEs2panda._UpdateTSTypeReference(global.context, passNode(original), passNode(typeName), passNode(typeParams)))
     }
-    get typeParamsConst(): TSTypeParameterInstantiation | undefined {
+    get typeParams(): TSTypeParameterInstantiation | undefined {
         return unpackNode(global.generatedEs2panda._TSTypeReferenceTypeParamsConst(global.context, this.peer))
     }
-    get typeNameConst(): Expression | undefined {
+    get typeName(): Expression | undefined {
         return unpackNode(global.generatedEs2panda._TSTypeReferenceTypeNameConst(global.context, this.peer))
     }
 }

@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { Expression } from "./Expression"
@@ -41,7 +43,7 @@ export class ClassExpression extends Expression {
     static updateClassExpression(original?: ClassExpression, def?: ClassDefinition): ClassExpression {
         return new ClassExpression(global.generatedEs2panda._UpdateClassExpression(global.context, passNode(original), passNode(def)))
     }
-    get definitionConst(): ClassDefinition | undefined {
+    get definition(): ClassDefinition | undefined {
         return unpackNode(global.generatedEs2panda._ClassExpressionDefinitionConst(global.context, this.peer))
     }
 }

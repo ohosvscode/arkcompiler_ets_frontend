@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { TypedStatement } from "./TypedStatement"
@@ -49,15 +51,14 @@ export class VariableDeclarator extends TypedStatement {
         return new VariableDeclarator(global.generatedEs2panda._UpdateVariableDeclarator1(global.context, passNode(original), flag, passNode(ident), passNode(init)))
     }
     get init(): Expression | undefined {
-        return unpackNode(global.generatedEs2panda._VariableDeclaratorInit(global.context, this.peer))
-    }
-    get initConst(): Expression | undefined {
         return unpackNode(global.generatedEs2panda._VariableDeclaratorInitConst(global.context, this.peer))
     }
-    get id(): Expression | undefined {
-        return unpackNode(global.generatedEs2panda._VariableDeclaratorId(global.context, this.peer))
+    /** @deprecated */
+    setInit(init: Expression): this {
+        global.generatedEs2panda._VariableDeclaratorSetInit(global.context, this.peer, passNode(init))
+        return this
     }
-    get idConst(): Expression | undefined {
+    get id(): Expression | undefined {
         return unpackNode(global.generatedEs2panda._VariableDeclaratorIdConst(global.context, this.peer))
     }
     get flag(): Es2pandaVariableDeclaratorFlag {

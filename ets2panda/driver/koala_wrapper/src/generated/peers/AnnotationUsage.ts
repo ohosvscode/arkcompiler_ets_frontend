@@ -24,11 +24,14 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { Statement } from "./Statement"
 import { Expression } from "./Expression"
+import { Identifier } from "./Identifier"
 export class AnnotationUsage extends Statement {
      constructor(pointer: KNativePointer) {
         assertValidPeer(pointer, 2)
@@ -41,23 +44,30 @@ export class AnnotationUsage extends Statement {
     static updateAnnotationUsage(original?: AnnotationUsage, expr?: Expression): AnnotationUsage {
         return new AnnotationUsage(global.generatedEs2panda._UpdateAnnotationUsageIr(global.context, passNode(original), passNode(expr)))
     }
-    static create1AnnotationUsage(expr: Expression | undefined, properties: readonly AstNode[], propertiesLen: number): AnnotationUsage {
-        return new AnnotationUsage(global.generatedEs2panda._CreateAnnotationUsageIr1(global.context, passNode(expr), passNodeArray(properties), propertiesLen))
+    static create1AnnotationUsage(expr: Expression | undefined, properties: readonly AstNode[]): AnnotationUsage {
+        return new AnnotationUsage(global.generatedEs2panda._CreateAnnotationUsageIr1(global.context, passNode(expr), passNodeArray(properties), properties.length))
     }
-    static update1AnnotationUsage(original: AnnotationUsage | undefined, expr: Expression | undefined, properties: readonly AstNode[], propertiesLen: number): AnnotationUsage {
-        return new AnnotationUsage(global.generatedEs2panda._UpdateAnnotationUsageIr1(global.context, passNode(original), passNode(expr), passNodeArray(properties), propertiesLen))
+    static update1AnnotationUsage(original: AnnotationUsage | undefined, expr: Expression | undefined, properties: readonly AstNode[]): AnnotationUsage {
+        return new AnnotationUsage(global.generatedEs2panda._UpdateAnnotationUsageIr1(global.context, passNode(original), passNode(expr), passNodeArray(properties), properties.length))
     }
     get expr(): Expression | undefined {
         return unpackNode(global.generatedEs2panda._AnnotationUsageIrExpr(global.context, this.peer))
     }
     get properties(): readonly AstNode[] {
-        return unpackNodeArray(global.generatedEs2panda._AnnotationUsageIrProperties(global.context, this.peer))
-    }
-    get propertiesConst(): readonly AstNode[] {
         return unpackNodeArray(global.generatedEs2panda._AnnotationUsageIrPropertiesConst(global.context, this.peer))
     }
-    get propertiesPtrConst(): readonly AstNode[] {
+    get propertiesPtr(): readonly AstNode[] {
         return unpackNodeArray(global.generatedEs2panda._AnnotationUsageIrPropertiesPtrConst(global.context, this.peer))
+    }
+    /** @deprecated */
+    addProperty(property: AstNode): this {
+        global.generatedEs2panda._AnnotationUsageIrAddProperty(global.context, this.peer, passNode(property))
+        return this
+    }
+    /** @deprecated */
+    setProperties(properties: readonly AstNode[]): this {
+        global.generatedEs2panda._AnnotationUsageIrSetProperties(global.context, this.peer, passNodeArray(properties), properties.length)
+        return this
     }
 }
 export function isAnnotationUsage(node: AstNode): node is AnnotationUsage {

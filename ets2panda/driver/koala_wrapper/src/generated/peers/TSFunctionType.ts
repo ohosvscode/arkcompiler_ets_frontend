@@ -24,10 +24,13 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { TypeNode } from "./TypeNode"
+import { FunctionSignature } from "./FunctionSignature"
 import { TSTypeParameterDeclaration } from "./TSTypeParameterDeclaration"
 import { Expression } from "./Expression"
 export class TSFunctionType extends TypeNode {
@@ -36,20 +39,25 @@ export class TSFunctionType extends TypeNode {
         super(pointer)
         console.warn("Warning: stub node TSFunctionType")
     }
-    get typeParamsConst(): TSTypeParameterDeclaration | undefined {
-        return unpackNode(global.generatedEs2panda._TSFunctionTypeTypeParamsConst(global.context, this.peer))
+    static createTSFunctionType(signature?: FunctionSignature): TSFunctionType {
+        return new TSFunctionType(global.generatedEs2panda._CreateTSFunctionType(global.context, passNode(signature)))
+    }
+    static updateTSFunctionType(original?: TSFunctionType, signature?: FunctionSignature): TSFunctionType {
+        return new TSFunctionType(global.generatedEs2panda._UpdateTSFunctionType(global.context, passNode(original), passNode(signature)))
     }
     get typeParams(): TSTypeParameterDeclaration | undefined {
-        return unpackNode(global.generatedEs2panda._TSFunctionTypeTypeParams(global.context, this.peer))
+        return unpackNode(global.generatedEs2panda._TSFunctionTypeTypeParamsConst(global.context, this.peer))
     }
-    get paramsConst(): readonly Expression[] {
+    get params(): readonly Expression[] {
         return unpackNodeArray(global.generatedEs2panda._TSFunctionTypeParamsConst(global.context, this.peer))
     }
-    get returnTypeConst(): TypeNode | undefined {
+    get returnType(): TypeNode | undefined {
         return unpackNode(global.generatedEs2panda._TSFunctionTypeReturnTypeConst(global.context, this.peer))
     }
-    get returnType(): TypeNode | undefined {
-        return unpackNode(global.generatedEs2panda._TSFunctionTypeReturnType(global.context, this.peer))
+    /** @deprecated */
+    setNullable(nullable: boolean): this {
+        global.generatedEs2panda._TSFunctionTypeSetNullable(global.context, this.peer, nullable)
+        return this
     }
 }
 export function isTSFunctionType(node: AstNode): node is TSFunctionType {

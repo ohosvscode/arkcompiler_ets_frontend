@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { Expression } from "./Expression"
@@ -42,9 +44,6 @@ export class TSInterfaceHeritage extends Expression {
         return new TSInterfaceHeritage(global.generatedEs2panda._UpdateTSInterfaceHeritage(global.context, passNode(original), passNode(expr)))
     }
     get expr(): TypeNode | undefined {
-        return unpackNode(global.generatedEs2panda._TSInterfaceHeritageExpr(global.context, this.peer))
-    }
-    get exprConst(): TypeNode | undefined {
         return unpackNode(global.generatedEs2panda._TSInterfaceHeritageExprConst(global.context, this.peer))
     }
 }

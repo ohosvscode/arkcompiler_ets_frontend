@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { Literal } from "./Literal"
@@ -41,10 +43,10 @@ export class RegExpLiteral extends Literal {
     static updateRegExpLiteral(original: RegExpLiteral | undefined, pattern: string, flags: Es2pandaRegExpFlags, flagsStr: string): RegExpLiteral {
         return new RegExpLiteral(global.generatedEs2panda._UpdateRegExpLiteral(global.context, passNode(original), pattern, flags, flagsStr))
     }
-    get patternConst(): string {
-        return global.generatedEs2panda._RegExpLiteralPatternConst(global.context, this.peer)
+    get pattern(): string {
+        return unpackString(global.generatedEs2panda._RegExpLiteralPatternConst(global.context, this.peer))
     }
-    get flagsConst(): Es2pandaRegExpFlags {
+    get flags(): Es2pandaRegExpFlags {
         return global.generatedEs2panda._RegExpLiteralFlagsConst(global.context, this.peer)
     }
 }

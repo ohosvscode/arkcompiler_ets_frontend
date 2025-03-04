@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { Statement } from "./Statement"
@@ -35,13 +37,16 @@ export class SwitchCaseStatement extends Statement {
         super(pointer)
         console.warn("Warning: stub node SwitchCaseStatement")
     }
-    get test(): Expression | undefined {
-        return unpackNode(global.generatedEs2panda._SwitchCaseStatementTest(global.context, this.peer))
+    static createSwitchCaseStatement(test: Expression | undefined, consequent: readonly Statement[]): SwitchCaseStatement {
+        return new SwitchCaseStatement(global.generatedEs2panda._CreateSwitchCaseStatement(global.context, passNode(test), passNodeArray(consequent), consequent.length))
     }
-    get testConst(): Expression | undefined {
+    static updateSwitchCaseStatement(original: SwitchCaseStatement | undefined, test: Expression | undefined, consequent: readonly Statement[]): SwitchCaseStatement {
+        return new SwitchCaseStatement(global.generatedEs2panda._UpdateSwitchCaseStatement(global.context, passNode(original), passNode(test), passNodeArray(consequent), consequent.length))
+    }
+    get test(): Expression | undefined {
         return unpackNode(global.generatedEs2panda._SwitchCaseStatementTestConst(global.context, this.peer))
     }
-    get consequentConst(): readonly Statement[] {
+    get consequent(): readonly Statement[] {
         return unpackNodeArray(global.generatedEs2panda._SwitchCaseStatementConsequentConst(global.context, this.peer))
     }
 }

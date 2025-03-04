@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { LoopStatement } from "./LoopStatement"
@@ -36,17 +38,17 @@ export class DoWhileStatement extends LoopStatement {
         super(pointer)
         console.warn("Warning: stub node DoWhileStatement")
     }
-    get bodyConst(): Statement | undefined {
-        return unpackNode(global.generatedEs2panda._DoWhileStatementBodyConst(global.context, this.peer))
+    static createDoWhileStatement(body?: Statement, test?: Expression): DoWhileStatement {
+        return new DoWhileStatement(global.generatedEs2panda._CreateDoWhileStatement(global.context, passNode(body), passNode(test)))
+    }
+    static updateDoWhileStatement(original?: DoWhileStatement, body?: Statement, test?: Expression): DoWhileStatement {
+        return new DoWhileStatement(global.generatedEs2panda._UpdateDoWhileStatement(global.context, passNode(original), passNode(body), passNode(test)))
     }
     get body(): Statement | undefined {
-        return unpackNode(global.generatedEs2panda._DoWhileStatementBody(global.context, this.peer))
-    }
-    get testConst(): Expression | undefined {
-        return unpackNode(global.generatedEs2panda._DoWhileStatementTestConst(global.context, this.peer))
+        return unpackNode(global.generatedEs2panda._DoWhileStatementBodyConst(global.context, this.peer))
     }
     get test(): Expression | undefined {
-        return unpackNode(global.generatedEs2panda._DoWhileStatementTest(global.context, this.peer))
+        return unpackNode(global.generatedEs2panda._DoWhileStatementTestConst(global.context, this.peer))
     }
 }
 export function isDoWhileStatement(node: AstNode): node is DoWhileStatement {

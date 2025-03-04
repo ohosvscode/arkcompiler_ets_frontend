@@ -44,7 +44,7 @@ export class Context extends ArktsObject {
     ): Context {
         const source = filterSource(ast.dumpSrc())
         global.es2panda._DestroyContext(global.context)
-        global.context = Context.createFromString(source).peer
+        global.compilerContext = Context.createFromString(source)
 
         return new Context(global.context);
     }

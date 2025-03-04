@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { Expression } from "./Expression"
@@ -41,16 +43,13 @@ export class UpdateExpression extends Expression {
     static updateUpdateExpression(original: UpdateExpression | undefined, argument: Expression | undefined, updateOperator: Es2pandaTokenType, isPrefix: boolean): UpdateExpression {
         return new UpdateExpression(global.generatedEs2panda._UpdateUpdateExpression(global.context, passNode(original), passNode(argument), updateOperator, isPrefix))
     }
-    get operatorTypeConst(): Es2pandaTokenType {
+    get operatorType(): Es2pandaTokenType {
         return global.generatedEs2panda._UpdateExpressionOperatorTypeConst(global.context, this.peer)
     }
     get argument(): Expression | undefined {
-        return unpackNode(global.generatedEs2panda._UpdateExpressionArgument(global.context, this.peer))
-    }
-    get argumentConst(): Expression | undefined {
         return unpackNode(global.generatedEs2panda._UpdateExpressionArgumentConst(global.context, this.peer))
     }
-    get isPrefixConst(): boolean {
+    get isPrefix(): boolean {
         return global.generatedEs2panda._UpdateExpressionIsPrefixConst(global.context, this.peer)
     }
 }

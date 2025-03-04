@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { Statement } from "./Statement"
@@ -35,16 +37,22 @@ export class TSModuleDeclaration extends Statement {
         super(pointer)
         console.warn("Warning: stub node TSModuleDeclaration")
     }
-    get nameConst(): Expression | undefined {
+    static createTSModuleDeclaration(name: Expression | undefined, body: Statement | undefined, declare: boolean, _global: boolean): TSModuleDeclaration {
+        return new TSModuleDeclaration(global.generatedEs2panda._CreateTSModuleDeclaration(global.context, passNode(name), passNode(body), declare, _global))
+    }
+    static updateTSModuleDeclaration(original: TSModuleDeclaration | undefined, name: Expression | undefined, body: Statement | undefined, declare: boolean, _global: boolean): TSModuleDeclaration {
+        return new TSModuleDeclaration(global.generatedEs2panda._UpdateTSModuleDeclaration(global.context, passNode(original), passNode(name), passNode(body), declare, _global))
+    }
+    get name(): Expression | undefined {
         return unpackNode(global.generatedEs2panda._TSModuleDeclarationNameConst(global.context, this.peer))
     }
-    get bodyConst(): Statement | undefined {
+    get body(): Statement | undefined {
         return unpackNode(global.generatedEs2panda._TSModuleDeclarationBodyConst(global.context, this.peer))
     }
-    get globalConst(): boolean {
+    get global(): boolean {
         return global.generatedEs2panda._TSModuleDeclarationGlobalConst(global.context, this.peer)
     }
-    get isExternalOrAmbientConst(): boolean {
+    get isExternalOrAmbient(): boolean {
         return global.generatedEs2panda._TSModuleDeclarationIsExternalOrAmbientConst(global.context, this.peer)
     }
 }

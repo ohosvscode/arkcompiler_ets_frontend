@@ -16,50 +16,51 @@
 import { updateNodeByNode } from "../utilities/private"
 import {
     ArrowFunctionExpression,
-    BinaryExpression,
-    BlockStatement,
+    AssignmentExpression,
     CallExpression,
-    ClassDeclaration,
-    ClassDefinition,
-    ClassProperty,
-    ETSFunctionType,
     EtsImportDeclaration,
     ETSParameterExpression,
-    ETSPrimitiveType,
     EtsScript,
-    ETSTypeReference,
-    ETSTypeReferencePart,
-    ETSUnionType,
     ExpressionStatement,
     FunctionDeclaration,
     FunctionExpression,
-    Identifier,
     IfStatement,
-    ImportSpecifier,
     MethodDefinition,
     NumberLiteral,
-    ReturnStatement,
     ScriptFunction,
-    StringLiteral,
     StructDeclaration,
-    SuperExpression,
-    TSTypeParameter,
-    TSTypeParameterDeclaration,
-    TSTypeParameterInstantiation,
-    UndefinedLiteral,
     VariableDeclaration,
-    VariableDeclarator,
-    AssignmentExpression,
-    FunctionSignature,
-    ETSUndefinedType
+    VariableDeclarator
 } from "../types"
 import { MemberExpression } from "../to-be-generated/MemberExpression"
 import { AstNode } from "../peers/AstNode"
-import { 
-    AnnotationUsage, 
-    ConditionalExpression, 
-    TSInterfaceBody, 
-    TSInterfaceDeclaration 
+import {
+    AnnotationUsage,
+    BinaryExpression,
+    BlockStatement,
+    ClassDeclaration,
+    ClassDefinition,
+    ClassProperty,
+    ConditionalExpression,
+    ETSFunctionType,
+    ETSPrimitiveType,
+    ETSTypeReference,
+    ETSTypeReferencePart,
+    ETSUndefinedType,
+    ETSUnionType,
+    FunctionSignature,
+    Identifier,
+    ImportSpecifier,
+    ReturnStatement,
+    StringLiteral,
+    SuperExpression,
+    TSInterfaceBody,
+    TSInterfaceDeclaration,
+    TSTypeParameter,
+    TSTypeParameterDeclaration,
+    TSTypeParameterInstantiation,
+    TypeNode,
+    UndefinedLiteral
 } from "../../generated"
 
 function compose<T extends AstNode, ARGS extends any[]>(
@@ -71,10 +72,10 @@ function compose<T extends AstNode, ARGS extends any[]>(
 
 export const factory = {
     get createIdentifier() {
-        return Identifier.create
+        return Identifier.create2Identifier
     },
     get updateIdentifier() {
-        return compose(Identifier.create)
+        return compose(Identifier.create2Identifier)
     },
     get createCallExpression() {
         return CallExpression.create
@@ -107,10 +108,10 @@ export const factory = {
         return compose(FunctionDeclaration.create)
     },
     get createBlock() {
-        return BlockStatement.create
+        return BlockStatement.createBlockStatement
     },
     get updateBlock() {
-        return compose(BlockStatement.create)
+        return compose(BlockStatement.createBlockStatement)
     },
     get createArrowFunction() {
         return ArrowFunctionExpression.create
@@ -125,10 +126,16 @@ export const factory = {
         return compose(ScriptFunction.create)
     },
     get createStringLiteral() {
-        return StringLiteral.create
+        return StringLiteral.create1StringLiteral
     },
     get updateStringLiteral() {
-        return compose(StringLiteral.create)
+        return compose(StringLiteral.createStringLiteral)
+    },
+    get create1StringLiteral() {
+        return StringLiteral.create1StringLiteral
+    },
+    get update1StringLiteral() {
+        return compose(StringLiteral.create1StringLiteral)
     },
     get createNumericLiteral() {
         return NumberLiteral.create
@@ -143,40 +150,34 @@ export const factory = {
         return compose(ETSParameterExpression.create)
     },
     get createTypeParameter() {
-        return TSTypeParameter.create
+        return TSTypeParameter.createTSTypeParameter
     },
     get updateTypeParameter() {
-        return compose(TSTypeParameter.create)
+        return compose(TSTypeParameter.createTSTypeParameter)
     },
     get createTypeParameterDeclaration() {
-        return TSTypeParameterDeclaration.create
+        return TSTypeParameterDeclaration.createTSTypeParameterDeclaration
     },
     get updateTypeParameterDeclaration() {
-        return compose(TSTypeParameterDeclaration.create)
+        return compose(TSTypeParameterDeclaration.createTSTypeParameterDeclaration)
     },
     get createPrimitiveType() {
-        return ETSPrimitiveType.create
+        return ETSPrimitiveType.createETSPrimitiveType
     },
     get updatePrimitiveType() {
-        return compose(ETSPrimitiveType.create)
+        return compose(ETSPrimitiveType.createETSPrimitiveType)
     },
     get createTypeReference() {
-        return ETSTypeReference.create
+        return ETSTypeReference.createETSTypeReference
     },
     get updateTypeReference() {
-        return compose(ETSTypeReference.create)
-    },
-    get createTypeReferenceFromId() {
-        return ETSTypeReference.createFromId
-    },
-    get updateTypeReferenceFromId() {
-        return compose(ETSTypeReference.createFromId)
+        return compose(ETSTypeReference.createETSTypeReference)
     },
     get createTypeReferencePart() {
-        return ETSTypeReferencePart.create
+        return ETSTypeReferencePart.createETSTypeReferencePart
     },
     get updateTypeReferencePart() {
-        return compose(ETSTypeReferencePart.create)
+        return compose(ETSTypeReferencePart.createETSTypeReferencePart)
     },
     get createImportDeclaration() {
         return EtsImportDeclaration.create
@@ -185,10 +186,10 @@ export const factory = {
         return compose(EtsImportDeclaration.create)
     },
     get createImportSpecifier() {
-        return ImportSpecifier.create
+        return ImportSpecifier.createImportSpecifier
     },
     get updateImportSpecifier() {
-        return compose(ImportSpecifier.create)
+        return compose(ImportSpecifier.createImportSpecifier)
     },
 
 // create ImportSource: ImportSource.create,
@@ -207,16 +208,16 @@ export const factory = {
         return compose(VariableDeclarator.create)
     },
     get createUnionType() {
-        return ETSUnionType.create
+        return ETSUnionType.createETSUnionType
     },
     get updateUnionType() {
-        return compose(ETSUnionType.create)
+        return compose(ETSUnionType.createETSUnionType)
     },
     get createReturnStatement() {
-        return ReturnStatement.create
+        return ReturnStatement.create1ReturnStatement
     },
     get updateReturnStatement() {
-        return compose(ReturnStatement.create)
+        return compose(ReturnStatement.create1ReturnStatement)
     },
     get createIfStatement() {
         return IfStatement.create
@@ -225,16 +226,16 @@ export const factory = {
         return compose(IfStatement.create)
     },
     get createBinaryExpression() {
-        return BinaryExpression.create
+        return BinaryExpression.createBinaryExpression
     },
     get updateBinaryExpression() {
-        return compose(BinaryExpression.create)
+        return compose(BinaryExpression.createBinaryExpression)
     },
     get createClassDeclaration() {
-        return ClassDeclaration.create
+        return ClassDeclaration.createClassDeclaration
     },
     get updateClassDeclaration() {
-        return compose(ClassDeclaration.create)
+        return compose(ClassDeclaration.createClassDeclaration)
     },
     get createStructDeclaration() {
         return StructDeclaration.create
@@ -243,22 +244,22 @@ export const factory = {
         return compose(StructDeclaration.create)
     },
     get createClassDefinition() {
-        return ClassDefinition.create
+        return ClassDefinition.createClassDefinition
     },
     get updateClassDefinition() {
-        return compose(ClassDefinition.create)
+        return compose(ClassDefinition.createClassDefinition)
     },
     get createClassProperty() {
-        return ClassProperty.create
+        return ClassProperty.createClassProperty
     },
     get updateClassProperty() {
-        return compose(ClassProperty.create)
+        return compose(ClassProperty.createClassProperty)
     },
     get createFunctionType() {
-        return ETSFunctionType.create
+        return ETSFunctionType.createETSFunctionType
     },
     get updateFunctionType() {
-        return compose(ETSFunctionType.create)
+        return compose(ETSFunctionType.createETSFunctionType)
     },
     get createFunctionExpression() {
         return FunctionExpression.create
@@ -273,16 +274,16 @@ export const factory = {
         return compose(MethodDefinition.create)
     },
     get createSuperExpression() {
-        return SuperExpression.create
+        return SuperExpression.createSuperExpression
     },
     get updateSuperExpression() {
-        return compose(SuperExpression.create)
+        return compose(SuperExpression.createSuperExpression)
     },
     get createTSTypeParameterInstantiation() {
-        return TSTypeParameterInstantiation.create
+        return TSTypeParameterInstantiation.createTSTypeParameterInstantiation
     },
     get updateTSTypeParameterInstantiation() {
-        return compose(TSTypeParameterInstantiation.create)
+        return compose(TSTypeParameterInstantiation.createTSTypeParameterInstantiation)
     },
     get createInterfaceDeclaration() {
         return TSInterfaceDeclaration.createTSInterfaceDeclaration
@@ -297,16 +298,16 @@ export const factory = {
         return compose(TSInterfaceBody.createTSInterfaceBody)
     },
     get createUndefinedLiteral() {
-        return UndefinedLiteral.create
+        return UndefinedLiteral.createUndefinedLiteral
     },
     get updateUndefinedLiteral() {
-        return compose(UndefinedLiteral.create)
+        return compose(UndefinedLiteral.createUndefinedLiteral)
     },
     get createAnnotationUsage() {
         return AnnotationUsage.createAnnotationUsage
     },
     get updateAnnotationUsageIr() {
-        return compose(UndefinedLiteral.create)
+        return compose(AnnotationUsage.createAnnotationUsage)
     },
     get createAssignmentExpression() {
         return AssignmentExpression.create
@@ -314,13 +315,23 @@ export const factory = {
     get updateAssignmentExpression() {
         return compose(AssignmentExpression.create)
     },
+    get createETSUndefinedType() {
+        return ETSUndefinedType.createETSUndefinedType
+    },
+    get updateETSUndefinedType() {
+        return compose(ETSUndefinedType.createETSUndefinedType)
+    },
     get createFunctionSignature() {
-        return FunctionSignature.create
+        return FunctionSignature.createFunctionSignature
     },
     get createConditionalExpression() {
         return ConditionalExpression.createConditionalExpression
     },
     get updateConditionalExpression() {
         return compose(ConditionalExpression.createConditionalExpression)
-    }
+    },
+    /** @deprecated */
+    createTypeParameter1_(name: Identifier, constraint?: TypeNode, defaultType?: TypeNode) {
+        return TSTypeParameter.createTSTypeParameter(Identifier.create1Identifier(name.name), constraint, defaultType)
+    },
 }

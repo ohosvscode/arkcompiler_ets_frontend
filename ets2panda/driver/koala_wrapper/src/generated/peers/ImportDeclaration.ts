@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { Statement } from "./Statement"
@@ -36,25 +38,19 @@ export class ImportDeclaration extends Statement {
         super(pointer)
         console.warn("Warning: stub node ImportDeclaration")
     }
-    static createImportDeclaration(source: StringLiteral | undefined, specifiers: readonly AstNode[], specifiersLen: number, importKind: Es2pandaImportKinds): ImportDeclaration {
-        return new ImportDeclaration(global.generatedEs2panda._CreateImportDeclaration(global.context, passNode(source), passNodeArray(specifiers), specifiersLen, importKind))
+    static createImportDeclaration(source: StringLiteral | undefined, specifiers: readonly AstNode[], importKind: Es2pandaImportKinds): ImportDeclaration {
+        return new ImportDeclaration(global.generatedEs2panda._CreateImportDeclaration(global.context, passNode(source), passNodeArray(specifiers), specifiers.length, importKind))
     }
-    static updateImportDeclaration(original: ImportDeclaration | undefined, source: StringLiteral | undefined, specifiers: readonly AstNode[], specifiersLen: number, importKind: Es2pandaImportKinds): ImportDeclaration {
-        return new ImportDeclaration(global.generatedEs2panda._UpdateImportDeclaration(global.context, passNode(original), passNode(source), passNodeArray(specifiers), specifiersLen, importKind))
-    }
-    get sourceConst(): StringLiteral | undefined {
-        return unpackNode(global.generatedEs2panda._ImportDeclarationSourceConst(global.context, this.peer))
+    static updateImportDeclaration(original: ImportDeclaration | undefined, source: StringLiteral | undefined, specifiers: readonly AstNode[], importKind: Es2pandaImportKinds): ImportDeclaration {
+        return new ImportDeclaration(global.generatedEs2panda._UpdateImportDeclaration(global.context, passNode(original), passNode(source), passNodeArray(specifiers), specifiers.length, importKind))
     }
     get source(): StringLiteral | undefined {
-        return unpackNode(global.generatedEs2panda._ImportDeclarationSource(global.context, this.peer))
-    }
-    get specifiersConst(): readonly AstNode[] {
-        return unpackNodeArray(global.generatedEs2panda._ImportDeclarationSpecifiersConst(global.context, this.peer))
+        return unpackNode(global.generatedEs2panda._ImportDeclarationSourceConst(global.context, this.peer))
     }
     get specifiers(): readonly AstNode[] {
-        return unpackNodeArray(global.generatedEs2panda._ImportDeclarationSpecifiers(global.context, this.peer))
+        return unpackNodeArray(global.generatedEs2panda._ImportDeclarationSpecifiersConst(global.context, this.peer))
     }
-    get isTypeKindConst(): boolean {
+    get isTypeKind(): boolean {
         return global.generatedEs2panda._ImportDeclarationIsTypeKindConst(global.context, this.peer)
     }
 }

@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { Statement } from "./Statement"
@@ -35,22 +37,19 @@ export class IfStatement extends Statement {
         super(pointer)
         console.warn("Warning: stub node IfStatement")
     }
-    get testConst(): Expression | undefined {
-        return unpackNode(global.generatedEs2panda._IfStatementTestConst(global.context, this.peer))
+    static createIfStatement(test?: Expression, consequent?: Statement, alternate?: Statement): IfStatement {
+        return new IfStatement(global.generatedEs2panda._CreateIfStatement(global.context, passNode(test), passNode(consequent), passNode(alternate)))
+    }
+    static updateIfStatement(original?: IfStatement, test?: Expression, consequent?: Statement, alternate?: Statement): IfStatement {
+        return new IfStatement(global.generatedEs2panda._UpdateIfStatement(global.context, passNode(original), passNode(test), passNode(consequent), passNode(alternate)))
     }
     get test(): Expression | undefined {
-        return unpackNode(global.generatedEs2panda._IfStatementTest(global.context, this.peer))
-    }
-    get consequentConst(): Statement | undefined {
-        return unpackNode(global.generatedEs2panda._IfStatementConsequentConst(global.context, this.peer))
+        return unpackNode(global.generatedEs2panda._IfStatementTestConst(global.context, this.peer))
     }
     get consequent(): Statement | undefined {
-        return unpackNode(global.generatedEs2panda._IfStatementConsequent(global.context, this.peer))
+        return unpackNode(global.generatedEs2panda._IfStatementConsequentConst(global.context, this.peer))
     }
     get alternate(): Statement | undefined {
-        return unpackNode(global.generatedEs2panda._IfStatementAlternate(global.context, this.peer))
-    }
-    get alternateConst(): Statement | undefined {
         return unpackNode(global.generatedEs2panda._IfStatementAlternateConst(global.context, this.peer))
     }
 }

@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { Expression } from "./Expression"
@@ -34,17 +36,14 @@ export class SequenceExpression extends Expression {
         super(pointer)
         console.warn("Warning: stub node SequenceExpression")
     }
-    static createSequenceExpression(sequence_arg: readonly Expression[], sequenceLen: number): SequenceExpression {
-        return new SequenceExpression(global.generatedEs2panda._CreateSequenceExpression(global.context, passNodeArray(sequence_arg), sequenceLen))
+    static createSequenceExpression(sequence_arg: readonly Expression[]): SequenceExpression {
+        return new SequenceExpression(global.generatedEs2panda._CreateSequenceExpression(global.context, passNodeArray(sequence_arg), sequence_arg.length))
     }
-    static updateSequenceExpression(original: SequenceExpression | undefined, sequence_arg: readonly Expression[], sequenceLen: number): SequenceExpression {
-        return new SequenceExpression(global.generatedEs2panda._UpdateSequenceExpression(global.context, passNode(original), passNodeArray(sequence_arg), sequenceLen))
-    }
-    get sequenceConst(): readonly Expression[] {
-        return unpackNodeArray(global.generatedEs2panda._SequenceExpressionSequenceConst(global.context, this.peer))
+    static updateSequenceExpression(original: SequenceExpression | undefined, sequence_arg: readonly Expression[]): SequenceExpression {
+        return new SequenceExpression(global.generatedEs2panda._UpdateSequenceExpression(global.context, passNode(original), passNodeArray(sequence_arg), sequence_arg.length))
     }
     get sequence(): readonly Expression[] {
-        return unpackNodeArray(global.generatedEs2panda._SequenceExpressionSequence(global.context, this.peer))
+        return unpackNodeArray(global.generatedEs2panda._SequenceExpressionSequenceConst(global.context, this.peer))
     }
 }
 export function isSequenceExpression(node: AstNode): node is SequenceExpression {

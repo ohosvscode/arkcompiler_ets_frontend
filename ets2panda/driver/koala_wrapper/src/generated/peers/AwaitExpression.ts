@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { Expression } from "./Expression"
@@ -40,7 +42,7 @@ export class AwaitExpression extends Expression {
     static updateAwaitExpression(original?: AwaitExpression, argument?: Expression): AwaitExpression {
         return new AwaitExpression(global.generatedEs2panda._UpdateAwaitExpression(global.context, passNode(original), passNode(argument)))
     }
-    get argumentConst(): Expression | undefined {
+    get argument(): Expression | undefined {
         return unpackNode(global.generatedEs2panda._AwaitExpressionArgumentConst(global.context, this.peer))
     }
 }

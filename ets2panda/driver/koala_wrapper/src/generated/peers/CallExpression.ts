@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { MaybeOptionalExpression } from "./MaybeOptionalExpression"
@@ -37,8 +39,8 @@ export class CallExpression extends MaybeOptionalExpression {
         super(pointer)
         console.warn("Warning: stub node CallExpression")
     }
-    static createCallExpression(callee: Expression | undefined, _arguments: readonly Expression[], argumentsLen: number, typeParams: TSTypeParameterInstantiation | undefined, optional_arg: boolean, trailingComma: boolean): CallExpression {
-        return new CallExpression(global.generatedEs2panda._CreateCallExpression(global.context, passNode(callee), passNodeArray(_arguments), argumentsLen, passNode(typeParams), optional_arg, trailingComma))
+    static createCallExpression(callee: Expression | undefined, _arguments: readonly Expression[], typeParams: TSTypeParameterInstantiation | undefined, optional_arg: boolean, trailingComma: boolean): CallExpression {
+        return new CallExpression(global.generatedEs2panda._CreateCallExpression(global.context, passNode(callee), passNodeArray(_arguments), _arguments.length, passNode(typeParams), optional_arg, trailingComma))
     }
     static create1CallExpression(other?: CallExpression): CallExpression {
         return new CallExpression(global.generatedEs2panda._CreateCallExpression1(global.context, passNode(other)))
@@ -46,32 +48,46 @@ export class CallExpression extends MaybeOptionalExpression {
     static update1CallExpression(original?: CallExpression, other?: CallExpression): CallExpression {
         return new CallExpression(global.generatedEs2panda._UpdateCallExpression1(global.context, passNode(original), passNode(other)))
     }
-    get calleeConst(): Expression | undefined {
+    get callee(): Expression | undefined {
         return unpackNode(global.generatedEs2panda._CallExpressionCalleeConst(global.context, this.peer))
     }
-    get callee(): Expression | undefined {
-        return unpackNode(global.generatedEs2panda._CallExpressionCallee(global.context, this.peer))
-    }
-    get typeParamsConst(): TSTypeParameterInstantiation | undefined {
-        return unpackNode(global.generatedEs2panda._CallExpressionTypeParamsConst(global.context, this.peer))
+    /** @deprecated */
+    setCallee(callee: Expression): this {
+        global.generatedEs2panda._CallExpressionSetCallee(global.context, this.peer, passNode(callee))
+        return this
     }
     get typeParams(): TSTypeParameterInstantiation | undefined {
-        return unpackNode(global.generatedEs2panda._CallExpressionTypeParams(global.context, this.peer))
-    }
-    get argumentsConst(): readonly Expression[] {
-        return unpackNodeArray(global.generatedEs2panda._CallExpressionArgumentsConst(global.context, this.peer))
+        return unpackNode(global.generatedEs2panda._CallExpressionTypeParamsConst(global.context, this.peer))
     }
     get arguments(): readonly Expression[] {
-        return unpackNodeArray(global.generatedEs2panda._CallExpressionArguments(global.context, this.peer))
+        return unpackNodeArray(global.generatedEs2panda._CallExpressionArgumentsConst(global.context, this.peer))
     }
-    get hasTrailingCommaConst(): boolean {
+    get hasTrailingComma(): boolean {
         return global.generatedEs2panda._CallExpressionHasTrailingCommaConst(global.context, this.peer)
     }
-    get trailingBlockConst(): BlockStatement | undefined {
+    /** @deprecated */
+    setTypeParams(typeParams: TSTypeParameterInstantiation): this {
+        global.generatedEs2panda._CallExpressionSetTypeParams(global.context, this.peer, passNode(typeParams))
+        return this
+    }
+    /** @deprecated */
+    setTrailingBlock(block: BlockStatement): this {
+        global.generatedEs2panda._CallExpressionSetTrailingBlock(global.context, this.peer, passNode(block))
+        return this
+    }
+    get trailingBlock(): BlockStatement | undefined {
         return unpackNode(global.generatedEs2panda._CallExpressionTrailingBlockConst(global.context, this.peer))
     }
-    get isTrailingBlockInNewLineConst(): boolean {
+    /** @deprecated */
+    setIsTrailingBlockInNewLine(isNewLine: boolean): this {
+        global.generatedEs2panda._CallExpressionSetIsTrailingBlockInNewLine(global.context, this.peer, isNewLine)
+        return this
+    }
+    get isTrailingBlockInNewLine(): boolean {
         return global.generatedEs2panda._CallExpressionIsTrailingBlockInNewLineConst(global.context, this.peer)
+    }
+    get isETSConstructorCall(): boolean {
+        return global.generatedEs2panda._CallExpressionIsETSConstructorCallConst(global.context, this.peer)
     }
 }
 export function isCallExpression(node: AstNode): node is CallExpression {

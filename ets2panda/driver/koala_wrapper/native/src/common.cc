@@ -154,19 +154,6 @@ KNativePointer impl_UpdateCallExpression(
 }
 KOALA_INTEROP_8(UpdateCallExpression, KNativePointer, KNativePointer, KNativePointer, KNativePointer, KNativePointerArray, KInt, KNativePointer, KBoolean, KBoolean)
 
-KNativePointer impl_AstDumperModifierToString(
-    KNativePointer contextPtr,
-    KNativePointer dumperPtr,
-    KInt flagsT
-) {
-    auto context = reinterpret_cast<es2panda_Context*>(contextPtr);
-    auto dumper = reinterpret_cast<es2panda_AstDumper*>(dumperPtr);
-    auto flags = static_cast<Es2pandaModifierFlags>(flagsT);
-
-    return new std::string(GetImpl()->AstDumperModifierToString(context, dumper, flags));
-}
-KOALA_INTEROP_3(AstDumperModifierToString, KNativePointer, KNativePointer, KNativePointer, KInt)
-
 KInt impl_IdentifierIdentifierFlags(KNativePointer contextPtr, KNativePointer nodePtr) {
     auto context = reinterpret_cast<es2panda_Context*>(contextPtr);
     auto node = reinterpret_cast<es2panda_AstNode*>(nodePtr);

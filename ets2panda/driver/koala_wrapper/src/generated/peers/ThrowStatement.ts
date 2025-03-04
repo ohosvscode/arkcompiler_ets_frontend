@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { Statement } from "./Statement"
@@ -41,7 +43,7 @@ export class ThrowStatement extends Statement {
     static updateThrowStatement(original?: ThrowStatement, argument?: Expression): ThrowStatement {
         return new ThrowStatement(global.generatedEs2panda._UpdateThrowStatement(global.context, passNode(original), passNode(argument)))
     }
-    get argumentConst(): Expression | undefined {
+    get argument(): Expression | undefined {
         return unpackNode(global.generatedEs2panda._ThrowStatementArgumentConst(global.context, this.peer))
     }
 }

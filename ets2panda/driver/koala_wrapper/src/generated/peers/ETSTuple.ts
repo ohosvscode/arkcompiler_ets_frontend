@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { TypeNode } from "./TypeNode"
@@ -46,20 +48,30 @@ export class ETSTuple extends TypeNode {
     static update1ETSTuple(original: ETSTuple | undefined, size: number): ETSTuple {
         return new ETSTuple(global.generatedEs2panda._UpdateETSTuple1(global.context, passNode(original), size))
     }
-    static create2ETSTuple(typeList: readonly TypeNode[], typeListLen: number): ETSTuple {
-        return new ETSTuple(global.generatedEs2panda._CreateETSTuple2(global.context, passNodeArray(typeList), typeListLen))
+    static create2ETSTuple(typeList: readonly TypeNode[]): ETSTuple {
+        return new ETSTuple(global.generatedEs2panda._CreateETSTuple2(global.context, passNodeArray(typeList), typeList.length))
     }
-    static update2ETSTuple(original: ETSTuple | undefined, typeList: readonly TypeNode[], typeListLen: number): ETSTuple {
-        return new ETSTuple(global.generatedEs2panda._UpdateETSTuple2(global.context, passNode(original), passNodeArray(typeList), typeListLen))
+    static update2ETSTuple(original: ETSTuple | undefined, typeList: readonly TypeNode[]): ETSTuple {
+        return new ETSTuple(global.generatedEs2panda._UpdateETSTuple2(global.context, passNode(original), passNodeArray(typeList), typeList.length))
     }
-    get getTupleSizeConst(): number {
+    get getTupleSize(): number {
         return global.generatedEs2panda._ETSTupleGetTupleSizeConst(global.context, this.peer)
     }
-    get getTupleTypeAnnotationsListConst(): readonly TypeNode[] {
+    get getTupleTypeAnnotationsList(): readonly TypeNode[] {
         return unpackNodeArray(global.generatedEs2panda._ETSTupleGetTupleTypeAnnotationsListConst(global.context, this.peer))
     }
-    get hasSpreadTypeConst(): boolean {
+    get hasSpreadType(): boolean {
         return global.generatedEs2panda._ETSTupleHasSpreadTypeConst(global.context, this.peer)
+    }
+    /** @deprecated */
+    setSpreadType(newSpreadType: TypeNode): this {
+        global.generatedEs2panda._ETSTupleSetSpreadType(global.context, this.peer, passNode(newSpreadType))
+        return this
+    }
+    /** @deprecated */
+    setTypeAnnotationsList(typeNodeList: readonly TypeNode[]): this {
+        global.generatedEs2panda._ETSTupleSetTypeAnnotationsList(global.context, this.peer, passNodeArray(typeNodeList), typeNodeList.length)
+        return this
     }
 }
 export function isETSTuple(node: AstNode): node is ETSTuple {

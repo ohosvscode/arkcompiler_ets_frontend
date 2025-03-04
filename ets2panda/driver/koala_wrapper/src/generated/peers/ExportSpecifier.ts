@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { Statement } from "./Statement"
@@ -41,10 +43,10 @@ export class ExportSpecifier extends Statement {
     static updateExportSpecifier(original?: ExportSpecifier, local?: Identifier, exported?: Identifier): ExportSpecifier {
         return new ExportSpecifier(global.generatedEs2panda._UpdateExportSpecifier(global.context, passNode(original), passNode(local), passNode(exported)))
     }
-    get localConst(): Identifier | undefined {
+    get local(): Identifier | undefined {
         return unpackNode(global.generatedEs2panda._ExportSpecifierLocalConst(global.context, this.peer))
     }
-    get exportedConst(): Identifier | undefined {
+    get exported(): Identifier | undefined {
         return unpackNode(global.generatedEs2panda._ExportSpecifierExportedConst(global.context, this.peer))
     }
 }

@@ -50,7 +50,7 @@ function parseCommandLineArgs() {
     return { filePath, configPath, outputPath, dumpAst, restartStages }
 }
 
-function insertPlugin(pluginsByState: Map<Es2pandaContextState, (ast: AstNode) => void>, state: Es2pandaContextState, dumpAst: boolean): AstNode {
+function insertPlugin(plugin: (ast: AstNode) => void, state: Es2pandaContextState, dumpAst: boolean): AstNode {
     proceedToState(state)
     const script = EtsScript.fromContext()
     if (script === undefined) {
@@ -62,7 +62,7 @@ function insertPlugin(pluginsByState: Map<Es2pandaContextState, (ast: AstNode) =
         console.log(filterSource(script.dumpSrc()))
     }
 
-    const transform = pluginsByState.get(state)
+    const transform = plugin
     transform?.(script)
 
     if (dumpAst) {
@@ -70,15 +70,20 @@ function insertPlugin(pluginsByState: Map<Es2pandaContextState, (ast: AstNode) =
         console.log(filterSource(script.dumpSrc()))
     }
 
+    setAllParents(script)
     return script
 }
 
-function restartCompilerUptoState(ast: AstNode, state: Es2pandaContextState, restart: boolean) {
+function restartCompilerUptoState(state: Es2pandaContextState, restart: boolean) {
+    const ast = EtsScript.fromContext()
+
     if (restart) {
+        console.log("restarting")
         const srcText = filterSource(ast.dumpSrc())
         global.es2panda._DestroyContext(global.context)
-        global.context = Context.createFromString(srcText).peer
+        global.compilerContext = Context.createFromString(srcText)
     }
+    console.log("proceeeding to", Es2pandaContextState[state])
     proceedToState(state)
 }
 
@@ -87,7 +92,7 @@ function invokeWithPlugins(
     configPath: string,
     filePath: string,
     outputPath: string,
-    pluginsByState: Map<Es2pandaContextState, (ast: AstNode) => void>,
+    pluginsByState: Map<Es2pandaContextState, ((ast: AstNode) => void)[]>,
     dumpAst: boolean,
     restart: boolean
 ): void {
@@ -112,7 +117,7 @@ function invokeWithPlugins(
         outputPath
     ]).peer
     fs.mkdirSync(path.dirname(outputPath), {recursive: true})
-    global.context = Context.createFromString(source).peer
+    global.compilerContext = Context.createFromString(source)
 
     console.log("PLUGINS: ", pluginsByState.size, pluginsByState)
 
@@ -122,16 +127,20 @@ function invokeWithPlugins(
     }
 
     // ComponentTransformer
-    const parsedTransform = insertPlugin(pluginsByState, Es2pandaContextState.ES2PANDA_STATE_PARSED, dumpAst)
-    setAllParents(parsedTransform)
-    // TODO: Normally we need just to proceed to a given state,
-    //  but the compiler crashes now, so we restart
-    restartCompilerUptoState(parsedTransform, Es2pandaContextState.ES2PANDA_STATE_CHECKED, restart)
 
-    // BuilderLambdaTransformer
-    const checkedTransform = insertPlugin(pluginsByState, Es2pandaContextState.ES2PANDA_STATE_CHECKED, dumpAst)
-    setAllParents(checkedTransform)
-    restartCompilerUptoState(checkedTransform, Es2pandaContextState.ES2PANDA_STATE_BIN_GENERATED, restart)
+    pluginsByState.get(Es2pandaContextState.ES2PANDA_STATE_PARSED)?.forEach(plugin => {
+        insertPlugin(plugin, Es2pandaContextState.ES2PANDA_STATE_PARSED, dumpAst)
+    })
+
+    pluginsByState.get(Es2pandaContextState.ES2PANDA_STATE_CHECKED)?.forEach(plugin => {
+        // TODO: Normally we need just to proceed to a given state,
+        //  but the compiler crashes now, so we restart
+        restartCompilerUptoState(Es2pandaContextState.ES2PANDA_STATE_CHECKED, restart)
+        // BuilderLambdaTransformer
+        insertPlugin(plugin, Es2pandaContextState.ES2PANDA_STATE_CHECKED, dumpAst)
+    })
+
+    restartCompilerUptoState(Es2pandaContextState.ES2PANDA_STATE_BIN_GENERATED, restart)
 }
 
 export function setAllParents(ast: AstNode) {
@@ -148,17 +157,14 @@ function loadPlugin(configDir: string, jsonPlugin: any) {
     return pluginFunction
 }
 
-function selectPlugins(configDir: string, plugins: any[], stage: string): ((arg: AstNode) => AstNode) | undefined {
+function selectPlugins(configDir: string, plugins: any[], stage: string): ((arg: AstNode) => AstNode)[] | undefined {
     const selected = plugins
         .filter(it => (it.stage == stage))
         .map(it => loadPlugin(configDir, it))
     if (selected.length == 0) {
         return undefined
     }
-    return (ast: AstNode) => selected.reduce(
-        (it, transform) => transform(it),
-        ast
-    )
+    return selected
 }
 
 function stateName(value: Es2pandaContextState): string {
@@ -166,7 +172,7 @@ function stateName(value: Es2pandaContextState): string {
 }
 
 function readAndSortPlugins(configDir: string, plugins: any[]) {
-    const pluginsByState = new Map<Es2pandaContextState, (ast: AstNode) => void>()
+    const pluginsByState = new Map<Es2pandaContextState, ((ast: AstNode) => void)[]>()
 
     Object.values(Es2pandaContextState)
         .filter(isNumber)

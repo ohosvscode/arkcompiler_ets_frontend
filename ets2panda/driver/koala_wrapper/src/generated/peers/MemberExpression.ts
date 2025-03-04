@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { MaybeOptionalExpression } from "./MaybeOptionalExpression"
@@ -43,25 +45,44 @@ export class MemberExpression extends MaybeOptionalExpression {
         return new MemberExpression(global.generatedEs2panda._UpdateMemberExpression(global.context, passNode(original), passNode(object_arg), passNode(property), kind, computed, optional_arg))
     }
     get object(): Expression | undefined {
-        return unpackNode(global.generatedEs2panda._MemberExpressionObject(global.context, this.peer))
-    }
-    get objectConst(): Expression | undefined {
         return unpackNode(global.generatedEs2panda._MemberExpressionObjectConst(global.context, this.peer))
     }
-    get property(): Expression | undefined {
-        return unpackNode(global.generatedEs2panda._MemberExpressionProperty(global.context, this.peer))
+    /** @deprecated */
+    setObject(object_arg: Expression): this {
+        global.generatedEs2panda._MemberExpressionSetObject(global.context, this.peer, passNode(object_arg))
+        return this
     }
-    get propertyConst(): Expression | undefined {
+    /** @deprecated */
+    setProperty(prop: Expression): this {
+        global.generatedEs2panda._MemberExpressionSetProperty(global.context, this.peer, passNode(prop))
+        return this
+    }
+    get property(): Expression | undefined {
         return unpackNode(global.generatedEs2panda._MemberExpressionPropertyConst(global.context, this.peer))
     }
-    get isComputedConst(): boolean {
+    get isComputed(): boolean {
         return global.generatedEs2panda._MemberExpressionIsComputedConst(global.context, this.peer)
     }
-    get kindConst(): Es2pandaMemberExpressionKind {
+    get kind(): Es2pandaMemberExpressionKind {
         return global.generatedEs2panda._MemberExpressionKindConst(global.context, this.peer)
     }
-    get isIgnoreBoxConst(): boolean {
+    /** @deprecated */
+    addMemberKind(kind: Es2pandaMemberExpressionKind): this {
+        global.generatedEs2panda._MemberExpressionAddMemberKind(global.context, this.peer, kind)
+        return this
+    }
+    /** @deprecated */
+    removeMemberKind(kind: Es2pandaMemberExpressionKind): this {
+        global.generatedEs2panda._MemberExpressionRemoveMemberKind(global.context, this.peer, kind)
+        return this
+    }
+    get isIgnoreBox(): boolean {
         return global.generatedEs2panda._MemberExpressionIsIgnoreBoxConst(global.context, this.peer)
+    }
+    /** @deprecated */
+    setIgnoreBox(): this {
+        global.generatedEs2panda._MemberExpressionSetIgnoreBox(global.context, this.peer)
+        return this
     }
 }
 export function isMemberExpression(node: AstNode): node is MemberExpression {

@@ -24,32 +24,50 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { AnnotatedExpression } from "./AnnotatedExpression"
 import { Expression } from "./Expression"
 import { Decorator } from "./Decorator"
+import { ValidationInfo } from "./ValidationInfo"
 import { TypeNode } from "./TypeNode"
-export abstract class ObjectExpression extends AnnotatedExpression {
+export class ObjectExpression extends AnnotatedExpression {
      constructor(pointer: KNativePointer) {
         super(pointer)
         console.warn("Warning: stub node ObjectExpression")
     }
-    get propertiesConst(): readonly Expression[] {
+    get properties(): readonly Expression[] {
         return unpackNodeArray(global.generatedEs2panda._ObjectExpressionPropertiesConst(global.context, this.peer))
     }
-    get isDeclarationConst(): boolean {
+    get isDeclaration(): boolean {
         return global.generatedEs2panda._ObjectExpressionIsDeclarationConst(global.context, this.peer)
     }
-    get isOptionalConst(): boolean {
+    get isOptional(): boolean {
         return global.generatedEs2panda._ObjectExpressionIsOptionalConst(global.context, this.peer)
     }
-    get decoratorsConst(): readonly Decorator[] {
+    get decorators(): readonly Decorator[] {
         return unpackNodeArray(global.generatedEs2panda._ObjectExpressionDecoratorsConst(global.context, this.peer))
     }
-    get typeAnnotationConst(): TypeNode | undefined {
+    /** @deprecated */
+    setDeclaration(): this {
+        global.generatedEs2panda._ObjectExpressionSetDeclaration(global.context, this.peer)
+        return this
+    }
+    /** @deprecated */
+    setOptional(optional_arg: boolean): this {
+        global.generatedEs2panda._ObjectExpressionSetOptional(global.context, this.peer, optional_arg)
+        return this
+    }
+    get typeAnnotation(): TypeNode | undefined {
         return unpackNode(global.generatedEs2panda._ObjectExpressionTypeAnnotationConst(global.context, this.peer))
+    }
+    /** @deprecated */
+    setTsTypeAnnotation(typeAnnotation: TypeNode): this {
+        global.generatedEs2panda._ObjectExpressionSetTsTypeAnnotation(global.context, this.peer, passNode(typeAnnotation))
+        return this
     }
 }
 export function isObjectExpression(node: AstNode): node is ObjectExpression {

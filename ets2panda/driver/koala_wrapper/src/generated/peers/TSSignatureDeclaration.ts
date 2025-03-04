@@ -24,36 +24,39 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { TypedAstNode } from "./TypedAstNode"
+import { Es2pandaTSSignatureDeclarationKind } from "./../Es2pandaEnums"
+import { FunctionSignature } from "./FunctionSignature"
 import { TSTypeParameterDeclaration } from "./TSTypeParameterDeclaration"
 import { Expression } from "./Expression"
 import { TypeNode } from "./TypeNode"
-import { Es2pandaTSSignatureDeclarationKind } from "./../Es2pandaEnums"
 export class TSSignatureDeclaration extends TypedAstNode {
      constructor(pointer: KNativePointer) {
         assertValidPeer(pointer, 106)
         super(pointer)
         console.warn("Warning: stub node TSSignatureDeclaration")
     }
-    get typeParamsConst(): TSTypeParameterDeclaration | undefined {
-        return unpackNode(global.generatedEs2panda._TSSignatureDeclarationTypeParamsConst(global.context, this.peer))
+    static createTSSignatureDeclaration(kind: Es2pandaTSSignatureDeclarationKind, signature?: FunctionSignature): TSSignatureDeclaration {
+        return new TSSignatureDeclaration(global.generatedEs2panda._CreateTSSignatureDeclaration(global.context, kind, passNode(signature)))
+    }
+    static updateTSSignatureDeclaration(original: TSSignatureDeclaration | undefined, kind: Es2pandaTSSignatureDeclarationKind, signature?: FunctionSignature): TSSignatureDeclaration {
+        return new TSSignatureDeclaration(global.generatedEs2panda._UpdateTSSignatureDeclaration(global.context, passNode(original), kind, passNode(signature)))
     }
     get typeParams(): TSTypeParameterDeclaration | undefined {
-        return unpackNode(global.generatedEs2panda._TSSignatureDeclarationTypeParams(global.context, this.peer))
+        return unpackNode(global.generatedEs2panda._TSSignatureDeclarationTypeParamsConst(global.context, this.peer))
     }
-    get paramsConst(): readonly Expression[] {
+    get params(): readonly Expression[] {
         return unpackNodeArray(global.generatedEs2panda._TSSignatureDeclarationParamsConst(global.context, this.peer))
     }
-    get returnTypeAnnotationConst(): TypeNode | undefined {
+    get returnTypeAnnotation(): TypeNode | undefined {
         return unpackNode(global.generatedEs2panda._TSSignatureDeclarationReturnTypeAnnotationConst(global.context, this.peer))
     }
-    get returnTypeAnnotation(): TypeNode | undefined {
-        return unpackNode(global.generatedEs2panda._TSSignatureDeclarationReturnTypeAnnotation(global.context, this.peer))
-    }
-    get kindConst(): Es2pandaTSSignatureDeclarationKind {
+    get kind(): Es2pandaTSSignatureDeclarationKind {
         return global.generatedEs2panda._TSSignatureDeclarationKindConst(global.context, this.peer)
     }
 }

@@ -32,9 +32,10 @@ export function isNumber(value: any): value is number {
      Until we keep feeding ast dumps back to the parser this function is needed.
  */
 export function filterSource(text: string): string {
-    return text
+    const filtered =  text
         .replaceAll(/%/g, "_")
         .replaceAll(/#/g, "_")
         .replaceAll("<cctor>", "_cctor_")
-}
 
+    return filtered
+}

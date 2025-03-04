@@ -70,7 +70,7 @@ export function unpackNode<T extends AstNode>(peer: KNativePointer): T | undefin
     return classByPeer(peer) as T
 }
 
-export function passNode(node: AstNode | undefined): KNativePointer {
+export function passNode(node: ArktsObject | undefined): KNativePointer {
     return node?.peer ?? nullptr
 }
 
@@ -154,9 +154,6 @@ export function updateNodeByNode<T extends AstNode>(node: T, original: AstNode):
     }
     global.generatedEs2panda._AstNodeSetOriginalNode(global.context, node.peer, original.peer)
     global.generatedEs2panda._AstNodeSetParent(global.context, node.peer, global.generatedEs2panda._AstNodeParent(global.context, original.peer))
-    global.es2panda._AstNodeUpdateChildren(global.context, node.peer)
-    global.generatedEs2panda._AstNodeClearModifier(global.context, node.peer, allFlags)
-    global.generatedEs2panda._AstNodeAddModifier(global.context, node.peer, original.modifiers)
     global.es2panda._AstNodeUpdateChildren(global.context, node.peer)
     return node
 }

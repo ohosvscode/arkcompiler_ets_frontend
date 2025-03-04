@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { Expression } from "./Expression"
@@ -41,13 +43,10 @@ export class UnaryExpression extends Expression {
     static updateUnaryExpression(original: UnaryExpression | undefined, argument: Expression | undefined, unaryOperator: Es2pandaTokenType): UnaryExpression {
         return new UnaryExpression(global.generatedEs2panda._UpdateUnaryExpression(global.context, passNode(original), passNode(argument), unaryOperator))
     }
-    get operatorTypeConst(): Es2pandaTokenType {
+    get operatorType(): Es2pandaTokenType {
         return global.generatedEs2panda._UnaryExpressionOperatorTypeConst(global.context, this.peer)
     }
     get argument(): Expression | undefined {
-        return unpackNode(global.generatedEs2panda._UnaryExpressionArgument(global.context, this.peer))
-    }
-    get argumentConst(): Expression | undefined {
         return unpackNode(global.generatedEs2panda._UnaryExpressionArgumentConst(global.context, this.peer))
     }
 }

@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { TypeNode } from "./TypeNode"
@@ -41,7 +43,7 @@ export class TSInferType extends TypeNode {
     static updateTSInferType(original?: TSInferType, typeParam?: TSTypeParameter): TSInferType {
         return new TSInferType(global.generatedEs2panda._UpdateTSInferType(global.context, passNode(original), passNode(typeParam)))
     }
-    get typeParamConst(): TSTypeParameter | undefined {
+    get typeParam(): TSTypeParameter | undefined {
         return unpackNode(global.generatedEs2panda._TSInferTypeTypeParamConst(global.context, this.peer))
     }
 }

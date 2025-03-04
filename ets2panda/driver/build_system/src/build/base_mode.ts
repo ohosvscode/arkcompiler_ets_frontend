@@ -20,7 +20,6 @@ import * as child_process from 'child_process';
 
 // @ts-ignore
 import { arkts, arktsGlobal } from 'libarkts/build/src/es2panda';
-import  * as wrapper from "libarkts2"
 
 import {
   ABC_SUFFIX,
@@ -143,15 +142,11 @@ export abstract class BaseMode {
       arktsGlobal.config = arkts.Config.create(ets2pandaCmd).peer;
       const source = fs.readFileSync(fileInfo.filePath).toString();
       let context = arkts.Context.createFromString(source);
-      arktsGlobal.context = context.peer;
+      arktsGlobal.compilerContext = context;
 
       arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_PARSED);
       this.logger.printInfo('parsed');
       let ast = arkts.EtsScript.fromContext();
-
-      // enbale ts_wrapper
-      wrapper.setGlobalContext(arktsGlobal.context);
-      wrapper.setGlobalConfig(arktsGlobal.config);
 
       PluginDriver.getInstance().getPluginContext().setArkTSAst(ast);
       PluginDriver.getInstance().getPluginContext().setArkTSProgram(context.program);
@@ -167,8 +162,6 @@ export abstract class BaseMode {
       PluginDriver.getInstance().runPluginHook(PluginHook.CHECKED);
       console.log('after checked finished');
 
-      ast = arkts.EtsScript.fromContext();
-      arkts.Context.destroyAndRecreate(ast);
       arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_BIN_GENERATED);
       this.logger.printInfo('bin generated');
     } catch (error) {
@@ -310,8 +303,8 @@ export abstract class BaseMode {
 
   private generateArkTSConfigForModules(): void {
     let pathSection: Record<string, string[]> = {};
-    pathSection['std'] = [path.resolve(this.pandaSdkPath, 'lib', 'stdlib', 'std')];
-    pathSection['escompat'] = [path.resolve(this.pandaSdkPath, 'lib', 'stdlib', 'escompat')];
+    pathSection['std'] = [path.resolve(this.pandaSdkPath, 'ets', 'stdlib', 'std')];
+    pathSection['escompat'] = [path.resolve(this.pandaSdkPath, 'ets', 'stdlib', 'escompat')];
     this.generateSystemSdkPathSection(pathSection);
 
     this.moduleInfos.forEach((moduleInfo: ModuleInfo, moduleRootPath: string) => {

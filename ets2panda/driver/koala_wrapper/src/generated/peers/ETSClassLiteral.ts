@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { Expression } from "./Expression"
@@ -41,7 +43,7 @@ export class ETSClassLiteral extends Expression {
     static updateETSClassLiteral(original?: ETSClassLiteral, expr?: TypeNode): ETSClassLiteral {
         return new ETSClassLiteral(global.generatedEs2panda._UpdateETSClassLiteral(global.context, passNode(original), passNode(expr)))
     }
-    get exprConst(): TypeNode | undefined {
+    get expr(): TypeNode | undefined {
         return unpackNode(global.generatedEs2panda._ETSClassLiteralExprConst(global.context, this.peer))
     }
 }

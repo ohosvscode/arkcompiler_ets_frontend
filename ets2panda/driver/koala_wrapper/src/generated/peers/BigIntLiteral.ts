@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { Literal } from "./Literal"
@@ -40,8 +42,8 @@ export class BigIntLiteral extends Literal {
     static updateBigIntLiteral(original: BigIntLiteral | undefined, src: string): BigIntLiteral {
         return new BigIntLiteral(global.generatedEs2panda._UpdateBigIntLiteral(global.context, passNode(original), src))
     }
-    get strConst(): string {
-        return global.generatedEs2panda._BigIntLiteralStrConst(global.context, this.peer)
+    get str(): string {
+        return unpackString(global.generatedEs2panda._BigIntLiteralStrConst(global.context, this.peer))
     }
 }
 export function isBigIntLiteral(node: AstNode): node is BigIntLiteral {

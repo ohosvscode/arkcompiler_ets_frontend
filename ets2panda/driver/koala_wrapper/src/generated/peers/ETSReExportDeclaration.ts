@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { Statement } from "./Statement"
@@ -35,14 +37,11 @@ export class ETSReExportDeclaration extends Statement {
         super(pointer)
         console.warn("Warning: stub node ETSReExportDeclaration")
     }
-    get getETSImportDeclarationsConst(): ETSImportDeclaration | undefined {
+    get getETSImportDeclarations(): ETSImportDeclaration | undefined {
         return unpackNode(global.generatedEs2panda._ETSReExportDeclarationGetETSImportDeclarationsConst(global.context, this.peer))
     }
-    get getETSImportDeclarations(): ETSImportDeclaration | undefined {
-        return unpackNode(global.generatedEs2panda._ETSReExportDeclarationGetETSImportDeclarations(global.context, this.peer))
-    }
-    get getProgramPathConst(): string {
-        return global.generatedEs2panda._ETSReExportDeclarationGetProgramPathConst(global.context, this.peer)
+    get getProgramPath(): string {
+        return unpackString(global.generatedEs2panda._ETSReExportDeclarationGetProgramPathConst(global.context, this.peer))
     }
 }
 export function isETSReExportDeclaration(node: AstNode): node is ETSReExportDeclaration {

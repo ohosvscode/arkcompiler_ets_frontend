@@ -24,51 +24,56 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { TypeNode } from "./TypeNode"
+import { FunctionSignature } from "./FunctionSignature"
+import { Es2pandaScriptFunctionFlags } from "./../Es2pandaEnums"
 import { TSTypeParameterDeclaration } from "./TSTypeParameterDeclaration"
 import { Expression } from "./Expression"
 import { TSInterfaceDeclaration } from "./TSInterfaceDeclaration"
-import { Es2pandaScriptFunctionFlags } from "./../Es2pandaEnums"
 export class ETSFunctionType extends TypeNode {
      constructor(pointer: KNativePointer) {
         assertValidPeer(pointer, 66)
         super(pointer)
         console.warn("Warning: stub node ETSFunctionType")
     }
-    get typeParamsConst(): TSTypeParameterDeclaration | undefined {
-        return unpackNode(global.generatedEs2panda._ETSFunctionTypeIrTypeParamsConst(global.context, this.peer))
+    static createETSFunctionType(signature: FunctionSignature | undefined, funcFlags: Es2pandaScriptFunctionFlags): ETSFunctionType {
+        return new ETSFunctionType(global.generatedEs2panda._CreateETSFunctionTypeIr(global.context, passNode(signature), funcFlags))
+    }
+    static updateETSFunctionType(original: ETSFunctionType | undefined, signature: FunctionSignature | undefined, funcFlags: Es2pandaScriptFunctionFlags): ETSFunctionType {
+        return new ETSFunctionType(global.generatedEs2panda._UpdateETSFunctionTypeIr(global.context, passNode(original), passNode(signature), funcFlags))
     }
     get typeParams(): TSTypeParameterDeclaration | undefined {
-        return unpackNode(global.generatedEs2panda._ETSFunctionTypeIrTypeParams(global.context, this.peer))
+        return unpackNode(global.generatedEs2panda._ETSFunctionTypeIrTypeParamsConst(global.context, this.peer))
     }
-    get paramsConst(): readonly Expression[] {
+    get params(): readonly Expression[] {
         return unpackNodeArray(global.generatedEs2panda._ETSFunctionTypeIrParamsConst(global.context, this.peer))
     }
-    get returnTypeConst(): TypeNode | undefined {
+    get returnType(): TypeNode | undefined {
         return unpackNode(global.generatedEs2panda._ETSFunctionTypeIrReturnTypeConst(global.context, this.peer))
     }
-    get returnType(): TypeNode | undefined {
-        return unpackNode(global.generatedEs2panda._ETSFunctionTypeIrReturnType(global.context, this.peer))
-    }
     get functionalInterface(): TSInterfaceDeclaration | undefined {
-        return unpackNode(global.generatedEs2panda._ETSFunctionTypeIrFunctionalInterface(global.context, this.peer))
-    }
-    get functionalInterfaceConst(): TSInterfaceDeclaration | undefined {
         return unpackNode(global.generatedEs2panda._ETSFunctionTypeIrFunctionalInterfaceConst(global.context, this.peer))
+    }
+    /** @deprecated */
+    setFunctionalInterface(functionalInterface: TSInterfaceDeclaration): this {
+        global.generatedEs2panda._ETSFunctionTypeIrSetFunctionalInterface(global.context, this.peer, passNode(functionalInterface))
+        return this
     }
     get flags(): Es2pandaScriptFunctionFlags {
         return global.generatedEs2panda._ETSFunctionTypeIrFlags(global.context, this.peer)
     }
-    get isThrowingConst(): boolean {
+    get isThrowing(): boolean {
         return global.generatedEs2panda._ETSFunctionTypeIrIsThrowingConst(global.context, this.peer)
     }
-    get isRethrowingConst(): boolean {
+    get isRethrowing(): boolean {
         return global.generatedEs2panda._ETSFunctionTypeIrIsRethrowingConst(global.context, this.peer)
     }
-    get isExtensionFunctionConst(): boolean {
+    get isExtensionFunction(): boolean {
         return global.generatedEs2panda._ETSFunctionTypeIrIsExtensionFunctionConst(global.context, this.peer)
     }
 }
