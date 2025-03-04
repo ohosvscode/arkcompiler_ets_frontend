@@ -109,6 +109,7 @@ enum class PropertyType {
 
 /* Invoke method name in functional interfaces */
 constexpr char const *FUNCTIONAL_INTERFACE_INVOKE_METHOD_NAME = "invoke0";
+constexpr char const *FUNCTIONAL_INTERFACE_INVOKE_METHOD_NAME_1 = "invoke1";
 
 }  // namespace ark::es2panda::checker
 

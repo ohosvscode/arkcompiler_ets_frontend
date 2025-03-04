@@ -309,6 +309,10 @@ Signature *Signature::ToArrowSignature(ETSChecker *checker)
     for (auto param : sigInfo->params) {
         param->SetTsType(checker->MaybeBoxType(param->TsType()));
     }
+    // if (sigInfo->restVar != nullptr && sigInfo->restVar->TsType()->IsETSArrayType()) {
+    //     auto *elemType = checker->MaybeBoxType(sigInfo->restVar->TsType()->AsETSArrayType()->ElementType());
+    //     sigInfo->restVar->TsType()->AsETSArrayType()->SetElementType(elemType);
+    // }
     auto *retType = checker->MaybeBoxType(returnType_);
 
     auto *resultSig = allocator->New<Signature>(sigInfo, retType);

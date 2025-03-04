@@ -177,7 +177,7 @@ ParamsAndVarMap CreateLambdaCalleeParameters(public_lib::Context *ctx, ir::Arrow
     }
 
     for (auto *oldParam : lambda->Function()->Params()) {
-        auto *oldParamType = oldParam->AsETSParameterExpression()->Ident()->TypeAnnotation()->TsType();
+        auto *oldParamType = oldParam->AsETSParameterExpression()->Ident()->TsType();
         auto *newParamType = oldParamType->Substitute(checker->Relation(), substitution);
         auto *newParam = oldParam->AsETSParameterExpression()->Clone(allocator, nullptr);
         if (newParam->IsOptional()) {
@@ -488,22 +488,38 @@ static void CreateLambdaClassConstructor(public_lib::Context *ctx, ir::ClassDefi
     ctor->SetParent(classDefinition);
 }
 
-static ir::CallExpression *CreateCallForLambdaClassInvoke(public_lib::Context *ctx, LambdaInfo const *info,
-                                                          LambdaClassInvokeInfo const *lciInfo, bool wrapToObject)
+static void CreateCallArgumentsForLambdaClassInvoke(public_lib::Context *ctx, LambdaClassInvokeInfo const *lciInfo,
+                                                    ArenaVector<ir::Expression *> *callArguments, bool wrapToObject, util::StringView methodName)
 {
     auto *allocator = ctx->allocator;
     auto *parser = ctx->parser->AsETSParser();
     auto *checker = ctx->checker->AsETSChecker();
-
-    auto callArguments = ArenaVector<ir::Expression *>(allocator->Adapter());
-    for (auto *captured : *info->capturedVars) {
-        auto *arg = parser->CreateFormattedExpression("this.@@I1", AvoidMandatoryThis(captured->Name()));
-        callArguments.push_back(arg);
+    if (methodName == checker::FUNCTIONAL_INTERFACE_INVOKE_METHOD_NAME_1) {
+        for (size_t idx = 0; idx < lciInfo->lambdaSignature->ArgCount(); ++idx) {
+            // if (idx >= lciInfo->arity) {
+            //     callArguments->push_back(allocator->New<ir::UndefinedLiteral>());
+            //     continue;
+            // }
+            auto lambdaParam = lciInfo->lambdaSignature->Params().at(idx);
+            auto *type = lambdaParam->TsType()->Substitute(checker->Relation(), lciInfo->substitution);
+            std::stringstream lengthString;
+            lengthString << "("<< idx <<"< args.length ? @@I1[" << idx << "] : undefined) as @@T2 as @@T3";
+            auto *arg = parser->CreateFormattedExpression(lengthString.str(), "args", checker->MaybeBoxType(type), type);
+            callArguments->push_back(arg);
+        }
+        if (lciInfo->lambdaSignature->RestVar() != nullptr) {
+            auto *restIdent = allocator->New<ir::Identifier>("newargs", allocator);
+            auto *spread = allocator->New<ir::SpreadElement>(ir::AstNodeType::SPREAD_ELEMENT, allocator, restIdent);
+            restIdent->SetParent(spread);
+            callArguments->push_back(spread);
+        }
+        return;
     }
+
     for (size_t idx = 0; idx < lciInfo->lambdaSignature->ArgCount(); ++idx) {
         auto lambdaParam = lciInfo->lambdaSignature->Params().at(idx);
         if (idx >= lciInfo->arity) {
-            callArguments.push_back(allocator->New<ir::UndefinedLiteral>());
+            callArguments->push_back(allocator->New<ir::UndefinedLiteral>());
             continue;
         }
         auto argName = lambdaParam->Name();
@@ -511,8 +527,22 @@ static ir::CallExpression *CreateCallForLambdaClassInvoke(public_lib::Context *c
         auto *arg = wrapToObject ? parser->CreateFormattedExpression("@@I1 as @@T2 as @@T3", argName,
                                                                      checker->MaybeBoxType(type), type)
                                  : allocator->New<ir::Identifier>(argName, allocator);
+        callArguments->push_back(arg);
+    }
+}
+
+static ir::CallExpression *CreateCallForLambdaClassInvoke(public_lib::Context *ctx, LambdaInfo const *info,
+                                                          LambdaClassInvokeInfo const *lciInfo, bool wrapToObject, util::StringView methodName)
+{
+    auto *allocator = ctx->allocator;
+    auto *parser = ctx->parser->AsETSParser();
+
+    auto callArguments = ArenaVector<ir::Expression *>(allocator->Adapter());
+    for (auto *captured : *info->capturedVars) {
+        auto *arg = parser->CreateFormattedExpression("this.@@I1", AvoidMandatoryThis(captured->Name()));
         callArguments.push_back(arg);
     }
+    CreateCallArgumentsForLambdaClassInvoke(ctx, lciInfo,&callArguments,wrapToObject,methodName);
 
     ir::Expression *calleeReceiver;
     if (info->callReceiver != nullptr) {
@@ -543,16 +573,33 @@ static ir::CallExpression *CreateCallForLambdaClassInvoke(public_lib::Context *c
 }
 
 static ir::BlockStatement *CreateLambdaClassInvokeBody(public_lib::Context *ctx, LambdaInfo const *info,
-                                                       LambdaClassInvokeInfo const *lciInfo, bool wrapToObject)
+                                                       LambdaClassInvokeInfo const *lciInfo, bool wrapToObject,
+                                                       util::StringView methodName)
 {
     auto *allocator = ctx->allocator;
     auto *parser = ctx->parser->AsETSParser();
     auto *checker = ctx->checker->AsETSChecker();
     auto *anyType = checker->GlobalETSNullishObjectType();
 
-    auto *call = CreateCallForLambdaClassInvoke(ctx, info, lciInfo, wrapToObject);
+    auto *call = CreateCallForLambdaClassInvoke(ctx, info, lciInfo, wrapToObject, methodName);
+    ArenaVector<ir::Statement *> bodyStmts = ArenaVector<ir::Statement *>(allocator->Adapter());
+    if (methodName == checker::FUNCTIONAL_INTERFACE_INVOKE_METHOD_NAME_1) {
+        if (lciInfo->lambdaSignature->RestVar() != nullptr) {
+            auto *restParameterType = lciInfo->lambdaSignature->RestVar()->TsType();
+            auto *type = restParameterType->Substitute(checker->Relation(), lciInfo->substitution);
+            auto *type1 = type->AsETSArrayType()->ElementType();
+            std::stringstream lengthString;
+            lengthString << "let lenth:int = args.length;"
+                        << "let lenth2:int =" << lciInfo->lambdaSignature->ArgCount() << ";type elem = @@T1;"
+                        << "let newargs:elem[] = new elem[lenth - lenth2];"
+                        << "for(let i:int = 0;i < (lenth - lenth2) ;i = i + 1){"
+                        << "newargs[i] = args[i + lenth2] as elem;"
+                        << "}";
+            auto *arg = parser->CreateFormattedStatement(lengthString.str(), type1);
+            bodyStmts = ArenaVector<ir::Statement *>(std::move(arg->AsBlockStatement()->Statements()));
+        } 
+    }
 
-    auto bodyStmts = ArenaVector<ir::Statement *>(allocator->Adapter());
     if (lciInfo->lambdaSignature->ReturnType() == checker->GlobalVoidType()) {
         auto *callStmt = util::NodeAllocator::ForceSetParent<ir::ExpressionStatement>(allocator, call);
         bodyStmts.push_back(callStmt);
@@ -579,13 +626,32 @@ static void CreateLambdaClassInvokeMethod(public_lib::Context *ctx, LambdaInfo c
     auto *anyType = checker->GlobalETSNullishObjectType();
 
     auto params = ArenaVector<ir::Expression *>(allocator->Adapter());
-    for (size_t idx = 0; idx < lciInfo->arity; ++idx) {
-        auto lparam = lciInfo->lambdaSignature->Params().at(idx);
-        auto *type = wrapToObject ? anyType : lparam->TsType()->Substitute(checker->Relation(), lciInfo->substitution);
-        auto *id = util::NodeAllocator::ForceSetParent<ir::Identifier>(
-            allocator, lparam->Name(), allocator->New<ir::OpaqueTypeNode>(type, allocator), allocator);
-        auto *param = util::NodeAllocator::ForceSetParent<ir::ETSParameterExpression>(allocator, id, false, allocator);
+    if (methodName == checker::FUNCTIONAL_INTERFACE_INVOKE_METHOD_NAME_1) {
+        auto *restIdent = allocator->New<ir::Identifier>("args", allocator);
+        auto *spread = allocator->New<ir::SpreadElement>(ir::AstNodeType::REST_ELEMENT, allocator, restIdent);
+        auto *arr = checker->CreateETSArrayType(anyType, false);
+        auto *typeAnnotation = allocator->New<ir::OpaqueTypeNode>(arr, allocator);
+
+        spread->SetTsTypeAnnotation(typeAnnotation);
+        spread->SetTsType(arr);
+        restIdent->SetTsType(arr);
+        auto *param = allocator->New<ir::ETSParameterExpression>(spread, nullptr, allocator);
+
+        restIdent->SetParent(spread);
+        typeAnnotation->SetParent(spread);
+        spread->SetParent(param);
         params.push_back(param);
+    } else {
+        for (size_t idx = 0; idx < lciInfo->arity; ++idx) {
+            auto lparam = lciInfo->lambdaSignature->Params().at(idx);
+            auto *type =
+                wrapToObject ? anyType : lparam->TsType()->Substitute(checker->Relation(), lciInfo->substitution);
+            auto *id = util::NodeAllocator::ForceSetParent<ir::Identifier>(
+                allocator, lparam->Name(), allocator->New<ir::OpaqueTypeNode>(type, allocator), allocator);
+            auto *param =
+                util::NodeAllocator::ForceSetParent<ir::ETSParameterExpression>(allocator, id, false, allocator);
+            params.push_back(param);
+        }
     }
 
     auto *returnType2 = allocator->New<ir::OpaqueTypeNode>(
@@ -598,7 +664,7 @@ static void CreateLambdaClassInvokeMethod(public_lib::Context *ctx, LambdaInfo c
             : ir::ScriptFunctionFlags::METHOD;
     auto *func = util::NodeAllocator::ForceSetParent<ir::ScriptFunction>(
         allocator, allocator,
-        ir::ScriptFunction::ScriptFunctionData {CreateLambdaClassInvokeBody(ctx, info, lciInfo, wrapToObject),
+        ir::ScriptFunction::ScriptFunctionData {CreateLambdaClassInvokeBody(ctx, info, lciInfo, wrapToObject,methodName),
                                                 ir::FunctionSignature(nullptr, std::move(params), returnType2),
                                                 functionFlag});
 
@@ -620,16 +686,11 @@ static void CreateLambdaClassInvokeMethod(public_lib::Context *ctx, LambdaInfo c
 static checker::ETSObjectType *FunctionTypeToLambdaProviderType(checker::ETSChecker *checker,
                                                                 checker::Signature *signature)
 {
-    if (signature->RestVar() != nullptr) {
-        return checker
-            ->GlobalBuiltinLambdaType(checker->GlobalBuiltinFunctionTypeVariadicThreshold(), signature->GetThrowFlags())
-            ->AsETSObjectType();
-    }
     // Note: FunctionN is not supported yet
     if (signature->ArgCount() >= checker->GlobalBuiltinFunctionTypeVariadicThreshold()) {
         return nullptr;
     }
-    return checker->GlobalBuiltinLambdaType(signature->ArgCount(), signature->GetThrowFlags())->AsETSObjectType();
+    return checker->GlobalBuiltinLambdaType(signature->MinArgCount(), signature->GetThrowFlags())->AsETSObjectType();
 }
 
 // The `invoke` and `invoke0` of extension lambda class has two `this` identifier in parameter scope,
@@ -741,9 +802,13 @@ static ir::ClassDeclaration *CreateLambdaClass(public_lib::Context *ctx, checker
 
     for (size_t arity = signature->MinArgCount(); arity <= signature->ArgCount(); ++arity) {
         lciInfo.arity = arity;
-        CreateLambdaClassInvokeMethod(ctx, info, &lciInfo, checker::FUNCTIONAL_INTERFACE_INVOKE_METHOD_NAME, true);
+        if (signature->Params().size() == 0) {
+            CreateLambdaClassInvokeMethod(ctx, info, &lciInfo, checker::FUNCTIONAL_INTERFACE_INVOKE_METHOD_NAME, true);
+        }
+        // CreateLambdaClassInvokeMethod(ctx, info, &lciInfo, checker::FUNCTIONAL_INTERFACE_INVOKE_METHOD_NAME, true);
         CreateLambdaClassInvokeMethod(ctx, info, &lciInfo, compiler::Signatures::LAMBDA_OBJECT_INVOKE, false);
     }
+    CreateLambdaClassInvokeMethod(ctx, info, &lciInfo, checker::FUNCTIONAL_INTERFACE_INVOKE_METHOD_NAME_1, true);
 
     InitScopesPhaseETS::RunExternalNode(classDeclaration, varBinder);
     varBinder->ResolveReferencesForScopeWithContext(classDeclaration, varBinder->TopScope());
@@ -993,7 +1058,13 @@ static ir::AstNode *InsertInvokeCall(public_lib::Context *ctx, ir::CallExpressio
     newCallee->SetObjectType(ifaceType);
 
     call->SetCallee(newCallee);
-    call->SetSignature(prop->TsType()->AsETSFunctionType()->CallSignatures()[0]);
+    if (call->Arguments().size() <= prop->TsType()->AsETSFunctionType()->CallSignatures()[0]->ArgCount() || prop->TsType()->AsETSFunctionType()->CallSignatures()[0]->RestVar() != nullptr) {
+        call->SetSignature(prop->TsType()->AsETSFunctionType()->CallSignatures()[0]);
+    } else {
+        auto *callSignatureWithRest = prop->TsType()->AsETSFunctionType()->CallSignatures()[1];
+        ASSERT(callSignatureWithRest != nullptr && callSignatureWithRest->HasRestParameter());
+        call->SetSignature(callSignatureWithRest);
+    }
 
     /* NOTE(gogabr): argument types may have been spoiled by widening/narrowing conversions.
        Repair them here.
