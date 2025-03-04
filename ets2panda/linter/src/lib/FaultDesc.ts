@@ -147,4 +147,5 @@ faultDesc[FaultID.SwitchExpression] = 'Switch Expression';
 faultDesc[FaultID.LimitedLiteralType] = 'Limited literal type';
 faultDesc[FaultID.IndexNegative] = 'Index negative';
 faultDesc[FaultID.ArrayIndexExprType] = 'Array index expr type';
+faultDesc[FaultID.AvoidUnionTypes] = 'Union types';
 faultDesc[FaultID.NoTuplesArrays] = 'No tuples arrays';

@@ -159,4 +159,5 @@ faultsAttrs[FaultID.NoSideEffectImport] = new FaultAttributes(222);
 faultsAttrs[FaultID.ImportLazyIdentifier] = new FaultAttributes(232);
 faultsAttrs[FaultID.DynamicImport] = new FaultAttributes(233);
 faultsAttrs[FaultID.DecoratorsNotSupported] = new FaultAttributes(234);
+faultsAttrs[FaultID.AvoidUnionTypes] = new FaultAttributes(235);
 faultsAttrs[FaultID.NoTuplesArrays] = new FaultAttributes(237);
