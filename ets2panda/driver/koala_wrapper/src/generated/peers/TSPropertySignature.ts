@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { AnnotatedAstNode } from "./AnnotatedAstNode"
@@ -42,23 +44,25 @@ export class TSPropertySignature extends AnnotatedAstNode {
     static updateTSPropertySignature(original: TSPropertySignature | undefined, key: Expression | undefined, typeAnnotation: TypeNode | undefined, computed: boolean, optional_arg: boolean, readonly_arg: boolean): TSPropertySignature {
         return new TSPropertySignature(global.generatedEs2panda._UpdateTSPropertySignature(global.context, passNode(original), passNode(key), passNode(typeAnnotation), computed, optional_arg, readonly_arg))
     }
-    get keyConst(): Expression | undefined {
+    get key(): Expression | undefined {
         return unpackNode(global.generatedEs2panda._TSPropertySignatureKeyConst(global.context, this.peer))
     }
-    get key(): Expression | undefined {
-        return unpackNode(global.generatedEs2panda._TSPropertySignatureKey(global.context, this.peer))
-    }
-    get computedConst(): boolean {
+    get computed(): boolean {
         return global.generatedEs2panda._TSPropertySignatureComputedConst(global.context, this.peer)
     }
-    get optionalConst(): boolean {
+    get optional(): boolean {
         return global.generatedEs2panda._TSPropertySignatureOptionalConst(global.context, this.peer)
     }
-    get readonlyConst(): boolean {
+    get readonly(): boolean {
         return global.generatedEs2panda._TSPropertySignatureReadonlyConst(global.context, this.peer)
     }
-    get typeAnnotationConst(): TypeNode | undefined {
+    get typeAnnotation(): TypeNode | undefined {
         return unpackNode(global.generatedEs2panda._TSPropertySignatureTypeAnnotationConst(global.context, this.peer))
+    }
+    /** @deprecated */
+    setTsTypeAnnotation(typeAnnotation: TypeNode): this {
+        global.generatedEs2panda._TSPropertySignatureSetTsTypeAnnotation(global.context, this.peer, passNode(typeAnnotation))
+        return this
     }
 }
 export function isTSPropertySignature(node: AstNode): node is TSPropertySignature {

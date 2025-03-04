@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { Expression } from "./Expression"
@@ -40,11 +42,8 @@ export class ChainExpression extends Expression {
     static updateChainExpression(original?: ChainExpression, expression?: Expression): ChainExpression {
         return new ChainExpression(global.generatedEs2panda._UpdateChainExpression(global.context, passNode(original), passNode(expression)))
     }
-    get getExpressionConst(): Expression | undefined {
-        return unpackNode(global.generatedEs2panda._ChainExpressionGetExpressionConst(global.context, this.peer))
-    }
     get getExpression(): Expression | undefined {
-        return unpackNode(global.generatedEs2panda._ChainExpressionGetExpression(global.context, this.peer))
+        return unpackNode(global.generatedEs2panda._ChainExpressionGetExpressionConst(global.context, this.peer))
     }
 }
 export function isChainExpression(node: AstNode): node is ChainExpression {

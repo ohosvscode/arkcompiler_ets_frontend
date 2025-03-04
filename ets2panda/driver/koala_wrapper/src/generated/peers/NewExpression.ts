@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { Expression } from "./Expression"
@@ -34,16 +36,16 @@ export class NewExpression extends Expression {
         super(pointer)
         console.warn("Warning: stub node NewExpression")
     }
-    static createNewExpression(callee: Expression | undefined, _arguments: readonly Expression[], argumentsLen: number): NewExpression {
-        return new NewExpression(global.generatedEs2panda._CreateNewExpression(global.context, passNode(callee), passNodeArray(_arguments), argumentsLen))
+    static createNewExpression(callee: Expression | undefined, _arguments: readonly Expression[]): NewExpression {
+        return new NewExpression(global.generatedEs2panda._CreateNewExpression(global.context, passNode(callee), passNodeArray(_arguments), _arguments.length))
     }
-    static updateNewExpression(original: NewExpression | undefined, callee: Expression | undefined, _arguments: readonly Expression[], argumentsLen: number): NewExpression {
-        return new NewExpression(global.generatedEs2panda._UpdateNewExpression(global.context, passNode(original), passNode(callee), passNodeArray(_arguments), argumentsLen))
+    static updateNewExpression(original: NewExpression | undefined, callee: Expression | undefined, _arguments: readonly Expression[]): NewExpression {
+        return new NewExpression(global.generatedEs2panda._UpdateNewExpression(global.context, passNode(original), passNode(callee), passNodeArray(_arguments), _arguments.length))
     }
-    get calleeConst(): Expression | undefined {
+    get callee(): Expression | undefined {
         return unpackNode(global.generatedEs2panda._NewExpressionCalleeConst(global.context, this.peer))
     }
-    get argumentsConst(): readonly Expression[] {
+    get arguments(): readonly Expression[] {
         return unpackNodeArray(global.generatedEs2panda._NewExpressionArgumentsConst(global.context, this.peer))
     }
 }

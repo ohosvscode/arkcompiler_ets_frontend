@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { Statement } from "./Statement"
@@ -41,13 +43,10 @@ export class AssertStatement extends Statement {
     static updateAssertStatement(original?: AssertStatement, test?: Expression, second?: Expression): AssertStatement {
         return new AssertStatement(global.generatedEs2panda._UpdateAssertStatement(global.context, passNode(original), passNode(test), passNode(second)))
     }
-    get testConst(): Expression | undefined {
+    get test(): Expression | undefined {
         return unpackNode(global.generatedEs2panda._AssertStatementTestConst(global.context, this.peer))
     }
-    get test(): Expression | undefined {
-        return unpackNode(global.generatedEs2panda._AssertStatementTest(global.context, this.peer))
-    }
-    get secondConst(): Expression | undefined {
+    get second(): Expression | undefined {
         return unpackNode(global.generatedEs2panda._AssertStatementSecondConst(global.context, this.peer))
     }
 }

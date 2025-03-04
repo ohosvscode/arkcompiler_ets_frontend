@@ -24,11 +24,14 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { ClassElement } from "./ClassElement"
 import { Expression } from "./Expression"
+import { ScriptFunction } from "./ScriptFunction"
 export class ClassStaticBlock extends ClassElement {
      constructor(pointer: KNativePointer) {
         assertValidPeer(pointer, 18)

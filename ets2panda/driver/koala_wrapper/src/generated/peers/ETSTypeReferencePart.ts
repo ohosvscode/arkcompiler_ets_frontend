@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { TypeNode } from "./TypeNode"
@@ -49,18 +51,12 @@ export class ETSTypeReferencePart extends TypeNode {
         return new ETSTypeReferencePart(global.generatedEs2panda._UpdateETSTypeReferencePart1(global.context, passNode(original), passNode(name)))
     }
     get previous(): ETSTypeReferencePart | undefined {
-        return unpackNode(global.generatedEs2panda._ETSTypeReferencePartPrevious(global.context, this.peer))
-    }
-    get previousConst(): ETSTypeReferencePart | undefined {
         return unpackNode(global.generatedEs2panda._ETSTypeReferencePartPreviousConst(global.context, this.peer))
-    }
-    get name(): Expression | undefined {
-        return unpackNode(global.generatedEs2panda._ETSTypeReferencePartName(global.context, this.peer))
     }
     get typeParams(): TSTypeParameterInstantiation | undefined {
         return unpackNode(global.generatedEs2panda._ETSTypeReferencePartTypeParams(global.context, this.peer))
     }
-    get nameConst(): Expression | undefined {
+    get name(): Expression | undefined {
         return unpackNode(global.generatedEs2panda._ETSTypeReferencePartNameConst(global.context, this.peer))
     }
 }

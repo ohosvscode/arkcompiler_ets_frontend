@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { Statement } from "./Statement"
@@ -36,20 +38,25 @@ export class TryStatement extends Statement {
         super(pointer)
         console.warn("Warning: stub node TryStatement")
     }
-    get finallyBlockConst(): BlockStatement | undefined {
+    get finallyBlock(): BlockStatement | undefined {
         return unpackNode(global.generatedEs2panda._TryStatementFinallyBlockConst(global.context, this.peer))
     }
-    get blockConst(): BlockStatement | undefined {
+    get block(): BlockStatement | undefined {
         return unpackNode(global.generatedEs2panda._TryStatementBlockConst(global.context, this.peer))
     }
-    get hasFinalizerConst(): boolean {
+    get hasFinalizer(): boolean {
         return global.generatedEs2panda._TryStatementHasFinalizerConst(global.context, this.peer)
     }
-    get catchClausesConst(): readonly CatchClause[] {
+    get catchClauses(): readonly CatchClause[] {
         return unpackNodeArray(global.generatedEs2panda._TryStatementCatchClausesConst(global.context, this.peer))
     }
-    get finallyCanCompleteNormallyConst(): boolean {
+    get finallyCanCompleteNormally(): boolean {
         return global.generatedEs2panda._TryStatementFinallyCanCompleteNormallyConst(global.context, this.peer)
+    }
+    /** @deprecated */
+    setFinallyCanCompleteNormally(finallyCanCompleteNormally: boolean): this {
+        global.generatedEs2panda._TryStatementSetFinallyCanCompleteNormally(global.context, this.peer, finallyCanCompleteNormally)
+        return this
     }
 }
 export function isTryStatement(node: AstNode): node is TryStatement {

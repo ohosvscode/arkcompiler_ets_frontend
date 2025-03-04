@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { Expression } from "./Expression"
@@ -46,11 +48,11 @@ export class TemplateElement extends Expression {
     static update1TemplateElement(original: TemplateElement | undefined, raw: string, cooked: string): TemplateElement {
         return new TemplateElement(global.generatedEs2panda._UpdateTemplateElement1(global.context, passNode(original), raw, cooked))
     }
-    get rawConst(): string {
-        return global.generatedEs2panda._TemplateElementRawConst(global.context, this.peer)
+    get raw(): string {
+        return unpackString(global.generatedEs2panda._TemplateElementRawConst(global.context, this.peer))
     }
-    get cookedConst(): string {
-        return global.generatedEs2panda._TemplateElementCookedConst(global.context, this.peer)
+    get cooked(): string {
+        return unpackString(global.generatedEs2panda._TemplateElementCookedConst(global.context, this.peer))
     }
 }
 export function isTemplateElement(node: AstNode): node is TemplateElement {

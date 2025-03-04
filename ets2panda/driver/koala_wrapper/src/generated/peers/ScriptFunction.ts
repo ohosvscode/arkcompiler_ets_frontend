@@ -24,15 +24,19 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
+import { FunctionSignature } from "./FunctionSignature"
 import { Identifier } from "./Identifier"
 import { Expression } from "./Expression"
 import { ReturnStatement } from "./ReturnStatement"
 import { TSTypeParameterDeclaration } from "./TSTypeParameterDeclaration"
 import { TypeNode } from "./TypeNode"
 import { Es2pandaScriptFunctionFlags } from "./../Es2pandaEnums"
+import { Es2pandaModifierFlags } from "./../Es2pandaEnums"
 import { AnnotationUsage } from "./AnnotationUsage"
 export class ScriptFunction extends AstNode {
      constructor(pointer: KNativePointer) {
@@ -40,131 +44,151 @@ export class ScriptFunction extends AstNode {
         super(pointer)
         console.warn("Warning: stub node ScriptFunction")
     }
-    get idConst(): Identifier | undefined {
-        return unpackNode(global.generatedEs2panda._ScriptFunctionIdConst(global.context, this.peer))
+    static createScriptFunction(databody: AstNode | undefined, datasignature: FunctionSignature | undefined, datafuncFlags: number, dataflags: number): ScriptFunction {
+        return new ScriptFunction(global.generatedEs2panda._CreateScriptFunction(global.context, passNode(databody), passNode(datasignature), datafuncFlags, dataflags))
+    }
+    static updateScriptFunction(original: ScriptFunction | undefined, databody: AstNode | undefined, datasignature: FunctionSignature | undefined, datafuncFlags: number, dataflags: number): ScriptFunction {
+        return new ScriptFunction(global.generatedEs2panda._UpdateScriptFunction(global.context, passNode(original), passNode(databody), passNode(datasignature), datafuncFlags, dataflags))
     }
     get id(): Identifier | undefined {
-        return unpackNode(global.generatedEs2panda._ScriptFunctionId(global.context, this.peer))
-    }
-    get paramsConst(): readonly Expression[] {
-        return unpackNodeArray(global.generatedEs2panda._ScriptFunctionParamsConst(global.context, this.peer))
+        return unpackNode(global.generatedEs2panda._ScriptFunctionIdConst(global.context, this.peer))
     }
     get params(): readonly Expression[] {
-        return unpackNodeArray(global.generatedEs2panda._ScriptFunctionParams(global.context, this.peer))
-    }
-    get returnStatementsConst(): readonly ReturnStatement[] {
-        return unpackNodeArray(global.generatedEs2panda._ScriptFunctionReturnStatementsConst(global.context, this.peer))
+        return unpackNodeArray(global.generatedEs2panda._ScriptFunctionParamsConst(global.context, this.peer))
     }
     get returnStatements(): readonly ReturnStatement[] {
-        return unpackNodeArray(global.generatedEs2panda._ScriptFunctionReturnStatements(global.context, this.peer))
-    }
-    get typeParamsConst(): TSTypeParameterDeclaration | undefined {
-        return unpackNode(global.generatedEs2panda._ScriptFunctionTypeParamsConst(global.context, this.peer))
+        return unpackNodeArray(global.generatedEs2panda._ScriptFunctionReturnStatementsConst(global.context, this.peer))
     }
     get typeParams(): TSTypeParameterDeclaration | undefined {
-        return unpackNode(global.generatedEs2panda._ScriptFunctionTypeParams(global.context, this.peer))
-    }
-    get bodyConst(): AstNode | undefined {
-        return unpackNode(global.generatedEs2panda._ScriptFunctionBodyConst(global.context, this.peer))
+        return unpackNode(global.generatedEs2panda._ScriptFunctionTypeParamsConst(global.context, this.peer))
     }
     get body(): AstNode | undefined {
-        return unpackNode(global.generatedEs2panda._ScriptFunctionBody(global.context, this.peer))
+        return unpackNode(global.generatedEs2panda._ScriptFunctionBodyConst(global.context, this.peer))
     }
-    get returnTypeAnnotationConst(): TypeNode | undefined {
-        return unpackNode(global.generatedEs2panda._ScriptFunctionReturnTypeAnnotationConst(global.context, this.peer))
+    /** @deprecated */
+    addReturnStatement(returnStatement: ReturnStatement): this {
+        global.generatedEs2panda._ScriptFunctionAddReturnStatement(global.context, this.peer, passNode(returnStatement))
+        return this
+    }
+    /** @deprecated */
+    setBody(body: AstNode): this {
+        global.generatedEs2panda._ScriptFunctionSetBody(global.context, this.peer, passNode(body))
+        return this
     }
     get returnTypeAnnotation(): TypeNode | undefined {
-        return unpackNode(global.generatedEs2panda._ScriptFunctionReturnTypeAnnotation(global.context, this.peer))
+        return unpackNode(global.generatedEs2panda._ScriptFunctionReturnTypeAnnotationConst(global.context, this.peer))
     }
-    get isEntryPointConst(): boolean {
+    /** @deprecated */
+    setReturnTypeAnnotation(node: TypeNode): this {
+        global.generatedEs2panda._ScriptFunctionSetReturnTypeAnnotation(global.context, this.peer, passNode(node))
+        return this
+    }
+    get isEntryPoint(): boolean {
         return global.generatedEs2panda._ScriptFunctionIsEntryPointConst(global.context, this.peer)
     }
-    get isGeneratorConst(): boolean {
+    get isGenerator(): boolean {
         return global.generatedEs2panda._ScriptFunctionIsGeneratorConst(global.context, this.peer)
     }
-    get isAsyncFuncConst(): boolean {
+    get isAsyncFunc(): boolean {
         return global.generatedEs2panda._ScriptFunctionIsAsyncFuncConst(global.context, this.peer)
     }
-    get isAsyncImplFuncConst(): boolean {
+    get isAsyncImplFunc(): boolean {
         return global.generatedEs2panda._ScriptFunctionIsAsyncImplFuncConst(global.context, this.peer)
     }
-    get isArrowConst(): boolean {
+    get isArrow(): boolean {
         return global.generatedEs2panda._ScriptFunctionIsArrowConst(global.context, this.peer)
     }
-    get isOverloadConst(): boolean {
+    get isOverload(): boolean {
         return global.generatedEs2panda._ScriptFunctionIsOverloadConst(global.context, this.peer)
     }
-    get isExternalOverloadConst(): boolean {
+    get isExternalOverload(): boolean {
         return global.generatedEs2panda._ScriptFunctionIsExternalOverloadConst(global.context, this.peer)
     }
-    get isConstructorConst(): boolean {
+    get isConstructor(): boolean {
         return global.generatedEs2panda._ScriptFunctionIsConstructorConst(global.context, this.peer)
     }
-    get isGetterConst(): boolean {
+    get isGetter(): boolean {
         return global.generatedEs2panda._ScriptFunctionIsGetterConst(global.context, this.peer)
     }
-    get isSetterConst(): boolean {
+    get isSetter(): boolean {
         return global.generatedEs2panda._ScriptFunctionIsSetterConst(global.context, this.peer)
     }
-    get isExtensionAccessorConst(): boolean {
+    get isExtensionAccessor(): boolean {
         return global.generatedEs2panda._ScriptFunctionIsExtensionAccessorConst(global.context, this.peer)
     }
-    get isMethodConst(): boolean {
+    get isMethod(): boolean {
         return global.generatedEs2panda._ScriptFunctionIsMethodConst(global.context, this.peer)
     }
-    get isProxyConst(): boolean {
+    get isProxy(): boolean {
         return global.generatedEs2panda._ScriptFunctionIsProxyConst(global.context, this.peer)
     }
-    get isStaticBlockConst(): boolean {
+    get isStaticBlock(): boolean {
         return global.generatedEs2panda._ScriptFunctionIsStaticBlockConst(global.context, this.peer)
     }
-    get isEnumConst(): boolean {
+    get isEnum(): boolean {
         return global.generatedEs2panda._ScriptFunctionIsEnumConst(global.context, this.peer)
     }
-    get isHiddenConst(): boolean {
+    get isHidden(): boolean {
         return global.generatedEs2panda._ScriptFunctionIsHiddenConst(global.context, this.peer)
     }
-    get isExternalConst(): boolean {
+    get isExternal(): boolean {
         return global.generatedEs2panda._ScriptFunctionIsExternalConst(global.context, this.peer)
     }
-    get isImplicitSuperCallNeededConst(): boolean {
+    get isImplicitSuperCallNeeded(): boolean {
         return global.generatedEs2panda._ScriptFunctionIsImplicitSuperCallNeededConst(global.context, this.peer)
     }
-    get hasBodyConst(): boolean {
+    get hasBody(): boolean {
         return global.generatedEs2panda._ScriptFunctionHasBodyConst(global.context, this.peer)
     }
-    get hasRestParameterConst(): boolean {
+    get hasRestParameter(): boolean {
         return global.generatedEs2panda._ScriptFunctionHasRestParameterConst(global.context, this.peer)
     }
-    get hasReturnStatementConst(): boolean {
+    get hasReturnStatement(): boolean {
         return global.generatedEs2panda._ScriptFunctionHasReturnStatementConst(global.context, this.peer)
     }
-    get hasThrowStatementConst(): boolean {
+    get hasThrowStatement(): boolean {
         return global.generatedEs2panda._ScriptFunctionHasThrowStatementConst(global.context, this.peer)
     }
-    get isThrowingConst(): boolean {
+    get isThrowing(): boolean {
         return global.generatedEs2panda._ScriptFunctionIsThrowingConst(global.context, this.peer)
     }
-    get isRethrowingConst(): boolean {
+    get isRethrowing(): boolean {
         return global.generatedEs2panda._ScriptFunctionIsRethrowingConst(global.context, this.peer)
     }
-    get isDynamicConst(): boolean {
+    get isDynamic(): boolean {
         return global.generatedEs2panda._ScriptFunctionIsDynamicConst(global.context, this.peer)
     }
-    get isExtensionMethodConst(): boolean {
+    get isExtensionMethod(): boolean {
         return global.generatedEs2panda._ScriptFunctionIsExtensionMethodConst(global.context, this.peer)
     }
-    get flagsConst(): Es2pandaScriptFunctionFlags {
+    get flags(): Es2pandaScriptFunctionFlags {
         return global.generatedEs2panda._ScriptFunctionFlagsConst(global.context, this.peer)
     }
-    get hasReceiverConst(): boolean {
+    get hasReceiver(): boolean {
         return global.generatedEs2panda._ScriptFunctionHasReceiverConst(global.context, this.peer)
     }
-    get annotations(): readonly AnnotationUsage[] {
-        return unpackNodeArray(global.generatedEs2panda._ScriptFunctionAnnotations(global.context, this.peer))
+    /** @deprecated */
+    setIdent(id: Identifier): this {
+        global.generatedEs2panda._ScriptFunctionSetIdent(global.context, this.peer, passNode(id))
+        return this
     }
-    get annotationsConst(): readonly AnnotationUsage[] {
+    /** @deprecated */
+    addFlag(flags: Es2pandaScriptFunctionFlags): this {
+        global.generatedEs2panda._ScriptFunctionAddFlag(global.context, this.peer, flags)
+        return this
+    }
+    /** @deprecated */
+    addModifier(flags: Es2pandaModifierFlags): this {
+        global.generatedEs2panda._ScriptFunctionAddModifier(global.context, this.peer, flags)
+        return this
+    }
+    get annotations(): readonly AnnotationUsage[] {
         return unpackNodeArray(global.generatedEs2panda._ScriptFunctionAnnotationsConst(global.context, this.peer))
+    }
+    /** @deprecated */
+    setAnnotations(annotations: readonly AnnotationUsage[]): this {
+        global.generatedEs2panda._ScriptFunctionSetAnnotations(global.context, this.peer, passNodeArray(annotations), annotations.length)
+        return this
     }
 }
 export function isScriptFunction(node: AstNode): node is ScriptFunction {

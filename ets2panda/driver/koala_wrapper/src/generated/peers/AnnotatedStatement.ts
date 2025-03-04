@@ -24,11 +24,13 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { Statement } from "./Statement"
-export abstract class AnnotatedStatement extends Statement {
+export class AnnotatedStatement extends Statement {
      constructor(pointer: KNativePointer) {
         super(pointer)
         console.warn("Warning: stub node AnnotatedStatement")

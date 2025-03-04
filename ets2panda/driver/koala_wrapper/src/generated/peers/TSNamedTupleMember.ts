@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { TypeNode } from "./TypeNode"
@@ -41,16 +43,13 @@ export class TSNamedTupleMember extends TypeNode {
     static updateTSNamedTupleMember(original: TSNamedTupleMember | undefined, label: Expression | undefined, elementType: TypeNode | undefined, optional_arg: boolean): TSNamedTupleMember {
         return new TSNamedTupleMember(global.generatedEs2panda._UpdateTSNamedTupleMember(global.context, passNode(original), passNode(label), passNode(elementType), optional_arg))
     }
-    get labelConst(): Expression | undefined {
+    get label(): Expression | undefined {
         return unpackNode(global.generatedEs2panda._TSNamedTupleMemberLabelConst(global.context, this.peer))
     }
     get elementType(): TypeNode | undefined {
-        return unpackNode(global.generatedEs2panda._TSNamedTupleMemberElementType(global.context, this.peer))
-    }
-    get elementTypeConst(): TypeNode | undefined {
         return unpackNode(global.generatedEs2panda._TSNamedTupleMemberElementTypeConst(global.context, this.peer))
     }
-    get isOptionalConst(): boolean {
+    get isOptional(): boolean {
         return global.generatedEs2panda._TSNamedTupleMemberIsOptionalConst(global.context, this.peer)
     }
 }

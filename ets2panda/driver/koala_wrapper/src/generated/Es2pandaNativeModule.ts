@@ -73,7 +73,7 @@ export class Es2pandaNativeModule {
     _ClassPropertyAnnotationsConst(context: KNativePointer, receiver: KNativePointer): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _ClassPropertySetAnnotations(context: KNativePointer, receiver: KNativePointer, annotations: BigUint64Array, annotationsLen: KUInt): void {
+    _ClassPropertySetAnnotations(context: KNativePointer, receiver: KNativePointer, annotations: BigUint64Array, annotationsSequenceLength: KUInt): void {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _CreateTSVoidKeyword(context: KNativePointer): KNativePointer {
@@ -199,10 +199,10 @@ export class Es2pandaNativeModule {
     _DecoratorExprConst(context: KNativePointer, receiver: KNativePointer): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _CreateTSEnumDeclaration(context: KNativePointer, key: KNativePointer, members: BigUint64Array, membersLen: KUInt, isConst: KBoolean, isStatic: KBoolean, isDeclare: KBoolean): KNativePointer {
+    _CreateTSEnumDeclaration(context: KNativePointer, key: KNativePointer, members: BigUint64Array, membersSequenceLength: KUInt, isConst: KBoolean, isStatic: KBoolean, isDeclare: KBoolean): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _UpdateTSEnumDeclaration(context: KNativePointer, original: KNativePointer, key: KNativePointer, members: BigUint64Array, membersLen: KUInt, isConst: KBoolean, isStatic: KBoolean, isDeclare: KBoolean): KNativePointer {
+    _UpdateTSEnumDeclaration(context: KNativePointer, original: KNativePointer, key: KNativePointer, members: BigUint64Array, membersSequenceLength: KUInt, isConst: KBoolean, isStatic: KBoolean, isDeclare: KBoolean): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _TSEnumDeclarationKeyConst(context: KNativePointer, receiver: KNativePointer): KNativePointer {
@@ -250,10 +250,10 @@ export class Es2pandaNativeModule {
     _ImportDefaultSpecifierLocal(context: KNativePointer, receiver: KNativePointer): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _CreateObjectExpression(context: KNativePointer, nodeType: KInt, properties: BigUint64Array, propertiesLen: KUInt, trailingComma: KBoolean): KNativePointer {
+    _CreateObjectExpression(context: KNativePointer, nodeType: KInt, properties: BigUint64Array, propertiesSequenceLength: KUInt, trailingComma: KBoolean): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _UpdateObjectExpression(context: KNativePointer, original: KNativePointer, nodeType: KInt, properties: BigUint64Array, propertiesLen: KUInt, trailingComma: KBoolean): KNativePointer {
+    _UpdateObjectExpression(context: KNativePointer, original: KNativePointer, nodeType: KInt, properties: BigUint64Array, propertiesSequenceLength: KUInt, trailingComma: KBoolean): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _ObjectExpressionPropertiesConst(context: KNativePointer, receiver: KNativePointer): KNativePointer {
@@ -337,7 +337,7 @@ export class Es2pandaNativeModule {
     _ConditionalExpressionSetAlternate(context: KNativePointer, receiver: KNativePointer, expr: KNativePointer): void {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _CreateCallExpression(context: KNativePointer, callee: KNativePointer, _arguments: BigUint64Array, argumentsLen: KUInt, typeParams: KNativePointer, optional_arg: KBoolean, trailingComma: KBoolean): KNativePointer {
+    _CreateCallExpression(context: KNativePointer, callee: KNativePointer, _arguments: BigUint64Array, _argumentsSequenceLength: KUInt, typeParams: KNativePointer, optional_arg: KBoolean, trailingComma: KBoolean): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _CreateCallExpression1(context: KNativePointer, other: KNativePointer): KNativePointer {
@@ -386,6 +386,9 @@ export class Es2pandaNativeModule {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _CallExpressionIsTrailingBlockInNewLineConst(context: KNativePointer, receiver: KNativePointer): KBoolean {
+        throw new Error("This methods was not overloaded by native module initialization")
+    }
+    _CallExpressionIsETSConstructorCallConst(context: KNativePointer, receiver: KNativePointer): KBoolean {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _CreateBigIntLiteral(context: KNativePointer, src: KStringPtr): KNativePointer {
@@ -466,10 +469,10 @@ export class Es2pandaNativeModule {
     _TaggedTemplateExpressionTypeParamsConst(context: KNativePointer, receiver: KNativePointer): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _CreateFunctionDeclaration(context: KNativePointer, func: KNativePointer, annotations: BigUint64Array, annotationsLen: KUInt, isAnonymous: KBoolean): KNativePointer {
+    _CreateFunctionDeclaration(context: KNativePointer, func: KNativePointer, annotations: BigUint64Array, annotationsSequenceLength: KUInt, isAnonymous: KBoolean): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _UpdateFunctionDeclaration(context: KNativePointer, original: KNativePointer, func: KNativePointer, annotations: BigUint64Array, annotationsLen: KUInt, isAnonymous: KBoolean): KNativePointer {
+    _UpdateFunctionDeclaration(context: KNativePointer, original: KNativePointer, func: KNativePointer, annotations: BigUint64Array, annotationsSequenceLength: KUInt, isAnonymous: KBoolean): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _CreateFunctionDeclaration1(context: KNativePointer, func: KNativePointer, isAnonymous: KBoolean): KNativePointer {
@@ -493,7 +496,7 @@ export class Es2pandaNativeModule {
     _FunctionDeclarationAnnotationsConst(context: KNativePointer, receiver: KNativePointer): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _FunctionDeclarationSetAnnotations(context: KNativePointer, receiver: KNativePointer, annotations: BigUint64Array, annotationsLen: KUInt): void {
+    _FunctionDeclarationSetAnnotations(context: KNativePointer, receiver: KNativePointer, annotations: BigUint64Array, annotationsSequenceLength: KUInt): void {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _CreateETSTypeReference(context: KNativePointer, part: KNativePointer): KNativePointer {
@@ -524,6 +527,24 @@ export class Es2pandaNativeModule {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _TSTypeReferenceBaseNameConst(context: KNativePointer, receiver: KNativePointer): KNativePointer {
+        throw new Error("This methods was not overloaded by native module initialization")
+    }
+    _CreateImportSource(context: KNativePointer, source: KNativePointer, resolvedSource: KNativePointer, hasDecl: KBoolean): KNativePointer {
+        throw new Error("This methods was not overloaded by native module initialization")
+    }
+    _ImportSourceSourceConst(context: KNativePointer, receiver: KNativePointer): KNativePointer {
+        throw new Error("This methods was not overloaded by native module initialization")
+    }
+    _ImportSourceSource(context: KNativePointer, receiver: KNativePointer): KNativePointer {
+        throw new Error("This methods was not overloaded by native module initialization")
+    }
+    _ImportSourceResolvedSourceConst(context: KNativePointer, receiver: KNativePointer): KNativePointer {
+        throw new Error("This methods was not overloaded by native module initialization")
+    }
+    _ImportSourceResolvedSource(context: KNativePointer, receiver: KNativePointer): KNativePointer {
+        throw new Error("This methods was not overloaded by native module initialization")
+    }
+    _ImportSourceHasDeclConst(context: KNativePointer, receiver: KNativePointer): KBoolean {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _CreateNamedType(context: KNativePointer, name: KNativePointer): KNativePointer {
@@ -595,10 +616,10 @@ export class Es2pandaNativeModule {
     _TemplateElementCookedConst(context: KNativePointer, receiver: KNativePointer): KStringPtr {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _CreateTSInterfaceDeclaration(context: KNativePointer, _extends: BigUint64Array, extendsLen: KUInt, id: KNativePointer, typeParams: KNativePointer, body: KNativePointer, isStatic: KBoolean, isExternal: KBoolean): KNativePointer {
+    _CreateTSInterfaceDeclaration(context: KNativePointer, _extends: BigUint64Array, _extendsSequenceLength: KUInt, id: KNativePointer, typeParams: KNativePointer, body: KNativePointer, isStatic: KBoolean, isExternal: KBoolean): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _UpdateTSInterfaceDeclaration(context: KNativePointer, original: KNativePointer, _extends: BigUint64Array, extendsLen: KUInt, id: KNativePointer, typeParams: KNativePointer, body: KNativePointer, isStatic: KBoolean, isExternal: KBoolean): KNativePointer {
+    _UpdateTSInterfaceDeclaration(context: KNativePointer, original: KNativePointer, _extends: BigUint64Array, _extendsSequenceLength: KUInt, id: KNativePointer, typeParams: KNativePointer, body: KNativePointer, isStatic: KBoolean, isExternal: KBoolean): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _TSInterfaceDeclarationBody(context: KNativePointer, receiver: KNativePointer): KNativePointer {
@@ -655,13 +676,13 @@ export class Es2pandaNativeModule {
     _TSInterfaceDeclarationAnnotationsConst(context: KNativePointer, receiver: KNativePointer): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _TSInterfaceDeclarationSetAnnotations(context: KNativePointer, receiver: KNativePointer, annotations: BigUint64Array, annotationsLen: KUInt): void {
+    _TSInterfaceDeclarationSetAnnotations(context: KNativePointer, receiver: KNativePointer, annotations: BigUint64Array, annotationsSequenceLength: KUInt): void {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _CreateVariableDeclaration(context: KNativePointer, kind: KInt, declarators: BigUint64Array, declaratorsLen: KUInt): KNativePointer {
+    _CreateVariableDeclaration(context: KNativePointer, kind: KInt, declarators: BigUint64Array, declaratorsSequenceLength: KUInt): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _UpdateVariableDeclaration(context: KNativePointer, original: KNativePointer, kind: KInt, declarators: BigUint64Array, declaratorsLen: KUInt): KNativePointer {
+    _UpdateVariableDeclaration(context: KNativePointer, original: KNativePointer, kind: KInt, declarators: BigUint64Array, declaratorsSequenceLength: KUInt): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _VariableDeclarationDeclaratorsConst(context: KNativePointer, receiver: KNativePointer): KNativePointer {
@@ -673,13 +694,16 @@ export class Es2pandaNativeModule {
     _VariableDeclarationDecoratorsConst(context: KNativePointer, receiver: KNativePointer): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
+    _VariableDeclarationGetDeclaratorByNameConst(context: KNativePointer, receiver: KNativePointer, name: KStringPtr): KNativePointer {
+        throw new Error("This methods was not overloaded by native module initialization")
+    }
     _VariableDeclarationAnnotations(context: KNativePointer, receiver: KNativePointer): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _VariableDeclarationAnnotationsConst(context: KNativePointer, receiver: KNativePointer): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _VariableDeclarationSetAnnotations(context: KNativePointer, receiver: KNativePointer, annotations: BigUint64Array, annotationsLen: KUInt): void {
+    _VariableDeclarationSetAnnotations(context: KNativePointer, receiver: KNativePointer, annotations: BigUint64Array, annotationsSequenceLength: KUInt): void {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _CreateUndefinedLiteral(context: KNativePointer): KNativePointer {
@@ -736,12 +760,6 @@ export class Es2pandaNativeModule {
     _MemberExpressionIsPrivateReferenceConst(context: KNativePointer, receiver: KNativePointer): KBoolean {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _MemberExpressionCompileToRegConst(context: KNativePointer, receiver: KNativePointer, pg: KNativePointer, objReg: KNativePointer): void {
-        throw new Error("This methods was not overloaded by native module initialization")
-    }
-    _MemberExpressionCompileToRegsConst(context: KNativePointer, receiver: KNativePointer, pg: KNativePointer, object_arg: KNativePointer, property: KNativePointer): void {
-        throw new Error("This methods was not overloaded by native module initialization")
-    }
     _CreateTSClassImplements(context: KNativePointer, expression: KNativePointer, typeParameters: KNativePointer): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
@@ -769,10 +787,10 @@ export class Es2pandaNativeModule {
     _UpdateTSObjectKeyword(context: KNativePointer, original: KNativePointer): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _CreateETSUnionTypeIr(context: KNativePointer, types: BigUint64Array, typesLen: KUInt): KNativePointer {
+    _CreateETSUnionTypeIr(context: KNativePointer, types: BigUint64Array, typesSequenceLength: KUInt): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _UpdateETSUnionTypeIr(context: KNativePointer, original: KNativePointer, types: BigUint64Array, typesLen: KUInt): KNativePointer {
+    _UpdateETSUnionTypeIr(context: KNativePointer, original: KNativePointer, types: BigUint64Array, typesSequenceLength: KUInt): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _ETSUnionTypeIrTypesConst(context: KNativePointer, receiver: KNativePointer): KNativePointer {
@@ -865,7 +883,7 @@ export class Es2pandaNativeModule {
     _TSTypeAliasDeclarationAnnotationsConst(context: KNativePointer, receiver: KNativePointer): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _TSTypeAliasDeclarationSetAnnotations(context: KNativePointer, receiver: KNativePointer, annotations: BigUint64Array, annotationsLen: KUInt): void {
+    _TSTypeAliasDeclarationSetAnnotations(context: KNativePointer, receiver: KNativePointer, annotations: BigUint64Array, annotationsSequenceLength: KUInt): void {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _TSTypeAliasDeclarationTypeAnnotationConst(context: KNativePointer, receiver: KNativePointer): KNativePointer {
@@ -1069,19 +1087,19 @@ export class Es2pandaNativeModule {
     _ScriptFunctionAnnotationsConst(context: KNativePointer, receiver: KNativePointer): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _ScriptFunctionSetAnnotations(context: KNativePointer, receiver: KNativePointer, annotations: BigUint64Array, annotationsLen: KUInt): void {
+    _ScriptFunctionSetAnnotations(context: KNativePointer, receiver: KNativePointer, annotations: BigUint64Array, annotationsSequenceLength: KUInt): void {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _CreateClassDefinition(context: KNativePointer, ident: KNativePointer, typeParams: KNativePointer, superTypeParams: KNativePointer, _implements: BigUint64Array, implementsLen: KUInt, ctor: KNativePointer, superClass: KNativePointer, body: BigUint64Array, bodyLen: KUInt, modifiers: KInt, flags: KInt): KNativePointer {
+    _CreateClassDefinition(context: KNativePointer, ident: KNativePointer, typeParams: KNativePointer, superTypeParams: KNativePointer, _implements: BigUint64Array, _implementsSequenceLength: KUInt, ctor: KNativePointer, superClass: KNativePointer, body: BigUint64Array, bodySequenceLength: KUInt, modifiers: KInt, flags: KInt): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _UpdateClassDefinition(context: KNativePointer, original: KNativePointer, ident: KNativePointer, typeParams: KNativePointer, superTypeParams: KNativePointer, _implements: BigUint64Array, implementsLen: KUInt, ctor: KNativePointer, superClass: KNativePointer, body: BigUint64Array, bodyLen: KUInt, modifiers: KInt, flags: KInt): KNativePointer {
+    _UpdateClassDefinition(context: KNativePointer, original: KNativePointer, ident: KNativePointer, typeParams: KNativePointer, superTypeParams: KNativePointer, _implements: BigUint64Array, _implementsSequenceLength: KUInt, ctor: KNativePointer, superClass: KNativePointer, body: BigUint64Array, bodySequenceLength: KUInt, modifiers: KInt, flags: KInt): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _CreateClassDefinition1(context: KNativePointer, ident: KNativePointer, body: BigUint64Array, bodyLen: KUInt, modifiers: KInt, flags: KInt): KNativePointer {
+    _CreateClassDefinition1(context: KNativePointer, ident: KNativePointer, body: BigUint64Array, bodySequenceLength: KUInt, modifiers: KInt, flags: KInt): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _UpdateClassDefinition1(context: KNativePointer, original: KNativePointer, ident: KNativePointer, body: BigUint64Array, bodyLen: KUInt, modifiers: KInt, flags: KInt): KNativePointer {
+    _UpdateClassDefinition1(context: KNativePointer, original: KNativePointer, ident: KNativePointer, body: BigUint64Array, bodySequenceLength: KUInt, modifiers: KInt, flags: KInt): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _CreateClassDefinition2(context: KNativePointer, ident: KNativePointer, modifiers: KInt, flags: KInt): KNativePointer {
@@ -1165,7 +1183,7 @@ export class Es2pandaNativeModule {
     _ClassDefinitionSetModifiers(context: KNativePointer, receiver: KNativePointer, modifiers: KInt): void {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _ClassDefinitionAddProperties(context: KNativePointer, receiver: KNativePointer, body: BigUint64Array, bodyLen: KUInt): void {
+    _ClassDefinitionAddProperties(context: KNativePointer, receiver: KNativePointer, body: BigUint64Array, bodySequenceLength: KUInt): void {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _ClassDefinitionBody(context: KNativePointer, receiver: KNativePointer): KNativePointer {
@@ -1240,19 +1258,19 @@ export class Es2pandaNativeModule {
     _ClassDefinitionAnnotationsConst(context: KNativePointer, receiver: KNativePointer): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _ClassDefinitionSetAnnotations(context: KNativePointer, receiver: KNativePointer, annotations: BigUint64Array, annotationsLen: KUInt): void {
+    _ClassDefinitionSetAnnotations(context: KNativePointer, receiver: KNativePointer, annotations: BigUint64Array, annotationsSequenceLength: KUInt): void {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _CreateArrayExpression(context: KNativePointer, elements: BigUint64Array, elementsLen: KUInt): KNativePointer {
+    _CreateArrayExpression(context: KNativePointer, elements: BigUint64Array, elementsSequenceLength: KUInt): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _UpdateArrayExpression(context: KNativePointer, original: KNativePointer, elements: BigUint64Array, elementsLen: KUInt): KNativePointer {
+    _UpdateArrayExpression(context: KNativePointer, original: KNativePointer, elements: BigUint64Array, elementsSequenceLength: KUInt): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _CreateArrayExpression1(context: KNativePointer, nodeType: KInt, elements: BigUint64Array, elementsLen: KUInt, trailingComma: KBoolean): KNativePointer {
+    _CreateArrayExpression1(context: KNativePointer, nodeType: KInt, elements: BigUint64Array, elementsSequenceLength: KUInt, trailingComma: KBoolean): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _UpdateArrayExpression1(context: KNativePointer, original: KNativePointer, nodeType: KInt, elements: BigUint64Array, elementsLen: KUInt, trailingComma: KBoolean): KNativePointer {
+    _UpdateArrayExpression1(context: KNativePointer, original: KNativePointer, nodeType: KInt, elements: BigUint64Array, elementsSequenceLength: KUInt, trailingComma: KBoolean): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _ArrayExpressionElementsConst(context: KNativePointer, receiver: KNativePointer): KNativePointer {
@@ -1261,7 +1279,7 @@ export class Es2pandaNativeModule {
     _ArrayExpressionElements(context: KNativePointer, receiver: KNativePointer): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _ArrayExpressionSetElements(context: KNativePointer, receiver: KNativePointer, elements: BigUint64Array, elementsLen: KUInt): void {
+    _ArrayExpressionSetElements(context: KNativePointer, receiver: KNativePointer, elements: BigUint64Array, elementsSequenceLength: KUInt): void {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _ArrayExpressionIsDeclarationConst(context: KNativePointer, receiver: KNativePointer): KBoolean {
@@ -1294,10 +1312,10 @@ export class Es2pandaNativeModule {
     _ArrayExpressionSetTsTypeAnnotation(context: KNativePointer, receiver: KNativePointer, typeAnnotation: KNativePointer): void {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _CreateTSInterfaceBody(context: KNativePointer, body: BigUint64Array, bodyLen: KUInt): KNativePointer {
+    _CreateTSInterfaceBody(context: KNativePointer, body: BigUint64Array, bodySequenceLength: KUInt): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _UpdateTSInterfaceBody(context: KNativePointer, original: KNativePointer, body: BigUint64Array, bodyLen: KUInt): KNativePointer {
+    _UpdateTSInterfaceBody(context: KNativePointer, original: KNativePointer, body: BigUint64Array, bodySequenceLength: KUInt): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _TSInterfaceBodyBodyPtr(context: KNativePointer, receiver: KNativePointer): KNativePointer {
@@ -1402,6 +1420,9 @@ export class Es2pandaNativeModule {
     _VariableDeclaratorFlag(context: KNativePointer, receiver: KNativePointer): KInt {
         throw new Error("This methods was not overloaded by native module initialization")
     }
+    _CreateStringLiteral(context: KNativePointer): KNativePointer {
+        throw new Error("This methods was not overloaded by native module initialization")
+    }
     _UpdateStringLiteral(context: KNativePointer, original: KNativePointer): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
@@ -1456,10 +1477,10 @@ export class Es2pandaNativeModule {
     _UpdateETSTuple1(context: KNativePointer, original: KNativePointer, size: KUInt): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _CreateETSTuple2(context: KNativePointer, typeList: BigUint64Array, typeListLen: KUInt): KNativePointer {
+    _CreateETSTuple2(context: KNativePointer, typeList: BigUint64Array, typeListSequenceLength: KUInt): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _UpdateETSTuple2(context: KNativePointer, original: KNativePointer, typeList: BigUint64Array, typeListLen: KUInt): KNativePointer {
+    _UpdateETSTuple2(context: KNativePointer, original: KNativePointer, typeList: BigUint64Array, typeListSequenceLength: KUInt): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _ETSTupleGetTupleSizeConst(context: KNativePointer, receiver: KNativePointer): KUInt {
@@ -1474,13 +1495,7 @@ export class Es2pandaNativeModule {
     _ETSTupleSetSpreadType(context: KNativePointer, receiver: KNativePointer, newSpreadType: KNativePointer): void {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _ETSTupleSetTypeAnnotationsList(context: KNativePointer, receiver: KNativePointer, typeNodeList: BigUint64Array, typeNodeListLen: KUInt): void {
-        throw new Error("This methods was not overloaded by native module initialization")
-    }
-    _CreateTryStatement(context: KNativePointer, block: KNativePointer, catchClauses: BigUint64Array, catchClausesLen: KUInt, finalizer: KNativePointer, finalizerInsertionsLabelPair: BigUint64Array, finalizerInsertionsLabelPairLen: KUInt, finalizerInsertionsStatement: BigUint64Array, finalizerInsertionsStatementLen: KUInt): KNativePointer {
-        throw new Error("This methods was not overloaded by native module initialization")
-    }
-    _UpdateTryStatement(context: KNativePointer, original: KNativePointer, block: KNativePointer, catchClauses: BigUint64Array, catchClausesLen: KUInt, finalizer: KNativePointer, finalizerInsertionsLabelPair: BigUint64Array, finalizerInsertionsLabelPairLen: KUInt, finalizerInsertionsStatement: BigUint64Array, finalizerInsertionsStatementLen: KUInt): KNativePointer {
+    _ETSTupleSetTypeAnnotationsList(context: KNativePointer, receiver: KNativePointer, typeNodeList: BigUint64Array, typeNodeListSequenceLength: KUInt): void {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _TryStatementFinallyBlockConst(context: KNativePointer, receiver: KNativePointer): KNativePointer {
@@ -1537,24 +1552,6 @@ export class Es2pandaNativeModule {
     _AstNodeAsStatementConst(context: KNativePointer, receiver: KNativePointer): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _AstNodeSetRange(context: KNativePointer, receiver: KNativePointer, loc: KNativePointer): void {
-        throw new Error("This methods was not overloaded by native module initialization")
-    }
-    _AstNodeSetStart(context: KNativePointer, receiver: KNativePointer, start: KNativePointer): void {
-        throw new Error("This methods was not overloaded by native module initialization")
-    }
-    _AstNodeSetEnd(context: KNativePointer, receiver: KNativePointer, end: KNativePointer): void {
-        throw new Error("This methods was not overloaded by native module initialization")
-    }
-    _AstNodeStartConst(context: KNativePointer, receiver: KNativePointer): KNativePointer {
-        throw new Error("This methods was not overloaded by native module initialization")
-    }
-    _AstNodeEndConst(context: KNativePointer, receiver: KNativePointer): KNativePointer {
-        throw new Error("This methods was not overloaded by native module initialization")
-    }
-    _AstNodeRangeConst(context: KNativePointer, receiver: KNativePointer): KNativePointer {
-        throw new Error("This methods was not overloaded by native module initialization")
-    }
     _AstNodeTypeConst(context: KNativePointer, receiver: KNativePointer): KInt {
         throw new Error("This methods was not overloaded by native module initialization")
     }
@@ -1570,7 +1567,7 @@ export class Es2pandaNativeModule {
     _AstNodeDecoratorsPtrConst(context: KNativePointer, receiver: KNativePointer): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _AstNodeAddDecorators(context: KNativePointer, receiver: KNativePointer, decorators: BigUint64Array, decoratorsLen: KUInt): void {
+    _AstNodeAddDecorators(context: KNativePointer, receiver: KNativePointer, decorators: BigUint64Array, decoratorsSequenceLength: KUInt): void {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _AstNodeCanHaveDecoratorConst(context: KNativePointer, receiver: KNativePointer, inTs: KBoolean): KBoolean {
@@ -1699,19 +1696,7 @@ export class Es2pandaNativeModule {
     _AstNodeDumpConst1(context: KNativePointer, receiver: KNativePointer, dumper: KNativePointer): void {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _AstNodeCompileConst(context: KNativePointer, receiver: KNativePointer, pg: KNativePointer): void {
-        throw new Error("This methods was not overloaded by native module initialization")
-    }
-    _AstNodeCompileConst1(context: KNativePointer, receiver: KNativePointer, etsg: KNativePointer): void {
-        throw new Error("This methods was not overloaded by native module initialization")
-    }
-    _AstNodeCheck(context: KNativePointer, receiver: KNativePointer): KNativePointer {
-        throw new Error("This methods was not overloaded by native module initialization")
-    }
     _AstNodeSetTransformedNode(context: KNativePointer, receiver: KNativePointer, transformationName: KStringPtr, transformedNode: KNativePointer): void {
-        throw new Error("This methods was not overloaded by native module initialization")
-    }
-    _AstNodeAccept(context: KNativePointer, receiver: KNativePointer, v: KNativePointer): void {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _AstNodeSetOriginalNode(context: KNativePointer, receiver: KNativePointer, originalNode: KNativePointer): void {
@@ -1849,9 +1834,6 @@ export class Es2pandaNativeModule {
     _BinaryExpressionSetOperator(context: KNativePointer, receiver: KNativePointer, operatorType: KInt): void {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _BinaryExpressionCompileOperandsConst(context: KNativePointer, receiver: KNativePointer, etsg: KNativePointer, lhs: KNativePointer): void {
-        throw new Error("This methods was not overloaded by native module initialization")
-    }
     _CreateSuperExpression(context: KNativePointer): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
@@ -1942,9 +1924,6 @@ export class Es2pandaNativeModule {
     _AssignmentExpressionConvertibleToAssignmentPattern(context: KNativePointer, receiver: KNativePointer, mustBePattern: KBoolean): KBoolean {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _AssignmentExpressionCompilePatternConst(context: KNativePointer, receiver: KNativePointer, pg: KNativePointer): void {
-        throw new Error("This methods was not overloaded by native module initialization")
-    }
     _CreateExpressionStatement(context: KNativePointer, expr: KNativePointer): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
@@ -1958,12 +1937,6 @@ export class Es2pandaNativeModule {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _ExpressionStatementSetExpression(context: KNativePointer, receiver: KNativePointer, expr: KNativePointer): void {
-        throw new Error("This methods was not overloaded by native module initialization")
-    }
-    _CreateETSModule(context: KNativePointer, statementList: BigUint64Array, statementListLen: KUInt, ident: KNativePointer, flag: KInt, program: KNativePointer): KNativePointer {
-        throw new Error("This methods was not overloaded by native module initialization")
-    }
-    _UpdateETSModule(context: KNativePointer, original: KNativePointer, statementList: BigUint64Array, statementListLen: KUInt, ident: KNativePointer, flag: KInt, program: KNativePointer): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _ETSModuleIdent(context: KNativePointer, receiver: KNativePointer): KNativePointer {
@@ -1990,7 +1963,7 @@ export class Es2pandaNativeModule {
     _ETSModuleAnnotationsConst(context: KNativePointer, receiver: KNativePointer): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _ETSModuleSetAnnotations(context: KNativePointer, receiver: KNativePointer, annotations: BigUint64Array, annotationsLen: KUInt): void {
+    _ETSModuleSetAnnotations(context: KNativePointer, receiver: KNativePointer, annotations: BigUint64Array, annotationsSequenceLength: KUInt): void {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _CreateMetaProperty(context: KNativePointer, kind: KInt): KNativePointer {
@@ -2059,10 +2032,10 @@ export class Es2pandaNativeModule {
     _ExportSpecifierExportedConst(context: KNativePointer, receiver: KNativePointer): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _CreateTSTupleType(context: KNativePointer, elementTypes: BigUint64Array, elementTypesLen: KUInt): KNativePointer {
+    _CreateTSTupleType(context: KNativePointer, elementTypes: BigUint64Array, elementTypesSequenceLength: KUInt): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _UpdateTSTupleType(context: KNativePointer, original: KNativePointer, elementTypes: BigUint64Array, elementTypesLen: KUInt): KNativePointer {
+    _UpdateTSTupleType(context: KNativePointer, original: KNativePointer, elementTypes: BigUint64Array, elementTypesSequenceLength: KUInt): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _TSTupleTypeElementTypeConst(context: KNativePointer, receiver: KNativePointer): KNativePointer {
@@ -2110,10 +2083,10 @@ export class Es2pandaNativeModule {
     _TSIndexSignatureKindConst(context: KNativePointer, receiver: KNativePointer): KInt {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _CreateTSModuleDeclaration(context: KNativePointer, name: KNativePointer, body: KNativePointer, declare: KBoolean, global: KBoolean): KNativePointer {
+    _CreateTSModuleDeclaration(context: KNativePointer, name: KNativePointer, body: KNativePointer, declare: KBoolean, _global: KBoolean): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _UpdateTSModuleDeclaration(context: KNativePointer, original: KNativePointer, name: KNativePointer, body: KNativePointer, declare: KBoolean, global: KBoolean): KNativePointer {
+    _UpdateTSModuleDeclaration(context: KNativePointer, original: KNativePointer, name: KNativePointer, body: KNativePointer, declare: KBoolean, _global: KBoolean): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _TSModuleDeclarationNameConst(context: KNativePointer, receiver: KNativePointer): KNativePointer {
@@ -2128,10 +2101,10 @@ export class Es2pandaNativeModule {
     _TSModuleDeclarationIsExternalOrAmbientConst(context: KNativePointer, receiver: KNativePointer): KBoolean {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _CreateImportDeclaration(context: KNativePointer, source: KNativePointer, specifiers: BigUint64Array, specifiersLen: KUInt, importKind: KInt): KNativePointer {
+    _CreateImportDeclaration(context: KNativePointer, source: KNativePointer, specifiers: BigUint64Array, specifiersSequenceLength: KUInt, importKind: KInt): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _UpdateImportDeclaration(context: KNativePointer, original: KNativePointer, source: KNativePointer, specifiers: BigUint64Array, specifiersLen: KUInt, importKind: KInt): KNativePointer {
+    _UpdateImportDeclaration(context: KNativePointer, original: KNativePointer, source: KNativePointer, specifiers: BigUint64Array, specifiersSequenceLength: KUInt, importKind: KInt): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _ImportDeclarationSourceConst(context: KNativePointer, receiver: KNativePointer): KNativePointer {
@@ -2170,10 +2143,10 @@ export class Es2pandaNativeModule {
     _UpdateETSPackageDeclaration(context: KNativePointer, original: KNativePointer, name: KNativePointer): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _CreateETSImportDeclaration(context: KNativePointer, source: KNativePointer, specifiers: BigUint64Array, specifiersLen: KUInt, importKind: KInt): KNativePointer {
+    _CreateETSImportDeclaration(context: KNativePointer, source: KNativePointer, specifiers: BigUint64Array, specifiersSequenceLength: KUInt, importKind: KInt): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _UpdateETSImportDeclaration(context: KNativePointer, original: KNativePointer, source: KNativePointer, specifiers: BigUint64Array, specifiersLen: KUInt, importKind: KInt): KNativePointer {
+    _UpdateETSImportDeclaration(context: KNativePointer, original: KNativePointer, source: KNativePointer, specifiers: BigUint64Array, specifiersSequenceLength: KUInt, importKind: KInt): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _ETSImportDeclarationHasDeclConst(context: KNativePointer, receiver: KNativePointer): KBoolean {
@@ -2203,10 +2176,10 @@ export class Es2pandaNativeModule {
     _UpdateETSStructDeclaration(context: KNativePointer, original: KNativePointer, def: KNativePointer): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _CreateTSModuleBlock(context: KNativePointer, statements: BigUint64Array, statementsLen: KUInt): KNativePointer {
+    _CreateTSModuleBlock(context: KNativePointer, statements: BigUint64Array, statementsSequenceLength: KUInt): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _UpdateTSModuleBlock(context: KNativePointer, original: KNativePointer, statements: BigUint64Array, statementsLen: KUInt): KNativePointer {
+    _UpdateTSModuleBlock(context: KNativePointer, original: KNativePointer, statements: BigUint64Array, statementsSequenceLength: KUInt): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _TSModuleBlockStatementsConst(context: KNativePointer, receiver: KNativePointer): KNativePointer {
@@ -2239,10 +2212,10 @@ export class Es2pandaNativeModule {
     _UpdateAnnotationDeclaration(context: KNativePointer, original: KNativePointer, expr: KNativePointer): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _CreateAnnotationDeclaration1(context: KNativePointer, expr: KNativePointer, properties: BigUint64Array, propertiesLen: KUInt): KNativePointer {
+    _CreateAnnotationDeclaration1(context: KNativePointer, expr: KNativePointer, properties: BigUint64Array, propertiesSequenceLength: KUInt): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _UpdateAnnotationDeclaration1(context: KNativePointer, original: KNativePointer, expr: KNativePointer, properties: BigUint64Array, propertiesLen: KUInt): KNativePointer {
+    _UpdateAnnotationDeclaration1(context: KNativePointer, original: KNativePointer, expr: KNativePointer, properties: BigUint64Array, propertiesSequenceLength: KUInt): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _AnnotationDeclarationInternalNameConst(context: KNativePointer, receiver: KNativePointer): KStringPtr {
@@ -2266,10 +2239,37 @@ export class Es2pandaNativeModule {
     _AnnotationDeclarationPropertiesPtrConst(context: KNativePointer, receiver: KNativePointer): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _AnnotationDeclarationAddProperties(context: KNativePointer, receiver: KNativePointer, properties: BigUint64Array, propertiesLen: KUInt): void {
+    _AnnotationDeclarationAddProperties(context: KNativePointer, receiver: KNativePointer, properties: BigUint64Array, propertiesSequenceLength: KUInt): void {
+        throw new Error("This methods was not overloaded by native module initialization")
+    }
+    _AnnotationDeclarationIsSourceRetentionConst(context: KNativePointer, receiver: KNativePointer): KBoolean {
+        throw new Error("This methods was not overloaded by native module initialization")
+    }
+    _AnnotationDeclarationIsBytecodeRetentionConst(context: KNativePointer, receiver: KNativePointer): KBoolean {
+        throw new Error("This methods was not overloaded by native module initialization")
+    }
+    _AnnotationDeclarationIsRuntimeRetentionConst(context: KNativePointer, receiver: KNativePointer): KBoolean {
+        throw new Error("This methods was not overloaded by native module initialization")
+    }
+    _AnnotationDeclarationSetSourceRetention(context: KNativePointer, receiver: KNativePointer): void {
+        throw new Error("This methods was not overloaded by native module initialization")
+    }
+    _AnnotationDeclarationSetBytecodeRetention(context: KNativePointer, receiver: KNativePointer): void {
+        throw new Error("This methods was not overloaded by native module initialization")
+    }
+    _AnnotationDeclarationSetRuntimeRetention(context: KNativePointer, receiver: KNativePointer): void {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _AnnotationDeclarationGetBaseNameConst(context: KNativePointer, receiver: KNativePointer): KNativePointer {
+        throw new Error("This methods was not overloaded by native module initialization")
+    }
+    _AnnotationDeclarationAnnotations(context: KNativePointer, receiver: KNativePointer): KNativePointer {
+        throw new Error("This methods was not overloaded by native module initialization")
+    }
+    _AnnotationDeclarationAnnotationsConst(context: KNativePointer, receiver: KNativePointer): KNativePointer {
+        throw new Error("This methods was not overloaded by native module initialization")
+    }
+    _AnnotationDeclarationSetAnnotations(context: KNativePointer, receiver: KNativePointer, annotations: BigUint64Array, annotationsSequenceLength: KUInt): void {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _CreateAnnotationUsageIr(context: KNativePointer, expr: KNativePointer): KNativePointer {
@@ -2278,10 +2278,10 @@ export class Es2pandaNativeModule {
     _UpdateAnnotationUsageIr(context: KNativePointer, original: KNativePointer, expr: KNativePointer): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _CreateAnnotationUsageIr1(context: KNativePointer, expr: KNativePointer, properties: BigUint64Array, propertiesLen: KUInt): KNativePointer {
+    _CreateAnnotationUsageIr1(context: KNativePointer, expr: KNativePointer, properties: BigUint64Array, propertiesSequenceLength: KUInt): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _UpdateAnnotationUsageIr1(context: KNativePointer, original: KNativePointer, expr: KNativePointer, properties: BigUint64Array, propertiesLen: KUInt): KNativePointer {
+    _UpdateAnnotationUsageIr1(context: KNativePointer, original: KNativePointer, expr: KNativePointer, properties: BigUint64Array, propertiesSequenceLength: KUInt): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _AnnotationUsageIrExpr(context: KNativePointer, receiver: KNativePointer): KNativePointer {
@@ -2299,7 +2299,7 @@ export class Es2pandaNativeModule {
     _AnnotationUsageIrAddProperty(context: KNativePointer, receiver: KNativePointer, property: KNativePointer): void {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _AnnotationUsageIrSetProperties(context: KNativePointer, receiver: KNativePointer, properties: BigUint64Array, propertiesLen: KUInt): void {
+    _AnnotationUsageIrSetProperties(context: KNativePointer, receiver: KNativePointer, properties: BigUint64Array, propertiesSequenceLength: KUInt): void {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _AnnotationUsageIrGetBaseNameConst(context: KNativePointer, receiver: KNativePointer): KNativePointer {
@@ -2341,6 +2341,36 @@ export class Es2pandaNativeModule {
     _WhileStatementBody(context: KNativePointer, receiver: KNativePointer): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
+    _CreateFunctionSignature(context: KNativePointer, typeParams: KNativePointer, params: BigUint64Array, paramsSequenceLength: KUInt, returnTypeAnnotation: KNativePointer, hasReceiver: KBoolean): KNativePointer {
+        throw new Error("This methods was not overloaded by native module initialization")
+    }
+    _FunctionSignatureParamsConst(context: KNativePointer, receiver: KNativePointer): KNativePointer {
+        throw new Error("This methods was not overloaded by native module initialization")
+    }
+    _FunctionSignatureParams(context: KNativePointer, receiver: KNativePointer): KNativePointer {
+        throw new Error("This methods was not overloaded by native module initialization")
+    }
+    _FunctionSignatureTypeParams(context: KNativePointer, receiver: KNativePointer): KNativePointer {
+        throw new Error("This methods was not overloaded by native module initialization")
+    }
+    _FunctionSignatureTypeParamsConst(context: KNativePointer, receiver: KNativePointer): KNativePointer {
+        throw new Error("This methods was not overloaded by native module initialization")
+    }
+    _FunctionSignatureReturnType(context: KNativePointer, receiver: KNativePointer): KNativePointer {
+        throw new Error("This methods was not overloaded by native module initialization")
+    }
+    _FunctionSignatureSetReturnType(context: KNativePointer, receiver: KNativePointer, type: KNativePointer): void {
+        throw new Error("This methods was not overloaded by native module initialization")
+    }
+    _FunctionSignatureReturnTypeConst(context: KNativePointer, receiver: KNativePointer): KNativePointer {
+        throw new Error("This methods was not overloaded by native module initialization")
+    }
+    _FunctionSignatureClone(context: KNativePointer, receiver: KNativePointer): KNativePointer {
+        throw new Error("This methods was not overloaded by native module initialization")
+    }
+    _FunctionSignatureHasReceiverConst(context: KNativePointer, receiver: KNativePointer): KBoolean {
+        throw new Error("This methods was not overloaded by native module initialization")
+    }
     _CreateChainExpression(context: KNativePointer, expression: KNativePointer): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
@@ -2353,13 +2383,10 @@ export class Es2pandaNativeModule {
     _ChainExpressionGetExpression(context: KNativePointer, receiver: KNativePointer): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _ChainExpressionCompileToRegConst(context: KNativePointer, receiver: KNativePointer, pg: KNativePointer, objReg: KNativePointer): void {
+    _CreateTSIntersectionType(context: KNativePointer, types: BigUint64Array, typesSequenceLength: KUInt): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _CreateTSIntersectionType(context: KNativePointer, types: BigUint64Array, typesLen: KUInt): KNativePointer {
-        throw new Error("This methods was not overloaded by native module initialization")
-    }
-    _UpdateTSIntersectionType(context: KNativePointer, original: KNativePointer, types: BigUint64Array, typesLen: KUInt): KNativePointer {
+    _UpdateTSIntersectionType(context: KNativePointer, original: KNativePointer, types: BigUint64Array, typesSequenceLength: KUInt): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _TSIntersectionTypeTypesConst(context: KNativePointer, receiver: KNativePointer): KNativePointer {
@@ -2383,10 +2410,10 @@ export class Es2pandaNativeModule {
     _UpdateExpressionIsPrefixConst(context: KNativePointer, receiver: KNativePointer): KBoolean {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _CreateBlockExpression(context: KNativePointer, statements: BigUint64Array, statementsLen: KUInt): KNativePointer {
+    _CreateBlockExpression(context: KNativePointer, statements: BigUint64Array, statementsSequenceLength: KUInt): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _UpdateBlockExpression(context: KNativePointer, original: KNativePointer, statements: BigUint64Array, statementsLen: KUInt): KNativePointer {
+    _UpdateBlockExpression(context: KNativePointer, original: KNativePointer, statements: BigUint64Array, statementsSequenceLength: KUInt): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _BlockExpressionStatementsConst(context: KNativePointer, receiver: KNativePointer): KNativePointer {
@@ -2395,16 +2422,16 @@ export class Es2pandaNativeModule {
     _BlockExpressionStatements(context: KNativePointer, receiver: KNativePointer): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _BlockExpressionAddStatements(context: KNativePointer, receiver: KNativePointer, statements: BigUint64Array, statementsLen: KUInt): void {
+    _BlockExpressionAddStatements(context: KNativePointer, receiver: KNativePointer, statements: BigUint64Array, statementsSequenceLength: KUInt): void {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _BlockExpressionAddStatement(context: KNativePointer, receiver: KNativePointer, statement: KNativePointer): void {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _CreateTSTypeLiteral(context: KNativePointer, members: BigUint64Array, membersLen: KUInt): KNativePointer {
+    _CreateTSTypeLiteral(context: KNativePointer, members: BigUint64Array, membersSequenceLength: KUInt): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _UpdateTSTypeLiteral(context: KNativePointer, original: KNativePointer, members: BigUint64Array, membersLen: KUInt): KNativePointer {
+    _UpdateTSTypeLiteral(context: KNativePointer, original: KNativePointer, members: BigUint64Array, membersSequenceLength: KUInt): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _TSTypeLiteralMembersConst(context: KNativePointer, receiver: KNativePointer): KNativePointer {
@@ -2449,7 +2476,7 @@ export class Es2pandaNativeModule {
     _TSTypeParameterAnnotationsConst(context: KNativePointer, receiver: KNativePointer): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _TSTypeParameterSetAnnotations(context: KNativePointer, receiver: KNativePointer, annotations: BigUint64Array, annotationsLen: KUInt): void {
+    _TSTypeParameterSetAnnotations(context: KNativePointer, receiver: KNativePointer, annotations: BigUint64Array, annotationsSequenceLength: KUInt): void {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _CreateTSBooleanKeyword(context: KNativePointer): KNativePointer {
@@ -2518,16 +2545,16 @@ export class Es2pandaNativeModule {
     _ImportNamespaceSpecifierLocalConst(context: KNativePointer, receiver: KNativePointer): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _CreateExportNamedDeclaration(context: KNativePointer, source: KNativePointer, specifiers: BigUint64Array, specifiersLen: KUInt): KNativePointer {
+    _CreateExportNamedDeclaration(context: KNativePointer, source: KNativePointer, specifiers: BigUint64Array, specifiersSequenceLength: KUInt): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _UpdateExportNamedDeclaration(context: KNativePointer, original: KNativePointer, source: KNativePointer, specifiers: BigUint64Array, specifiersLen: KUInt): KNativePointer {
+    _UpdateExportNamedDeclaration(context: KNativePointer, original: KNativePointer, source: KNativePointer, specifiers: BigUint64Array, specifiersSequenceLength: KUInt): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _CreateExportNamedDeclaration1(context: KNativePointer, decl: KNativePointer, specifiers: BigUint64Array, specifiersLen: KUInt): KNativePointer {
+    _CreateExportNamedDeclaration1(context: KNativePointer, decl: KNativePointer, specifiers: BigUint64Array, specifiersSequenceLength: KUInt): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _UpdateExportNamedDeclaration1(context: KNativePointer, original: KNativePointer, decl: KNativePointer, specifiers: BigUint64Array, specifiersLen: KUInt): KNativePointer {
+    _UpdateExportNamedDeclaration1(context: KNativePointer, original: KNativePointer, decl: KNativePointer, specifiers: BigUint64Array, specifiersSequenceLength: KUInt): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _CreateExportNamedDeclaration2(context: KNativePointer, decl: KNativePointer): KNativePointer {
@@ -2545,10 +2572,16 @@ export class Es2pandaNativeModule {
     _ExportNamedDeclarationSpecifiersConst(context: KNativePointer, receiver: KNativePointer): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _CreateETSParameterExpression(context: KNativePointer, identOrSpread: KNativePointer, initializer: KNativePointer): KNativePointer {
+    _CreateETSParameterExpression(context: KNativePointer, identOrSpread: KNativePointer, isOptional: KBoolean): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _UpdateETSParameterExpression(context: KNativePointer, original: KNativePointer, identOrSpread: KNativePointer, initializer: KNativePointer): KNativePointer {
+    _UpdateETSParameterExpression(context: KNativePointer, original: KNativePointer, identOrSpread: KNativePointer, isOptional: KBoolean): KNativePointer {
+        throw new Error("This methods was not overloaded by native module initialization")
+    }
+    _CreateETSParameterExpression1(context: KNativePointer, identOrSpread: KNativePointer, initializer: KNativePointer): KNativePointer {
+        throw new Error("This methods was not overloaded by native module initialization")
+    }
+    _UpdateETSParameterExpression1(context: KNativePointer, original: KNativePointer, identOrSpread: KNativePointer, initializer: KNativePointer): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _ETSParameterExpressionNameConst(context: KNativePointer, receiver: KNativePointer): KStringPtr {
@@ -2558,6 +2591,9 @@ export class Es2pandaNativeModule {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _ETSParameterExpressionIdent(context: KNativePointer, receiver: KNativePointer): KNativePointer {
+        throw new Error("This methods was not overloaded by native module initialization")
+    }
+    _ETSParameterExpressionSetIdent(context: KNativePointer, receiver: KNativePointer, ident: KNativePointer): void {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _ETSParameterExpressionRestParameterConst(context: KNativePointer, receiver: KNativePointer): KNativePointer {
@@ -2584,10 +2620,16 @@ export class Es2pandaNativeModule {
     _ETSParameterExpressionTypeAnnotation(context: KNativePointer, receiver: KNativePointer): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _ETSParameterExpressionSetTypeAnnotation(context: KNativePointer, receiver: KNativePointer, typeAnnotation: KNativePointer): void {
+    _ETSParameterExpressionSetTypeAnnotation(context: KNativePointer, receiver: KNativePointer, typeNode: KNativePointer): void {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _ETSParameterExpressionIsDefaultConst(context: KNativePointer, receiver: KNativePointer): KBoolean {
+    _ETSParameterExpressionIsOptionalConst(context: KNativePointer, receiver: KNativePointer): KBoolean {
+        throw new Error("This methods was not overloaded by native module initialization")
+    }
+    _ETSParameterExpressionSetOptional(context: KNativePointer, receiver: KNativePointer, value: KBoolean): void {
+        throw new Error("This methods was not overloaded by native module initialization")
+    }
+    _ETSParameterExpressionSetInitializer(context: KNativePointer, receiver: KNativePointer, initExpr: KNativePointer): void {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _ETSParameterExpressionIsRestParameterConst(context: KNativePointer, receiver: KNativePointer): KBoolean {
@@ -2599,22 +2641,19 @@ export class Es2pandaNativeModule {
     _ETSParameterExpressionSetRequiredParams(context: KNativePointer, receiver: KNativePointer, value: KUInt): void {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _ETSParameterExpressionSetInitializer(context: KNativePointer, receiver: KNativePointer, initExpr: KNativePointer): void {
-        throw new Error("This methods was not overloaded by native module initialization")
-    }
     _ETSParameterExpressionAnnotations(context: KNativePointer, receiver: KNativePointer): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _ETSParameterExpressionAnnotationsConst(context: KNativePointer, receiver: KNativePointer): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _ETSParameterExpressionSetAnnotations(context: KNativePointer, receiver: KNativePointer, annotations: BigUint64Array, annotationsLen: KUInt): void {
+    _ETSParameterExpressionSetAnnotations(context: KNativePointer, receiver: KNativePointer, annotations: BigUint64Array, annotationsSequenceLength: KUInt): void {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _CreateTSTypeParameterInstantiation(context: KNativePointer, params: BigUint64Array, paramsLen: KUInt): KNativePointer {
+    _CreateTSTypeParameterInstantiation(context: KNativePointer, params: BigUint64Array, paramsSequenceLength: KUInt): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _UpdateTSTypeParameterInstantiation(context: KNativePointer, original: KNativePointer, params: BigUint64Array, paramsLen: KUInt): KNativePointer {
+    _UpdateTSTypeParameterInstantiation(context: KNativePointer, original: KNativePointer, params: BigUint64Array, paramsSequenceLength: KUInt): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _TSTypeParameterInstantiationParamsConst(context: KNativePointer, receiver: KNativePointer): KNativePointer {
@@ -2635,10 +2674,10 @@ export class Es2pandaNativeModule {
     _TSInferTypeTypeParamConst(context: KNativePointer, receiver: KNativePointer): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _CreateSwitchCaseStatement(context: KNativePointer, test: KNativePointer, consequent: BigUint64Array, consequentLen: KUInt): KNativePointer {
+    _CreateSwitchCaseStatement(context: KNativePointer, test: KNativePointer, consequent: BigUint64Array, consequentSequenceLength: KUInt): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _UpdateSwitchCaseStatement(context: KNativePointer, original: KNativePointer, test: KNativePointer, consequent: BigUint64Array, consequentLen: KUInt): KNativePointer {
+    _UpdateSwitchCaseStatement(context: KNativePointer, original: KNativePointer, test: KNativePointer, consequent: BigUint64Array, consequentSequenceLength: KUInt): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _SwitchCaseStatementTest(context: KNativePointer, receiver: KNativePointer): KNativePointer {
@@ -2770,10 +2809,10 @@ export class Es2pandaNativeModule {
     _ForOfStatementIsAwaitConst(context: KNativePointer, receiver: KNativePointer): KBoolean {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _CreateTemplateLiteral(context: KNativePointer, quasis: BigUint64Array, quasisLen: KUInt, expressions: BigUint64Array, expressionsLen: KUInt, multilineString: KStringPtr): KNativePointer {
+    _CreateTemplateLiteral(context: KNativePointer, quasis: BigUint64Array, quasisSequenceLength: KUInt, expressions: BigUint64Array, expressionsSequenceLength: KUInt, multilineString: KStringPtr): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _UpdateTemplateLiteral(context: KNativePointer, original: KNativePointer, quasis: BigUint64Array, quasisLen: KUInt, expressions: BigUint64Array, expressionsLen: KUInt, multilineString: KStringPtr): KNativePointer {
+    _UpdateTemplateLiteral(context: KNativePointer, original: KNativePointer, quasis: BigUint64Array, quasisSequenceLength: KUInt, expressions: BigUint64Array, expressionsSequenceLength: KUInt, multilineString: KStringPtr): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _TemplateLiteralQuasisConst(context: KNativePointer, receiver: KNativePointer): KNativePointer {
@@ -2785,10 +2824,10 @@ export class Es2pandaNativeModule {
     _TemplateLiteralGetMultilineStringConst(context: KNativePointer, receiver: KNativePointer): KStringPtr {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _CreateTSUnionType(context: KNativePointer, types: BigUint64Array, typesLen: KUInt): KNativePointer {
+    _CreateTSUnionType(context: KNativePointer, types: BigUint64Array, typesSequenceLength: KUInt): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _UpdateTSUnionType(context: KNativePointer, original: KNativePointer, types: BigUint64Array, typesLen: KUInt): KNativePointer {
+    _UpdateTSUnionType(context: KNativePointer, original: KNativePointer, types: BigUint64Array, typesSequenceLength: KUInt): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _TSUnionTypeTypesConst(context: KNativePointer, receiver: KNativePointer): KNativePointer {
@@ -2905,10 +2944,10 @@ export class Es2pandaNativeModule {
     _UpdateOpaqueTypeNode1(context: KNativePointer, original: KNativePointer): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _CreateBlockStatement(context: KNativePointer, statementList: BigUint64Array, statementListLen: KUInt): KNativePointer {
+    _CreateBlockStatement(context: KNativePointer, statementList: BigUint64Array, statementListSequenceLength: KUInt): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _UpdateBlockStatement(context: KNativePointer, original: KNativePointer, statementList: BigUint64Array, statementListLen: KUInt): KNativePointer {
+    _UpdateBlockStatement(context: KNativePointer, original: KNativePointer, statementList: BigUint64Array, statementListSequenceLength: KUInt): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _BlockStatementStatementsConst(context: KNativePointer, receiver: KNativePointer): KNativePointer {
@@ -2917,22 +2956,22 @@ export class Es2pandaNativeModule {
     _BlockStatementStatements(context: KNativePointer, receiver: KNativePointer): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _BlockStatementSetStatements(context: KNativePointer, receiver: KNativePointer, statementList: BigUint64Array, statementListLen: KUInt): void {
+    _BlockStatementSetStatements(context: KNativePointer, receiver: KNativePointer, statementList: BigUint64Array, statementListSequenceLength: KUInt): void {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _BlockStatementAddTrailingBlock(context: KNativePointer, receiver: KNativePointer, stmt: KNativePointer, trailingBlock: KNativePointer): void {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _CreateDirectEvalExpression(context: KNativePointer, callee: KNativePointer, _arguments: BigUint64Array, argumentsLen: KUInt, typeParams: KNativePointer, optional_arg: KBoolean, parserStatus: KUInt): KNativePointer {
+    _CreateDirectEvalExpression(context: KNativePointer, callee: KNativePointer, _arguments: BigUint64Array, _argumentsSequenceLength: KUInt, typeParams: KNativePointer, optional_arg: KBoolean, parserStatus: KUInt): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _UpdateDirectEvalExpression(context: KNativePointer, original: KNativePointer, callee: KNativePointer, _arguments: BigUint64Array, argumentsLen: KUInt, typeParams: KNativePointer, optional_arg: KBoolean, parserStatus: KUInt): KNativePointer {
+    _UpdateDirectEvalExpression(context: KNativePointer, original: KNativePointer, callee: KNativePointer, _arguments: BigUint64Array, _argumentsSequenceLength: KUInt, typeParams: KNativePointer, optional_arg: KBoolean, parserStatus: KUInt): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _CreateTSTypeParameterDeclaration(context: KNativePointer, params: BigUint64Array, paramsLen: KUInt, requiredParams: KUInt): KNativePointer {
+    _CreateTSTypeParameterDeclaration(context: KNativePointer, params: BigUint64Array, paramsSequenceLength: KUInt, requiredParams: KUInt): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _UpdateTSTypeParameterDeclaration(context: KNativePointer, original: KNativePointer, params: BigUint64Array, paramsLen: KUInt, requiredParams: KUInt): KNativePointer {
+    _UpdateTSTypeParameterDeclaration(context: KNativePointer, original: KNativePointer, params: BigUint64Array, paramsSequenceLength: KUInt, requiredParams: KUInt): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _TSTypeParameterDeclarationParamsConst(context: KNativePointer, receiver: KNativePointer): KNativePointer {
@@ -2974,7 +3013,7 @@ export class Es2pandaNativeModule {
     _MethodDefinitionAsyncPairMethod(context: KNativePointer, receiver: KNativePointer): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _MethodDefinitionSetOverloads(context: KNativePointer, receiver: KNativePointer, overloads: BigUint64Array, overloadsLen: KUInt): void {
+    _MethodDefinitionSetOverloads(context: KNativePointer, receiver: KNativePointer, overloads: BigUint64Array, overloadsSequenceLength: KUInt): void {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _MethodDefinitionClearOverloads(context: KNativePointer, receiver: KNativePointer): void {
@@ -3065,6 +3104,36 @@ export class Es2pandaNativeModule {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _MaybeOptionalExpressionClearOptional(context: KNativePointer, receiver: KNativePointer): void {
+        throw new Error("This methods was not overloaded by native module initialization")
+    }
+    _CreateSrcDumper(context: KNativePointer, node: KNativePointer): KNativePointer {
+        throw new Error("This methods was not overloaded by native module initialization")
+    }
+    _SrcDumperAdd(context: KNativePointer, receiver: KNativePointer, str: KStringPtr): void {
+        throw new Error("This methods was not overloaded by native module initialization")
+    }
+    _SrcDumperAdd1(context: KNativePointer, receiver: KNativePointer, i: KInt): void {
+        throw new Error("This methods was not overloaded by native module initialization")
+    }
+    _SrcDumperAdd2(context: KNativePointer, receiver: KNativePointer, l: KLong): void {
+        throw new Error("This methods was not overloaded by native module initialization")
+    }
+    _SrcDumperAdd3(context: KNativePointer, receiver: KNativePointer, f: KFloat): void {
+        throw new Error("This methods was not overloaded by native module initialization")
+    }
+    _SrcDumperAdd4(context: KNativePointer, receiver: KNativePointer, d: KDouble): void {
+        throw new Error("This methods was not overloaded by native module initialization")
+    }
+    _SrcDumperStrConst(context: KNativePointer, receiver: KNativePointer): KStringPtr {
+        throw new Error("This methods was not overloaded by native module initialization")
+    }
+    _SrcDumperIncrIndent(context: KNativePointer, receiver: KNativePointer): void {
+        throw new Error("This methods was not overloaded by native module initialization")
+    }
+    _SrcDumperDecrIndent(context: KNativePointer, receiver: KNativePointer): void {
+        throw new Error("This methods was not overloaded by native module initialization")
+    }
+    _SrcDumperEndl(context: KNativePointer, receiver: KNativePointer, num: KUInt): void {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _CreateETSClassLiteral(context: KNativePointer, expr: KNativePointer): KNativePointer {
@@ -3199,6 +3268,12 @@ export class Es2pandaNativeModule {
     _AwaitExpressionArgumentConst(context: KNativePointer, receiver: KNativePointer): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
+    _CreateValidationInfo(context: KNativePointer): KNativePointer {
+        throw new Error("This methods was not overloaded by native module initialization")
+    }
+    _ValidationInfoFailConst(context: KNativePointer, receiver: KNativePointer): KBoolean {
+        throw new Error("This methods was not overloaded by native module initialization")
+    }
     _CreateContinueStatement(context: KNativePointer): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
@@ -3223,10 +3298,10 @@ export class Es2pandaNativeModule {
     _ContinueStatementSetTarget(context: KNativePointer, receiver: KNativePointer, target: KNativePointer): void {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _CreateETSNewMultiDimArrayInstanceExpression(context: KNativePointer, typeReference: KNativePointer, dimensions: BigUint64Array, dimensionsLen: KUInt): KNativePointer {
+    _CreateETSNewMultiDimArrayInstanceExpression(context: KNativePointer, typeReference: KNativePointer, dimensions: BigUint64Array, dimensionsSequenceLength: KUInt): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _UpdateETSNewMultiDimArrayInstanceExpression(context: KNativePointer, original: KNativePointer, typeReference: KNativePointer, dimensions: BigUint64Array, dimensionsLen: KUInt): KNativePointer {
+    _UpdateETSNewMultiDimArrayInstanceExpression(context: KNativePointer, original: KNativePointer, typeReference: KNativePointer, dimensions: BigUint64Array, dimensionsSequenceLength: KUInt): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _CreateETSNewMultiDimArrayInstanceExpression1(context: KNativePointer, other: KNativePointer): KNativePointer {
@@ -3275,6 +3350,18 @@ export class Es2pandaNativeModule {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _ImportExpressionSourceConst(context: KNativePointer, receiver: KNativePointer): KNativePointer {
+        throw new Error("This methods was not overloaded by native module initialization")
+    }
+    _CreateAstDumper(context: KNativePointer, node: KNativePointer, sourceCode: KStringPtr): KNativePointer {
+        throw new Error("This methods was not overloaded by native module initialization")
+    }
+    _AstDumperModifierToString(context: KNativePointer, receiver: KNativePointer, flags: KInt): KStringPtr {
+        throw new Error("This methods was not overloaded by native module initialization")
+    }
+    _AstDumperTypeOperatorToString(context: KNativePointer, receiver: KNativePointer, operatorType: KInt): KStringPtr {
+        throw new Error("This methods was not overloaded by native module initialization")
+    }
+    _AstDumperStrConst(context: KNativePointer, receiver: KNativePointer): KStringPtr {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _CreateETSNullTypeIr(context: KNativePointer): KNativePointer {
@@ -3328,10 +3415,10 @@ export class Es2pandaNativeModule {
     _TSEnumMemberNameConst(context: KNativePointer, receiver: KNativePointer): KStringPtr {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _CreateSwitchStatement(context: KNativePointer, discriminant: KNativePointer, cases: BigUint64Array, casesLen: KUInt): KNativePointer {
+    _CreateSwitchStatement(context: KNativePointer, discriminant: KNativePointer, cases: BigUint64Array, casesSequenceLength: KUInt): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _UpdateSwitchStatement(context: KNativePointer, original: KNativePointer, discriminant: KNativePointer, cases: BigUint64Array, casesLen: KUInt): KNativePointer {
+    _UpdateSwitchStatement(context: KNativePointer, original: KNativePointer, discriminant: KNativePointer, cases: BigUint64Array, casesSequenceLength: KUInt): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _SwitchStatementDiscriminantConst(context: KNativePointer, receiver: KNativePointer): KNativePointer {
@@ -3385,10 +3472,10 @@ export class Es2pandaNativeModule {
     _CatchClauseIsDefaultCatchClauseConst(context: KNativePointer, receiver: KNativePointer): KBoolean {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _CreateSequenceExpression(context: KNativePointer, sequence_arg: BigUint64Array, sequenceLen: KUInt): KNativePointer {
+    _CreateSequenceExpression(context: KNativePointer, sequence_arg: BigUint64Array, sequence_argSequenceLength: KUInt): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _UpdateSequenceExpression(context: KNativePointer, original: KNativePointer, sequence_arg: BigUint64Array, sequenceLen: KUInt): KNativePointer {
+    _UpdateSequenceExpression(context: KNativePointer, original: KNativePointer, sequence_arg: BigUint64Array, sequence_argSequenceLength: KUInt): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _SequenceExpressionSequenceConst(context: KNativePointer, receiver: KNativePointer): KNativePointer {
@@ -3424,7 +3511,7 @@ export class Es2pandaNativeModule {
     _ArrowFunctionExpressionAnnotationsConst(context: KNativePointer, receiver: KNativePointer): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _ArrowFunctionExpressionSetAnnotations(context: KNativePointer, receiver: KNativePointer, annotations: BigUint64Array, annotationsLen: KUInt): void {
+    _ArrowFunctionExpressionSetAnnotations(context: KNativePointer, receiver: KNativePointer, annotations: BigUint64Array, annotationsSequenceLength: KUInt): void {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _CreateOmittedExpression(context: KNativePointer): KNativePointer {
@@ -3433,10 +3520,10 @@ export class Es2pandaNativeModule {
     _UpdateOmittedExpression(context: KNativePointer, original: KNativePointer): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _CreateETSNewClassInstanceExpression(context: KNativePointer, typeReference: KNativePointer, _arguments: BigUint64Array, argumentsLen: KUInt): KNativePointer {
+    _CreateETSNewClassInstanceExpression(context: KNativePointer, typeReference: KNativePointer, _arguments: BigUint64Array, _argumentsSequenceLength: KUInt): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _UpdateETSNewClassInstanceExpression(context: KNativePointer, original: KNativePointer, typeReference: KNativePointer, _arguments: BigUint64Array, argumentsLen: KUInt): KNativePointer {
+    _UpdateETSNewClassInstanceExpression(context: KNativePointer, original: KNativePointer, typeReference: KNativePointer, _arguments: BigUint64Array, _argumentsSequenceLength: KUInt): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _CreateETSNewClassInstanceExpression1(context: KNativePointer, other: KNativePointer): KNativePointer {
@@ -3448,10 +3535,13 @@ export class Es2pandaNativeModule {
     _ETSNewClassInstanceExpressionGetTypeRefConst(context: KNativePointer, receiver: KNativePointer): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
+    _ETSNewClassInstanceExpressionGetArguments(context: KNativePointer, receiver: KNativePointer): KNativePointer {
+        throw new Error("This methods was not overloaded by native module initialization")
+    }
     _ETSNewClassInstanceExpressionGetArgumentsConst(context: KNativePointer, receiver: KNativePointer): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _ETSNewClassInstanceExpressionSetArguments(context: KNativePointer, receiver: KNativePointer, _arguments: BigUint64Array, argumentsLen: KUInt): void {
+    _ETSNewClassInstanceExpressionSetArguments(context: KNativePointer, receiver: KNativePointer, _arguments: BigUint64Array, _argumentsSequenceLength: KUInt): void {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _ETSNewClassInstanceExpressionAddToArgumentsFront(context: KNativePointer, receiver: KNativePointer, expr: KNativePointer): void {
@@ -3559,13 +3649,13 @@ export class Es2pandaNativeModule {
     _TypeNodeAnnotationsConst(context: KNativePointer, receiver: KNativePointer): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _TypeNodeSetAnnotations(context: KNativePointer, receiver: KNativePointer, annotations: BigUint64Array, annotationsLen: KUInt): void {
+    _TypeNodeSetAnnotations(context: KNativePointer, receiver: KNativePointer, annotations: BigUint64Array, annotationsSequenceLength: KUInt): void {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _CreateNewExpression(context: KNativePointer, callee: KNativePointer, _arguments: BigUint64Array, argumentsLen: KUInt): KNativePointer {
+    _CreateNewExpression(context: KNativePointer, callee: KNativePointer, _arguments: BigUint64Array, _argumentsSequenceLength: KUInt): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
-    _UpdateNewExpression(context: KNativePointer, original: KNativePointer, callee: KNativePointer, _arguments: BigUint64Array, argumentsLen: KUInt): KNativePointer {
+    _UpdateNewExpression(context: KNativePointer, original: KNativePointer, callee: KNativePointer, _arguments: BigUint64Array, _argumentsSequenceLength: KUInt): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _NewExpressionCalleeConst(context: KNativePointer, receiver: KNativePointer): KNativePointer {
@@ -3611,9 +3701,6 @@ export class Es2pandaNativeModule {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _UpdateTSThisType(context: KNativePointer, original: KNativePointer): KNativePointer {
-        throw new Error("This methods was not overloaded by native module initialization")
-    }
-    _CreateETSDynamicFunctionType1(context: KNativePointer, name: KStringPtr): KNativePointer {
         throw new Error("This methods was not overloaded by native module initialization")
     }
     _CreateInterfaceDecl(context: KNativePointer, name: KStringPtr): KNativePointer {

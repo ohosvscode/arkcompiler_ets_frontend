@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { TypeNode } from "./TypeNode"
@@ -41,7 +43,7 @@ export class TSLiteralType extends TypeNode {
     static updateTSLiteralType(original?: TSLiteralType, literal?: Expression): TSLiteralType {
         return new TSLiteralType(global.generatedEs2panda._UpdateTSLiteralType(global.context, passNode(original), passNode(literal)))
     }
-    get literalConst(): Expression | undefined {
+    get literal(): Expression | undefined {
         return unpackNode(global.generatedEs2panda._TSLiteralTypeLiteralConst(global.context, this.peer))
     }
 }

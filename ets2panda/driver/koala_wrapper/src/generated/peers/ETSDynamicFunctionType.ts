@@ -24,11 +24,13 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { ETSFunctionType } from "./ETSFunctionType"
-export abstract class ETSDynamicFunctionType extends ETSFunctionType {
+export class ETSDynamicFunctionType extends ETSFunctionType {
      constructor(pointer: KNativePointer) {
         super(pointer)
         console.warn("Warning: stub node ETSDynamicFunctionType")

@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { Expression } from "./Expression"
@@ -48,12 +50,9 @@ export class TSClassImplements extends Expression {
         return new TSClassImplements(global.generatedEs2panda._UpdateTSClassImplements1(global.context, passNode(original), passNode(expression)))
     }
     get expr(): Expression | undefined {
-        return unpackNode(global.generatedEs2panda._TSClassImplementsExpr(global.context, this.peer))
-    }
-    get exprConst(): Expression | undefined {
         return unpackNode(global.generatedEs2panda._TSClassImplementsExprConst(global.context, this.peer))
     }
-    get typeParametersConst(): TSTypeParameterInstantiation | undefined {
+    get typeParameters(): TSTypeParameterInstantiation | undefined {
         return unpackNode(global.generatedEs2panda._TSClassImplementsTypeParametersConst(global.context, this.peer))
     }
 }

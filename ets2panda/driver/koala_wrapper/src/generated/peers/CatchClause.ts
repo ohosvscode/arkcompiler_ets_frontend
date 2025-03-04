@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { TypedStatement } from "./TypedStatement"
@@ -43,15 +45,9 @@ export class CatchClause extends TypedStatement {
         return new CatchClause(global.generatedEs2panda._UpdateCatchClause(global.context, passNode(original), passNode(param), passNode(body)))
     }
     get param(): Expression | undefined {
-        return unpackNode(global.generatedEs2panda._CatchClauseParam(global.context, this.peer))
-    }
-    get paramConst(): Expression | undefined {
         return unpackNode(global.generatedEs2panda._CatchClauseParamConst(global.context, this.peer))
     }
     get body(): BlockStatement | undefined {
-        return unpackNode(global.generatedEs2panda._CatchClauseBody(global.context, this.peer))
-    }
-    get bodyConst(): BlockStatement | undefined {
         return unpackNode(global.generatedEs2panda._CatchClauseBodyConst(global.context, this.peer))
     }
 }

@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { Expression } from "./Expression"
@@ -41,19 +43,19 @@ export class TSParameterProperty extends Expression {
     static updateTSParameterProperty(original: TSParameterProperty | undefined, accessibility: Es2pandaAccessibilityOption, parameter: Expression | undefined, readonly_arg: boolean, isStatic: boolean, isExport: boolean): TSParameterProperty {
         return new TSParameterProperty(global.generatedEs2panda._UpdateTSParameterProperty(global.context, passNode(original), accessibility, passNode(parameter), readonly_arg, isStatic, isExport))
     }
-    get accessibilityConst(): Es2pandaAccessibilityOption {
+    get accessibility(): Es2pandaAccessibilityOption {
         return global.generatedEs2panda._TSParameterPropertyAccessibilityConst(global.context, this.peer)
     }
-    get readonlyConst(): boolean {
+    get readonly(): boolean {
         return global.generatedEs2panda._TSParameterPropertyReadonlyConst(global.context, this.peer)
     }
-    get isStaticConst(): boolean {
+    get isStatic(): boolean {
         return global.generatedEs2panda._TSParameterPropertyIsStaticConst(global.context, this.peer)
     }
-    get isExportConst(): boolean {
+    get isExport(): boolean {
         return global.generatedEs2panda._TSParameterPropertyIsExportConst(global.context, this.peer)
     }
-    get parameterConst(): Expression | undefined {
+    get parameter(): Expression | undefined {
         return unpackNode(global.generatedEs2panda._TSParameterPropertyParameterConst(global.context, this.peer))
     }
 }

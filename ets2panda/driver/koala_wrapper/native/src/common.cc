@@ -63,8 +63,7 @@ es2panda_Impl *GetImpl() {
     std::cout << "Kee GetImpl" << endl;
     auto library = FindLibrary();
     if (!library) {
-        const char* error = dlerror();
-        std::cout << "Cannot find " << LIB_ES2PANDA_PUBLIC << " error: " << error << endl;
+        std::cout << "Cannot find " << LIB_ES2PANDA_PUBLIC << endl;
     }
     auto symbol = findSymbol(library, "es2panda_GetImpl");
     if (!symbol) {
@@ -160,18 +159,18 @@ KNativePointer impl_UpdateCallExpression(
 }
 KOALA_INTEROP_8(UpdateCallExpression, KNativePointer, KNativePointer, KNativePointer, KNativePointer, KNativePointerArray, KInt, KNativePointer, KBoolean, KBoolean)
 
-KNativePointer impl_AstDumperModifierToString(
-    KNativePointer contextPtr,
-    KNativePointer dumperPtr,
-    KInt flagsT
-) {
-    auto context = reinterpret_cast<es2panda_Context*>(contextPtr);
-    auto dumper = reinterpret_cast<es2panda_AstDumper*>(dumperPtr);
-    auto flags = static_cast<Es2pandaModifierFlags>(flagsT);
+// KNativePointer impl_AstDumperModifierToString(
+//     KNativePointer contextPtr,
+//     KNativePointer dumperPtr,
+//     KInt flagsT
+// ) {
+//     auto context = reinterpret_cast<es2panda_Context*>(contextPtr);
+//     auto dumper = reinterpret_cast<es2panda_AstDumper*>(dumperPtr);
+//     auto flags = static_cast<Es2pandaModifierFlags>(flagsT);
 
-    return new std::string(GetImpl()->AstDumperModifierToString(context, dumper, flags));
-}
-KOALA_INTEROP_3(AstDumperModifierToString, KNativePointer, KNativePointer, KNativePointer, KInt)
+//     return new std::string(GetImpl()->AstDumperModifierToString(context, dumper, flags));
+// }
+// KOALA_INTEROP_3(AstDumperModifierToString, KNativePointer, KNativePointer, KNativePointer, KInt)
 
 KInt impl_IdentifierIdentifierFlags(KNativePointer contextPtr, KNativePointer nodePtr) {
     auto context = reinterpret_cast<es2panda_Context*>(contextPtr);

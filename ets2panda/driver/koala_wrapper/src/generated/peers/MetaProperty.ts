@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { Expression } from "./Expression"
@@ -41,7 +43,7 @@ export class MetaProperty extends Expression {
     static updateMetaProperty(original: MetaProperty | undefined, kind: Es2pandaMetaPropertyKind): MetaProperty {
         return new MetaProperty(global.generatedEs2panda._UpdateMetaProperty(global.context, passNode(original), kind))
     }
-    get kindConst(): Es2pandaMetaPropertyKind {
+    get kind(): Es2pandaMetaPropertyKind {
         return global.generatedEs2panda._MetaPropertyKindConst(global.context, this.peer)
     }
 }

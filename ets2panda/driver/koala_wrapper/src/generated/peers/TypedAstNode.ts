@@ -24,10 +24,12 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
-export abstract class TypedAstNode extends AstNode {
+export class TypedAstNode extends AstNode {
      constructor(pointer: KNativePointer) {
         super(pointer)
         console.warn("Warning: stub node TypedAstNode")

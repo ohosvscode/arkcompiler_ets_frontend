@@ -24,13 +24,16 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { ClassElement } from "./ClassElement"
 import { Es2pandaMethodDefinitionKind } from "./../Es2pandaEnums"
 import { Expression } from "./Expression"
 import { Es2pandaModifierFlags } from "./../Es2pandaEnums"
+import { ScriptFunction } from "./ScriptFunction"
 export class MethodDefinition extends ClassElement {
      constructor(pointer: KNativePointer) {
         assertValidPeer(pointer, 47)
@@ -43,29 +46,48 @@ export class MethodDefinition extends ClassElement {
     static updateMethodDefinition(original: MethodDefinition | undefined, kind: Es2pandaMethodDefinitionKind, key: Expression | undefined, value: Expression | undefined, modifiers: Es2pandaModifierFlags, isComputed: boolean): MethodDefinition {
         return new MethodDefinition(global.generatedEs2panda._UpdateMethodDefinition(global.context, passNode(original), kind, passNode(key), passNode(value), modifiers, isComputed))
     }
-    get kindConst(): Es2pandaMethodDefinitionKind {
+    get kind(): Es2pandaMethodDefinitionKind {
         return global.generatedEs2panda._MethodDefinitionKindConst(global.context, this.peer)
     }
-    get isConstructorConst(): boolean {
+    get isConstructor(): boolean {
         return global.generatedEs2panda._MethodDefinitionIsConstructorConst(global.context, this.peer)
     }
-    get isExtensionMethodConst(): boolean {
+    get isExtensionMethod(): boolean {
         return global.generatedEs2panda._MethodDefinitionIsExtensionMethodConst(global.context, this.peer)
     }
-    get overloadsConst(): readonly MethodDefinition[] {
+    get overloads(): readonly MethodDefinition[] {
         return unpackNodeArray(global.generatedEs2panda._MethodDefinitionOverloadsConst(global.context, this.peer))
     }
-    get baseOverloadMethodConst(): MethodDefinition | undefined {
+    get baseOverloadMethod(): MethodDefinition | undefined {
         return unpackNode(global.generatedEs2panda._MethodDefinitionBaseOverloadMethodConst(global.context, this.peer))
     }
-    get baseOverloadMethod(): MethodDefinition | undefined {
-        return unpackNode(global.generatedEs2panda._MethodDefinitionBaseOverloadMethod(global.context, this.peer))
-    }
-    get asyncPairMethodConst(): MethodDefinition | undefined {
+    get asyncPairMethod(): MethodDefinition | undefined {
         return unpackNode(global.generatedEs2panda._MethodDefinitionAsyncPairMethodConst(global.context, this.peer))
     }
-    get asyncPairMethod(): MethodDefinition | undefined {
-        return unpackNode(global.generatedEs2panda._MethodDefinitionAsyncPairMethod(global.context, this.peer))
+    /** @deprecated */
+    setOverloads(overloads: readonly MethodDefinition[]): this {
+        global.generatedEs2panda._MethodDefinitionSetOverloads(global.context, this.peer, passNodeArray(overloads), overloads.length)
+        return this
+    }
+    /** @deprecated */
+    clearOverloads(): this {
+        global.generatedEs2panda._MethodDefinitionClearOverloads(global.context, this.peer)
+        return this
+    }
+    /** @deprecated */
+    addOverload(overload: MethodDefinition): this {
+        global.generatedEs2panda._MethodDefinitionAddOverload(global.context, this.peer, passNode(overload))
+        return this
+    }
+    /** @deprecated */
+    setBaseOverloadMethod(baseOverloadMethod: MethodDefinition): this {
+        global.generatedEs2panda._MethodDefinitionSetBaseOverloadMethod(global.context, this.peer, passNode(baseOverloadMethod))
+        return this
+    }
+    /** @deprecated */
+    setAsyncPairMethod(method: MethodDefinition): this {
+        global.generatedEs2panda._MethodDefinitionSetAsyncPairMethod(global.context, this.peer, passNode(method))
+        return this
     }
 }
 export function isMethodDefinition(node: AstNode): node is MethodDefinition {

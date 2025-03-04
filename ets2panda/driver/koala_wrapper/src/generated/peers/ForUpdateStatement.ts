@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { LoopStatement } from "./LoopStatement"
@@ -36,25 +38,19 @@ export class ForUpdateStatement extends LoopStatement {
         super(pointer)
         console.warn("Warning: stub node ForUpdateStatement")
     }
-    get init(): AstNode | undefined {
-        return unpackNode(global.generatedEs2panda._ForUpdateStatementInit(global.context, this.peer))
+    static createForUpdateStatement(init?: AstNode, test?: Expression, update?: Expression, body?: Statement): ForUpdateStatement {
+        return new ForUpdateStatement(global.generatedEs2panda._CreateForUpdateStatement(global.context, passNode(init), passNode(test), passNode(update), passNode(body)))
     }
-    get initConst(): AstNode | undefined {
+    get init(): AstNode | undefined {
         return unpackNode(global.generatedEs2panda._ForUpdateStatementInitConst(global.context, this.peer))
     }
     get test(): Expression | undefined {
-        return unpackNode(global.generatedEs2panda._ForUpdateStatementTest(global.context, this.peer))
-    }
-    get testConst(): Expression | undefined {
         return unpackNode(global.generatedEs2panda._ForUpdateStatementTestConst(global.context, this.peer))
     }
-    get updateConst(): Expression | undefined {
+    get update(): Expression | undefined {
         return unpackNode(global.generatedEs2panda._ForUpdateStatementUpdateConst(global.context, this.peer))
     }
     get body(): Statement | undefined {
-        return unpackNode(global.generatedEs2panda._ForUpdateStatementBody(global.context, this.peer))
-    }
-    get bodyConst(): Statement | undefined {
         return unpackNode(global.generatedEs2panda._ForUpdateStatementBodyConst(global.context, this.peer))
     }
 }

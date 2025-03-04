@@ -24,10 +24,13 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { TypeNode } from "./TypeNode"
+import { FunctionSignature } from "./FunctionSignature"
 import { TSTypeParameterDeclaration } from "./TSTypeParameterDeclaration"
 import { Expression } from "./Expression"
 export class TSConstructorType extends TypeNode {
@@ -36,22 +39,22 @@ export class TSConstructorType extends TypeNode {
         super(pointer)
         console.warn("Warning: stub node TSConstructorType")
     }
-    get typeParamsConst(): TSTypeParameterDeclaration | undefined {
-        return unpackNode(global.generatedEs2panda._TSConstructorTypeTypeParamsConst(global.context, this.peer))
+    static createTSConstructorType(signature: FunctionSignature | undefined, abstract: boolean): TSConstructorType {
+        return new TSConstructorType(global.generatedEs2panda._CreateTSConstructorType(global.context, passNode(signature), abstract))
+    }
+    static updateTSConstructorType(original: TSConstructorType | undefined, signature: FunctionSignature | undefined, abstract: boolean): TSConstructorType {
+        return new TSConstructorType(global.generatedEs2panda._UpdateTSConstructorType(global.context, passNode(original), passNode(signature), abstract))
     }
     get typeParams(): TSTypeParameterDeclaration | undefined {
-        return unpackNode(global.generatedEs2panda._TSConstructorTypeTypeParams(global.context, this.peer))
+        return unpackNode(global.generatedEs2panda._TSConstructorTypeTypeParamsConst(global.context, this.peer))
     }
-    get paramsConst(): readonly Expression[] {
+    get params(): readonly Expression[] {
         return unpackNodeArray(global.generatedEs2panda._TSConstructorTypeParamsConst(global.context, this.peer))
     }
-    get returnTypeConst(): TypeNode | undefined {
+    get returnType(): TypeNode | undefined {
         return unpackNode(global.generatedEs2panda._TSConstructorTypeReturnTypeConst(global.context, this.peer))
     }
-    get returnType(): TypeNode | undefined {
-        return unpackNode(global.generatedEs2panda._TSConstructorTypeReturnType(global.context, this.peer))
-    }
-    get abstractConst(): boolean {
+    get abstract(): boolean {
         return global.generatedEs2panda._TSConstructorTypeAbstractConst(global.context, this.peer)
     }
 }

@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { Statement } from "./Statement"
@@ -34,7 +36,13 @@ export class TSModuleBlock extends Statement {
         super(pointer)
         console.warn("Warning: stub node TSModuleBlock")
     }
-    get statementsConst(): readonly Statement[] {
+    static createTSModuleBlock(statements: readonly Statement[]): TSModuleBlock {
+        return new TSModuleBlock(global.generatedEs2panda._CreateTSModuleBlock(global.context, passNodeArray(statements), statements.length))
+    }
+    static updateTSModuleBlock(original: TSModuleBlock | undefined, statements: readonly Statement[]): TSModuleBlock {
+        return new TSModuleBlock(global.generatedEs2panda._UpdateTSModuleBlock(global.context, passNode(original), passNodeArray(statements), statements.length))
+    }
+    get statements(): readonly Statement[] {
         return unpackNodeArray(global.generatedEs2panda._TSModuleBlockStatementsConst(global.context, this.peer))
     }
 }

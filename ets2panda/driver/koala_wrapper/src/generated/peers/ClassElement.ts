@@ -24,34 +24,42 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { TypedStatement } from "./TypedStatement"
+import { Identifier } from "./Identifier"
 import { Expression } from "./Expression"
 import { Decorator } from "./Decorator"
-export abstract class ClassElement extends TypedStatement {
+import { Es2pandaPrivateFieldKind } from "./../Es2pandaEnums"
+export class ClassElement extends TypedStatement {
      constructor(pointer: KNativePointer) {
         super(pointer)
         console.warn("Warning: stub node ClassElement")
     }
     get key(): Expression | undefined {
-        return unpackNode(global.generatedEs2panda._ClassElementKey(global.context, this.peer))
-    }
-    get keyConst(): Expression | undefined {
         return unpackNode(global.generatedEs2panda._ClassElementKeyConst(global.context, this.peer))
     }
-    get value(): Expression | undefined {
-        return unpackNode(global.generatedEs2panda._ClassElementValue(global.context, this.peer))
+    /** @deprecated */
+    setValue(value: Expression): this {
+        global.generatedEs2panda._ClassElementSetValue(global.context, this.peer, passNode(value))
+        return this
     }
-    get valueConst(): Expression | undefined {
+    get value(): Expression | undefined {
         return unpackNode(global.generatedEs2panda._ClassElementValueConst(global.context, this.peer))
     }
-    get decoratorsConst(): readonly Decorator[] {
+    get decorators(): readonly Decorator[] {
         return unpackNodeArray(global.generatedEs2panda._ClassElementDecoratorsConst(global.context, this.peer))
     }
-    get isComputedConst(): boolean {
+    get isComputed(): boolean {
         return global.generatedEs2panda._ClassElementIsComputedConst(global.context, this.peer)
+    }
+    /** @deprecated */
+    addDecorator(decorator: Decorator): this {
+        global.generatedEs2panda._ClassElementAddDecorator(global.context, this.peer, passNode(decorator))
+        return this
     }
 }
 export function isClassElement(node: AstNode): node is ClassElement {

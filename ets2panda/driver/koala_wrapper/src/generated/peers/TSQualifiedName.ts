@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { Expression } from "./Expression"
@@ -41,17 +43,11 @@ export class TSQualifiedName extends Expression {
     static updateTSQualifiedName(original?: TSQualifiedName, left?: Expression, right?: Identifier): TSQualifiedName {
         return new TSQualifiedName(global.generatedEs2panda._UpdateTSQualifiedName(global.context, passNode(original), passNode(left), passNode(right)))
     }
-    get leftConst(): Expression | undefined {
+    get left(): Expression | undefined {
         return unpackNode(global.generatedEs2panda._TSQualifiedNameLeftConst(global.context, this.peer))
     }
-    get left(): Expression | undefined {
-        return unpackNode(global.generatedEs2panda._TSQualifiedNameLeft(global.context, this.peer))
-    }
-    get rightConst(): Identifier | undefined {
-        return unpackNode(global.generatedEs2panda._TSQualifiedNameRightConst(global.context, this.peer))
-    }
     get right(): Identifier | undefined {
-        return unpackNode(global.generatedEs2panda._TSQualifiedNameRight(global.context, this.peer))
+        return unpackNode(global.generatedEs2panda._TSQualifiedNameRightConst(global.context, this.peer))
     }
 }
 export function isTSQualifiedName(node: AstNode): node is TSQualifiedName {

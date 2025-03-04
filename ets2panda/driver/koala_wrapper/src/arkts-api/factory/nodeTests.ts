@@ -15,47 +15,23 @@
 
 import { global } from "../static/global"
 import {
-    AnnotationDeclaration,
     ArrowFunctionExpression,
-    BlockStatement,
     CallExpression,
-    ClassDeclaration,
-    ClassDefinition,
+    EtsImportDeclaration,
     ETSParameterExpression,
     EtsScript,
     ExpressionStatement,
     FunctionDeclaration,
     FunctionExpression,
-    Identifier,
+    IfStatement,
     MethodDefinition,
     ScriptFunction,
-    StringLiteral,
     StructDeclaration,
     VariableDeclaration,
-    ClassProperty,
-    ETSUnionType,
-    ETSFunctionType,
+    VariableDeclarator,
 } from "../types"
-
-export { isETSImportDeclaration, isTSInterfaceDeclaration } from "../../generated"
 import { MemberExpression } from "../to-be-generated/MemberExpression"
 import { AstNode } from "../peers/AstNode"
-
-export function isFunctionType(node: AstNode): node is ETSFunctionType {
-    return global.es2panda._IsETSFunctionType(node.peer);
-}
-
-export function isUnionType(node: AstNode): node is ETSUnionType {
-    return global.es2panda._IsETSUnionType(node.peer);
-}
-
-export function isAnnotationDeclaration(node: AstNode): node is AnnotationDeclaration {
-    return global.es2panda._IsAnnotationDeclaration(node.peer);
-}
-
-export function isIdentifier(node: AstNode): node is Identifier {
-    return node instanceof Identifier
-}
 
 export function isCallExpression(node: AstNode): node is CallExpression {
     return node instanceof CallExpression
@@ -85,16 +61,8 @@ export function isArrowFunctionExpression(node: AstNode): node is ArrowFunctionE
     return node instanceof ArrowFunctionExpression
 }
 
-export function isClassDeclaration(node: AstNode): node is ClassDeclaration {
-    return node instanceof ClassDeclaration
-}
-
 export function isStructDeclaration(node: AstNode): node is StructDeclaration {
     return node instanceof StructDeclaration
-}
-
-export function isBlockStatement(node: AstNode): node is BlockStatement {
-    return node instanceof BlockStatement
 }
 
 export function isFunctionExpression(node: AstNode): node is FunctionExpression {
@@ -113,14 +81,14 @@ export function isScriptFunction(node: AstNode): node is ScriptFunction {
     return node instanceof ScriptFunction
 }
 
-export function isStringLiteral(node: AstNode): node is StringLiteral {
-    return node instanceof StringLiteral
+export function isEtsImportDeclaration(node: AstNode): node is EtsImportDeclaration {
+    return node instanceof EtsImportDeclaration
 }
 
-export function isClassDefinition(node: AstNode): node is ClassDefinition {
-    return node instanceof ClassDefinition
+export function isIfStatement(node: AstNode): node is IfStatement {
+    return node instanceof IfStatement
 }
 
-export function isClassProperty(node: AstNode): node is ClassProperty {
-    return node instanceof ClassProperty
+export function isVariableDeclarator(node: AstNode): node is VariableDeclarator {
+    return node instanceof VariableDeclarator
 }

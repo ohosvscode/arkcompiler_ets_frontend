@@ -24,11 +24,16 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { Expression } from "./Expression"
 import { AnnotatedExpression } from "./AnnotatedExpression"
+import { Identifier } from "./Identifier"
+import { SpreadElement } from "./SpreadElement"
+import { TypeNode } from "./TypeNode"
 import { AnnotationUsage } from "./AnnotationUsage"
 export class ETSParameterExpression extends Expression {
      constructor(pointer: KNativePointer) {
@@ -36,26 +41,64 @@ export class ETSParameterExpression extends Expression {
         super(pointer)
         console.warn("Warning: stub node ETSParameterExpression")
     }
-    static createETSParameterExpression(identOrSpread?: AnnotatedExpression, initializer?: Expression): ETSParameterExpression {
-        return new ETSParameterExpression(global.generatedEs2panda._CreateETSParameterExpression(global.context, passNode(identOrSpread), passNode(initializer)))
+    static createETSParameterExpression(identOrSpread: AnnotatedExpression | undefined, isOptional: boolean): ETSParameterExpression {
+        return new ETSParameterExpression(global.generatedEs2panda._CreateETSParameterExpression(global.context, passNode(identOrSpread), isOptional))
     }
-    static updateETSParameterExpression(original?: ETSParameterExpression, identOrSpread?: AnnotatedExpression, initializer?: Expression): ETSParameterExpression {
-        return new ETSParameterExpression(global.generatedEs2panda._UpdateETSParameterExpression(global.context, passNode(original), passNode(identOrSpread), passNode(initializer)))
+    static updateETSParameterExpression(original: ETSParameterExpression | undefined, identOrSpread: AnnotatedExpression | undefined, isOptional: boolean): ETSParameterExpression {
+        return new ETSParameterExpression(global.generatedEs2panda._UpdateETSParameterExpression(global.context, passNode(original), passNode(identOrSpread), isOptional))
     }
-    // get isDefaultConst(): boolean {
-    //     return global.generatedEs2panda._ETSParameterExpressionIsDefaultConst(global.context, this.peer)
-    // }
-    get isRestParameterConst(): boolean {
+    static create1ETSParameterExpression(identOrSpread?: AnnotatedExpression, initializer?: Expression): ETSParameterExpression {
+        return new ETSParameterExpression(global.generatedEs2panda._CreateETSParameterExpression1(global.context, passNode(identOrSpread), passNode(initializer)))
+    }
+    static update1ETSParameterExpression(original?: ETSParameterExpression, identOrSpread?: AnnotatedExpression, initializer?: Expression): ETSParameterExpression {
+        return new ETSParameterExpression(global.generatedEs2panda._UpdateETSParameterExpression1(global.context, passNode(original), passNode(identOrSpread), passNode(initializer)))
+    }
+    /** @deprecated */
+    setIdent(ident: Identifier): this {
+        global.generatedEs2panda._ETSParameterExpressionSetIdent(global.context, this.peer, passNode(ident))
+        return this
+    }
+    /** @deprecated */
+    setLexerSaved(s: string): this {
+        global.generatedEs2panda._ETSParameterExpressionSetLexerSaved(global.context, this.peer, s)
+        return this
+    }
+    /** @deprecated */
+    setTypeAnnotation(typeNode: TypeNode): this {
+        global.generatedEs2panda._ETSParameterExpressionSetTypeAnnotation(global.context, this.peer, passNode(typeNode))
+        return this
+    }
+    get isOptional(): boolean {
+        return global.generatedEs2panda._ETSParameterExpressionIsOptionalConst(global.context, this.peer)
+    }
+    /** @deprecated */
+    setOptional(value: boolean): this {
+        global.generatedEs2panda._ETSParameterExpressionSetOptional(global.context, this.peer, value)
+        return this
+    }
+    /** @deprecated */
+    setInitializer(initExpr: Expression): this {
+        global.generatedEs2panda._ETSParameterExpressionSetInitializer(global.context, this.peer, passNode(initExpr))
+        return this
+    }
+    get isRestParameter(): boolean {
         return global.generatedEs2panda._ETSParameterExpressionIsRestParameterConst(global.context, this.peer)
     }
-    get getRequiredParamsConst(): number {
+    get getRequiredParams(): number {
         return global.generatedEs2panda._ETSParameterExpressionGetRequiredParamsConst(global.context, this.peer)
     }
-    get annotations(): readonly AnnotationUsage[] {
-        return unpackNodeArray(global.generatedEs2panda._ETSParameterExpressionAnnotations(global.context, this.peer))
+    /** @deprecated */
+    setRequiredParams(value: number): this {
+        global.generatedEs2panda._ETSParameterExpressionSetRequiredParams(global.context, this.peer, value)
+        return this
     }
-    get annotationsConst(): readonly AnnotationUsage[] {
+    get annotations(): readonly AnnotationUsage[] {
         return unpackNodeArray(global.generatedEs2panda._ETSParameterExpressionAnnotationsConst(global.context, this.peer))
+    }
+    /** @deprecated */
+    setAnnotations(annotations: readonly AnnotationUsage[]): this {
+        global.generatedEs2panda._ETSParameterExpressionSetAnnotations(global.context, this.peer, passNodeArray(annotations), annotations.length)
+        return this
     }
 }
 export function isETSParameterExpression(node: AstNode): node is ETSParameterExpression {

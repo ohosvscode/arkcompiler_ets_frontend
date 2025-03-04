@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { TypeNode } from "./TypeNode"
@@ -41,13 +43,13 @@ export class TSTypePredicate extends TypeNode {
     static updateTSTypePredicate(original: TSTypePredicate | undefined, parameterName: Expression | undefined, typeAnnotation: TypeNode | undefined, asserts: boolean): TSTypePredicate {
         return new TSTypePredicate(global.generatedEs2panda._UpdateTSTypePredicate(global.context, passNode(original), passNode(parameterName), passNode(typeAnnotation), asserts))
     }
-    get parameterNameConst(): Expression | undefined {
+    get parameterName(): Expression | undefined {
         return unpackNode(global.generatedEs2panda._TSTypePredicateParameterNameConst(global.context, this.peer))
     }
-    get typeAnnotationConst(): TypeNode | undefined {
+    get typeAnnotation(): TypeNode | undefined {
         return unpackNode(global.generatedEs2panda._TSTypePredicateTypeAnnotationConst(global.context, this.peer))
     }
-    get assertsConst(): boolean {
+    get asserts(): boolean {
         return global.generatedEs2panda._TSTypePredicateAssertsConst(global.context, this.peer)
     }
 }

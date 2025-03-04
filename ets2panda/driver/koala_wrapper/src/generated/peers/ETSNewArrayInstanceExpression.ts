@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { Expression } from "./Expression"
@@ -42,16 +44,15 @@ export class ETSNewArrayInstanceExpression extends Expression {
         return new ETSNewArrayInstanceExpression(global.generatedEs2panda._UpdateETSNewArrayInstanceExpression(global.context, passNode(original), passNode(typeReference), passNode(dimension)))
     }
     get typeReference(): TypeNode | undefined {
-        return unpackNode(global.generatedEs2panda._ETSNewArrayInstanceExpressionTypeReference(global.context, this.peer))
-    }
-    get typeReferenceConst(): TypeNode | undefined {
         return unpackNode(global.generatedEs2panda._ETSNewArrayInstanceExpressionTypeReferenceConst(global.context, this.peer))
     }
     get dimension(): Expression | undefined {
-        return unpackNode(global.generatedEs2panda._ETSNewArrayInstanceExpressionDimension(global.context, this.peer))
-    }
-    get dimensionConst(): Expression | undefined {
         return unpackNode(global.generatedEs2panda._ETSNewArrayInstanceExpressionDimensionConst(global.context, this.peer))
+    }
+    /** @deprecated */
+    setDimension(dimension: Expression): this {
+        global.generatedEs2panda._ETSNewArrayInstanceExpressionSetDimension(global.context, this.peer, passNode(dimension))
+        return this
     }
 }
 export function isETSNewArrayInstanceExpression(node: AstNode): node is ETSNewArrayInstanceExpression {

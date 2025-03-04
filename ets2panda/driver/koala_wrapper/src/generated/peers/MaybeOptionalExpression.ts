@@ -24,17 +24,24 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { Expression } from "./Expression"
-export abstract class MaybeOptionalExpression extends Expression {
+export class MaybeOptionalExpression extends Expression {
      constructor(pointer: KNativePointer) {
         super(pointer)
         console.warn("Warning: stub node MaybeOptionalExpression")
     }
-    get isOptionalConst(): boolean {
+    get isOptional(): boolean {
         return global.generatedEs2panda._MaybeOptionalExpressionIsOptionalConst(global.context, this.peer)
+    }
+    /** @deprecated */
+    clearOptional(): this {
+        global.generatedEs2panda._MaybeOptionalExpressionClearOptional(global.context, this.peer)
+        return this
     }
 }
 export function isMaybeOptionalExpression(node: AstNode): node is MaybeOptionalExpression {

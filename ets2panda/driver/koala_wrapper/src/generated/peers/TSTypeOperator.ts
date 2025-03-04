@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { TypeNode } from "./TypeNode"
@@ -41,16 +43,16 @@ export class TSTypeOperator extends TypeNode {
     static updateTSTypeOperator(original: TSTypeOperator | undefined, type: TypeNode | undefined, operatorType: Es2pandaTSOperatorType): TSTypeOperator {
         return new TSTypeOperator(global.generatedEs2panda._UpdateTSTypeOperator(global.context, passNode(original), passNode(type), operatorType))
     }
-    get typeConst(): TypeNode | undefined {
+    get type(): TypeNode | undefined {
         return unpackNode(global.generatedEs2panda._TSTypeOperatorTypeConst(global.context, this.peer))
     }
-    get isReadonlyConst(): boolean {
+    get isReadonly(): boolean {
         return global.generatedEs2panda._TSTypeOperatorIsReadonlyConst(global.context, this.peer)
     }
-    get isKeyofConst(): boolean {
+    get isKeyof(): boolean {
         return global.generatedEs2panda._TSTypeOperatorIsKeyofConst(global.context, this.peer)
     }
-    get isUniqueConst(): boolean {
+    get isUnique(): boolean {
         return global.generatedEs2panda._TSTypeOperatorIsUniqueConst(global.context, this.peer)
     }
 }

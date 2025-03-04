@@ -24,41 +24,54 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { Expression } from "./Expression"
 import { Es2pandaTokenType } from "./../Es2pandaEnums"
-export abstract class AssignmentExpression extends Expression {
+export class AssignmentExpression extends Expression {
      constructor(pointer: KNativePointer) {
         super(pointer)
         console.warn("Warning: stub node AssignmentExpression")
     }
-    get leftConst(): Expression | undefined {
+    get left(): Expression | undefined {
         return unpackNode(global.generatedEs2panda._AssignmentExpressionLeftConst(global.context, this.peer))
     }
-    get left(): Expression | undefined {
-        return unpackNode(global.generatedEs2panda._AssignmentExpressionLeft(global.context, this.peer))
-    }
     get right(): Expression | undefined {
-        return unpackNode(global.generatedEs2panda._AssignmentExpressionRight(global.context, this.peer))
-    }
-    get rightConst(): Expression | undefined {
         return unpackNode(global.generatedEs2panda._AssignmentExpressionRightConst(global.context, this.peer))
     }
-    get resultConst(): Expression | undefined {
-        return unpackNode(global.generatedEs2panda._AssignmentExpressionResultConst(global.context, this.peer))
+    /** @deprecated */
+    setRight(expr: Expression): this {
+        global.generatedEs2panda._AssignmentExpressionSetRight(global.context, this.peer, passNode(expr))
+        return this
+    }
+    /** @deprecated */
+    setLeft(expr: Expression): this {
+        global.generatedEs2panda._AssignmentExpressionSetLeft(global.context, this.peer, passNode(expr))
+        return this
     }
     get result(): Expression | undefined {
-        return unpackNode(global.generatedEs2panda._AssignmentExpressionResult(global.context, this.peer))
+        return unpackNode(global.generatedEs2panda._AssignmentExpressionResultConst(global.context, this.peer))
     }
-    get operatorTypeConst(): Es2pandaTokenType {
+    get operatorType(): Es2pandaTokenType {
         return global.generatedEs2panda._AssignmentExpressionOperatorTypeConst(global.context, this.peer)
     }
-    get isLogicalExtendedConst(): boolean {
+    /** @deprecated */
+    setResult(expr: Expression): this {
+        global.generatedEs2panda._AssignmentExpressionSetResult(global.context, this.peer, passNode(expr))
+        return this
+    }
+    get isLogicalExtended(): boolean {
         return global.generatedEs2panda._AssignmentExpressionIsLogicalExtendedConst(global.context, this.peer)
     }
-    get isIgnoreConstAssignConst(): boolean {
+    /** @deprecated */
+    setIgnoreConstAssign(): this {
+        global.generatedEs2panda._AssignmentExpressionSetIgnoreConstAssign(global.context, this.peer)
+        return this
+    }
+    get isIgnoreConstAssign(): boolean {
         return global.generatedEs2panda._AssignmentExpressionIsIgnoreConstAssignConst(global.context, this.peer)
     }
 }

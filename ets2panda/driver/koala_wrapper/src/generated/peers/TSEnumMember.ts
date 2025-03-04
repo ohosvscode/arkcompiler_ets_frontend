@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { Statement } from "./Statement"
@@ -47,19 +49,13 @@ export class TSEnumMember extends Statement {
     static update1TSEnumMember(original: TSEnumMember | undefined, key: Expression | undefined, init: Expression | undefined, isGenerated: boolean): TSEnumMember {
         return new TSEnumMember(global.generatedEs2panda._UpdateTSEnumMember1(global.context, passNode(original), passNode(key), passNode(init), isGenerated))
     }
-    get keyConst(): Expression | undefined {
+    get key(): Expression | undefined {
         return unpackNode(global.generatedEs2panda._TSEnumMemberKeyConst(global.context, this.peer))
     }
-    get key(): Expression | undefined {
-        return unpackNode(global.generatedEs2panda._TSEnumMemberKey(global.context, this.peer))
-    }
-    get initConst(): Expression | undefined {
+    get init(): Expression | undefined {
         return unpackNode(global.generatedEs2panda._TSEnumMemberInitConst(global.context, this.peer))
     }
-    get init(): Expression | undefined {
-        return unpackNode(global.generatedEs2panda._TSEnumMemberInit(global.context, this.peer))
-    }
-    get isGeneratedConst(): boolean {
+    get isGenerated(): boolean {
         return global.generatedEs2panda._TSEnumMemberIsGeneratedConst(global.context, this.peer)
     }
 }

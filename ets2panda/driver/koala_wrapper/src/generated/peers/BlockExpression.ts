@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { Expression } from "./Expression"
@@ -35,11 +37,24 @@ export class BlockExpression extends Expression {
         super(pointer)
         console.warn("Warning: stub node BlockExpression")
     }
-    get statementsConst(): readonly Statement[] {
-        return unpackNodeArray(global.generatedEs2panda._BlockExpressionStatementsConst(global.context, this.peer))
+    static createBlockExpression(statements: readonly Statement[]): BlockExpression {
+        return new BlockExpression(global.generatedEs2panda._CreateBlockExpression(global.context, passNodeArray(statements), statements.length))
+    }
+    static updateBlockExpression(original: BlockExpression | undefined, statements: readonly Statement[]): BlockExpression {
+        return new BlockExpression(global.generatedEs2panda._UpdateBlockExpression(global.context, passNode(original), passNodeArray(statements), statements.length))
     }
     get statements(): readonly Statement[] {
-        return unpackNodeArray(global.generatedEs2panda._BlockExpressionStatements(global.context, this.peer))
+        return unpackNodeArray(global.generatedEs2panda._BlockExpressionStatementsConst(global.context, this.peer))
+    }
+    /** @deprecated */
+    addStatements(statements: readonly Statement[]): this {
+        global.generatedEs2panda._BlockExpressionAddStatements(global.context, this.peer, passNodeArray(statements), statements.length)
+        return this
+    }
+    /** @deprecated */
+    addStatement(statement: Statement): this {
+        global.generatedEs2panda._BlockExpressionAddStatement(global.context, this.peer, passNode(statement))
+        return this
     }
 }
 export function isBlockExpression(node: AstNode): node is BlockExpression {

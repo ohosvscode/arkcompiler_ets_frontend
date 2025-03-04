@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { Expression } from "./Expression"
@@ -41,38 +43,49 @@ export class BinaryExpression extends Expression {
     static updateBinaryExpression(original: BinaryExpression | undefined, left: Expression | undefined, right: Expression | undefined, operatorType: Es2pandaTokenType): BinaryExpression {
         return new BinaryExpression(global.generatedEs2panda._UpdateBinaryExpression(global.context, passNode(original), passNode(left), passNode(right), operatorType))
     }
-    get leftConst(): Expression | undefined {
+    get left(): Expression | undefined {
         return unpackNode(global.generatedEs2panda._BinaryExpressionLeftConst(global.context, this.peer))
     }
-    get left(): Expression | undefined {
-        return unpackNode(global.generatedEs2panda._BinaryExpressionLeft(global.context, this.peer))
-    }
-    get rightConst(): Expression | undefined {
+    get right(): Expression | undefined {
         return unpackNode(global.generatedEs2panda._BinaryExpressionRightConst(global.context, this.peer))
     }
-    get right(): Expression | undefined {
-        return unpackNode(global.generatedEs2panda._BinaryExpressionRight(global.context, this.peer))
-    }
-    get resultConst(): Expression | undefined {
+    get result(): Expression | undefined {
         return unpackNode(global.generatedEs2panda._BinaryExpressionResultConst(global.context, this.peer))
     }
-    get result(): Expression | undefined {
-        return unpackNode(global.generatedEs2panda._BinaryExpressionResult(global.context, this.peer))
-    }
-    get operatorTypeConst(): Es2pandaTokenType {
+    get operatorType(): Es2pandaTokenType {
         return global.generatedEs2panda._BinaryExpressionOperatorTypeConst(global.context, this.peer)
     }
-    get isLogicalConst(): boolean {
+    get isLogical(): boolean {
         return global.generatedEs2panda._BinaryExpressionIsLogicalConst(global.context, this.peer)
     }
-    get isLogicalExtendedConst(): boolean {
+    get isLogicalExtended(): boolean {
         return global.generatedEs2panda._BinaryExpressionIsLogicalExtendedConst(global.context, this.peer)
     }
-    get isBitwiseConst(): boolean {
+    get isBitwise(): boolean {
         return global.generatedEs2panda._BinaryExpressionIsBitwiseConst(global.context, this.peer)
     }
-    get isArithmeticConst(): boolean {
+    get isArithmetic(): boolean {
         return global.generatedEs2panda._BinaryExpressionIsArithmeticConst(global.context, this.peer)
+    }
+    /** @deprecated */
+    setLeft(expr: Expression): this {
+        global.generatedEs2panda._BinaryExpressionSetLeft(global.context, this.peer, passNode(expr))
+        return this
+    }
+    /** @deprecated */
+    setRight(expr: Expression): this {
+        global.generatedEs2panda._BinaryExpressionSetRight(global.context, this.peer, passNode(expr))
+        return this
+    }
+    /** @deprecated */
+    setResult(expr: Expression): this {
+        global.generatedEs2panda._BinaryExpressionSetResult(global.context, this.peer, passNode(expr))
+        return this
+    }
+    /** @deprecated */
+    setOperator(operatorType: Es2pandaTokenType): this {
+        global.generatedEs2panda._BinaryExpressionSetOperator(global.context, this.peer, operatorType)
+        return this
     }
 }
 export function isBinaryExpression(node: AstNode): node is BinaryExpression {

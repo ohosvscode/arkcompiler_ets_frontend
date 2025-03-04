@@ -137,11 +137,14 @@ export abstract class BaseMode {
     }
     ets2pandaCmd.push(fileInfo.filePath);
     this.logger.printInfo('ets2pandaCmd: ' + ets2pandaCmd.join(' '));
+
     try {
       arktsGlobal.filePath = fileInfo.filePath;
       arktsGlobal.config = arkts.Config.create(ets2pandaCmd).peer;
       const source = fs.readFileSync(fileInfo.filePath).toString();
-      arktsGlobal.context = arkts.Context.createFromString(source).peer;
+      let context = arkts.Context.createFromString(source);
+      arktsGlobal.compilerContext = context;
+      PluginDriver.getInstance().getPluginContext().setArkTSProgram(context.program);
 
       arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_PARSED);
       this.logger.printInfo('parsed');

@@ -24,12 +24,15 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { AnnotatedExpression } from "./AnnotatedExpression"
 import { TypeNode } from "./TypeNode"
 import { Decorator } from "./Decorator"
+import { ValidationInfo } from "./ValidationInfo"
 export class Identifier extends AnnotatedExpression {
      constructor(pointer: KNativePointer) {
         assertValidPeer(pointer, 36)
@@ -54,50 +57,97 @@ export class Identifier extends AnnotatedExpression {
     static update2Identifier(original: Identifier | undefined, name: string, typeAnnotation?: TypeNode): Identifier {
         return new Identifier(global.generatedEs2panda._UpdateIdentifier2(global.context, passNode(original), name, passNode(typeAnnotation)))
     }
-    get nameConst(): string {
-        return global.generatedEs2panda._IdentifierNameConst(global.context, this.peer)
-    }
     get name(): string {
-        return global.generatedEs2panda._IdentifierName(global.context, this.peer)
+        return unpackString(global.generatedEs2panda._IdentifierNameConst(global.context, this.peer))
     }
-    get decoratorsConst(): readonly Decorator[] {
+    /** @deprecated */
+    setName(newName: string): this {
+        global.generatedEs2panda._IdentifierSetName(global.context, this.peer, newName)
+        return this
+    }
+    get decorators(): readonly Decorator[] {
         return unpackNodeArray(global.generatedEs2panda._IdentifierDecoratorsConst(global.context, this.peer))
     }
-    get isErrorPlaceHolderConst(): boolean {
+    get isErrorPlaceHolder(): boolean {
         return global.generatedEs2panda._IdentifierIsErrorPlaceHolderConst(global.context, this.peer)
     }
-    get isOptionalConst(): boolean {
+    get isOptional(): boolean {
         return global.generatedEs2panda._IdentifierIsOptionalConst(global.context, this.peer)
     }
-    get isReferenceConst(): boolean {
+    /** @deprecated */
+    setOptional(optional_arg: boolean): this {
+        global.generatedEs2panda._IdentifierSetOptional(global.context, this.peer, optional_arg)
+        return this
+    }
+    get isReference(): boolean {
         return global.generatedEs2panda._IdentifierIsReferenceConst(global.context, this.peer)
     }
-    get isTdzConst(): boolean {
+    get isTdz(): boolean {
         return global.generatedEs2panda._IdentifierIsTdzConst(global.context, this.peer)
     }
-    get isAccessorConst(): boolean {
+    /** @deprecated */
+    setTdz(): this {
+        global.generatedEs2panda._IdentifierSetTdz(global.context, this.peer)
+        return this
+    }
+    /** @deprecated */
+    setAccessor(): this {
+        global.generatedEs2panda._IdentifierSetAccessor(global.context, this.peer)
+        return this
+    }
+    get isAccessor(): boolean {
         return global.generatedEs2panda._IdentifierIsAccessorConst(global.context, this.peer)
     }
-    get isMutatorConst(): boolean {
+    /** @deprecated */
+    setMutator(): this {
+        global.generatedEs2panda._IdentifierSetMutator(global.context, this.peer)
+        return this
+    }
+    get isMutator(): boolean {
         return global.generatedEs2panda._IdentifierIsMutatorConst(global.context, this.peer)
     }
-    get isReceiverConst(): boolean {
+    get isReceiver(): boolean {
         return global.generatedEs2panda._IdentifierIsReceiverConst(global.context, this.peer)
     }
-    get isPrivateIdentConst(): boolean {
+    get isPrivateIdent(): boolean {
         return global.generatedEs2panda._IdentifierIsPrivateIdentConst(global.context, this.peer)
     }
-    get isIgnoreBoxConst(): boolean {
+    /** @deprecated */
+    setPrivate(isPrivate: boolean): this {
+        global.generatedEs2panda._IdentifierSetPrivate(global.context, this.peer, isPrivate)
+        return this
+    }
+    get isIgnoreBox(): boolean {
         return global.generatedEs2panda._IdentifierIsIgnoreBoxConst(global.context, this.peer)
     }
-    get isAnnotationDeclConst(): boolean {
+    /** @deprecated */
+    setIgnoreBox(): this {
+        global.generatedEs2panda._IdentifierSetIgnoreBox(global.context, this.peer)
+        return this
+    }
+    get isAnnotationDecl(): boolean {
         return global.generatedEs2panda._IdentifierIsAnnotationDeclConst(global.context, this.peer)
     }
-    get isAnnotationUsageConst(): boolean {
+    /** @deprecated */
+    setAnnotationDecl(): this {
+        global.generatedEs2panda._IdentifierSetAnnotationDecl(global.context, this.peer)
+        return this
+    }
+    get isAnnotationUsage(): boolean {
         return global.generatedEs2panda._IdentifierIsAnnotationUsageConst(global.context, this.peer)
     }
-    get typeAnnotationConst(): TypeNode | undefined {
+    /** @deprecated */
+    setAnnotationUsage(): this {
+        global.generatedEs2panda._IdentifierSetAnnotationUsage(global.context, this.peer)
+        return this
+    }
+    get typeAnnotation(): TypeNode | undefined {
         return unpackNode(global.generatedEs2panda._IdentifierTypeAnnotationConst(global.context, this.peer))
+    }
+    /** @deprecated */
+    setTsTypeAnnotation(typeAnnotation: TypeNode): this {
+        global.generatedEs2panda._IdentifierSetTsTypeAnnotation(global.context, this.peer, passNode(typeAnnotation))
+        return this
     }
 }
 export function isIdentifier(node: AstNode): node is Identifier {

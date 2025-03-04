@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { Expression } from "./Expression"
@@ -50,26 +52,32 @@ export class TSTypeParameter extends Expression {
     static update1TSTypeParameter(original: TSTypeParameter | undefined, name: Identifier | undefined, constraint: TypeNode | undefined, defaultType: TypeNode | undefined, flags: Es2pandaModifierFlags): TSTypeParameter {
         return new TSTypeParameter(global.generatedEs2panda._UpdateTSTypeParameter1(global.context, passNode(original), passNode(name), passNode(constraint), passNode(defaultType), flags))
     }
-    get nameConst(): Identifier | undefined {
+    get name(): Identifier | undefined {
         return unpackNode(global.generatedEs2panda._TSTypeParameterNameConst(global.context, this.peer))
     }
-    get name(): Identifier | undefined {
-        return unpackNode(global.generatedEs2panda._TSTypeParameterName(global.context, this.peer))
-    }
     get constraint(): TypeNode | undefined {
-        return unpackNode(global.generatedEs2panda._TSTypeParameterConstraint(global.context, this.peer))
-    }
-    get constraintConst(): TypeNode | undefined {
         return unpackNode(global.generatedEs2panda._TSTypeParameterConstraintConst(global.context, this.peer))
     }
-    get defaultTypeConst(): TypeNode | undefined {
+    /** @deprecated */
+    setConstraint(constraint: TypeNode): this {
+        global.generatedEs2panda._TSTypeParameterSetConstraint(global.context, this.peer, passNode(constraint))
+        return this
+    }
+    get defaultType(): TypeNode | undefined {
         return unpackNode(global.generatedEs2panda._TSTypeParameterDefaultTypeConst(global.context, this.peer))
     }
-    get annotations(): readonly AnnotationUsage[] {
-        return unpackNodeArray(global.generatedEs2panda._TSTypeParameterAnnotations(global.context, this.peer))
+    /** @deprecated */
+    setDefaultType(defaultType: TypeNode): this {
+        global.generatedEs2panda._TSTypeParameterSetDefaultType(global.context, this.peer, passNode(defaultType))
+        return this
     }
-    get annotationsConst(): readonly AnnotationUsage[] {
+    get annotations(): readonly AnnotationUsage[] {
         return unpackNodeArray(global.generatedEs2panda._TSTypeParameterAnnotationsConst(global.context, this.peer))
+    }
+    /** @deprecated */
+    setAnnotations(annotations: readonly AnnotationUsage[]): this {
+        global.generatedEs2panda._TSTypeParameterSetAnnotations(global.context, this.peer, passNodeArray(annotations), annotations.length)
+        return this
     }
 }
 export function isTSTypeParameter(node: AstNode): node is TSTypeParameter {

@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { Statement } from "./Statement"
@@ -41,7 +43,7 @@ export class Decorator extends Statement {
     static updateDecorator(original?: Decorator, expr?: Expression): Decorator {
         return new Decorator(global.generatedEs2panda._UpdateDecorator(global.context, passNode(original), passNode(expr)))
     }
-    get exprConst(): Expression | undefined {
+    get expr(): Expression | undefined {
         return unpackNode(global.generatedEs2panda._DecoratorExprConst(global.context, this.peer))
     }
 }

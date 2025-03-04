@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { TypeNode } from "./TypeNode"
@@ -42,14 +44,29 @@ export class NamedType extends TypeNode {
     static updateNamedType(original?: NamedType, name?: Identifier): NamedType {
         return new NamedType(global.generatedEs2panda._UpdateNamedType(global.context, passNode(original), passNode(name)))
     }
-    get nameConst(): Identifier | undefined {
+    get name(): Identifier | undefined {
         return unpackNode(global.generatedEs2panda._NamedTypeNameConst(global.context, this.peer))
     }
-    get typeParamsConst(): TSTypeParameterInstantiation | undefined {
+    get typeParams(): TSTypeParameterInstantiation | undefined {
         return unpackNode(global.generatedEs2panda._NamedTypeTypeParamsConst(global.context, this.peer))
     }
-    get isNullableConst(): boolean {
+    get isNullable(): boolean {
         return global.generatedEs2panda._NamedTypeIsNullableConst(global.context, this.peer)
+    }
+    /** @deprecated */
+    setNullable(nullable: boolean): this {
+        global.generatedEs2panda._NamedTypeSetNullable(global.context, this.peer, nullable)
+        return this
+    }
+    /** @deprecated */
+    setNext(next: NamedType): this {
+        global.generatedEs2panda._NamedTypeSetNext(global.context, this.peer, passNode(next))
+        return this
+    }
+    /** @deprecated */
+    setTypeParams(typeParams: TSTypeParameterInstantiation): this {
+        global.generatedEs2panda._NamedTypeSetTypeParams(global.context, this.peer, passNode(typeParams))
+        return this
     }
 }
 export function isNamedType(node: AstNode): node is NamedType {

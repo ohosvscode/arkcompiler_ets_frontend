@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { Statement } from "./Statement"
@@ -34,11 +36,24 @@ export class BlockStatement extends Statement {
         super(pointer)
         console.warn("Warning: stub node BlockStatement")
     }
-    get statementsConst(): readonly Statement[] {
-        return unpackNodeArray(global.generatedEs2panda._BlockStatementStatementsConst(global.context, this.peer))
+    static createBlockStatement(statementList: readonly Statement[]): BlockStatement {
+        return new BlockStatement(global.generatedEs2panda._CreateBlockStatement(global.context, passNodeArray(statementList), statementList.length))
+    }
+    static updateBlockStatement(original: BlockStatement | undefined, statementList: readonly Statement[]): BlockStatement {
+        return new BlockStatement(global.generatedEs2panda._UpdateBlockStatement(global.context, passNode(original), passNodeArray(statementList), statementList.length))
     }
     get statements(): readonly Statement[] {
-        return unpackNodeArray(global.generatedEs2panda._BlockStatementStatements(global.context, this.peer))
+        return unpackNodeArray(global.generatedEs2panda._BlockStatementStatementsConst(global.context, this.peer))
+    }
+    /** @deprecated */
+    setStatements(statementList: readonly Statement[]): this {
+        global.generatedEs2panda._BlockStatementSetStatements(global.context, this.peer, passNodeArray(statementList), statementList.length)
+        return this
+    }
+    /** @deprecated */
+    addTrailingBlock(stmt: AstNode, trailingBlock: BlockStatement): this {
+        global.generatedEs2panda._BlockStatementAddTrailingBlock(global.context, this.peer, passNode(stmt), passNode(trailingBlock))
+        return this
     }
 }
 export function isBlockStatement(node: AstNode): node is BlockStatement {

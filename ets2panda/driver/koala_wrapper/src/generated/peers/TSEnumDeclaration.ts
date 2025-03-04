@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { TypedStatement } from "./TypedStatement"
@@ -37,31 +39,38 @@ export class TSEnumDeclaration extends TypedStatement {
         super(pointer)
         console.warn("Warning: stub node TSEnumDeclaration")
     }
-    static createTSEnumDeclaration(key: Identifier | undefined, members: readonly AstNode[], membersLen: number, isConst: boolean, isStatic: boolean, isDeclare: boolean): TSEnumDeclaration {
-        return new TSEnumDeclaration(global.generatedEs2panda._CreateTSEnumDeclaration(global.context, passNode(key), passNodeArray(members), membersLen, isConst, isStatic, isDeclare))
+    static createTSEnumDeclaration(key: Identifier | undefined, members: readonly AstNode[], isConst: boolean, isStatic: boolean, isDeclare: boolean): TSEnumDeclaration {
+        return new TSEnumDeclaration(global.generatedEs2panda._CreateTSEnumDeclaration(global.context, passNode(key), passNodeArray(members), members.length, isConst, isStatic, isDeclare))
     }
-    static updateTSEnumDeclaration(original: TSEnumDeclaration | undefined, key: Identifier | undefined, members: readonly AstNode[], membersLen: number, isConst: boolean, isStatic: boolean, isDeclare: boolean): TSEnumDeclaration {
-        return new TSEnumDeclaration(global.generatedEs2panda._UpdateTSEnumDeclaration(global.context, passNode(original), passNode(key), passNodeArray(members), membersLen, isConst, isStatic, isDeclare))
-    }
-    get keyConst(): Identifier | undefined {
-        return unpackNode(global.generatedEs2panda._TSEnumDeclarationKeyConst(global.context, this.peer))
+    static updateTSEnumDeclaration(original: TSEnumDeclaration | undefined, key: Identifier | undefined, members: readonly AstNode[], isConst: boolean, isStatic: boolean, isDeclare: boolean): TSEnumDeclaration {
+        return new TSEnumDeclaration(global.generatedEs2panda._UpdateTSEnumDeclaration(global.context, passNode(original), passNode(key), passNodeArray(members), members.length, isConst, isStatic, isDeclare))
     }
     get key(): Identifier | undefined {
-        return unpackNode(global.generatedEs2panda._TSEnumDeclarationKey(global.context, this.peer))
+        return unpackNode(global.generatedEs2panda._TSEnumDeclarationKeyConst(global.context, this.peer))
     }
-    get membersConst(): readonly AstNode[] {
+    get members(): readonly AstNode[] {
         return unpackNodeArray(global.generatedEs2panda._TSEnumDeclarationMembersConst(global.context, this.peer))
     }
-    get internalNameConst(): string {
-        return global.generatedEs2panda._TSEnumDeclarationInternalNameConst(global.context, this.peer)
+    get internalName(): string {
+        return unpackString(global.generatedEs2panda._TSEnumDeclarationInternalNameConst(global.context, this.peer))
     }
-    get boxedClassConst(): ClassDefinition | undefined {
+    /** @deprecated */
+    setInternalName(internalName: string): this {
+        global.generatedEs2panda._TSEnumDeclarationSetInternalName(global.context, this.peer, internalName)
+        return this
+    }
+    get boxedClass(): ClassDefinition | undefined {
         return unpackNode(global.generatedEs2panda._TSEnumDeclarationBoxedClassConst(global.context, this.peer))
     }
-    get isConstConst(): boolean {
+    /** @deprecated */
+    setBoxedClass(wrapperClass: ClassDefinition): this {
+        global.generatedEs2panda._TSEnumDeclarationSetBoxedClass(global.context, this.peer, passNode(wrapperClass))
+        return this
+    }
+    get isConst(): boolean {
         return global.generatedEs2panda._TSEnumDeclarationIsConstConst(global.context, this.peer)
     }
-    get decoratorsConst(): readonly Decorator[] {
+    get decorators(): readonly Decorator[] {
         return unpackNodeArray(global.generatedEs2panda._TSEnumDeclarationDecoratorsConst(global.context, this.peer))
     }
 }

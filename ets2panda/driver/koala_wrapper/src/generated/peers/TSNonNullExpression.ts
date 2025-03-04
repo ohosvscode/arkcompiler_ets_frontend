@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { Expression } from "./Expression"
@@ -40,11 +42,13 @@ export class TSNonNullExpression extends Expression {
     static updateTSNonNullExpression(original?: TSNonNullExpression, expr?: Expression): TSNonNullExpression {
         return new TSNonNullExpression(global.generatedEs2panda._UpdateTSNonNullExpression(global.context, passNode(original), passNode(expr)))
     }
-    get exprConst(): Expression | undefined {
+    get expr(): Expression | undefined {
         return unpackNode(global.generatedEs2panda._TSNonNullExpressionExprConst(global.context, this.peer))
     }
-    get expr(): Expression | undefined {
-        return unpackNode(global.generatedEs2panda._TSNonNullExpressionExpr(global.context, this.peer))
+    /** @deprecated */
+    setExpr(expr: Expression): this {
+        global.generatedEs2panda._TSNonNullExpressionSetExpr(global.context, this.peer, passNode(expr))
+        return this
     }
 }
 export function isTSNonNullExpression(node: AstNode): node is TSNonNullExpression {

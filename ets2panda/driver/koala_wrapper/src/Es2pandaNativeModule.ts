@@ -592,27 +592,28 @@ export class Es2pandaNativeModule {
         throw new Error("Not implemented")
     }
 
-    _IsETSUnionType(ast: KNativePointer): KBoolean {
+    _IsETSUnionType(ast: KPtr): KBoolean {
         throw new Error("Not implemented")
     }
 
-    _IsETSFunctionType(ast: KNativePointer): KBoolean {
+    _IsETSFunctionType(ast: KPtr): KBoolean {
         throw new Error("Not implemented")
+    }
+    _ProgramExternalSources(context: KNativePointer, instance: KNativePointer): KNativePointer {
+        throw new Error("Not implemented");
+    }
+
+    _ExternalSourceName(instance: KNativePointer): KNativePointer {
+        throw new Error("Not implemented");
+    }
+
+    _ExternalSourcePrograms(instance: KNativePointer): KNativePointer {
+        throw new Error("Not implemented");
     }
 }
 
 export function initEs2panda(): Es2pandaNativeModule {
-    console.log("----------initEs2panda 1:", path.resolve(__dirname, "../native/es2panda.node"))
-    try {
-        console.log("----------initEs2panda 2:", path.resolve(__dirname, "../native/es2panda.node"))
-        registerNativeModuleLibraryName("NativeModule", path.resolve(__dirname, "../native/es2panda.node"))
-    } catch (error) {
-        console.log(`-------catch :`)
-        if (error instanceof Error) {
-            console.log(error.message)
-          }
-    }
-    console.log("----------initEs2panda 3:", path.resolve(__dirname, "../native/es2panda.node"))
+    registerNativeModuleLibraryName("NativeModule", path.resolve(__dirname, "../native/es2panda.node"))
     const instance = new Es2pandaNativeModule()
     loadNativeModuleLibrary("NativeModule", instance)
     return instance

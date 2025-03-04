@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { Expression } from "./Expression"
@@ -41,7 +43,7 @@ export class ETSLaunchExpression extends Expression {
     static updateETSLaunchExpression(original?: ETSLaunchExpression, expr?: CallExpression): ETSLaunchExpression {
         return new ETSLaunchExpression(global.generatedEs2panda._UpdateETSLaunchExpression(global.context, passNode(original), passNode(expr)))
     }
-    get callConst(): CallExpression | undefined {
+    get call(): CallExpression | undefined {
         return unpackNode(global.generatedEs2panda._ETSLaunchExpressionCallConst(global.context, this.peer))
     }
 }

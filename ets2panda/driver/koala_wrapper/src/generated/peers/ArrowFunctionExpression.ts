@@ -24,11 +24,14 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { Expression } from "./Expression"
 import { ScriptFunction } from "./ScriptFunction"
+import { TypeNode } from "./TypeNode"
 import { AnnotationUsage } from "./AnnotationUsage"
 export class ArrowFunctionExpression extends Expression {
      constructor(pointer: KNativePointer) {
@@ -48,17 +51,16 @@ export class ArrowFunctionExpression extends Expression {
     static update1ArrowFunctionExpression(original?: ArrowFunctionExpression, other?: ArrowFunctionExpression): ArrowFunctionExpression {
         return new ArrowFunctionExpression(global.generatedEs2panda._UpdateArrowFunctionExpression1(global.context, passNode(original), passNode(other)))
     }
-    get functionConst(): ScriptFunction | undefined {
+    get function(): ScriptFunction | undefined {
         return unpackNode(global.generatedEs2panda._ArrowFunctionExpressionFunctionConst(global.context, this.peer))
     }
-    get function(): ScriptFunction | undefined {
-        return unpackNode(global.generatedEs2panda._ArrowFunctionExpressionFunction(global.context, this.peer))
-    }
     get annotations(): readonly AnnotationUsage[] {
-        return unpackNodeArray(global.generatedEs2panda._ArrowFunctionExpressionAnnotations(global.context, this.peer))
-    }
-    get annotationsConst(): readonly AnnotationUsage[] {
         return unpackNodeArray(global.generatedEs2panda._ArrowFunctionExpressionAnnotationsConst(global.context, this.peer))
+    }
+    /** @deprecated */
+    setAnnotations(annotations: readonly AnnotationUsage[]): this {
+        global.generatedEs2panda._ArrowFunctionExpressionSetAnnotations(global.context, this.peer, passNodeArray(annotations), annotations.length)
+        return this
     }
 }
 export function isArrowFunctionExpression(node: AstNode): node is ArrowFunctionExpression {

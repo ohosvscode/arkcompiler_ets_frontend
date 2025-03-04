@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { BlockStatement } from "./BlockStatement"
@@ -37,25 +39,29 @@ export class ETSModule extends BlockStatement {
         console.warn("Warning: stub node ETSModule")
     }
     get ident(): Identifier | undefined {
-        return unpackNode(global.generatedEs2panda._ETSModuleIdent(global.context, this.peer))
-    }
-    get identConst(): Identifier | undefined {
         return unpackNode(global.generatedEs2panda._ETSModuleIdentConst(global.context, this.peer))
     }
-    get isETSScriptConst(): boolean {
+    get isETSScript(): boolean {
         return global.generatedEs2panda._ETSModuleIsETSScriptConst(global.context, this.peer)
     }
-    get isNamespaceConst(): boolean {
+    get isNamespace(): boolean {
         return global.generatedEs2panda._ETSModuleIsNamespaceConst(global.context, this.peer)
     }
-    get isNamespaceChainLastNodeConst(): boolean {
+    get isNamespaceChainLastNode(): boolean {
         return global.generatedEs2panda._ETSModuleIsNamespaceChainLastNodeConst(global.context, this.peer)
     }
-    get annotations(): readonly AnnotationUsage[] {
-        return unpackNodeArray(global.generatedEs2panda._ETSModuleAnnotations(global.context, this.peer))
+    /** @deprecated */
+    setNamespaceChainLastNode(): this {
+        global.generatedEs2panda._ETSModuleSetNamespaceChainLastNode(global.context, this.peer)
+        return this
     }
-    get annotationsConst(): readonly AnnotationUsage[] {
+    get annotations(): readonly AnnotationUsage[] {
         return unpackNodeArray(global.generatedEs2panda._ETSModuleAnnotationsConst(global.context, this.peer))
+    }
+    /** @deprecated */
+    setAnnotations(annotations: readonly AnnotationUsage[]): this {
+        global.generatedEs2panda._ETSModuleSetAnnotations(global.context, this.peer, passNodeArray(annotations), annotations.length)
+        return this
     }
 }
 export function isETSModule(node: AstNode): node is ETSModule {

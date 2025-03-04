@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { TypeNode } from "./TypeNode"
@@ -42,16 +44,16 @@ export class TSImportType extends TypeNode {
     static updateTSImportType(original: TSImportType | undefined, param: Expression | undefined, typeParams: TSTypeParameterInstantiation | undefined, qualifier: Expression | undefined, isTypeof: boolean): TSImportType {
         return new TSImportType(global.generatedEs2panda._UpdateTSImportType(global.context, passNode(original), passNode(param), passNode(typeParams), passNode(qualifier), isTypeof))
     }
-    get paramConst(): Expression | undefined {
+    get param(): Expression | undefined {
         return unpackNode(global.generatedEs2panda._TSImportTypeParamConst(global.context, this.peer))
     }
-    get typeParamsConst(): TSTypeParameterInstantiation | undefined {
+    get typeParams(): TSTypeParameterInstantiation | undefined {
         return unpackNode(global.generatedEs2panda._TSImportTypeTypeParamsConst(global.context, this.peer))
     }
-    get qualifierConst(): Expression | undefined {
+    get qualifier(): Expression | undefined {
         return unpackNode(global.generatedEs2panda._TSImportTypeQualifierConst(global.context, this.peer))
     }
-    get isTypeofConst(): boolean {
+    get isTypeof(): boolean {
         return global.generatedEs2panda._TSImportTypeIsTypeofConst(global.context, this.peer)
     }
 }

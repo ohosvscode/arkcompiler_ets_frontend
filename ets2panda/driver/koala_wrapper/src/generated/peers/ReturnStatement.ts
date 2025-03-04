@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { Statement } from "./Statement"
@@ -48,10 +50,12 @@ export class ReturnStatement extends Statement {
         return new ReturnStatement(global.generatedEs2panda._UpdateReturnStatement1(global.context, passNode(original), passNode(argument)))
     }
     get argument(): Expression | undefined {
-        return unpackNode(global.generatedEs2panda._ReturnStatementArgument(global.context, this.peer))
-    }
-    get argumentConst(): Expression | undefined {
         return unpackNode(global.generatedEs2panda._ReturnStatementArgumentConst(global.context, this.peer))
+    }
+    /** @deprecated */
+    setArgument(arg: Expression): this {
+        global.generatedEs2panda._ReturnStatementSetArgument(global.context, this.peer, passNode(arg))
+        return this
     }
 }
 export function isReturnStatement(node: AstNode): node is ReturnStatement {

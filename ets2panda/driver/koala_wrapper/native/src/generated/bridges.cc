@@ -17,7 +17,6 @@
 
 KNativePointer impl_CreateLabelledStatement(KNativePointer context, KNativePointer ident, KNativePointer body)
 {
-    fprintf(stderr, "#### Callback is nullptr, peerId\n");
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _ident = reinterpret_cast<es2panda_AstNode*>(ident);
     const auto _body = reinterpret_cast<es2panda_AstNode*>(body);
@@ -167,13 +166,13 @@ KNativePointer impl_ClassPropertyAnnotationsConst(KNativePointer context, KNativ
 }
 KOALA_INTEROP_2(ClassPropertyAnnotationsConst, KNativePointer, KNativePointer, KNativePointer);
 
-void impl_ClassPropertySetAnnotations(KNativePointer context, KNativePointer receiver, KNativePointerArray annotations, KUInt annotationsLen)
+void impl_ClassPropertySetAnnotations(KNativePointer context, KNativePointer receiver, KNativePointerArray annotations, KUInt annotationsSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _receiver = reinterpret_cast<es2panda_AstNode*>(receiver);
     const auto _annotations = reinterpret_cast<es2panda_AstNode**>(annotations);
-    const auto _annotationsLen = static_cast<KUInt>(annotationsLen);
-    GetImpl()->ClassPropertySetAnnotations(_context, _receiver, _annotations, _annotationsLen);
+    const auto _annotationsSequenceLength = static_cast<KUInt>(annotationsSequenceLength);
+    GetImpl()->ClassPropertySetAnnotations(_context, _receiver, _annotations, _annotationsSequenceLength);
     return ;
 }
 KOALA_INTEROP_V4(ClassPropertySetAnnotations, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
@@ -564,31 +563,31 @@ KNativePointer impl_DecoratorExprConst(KNativePointer context, KNativePointer re
 }
 KOALA_INTEROP_2(DecoratorExprConst, KNativePointer, KNativePointer, KNativePointer);
 
-KNativePointer impl_CreateTSEnumDeclaration(KNativePointer context, KNativePointer key, KNativePointerArray members, KUInt membersLen, KBoolean isConst, KBoolean isStatic, KBoolean isDeclare)
+KNativePointer impl_CreateTSEnumDeclaration(KNativePointer context, KNativePointer key, KNativePointerArray members, KUInt membersSequenceLength, KBoolean isConst, KBoolean isStatic, KBoolean isDeclare)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _key = reinterpret_cast<es2panda_AstNode*>(key);
     const auto _members = reinterpret_cast<es2panda_AstNode**>(members);
-    const auto _membersLen = static_cast<KUInt>(membersLen);
+    const auto _membersSequenceLength = static_cast<KUInt>(membersSequenceLength);
     const auto _isConst = static_cast<KBoolean>(isConst);
     const auto _isStatic = static_cast<KBoolean>(isStatic);
     const auto _isDeclare = static_cast<KBoolean>(isDeclare);
-    auto result = GetImpl()->CreateTSEnumDeclaration(_context, _key, _members, _membersLen, _isConst, _isStatic, _isDeclare);
+    auto result = GetImpl()->CreateTSEnumDeclaration(_context, _key, _members, _membersSequenceLength, _isConst, _isStatic, _isDeclare);
     return result;
 }
 KOALA_INTEROP_7(CreateTSEnumDeclaration, KNativePointer, KNativePointer, KNativePointer, KNativePointerArray, KUInt, KBoolean, KBoolean, KBoolean);
 
-KNativePointer impl_UpdateTSEnumDeclaration(KNativePointer context, KNativePointer original, KNativePointer key, KNativePointerArray members, KUInt membersLen, KBoolean isConst, KBoolean isStatic, KBoolean isDeclare)
+KNativePointer impl_UpdateTSEnumDeclaration(KNativePointer context, KNativePointer original, KNativePointer key, KNativePointerArray members, KUInt membersSequenceLength, KBoolean isConst, KBoolean isStatic, KBoolean isDeclare)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _original = reinterpret_cast<es2panda_AstNode*>(original);
     const auto _key = reinterpret_cast<es2panda_AstNode*>(key);
     const auto _members = reinterpret_cast<es2panda_AstNode**>(members);
-    const auto _membersLen = static_cast<KUInt>(membersLen);
+    const auto _membersSequenceLength = static_cast<KUInt>(membersSequenceLength);
     const auto _isConst = static_cast<KBoolean>(isConst);
     const auto _isStatic = static_cast<KBoolean>(isStatic);
     const auto _isDeclare = static_cast<KBoolean>(isDeclare);
-    auto result = GetImpl()->UpdateTSEnumDeclaration(_context, _original, _key, _members, _membersLen, _isConst, _isStatic, _isDeclare);
+    auto result = GetImpl()->UpdateTSEnumDeclaration(_context, _original, _key, _members, _membersSequenceLength, _isConst, _isStatic, _isDeclare);
     return result;
 }
 KOALA_INTEROP_8(UpdateTSEnumDeclaration, KNativePointer, KNativePointer, KNativePointer, KNativePointer, KNativePointerArray, KUInt, KBoolean, KBoolean, KBoolean);
@@ -732,27 +731,27 @@ KNativePointer impl_ImportDefaultSpecifierLocal(KNativePointer context, KNativeP
 }
 KOALA_INTEROP_2(ImportDefaultSpecifierLocal, KNativePointer, KNativePointer, KNativePointer);
 
-KNativePointer impl_CreateObjectExpression(KNativePointer context, KInt nodeType, KNativePointerArray properties, KUInt propertiesLen, KBoolean trailingComma)
+KNativePointer impl_CreateObjectExpression(KNativePointer context, KInt nodeType, KNativePointerArray properties, KUInt propertiesSequenceLength, KBoolean trailingComma)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _nodeType = static_cast<Es2pandaAstNodeType>(nodeType);
     const auto _properties = reinterpret_cast<es2panda_AstNode**>(properties);
-    const auto _propertiesLen = static_cast<KUInt>(propertiesLen);
+    const auto _propertiesSequenceLength = static_cast<KUInt>(propertiesSequenceLength);
     const auto _trailingComma = static_cast<KBoolean>(trailingComma);
-    auto result = GetImpl()->CreateObjectExpression(_context, _nodeType, _properties, _propertiesLen, _trailingComma);
+    auto result = GetImpl()->CreateObjectExpression(_context, _nodeType, _properties, _propertiesSequenceLength, _trailingComma);
     return result;
 }
 KOALA_INTEROP_5(CreateObjectExpression, KNativePointer, KNativePointer, KInt, KNativePointerArray, KUInt, KBoolean);
 
-KNativePointer impl_UpdateObjectExpression(KNativePointer context, KNativePointer original, KInt nodeType, KNativePointerArray properties, KUInt propertiesLen, KBoolean trailingComma)
+KNativePointer impl_UpdateObjectExpression(KNativePointer context, KNativePointer original, KInt nodeType, KNativePointerArray properties, KUInt propertiesSequenceLength, KBoolean trailingComma)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _original = reinterpret_cast<es2panda_AstNode*>(original);
     const auto _nodeType = static_cast<Es2pandaAstNodeType>(nodeType);
     const auto _properties = reinterpret_cast<es2panda_AstNode**>(properties);
-    const auto _propertiesLen = static_cast<KUInt>(propertiesLen);
+    const auto _propertiesSequenceLength = static_cast<KUInt>(propertiesSequenceLength);
     const auto _trailingComma = static_cast<KBoolean>(trailingComma);
-    auto result = GetImpl()->UpdateObjectExpression(_context, _original, _nodeType, _properties, _propertiesLen, _trailingComma);
+    auto result = GetImpl()->UpdateObjectExpression(_context, _original, _nodeType, _properties, _propertiesSequenceLength, _trailingComma);
     return result;
 }
 KOALA_INTEROP_6(UpdateObjectExpression, KNativePointer, KNativePointer, KNativePointer, KInt, KNativePointerArray, KUInt, KBoolean);
@@ -1015,16 +1014,16 @@ void impl_ConditionalExpressionSetAlternate(KNativePointer context, KNativePoint
 }
 KOALA_INTEROP_V3(ConditionalExpressionSetAlternate, KNativePointer, KNativePointer, KNativePointer);
 
-KNativePointer impl_CreateCallExpression(KNativePointer context, KNativePointer callee, KNativePointerArray _arguments, KUInt argumentsLen, KNativePointer typeParams, KBoolean optional_arg, KBoolean trailingComma)
+KNativePointer impl_CreateCallExpression(KNativePointer context, KNativePointer callee, KNativePointerArray _arguments, KUInt _argumentsSequenceLength, KNativePointer typeParams, KBoolean optional_arg, KBoolean trailingComma)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _callee = reinterpret_cast<es2panda_AstNode*>(callee);
     const auto __arguments = reinterpret_cast<es2panda_AstNode**>(_arguments);
-    const auto _argumentsLen = static_cast<KUInt>(argumentsLen);
+    const auto __argumentsSequenceLength = static_cast<KUInt>(_argumentsSequenceLength);
     const auto _typeParams = reinterpret_cast<es2panda_AstNode*>(typeParams);
     const auto _optional_arg = static_cast<KBoolean>(optional_arg);
     const auto _trailingComma = static_cast<KBoolean>(trailingComma);
-    auto result = GetImpl()->CreateCallExpression(_context, _callee, __arguments, _argumentsLen, _typeParams, _optional_arg, _trailingComma);
+    auto result = GetImpl()->CreateCallExpression(_context, _callee, __arguments, __argumentsSequenceLength, _typeParams, _optional_arg, _trailingComma);
     return result;
 }
 KOALA_INTEROP_7(CreateCallExpression, KNativePointer, KNativePointer, KNativePointer, KNativePointerArray, KUInt, KNativePointer, KBoolean, KBoolean);
@@ -1179,6 +1178,15 @@ KBoolean impl_CallExpressionIsTrailingBlockInNewLineConst(KNativePointer context
     return result;
 }
 KOALA_INTEROP_2(CallExpressionIsTrailingBlockInNewLineConst, KBoolean, KNativePointer, KNativePointer);
+
+KBoolean impl_CallExpressionIsETSConstructorCallConst(KNativePointer context, KNativePointer receiver)
+{
+    const auto _context = reinterpret_cast<es2panda_Context*>(context);
+    const auto _receiver = reinterpret_cast<es2panda_AstNode*>(receiver);
+    auto result = GetImpl()->CallExpressionIsETSConstructorCallConst(_context, _receiver);
+    return result;
+}
+KOALA_INTEROP_2(CallExpressionIsETSConstructorCallConst, KBoolean, KNativePointer, KNativePointer);
 
 KNativePointer impl_CreateBigIntLiteral(KNativePointer context, KStringPtr& src)
 {
@@ -1431,27 +1439,27 @@ KNativePointer impl_TaggedTemplateExpressionTypeParamsConst(KNativePointer conte
 }
 KOALA_INTEROP_2(TaggedTemplateExpressionTypeParamsConst, KNativePointer, KNativePointer, KNativePointer);
 
-KNativePointer impl_CreateFunctionDeclaration(KNativePointer context, KNativePointer func, KNativePointerArray annotations, KUInt annotationsLen, KBoolean isAnonymous)
+KNativePointer impl_CreateFunctionDeclaration(KNativePointer context, KNativePointer func, KNativePointerArray annotations, KUInt annotationsSequenceLength, KBoolean isAnonymous)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _func = reinterpret_cast<es2panda_AstNode*>(func);
     const auto _annotations = reinterpret_cast<es2panda_AstNode**>(annotations);
-    const auto _annotationsLen = static_cast<KUInt>(annotationsLen);
+    const auto _annotationsSequenceLength = static_cast<KUInt>(annotationsSequenceLength);
     const auto _isAnonymous = static_cast<KBoolean>(isAnonymous);
-    auto result = GetImpl()->CreateFunctionDeclaration(_context, _func, _annotations, _annotationsLen, _isAnonymous);
+    auto result = GetImpl()->CreateFunctionDeclaration(_context, _func, _annotations, _annotationsSequenceLength, _isAnonymous);
     return result;
 }
 KOALA_INTEROP_5(CreateFunctionDeclaration, KNativePointer, KNativePointer, KNativePointer, KNativePointerArray, KUInt, KBoolean);
 
-KNativePointer impl_UpdateFunctionDeclaration(KNativePointer context, KNativePointer original, KNativePointer func, KNativePointerArray annotations, KUInt annotationsLen, KBoolean isAnonymous)
+KNativePointer impl_UpdateFunctionDeclaration(KNativePointer context, KNativePointer original, KNativePointer func, KNativePointerArray annotations, KUInt annotationsSequenceLength, KBoolean isAnonymous)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _original = reinterpret_cast<es2panda_AstNode*>(original);
     const auto _func = reinterpret_cast<es2panda_AstNode*>(func);
     const auto _annotations = reinterpret_cast<es2panda_AstNode**>(annotations);
-    const auto _annotationsLen = static_cast<KUInt>(annotationsLen);
+    const auto _annotationsSequenceLength = static_cast<KUInt>(annotationsSequenceLength);
     const auto _isAnonymous = static_cast<KBoolean>(isAnonymous);
-    auto result = GetImpl()->UpdateFunctionDeclaration(_context, _original, _func, _annotations, _annotationsLen, _isAnonymous);
+    auto result = GetImpl()->UpdateFunctionDeclaration(_context, _original, _func, _annotations, _annotationsSequenceLength, _isAnonymous);
     return result;
 }
 KOALA_INTEROP_6(UpdateFunctionDeclaration, KNativePointer, KNativePointer, KNativePointer, KNativePointer, KNativePointerArray, KUInt, KBoolean);
@@ -1524,13 +1532,13 @@ KNativePointer impl_FunctionDeclarationAnnotationsConst(KNativePointer context, 
 }
 KOALA_INTEROP_2(FunctionDeclarationAnnotationsConst, KNativePointer, KNativePointer, KNativePointer);
 
-void impl_FunctionDeclarationSetAnnotations(KNativePointer context, KNativePointer receiver, KNativePointerArray annotations, KUInt annotationsLen)
+void impl_FunctionDeclarationSetAnnotations(KNativePointer context, KNativePointer receiver, KNativePointerArray annotations, KUInt annotationsSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _receiver = reinterpret_cast<es2panda_AstNode*>(receiver);
     const auto _annotations = reinterpret_cast<es2panda_AstNode**>(annotations);
-    const auto _annotationsLen = static_cast<KUInt>(annotationsLen);
-    GetImpl()->FunctionDeclarationSetAnnotations(_context, _receiver, _annotations, _annotationsLen);
+    const auto _annotationsSequenceLength = static_cast<KUInt>(annotationsSequenceLength);
+    GetImpl()->FunctionDeclarationSetAnnotations(_context, _receiver, _annotations, _annotationsSequenceLength);
     return ;
 }
 KOALA_INTEROP_V4(FunctionDeclarationSetAnnotations, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
@@ -1628,6 +1636,62 @@ KNativePointer impl_TSTypeReferenceBaseNameConst(KNativePointer context, KNative
     return (void*)result;
 }
 KOALA_INTEROP_2(TSTypeReferenceBaseNameConst, KNativePointer, KNativePointer, KNativePointer);
+
+KNativePointer impl_CreateImportSource(KNativePointer context, KNativePointer source, KNativePointer resolvedSource, KBoolean hasDecl)
+{
+    const auto _context = reinterpret_cast<es2panda_Context*>(context);
+    const auto _source = reinterpret_cast<es2panda_AstNode*>(source);
+    const auto _resolvedSource = reinterpret_cast<es2panda_AstNode*>(resolvedSource);
+    const auto _hasDecl = static_cast<KBoolean>(hasDecl);
+    auto result = GetImpl()->CreateImportSource(_context, _source, _resolvedSource, _hasDecl);
+    return result;
+}
+KOALA_INTEROP_4(CreateImportSource, KNativePointer, KNativePointer, KNativePointer, KNativePointer, KBoolean);
+
+KNativePointer impl_ImportSourceSourceConst(KNativePointer context, KNativePointer receiver)
+{
+    const auto _context = reinterpret_cast<es2panda_Context*>(context);
+    const auto _receiver = reinterpret_cast<es2panda_ImportSource*>(receiver);
+    auto result = GetImpl()->ImportSourceSourceConst(_context, _receiver);
+    return (void*)result;
+}
+KOALA_INTEROP_2(ImportSourceSourceConst, KNativePointer, KNativePointer, KNativePointer);
+
+KNativePointer impl_ImportSourceSource(KNativePointer context, KNativePointer receiver)
+{
+    const auto _context = reinterpret_cast<es2panda_Context*>(context);
+    const auto _receiver = reinterpret_cast<es2panda_ImportSource*>(receiver);
+    auto result = GetImpl()->ImportSourceSource(_context, _receiver);
+    return result;
+}
+KOALA_INTEROP_2(ImportSourceSource, KNativePointer, KNativePointer, KNativePointer);
+
+KNativePointer impl_ImportSourceResolvedSourceConst(KNativePointer context, KNativePointer receiver)
+{
+    const auto _context = reinterpret_cast<es2panda_Context*>(context);
+    const auto _receiver = reinterpret_cast<es2panda_ImportSource*>(receiver);
+    auto result = GetImpl()->ImportSourceResolvedSourceConst(_context, _receiver);
+    return (void*)result;
+}
+KOALA_INTEROP_2(ImportSourceResolvedSourceConst, KNativePointer, KNativePointer, KNativePointer);
+
+KNativePointer impl_ImportSourceResolvedSource(KNativePointer context, KNativePointer receiver)
+{
+    const auto _context = reinterpret_cast<es2panda_Context*>(context);
+    const auto _receiver = reinterpret_cast<es2panda_ImportSource*>(receiver);
+    auto result = GetImpl()->ImportSourceResolvedSource(_context, _receiver);
+    return result;
+}
+KOALA_INTEROP_2(ImportSourceResolvedSource, KNativePointer, KNativePointer, KNativePointer);
+
+KBoolean impl_ImportSourceHasDeclConst(KNativePointer context, KNativePointer receiver)
+{
+    const auto _context = reinterpret_cast<es2panda_Context*>(context);
+    const auto _receiver = reinterpret_cast<es2panda_ImportSource*>(receiver);
+    auto result = GetImpl()->ImportSourceHasDeclConst(_context, _receiver);
+    return result;
+}
+KOALA_INTEROP_2(ImportSourceHasDeclConst, KBoolean, KNativePointer, KNativePointer);
 
 KNativePointer impl_CreateNamedType(KNativePointer context, KNativePointer name)
 {
@@ -1845,33 +1909,33 @@ KNativePointer impl_TemplateElementCookedConst(KNativePointer context, KNativePo
 }
 KOALA_INTEROP_2(TemplateElementCookedConst, KNativePointer, KNativePointer, KNativePointer);
 
-KNativePointer impl_CreateTSInterfaceDeclaration(KNativePointer context, KNativePointerArray _extends, KUInt extendsLen, KNativePointer id, KNativePointer typeParams, KNativePointer body, KBoolean isStatic, KBoolean isExternal)
+KNativePointer impl_CreateTSInterfaceDeclaration(KNativePointer context, KNativePointerArray _extends, KUInt _extendsSequenceLength, KNativePointer id, KNativePointer typeParams, KNativePointer body, KBoolean isStatic, KBoolean isExternal)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto __extends = reinterpret_cast<es2panda_AstNode**>(_extends);
-    const auto _extendsLen = static_cast<KUInt>(extendsLen);
+    const auto __extendsSequenceLength = static_cast<KUInt>(_extendsSequenceLength);
     const auto _id = reinterpret_cast<es2panda_AstNode*>(id);
     const auto _typeParams = reinterpret_cast<es2panda_AstNode*>(typeParams);
     const auto _body = reinterpret_cast<es2panda_AstNode*>(body);
     const auto _isStatic = static_cast<KBoolean>(isStatic);
     const auto _isExternal = static_cast<KBoolean>(isExternal);
-    auto result = GetImpl()->CreateTSInterfaceDeclaration(_context, __extends, _extendsLen, _id, _typeParams, _body, _isStatic, _isExternal);
+    auto result = GetImpl()->CreateTSInterfaceDeclaration(_context, __extends, __extendsSequenceLength, _id, _typeParams, _body, _isStatic, _isExternal);
     return result;
 }
 KOALA_INTEROP_8(CreateTSInterfaceDeclaration, KNativePointer, KNativePointer, KNativePointerArray, KUInt, KNativePointer, KNativePointer, KNativePointer, KBoolean, KBoolean);
 
-KNativePointer impl_UpdateTSInterfaceDeclaration(KNativePointer context, KNativePointer original, KNativePointerArray _extends, KUInt extendsLen, KNativePointer id, KNativePointer typeParams, KNativePointer body, KBoolean isStatic, KBoolean isExternal)
+KNativePointer impl_UpdateTSInterfaceDeclaration(KNativePointer context, KNativePointer original, KNativePointerArray _extends, KUInt _extendsSequenceLength, KNativePointer id, KNativePointer typeParams, KNativePointer body, KBoolean isStatic, KBoolean isExternal)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _original = reinterpret_cast<es2panda_AstNode*>(original);
     const auto __extends = reinterpret_cast<es2panda_AstNode**>(_extends);
-    const auto _extendsLen = static_cast<KUInt>(extendsLen);
+    const auto __extendsSequenceLength = static_cast<KUInt>(_extendsSequenceLength);
     const auto _id = reinterpret_cast<es2panda_AstNode*>(id);
     const auto _typeParams = reinterpret_cast<es2panda_AstNode*>(typeParams);
     const auto _body = reinterpret_cast<es2panda_AstNode*>(body);
     const auto _isStatic = static_cast<KBoolean>(isStatic);
     const auto _isExternal = static_cast<KBoolean>(isExternal);
-    auto result = GetImpl()->UpdateTSInterfaceDeclaration(_context, _original, __extends, _extendsLen, _id, _typeParams, _body, _isStatic, _isExternal);
+    auto result = GetImpl()->UpdateTSInterfaceDeclaration(_context, _original, __extends, __extendsSequenceLength, _id, _typeParams, _body, _isStatic, _isExternal);
     return result;
 }
 KOALA_INTEROP_9(UpdateTSInterfaceDeclaration, KNativePointer, KNativePointer, KNativePointer, KNativePointerArray, KUInt, KNativePointer, KNativePointer, KNativePointer, KBoolean, KBoolean);
@@ -2045,36 +2109,36 @@ KNativePointer impl_TSInterfaceDeclarationAnnotationsConst(KNativePointer contex
 }
 KOALA_INTEROP_2(TSInterfaceDeclarationAnnotationsConst, KNativePointer, KNativePointer, KNativePointer);
 
-void impl_TSInterfaceDeclarationSetAnnotations(KNativePointer context, KNativePointer receiver, KNativePointerArray annotations, KUInt annotationsLen)
+void impl_TSInterfaceDeclarationSetAnnotations(KNativePointer context, KNativePointer receiver, KNativePointerArray annotations, KUInt annotationsSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _receiver = reinterpret_cast<es2panda_AstNode*>(receiver);
     const auto _annotations = reinterpret_cast<es2panda_AstNode**>(annotations);
-    const auto _annotationsLen = static_cast<KUInt>(annotationsLen);
-    GetImpl()->TSInterfaceDeclarationSetAnnotations(_context, _receiver, _annotations, _annotationsLen);
+    const auto _annotationsSequenceLength = static_cast<KUInt>(annotationsSequenceLength);
+    GetImpl()->TSInterfaceDeclarationSetAnnotations(_context, _receiver, _annotations, _annotationsSequenceLength);
     return ;
 }
 KOALA_INTEROP_V4(TSInterfaceDeclarationSetAnnotations, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
 
-KNativePointer impl_CreateVariableDeclaration(KNativePointer context, KInt kind, KNativePointerArray declarators, KUInt declaratorsLen)
+KNativePointer impl_CreateVariableDeclaration(KNativePointer context, KInt kind, KNativePointerArray declarators, KUInt declaratorsSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _kind = static_cast<Es2pandaVariableDeclarationKind>(kind);
     const auto _declarators = reinterpret_cast<es2panda_AstNode**>(declarators);
-    const auto _declaratorsLen = static_cast<KUInt>(declaratorsLen);
-    auto result = GetImpl()->CreateVariableDeclaration(_context, _kind, _declarators, _declaratorsLen);
+    const auto _declaratorsSequenceLength = static_cast<KUInt>(declaratorsSequenceLength);
+    auto result = GetImpl()->CreateVariableDeclaration(_context, _kind, _declarators, _declaratorsSequenceLength);
     return result;
 }
 KOALA_INTEROP_4(CreateVariableDeclaration, KNativePointer, KNativePointer, KInt, KNativePointerArray, KUInt);
 
-KNativePointer impl_UpdateVariableDeclaration(KNativePointer context, KNativePointer original, KInt kind, KNativePointerArray declarators, KUInt declaratorsLen)
+KNativePointer impl_UpdateVariableDeclaration(KNativePointer context, KNativePointer original, KInt kind, KNativePointerArray declarators, KUInt declaratorsSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _original = reinterpret_cast<es2panda_AstNode*>(original);
     const auto _kind = static_cast<Es2pandaVariableDeclarationKind>(kind);
     const auto _declarators = reinterpret_cast<es2panda_AstNode**>(declarators);
-    const auto _declaratorsLen = static_cast<KUInt>(declaratorsLen);
-    auto result = GetImpl()->UpdateVariableDeclaration(_context, _original, _kind, _declarators, _declaratorsLen);
+    const auto _declaratorsSequenceLength = static_cast<KUInt>(declaratorsSequenceLength);
+    auto result = GetImpl()->UpdateVariableDeclaration(_context, _original, _kind, _declarators, _declaratorsSequenceLength);
     return result;
 }
 KOALA_INTEROP_5(UpdateVariableDeclaration, KNativePointer, KNativePointer, KNativePointer, KInt, KNativePointerArray, KUInt);
@@ -2108,6 +2172,16 @@ KNativePointer impl_VariableDeclarationDecoratorsConst(KNativePointer context, K
 }
 KOALA_INTEROP_2(VariableDeclarationDecoratorsConst, KNativePointer, KNativePointer, KNativePointer);
 
+KNativePointer impl_VariableDeclarationGetDeclaratorByNameConst(KNativePointer context, KNativePointer receiver, KStringPtr& name)
+{
+    const auto _context = reinterpret_cast<es2panda_Context*>(context);
+    const auto _receiver = reinterpret_cast<es2panda_AstNode*>(receiver);
+    const auto _name = getStringCopy(name);
+    auto result = GetImpl()->VariableDeclarationGetDeclaratorByNameConst(_context, _receiver, _name);
+    return (void*)result;
+}
+KOALA_INTEROP_3(VariableDeclarationGetDeclaratorByNameConst, KNativePointer, KNativePointer, KNativePointer, KStringPtr);
+
 KNativePointer impl_VariableDeclarationAnnotations(KNativePointer context, KNativePointer receiver)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
@@ -2128,13 +2202,13 @@ KNativePointer impl_VariableDeclarationAnnotationsConst(KNativePointer context, 
 }
 KOALA_INTEROP_2(VariableDeclarationAnnotationsConst, KNativePointer, KNativePointer, KNativePointer);
 
-void impl_VariableDeclarationSetAnnotations(KNativePointer context, KNativePointer receiver, KNativePointerArray annotations, KUInt annotationsLen)
+void impl_VariableDeclarationSetAnnotations(KNativePointer context, KNativePointer receiver, KNativePointerArray annotations, KUInt annotationsSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _receiver = reinterpret_cast<es2panda_AstNode*>(receiver);
     const auto _annotations = reinterpret_cast<es2panda_AstNode**>(annotations);
-    const auto _annotationsLen = static_cast<KUInt>(annotationsLen);
-    GetImpl()->VariableDeclarationSetAnnotations(_context, _receiver, _annotations, _annotationsLen);
+    const auto _annotationsSequenceLength = static_cast<KUInt>(annotationsSequenceLength);
+    GetImpl()->VariableDeclarationSetAnnotations(_context, _receiver, _annotations, _annotationsSequenceLength);
     return ;
 }
 KOALA_INTEROP_V4(VariableDeclarationSetAnnotations, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
@@ -2314,29 +2388,6 @@ KBoolean impl_MemberExpressionIsPrivateReferenceConst(KNativePointer context, KN
 }
 KOALA_INTEROP_2(MemberExpressionIsPrivateReferenceConst, KBoolean, KNativePointer, KNativePointer);
 
-void impl_MemberExpressionCompileToRegConst(KNativePointer context, KNativePointer receiver, KNativePointer pg, KNativePointer objReg)
-{
-    const auto _context = reinterpret_cast<es2panda_Context*>(context);
-    const auto _receiver = reinterpret_cast<es2panda_AstNode*>(receiver);
-    const auto _pg = reinterpret_cast<es2panda_CodeGen*>(pg);
-    const auto _objReg = reinterpret_cast<es2panda_VReg*>(objReg);
-    GetImpl()->MemberExpressionCompileToRegConst(_context, _receiver, _pg, _objReg);
-    return ;
-}
-KOALA_INTEROP_V4(MemberExpressionCompileToRegConst, KNativePointer, KNativePointer, KNativePointer, KNativePointer);
-
-void impl_MemberExpressionCompileToRegsConst(KNativePointer context, KNativePointer receiver, KNativePointer pg, KNativePointer object_arg, KNativePointer property)
-{
-    const auto _context = reinterpret_cast<es2panda_Context*>(context);
-    const auto _receiver = reinterpret_cast<es2panda_AstNode*>(receiver);
-    const auto _pg = reinterpret_cast<es2panda_CodeGen*>(pg);
-    const auto _object_arg = reinterpret_cast<es2panda_VReg*>(object_arg);
-    const auto _property = reinterpret_cast<es2panda_VReg*>(property);
-    GetImpl()->MemberExpressionCompileToRegsConst(_context, _receiver, _pg, _object_arg, _property);
-    return ;
-}
-KOALA_INTEROP_V5(MemberExpressionCompileToRegsConst, KNativePointer, KNativePointer, KNativePointer, KNativePointer, KNativePointer);
-
 KNativePointer impl_CreateTSClassImplements(KNativePointer context, KNativePointer expression, KNativePointer typeParameters)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
@@ -2421,23 +2472,23 @@ KNativePointer impl_UpdateTSObjectKeyword(KNativePointer context, KNativePointer
 }
 KOALA_INTEROP_2(UpdateTSObjectKeyword, KNativePointer, KNativePointer, KNativePointer);
 
-KNativePointer impl_CreateETSUnionTypeIr(KNativePointer context, KNativePointerArray types, KUInt typesLen)
+KNativePointer impl_CreateETSUnionTypeIr(KNativePointer context, KNativePointerArray types, KUInt typesSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _types = reinterpret_cast<es2panda_AstNode**>(types);
-    const auto _typesLen = static_cast<KUInt>(typesLen);
-    auto result = GetImpl()->CreateETSUnionTypeIr(_context, _types, _typesLen);
+    const auto _typesSequenceLength = static_cast<KUInt>(typesSequenceLength);
+    auto result = GetImpl()->CreateETSUnionTypeIr(_context, _types, _typesSequenceLength);
     return result;
 }
 KOALA_INTEROP_3(CreateETSUnionTypeIr, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
 
-KNativePointer impl_UpdateETSUnionTypeIr(KNativePointer context, KNativePointer original, KNativePointerArray types, KUInt typesLen)
+KNativePointer impl_UpdateETSUnionTypeIr(KNativePointer context, KNativePointer original, KNativePointerArray types, KUInt typesSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _original = reinterpret_cast<es2panda_AstNode*>(original);
     const auto _types = reinterpret_cast<es2panda_AstNode**>(types);
-    const auto _typesLen = static_cast<KUInt>(typesLen);
-    auto result = GetImpl()->UpdateETSUnionTypeIr(_context, _original, _types, _typesLen);
+    const auto _typesSequenceLength = static_cast<KUInt>(typesSequenceLength);
+    auto result = GetImpl()->UpdateETSUnionTypeIr(_context, _original, _types, _typesSequenceLength);
     return result;
 }
 KOALA_INTEROP_4(UpdateETSUnionTypeIr, KNativePointer, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
@@ -2741,13 +2792,13 @@ KNativePointer impl_TSTypeAliasDeclarationAnnotationsConst(KNativePointer contex
 }
 KOALA_INTEROP_2(TSTypeAliasDeclarationAnnotationsConst, KNativePointer, KNativePointer, KNativePointer);
 
-void impl_TSTypeAliasDeclarationSetAnnotations(KNativePointer context, KNativePointer receiver, KNativePointerArray annotations, KUInt annotationsLen)
+void impl_TSTypeAliasDeclarationSetAnnotations(KNativePointer context, KNativePointer receiver, KNativePointerArray annotations, KUInt annotationsSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _receiver = reinterpret_cast<es2panda_AstNode*>(receiver);
     const auto _annotations = reinterpret_cast<es2panda_AstNode**>(annotations);
-    const auto _annotationsLen = static_cast<KUInt>(annotationsLen);
-    GetImpl()->TSTypeAliasDeclarationSetAnnotations(_context, _receiver, _annotations, _annotationsLen);
+    const auto _annotationsSequenceLength = static_cast<KUInt>(annotationsSequenceLength);
+    GetImpl()->TSTypeAliasDeclarationSetAnnotations(_context, _receiver, _annotations, _annotationsSequenceLength);
     return ;
 }
 KOALA_INTEROP_V4(TSTypeAliasDeclarationSetAnnotations, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
@@ -3378,37 +3429,37 @@ KNativePointer impl_ScriptFunctionAnnotationsConst(KNativePointer context, KNati
 }
 KOALA_INTEROP_2(ScriptFunctionAnnotationsConst, KNativePointer, KNativePointer, KNativePointer);
 
-void impl_ScriptFunctionSetAnnotations(KNativePointer context, KNativePointer receiver, KNativePointerArray annotations, KUInt annotationsLen)
+void impl_ScriptFunctionSetAnnotations(KNativePointer context, KNativePointer receiver, KNativePointerArray annotations, KUInt annotationsSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _receiver = reinterpret_cast<es2panda_AstNode*>(receiver);
     const auto _annotations = reinterpret_cast<es2panda_AstNode**>(annotations);
-    const auto _annotationsLen = static_cast<KUInt>(annotationsLen);
-    GetImpl()->ScriptFunctionSetAnnotations(_context, _receiver, _annotations, _annotationsLen);
+    const auto _annotationsSequenceLength = static_cast<KUInt>(annotationsSequenceLength);
+    GetImpl()->ScriptFunctionSetAnnotations(_context, _receiver, _annotations, _annotationsSequenceLength);
     return ;
 }
 KOALA_INTEROP_V4(ScriptFunctionSetAnnotations, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
 
-KNativePointer impl_CreateClassDefinition(KNativePointer context, KNativePointer ident, KNativePointer typeParams, KNativePointer superTypeParams, KNativePointerArray _implements, KUInt implementsLen, KNativePointer ctor, KNativePointer superClass, KNativePointerArray body, KUInt bodyLen, KInt modifiers, KInt flags)
+KNativePointer impl_CreateClassDefinition(KNativePointer context, KNativePointer ident, KNativePointer typeParams, KNativePointer superTypeParams, KNativePointerArray _implements, KUInt _implementsSequenceLength, KNativePointer ctor, KNativePointer superClass, KNativePointerArray body, KUInt bodySequenceLength, KInt modifiers, KInt flags)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _ident = reinterpret_cast<es2panda_AstNode*>(ident);
     const auto _typeParams = reinterpret_cast<es2panda_AstNode*>(typeParams);
     const auto _superTypeParams = reinterpret_cast<es2panda_AstNode*>(superTypeParams);
     const auto __implements = reinterpret_cast<es2panda_AstNode**>(_implements);
-    const auto _implementsLen = static_cast<KUInt>(implementsLen);
+    const auto __implementsSequenceLength = static_cast<KUInt>(_implementsSequenceLength);
     const auto _ctor = reinterpret_cast<es2panda_AstNode*>(ctor);
     const auto _superClass = reinterpret_cast<es2panda_AstNode*>(superClass);
     const auto _body = reinterpret_cast<es2panda_AstNode**>(body);
-    const auto _bodyLen = static_cast<KUInt>(bodyLen);
+    const auto _bodySequenceLength = static_cast<KUInt>(bodySequenceLength);
     const auto _modifiers = static_cast<Es2pandaClassDefinitionModifiers>(modifiers);
     const auto _flags = static_cast<Es2pandaModifierFlags>(flags);
-    auto result = GetImpl()->CreateClassDefinition(_context, _ident, _typeParams, _superTypeParams, __implements, _implementsLen, _ctor, _superClass, _body, _bodyLen, _modifiers, _flags);
+    auto result = GetImpl()->CreateClassDefinition(_context, _ident, _typeParams, _superTypeParams, __implements, __implementsSequenceLength, _ctor, _superClass, _body, _bodySequenceLength, _modifiers, _flags);
     return result;
 }
 KOALA_INTEROP_12(CreateClassDefinition, KNativePointer, KNativePointer, KNativePointer, KNativePointer, KNativePointer, KNativePointerArray, KUInt, KNativePointer, KNativePointer, KNativePointerArray, KUInt, KInt, KInt);
 
-KNativePointer impl_UpdateClassDefinition(KNativePointer context, KNativePointer original, KNativePointer ident, KNativePointer typeParams, KNativePointer superTypeParams, KNativePointerArray _implements, KUInt implementsLen, KNativePointer ctor, KNativePointer superClass, KNativePointerArray body, KUInt bodyLen, KInt modifiers, KInt flags)
+KNativePointer impl_UpdateClassDefinition(KNativePointer context, KNativePointer original, KNativePointer ident, KNativePointer typeParams, KNativePointer superTypeParams, KNativePointerArray _implements, KUInt _implementsSequenceLength, KNativePointer ctor, KNativePointer superClass, KNativePointerArray body, KUInt bodySequenceLength, KInt modifiers, KInt flags)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _original = reinterpret_cast<es2panda_AstNode*>(original);
@@ -3416,41 +3467,41 @@ KNativePointer impl_UpdateClassDefinition(KNativePointer context, KNativePointer
     const auto _typeParams = reinterpret_cast<es2panda_AstNode*>(typeParams);
     const auto _superTypeParams = reinterpret_cast<es2panda_AstNode*>(superTypeParams);
     const auto __implements = reinterpret_cast<es2panda_AstNode**>(_implements);
-    const auto _implementsLen = static_cast<KUInt>(implementsLen);
+    const auto __implementsSequenceLength = static_cast<KUInt>(_implementsSequenceLength);
     const auto _ctor = reinterpret_cast<es2panda_AstNode*>(ctor);
     const auto _superClass = reinterpret_cast<es2panda_AstNode*>(superClass);
     const auto _body = reinterpret_cast<es2panda_AstNode**>(body);
-    const auto _bodyLen = static_cast<KUInt>(bodyLen);
+    const auto _bodySequenceLength = static_cast<KUInt>(bodySequenceLength);
     const auto _modifiers = static_cast<Es2pandaClassDefinitionModifiers>(modifiers);
     const auto _flags = static_cast<Es2pandaModifierFlags>(flags);
-    auto result = GetImpl()->UpdateClassDefinition(_context, _original, _ident, _typeParams, _superTypeParams, __implements, _implementsLen, _ctor, _superClass, _body, _bodyLen, _modifiers, _flags);
+    auto result = GetImpl()->UpdateClassDefinition(_context, _original, _ident, _typeParams, _superTypeParams, __implements, __implementsSequenceLength, _ctor, _superClass, _body, _bodySequenceLength, _modifiers, _flags);
     return result;
 }
 KOALA_INTEROP_13(UpdateClassDefinition, KNativePointer, KNativePointer, KNativePointer, KNativePointer, KNativePointer, KNativePointer, KNativePointerArray, KUInt, KNativePointer, KNativePointer, KNativePointerArray, KUInt, KInt, KInt);
 
-KNativePointer impl_CreateClassDefinition1(KNativePointer context, KNativePointer ident, KNativePointerArray body, KUInt bodyLen, KInt modifiers, KInt flags)
+KNativePointer impl_CreateClassDefinition1(KNativePointer context, KNativePointer ident, KNativePointerArray body, KUInt bodySequenceLength, KInt modifiers, KInt flags)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _ident = reinterpret_cast<es2panda_AstNode*>(ident);
     const auto _body = reinterpret_cast<es2panda_AstNode**>(body);
-    const auto _bodyLen = static_cast<KUInt>(bodyLen);
+    const auto _bodySequenceLength = static_cast<KUInt>(bodySequenceLength);
     const auto _modifiers = static_cast<Es2pandaClassDefinitionModifiers>(modifiers);
     const auto _flags = static_cast<Es2pandaModifierFlags>(flags);
-    auto result = GetImpl()->CreateClassDefinition1(_context, _ident, _body, _bodyLen, _modifiers, _flags);
+    auto result = GetImpl()->CreateClassDefinition1(_context, _ident, _body, _bodySequenceLength, _modifiers, _flags);
     return result;
 }
 KOALA_INTEROP_6(CreateClassDefinition1, KNativePointer, KNativePointer, KNativePointer, KNativePointerArray, KUInt, KInt, KInt);
 
-KNativePointer impl_UpdateClassDefinition1(KNativePointer context, KNativePointer original, KNativePointer ident, KNativePointerArray body, KUInt bodyLen, KInt modifiers, KInt flags)
+KNativePointer impl_UpdateClassDefinition1(KNativePointer context, KNativePointer original, KNativePointer ident, KNativePointerArray body, KUInt bodySequenceLength, KInt modifiers, KInt flags)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _original = reinterpret_cast<es2panda_AstNode*>(original);
     const auto _ident = reinterpret_cast<es2panda_AstNode*>(ident);
     const auto _body = reinterpret_cast<es2panda_AstNode**>(body);
-    const auto _bodyLen = static_cast<KUInt>(bodyLen);
+    const auto _bodySequenceLength = static_cast<KUInt>(bodySequenceLength);
     const auto _modifiers = static_cast<Es2pandaClassDefinitionModifiers>(modifiers);
     const auto _flags = static_cast<Es2pandaModifierFlags>(flags);
-    auto result = GetImpl()->UpdateClassDefinition1(_context, _original, _ident, _body, _bodyLen, _modifiers, _flags);
+    auto result = GetImpl()->UpdateClassDefinition1(_context, _original, _ident, _body, _bodySequenceLength, _modifiers, _flags);
     return result;
 }
 KOALA_INTEROP_7(UpdateClassDefinition1, KNativePointer, KNativePointer, KNativePointer, KNativePointer, KNativePointerArray, KUInt, KInt, KInt);
@@ -3707,13 +3758,13 @@ void impl_ClassDefinitionSetModifiers(KNativePointer context, KNativePointer rec
 }
 KOALA_INTEROP_V3(ClassDefinitionSetModifiers, KNativePointer, KNativePointer, KInt);
 
-void impl_ClassDefinitionAddProperties(KNativePointer context, KNativePointer receiver, KNativePointerArray body, KUInt bodyLen)
+void impl_ClassDefinitionAddProperties(KNativePointer context, KNativePointer receiver, KNativePointerArray body, KUInt bodySequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _receiver = reinterpret_cast<es2panda_AstNode*>(receiver);
     const auto _body = reinterpret_cast<es2panda_AstNode**>(body);
-    const auto _bodyLen = static_cast<KUInt>(bodyLen);
-    GetImpl()->ClassDefinitionAddProperties(_context, _receiver, _body, _bodyLen);
+    const auto _bodySequenceLength = static_cast<KUInt>(bodySequenceLength);
+    GetImpl()->ClassDefinitionAddProperties(_context, _receiver, _body, _bodySequenceLength);
     return ;
 }
 KOALA_INTEROP_V4(ClassDefinitionAddProperties, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
@@ -3945,59 +3996,59 @@ KNativePointer impl_ClassDefinitionAnnotationsConst(KNativePointer context, KNat
 }
 KOALA_INTEROP_2(ClassDefinitionAnnotationsConst, KNativePointer, KNativePointer, KNativePointer);
 
-void impl_ClassDefinitionSetAnnotations(KNativePointer context, KNativePointer receiver, KNativePointerArray annotations, KUInt annotationsLen)
+void impl_ClassDefinitionSetAnnotations(KNativePointer context, KNativePointer receiver, KNativePointerArray annotations, KUInt annotationsSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _receiver = reinterpret_cast<es2panda_AstNode*>(receiver);
     const auto _annotations = reinterpret_cast<es2panda_AstNode**>(annotations);
-    const auto _annotationsLen = static_cast<KUInt>(annotationsLen);
-    GetImpl()->ClassDefinitionSetAnnotations(_context, _receiver, _annotations, _annotationsLen);
+    const auto _annotationsSequenceLength = static_cast<KUInt>(annotationsSequenceLength);
+    GetImpl()->ClassDefinitionSetAnnotations(_context, _receiver, _annotations, _annotationsSequenceLength);
     return ;
 }
 KOALA_INTEROP_V4(ClassDefinitionSetAnnotations, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
 
-KNativePointer impl_CreateArrayExpression(KNativePointer context, KNativePointerArray elements, KUInt elementsLen)
+KNativePointer impl_CreateArrayExpression(KNativePointer context, KNativePointerArray elements, KUInt elementsSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _elements = reinterpret_cast<es2panda_AstNode**>(elements);
-    const auto _elementsLen = static_cast<KUInt>(elementsLen);
-    auto result = GetImpl()->CreateArrayExpression(_context, _elements, _elementsLen);
+    const auto _elementsSequenceLength = static_cast<KUInt>(elementsSequenceLength);
+    auto result = GetImpl()->CreateArrayExpression(_context, _elements, _elementsSequenceLength);
     return result;
 }
 KOALA_INTEROP_3(CreateArrayExpression, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
 
-KNativePointer impl_UpdateArrayExpression(KNativePointer context, KNativePointer original, KNativePointerArray elements, KUInt elementsLen)
+KNativePointer impl_UpdateArrayExpression(KNativePointer context, KNativePointer original, KNativePointerArray elements, KUInt elementsSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _original = reinterpret_cast<es2panda_AstNode*>(original);
     const auto _elements = reinterpret_cast<es2panda_AstNode**>(elements);
-    const auto _elementsLen = static_cast<KUInt>(elementsLen);
-    auto result = GetImpl()->UpdateArrayExpression(_context, _original, _elements, _elementsLen);
+    const auto _elementsSequenceLength = static_cast<KUInt>(elementsSequenceLength);
+    auto result = GetImpl()->UpdateArrayExpression(_context, _original, _elements, _elementsSequenceLength);
     return result;
 }
 KOALA_INTEROP_4(UpdateArrayExpression, KNativePointer, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
 
-KNativePointer impl_CreateArrayExpression1(KNativePointer context, KInt nodeType, KNativePointerArray elements, KUInt elementsLen, KBoolean trailingComma)
+KNativePointer impl_CreateArrayExpression1(KNativePointer context, KInt nodeType, KNativePointerArray elements, KUInt elementsSequenceLength, KBoolean trailingComma)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _nodeType = static_cast<Es2pandaAstNodeType>(nodeType);
     const auto _elements = reinterpret_cast<es2panda_AstNode**>(elements);
-    const auto _elementsLen = static_cast<KUInt>(elementsLen);
+    const auto _elementsSequenceLength = static_cast<KUInt>(elementsSequenceLength);
     const auto _trailingComma = static_cast<KBoolean>(trailingComma);
-    auto result = GetImpl()->CreateArrayExpression1(_context, _nodeType, _elements, _elementsLen, _trailingComma);
+    auto result = GetImpl()->CreateArrayExpression1(_context, _nodeType, _elements, _elementsSequenceLength, _trailingComma);
     return result;
 }
 KOALA_INTEROP_5(CreateArrayExpression1, KNativePointer, KNativePointer, KInt, KNativePointerArray, KUInt, KBoolean);
 
-KNativePointer impl_UpdateArrayExpression1(KNativePointer context, KNativePointer original, KInt nodeType, KNativePointerArray elements, KUInt elementsLen, KBoolean trailingComma)
+KNativePointer impl_UpdateArrayExpression1(KNativePointer context, KNativePointer original, KInt nodeType, KNativePointerArray elements, KUInt elementsSequenceLength, KBoolean trailingComma)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _original = reinterpret_cast<es2panda_AstNode*>(original);
     const auto _nodeType = static_cast<Es2pandaAstNodeType>(nodeType);
     const auto _elements = reinterpret_cast<es2panda_AstNode**>(elements);
-    const auto _elementsLen = static_cast<KUInt>(elementsLen);
+    const auto _elementsSequenceLength = static_cast<KUInt>(elementsSequenceLength);
     const auto _trailingComma = static_cast<KBoolean>(trailingComma);
-    auto result = GetImpl()->UpdateArrayExpression1(_context, _original, _nodeType, _elements, _elementsLen, _trailingComma);
+    auto result = GetImpl()->UpdateArrayExpression1(_context, _original, _nodeType, _elements, _elementsSequenceLength, _trailingComma);
     return result;
 }
 KOALA_INTEROP_6(UpdateArrayExpression1, KNativePointer, KNativePointer, KNativePointer, KInt, KNativePointerArray, KUInt, KBoolean);
@@ -4022,13 +4073,13 @@ KNativePointer impl_ArrayExpressionElements(KNativePointer context, KNativePoint
 }
 KOALA_INTEROP_2(ArrayExpressionElements, KNativePointer, KNativePointer, KNativePointer);
 
-void impl_ArrayExpressionSetElements(KNativePointer context, KNativePointer receiver, KNativePointerArray elements, KUInt elementsLen)
+void impl_ArrayExpressionSetElements(KNativePointer context, KNativePointer receiver, KNativePointerArray elements, KUInt elementsSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _receiver = reinterpret_cast<es2panda_AstNode*>(receiver);
     const auto _elements = reinterpret_cast<es2panda_AstNode**>(elements);
-    const auto _elementsLen = static_cast<KUInt>(elementsLen);
-    GetImpl()->ArrayExpressionSetElements(_context, _receiver, _elements, _elementsLen);
+    const auto _elementsSequenceLength = static_cast<KUInt>(elementsSequenceLength);
+    GetImpl()->ArrayExpressionSetElements(_context, _receiver, _elements, _elementsSequenceLength);
     return ;
 }
 KOALA_INTEROP_V4(ArrayExpressionSetElements, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
@@ -4129,23 +4180,23 @@ void impl_ArrayExpressionSetTsTypeAnnotation(KNativePointer context, KNativePoin
 }
 KOALA_INTEROP_V3(ArrayExpressionSetTsTypeAnnotation, KNativePointer, KNativePointer, KNativePointer);
 
-KNativePointer impl_CreateTSInterfaceBody(KNativePointer context, KNativePointerArray body, KUInt bodyLen)
+KNativePointer impl_CreateTSInterfaceBody(KNativePointer context, KNativePointerArray body, KUInt bodySequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _body = reinterpret_cast<es2panda_AstNode**>(body);
-    const auto _bodyLen = static_cast<KUInt>(bodyLen);
-    auto result = GetImpl()->CreateTSInterfaceBody(_context, _body, _bodyLen);
+    const auto _bodySequenceLength = static_cast<KUInt>(bodySequenceLength);
+    auto result = GetImpl()->CreateTSInterfaceBody(_context, _body, _bodySequenceLength);
     return result;
 }
 KOALA_INTEROP_3(CreateTSInterfaceBody, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
 
-KNativePointer impl_UpdateTSInterfaceBody(KNativePointer context, KNativePointer original, KNativePointerArray body, KUInt bodyLen)
+KNativePointer impl_UpdateTSInterfaceBody(KNativePointer context, KNativePointer original, KNativePointerArray body, KUInt bodySequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _original = reinterpret_cast<es2panda_AstNode*>(original);
     const auto _body = reinterpret_cast<es2panda_AstNode**>(body);
-    const auto _bodyLen = static_cast<KUInt>(bodyLen);
-    auto result = GetImpl()->UpdateTSInterfaceBody(_context, _original, _body, _bodyLen);
+    const auto _bodySequenceLength = static_cast<KUInt>(bodySequenceLength);
+    auto result = GetImpl()->UpdateTSInterfaceBody(_context, _original, _body, _bodySequenceLength);
     return result;
 }
 KOALA_INTEROP_4(UpdateTSInterfaceBody, KNativePointer, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
@@ -4481,6 +4532,14 @@ KInt impl_VariableDeclaratorFlag(KNativePointer context, KNativePointer receiver
 }
 KOALA_INTEROP_2(VariableDeclaratorFlag, KInt, KNativePointer, KNativePointer);
 
+KNativePointer impl_CreateStringLiteral(KNativePointer context)
+{
+    const auto _context = reinterpret_cast<es2panda_Context*>(context);
+    auto result = GetImpl()->CreateStringLiteral(_context);
+    return result;
+}
+KOALA_INTEROP_1(CreateStringLiteral, KNativePointer, KNativePointer);
+
 KNativePointer impl_UpdateStringLiteral(KNativePointer context, KNativePointer original)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
@@ -4648,23 +4707,23 @@ KNativePointer impl_UpdateETSTuple1(KNativePointer context, KNativePointer origi
 }
 KOALA_INTEROP_3(UpdateETSTuple1, KNativePointer, KNativePointer, KNativePointer, KUInt);
 
-KNativePointer impl_CreateETSTuple2(KNativePointer context, KNativePointerArray typeList, KUInt typeListLen)
+KNativePointer impl_CreateETSTuple2(KNativePointer context, KNativePointerArray typeList, KUInt typeListSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _typeList = reinterpret_cast<es2panda_AstNode**>(typeList);
-    const auto _typeListLen = static_cast<KUInt>(typeListLen);
-    auto result = GetImpl()->CreateETSTuple2(_context, _typeList, _typeListLen);
+    const auto _typeListSequenceLength = static_cast<KUInt>(typeListSequenceLength);
+    auto result = GetImpl()->CreateETSTuple2(_context, _typeList, _typeListSequenceLength);
     return result;
 }
 KOALA_INTEROP_3(CreateETSTuple2, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
 
-KNativePointer impl_UpdateETSTuple2(KNativePointer context, KNativePointer original, KNativePointerArray typeList, KUInt typeListLen)
+KNativePointer impl_UpdateETSTuple2(KNativePointer context, KNativePointer original, KNativePointerArray typeList, KUInt typeListSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _original = reinterpret_cast<es2panda_AstNode*>(original);
     const auto _typeList = reinterpret_cast<es2panda_AstNode**>(typeList);
-    const auto _typeListLen = static_cast<KUInt>(typeListLen);
-    auto result = GetImpl()->UpdateETSTuple2(_context, _original, _typeList, _typeListLen);
+    const auto _typeListSequenceLength = static_cast<KUInt>(typeListSequenceLength);
+    auto result = GetImpl()->UpdateETSTuple2(_context, _original, _typeList, _typeListSequenceLength);
     return result;
 }
 KOALA_INTEROP_4(UpdateETSTuple2, KNativePointer, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
@@ -4707,49 +4766,16 @@ void impl_ETSTupleSetSpreadType(KNativePointer context, KNativePointer receiver,
 }
 KOALA_INTEROP_V3(ETSTupleSetSpreadType, KNativePointer, KNativePointer, KNativePointer);
 
-void impl_ETSTupleSetTypeAnnotationsList(KNativePointer context, KNativePointer receiver, KNativePointerArray typeNodeList, KUInt typeNodeListLen)
+void impl_ETSTupleSetTypeAnnotationsList(KNativePointer context, KNativePointer receiver, KNativePointerArray typeNodeList, KUInt typeNodeListSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _receiver = reinterpret_cast<es2panda_AstNode*>(receiver);
     const auto _typeNodeList = reinterpret_cast<es2panda_AstNode**>(typeNodeList);
-    const auto _typeNodeListLen = static_cast<KUInt>(typeNodeListLen);
-    GetImpl()->ETSTupleSetTypeAnnotationsList(_context, _receiver, _typeNodeList, _typeNodeListLen);
+    const auto _typeNodeListSequenceLength = static_cast<KUInt>(typeNodeListSequenceLength);
+    GetImpl()->ETSTupleSetTypeAnnotationsList(_context, _receiver, _typeNodeList, _typeNodeListSequenceLength);
     return ;
 }
 KOALA_INTEROP_V4(ETSTupleSetTypeAnnotationsList, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
-
-KNativePointer impl_CreateTryStatement(KNativePointer context, KNativePointer block, KNativePointerArray catchClauses, KUInt catchClausesLen, KNativePointer finalizer, KNativePointerArray finalizerInsertionsLabelPair, KUInt finalizerInsertionsLabelPairLen, KNativePointerArray finalizerInsertionsStatement, KUInt finalizerInsertionsStatementLen)
-{
-    const auto _context = reinterpret_cast<es2panda_Context*>(context);
-    const auto _block = reinterpret_cast<es2panda_AstNode*>(block);
-    const auto _catchClauses = reinterpret_cast<es2panda_AstNode**>(catchClauses);
-    const auto _catchClausesLen = static_cast<KUInt>(catchClausesLen);
-    const auto _finalizer = reinterpret_cast<es2panda_AstNode*>(finalizer);
-    const auto _finalizerInsertionsLabelPair = reinterpret_cast<es2panda_LabelPair**>(finalizerInsertionsLabelPair);
-    const auto _finalizerInsertionsLabelPairLen = static_cast<KUInt>(finalizerInsertionsLabelPairLen);
-    const auto _finalizerInsertionsStatement = reinterpret_cast<es2panda_AstNode**>(finalizerInsertionsStatement);
-    const auto _finalizerInsertionsStatementLen = static_cast<KUInt>(finalizerInsertionsStatementLen);
-    auto result = GetImpl()->CreateTryStatement(_context, _block, _catchClauses, _catchClausesLen, _finalizer, _finalizerInsertionsLabelPair, _finalizerInsertionsLabelPairLen, _finalizerInsertionsStatement, _finalizerInsertionsStatementLen);
-    return result;
-}
-KOALA_INTEROP_9(CreateTryStatement, KNativePointer, KNativePointer, KNativePointer, KNativePointerArray, KUInt, KNativePointer, KNativePointerArray, KUInt, KNativePointerArray, KUInt);
-
-KNativePointer impl_UpdateTryStatement(KNativePointer context, KNativePointer original, KNativePointer block, KNativePointerArray catchClauses, KUInt catchClausesLen, KNativePointer finalizer, KNativePointerArray finalizerInsertionsLabelPair, KUInt finalizerInsertionsLabelPairLen, KNativePointerArray finalizerInsertionsStatement, KUInt finalizerInsertionsStatementLen)
-{
-    const auto _context = reinterpret_cast<es2panda_Context*>(context);
-    const auto _original = reinterpret_cast<es2panda_AstNode*>(original);
-    const auto _block = reinterpret_cast<es2panda_AstNode*>(block);
-    const auto _catchClauses = reinterpret_cast<es2panda_AstNode**>(catchClauses);
-    const auto _catchClausesLen = static_cast<KUInt>(catchClausesLen);
-    const auto _finalizer = reinterpret_cast<es2panda_AstNode*>(finalizer);
-    const auto _finalizerInsertionsLabelPair = reinterpret_cast<es2panda_LabelPair**>(finalizerInsertionsLabelPair);
-    const auto _finalizerInsertionsLabelPairLen = static_cast<KUInt>(finalizerInsertionsLabelPairLen);
-    const auto _finalizerInsertionsStatement = reinterpret_cast<es2panda_AstNode**>(finalizerInsertionsStatement);
-    const auto _finalizerInsertionsStatementLen = static_cast<KUInt>(finalizerInsertionsStatementLen);
-    auto result = GetImpl()->UpdateTryStatement(_context, _original, _block, _catchClauses, _catchClausesLen, _finalizer, _finalizerInsertionsLabelPair, _finalizerInsertionsLabelPairLen, _finalizerInsertionsStatement, _finalizerInsertionsStatementLen);
-    return result;
-}
-KOALA_INTEROP_10(UpdateTryStatement, KNativePointer, KNativePointer, KNativePointer, KNativePointer, KNativePointerArray, KUInt, KNativePointer, KNativePointerArray, KUInt, KNativePointerArray, KUInt);
 
 KNativePointer impl_TryStatementFinallyBlockConst(KNativePointer context, KNativePointer receiver)
 {
@@ -4915,63 +4941,6 @@ KNativePointer impl_AstNodeAsStatementConst(KNativePointer context, KNativePoint
 }
 KOALA_INTEROP_2(AstNodeAsStatementConst, KNativePointer, KNativePointer, KNativePointer);
 
-void impl_AstNodeSetRange(KNativePointer context, KNativePointer receiver, KNativePointer loc)
-{
-    const auto _context = reinterpret_cast<es2panda_Context*>(context);
-    const auto _receiver = reinterpret_cast<es2panda_AstNode*>(receiver);
-    const auto _loc = reinterpret_cast<es2panda_SourceRange*>(loc);
-    GetImpl()->AstNodeSetRange(_context, _receiver, _loc);
-    return ;
-}
-KOALA_INTEROP_V3(AstNodeSetRange, KNativePointer, KNativePointer, KNativePointer);
-
-void impl_AstNodeSetStart(KNativePointer context, KNativePointer receiver, KNativePointer start)
-{
-    const auto _context = reinterpret_cast<es2panda_Context*>(context);
-    const auto _receiver = reinterpret_cast<es2panda_AstNode*>(receiver);
-    const auto _start = reinterpret_cast<es2panda_SourcePosition*>(start);
-    GetImpl()->AstNodeSetStart(_context, _receiver, _start);
-    return ;
-}
-KOALA_INTEROP_V3(AstNodeSetStart, KNativePointer, KNativePointer, KNativePointer);
-
-void impl_AstNodeSetEnd(KNativePointer context, KNativePointer receiver, KNativePointer end)
-{
-    const auto _context = reinterpret_cast<es2panda_Context*>(context);
-    const auto _receiver = reinterpret_cast<es2panda_AstNode*>(receiver);
-    const auto _end = reinterpret_cast<es2panda_SourcePosition*>(end);
-    GetImpl()->AstNodeSetEnd(_context, _receiver, _end);
-    return ;
-}
-KOALA_INTEROP_V3(AstNodeSetEnd, KNativePointer, KNativePointer, KNativePointer);
-
-KNativePointer impl_AstNodeStartConst(KNativePointer context, KNativePointer receiver)
-{
-    const auto _context = reinterpret_cast<es2panda_Context*>(context);
-    const auto _receiver = reinterpret_cast<es2panda_AstNode*>(receiver);
-    auto result = GetImpl()->AstNodeStartConst(_context, _receiver);
-    return (void*)result;
-}
-KOALA_INTEROP_2(AstNodeStartConst, KNativePointer, KNativePointer, KNativePointer);
-
-KNativePointer impl_AstNodeEndConst(KNativePointer context, KNativePointer receiver)
-{
-    const auto _context = reinterpret_cast<es2panda_Context*>(context);
-    const auto _receiver = reinterpret_cast<es2panda_AstNode*>(receiver);
-    auto result = GetImpl()->AstNodeEndConst(_context, _receiver);
-    return (void*)result;
-}
-KOALA_INTEROP_2(AstNodeEndConst, KNativePointer, KNativePointer, KNativePointer);
-
-KNativePointer impl_AstNodeRangeConst(KNativePointer context, KNativePointer receiver)
-{
-    const auto _context = reinterpret_cast<es2panda_Context*>(context);
-    const auto _receiver = reinterpret_cast<es2panda_AstNode*>(receiver);
-    auto result = GetImpl()->AstNodeRangeConst(_context, _receiver);
-    return (void*)result;
-}
-KOALA_INTEROP_2(AstNodeRangeConst, KNativePointer, KNativePointer, KNativePointer);
-
 KInt impl_AstNodeTypeConst(KNativePointer context, KNativePointer receiver)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
@@ -5019,13 +4988,13 @@ KNativePointer impl_AstNodeDecoratorsPtrConst(KNativePointer context, KNativePoi
 }
 KOALA_INTEROP_2(AstNodeDecoratorsPtrConst, KNativePointer, KNativePointer, KNativePointer);
 
-void impl_AstNodeAddDecorators(KNativePointer context, KNativePointer receiver, KNativePointerArray decorators, KUInt decoratorsLen)
+void impl_AstNodeAddDecorators(KNativePointer context, KNativePointer receiver, KNativePointerArray decorators, KUInt decoratorsSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _receiver = reinterpret_cast<es2panda_AstNode*>(receiver);
     const auto _decorators = reinterpret_cast<es2panda_AstNode**>(decorators);
-    const auto _decoratorsLen = static_cast<KUInt>(decoratorsLen);
-    GetImpl()->AstNodeAddDecorators(_context, _receiver, _decorators, _decoratorsLen);
+    const auto _decoratorsSequenceLength = static_cast<KUInt>(decoratorsSequenceLength);
+    GetImpl()->AstNodeAddDecorators(_context, _receiver, _decorators, _decoratorsSequenceLength);
     return ;
 }
 KOALA_INTEROP_V4(AstNodeAddDecorators, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
@@ -5414,35 +5383,6 @@ void impl_AstNodeDumpConst1(KNativePointer context, KNativePointer receiver, KNa
 }
 KOALA_INTEROP_V3(AstNodeDumpConst1, KNativePointer, KNativePointer, KNativePointer);
 
-void impl_AstNodeCompileConst(KNativePointer context, KNativePointer receiver, KNativePointer pg)
-{
-    const auto _context = reinterpret_cast<es2panda_Context*>(context);
-    const auto _receiver = reinterpret_cast<es2panda_AstNode*>(receiver);
-    const auto _pg = reinterpret_cast<es2panda_CodeGen*>(pg);
-    GetImpl()->AstNodeCompileConst(_context, _receiver, _pg);
-    return ;
-}
-KOALA_INTEROP_V3(AstNodeCompileConst, KNativePointer, KNativePointer, KNativePointer);
-
-void impl_AstNodeCompileConst1(KNativePointer context, KNativePointer receiver, KNativePointer etsg)
-{
-    const auto _context = reinterpret_cast<es2panda_Context*>(context);
-    const auto _receiver = reinterpret_cast<es2panda_AstNode*>(receiver);
-    const auto _etsg = reinterpret_cast<es2panda_CodeGen*>(etsg);
-    GetImpl()->AstNodeCompileConst1(_context, _receiver, _etsg);
-    return ;
-}
-KOALA_INTEROP_V3(AstNodeCompileConst1, KNativePointer, KNativePointer, KNativePointer);
-
-KNativePointer impl_AstNodeCheck(KNativePointer context, KNativePointer receiver)
-{
-    const auto _context = reinterpret_cast<es2panda_Context*>(context);
-    const auto _receiver = reinterpret_cast<es2panda_AstNode*>(receiver);
-    auto result = GetImpl()->AstNodeCheck(_context, _receiver);
-    return result;
-}
-KOALA_INTEROP_2(AstNodeCheck, KNativePointer, KNativePointer, KNativePointer);
-
 void impl_AstNodeSetTransformedNode(KNativePointer context, KNativePointer receiver, KStringPtr& transformationName, KNativePointer transformedNode)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
@@ -5453,16 +5393,6 @@ void impl_AstNodeSetTransformedNode(KNativePointer context, KNativePointer recei
     return ;
 }
 KOALA_INTEROP_V4(AstNodeSetTransformedNode, KNativePointer, KNativePointer, KStringPtr, KNativePointer);
-
-void impl_AstNodeAccept(KNativePointer context, KNativePointer receiver, KNativePointer v)
-{
-    const auto _context = reinterpret_cast<es2panda_Context*>(context);
-    const auto _receiver = reinterpret_cast<es2panda_AstNode*>(receiver);
-    const auto _v = reinterpret_cast<es2panda_AstVisitor*>(v);
-    GetImpl()->AstNodeAccept(_context, _receiver, _v);
-    return ;
-}
-KOALA_INTEROP_V3(AstNodeAccept, KNativePointer, KNativePointer, KNativePointer);
 
 void impl_AstNodeSetOriginalNode(KNativePointer context, KNativePointer receiver, KNativePointer originalNode)
 {
@@ -5894,17 +5824,6 @@ void impl_BinaryExpressionSetOperator(KNativePointer context, KNativePointer rec
 }
 KOALA_INTEROP_V3(BinaryExpressionSetOperator, KNativePointer, KNativePointer, KInt);
 
-void impl_BinaryExpressionCompileOperandsConst(KNativePointer context, KNativePointer receiver, KNativePointer etsg, KNativePointer lhs)
-{
-    const auto _context = reinterpret_cast<es2panda_Context*>(context);
-    const auto _receiver = reinterpret_cast<es2panda_AstNode*>(receiver);
-    const auto _etsg = reinterpret_cast<es2panda_CodeGen*>(etsg);
-    const auto _lhs = reinterpret_cast<es2panda_VReg*>(lhs);
-    GetImpl()->BinaryExpressionCompileOperandsConst(_context, _receiver, _etsg, _lhs);
-    return ;
-}
-KOALA_INTEROP_V4(BinaryExpressionCompileOperandsConst, KNativePointer, KNativePointer, KNativePointer, KNativePointer);
-
 KNativePointer impl_CreateSuperExpression(KNativePointer context)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
@@ -6194,16 +6113,6 @@ KBoolean impl_AssignmentExpressionConvertibleToAssignmentPattern(KNativePointer 
 }
 KOALA_INTEROP_3(AssignmentExpressionConvertibleToAssignmentPattern, KBoolean, KNativePointer, KNativePointer, KBoolean);
 
-void impl_AssignmentExpressionCompilePatternConst(KNativePointer context, KNativePointer receiver, KNativePointer pg)
-{
-    const auto _context = reinterpret_cast<es2panda_Context*>(context);
-    const auto _receiver = reinterpret_cast<es2panda_AstNode*>(receiver);
-    const auto _pg = reinterpret_cast<es2panda_CodeGen*>(pg);
-    GetImpl()->AssignmentExpressionCompilePatternConst(_context, _receiver, _pg);
-    return ;
-}
-KOALA_INTEROP_V3(AssignmentExpressionCompilePatternConst, KNativePointer, KNativePointer, KNativePointer);
-
 KNativePointer impl_CreateExpressionStatement(KNativePointer context, KNativePointer expr)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
@@ -6250,33 +6159,6 @@ void impl_ExpressionStatementSetExpression(KNativePointer context, KNativePointe
     return ;
 }
 KOALA_INTEROP_V3(ExpressionStatementSetExpression, KNativePointer, KNativePointer, KNativePointer);
-
-KNativePointer impl_CreateETSModule(KNativePointer context, KNativePointerArray statementList, KUInt statementListLen, KNativePointer ident, KInt flag, KNativePointer program)
-{
-    const auto _context = reinterpret_cast<es2panda_Context*>(context);
-    const auto _statementList = reinterpret_cast<es2panda_AstNode**>(statementList);
-    const auto _statementListLen = static_cast<KUInt>(statementListLen);
-    const auto _ident = reinterpret_cast<es2panda_AstNode*>(ident);
-    const auto _flag = static_cast<Es2pandaModuleFlag>(flag);
-    const auto _program = static_cast<es2panda_Program*>(program);
-    auto result = GetImpl()->CreateETSModule(_context, _statementList, _statementListLen, _ident, _flag, _program);
-    return result;
-}
-KOALA_INTEROP_6(CreateETSModule, KNativePointer, KNativePointer, KNativePointerArray, KUInt, KNativePointer, KInt, KNativePointer);
-
-KNativePointer impl_UpdateETSModule(KNativePointer context, KNativePointer original, KNativePointerArray statementList, KUInt statementListLen, KNativePointer ident, KInt flag, KNativePointer program)
-{
-    const auto _context = reinterpret_cast<es2panda_Context*>(context);
-    const auto _original = reinterpret_cast<es2panda_AstNode*>(original);
-    const auto _statementList = reinterpret_cast<es2panda_AstNode**>(statementList);
-    const auto _statementListLen = static_cast<KUInt>(statementListLen);
-    const auto _ident = reinterpret_cast<es2panda_AstNode*>(ident);
-    const auto _flag = static_cast<Es2pandaModuleFlag>(flag);
-    const auto _program = static_cast<es2panda_Program*>(program);
-    auto result = GetImpl()->UpdateETSModule(_context, _original, _statementList, _statementListLen, _ident, _flag, _program);
-    return result;
-}
-KOALA_INTEROP_7(UpdateETSModule, KNativePointer, KNativePointer, KNativePointer, KNativePointerArray, KUInt, KNativePointer, KInt, KNativePointer);
 
 KNativePointer impl_ETSModuleIdent(KNativePointer context, KNativePointer receiver)
 {
@@ -6352,13 +6234,13 @@ KNativePointer impl_ETSModuleAnnotationsConst(KNativePointer context, KNativePoi
 }
 KOALA_INTEROP_2(ETSModuleAnnotationsConst, KNativePointer, KNativePointer, KNativePointer);
 
-void impl_ETSModuleSetAnnotations(KNativePointer context, KNativePointer receiver, KNativePointerArray annotations, KUInt annotationsLen)
+void impl_ETSModuleSetAnnotations(KNativePointer context, KNativePointer receiver, KNativePointerArray annotations, KUInt annotationsSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _receiver = reinterpret_cast<es2panda_AstNode*>(receiver);
     const auto _annotations = reinterpret_cast<es2panda_AstNode**>(annotations);
-    const auto _annotationsLen = static_cast<KUInt>(annotationsLen);
-    GetImpl()->ETSModuleSetAnnotations(_context, _receiver, _annotations, _annotationsLen);
+    const auto _annotationsSequenceLength = static_cast<KUInt>(annotationsSequenceLength);
+    GetImpl()->ETSModuleSetAnnotations(_context, _receiver, _annotations, _annotationsSequenceLength);
     return ;
 }
 KOALA_INTEROP_V4(ETSModuleSetAnnotations, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
@@ -6573,23 +6455,23 @@ KNativePointer impl_ExportSpecifierExportedConst(KNativePointer context, KNative
 }
 KOALA_INTEROP_2(ExportSpecifierExportedConst, KNativePointer, KNativePointer, KNativePointer);
 
-KNativePointer impl_CreateTSTupleType(KNativePointer context, KNativePointerArray elementTypes, KUInt elementTypesLen)
+KNativePointer impl_CreateTSTupleType(KNativePointer context, KNativePointerArray elementTypes, KUInt elementTypesSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _elementTypes = reinterpret_cast<es2panda_AstNode**>(elementTypes);
-    const auto _elementTypesLen = static_cast<KUInt>(elementTypesLen);
-    auto result = GetImpl()->CreateTSTupleType(_context, _elementTypes, _elementTypesLen);
+    const auto _elementTypesSequenceLength = static_cast<KUInt>(elementTypesSequenceLength);
+    auto result = GetImpl()->CreateTSTupleType(_context, _elementTypes, _elementTypesSequenceLength);
     return result;
 }
 KOALA_INTEROP_3(CreateTSTupleType, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
 
-KNativePointer impl_UpdateTSTupleType(KNativePointer context, KNativePointer original, KNativePointerArray elementTypes, KUInt elementTypesLen)
+KNativePointer impl_UpdateTSTupleType(KNativePointer context, KNativePointer original, KNativePointerArray elementTypes, KUInt elementTypesSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _original = reinterpret_cast<es2panda_AstNode*>(original);
     const auto _elementTypes = reinterpret_cast<es2panda_AstNode**>(elementTypes);
-    const auto _elementTypesLen = static_cast<KUInt>(elementTypesLen);
-    auto result = GetImpl()->UpdateTSTupleType(_context, _original, _elementTypes, _elementTypesLen);
+    const auto _elementTypesSequenceLength = static_cast<KUInt>(elementTypesSequenceLength);
+    auto result = GetImpl()->UpdateTSTupleType(_context, _original, _elementTypes, _elementTypesSequenceLength);
     return result;
 }
 KOALA_INTEROP_4(UpdateTSTupleType, KNativePointer, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
@@ -6739,27 +6621,27 @@ KInt impl_TSIndexSignatureKindConst(KNativePointer context, KNativePointer recei
 }
 KOALA_INTEROP_2(TSIndexSignatureKindConst, KInt, KNativePointer, KNativePointer);
 
-KNativePointer impl_CreateTSModuleDeclaration(KNativePointer context, KNativePointer name, KNativePointer body, KBoolean declare, KBoolean global)
+KNativePointer impl_CreateTSModuleDeclaration(KNativePointer context, KNativePointer name, KNativePointer body, KBoolean declare, KBoolean _global)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _name = reinterpret_cast<es2panda_AstNode*>(name);
     const auto _body = reinterpret_cast<es2panda_AstNode*>(body);
     const auto _declare = static_cast<KBoolean>(declare);
-    const auto _global = static_cast<KBoolean>(global);
-    auto result = GetImpl()->CreateTSModuleDeclaration(_context, _name, _body, _declare, _global);
+    const auto __global = static_cast<KBoolean>(_global);
+    auto result = GetImpl()->CreateTSModuleDeclaration(_context, _name, _body, _declare, __global);
     return result;
 }
 KOALA_INTEROP_5(CreateTSModuleDeclaration, KNativePointer, KNativePointer, KNativePointer, KNativePointer, KBoolean, KBoolean);
 
-KNativePointer impl_UpdateTSModuleDeclaration(KNativePointer context, KNativePointer original, KNativePointer name, KNativePointer body, KBoolean declare, KBoolean global)
+KNativePointer impl_UpdateTSModuleDeclaration(KNativePointer context, KNativePointer original, KNativePointer name, KNativePointer body, KBoolean declare, KBoolean _global)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _original = reinterpret_cast<es2panda_AstNode*>(original);
     const auto _name = reinterpret_cast<es2panda_AstNode*>(name);
     const auto _body = reinterpret_cast<es2panda_AstNode*>(body);
     const auto _declare = static_cast<KBoolean>(declare);
-    const auto _global = static_cast<KBoolean>(global);
-    auto result = GetImpl()->UpdateTSModuleDeclaration(_context, _original, _name, _body, _declare, _global);
+    const auto __global = static_cast<KBoolean>(_global);
+    auto result = GetImpl()->UpdateTSModuleDeclaration(_context, _original, _name, _body, _declare, __global);
     return result;
 }
 KOALA_INTEROP_6(UpdateTSModuleDeclaration, KNativePointer, KNativePointer, KNativePointer, KNativePointer, KNativePointer, KBoolean, KBoolean);
@@ -6800,27 +6682,27 @@ KBoolean impl_TSModuleDeclarationIsExternalOrAmbientConst(KNativePointer context
 }
 KOALA_INTEROP_2(TSModuleDeclarationIsExternalOrAmbientConst, KBoolean, KNativePointer, KNativePointer);
 
-KNativePointer impl_CreateImportDeclaration(KNativePointer context, KNativePointer source, KNativePointerArray specifiers, KUInt specifiersLen, KInt importKind)
+KNativePointer impl_CreateImportDeclaration(KNativePointer context, KNativePointer source, KNativePointerArray specifiers, KUInt specifiersSequenceLength, KInt importKind)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _source = reinterpret_cast<es2panda_AstNode*>(source);
     const auto _specifiers = reinterpret_cast<es2panda_AstNode**>(specifiers);
-    const auto _specifiersLen = static_cast<KUInt>(specifiersLen);
+    const auto _specifiersSequenceLength = static_cast<KUInt>(specifiersSequenceLength);
     const auto _importKind = static_cast<Es2pandaImportKinds>(importKind);
-    auto result = GetImpl()->CreateImportDeclaration(_context, _source, _specifiers, _specifiersLen, _importKind);
+    auto result = GetImpl()->CreateImportDeclaration(_context, _source, _specifiers, _specifiersSequenceLength, _importKind);
     return result;
 }
 KOALA_INTEROP_5(CreateImportDeclaration, KNativePointer, KNativePointer, KNativePointer, KNativePointerArray, KUInt, KInt);
 
-KNativePointer impl_UpdateImportDeclaration(KNativePointer context, KNativePointer original, KNativePointer source, KNativePointerArray specifiers, KUInt specifiersLen, KInt importKind)
+KNativePointer impl_UpdateImportDeclaration(KNativePointer context, KNativePointer original, KNativePointer source, KNativePointerArray specifiers, KUInt specifiersSequenceLength, KInt importKind)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _original = reinterpret_cast<es2panda_AstNode*>(original);
     const auto _source = reinterpret_cast<es2panda_AstNode*>(source);
     const auto _specifiers = reinterpret_cast<es2panda_AstNode**>(specifiers);
-    const auto _specifiersLen = static_cast<KUInt>(specifiersLen);
+    const auto _specifiersSequenceLength = static_cast<KUInt>(specifiersSequenceLength);
     const auto _importKind = static_cast<Es2pandaImportKinds>(importKind);
-    auto result = GetImpl()->UpdateImportDeclaration(_context, _original, _source, _specifiers, _specifiersLen, _importKind);
+    auto result = GetImpl()->UpdateImportDeclaration(_context, _original, _source, _specifiers, _specifiersSequenceLength, _importKind);
     return result;
 }
 KOALA_INTEROP_6(UpdateImportDeclaration, KNativePointer, KNativePointer, KNativePointer, KNativePointer, KNativePointerArray, KUInt, KInt);
@@ -6936,27 +6818,27 @@ KNativePointer impl_UpdateETSPackageDeclaration(KNativePointer context, KNativeP
 }
 KOALA_INTEROP_3(UpdateETSPackageDeclaration, KNativePointer, KNativePointer, KNativePointer, KNativePointer);
 
-KNativePointer impl_CreateETSImportDeclaration(KNativePointer context, KNativePointer source, KNativePointerArray specifiers, KUInt specifiersLen, KInt importKind)
+KNativePointer impl_CreateETSImportDeclaration(KNativePointer context, KNativePointer source, KNativePointerArray specifiers, KUInt specifiersSequenceLength, KInt importKind)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _source = reinterpret_cast<es2panda_ImportSource*>(source);
     const auto _specifiers = reinterpret_cast<es2panda_AstNode**>(specifiers);
-    const auto _specifiersLen = static_cast<KUInt>(specifiersLen);
+    const auto _specifiersSequenceLength = static_cast<KUInt>(specifiersSequenceLength);
     const auto _importKind = static_cast<Es2pandaImportKinds>(importKind);
-    auto result = GetImpl()->CreateETSImportDeclaration(_context, _source, _specifiers, _specifiersLen, _importKind);
+    auto result = GetImpl()->CreateETSImportDeclaration(_context, _source, _specifiers, _specifiersSequenceLength, _importKind);
     return result;
 }
 KOALA_INTEROP_5(CreateETSImportDeclaration, KNativePointer, KNativePointer, KNativePointer, KNativePointerArray, KUInt, KInt);
 
-KNativePointer impl_UpdateETSImportDeclaration(KNativePointer context, KNativePointer original, KNativePointer source, KNativePointerArray specifiers, KUInt specifiersLen, KInt importKind)
+KNativePointer impl_UpdateETSImportDeclaration(KNativePointer context, KNativePointer original, KNativePointer source, KNativePointerArray specifiers, KUInt specifiersSequenceLength, KInt importKind)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _original = reinterpret_cast<es2panda_AstNode*>(original);
     const auto _source = reinterpret_cast<es2panda_ImportSource*>(source);
     const auto _specifiers = reinterpret_cast<es2panda_AstNode**>(specifiers);
-    const auto _specifiersLen = static_cast<KUInt>(specifiersLen);
+    const auto _specifiersSequenceLength = static_cast<KUInt>(specifiersSequenceLength);
     const auto _importKind = static_cast<Es2pandaImportKinds>(importKind);
-    auto result = GetImpl()->UpdateETSImportDeclaration(_context, _original, _source, _specifiers, _specifiersLen, _importKind);
+    auto result = GetImpl()->UpdateETSImportDeclaration(_context, _original, _source, _specifiers, _specifiersSequenceLength, _importKind);
     return result;
 }
 KOALA_INTEROP_6(UpdateETSImportDeclaration, KNativePointer, KNativePointer, KNativePointer, KNativePointer, KNativePointerArray, KUInt, KInt);
@@ -7043,23 +6925,23 @@ KNativePointer impl_UpdateETSStructDeclaration(KNativePointer context, KNativePo
 }
 KOALA_INTEROP_3(UpdateETSStructDeclaration, KNativePointer, KNativePointer, KNativePointer, KNativePointer);
 
-KNativePointer impl_CreateTSModuleBlock(KNativePointer context, KNativePointerArray statements, KUInt statementsLen)
+KNativePointer impl_CreateTSModuleBlock(KNativePointer context, KNativePointerArray statements, KUInt statementsSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _statements = reinterpret_cast<es2panda_AstNode**>(statements);
-    const auto _statementsLen = static_cast<KUInt>(statementsLen);
-    auto result = GetImpl()->CreateTSModuleBlock(_context, _statements, _statementsLen);
+    const auto _statementsSequenceLength = static_cast<KUInt>(statementsSequenceLength);
+    auto result = GetImpl()->CreateTSModuleBlock(_context, _statements, _statementsSequenceLength);
     return result;
 }
 KOALA_INTEROP_3(CreateTSModuleBlock, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
 
-KNativePointer impl_UpdateTSModuleBlock(KNativePointer context, KNativePointer original, KNativePointerArray statements, KUInt statementsLen)
+KNativePointer impl_UpdateTSModuleBlock(KNativePointer context, KNativePointer original, KNativePointerArray statements, KUInt statementsSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _original = reinterpret_cast<es2panda_AstNode*>(original);
     const auto _statements = reinterpret_cast<es2panda_AstNode**>(statements);
-    const auto _statementsLen = static_cast<KUInt>(statementsLen);
-    auto result = GetImpl()->UpdateTSModuleBlock(_context, _original, _statements, _statementsLen);
+    const auto _statementsSequenceLength = static_cast<KUInt>(statementsSequenceLength);
+    auto result = GetImpl()->UpdateTSModuleBlock(_context, _original, _statements, _statementsSequenceLength);
     return result;
 }
 KOALA_INTEROP_4(UpdateTSModuleBlock, KNativePointer, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
@@ -7160,25 +7042,25 @@ KNativePointer impl_UpdateAnnotationDeclaration(KNativePointer context, KNativeP
 }
 KOALA_INTEROP_3(UpdateAnnotationDeclaration, KNativePointer, KNativePointer, KNativePointer, KNativePointer);
 
-KNativePointer impl_CreateAnnotationDeclaration1(KNativePointer context, KNativePointer expr, KNativePointerArray properties, KUInt propertiesLen)
+KNativePointer impl_CreateAnnotationDeclaration1(KNativePointer context, KNativePointer expr, KNativePointerArray properties, KUInt propertiesSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _expr = reinterpret_cast<es2panda_AstNode*>(expr);
     const auto _properties = reinterpret_cast<es2panda_AstNode**>(properties);
-    const auto _propertiesLen = static_cast<KUInt>(propertiesLen);
-    auto result = GetImpl()->CreateAnnotationDeclaration1(_context, _expr, _properties, _propertiesLen);
+    const auto _propertiesSequenceLength = static_cast<KUInt>(propertiesSequenceLength);
+    auto result = GetImpl()->CreateAnnotationDeclaration1(_context, _expr, _properties, _propertiesSequenceLength);
     return result;
 }
 KOALA_INTEROP_4(CreateAnnotationDeclaration1, KNativePointer, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
 
-KNativePointer impl_UpdateAnnotationDeclaration1(KNativePointer context, KNativePointer original, KNativePointer expr, KNativePointerArray properties, KUInt propertiesLen)
+KNativePointer impl_UpdateAnnotationDeclaration1(KNativePointer context, KNativePointer original, KNativePointer expr, KNativePointerArray properties, KUInt propertiesSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _original = reinterpret_cast<es2panda_AstNode*>(original);
     const auto _expr = reinterpret_cast<es2panda_AstNode*>(expr);
     const auto _properties = reinterpret_cast<es2panda_AstNode**>(properties);
-    const auto _propertiesLen = static_cast<KUInt>(propertiesLen);
-    auto result = GetImpl()->UpdateAnnotationDeclaration1(_context, _original, _expr, _properties, _propertiesLen);
+    const auto _propertiesSequenceLength = static_cast<KUInt>(propertiesSequenceLength);
+    auto result = GetImpl()->UpdateAnnotationDeclaration1(_context, _original, _expr, _properties, _propertiesSequenceLength);
     return result;
 }
 KOALA_INTEROP_5(UpdateAnnotationDeclaration1, KNativePointer, KNativePointer, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
@@ -7250,16 +7132,70 @@ KNativePointer impl_AnnotationDeclarationPropertiesPtrConst(KNativePointer conte
 }
 KOALA_INTEROP_2(AnnotationDeclarationPropertiesPtrConst, KNativePointer, KNativePointer, KNativePointer);
 
-void impl_AnnotationDeclarationAddProperties(KNativePointer context, KNativePointer receiver, KNativePointerArray properties, KUInt propertiesLen)
+void impl_AnnotationDeclarationAddProperties(KNativePointer context, KNativePointer receiver, KNativePointerArray properties, KUInt propertiesSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _receiver = reinterpret_cast<es2panda_AstNode*>(receiver);
     const auto _properties = reinterpret_cast<es2panda_AstNode**>(properties);
-    const auto _propertiesLen = static_cast<KUInt>(propertiesLen);
-    GetImpl()->AnnotationDeclarationAddProperties(_context, _receiver, _properties, _propertiesLen);
+    const auto _propertiesSequenceLength = static_cast<KUInt>(propertiesSequenceLength);
+    GetImpl()->AnnotationDeclarationAddProperties(_context, _receiver, _properties, _propertiesSequenceLength);
     return ;
 }
 KOALA_INTEROP_V4(AnnotationDeclarationAddProperties, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
+
+KBoolean impl_AnnotationDeclarationIsSourceRetentionConst(KNativePointer context, KNativePointer receiver)
+{
+    const auto _context = reinterpret_cast<es2panda_Context*>(context);
+    const auto _receiver = reinterpret_cast<es2panda_AstNode*>(receiver);
+    auto result = GetImpl()->AnnotationDeclarationIsSourceRetentionConst(_context, _receiver);
+    return result;
+}
+KOALA_INTEROP_2(AnnotationDeclarationIsSourceRetentionConst, KBoolean, KNativePointer, KNativePointer);
+
+KBoolean impl_AnnotationDeclarationIsBytecodeRetentionConst(KNativePointer context, KNativePointer receiver)
+{
+    const auto _context = reinterpret_cast<es2panda_Context*>(context);
+    const auto _receiver = reinterpret_cast<es2panda_AstNode*>(receiver);
+    auto result = GetImpl()->AnnotationDeclarationIsBytecodeRetentionConst(_context, _receiver);
+    return result;
+}
+KOALA_INTEROP_2(AnnotationDeclarationIsBytecodeRetentionConst, KBoolean, KNativePointer, KNativePointer);
+
+KBoolean impl_AnnotationDeclarationIsRuntimeRetentionConst(KNativePointer context, KNativePointer receiver)
+{
+    const auto _context = reinterpret_cast<es2panda_Context*>(context);
+    const auto _receiver = reinterpret_cast<es2panda_AstNode*>(receiver);
+    auto result = GetImpl()->AnnotationDeclarationIsRuntimeRetentionConst(_context, _receiver);
+    return result;
+}
+KOALA_INTEROP_2(AnnotationDeclarationIsRuntimeRetentionConst, KBoolean, KNativePointer, KNativePointer);
+
+void impl_AnnotationDeclarationSetSourceRetention(KNativePointer context, KNativePointer receiver)
+{
+    const auto _context = reinterpret_cast<es2panda_Context*>(context);
+    const auto _receiver = reinterpret_cast<es2panda_AstNode*>(receiver);
+    GetImpl()->AnnotationDeclarationSetSourceRetention(_context, _receiver);
+    return ;
+}
+KOALA_INTEROP_V2(AnnotationDeclarationSetSourceRetention, KNativePointer, KNativePointer);
+
+void impl_AnnotationDeclarationSetBytecodeRetention(KNativePointer context, KNativePointer receiver)
+{
+    const auto _context = reinterpret_cast<es2panda_Context*>(context);
+    const auto _receiver = reinterpret_cast<es2panda_AstNode*>(receiver);
+    GetImpl()->AnnotationDeclarationSetBytecodeRetention(_context, _receiver);
+    return ;
+}
+KOALA_INTEROP_V2(AnnotationDeclarationSetBytecodeRetention, KNativePointer, KNativePointer);
+
+void impl_AnnotationDeclarationSetRuntimeRetention(KNativePointer context, KNativePointer receiver)
+{
+    const auto _context = reinterpret_cast<es2panda_Context*>(context);
+    const auto _receiver = reinterpret_cast<es2panda_AstNode*>(receiver);
+    GetImpl()->AnnotationDeclarationSetRuntimeRetention(_context, _receiver);
+    return ;
+}
+KOALA_INTEROP_V2(AnnotationDeclarationSetRuntimeRetention, KNativePointer, KNativePointer);
 
 KNativePointer impl_AnnotationDeclarationGetBaseNameConst(KNativePointer context, KNativePointer receiver)
 {
@@ -7269,6 +7205,37 @@ KNativePointer impl_AnnotationDeclarationGetBaseNameConst(KNativePointer context
     return (void*)result;
 }
 KOALA_INTEROP_2(AnnotationDeclarationGetBaseNameConst, KNativePointer, KNativePointer, KNativePointer);
+
+KNativePointer impl_AnnotationDeclarationAnnotations(KNativePointer context, KNativePointer receiver)
+{
+    const auto _context = reinterpret_cast<es2panda_Context*>(context);
+    const auto _receiver = reinterpret_cast<es2panda_AstNode*>(receiver);
+    std::size_t length;
+    auto result = GetImpl()->AnnotationDeclarationAnnotations(_context, _receiver, &length);
+    return new std::vector<void*>(result, result + length);
+}
+KOALA_INTEROP_2(AnnotationDeclarationAnnotations, KNativePointer, KNativePointer, KNativePointer);
+
+KNativePointer impl_AnnotationDeclarationAnnotationsConst(KNativePointer context, KNativePointer receiver)
+{
+    const auto _context = reinterpret_cast<es2panda_Context*>(context);
+    const auto _receiver = reinterpret_cast<es2panda_AstNode*>(receiver);
+    std::size_t length;
+    auto result = GetImpl()->AnnotationDeclarationAnnotationsConst(_context, _receiver, &length);
+    return (void*)new std::vector<void*>(result, result + length);
+}
+KOALA_INTEROP_2(AnnotationDeclarationAnnotationsConst, KNativePointer, KNativePointer, KNativePointer);
+
+void impl_AnnotationDeclarationSetAnnotations(KNativePointer context, KNativePointer receiver, KNativePointerArray annotations, KUInt annotationsSequenceLength)
+{
+    const auto _context = reinterpret_cast<es2panda_Context*>(context);
+    const auto _receiver = reinterpret_cast<es2panda_AstNode*>(receiver);
+    const auto _annotations = reinterpret_cast<es2panda_AstNode**>(annotations);
+    const auto _annotationsSequenceLength = static_cast<KUInt>(annotationsSequenceLength);
+    GetImpl()->AnnotationDeclarationSetAnnotations(_context, _receiver, _annotations, _annotationsSequenceLength);
+    return ;
+}
+KOALA_INTEROP_V4(AnnotationDeclarationSetAnnotations, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
 
 KNativePointer impl_CreateAnnotationUsageIr(KNativePointer context, KNativePointer expr)
 {
@@ -7289,25 +7256,25 @@ KNativePointer impl_UpdateAnnotationUsageIr(KNativePointer context, KNativePoint
 }
 KOALA_INTEROP_3(UpdateAnnotationUsageIr, KNativePointer, KNativePointer, KNativePointer, KNativePointer);
 
-KNativePointer impl_CreateAnnotationUsageIr1(KNativePointer context, KNativePointer expr, KNativePointerArray properties, KUInt propertiesLen)
+KNativePointer impl_CreateAnnotationUsageIr1(KNativePointer context, KNativePointer expr, KNativePointerArray properties, KUInt propertiesSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _expr = reinterpret_cast<es2panda_AstNode*>(expr);
     const auto _properties = reinterpret_cast<es2panda_AstNode**>(properties);
-    const auto _propertiesLen = static_cast<KUInt>(propertiesLen);
-    auto result = GetImpl()->CreateAnnotationUsageIr1(_context, _expr, _properties, _propertiesLen);
+    const auto _propertiesSequenceLength = static_cast<KUInt>(propertiesSequenceLength);
+    auto result = GetImpl()->CreateAnnotationUsageIr1(_context, _expr, _properties, _propertiesSequenceLength);
     return result;
 }
 KOALA_INTEROP_4(CreateAnnotationUsageIr1, KNativePointer, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
 
-KNativePointer impl_UpdateAnnotationUsageIr1(KNativePointer context, KNativePointer original, KNativePointer expr, KNativePointerArray properties, KUInt propertiesLen)
+KNativePointer impl_UpdateAnnotationUsageIr1(KNativePointer context, KNativePointer original, KNativePointer expr, KNativePointerArray properties, KUInt propertiesSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _original = reinterpret_cast<es2panda_AstNode*>(original);
     const auto _expr = reinterpret_cast<es2panda_AstNode*>(expr);
     const auto _properties = reinterpret_cast<es2panda_AstNode**>(properties);
-    const auto _propertiesLen = static_cast<KUInt>(propertiesLen);
-    auto result = GetImpl()->UpdateAnnotationUsageIr1(_context, _original, _expr, _properties, _propertiesLen);
+    const auto _propertiesSequenceLength = static_cast<KUInt>(propertiesSequenceLength);
+    auto result = GetImpl()->UpdateAnnotationUsageIr1(_context, _original, _expr, _properties, _propertiesSequenceLength);
     return result;
 }
 KOALA_INTEROP_5(UpdateAnnotationUsageIr1, KNativePointer, KNativePointer, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
@@ -7361,13 +7328,13 @@ void impl_AnnotationUsageIrAddProperty(KNativePointer context, KNativePointer re
 }
 KOALA_INTEROP_V3(AnnotationUsageIrAddProperty, KNativePointer, KNativePointer, KNativePointer);
 
-void impl_AnnotationUsageIrSetProperties(KNativePointer context, KNativePointer receiver, KNativePointerArray properties, KUInt propertiesLen)
+void impl_AnnotationUsageIrSetProperties(KNativePointer context, KNativePointer receiver, KNativePointerArray properties, KUInt propertiesSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _receiver = reinterpret_cast<es2panda_AstNode*>(receiver);
     const auto _properties = reinterpret_cast<es2panda_AstNode**>(properties);
-    const auto _propertiesLen = static_cast<KUInt>(propertiesLen);
-    GetImpl()->AnnotationUsageIrSetProperties(_context, _receiver, _properties, _propertiesLen);
+    const auto _propertiesSequenceLength = static_cast<KUInt>(propertiesSequenceLength);
+    GetImpl()->AnnotationUsageIrSetProperties(_context, _receiver, _properties, _propertiesSequenceLength);
     return ;
 }
 KOALA_INTEROP_V4(AnnotationUsageIrSetProperties, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
@@ -7492,6 +7459,103 @@ KNativePointer impl_WhileStatementBody(KNativePointer context, KNativePointer re
 }
 KOALA_INTEROP_2(WhileStatementBody, KNativePointer, KNativePointer, KNativePointer);
 
+KNativePointer impl_CreateFunctionSignature(KNativePointer context, KNativePointer typeParams, KNativePointerArray params, KUInt paramsSequenceLength, KNativePointer returnTypeAnnotation, KBoolean hasReceiver)
+{
+    const auto _context = reinterpret_cast<es2panda_Context*>(context);
+    const auto _typeParams = reinterpret_cast<es2panda_AstNode*>(typeParams);
+    const auto _params = reinterpret_cast<es2panda_AstNode**>(params);
+    const auto _paramsSequenceLength = static_cast<KUInt>(paramsSequenceLength);
+    const auto _returnTypeAnnotation = reinterpret_cast<es2panda_AstNode*>(returnTypeAnnotation);
+    const auto _hasReceiver = static_cast<KBoolean>(hasReceiver);
+    auto result = GetImpl()->CreateFunctionSignature(_context, _typeParams, _params, _paramsSequenceLength, _returnTypeAnnotation, _hasReceiver);
+    return result;
+}
+KOALA_INTEROP_6(CreateFunctionSignature, KNativePointer, KNativePointer, KNativePointer, KNativePointerArray, KUInt, KNativePointer, KBoolean);
+
+KNativePointer impl_FunctionSignatureParamsConst(KNativePointer context, KNativePointer receiver)
+{
+    const auto _context = reinterpret_cast<es2panda_Context*>(context);
+    const auto _receiver = reinterpret_cast<es2panda_FunctionSignature*>(receiver);
+    std::size_t length;
+    auto result = GetImpl()->FunctionSignatureParamsConst(_context, _receiver, &length);
+    return (void*)new std::vector<void*>(result, result + length);
+}
+KOALA_INTEROP_2(FunctionSignatureParamsConst, KNativePointer, KNativePointer, KNativePointer);
+
+KNativePointer impl_FunctionSignatureParams(KNativePointer context, KNativePointer receiver)
+{
+    const auto _context = reinterpret_cast<es2panda_Context*>(context);
+    const auto _receiver = reinterpret_cast<es2panda_FunctionSignature*>(receiver);
+    std::size_t length;
+    auto result = GetImpl()->FunctionSignatureParams(_context, _receiver, &length);
+    return new std::vector<void*>(result, result + length);
+}
+KOALA_INTEROP_2(FunctionSignatureParams, KNativePointer, KNativePointer, KNativePointer);
+
+KNativePointer impl_FunctionSignatureTypeParams(KNativePointer context, KNativePointer receiver)
+{
+    const auto _context = reinterpret_cast<es2panda_Context*>(context);
+    const auto _receiver = reinterpret_cast<es2panda_FunctionSignature*>(receiver);
+    auto result = GetImpl()->FunctionSignatureTypeParams(_context, _receiver);
+    return result;
+}
+KOALA_INTEROP_2(FunctionSignatureTypeParams, KNativePointer, KNativePointer, KNativePointer);
+
+KNativePointer impl_FunctionSignatureTypeParamsConst(KNativePointer context, KNativePointer receiver)
+{
+    const auto _context = reinterpret_cast<es2panda_Context*>(context);
+    const auto _receiver = reinterpret_cast<es2panda_FunctionSignature*>(receiver);
+    auto result = GetImpl()->FunctionSignatureTypeParamsConst(_context, _receiver);
+    return (void*)result;
+}
+KOALA_INTEROP_2(FunctionSignatureTypeParamsConst, KNativePointer, KNativePointer, KNativePointer);
+
+KNativePointer impl_FunctionSignatureReturnType(KNativePointer context, KNativePointer receiver)
+{
+    const auto _context = reinterpret_cast<es2panda_Context*>(context);
+    const auto _receiver = reinterpret_cast<es2panda_FunctionSignature*>(receiver);
+    auto result = GetImpl()->FunctionSignatureReturnType(_context, _receiver);
+    return result;
+}
+KOALA_INTEROP_2(FunctionSignatureReturnType, KNativePointer, KNativePointer, KNativePointer);
+
+void impl_FunctionSignatureSetReturnType(KNativePointer context, KNativePointer receiver, KNativePointer type)
+{
+    const auto _context = reinterpret_cast<es2panda_Context*>(context);
+    const auto _receiver = reinterpret_cast<es2panda_FunctionSignature*>(receiver);
+    const auto _type = reinterpret_cast<es2panda_AstNode*>(type);
+    GetImpl()->FunctionSignatureSetReturnType(_context, _receiver, _type);
+    return ;
+}
+KOALA_INTEROP_V3(FunctionSignatureSetReturnType, KNativePointer, KNativePointer, KNativePointer);
+
+KNativePointer impl_FunctionSignatureReturnTypeConst(KNativePointer context, KNativePointer receiver)
+{
+    const auto _context = reinterpret_cast<es2panda_Context*>(context);
+    const auto _receiver = reinterpret_cast<es2panda_FunctionSignature*>(receiver);
+    auto result = GetImpl()->FunctionSignatureReturnTypeConst(_context, _receiver);
+    return (void*)result;
+}
+KOALA_INTEROP_2(FunctionSignatureReturnTypeConst, KNativePointer, KNativePointer, KNativePointer);
+
+KNativePointer impl_FunctionSignatureClone(KNativePointer context, KNativePointer receiver)
+{
+    const auto _context = reinterpret_cast<es2panda_Context*>(context);
+    const auto _receiver = reinterpret_cast<es2panda_FunctionSignature*>(receiver);
+    auto result = GetImpl()->FunctionSignatureClone(_context, _receiver);
+    return result;
+}
+KOALA_INTEROP_2(FunctionSignatureClone, KNativePointer, KNativePointer, KNativePointer);
+
+KBoolean impl_FunctionSignatureHasReceiverConst(KNativePointer context, KNativePointer receiver)
+{
+    const auto _context = reinterpret_cast<es2panda_Context*>(context);
+    const auto _receiver = reinterpret_cast<es2panda_FunctionSignature*>(receiver);
+    auto result = GetImpl()->FunctionSignatureHasReceiverConst(_context, _receiver);
+    return result;
+}
+KOALA_INTEROP_2(FunctionSignatureHasReceiverConst, KBoolean, KNativePointer, KNativePointer);
+
 KNativePointer impl_CreateChainExpression(KNativePointer context, KNativePointer expression)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
@@ -7529,34 +7593,23 @@ KNativePointer impl_ChainExpressionGetExpression(KNativePointer context, KNative
 }
 KOALA_INTEROP_2(ChainExpressionGetExpression, KNativePointer, KNativePointer, KNativePointer);
 
-void impl_ChainExpressionCompileToRegConst(KNativePointer context, KNativePointer receiver, KNativePointer pg, KNativePointer objReg)
-{
-    const auto _context = reinterpret_cast<es2panda_Context*>(context);
-    const auto _receiver = reinterpret_cast<es2panda_AstNode*>(receiver);
-    const auto _pg = reinterpret_cast<es2panda_CodeGen*>(pg);
-    const auto _objReg = reinterpret_cast<es2panda_VReg*>(objReg);
-    GetImpl()->ChainExpressionCompileToRegConst(_context, _receiver, _pg, _objReg);
-    return ;
-}
-KOALA_INTEROP_V4(ChainExpressionCompileToRegConst, KNativePointer, KNativePointer, KNativePointer, KNativePointer);
-
-KNativePointer impl_CreateTSIntersectionType(KNativePointer context, KNativePointerArray types, KUInt typesLen)
+KNativePointer impl_CreateTSIntersectionType(KNativePointer context, KNativePointerArray types, KUInt typesSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _types = reinterpret_cast<es2panda_AstNode**>(types);
-    const auto _typesLen = static_cast<KUInt>(typesLen);
-    auto result = GetImpl()->CreateTSIntersectionType(_context, _types, _typesLen);
+    const auto _typesSequenceLength = static_cast<KUInt>(typesSequenceLength);
+    auto result = GetImpl()->CreateTSIntersectionType(_context, _types, _typesSequenceLength);
     return result;
 }
 KOALA_INTEROP_3(CreateTSIntersectionType, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
 
-KNativePointer impl_UpdateTSIntersectionType(KNativePointer context, KNativePointer original, KNativePointerArray types, KUInt typesLen)
+KNativePointer impl_UpdateTSIntersectionType(KNativePointer context, KNativePointer original, KNativePointerArray types, KUInt typesSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _original = reinterpret_cast<es2panda_AstNode*>(original);
     const auto _types = reinterpret_cast<es2panda_AstNode**>(types);
-    const auto _typesLen = static_cast<KUInt>(typesLen);
-    auto result = GetImpl()->UpdateTSIntersectionType(_context, _original, _types, _typesLen);
+    const auto _typesSequenceLength = static_cast<KUInt>(typesSequenceLength);
+    auto result = GetImpl()->UpdateTSIntersectionType(_context, _original, _types, _typesSequenceLength);
     return result;
 }
 KOALA_INTEROP_4(UpdateTSIntersectionType, KNativePointer, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
@@ -7630,23 +7683,23 @@ KBoolean impl_UpdateExpressionIsPrefixConst(KNativePointer context, KNativePoint
 }
 KOALA_INTEROP_2(UpdateExpressionIsPrefixConst, KBoolean, KNativePointer, KNativePointer);
 
-KNativePointer impl_CreateBlockExpression(KNativePointer context, KNativePointerArray statements, KUInt statementsLen)
+KNativePointer impl_CreateBlockExpression(KNativePointer context, KNativePointerArray statements, KUInt statementsSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _statements = reinterpret_cast<es2panda_AstNode**>(statements);
-    const auto _statementsLen = static_cast<KUInt>(statementsLen);
-    auto result = GetImpl()->CreateBlockExpression(_context, _statements, _statementsLen);
+    const auto _statementsSequenceLength = static_cast<KUInt>(statementsSequenceLength);
+    auto result = GetImpl()->CreateBlockExpression(_context, _statements, _statementsSequenceLength);
     return result;
 }
 KOALA_INTEROP_3(CreateBlockExpression, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
 
-KNativePointer impl_UpdateBlockExpression(KNativePointer context, KNativePointer original, KNativePointerArray statements, KUInt statementsLen)
+KNativePointer impl_UpdateBlockExpression(KNativePointer context, KNativePointer original, KNativePointerArray statements, KUInt statementsSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _original = reinterpret_cast<es2panda_AstNode*>(original);
     const auto _statements = reinterpret_cast<es2panda_AstNode**>(statements);
-    const auto _statementsLen = static_cast<KUInt>(statementsLen);
-    auto result = GetImpl()->UpdateBlockExpression(_context, _original, _statements, _statementsLen);
+    const auto _statementsSequenceLength = static_cast<KUInt>(statementsSequenceLength);
+    auto result = GetImpl()->UpdateBlockExpression(_context, _original, _statements, _statementsSequenceLength);
     return result;
 }
 KOALA_INTEROP_4(UpdateBlockExpression, KNativePointer, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
@@ -7671,13 +7724,13 @@ KNativePointer impl_BlockExpressionStatements(KNativePointer context, KNativePoi
 }
 KOALA_INTEROP_2(BlockExpressionStatements, KNativePointer, KNativePointer, KNativePointer);
 
-void impl_BlockExpressionAddStatements(KNativePointer context, KNativePointer receiver, KNativePointerArray statements, KUInt statementsLen)
+void impl_BlockExpressionAddStatements(KNativePointer context, KNativePointer receiver, KNativePointerArray statements, KUInt statementsSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _receiver = reinterpret_cast<es2panda_AstNode*>(receiver);
     const auto _statements = reinterpret_cast<es2panda_AstNode**>(statements);
-    const auto _statementsLen = static_cast<KUInt>(statementsLen);
-    GetImpl()->BlockExpressionAddStatements(_context, _receiver, _statements, _statementsLen);
+    const auto _statementsSequenceLength = static_cast<KUInt>(statementsSequenceLength);
+    GetImpl()->BlockExpressionAddStatements(_context, _receiver, _statements, _statementsSequenceLength);
     return ;
 }
 KOALA_INTEROP_V4(BlockExpressionAddStatements, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
@@ -7692,23 +7745,23 @@ void impl_BlockExpressionAddStatement(KNativePointer context, KNativePointer rec
 }
 KOALA_INTEROP_V3(BlockExpressionAddStatement, KNativePointer, KNativePointer, KNativePointer);
 
-KNativePointer impl_CreateTSTypeLiteral(KNativePointer context, KNativePointerArray members, KUInt membersLen)
+KNativePointer impl_CreateTSTypeLiteral(KNativePointer context, KNativePointerArray members, KUInt membersSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _members = reinterpret_cast<es2panda_AstNode**>(members);
-    const auto _membersLen = static_cast<KUInt>(membersLen);
-    auto result = GetImpl()->CreateTSTypeLiteral(_context, _members, _membersLen);
+    const auto _membersSequenceLength = static_cast<KUInt>(membersSequenceLength);
+    auto result = GetImpl()->CreateTSTypeLiteral(_context, _members, _membersSequenceLength);
     return result;
 }
 KOALA_INTEROP_3(CreateTSTypeLiteral, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
 
-KNativePointer impl_UpdateTSTypeLiteral(KNativePointer context, KNativePointer original, KNativePointerArray members, KUInt membersLen)
+KNativePointer impl_UpdateTSTypeLiteral(KNativePointer context, KNativePointer original, KNativePointerArray members, KUInt membersSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _original = reinterpret_cast<es2panda_AstNode*>(original);
     const auto _members = reinterpret_cast<es2panda_AstNode**>(members);
-    const auto _membersLen = static_cast<KUInt>(membersLen);
-    auto result = GetImpl()->UpdateTSTypeLiteral(_context, _original, _members, _membersLen);
+    const auto _membersSequenceLength = static_cast<KUInt>(membersSequenceLength);
+    auto result = GetImpl()->UpdateTSTypeLiteral(_context, _original, _members, _membersSequenceLength);
     return result;
 }
 KOALA_INTEROP_4(UpdateTSTypeLiteral, KNativePointer, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
@@ -7856,13 +7909,13 @@ KNativePointer impl_TSTypeParameterAnnotationsConst(KNativePointer context, KNat
 }
 KOALA_INTEROP_2(TSTypeParameterAnnotationsConst, KNativePointer, KNativePointer, KNativePointer);
 
-void impl_TSTypeParameterSetAnnotations(KNativePointer context, KNativePointer receiver, KNativePointerArray annotations, KUInt annotationsLen)
+void impl_TSTypeParameterSetAnnotations(KNativePointer context, KNativePointer receiver, KNativePointerArray annotations, KUInt annotationsSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _receiver = reinterpret_cast<es2panda_AstNode*>(receiver);
     const auto _annotations = reinterpret_cast<es2panda_AstNode**>(annotations);
-    const auto _annotationsLen = static_cast<KUInt>(annotationsLen);
-    GetImpl()->TSTypeParameterSetAnnotations(_context, _receiver, _annotations, _annotationsLen);
+    const auto _annotationsSequenceLength = static_cast<KUInt>(annotationsSequenceLength);
+    GetImpl()->TSTypeParameterSetAnnotations(_context, _receiver, _annotations, _annotationsSequenceLength);
     return ;
 }
 KOALA_INTEROP_V4(TSTypeParameterSetAnnotations, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
@@ -8078,48 +8131,48 @@ KNativePointer impl_ImportNamespaceSpecifierLocalConst(KNativePointer context, K
 }
 KOALA_INTEROP_2(ImportNamespaceSpecifierLocalConst, KNativePointer, KNativePointer, KNativePointer);
 
-KNativePointer impl_CreateExportNamedDeclaration(KNativePointer context, KNativePointer source, KNativePointerArray specifiers, KUInt specifiersLen)
+KNativePointer impl_CreateExportNamedDeclaration(KNativePointer context, KNativePointer source, KNativePointerArray specifiers, KUInt specifiersSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _source = reinterpret_cast<es2panda_AstNode*>(source);
     const auto _specifiers = reinterpret_cast<es2panda_AstNode**>(specifiers);
-    const auto _specifiersLen = static_cast<KUInt>(specifiersLen);
-    auto result = GetImpl()->CreateExportNamedDeclaration(_context, _source, _specifiers, _specifiersLen);
+    const auto _specifiersSequenceLength = static_cast<KUInt>(specifiersSequenceLength);
+    auto result = GetImpl()->CreateExportNamedDeclaration(_context, _source, _specifiers, _specifiersSequenceLength);
     return result;
 }
 KOALA_INTEROP_4(CreateExportNamedDeclaration, KNativePointer, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
 
-KNativePointer impl_UpdateExportNamedDeclaration(KNativePointer context, KNativePointer original, KNativePointer source, KNativePointerArray specifiers, KUInt specifiersLen)
+KNativePointer impl_UpdateExportNamedDeclaration(KNativePointer context, KNativePointer original, KNativePointer source, KNativePointerArray specifiers, KUInt specifiersSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _original = reinterpret_cast<es2panda_AstNode*>(original);
     const auto _source = reinterpret_cast<es2panda_AstNode*>(source);
     const auto _specifiers = reinterpret_cast<es2panda_AstNode**>(specifiers);
-    const auto _specifiersLen = static_cast<KUInt>(specifiersLen);
-    auto result = GetImpl()->UpdateExportNamedDeclaration(_context, _original, _source, _specifiers, _specifiersLen);
+    const auto _specifiersSequenceLength = static_cast<KUInt>(specifiersSequenceLength);
+    auto result = GetImpl()->UpdateExportNamedDeclaration(_context, _original, _source, _specifiers, _specifiersSequenceLength);
     return result;
 }
 KOALA_INTEROP_5(UpdateExportNamedDeclaration, KNativePointer, KNativePointer, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
 
-KNativePointer impl_CreateExportNamedDeclaration1(KNativePointer context, KNativePointer decl, KNativePointerArray specifiers, KUInt specifiersLen)
+KNativePointer impl_CreateExportNamedDeclaration1(KNativePointer context, KNativePointer decl, KNativePointerArray specifiers, KUInt specifiersSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _decl = reinterpret_cast<es2panda_AstNode*>(decl);
     const auto _specifiers = reinterpret_cast<es2panda_AstNode**>(specifiers);
-    const auto _specifiersLen = static_cast<KUInt>(specifiersLen);
-    auto result = GetImpl()->CreateExportNamedDeclaration1(_context, _decl, _specifiers, _specifiersLen);
+    const auto _specifiersSequenceLength = static_cast<KUInt>(specifiersSequenceLength);
+    auto result = GetImpl()->CreateExportNamedDeclaration1(_context, _decl, _specifiers, _specifiersSequenceLength);
     return result;
 }
 KOALA_INTEROP_4(CreateExportNamedDeclaration1, KNativePointer, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
 
-KNativePointer impl_UpdateExportNamedDeclaration1(KNativePointer context, KNativePointer original, KNativePointer decl, KNativePointerArray specifiers, KUInt specifiersLen)
+KNativePointer impl_UpdateExportNamedDeclaration1(KNativePointer context, KNativePointer original, KNativePointer decl, KNativePointerArray specifiers, KUInt specifiersSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _original = reinterpret_cast<es2panda_AstNode*>(original);
     const auto _decl = reinterpret_cast<es2panda_AstNode*>(decl);
     const auto _specifiers = reinterpret_cast<es2panda_AstNode**>(specifiers);
-    const auto _specifiersLen = static_cast<KUInt>(specifiersLen);
-    auto result = GetImpl()->UpdateExportNamedDeclaration1(_context, _original, _decl, _specifiers, _specifiersLen);
+    const auto _specifiersSequenceLength = static_cast<KUInt>(specifiersSequenceLength);
+    auto result = GetImpl()->UpdateExportNamedDeclaration1(_context, _original, _decl, _specifiers, _specifiersSequenceLength);
     return result;
 }
 KOALA_INTEROP_5(UpdateExportNamedDeclaration1, KNativePointer, KNativePointer, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
@@ -8171,26 +8224,47 @@ KNativePointer impl_ExportNamedDeclarationSpecifiersConst(KNativePointer context
 }
 KOALA_INTEROP_2(ExportNamedDeclarationSpecifiersConst, KNativePointer, KNativePointer, KNativePointer);
 
-KNativePointer impl_CreateETSParameterExpression(KNativePointer context, KNativePointer identOrSpread, KNativePointer initializer)
+KNativePointer impl_CreateETSParameterExpression(KNativePointer context, KNativePointer identOrSpread, KBoolean isOptional)
+{
+    const auto _context = reinterpret_cast<es2panda_Context*>(context);
+    const auto _identOrSpread = reinterpret_cast<es2panda_AstNode*>(identOrSpread);
+    const auto _isOptional = static_cast<KBoolean>(isOptional);
+    auto result = GetImpl()->CreateETSParameterExpression(_context, _identOrSpread, _isOptional);
+    return result;
+}
+KOALA_INTEROP_3(CreateETSParameterExpression, KNativePointer, KNativePointer, KNativePointer, KBoolean);
+
+KNativePointer impl_UpdateETSParameterExpression(KNativePointer context, KNativePointer original, KNativePointer identOrSpread, KBoolean isOptional)
+{
+    const auto _context = reinterpret_cast<es2panda_Context*>(context);
+    const auto _original = reinterpret_cast<es2panda_AstNode*>(original);
+    const auto _identOrSpread = reinterpret_cast<es2panda_AstNode*>(identOrSpread);
+    const auto _isOptional = static_cast<KBoolean>(isOptional);
+    auto result = GetImpl()->UpdateETSParameterExpression(_context, _original, _identOrSpread, _isOptional);
+    return result;
+}
+KOALA_INTEROP_4(UpdateETSParameterExpression, KNativePointer, KNativePointer, KNativePointer, KNativePointer, KBoolean);
+
+KNativePointer impl_CreateETSParameterExpression1(KNativePointer context, KNativePointer identOrSpread, KNativePointer initializer)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _identOrSpread = reinterpret_cast<es2panda_AstNode*>(identOrSpread);
     const auto _initializer = reinterpret_cast<es2panda_AstNode*>(initializer);
-    auto result = GetImpl()->CreateETSParameterExpression(_context, _identOrSpread, _initializer);
+    auto result = GetImpl()->CreateETSParameterExpression1(_context, _identOrSpread, _initializer);
     return result;
 }
-KOALA_INTEROP_3(CreateETSParameterExpression, KNativePointer, KNativePointer, KNativePointer, KNativePointer);
+KOALA_INTEROP_3(CreateETSParameterExpression1, KNativePointer, KNativePointer, KNativePointer, KNativePointer);
 
-KNativePointer impl_UpdateETSParameterExpression(KNativePointer context, KNativePointer original, KNativePointer identOrSpread, KNativePointer initializer)
+KNativePointer impl_UpdateETSParameterExpression1(KNativePointer context, KNativePointer original, KNativePointer identOrSpread, KNativePointer initializer)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _original = reinterpret_cast<es2panda_AstNode*>(original);
     const auto _identOrSpread = reinterpret_cast<es2panda_AstNode*>(identOrSpread);
     const auto _initializer = reinterpret_cast<es2panda_AstNode*>(initializer);
-    auto result = GetImpl()->UpdateETSParameterExpression(_context, _original, _identOrSpread, _initializer);
+    auto result = GetImpl()->UpdateETSParameterExpression1(_context, _original, _identOrSpread, _initializer);
     return result;
 }
-KOALA_INTEROP_4(UpdateETSParameterExpression, KNativePointer, KNativePointer, KNativePointer, KNativePointer, KNativePointer);
+KOALA_INTEROP_4(UpdateETSParameterExpression1, KNativePointer, KNativePointer, KNativePointer, KNativePointer, KNativePointer);
 
 KNativePointer impl_ETSParameterExpressionNameConst(KNativePointer context, KNativePointer receiver)
 {
@@ -8218,6 +8292,16 @@ KNativePointer impl_ETSParameterExpressionIdent(KNativePointer context, KNativeP
     return result;
 }
 KOALA_INTEROP_2(ETSParameterExpressionIdent, KNativePointer, KNativePointer, KNativePointer);
+
+void impl_ETSParameterExpressionSetIdent(KNativePointer context, KNativePointer receiver, KNativePointer ident)
+{
+    const auto _context = reinterpret_cast<es2panda_Context*>(context);
+    const auto _receiver = reinterpret_cast<es2panda_AstNode*>(receiver);
+    const auto _ident = reinterpret_cast<es2panda_AstNode*>(ident);
+    GetImpl()->ETSParameterExpressionSetIdent(_context, _receiver, _ident);
+    return ;
+}
+KOALA_INTEROP_V3(ETSParameterExpressionSetIdent, KNativePointer, KNativePointer, KNativePointer);
 
 KNativePointer impl_ETSParameterExpressionRestParameterConst(KNativePointer context, KNativePointer receiver)
 {
@@ -8292,24 +8376,44 @@ KNativePointer impl_ETSParameterExpressionTypeAnnotation(KNativePointer context,
 }
 KOALA_INTEROP_2(ETSParameterExpressionTypeAnnotation, KNativePointer, KNativePointer, KNativePointer);
 
-void impl_ETSParameterExpressionSetTypeAnnotation(KNativePointer context, KNativePointer receiver, KNativePointer typeAnnotation)
+void impl_ETSParameterExpressionSetTypeAnnotation(KNativePointer context, KNativePointer receiver, KNativePointer typeNode)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _receiver = reinterpret_cast<es2panda_AstNode*>(receiver);
-    const auto _typeAnnotation = reinterpret_cast<es2panda_AstNode*>(typeAnnotation);
-    GetImpl()->ETSParameterExpressionSetTypeAnnotation(_context, _receiver, _typeAnnotation);
+    const auto _typeNode = reinterpret_cast<es2panda_AstNode*>(typeNode);
+    GetImpl()->ETSParameterExpressionSetTypeAnnotation(_context, _receiver, _typeNode);
     return ;
 }
 KOALA_INTEROP_V3(ETSParameterExpressionSetTypeAnnotation, KNativePointer, KNativePointer, KNativePointer);
 
-// KBoolean impl_ETSParameterExpressionIsDefaultConst(KNativePointer context, KNativePointer receiver)
-// {
-//     const auto _context = reinterpret_cast<es2panda_Context*>(context);
-//     const auto _receiver = reinterpret_cast<es2panda_AstNode*>(receiver);
-//     auto result = GetImpl()->ETSParameterExpressionIsDefaultConst(_context, _receiver);
-//     return result;
-// }
-// KOALA_INTEROP_2(ETSParameterExpressionIsDefaultConst, KBoolean, KNativePointer, KNativePointer);
+KBoolean impl_ETSParameterExpressionIsOptionalConst(KNativePointer context, KNativePointer receiver)
+{
+    const auto _context = reinterpret_cast<es2panda_Context*>(context);
+    const auto _receiver = reinterpret_cast<es2panda_AstNode*>(receiver);
+    auto result = GetImpl()->ETSParameterExpressionIsOptionalConst(_context, _receiver);
+    return result;
+}
+KOALA_INTEROP_2(ETSParameterExpressionIsOptionalConst, KBoolean, KNativePointer, KNativePointer);
+
+void impl_ETSParameterExpressionSetOptional(KNativePointer context, KNativePointer receiver, KBoolean value)
+{
+    const auto _context = reinterpret_cast<es2panda_Context*>(context);
+    const auto _receiver = reinterpret_cast<es2panda_AstNode*>(receiver);
+    const auto _value = static_cast<KBoolean>(value);
+    GetImpl()->ETSParameterExpressionSetOptional(_context, _receiver, _value);
+    return ;
+}
+KOALA_INTEROP_V3(ETSParameterExpressionSetOptional, KNativePointer, KNativePointer, KBoolean);
+
+void impl_ETSParameterExpressionSetInitializer(KNativePointer context, KNativePointer receiver, KNativePointer initExpr)
+{
+    const auto _context = reinterpret_cast<es2panda_Context*>(context);
+    const auto _receiver = reinterpret_cast<es2panda_AstNode*>(receiver);
+    const auto _initExpr = reinterpret_cast<es2panda_AstNode*>(initExpr);
+    GetImpl()->ETSParameterExpressionSetInitializer(_context, _receiver, _initExpr);
+    return ;
+}
+KOALA_INTEROP_V3(ETSParameterExpressionSetInitializer, KNativePointer, KNativePointer, KNativePointer);
 
 KBoolean impl_ETSParameterExpressionIsRestParameterConst(KNativePointer context, KNativePointer receiver)
 {
@@ -8339,16 +8443,6 @@ void impl_ETSParameterExpressionSetRequiredParams(KNativePointer context, KNativ
 }
 KOALA_INTEROP_V3(ETSParameterExpressionSetRequiredParams, KNativePointer, KNativePointer, KUInt);
 
-void impl_ETSParameterExpressionSetInitializer(KNativePointer context, KNativePointer receiver, KNativePointer initExpr)
-{
-    const auto _context = reinterpret_cast<es2panda_Context*>(context);
-    const auto _receiver = reinterpret_cast<es2panda_AstNode*>(receiver);
-    const auto _initExpr = reinterpret_cast<es2panda_AstNode*>(initExpr);
-    GetImpl()->ETSParameterExpressionSetInitializer(_context, _receiver, _initExpr);
-    return ;
-}
-KOALA_INTEROP_V3(ETSParameterExpressionSetInitializer, KNativePointer, KNativePointer, KNativePointer);
-
 KNativePointer impl_ETSParameterExpressionAnnotations(KNativePointer context, KNativePointer receiver)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
@@ -8369,34 +8463,34 @@ KNativePointer impl_ETSParameterExpressionAnnotationsConst(KNativePointer contex
 }
 KOALA_INTEROP_2(ETSParameterExpressionAnnotationsConst, KNativePointer, KNativePointer, KNativePointer);
 
-void impl_ETSParameterExpressionSetAnnotations(KNativePointer context, KNativePointer receiver, KNativePointerArray annotations, KUInt annotationsLen)
+void impl_ETSParameterExpressionSetAnnotations(KNativePointer context, KNativePointer receiver, KNativePointerArray annotations, KUInt annotationsSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _receiver = reinterpret_cast<es2panda_AstNode*>(receiver);
     const auto _annotations = reinterpret_cast<es2panda_AstNode**>(annotations);
-    const auto _annotationsLen = static_cast<KUInt>(annotationsLen);
-    GetImpl()->ETSParameterExpressionSetAnnotations(_context, _receiver, _annotations, _annotationsLen);
+    const auto _annotationsSequenceLength = static_cast<KUInt>(annotationsSequenceLength);
+    GetImpl()->ETSParameterExpressionSetAnnotations(_context, _receiver, _annotations, _annotationsSequenceLength);
     return ;
 }
 KOALA_INTEROP_V4(ETSParameterExpressionSetAnnotations, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
 
-KNativePointer impl_CreateTSTypeParameterInstantiation(KNativePointer context, KNativePointerArray params, KUInt paramsLen)
+KNativePointer impl_CreateTSTypeParameterInstantiation(KNativePointer context, KNativePointerArray params, KUInt paramsSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _params = reinterpret_cast<es2panda_AstNode**>(params);
-    const auto _paramsLen = static_cast<KUInt>(paramsLen);
-    auto result = GetImpl()->CreateTSTypeParameterInstantiation(_context, _params, _paramsLen);
+    const auto _paramsSequenceLength = static_cast<KUInt>(paramsSequenceLength);
+    auto result = GetImpl()->CreateTSTypeParameterInstantiation(_context, _params, _paramsSequenceLength);
     return result;
 }
 KOALA_INTEROP_3(CreateTSTypeParameterInstantiation, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
 
-KNativePointer impl_UpdateTSTypeParameterInstantiation(KNativePointer context, KNativePointer original, KNativePointerArray params, KUInt paramsLen)
+KNativePointer impl_UpdateTSTypeParameterInstantiation(KNativePointer context, KNativePointer original, KNativePointerArray params, KUInt paramsSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _original = reinterpret_cast<es2panda_AstNode*>(original);
     const auto _params = reinterpret_cast<es2panda_AstNode**>(params);
-    const auto _paramsLen = static_cast<KUInt>(paramsLen);
-    auto result = GetImpl()->UpdateTSTypeParameterInstantiation(_context, _original, _params, _paramsLen);
+    const auto _paramsSequenceLength = static_cast<KUInt>(paramsSequenceLength);
+    auto result = GetImpl()->UpdateTSTypeParameterInstantiation(_context, _original, _params, _paramsSequenceLength);
     return result;
 }
 KOALA_INTEROP_4(UpdateTSTypeParameterInstantiation, KNativePointer, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
@@ -8456,25 +8550,25 @@ KNativePointer impl_TSInferTypeTypeParamConst(KNativePointer context, KNativePoi
 }
 KOALA_INTEROP_2(TSInferTypeTypeParamConst, KNativePointer, KNativePointer, KNativePointer);
 
-KNativePointer impl_CreateSwitchCaseStatement(KNativePointer context, KNativePointer test, KNativePointerArray consequent, KUInt consequentLen)
+KNativePointer impl_CreateSwitchCaseStatement(KNativePointer context, KNativePointer test, KNativePointerArray consequent, KUInt consequentSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _test = reinterpret_cast<es2panda_AstNode*>(test);
     const auto _consequent = reinterpret_cast<es2panda_AstNode**>(consequent);
-    const auto _consequentLen = static_cast<KUInt>(consequentLen);
-    auto result = GetImpl()->CreateSwitchCaseStatement(_context, _test, _consequent, _consequentLen);
+    const auto _consequentSequenceLength = static_cast<KUInt>(consequentSequenceLength);
+    auto result = GetImpl()->CreateSwitchCaseStatement(_context, _test, _consequent, _consequentSequenceLength);
     return result;
 }
 KOALA_INTEROP_4(CreateSwitchCaseStatement, KNativePointer, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
 
-KNativePointer impl_UpdateSwitchCaseStatement(KNativePointer context, KNativePointer original, KNativePointer test, KNativePointerArray consequent, KUInt consequentLen)
+KNativePointer impl_UpdateSwitchCaseStatement(KNativePointer context, KNativePointer original, KNativePointer test, KNativePointerArray consequent, KUInt consequentSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _original = reinterpret_cast<es2panda_AstNode*>(original);
     const auto _test = reinterpret_cast<es2panda_AstNode*>(test);
     const auto _consequent = reinterpret_cast<es2panda_AstNode**>(consequent);
-    const auto _consequentLen = static_cast<KUInt>(consequentLen);
-    auto result = GetImpl()->UpdateSwitchCaseStatement(_context, _original, _test, _consequent, _consequentLen);
+    const auto _consequentSequenceLength = static_cast<KUInt>(consequentSequenceLength);
+    auto result = GetImpl()->UpdateSwitchCaseStatement(_context, _original, _test, _consequent, _consequentSequenceLength);
     return result;
 }
 KOALA_INTEROP_5(UpdateSwitchCaseStatement, KNativePointer, KNativePointer, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
@@ -8889,29 +8983,29 @@ KBoolean impl_ForOfStatementIsAwaitConst(KNativePointer context, KNativePointer 
 }
 KOALA_INTEROP_2(ForOfStatementIsAwaitConst, KBoolean, KNativePointer, KNativePointer);
 
-KNativePointer impl_CreateTemplateLiteral(KNativePointer context, KNativePointerArray quasis, KUInt quasisLen, KNativePointerArray expressions, KUInt expressionsLen, KStringPtr& multilineString)
+KNativePointer impl_CreateTemplateLiteral(KNativePointer context, KNativePointerArray quasis, KUInt quasisSequenceLength, KNativePointerArray expressions, KUInt expressionsSequenceLength, KStringPtr& multilineString)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _quasis = reinterpret_cast<es2panda_AstNode**>(quasis);
-    const auto _quasisLen = static_cast<KUInt>(quasisLen);
+    const auto _quasisSequenceLength = static_cast<KUInt>(quasisSequenceLength);
     const auto _expressions = reinterpret_cast<es2panda_AstNode**>(expressions);
-    const auto _expressionsLen = static_cast<KUInt>(expressionsLen);
+    const auto _expressionsSequenceLength = static_cast<KUInt>(expressionsSequenceLength);
     const auto _multilineString = getStringCopy(multilineString);
-    auto result = GetImpl()->CreateTemplateLiteral(_context, _quasis, _quasisLen, _expressions, _expressionsLen, _multilineString);
+    auto result = GetImpl()->CreateTemplateLiteral(_context, _quasis, _quasisSequenceLength, _expressions, _expressionsSequenceLength, _multilineString);
     return result;
 }
 KOALA_INTEROP_6(CreateTemplateLiteral, KNativePointer, KNativePointer, KNativePointerArray, KUInt, KNativePointerArray, KUInt, KStringPtr);
 
-KNativePointer impl_UpdateTemplateLiteral(KNativePointer context, KNativePointer original, KNativePointerArray quasis, KUInt quasisLen, KNativePointerArray expressions, KUInt expressionsLen, KStringPtr& multilineString)
+KNativePointer impl_UpdateTemplateLiteral(KNativePointer context, KNativePointer original, KNativePointerArray quasis, KUInt quasisSequenceLength, KNativePointerArray expressions, KUInt expressionsSequenceLength, KStringPtr& multilineString)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _original = reinterpret_cast<es2panda_AstNode*>(original);
     const auto _quasis = reinterpret_cast<es2panda_AstNode**>(quasis);
-    const auto _quasisLen = static_cast<KUInt>(quasisLen);
+    const auto _quasisSequenceLength = static_cast<KUInt>(quasisSequenceLength);
     const auto _expressions = reinterpret_cast<es2panda_AstNode**>(expressions);
-    const auto _expressionsLen = static_cast<KUInt>(expressionsLen);
+    const auto _expressionsSequenceLength = static_cast<KUInt>(expressionsSequenceLength);
     const auto _multilineString = getStringCopy(multilineString);
-    auto result = GetImpl()->UpdateTemplateLiteral(_context, _original, _quasis, _quasisLen, _expressions, _expressionsLen, _multilineString);
+    auto result = GetImpl()->UpdateTemplateLiteral(_context, _original, _quasis, _quasisSequenceLength, _expressions, _expressionsSequenceLength, _multilineString);
     return result;
 }
 KOALA_INTEROP_7(UpdateTemplateLiteral, KNativePointer, KNativePointer, KNativePointer, KNativePointerArray, KUInt, KNativePointerArray, KUInt, KStringPtr);
@@ -8945,23 +9039,23 @@ KNativePointer impl_TemplateLiteralGetMultilineStringConst(KNativePointer contex
 }
 KOALA_INTEROP_2(TemplateLiteralGetMultilineStringConst, KNativePointer, KNativePointer, KNativePointer);
 
-KNativePointer impl_CreateTSUnionType(KNativePointer context, KNativePointerArray types, KUInt typesLen)
+KNativePointer impl_CreateTSUnionType(KNativePointer context, KNativePointerArray types, KUInt typesSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _types = reinterpret_cast<es2panda_AstNode**>(types);
-    const auto _typesLen = static_cast<KUInt>(typesLen);
-    auto result = GetImpl()->CreateTSUnionType(_context, _types, _typesLen);
+    const auto _typesSequenceLength = static_cast<KUInt>(typesSequenceLength);
+    auto result = GetImpl()->CreateTSUnionType(_context, _types, _typesSequenceLength);
     return result;
 }
 KOALA_INTEROP_3(CreateTSUnionType, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
 
-KNativePointer impl_UpdateTSUnionType(KNativePointer context, KNativePointer original, KNativePointerArray types, KUInt typesLen)
+KNativePointer impl_UpdateTSUnionType(KNativePointer context, KNativePointer original, KNativePointerArray types, KUInt typesSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _original = reinterpret_cast<es2panda_AstNode*>(original);
     const auto _types = reinterpret_cast<es2panda_AstNode**>(types);
-    const auto _typesLen = static_cast<KUInt>(typesLen);
-    auto result = GetImpl()->UpdateTSUnionType(_context, _original, _types, _typesLen);
+    const auto _typesSequenceLength = static_cast<KUInt>(typesSequenceLength);
+    auto result = GetImpl()->UpdateTSUnionType(_context, _original, _types, _typesSequenceLength);
     return result;
 }
 KOALA_INTEROP_4(UpdateTSUnionType, KNativePointer, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
@@ -9316,23 +9410,23 @@ KNativePointer impl_UpdateOpaqueTypeNode1(KNativePointer context, KNativePointer
 }
 KOALA_INTEROP_2(UpdateOpaqueTypeNode1, KNativePointer, KNativePointer, KNativePointer);
 
-KNativePointer impl_CreateBlockStatement(KNativePointer context, KNativePointerArray statementList, KUInt statementListLen)
+KNativePointer impl_CreateBlockStatement(KNativePointer context, KNativePointerArray statementList, KUInt statementListSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _statementList = reinterpret_cast<es2panda_AstNode**>(statementList);
-    const auto _statementListLen = static_cast<KUInt>(statementListLen);
-    auto result = GetImpl()->CreateBlockStatement(_context, _statementList, _statementListLen);
+    const auto _statementListSequenceLength = static_cast<KUInt>(statementListSequenceLength);
+    auto result = GetImpl()->CreateBlockStatement(_context, _statementList, _statementListSequenceLength);
     return result;
 }
 KOALA_INTEROP_3(CreateBlockStatement, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
 
-KNativePointer impl_UpdateBlockStatement(KNativePointer context, KNativePointer original, KNativePointerArray statementList, KUInt statementListLen)
+KNativePointer impl_UpdateBlockStatement(KNativePointer context, KNativePointer original, KNativePointerArray statementList, KUInt statementListSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _original = reinterpret_cast<es2panda_AstNode*>(original);
     const auto _statementList = reinterpret_cast<es2panda_AstNode**>(statementList);
-    const auto _statementListLen = static_cast<KUInt>(statementListLen);
-    auto result = GetImpl()->UpdateBlockStatement(_context, _original, _statementList, _statementListLen);
+    const auto _statementListSequenceLength = static_cast<KUInt>(statementListSequenceLength);
+    auto result = GetImpl()->UpdateBlockStatement(_context, _original, _statementList, _statementListSequenceLength);
     return result;
 }
 KOALA_INTEROP_4(UpdateBlockStatement, KNativePointer, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
@@ -9357,13 +9451,13 @@ KNativePointer impl_BlockStatementStatements(KNativePointer context, KNativePoin
 }
 KOALA_INTEROP_2(BlockStatementStatements, KNativePointer, KNativePointer, KNativePointer);
 
-void impl_BlockStatementSetStatements(KNativePointer context, KNativePointer receiver, KNativePointerArray statementList, KUInt statementListLen)
+void impl_BlockStatementSetStatements(KNativePointer context, KNativePointer receiver, KNativePointerArray statementList, KUInt statementListSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _receiver = reinterpret_cast<es2panda_AstNode*>(receiver);
     const auto _statementList = reinterpret_cast<es2panda_AstNode**>(statementList);
-    const auto _statementListLen = static_cast<KUInt>(statementListLen);
-    GetImpl()->BlockStatementSetStatements(_context, _receiver, _statementList, _statementListLen);
+    const auto _statementListSequenceLength = static_cast<KUInt>(statementListSequenceLength);
+    GetImpl()->BlockStatementSetStatements(_context, _receiver, _statementList, _statementListSequenceLength);
     return ;
 }
 KOALA_INTEROP_V4(BlockStatementSetStatements, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
@@ -9379,54 +9473,54 @@ void impl_BlockStatementAddTrailingBlock(KNativePointer context, KNativePointer 
 }
 KOALA_INTEROP_V4(BlockStatementAddTrailingBlock, KNativePointer, KNativePointer, KNativePointer, KNativePointer);
 
-KNativePointer impl_CreateDirectEvalExpression(KNativePointer context, KNativePointer callee, KNativePointerArray _arguments, KUInt argumentsLen, KNativePointer typeParams, KBoolean optional_arg, KUInt parserStatus)
+KNativePointer impl_CreateDirectEvalExpression(KNativePointer context, KNativePointer callee, KNativePointerArray _arguments, KUInt _argumentsSequenceLength, KNativePointer typeParams, KBoolean optional_arg, KUInt parserStatus)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _callee = reinterpret_cast<es2panda_AstNode*>(callee);
     const auto __arguments = reinterpret_cast<es2panda_AstNode**>(_arguments);
-    const auto _argumentsLen = static_cast<KUInt>(argumentsLen);
+    const auto __argumentsSequenceLength = static_cast<KUInt>(_argumentsSequenceLength);
     const auto _typeParams = reinterpret_cast<es2panda_AstNode*>(typeParams);
     const auto _optional_arg = static_cast<KBoolean>(optional_arg);
     const auto _parserStatus = static_cast<KUInt>(parserStatus);
-    auto result = GetImpl()->CreateDirectEvalExpression(_context, _callee, __arguments, _argumentsLen, _typeParams, _optional_arg, _parserStatus);
+    auto result = GetImpl()->CreateDirectEvalExpression(_context, _callee, __arguments, __argumentsSequenceLength, _typeParams, _optional_arg, _parserStatus);
     return result;
 }
 KOALA_INTEROP_7(CreateDirectEvalExpression, KNativePointer, KNativePointer, KNativePointer, KNativePointerArray, KUInt, KNativePointer, KBoolean, KUInt);
 
-KNativePointer impl_UpdateDirectEvalExpression(KNativePointer context, KNativePointer original, KNativePointer callee, KNativePointerArray _arguments, KUInt argumentsLen, KNativePointer typeParams, KBoolean optional_arg, KUInt parserStatus)
+KNativePointer impl_UpdateDirectEvalExpression(KNativePointer context, KNativePointer original, KNativePointer callee, KNativePointerArray _arguments, KUInt _argumentsSequenceLength, KNativePointer typeParams, KBoolean optional_arg, KUInt parserStatus)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _original = reinterpret_cast<es2panda_AstNode*>(original);
     const auto _callee = reinterpret_cast<es2panda_AstNode*>(callee);
     const auto __arguments = reinterpret_cast<es2panda_AstNode**>(_arguments);
-    const auto _argumentsLen = static_cast<KUInt>(argumentsLen);
+    const auto __argumentsSequenceLength = static_cast<KUInt>(_argumentsSequenceLength);
     const auto _typeParams = reinterpret_cast<es2panda_AstNode*>(typeParams);
     const auto _optional_arg = static_cast<KBoolean>(optional_arg);
     const auto _parserStatus = static_cast<KUInt>(parserStatus);
-    auto result = GetImpl()->UpdateDirectEvalExpression(_context, _original, _callee, __arguments, _argumentsLen, _typeParams, _optional_arg, _parserStatus);
+    auto result = GetImpl()->UpdateDirectEvalExpression(_context, _original, _callee, __arguments, __argumentsSequenceLength, _typeParams, _optional_arg, _parserStatus);
     return result;
 }
 KOALA_INTEROP_8(UpdateDirectEvalExpression, KNativePointer, KNativePointer, KNativePointer, KNativePointer, KNativePointerArray, KUInt, KNativePointer, KBoolean, KUInt);
 
-KNativePointer impl_CreateTSTypeParameterDeclaration(KNativePointer context, KNativePointerArray params, KUInt paramsLen, KUInt requiredParams)
+KNativePointer impl_CreateTSTypeParameterDeclaration(KNativePointer context, KNativePointerArray params, KUInt paramsSequenceLength, KUInt requiredParams)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _params = reinterpret_cast<es2panda_AstNode**>(params);
-    const auto _paramsLen = static_cast<KUInt>(paramsLen);
+    const auto _paramsSequenceLength = static_cast<KUInt>(paramsSequenceLength);
     const auto _requiredParams = static_cast<KUInt>(requiredParams);
-    auto result = GetImpl()->CreateTSTypeParameterDeclaration(_context, _params, _paramsLen, _requiredParams);
+    auto result = GetImpl()->CreateTSTypeParameterDeclaration(_context, _params, _paramsSequenceLength, _requiredParams);
     return result;
 }
 KOALA_INTEROP_4(CreateTSTypeParameterDeclaration, KNativePointer, KNativePointer, KNativePointerArray, KUInt, KUInt);
 
-KNativePointer impl_UpdateTSTypeParameterDeclaration(KNativePointer context, KNativePointer original, KNativePointerArray params, KUInt paramsLen, KUInt requiredParams)
+KNativePointer impl_UpdateTSTypeParameterDeclaration(KNativePointer context, KNativePointer original, KNativePointerArray params, KUInt paramsSequenceLength, KUInt requiredParams)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _original = reinterpret_cast<es2panda_AstNode*>(original);
     const auto _params = reinterpret_cast<es2panda_AstNode**>(params);
-    const auto _paramsLen = static_cast<KUInt>(paramsLen);
+    const auto _paramsSequenceLength = static_cast<KUInt>(paramsSequenceLength);
     const auto _requiredParams = static_cast<KUInt>(requiredParams);
-    auto result = GetImpl()->UpdateTSTypeParameterDeclaration(_context, _original, _params, _paramsLen, _requiredParams);
+    auto result = GetImpl()->UpdateTSTypeParameterDeclaration(_context, _original, _params, _paramsSequenceLength, _requiredParams);
     return result;
 }
 KOALA_INTEROP_5(UpdateTSTypeParameterDeclaration, KNativePointer, KNativePointer, KNativePointer, KNativePointerArray, KUInt, KUInt);
@@ -9560,13 +9654,13 @@ KNativePointer impl_MethodDefinitionAsyncPairMethod(KNativePointer context, KNat
 }
 KOALA_INTEROP_2(MethodDefinitionAsyncPairMethod, KNativePointer, KNativePointer, KNativePointer);
 
-void impl_MethodDefinitionSetOverloads(KNativePointer context, KNativePointer receiver, KNativePointerArray overloads, KUInt overloadsLen)
+void impl_MethodDefinitionSetOverloads(KNativePointer context, KNativePointer receiver, KNativePointerArray overloads, KUInt overloadsSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _receiver = reinterpret_cast<es2panda_AstNode*>(receiver);
     const auto _overloads = reinterpret_cast<es2panda_AstNode**>(overloads);
-    const auto _overloadsLen = static_cast<KUInt>(overloadsLen);
-    GetImpl()->MethodDefinitionSetOverloads(_context, _receiver, _overloads, _overloadsLen);
+    const auto _overloadsSequenceLength = static_cast<KUInt>(overloadsSequenceLength);
+    GetImpl()->MethodDefinitionSetOverloads(_context, _receiver, _overloads, _overloadsSequenceLength);
     return ;
 }
 KOALA_INTEROP_V4(MethodDefinitionSetOverloads, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
@@ -9845,6 +9939,102 @@ void impl_MaybeOptionalExpressionClearOptional(KNativePointer context, KNativePo
     return ;
 }
 KOALA_INTEROP_V2(MaybeOptionalExpressionClearOptional, KNativePointer, KNativePointer);
+
+KNativePointer impl_CreateSrcDumper(KNativePointer context, KNativePointer node)
+{
+    const auto _context = reinterpret_cast<es2panda_Context*>(context);
+    const auto _node = reinterpret_cast<es2panda_AstNode*>(node);
+    auto result = GetImpl()->CreateSrcDumper(_context, _node);
+    return result;
+}
+KOALA_INTEROP_2(CreateSrcDumper, KNativePointer, KNativePointer, KNativePointer);
+
+void impl_SrcDumperAdd(KNativePointer context, KNativePointer receiver, KStringPtr& str)
+{
+    const auto _context = reinterpret_cast<es2panda_Context*>(context);
+    const auto _receiver = reinterpret_cast<es2panda_SrcDumper*>(receiver);
+    const auto _str = getStringCopy(str);
+    GetImpl()->SrcDumperAdd(_context, _receiver, _str);
+    return ;
+}
+KOALA_INTEROP_V3(SrcDumperAdd, KNativePointer, KNativePointer, KStringPtr);
+
+void impl_SrcDumperAdd1(KNativePointer context, KNativePointer receiver, KInt i)
+{
+    const auto _context = reinterpret_cast<es2panda_Context*>(context);
+    const auto _receiver = reinterpret_cast<es2panda_SrcDumper*>(receiver);
+    const auto _i = static_cast<KInt>(i);
+    GetImpl()->SrcDumperAdd1(_context, _receiver, _i);
+    return ;
+}
+KOALA_INTEROP_V3(SrcDumperAdd1, KNativePointer, KNativePointer, KInt);
+
+void impl_SrcDumperAdd2(KNativePointer context, KNativePointer receiver, KLong l)
+{
+    const auto _context = reinterpret_cast<es2panda_Context*>(context);
+    const auto _receiver = reinterpret_cast<es2panda_SrcDumper*>(receiver);
+    const auto _l = static_cast<KLong>(l);
+    GetImpl()->SrcDumperAdd2(_context, _receiver, _l);
+    return ;
+}
+KOALA_INTEROP_V3(SrcDumperAdd2, KNativePointer, KNativePointer, KLong);
+
+void impl_SrcDumperAdd3(KNativePointer context, KNativePointer receiver, KFloat f)
+{
+    const auto _context = reinterpret_cast<es2panda_Context*>(context);
+    const auto _receiver = reinterpret_cast<es2panda_SrcDumper*>(receiver);
+    const auto _f = static_cast<KFloat>(f);
+    GetImpl()->SrcDumperAdd3(_context, _receiver, _f);
+    return ;
+}
+KOALA_INTEROP_V3(SrcDumperAdd3, KNativePointer, KNativePointer, KFloat);
+
+void impl_SrcDumperAdd4(KNativePointer context, KNativePointer receiver, KDouble d)
+{
+    const auto _context = reinterpret_cast<es2panda_Context*>(context);
+    const auto _receiver = reinterpret_cast<es2panda_SrcDumper*>(receiver);
+    const auto _d = static_cast<KDouble>(d);
+    GetImpl()->SrcDumperAdd4(_context, _receiver, _d);
+    return ;
+}
+KOALA_INTEROP_V3(SrcDumperAdd4, KNativePointer, KNativePointer, KDouble);
+
+KNativePointer impl_SrcDumperStrConst(KNativePointer context, KNativePointer receiver)
+{
+    const auto _context = reinterpret_cast<es2panda_Context*>(context);
+    const auto _receiver = reinterpret_cast<es2panda_SrcDumper*>(receiver);
+    auto result = GetImpl()->SrcDumperStrConst(_context, _receiver);
+    return new std::string(result);
+}
+KOALA_INTEROP_2(SrcDumperStrConst, KNativePointer, KNativePointer, KNativePointer);
+
+void impl_SrcDumperIncrIndent(KNativePointer context, KNativePointer receiver)
+{
+    const auto _context = reinterpret_cast<es2panda_Context*>(context);
+    const auto _receiver = reinterpret_cast<es2panda_SrcDumper*>(receiver);
+    GetImpl()->SrcDumperIncrIndent(_context, _receiver);
+    return ;
+}
+KOALA_INTEROP_V2(SrcDumperIncrIndent, KNativePointer, KNativePointer);
+
+void impl_SrcDumperDecrIndent(KNativePointer context, KNativePointer receiver)
+{
+    const auto _context = reinterpret_cast<es2panda_Context*>(context);
+    const auto _receiver = reinterpret_cast<es2panda_SrcDumper*>(receiver);
+    GetImpl()->SrcDumperDecrIndent(_context, _receiver);
+    return ;
+}
+KOALA_INTEROP_V2(SrcDumperDecrIndent, KNativePointer, KNativePointer);
+
+void impl_SrcDumperEndl(KNativePointer context, KNativePointer receiver, KUInt num)
+{
+    const auto _context = reinterpret_cast<es2panda_Context*>(context);
+    const auto _receiver = reinterpret_cast<es2panda_SrcDumper*>(receiver);
+    const auto _num = static_cast<KUInt>(num);
+    GetImpl()->SrcDumperEndl(_context, _receiver, _num);
+    return ;
+}
+KOALA_INTEROP_V3(SrcDumperEndl, KNativePointer, KNativePointer, KUInt);
 
 KNativePointer impl_CreateETSClassLiteral(KNativePointer context, KNativePointer expr)
 {
@@ -10264,6 +10454,23 @@ KNativePointer impl_AwaitExpressionArgumentConst(KNativePointer context, KNative
 }
 KOALA_INTEROP_2(AwaitExpressionArgumentConst, KNativePointer, KNativePointer, KNativePointer);
 
+KNativePointer impl_CreateValidationInfo(KNativePointer context)
+{
+    const auto _context = reinterpret_cast<es2panda_Context*>(context);
+    auto result = GetImpl()->CreateValidationInfo(_context);
+    return result;
+}
+KOALA_INTEROP_1(CreateValidationInfo, KNativePointer, KNativePointer);
+
+KBoolean impl_ValidationInfoFailConst(KNativePointer context, KNativePointer receiver)
+{
+    const auto _context = reinterpret_cast<es2panda_Context*>(context);
+    const auto _receiver = reinterpret_cast<es2panda_ValidationInfo*>(receiver);
+    auto result = GetImpl()->ValidationInfoFailConst(_context, _receiver);
+    return result;
+}
+KOALA_INTEROP_2(ValidationInfoFailConst, KBoolean, KNativePointer, KNativePointer);
+
 KNativePointer impl_CreateContinueStatement(KNativePointer context)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
@@ -10337,25 +10544,25 @@ void impl_ContinueStatementSetTarget(KNativePointer context, KNativePointer rece
 }
 KOALA_INTEROP_V3(ContinueStatementSetTarget, KNativePointer, KNativePointer, KNativePointer);
 
-KNativePointer impl_CreateETSNewMultiDimArrayInstanceExpression(KNativePointer context, KNativePointer typeReference, KNativePointerArray dimensions, KUInt dimensionsLen)
+KNativePointer impl_CreateETSNewMultiDimArrayInstanceExpression(KNativePointer context, KNativePointer typeReference, KNativePointerArray dimensions, KUInt dimensionsSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _typeReference = reinterpret_cast<es2panda_AstNode*>(typeReference);
     const auto _dimensions = reinterpret_cast<es2panda_AstNode**>(dimensions);
-    const auto _dimensionsLen = static_cast<KUInt>(dimensionsLen);
-    auto result = GetImpl()->CreateETSNewMultiDimArrayInstanceExpression(_context, _typeReference, _dimensions, _dimensionsLen);
+    const auto _dimensionsSequenceLength = static_cast<KUInt>(dimensionsSequenceLength);
+    auto result = GetImpl()->CreateETSNewMultiDimArrayInstanceExpression(_context, _typeReference, _dimensions, _dimensionsSequenceLength);
     return result;
 }
 KOALA_INTEROP_4(CreateETSNewMultiDimArrayInstanceExpression, KNativePointer, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
 
-KNativePointer impl_UpdateETSNewMultiDimArrayInstanceExpression(KNativePointer context, KNativePointer original, KNativePointer typeReference, KNativePointerArray dimensions, KUInt dimensionsLen)
+KNativePointer impl_UpdateETSNewMultiDimArrayInstanceExpression(KNativePointer context, KNativePointer original, KNativePointer typeReference, KNativePointerArray dimensions, KUInt dimensionsSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _original = reinterpret_cast<es2panda_AstNode*>(original);
     const auto _typeReference = reinterpret_cast<es2panda_AstNode*>(typeReference);
     const auto _dimensions = reinterpret_cast<es2panda_AstNode**>(dimensions);
-    const auto _dimensionsLen = static_cast<KUInt>(dimensionsLen);
-    auto result = GetImpl()->UpdateETSNewMultiDimArrayInstanceExpression(_context, _original, _typeReference, _dimensions, _dimensionsLen);
+    const auto _dimensionsSequenceLength = static_cast<KUInt>(dimensionsSequenceLength);
+    auto result = GetImpl()->UpdateETSNewMultiDimArrayInstanceExpression(_context, _original, _typeReference, _dimensions, _dimensionsSequenceLength);
     return result;
 }
 KOALA_INTEROP_5(UpdateETSNewMultiDimArrayInstanceExpression, KNativePointer, KNativePointer, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
@@ -10512,6 +10719,45 @@ KNativePointer impl_ImportExpressionSourceConst(KNativePointer context, KNativeP
     return (void*)result;
 }
 KOALA_INTEROP_2(ImportExpressionSourceConst, KNativePointer, KNativePointer, KNativePointer);
+
+KNativePointer impl_CreateAstDumper(KNativePointer context, KNativePointer node, KStringPtr& sourceCode)
+{
+    const auto _context = reinterpret_cast<es2panda_Context*>(context);
+    const auto _node = reinterpret_cast<es2panda_AstNode*>(node);
+    const auto _sourceCode = getStringCopy(sourceCode);
+    auto result = GetImpl()->CreateAstDumper(_context, _node, _sourceCode);
+    return result;
+}
+KOALA_INTEROP_3(CreateAstDumper, KNativePointer, KNativePointer, KNativePointer, KStringPtr);
+
+KNativePointer impl_AstDumperModifierToString(KNativePointer context, KNativePointer receiver, KInt flags)
+{
+    const auto _context = reinterpret_cast<es2panda_Context*>(context);
+    const auto _receiver = reinterpret_cast<es2panda_AstDumper*>(receiver);
+    const auto _flags = static_cast<Es2pandaModifierFlags>(flags);
+    auto result = GetImpl()->AstDumperModifierToString(_context, _receiver, _flags);
+    return new std::string(result);
+}
+KOALA_INTEROP_3(AstDumperModifierToString, KNativePointer, KNativePointer, KNativePointer, KInt);
+
+KNativePointer impl_AstDumperTypeOperatorToString(KNativePointer context, KNativePointer receiver, KInt operatorType)
+{
+    const auto _context = reinterpret_cast<es2panda_Context*>(context);
+    const auto _receiver = reinterpret_cast<es2panda_AstDumper*>(receiver);
+    const auto _operatorType = static_cast<Es2pandaTSOperatorType>(operatorType);
+    auto result = GetImpl()->AstDumperTypeOperatorToString(_context, _receiver, _operatorType);
+    return new std::string(result);
+}
+KOALA_INTEROP_3(AstDumperTypeOperatorToString, KNativePointer, KNativePointer, KNativePointer, KInt);
+
+KNativePointer impl_AstDumperStrConst(KNativePointer context, KNativePointer receiver)
+{
+    const auto _context = reinterpret_cast<es2panda_Context*>(context);
+    const auto _receiver = reinterpret_cast<es2panda_AstDumper*>(receiver);
+    auto result = GetImpl()->AstDumperStrConst(_context, _receiver);
+    return new std::string(result);
+}
+KOALA_INTEROP_2(AstDumperStrConst, KNativePointer, KNativePointer, KNativePointer);
 
 KNativePointer impl_CreateETSNullTypeIr(KNativePointer context)
 {
@@ -10673,25 +10919,25 @@ KNativePointer impl_TSEnumMemberNameConst(KNativePointer context, KNativePointer
 }
 KOALA_INTEROP_2(TSEnumMemberNameConst, KNativePointer, KNativePointer, KNativePointer);
 
-KNativePointer impl_CreateSwitchStatement(KNativePointer context, KNativePointer discriminant, KNativePointerArray cases, KUInt casesLen)
+KNativePointer impl_CreateSwitchStatement(KNativePointer context, KNativePointer discriminant, KNativePointerArray cases, KUInt casesSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _discriminant = reinterpret_cast<es2panda_AstNode*>(discriminant);
     const auto _cases = reinterpret_cast<es2panda_AstNode**>(cases);
-    const auto _casesLen = static_cast<KUInt>(casesLen);
-    auto result = GetImpl()->CreateSwitchStatement(_context, _discriminant, _cases, _casesLen);
+    const auto _casesSequenceLength = static_cast<KUInt>(casesSequenceLength);
+    auto result = GetImpl()->CreateSwitchStatement(_context, _discriminant, _cases, _casesSequenceLength);
     return result;
 }
 KOALA_INTEROP_4(CreateSwitchStatement, KNativePointer, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
 
-KNativePointer impl_UpdateSwitchStatement(KNativePointer context, KNativePointer original, KNativePointer discriminant, KNativePointerArray cases, KUInt casesLen)
+KNativePointer impl_UpdateSwitchStatement(KNativePointer context, KNativePointer original, KNativePointer discriminant, KNativePointerArray cases, KUInt casesSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _original = reinterpret_cast<es2panda_AstNode*>(original);
     const auto _discriminant = reinterpret_cast<es2panda_AstNode*>(discriminant);
     const auto _cases = reinterpret_cast<es2panda_AstNode**>(cases);
-    const auto _casesLen = static_cast<KUInt>(casesLen);
-    auto result = GetImpl()->UpdateSwitchStatement(_context, _original, _discriminant, _cases, _casesLen);
+    const auto _casesSequenceLength = static_cast<KUInt>(casesSequenceLength);
+    auto result = GetImpl()->UpdateSwitchStatement(_context, _original, _discriminant, _cases, _casesSequenceLength);
     return result;
 }
 KOALA_INTEROP_5(UpdateSwitchStatement, KNativePointer, KNativePointer, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
@@ -10857,23 +11103,23 @@ KBoolean impl_CatchClauseIsDefaultCatchClauseConst(KNativePointer context, KNati
 }
 KOALA_INTEROP_2(CatchClauseIsDefaultCatchClauseConst, KBoolean, KNativePointer, KNativePointer);
 
-KNativePointer impl_CreateSequenceExpression(KNativePointer context, KNativePointerArray sequence_arg, KUInt sequenceLen)
+KNativePointer impl_CreateSequenceExpression(KNativePointer context, KNativePointerArray sequence_arg, KUInt sequence_argSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _sequence_arg = reinterpret_cast<es2panda_AstNode**>(sequence_arg);
-    const auto _sequenceLen = static_cast<KUInt>(sequenceLen);
-    auto result = GetImpl()->CreateSequenceExpression(_context, _sequence_arg, _sequenceLen);
+    const auto _sequence_argSequenceLength = static_cast<KUInt>(sequence_argSequenceLength);
+    auto result = GetImpl()->CreateSequenceExpression(_context, _sequence_arg, _sequence_argSequenceLength);
     return result;
 }
 KOALA_INTEROP_3(CreateSequenceExpression, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
 
-KNativePointer impl_UpdateSequenceExpression(KNativePointer context, KNativePointer original, KNativePointerArray sequence_arg, KUInt sequenceLen)
+KNativePointer impl_UpdateSequenceExpression(KNativePointer context, KNativePointer original, KNativePointerArray sequence_arg, KUInt sequence_argSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _original = reinterpret_cast<es2panda_AstNode*>(original);
     const auto _sequence_arg = reinterpret_cast<es2panda_AstNode**>(sequence_arg);
-    const auto _sequenceLen = static_cast<KUInt>(sequenceLen);
-    auto result = GetImpl()->UpdateSequenceExpression(_context, _original, _sequence_arg, _sequenceLen);
+    const auto _sequence_argSequenceLength = static_cast<KUInt>(sequence_argSequenceLength);
+    auto result = GetImpl()->UpdateSequenceExpression(_context, _original, _sequence_arg, _sequence_argSequenceLength);
     return result;
 }
 KOALA_INTEROP_4(UpdateSequenceExpression, KNativePointer, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
@@ -10983,13 +11229,13 @@ KNativePointer impl_ArrowFunctionExpressionAnnotationsConst(KNativePointer conte
 }
 KOALA_INTEROP_2(ArrowFunctionExpressionAnnotationsConst, KNativePointer, KNativePointer, KNativePointer);
 
-void impl_ArrowFunctionExpressionSetAnnotations(KNativePointer context, KNativePointer receiver, KNativePointerArray annotations, KUInt annotationsLen)
+void impl_ArrowFunctionExpressionSetAnnotations(KNativePointer context, KNativePointer receiver, KNativePointerArray annotations, KUInt annotationsSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _receiver = reinterpret_cast<es2panda_AstNode*>(receiver);
     const auto _annotations = reinterpret_cast<es2panda_AstNode**>(annotations);
-    const auto _annotationsLen = static_cast<KUInt>(annotationsLen);
-    GetImpl()->ArrowFunctionExpressionSetAnnotations(_context, _receiver, _annotations, _annotationsLen);
+    const auto _annotationsSequenceLength = static_cast<KUInt>(annotationsSequenceLength);
+    GetImpl()->ArrowFunctionExpressionSetAnnotations(_context, _receiver, _annotations, _annotationsSequenceLength);
     return ;
 }
 KOALA_INTEROP_V4(ArrowFunctionExpressionSetAnnotations, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
@@ -11011,25 +11257,25 @@ KNativePointer impl_UpdateOmittedExpression(KNativePointer context, KNativePoint
 }
 KOALA_INTEROP_2(UpdateOmittedExpression, KNativePointer, KNativePointer, KNativePointer);
 
-KNativePointer impl_CreateETSNewClassInstanceExpression(KNativePointer context, KNativePointer typeReference, KNativePointerArray _arguments, KUInt argumentsLen)
+KNativePointer impl_CreateETSNewClassInstanceExpression(KNativePointer context, KNativePointer typeReference, KNativePointerArray _arguments, KUInt _argumentsSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _typeReference = reinterpret_cast<es2panda_AstNode*>(typeReference);
     const auto __arguments = reinterpret_cast<es2panda_AstNode**>(_arguments);
-    const auto _argumentsLen = static_cast<KUInt>(argumentsLen);
-    auto result = GetImpl()->CreateETSNewClassInstanceExpression(_context, _typeReference, __arguments, _argumentsLen);
+    const auto __argumentsSequenceLength = static_cast<KUInt>(_argumentsSequenceLength);
+    auto result = GetImpl()->CreateETSNewClassInstanceExpression(_context, _typeReference, __arguments, __argumentsSequenceLength);
     return result;
 }
 KOALA_INTEROP_4(CreateETSNewClassInstanceExpression, KNativePointer, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
 
-KNativePointer impl_UpdateETSNewClassInstanceExpression(KNativePointer context, KNativePointer original, KNativePointer typeReference, KNativePointerArray _arguments, KUInt argumentsLen)
+KNativePointer impl_UpdateETSNewClassInstanceExpression(KNativePointer context, KNativePointer original, KNativePointer typeReference, KNativePointerArray _arguments, KUInt _argumentsSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _original = reinterpret_cast<es2panda_AstNode*>(original);
     const auto _typeReference = reinterpret_cast<es2panda_AstNode*>(typeReference);
     const auto __arguments = reinterpret_cast<es2panda_AstNode**>(_arguments);
-    const auto _argumentsLen = static_cast<KUInt>(argumentsLen);
-    auto result = GetImpl()->UpdateETSNewClassInstanceExpression(_context, _original, _typeReference, __arguments, _argumentsLen);
+    const auto __argumentsSequenceLength = static_cast<KUInt>(_argumentsSequenceLength);
+    auto result = GetImpl()->UpdateETSNewClassInstanceExpression(_context, _original, _typeReference, __arguments, __argumentsSequenceLength);
     return result;
 }
 KOALA_INTEROP_5(UpdateETSNewClassInstanceExpression, KNativePointer, KNativePointer, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
@@ -11062,6 +11308,16 @@ KNativePointer impl_ETSNewClassInstanceExpressionGetTypeRefConst(KNativePointer 
 }
 KOALA_INTEROP_2(ETSNewClassInstanceExpressionGetTypeRefConst, KNativePointer, KNativePointer, KNativePointer);
 
+KNativePointer impl_ETSNewClassInstanceExpressionGetArguments(KNativePointer context, KNativePointer receiver)
+{
+    const auto _context = reinterpret_cast<es2panda_Context*>(context);
+    const auto _receiver = reinterpret_cast<es2panda_AstNode*>(receiver);
+    std::size_t length;
+    auto result = GetImpl()->ETSNewClassInstanceExpressionGetArguments(_context, _receiver, &length);
+    return new std::vector<void*>(result, result + length);
+}
+KOALA_INTEROP_2(ETSNewClassInstanceExpressionGetArguments, KNativePointer, KNativePointer, KNativePointer);
+
 KNativePointer impl_ETSNewClassInstanceExpressionGetArgumentsConst(KNativePointer context, KNativePointer receiver)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
@@ -11072,13 +11328,13 @@ KNativePointer impl_ETSNewClassInstanceExpressionGetArgumentsConst(KNativePointe
 }
 KOALA_INTEROP_2(ETSNewClassInstanceExpressionGetArgumentsConst, KNativePointer, KNativePointer, KNativePointer);
 
-void impl_ETSNewClassInstanceExpressionSetArguments(KNativePointer context, KNativePointer receiver, KNativePointerArray _arguments, KUInt argumentsLen)
+void impl_ETSNewClassInstanceExpressionSetArguments(KNativePointer context, KNativePointer receiver, KNativePointerArray _arguments, KUInt _argumentsSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _receiver = reinterpret_cast<es2panda_AstNode*>(receiver);
     const auto __arguments = reinterpret_cast<es2panda_AstNode**>(_arguments);
-    const auto _argumentsLen = static_cast<KUInt>(argumentsLen);
-    GetImpl()->ETSNewClassInstanceExpressionSetArguments(_context, _receiver, __arguments, _argumentsLen);
+    const auto __argumentsSequenceLength = static_cast<KUInt>(_argumentsSequenceLength);
+    GetImpl()->ETSNewClassInstanceExpressionSetArguments(_context, _receiver, __arguments, __argumentsSequenceLength);
     return ;
 }
 KOALA_INTEROP_V4(ETSNewClassInstanceExpressionSetArguments, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
@@ -11419,36 +11675,36 @@ KNativePointer impl_TypeNodeAnnotationsConst(KNativePointer context, KNativePoin
 }
 KOALA_INTEROP_2(TypeNodeAnnotationsConst, KNativePointer, KNativePointer, KNativePointer);
 
-void impl_TypeNodeSetAnnotations(KNativePointer context, KNativePointer receiver, KNativePointerArray annotations, KUInt annotationsLen)
+void impl_TypeNodeSetAnnotations(KNativePointer context, KNativePointer receiver, KNativePointerArray annotations, KUInt annotationsSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _receiver = reinterpret_cast<es2panda_AstNode*>(receiver);
     const auto _annotations = reinterpret_cast<es2panda_AstNode**>(annotations);
-    const auto _annotationsLen = static_cast<KUInt>(annotationsLen);
-    GetImpl()->TypeNodeSetAnnotations(_context, _receiver, _annotations, _annotationsLen);
+    const auto _annotationsSequenceLength = static_cast<KUInt>(annotationsSequenceLength);
+    GetImpl()->TypeNodeSetAnnotations(_context, _receiver, _annotations, _annotationsSequenceLength);
     return ;
 }
 KOALA_INTEROP_V4(TypeNodeSetAnnotations, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
 
-KNativePointer impl_CreateNewExpression(KNativePointer context, KNativePointer callee, KNativePointerArray _arguments, KUInt argumentsLen)
+KNativePointer impl_CreateNewExpression(KNativePointer context, KNativePointer callee, KNativePointerArray _arguments, KUInt _argumentsSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _callee = reinterpret_cast<es2panda_AstNode*>(callee);
     const auto __arguments = reinterpret_cast<es2panda_AstNode**>(_arguments);
-    const auto _argumentsLen = static_cast<KUInt>(argumentsLen);
-    auto result = GetImpl()->CreateNewExpression(_context, _callee, __arguments, _argumentsLen);
+    const auto __argumentsSequenceLength = static_cast<KUInt>(_argumentsSequenceLength);
+    auto result = GetImpl()->CreateNewExpression(_context, _callee, __arguments, __argumentsSequenceLength);
     return result;
 }
 KOALA_INTEROP_4(CreateNewExpression, KNativePointer, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
 
-KNativePointer impl_UpdateNewExpression(KNativePointer context, KNativePointer original, KNativePointer callee, KNativePointerArray _arguments, KUInt argumentsLen)
+KNativePointer impl_UpdateNewExpression(KNativePointer context, KNativePointer original, KNativePointer callee, KNativePointerArray _arguments, KUInt _argumentsSequenceLength)
 {
     const auto _context = reinterpret_cast<es2panda_Context*>(context);
     const auto _original = reinterpret_cast<es2panda_AstNode*>(original);
     const auto _callee = reinterpret_cast<es2panda_AstNode*>(callee);
     const auto __arguments = reinterpret_cast<es2panda_AstNode**>(_arguments);
-    const auto _argumentsLen = static_cast<KUInt>(argumentsLen);
-    auto result = GetImpl()->UpdateNewExpression(_context, _original, _callee, __arguments, _argumentsLen);
+    const auto __argumentsSequenceLength = static_cast<KUInt>(_argumentsSequenceLength);
+    auto result = GetImpl()->UpdateNewExpression(_context, _original, _callee, __arguments, __argumentsSequenceLength);
     return result;
 }
 KOALA_INTEROP_5(UpdateNewExpression, KNativePointer, KNativePointer, KNativePointer, KNativePointer, KNativePointerArray, KUInt);
@@ -11599,15 +11855,6 @@ KNativePointer impl_UpdateTSThisType(KNativePointer context, KNativePointer orig
     return result;
 }
 KOALA_INTEROP_2(UpdateTSThisType, KNativePointer, KNativePointer, KNativePointer);
-
-KNativePointer impl_CreateETSDynamicFunctionType1(KNativePointer context, KStringPtr& name)
-{
-    const auto _context = reinterpret_cast<es2panda_Context*>(context);
-    const auto _name = reinterpret_cast<es2panda_Signature*>(getStringCopy(name)); // to be double check
-    auto result = GetImpl()->CreateETSDynamicFunctionType1(_context, _name);
-    return result;
-}
-KOALA_INTEROP_2(CreateETSDynamicFunctionType1, KNativePointer, KNativePointer, KStringPtr);
 
 KNativePointer impl_CreateInterfaceDecl(KNativePointer context, KStringPtr& name)
 {

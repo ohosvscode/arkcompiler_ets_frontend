@@ -24,10 +24,14 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { ImportDeclaration } from "./ImportDeclaration"
+import { ImportSource } from "./ImportSource"
+import { Es2pandaImportKinds } from "./../Es2pandaEnums"
 import { StringLiteral } from "./StringLiteral"
 export class ETSImportDeclaration extends ImportDeclaration {
      constructor(pointer: KNativePointer) {
@@ -35,25 +39,25 @@ export class ETSImportDeclaration extends ImportDeclaration {
         super(pointer)
         console.warn("Warning: stub node ETSImportDeclaration")
     }
-    get hasDeclConst(): boolean {
+    static createETSImportDeclaration(source: ImportSource | undefined, specifiers: readonly AstNode[], importKind: Es2pandaImportKinds): ETSImportDeclaration {
+        return new ETSImportDeclaration(global.generatedEs2panda._CreateETSImportDeclaration(global.context, passNode(source), passNodeArray(specifiers), specifiers.length, importKind))
+    }
+    static updateETSImportDeclaration(original: ETSImportDeclaration | undefined, source: ImportSource | undefined, specifiers: readonly AstNode[], importKind: Es2pandaImportKinds): ETSImportDeclaration {
+        return new ETSImportDeclaration(global.generatedEs2panda._UpdateETSImportDeclaration(global.context, passNode(original), passNode(source), passNodeArray(specifiers), specifiers.length, importKind))
+    }
+    get hasDecl(): boolean {
         return global.generatedEs2panda._ETSImportDeclarationHasDeclConst(global.context, this.peer)
     }
-    get isPureDynamicConst(): boolean {
+    get isPureDynamic(): boolean {
         return global.generatedEs2panda._ETSImportDeclarationIsPureDynamicConst(global.context, this.peer)
     }
     get assemblerName(): string {
-        return global.generatedEs2panda._ETSImportDeclarationAssemblerName(global.context, this.peer)
+        return unpackString(global.generatedEs2panda._ETSImportDeclarationAssemblerNameConst(global.context, this.peer))
     }
-    get assemblerNameConst(): string {
-        return global.generatedEs2panda._ETSImportDeclarationAssemblerNameConst(global.context, this.peer)
-    }
-    get sourceConst(): StringLiteral | undefined {
+    get source(): StringLiteral | undefined {
         return unpackNode(global.generatedEs2panda._ETSImportDeclarationSourceConst(global.context, this.peer))
     }
     get resolvedSource(): StringLiteral | undefined {
-        return unpackNode(global.generatedEs2panda._ETSImportDeclarationResolvedSource(global.context, this.peer))
-    }
-    get resolvedSourceConst(): StringLiteral | undefined {
         return unpackNode(global.generatedEs2panda._ETSImportDeclarationResolvedSourceConst(global.context, this.peer))
     }
 }

@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { Expression } from "./Expression"
@@ -40,10 +42,10 @@ export class YieldExpression extends Expression {
     static updateYieldExpression(original: YieldExpression | undefined, argument: Expression | undefined, isDelegate: boolean): YieldExpression {
         return new YieldExpression(global.generatedEs2panda._UpdateYieldExpression(global.context, passNode(original), passNode(argument), isDelegate))
     }
-    get hasDelegateConst(): boolean {
+    get hasDelegate(): boolean {
         return global.generatedEs2panda._YieldExpressionHasDelegateConst(global.context, this.peer)
     }
-    get argumentConst(): Expression | undefined {
+    get argument(): Expression | undefined {
         return unpackNode(global.generatedEs2panda._YieldExpressionArgumentConst(global.context, this.peer))
     }
 }

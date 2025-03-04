@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { Literal } from "./Literal"
@@ -34,8 +36,8 @@ export class NumberLiteral extends Literal {
         super(pointer)
         console.warn("Warning: stub node NumberLiteral")
     }
-    get strConst(): string {
-        return global.generatedEs2panda._NumberLiteralStrConst(global.context, this.peer)
+    get str(): string {
+        return unpackString(global.generatedEs2panda._NumberLiteralStrConst(global.context, this.peer))
     }
 }
 export function isNumberLiteral(node: AstNode): node is NumberLiteral {

@@ -24,7 +24,9 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { LoopStatement } from "./LoopStatement"
@@ -36,25 +38,22 @@ export class ForOfStatement extends LoopStatement {
         super(pointer)
         console.warn("Warning: stub node ForOfStatement")
     }
-    get left(): AstNode | undefined {
-        return unpackNode(global.generatedEs2panda._ForOfStatementLeft(global.context, this.peer))
+    static createForOfStatement(left: AstNode | undefined, right: Expression | undefined, body: Statement | undefined, isAwait: boolean): ForOfStatement {
+        return new ForOfStatement(global.generatedEs2panda._CreateForOfStatement(global.context, passNode(left), passNode(right), passNode(body), isAwait))
     }
-    get leftConst(): AstNode | undefined {
+    static updateForOfStatement(original: ForOfStatement | undefined, left: AstNode | undefined, right: Expression | undefined, body: Statement | undefined, isAwait: boolean): ForOfStatement {
+        return new ForOfStatement(global.generatedEs2panda._UpdateForOfStatement(global.context, passNode(original), passNode(left), passNode(right), passNode(body), isAwait))
+    }
+    get left(): AstNode | undefined {
         return unpackNode(global.generatedEs2panda._ForOfStatementLeftConst(global.context, this.peer))
     }
     get right(): Expression | undefined {
-        return unpackNode(global.generatedEs2panda._ForOfStatementRight(global.context, this.peer))
-    }
-    get rightConst(): Expression | undefined {
         return unpackNode(global.generatedEs2panda._ForOfStatementRightConst(global.context, this.peer))
     }
     get body(): Statement | undefined {
-        return unpackNode(global.generatedEs2panda._ForOfStatementBody(global.context, this.peer))
-    }
-    get bodyConst(): Statement | undefined {
         return unpackNode(global.generatedEs2panda._ForOfStatementBodyConst(global.context, this.peer))
     }
-    get isAwaitConst(): boolean {
+    get isAwait(): boolean {
         return global.generatedEs2panda._ForOfStatementIsAwaitConst(global.context, this.peer)
     }
 }

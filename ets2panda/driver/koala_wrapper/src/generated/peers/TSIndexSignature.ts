@@ -24,12 +24,15 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { TypedAstNode } from "./TypedAstNode"
 import { Expression } from "./Expression"
 import { TypeNode } from "./TypeNode"
+import { Es2pandaTSIndexSignatureKind } from "./../Es2pandaEnums"
 export class TSIndexSignature extends TypedAstNode {
      constructor(pointer: KNativePointer) {
         assertValidPeer(pointer, 135)
@@ -42,13 +45,13 @@ export class TSIndexSignature extends TypedAstNode {
     static updateTSIndexSignature(original: TSIndexSignature | undefined, param: Expression | undefined, typeAnnotation: TypeNode | undefined, readonly_arg: boolean): TSIndexSignature {
         return new TSIndexSignature(global.generatedEs2panda._UpdateTSIndexSignature(global.context, passNode(original), passNode(param), passNode(typeAnnotation), readonly_arg))
     }
-    get paramConst(): Expression | undefined {
+    get param(): Expression | undefined {
         return unpackNode(global.generatedEs2panda._TSIndexSignatureParamConst(global.context, this.peer))
     }
-    get typeAnnotationConst(): TypeNode | undefined {
+    get typeAnnotation(): TypeNode | undefined {
         return unpackNode(global.generatedEs2panda._TSIndexSignatureTypeAnnotationConst(global.context, this.peer))
     }
-    get readonlyConst(): boolean {
+    get readonly(): boolean {
         return global.generatedEs2panda._TSIndexSignatureReadonlyConst(global.context, this.peer)
     }
 }

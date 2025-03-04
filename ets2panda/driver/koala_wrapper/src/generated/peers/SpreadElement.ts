@@ -24,32 +24,42 @@ import {
     AstNode,
     Es2pandaAstNodeType,
     KNativePointer,
-    nodeByType
+    nodeByType,
+    ArktsObject,
+    unpackString
 } from "../../reexport-for-generated"
 
 import { AnnotatedExpression } from "./AnnotatedExpression"
 import { Expression } from "./Expression"
 import { Decorator } from "./Decorator"
+import { ValidationInfo } from "./ValidationInfo"
 import { TypeNode } from "./TypeNode"
-export abstract class SpreadElement extends AnnotatedExpression {
+export class SpreadElement extends AnnotatedExpression {
      constructor(pointer: KNativePointer) {
         super(pointer)
         console.warn("Warning: stub node SpreadElement")
     }
-    get argumentConst(): Expression | undefined {
+    get argument(): Expression | undefined {
         return unpackNode(global.generatedEs2panda._SpreadElementArgumentConst(global.context, this.peer))
     }
-    get argument(): Expression | undefined {
-        return unpackNode(global.generatedEs2panda._SpreadElementArgument(global.context, this.peer))
-    }
-    get isOptionalConst(): boolean {
+    get isOptional(): boolean {
         return global.generatedEs2panda._SpreadElementIsOptionalConst(global.context, this.peer)
     }
-    get decoratorsConst(): readonly Decorator[] {
+    get decorators(): readonly Decorator[] {
         return unpackNodeArray(global.generatedEs2panda._SpreadElementDecoratorsConst(global.context, this.peer))
     }
-    get typeAnnotationConst(): TypeNode | undefined {
+    /** @deprecated */
+    setOptional(optional_arg: boolean): this {
+        global.generatedEs2panda._SpreadElementSetOptional(global.context, this.peer, optional_arg)
+        return this
+    }
+    get typeAnnotation(): TypeNode | undefined {
         return unpackNode(global.generatedEs2panda._SpreadElementTypeAnnotationConst(global.context, this.peer))
+    }
+    /** @deprecated */
+    setTsTypeAnnotation(typeAnnotation: TypeNode): this {
+        global.generatedEs2panda._SpreadElementSetTsTypeAnnotation(global.context, this.peer, passNode(typeAnnotation))
+        return this
     }
 }
 export function isSpreadElement(node: AstNode): node is SpreadElement {
