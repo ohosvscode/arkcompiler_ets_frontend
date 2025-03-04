@@ -204,6 +204,8 @@ export class TypeScriptLinter {
     [ts.SyntaxKind.ImportType, this.handleImportType],
     [ts.SyntaxKind.VoidExpression, this.handleVoidExpression],
     [ts.SyntaxKind.RegularExpressionLiteral, this.handleRegularExpressionLiteral],
+    [ts.SyntaxKind.UnionType, this.handleUnionType],
+    [ts.SyntaxKind.ArrayType, this.handleArrayType],
     [ts.SyntaxKind.DebuggerStatement, this.handleDebuggerStatement]
   ]);
 
@@ -537,6 +539,10 @@ export class TypeScriptLinter {
     });
     this.handleDeclarationDestructuring(tsParam);
     this.handleDeclarationInferredType(tsParam);
+    const typeNode = tsParam.type;
+    if (this.options.arkts2 && typeNode && typeNode.kind === ts.SyntaxKind.VoidKeyword) {
+      this.incrementCounters(typeNode, FaultID.LimitedVoidType);
+    }
   }
 
   private handleEnumDeclaration(node: ts.Node): void {
@@ -749,6 +755,9 @@ export class TypeScriptLinter {
     );
     const classDecorators = ts.getDecorators(node.parent);
     const propType = node.type?.getText();
+    if (this.options.arkts2 && propType === 'void' && node.type) {
+      this.incrementCounters(node.type, FaultID.LimitedVoidType);
+    }
     this.filterOutDecoratorsDiagnostics(
       classDecorators,
       NON_INITIALIZABLE_PROPERTY_CLASS_DECORATORS,
@@ -1295,6 +1304,7 @@ export class TypeScriptLinter {
     this.handleEsObjectDelaration(tsVarDecl);
     this.handleDeclarationInferredType(tsVarDecl);
     this.handleDefiniteAssignmentAssertion(tsVarDecl);
+    this.handleLimitedVoidType(tsVarDecl);
   }
 
   private handleDeclarationDestructuring(decl: ts.VariableDeclaration | ts.ParameterDeclaration): void {
@@ -1909,6 +1919,9 @@ export class TypeScriptLinter {
     ) {
       const faultId = this.options.arkts2 ? FaultID.EsObjectTypeError : FaultID.EsObjectType;
       this.incrementCounters(node, faultId);
+    }
+    if (!ts.isExpressionStatement(tsCallExpr.parent) && !ts.isVoidExpression(tsCallExpr.parent)) {
+      this.handleLimitedVoidWithCall(tsCallExpr);
     }
   }
 
@@ -2924,6 +2937,62 @@ export class TypeScriptLinter {
     }
     const autofix = this.autofixer?.fixRegularExpressionLiteral(node as ts.RegularExpressionLiteral);
     this.incrementCounters(node, FaultID.RegularExpressionLiteral, autofix);
+  }
+
+  private handleLimitedVoidType(node: ts.VariableDeclaration): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+
+    const typeNode = node.type;
+    if (typeNode && typeNode.kind === ts.SyntaxKind.VoidKeyword) {
+      this.incrementCounters(typeNode, FaultID.LimitedVoidType);
+    }
+  }
+
+  private handleLimitedVoidWithCall(node: ts.CallExpression): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+
+    const signature = this.tsTypeChecker.getResolvedSignature(node);
+    if (signature) {
+      const returnType = this.tsTypeChecker.getReturnTypeOfSignature(signature);
+      if (this.tsTypeChecker.typeToString(returnType) === 'void') {
+        this.incrementCounters(node, FaultID.LimitedVoidType);
+      }
+    }
+  }
+
+  private handleArrayType(arrayType: ts.Node): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+
+    if (!arrayType || !ts.isArrayTypeNode(arrayType)) {
+      return;
+    }
+
+    if (arrayType.elementType.kind === ts.SyntaxKind.VoidKeyword) {
+      this.incrementCounters(arrayType.elementType, FaultID.LimitedVoidType);
+    }
+  }
+
+  private handleUnionType(unionType: ts.Node): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+
+    if (!unionType || !ts.isUnionTypeNode(unionType)) {
+      return;
+    }
+
+    const types = unionType.types;
+    for (const type of types) {
+      if (type.kind === ts.SyntaxKind.VoidKeyword) {
+        this.incrementCounters(type, FaultID.LimitedVoidType);
+      }
+    }
   }
 
   private handleDebuggerStatement(node: ts.Node): void {
