@@ -215,6 +215,8 @@ options:
     - CheckStructDeclaration
     AfterScopesInitPhase:
     - VariableHasScope
+    AfterResolveIdentifiersPhase:
+    - CheckParametersDefaultValue
     AfterCheckerPhase:
     - NodeHasType
     - NoPrimitiveTypes
@@ -249,6 +251,7 @@ options:
     # - CheckInfiniteLoop
     # - CheckScopeDeclaration
     - CheckStructDeclaration
+    - CheckParametersDefaultValue
     - EveryChildHasValidParent
     # - EveryChildInParentRange
     - ForLoopCorrectlyInitialized
