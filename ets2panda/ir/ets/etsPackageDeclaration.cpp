@@ -79,4 +79,21 @@ ETSPackageDeclaration *ETSPackageDeclaration::Clone(ArenaAllocator *const alloca
 
     return clone;
 }
+
+AstNode *ETSPackageDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *parent,
+                                          [[maybe_unused]] CloneFlags options)
+{
+    if (clone_ = allocator->New<ETSPackageDeclaration>(nullptr); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        cloneAllocator_ = allocator;
+        auto cloneImpl = clone_->AsETSPackageDeclaration();
+        cloneImpl->name_ = name_ == nullptr ? nullptr : name_->DeepClone(allocator, cloneImpl, options)->AsExpression();
+        return cloneImpl;
+    }
+
+    UNREACHABLE();
+}
 }  // namespace ark::es2panda::ir

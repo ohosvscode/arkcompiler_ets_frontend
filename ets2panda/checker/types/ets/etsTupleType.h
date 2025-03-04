@@ -90,8 +90,11 @@ public:
     Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
     void CheckVarianceRecursively(TypeRelation *relation, VarianceFlag varianceFlag) override;
 
+protected:
+    Type *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) override;
+
 private:
-    ArenaVector<Type *> const typeList_;
+    ArenaVector<Type *> typeList_;
     Type *spreadType_ {};
     TupleSizeType size_ {0};
 };

@@ -67,4 +67,18 @@ NullLiteral *NullLiteral::Clone(ArenaAllocator *const allocator, AstNode *const 
     clone->SetRange(Range());
     return clone;
 }
+
+AstNode *NullLiteral::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
+{
+    if (clone_ = allocator->New<NullLiteral>(); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        cloneAllocator_ = allocator;
+        return clone_;
+    }
+
+    UNREACHABLE();
+}
 }  // namespace ark::es2panda::ir

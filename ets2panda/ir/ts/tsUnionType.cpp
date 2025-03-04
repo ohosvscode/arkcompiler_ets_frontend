@@ -96,4 +96,27 @@ checker::Type *TSUnionType::GetType(checker::TSChecker *checker)
     SetTsType(checker->CreateUnionType(std::move(types)));
     return TsType();
 }
+
+AstNode *TSUnionType::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
+{
+    ArenaVector<TypeNode *> types(allocator->Adapter());
+    if (clone_ = allocator->New<TSUnionType>(std::move(types), allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        cloneAllocator_ = allocator;
+        auto cloneImpl = clone_->AsTSUnionType();
+        if ((options & ir::CloneFlags::SKIP_TYPES) == 0) {
+            for (auto type : types_) {
+                cloneImpl->types_.push_back(
+                    type->DeepClone(allocator, cloneImpl, options)->AsExpression()->AsTypeNode());
+            }
+        }
+
+        return cloneImpl;
+    }
+
+    UNREACHABLE();
+}
 }  // namespace ark::es2panda::ir

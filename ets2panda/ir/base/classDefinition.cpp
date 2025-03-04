@@ -267,6 +267,73 @@ checker::VerifiedType ClassDefinition::Check(checker::ETSChecker *checker)
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
+AstNode *ClassDefinition::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
+{
+    if (clone_ = allocator->New<ClassDefinition>(allocator, localIndex_, localPrefix_, modifiers_, flags_, lang_);
+        clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        cloneAllocator_ = allocator;
+        auto cloneImpl = clone_->AsClassDefinition();
+        cloneImpl->ident_ =
+            ident_ == nullptr ? nullptr : ident_->DeepClone(allocator, cloneImpl, options)->AsIdentifier();
+        cloneImpl->typeParams_ =
+            typeParams_ == nullptr
+                ? nullptr
+                : typeParams_->DeepClone(allocator, cloneImpl, options)->AsTSTypeParameterDeclaration();
+        cloneImpl->superTypeParams_ =
+            superTypeParams_ == nullptr
+                ? nullptr
+                : superTypeParams_->DeepClone(allocator, cloneImpl, options)->AsTSTypeParameterInstantiation();
+
+        cloneImpl->ctor_ =
+            ctor_ == nullptr ? nullptr : ctor_->DeepClone(allocator, cloneImpl, options)->AsMethodDefinition();
+        cloneImpl->superClass_ =
+            superClass_ == nullptr ? nullptr : superClass_->DeepClone(allocator, cloneImpl, options)->AsExpression();
+
+        for (auto implement : this->implements_) {
+            cloneImpl->implements_.push_back(
+                implement->DeepClone(allocator, cloneImpl, options)->AsTSClassImplements());
+        }
+
+        for (auto node : this->body_) {
+            cloneImpl->body_.push_back(node->DeepClone(allocator, cloneImpl, options));
+        }
+
+        if (!internalName_.Empty()) {
+            cloneImpl->internalName_ = util::UString {internalName_, allocator}.View();
+        }
+
+        if ((options & ir::CloneFlags::SKIP_VARIABLES) == 0) {
+            for (auto variable : this->capturedVars_) {
+                cloneImpl->capturedVars_.insert(variable->DeepClone(allocator, options));
+            }
+
+            for (auto variable : this->localVariableIsNeeded_) {
+                cloneImpl->localVariableIsNeeded_.insert(variable->DeepClone(allocator, options));
+            }
+        }
+
+        cloneImpl->origEnumDecl_ = origEnumDecl_ == nullptr
+                                       ? nullptr
+                                       : origEnumDecl_->DeepClone(allocator, cloneImpl, options)->AsTSEnumDeclaration();
+        cloneImpl->anonClass_ = anonClass_ == nullptr
+                                    ? nullptr
+                                    : anonClass_->DeepClone(allocator, cloneImpl, options)->AsClassDeclaration();
+        cloneImpl->scope_ = scope_ == nullptr ? nullptr : scope_->DeepClone<varbinder::LocalScope>(allocator, options);
+
+        if ((options & ir::CloneFlags::RESET_CHECKED_FLAGS) != 0) {
+            cloneImpl->modifiers_ &= ~ClassDefinitionModifiers::CLASSDEFINITION_CHECKED;
+        }
+
+        return cloneImpl;
+    }
+
+    UNREACHABLE();
+}
+
 int ClassDefinition::classCounter_ = 0;
 
 }  // namespace ark::es2panda::ir

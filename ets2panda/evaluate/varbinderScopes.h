@@ -39,7 +39,7 @@ public:
         varBinder_->SetProgram(program);
 
         auto &extTables = varBinder_->GetExternalRecordTable();
-        auto iter = extTables.find(program);
+        auto iter = extTables.find(program->ModuleName());
         ES2PANDA_ASSERT(iter != extTables.end());
         varBinder_->SetRecordTable(iter->second);
 

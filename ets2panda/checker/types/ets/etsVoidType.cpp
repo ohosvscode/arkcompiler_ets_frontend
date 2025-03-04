@@ -15,6 +15,8 @@
 
 #include "etsVoidType.h"
 
+#include "es2panda.h"
+
 namespace ark::es2panda::checker {
 void ETSVoidType::Identical(TypeRelation *relation, Type *other)
 {
@@ -49,5 +51,15 @@ Type *ETSVoidType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[may
                                [[maybe_unused]] GlobalTypesHolder *globalTypes)
 {
     return this;
+}
+
+Type *ETSVoidType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
+{
+    if (clone_ = allocator->New<ETSVoidType>(); clone_ != nullptr) {
+        cloneAllocator_ = allocator;
+        return clone_;
+    }
+
+    UNREACHABLE();
 }
 }  // namespace ark::es2panda::checker

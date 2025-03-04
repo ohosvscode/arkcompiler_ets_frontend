@@ -103,4 +103,28 @@ checker::VerifiedType TSConditionalType::Check([[maybe_unused]] checker::ETSChec
 {
     return {this, checker->GetAnalyzer()->Check(this)};
 }
+
+AstNode *TSConditionalType::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
+{
+    if (clone_ = allocator->New<TSConditionalType>(nullptr, nullptr, nullptr, nullptr, allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        cloneAllocator_ = allocator;
+        auto cloneImpl = clone_->AsTSConditionalType();
+        cloneImpl->checkType_ =
+            checkType_ == nullptr ? nullptr : checkType_->DeepClone(allocator, cloneImpl, options)->AsExpression();
+        cloneImpl->extendsType_ =
+            extendsType_ == nullptr ? nullptr : extendsType_->DeepClone(allocator, cloneImpl, options)->AsExpression();
+        cloneImpl->trueType_ =
+            trueType_ == nullptr ? nullptr : trueType_->DeepClone(allocator, cloneImpl, options)->AsExpression();
+        cloneImpl->falseType_ =
+            falseType_ == nullptr ? nullptr : falseType_->DeepClone(allocator, cloneImpl, options)->AsExpression();
+
+        return cloneImpl;
+    }
+
+    UNREACHABLE();
+}
 }  // namespace ark::es2panda::ir

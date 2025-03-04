@@ -112,6 +112,7 @@ IfStatement *IfStatement::Clone(ArenaAllocator *const allocator, AstNode *const 
 {
     auto *const test = test_->Clone(allocator, nullptr)->AsExpression();
     auto *const consequent = consequent_->Clone(allocator, nullptr)->AsStatement();
+    /// NOTE(mivanov): Possible bug alternate_ should be cloned in the line below
     auto *const alternate = alternate_ != nullptr ? consequent_->Clone(allocator, nullptr)->AsStatement() : nullptr;
     auto *const clone = allocator->New<IfStatement>(test, consequent, alternate);
 
@@ -127,5 +128,25 @@ IfStatement *IfStatement::Clone(ArenaAllocator *const allocator, AstNode *const 
 
     clone->SetRange(Range());
     return clone;
+}
+
+AstNode *IfStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
+{
+    if (clone_ = allocator->New<IfStatement>(nullptr, nullptr, nullptr); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        cloneAllocator_ = allocator;
+        auto cloneImpl = clone_->AsIfStatement();
+        cloneImpl->test_ = test_ == nullptr ? nullptr : test_->DeepClone(allocator, cloneImpl, options)->AsExpression();
+        cloneImpl->consequent_ =
+            consequent_ == nullptr ? nullptr : consequent_->DeepClone(allocator, cloneImpl, options)->AsStatement();
+        cloneImpl->alternate_ =
+            alternate_ == nullptr ? nullptr : alternate_->DeepClone(allocator, cloneImpl, options)->AsStatement();
+
+        return cloneImpl;
+    }
+    UNREACHABLE();
 }
 }  // namespace ark::es2panda::ir

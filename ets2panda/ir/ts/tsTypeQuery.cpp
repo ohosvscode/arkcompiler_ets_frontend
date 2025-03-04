@@ -83,4 +83,22 @@ checker::VerifiedType TSTypeQuery::Check([[maybe_unused]] checker::ETSChecker *c
 {
     return {this, checker->GetAnalyzer()->Check(this)};
 }
+
+AstNode *TSTypeQuery::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
+{
+    if (clone_ = allocator->New<TSTypeQuery>(nullptr, allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        cloneAllocator_ = allocator;
+        auto cloneImpl = clone_->AsTSTypeQuery();
+        cloneImpl->exprName_ =
+            exprName_ == nullptr ? nullptr : exprName_->DeepClone(allocator, cloneImpl, options)->AsExpression();
+
+        return cloneImpl;
+    }
+
+    UNREACHABLE();
+}
 }  // namespace ark::es2panda::ir

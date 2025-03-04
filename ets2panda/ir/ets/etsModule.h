@@ -20,9 +20,9 @@
 #include "ir/annotationAllowed.h"
 #include "ir/expressions/identifier.h"
 #include "ir/srcDump.h"
+#include "parser/program/program.h"
 
 namespace ark::es2panda::parser {
-class Program;
 }  // namespace ark::es2panda::parser
 
 namespace ark::es2panda::ir {
@@ -47,10 +47,17 @@ class ETSModule : public AnnotationAllowed<BlockStatement> {
 public:
     explicit ETSModule(ArenaAllocator *allocator, ArenaVector<Statement *> &&statementList, Identifier *ident,
                        ModuleFlag flag, parser::Program *program)
+        : ETSModule(allocator, std::move(statementList), ident, flag, program, program->ModuleName())
+    {
+    }
+
+    explicit ETSModule(ArenaAllocator *allocator, ArenaVector<Statement *> &&statementList, Identifier *ident,
+                       ModuleFlag flag, parser::Program *program, util::StringView moduleName)
         : AnnotationAllowed<BlockStatement>(allocator, std::move(statementList)),
           ident_(ident),
           flag_(flag),
-          program_(program)
+          program_(program),
+          moduleName_ {moduleName}
     {
         type_ = AstNodeType::ETS_MODULE;
     }
@@ -95,16 +102,31 @@ public:
     {
         return program_;
     }
+
+    util::StringView &ModuleName()
+    {
+        return moduleName_;
+    }
+
+    const util::StringView &ModuleName() const
+    {
+        return moduleName_;
+    }
+
     void Dump(ir::SrcDumper *dumper) const override;
     void Accept(ASTVisitorT *v) override
     {
         v->Accept(this);
     }
 
+protected:
+    AstNode *CloneImpl(ArenaAllocator *allocator, AstNode *parent, CloneFlags options) override;
+
 private:
     Identifier *ident_;
     ModuleFlag flag_;
     parser::Program *program_;
+    util::StringView moduleName_ {};
 };
 }  // namespace ark::es2panda::ir
 

@@ -125,6 +125,20 @@ public:
     {
     }
 
+    explicit ClassDefinition(ArenaAllocator *allocator, int localIndex, const std::string &localPrefix,
+                             ClassDefinitionModifiers modifiers, ModifierFlags flags, Language lang)
+        : AnnotationAllowed<TypedAstNode>(AstNodeType::CLASS_DEFINITION, flags, allocator),
+          implements_(allocator->Adapter()),
+          body_(allocator->Adapter()),
+          modifiers_(modifiers),
+          lang_(lang),
+          capturedVars_(allocator->Adapter()),
+          localVariableIsNeeded_(allocator->Adapter()),
+          localIndex_(localIndex),
+          localPrefix_(localPrefix)
+    {
+    }
+
     [[nodiscard]] bool IsScopeBearer() const noexcept override
     {
         return true;
@@ -433,6 +447,9 @@ public:
             }
         }
     }
+
+protected:
+    AstNode *CloneImpl(ArenaAllocator *allocator, AstNode *parent, CloneFlags options) override;
 
 private:
     void CompileStaticFieldInitializers(compiler::PandaGen *pg, compiler::VReg classReg,

@@ -17,6 +17,7 @@
 #define ES2PANDA_PARSER_CORE_PARSER_IMPL_H
 
 #include "forwardDeclForParserImpl.h"
+#include "compiler/core/ASTCache.h"
 #include "ir/base/scriptFunctionSignature.h"
 #include "lexer/token/sourceLocation.h"
 #include "generated/tokenType.h"
@@ -68,7 +69,7 @@ inline constexpr char const UNEXPECTED_TOKEN[] = "Unexpected token '";
 class ParserImpl {
 public:
     explicit ParserImpl(Program *program, const util::Options *options, util::DiagnosticEngine &diagnosticEngine,
-                        ParserStatus status = ParserStatus::NO_OPTS);
+                        ASTCache *cache = nullptr, ParserStatus status = ParserStatus::NO_OPTS);
     NO_COPY_SEMANTIC(ParserImpl);
     NO_MOVE_SEMANTIC(ParserImpl);
     virtual ~ParserImpl() = default;
@@ -564,6 +565,11 @@ protected:
                    const std::function<bool()> &parseElement, lexer::SourcePosition *sourceEnd = nullptr,
                    bool allowTrailingSep = false);
 
+    ASTCache *Cache()
+    {
+        return cache_;
+    }
+
 private:
     bool GetCanBeForInOf(ir::Expression *leftNode, ir::AstNode *initNode);
     Program *program_;
@@ -573,6 +579,7 @@ private:
     lexer::Lexer *lexer_ {};
     const util::Options *options_;
     util::DiagnosticEngine &diagnosticEngine_;
+    ASTCache *cache_ {};
 };
 }  // namespace ark::es2panda::parser
 

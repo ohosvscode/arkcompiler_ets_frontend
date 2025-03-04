@@ -101,4 +101,22 @@ WhileStatement *WhileStatement::Clone(ArenaAllocator *const allocator, AstNode *
     ASSERT(clone->Scope() == nullptr);
     return clone;
 }
+
+AstNode *WhileStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
+{
+    if (clone_ = allocator->New<WhileStatement>(nullptr, nullptr); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        cloneAllocator_ = allocator;
+        auto cloneImpl = clone_->AsWhileStatement();
+        cloneImpl->test_ = test_ == nullptr ? nullptr : test_->DeepClone(allocator, cloneImpl, options)->AsExpression();
+        cloneImpl->body_ = body_ == nullptr ? nullptr : body_->DeepClone(allocator, cloneImpl, options)->AsStatement();
+
+        return cloneImpl;
+    }
+
+    UNREACHABLE();
+}
 }  // namespace ark::es2panda::ir

@@ -101,4 +101,31 @@ ETSNewArrayInstanceExpression *ETSNewArrayInstanceExpression::Clone(ArenaAllocat
 
     return clone;
 }
+
+AstNode *ETSNewArrayInstanceExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent,
+                                                  [[maybe_unused]] CloneFlags options)
+{
+    if (clone_ = allocator->New<ETSNewArrayInstanceExpression>(nullptr, nullptr); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        cloneAllocator_ = allocator;
+        auto cloneImpl = clone_->AsETSNewArrayInstanceExpression();
+        cloneImpl->typeReference_ =
+            typeReference_ == nullptr
+                ? nullptr
+                : typeReference_->DeepClone(allocator, cloneImpl, options)->AsExpression()->AsTypeNode();
+        cloneImpl->dimension_ =
+            dimension_ == nullptr ? nullptr : dimension_->DeepClone(allocator, cloneImpl, options)->AsExpression();
+
+        cloneImpl->defaultConstructorSignature_ = defaultConstructorSignature_ == nullptr
+                                                      ? nullptr
+                                                      : defaultConstructorSignature_->DeepClone(allocator, options);
+
+        return cloneImpl;
+    }
+
+    UNREACHABLE();
+}
 }  // namespace ark::es2panda::ir

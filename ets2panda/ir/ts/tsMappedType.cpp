@@ -101,4 +101,26 @@ checker::VerifiedType TSMappedType::Check([[maybe_unused]] checker::ETSChecker *
 {
     return {this, checker->GetAnalyzer()->Check(this)};
 }
+
+AstNode *TSMappedType::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
+{
+    if (clone_ = allocator->New<TSMappedType>(nullptr, nullptr, readonly_, optional_, allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        cloneAllocator_ = allocator;
+        auto cloneImpl = clone_->AsTSMappedType();
+        cloneImpl->typeParameter_ = typeParameter_ == nullptr
+                                        ? nullptr
+                                        : typeParameter_->DeepClone(allocator, cloneImpl, options)->AsTSTypeParameter();
+        cloneImpl->typeAnnotation_ =
+            typeAnnotation_ == nullptr
+                ? nullptr
+                : typeAnnotation_->DeepClone(allocator, cloneImpl, options)->AsExpression()->AsTypeNode();
+        return cloneImpl;
+    }
+
+    UNREACHABLE();
+}
 }  // namespace ark::es2panda::ir

@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -166,5 +166,33 @@ Type *TupleType::Instantiate(ArenaAllocator *allocator, TypeRelation *relation, 
     return allocator->New<TupleType>(
         std::make_tuple(copiedDesc, std::move(copiedElementFlags), combinedFlags_, std::move(copiedNamedMemberPool)),
         minLength_, fixedLength_, readonly_);
+}
+
+Type *TupleType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
+{
+    ArenaVector<ElementFlags> elementFlags(allocator->Adapter());
+    for (auto flag : elementFlags_) {
+        elementFlags.push_back(flag);
+    }
+    checker::NamedTupleMemberPool namedMembers(allocator->Adapter());
+
+    if (clone_ = allocator->New<TupleType>(
+            std::make_tuple(nullptr, std::move(elementFlags), combinedFlags_, std::move(namedMembers)), minLength_,
+            fixedLength_, readonly_);
+        clone_ != nullptr) {
+        cloneAllocator_ = allocator;
+        auto cloneImpl = clone_->AsObjectType()->AsTupleType();
+        if ((options & ir::CloneFlags::SKIP_VARIABLES) == 0) {
+            for (auto &[key, value] : namedMembers_) {
+                cloneImpl->namedMembers_.insert(
+                    std::make_pair(key->DeepClone<varbinder::LocalVariable>(allocator, options),
+                                   util::UString {value, allocator}.View()));
+            }
+        }
+
+        return cloneImpl;
+    }
+
+    UNREACHABLE();
 }
 }  // namespace ark::es2panda::checker

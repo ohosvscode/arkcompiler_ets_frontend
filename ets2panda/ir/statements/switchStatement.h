@@ -99,6 +99,9 @@ public:
 
     [[nodiscard]] SwitchStatement *Clone(ArenaAllocator *allocator, AstNode *parent) override;
 
+protected:
+    AstNode *CloneImpl(ArenaAllocator *allocator, AstNode *parent, CloneFlags options) override;
+
 private:
     varbinder::LocalScope *scope_ {nullptr};
     Expression *discriminant_;

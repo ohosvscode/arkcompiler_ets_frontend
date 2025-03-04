@@ -75,6 +75,9 @@ public:
 
     [[nodiscard]] ETSTypeReferencePart *Clone(ArenaAllocator *allocator, AstNode *parent) override;
 
+protected:
+    AstNode *CloneImpl(ArenaAllocator *allocator, AstNode *parent, CloneFlags options) override;
+
 private:
     checker::Type *HandlePartialType(checker::ETSChecker *const checker, const Identifier *const ident);
     checker::Type *HandleInternalTypes(checker::ETSChecker *checker, const Identifier *ident);

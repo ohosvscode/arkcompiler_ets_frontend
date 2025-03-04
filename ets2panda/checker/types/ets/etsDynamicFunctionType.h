@@ -36,6 +36,11 @@ public:
         AddTypeFlag(TypeFlag::ETS_DYNAMIC_FUNCTION_TYPE);
     }
 
+    explicit ETSDynamicFunctionType(ArenaAllocator *allocator, Language lang) : ETSFunctionType(allocator), lang_(lang)
+    {
+        AddTypeFlag(TypeFlag::ETS_DYNAMIC_FUNCTION_TYPE);
+    }
+
     ETSDynamicFunctionType() = delete;
     ~ETSDynamicFunctionType() override = default;
     NO_COPY_SEMANTIC(ETSDynamicFunctionType);
@@ -45,6 +50,8 @@ public:
     {
         return lang_;
     }
+
+    Type *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) override;
 
 private:
     es2panda::Language lang_;

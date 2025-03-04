@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -63,5 +63,24 @@ checker::Type *ImportDefaultSpecifier::Check(checker::TSChecker *checker)
 checker::VerifiedType ImportDefaultSpecifier::Check(checker::ETSChecker *checker)
 {
     return {this, checker->GetAnalyzer()->Check(this)};
+}
+
+AstNode *ImportDefaultSpecifier::CloneImpl(ArenaAllocator *allocator, AstNode *parent,
+                                           [[maybe_unused]] CloneFlags options)
+{
+    if (clone_ = allocator->New<ImportDefaultSpecifier>(nullptr); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        cloneAllocator_ = allocator;
+        auto cloneImpl = clone_->AsImportDefaultSpecifier();
+        cloneImpl->local_ =
+            local_ == nullptr ? nullptr : local_->DeepClone(allocator, cloneImpl, options)->AsIdentifier();
+
+        return cloneImpl;
+    }
+
+    UNREACHABLE();
 }
 }  // namespace ark::es2panda::ir

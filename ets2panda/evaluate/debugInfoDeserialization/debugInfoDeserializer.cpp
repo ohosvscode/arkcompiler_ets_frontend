@@ -228,8 +228,8 @@ varbinder::Variable *DebugInfoDeserializer::CreateLocalVarDecl(ir::Identifier *i
     auto statementScope = varbinder::LexicalScope<varbinder::Scope>::Enter(varBinder, topStatement->Scope());
 
     parser::Program p(checker->Allocator(), varBinder);
-    auto parser = parser::ETSParser(&p, *varBinder->GetContext()->config->options,
-                                    *varBinder->GetContext()->diagnosticEngine, parser::ParserStatus::NO_OPTS);
+    auto parser =
+        parser::ETSParser(&p, *varBinder->GetContext()->config->options, *varBinder->GetContext()->diagnosticEngine);
 
     auto *varDecl = parser.CreateFormattedStatement(varDeclSource, parser::ParserContext::DEFAULT_SOURCE_FILE);
     ES2PANDA_ASSERT(varDecl != nullptr);

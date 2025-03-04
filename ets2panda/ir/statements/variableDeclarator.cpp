@@ -93,6 +93,23 @@ VariableDeclarator *VariableDeclarator::Clone(ArenaAllocator *const allocator, A
     return clone;
 }
 
+AstNode *VariableDeclarator::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
+{
+    if (clone_ = allocator->New<VariableDeclarator>(flag_, nullptr, nullptr); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        cloneAllocator_ = allocator;
+        auto cloneImpl = clone_->AsVariableDeclarator();
+        cloneImpl->id_ = id_ != nullptr ? id_->DeepClone(allocator, cloneImpl, options)->AsExpression() : nullptr;
+        cloneImpl->init_ = init_ != nullptr ? init_->DeepClone(allocator, cloneImpl, options)->AsExpression() : nullptr;
+
+        return cloneImpl;
+    }
+    UNREACHABLE();
+}
+
 void VariableDeclarator::Compile([[maybe_unused]] compiler::PandaGen *pg) const
 {
     pg->GetAstCompiler()->Compile(this);

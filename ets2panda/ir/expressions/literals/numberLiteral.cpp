@@ -96,6 +96,20 @@ NumberLiteral *NumberLiteral::Clone(ArenaAllocator *const allocator, AstNode *co
     return clone;
 }
 
+AstNode *NumberLiteral::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
+{
+    if (clone_ = allocator->New<NumberLiteral>(number_); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        cloneAllocator_ = allocator;
+        return clone_;
+    }
+
+    UNREACHABLE();
+}
+
 // NOLINTBEGIN(cppcoreguidelines-pro-bounds-pointer-arithmetic)
 template <typename FpType, std::enable_if_t<std::is_floating_point_v<FpType>, bool> = true>
 static FpType StrToFp(char *str, char **strEnd)

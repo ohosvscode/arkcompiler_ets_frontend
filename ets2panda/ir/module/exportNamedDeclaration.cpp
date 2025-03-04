@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -112,5 +112,33 @@ checker::Type *ExportNamedDeclaration::Check(checker::TSChecker *checker)
 checker::VerifiedType ExportNamedDeclaration::Check(checker::ETSChecker *checker)
 {
     return {this, checker->GetAnalyzer()->Check(this)};
+}
+
+AstNode *ExportNamedDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *parent,
+                                           [[maybe_unused]] CloneFlags options)
+{
+    if (clone_ = allocator->New<ExportNamedDeclaration>(allocator, nullptr); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        cloneAllocator_ = allocator;
+        auto cloneImpl = clone_->AsExportNamedDeclaration();
+        cloneImpl->source_ =
+            source_ == nullptr ? nullptr : source_->DeepClone(allocator, cloneImpl, options)->AsStringLiteral();
+        cloneImpl->decl_ = decl_ == nullptr ? nullptr : decl_->DeepClone(allocator, cloneImpl, options);
+
+        for (auto specifier : this->specifiers_) {
+            cloneImpl->specifiers_.push_back(specifier->DeepClone(allocator, cloneImpl, options)->AsExportSpecifier());
+        }
+
+        for (auto decorator : this->decorators_) {
+            cloneImpl->decorators_.push_back(decorator->DeepClone(allocator, cloneImpl, options)->AsDecorator());
+        }
+
+        return cloneImpl;
+    }
+
+    UNREACHABLE();
 }
 }  // namespace ark::es2panda::ir

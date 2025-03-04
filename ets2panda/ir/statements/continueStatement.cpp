@@ -81,4 +81,23 @@ ContinueStatement *ContinueStatement::Clone(ArenaAllocator *const allocator, Ast
     clone->SetRange(Range());
     return clone;
 }
+
+AstNode *ContinueStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
+{
+    if (clone_ = allocator->New<ContinueStatement>(nullptr); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        cloneAllocator_ = allocator;
+        auto cloneImpl = clone_->AsContinueStatement();
+        cloneImpl->ident_ =
+            ident_ == nullptr ? nullptr : ident_->DeepClone(allocator, cloneImpl, options)->AsIdentifier();
+        cloneImpl->target_ = target_ == nullptr ? nullptr : target_->DeepClone(allocator, cloneImpl, options);
+
+        return cloneImpl;
+    }
+
+    UNREACHABLE();
+}
 }  // namespace ark::es2panda::ir

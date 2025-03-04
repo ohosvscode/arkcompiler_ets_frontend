@@ -210,6 +210,8 @@ public:
     void AssignIndexInfo(TypeRelation *relation, ObjectType *source, bool assignNumberInfo = true);
 
 protected:
+    Type *CloneBase(ArenaAllocator *allocator, Type *clone, ir::CloneFlags options) override;
+
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
     ObjectTypeKind kind_;
     ObjectDescriptor *desc_ {};

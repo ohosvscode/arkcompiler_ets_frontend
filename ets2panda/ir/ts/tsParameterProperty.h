@@ -74,6 +74,9 @@ public:
         v->Accept(this);
     }
 
+protected:
+    AstNode *CloneImpl(ArenaAllocator *allocator, AstNode *parent, CloneFlags options) override;
+
 private:
     AccessibilityOption accessibility_;
     Expression *parameter_;

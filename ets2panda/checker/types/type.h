@@ -20,6 +20,7 @@
 #include "checker/types/typeMapping.h"
 #include "checker/types/typeRelation.h"
 #include "checker/types/typeFacts.h"
+#include "ir/astNode.h"
 
 namespace ark::es2panda::varbinder {
 class Variable;
@@ -52,6 +53,8 @@ public:
         static uint64_t typeId = 0;
         id_ = ++typeId;
     }
+
+    explicit Type(TypeFlag flag, int id) : typeFlags_(flag), id_(id) {}
 
     NO_COPY_SEMANTIC(Type);
     NO_MOVE_SEMANTIC(Type);
@@ -116,6 +119,12 @@ public:
     {
         ES2PANDA_ASSERT(IsETSObjectType());
         return reinterpret_cast<const ETSStringType *>(this);
+    }
+
+    ETSBigIntType *AsETSBigIntType()
+    {
+        ASSERT(IsETSObjectType());
+        return reinterpret_cast<ETSBigIntType *>(this);
     }
 
     const ETSBigIntType *AsETSBigIntType() const
@@ -280,11 +289,24 @@ public:
     [[nodiscard]] virtual Type *Clone(Checker *checker);
     virtual Type *Substitute(TypeRelation *relation, const Substitution *substitution);
 
+    template <typename T>
+    [[nodiscard]] T *DeepClone(ArenaAllocator *allocator, ir::CloneFlags options)
+    {
+        return static_cast<T *>(DeepClone(allocator, options));
+    }
+
+    [[nodiscard]] Type *DeepClone(ArenaAllocator *allocator, ir::CloneFlags options);
+
 protected:
+    virtual Type *CloneBase(ArenaAllocator *allocator, Type *clone, ir::CloneFlags options);
+    virtual Type *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) = 0;
+
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
     TypeFlag typeFlags_;
     varbinder::Variable *variable_ {};  // Variable associated with the type if any
     uint64_t id_;
+    ArenaAllocator *cloneAllocator_ {nullptr};
+    Type *clone_ {nullptr};
     // NOLINTEND(misc-non-private-member-variables-in-classes)
 };
 

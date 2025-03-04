@@ -83,4 +83,24 @@ checker::VerifiedType TSConstructorType::Check([[maybe_unused]] checker::ETSChec
 {
     return {this, checker->GetAnalyzer()->Check(this)};
 }
+
+AstNode *TSConstructorType::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
+{
+    ArenaVector<ir::Expression *> params {allocator->Adapter()};
+    FunctionSignature signature {nullptr, std::move(params), nullptr};
+    if (clone_ = allocator->New<TSConstructorType>(std::move(signature), abstract_, allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        cloneAllocator_ = allocator;
+        auto cloneImpl = clone_->AsTSConstructorType();
+        cloneImpl->signature_ = signature_.DeepClone(allocator, options);
+        cloneImpl->scope_ = scope_ == nullptr ? nullptr : scope_->DeepClone(allocator, options);
+
+        return cloneImpl;
+    }
+
+    UNREACHABLE();
+}
 }  // namespace ark::es2panda::ir

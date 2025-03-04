@@ -47,6 +47,8 @@
 #include "checker/JSchecker.h"
 #include "public/public.h"
 
+#include "util/perf.h"
+
 namespace ark::es2panda::compiler {
 
 void CompilerImpl::HandleContextLiterals(public_lib::Context *context)
@@ -134,6 +136,7 @@ static bool RunVerifierAndPhases(public_lib::Context &context, const std::vector
 
     for (auto *phase : phases) {
         const auto name = std::string {phase->Name()};
+        util::PerfRecord _ {phase->Name()};
         if (options.GetSkipPhases().count(name) > 0) {
             continue;
         }
@@ -175,6 +178,7 @@ static bool RunPhases(public_lib::Context &context, const std::vector<Phase *> &
     const auto &options = *context.config->options;
 
     for (auto *phase : phases) {
+        util::PerfRecord _ {phase->Name()};
         const auto name = std::string {phase->Name()};
         if (options.GetSkipPhases().count(name) > 0) {
             continue;
@@ -215,10 +219,11 @@ template <typename Parser, typename VarBinder, typename Checker, typename Analyz
 static pandasm::Program *Compile(const CompilationUnit &unit, const PhaseListGetter &getPhases,
                                  CompilerImpl *compilerImpl)
 {
-    ArenaAllocator allocator(SpaceType::SPACE_TYPE_COMPILER, nullptr, true);
-    auto program = parser::Program::NewProgram<VarBinder>(&allocator);
-    auto parser =
-        Parser(&program, unit.options, unit.diagnosticEngine, static_cast<parser::ParserStatus>(unit.rawParserStatus));
+    std::unique_ptr<ArenaAllocator> allocator =
+        std::make_unique<ArenaAllocator>(SpaceType::SPACE_TYPE_COMPILER, nullptr, true);
+    auto program = parser::Program::NewProgram<VarBinder>(allocator.get());
+    auto parser = Parser(&program, unit.options, unit.diagnosticEngine, compilerImpl->Cache(),
+                         static_cast<parser::ParserStatus>(unit.rawParserStatus));
     auto checker = Checker(unit.diagnosticEngine);
     auto analyzer = Analyzer(&checker);
     checker.SetAnalyzer(&analyzer);
@@ -227,7 +232,7 @@ static pandasm::Program *Compile(const CompilationUnit &unit, const PhaseListGet
     varbinder->SetProgram(&program);
 
     if constexpr (std::is_same_v<Checker, checker::ETSChecker>) {
-        CreateDebuggerEvaluationPlugin(checker, allocator, &program, unit.options);
+        CreateDebuggerEvaluationPlugin(checker, *allocator, &program, unit.options);
     }
 
     public_lib::Context context;
@@ -236,9 +241,10 @@ static pandasm::Program *Compile(const CompilationUnit &unit, const PhaseListGet
     context.config = &config;
     context.config->options = &unit.options;
     context.sourceFile = &unit.input;
-    context.allocator = &allocator;
+    context.allocator = allocator.get();
     context.queue = compilerImpl->Queue();
     context.plugins = &compilerImpl->Plugins();
+    context.cache = compilerImpl->Cache();
     context.parser = &parser;
     context.checker = &checker;
     context.analyzer = checker.GetAnalyzer();
@@ -252,7 +258,10 @@ static pandasm::Program *Compile(const CompilationUnit &unit, const PhaseListGet
     varbinder->SetContext(&context);
     context.checker->Initialize(varbinder);
 
-    parser.ParseScript(unit.input, unit.options.GetCompilationMode() == CompilationMode::GEN_STD_LIB);
+    {
+        util::PerfRecord _ {"Parser"};
+        parser.ParseScript(unit.input, unit.options.GetCompilationMode() == CompilationMode::GEN_STD_LIB);
+    }
 
     //  We have to check the return status of 'RunVerifierAndPhase` and 'RunPhases` separately because there can be
     //  some internal errors (say, in Post-Conditional check) or terminate options (say in 'CheckOptionsAfterPhase')
@@ -274,6 +283,7 @@ static pandasm::Program *Compile(const CompilationUnit &unit, const PhaseListGet
     }
 
     emitter.GenAnnotation();
+    util::PerfRecord _ {"Emit"};
     return compilerImpl->Emit(&context);
 }
 

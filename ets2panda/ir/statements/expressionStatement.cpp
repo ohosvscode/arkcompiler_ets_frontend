@@ -59,6 +59,23 @@ ExpressionStatement *ExpressionStatement::Clone(ArenaAllocator *const allocator,
     return clone;
 }
 
+AstNode *ExpressionStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
+{
+    if (clone_ = allocator->New<ExpressionStatement>(nullptr); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        cloneAllocator_ = allocator;
+        auto cloneImpl = clone_->AsExpressionStatement();
+        cloneImpl->expression_ =
+            expression_ == nullptr ? nullptr : expression_->DeepClone(allocator, cloneImpl, options)->AsExpression();
+
+        return cloneImpl;
+    }
+    UNREACHABLE();
+}
+
 void ExpressionStatement::Compile(compiler::PandaGen *pg) const
 {
     pg->GetAstCompiler()->Compile(this);

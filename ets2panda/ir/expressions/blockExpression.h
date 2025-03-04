@@ -103,6 +103,9 @@ public:
         v->Accept(this);
     }
 
+protected:
+    AstNode *CloneImpl(ArenaAllocator *allocator, AstNode *parent, CloneFlags options) override;
+
 private:
     varbinder::Scope *scope_ = {};
     ArenaVector<ir::Statement *> statements_;

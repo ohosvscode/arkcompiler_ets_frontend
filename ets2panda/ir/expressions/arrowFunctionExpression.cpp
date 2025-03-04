@@ -111,6 +111,25 @@ ArrowFunctionExpression *ArrowFunctionExpression::Clone(ArenaAllocator *const al
     return clone;
 }
 
+AstNode *ArrowFunctionExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent,
+                                            [[maybe_unused]] CloneFlags options)
+{
+    if (clone_ = allocator->New<ArrowFunctionExpression>(nullptr, allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        cloneAllocator_ = allocator;
+        auto cloneImpl = clone_->AsArrowFunctionExpression();
+        cloneImpl->func_ =
+            func_ == nullptr ? nullptr : func_->DeepClone(allocator, cloneImpl, options)->AsScriptFunction();
+
+        return cloneImpl;
+    }
+
+    UNREACHABLE();
+}
+
 ir::TypeNode *ArrowFunctionExpression::CreateReturnNodeFromType(checker::ETSChecker *checker, checker::Type *returnType)
 {
     /*
@@ -145,7 +164,8 @@ ir::TypeNode *ArrowFunctionExpression::CreateTypeAnnotation(checker::ETSChecker 
         */
         returnNode = CreateReturnNodeFromType(checker, Function()->Signature()->ReturnType());
     } else {
-        returnNode = Function()->ReturnTypeAnnotation()->Clone(checker->Allocator(), nullptr);
+        returnNode =
+            Function()->ReturnTypeAnnotation()->Clone(checker->Allocator(), nullptr)->AsExpression()->AsTypeNode();
         returnNode->SetTsType(Function()->ReturnTypeAnnotation()->TsType());
     }
 

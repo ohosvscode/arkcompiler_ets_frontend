@@ -265,4 +265,33 @@ MethodDefinition *MethodDefinition::Clone(ArenaAllocator *const allocator, AstNo
 
     return clone;
 }
+
+AstNode *MethodDefinition::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
+{
+    if (clone_ = allocator->New<MethodDefinition>(kind_, nullptr, nullptr, flags_, allocator, isComputed_);
+        clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        cloneAllocator_ = allocator;
+        auto cloneImpl = clone_->AsMethodDefinition();
+        cloneImpl->baseOverloadMethod_ =
+            baseOverloadMethod_ == nullptr
+                ? nullptr
+                : baseOverloadMethod_->DeepClone(allocator, cloneImpl, options)->AsMethodDefinition();
+        cloneImpl->asyncPairMethod_ =
+            asyncPairMethod_ == nullptr
+                ? nullptr
+                : asyncPairMethod_->DeepClone(allocator, cloneImpl, options)->AsMethodDefinition();
+
+        for (auto overload : overloads_) {
+            cloneImpl->AddOverload(overload->DeepClone(allocator, cloneImpl, options)->AsMethodDefinition());
+        }
+
+        return cloneImpl;
+    }
+
+    UNREACHABLE();
+}
 }  // namespace ark::es2panda::ir

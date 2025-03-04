@@ -43,6 +43,28 @@ NewExpression *NewExpression::Clone(ArenaAllocator *const allocator, AstNode *co
     return clone;
 }
 
+AstNode *NewExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
+{
+    ArenaVector<Expression *> arguments {allocator->Adapter()};
+    if (clone_ = allocator->New<NewExpression>(nullptr, std::move(arguments)); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        cloneAllocator_ = allocator;
+        auto cloneImpl = clone_->AsNewExpression();
+        cloneImpl->callee_ =
+            callee_ == nullptr ? nullptr : callee_->DeepClone(allocator, cloneImpl, options)->AsExpression();
+
+        for (auto argument : arguments_) {
+            cloneImpl->arguments_.emplace_back(argument->DeepClone(allocator, cloneImpl, options)->AsExpression());
+        }
+
+        return cloneImpl;
+    }
+    UNREACHABLE();
+}
+
 void NewExpression::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
 {
     if (auto *transformedNode = cb(callee_); callee_ != transformedNode) {

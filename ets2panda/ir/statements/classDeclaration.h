@@ -77,6 +77,9 @@ protected:
     {
     }
 
+    AstNode *CloneBase(ArenaAllocator *allocator, AstNode *clone, CloneFlags options) override;
+    AstNode *CloneImpl(ArenaAllocator *allocator, AstNode *parent, CloneFlags options) override;
+
 private:
     ClassDefinition *def_;
     ArenaVector<Decorator *> decorators_;

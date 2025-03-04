@@ -109,4 +109,28 @@ TaggedTemplateExpression *TaggedTemplateExpression::Clone(ArenaAllocator *const 
     clone->SetRange(Range());
     return clone;
 }
+
+AstNode *TaggedTemplateExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent,
+                                             [[maybe_unused]] CloneFlags options)
+{
+    if (clone_ = allocator->New<TaggedTemplateExpression>(nullptr, nullptr, nullptr); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        cloneAllocator_ = allocator;
+        auto cloneImpl = clone_->AsTaggedTemplateExpression();
+        cloneImpl->tag_ = tag_ == nullptr ? nullptr : tag_->DeepClone(allocator, cloneImpl, options)->AsExpression();
+        cloneImpl->quasi_ =
+            quasi_ == nullptr ? nullptr : quasi_->DeepClone(allocator, cloneImpl, options)->AsTemplateLiteral();
+        cloneImpl->typeParams_ =
+            typeParams_ == nullptr
+                ? nullptr
+                : typeParams_->DeepClone(allocator, cloneImpl, options)->AsTSTypeParameterInstantiation();
+
+        return cloneImpl;
+    }
+
+    UNREACHABLE();
+}
 }  // namespace ark::es2panda::ir

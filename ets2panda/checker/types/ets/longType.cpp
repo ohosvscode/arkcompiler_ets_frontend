@@ -100,4 +100,14 @@ Type *LongType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe_
 {
     return this;
 }
+
+Type *LongType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
+{
+    if (clone_ = allocator->New<LongType>(value_); clone_ != nullptr) {
+        cloneAllocator_ = allocator;
+        return clone_;
+    }
+
+    UNREACHABLE();
+}
 }  // namespace ark::es2panda::checker

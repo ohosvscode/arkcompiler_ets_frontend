@@ -105,4 +105,32 @@ ETSNewMultiDimArrayInstanceExpression *ETSNewMultiDimArrayInstanceExpression::Cl
     clone->SetRange(Range());
     return clone;
 }
+
+AstNode *ETSNewMultiDimArrayInstanceExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent,
+                                                          [[maybe_unused]] CloneFlags options)
+{
+    ArenaVector<ir::Expression *> dimensions {allocator->Adapter()};
+    if (clone_ = allocator->New<ETSNewMultiDimArrayInstanceExpression>(nullptr, std::move(dimensions));
+        clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        cloneAllocator_ = allocator;
+        auto cloneImpl = clone_->AsETSNewMultiDimArrayInstanceExpression();
+        cloneImpl->typeReference_ =
+            typeReference_ == nullptr
+                ? nullptr
+                : typeReference_->DeepClone(allocator, cloneImpl, options)->AsExpression()->AsTypeNode();
+        cloneImpl->signature_ = signature_ == nullptr ? nullptr : signature_->DeepClone(allocator, options);
+
+        for (auto dimension : dimensions_) {
+            cloneImpl->dimensions_.emplace_back(dimension->DeepClone(allocator, cloneImpl, options)->AsExpression());
+        }
+
+        return cloneImpl;
+    }
+
+    UNREACHABLE();
+}
 }  // namespace ark::es2panda::ir

@@ -50,6 +50,11 @@ ETSParameterExpression::ETSParameterExpression(AnnotatedExpression *const identO
     SetInitializer(initializer);
 }
 
+ETSParameterExpression::ETSParameterExpression(Expression *const initializer, ArenaAllocator *const allocator)
+    : AnnotationAllowed<Expression>(AstNodeType::ETS_PARAMETER_EXPRESSION, allocator), initializer_(initializer)
+{
+}
+
 const util::StringView &ETSParameterExpression::Name() const noexcept
 {
     return ident_->Name();
@@ -260,5 +265,44 @@ ETSParameterExpression *ETSParameterExpression::Clone(ArenaAllocator *const allo
     }
 
     return clone;
+}
+
+AstNode *ETSParameterExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent,
+                                           [[maybe_unused]] CloneFlags options)
+{
+    if (clone_ = allocator->New<ETSParameterExpression>(nullptr, allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        cloneAllocator_ = allocator;
+        auto cloneImpl = clone_->AsETSParameterExpression();
+        auto identOrSpread =
+            spread_ != nullptr
+                ? spread_->DeepClone(allocator, cloneImpl, options)->AsExpression()->AsAnnotatedExpression()
+                : ident_->DeepClone(allocator, cloneImpl, options)->AsExpression()->AsAnnotatedExpression();
+
+        if (identOrSpread->IsIdentifier()) {
+            cloneImpl->ident_ = identOrSpread->AsIdentifier();
+            cloneImpl->initializer_ = initializer_ == nullptr
+                                          ? nullptr
+                                          : initializer_->DeepClone(allocator, cloneImpl, options)->AsExpression();
+        } else if (identOrSpread->IsRestElement()) {
+            cloneImpl->spread_ = identOrSpread->AsRestElement();
+            ASSERT(spread_->Argument()->IsIdentifier());
+            cloneImpl->ident_ = cloneImpl->spread_->Argument()->AsIdentifier();
+        } else {
+            UNREACHABLE();
+        }
+
+        cloneImpl->SetRequiredParams(extraValue_);
+        if (!savedLexer_.Empty()) {
+            cloneImpl->savedLexer_ = util::UString {savedLexer_, allocator}.View();
+        }
+
+        return cloneImpl;
+    }
+
+    UNREACHABLE();
 }
 }  // namespace ark::es2panda::ir

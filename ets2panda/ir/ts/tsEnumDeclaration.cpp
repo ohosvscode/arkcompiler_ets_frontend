@@ -136,4 +136,43 @@ checker::VerifiedType TSEnumDeclaration::Check(checker::ETSChecker *const checke
 {
     return {this, checker->GetAnalyzer()->Check(this)};
 }
+
+AstNode *TSEnumDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
+{
+    ArenaVector<AstNode *> members(allocator->Adapter());
+    ConstructorFlags flags {isConst_};
+
+    if (clone_ = allocator->New<TSEnumDeclaration>(allocator, nullptr, std::move(members), std::move(flags));
+        clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        cloneAllocator_ = allocator;
+        auto cloneImpl = clone_->AsTSEnumDeclaration();
+        cloneImpl->key_ = key_ == nullptr ? nullptr : key_->DeepClone(allocator, cloneImpl, options)->AsIdentifier();
+
+        for (auto member : this->members_) {
+            cloneImpl->members_.push_back(member->DeepClone(allocator, cloneImpl, options));
+        }
+
+        for (auto decorator : decorators_) {
+            cloneImpl->decorators_.push_back(decorator->DeepClone(allocator, cloneImpl, options)->AsDecorator());
+        }
+
+        if (!internalName_.Empty()) {
+            cloneImpl->internalName_ = util::UString {internalName_, allocator}.View();
+        }
+
+        cloneImpl->boxedClass_ = boxedClass_ == nullptr
+                                     ? nullptr
+                                     : boxedClass_->DeepClone(allocator, cloneImpl, options)->AsClassDefinition();
+        cloneImpl->isConst_ = isConst_;
+        cloneImpl->scope_ = scope_ == nullptr ? nullptr : scope_->DeepClone<varbinder::LocalScope>(allocator, options);
+
+        return cloneImpl;
+    }
+
+    UNREACHABLE();
+}
 }  // namespace ark::es2panda::ir

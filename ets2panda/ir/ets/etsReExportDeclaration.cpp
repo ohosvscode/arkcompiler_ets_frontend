@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2023-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2023-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -57,4 +57,31 @@ checker::VerifiedType ETSReExportDeclaration::Check(checker::ETSChecker * /*chec
     return {this, nullptr};
 }
 
+AstNode *ETSReExportDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *parent,
+                                           [[maybe_unused]] CloneFlags options)
+{
+    auto programPath = util::UString {programPath_, allocator}.View();
+
+    if (clone_ = allocator->New<ETSReExportDeclaration>(nullptr, std::vector<std::string> {}, programPath, allocator);
+        clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        cloneAllocator_ = allocator;
+        auto cloneImpl = clone_->AsETSReExportDeclaration();
+        cloneImpl->etsImportDeclarations_ =
+            etsImportDeclarations_ == nullptr
+                ? nullptr
+                : etsImportDeclarations_->DeepClone(allocator, cloneImpl, options)->AsETSImportDeclaration();
+
+        for (const auto &path : userPaths_) {
+            cloneImpl->userPaths_.emplace_back(util::UString(path, allocator).View());
+        }
+
+        return cloneImpl;
+    }
+
+    UNREACHABLE();
+}
 }  // namespace ark::es2panda::ir

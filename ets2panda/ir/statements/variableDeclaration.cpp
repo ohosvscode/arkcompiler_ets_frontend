@@ -155,6 +155,31 @@ VariableDeclaration *VariableDeclaration::Clone(ArenaAllocator *const allocator,
     return clone;
 }
 
+AstNode *VariableDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
+{
+    ArenaVector<VariableDeclarator *> declarators {allocator->Adapter()};
+    if (clone_ = allocator->New<VariableDeclaration>(kind_, allocator, std::move(declarators)); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        cloneAllocator_ = allocator;
+        auto cloneImpl = clone_->AsVariableDeclaration();
+
+        for (auto decorator : decorators_) {
+            cloneImpl->decorators_.emplace_back(decorator->DeepClone(allocator, cloneImpl, options)->AsDecorator());
+        }
+
+        for (auto declarator : declarators_) {
+            cloneImpl->declarators_.emplace_back(
+                declarator->DeepClone(allocator, cloneImpl, options)->AsVariableDeclarator());
+        }
+
+        return cloneImpl;
+    }
+    UNREACHABLE();
+}
+
 void VariableDeclaration::Compile(compiler::PandaGen *pg) const
 {
     pg->GetAstCompiler()->Compile(this);

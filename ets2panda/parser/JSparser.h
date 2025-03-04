@@ -22,8 +22,8 @@ namespace ark::es2panda::parser {
 class JSParser : public ParserImpl {
 public:
     JSParser(Program *program, const util::Options &options, util::DiagnosticEngine &diagnosticEngine,
-             ParserStatus status = ParserStatus::NO_OPTS)
-        : ParserImpl(program, &options, diagnosticEngine, status)
+             ASTCache *cache = nullptr, ParserStatus status = ParserStatus::NO_OPTS)
+        : ParserImpl(program, &options, diagnosticEngine, cache, status)
     {
     }
 };

@@ -73,4 +73,24 @@ FunctionSignature FunctionSignature::Clone(ArenaAllocator *allocator)
 
     return FunctionSignature(typeParamClone, std::move(clonedParams), returnTypeAnnotationClone);
 }
+
+FunctionSignature FunctionSignature::DeepClone(ArenaAllocator *allocator, ir::CloneFlags options)
+{
+    ArenaVector<ir::Expression *> params {allocator->Adapter()};
+    FunctionSignature signature {nullptr, std::move(params), nullptr};
+
+    for (auto *const param : params_) {
+        signature.params_.emplace_back(param->DeepClone(allocator, nullptr, options)->AsExpression());
+    }
+
+    signature.typeParams_ = typeParams_ != nullptr
+                                ? typeParams_->DeepClone(allocator, nullptr, options)->AsTSTypeParameterDeclaration()
+                                : nullptr;
+    signature.returnTypeAnnotation_ =
+        returnTypeAnnotation_ != nullptr
+            ? returnTypeAnnotation_->DeepClone(allocator, nullptr, options)->AsExpression()->AsTypeNode()
+            : nullptr;
+
+    return signature;
+}
 }  // namespace ark::es2panda::ir

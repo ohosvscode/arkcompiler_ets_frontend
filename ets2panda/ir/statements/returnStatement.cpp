@@ -117,4 +117,23 @@ ReturnStatement *ReturnStatement::Clone(ArenaAllocator *const allocator, AstNode
     }
     return clone;
 }
+
+AstNode *ReturnStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
+{
+    if (clone_ = allocator->New<ir::ReturnStatement>(); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        cloneAllocator_ = allocator;
+        auto cloneImpl = clone_->AsReturnStatement();
+        cloneImpl->argument_ =
+            argument_ == nullptr ? nullptr : argument_->DeepClone(allocator, cloneImpl, options)->AsExpression();
+        cloneImpl->returnType_ = returnType_ == nullptr ? nullptr : returnType_->DeepClone(allocator, options);
+
+        return cloneImpl;
+    }
+
+    UNREACHABLE();
+}
 }  // namespace ark::es2panda::ir

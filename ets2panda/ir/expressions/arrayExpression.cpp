@@ -54,6 +54,35 @@ ArrayExpression *ArrayExpression::Clone(ArenaAllocator *const allocator, AstNode
     return clone;
 }
 
+AstNode *ArrayExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
+{
+    ArenaVector<Expression *> elements {allocator->Adapter()};
+    if (clone_ = allocator->New<ArrayExpression>(type_, std::move(elements), allocator, trailingComma_);
+        clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        cloneAllocator_ = allocator;
+        auto cloneImpl = clone_->AsArrayExpression();
+        cloneImpl->preferredType_ = preferredType_ == nullptr ? nullptr : preferredType_->DeepClone(allocator, options);
+        cloneImpl->isDeclaration_ = isDeclaration_;
+        cloneImpl->optional_ = optional_;
+        cloneImpl->trailingComma_ = trailingComma_;
+
+        for (auto element : elements_) {
+            cloneImpl->elements_.emplace_back(element->DeepClone(allocator, cloneImpl, options)->AsExpression());
+        }
+
+        for (auto decorator : decorators_) {
+            cloneImpl->decorators_.emplace_back(decorator->DeepClone(allocator, cloneImpl, options)->AsDecorator());
+        }
+
+        return cloneImpl;
+    }
+    UNREACHABLE();
+}
+
 bool ArrayExpression::ConvertibleToArrayPattern()
 {
     bool restFound = false;

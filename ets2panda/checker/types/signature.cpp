@@ -319,4 +319,53 @@ Signature *Signature::ToArrowSignature(ETSChecker *checker)
     return resultSig;
 }
 
+Signature *Signature::DeepClone(ArenaAllocator *allocator, ir::CloneFlags options)
+{
+    bool allowAllocatorMismatch = options & ir::CloneFlags::ALLOW_ALLOCATOR_MISMATCH;
+
+    if (clone_ != nullptr && (cloneAllocator_ == allocator || allowAllocatorMismatch)) {
+        return clone_;
+    }
+
+    return CloneImpl(allocator, options);
+}
+
+Signature *Signature::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
+{
+    if (clone_ = allocator->New<Signature>(nullptr, nullptr); clone_ != nullptr) {
+        clone_->cloneAllocator_ = allocator;
+        clone_->func_ = func_ == nullptr ? nullptr : func_->DeepClone(allocator, nullptr, options)->AsScriptFunction();
+        clone_->flags_ = flags_;
+        if (!internalName_.Empty()) {
+            clone_->internalName_ = util::UString {internalName_, allocator}.View();
+        }
+
+        clone_->signatureInfo_ = allocator->New<SignatureInfo>(allocator);
+        if ((options & ir::CloneFlags::SKIP_TYPES) == 0) {
+            for (auto typeParam : signatureInfo_->typeParams) {
+                clone_->signatureInfo_->typeParams.push_back(typeParam->DeepClone(allocator, options));
+            }
+        }
+
+        if ((options & ir::CloneFlags::SKIP_VARIABLES) == 0) {
+            for (auto param : signatureInfo_->params) {
+                clone_->signatureInfo_->params.push_back(
+                    param->DeepClone<varbinder::LocalVariable>(allocator, options));
+            }
+        }
+
+        clone_->signatureInfo_->minArgCount = signatureInfo_->minArgCount;
+        clone_->signatureInfo_->restVar =
+            signatureInfo_->restVar == nullptr
+                ? nullptr
+                : signatureInfo_->restVar->DeepClone<varbinder::LocalVariable>(allocator, options);
+        clone_->returnType_ = returnType_ == nullptr ? nullptr : returnType_->DeepClone(allocator, options);
+        clone_->ownerObj_ = ownerObj_ == nullptr ? nullptr : ownerObj_->DeepClone<ETSObjectType>(allocator, options);
+        clone_->ownerVar_ = ownerVar_ == nullptr ? nullptr : ownerVar_->DeepClone(allocator, options);
+
+        return clone_;
+    }
+
+    UNREACHABLE();
+}
 }  // namespace ark::es2panda::checker

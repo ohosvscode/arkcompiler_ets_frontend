@@ -16,6 +16,7 @@
 #ifndef ES2PANDA_COMPILER_INCLUDE_COMPILER_IMPL_H
 #define ES2PANDA_COMPILER_INCLUDE_COMPILER_IMPL_H
 
+#include "compiler/core/ASTCache.h"
 #include "compiler/core/compileQueue.h"
 
 namespace ark::pandasm {
@@ -69,11 +70,17 @@ public:
         return &queue_;
     }
 
+    ASTCache *Cache()
+    {
+        return &cache_;
+    }
+
 private:
     static void HandleContextLiterals(public_lib::Context *context);
 
     CompileQueue queue_;
     std::vector<util::Plugin> const *plugins_;
+    ASTCache cache_ {256_KB, 128_MB};
 };
 }  // namespace ark::es2panda::compiler
 

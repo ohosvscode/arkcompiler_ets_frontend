@@ -62,6 +62,8 @@ public:
 
     static bool IsConvertible(Type const *target);
 
+    Type *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) override;
+
 private:
     mutable PropertyMap propertiesCache_;
     es2panda::Language lang_;

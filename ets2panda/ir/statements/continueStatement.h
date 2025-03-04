@@ -53,7 +53,7 @@ public:
         return target_;
     }
 
-    void SetTarget(ir::AstNode const *target) noexcept
+    void SetTarget(ir::AstNode *target) noexcept
     {
         target_ = target;
     }
@@ -74,9 +74,12 @@ public:
 
     [[nodiscard]] ContinueStatement *Clone(ArenaAllocator *allocator, AstNode *parent) override;
 
+protected:
+    AstNode *CloneImpl(ArenaAllocator *allocator, AstNode *parent, CloneFlags options) override;
+
 private:
     Identifier *ident_ {};
-    const ir::AstNode *target_ {};
+    ir::AstNode *target_ {};
 };
 }  // namespace ark::es2panda::ir
 

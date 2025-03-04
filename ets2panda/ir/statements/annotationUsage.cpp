@@ -93,6 +93,31 @@ AnnotationUsage *AnnotationUsage::Clone(ArenaAllocator *const allocator, AstNode
     return clone;
 }
 
+AstNode *AnnotationUsage::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe_unused]] CloneFlags options)
+{
+    if (clone_ = allocator->New<AnnotationUsage>(nullptr, allocator); clone_ != nullptr) {
+        if (parent != nullptr) {
+            clone_->SetParent(parent);
+        }
+
+        cloneAllocator_ = allocator;
+        auto cloneImpl = clone_->AsAnnotationUsage();
+        cloneImpl->expr_ = expr_ != nullptr ? expr_->DeepClone(allocator, cloneImpl, options)->AsExpression() : nullptr;
+        cloneImpl->propertiesScope_ =
+            propertiesScope_ == nullptr
+                ? nullptr
+                : propertiesScope_->DeepClone<varbinder::AnnotationParamScope>(allocator, options);
+
+        for (auto *property : properties_) {
+            cloneImpl->AddProperty(property->DeepClone(allocator, cloneImpl, options));
+        }
+
+        return cloneImpl;
+    }
+
+    UNREACHABLE();
+}
+
 void AnnotationUsage::Compile(compiler::PandaGen *pg) const
 {
     pg->GetAstCompiler()->Compile(this);

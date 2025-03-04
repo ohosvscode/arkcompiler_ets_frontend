@@ -32,7 +32,6 @@ public:
     explicit OpaqueTypeNode(checker::Type *const type, ArenaAllocator *const allocator)
         : TypeNode(AstNodeType::OPAQUE_TYPE_NODE, allocator)
     {
-        ES2PANDA_ASSERT(type != nullptr);
         SetTsType(type);
     }
 
@@ -53,6 +52,9 @@ public:
     {
         v->Accept(this);
     }
+
+protected:
+    AstNode *CloneImpl(ArenaAllocator *allocator, AstNode *parent, CloneFlags options) override;
 };
 }  // namespace ark::es2panda::ir
 

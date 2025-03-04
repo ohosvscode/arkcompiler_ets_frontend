@@ -37,4 +37,18 @@ std::string Expression::ToString() const
     return std::string {INVALID_EXPRESSION};
 }
 
+AstNode *Expression::CloneBase(ArenaAllocator *allocator, AstNode *clone, [[maybe_unused]] CloneFlags options)
+{
+    auto cloneImpl = clone->AsExpression();
+    cloneImpl->grouped_ = grouped_;
+    return TypedAstNode::CloneBase(allocator, clone, options);
+}
+
+AstNode *MaybeOptionalExpression::CloneBase(ArenaAllocator *allocator, AstNode *clone,
+                                            [[maybe_unused]] CloneFlags options)
+{
+    auto cloneImpl = static_cast<MaybeOptionalExpression *>(clone->AsExpression());
+    cloneImpl->optional_ = optional_;
+    return Expression::CloneBase(allocator, clone, options);
+}
 }  // namespace ark::es2panda::ir

@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -17,6 +17,7 @@
 
 #include "varbinder/variable.h"
 #include "checker/types/ts/objectType.h"
+#include "es2panda.h"
 
 namespace ark::es2panda::checker {
 void ArrayType::ToString(std::stringstream &ss, bool precise) const
@@ -62,5 +63,18 @@ TypeFacts ArrayType::GetTypeFacts() const
 Type *ArrayType::Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes)
 {
     return allocator->New<ArrayType>(element_->Instantiate(allocator, relation, globalTypes));
+}
+
+Type *ArrayType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
+{
+    if (clone_ = allocator->New<ArrayType>(nullptr); clone_ != nullptr) {
+        cloneAllocator_ = allocator;
+        auto cloneImpl = clone_->AsArrayType();
+        cloneImpl->element_ = element_ == nullptr ? nullptr : element_->DeepClone(allocator, options);
+
+        return cloneImpl;
+    }
+
+    UNREACHABLE();
 }
 }  // namespace ark::es2panda::checker

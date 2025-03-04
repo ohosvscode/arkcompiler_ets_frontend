@@ -42,6 +42,9 @@ public:
     {
         ss << ERROR_TYPE;
     }
+
+protected:
+    Type *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) override;
 };
 
 }  // namespace ark::es2panda::checker
