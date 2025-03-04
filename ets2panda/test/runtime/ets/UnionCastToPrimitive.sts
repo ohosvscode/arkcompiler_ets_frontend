@@ -23,6 +23,18 @@ function foo2(value: string | number | object | undefined) {
     assertEQ(value, v)
 }
 
+class A {
+    static a: number = 10
+}
+
+function main(p: string[]) {
+    let tmp : number | A = new A();
+    if (tmp instanceof A) {
+        tmp = A.a;
+    }
+    let tmpl = tmp as number;
+}
+
 const value: string | number | object | undefined = 0.1;
 const value2: string | number | undefined = 0.1;
 foo(value as number);
