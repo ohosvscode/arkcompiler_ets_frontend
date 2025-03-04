@@ -19,8 +19,7 @@ import * as fs from 'fs';
 import * as child_process from 'child_process';
 
 // @ts-ignore
-import { arkts, arktsGlobal } from 'libarkts/build/src/es2panda';
-import  * as wrapper from "libarkts2"
+import { arkts, arktsGlobal } from 'libarkts/build/lib/es2panda';
 
 import {
   ABC_SUFFIX,
@@ -148,10 +147,6 @@ export abstract class BaseMode {
       this.logger.printInfo('parsed');
       let ast = arkts.EtsScript.fromContext();
 
-      // enbale ts_wrapper
-      wrapper.setGlobalContext(arktsGlobal.context);
-      wrapper.setGlobalConfig(arktsGlobal.config);
-
       PluginDriver.getInstance().getPluginContext().setArkTSAst(ast);
       PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
 
@@ -227,12 +222,20 @@ export abstract class BaseMode {
         const stat = fs.statSync(itemPath);
 
         if (stat.isFile()) {
+          // console.log("Keeee generateSystemSdkPathSection item", item)
           const basename = path.basename(item, '.d.ets');
           pathSection[basename] = [changeFileExtension(itemPath, '', '.d.ets')];
+          // console.log("Keeee generateSystemSdkPathSection basename", basename)
+          // console.log("Keeee generateSystemSdkPathSection itemPath", itemPath)
+          // console.log("Keeee generateSystemSdkPathSection changeFileExtension", changeFileExtension(itemPath, '', '.d.ets'))
+        }
+        if (stat.isDirectory()) {
+          traverse(path.resolve(currentDir, item))
         }
       }
     }
     let apiPath: string = path.resolve(systemSdkPath, 'api');
+    // console.log("Keeee generateSystemSdkPathSection apiPath", apiPath)
     let arktsPath: string = path.resolve(systemSdkPath, 'arkts');
     let kitsPath: string = path.resolve(systemSdkPath, 'kits');
     if (!fs.existsSync(apiPath) || !fs.existsSync(arktsPath) || !fs.existsSync(kitsPath)) {

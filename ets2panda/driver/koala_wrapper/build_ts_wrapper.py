@@ -44,7 +44,7 @@ def run_cmd(cmd, execution_path=None):
 
 
 def build(options):
-    build_cmd = [options.npm, 'run', 'compile:src']
+    build_cmd = [options.npm, 'run', 'compile:ts']
     run_cmd(build_cmd, options.source_path)
 
 
@@ -59,10 +59,14 @@ def copy_output(options):
     if options.current_os == "mingw" :
         copy_files(os.path.join(options.root_out_dir, 'libes2panda.dll'),
                 os.path.join(options.output_path, 'native/es2panda.node'), True)
-    
+        copy_files(os.path.join(options.root_out_dir, 'libes2panda.dll'),
+            os.path.join(options.source_path, 'native/es2panda.node'), True)
+
     if options.current_os == "linux" :
         copy_files(os.path.join(options.root_out_dir, 'libes2panda.node'),
                 os.path.join(options.output_path, 'native/es2panda.node'), True)
+        copy_files(os.path.join(options.root_out_dir, 'libes2panda.node'),
+                os.path.join(options.source_path, 'native/es2panda.node'), True)
 
 
 def parse_args():

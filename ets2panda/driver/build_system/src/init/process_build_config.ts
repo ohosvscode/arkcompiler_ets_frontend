@@ -37,6 +37,7 @@ export function processBuildConfig(projectConfig: Record<string, BuildConfigType
   let buildSdkPath: string = buildConfig.buildSdkPath as string;
 
   buildConfig.pandaSdkPath = buildConfig.pandaSdkPath ?? path.resolve(buildSdkPath, PANDA_SDK_PATH_FROM_SDK);
+  console.log("pandasdk: ", buildConfig.pandaSdkPath)
 
   initPlatformSpecificConfig(buildConfig);
   initBuildEnv(buildConfig);
@@ -75,6 +76,6 @@ export function initBuildEnv(buildConfig: Record<string, BuildConfigType>): void
 
   let pandaLibPath: string = path.resolve(pandaSdkPath, 'lib');
 
-  process.env.PATH = `${currentPath}${path.delimiter}${pandaLibPath}`;
+  process.env.PATH = `${pandaLibPath}${path.delimiter}${currentPath}`;
   logger.printInfo(`Updated PATH: ${process.env.PATH}`);
 }

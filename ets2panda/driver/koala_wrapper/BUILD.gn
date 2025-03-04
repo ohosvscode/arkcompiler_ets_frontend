@@ -17,7 +17,7 @@ import("//arkcompiler/ets_frontend/ets_frontend_config.gni")
 
 npm_path = "//prebuilts/build-tools/common/nodejs/current/bin/npm"
 
-
+# print("Root Build Dir: $root_build_dir")
 action("gen_sdk_ts_wrapper") {
   script = "build_ts_wrapper.py"
   deps = [

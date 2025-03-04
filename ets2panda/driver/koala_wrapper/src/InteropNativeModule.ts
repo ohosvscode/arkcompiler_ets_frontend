@@ -43,7 +43,7 @@ export class InteropNativeModule {
 }
 
 export function initInterop(): InteropNativeModule {
-    registerNativeModuleLibraryName("InteropNativeModule", path.join(__dirname, "../native/build/es2panda"))
+    registerNativeModuleLibraryName("InteropNativeModule", path.join(__dirname, "../native/es2panda"))
     const instance = new InteropNativeModule()
     loadNativeModuleLibrary("InteropNativeModule", instance)
     return instance

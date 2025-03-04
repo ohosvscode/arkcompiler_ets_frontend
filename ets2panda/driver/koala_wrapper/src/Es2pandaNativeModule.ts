@@ -602,14 +602,24 @@ export class Es2pandaNativeModule {
 }
 
 export function initEs2panda(): Es2pandaNativeModule {
-    registerNativeModuleLibraryName("NativeModule", path.resolve(__dirname, "../native/build/es2panda.node"))
+    console.log("----------initEs2panda 1:", path.resolve(__dirname, "../native/es2panda.node"))
+    try {
+        console.log("----------initEs2panda 2:", path.resolve(__dirname, "../native/es2panda.node"))
+        registerNativeModuleLibraryName("NativeModule", path.resolve(__dirname, "../native/es2panda.node"))
+    } catch (error) {
+        console.log(`-------catch :`)
+        if (error instanceof Error) {
+            console.log(error.message)
+          }
+    }
+    console.log("----------initEs2panda 3:", path.resolve(__dirname, "../native/es2panda.node"))
     const instance = new Es2pandaNativeModule()
     loadNativeModuleLibrary("NativeModule", instance)
     return instance
 }
 
 export function initGeneratedEs2panda(): GeneratedEs2pandaNativeModule {
-    registerNativeModuleLibraryName("NativeModule", path.resolve(__dirname, "../native/build/es2panda.node"))
+    registerNativeModuleLibraryName("NativeModule", path.resolve(__dirname, "../native/es2panda.node"))
     const instance = new GeneratedEs2pandaNativeModule()
     // registerNativeModule("InteropNativeModule", NativeModule)
     loadNativeModuleLibrary("NativeModule", instance)
