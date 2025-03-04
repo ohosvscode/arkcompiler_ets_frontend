@@ -205,7 +205,8 @@ export class TypeScriptLinter {
     [ts.SyntaxKind.VoidExpression, this.handleVoidExpression],
     [ts.SyntaxKind.RegularExpressionLiteral, this.handleRegularExpressionLiteral],
     [ts.SyntaxKind.UnionType, this.handleUnionType],
-    [ts.SyntaxKind.ArrayType, this.handleArrayType]
+    [ts.SyntaxKind.ArrayType, this.handleArrayType],
+    [ts.SyntaxKind.DebuggerStatement, this.handleDebuggerStatement]
   ]);
 
   private getLineAndCharacterOfNode(node: ts.Node | ts.CommentRange): ts.LineAndCharacter {
@@ -2992,5 +2993,13 @@ export class TypeScriptLinter {
         this.incrementCounters(type, FaultID.LimitedVoidType);
       }
     }
+  }
+
+  private handleDebuggerStatement(node: ts.Node): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+    const autofix = this.autofixer?.fixDebuggerStatement(node as ts.DebuggerStatement);
+    this.incrementCounters(node, FaultID.DebuggerStatement, autofix);
   }
 }

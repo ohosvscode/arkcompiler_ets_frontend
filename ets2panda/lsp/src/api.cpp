@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -25,6 +25,9 @@
 #include "util/options.h"
 #include "quick_info.h"
 #include "suggestion_diagnostics.h"
+#include "brace_matching.h"
+#include "line_column_offset.h"
+#include "services/services.h"
 
 extern "C" {
 namespace ark::es2panda::lsp {
@@ -250,18 +253,43 @@ FileRefMap FindReferencesWrapper(ark::es2panda::lsp::CancellationToken *tkn,
     return FindReferences(tkn, srcFiles, srcFile, position);
 }
 
-extern "C" std::vector<FileDiagnostic> GetSuggestionDiagnostics(es2panda_Context *context)
+std::vector<TextSpan> GetBraceMatchingAtPositionWrapper(char const *fileName, size_t position)
 {
+    Initializer initializer = Initializer();
+    auto context = initializer.CreateContext(fileName, ES2PANDA_STATE_CHECKED);
+    auto result = GetBraceMatchingAtPosition(context, position);
+    initializer.DestroyContext(context);
+    return result;
+}
+
+std::vector<FileDiagnostic> GetSuggestionDiagnostics(char const *fileName)
+{
+    Initializer initializer = Initializer();
+    auto context = initializer.CreateContext(fileName, ES2PANDA_STATE_CHECKED);
     auto ctx = reinterpret_cast<public_lib::Context *>(context);
     auto ast = ctx->parserProgram->Ast();
     return ark::es2panda::lsp::GetSuggestionDiagnosticsImpl(ast);
 }
 
-extern "C" ark::es2panda::lsp::CompletionInfo GetCompletionsAtPosition(char const *fileName, size_t position)
+ark::es2panda::lsp::CompletionInfo GetCompletionsAtPosition(char const *fileName, size_t position)
 {
     Initializer initializer = Initializer();
     auto context = initializer.CreateContext(fileName, ES2PANDA_STATE_CHECKED);
     auto result = CompletionInfo(GetCompletionsAtPositionImpl(context, position));
+    initializer.DestroyContext(context);
+    return result;
+}
+
+extern "C" std::vector<Location> GetImplementationLocationAtPositionWrapper(es2panda_Context *context, int position)
+{
+    return GetImplementationLocationAtPosition(context, position);
+}
+
+LineAndCharacter ToLineColumnOffsetWrapper(char const *fileName, size_t position)
+{
+    Initializer initializer = Initializer();
+    auto context = initializer.CreateContext(fileName, ES2PANDA_STATE_CHECKED);
+    auto result = ToLineColumnOffset(context, position);
     initializer.DestroyContext(context);
     return result;
 }
@@ -281,10 +309,17 @@ LSPAPI g_lspImpl = {GetDefinitionAtPosition,
                     GetDocumentHighlights,
                     FindReferencesWrapper,
                     GetSuggestionDiagnostics,
-                    GetCompletionsAtPosition};
+                    GetCompletionsAtPosition,
+                    GetBraceMatchingAtPositionWrapper,
+                    GetImplementationLocationAtPositionWrapper,
+                    ToLineColumnOffsetWrapper};
 }  // namespace ark::es2panda::lsp
 
+#ifdef _WIN32
+LSPAPI __declspec(dllexport) const *GetImpl()
+#else
 LSPAPI const *GetImpl()
+#endif
 {
     return &ark::es2panda::lsp::g_lspImpl;
 }

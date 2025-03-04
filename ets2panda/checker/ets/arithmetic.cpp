@@ -39,7 +39,7 @@ static inline BinaryArithmOperands GetBinaryOperands(ETSChecker *checker, ir::Bi
 static void LogOperatorCannotBeApplied(ETSChecker *checker, lexer::TokenType op, Type *typeL, Type *typeR,
                                        lexer::SourcePosition pos)
 {
-    checker->LogTypeError({"Operator '", op, "' cannot be applied to types '", typeL, "' and '", typeR, "'."}, pos);
+    checker->LogError(diagnostic::BINOP_INVALID_TYPE, {TokenToString(op), typeL, typeR}, pos);
 }
 
 static void LogOperatorCannotBeApplied(ETSChecker *checker, BinaryArithmOperands const &ops)
@@ -283,17 +283,11 @@ bool ETSChecker::CheckBinaryPlusMultDivOperandsForUnionType(const Type *leftType
 {
     std::stringstream ss;
     if (leftType->IsETSUnionType()) {
-        leftType->AsETSUnionType()->ToString(ss, false);
-        LogTypeError("Bad operand type: multiple types left in the normalized union type (" + ss.str() +
-                         "). Unions are not allowed in binary expressions except equality.",
-                     left->Start());
+        LogError(diagnostic::BINOP_ON_UNION, {leftType}, left->Start());
         return false;
     }
     if (rightType->IsETSUnionType()) {
-        rightType->AsETSUnionType()->ToString(ss, false);
-        LogTypeError("Bad operand type: multiple types left in the normalized union type (" + ss.str() +
-                         "). Unions are not allowed in binary expressions except equality.",
-                     right->Start());
+        LogError(diagnostic::BINOP_ON_UNION, {rightType}, right->Start());
         return false;
     }
     return true;
@@ -324,7 +318,7 @@ checker::Type *ETSChecker::CheckBinaryOperatorMulDivMod(
 
     if (promotedType == nullptr || !unboxedL->HasTypeFlag(TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC) ||
         !unboxedR->HasTypeFlag(TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC)) {
-        LogTypeError("Bad operand type, the types of the operands must be numeric type.", pos);
+        LogError(diagnostic::OP_NONNUMERIC, {}, pos);
         return GlobalTypeError();
     }
 
@@ -375,7 +369,7 @@ checker::Type *ETSChecker::CheckBinaryOperatorPlus(
     if (leftType->IsETSStringType() || rightType->IsETSStringType()) {
         if (operationType == lexer::TokenType::PUNCTUATOR_MINUS ||
             operationType == lexer::TokenType::PUNCTUATOR_MINUS_EQUAL) {
-            LogTypeError("Bad operand type, the types of the operands must be numeric type.", pos);
+            LogError(diagnostic::OP_NONNUMERIC, {}, pos);
             return GlobalTypeError();
         }
 
@@ -396,7 +390,7 @@ checker::Type *ETSChecker::CheckBinaryOperatorPlus(
         if (type != nullptr) {
             return type;
         }
-        LogTypeError("Bad operand type, the types of the operands must be numeric type, enum or String.", pos);
+        LogError(diagnostic::BINOP_NONARITHMETIC_TYPE, {}, pos);
         return GlobalTypeError();
     }
 
@@ -420,7 +414,7 @@ checker::Type *ETSChecker::CheckBinaryOperatorShift(
     RepairTypeErrorWithDefault(&unboxedR, GlobalIntType());
 
     if (leftType->IsETSUnionType() || rightType->IsETSUnionType()) {
-        LogTypeError("Bad operand type, unions are not allowed in binary expressions except equality.", pos);
+        LogError(diagnostic::BINOP_UNION, {}, pos);
         return GlobalTypeError();
     }
 
@@ -433,7 +427,7 @@ checker::Type *ETSChecker::CheckBinaryOperatorShift(
     if (promotedLeftType == nullptr || !promotedLeftType->HasTypeFlag(checker::TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC) ||
         promotedRightType == nullptr ||
         !promotedRightType->HasTypeFlag(checker::TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC)) {
-        LogTypeError("Bad operand type, the types of the operands must be numeric type.", pos);
+        LogError(diagnostic::OP_NONNUMERIC, {}, pos);
         return GlobalTypeError();
     }
 
@@ -480,7 +474,7 @@ checker::Type *ETSChecker::CheckBinaryOperatorBitwise(
     }
 
     if (leftType->IsETSUnionType() || rightType->IsETSUnionType()) {
-        LogTypeError("Bad operand type, unions are not allowed in binary expressions except equality.", pos);
+        LogError(diagnostic::BINOP_UNION, {}, pos);
         return GlobalTypeError();
     }
 
@@ -497,7 +491,7 @@ checker::Type *ETSChecker::CheckBinaryOperatorBitwise(
 
     if (promotedType == nullptr || !unboxedL->HasTypeFlag(TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC) ||
         !unboxedR->HasTypeFlag(TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC)) {
-        LogTypeError("Bad operand type, the types of the operands must be numeric type.", pos);
+        LogError(diagnostic::OP_NONNUMERIC, {}, pos);
         return GlobalTypeError();
     }
 
@@ -508,8 +502,8 @@ checker::Type *ETSChecker::CheckBinaryOperatorBitwise(
     return SelectGlobalIntegerTypeForNumeric(promotedType);
 }
 
-checker::Type *ETSChecker::CheckBinaryOperatorLogical(ir::Expression *left, ir::Expression *right, ir::Expression *expr,
-                                                      lexer::SourcePosition pos, checker::Type *leftType,
+checker::Type *ETSChecker::CheckBinaryOperatorLogical(ir::Expression *left, ir::Expression *right,
+                                                      ir::BinaryExpression *expr, checker::Type *leftType,
                                                       checker::Type *rightType, Type *unboxedL, Type *unboxedR)
 {
     RepairTypeErrorsInOperands(&leftType, &rightType);
@@ -517,26 +511,42 @@ checker::Type *ETSChecker::CheckBinaryOperatorLogical(ir::Expression *left, ir::
     if (leftType->IsTypeError()) {  // both are errors
         return GlobalTypeError();
     }
-
-    if (leftType->IsETSUnionType() || rightType->IsETSUnionType()) {
-        LogTypeError("Bad operand type, unions are not allowed in binary expressions except equality.", pos);
-        return GlobalTypeError();
+    if (leftType->IsETSEnumType() || rightType->IsETSEnumType()) {
+        left->RemoveAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
+        right->RemoveAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
+        return CreateETSUnionType({MaybeBoxExpression(left), MaybeBoxExpression(right)});
     }
 
-    if (unboxedL == nullptr || !unboxedL->IsConditionalExprType() || unboxedR == nullptr ||
-        !unboxedR->IsConditionalExprType()) {
-        LogTypeError("Bad operand type, the types of the operands must be of possible condition type.", pos);
-        return GlobalTypeError();
+    if (right->IsNumberLiteral() && AdjustNumberLiteralType(right->AsNumberLiteral(), rightType, leftType)) {
+        return leftType;
+    }
+    if (left->IsNumberLiteral() && AdjustNumberLiteralType(left->AsNumberLiteral(), leftType, rightType)) {
+        return rightType;
     }
 
-    if (unboxedL->IsETSPrimitiveType()) {
+    if (HandleLogicalPotentialResult(left, right, expr, leftType)) {
+        ES2PANDA_ASSERT(expr->Result()->TsType() != nullptr);
+        return expr->Result()->TsType();
+    }
+
+    if (IsTypeIdenticalTo(leftType, rightType)) {
+        return GetNonConstantType(leftType);
+    }
+
+    if (IsTypeIdenticalTo(unboxedL, unboxedR)) {
         FlagExpressionWithUnboxing(leftType, unboxedL, left);
-    }
-    if (unboxedR->IsETSPrimitiveType()) {
         FlagExpressionWithUnboxing(rightType, unboxedR, right);
+        return GetNonConstantType(unboxedL);
     }
 
-    return HandleBooleanLogicalOperatorsExtended(unboxedL, unboxedR, expr->AsBinaryExpression());
+    if (unboxedL != nullptr && unboxedL->HasTypeFlag(TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC) && unboxedR != nullptr &&
+        unboxedR->HasTypeFlag(TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC)) {
+        FlagExpressionWithUnboxing(leftType, unboxedL, left);
+        FlagExpressionWithUnboxing(rightType, unboxedR, right);
+        return EffectiveTypeOfNumericOp(this, unboxedL, unboxedR);
+    }
+
+    return CreateETSUnionType({MaybeBoxExpression(left), MaybeBoxExpression(right)});
 }
 
 bool ETSChecker::CheckValidEqualReferenceType(checker::Type *const leftType, checker::Type *const rightType)
@@ -593,7 +603,7 @@ std::tuple<Type *, Type *> ETSChecker::CheckBinaryOperatorStrictEqual(ir::Expres
 
     checker::Type *tsType {};
     if (!IsReferenceType(leftType) || !IsReferenceType(rightType)) {
-        LogTypeError("Both operands have to be reference types", pos);
+        LogError(diagnostic::BINOP_NOT_REFERENCE, {}, pos);
         return {GlobalETSBooleanType(), GlobalETSObjectType()};
     }
 
@@ -635,13 +645,45 @@ static Type *CheckOperatorEqualDynamic(ETSChecker *checker, BinaryArithmOperands
         // have to prevent casting dyn_exp via ApplyCast without nullish flag
         return checker->GlobalETSNullishObjectType();
     }
-    checker->LogTypeError("Unimplemented case in dynamic type comparison.", ops.expr->Start());
+    checker->LogError(diagnostic::BINOP_DYN_UNIMPLEMENTED, {}, ops.expr->Start());
     return checker->GlobalETSNullishObjectType();
+}
+
+static Type *HandelReferenceBinaryEquality(ETSChecker *checker, BinaryArithmOperands const &ops)
+{
+    [[maybe_unused]] auto const [expr, typeL, typeR, reducedL, reducedR] = ops;
+    if ((typeR->IsETSNullType() && typeL->IsETSPrimitiveType()) ||
+        (typeL->IsETSNullType() && typeR->IsETSPrimitiveType())) {
+        return checker->CreateETSUnionType({typeL, typeR});
+    }
+
+    if (typeL->IsETSReferenceType() && typeR->IsETSReferenceType()) {
+        checker->Relation()->SetNode(expr->Left());
+        if (!checker->CheckValidEqualReferenceType(typeL, typeR)) {
+            LogOperatorCannotBeApplied(checker, ops);
+            return typeL;
+        }
+        return checker->CreateETSUnionType({typeL, typeR});
+    }
+
+    if ((reducedL->IsETSReferenceType() || reducedR->IsETSReferenceType()) &&
+        !(typeL->IsETSNullType() || typeL->IsETSUndefinedType()) &&
+        !(typeR->IsETSNullType() || typeR->IsETSUndefinedType())) {
+        if (checker->CheckValidEqualReferenceType(checker->MaybeBoxType(typeL), checker->MaybeBoxType(typeR))) {
+            return checker->CreateETSUnionType(
+                {checker->MaybeBoxExpression(expr->Left()), checker->MaybeBoxExpression(expr->Right())});
+        }
+    }
+
+    return nullptr;
 }
 
 static Type *CheckBinaryOperatorEqual(ETSChecker *checker, BinaryArithmOperands const &ops)
 {
     [[maybe_unused]] auto const [expr, typeL, typeR, reducedL, reducedR] = ops;
+
+    expr->Left()->RemoveAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
+    expr->Right()->RemoveAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
 
     if (typeL->IsTypeError()) {  // both are errors
         return checker->GlobalTypeError();
@@ -654,8 +696,7 @@ static Type *CheckBinaryOperatorEqual(ETSChecker *checker, BinaryArithmOperands 
     if (reducedL->IsETSEnumType() && reducedR->IsETSEnumType()) {
         if (!reducedL->AsETSEnumType()->IsSameEnumType(reducedR->AsETSEnumType())) {
             // We still know that operation result should be boolean, so recover.
-            checker->LogTypeError("Bad operand type, the types of the operands must be the same enum type.",
-                                  expr->Start());
+            checker->LogError(diagnostic::BINOP_MISMATCHED_ENUMS, {}, expr->Start());
             return reducedL;
         }
         UnboxOperands(checker, ops);
@@ -672,22 +713,7 @@ static Type *CheckBinaryOperatorEqual(ETSChecker *checker, BinaryArithmOperands 
         return checker->GlobalETSBooleanType();
     }
 
-    // Temporary workaround before == and === refactoring
-    if ((typeR->IsETSNullType() && typeL->IsETSPrimitiveType()) ||
-        (typeL->IsETSNullType() && typeR->IsETSPrimitiveType())) {
-        return checker->CreateETSUnionType({typeL, typeR});
-    }
-
-    if (typeL->IsETSReferenceType() && typeR->IsETSReferenceType()) {
-        checker->Relation()->SetNode(expr->Left());
-        if (!checker->CheckValidEqualReferenceType(typeL, typeR)) {
-            LogOperatorCannotBeApplied(checker, ops);
-            return typeL;
-        }
-        return checker->CreateETSUnionType({typeL, typeR});
-    }
-
-    return nullptr;
+    return HandelReferenceBinaryEquality(checker, ops);
 }
 
 // Satisfying the Chinese checker
@@ -715,7 +741,7 @@ std::tuple<Type *, Type *> ETSChecker::CheckBinaryOperatorLessGreater(ir::Expres
     if ((leftType->IsETSUnionType() || rightType->IsETSUnionType()) &&
         operationType != lexer::TokenType::PUNCTUATOR_EQUAL &&
         operationType != lexer::TokenType::PUNCTUATOR_NOT_EQUAL) {
-        LogTypeError("Bad operand type, unions are not allowed in binary expressions except equality.", pos);
+        LogError(diagnostic::BINOP_UNION, {}, pos);
         return {GlobalETSBooleanType(), leftType};
     }
 
@@ -737,8 +763,7 @@ std::tuple<Type *, Type *> ETSChecker::CheckBinaryOperatorLessGreater(ir::Expres
             return {GlobalETSBooleanType(), GlobalETSBooleanType()};
         }
 
-        LogTypeError("Bad operand type, the types of the operands must be numeric, same enumeration, or boolean type.",
-                     pos);
+        LogError(diagnostic::BINOP_INCOMPARABLE, {}, pos);
         return {GlobalETSBooleanType(), GlobalETSBooleanType()};
     }
 
@@ -763,12 +788,12 @@ std::tuple<Type *, Type *> ETSChecker::CheckBinaryOperatorInstanceOf(lexer::Sour
         rightType = MaybeBoxType(rightType);
     }
     if (!IsReferenceType(leftType) || !IsReferenceType(rightType)) {
-        LogTypeError("Bad operand type, the types of the operands must be same type.", pos);
+        LogError(diagnostic::BINOP_NOT_SAME, {}, pos);
         return {GlobalETSBooleanType(), leftType};
     }
 
     if (rightType->IsETSDynamicType() && !rightType->AsETSDynamicType()->HasDecl()) {
-        LogTypeError("Right-hand side of instanceof expression must represent a type.", pos);
+        LogError(diagnostic::INSTANCEOF_NOT_TYPE, {}, pos);
         return {GlobalETSBooleanType(), leftType};
     }
 
@@ -800,7 +825,7 @@ Type *ETSChecker::CheckBinaryOperatorNullishCoalescing(ir::Expression *left, ir:
 {
     auto *leftType = left->TsType();
     if (!IsReferenceType(leftType)) {
-        LogTypeError("Left-hand side of nullish-coalescing expression must be a reference type.", pos);
+        LogError(diagnostic::COALESCE_NOT_REF, {}, pos);
         return leftType;
     }
     leftType = GetNonNullishType(leftType);
@@ -887,9 +912,9 @@ static std::tuple<Type *, Type *> CheckBinaryOperatorHelper(ETSChecker *checker,
     switch (binaryParams.operationType) {
         case lexer::TokenType::PUNCTUATOR_LOGICAL_AND:
         case lexer::TokenType::PUNCTUATOR_LOGICAL_OR: {
-            tsType = checker->CheckBinaryOperatorLogical(left, right, binaryParams.expr, pos, leftType, rightType,
-                                                         typeParams.unboxedL, typeParams.unboxedR);
-            break;
+            tsType = checker->CheckBinaryOperatorLogical(left, right, binaryParams.expr->AsBinaryExpression(), leftType,
+                                                         rightType, typeParams.unboxedL, typeParams.unboxedR);
+            return {tsType, left->TsType()};
         }
         case lexer::TokenType::PUNCTUATOR_STRICT_EQUAL:
         case lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL:
@@ -1088,7 +1113,7 @@ std::tuple<Type *, Type *> ETSChecker::CheckBinaryOperator(ir::Expression *left,
     checker::Type *leftType = TryGetTypeFromExtensionAccessor(left);
 
     if (leftType == nullptr) {
-        LogTypeError("Unexpected type error in binary expression", left->Start());
+        LogError(diagnostic::BINOP_UNEXPECTED_ERROR, {}, left->Start());
         auto rightType = right->Check(this);
         return {rightType, rightType};
     }
@@ -1110,7 +1135,7 @@ std::tuple<Type *, Type *> ETSChecker::CheckBinaryOperator(ir::Expression *left,
     }
 
     if (rightType == nullptr) {
-        LogTypeError("Unexpected type error in binary expression", pos);
+        LogError(diagnostic::BINOP_UNEXPECTED_ERROR, {}, pos);
         return {leftType, leftType};
     }
 

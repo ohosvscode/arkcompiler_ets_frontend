@@ -25,6 +25,7 @@
 #include <string>
 #include <variant>
 #include <vector>
+#include "line_column_offset.h"
 #include "public/es2panda_lib.h"
 #include "cancellation_token.h"
 #include "find_references.h"
@@ -356,11 +357,18 @@ typedef struct LSPAPI {
     FileRefMap (*findReferences)(ark::es2panda::lsp::CancellationToken *tkn,
                                  const std::vector<ark::es2panda::SourceFile> &srcFiles,
                                  const ark::es2panda::SourceFile &srcFile, size_t position);
-    std::vector<FileDiagnostic> (*getSuggestionDiagnostics)(es2panda_Context *context);
+    std::vector<FileDiagnostic> (*getSuggestionDiagnostics)(char const *fileName);
     ark::es2panda::lsp::CompletionInfo (*getCompletionsAtPosition)(char const *fileName, size_t position);
+    std::vector<TextSpan> (*getBraceMatchingAtPosition)(char const *fileName, size_t position);
+    std::vector<Location> (*getImplementationLocationAtPosition)(es2panda_Context *context, int position);
+    ark::es2panda::lsp::LineAndCharacter (*toLineColumnOffset)(char const *fileName, size_t position);
 } LSPAPI;
 
+#ifdef _WIN32
+LSPAPI __declspec(dllexport) const *GetImpl();
+#else
 LSPAPI const *GetImpl();
+#endif
 
 // NOLINTEND
 

@@ -56,6 +56,18 @@ ets2panda_add_gtest(lsp_api_test_suggestion_diagnostics CPP_SOURCES
     suggestion_diagnostics_test.cpp
 )
 
+ets2panda_add_gtest(lsp_api_test_brace_matching CPP_SOURCES
+    brace_matching_test.cpp
+)
+
 ets2panda_add_gtest(lsp_api_completions_test CPP_SOURCES
     get_completions.cpp
+)
+
+ets2panda_add_gtest(lsp_api_gilap_test CPP_SOURCES
+    get_implementation_location.cpp
+)
+
+ets2panda_add_gtest(lsp_api_lco_test CPP_SOURCES
+    line_column_offset_test.cpp
 )

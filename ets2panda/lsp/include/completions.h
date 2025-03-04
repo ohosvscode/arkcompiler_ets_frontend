@@ -69,15 +69,19 @@ private:
     CompletionEntryKind kind_;
     std::string sortText_;
     // This is what the Client uses
-    std::optional<std::string> insertText_;
+    std::string insertText_;
 
 public:
     explicit CompletionEntry(std::string name = "", CompletionEntryKind kind = CompletionEntryKind::TEXT,
-                             std::string sortText = "", std::optional<std::string> insertText = std::nullopt)
+                             std::string sortText = "", std::string insertText = "")
         : name_(std::move(name)), kind_(kind), sortText_(std::move(sortText)), insertText_(std::move(insertText))
     {
     }
-    std::optional<std::string> GetInsertText() const
+    std::string GetSortText() const
+    {
+        return sortText_;
+    }
+    std::string GetInsertText() const
     {
         return insertText_;
     }
@@ -88,6 +92,15 @@ public:
     std::string GetName() const
     {
         return name_;
+    }
+    bool operator==(const CompletionEntry &other) const
+    {
+        return name_ == other.name_ && kind_ == other.kind_ && sortText_ == other.sortText_ &&
+               insertText_ == other.insertText_;
+    }
+    bool operator!=(const CompletionEntry &other) const
+    {
+        return !(*this == other);
     }
 };
 
@@ -119,6 +132,7 @@ public:
 
 std::vector<CompletionEntry> AllKeywordsCompletions();
 std::vector<CompletionEntry> GetKeywordCompletions(const std::string &input);
+std::vector<CompletionEntry> GetMemberCompletions(es2panda_Context *context, size_t position);
 Request KeywordCompletionData(const std::string &input);
 std::string ToLowerCase(const std::string &str);
 std::vector<CompletionEntry> GetCompletionsAtPositionImpl(es2panda_Context *context, size_t position);
