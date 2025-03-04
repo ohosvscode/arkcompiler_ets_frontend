@@ -14,6 +14,7 @@
  */
 
 #include "astNode.h"
+#include "expressions/literals/nullLiteral.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 #include "ir/typeNode.h"
@@ -175,6 +176,40 @@ AstNode *AstNode::CloneBase(ArenaAllocator *allocator, AstNode *clone, [[maybe_u
     clone->Iterate([clone](auto child) { child->SetParent(clone); });
 
     return clone;
+}
+void AstNode::DualTransform(ir::AstNode *oldNode, ir::AstNode *newNode, ArenaMap<ir::AstNode *, ir::AstNode *> &nodeMap,
+                            std::function<void(ir::AstNode *, ir::AstNode *)> cb)
+{
+    if (!oldNode) {
+        return;
+    }
+
+    if (newNode) {
+        cb(oldNode, newNode);
+    }
+
+    std::vector<ir::AstNode *> newChildren;
+    if (newNode) {
+        newNode->TransformChildren(
+            [&](ir::AstNode *node) {
+                newChildren.push_back(node);
+                return node;
+            },
+            "CollectNewChildren");
+    }
+
+    size_t idx = 0;
+    oldNode->TransformChildren(
+        [&](ir::AstNode *oldChild) -> ir::AstNode * {
+            ir::AstNode *newChild = nullptr;
+            if (idx < newChildren.size()) {
+                newChild = newChildren[idx++];
+            }
+            DualTransform(oldChild, newChild, nodeMap, cb);
+
+            return oldChild;
+        },
+        "DualTraversal");
 }
 
 void AstNode::TransformChildrenRecursively(const NodeTransformer &cb, std::string_view transformationName)

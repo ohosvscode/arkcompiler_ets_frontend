@@ -28,6 +28,13 @@ public:
 
     bool Perform(public_lib::Context *ctx, parser::Program *program) override;
 
+    void UpdateExternalRecordTables(parser::Program *program, const ArenaMap<ir::AstNode *, ir::AstNode *> &nodeMap);
+    template <typename T>
+    void UpdateCollection(ArenaAllocator *allocator, ArenaSet<T *> &coll,
+                          const ArenaMap<ir::AstNode *, ir::AstNode *> &nodeMap);
+    void UpdateVector(ArenaAllocator *allocator, ArenaVector<varbinder::FunctionScope *> &vec,
+                      const ArenaMap<ir::AstNode *, ir::AstNode *> &nodeMap);
+
 private:
     void HandleProgram(public_lib::Context *ctx, parser::Program *program);
 };

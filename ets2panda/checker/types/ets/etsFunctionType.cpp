@@ -410,6 +410,8 @@ Type *ETSFunctionType::CloneBase(ArenaAllocator *allocator, Type *clone, [[maybe
     for (auto *signature : callSignatures_) {
         callSignatures.push_back(signature->DeepClone(allocator, options));
     }
+    auto name = util::UString {name_, allocator}.View();
+    auto assemblerName = util::UString {assemblerName_, allocator}.View();
     auto invokeToArrowSignature = invokeToArrowSignature_ == nullptr
                                       ? nullptr
                                       : invokeToArrowSignature_->DeepClone(allocator, options)->AsETSFunctionType();
@@ -419,8 +421,8 @@ Type *ETSFunctionType::CloneBase(ArenaAllocator *allocator, Type *clone, [[maybe
     auto refSignature = refSignature_ == nullptr ? nullptr : refSignature_->DeepClone(allocator, options);
 
     clone = allocator
-                ->New<checker::ETSFunctionType>(name_, std::move(callSignatures), assemblerName_,
-                                                invokeToArrowSignature, arrowToFuncInterface, refSignature)
+                ->New<checker::ETSFunctionType>(name, std::move(callSignatures), assemblerName, invokeToArrowSignature,
+                                                arrowToFuncInterface, refSignature)
                 ->AsETSFunctionType();
 
     return Type::CloneBase(allocator, clone, options);

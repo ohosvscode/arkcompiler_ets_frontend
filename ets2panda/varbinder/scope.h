@@ -17,11 +17,13 @@
 #define ES2PANDA_COMPILER_SCOPES_SCOPE_H
 
 #include "es2panda.h"
+#include "utils/arena_containers.h"
 #include "varbinder/declaration.h"
 #include "util/enumbitops.h"
 #include "util/ustring.h"
 #include "varbinder/variableFlags.h"
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 namespace ark::es2panda::public_lib {
@@ -455,6 +457,12 @@ public:
     ScopeType Type() const override
     {
         return ScopeType::PARAM;
+    }
+
+    void SetParams(ArenaVector<LocalVariable *> &&params)
+    {
+        params_.clear();
+        params_ = std::move(params);
     }
 
     ArenaVector<LocalVariable *> &Params()

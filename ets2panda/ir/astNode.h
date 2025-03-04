@@ -571,6 +571,9 @@ public:
     virtual void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) = 0;
     virtual void Iterate(const NodeTraverser &cb) const = 0;
 
+    void DualTransform(ir::AstNode *oldNode, ir::AstNode *newNode, ArenaMap<ir::AstNode *, ir::AstNode *> &nodeMap,
+                       const std::function<void(ir::AstNode *, ir::AstNode *)> cb);
+
     void TransformChildrenRecursively(const NodeTransformer &cb, std::string_view transformationName);
     void TransformChildrenRecursivelyPreorder(const NodeTransformer &cb, std::string_view transformationName);
     void TransformChildrenRecursivelyPostorder(const NodeTransformer &cb, std::string_view transformationName);
