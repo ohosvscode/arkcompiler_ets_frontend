@@ -243,4 +243,5 @@ cookBookTag[222] = 'Import for side-effect only is prohibited.(arkts-no-side-eff
 cookBookTag[232] = 'Lazy import is not supported(arkts-no-lazy-import)';
 cookBookTag[233] = 'Dynamic import is not supported(arkts-no-dynamic-import)';
 cookBookTag[234] = 'Decorators are not supported(arkts-no-ts-decorators)';
+cookBookTag[235] = 'Avoid using union types (arkts-common-union-member-access)';
 cookBookTag[237] = 'Array and tuple are different type(arkts-no-tuples-arrays)';

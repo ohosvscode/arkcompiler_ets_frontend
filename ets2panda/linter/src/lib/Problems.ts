@@ -148,6 +148,7 @@ export enum FaultID {
   LimitedLiteralType,
   IndexNegative,
   ArrayIndexExprType,
+  AvoidUnionTypes,
   NoTuplesArrays,
   // this should always be last enum
   LAST_ID

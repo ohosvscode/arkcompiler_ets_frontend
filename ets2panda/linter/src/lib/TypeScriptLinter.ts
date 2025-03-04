@@ -713,6 +713,7 @@ export class TypeScriptLinter {
   }
 
   private handlePropertyAccessExpression(node: ts.Node): void {
+    this.checkUnionTypes(node as ts.PropertyAccessExpression);
     if (ts.isCallExpression(node.parent) && node === node.parent.expression) {
       return;
     }
@@ -745,6 +746,34 @@ export class TypeScriptLinter {
     }
     if (TsUtils.isSendableFunction(baseExprType) || this.tsUtils.hasSendableTypeAlias(baseExprType)) {
       this.incrementCounters(propertyAccessNode, FaultID.SendableFunctionProperty);
+    }
+  }
+
+  checkUnionTypes(propertyAccessNode: ts.PropertyAccessExpression): void {
+    if (this.options.arkts2) {
+      const baseExprType = this.tsTypeChecker.getTypeAtLocation(propertyAccessNode.expression);
+      if (baseExprType.isUnion()) {
+        const allType = baseExprType.types;
+        const commonPropertyType = allType.filter((type) => {
+          return this.tsUtils.findProperty(type, propertyAccessNode.name.getText()) !== undefined;
+        });
+        const typeMap = new Map();
+        if (commonPropertyType.length === allType.length) {
+          allType.forEach((type) => {
+            const propertySymbol = this.tsUtils.findProperty(type, propertyAccessNode.name.getText());
+            if (propertySymbol?.declarations) {
+              const propertyType = this.tsTypeChecker.getTypeOfSymbolAtLocation(
+                propertySymbol,
+                propertySymbol.declarations[0]
+              );
+              typeMap.set(propertyType, propertyAccessNode.name.getText());
+            }
+          });
+          if (typeMap.size > 1) {
+            this.incrementCounters(propertyAccessNode, FaultID.AvoidUnionTypes);
+          }
+        }
+      }
     }
   }
 
