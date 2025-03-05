@@ -69,6 +69,7 @@ import { identiferUseInValueContext } from './utils/functions/identiferUseInValu
 import { isAssignmentOperator } from './utils/functions/isAssignmentOperator';
 import { StdClassVarDecls } from './utils/consts/StdClassVariableDeclarations';
 import type { LinterOptions } from './LinterOptions';
+import { DEFAULT_DECORATOR_WHITE_LIST } from './utils/consts/DefaultDecoratorWhitelist';
 
 export class TypeScriptLinter {
   totalVisitedNodes: number = 0;
@@ -1423,6 +1424,22 @@ export class TypeScriptLinter {
     }
 
     this.processClassStaticBlocks(tsClassDecl);
+  }
+
+  private handleNotSupportCustomDecorators(decorator: ts.Decorator): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+
+    let decoratorName;
+    if (ts.isCallExpression(decorator.expression)) {
+      decoratorName = decorator.expression.expression.getText(this.sourceFile);
+    } else {
+      decoratorName = decorator.expression.getText(this.sourceFile);
+    }
+    if (!DEFAULT_DECORATOR_WHITE_LIST.includes(decoratorName)) {
+      this.incrementCounters(decorator, FaultID.DecoratorsNotSupported);
+    }
   }
 
   private checkClassDeclarationHeritageClause(hClause: ts.HeritageClause, isSendableClass: boolean): void {
@@ -2886,6 +2903,7 @@ export class TypeScriptLinter {
         this.incrementCounters(decorator, FaultID.SendableDecoratorLimited, autofix);
       }
     }
+    this.handleNotSupportCustomDecorators(decorator);
   }
 
   private isSendableDecoratorValid(decl: ts.FunctionDeclaration | ts.TypeAliasDeclaration): boolean {
