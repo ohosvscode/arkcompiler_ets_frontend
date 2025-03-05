@@ -13,7 +13,13 @@
 
 import("//arkcompiler/ets_frontend/es2panda/es2abc_config.gni")
 import("//arkcompiler/ets_frontend/ets_frontend_config.gni")
-import("//arkcompiler/runtime_core/ark_config.gni")
+
+if(ohos_indep_compiler_enable) {
+  import("//arkcompiler/ets_frontend/ets_frontend_arkconfig.gni")
+} else {
+  import("//arkcompiler/runtime_core/ark_config.gni")
+}
+
 
 es2panda_src = [
   "es2panda.cpp",
@@ -284,30 +290,41 @@ config("es2abc_config_src") {
     "./lexer/token",
     "./lexer/regexp",
     "./typescript",
-    "./typescript/types",
   ]
+  if(!ohos_indep_compiler_enable) {
+    include_dirs += [
+      "./typescript/types",
+    ]
+  }
 
   cflags = [ "-fexceptions" ]
 }
 
 config("es2abc_config_common") {
-  configs = [
-    "$ark_root:ark_config",
-    "$sdk_libc_secshared_config",
-    "$ark_root/libpandafile:arkfile_public_config",
-    "$ark_root/libpandabase:arkbase_public_config",
-    "$ark_root/assembler:arkassembler_public_config",
-    "$ark_root/abc2program:abc2program_public_config",
-    "$ark_third_party_root/json:nlohmann_json_config",
-    ":es2abc_config_src",
-  ]
+
+  if(ohos_indep_compiler_enable) {
+    configs = [":es2abc_config_src",]
+  } else {
+      configs = [
+      "$ark_root:ark_config",
+      "$sdk_libc_secshared_config",
+      "$ark_root/libpandafile:arkfile_public_config",
+      "$ark_root/libpandabase:arkbase_public_config",
+      "$ark_root/assembler:arkassembler_public_config",
+      "$ark_root/abc2program:abc2program_public_config",
+      "$ark_third_party_root/json:nlohmann_json_config",
+      ":es2abc_config_src",
+    ]
+  }
 
   if (enable_bytecode_optimizer) {
     defines = [ "ENABLE_BYTECODE_OPT" ]
-    configs += [
-      "$ark_root/compiler:arkcompiler_public_config",
-      "$ark_root/bytecode_optimizer:bytecodeopt_public_config",
-    ]
+    if(!ohos_indep_compiler_enable){
+      configs += [
+        "$ark_root/compiler:arkcompiler_public_config",
+        "$ark_root/bytecode_optimizer:bytecodeopt_public_config",
+      ]
+    }
   }
 }
 
@@ -342,11 +359,19 @@ action_foreach("gen_keywords_headers") {
 }
 
 # generate headers for es2panda compiler
-isa_gen = "${ark_root}/isa/gen.rb"
-isa_gen_data = "$root_gen_dir/isa/isa.yaml"
-isa_gen_require = "${ark_root}/isa/isapi.rb"
+
 action_foreach("gen_isa_headers") {
-  deps = [ "//arkcompiler/runtime_core/isa:isa_combine" ]
+
+  if(ohos_indep_compiler_enable) {
+    isa_gen = "scripts/gen.rb"
+    isa_gen_data = "//binarys/arkcompiler/runtime_core/innerapis/isa_combine/clang_x64/libs/isa.yaml"
+    isa_gen_require = "scripts/isapi.rb"
+  } else {
+    isa_gen = "${ark_root}/isa/gen.rb"
+    isa_gen_data = "$root_gen_dir/isa/isa.yaml"
+    isa_gen_require = "${ark_root}/isa/isapi.rb"
+    deps = [ "//arkcompiler/runtime_core/isa:isa_combine" ]
+  }
 
   template_files = [
     "isa.h.erb",
@@ -396,51 +421,79 @@ ohos_static_library("es2panda_lib") {
 
   include_dirs = [
     "${target_out_dir}",
-    "//third_party/icu/icu4c/source/common",
-    "//third_party/icu/icu4c/source/i18n",
-    "//third_party/icu/icu4c/source",
   ]
-
   deps = [
     ":gen_isa_headers",
     ":gen_keywords_headers",
-    "$ark_third_party_root/icu/icu4c:static_icuuc",
-    "../merge_abc:panda_assembly_proto_static",
   ]
-
-  external_deps = []
-  if (!is_arkui_x) {
-    external_deps += [
-      "json:nlohmann_json_static",
-      "runtime_core:abc2program_frontend_static",
-      "runtime_core:libarkassembler_frontend_static",
-      "runtime_core:libarkbase_frontend_static",
-      "runtime_core:libarkfile_frontend_static",
-      "runtime_core:libarkziparchive_frontend_static",
+  
+  if(ohos_indep_compiler_enable) {
+      external_deps = [ 
+      "icu:static_icuuc",
+      "protobuf:protoc_static_lib",
+      "hilog:libhilog",
+      "runtime_core:libarkassembler_static",
+      "runtime_core:libarkfile_static",
+      "runtime_core:libarkbase_static",
+      sdk_libc_secshared_dep
     ]
+    defines = []
+    if (!is_mingw) {
+      defines += [ "PANDA_TARGET_UNIX" ]
+    } else {
+      defines += [ "PANDA_TARGET_WINDOWS" ]
+    }
 
-    if (enable_bytecode_optimizer) {
-      external_deps += [
-        "runtime_core:libarkbytecodeopt_frontend_static",
-        "runtime_core:libarkcompiler_frontend_static",
-      ]
+    if (!is_mingw && !is_mac && !(target_os == "ios")) {
+      defines += [ "PANDA_USE_FUTEX" ]
     }
   } else {
-    deps += [
-      "$ark_root/abc2program:abc2program_frontend_static",
-      "$ark_root/assembler:libarkassembler_frontend_static",
-      "$ark_root/libpandabase:libarkbase_frontend_static",
-      "$ark_root/libpandafile:libarkfile_frontend_static",
-      "$ark_root/libziparchive:libarkziparchive_frontend_static",
-      "$ark_third_party_root/json:nlohmann_json_static",
+    include_dirs += [
+      "//third_party/icu/icu4c/source/common",
+      "//third_party/icu/icu4c/source/i18n",
+      "//third_party/icu/icu4c/source",
     ]
-    if (enable_bytecode_optimizer) {
-      deps += [
-        "$ark_root/bytecode_optimizer:libarkbytecodeopt_frontend_static",
-        "$ark_root/compiler:libarkcompiler_frontend_static",
+
+    deps += [
+      "$ark_third_party_root/icu/icu4c:static_icuuc",
+      "../merge_abc:panda_assembly_proto_static",
+    ]
+
+    external_deps = []
+    if (!is_arkui_x) {
+      external_deps += [
+        "json:nlohmann_json_static",
+        "runtime_core:abc2program_frontend_static",
+        "runtime_core:libarkassembler_frontend_static",
+        "runtime_core:libarkbase_frontend_static",
+        "runtime_core:libarkfile_frontend_static",
+        "runtime_core:libarkziparchive_frontend_static",
       ]
+
+      if (enable_bytecode_optimizer) {
+        external_deps += [
+          "runtime_core:libarkbytecodeopt_frontend_static",
+          "runtime_core:libarkcompiler_frontend_static",
+        ]
+      }
+    } else {
+      deps += [
+        "$ark_root/abc2program:abc2program_frontend_static",
+        "$ark_root/assembler:libarkassembler_frontend_static",
+        "$ark_root/libpandabase:libarkbase_frontend_static",
+        "$ark_root/libpandafile:libarkfile_frontend_static",
+        "$ark_root/libziparchive:libarkziparchive_frontend_static",
+        "$ark_third_party_root/json:nlohmann_json_static",
+      ]
+      if (enable_bytecode_optimizer) {
+        deps += [
+          "$ark_root/bytecode_optimizer:libarkbytecodeopt_frontend_static",
+          "$ark_root/compiler:libarkcompiler_frontend_static",
+        ]
+      }
     }
   }
+
   if (ark_standalone_build) {
     external_deps += [
       "protobuf:protobuf_lite_static",
@@ -489,6 +542,22 @@ ohos_executable("es2panda") {
     ]
   }
 
+  if(ohos_indep_compiler_enable) {
+    external_deps += [
+      "icu:static_icuuc",
+      "protobuf:protoc_static_lib",
+      "hilog:libhilog",
+      "json:nlohmann_json_static",
+      "runtime_core:libarkassembler_static",
+      "runtime_core:abc2program_frontend_static",
+      "runtime_core:libarkfile_static",
+      "runtime_core:libarkbase_static",
+      sdk_libc_secshared_dep,
+      "icu:static_icu",
+      "protobuf:protobuf",      
+    ]
+  }
+
   ldflags = []
   if (is_linux) {
     if (build_public_version) {
@@ -497,6 +566,19 @@ ohos_executable("es2panda") {
       ldflags += [ "-Wl,-Bdynamic" ]
     } else {
       libs = [ libcpp_static_lib ]
+    }
+  }
+
+  if(ohos_indep_compiler_enable) {
+    defines = []
+    if (!is_mingw) {
+      defines += [ "PANDA_TARGET_UNIX" ]
+    } else {
+      defines += [ "PANDA_TARGET_WINDOWS" ]
+    }
+
+    if (!is_mingw && !is_mac && !(target_os == "ios")) {
+      defines += [ "PANDA_USE_FUTEX" ]
     }
   }
 

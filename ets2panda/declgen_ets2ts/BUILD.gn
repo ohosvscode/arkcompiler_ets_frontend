@@ -10,8 +10,12 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+if(ohos_indep_compiler_enable) {
+  import("//arkcompiler/ets_frontend/ets_frontend_static_arkconfig.gni")
+} else {
+  import("//arkcompiler/runtime_core/static_core/ark_config.gni")
+}
 
-import("//arkcompiler/runtime_core/static_core/ark_config.gni")
 import("//build/ohos.gni")
 
 ohos_executable("declgen_ets2ts") {
