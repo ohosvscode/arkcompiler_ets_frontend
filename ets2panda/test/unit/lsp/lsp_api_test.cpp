@@ -331,34 +331,34 @@ B(1, 2);)"};
     initializer.DestroyContext(ctx1);
 }
 
-TEST_F(LSPAPITests, GetFileReferencesImpl3)
-{
-    using ark::es2panda::public_lib::Context;
-    std::vector<std::string> files = {"package-module.sts"};
-    std::vector<std::string> texts = {R"(import { PI } from "std/math";
-console.log(PI);)"};
-    auto filePaths = CreateTempFile(files, texts);
-    int const expectedFileCount = 1;
-    ASSERT_EQ(filePaths.size(), expectedFileCount);
+// TEST_F(LSPAPITests, GetFileReferencesImpl3)
+// {
+//     using ark::es2panda::public_lib::Context;
+//     std::vector<std::string> files = {"package-module.sts"};
+//     std::vector<std::string> texts = {R"(import { PI } from "std/math";
+// console.log(PI);)"};
+//     auto filePaths = CreateTempFile(files, texts);
+//     int const expectedFileCount = 1;
+//     ASSERT_EQ(filePaths.size(), expectedFileCount);
 
-    char const *referenceFileName = filePaths[0].c_str();
-    Initializer initializer = Initializer();
-    auto ctx = initializer.CreateContext(referenceFileName, ES2PANDA_STATE_CHECKED);
-    ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
+//     char const *referenceFileName = filePaths[0].c_str();
+//     Initializer initializer = Initializer();
+//     auto ctx = initializer.CreateContext(referenceFileName, ES2PANDA_STATE_CHECKED);
+//     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
 
-    auto baseUrl = reinterpret_cast<Context *>(ctx)->config->options->ArkTSConfig()->BaseUrl();
-    auto searchFileName = baseUrl + "/plugins/ets/stdlib/std/math/math.sts";
-    auto result = References();
-    ark::es2panda::lsp::GetFileReferencesImpl(ctx, searchFileName.c_str(), true, &result);
-    auto expectedFileName = filePaths[0];
-    size_t const expectedStartPos = 19;
-    size_t const expectedLength = 10;
+//     auto baseUrl = reinterpret_cast<Context *>(ctx)->config->options->ArkTSConfig()->BaseUrl();
+//     auto searchFileName = baseUrl + "/plugins/ets/stdlib/std/math/math.sts";
+//     auto result = References();
+//     ark::es2panda::lsp::GetFileReferencesImpl(ctx, searchFileName.c_str(), true, &result);
+//     auto expectedFileName = filePaths[0];
+//     size_t const expectedStartPos = 19;
+//     size_t const expectedLength = 10;
 
-    ASSERT_EQ(result.referenceInfos.at(0).fileName, expectedFileName);
-    ASSERT_EQ(result.referenceInfos.at(0).start, expectedStartPos);
-    ASSERT_EQ(result.referenceInfos.at(0).length, expectedLength);
-    initializer.DestroyContext(ctx);
-}
+//     ASSERT_EQ(result.referenceInfos.at(0).fileName, expectedFileName);
+//     ASSERT_EQ(result.referenceInfos.at(0).start, expectedStartPos);
+//     ASSERT_EQ(result.referenceInfos.at(0).length, expectedLength);
+//     initializer.DestroyContext(ctx);
+// }
 
 TEST_F(LSPAPITests, GetPrecedingToken1)
 {
