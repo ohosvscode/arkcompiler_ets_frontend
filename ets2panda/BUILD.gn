@@ -750,7 +750,7 @@ HEADERS_TO_BE_PARSED = [
   "parser/program/program.h",
   "es2panda.h",
   "ast_verifier/ASTVerifier.h",
-  "ast_verifier/checkContext.h",
+  "ast_verifier/checkContext.h"
 ]
 
 ES2PANDA_API_GENERATED = [
@@ -1016,7 +1016,7 @@ ES2PANDA_API_GENERATED = [
   "$LIBGEN_DIR/gen/headers/parser/ETSparser.yaml",
   "$LIBGEN_DIR/gen/headers/parser/program/program.yaml",
   "$LIBGEN_DIR/gen/headers/ast_verifier/ASTVerifier.yaml",
-  "$LIBGEN_DIR/gen/headers/ast_verifier/checkContext.yaml",
+  "$LIBGEN_DIR/gen/headers/ast_verifier/checkContext.yaml"
 ]
 
 ES2PANDA_API = [
@@ -1149,7 +1149,17 @@ ohos_source_set("libes2panda_frontend_static") {
 
 ohos_shared_library("libes2panda_public") {
   deps = [ ":libes2panda_public_frontend_static" ]
-  output_extension = "so"
+  if (is_mingw || is_win) {
+    output_extension = "dll"
+  } else {
+    output_extension = "so"
+  }
+
+  libs = platform_libs
+  ldflags = platform_ldflags
+  if (is_linux) {
+    libs += [ "stdc++fs" ]
+  }
   part_name = "ets_frontend"
   subsystem_name = "arkcompiler"
 }
@@ -1163,6 +1173,10 @@ ohos_source_set("libes2panda_public_frontend_static") {
 
   if (ark_standalone_build || ark_static_standalone_build) {
     deps += [ "$ark_root/bytecode_optimizer:libarktsbytecodeopt_package" ]
+  }
+
+  if (is_mingw || is_win) {
+    defines = [ "WINDOWS_PLATFORM" ]
   }
 
   external_deps = [
