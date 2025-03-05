@@ -18,6 +18,7 @@
 #include "ets/ambientLowering.h"
 #include "lexer/token/sourceLocation.h"
 #include "compiler/lowering/resolveIdentifiers.h"
+#include "compiler/lowering/restoreASTCache.h"
 #include "compiler/lowering/storeASTCache.h"
 #include "compiler/lowering/checkerPhase.h"
 #include "compiler/lowering/ets/stringConstantsLowering.h"
@@ -101,6 +102,7 @@ static PartialExportClassGen g_partialExportClassGen;
 static PackageImplicitImport g_packageImplicitImport;
 static GenericBridgesPhase g_genericBridgesLowering;
 static BoxedTypeLowering g_boxedTypeLowering;
+static RestoreASTCache g_restoreASTCache;
 static StoreASTCache g_storeASTCache;
 static PluginPhase g_pluginsAfterParse {"plugins-after-parse", ES2PANDA_STATE_PARSED, &util::Plugin::AfterParse};
 static PluginPhase g_pluginsAfterBind {"plugins-after-bind", ES2PANDA_STATE_BOUND, &util::Plugin::AfterBind};
@@ -135,6 +137,7 @@ std::vector<Phase *> GetETSPhaseList()
         &g_resolveIdentifiers,
         &g_pluginsAfterBind,
         &g_capturedVariables,
+        &g_restoreASTCache,
         &g_checkerPhase,        // please DO NOT change order of these two phases: checkerPhase and pluginsAfterCheck
         &g_storeASTCache,
         &g_pluginsAfterCheck,   // pluginsAfterCheck has to go right after checkerPhase, nothing should be between them

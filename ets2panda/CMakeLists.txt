@@ -249,6 +249,7 @@ set(ES2PANDA_LIB_SRC
   compiler/lowering/phase.cpp
   compiler/lowering/plugin_phase.cpp
   compiler/lowering/resolveIdentifiers.cpp
+  compiler/lowering/restoreASTCache.cpp
   compiler/lowering/storeASTCache.cpp
   compiler/lowering/util.cpp
   compiler/lowering/ets/topLevelStmts/importExportDecls.cpp

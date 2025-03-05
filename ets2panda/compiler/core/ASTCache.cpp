@@ -37,8 +37,8 @@ void ASTCache::Store(ArenaAllocator &allocator, util::StringView key, ir::BlockS
     auto clone = ast->DeepClone(&allocator, nullptr,
                                 options |
                                 ir::CloneFlags::SKIP_FUNCTION_BODIES |
-                                ir::CloneFlags::SINGLE_MODULE_ONLY |
-                                ir::CloneFlags::RESET_CHECKED_FLAGS |
+                                // ir::CloneFlags::SINGLE_MODULE_ONLY |
+                                // ir::CloneFlags::RESET_CHECKED_FLAGS |
                                 ir::CloneFlags::NO_OPTS)
                      ->AsETSModule();
     // clang-format on

@@ -319,22 +319,8 @@ parser::Program *ETSParser::ParseSource(const SourceFile &sourceFile)
     if (decl != nullptr) {
         statements.emplace_back(decl);
     }
-
-    auto script = Cache() != nullptr ? Cache()->Lookup(sourceFile.filePath) : nullptr;
-    if (script == nullptr) {
-        // if (GetOptions().GetCompilationMode() != CompilationMode::GEN_STD_LIB) {
-        //     GetContext().Status() |= ParserStatus::SKIP_FUNCTION_BODIES;
-        // }
-        script = ParseETSGlobalScript(startLoc, statements);
-        // GetContext().Status() &= ~ParserStatus::SKIP_FUNCTION_BODIES;
-        program->SetAst(script);
-    } else {
-        /*if (!util::Helpers::IsStdLib(program)) */ {
-            script = script->DeepClone(Allocator(), nullptr, ir::CloneFlags::NO_OPTS)->AsETSModule();
-        }
-        program->SetAst(script, true);
-    }
-
+    auto script = ParseETSGlobalScript(startLoc, statements);
+    program->SetAst(script);
     return program;
 }
 
@@ -354,37 +340,6 @@ ir::Statement *ETSParser::ParseIdentKeyword()
         }
     }
     return nullptr;
-}
-
-void ETSParser::SkipUntilRightBrace()
-{
-    lexer::TokenType rightBrace = lexer::TokenType::EOS;
-    switch (Lexer()->GetToken().Type()) {
-        case lexer::TokenType::PUNCTUATOR_LEFT_BRACE:
-            rightBrace = lexer::TokenType::PUNCTUATOR_RIGHT_BRACE;
-            break;
-        case lexer::TokenType::PUNCTUATOR_LEFT_SQUARE_BRACKET:
-            rightBrace = lexer::TokenType::PUNCTUATOR_RIGHT_SQUARE_BRACKET;
-            break;
-        case lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS:
-            rightBrace = lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS;
-            break;
-        default:
-            UNREACHABLE();
-    }
-
-    lexer::TokenType leftBrace = Lexer()->GetToken().Type();
-    int braceDepth = 1;
-    while (Lexer()->GetToken().Type() != rightBrace || braceDepth > 0) {
-        Lexer()->NextToken(lexer::NextTokenFlags::KEYWORD_TO_IDENT);
-        // Lexer()->NextToken();
-        if (Lexer()->GetToken().Type() == leftBrace) {
-            ++braceDepth;
-        } else if (Lexer()->GetToken().Type() == rightBrace) {
-            --braceDepth;
-        }
-    }
-    Lexer()->NextToken();  // eat any of '})]'
 }
 
 ir::ScriptFunction *ETSParser::ParseFunction(ParserStatus newStatus)
@@ -408,23 +363,8 @@ ir::ScriptFunction *ETSParser::ParseFunction(ParserStatus newStatus)
     }
 
     if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_BRACE) {
-        /// NOTE(mivanov): Implement skipping function body parsing in case we do not need it, instead of full parsing
-        // and replacing with empty block statement afterwards
-        /*
-        if (GetContext().Status() & ParserStatus::SKIP_FUNCTION_BODIES && signature.ReturnType() != nullptr) {
-            SkipUntilRightBrace();
-            body = AllocNode<ir::BlockStatement>(Allocator(), ArenaVector<ir::Statement *> {Allocator()->Adapter()});
-            endLoc = body->End();
-        } else {
-            std::tie(std::ignore, body, endLoc, isOverload) =
-                ParseFunctionBody(signature.Params(), newStatus, GetContext().Status());
-        }
-        */
         std::tie(std::ignore, body, endLoc, isOverload) =
             ParseFunctionBody(signature.Params(), newStatus, GetContext().Status());
-        body = GetContext().Status() & ParserStatus::SKIP_FUNCTION_BODIES && signature.ReturnType() != nullptr
-                   ? AllocNode<ir::BlockStatement>(Allocator(), ArenaVector<ir::Statement *> {Allocator()->Adapter()})
-                   : body;
     } else if (isArrow) {
         body = ParseExpression();
         endLoc = body->AsExpression()->End();
