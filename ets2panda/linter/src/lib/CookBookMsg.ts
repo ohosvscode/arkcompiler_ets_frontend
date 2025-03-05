@@ -233,3 +233,4 @@ cookBookTag[186] = '"new" expression with dynamic constructor type is not suppor
 cookBookTag[193] = '"void" operator is not supported (arkts-no-void-operator)';
 cookBookTag[206] = '"debugger" is not supported (arkts-no-debugger-stmt)';
 cookBookTag[207] = 'Special arguments object inside functions are not supported (arkts-no-arguments-obj)';
+cookBookTag[253] = '"${variable}" is not supported (arkui-link-decorator-passing)';

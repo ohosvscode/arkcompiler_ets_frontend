@@ -1,0 +1,14 @@
+{
+    "result": [
+        {
+            "line": 7,
+            "column": 9,
+            "endLine": 7,
+            "endColumn": 22,
+            "problem": "DollarBind",
+            "suggest": "",
+            "rule": "\"${variable}\" is not supported.(arkui-link-decorator-passing)",
+            "severity": "ERROR"
+        }
+    ]
+}

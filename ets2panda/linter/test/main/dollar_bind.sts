@@ -1,0 +1,11 @@
+@Component
+struct MyComponent {
+  @State count: number = 0
+  build() {
+    Column() {
+      MyCounter({
+        count: $count
+      })
+    }
+  }
+}
