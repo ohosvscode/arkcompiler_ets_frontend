@@ -2045,4 +2045,20 @@ export class Autofixer {
     const text = SPECIAL_LIB_NAME + '.debugger()';
     return [{ start: debuggerStmt.getStart(), end: debuggerStmt.getEnd(), replacementText: text }];
   }
+
+  fixBidirectionalDataBinding(twoWayExpr: ts.NonNullExpression): Autofix[] {
+    if (ts.isNonNullExpression(twoWayExpr.expression)) {
+      const originalExpr = twoWayExpr.expression.expression;
+      const doubleDollarIdentifier = ts.factory.createIdentifier("$$");
+      const callExpr = ts.factory.createCallExpression(
+          doubleDollarIdentifier,
+          undefined,
+          [originalExpr]
+      );
+
+      const text = this.printer.printNode(ts.EmitHint.Unspecified, callExpr, twoWayExpr.getSourceFile());
+      return [{ start: twoWayExpr.getStart(), end: twoWayExpr.getEnd(), replacementText: text }];
+    }
+    return [];
+  }
 }
