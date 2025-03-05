@@ -964,6 +964,20 @@ static bool IsFunctionOrMethodCall(ir::CallExpression const *node)
            (var->Flags() & varbinder::VariableFlags::METHOD) != 0;
 }
 
+static bool IsUnionMethodCall(ir::AstNode *node)
+{
+    if (node->IsCallExpression()) {
+        auto const *callee = node->AsCallExpression()->Callee();
+        if (callee->IsMemberExpression() && (callee->AsMemberExpression()->Object()->TsType()->IsETSUnionType())) {
+            return true;
+        } else {
+            return false;
+        }
+    } else {
+        return false;
+    }
+}
+
 static ir::AstNode *InsertInvokeCall(public_lib::Context *ctx, ir::CallExpression *call)
 {
     auto *allocator = ctx->allocator;
@@ -1099,12 +1113,27 @@ bool LambdaConversionPhase::PerformForModule(public_lib::Context *ctx, parser::P
     }
 
     program->Ast()->TransformChildrenRecursivelyPostorder(
-        [ctx](ir::AstNode *node) { return BuildLambdaClassWhenNeeded(ctx, node); }, Name());
+        [ctx](ir::AstNode *node) {
+            if (IsUnionMethodCall(node)) {
+                return node;
+            }
+            return BuildLambdaClassWhenNeeded(ctx, node);
+        },
+        Name());
 
     program->Ast()->TransformChildrenRecursivelyPreorder(
-        [ctx](ir::AstNode *node) { return LowerTypeNodeIfNeeded(ctx, node); }, Name());
+        [ctx](ir::AstNode *node) {
+            if (IsUnionMethodCall(node)) {
+                return node;
+            }
+            return LowerTypeNodeIfNeeded(ctx, node);
+        },
+        Name());
 
     auto insertInvokeIfNeeded = [ctx](ir::AstNode *node) {
+        if (IsUnionMethodCall(node)) {
+            return node;
+        }
         if (node->IsCallExpression() && !IsFunctionOrMethodCall(node->AsCallExpression()) &&
             !IsRedirectingConstructorCall(node->AsCallExpression())) {
             return InsertInvokeCall(ctx, node->AsCallExpression());
