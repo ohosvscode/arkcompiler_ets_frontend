@@ -32,3 +32,5 @@ export const LIMITED_STANDARD_UTILITY_TYPES = [
   'Pick',
   'Awaited'
 ];
+// Partial<T>, Required<T>,Readonly<T> type The generic parameter T must be a class or interface type
+export const LIMITED_STANDARD_UTILITY_TYPES_SECTION = ['Partial', 'Readonly', 'Required'];

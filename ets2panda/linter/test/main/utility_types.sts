@@ -241,3 +241,30 @@ function uncapitalizeType(): void {
   type UppercaseGreeting = 'HELLO WORLD';
   type UncomfortableGreeting = Uncapitalize<UppercaseGreeting>;
 }
+
+interface Person {
+  name: string;
+  age: number;
+}
+let p1: Partial<Person> = { name: "Alice" };  // OK
+let p2: Readonly<Person> = { name: "Bob", age: 30 }; // OK
+let p3: Required<Person> = { name: "Charlie", age: 25 }; // OK
+
+class Car {
+  model: string = "Default";
+}
+let c1: Partial<Car> = new Car(); // OK
+let c2: Readonly<Car> = new Car(); // OK
+let c3: Required<Car> = new Car(); // OK
+
+type MyType = {
+  a: number;
+  b: string;
+};
+let inv1: Partial<MyType> = { a: 1 };                  // Error
+let inv2: Readonly<MyType> = { a: 2, b: "hello" };     // Error
+let inv3: Required<MyType> = { a: 3, b: "world" };     // Error
+
+let inv4: Partial<number> = 5;                // Error
+let inv5: Readonly<string> = 'saf';           // Error
+let inv6: Required<number> = 5;               // Error
