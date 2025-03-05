@@ -40,11 +40,17 @@ import { srcFilePathContainsDirectory } from './functions/PathHelper';
 import { isAssignmentOperator } from './functions/isAssignmentOperator';
 import { isIntrinsicObjectType } from './functions/isIntrinsicObjectType';
 import type { LinterOptions } from '../LinterOptions';
+import type { BinaryOperator } from 'typescript';
 
 export const SYMBOL = 'Symbol';
 export const SYMBOL_CONSTRUCTOR = 'SymbolConstructor';
 const ITERATOR = 'iterator';
 
+type TypePair = `${number}-${number}`;
+interface RecursionState {
+  checkedPairs: Set<TypePair>;
+  depth: number;
+}
 export type CheckType = (this: TsUtils, t: ts.Type) => boolean;
 export class TsUtils {
   constructor(
@@ -650,6 +656,98 @@ export class TsUtils {
     return false;
   }
 
+  relatedByInheritanceOrIdenticalType(
+    typeA: ts.Type,
+    typeB: ts.Type,
+    checkedPairs = new Set<TypePair>(),
+    depth = 0
+  ): boolean {
+    if (depth > 50) {
+      return false;
+    }
+    const pairKey: TypePair = `${(typeA as any).id}-${(typeB as any).id}`;
+    if (checkedPairs.has(pairKey)) {
+      return false;
+    }
+    checkedPairs.add(pairKey);
+
+    typeA = TsUtils.reduceReference(typeA);
+    typeB = TsUtils.reduceReference(typeB);
+
+    if (typeA === typeB || this.isObject(typeB)) {
+      return true;
+    }
+
+    for (const typeADecl of typeA.symbol?.declarations || []) {
+      if (
+        this.checkParentTypes(typeA, typeB, typeADecl, TsUtils.isISendableInterface(typeB), { checkedPairs, depth })
+      ) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  checkParentTypes(
+    typeA: ts.Type,
+    typeB: ts.Type,
+    typeADecl: ts.Declaration,
+    isBISendable: boolean,
+    state: RecursionState
+  ): boolean {
+    if (isBISendable && ts.isClassDeclaration(typeADecl) && TsUtils.hasSendableDecorator(typeADecl)) {
+      return true;
+    }
+
+    if ((ts.isClassDeclaration(typeADecl) || ts.isInterfaceDeclaration(typeADecl)) && typeADecl.heritageClauses) {
+      for (const heritageClause of typeADecl.heritageClauses) {
+        const baseTypes = heritageClause.types.map((t) => {
+          return this.tsTypeChecker.getTypeAtLocation(t);
+        });
+        if (
+          baseTypes.some((baseType) => {
+            return this.relatedByInheritanceOrIdenticalType(
+              baseType,
+              typeB,
+              new Set(state.checkedPairs),
+              state.depth + 1
+            );
+          })
+        ) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  hasTypeAssertion(node: ts.Node): boolean {
+    const visitedNodes = new Set<ts.Node>();
+    let currentNode: ts.Node | undefined = node;
+
+    while (currentNode && !visitedNodes.has(currentNode)) {
+      if (ts.isAsExpression(currentNode)) {
+        return true;
+      }
+      if (currentNode.parent && ts.isBinaryExpression(currentNode.parent)) {
+        const binaryExpr = currentNode as ts.BinaryExpression;
+        const operatorToken = binaryExpr?.operatorToken as ts.Token<BinaryOperator>;
+        if (
+          operatorToken &&
+          ts.isToken(operatorToken) &&
+          isAssignmentOperator(operatorToken) &&
+          binaryExpr?.left === currentNode
+        ) {
+          return this.hasTypeAssertion(binaryExpr);
+        }
+      }
+
+      currentNode = currentNode.parent;
+    }
+
+    return false;
+  }
+
   // return true if two class types are not related by inheritance and structural identity check is needed
   needToDeduceStructuralIdentity(
     lhsType: ts.Type,
@@ -689,10 +787,13 @@ export class TsUtils {
       // eslint-disable-next-line no-param-reassign
       rhsType = TsUtils.reduceReference(rhsType);
     }
+    const hasAssertion = this.hasTypeAssertion(rhsExpr);
     return (
       lhsType.isClassOrInterface() &&
       rhsType.isClassOrInterface() &&
-      !this.relatedByInheritanceOrIdentical(rhsType, lhsType)
+      (hasAssertion ||
+        !this.relatedByInheritanceOrIdentical(rhsType, lhsType) &&
+          !this.relatedByInheritanceOrIdenticalType(rhsType, lhsType))
     );
   }
 

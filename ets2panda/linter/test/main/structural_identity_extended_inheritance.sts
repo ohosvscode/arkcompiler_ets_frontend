@@ -72,3 +72,11 @@ let c1 = new C1();
 let c2 = new C2<number>();
 c1 = c2; // ERROR
 c2 = c1; // ERROR
+
+class A {
+  v: number = 0
+}
+class B {
+  v: number = 0
+}
+let a: A = new B() as A

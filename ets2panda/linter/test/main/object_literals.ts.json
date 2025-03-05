@@ -475,6 +475,56 @@
             "severity": "ERROR"
         },
         {
+            "line": 192,
+            "column": 5,
+            "endLine": 192,
+            "endColumn": 49,
+            "problem": "StructuralIdentity",
+            "suggest": "",
+            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 193,
+            "column": 5,
+            "endLine": 193,
+            "endColumn": 50,
+            "problem": "StructuralIdentity",
+            "suggest": "",
+            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 194,
+            "column": 5,
+            "endLine": 194,
+            "endColumn": 59,
+            "problem": "StructuralIdentity",
+            "suggest": "",
+            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 195,
+            "column": 5,
+            "endLine": 195,
+            "endColumn": 70,
+            "problem": "StructuralIdentity",
+            "suggest": "",
+            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 212,
+            "column": 9,
+            "endLine": 212,
+            "endColumn": 10,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
             "line": 22,
             "column": 3,
             "endLine": 22,

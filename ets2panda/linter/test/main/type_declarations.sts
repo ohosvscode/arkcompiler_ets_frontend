@@ -14,97 +14,98 @@
  */
 
 interface Control {
-  state: any;
-}
-
-interface SelectableControl extends Control {
-  select(): void;
-}
-
-enum Mammals {
-  Humans = 'Humans',
-  Bats = 'Bats',
-  Dolphins = 'Dolphins',
-}
-
-enum Reptiles {
-  Snakes = 'Snakes',
-  Alligators = 'Alligators',
-  Lizards = 'Lizards',
-}
-
-if ('snakes' in Mammals) console.log('?');
-
-type Animal = Mammals | Reptiles;
-
-class Proc {
-  private state: any;
-  private pipe: number;
-  get Pipe() {
-    return this.pipe;
+    state: any;
   }
-  set Pipe(p: number) {
-    this.pipe = p;
+  
+  interface SelectableControl extends Control {
+    select(): void;
   }
-}
-
-const cntr: Proc = new Proc();
-cntr.Pipe = 1;
-const pp = cntr.Pipe;
-
-interface ActiveProc extends Proc {
-  activate(): void;
-}
-
-interface ActiveProc extends Proc {
-  deactivate(): void;
-}
-
-enum Colors {
-  red,
-  orange,
-  yellow,
-}
-enum Colors {
-  green,
-  blue,
-  purple,
-}
-
-function classExpressionTest() {
-  const fooClass = class {
-    bar() {
-      return 'Hello World!';
+  
+  enum Mammals {
+    Humans = 'Humans',
+    Bats = 'Bats',
+    Dolphins = 'Dolphins',
+  }
+  
+  enum Reptiles {
+    Snakes = 'Snakes',
+    Alligators = 'Alligators',
+    Lizards = 'Lizards',
+  }
+  
+  if ('snakes' in Mammals) console.log('?');
+  
+  type Animal = Mammals | Reptiles;
+  
+  class Proc {
+    private state: any;
+    private pipe: number;
+    get Pipe() {
+      return this.pipe;
     }
-  };
-  const fooInstance = new fooClass();
-  fooInstance.bar();
-
-  const rectangleClass = class {
-    constructor(height, width) {
-      this.height = height;
-      this.width = width;
+    set Pipe(p: number) {
+      this.pipe = p;
     }
-    area() {
-      return this.height * this.width;
-    }
-  };
-  console.log(new rectangleClass(5, 8).area());
-}
-
-interface Box {
-  contents: any;
-}
-
-class BadA implements BadD { }
-class BadB extends BadA { }
-interface BadD extends BadB { }
-
-class BadE implements BadE { }
-
-class Empty { };
-
-function heritageRecursionTest() {
-  let e1: Empty = new BadA();
-  let e2: Empty = new BadE();
-}
+  }
+  
+  const cntr: Proc = new Proc();
+  cntr.Pipe = 1;
+  const pp = cntr.Pipe;
+  
+  interface ActiveProc extends Proc {
+    activate(): void;
+  }
+  
+  interface ActiveProc extends Proc {
+    deactivate(): void;
+  }
+  
+  enum Colors {
+    red,
+    orange,
+    yellow,
+  }
+  enum Colors {
+    green,
+    blue,
+    purple,
+  }
+  
+  function classExpressionTest() {
+    const fooClass = class {
+      bar() {
+        return 'Hello World!';
+      }
+    };
+    const fooInstance = new fooClass();
+    fooInstance.bar();
+  
+    const rectangleClass = class {
+      constructor(height, width) {
+        this.height = height;
+        this.width = width;
+      }
+      area() {
+        return this.height * this.width;
+      }
+    };
+    console.log(new rectangleClass(5, 8).area());
+  }
+  
+  interface Box {
+    contents: any;
+  }
+  
+  class BadA implements BadD { }
+  class BadB extends BadA { }
+  interface BadD extends BadB { }
+  
+  class BadE implements BadE { }
+  
+  class Empty { };
+  
+  function heritageRecursionTest() {
+    let e1: Empty = new BadA();
+    let e2: Empty = new BadE();
+  }
+  

@@ -56,6 +56,16 @@
         },
         {
             "line": 32,
+            "column": 1,
+            "endLine": 32,
+            "endColumn": 26,
+            "problem": "StructuralIdentity",
+            "suggest": "",
+            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 32,
             "column": 14,
             "endLine": 32,
             "endColumn": 26,
@@ -72,6 +82,16 @@
             "problem": "TypeAssertion",
             "suggest": "",
             "rule": "Only \"as T\" syntax is supported for type casts (arkts-as-casts)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 35,
+            "column": 1,
+            "endLine": 35,
+            "endColumn": 27,
+            "problem": "StructuralIdentity",
+            "suggest": "",
+            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
             "severity": "ERROR"
         },
         {

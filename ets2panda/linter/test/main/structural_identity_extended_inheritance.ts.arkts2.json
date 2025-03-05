@@ -35,6 +35,16 @@
             "severity": "ERROR"
         },
         {
+            "line": 82,
+            "column": 5,
+            "endLine": 82,
+            "endColumn": 24,
+            "problem": "StructuralIdentity",
+            "suggest": "",
+            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
+            "severity": "ERROR"
+        },
+        {
             "line": 66,
             "column": 3,
             "endLine": 66,
