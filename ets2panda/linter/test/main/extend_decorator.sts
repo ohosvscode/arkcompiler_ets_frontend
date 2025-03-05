@@ -1,0 +1,17 @@
+const mycolor: string = "#ffff"
+
+@Extend(Column)
+function testStyle() 
+{
+    .backgroundColor("#ffff00");
+    .backgroundColor("#00ffff")
+    .backgroundColor("#ff00ff");
+    .backgroundColor(color)
+    .backgroundColor(Color.Red)
+    .borderRadius(8);
+    .padding(8);
+    .backgroundposition({
+        x: 0,
+        y: 0
+    });
+}
