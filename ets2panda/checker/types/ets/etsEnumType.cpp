@@ -453,7 +453,7 @@ Type *ETSEnumType::CloneBase(ArenaAllocator *allocator, Type *clone, [[maybe_unu
 Type *ETSEnumType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<ETSEnumType>(nullptr, ordinal_, nullptr, typeFlags_); clone_ != nullptr) {
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         return clone_;
     }
 
@@ -463,7 +463,7 @@ Type *ETSEnumType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::Clo
 Type *ETSIntEnumType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<ETSIntEnumType>(nullptr, ordinal_, nullptr); clone_ != nullptr) {
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         return clone_;
     }
 
@@ -473,7 +473,7 @@ Type *ETSIntEnumType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::
 Type *ETSStringEnumType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<ETSStringEnumType>(nullptr, ordinal_, nullptr); clone_ != nullptr) {
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         return clone_;
     }
 

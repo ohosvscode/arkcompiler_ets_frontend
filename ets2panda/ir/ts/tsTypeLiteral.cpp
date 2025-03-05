@@ -108,7 +108,7 @@ AstNode *TSTypeLiteral::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[
             clone_->SetParent(parent);
         }
 
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         auto cloneImpl = clone_->AsTSTypeLiteral();
         for (auto member : members_) {
             cloneImpl->members_.push_back(member->DeepClone(allocator, cloneImpl, options));

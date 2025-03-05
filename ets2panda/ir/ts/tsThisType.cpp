@@ -105,7 +105,7 @@ AstNode *TSThisType::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[may
             clone_->SetParent(parent);
         }
 
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         return clone_;
     }
 

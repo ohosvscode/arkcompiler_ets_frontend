@@ -107,7 +107,7 @@ AstNode *TSIndexedAccessType::CloneImpl(ArenaAllocator *allocator, AstNode *pare
             clone_->SetParent(parent);
         }
 
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         auto cloneImpl = clone_->AsTSIndexedAccessType();
         cloneImpl->objectType_ =
             objectType_ == nullptr

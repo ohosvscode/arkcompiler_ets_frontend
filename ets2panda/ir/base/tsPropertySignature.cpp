@@ -105,7 +105,7 @@ AstNode *TSPropertySignature::CloneImpl(ArenaAllocator *allocator, AstNode *pare
             clone_->SetParent(parent);
         }
 
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         auto cloneImpl = clone_->AsTSPropertySignature();
         cloneImpl->key_ = key_ == nullptr ? nullptr : key_->DeepClone(allocator, cloneImpl, options)->AsExpression();
 

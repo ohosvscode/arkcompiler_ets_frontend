@@ -148,7 +148,7 @@ AstNode *TSEnumDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *parent
             clone_->SetParent(parent);
         }
 
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         auto cloneImpl = clone_->AsTSEnumDeclaration();
         cloneImpl->key_ = key_ == nullptr ? nullptr : key_->DeepClone(allocator, cloneImpl, options)->AsIdentifier();
 

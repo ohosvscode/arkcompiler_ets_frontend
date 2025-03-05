@@ -125,7 +125,7 @@ AstNode *ReturnStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent, 
             clone_->SetParent(parent);
         }
 
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         auto cloneImpl = clone_->AsReturnStatement();
         cloneImpl->argument_ =
             argument_ == nullptr ? nullptr : argument_->DeepClone(allocator, cloneImpl, options)->AsExpression();

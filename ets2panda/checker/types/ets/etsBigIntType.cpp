@@ -45,7 +45,7 @@ Type *ETSBigIntType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[m
 Type *ETSBigIntType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<ETSBigIntType>(allocator, nullptr); clone_ != nullptr) {
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         auto cloneImpl = clone_->AsETSBigIntType();
         if (!value_.Empty()) {
             cloneImpl->value_ = util::UString {value_, allocator}.View();

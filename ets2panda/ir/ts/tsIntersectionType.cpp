@@ -101,7 +101,7 @@ AstNode *TSIntersectionType::CloneImpl(ArenaAllocator *allocator, AstNode *paren
             clone_->SetParent(parent);
         }
 
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         auto cloneImpl = clone_->AsTSIntersectionType();
         for (auto type : types_) {
             cloneImpl->types_.push_back(type->DeepClone(allocator, cloneImpl, options)->AsExpression());

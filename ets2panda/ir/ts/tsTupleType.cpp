@@ -171,7 +171,7 @@ AstNode *TSTupleType::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[ma
             clone_->SetParent(parent);
         }
 
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         auto cloneImpl = clone_->AsTSTupleType();
         for (auto type : elementTypes_) {
             cloneImpl->elementTypes_.push_back(

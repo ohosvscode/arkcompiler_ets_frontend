@@ -58,7 +58,7 @@ AstNode *ETSModule::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[mayb
     bool allowAllocatorMismatch = options & ir::CloneFlags::ALLOW_ALLOCATOR_MISMATCH;
 
     if ((options & ir::CloneFlags::SKIP_MODULES) != 0) {
-        return (cloneAllocator_ == allocator || allowAllocatorMismatch) ? clone_ : nullptr;
+        return (cloneAllocatorId_ == allocator->Id() || allowAllocatorMismatch) ? clone_ : nullptr;
     }
 
     if ((options & ir::CloneFlags::SINGLE_MODULE_ONLY) != 0) {
@@ -75,7 +75,7 @@ AstNode *ETSModule::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[mayb
             clone_->SetParent(parent);
         }
 
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         auto cloneImpl = clone_->AsETSModule();
         cloneImpl->ident_ =
             ident_ == nullptr ? nullptr : ident_->DeepClone(allocator, cloneImpl, options)->AsIdentifier();

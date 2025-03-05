@@ -60,7 +60,7 @@ Type *NumberType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[mayb
 Type *NumberType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<NumberType>(); clone_ != nullptr) {
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         return clone_;
     }
 

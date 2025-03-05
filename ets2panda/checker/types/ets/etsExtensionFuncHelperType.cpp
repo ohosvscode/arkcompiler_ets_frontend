@@ -52,7 +52,7 @@ void ETSExtensionFuncHelperType::AssignmentTarget(TypeRelation *relation, Type *
 Type *ETSExtensionFuncHelperType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<ETSExtensionFuncHelperType>(nullptr, nullptr); clone_ != nullptr) {
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         auto cloneImpl = clone_->AsETSExtensionFuncHelperType();
         cloneImpl->classMethodType_ =
             classMethodType_ == nullptr ? nullptr : classMethodType_->DeepClone<ETSFunctionType>(allocator, options);

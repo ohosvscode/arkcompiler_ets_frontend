@@ -64,7 +64,7 @@ Type *NumberLiteralType::Instantiate([[maybe_unused]] ArenaAllocator *allocator,
 Type *NumberLiteralType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<NumberLiteralType>(value_); clone_ != nullptr) {
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         return clone_;
     }
 

@@ -84,7 +84,7 @@ AstNode *TSUndefinedKeyword::CloneImpl(ArenaAllocator *allocator, AstNode *paren
         if (parent != nullptr) {
             clone_->SetParent(parent);
         }
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         return clone_;
     }
 

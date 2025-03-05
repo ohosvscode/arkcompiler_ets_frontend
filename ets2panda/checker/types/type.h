@@ -305,7 +305,7 @@ protected:
     TypeFlag typeFlags_;
     varbinder::Variable *variable_ {};  // Variable associated with the type if any
     uint64_t id_;
-    ArenaAllocator *cloneAllocator_ {nullptr};
+    uint64_t cloneAllocatorId_ = std::numeric_limits<uint64_t>::max();
     Type *clone_ {nullptr};
     // NOLINTEND(misc-non-private-member-variables-in-classes)
 };

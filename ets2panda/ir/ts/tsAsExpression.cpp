@@ -124,7 +124,7 @@ AstNode *TSAsExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [
             clone_->SetParent(parent);
         }
 
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         auto cloneImpl = clone_->AsTSAsExpression();
         cloneImpl->expression_ =
             expression_ == nullptr ? nullptr : expression_->DeepClone(allocator, cloneImpl, options)->AsExpression();

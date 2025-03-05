@@ -122,7 +122,7 @@ AstNode *ExportNamedDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *p
             clone_->SetParent(parent);
         }
 
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         auto cloneImpl = clone_->AsExportNamedDeclaration();
         cloneImpl->source_ =
             source_ == nullptr ? nullptr : source_->DeepClone(allocator, cloneImpl, options)->AsStringLiteral();

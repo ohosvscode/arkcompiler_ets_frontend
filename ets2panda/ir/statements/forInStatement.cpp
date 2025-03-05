@@ -103,7 +103,7 @@ AstNode *ForInStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [
             clone_->SetParent(parent);
         }
 
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         auto cloneImpl = clone_->AsForInStatement();
         cloneImpl->left_ = left_ == nullptr ? nullptr : left_->DeepClone(allocator, cloneImpl, options);
         cloneImpl->right_ =

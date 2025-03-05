@@ -71,7 +71,7 @@ Variable *Variable::DeepClone(ArenaAllocator *allocator, ir::CloneFlags options)
         return nullptr;
     }
 
-    if (clone_ != nullptr && (cloneAllocator_ == allocator || allowAllocatorMismatch)) {
+    if (clone_ != nullptr && (cloneAllocatorId_ == allocator->Id() || allowAllocatorMismatch)) {
         return clone_;
     }
 
@@ -100,7 +100,7 @@ Variable *Variable::CloneBase(ArenaAllocator *allocator, Variable *clone, [[mayb
 Variable *LocalVariable::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<LocalVariable>(nullptr, flags_); clone_ != nullptr) {
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         auto cloneImpl = clone_->AsLocalVariable();
         cloneImpl->vreg_ = vreg_;
         return cloneImpl;
@@ -112,7 +112,7 @@ Variable *LocalVariable::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] i
 Variable *GlobalVariable::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<GlobalVariable>(nullptr, flags_); clone_ != nullptr) {
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         auto cloneImpl = clone_->AsGlobalVariable();
         return cloneImpl;
     }
@@ -123,7 +123,7 @@ Variable *GlobalVariable::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] 
 Variable *ModuleVariable::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<ModuleVariable>(nullptr, flags_); clone_ != nullptr) {
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         auto cloneImpl = clone_->AsModuleVariable();
         cloneImpl->moduleReg_ = moduleReg_;
         if (!exoticName_.Empty()) {
@@ -138,7 +138,7 @@ Variable *ModuleVariable::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] 
 Variable *EnumVariable::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<EnumVariable>(nullptr, backReference_); clone_ != nullptr) {
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         auto cloneImpl = clone_->AsEnumVariable();
         /// NOTE(mivanov): value_ may hold StringView, which is not cloned here
         cloneImpl->value_ = value_;

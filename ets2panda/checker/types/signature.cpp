@@ -323,7 +323,7 @@ Signature *Signature::DeepClone(ArenaAllocator *allocator, ir::CloneFlags option
 {
     bool allowAllocatorMismatch = options & ir::CloneFlags::ALLOW_ALLOCATOR_MISMATCH;
 
-    if (clone_ != nullptr && (cloneAllocator_ == allocator || allowAllocatorMismatch)) {
+    if (clone_ != nullptr && (cloneAllocatorId_ == allocator->Id() || allowAllocatorMismatch)) {
         return clone_;
     }
 
@@ -333,7 +333,7 @@ Signature *Signature::DeepClone(ArenaAllocator *allocator, ir::CloneFlags option
 Signature *Signature::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<Signature>(nullptr, nullptr); clone_ != nullptr) {
-        clone_->cloneAllocator_ = allocator;
+        clone_->cloneAllocatorId_ = allocator->Id();
         clone_->func_ = func_ == nullptr ? nullptr : func_->DeepClone(allocator, nullptr, options)->AsScriptFunction();
         clone_->flags_ = flags_;
         if (!internalName_.Empty()) {

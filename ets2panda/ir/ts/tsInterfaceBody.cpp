@@ -79,7 +79,7 @@ AstNode *TSInterfaceBody::CloneImpl(ArenaAllocator *allocator, AstNode *parent, 
             clone_->SetParent(parent);
         }
 
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         auto cloneImpl = clone_->AsTSInterfaceBody();
         for (auto node : this->body_) {
             cloneImpl->body_.push_back(node->DeepClone(allocator, cloneImpl, options));

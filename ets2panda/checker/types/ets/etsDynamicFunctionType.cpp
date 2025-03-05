@@ -21,7 +21,7 @@ namespace ark::es2panda::checker {
 Type *ETSDynamicFunctionType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<ETSDynamicFunctionType>(allocator, lang_); clone_ != nullptr) {
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         return clone_;
     }
 

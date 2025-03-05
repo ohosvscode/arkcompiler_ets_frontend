@@ -49,7 +49,7 @@ Type *TypeParameter::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[m
 Type *TypeParameter::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<TypeParameter>(nullptr, nullptr); clone_ != nullptr) {
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         auto cloneImpl = clone_->AsTypeParameter();
         cloneImpl->constraint_ = constraint_ == nullptr ? nullptr : constraint_->DeepClone(allocator, options);
         cloneImpl->default_ = default_ == nullptr ? nullptr : constraint_->DeepClone(allocator, options);

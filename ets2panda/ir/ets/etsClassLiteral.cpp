@@ -85,7 +85,7 @@ AstNode *ETSClassLiteral::CloneImpl(ArenaAllocator *allocator, AstNode *parent, 
             clone_->SetParent(parent);
         }
 
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         auto cloneImpl = clone_->AsETSClassLiteral();
         cloneImpl->expr_ =
             expr_ == nullptr ? nullptr : expr_->DeepClone(allocator, cloneImpl, options)->AsExpression()->AsTypeNode();

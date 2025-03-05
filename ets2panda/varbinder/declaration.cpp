@@ -25,10 +25,10 @@ Decl *Decl::DeepClone(ArenaAllocator *allocator, ir::CloneFlags options)
     bool allowAllocatorMismatch = options & ir::CloneFlags::ALLOW_ALLOCATOR_MISMATCH;
 
     if ((options & ir::CloneFlags::SKIP_DECLS) != 0) {
-        return (cloneAllocator_ == allocator || allowAllocatorMismatch) ? clone_ : nullptr;
+        return (cloneAllocatorId_ == allocator->Id() || allowAllocatorMismatch) ? clone_ : nullptr;
     }
 
-    if (clone_ != nullptr && (cloneAllocator_ == allocator || allowAllocatorMismatch)) {
+    if (clone_ != nullptr && (cloneAllocatorId_ == allocator->Id() || allowAllocatorMismatch)) {
         return clone_;
     }
 
@@ -40,7 +40,7 @@ Decl *EnumLiteralDecl::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir:
     auto name = util::UString {name_, allocator}.View();
 
     if (clone_ = allocator->New<EnumLiteralDecl>(name, nullptr, isConst_); clone_ != nullptr) {
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         auto cloneImpl = clone_->AsEnumLiteralDecl();
         if ((options & ir::CloneFlags::SKIP_DECL_NODES) == 0) {
             cloneImpl->node_ = node_ == nullptr ? nullptr : node_->DeepClone(allocator, nullptr, options);
@@ -56,7 +56,7 @@ Decl *EnumLiteralDecl::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir:
     {                                                                                                          \
         auto name = util::UString {name_, allocator}.View();                                                   \
         if (clone_ = allocator->New<T>(allocator, name, nullptr); clone_ != nullptr) {                         \
-            cloneAllocator_ = allocator;                                                                       \
+            cloneAllocatorId_ = allocator->Id();                                                               \
             auto cloneImpl = clone_->As##T();                                                                  \
             if ((options & ir::CloneFlags::SKIP_DECL_NODES) == 0) {                                            \
                 cloneImpl->node_ = node_ == nullptr ? nullptr : node_->DeepClone(allocator, nullptr, options); \
@@ -71,7 +71,7 @@ Decl *EnumLiteralDecl::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir:
     {                                                                                                          \
         auto name = util::UString {name_, allocator}.View();                                                   \
         if (clone_ = allocator->New<T>(name, nullptr); clone_ != nullptr) {                                    \
-            cloneAllocator_ = allocator;                                                                       \
+            cloneAllocatorId_ = allocator->Id();                                                               \
             auto cloneImpl = clone_->As##T();                                                                  \
             if ((options & ir::CloneFlags::SKIP_DECL_NODES) == 0) {                                            \
                 cloneImpl->node_ = node_ == nullptr ? nullptr : node_->DeepClone(allocator, nullptr, options); \
@@ -86,7 +86,7 @@ Decl *EnumLiteralDecl::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir:
     {                                                                                                          \
         auto name = util::UString {name_, allocator}.View();                                                   \
         if (clone_ = allocator->New<T>(name); clone_ != nullptr) {                                             \
-            cloneAllocator_ = allocator;                                                                       \
+            cloneAllocatorId_ = allocator->Id();                                                               \
             auto cloneImpl = clone_->As##T();                                                                  \
             if ((options & ir::CloneFlags::SKIP_DECL_NODES) == 0) {                                            \
                 cloneImpl->node_ = node_ == nullptr ? nullptr : node_->DeepClone(allocator, nullptr, options); \
@@ -120,7 +120,7 @@ Decl *ImportDecl::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::Clon
     auto localName = util::UString {name_, allocator}.View();
 
     if (clone_ = allocator->New<ImportDecl>(importName, localName, nullptr); clone_ != nullptr) {
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         auto cloneImpl = clone_->AsImportDecl();
         if ((options & ir::CloneFlags::SKIP_DECL_NODES) == 0) {
             cloneImpl->node_ = node_ == nullptr ? nullptr : node_->DeepClone(allocator, nullptr, options);
@@ -136,7 +136,7 @@ Decl *ExportDecl::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::Clon
     auto exportName = util::UString {exportName_, allocator}.View();
     auto localName = util::UString {name_, allocator}.View();
     if (clone_ = allocator->New<ExportDecl>(exportName, localName, nullptr); clone_ != nullptr) {
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         auto cloneImpl = clone_->AsExportDecl();
         if ((options & ir::CloneFlags::SKIP_DECL_NODES) == 0) {
             cloneImpl->node_ = node_ == nullptr ? nullptr : node_->DeepClone(allocator, nullptr, options);

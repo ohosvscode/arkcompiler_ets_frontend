@@ -104,7 +104,7 @@ Type *LongType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe_
 Type *LongType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<LongType>(value_); clone_ != nullptr) {
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         return clone_;
     }
 

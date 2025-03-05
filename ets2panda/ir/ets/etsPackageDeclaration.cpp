@@ -88,7 +88,7 @@ AstNode *ETSPackageDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *pa
             clone_->SetParent(parent);
         }
 
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         auto cloneImpl = clone_->AsETSPackageDeclaration();
         cloneImpl->name_ = name_ == nullptr ? nullptr : name_->DeepClone(allocator, cloneImpl, options)->AsExpression();
         return cloneImpl;

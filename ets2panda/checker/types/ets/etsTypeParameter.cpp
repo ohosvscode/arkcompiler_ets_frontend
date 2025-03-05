@@ -173,7 +173,7 @@ util::StringView const &ETSTypeParameter::Name() const noexcept
 Type *ETSTypeParameter::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<ETSTypeParameter>(nullptr, nullptr); clone_ != nullptr) {
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         auto cloneImpl = clone_->AsETSTypeParameter();
         cloneImpl->default_ = default_ == nullptr ? nullptr : default_->DeepClone(allocator, options);
         cloneImpl->constraint_ = constraint_ == nullptr ? nullptr : constraint_->DeepClone(allocator, options);

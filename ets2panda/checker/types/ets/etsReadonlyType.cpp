@@ -123,7 +123,7 @@ void ETSReadonlyType::CheckVarianceRecursively(TypeRelation *relation, VarianceF
 Type *ETSReadonlyType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<ETSReadonlyType>(nullptr); clone_ != nullptr) {
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         auto cloneImpl = clone_->AsETSReadonlyType();
         cloneImpl->tparam_ =
             tparam_ == nullptr ? nullptr : tparam_->DeepClone(allocator, options)->AsETSTypeParameter();

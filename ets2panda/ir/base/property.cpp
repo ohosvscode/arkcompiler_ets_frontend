@@ -53,7 +53,7 @@ AstNode *Property::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[maybe
             clone_->SetParent(parent);
         }
 
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         auto cloneImpl = clone_->AsProperty();
         cloneImpl->key_ = key_ == nullptr ? nullptr : key_->DeepClone(allocator, cloneImpl, options)->AsExpression();
         cloneImpl->value_ =

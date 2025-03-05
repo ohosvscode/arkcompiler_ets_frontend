@@ -210,7 +210,7 @@ AstNode *ClassProperty::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[
             clone_->SetParent(parent);
         }
 
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         auto cloneImpl = clone_->AsClassProperty();
         cloneImpl->key_ = key_ == nullptr ? nullptr : key_->DeepClone(allocator, cloneImpl, options)->AsExpression();
         cloneImpl->value_ =

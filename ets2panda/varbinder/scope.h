@@ -333,8 +333,8 @@ protected:
     }
 
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
+    uint64_t cloneAllocatorId_ = std::numeric_limits<uint64_t>::max();
     Scope *clone_ {nullptr};
-    ArenaAllocator *cloneAllocator_ {nullptr};
     // NOLINTEND(misc-non-private-member-variables-in-classes)
 
 private:

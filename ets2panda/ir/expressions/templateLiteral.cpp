@@ -59,7 +59,7 @@ AstNode *TemplateLiteral::CloneImpl(ArenaAllocator *allocator, AstNode *parent, 
             clone_->SetParent(parent);
         }
 
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         auto cloneImpl = clone_->AsTemplateLiteral();
         for (auto *quasy : quasis_) {
             cloneImpl->quasis_.emplace_back(quasy->DeepClone(allocator, cloneImpl, options)->AsTemplateElement());

@@ -154,7 +154,7 @@ protected:
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
     Decl *decl_ {};
     VariableFlags flags_ {};
-    ArenaAllocator *cloneAllocator_ {nullptr};
+    uint64_t cloneAllocatorId_ = std::numeric_limits<uint64_t>::max();
     Variable *clone_ {};
     // NOLINTEND(misc-non-private-member-variables-in-classes)
 

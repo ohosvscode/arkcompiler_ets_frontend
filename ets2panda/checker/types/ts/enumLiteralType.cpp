@@ -60,7 +60,7 @@ Type *EnumLiteralType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir:
 {
     if (clone_ = allocator->New<EnumLiteralType>(util::UString {name_, allocator}.View(), nullptr, kind_);
         clone_ != nullptr) {
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         auto cloneImpl = clone_->AsEnumLiteralType();
         cloneImpl->scope_ = scope_ == nullptr ? nullptr : scope_->DeepClone(allocator, options);
 

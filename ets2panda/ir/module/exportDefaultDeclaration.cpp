@@ -74,7 +74,7 @@ AstNode *ExportDefaultDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode 
             clone_->SetParent(parent);
         }
 
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         auto cloneImpl = clone_->AsExportDefaultDeclaration();
         cloneImpl->decl_ = decl_ == nullptr ? nullptr : decl_->DeepClone(allocator, cloneImpl, options);
 

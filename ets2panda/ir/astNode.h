@@ -153,6 +153,7 @@ enum class CloneFlags : uint64_t {
 
     SKIP_SCOPE_NODE_INTERNALS = 1UL << 32UL,
     SKIP_NODE_INTERNALS = 1UL << 33UL,
+    SKIP_TYPE_RELATIONS = 1UL << 34UL,
 
     SKIP_ALL = std::numeric_limits<uint64_t>::max() & (~ALLOW_ALLOCATOR_MISMATCH) & (~RESET_CHECKED_FLAGS) &
                (~SINGLE_MODULE_ONLY) & (~SKIP_MODULES),
@@ -625,7 +626,7 @@ protected:
     ModifierFlags flags_ {};
     mutable AstNodeFlags astNodeFlags_ {};
     mutable BoxingUnboxingFlags boxingUnboxingFlags_ {};
-    ArenaAllocator *cloneAllocator_ {nullptr};
+    uint64_t cloneAllocatorId_ = std::numeric_limits<uint64_t>::max();
     AstNode *clone_ {nullptr};
     // NOLINTEND(misc-non-private-member-variables-in-classes)
 

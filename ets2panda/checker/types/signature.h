@@ -298,7 +298,7 @@ private:
     ETSObjectType *ownerObj_ {};
     varbinder::Variable *ownerVar_ {};
 
-    ArenaAllocator *cloneAllocator_ {nullptr};
+    uint64_t cloneAllocatorId_ = std::numeric_limits<uint64_t>::max();
     Signature *clone_ {nullptr};
 };
 

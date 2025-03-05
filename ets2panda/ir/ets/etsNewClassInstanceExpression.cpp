@@ -124,7 +124,7 @@ AstNode *ETSNewClassInstanceExpression::CloneImpl(ArenaAllocator *allocator, Ast
             clone_->SetParent(parent);
         }
 
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         auto cloneImpl = clone_->AsETSNewClassInstanceExpression();
         cloneImpl->typeReference_ = typeReference_ == nullptr
                                         ? nullptr

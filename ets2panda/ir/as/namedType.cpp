@@ -114,7 +114,7 @@ AstNode *NamedType::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[mayb
             clone_->SetParent(parent);
         }
 
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         auto cloneImpl = clone_->AsNamedType();
         cloneImpl->name_ = name_ == nullptr ? nullptr : name_->DeepClone(allocator, cloneImpl, options)->AsIdentifier();
         cloneImpl->typeParams_ =

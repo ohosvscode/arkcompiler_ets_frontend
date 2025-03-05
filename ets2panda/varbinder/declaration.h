@@ -118,7 +118,7 @@ protected:
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
     util::StringView name_;
     ir::AstNode *node_ {};
-    ArenaAllocator *cloneAllocator_ {nullptr};
+    uint64_t cloneAllocatorId_ = std::numeric_limits<uint64_t>::max();
     Decl *clone_ {};
     // NOLINTEND(misc-non-private-member-variables-in-classes)
 };

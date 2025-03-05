@@ -102,7 +102,7 @@ AstNode *TSIndexSignature::CloneImpl(ArenaAllocator *allocator, AstNode *parent,
             clone_->SetParent(parent);
         }
 
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         auto cloneImpl = clone_->AsTSIndexSignature();
         cloneImpl->param_ =
             param_ == nullptr ? nullptr : param_->DeepClone(allocator, cloneImpl, options)->AsExpression();

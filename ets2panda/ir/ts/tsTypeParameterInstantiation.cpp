@@ -50,7 +50,7 @@ AstNode *TSTypeParameterInstantiation::CloneImpl(ArenaAllocator *allocator, AstN
             clone_->SetParent(parent);
         }
 
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         auto cloneImpl = clone_->AsTSTypeParameterInstantiation();
         for (auto param : params_) {
             cloneImpl->params_.emplace_back(

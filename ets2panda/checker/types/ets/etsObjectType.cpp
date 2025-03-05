@@ -1365,6 +1365,10 @@ Type *ETSObjectType::CloneBase(ArenaAllocator *allocator, Type *clone, [[maybe_u
         cloneImpl->propertiesInstantiated_ = propertiesInstantiated_;
     }
 
+    if ((options & ir::CloneFlags::SKIP_TYPE_RELATIONS) != 0) {
+        cloneImpl->relation_ = relation_ == nullptr ? nullptr : relation_->DeepClone(allocator, options);
+    }
+
     cloneImpl->flags_ = flags_;
 
     if ((options & ir::CloneFlags::RESET_CHECKED_FLAGS) != 0) {
@@ -1379,7 +1383,7 @@ Type *ETSObjectType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::C
 {
     if (clone_ = allocator->New<ETSObjectType>(allocator, util::StringView {}, util::StringView {}, nullptr, flags_);
         clone_ != nullptr) {
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         return clone_;
     }
 

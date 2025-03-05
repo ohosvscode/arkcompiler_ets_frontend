@@ -746,7 +746,7 @@ Type *ETSUnionType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::Cl
 {
     ArenaVector<Type *> constituentTypes {allocator->Adapter()};
     if (clone_ = allocator->New<ETSUnionType>(std::move(constituentTypes), nullptr); clone_ != nullptr) {
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         auto cloneImpl = clone_->AsETSUnionType();
         cloneImpl->assemblerLub_ = assemblerLub_ == nullptr ? nullptr : assemblerLub_->DeepClone(allocator, options);
 

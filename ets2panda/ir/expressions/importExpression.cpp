@@ -86,7 +86,7 @@ AstNode *ImportExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent,
             clone_->SetParent(parent);
         }
 
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         auto cloneImpl = clone_->AsImportExpression();
         cloneImpl->source_ =
             source_ == nullptr ? nullptr : source_->DeepClone(allocator, cloneImpl, options)->AsExpression();

@@ -53,7 +53,7 @@ AstNode *ETSStructDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *par
             clone_->SetParent(parent);
         }
 
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         return clone_;
     }
 

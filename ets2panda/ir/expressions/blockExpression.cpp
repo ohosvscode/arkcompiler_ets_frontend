@@ -55,7 +55,7 @@ AstNode *BlockExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent, 
             clone_->SetParent(parent);
         }
 
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         auto cloneImpl = clone_->AsBlockExpression();
         for (auto node : statements_) {
             cloneImpl->statements_.emplace_back(node->DeepClone(allocator, cloneImpl, options)->AsStatement());

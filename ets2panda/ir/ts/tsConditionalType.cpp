@@ -111,7 +111,7 @@ AstNode *TSConditionalType::CloneImpl(ArenaAllocator *allocator, AstNode *parent
             clone_->SetParent(parent);
         }
 
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         auto cloneImpl = clone_->AsTSConditionalType();
         cloneImpl->checkType_ =
             checkType_ == nullptr ? nullptr : checkType_->DeepClone(allocator, cloneImpl, options)->AsExpression();

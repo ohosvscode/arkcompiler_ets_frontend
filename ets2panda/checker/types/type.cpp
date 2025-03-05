@@ -144,10 +144,10 @@ Type *Type::DeepClone(ArenaAllocator *allocator, ir::CloneFlags options)
     bool allowAllocatorMismatch = options & ir::CloneFlags::ALLOW_ALLOCATOR_MISMATCH;
 
     if ((options & ir::CloneFlags::SKIP_TYPES) != 0) {
-        return (cloneAllocator_ == allocator || allowAllocatorMismatch) ? clone_ : nullptr;
+        return (cloneAllocatorId_ == allocator->Id() || allowAllocatorMismatch) ? clone_ : nullptr;
     }
 
-    if (clone_ != nullptr && (cloneAllocator_ == allocator || allowAllocatorMismatch)) {
+    if (clone_ != nullptr && (cloneAllocatorId_ == allocator->Id() || allowAllocatorMismatch)) {
         return clone_;
     }
 

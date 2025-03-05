@@ -85,7 +85,7 @@ AstNode *TSNonNullExpression::CloneImpl(ArenaAllocator *allocator, AstNode *pare
             clone_->SetParent(parent);
         }
 
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         auto cloneImpl = clone_->AsTSNonNullExpression();
         cloneImpl->expr_ = expr_ == nullptr ? nullptr : expr_->DeepClone(allocator, cloneImpl, options)->AsExpression();
         cloneImpl->originalType_ = originalType_ == nullptr ? nullptr : originalType_->DeepClone(allocator, options);

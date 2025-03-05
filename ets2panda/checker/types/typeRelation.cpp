@@ -19,6 +19,7 @@
 #include "checker/ETSchecker.h"
 #include "checker/types/ts/indexInfo.h"
 #include "checker/types/signature.h"
+#include "checker/types/type.h"
 
 namespace ark::es2panda::checker {
 ArenaAllocator *TypeRelation::Allocator()
@@ -282,5 +283,73 @@ void TypeRelation::RaiseError(const std::string &errMsg, const lexer::SourcePosi
 void TypeRelation::RaiseError(const util::DiagnosticMessageParams &list, const lexer::SourcePosition &loc) const
 {
     checker_->LogTypeError(list, loc);
+}
+
+void TypeRelation::IncreaseTypeRecursionCount(Type *const type)
+{
+    if (const auto foundType = instantiationRecursionMap_.find(type->Id());
+        foundType != instantiationRecursionMap_.end()) {
+        foundType->second += 1;
+        return;
+    }
+
+    instantiationRecursionMap_.insert({type->Id(), 1});
+}
+
+bool TypeRelation::IsAtTypeDepthLimit(Type *const type)
+{
+    // This limitation makes sure that no type can be instantiated in infinite recursion. When declaring generic
+    // classes with recursive types, so the generic class itself, we need to allow 2 depth of recursion, to make it
+    // possible to reference the correct types of it's members and methods. 2 is possibly enough, because if we
+    // chain expressions, every one of them will be rechecked separately, thus allowing another 2 recursion.
+    constexpr auto MAX_RECURSIVE_TYPE_INST = 2;
+    const auto foundType = instantiationRecursionMap_.find(type->Id());
+    return foundType == instantiationRecursionMap_.end() ? true : (foundType->second < MAX_RECURSIVE_TYPE_INST);
+}
+
+void TypeRelation::DecreaseTypeRecursionCount(Type *const type)
+{
+    const auto foundType = instantiationRecursionMap_.find(type->Id());
+    if (foundType == instantiationRecursionMap_.end()) {
+        return;
+    }
+
+    if (foundType->second > 1) {
+        foundType->second -= 1;
+        return;
+    }
+
+    instantiationRecursionMap_.erase(type->Id());
+}
+
+TypeRelation *TypeRelation::DeepClone(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
+{
+    bool allowAllocatorMismatch = options & ir::CloneFlags::ALLOW_ALLOCATOR_MISMATCH;
+
+    if ((options & ir::CloneFlags::SKIP_TYPE_RELATIONS) != 0) {
+        return (cloneAllocatorId_ == allocator->Id() || allowAllocatorMismatch) ? clone_ : nullptr;
+    }
+
+    if (clone_ != nullptr && (cloneAllocatorId_ == allocator->Id() || allowAllocatorMismatch)) {
+        return clone_;
+    }
+
+    return CloneImpl(allocator, options);
+}
+
+TypeRelation *TypeRelation::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
+{
+    if (clone_ = allocator->New<TypeRelation>(allocator); clone_ != nullptr) {
+        cloneAllocatorId_ = allocator->Id();
+
+        clone_->flags_ = flags_;
+        clone_->result_ = result_;
+        clone_->node_ = node_ == nullptr ? nullptr : node_->DeepClone(allocator, nullptr, options)->AsExpression();
+        clone_->instantiationRecursionMap_.insert(instantiationRecursionMap_.begin(), instantiationRecursionMap_.end());
+
+        return clone_;
+    }
+
+    UNREACHABLE();
 }
 }  // namespace ark::es2panda::checker

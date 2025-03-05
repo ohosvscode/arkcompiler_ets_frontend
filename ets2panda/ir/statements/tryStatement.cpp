@@ -129,7 +129,7 @@ AstNode *TryStatement::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[m
             clone_->SetParent(parent);
         }
 
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         auto cloneImpl = clone_->AsTryStatement();
 
         cloneImpl->block_ =

@@ -95,7 +95,7 @@ AstNode *UnaryExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent, 
             clone_->SetParent(parent);
         }
 
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         auto cloneImpl = clone_->AsUnaryExpression();
         cloneImpl->argument_ =
             argument_ != nullptr ? argument_->DeepClone(allocator, cloneImpl, options)->AsExpression() : nullptr;

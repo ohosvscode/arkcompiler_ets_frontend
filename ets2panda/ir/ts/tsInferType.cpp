@@ -90,7 +90,7 @@ AstNode *TSInferType::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[ma
             clone_->SetParent(parent);
         }
 
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         auto cloneImpl = clone_->AsTSInferType();
         cloneImpl->typeParam_ =
             typeParam_ == nullptr ? nullptr : typeParam_->DeepClone(allocator, cloneImpl, options)->AsTSTypeParameter();

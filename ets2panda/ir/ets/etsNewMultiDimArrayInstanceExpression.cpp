@@ -116,7 +116,7 @@ AstNode *ETSNewMultiDimArrayInstanceExpression::CloneImpl(ArenaAllocator *alloca
             clone_->SetParent(parent);
         }
 
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         auto cloneImpl = clone_->AsETSNewMultiDimArrayInstanceExpression();
         cloneImpl->typeReference_ =
             typeReference_ == nullptr

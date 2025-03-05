@@ -132,7 +132,7 @@ AstNode *AstNode::DeepClone(ArenaAllocator *allocator, AstNode *parent, CloneFla
 
     bool allowAllocatorMismatch = options & CloneFlags::ALLOW_ALLOCATOR_MISMATCH;
 
-    if (clone_ != nullptr && (cloneAllocator_ == allocator || allowAllocatorMismatch)) {
+    if (clone_ != nullptr && (cloneAllocatorId_ == allocator->Id() || allowAllocatorMismatch)) {
         return clone_;
     }
 

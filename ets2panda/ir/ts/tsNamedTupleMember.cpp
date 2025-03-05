@@ -95,7 +95,7 @@ AstNode *TSNamedTupleMember::CloneImpl(ArenaAllocator *allocator, AstNode *paren
             clone_->SetParent(parent);
         }
 
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         auto cloneImpl = clone_->AsTSNamedTupleMember();
         cloneImpl->label_ =
             label_ == nullptr ? nullptr : label_->DeepClone(allocator, cloneImpl, options)->AsExpression();

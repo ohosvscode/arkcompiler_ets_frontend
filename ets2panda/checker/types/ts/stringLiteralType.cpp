@@ -52,7 +52,7 @@ Type *StringLiteralType::Instantiate([[maybe_unused]] ArenaAllocator *allocator,
 Type *StringLiteralType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<StringLiteralType>(util::UString {value_, allocator}.View()); clone_ != nullptr) {
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         return clone_;
     }
 

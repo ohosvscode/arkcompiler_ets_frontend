@@ -127,6 +127,11 @@ public:
     {
     }
 
+    explicit TypeRelation(ArenaAllocator *allocator)
+        : checker_(nullptr), result_(RelationResult::FALSE), instantiationRecursionMap_(allocator->Adapter())
+    {
+    }
+
     bool IsTrue() const
     {
         return result_ == RelationResult::TRUE;
@@ -245,42 +250,11 @@ public:
         return checker_;
     }
 
-    void IncreaseTypeRecursionCount(Type *const type)
-    {
-        if (const auto foundType = instantiationRecursionMap_.find(type);
-            foundType != instantiationRecursionMap_.end()) {
-            foundType->second += 1;
-            return;
-        }
+    void IncreaseTypeRecursionCount(Type *const type);
 
-        instantiationRecursionMap_.insert({type, 1});
-    }
+    bool IsAtTypeDepthLimit(Type *const type);
 
-    bool IsAtTypeDepthLimit(Type *const type)
-    {
-        // This limitation makes sure that no type can be instantiated in infinite recursion. When declaring generic
-        // classes with recursive types, so the generic class itself, we need to allow 2 depth of recursion, to make it
-        // possible to reference the correct types of it's members and methods. 2 is possibly enough, because if we
-        // chain expressions, every one of them will be rechecked separately, thus allowing another 2 recursion.
-        constexpr auto MAX_RECURSIVE_TYPE_INST = 2;
-        const auto foundType = instantiationRecursionMap_.find(type);
-        return foundType == instantiationRecursionMap_.end() ? true : (foundType->second < MAX_RECURSIVE_TYPE_INST);
-    }
-
-    void DecreaseTypeRecursionCount(Type *const type)
-    {
-        const auto foundType = instantiationRecursionMap_.find(type);
-        if (foundType == instantiationRecursionMap_.end()) {
-            return;
-        }
-
-        if (foundType->second > 1) {
-            foundType->second -= 1;
-            return;
-        }
-
-        instantiationRecursionMap_.erase(type);
-    }
+    void DecreaseTypeRecursionCount(Type *const type);
 
     //  NOTE: special overloading to be used mainly in ETSCompiler where types and nodes are 'const'.
     //  Unfortunately now we cannot have only a single method with 'const Types *' because it affects
@@ -338,15 +312,22 @@ public:
 
     friend class SavedTypeRelationFlagsContext;
 
+    [[nodiscard]] TypeRelation *DeepClone(ArenaAllocator *allocator, ir::CloneFlags options);
+
 private:
     RelationResult CacheLookup(const Type *source, const Type *target, const RelationHolder &holder,
                                RelationType type) const;
+
+    TypeRelation *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options);
 
     Checker *checker_;
     RelationResult result_ {};
     TypeRelationFlag flags_ {};
     ir::Expression *node_ {};
-    ArenaMap<checker::Type *, int8_t> instantiationRecursionMap_;
+    ArenaMap<uint64_t, int8_t> instantiationRecursionMap_;
+
+    uint64_t cloneAllocatorId_ = std::numeric_limits<uint64_t>::max();
+    TypeRelation *clone_ {nullptr};
 };
 class SavedTypeRelationFlagsContext {
 public:

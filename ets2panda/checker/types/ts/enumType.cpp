@@ -52,7 +52,7 @@ Type *EnumType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe_
 Type *EnumType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<EnumType>(nullptr, nullptr); clone_ != nullptr) {
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         auto cloneImpl = clone_->AsEnumType();
         cloneImpl->enumLiteralVar_ =
             enumLiteralVar_ == nullptr ? nullptr : enumLiteralVar_->DeepClone(allocator, options);

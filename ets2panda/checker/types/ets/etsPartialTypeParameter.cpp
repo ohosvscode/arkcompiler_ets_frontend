@@ -113,7 +113,7 @@ void ETSPartialTypeParameter::CheckVarianceRecursively(TypeRelation *relation, V
 Type *ETSPartialTypeParameter::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<ETSPartialTypeParameter>(nullptr, nullptr); clone_ != nullptr) {
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         auto cloneImpl = clone_->AsETSPartialTypeParameter();
         cloneImpl->typeParameter_ =
             typeParameter_ == nullptr ? nullptr : typeParameter_->DeepClone(allocator, options)->AsETSTypeParameter();

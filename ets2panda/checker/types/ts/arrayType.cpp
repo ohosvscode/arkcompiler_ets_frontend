@@ -68,7 +68,7 @@ Type *ArrayType::Instantiate(ArenaAllocator *allocator, TypeRelation *relation, 
 Type *ArrayType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
 {
     if (clone_ = allocator->New<ArrayType>(nullptr); clone_ != nullptr) {
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         auto cloneImpl = clone_->AsArrayType();
         cloneImpl->element_ = element_ == nullptr ? nullptr : element_->DeepClone(allocator, options);
 

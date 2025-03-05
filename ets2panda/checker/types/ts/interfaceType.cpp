@@ -259,7 +259,7 @@ Type *InterfaceType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::C
 {
     if (clone_ = allocator->New<InterfaceType>(allocator, util::UString {name_, allocator}.View(), nullptr);
         clone_ != nullptr) {
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         auto cloneImpl = clone_->AsObjectType()->AsInterfaceType();
         for (auto base : bases_) {
             cloneImpl->bases_.push_back(base->DeepClone<ObjectType>(allocator, options));

@@ -135,7 +135,7 @@ AstNode *TSArrayType::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[ma
             clone_->SetParent(parent);
         }
 
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         auto cloneImpl = clone_->AsTSArrayType();
         cloneImpl->elementType_ =
             elementType_ == nullptr

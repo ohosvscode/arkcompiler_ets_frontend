@@ -118,7 +118,7 @@ AstNode *TaggedTemplateExpression::CloneImpl(ArenaAllocator *allocator, AstNode 
             clone_->SetParent(parent);
         }
 
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         auto cloneImpl = clone_->AsTaggedTemplateExpression();
         cloneImpl->tag_ = tag_ == nullptr ? nullptr : tag_->DeepClone(allocator, cloneImpl, options)->AsExpression();
         cloneImpl->quasi_ =

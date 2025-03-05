@@ -91,7 +91,7 @@ AstNode *TSTypeQuery::CloneImpl(ArenaAllocator *allocator, AstNode *parent, [[ma
             clone_->SetParent(parent);
         }
 
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         auto cloneImpl = clone_->AsTSTypeQuery();
         cloneImpl->exprName_ =
             exprName_ == nullptr ? nullptr : exprName_->DeepClone(allocator, cloneImpl, options)->AsExpression();

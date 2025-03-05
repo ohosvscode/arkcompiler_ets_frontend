@@ -86,7 +86,7 @@ AstNode *ClassExpression::CloneImpl(ArenaAllocator *allocator, AstNode *parent, 
         if (parent != nullptr) {
             clone_->SetParent(parent);
         }
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         auto cloneImpl = clone_->AsClassExpression();
         cloneImpl->def_ =
             def_ == nullptr ? nullptr : def_->DeepClone(allocator, cloneImpl, options)->AsClassDefinition();

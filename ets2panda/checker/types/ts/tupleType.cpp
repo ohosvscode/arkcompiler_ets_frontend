@@ -180,7 +180,7 @@ Type *TupleType::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::Clone
             std::make_tuple(nullptr, std::move(elementFlags), combinedFlags_, std::move(namedMembers)), minLength_,
             fixedLength_, readonly_);
         clone_ != nullptr) {
-        cloneAllocator_ = allocator;
+        cloneAllocatorId_ = allocator->Id();
         auto cloneImpl = clone_->AsObjectType()->AsTupleType();
         if ((options & ir::CloneFlags::SKIP_VARIABLES) == 0) {
             for (auto &[key, value] : namedMembers_) {
