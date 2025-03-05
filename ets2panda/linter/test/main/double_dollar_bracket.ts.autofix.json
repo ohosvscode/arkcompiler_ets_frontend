@@ -1,0 +1,38 @@
+{
+    "result": [
+        {
+            "line": 7,
+            "column": 16,
+            "endLine": 7,
+            "endColumn": 28,
+            "problem": "DoubleDollar",
+            "autofix": [
+                {
+                    "start": 113,
+                    "end": 125,
+                    "replacementText": "$$(this.value)"
+                }
+            ],
+            "suggest": "",
+            "rule": "\"$$\" operator for parameters is need to add \"()\" (arkts-$$-require-())",
+            "severity": "ERROR"
+        },
+        {
+            "line": 19,
+            "column": 18,
+            "endLine": 19,
+            "endColumn": 32,
+            "problem": "DoubleDollar",
+            "autofix": [
+                {
+                    "start": 267,
+                    "end": 281,
+                    "replacementText": "$$(this.checked)"
+                }
+            ],
+            "suggest": "",
+            "rule": "\"$$\" operator for parameters is need to add \"()\" (arkts-$$-require-())",
+            "severity": "ERROR"
+        }
+    ]
+}
