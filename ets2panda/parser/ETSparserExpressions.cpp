@@ -734,6 +734,19 @@ ir::Expression *ETSParser::ParseExpression(ExpressionParseFlags flags)
         return ParsePotentialExpressionSequence(yieldExpr, flags);
     }
 
+    if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LESS_THAN) {
+        const auto startPos = Lexer()->Save();
+
+        // try parse arrow (=>), if not arrow, return nullptr and restore lexer position
+        ir::Expression *expr = ParseGenericArrowFunction();
+        if (expr == nullptr) {
+            Lexer()->Rewind(startPos);
+            expr = ParseTypeAssertion();
+        }
+
+        return expr;
+    }
+
     ir::Expression *unaryExpressionNode = ParseUnaryOrPrefixUpdateExpression(flags);
     if ((flags & ExpressionParseFlags::INSTANCEOF) != 0) {
         ValidateInstanceOfExpression(unaryExpressionNode);

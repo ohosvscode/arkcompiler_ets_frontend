@@ -166,6 +166,8 @@ ir::TSTypeAssertion *TypedParser::ParseTypeAssertion()
     ir::TypeNode *typeAnnotation = ParseTypeAnnotation(&options);
 
     if (Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_GREATER_THAN) {
+        // Nullptr return here may cause null pointer issues
+        LogSyntaxError("Expected '>' after type annotation", Lexer()->GetToken().Start());
         return nullptr;
     }
 

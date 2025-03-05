@@ -705,6 +705,11 @@ ir::Statement *ParserImpl::ParseExpressionStatement(StatementParsingFlags flags)
     }
 
     ir::Expression *exprNode = ParseExpression(ExpressionParseFlags::ACCEPT_COMMA);
+    if (exprNode == nullptr) {  // Error processing.
+        // error in TypedParser::ParseTypeAssertion
+        return AllocBrokenStatement(Lexer()->GetToken().Loc());
+    }
+
     context_.Status() = savedStatus;
     lexer::SourcePosition endPos = exprNode->End();
 
