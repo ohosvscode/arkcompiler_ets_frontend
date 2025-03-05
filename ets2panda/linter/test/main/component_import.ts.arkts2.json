@@ -1,0 +1,14 @@
+{
+    "result": [
+        {
+            "line": 1,
+            "column": 1,
+            "endLine": 20,
+            "endColumn": 2,
+            "problem": "ComponentImport",
+            "suggest": "",
+            "rule": "ArkUI interface should be imported before using (akrui-modular-interface)",
+            "severity": "ERROR"
+        }
+    ]
+}
