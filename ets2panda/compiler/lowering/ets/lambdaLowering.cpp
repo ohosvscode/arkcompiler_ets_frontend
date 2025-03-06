@@ -823,7 +823,7 @@ static ir::ClassDeclaration *CreateEmptyLambdaClassDeclaration(public_lib::Conte
     return classDeclaration;
 }
 
-static ir::ClassDeclaration *CreateLambdaClass(public_lib::Context *ctx, checker::ETSFunctionType *fntype,
+static ir::ClassDeclaration *CreateLambdaClass(public_lib::Context *ctx, checker::ETSArrowType *fntype,
                                                ir::MethodDefinition *callee, LambdaInfo const *info)
 {
     auto *checker = ctx->checker->AsETSChecker();
@@ -919,7 +919,7 @@ static ir::AstNode *ConvertLambda(public_lib::Context *ctx, ir::ArrowFunctionExp
     auto *checker = ctx->checker->AsETSChecker();
 
     lambda->Check(checker);
-    ES2PANDA_ASSERT(lambda->TsType()->IsETSFunctionType());
+    ES2PANDA_ASSERT(lambda->TsType()->IsETSArrowType());
 
     LambdaInfo info;
     std::tie(info.calleeClass, info.enclosingFunction) = FindEnclosingClassAndFunction(lambda);
@@ -929,7 +929,7 @@ static ir::AstNode *ConvertLambda(public_lib::Context *ctx, ir::ArrowFunctionExp
     info.callReceiver = CheckIfNeedThis(lambda, checker) ? allocator->New<ir::ThisExpression>() : nullptr;
 
     auto *callee = CreateCallee(ctx, lambda, &info);
-    auto *lambdaType = lambda->TsType()->AsETSFunctionType();
+    auto *lambdaType = lambda->TsType()->AsETSArrowType();
     auto *lambdaClass = CreateLambdaClass(ctx, lambdaType, callee, &info);
     return CreateConstructorCall(ctx, lambda, lambdaClass, &info);
 }
@@ -983,8 +983,7 @@ static ir::ArrowFunctionExpression *CreateWrappingLambda(public_lib::Context *ct
 {
     auto *allocator = ctx->allocator;
     auto *varBinder = ctx->checker->VarBinder()->AsETSBinder();
-    ES2PANDA_ASSERT(funcRef->TsType()->IsETSArrowType());
-    auto signature = funcRef->TsType()->AsETSFunctionType()->ArrowSignature();
+    auto signature = funcRef->TsType()->AsETSArrowType()->ArrowSignature();
 
     auto *parent = funcRef->Parent();
     auto *func = GetWrappingLambdaParentFunction(ctx, funcRef, signature);
@@ -1009,7 +1008,7 @@ static ir::ArrowFunctionExpression *CreateWrappingLambda(public_lib::Context *ct
 
 static ir::AstNode *ConvertFunctionReference(public_lib::Context *ctx, ir::Expression *funcRef)
 {
-    auto *allocator = ctx->allocator;
+    ES2PANDA_ASSERT(funcRef->TsType()->IsETSArrowType());
     ES2PANDA_ASSERT(funcRef->IsIdentifier() ||
                     (funcRef->IsMemberExpression() &&
                      funcRef->AsMemberExpression()->Kind() == ir::MemberExpressionKind::PROPERTY_ACCESS &&
@@ -1043,8 +1042,8 @@ static ir::AstNode *ConvertFunctionReference(public_lib::Context *ctx, ir::Expre
     LambdaInfo info;
     info.calleeClass = method->Parent()->Parent()->AsClassDeclaration();
     info.enclosingFunction = nullptr;
-    info.name = CreateCalleeName(allocator);
-    auto emptySet = ArenaSet<varbinder::Variable *>(allocator->Adapter());
+    info.name = CreateCalleeName(ctx->allocator);
+    auto emptySet = ArenaSet<varbinder::Variable *>(ctx->allocator->Adapter());
     info.capturedVars = &emptySet;
     if (method->IsStatic()) {
         info.callReceiver = nullptr;
@@ -1053,8 +1052,7 @@ static ir::AstNode *ConvertFunctionReference(public_lib::Context *ctx, ir::Expre
         info.callReceiver = funcRef->AsMemberExpression()->Object();
     }
 
-    ES2PANDA_ASSERT(funcRef->TsType()->IsETSArrowType());
-    auto *lambdaClass = CreateLambdaClass(ctx, funcRef->TsType()->AsETSFunctionType(), method, &info);
+    auto *lambdaClass = CreateLambdaClass(ctx, funcRef->TsType()->AsETSArrowType(), method, &info);
     auto *constructorCall = CreateConstructorCall(ctx, funcRef, lambdaClass, &info);
     return constructorCall;
 }
@@ -1103,12 +1101,11 @@ static ir::AstNode *InsertInvokeCall(public_lib::Context *ctx, ir::CallExpressio
     size_t arity = call->Arguments().size();
     auto *ifaceType = oldType->IsETSObjectType()
                           ? oldType->AsETSObjectType()
-                          : oldType->AsETSFunctionType()->ArrowToFunctionalInterfaceDesiredArity(checker, arity);
+                          : oldType->AsETSArrowType()->ArrowToFunctionalInterfaceDesiredArity(checker, arity);
     if (ifaceType->IsETSDynamicType()) {
         return call;
     }
-    bool hasRestParam =
-        oldType->IsETSFunctionType() && oldType->AsETSFunctionType()->ArrowSignature()->HasRestParameter();
+    bool hasRestParam = oldType->IsETSArrowType() && oldType->AsETSArrowType()->ArrowSignature()->HasRestParameter();
     util::StringView invokeMethodName =
         util::UString {checker::FunctionalInterfaceInvokeName(arity, hasRestParam), allocator}.View();
     auto *prop = ifaceType->GetProperty(invokeMethodName, checker::PropertySearchFlags::SEARCH_INSTANCE_METHOD |
@@ -1124,7 +1121,7 @@ static ir::AstNode *InsertInvokeCall(public_lib::Context *ctx, ir::CallExpressio
     newCallee->SetObjectType(ifaceType);
 
     call->SetCallee(newCallee);
-    call->SetSignature(prop->TsType()->AsETSFunctionType()->CallSignatures()[0]);
+    call->SetSignature(prop->TsType()->AsETSMethodType()->CallSignatures()[0]);
 
     /* NOTE(gogabr): argument types may have been spoiled by widening/narrowing conversions.
        Repair them here.
@@ -1163,9 +1160,35 @@ static bool IsEnumFunctionCall(const ir::Identifier *const id)
 
 static bool IsValidFunctionDeclVar(const varbinder::Variable *const var)
 {
-    // Note: If a function is accessor, then no need to build lambda class.
-    return var != nullptr && var->Declaration() != nullptr && var->Declaration()->IsFunctionDecl() &&
-           !var->TsType()->HasTypeFlag(checker::TypeFlag::GETTER_SETTER);
+    return var != nullptr && var->Declaration() != nullptr && var->Declaration()->IsFunctionDecl();
+}
+static ir::AstNode *BuildLambdaClassWhenNeeded(public_lib::Context *ctx, ir::Identifier *id)
+{
+    // We are running this lowering only for ETS files
+    // so it is correct to pass ETS extension here to isReference()
+    if (id->IsReference(ScriptExtension::ETS) && id->TsType() != nullptr && id->TsType()->IsETSArrowType() &&
+        IsValidFunctionDeclVar(id->Variable()) && !IsInCalleePosition(id) && !IsEnumFunctionCall(id)) {
+        ES2PANDA_ASSERT(!id->Variable()->TsType()->HasTypeFlag(checker::TypeFlag::GETTER_SETTER));
+        return ConvertFunctionReference(ctx, id);
+    }
+    return id;
+}
+
+static ir::AstNode *BuildLambdaClassWhenNeeded(public_lib::Context *ctx, ir::MemberExpression *mexpr)
+{
+    if (mexpr->Kind() == ir::MemberExpressionKind::PROPERTY_ACCESS && mexpr->TsType() != nullptr &&
+        mexpr->TsType()->IsETSArrowType() && mexpr->Object()->TsType()->IsETSObjectType()) {
+        ES2PANDA_ASSERT(mexpr->Property()->IsIdentifier());
+        auto *var = mexpr->Object()->TsType()->AsETSObjectType()->GetProperty(
+            mexpr->Property()->AsIdentifier()->Name(),
+            checker::PropertySearchFlags::SEARCH_INSTANCE_METHOD | checker::PropertySearchFlags::SEARCH_STATIC_METHOD |
+                checker::PropertySearchFlags::DISALLOW_SYNTHETIC_METHOD_CREATION);
+        if (IsValidFunctionDeclVar(var) && !IsInCalleePosition(mexpr)) {
+            ES2PANDA_ASSERT(!var->TsType()->HasTypeFlag(checker::TypeFlag::GETTER_SETTER));
+            return ConvertFunctionReference(ctx, mexpr);
+        }
+    }
+    return mexpr;
 }
 
 static ir::AstNode *BuildLambdaClassWhenNeeded(public_lib::Context *ctx, ir::AstNode *node)
@@ -1173,31 +1196,11 @@ static ir::AstNode *BuildLambdaClassWhenNeeded(public_lib::Context *ctx, ir::Ast
     if (node->IsArrowFunctionExpression()) {
         return ConvertLambda(ctx, node->AsArrowFunctionExpression());
     }
-
     if (node->IsIdentifier()) {
-        auto *id = node->AsIdentifier();
-        auto *var = id->Variable();
-        // We are running this lowering only for ETS files
-        // so it is correct to pass ETS extension here to isReference()
-        if (id->IsReference(ScriptExtension::ETS) && id->TsType() != nullptr && id->TsType()->IsETSFunctionType() &&
-            !IsInCalleePosition(id) && !IsEnumFunctionCall(id) && IsValidFunctionDeclVar(var)) {
-            return ConvertFunctionReference(ctx, id);
-        }
+        return BuildLambdaClassWhenNeeded(ctx, node->AsIdentifier());
     }
     if (node->IsMemberExpression()) {
-        auto *mexpr = node->AsMemberExpression();
-        if (mexpr->Kind() == ir::MemberExpressionKind::PROPERTY_ACCESS && mexpr->TsType() != nullptr &&
-            mexpr->TsType()->IsETSFunctionType() && mexpr->Object()->TsType()->IsETSObjectType()) {
-            ES2PANDA_ASSERT(mexpr->Property()->IsIdentifier());
-            auto *var = mexpr->Object()->TsType()->AsETSObjectType()->GetProperty(
-                mexpr->Property()->AsIdentifier()->Name(),
-                checker::PropertySearchFlags::SEARCH_INSTANCE_METHOD |
-                    checker::PropertySearchFlags::SEARCH_STATIC_METHOD |
-                    checker::PropertySearchFlags::DISALLOW_SYNTHETIC_METHOD_CREATION);
-            if (IsValidFunctionDeclVar(var) && !IsInCalleePosition(mexpr)) {
-                return ConvertFunctionReference(ctx, mexpr);
-            }
-        }
+        return BuildLambdaClassWhenNeeded(ctx, node->AsMemberExpression());
     }
     return node;
 }
@@ -1217,7 +1220,7 @@ static ir::AstNode *LowerTypeNodeIfNeeded(public_lib::Context *ctx, ir::AstNode 
     auto checker = ctx->checker->AsETSChecker();
 
     auto newTypeNode =
-        allocator->New<ir::OpaqueTypeNode>(type->AsETSFunctionType()->ArrowToFunctionalInterface(checker), allocator);
+        allocator->New<ir::OpaqueTypeNode>(type->AsETSArrowType()->ArrowToFunctionalInterface(checker), allocator);
     newTypeNode->SetParent(node->Parent());
     return newTypeNode;
 }

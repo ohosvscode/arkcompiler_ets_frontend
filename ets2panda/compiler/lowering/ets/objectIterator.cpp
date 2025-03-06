@@ -108,7 +108,7 @@ static ir::OpaqueTypeNode *FindIterValueType(checker::ETSObjectType *type, Arena
                                    checker::PropertySearchFlags::SEARCH_INSTANCE_METHOD |
                                        checker::PropertySearchFlags::SEARCH_IN_INTERFACES |
                                        checker::PropertySearchFlags::SEARCH_IN_BASE);
-    auto const &sigs = itor->TsType()->AsETSFunctionType()->CallSignatures();
+    auto const &sigs = itor->TsType()->AsETSMethodType()->CallSignatures();
     checker::ETSObjectType *itorReturnType = nullptr;
     for (auto &sig : sigs) {
         if (sig->Params().empty()) {

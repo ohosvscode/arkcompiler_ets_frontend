@@ -47,10 +47,9 @@ class ScopedDebugInfoPlugin;
 
 namespace ark::es2panda::checker {
 
-struct Accessor {
+struct AccessorSummary {
     bool isGetter {false};
     bool isSetter {false};
-    bool isExternal {false};
 };
 
 struct PairHash {
@@ -62,7 +61,7 @@ struct PairHash {
     }
 };
 using ComputedAbstracts =
-    ArenaUnorderedMap<ETSObjectType *, std::pair<ArenaVector<ETSFunctionType *>, ArenaUnorderedSet<ETSObjectType *>>>;
+    ArenaUnorderedMap<ETSObjectType *, std::pair<ArenaVector<ETSMethodType *>, ArenaUnorderedSet<ETSObjectType *>>>;
 using ArrayMap = ArenaUnorderedMap<std::pair<Type *, bool>, ETSArrayType *, PairHash>;
 using GlobalArraySignatureMap = ArenaUnorderedMap<const ETSArrayType *, Signature *>;
 using DynamicCallIntrinsicsMap = ArenaUnorderedMap<Language, ArenaUnorderedMap<util::StringView, ir::ScriptFunction *>>;
@@ -207,30 +206,21 @@ public:
     void CheckIfOverrideIsValidInInterface(ETSObjectType *classType, Signature *sig, ir::ScriptFunction *func);
     void CheckFunctionRedeclarationInInterface(ETSObjectType *classType, ArenaVector<Signature *> &similarSignatures,
                                                ir::ScriptFunction *func);
-    void ValidateAbstractMethodsToBeImplemented(ArenaVector<ETSFunctionType *> &abstractsToBeImplemented,
+    void ValidateAbstractMethodsToBeImplemented(ArenaVector<ETSMethodType *> &abstractsToBeImplemented,
                                                 ETSObjectType *classType,
                                                 const std::vector<Signature *> &implementedSignatures);
-    void ApplyModifiersAndRemoveImplementedAbstracts(ArenaVector<ETSFunctionType *>::iterator &it,
-                                                     ArenaVector<ETSFunctionType *> &abstractsToBeImplemented,
-                                                     ETSObjectType *classType, bool &functionOverridden,
-                                                     const Accessor &isGetSetExternal);
-    void ValidateAbstractSignature(ArenaVector<ETSFunctionType *>::iterator &it,
-                                   ArenaVector<ETSFunctionType *> &abstractsToBeImplemented,
-                                   const std::vector<Signature *> &implementedSignatures, bool &functionOverridden,
-                                   Accessor &isGetSetExternal);
-    void ValidateNonOverriddenFunction(ETSObjectType *classType, ArenaVector<ETSFunctionType *>::iterator &it,
-                                       ArenaVector<ETSFunctionType *> &abstractsToBeImplemented,
-                                       bool &functionOverridden, const Accessor &isGetSet);
-    void MaybeReportErrorsForOverridingValidation(ArenaVector<ETSFunctionType *> &abstractsToBeImplemented,
+    void ValidateAbstractSignature(ArenaVector<ETSMethodType *>::iterator &it,
+                                   ArenaVector<ETSMethodType *> &abstractsToBeImplemented,
+                                   const std::vector<Signature *> &implementedSignatures, bool *functionOverridden,
+                                   AccessorSummary *isGetSet);
+    void MaybeReportErrorsForOverridingValidation(ArenaVector<ETSMethodType *> &abstractsToBeImplemented,
                                                   ETSObjectType *classType, const lexer::SourcePosition &pos,
                                                   bool reportError);
     void ValidateOverriding(ETSObjectType *classType, const lexer::SourcePosition &pos);
     void CheckInterfaceFunctions(ETSObjectType *classType);
     void CollectImplementedMethodsFromInterfaces(ETSObjectType *classType,
                                                  std::vector<Signature *> *implementedSignatures,
-                                                 const ArenaVector<ETSFunctionType *> &abstractsToBeImplemented);
-    void AddImplementedSignature(std::vector<Signature *> *implementedSignatures, varbinder::LocalVariable *function,
-                                 ETSFunctionType *it);
+                                                 const ArenaVector<ETSMethodType *> &abstractsToBeImplemented);
     void CheckInnerClassMembers(const ETSObjectType *classType);
     void CheckLocalClass(ir::ClassDefinition *classDef, CheckerStatus &checkerStatus);
     void CheckClassDefinition(ir::ClassDefinition *classDef);
@@ -244,10 +234,10 @@ public:
     void CheckConstFieldInitialized(const ETSObjectType *classType, varbinder::LocalVariable *classVar);
     void CheckConstFieldInitialized(const Signature *signature, varbinder::LocalVariable *classVar);
     void ComputeAbstractsFromInterface(ETSObjectType *interfaceType);
-    ArenaVector<ETSFunctionType *> &GetAbstractsForClass(ETSObjectType *classType);
+    ArenaVector<ETSMethodType *> &GetAbstractsForClass(ETSObjectType *classType);
     std::vector<Signature *> CollectAbstractSignaturesFromObject(const ETSObjectType *objType);
     void CreateFunctionTypesFromAbstracts(const std::vector<Signature *> &abstracts,
-                                          ArenaVector<ETSFunctionType *> *target);
+                                          ArenaVector<ETSMethodType *> *target);
     void CheckCyclicConstructorCall(Signature *signature);
     std::vector<ResolveResult *> ResolveMemberReference(const ir::MemberExpression *memberExpr,
                                                         const ETSObjectType *target);
@@ -308,13 +298,12 @@ public:
     ETSAsyncFuncReturnType *CreateETSAsyncFuncReturnTypeFromBaseType(Type *baseType);
     ETSTypeAliasType *CreateETSTypeAliasType(util::StringView name, const ir::AstNode *declNode,
                                              bool isRecursive = false);
-    ETSFunctionType *CreateETSArrowType(Signature *signature);
-    ETSFunctionType *CreateETSMethodType(util::StringView name, ArenaVector<Signature *> &&signatures);
-    ETSFunctionType *CreateETSDynamicArrowType(Signature *signature, Language lang);
-    ETSFunctionType *CreateETSDynamicMethodType(util::StringView name, ArenaVector<Signature *> &&signatures,
-                                                Language lang);
-    ETSExtensionFuncHelperType *CreateETSExtensionFuncHelperType(ETSFunctionType *classMethodType,
-                                                                 ETSFunctionType *extensionFunctionType);
+    ETSArrowType *CreateETSArrowType(Signature *signature);
+    ETSMethodType *CreateETSMethodType(util::StringView name, ArenaVector<Signature *> &&signatures);
+    ETSDynamicMethodType *CreateETSDynamicMethodType(util::StringView name, ArenaVector<Signature *> &&signatures,
+                                                     Language lang);
+    ETSExtensionFuncHelperType *CreateETSExtensionFuncHelperType(ETSMethodType *classMethodType,
+                                                                 Type *extensionFunctionType);
     void AddThisReturnTypeFlagForInterfaceInvoke(ETSObjectType *interface);
     ETSTypeParameter *CreateTypeParameter();
     ETSObjectType *CreateETSObjectType(ir::AstNode *declNode, ETSObjectFlags flags);
@@ -396,7 +385,7 @@ public:
     void InferTypesForLambda(ir::ScriptFunction *lambda, ir::ETSFunctionType *calleeType,
                              Signature *maybeSubstitutedFunctionSig = nullptr);
     void InferTypesForLambda(ir::ScriptFunction *lambda, Signature *signature);
-    void TryInferTypeForLambdaTypeAlias(ir::AssignmentExpression *expr, ETSFunctionType *calleeType);
+    void TryInferTypeForLambdaTypeAlias(ir::AssignmentExpression *expr, Signature *arrowSignature);
     bool TypeInference(Signature *signature, const ArenaVector<ir::Expression *> &arguments,
                        TypeRelationFlag flags = TypeRelationFlag::NONE);
     bool CheckLambdaTypeAnnotation(ir::AstNode *typeAnnotation, ir::ArrowFunctionExpression *arrowFuncExpr,
@@ -421,7 +410,7 @@ public:
                                                       Type *argumentType, Substitution *substitution);
     [[nodiscard]] bool EnhanceSubstitutionForObject(const ArenaVector<Type *> &typeParams, ETSObjectType *paramType,
                                                     Type *argumentType, Substitution *substitution);
-    [[nodiscard]] bool EnhanceSubstitutionForFunction(const ArenaVector<Type *> &typeParams, ETSFunctionType *paramType,
+    [[nodiscard]] bool EnhanceSubstitutionForFunction(const ArenaVector<Type *> &typeParams, ETSArrowType *paramType,
                                                       Type *argumentType, Substitution *substitution);
     [[nodiscard]] bool EnhanceSubstitutionForUnion(const ArenaVector<Type *> &typeParams, ETSUnionType *paramUn,
                                                    Type *argumentType, Substitution *substitution);
@@ -489,16 +478,15 @@ public:
                                         ArenaVector<ir::Expression *> const &params);
     void ValidateMainSignature(ir::ScriptFunction *func);
     void BuildFunctionSignature(ir::ScriptFunction *func, bool isConstructSig = false);
-    ETSFunctionType *BuildMethodType(ir::ScriptFunction *func);
-    Type *BuildMethodSignature(ir::MethodDefinition *method);
-    Signature *CheckEveryAbstractSignatureIsOverridden(ETSFunctionType *target, ETSFunctionType *source);
+    ETSMethodType *BuildMethodType(ir::ScriptFunction *func);
+    Errable<ETSMethodType> BuildMethodSignature(ir::MethodDefinition *method);
+    Signature *CheckEveryAbstractSignatureIsOverridden(ETSMethodType *target, ETSMethodType *source);
     static Signature *GetSignatureFromMethodDefinition(const ir::MethodDefinition *methodDef);
-    bool CheckIdenticalOverloads(ETSFunctionType *func, ETSFunctionType *overload,
-                                 const ir::MethodDefinition *currentFunc, bool omitSameAsm = false);
+    bool CheckIdenticalOverloads(ETSMethodType *func, ETSMethodType *overload, const ir::MethodDefinition *currentFunc,
+                                 bool omitSameAsm = false);
     static bool CmpAssemblerTypesWithRank(Signature const *const sig1, Signature const *const sig2) noexcept;
     static bool HasSameAssemblySignature(Signature const *const sig1, Signature const *const sig2) noexcept;
-    static bool HasSameAssemblySignatures(ETSFunctionType const *const func1,
-                                          ETSFunctionType const *const func2) noexcept;
+    static bool HasSameAssemblySignatures(ETSMethodType const *const func1, ETSMethodType const *const func2) noexcept;
 
     Signature *AdjustForTypeParameters(Signature *source, Signature *target);
     void ReportOverrideError(Signature *signature, Signature *overriddenSignature, const OverrideErrorCode &errorCode);
@@ -608,13 +596,13 @@ public:
     void ConcatConstantString(util::UString &target, Type *type);
     Type *HandleStringConcatenation(Type *leftType, Type *rightType);
     Type *ResolveIdentifier(ir::Identifier *ident);
-    ETSFunctionType *FindFunctionInVectorGivenByName(util::StringView name, ArenaVector<ETSFunctionType *> &list);
-    void MergeComputedAbstracts(ArenaVector<ETSFunctionType *> &merged, ArenaVector<ETSFunctionType *> &current);
-    void MergeSignatures(ETSFunctionType *target, ETSFunctionType *source);
+    ETSMethodType *FindFunctionInVectorGivenByName(util::StringView name, ArenaVector<ETSMethodType *> &list);
+    void MergeComputedAbstracts(ArenaVector<ETSMethodType *> &merged, ArenaVector<ETSMethodType *> &current);
+    void MergeSignatures(ETSMethodType *target, ETSMethodType *source);
     ir::AstNode *FindAncestorGivenByType(ir::AstNode *node, ir::AstNodeType type, const ir::AstNode *endNode = nullptr);
     util::StringView GetContainingObjectNameFromSignature(Signature *signature);
-    bool IsFunctionContainsSignature(ETSFunctionType *funcType, Signature *signature);
-    bool CheckFunctionContainsClashingSignature(const ETSFunctionType *funcType, Signature *signature);
+    bool MethodHasSignature(ETSMethodType *methodType, Signature *signature);
+    bool MethodHasClashingSignature(const ETSMethodType *methodType, Signature *signature);
     static bool IsReferenceType(const Type *type)
     {
         return type->IsETSReferenceType();
@@ -697,8 +685,8 @@ public:
     ir::CallExpression *CreateExtensionAccessorCall(ETSChecker *checker, ir::MemberExpression *expr,
                                                     ArenaVector<ir::Expression *> &&args);
     static void SetPreferredTypeIfPossible(ir::Expression *expr, Type *targetType);
-    Signature *FindRelativeExtensionGetter(ir::MemberExpression *const expr, ETSFunctionType *funcType);
-    Signature *FindRelativeExtensionSetter(ir::MemberExpression *const expr, ETSFunctionType *funcType);
+    Signature *FindRelativeExtensionGetter(ir::MemberExpression *const expr, ETSMethodType *methodType);
+    Signature *FindRelativeExtensionSetter(ir::MemberExpression *const expr, ETSMethodType *methodType);
     Type *GetExtensionAccessorReturnType(ir::MemberExpression *expr);
     // Utility type handler functions
     std::optional<ir::TypeNode *> GetUtilityTypeTypeParamNode(const ir::TSTypeParameterInstantiation *typeParams,
@@ -893,8 +881,7 @@ public:
 
     // This helper finds the intersection of two callSignatures sets
     // The result is stored in callSignatures of newly created ETSFunctionType
-    checker::ETSFunctionType *IntersectSignatureSets(const checker::ETSFunctionType *left,
-                                                     const checker::ETSFunctionType *right);
+    ETSMethodType *IntersectSignatureSets(const ETSMethodType *left, const ETSMethodType *right);
 
 private:
     std::pair<const ir::Identifier *, ir::TypeNode *> GetTargetIdentifierAndType(ir::Identifier *ident);
@@ -905,15 +892,15 @@ private:
     void ValidateMemberIdentifier(ir::Identifier *const ident);
     void ValidateAssignmentIdentifier(ir::Identifier *const ident, Type *const type);
     bool ValidateBinaryExpressionIdentifier(ir::Identifier *const ident, Type *const type);
-    ETSFunctionType *ResolveAccessorTypeByFlag(ir::MemberExpression *const memberExpr, ETSFunctionType *propType,
-                                               ETSFunctionType *funcType, PropertySearchFlags searchFlag);
+    ETSMethodType *ResolveAccessorTypeByFlag(ir::MemberExpression *const memberExpr, ETSMethodType *propType,
+                                             ETSMethodType *methodType, PropertySearchFlags searchFlag);
     std::vector<ResolveResult *> ValidateAccessor(ir::MemberExpression *const memberExpr,
                                                   varbinder::LocalVariable *const oAcc, varbinder::Variable *const eAcc,
                                                   PropertySearchFlags searchFlag);
-    ir::ClassProperty *FindClassProperty(const ETSObjectType *objectType, const ETSFunctionType *propType);
+    ir::ClassProperty *FindClassProperty(const ETSObjectType *objectType, const ETSMethodType *propType);
     bool IsInitializedProperty(const ir::ClassDefinition *classDefinition, const ir::ClassProperty *prop);
     bool FindPropertyInAssignment(const ir::AstNode *it, const std::string &targetName);
-    void ValidateReadonlyProperty(const ir::MemberExpression *memberExpr, const ETSFunctionType *propType,
+    void ValidateReadonlyProperty(const ir::MemberExpression *memberExpr, const ETSMethodType *propType,
                                   lexer::SourcePosition sourcePos);
     std::tuple<bool, bool> IsResolvedAndValue(const ir::Expression *expr, Type *type) const;
     PropertySearchFlags GetSearchFlags(const ir::MemberExpression *memberExpr, const varbinder::Variable *targetRef);

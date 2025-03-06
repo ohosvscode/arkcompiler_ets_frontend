@@ -558,7 +558,8 @@ set(ES2PANDA_LIB_SRC
   checker/types/ets/etsDynamicType.cpp
   checker/types/ets/etsEnumType.cpp
   checker/types/ets/etsExtensionFuncHelperType.cpp
-  checker/types/ets/etsFunctionType.cpp
+  checker/types/ets/etsArrowType.cpp
+  checker/types/ets/etsMethodType.cpp
   checker/types/ets/etsNonNullishType.cpp
   checker/types/ets/etsNeverType.cpp
   checker/types/ets/etsReadonlyType.cpp

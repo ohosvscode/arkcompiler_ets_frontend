@@ -364,13 +364,14 @@ void ETSUnionType::CheckVarianceRecursively(TypeRelation *relation, VarianceFlag
     }
 }
 
-bool ETSUnionType::IsAssignableType(checker::Type *sourceType) const noexcept
+static bool IsAssignableType(checker::Type *sourceType)
 {
     if (sourceType->IsETSTypeParameter() || sourceType->IsTypeError()) {
         return true;
     }
 
-    if (sourceType->IsETSUnionType() || sourceType->IsETSArrayType() || sourceType->IsETSFunctionType()) {
+    if (sourceType->IsETSUnionType() || sourceType->IsETSArrayType() || sourceType->IsETSArrowType() ||
+        sourceType->IsETSMethodType()) {
         return true;
     }
 

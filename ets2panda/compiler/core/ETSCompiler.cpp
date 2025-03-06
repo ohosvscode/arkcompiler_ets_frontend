@@ -718,8 +718,8 @@ void ETSCompiler::CompileDynamic(const ir::CallExpression *expr, compiler::VReg 
     } else {
         compiler::VReg dynParam2 = etsg->AllocReg();
 
-        auto lang = expr->Callee()->TsType()->IsETSDynamicFunctionType()
-                        ? expr->Callee()->TsType()->AsETSDynamicFunctionType()->Language()
+        auto lang = expr->Callee()->TsType()->IsETSDynamicMethodType()
+                        ? expr->Callee()->TsType()->AsETSDynamicMethodType()->Language()
                         : expr->Callee()->TsType()->AsETSDynamicType()->Language();
         etsg->LoadUndefinedDynamic(expr, lang);
         etsg->StoreAccumulator(expr, dynParam2);
@@ -937,9 +937,9 @@ void ETSCompiler::Compile(const ir::MemberExpression *expr) const
     const checker::Type *const variableType = expr->PropVar()->TsType();
     if (variableType->HasTypeFlag(checker::TypeFlag::GETTER_SETTER)) {
         if (expr->Object()->IsSuperExpression()) {
-            etsg->CallExact(expr, variableType->AsETSFunctionType()->FindGetter()->InternalName(), objReg);
+            etsg->CallExact(expr, variableType->AsETSMethodType()->FindGetter()->InternalName(), objReg);
         } else {
-            etsg->CallVirtual(expr, variableType->AsETSFunctionType()->FindGetter(), objReg);
+            etsg->CallVirtual(expr, variableType->AsETSMethodType()->FindGetter(), objReg);
         }
     } else if (objectType->IsETSDynamicType()) {
         etsg->LoadPropertyDynamic(expr, expr->TsType(), objReg, propName);
@@ -979,7 +979,7 @@ bool ETSCompiler::HandleStaticProperties(const ir::MemberExpression *expr, ETSGe
         auto ttctx = compiler::TargetTypeContext(etsg, expr->TsType());
 
         if (auto const *const varType = variable->TsType(); varType->HasTypeFlag(checker::TypeFlag::GETTER_SETTER)) {
-            checker::Signature *sig = varType->AsETSFunctionType()->FindGetter();
+            checker::Signature *sig = varType->AsETSMethodType()->FindGetter();
             etsg->CallExact(expr, sig->InternalName());
             etsg->SetAccumulatorType(expr->TsType());
         } else {
@@ -1650,11 +1650,11 @@ void ETSCompiler::CompileCast(const ir::TSAsExpression *expr) const
 {
     ETSGen *etsg = GetETSGen();
     auto *targetType = etsg->Checker()->GetApparentType(expr->TsType());
-
+    ES2PANDA_ASSERT(checker::ETSChecker::TypeKind(targetType) != checker::TypeFlag::ETS_METHOD);
     switch (checker::ETSChecker::TypeKind(targetType)) {
+        case checker::TypeFlag::ARROW:
         case checker::TypeFlag::ETS_ARRAY:
         case checker::TypeFlag::ETS_TUPLE:
-        case checker::TypeFlag::FUNCTION:
         case checker::TypeFlag::ETS_OBJECT:
         case checker::TypeFlag::ETS_TYPE_PARAMETER:
         case checker::TypeFlag::ETS_NONNULLISH:

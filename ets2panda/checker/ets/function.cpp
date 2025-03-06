@@ -21,6 +21,7 @@
 #include "checker/ets/function_helpers.h"
 #include "checker/ets/typeRelationContext.h"
 #include "checker/types/ets/etsAsyncFuncReturnType.h"
+#include "checker/types/ets/etsDynamicFunctionType.h"
 #include "checker/types/ets/etsObjectType.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "ir/base/catchClause.h"
@@ -108,8 +109,8 @@ bool ETSChecker::EnhanceSubstitutionForType(const ArenaVector<Type *> &typeParam
         }
     }
 
-    if (paramType->IsETSFunctionType()) {
-        return EnhanceSubstitutionForFunction(typeParams, paramType->AsETSFunctionType(), argumentType, substitution);
+    if (paramType->IsETSArrowType()) {
+        return EnhanceSubstitutionForFunction(typeParams, paramType->AsETSArrowType(), argumentType, substitution);
     }
     if (paramType->IsETSReadonlyType()) {
         return EnhanceSubstitutionForReadonly(typeParams, paramType->AsETSReadonlyType(), argumentType, substitution);
@@ -126,9 +127,6 @@ bool ETSChecker::EnhanceSubstitutionForType(const ArenaVector<Type *> &typeParam
     }
     if (paramType->IsETSArrayType()) {
         return EnhanceSubstitutionForArray(typeParams, paramType->AsETSArrayType(), argumentType, substitution);
-    }
-    if (paramType->IsETSFunctionType()) {
-        return EnhanceSubstitutionForFunction(typeParams, paramType->AsETSFunctionType(), argumentType, substitution);
     }
 
     return true;
@@ -174,39 +172,43 @@ bool ETSChecker::EnhanceSubstitutionForUnion(const ArenaVector<Type *> &typePara
     return true;
 }
 
-bool ETSChecker::EnhanceSubstitutionForFunction(const ArenaVector<Type *> &typeParams, ETSFunctionType *paramType,
+bool ETSChecker::EnhanceSubstitutionForFunction(const ArenaVector<Type *> &typeParams, ETSArrowType *paramType,
                                                 Type *argumentType, Substitution *substitution)
 {
+    // NOTE(dkofanov): The language allow reference to methods, but the related LambdaConversionPhase happens much later
+    // than checker. However, the code below considers only arrow-type-arguments.
+    ES2PANDA_ASSERT(!argumentType->IsETSMethodType());
+
+    if (!argumentType->IsETSArrowType()) {
+        return true;
+    }
+
     auto const enhance = [this, typeParams, substitution](Type *ptype, Type *atype) {
         return EnhanceSubstitutionForType(typeParams, ptype, atype, substitution);
     };
 
-    if (argumentType->IsETSFunctionType()) {
-        auto parameterSignature = paramType->ArrowSignature();
-        auto argumentSignature = argumentType->AsETSFunctionType()->ArrowSignature();
-        // NOTE(gogabr): handle rest parameter for argumentSignature
-        if (parameterSignature->MinArgCount() < argumentSignature->MinArgCount()) {
-            return false;
+    auto parameterSignature = paramType->ArrowSignature();
+    auto argumentSignature = argumentType->AsETSArrowType()->ArrowSignature();
+    // NOTE(gogabr): handle rest parameter for argumentSignature
+    if (parameterSignature->MinArgCount() < argumentSignature->MinArgCount()) {
+        return false;
+    }
+    bool res = true;
+    size_t const commonArity = std::min(argumentSignature->ArgCount(), parameterSignature->ArgCount());
+    for (size_t idx = 0; idx < commonArity; idx++) {
+        auto *declNode = argumentSignature->Params()[idx]->Declaration()->Node();
+        if (declNode->IsETSParameterExpression() &&
+            declNode->AsETSParameterExpression()->Ident()->TypeAnnotation() == nullptr) {
+            continue;
         }
-        bool res = true;
-        size_t const commonArity = std::min(argumentSignature->ArgCount(), parameterSignature->ArgCount());
-        for (size_t idx = 0; idx < commonArity; idx++) {
-            auto *declNode = argumentSignature->Params()[idx]->Declaration()->Node();
-            if (declNode->IsETSParameterExpression() &&
-                declNode->AsETSParameterExpression()->Ident()->TypeAnnotation() == nullptr) {
-                continue;
-            }
-            res &= enhance(parameterSignature->Params()[idx]->TsType(), argumentSignature->Params()[idx]->TsType());
-        }
-
-        if (argumentSignature->HasRestParameter() && parameterSignature->HasRestParameter()) {
-            res &= enhance(parameterSignature->RestVar()->TsType(), argumentSignature->RestVar()->TsType());
-        }
-        res &= enhance(parameterSignature->ReturnType(), argumentSignature->ReturnType());
-        return res;
+        res &= enhance(parameterSignature->Params()[idx]->TsType(), argumentSignature->Params()[idx]->TsType());
     }
 
-    return true;
+    if (argumentSignature->HasRestParameter() && parameterSignature->HasRestParameter()) {
+        res &= enhance(parameterSignature->RestVar()->TsType(), argumentSignature->RestVar()->TsType());
+    }
+    res &= enhance(parameterSignature->ReturnType(), argumentSignature->ReturnType());
+    return res;
 }
 
 // Try to find the base type somewhere in object subtypes. Incomplete, yet safe
@@ -1082,10 +1084,10 @@ void ETSChecker::CheckObjectLiteralArguments(Signature *signature, ArenaVector<i
 }
 
 // Note: this function is extracted to reduce the size of `BuildMethodSignature`
-static bool CollectOverload(checker::ETSChecker *checker, ir::MethodDefinition *method, ETSFunctionType *funcType)
+static bool CollectOverload(checker::ETSChecker *checker, ir::MethodDefinition *method, ETSMethodType *methodType)
 {
     ir::OverloadInfo &ldInfo = method->GetOverloadInfo();
-    ArenaVector<ETSFunctionType *> overloads(checker->Allocator()->Adapter());
+    ArenaVector<ETSMethodType *> overloads(checker->Allocator()->Adapter());
 
     for (ir::MethodDefinition *const currentFunc : method->Overloads()) {
         ldInfo.isDeclare &= currentFunc->IsDeclare();
@@ -1098,15 +1100,15 @@ static bool CollectOverload(checker::ETSChecker *checker, ir::MethodDefinition *
         }
         auto *const overloadType = checker->BuildMethodType(currentFunc->Function());
         ldInfo.needHelperOverload |=
-            checker->CheckIdenticalOverloads(funcType, overloadType, currentFunc, ldInfo.isDeclare);
+            checker->CheckIdenticalOverloads(methodType, overloadType, currentFunc, ldInfo.isDeclare);
 
         currentFunc->SetTsType(overloadType);
         auto overloadSig = currentFunc->Function()->Signature();
-        funcType->AddCallSignature(overloadSig);
+        methodType->AddCallSignature(overloadSig);
         if (overloadSig->IsExtensionAccessor()) {
-            funcType->GetExtensionAccessorSigs().emplace_back(overloadSig);
+            methodType->GetExtensionAccessorSigs().emplace_back(overloadSig);
         } else if (overloadSig->IsExtensionFunction()) {
-            funcType->GetExtensionFunctionSigs().emplace_back(overloadSig);
+            methodType->GetExtensionFunctionSigs().emplace_back(overloadSig);
         }
         overloads.push_back(overloadType);
 
@@ -1128,10 +1130,10 @@ static bool CollectOverload(checker::ETSChecker *checker, ir::MethodDefinition *
     return true;
 }
 
-checker::Type *ETSChecker::BuildMethodSignature(ir::MethodDefinition *method)
+Errable<ETSMethodType> ETSChecker::BuildMethodSignature(ir::MethodDefinition *method)
 {
     if (method->TsType() != nullptr) {
-        return method->TsType()->AsETSFunctionType();
+        return method->TsType()->AsETSMethodType();
     }
 
     method->Function()->Id()->SetVariable(method->Id()->Variable());
@@ -1139,16 +1141,16 @@ checker::Type *ETSChecker::BuildMethodSignature(ir::MethodDefinition *method)
     if (method->Function()->Signature() == nullptr) {
         return method->Id()->Variable()->SetTsType(GlobalTypeError());
     }
-    auto *funcType = BuildMethodType(method->Function());
+    auto *methodType = BuildMethodType(method->Function());
     method->InitializeOverloadInfo();
-    if (!CollectOverload(this, method, funcType)) {
+    if (!CollectOverload(this, method, methodType)) {
         return GlobalTypeError();
     }
     ir::OverloadInfo &ldInfo = method->GetOverloadInfo();
 
     ldInfo.needHelperOverload &= ldInfo.isDeclare;
     if (ldInfo.needHelperOverload) {
-        Warning("Function " + std::string(funcType->Name()) + " with this assembly signature already declared.",
+        Warning("Function " + std::string(methodType->Name()) + " with this assembly signature already declared.",
                 method->Start());
     }
 
@@ -1160,10 +1162,10 @@ checker::Type *ETSChecker::BuildMethodSignature(ir::MethodDefinition *method)
         }
     }
 
-    return method->Id()->Variable()->SetTsType(funcType);
+    return method->Id()->Variable()->SetTsType(methodType);
 }
 
-bool ETSChecker::CheckIdenticalOverloads(ETSFunctionType *func, ETSFunctionType *overload,
+bool ETSChecker::CheckIdenticalOverloads(ETSMethodType *func, ETSMethodType *overload,
                                          const ir::MethodDefinition *const currentFunc, bool omitSameAsm)
 {
     // Don't necessary to check overload for invalid functions
@@ -1373,22 +1375,22 @@ void ETSChecker::BuildFunctionSignature(ir::ScriptFunction *func, bool isConstru
     VarBinder()->AsETSBinder()->BuildFunctionName(func);
 }
 
-checker::ETSFunctionType *ETSChecker::BuildMethodType(ir::ScriptFunction *func)
+checker::ETSMethodType *ETSChecker::BuildMethodType(ir::ScriptFunction *func)
 {
     ES2PANDA_ASSERT(!func->IsArrow());
     auto *nameVar = func->Id()->Variable();
-    ETSFunctionType *funcType;
+    ETSMethodType *methodType;
     if (func->IsDynamic()) {
-        funcType = CreateETSDynamicMethodType(nameVar->Name(), {{func->Signature()}, Allocator()->Adapter()},
-                                              func->Language());
+        methodType = CreateETSDynamicMethodType(nameVar->Name(), {{func->Signature()}, Allocator()->Adapter()},
+                                                func->Language());
     } else {
-        funcType = CreateETSMethodType(nameVar->Name(), {{func->Signature()}, Allocator()->Adapter()});
+        methodType = CreateETSMethodType(nameVar->Name(), {{func->Signature()}, Allocator()->Adapter()});
     }
-    funcType->SetVariable(nameVar);
-    return funcType;
+    methodType->SetVariable(nameVar);
+    return methodType;
 }
 
-Signature *ETSChecker::CheckEveryAbstractSignatureIsOverridden(ETSFunctionType *target, ETSFunctionType *source)
+Signature *ETSChecker::CheckEveryAbstractSignatureIsOverridden(ETSMethodType *target, ETSMethodType *source)
 {
     for (auto targetSig = target->CallSignatures().begin(); targetSig != target->CallSignatures().end();) {
         if (!(*targetSig)->HasSignatureFlag(SignatureFlags::ABSTRACT)) {
@@ -1578,7 +1580,7 @@ bool ETSChecker::CheckOverride(Signature *signature, ETSObjectType *site)
         return isOverridingAnySignature;
     }
 
-    for (auto *it : target->TsType()->AsETSFunctionType()->CallSignatures()) {
+    for (auto *it : target->TsType()->AsETSMethodType()->CallSignatures()) {
         bool typeParamError = false;
         if (!CheckTypeParameterConstraints(signature->TypeParams(), it->TypeParams(), Relation())) {
             typeParamError = true;
@@ -1654,8 +1656,8 @@ Signature *ETSChecker::GetSignatureFromMethodDefinition(const ir::MethodDefiniti
     if (methodDef->TsType()->IsTypeError()) {
         return nullptr;
     }
-    ES2PANDA_ASSERT_POS(methodDef->TsType() && methodDef->TsType()->IsETSFunctionType(), methodDef->Start());
-    for (auto *it : methodDef->TsType()->AsETSFunctionType()->CallSignatures()) {
+    ES2PANDA_ASSERT_POS(methodDef->TsType() && methodDef->TsType()->IsETSMethodType(), methodDef->Start());
+    for (auto *it : methodDef->TsType()->AsETSMethodType()->CallSignatures()) {
         if (it->Function() == methodDef->Function()) {
             return it;
         }
@@ -2155,8 +2157,7 @@ bool ETSChecker::HasSameAssemblySignature(Signature const *const sig1, Signature
     return s1.str() == s2.str();
 }
 
-bool ETSChecker::HasSameAssemblySignatures(ETSFunctionType const *const func1,
-                                           ETSFunctionType const *const func2) noexcept
+bool ETSChecker::HasSameAssemblySignatures(ETSMethodType const *const func1, ETSMethodType const *const func2) noexcept
 {
     for (auto const *sig1 : func1->CallSignatures()) {
         for (auto const *sig2 : func2->CallSignatures()) {

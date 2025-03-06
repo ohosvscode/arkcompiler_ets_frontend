@@ -240,8 +240,8 @@ void AliveAnalyzer::AnalyzeMethodDef(const ir::MethodDefinition *methodDef)
 
     status_ = LivenessStatus::ALIVE;
     AnalyzeStat(func->Body());
-    ES2PANDA_ASSERT(methodDef->TsType() && methodDef->TsType()->IsETSFunctionType());
-    const auto *returnType = methodDef->TsType()->AsETSFunctionType()->FindSignature(func)->ReturnType();
+    ES2PANDA_ASSERT(methodDef->TsType() && methodDef->TsType()->IsETSMethodType());
+    const auto *returnType = methodDef->TsType()->AsETSMethodType()->FindSignature(func)->ReturnType();
     const auto isVoid = returnType->IsETSVoidType() || returnType == checker_->GlobalVoidType();
 
     auto isPromiseVoid = false;

@@ -58,7 +58,7 @@ varbinder::Variable *ETSChecker::FindVariableInGlobal(const ir::Identifier *cons
 bool ETSChecker::IsVariableStatic(const varbinder::Variable *var)
 {
     if (var->HasFlag(varbinder::VariableFlags::METHOD)) {
-        return var->TsType()->AsETSFunctionType()->CallSignatures()[0]->HasSignatureFlag(SignatureFlags::STATIC);
+        return var->TsType()->AsETSMethodType()->CallSignatures()[0]->HasSignatureFlag(SignatureFlags::STATIC);
     }
     return var->HasFlag(varbinder::VariableFlags::STATIC);
 }
@@ -70,8 +70,8 @@ bool ETSChecker::IsVariableGetterSetter(const varbinder::Variable *var)
 
 bool ETSChecker::IsVariableExtensionAccessor(const varbinder::Variable *var)
 {
-    return var != nullptr && var->TsType() != nullptr && var->TsType()->IsETSFunctionType() &&
-           var->TsType()->AsETSFunctionType()->IsExtensionAccessorType();
+    return var != nullptr && var->TsType() != nullptr && var->TsType()->IsETSMethodType() &&
+           var->TsType()->AsETSMethodType()->IsExtensionAccessorType();
 }
 
 void ETSChecker::LogUnresolvedReferenceError(ir::Identifier *const ident)
@@ -822,8 +822,8 @@ checker::Type *ETSChecker::CheckVariableDeclaration(ir::Identifier *ident, ir::T
         return annotationType != nullptr ? annotationType : GlobalTypeError();
     }
 
-    if (typeAnnotation == nullptr && initType->IsETSFunctionType()) {
-        annotationType = initType->AsETSFunctionType();
+    if (typeAnnotation == nullptr && initType->IsETSArrowType()) {
+        annotationType = initType->AsETSArrowType();
         bindingVar->SetTsType(annotationType);
     }
 
@@ -868,10 +868,10 @@ void ETSChecker::VariableTypeFromInitializer(varbinder::Variable *variable, Type
 }
 
 static checker::Type *ResolveGetter(checker::ETSChecker *checker, ir::MemberExpression *const expr,
-                                    ETSFunctionType *funcType)
+                                    ETSMethodType *methodType)
 {
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-    auto signature = checker->FindRelativeExtensionGetter(expr, funcType);
+    auto signature = checker->FindRelativeExtensionGetter(expr, methodType);
     if (signature != nullptr) {
         return signature->ReturnType();
     }
@@ -885,7 +885,7 @@ static checker::Type *ResolveGetter(checker::ETSChecker *checker, ir::MemberExpr
         !prop->TsType()->HasTypeFlag(checker::TypeFlag::GETTER_SETTER)) {
         return nullptr;
     }
-    auto *propType = prop->TsType()->AsETSFunctionType();
+    auto *propType = prop->TsType()->AsETSMethodType();
     auto originalGetter = propType->FindGetter();
     if (originalGetter == nullptr) {
         return nullptr;
@@ -895,33 +895,33 @@ static checker::Type *ResolveGetter(checker::ETSChecker *checker, ir::MemberExpr
     return originalGetter->ReturnType();
 }
 
-Signature *ETSChecker::FindRelativeExtensionGetter(ir::MemberExpression *const expr, ETSFunctionType *funcType)
+Signature *ETSChecker::FindRelativeExtensionGetter(ir::MemberExpression *const expr, ETSMethodType *methodType)
 {
     ES2PANDA_ASSERT(expr->ObjType() != nullptr);
-    ES2PANDA_ASSERT(funcType != nullptr && funcType->IsExtensionAccessorType());
-    ES2PANDA_ASSERT(expr->Property()->AsIdentifier()->Name() == funcType->Name());
-    if (auto sig = FindExtensionGetterInMap(funcType->Name(), expr->ObjType()); sig != nullptr) {
+    ES2PANDA_ASSERT(methodType != nullptr && methodType->IsExtensionAccessorType());
+    ES2PANDA_ASSERT(expr->Property()->AsIdentifier()->Name() == methodType->Name());
+    if (auto sig = FindExtensionGetterInMap(methodType->Name(), expr->ObjType()); sig != nullptr) {
         return sig;
     }
 
     ArenaVector<ir::Expression *> arguments(Allocator()->Adapter());
     arguments.insert(arguments.begin(), expr->Object());
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-    Signature *signature = ValidateSignatures(funcType->GetExtensionAccessorSigs(), nullptr, arguments, expr->Start(),
+    Signature *signature = ValidateSignatures(methodType->GetExtensionAccessorSigs(), nullptr, arguments, expr->Start(),
                                               "call", TypeRelationFlag::NO_THROW);
     if (signature != nullptr) {
-        InsertExtensionGetterToMap(funcType->Name(), expr->ObjType(), signature);
+        InsertExtensionGetterToMap(methodType->Name(), expr->ObjType(), signature);
     }
     return signature;
 }
 
-Signature *ETSChecker::FindRelativeExtensionSetter(ir::MemberExpression *expr, ETSFunctionType *funcType)
+Signature *ETSChecker::FindRelativeExtensionSetter(ir::MemberExpression *expr, ETSMethodType *methodType)
 {
     ES2PANDA_ASSERT(expr->ObjType() != nullptr);
-    ES2PANDA_ASSERT(funcType != nullptr && funcType->IsExtensionAccessorType());
-    ES2PANDA_ASSERT(expr->Property()->AsIdentifier()->Name() == funcType->Name());
+    ES2PANDA_ASSERT(methodType != nullptr && methodType->IsExtensionAccessorType());
+    ES2PANDA_ASSERT(expr->Property()->AsIdentifier()->Name() == methodType->Name());
     ES2PANDA_ASSERT(expr->Parent()->IsAssignmentExpression() || expr->Parent()->IsUpdateExpression());
-    if (auto const sig = FindExtensionSetterInMap(funcType->Name(), expr->ObjType()); sig != nullptr) {
+    if (auto const sig = FindExtensionSetterInMap(methodType->Name(), expr->ObjType()); sig != nullptr) {
         return sig;
     }
 
@@ -931,22 +931,22 @@ Signature *ETSChecker::FindRelativeExtensionSetter(ir::MemberExpression *expr, E
     if (expr->Parent()->IsAssignmentExpression()) {
         arguments.emplace_back(expr->Parent()->AsAssignmentExpression()->Right());
         // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-        signature = ValidateSignatures(funcType->GetExtensionAccessorSigs(), nullptr, arguments, expr->Start(), "call",
-                                       TypeRelationFlag::NO_THROW);
+        signature = ValidateSignatures(methodType->GetExtensionAccessorSigs(), nullptr, arguments, expr->Start(),
+                                       "call", TypeRelationFlag::NO_THROW);
     } else {
         // When handle ++a.m, a.m++, is mean to check whether a.m(xx, 1) existed.
         // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-        Type *getterReturnType = ResolveGetter(this, expr, funcType);
+        Type *getterReturnType = ResolveGetter(this, expr, methodType);
         expr->SetTsType(getterReturnType);
         arguments.emplace_back(expr);
-        signature = ValidateSignatures(funcType->GetExtensionAccessorSigs(), nullptr, arguments, expr->Start(), "call",
-                                       TypeRelationFlag::NO_THROW);
+        signature = ValidateSignatures(methodType->GetExtensionAccessorSigs(), nullptr, arguments, expr->Start(),
+                                       "call", TypeRelationFlag::NO_THROW);
     }
 
     if (signature == nullptr) {
         return nullptr;
     }
-    InsertExtensionSetterToMap(funcType->Name(), expr->ObjType(), signature);
+    InsertExtensionSetterToMap(methodType->Name(), expr->ObjType(), signature);
     return signature;
 }
 
@@ -956,9 +956,9 @@ Signature *ETSChecker::FindRelativeExtensionSetter(ir::MemberExpression *expr, E
 // type the same as the right child type. Further work will be done in lowering.
 checker::Type *ETSChecker::GetExtensionAccessorReturnType(ir::MemberExpression *expr)
 {
-    ES2PANDA_ASSERT(IsExtensionETSFunctionType(expr->TsType()));
+    ES2PANDA_ASSERT(IsExtensionAccessorFunctionType(expr->TsType()));
 
-    auto eAccType = expr->TsType()->AsETSFunctionType();
+    auto eAccType = expr->TsType()->AsETSMethodType();
     auto assignExpr = expr->Parent();
     bool isExtensionSetterLike =
         assignExpr->IsAssignmentExpression() && (assignExpr->AsAssignmentExpression()->Left() == expr);
@@ -1507,8 +1507,8 @@ static void CollectAliasParametersForBoxing(Type *expandedAliasType, std::set<Ty
         for (auto type : unionType->ConstituentTypes()) {
             CollectAliasParametersForBoxing(type, parametersNeedToBeBoxed, needToBeBoxed);
         }
-    } else if (expandedAliasType->IsETSFunctionType()) {
-        auto functionType = expandedAliasType->AsETSFunctionType();
+    } else if (expandedAliasType->IsETSArrowType()) {
+        auto functionType = expandedAliasType->AsETSArrowType();
         needToBeBoxed = true;
         for (auto param : functionType->ArrowSignature()->Params()) {
             CollectAliasParametersForBoxing(param->TsType(), parametersNeedToBeBoxed, needToBeBoxed);
@@ -1868,8 +1868,8 @@ Type *ETSChecker::HandleStringConcatenation(Type *leftType, Type *rightType)
     return CreateETSStringLiteralType(concatenated.View());
 }
 
-checker::ETSFunctionType *ETSChecker::FindFunctionInVectorGivenByName(util::StringView name,
-                                                                      ArenaVector<checker::ETSFunctionType *> &list)
+checker::ETSMethodType *ETSChecker::FindFunctionInVectorGivenByName(util::StringView name,
+                                                                    ArenaVector<checker::ETSMethodType *> &list)
 {
     for (auto *it : list) {
         if (it->Name() == name) {
@@ -1880,9 +1880,9 @@ checker::ETSFunctionType *ETSChecker::FindFunctionInVectorGivenByName(util::Stri
     return nullptr;
 }
 
-bool ETSChecker::IsFunctionContainsSignature(checker::ETSFunctionType *funcType, Signature *signature)
+bool ETSChecker::MethodHasSignature(checker::ETSMethodType *methodType, Signature *signature)
 {
-    for (auto *it : funcType->CallSignatures()) {
+    for (auto *it : methodType->CallSignatures()) {
         Relation()->SignatureIsSupertypeOf(it, signature);
         if (Relation()->IsTrue()) {
             return true;
@@ -1892,9 +1892,9 @@ bool ETSChecker::IsFunctionContainsSignature(checker::ETSFunctionType *funcType,
     return false;
 }
 
-bool ETSChecker::CheckFunctionContainsClashingSignature(const checker::ETSFunctionType *funcType, Signature *signature)
+bool ETSChecker::MethodHasClashingSignature(const checker::ETSMethodType *methodType, Signature *signature)
 {
-    for (auto *it : funcType->CallSignatures()) {
+    for (auto *it : methodType->CallSignatures()) {
         SavedTypeRelationFlagsContext strfCtx(Relation(), TypeRelationFlag::NONE);
         Relation()->SignatureIsSupertypeOf(it, signature);
         if (Relation()->IsTrue() && it->Function()->Id()->Name() == signature->Function()->Id()->Name()) {
@@ -1914,22 +1914,22 @@ bool ETSChecker::CheckFunctionContainsClashingSignature(const checker::ETSFuncti
     return true;
 }
 
-void ETSChecker::MergeSignatures(checker::ETSFunctionType *target, checker::ETSFunctionType *source)
+void ETSChecker::MergeSignatures(checker::ETSMethodType *target, checker::ETSMethodType *source)
 {
     for (auto *s : source->CallSignatures()) {
-        if (IsFunctionContainsSignature(target, s)) {
+        if (MethodHasSignature(target, s)) {
             continue;
         }
 
-        if (!CheckFunctionContainsClashingSignature(target, s)) {
+        if (!MethodHasClashingSignature(target, s)) {
             continue;
         }
         target->AddCallSignature(s);
     }
 }
 
-void ETSChecker::MergeComputedAbstracts(ArenaVector<checker::ETSFunctionType *> &merged,
-                                        ArenaVector<checker::ETSFunctionType *> &current)
+void ETSChecker::MergeComputedAbstracts(ArenaVector<checker::ETSMethodType *> &merged,
+                                        ArenaVector<checker::ETSMethodType *> &current)
 {
     for (auto *curr : current) {
         auto name = curr->Name();
@@ -2546,16 +2546,14 @@ void ETSChecker::ModifyPreferredType(ir::ArrayExpression *const arrayExpr, Type 
     }
 }
 
-void ETSChecker::TryInferTypeForLambdaTypeAlias(ir::AssignmentExpression *expr, ETSFunctionType *calleeType)
+void ETSChecker::TryInferTypeForLambdaTypeAlias(ir::AssignmentExpression *expr, Signature *arrowSignature)
 {
     ES2PANDA_ASSERT(expr->Right()->IsArrowFunctionExpression());
-    ES2PANDA_ASSERT(calleeType->IsETSArrowType());
 
     ir::ScriptFunction *const lambda = expr->Right()->AsArrowFunctionExpression()->Function();
 
-    auto *signature = calleeType->CallSignaturesOfMethodOrArrow()[0];
-    if (signature->Params().size() >= lambda->Params().size() && NeedTypeInference(lambda)) {
-        InferTypesForLambda(lambda, signature);
+    if (arrowSignature->Params().size() >= lambda->Params().size() && NeedTypeInference(lambda)) {
+        InferTypesForLambda(lambda, arrowSignature);
     }
 }
 
@@ -2891,8 +2889,8 @@ void ETSChecker::GenerateGetterSetterPropertyAndMethod(ir::ClassProperty *origin
     SetupGetterSetterFlags(originalProp, classType, getter, setter, HasStatus(CheckerStatus::IN_EXTERNAL));
 
     if (setter != nullptr && !setter->TsType()->IsTypeError()) {
-        getter->Variable()->TsType()->AsETSFunctionType()->AddCallSignature(
-            setter->TsType()->AsETSFunctionType()->CallSignatures()[0]);
+        getter->Variable()->TsType()->AsETSMethodType()->AddCallSignature(
+            setter->TsType()->AsETSMethodType()->CallSignatures()[0]);
         getter->AddOverload(setter);
     }
 }
@@ -3107,8 +3105,7 @@ void ETSChecker::SetPreferredTypeIfPossible(ir::Expression *const expr, Type *co
     }
 }
 
-checker::ETSFunctionType *ETSChecker::IntersectSignatureSets(const checker::ETSFunctionType *left,
-                                                             const checker::ETSFunctionType *right)
+ETSMethodType *ETSChecker::IntersectSignatureSets(const ETSMethodType *left, const ETSMethodType *right)
 {
     auto sameSig = [this](checker::Signature *leftSig, checker::Signature *rightSig) {
         auto relation = Relation();

@@ -52,7 +52,7 @@ enum class TypeFlag : uint64_t {
     TEMPLATE_LITERAL = 1ULL << 23ULL,    // x: `hello ${World}`
     ANY = 1ULL << 24ULL,                 // x: any
     ARRAY = 1ULL << 25ULL,               // x: number[]
-    FUNCTION = 1ULL << 26ULL,            // x: (a) => b
+    ARROW = 1ULL << 26ULL,               // x: (a) => b
     NON_PRIMITIVE = 1ULL << 27ULL,       // x: object
     TYPE_REFERENCE = 1ULL << 28ULL,      // x: A
     READONLY = 1ULL << 29ULL,            // type assigned to a readonly property
@@ -91,11 +91,11 @@ enum class TypeFlag : uint64_t {
     ETS_NEVER = 1ULL << 62ULL,                    // ETS never
     ETS_METHOD = 1ULL << 63ULL,                   // ETS method (or function in module) (possibly overloaded)
     ETS_DYNAMIC_TYPE = ETS_OBJECT | ETS_DYNAMIC_FLAG,
-    ETS_DYNAMIC_FUNCTION_TYPE = FUNCTION | ETS_DYNAMIC_FLAG,
+    ETS_DYNAMIC_METHOD_TYPE = ETS_METHOD | ETS_DYNAMIC_FLAG,
     ETS_TYPE = BYTE | SHORT | INT | LONG | FLOAT | DOUBLE | CHAR | ETS_BOOLEAN | ETS_VOID | ETS_OBJECT | ETS_ARRAY |
-               FUNCTION | WILDCARD | ETS_TYPE_PARAMETER | ETS_DYNAMIC_TYPE | ETS_UNION | ETS_NULL | ETS_UNDEFINED |
-               ETS_NONNULLISH | ETS_READONLY | ETS_REQUIRED_TYPE_PARAMETER | ETS_PARTIAL_TYPE_PARAMETER | ETS_NEVER |
-               ETS_TUPLE,
+               ARROW | ETS_METHOD | WILDCARD | ETS_TYPE_PARAMETER | ETS_DYNAMIC_TYPE | ETS_UNION | ETS_NULL |
+               ETS_UNDEFINED | ETS_NONNULLISH | ETS_READONLY | ETS_REQUIRED_TYPE_PARAMETER |
+               ETS_PARTIAL_TYPE_PARAMETER | ETS_NEVER | ETS_TUPLE,
     ETS_INTEGRAL_NUMERIC = BYTE | SHORT | INT | LONG,
     ETS_FLOATING_POINT = FLOAT | DOUBLE,
     ETS_NUMERIC = ETS_INTEGRAL_NUMERIC | ETS_FLOATING_POINT,
@@ -125,7 +125,7 @@ enum class TypeFlag : uint64_t {
     GETTER_SETTER = GETTER | SETTER,
     CONDITION_EXPRESSION_TYPE = ETS_NULL | ETS_UNDEFINED | ETS_OBJECT | ETS_ARRAY | ETS_UNION | CONSTANT | BYTE | CHAR |
                                 SHORT | INT | LONG | FLOAT | DOUBLE | ETS_BOOLEAN | ETS_INT_ENUM | ETS_STRING_ENUM |
-                                FUNCTION | ETS_TUPLE,
+                                ARROW | ETS_METHOD | ETS_TUPLE,
 };
 
 }  // namespace ark::es2panda::checker

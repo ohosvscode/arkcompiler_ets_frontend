@@ -304,7 +304,7 @@ void ETSLReference::SetValueComputed(const ir::MemberExpression *memberExpr) con
 
 void ETSLReference::SetValueGetterSetter(const ir::MemberExpression *memberExpr) const
 {
-    const auto *sig = memberExpr->PropVar()->TsType()->AsETSFunctionType()->FindSetter();
+    const auto *sig = memberExpr->PropVar()->TsType()->AsETSMethodType()->FindSetter();
 
     auto argReg = etsg_->AllocReg();
     etsg_->StoreAccumulator(Node(), argReg);

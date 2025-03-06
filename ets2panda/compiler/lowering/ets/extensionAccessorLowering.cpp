@@ -75,7 +75,7 @@ static void TryHandleExtensionAccessor(checker::ETSChecker *checker, ir::MemberE
         if (IsMemberExprExtensionAccessor(rightExpr)) {
             SwitchType(rightExpr->AsMemberExpression());
             checker::Type *tsType = rightExpr->AsMemberExpression()->TsType();
-            checker::ETSFunctionType *eAccType = rightExpr->AsMemberExpression()->ExtensionAccessorType();
+            checker::ETSMethodType *eAccType = rightExpr->AsMemberExpression()->ExtensionAccessorType();
             auto *copyedRight = rightExpr->Clone(checker->Allocator(), nullptr);
             copyedRight->AsMemberExpression()->SetTsType(tsType);
             copyedRight->AsMemberExpression()->SetExtensionAccessorType(eAccType);

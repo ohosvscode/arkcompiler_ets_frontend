@@ -38,7 +38,7 @@ es2panda_AstNode *CreateFunctionTypeIr(es2panda_Context *context, es2panda_AstNo
 
     auto *id = impl->CreateIdentifier1(context, const_cast<char *>("foo"));
 
-    auto *functionTypeIr = impl->CreateETSFunctionTypeIr(context, signature, SCRIPT_FUNCTION_FLAGS_NONE);
+    auto *functionTypeIr = impl->CreateETSFunctionType(context, signature, SCRIPT_FUNCTION_FLAGS_NONE);
     auto *typeAliasDeclaration = impl->CreateTSTypeAliasDeclaration(context, id, nullptr, functionTypeIr);
     impl->AstNodeSetParent(context, id, typeAliasDeclaration);
     impl->AstNodeSetParent(context, functionTypeIr, typeAliasDeclaration);
@@ -53,7 +53,7 @@ bool UpdateFunctionTypeIr(es2panda_Context *context, es2panda_AstNode *original)
     auto impl = GetImpl();
     auto signature = impl->CreateFunctionSignature(context, nullptr, nullptr, 0,
                                                    impl->CreateETSPrimitiveType(context, PRIMITIVE_TYPE_DOUBLE), false);
-    auto node = impl->UpdateETSFunctionTypeIr(context, original, signature, SCRIPT_FUNCTION_FLAGS_NONE);
+    auto node = impl->UpdateETSFunctionType(context, original, signature, SCRIPT_FUNCTION_FLAGS_NONE);
     impl->TSTypeAliasDeclarationSetTsTypeAnnotation(context, impl->AstNodeParent(context, node), node);
     return strcmp(impl->AstNodeDumpEtsSrcConst(context, impl->AstNodeParent(context, node)),
                   "type foo = (()=> double);\n") == 0;

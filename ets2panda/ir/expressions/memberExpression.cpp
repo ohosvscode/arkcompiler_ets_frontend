@@ -176,12 +176,10 @@ std::pair<checker::Type *, varbinder::LocalVariable *> MemberExpression::Resolve
         case 2U: {
             auto classMethodType = checker->GetTypeOfVariable(resolveRes[1]->Variable());
             auto extensionMethodType = checker->GetTypeOfVariable(resolveRes[0]->Variable());
-            auto *resolvedType = extensionMethodType;
-            if (classMethodType->IsETSFunctionType()) {
-                ES2PANDA_ASSERT(extensionMethodType->IsETSFunctionType());
-                resolvedType = checker->CreateETSExtensionFuncHelperType(classMethodType->AsETSFunctionType(),
-                                                                         extensionMethodType->AsETSFunctionType());
-            }
+            ES2PANDA_ASSERT(classMethodType->IsETSMethodType());
+            ES2PANDA_ASSERT(extensionMethodType->IsETSMethodType() || extensionMethodType->IsETSArrowType());
+            auto *resolvedType =
+                checker->CreateETSExtensionFuncHelperType(classMethodType->AsETSMethodType(), extensionMethodType);
             return {resolvedType, nullptr};
         }
         default: {
@@ -214,8 +212,8 @@ checker::Type *MemberExpression::TraverseUnionMember(checker::ETSChecker *checke
         }
 
         auto newType =
-            checker->IntersectSignatureSets(commonPropType->AsETSFunctionType(), memberType->AsETSFunctionType());
-        if (newType->AsETSFunctionType()->CallSignatures().empty()) {
+            checker->IntersectSignatureSets(commonPropType->AsETSMethodType(), memberType->AsETSMethodType());
+        if (newType->CallSignatures().empty()) {
             checker->LogError(diagnostic::MEMBER_TYPE_MISMATCH_ACROSS_UNION, {}, Start());
         }
 
@@ -411,7 +409,7 @@ checker::Type *MemberExpression::CheckIndexAccessMethod(checker::ETSChecker *che
         value->SetParent(this);
         arguments.emplace_back(value);
     }
-    auto &signatures = checker->GetTypeOfVariable(method)->AsETSFunctionType()->CallSignatures();
+    auto &signatures = checker->GetTypeOfVariable(method)->AsETSMethodType()->CallSignatures();
 
     return ResolveReturnTypeFromSignature(checker, isSetter, arguments, signatures, methodName);
 }

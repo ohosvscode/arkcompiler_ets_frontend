@@ -126,6 +126,7 @@ checker::Type *ETSAnalyzer::Check(ir::ClassStaticBlock *st) const
     if (func->Signature() == nullptr) {
         st->SetTsType(checker->GlobalTypeError());
     } else {
+        ES2PANDA_ASSERT(!func->IsDynamic());
         st->SetTsType(checker->BuildMethodType(func));
     }
     checker::ScopeContext scopeCtx(checker, func->Scope());
@@ -161,22 +162,6 @@ static void HandleNativeAndAsyncMethods(ETSChecker *checker, ir::MethodDefinitio
     }
 }
 
-//  Extacted from 'ETSAnalyzer::Check(ir::MethodDefinition *node)' to reduce its size
-static checker::Type *CheckMethodDefinitionHelper(ETSChecker *checker, ir::MethodDefinition *node) noexcept
-{
-    // NOTE(gogabr): temporary, until we have proper bridges, see #16485
-    // Don't check overriding for synthetic functional classes.
-    if ((node->Parent()->Modifiers() & ir::ModifierFlags::FUNCTIONAL) == 0) {
-        checker->CheckOverride(node->TsType()->AsETSFunctionType()->FindSignature(node->Function()));
-    }
-
-    for (auto *overload : node->Overloads()) {
-        overload->Check(checker);
-    }
-
-    return node->TsType();
-}
-
 static bool IsInitializerBlockTransfer(std::string_view str)
 {
     auto prefix = compiler::Signatures::INITIALIZER_BLOCK_INIT;
@@ -187,16 +172,9 @@ checker::Type *ETSAnalyzer::Check(ir::MethodDefinition *node) const
 {
     ETSChecker *checker = GetETSChecker();
     auto *scriptFunc = node->Function();
-
-    // CC-OFFNXT(G.FMT.14-CPP) project code style
-    auto const returnErrorType = [checker, node]() -> checker::Type * {
-        node->SetTsType(checker->GlobalTypeError());
-        return node->TsType();
-    };
-
     if (scriptFunc == nullptr) {
         checker->LogError(diagnostic::FUNC_EXPR_INVALID, {}, node->Start());
-        return returnErrorType();
+        return node->SetTsType(checker->GlobalTypeError());
     }
     checker->CheckAnnotations(scriptFunc->Annotations());
     checker->CheckFunctionSignatureAnnotations(scriptFunc->Params(), scriptFunc->TypeParams(),
@@ -216,16 +194,16 @@ checker::Type *ETSAnalyzer::Check(ir::MethodDefinition *node) const
     if (!scriptFunc->HasBody() && !(node->IsAbstract() || node->IsNative() || node->IsDeclare() ||
                                     checker->HasStatus(checker::CheckerStatus::IN_INTERFACE))) {
         checker->LogError(diagnostic::FUNCTION_WITHOUT_BODY, {}, scriptFunc->Start());
-        return returnErrorType();
+        return node->SetTsType(checker->GlobalTypeError());
     }
 
     if (CheckReturnTypeNecessity(node) && scriptFunc->ReturnTypeAnnotation() == nullptr) {
         checker->LogError(diagnostic::MISSING_RETURN_TYPE, {}, scriptFunc->Start());
-        return returnErrorType();
+        return node->SetTsType(checker->GlobalTypeError());
     }
 
     if (node->TsType() == nullptr) {
-        node->SetTsType(checker->BuildMethodSignature(node));
+        node->SetTsType(checker->BuildMethodSignature(node).Raw());
     }
 
     if (IsInitializerBlockTransfer(scriptFunc->Id()->Name().Utf8())) {
@@ -240,7 +218,17 @@ checker::Type *ETSAnalyzer::Check(ir::MethodDefinition *node) const
         return node->TsType();
     }
 
-    return CheckMethodDefinitionHelper(checker, node);
+    // NOTE(gogabr): temporary, until we have proper bridges, see #16485
+    // Don't check overriding for synthetic functional classes.
+    if ((node->Parent()->Modifiers() & ir::ModifierFlags::FUNCTIONAL) == 0) {
+        checker->CheckOverride(node->TsType()->AsETSMethodType()->FindSignature(scriptFunc));
+    }
+
+    for (auto *overload : node->Overloads()) {
+        overload->Check(checker);
+    }
+
+    return node->TsType();
 }
 
 void ETSAnalyzer::CheckMethodModifiers(ir::MethodDefinition *node) const
@@ -1010,6 +998,74 @@ checker::Type *ETSAnalyzer::GetSmartType(ir::AssignmentExpression *expr, checker
     return smartType;
 }
 
+static checker::Type *HandleSubstitution(ETSChecker *checker, ir::AssignmentExpression *expr, Type *const leftType)
+{
+    bool possibleInferredTypeOfArray = leftType->IsETSArrayType() || leftType->IsETSResizableArrayType() ||
+                                       leftType->IsETSTupleType() || leftType->IsETSUnionType();
+    if (expr->Right()->IsArrayExpression() && possibleInferredTypeOfArray) {
+        checker->ModifyPreferredType(expr->Right()->AsArrayExpression(), leftType);
+    }
+
+    if (expr->Right()->IsETSNewArrayInstanceExpression()) {
+        expr->Right()->AsETSNewArrayInstanceExpression()->SetPreferredType(leftType);
+    }
+
+    if (expr->Right()->IsETSNewMultiDimArrayInstanceExpression()) {
+        expr->Right()->AsETSNewMultiDimArrayInstanceExpression()->SetPreferredType(leftType);
+    }
+
+    if (expr->Right()->IsObjectExpression()) {
+        expr->Right()->AsObjectExpression()->SetPreferredType(leftType);
+    }
+
+    if (expr->Right()->IsArrowFunctionExpression() && leftType->IsETSArrowType()) {
+        checker->TryInferTypeForLambdaTypeAlias(expr, leftType->AsETSArrowType()->ArrowSignature());
+    }
+
+    return expr->Right()->Check(checker);
+}
+
+static std::tuple<Type *, ir::Expression *> CheckAssignmentExprOperatorType(ETSChecker *checker,
+                                                                            ir::AssignmentExpression *expr)
+{
+    auto leftType = expr->Left()->TsType();
+    checker::Type *sourceType {};
+    ir::Expression *relationNode = expr->Right();
+    switch (expr->OperatorType()) {
+        case lexer::TokenType::PUNCTUATOR_MULTIPLY_EQUAL:
+        case lexer::TokenType::PUNCTUATOR_EXPONENTIATION_EQUAL:
+        case lexer::TokenType::PUNCTUATOR_DIVIDE_EQUAL:
+        case lexer::TokenType::PUNCTUATOR_MOD_EQUAL:
+        case lexer::TokenType::PUNCTUATOR_MINUS_EQUAL:
+        case lexer::TokenType::PUNCTUATOR_LEFT_SHIFT_EQUAL:
+        case lexer::TokenType::PUNCTUATOR_RIGHT_SHIFT_EQUAL:
+        case lexer::TokenType::PUNCTUATOR_UNSIGNED_RIGHT_SHIFT_EQUAL:
+        case lexer::TokenType::PUNCTUATOR_BITWISE_AND_EQUAL:
+        case lexer::TokenType::PUNCTUATOR_BITWISE_XOR_EQUAL:
+        case lexer::TokenType::PUNCTUATOR_BITWISE_OR_EQUAL:
+        case lexer::TokenType::PUNCTUATOR_PLUS_EQUAL: {
+            expr->SetOperationType(std::get<1>(checker->CheckBinaryOperator(
+                expr->Left(), expr->Right(), expr, expr->OperatorType(), expr->Start(), true)));
+
+            auto unboxedLeft = checker->MaybeUnboxInRelation(leftType);
+            sourceType = unboxedLeft == nullptr ? leftType : unboxedLeft;
+
+            relationNode = expr;
+            break;
+        }
+        case lexer::TokenType::PUNCTUATOR_SUBSTITUTION: {
+            sourceType = HandleSubstitution(checker, expr, leftType);
+            break;
+        }
+        default: {
+            ES2PANDA_UNREACHABLE();
+            break;
+        }
+    }
+
+    return {sourceType, relationNode};
+}
+
 checker::Type *ETSAnalyzer::Check(ir::AssignmentExpression *const expr) const
 {
     if (expr->TsType() != nullptr) {
@@ -1043,7 +1099,7 @@ checker::Type *ETSAnalyzer::Check(ir::AssignmentExpression *const expr) const
         checker->ValidateUnaryOperatorOperand(expr->target_);
     }
 
-    auto [rightType, relationNode] = CheckAssignmentExprOperatorType(expr, leftType);
+    auto [rightType, relationNode] = CheckAssignmentExprOperatorType(checker, expr);
     if (rightType->IsTypeError()) {
         return expr->SetTsType(leftType);
     }
@@ -1061,75 +1117,6 @@ checker::Type *ETSAnalyzer::Check(ir::AssignmentExpression *const expr) const
     }
 
     return expr->SetTsType(smartType);
-}
-
-static checker::Type *HandleSubstitution(ETSChecker *checker, ir::AssignmentExpression *expr, Type *const leftType)
-{
-    bool possibleInferredTypeOfArray = leftType->IsETSArrayType() || leftType->IsETSResizableArrayType() ||
-                                       leftType->IsETSTupleType() || leftType->IsETSUnionType();
-    if (expr->Right()->IsArrayExpression() && possibleInferredTypeOfArray) {
-        checker->ModifyPreferredType(expr->Right()->AsArrayExpression(), leftType);
-    }
-
-    if (expr->Right()->IsETSNewArrayInstanceExpression()) {
-        expr->Right()->AsETSNewArrayInstanceExpression()->SetPreferredType(leftType);
-    }
-
-    if (expr->Right()->IsETSNewMultiDimArrayInstanceExpression()) {
-        expr->Right()->AsETSNewMultiDimArrayInstanceExpression()->SetPreferredType(leftType);
-    }
-
-    if (expr->Right()->IsObjectExpression()) {
-        expr->Right()->AsObjectExpression()->SetPreferredType(leftType);
-    }
-
-    if (expr->Right()->IsArrowFunctionExpression() && leftType->IsETSArrowType() &&
-        !leftType->AsETSFunctionType()->CallSignaturesOfMethodOrArrow().empty()) {
-        checker->TryInferTypeForLambdaTypeAlias(expr, leftType->AsETSFunctionType());
-    }
-
-    return expr->Right()->Check(checker);
-}
-
-std::tuple<Type *, ir::Expression *> ETSAnalyzer::CheckAssignmentExprOperatorType(ir::AssignmentExpression *expr,
-                                                                                  Type *const leftType) const
-{
-    ETSChecker *checker = GetETSChecker();
-    checker::Type *sourceType {};
-    ir::Expression *relationNode = expr->Right();
-    switch (expr->OperatorType()) {
-        case lexer::TokenType::PUNCTUATOR_MULTIPLY_EQUAL:
-        case lexer::TokenType::PUNCTUATOR_EXPONENTIATION_EQUAL:
-        case lexer::TokenType::PUNCTUATOR_DIVIDE_EQUAL:
-        case lexer::TokenType::PUNCTUATOR_MOD_EQUAL:
-        case lexer::TokenType::PUNCTUATOR_MINUS_EQUAL:
-        case lexer::TokenType::PUNCTUATOR_LEFT_SHIFT_EQUAL:
-        case lexer::TokenType::PUNCTUATOR_RIGHT_SHIFT_EQUAL:
-        case lexer::TokenType::PUNCTUATOR_UNSIGNED_RIGHT_SHIFT_EQUAL:
-        case lexer::TokenType::PUNCTUATOR_BITWISE_AND_EQUAL:
-        case lexer::TokenType::PUNCTUATOR_BITWISE_XOR_EQUAL:
-        case lexer::TokenType::PUNCTUATOR_BITWISE_OR_EQUAL:
-        case lexer::TokenType::PUNCTUATOR_PLUS_EQUAL: {
-            std::tie(std::ignore, expr->operationType_) = checker->CheckBinaryOperator(
-                expr->Left(), expr->Right(), expr, expr->OperatorType(), expr->Start(), true);
-
-            auto unboxedLeft = checker->MaybeUnboxInRelation(leftType);
-            sourceType = unboxedLeft == nullptr ? leftType : unboxedLeft;
-
-            relationNode = expr;
-            break;
-        }
-        case lexer::TokenType::PUNCTUATOR_SUBSTITUTION: {
-            sourceType = HandleSubstitution(checker, expr, leftType);
-            break;
-        }
-        default: {
-            ES2PANDA_UNREACHABLE();
-            break;
-        }
-    }
-
-    return {sourceType, relationNode};
 }
 
 checker::Type *ETSAnalyzer::Check(ir::AwaitExpression *expr) const
@@ -1220,10 +1207,10 @@ checker::Type *ETSAnalyzer::Check(ir::BlockExpression *st) const
 checker::Signature *ETSAnalyzer::ResolveSignature(ETSChecker *checker, ir::CallExpression *expr,
                                                   checker::Type *calleeType) const
 {
-    if (calleeType->IsETSFunctionType() && calleeType->AsETSFunctionType()->HasHelperSignature() &&
+    if (calleeType->IsETSMethodType() && calleeType->AsETSMethodType()->HasHelperSignature() &&
         expr->Signature() != nullptr) {
         // Note: Only works when rechecking in DeclareOveloadLowering phase
-        auto *helperSignature = calleeType->AsETSFunctionType()->GetHelperSignature();
+        auto *helperSignature = calleeType->AsETSMethodType()->GetHelperSignature();
         checker->ReportWarning({"Detect duplicate signatures, use '", helperSignature->Function()->Id()->Name(),
                                 helperSignature, "' to replace"},
                                expr->Start());
@@ -1239,7 +1226,7 @@ checker::Signature *ETSAnalyzer::ResolveSignature(ETSChecker *checker, ir::CallE
     }
 
     if (checker->IsExtensionETSFunctionType(calleeType)) {
-        auto *signature = ResolveCallExtensionFunction(calleeType, checker, expr);
+        auto *signature = ResolveExtensionMethodOrArrowSignature(calleeType, checker, expr);
         if (signature != nullptr && signature->IsExtensionAccessor() &&
             !checker->HasStatus(CheckerStatus::IN_EXTENSION_ACCESSOR_CHECK)) {
             checker->LogError(diagnostic::EXTENSION_ACCESSOR_INVALID_CALL, {}, expr->Start());
@@ -1247,8 +1234,14 @@ checker::Signature *ETSAnalyzer::ResolveSignature(ETSChecker *checker, ir::CallE
         }
         return signature;
     }
+
+    if (calleeType->IsETSArrowType()) {
+        ArenaVector<Signature *> signatures {{calleeType->AsETSArrowType()->ArrowSignature()},
+                                             checker->Allocator()->Adapter()};
+        return checker->ResolveCallExpressionAndTrailingLambda(signatures, expr, expr->Start());
+    }
     auto &signatures = expr->IsETSConstructorCall() ? calleeType->AsETSObjectType()->ConstructSignatures()
-                                                    : calleeType->AsETSFunctionType()->CallSignaturesOfMethodOrArrow();
+                                                    : calleeType->AsETSMethodType()->CallSignatures();
 
     return checker->ResolveCallExpressionAndTrailingLambda(signatures, expr, expr->Start());
 }
@@ -1274,7 +1267,7 @@ Type *ETSAnalyzer::GetReturnType(ir::CallExpression *expr, Type *calleeType) con
         return checker->GlobalTypeError();
     }
 
-    if (!calleeType->IsETSFunctionType() && !expr->IsETSConstructorCall() &&
+    if (!calleeType->IsETSMethodType() && !calleeType->IsETSArrowType() && !expr->IsETSConstructorCall() &&
         !calleeType->IsETSExtensionFuncHelperType()) {
         checker->LogError(diagnostic::NO_CALL_SIGNATURE, {calleeType}, expr->Start());
         return checker->GlobalTypeError();
@@ -1532,16 +1525,16 @@ static Type *TransformTypeForMethodReference(ETSChecker *checker, ir::Expression
         return type;  // type is actually used as method
     }
 
-    if (type->AsETSFunctionType()->CallSignatures().at(0)->HasSignatureFlag(SignatureFlags::PRIVATE)) {
+    if (type->AsETSMethodType()->CallSignatures().at(0)->HasSignatureFlag(SignatureFlags::PRIVATE)) {
         checker->LogError(diagnostic::PRIVATE_METHOD_AS_VALUE, getUseSite());
         return checker->GlobalTypeError();
     }
 
-    if (type->AsETSFunctionType()->CallSignatures().size() > 1) {
+    if (type->AsETSMethodType()->CallSignatures().size() > 1) {
         checker->LogError(diagnostic::OVERLOADED_METHOD_AS_VALUE, getUseSite());
         return checker->GlobalTypeError();
     }
-    return type->AsETSFunctionType()->MethodToArrow(checker);
+    return type->AsETSMethodType()->MethodToArrow(checker);
 }
 
 checker::Type *ETSAnalyzer::Check(ir::Identifier *expr) const
@@ -1553,8 +1546,13 @@ checker::Type *ETSAnalyzer::Check(ir::Identifier *expr) const
     ETSChecker *checker = GetETSChecker();
 
     auto *identType = TransformTypeForMethodReference(checker, expr, checker->ResolveIdentifier(expr));
-
     ES2PANDA_ASSERT(expr->Variable() != nullptr);
+    if (expr->Variable()->TsType() != nullptr && expr->Variable()->TsType()->IsETSMethodType()) {
+        // Smart casting is a noop for methods even if they are used as reference.
+        expr->SetTsType(identType);
+        return identType;
+    }
+
     if (expr->Parent() == nullptr || !expr->Parent()->IsAssignmentExpression() ||
         expr != expr->Parent()->AsAssignmentExpression()->Left()) {
         auto *const smartType = checker->Context().GetSmartCast(expr->Variable());
@@ -1620,7 +1618,7 @@ checker::Type *ETSAnalyzer::ResolveMemberExpressionByBaseType(ETSChecker *checke
         return expr->SetAndAdjustType(checker, checker->GlobalETSObjectType());
     }
 
-    if (baseType->IsETSFunctionType() || baseType->IsETSTupleType()) {
+    if (baseType->IsETSArrowType() || baseType->IsETSTupleType()) {
         return expr->SetAndAdjustType(checker, checker->GlobalETSObjectType());
     }
 
@@ -1973,7 +1971,7 @@ static checker::Type *GetTypeOfStringType(checker::Type *argType, ETSChecker *ch
     if (argType->IsETSBigIntType()) {
         return checker->CreateETSStringLiteralType("bigint");
     }
-    if (argType->IsETSFunctionType()) {
+    if (argType->IsETSArrowType()) {
         return checker->CreateETSStringLiteralType("function");
     }
     if (argType->IsETSIntEnumType()) {

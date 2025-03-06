@@ -82,7 +82,7 @@ static std::tuple<varbinder::LocalVariable *, checker::Signature *> CreateNamedA
     auto allocator = checker->Allocator();
     auto unionType = checker->GetApparentType(checker->GetNonNullishType(expr->Object()->TsType()))->AsETSUnionType();
     auto *const accessClass = GetUnionAccessClass(checker, varbinder, GetAccessClassName(unionType));
-    auto methodType = expr->TsType()->AsETSFunctionType();
+    auto methodType = expr->TsType()->AsETSMethodType();
     auto methodName = methodType->Name();
 
     // Create method name for synthetic class
@@ -125,8 +125,7 @@ static std::tuple<varbinder::LocalVariable *, checker::Signature *> CreateNamedA
         CheckLoweredNode(varbinder->AsETSBinder(), checker, method);
     }
 
-    return {method->Id()->Variable()->AsLocalVariable(),
-            method->TsType()->AsETSFunctionType()->CallSignatures().front()};
+    return {method->Id()->Variable()->AsLocalVariable(), method->TsType()->AsETSMethodType()->CallSignatures().front()};
 }
 
 static varbinder::LocalVariable *CreateNamedAccessProperty(checker::ETSChecker *checker,
@@ -177,7 +176,7 @@ static varbinder::LocalVariable *CreateNamedAccess(checker::ETSChecker *checker,
 
     // arrow type fields should be processed as property access not method invocation
     if (type->IsETSMethodType() && !type->IsETSArrowType()) {
-        if (type->AsETSFunctionType()->CallSignatures().size() != 1) {
+        if (type->AsETSMethodType()->CallSignatures().size() != 1) {
             checker->LogError(diagnostic::UNION_METHOD_SIGNATURE, {}, expr->Start());
         }
         auto parent = expr->Parent();

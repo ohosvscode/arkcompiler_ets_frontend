@@ -309,24 +309,14 @@ bool Type::PossiblyETSValueTypedExceptNullish() const
         this, [](const Type *t) { return t->IsETSObjectType() && IsValueTypedObjectType(t->AsETSObjectType()); });
 }
 
-bool Type::IsETSArrowType() const
-{
-    // Arrow types (in form `(p: A) => B`) will be isolated from Methods
-    return IsETSFunctionType() && !IsETSMethodType();
-}
-
-bool Type::IsETSMethodType() const
-{
-    return HasTypeFlag(TypeFlag::ETS_METHOD);
-}
-
 [[maybe_unused]] static bool IsSaneETSReferenceType(Type const *type)
 {
+    ES2PANDA_ASSERT(!type->IsETSMethodType());
     static constexpr TypeFlag ETS_SANE_REFERENCE_TYPE =
         TypeFlag::TYPE_ERROR | TypeFlag::ETS_NULL | TypeFlag::ETS_UNDEFINED | TypeFlag::ETS_OBJECT |
         TypeFlag::ETS_TYPE_PARAMETER | TypeFlag::WILDCARD | TypeFlag::ETS_NONNULLISH |
         TypeFlag::ETS_REQUIRED_TYPE_PARAMETER | TypeFlag::ETS_NEVER | TypeFlag::ETS_UNION | TypeFlag::ETS_ARRAY |
-        TypeFlag::FUNCTION | TypeFlag::ETS_PARTIAL_TYPE_PARAMETER | TypeFlag::ETS_TUPLE | TypeFlag::ETS_ENUM |
+        TypeFlag::ARROW | TypeFlag::ETS_PARTIAL_TYPE_PARAMETER | TypeFlag::ETS_TUPLE | TypeFlag::ETS_ENUM |
         TypeFlag::ETS_READONLY;
 
     // Issues
@@ -426,7 +416,7 @@ Type *ETSChecker::GetNonConstantType(Type *type)
 
 Type *ETSChecker::GetTypeOfSetterGetter(varbinder::Variable *const var)
 {
-    auto *propType = var->TsType()->AsETSFunctionType();
+    auto *propType = var->TsType()->AsETSMethodType();
     if (propType->HasTypeFlag(checker::TypeFlag::GETTER)) {
         return propType->FindGetter()->ReturnType();
     }
@@ -593,7 +583,7 @@ Type *ETSChecker::GuaranteedTypeForUncheckedPropertyAccess(varbinder::Variable *
     }
 
     if (IsVariableGetterSetter(prop)) {
-        auto *method = prop->TsType()->AsETSFunctionType();
+        auto *method = prop->TsType()->AsETSMethodType();
         if (!method->HasTypeFlag(checker::TypeFlag::GETTER)) {
             return nullptr;
         }
@@ -1428,7 +1418,7 @@ bool ETSChecker::CheckLambdaInfer(ir::AstNode *typeAnnotation, ir::ArrowFunction
     ir::ScriptFunction *const lambda = arrowFuncExpr->Function();
     auto calleeType = typeAnnotation->AsETSFunctionType();
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-    InferTypesForLambda(lambda, calleeType, subParameterType->AsETSFunctionType()->ArrowSignature());
+    InferTypesForLambda(lambda, calleeType, subParameterType->AsETSArrowType()->ArrowSignature());
 
     return true;
 }
@@ -1450,12 +1440,13 @@ bool ETSChecker::CheckLambdaTypeAnnotation(ir::AstNode *typeAnnotation,
     if (!typeAnnotation->IsETSUnionType()) {
         auto param = typeAnnotation->Parent()->Parent()->AsETSParameterExpression();
         // #22952: infer optional parameter heuristics
-        auto nonNullishParam = param->IsOptional() ? GetNonNullishType(parameterType) : parameterType;
-        if (!nonNullishParam->IsETSFunctionType()) {
+        auto nonNullishParamType = param->IsOptional() ? GetNonNullishType(parameterType) : parameterType;
+        if (!nonNullishParamType->IsETSArrowType()) {
+            ES2PANDA_ASSERT(!nonNullishParamType->IsETSMethodType());
             return true;
         }
         // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-        return CheckLambdaInfer(typeAnnotation, arrowFuncExpr, nonNullishParam) && checkInvocable(flags);
+        return CheckLambdaInfer(typeAnnotation, arrowFuncExpr, nonNullishParamType) && checkInvocable(flags);
     }
 
     // Preserve actual lambda types
@@ -1476,10 +1467,8 @@ bool ETSChecker::CheckLambdaTypeAnnotation(ir::AstNode *typeAnnotation,
     const auto typeAnnsOfUnion = typeAnnotation->AsETSUnionType()->Types();
     const auto typeParamOfUnion = parameterType->AsETSUnionType()->ConstituentTypes();
     for (size_t ix = 0; ix < typeAnnsOfUnion.size(); ++ix) {
-        auto *typeNode = typeAnnsOfUnion[ix];
-        auto *paramNode = typeParamOfUnion[ix];
         // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-        if (CheckLambdaInfer(typeNode, arrowFuncExpr, paramNode) && checkInvocable(flags)) {
+        if (CheckLambdaInfer(typeAnnsOfUnion[ix], arrowFuncExpr, typeParamOfUnion[ix]) && checkInvocable(flags)) {
             return true;
         }
 
@@ -1505,7 +1494,7 @@ bool ETSChecker::TypeInference(Signature *signature, const ArenaVector<ir::Expre
     auto const commonArity = std::min(signature->ArgCount(), argumentCount);
 
     for (size_t index = 0U; index < commonArity; ++index) {
-        auto const &argument = arguments[index];
+        auto *argument = arguments[index];
         if (!argument->IsArrowFunctionExpression()) {
             continue;
         }
@@ -1557,33 +1546,33 @@ bool ETSChecker::TypeInference(Signature *signature, const ArenaVector<ir::Expre
 // #22951 requires complete refactoring
 bool ETSChecker::IsExtensionETSFunctionType(const checker::Type *type)
 {
-    if (type == nullptr || (!type->IsETSFunctionType() && !type->IsETSObjectType())) {
+    // #22951. Looks like 'ETSObjectFlags' doesn't really need 'EXTENSION_FUNCTION' member.
+    ES2PANDA_ASSERT((type == nullptr) || !type->IsETSObjectType() ||
+                    !type->AsETSObjectType()->HasObjectFlag(checker::ETSObjectFlags::EXTENSION_FUNCTION));
+    if (type == nullptr || !(type->IsETSMethodType() || type->IsETSArrowType())) {
         return false;
     }
 
-    if (type->IsETSObjectType()) {
-        return type->AsETSObjectType()->HasObjectFlag(checker::ETSObjectFlags::EXTENSION_FUNCTION);
-    }
-
     if (type->IsETSArrowType()) {
-        return type->AsETSFunctionType()->ArrowSignature()->IsExtensionFunction();
+        return type->AsETSArrowType()->ArrowSignature()->IsExtensionFunction();
     }
 
-    return type->AsETSFunctionType()->IsExtensionFunctionType();
+    return type->AsETSMethodType()->IsExtensionFunctionType();
 }
 
 // #22951 requires complete refactoring
 bool ETSChecker::IsExtensionAccessorFunctionType(const checker::Type *type)
 {
-    if (type == nullptr || !type->IsETSFunctionType()) {
+    if (type == nullptr || !(type->IsETSMethodType() || type->IsETSArrowType())) {
         return false;
     }
 
     if (type->IsETSArrowType()) {
-        return type->AsETSFunctionType()->ArrowSignature()->IsExtensionAccessor();
+        ES2PANDA_ASSERT(!type->AsETSArrowType()->ArrowSignature()->IsExtensionAccessor());
+        return false;
     }
 
-    return type->AsETSFunctionType()->IsExtensionAccessorType();
+    return type->AsETSMethodType()->IsExtensionAccessorType();
 }
 
 void ETSChecker::CheckExceptionClauseType(const std::vector<checker::ETSObjectType *> &exceptions,
