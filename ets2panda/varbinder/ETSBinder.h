@@ -66,6 +66,8 @@ public:
           reExportImports_(Allocator()->Adapter()),
           reexportedNames_(Allocator()->Adapter()),
           dynamicImportVars_(Allocator()->Adapter()),
+          importSpecifiers_(Allocator()->Adapter()),
+          importedNamespaces_(Allocator()->Adapter()),
           selectiveExportAliasMultimap_(Allocator()->Adapter())
     {
         InitImplicitThisParam();
@@ -187,9 +189,11 @@ public:
     bool BuildInternalNameWithCustomRecordTable(ir::ScriptFunction *scriptFunc, RecordTable *recordTable);
     void BuildProxyMethod(ir::ScriptFunction *func, const util::StringView &containingClassName, bool isExternal);
     void AddFunctionThisParam(ir::ScriptFunction *func);
+    void CheckDuplicatedImports(const ir::ImportSpecifier *importSpecifier, const ir::StringLiteral *importPath,
+                                util::StringView imported);
 
     void ThrowError(const lexer::SourcePosition &pos, const std::string_view msg) const override;
-
+    void LogWarning(const lexer::SourcePosition &pos, const std::string_view &msg) const;
     void SetDefaultImports(ArenaVector<ir::ETSImportDeclaration *> defaultImports) noexcept
     {
         defaultImports_ = std::move(defaultImports);
@@ -292,6 +296,8 @@ private:
     ArenaSet<util::StringView> reexportedNames_;
     DynamicImportVariables dynamicImportVars_;
     ir::Identifier *thisParam_ {};
+    ArenaVector<std::pair<util::StringView, util::StringView>> importSpecifiers_;
+    ArenaVector<util::StringView> importedNamespaces_;
     ir::AstNode *defaultExport_ {};
     ModulesToExportedNamesWithAliases selectiveExportAliasMultimap_;
 

@@ -529,6 +529,47 @@ void ETSBinder::AddFunctionThisParam(ir::ScriptFunction *func)
     thisParam->Declaration()->BindNode(thisParam_);
 }
 
+void ETSBinder::CheckDuplicatedImports(const ir::ImportSpecifier *importSpecifier, const ir::StringLiteral *importPath,
+                                       util::StringView imported)
+{
+    std::stringstream message {};
+    for (auto importInstance : importSpecifiers_) {
+        if (imported.Is(importInstance.second.Mutf8()) && importInstance.first.Is(importPath->Str().Mutf8())) {
+            if (!importSpecifier->Local()->Name().Is(importSpecifier->Imported()->Name().Mutf8())) {
+                message << "'" + importSpecifier->Local()->Name().Mutf8() +
+                               "' is explicitly used with alias several times";
+            } else {
+                message << "'" + importSpecifier->Local()->Name().Mutf8() + "' has already imported";
+            }
+            break;
+        }
+    }
+    if (message.rdbuf()->in_avail() > 0) {
+        LogWarning(importSpecifier->Start(), message.str());
+        if (importSpecifier->Local() != nullptr) {
+            importSpecifiers_.push_back(std::make_pair(importPath->Str(), imported));
+        }
+        return;
+    }
+    for (auto namespacePath : importedNamespaces_) {
+        if (namespacePath.Is(importPath->Str().Mutf8())) {
+            if (!importSpecifier->Local()->Name().Is(importSpecifier->Imported()->Name().Mutf8())) {
+                LogWarning(importSpecifier->Start(), "'" + importSpecifier->Local()->Name().Mutf8() +
+                                                         "' is explicitly used with alias several times");
+                break;
+            } else {
+                LogWarning(importSpecifier->Start(),
+                           "'" + importSpecifier->Local()->Name().Mutf8() + "' has already imported");
+                break;
+            }
+        }
+    }
+
+    if (importSpecifier->Local() != nullptr) {
+        importSpecifiers_.push_back(std::make_pair(importPath->Str(), imported));
+    }
+}
+
 void ETSBinder::AddDynamicImport(ir::ETSImportDeclaration *import)
 {
     ES2PANDA_ASSERT(import->Language().IsDynamic());
@@ -724,6 +765,17 @@ void ETSBinder::AddImportNamespaceSpecifiersToTopBindings(Span<parser::Program *
         ImportAllForeignBindings(namespaceSpecifier, globalBindings, importProgram, importGlobalScope, import);
     }
 
+    if (globalRecordTable_.Program()->SourceFilePath().Is(import->Start().Program()->SourceFilePath().Mutf8())) {
+        auto importPath = import->Source()->Str();
+        for (auto namespacePath : importedNamespaces_) {
+            if (namespacePath.Is(importPath.Mutf8())) {
+                LogWarning(namespaceSpecifier->Start(), "'" + importPath.Mutf8() + "' has already imported");
+                break;
+            }
+        }
+        if (!namespaceSpecifier->Local()->Name().Empty())
+            importedNamespaces_.push_back(import->Source()->Str());
+    }
     for (auto item : ReExportImports()) {
         // NOTE(rsipka): this should be refactored or eliminated
         if (!ReexportPathMatchesImportPath(item, import)) {
@@ -880,6 +932,9 @@ bool ETSBinder::AddImportSpecifiersToTopBindings(Span<parser::Program *const> re
     importSpecifier->Imported()->SetVariable(var);
     importSpecifier->Local()->SetVariable(var);
 
+    if (globalRecordTable_.Program()->SourceFilePath().Is(import->Start().Program()->SourceFilePath().Mutf8())) {
+        CheckDuplicatedImports(importSpecifier, importPath, imported);
+    }
     if (var == nullptr) {
         ir::ETSImportDeclaration *implDecl = FindImportDeclInReExports(import, imported, importPath);
         if (implDecl != nullptr) {
@@ -1471,6 +1526,11 @@ bool ETSBinder::IsDynamicNamespaceVariable(const Variable *var) const noexcept
 void ETSBinder::ThrowError(const lexer::SourcePosition &pos, const std::string_view msg) const
 {
     GetContext()->diagnosticEngine->LogSemanticError(msg, pos);
+}
+
+void ETSBinder::LogWarning(const lexer::SourcePosition &pos, const std::string_view &msg) const
+{
+    GetContext()->diagnosticEngine->LogWarning(msg, pos);
 }
 
 }  // namespace ark::es2panda::varbinder
