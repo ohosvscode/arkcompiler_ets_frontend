@@ -1,0 +1,1 @@
+{"version":3,"file":"InterfaceDecl.d.ts","sourceRoot":"","sources":["../../../../src/generated/peers/InterfaceDecl.ts"],"names":[],"mappings":"AAeA,OAAO,EAQH,OAAO,EAEP,cAAc,EAEjB,MAAM,8BAA8B,CAAA;AAErC,OAAO,EAAE,sBAAsB,EAAE,MAAM,0BAA0B,CAAA;AACjE,8BAAsB,aAAc,SAAQ,sBAAsB;gBACjD,OAAO,EAAE,cAAc;CAIvC;AACD,wBAAgB,eAAe,CAAC,IAAI,EAAE,OAAO,GAAG,IAAI,IAAI,aAAa,CAEpE"}
