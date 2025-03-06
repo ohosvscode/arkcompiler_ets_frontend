@@ -19,7 +19,7 @@ import * as fs from 'fs';
 import * as child_process from 'child_process';
 
 // @ts-ignore
-import { arkts, arktsGlobal } from 'libarkts/arkoala-arkts/libarkts/build/src/es2panda';
+import { arkts, arktsGlobal } from 'libarkts/build/lib/es2panda';
 
 import {
   ABC_SUFFIX,
@@ -137,13 +137,19 @@ export abstract class BaseMode {
     }
     ets2pandaCmd.push(fileInfo.filePath);
     this.logger.printInfo('ets2pandaCmd: ' + ets2pandaCmd.join(' '));
+
     try {
       arktsGlobal.config = arkts.createConfig(ets2pandaCmd);
       const source = fs.readFileSync(fileInfo.filePath).toString();
-      arktsGlobal.context = arkts.createContextFromString(arktsGlobal.config, source, fileInfo.filePath);
+      let context = arkts.Context.createFromString(source);
+      arktsGlobal.compilerContext = context;
+      PluginDriver.getInstance().getPluginContext().setArkTSProgram(context.program);
 
       arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_PARSED);
       this.logger.printInfo('parsed');
+      let ast = arkts.EtsScript.fromContext();
+
+      PluginDriver.getInstance().getPluginContext().setArkTSAst(ast);
       PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
 
       arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_CHECKED);
@@ -208,12 +214,20 @@ export abstract class BaseMode {
         const stat = fs.statSync(itemPath);
 
         if (stat.isFile()) {
+          // console.log("Keeee generateSystemSdkPathSection item", item)
           const basename = path.basename(item, '.d.ets');
           pathSection[basename] = [changeFileExtension(itemPath, '', '.d.ets')];
+          // console.log("Keeee generateSystemSdkPathSection basename", basename)
+          // console.log("Keeee generateSystemSdkPathSection itemPath", itemPath)
+          // console.log("Keeee generateSystemSdkPathSection changeFileExtension", changeFileExtension(itemPath, '', '.d.ets'))
+        }
+        if (stat.isDirectory()) {
+          traverse(path.resolve(currentDir, item))
         }
       }
     }
     let apiPath: string = path.resolve(systemSdkPath, 'api');
+    // console.log("Keeee generateSystemSdkPathSection apiPath", apiPath)
     let arktsPath: string = path.resolve(systemSdkPath, 'arkts');
     let kitsPath: string = path.resolve(systemSdkPath, 'kits');
     if (!fs.existsSync(apiPath) || !fs.existsSync(arktsPath) || !fs.existsSync(kitsPath)) {
