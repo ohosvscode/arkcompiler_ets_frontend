@@ -1184,21 +1184,35 @@ checker::Type *ETSAnalyzer::Check(ir::BlockExpression *st) const
     return st->TsType();
 }
 
-static bool ShouldRemoveStaticSignature(ir::CallExpression *expr)
+static void FilterStaticOrNonStaticMethods(const ir::Expression *object, ArenaVector<checker::Signature *> &signatures)
 {
-    // Remove static signatures if the callee is a member expression and the left side of it is an initialized object
-    if (expr->Callee()->IsMemberExpression() &&
-        !expr->Callee()->AsMemberExpression()->Object()->TsType()->IsETSEnumType()) {
-        auto object = expr->Callee()->AsMemberExpression()->Object();
-        if (object->IsMemberExpression()) {
-            object = object->AsMemberExpression()->Property();
-        }
-        if (!object->IsIdentifier() ||
-            object->AsIdentifier()->Variable()->HasFlag(varbinder::VariableFlags::INITIALIZED)) {
-            return true;
-        }
+    ES2PANDA_ASSERT(object != nullptr);
+
+    auto obj = object;
+
+    if (object->IsMemberExpression()) {
+        obj = object->AsMemberExpression()->Property();
     }
-    return false;
+
+    if (!obj->IsIdentifier() || obj->AsIdentifier()->Variable()->HasFlag(varbinder::VariableFlags::INITIALIZED)) {
+        // Remove static signatures if the callee is a member expression and the left side of it is an initialized
+        // object
+        signatures.erase(std::remove_if(signatures.begin(), signatures.end(),
+                                        [](const checker::Signature *signature) {
+                                            return signature->HasSignatureFlag(SignatureFlags::STATIC);
+                                        }),
+                         signatures.end());
+    } else if (object->IsIdentifier() && (object->AsIdentifier()->Variable()->Declaration()->IsClassDecl() ||
+                                          object->AsIdentifier()->Variable()->Declaration()->IsInterfaceDecl())) {
+        // Remove non-static signatures if the callee is a member expression and the left side of it is an
+        // uninitialized object
+        signatures.erase(std::remove_if(signatures.begin(), signatures.end(),
+                                        [](const checker::Signature *signature) {
+                                            return !signature->HasSignatureFlag(SignatureFlags::STATIC) &&
+                                                   signature->HasFunction();
+                                        }),
+                         signatures.end());
+    }
 }
 
 checker::Signature *ETSAnalyzer::ResolveSignature(ETSChecker *checker, ir::CallExpression *expr,
@@ -1230,13 +1244,9 @@ checker::Signature *ETSAnalyzer::ResolveSignature(ETSChecker *checker, ir::CallE
     }
     auto &signatures = expr->IsETSConstructorCall() ? calleeType->AsETSObjectType()->ConstructSignatures()
                                                     : calleeType->AsETSFunctionType()->CallSignaturesOfMethodOrArrow();
-    // Remove static signatures if the callee is a member expression and the object is initialized
-    if (ShouldRemoveStaticSignature(expr)) {
-        signatures.erase(std::remove_if(signatures.begin(), signatures.end(),
-                                        [](checker::Signature *signature) {
-                                            return signature->HasSignatureFlag(SignatureFlags::STATIC);
-                                        }),
-                         signatures.end());
+    if (const auto callee = expr->Callee();
+        callee->IsMemberExpression() && !callee->AsMemberExpression()->Object()->TsType()->IsETSEnumType()) {
+        FilterStaticOrNonStaticMethods(callee->AsMemberExpression()->Object(), signatures);
     }
 
     return checker->ResolveCallExpressionAndTrailingLambda(signatures, expr, expr->Start());
