@@ -1,0 +1,202 @@
+"use strict";
+/*
+ * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
+}) : (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    o[k2] = m[k];
+}));
+var __exportStar = (this && this.__exportStar) || function(m, exports) {
+    for (var p in m) if (p !== "default" && !Object.prototype.hasOwnProperty.call(exports, p)) __createBinding(exports, m, p);
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+__exportStar(require("./peers/TypedAstNode"), exports);
+__exportStar(require("./peers/AnnotatedAstNode"), exports);
+__exportStar(require("./peers/TypedStatement"), exports);
+__exportStar(require("./peers/AnnotatedStatement"), exports);
+__exportStar(require("./peers/LabelledStatement"), exports);
+__exportStar(require("./peers/ThrowStatement"), exports);
+__exportStar(require("./peers/ClassProperty"), exports);
+__exportStar(require("./peers/TSVoidKeyword"), exports);
+__exportStar(require("./peers/ETSFunctionType"), exports);
+__exportStar(require("./peers/TSTypeOperator"), exports);
+__exportStar(require("./peers/IfStatement"), exports);
+__exportStar(require("./peers/TSConstructorType"), exports);
+__exportStar(require("./peers/Decorator"), exports);
+__exportStar(require("./peers/TSEnumDeclaration"), exports);
+__exportStar(require("./peers/TSNeverKeyword"), exports);
+__exportStar(require("./peers/ImportDefaultSpecifier"), exports);
+__exportStar(require("./peers/ObjectExpression"), exports);
+__exportStar(require("./peers/ImportSpecifier"), exports);
+__exportStar(require("./peers/ConditionalExpression"), exports);
+__exportStar(require("./peers/CallExpression"), exports);
+__exportStar(require("./peers/BigIntLiteral"), exports);
+__exportStar(require("./peers/ClassElement"), exports);
+__exportStar(require("./peers/TSImportType"), exports);
+__exportStar(require("./peers/TaggedTemplateExpression"), exports);
+__exportStar(require("./peers/FunctionDeclaration"), exports);
+__exportStar(require("./peers/ETSTypeReference"), exports);
+__exportStar(require("./peers/TSTypeReference"), exports);
+__exportStar(require("./peers/NamedType"), exports);
+__exportStar(require("./peers/NumberLiteral"), exports);
+__exportStar(require("./peers/TSFunctionType"), exports);
+__exportStar(require("./peers/TemplateElement"), exports);
+__exportStar(require("./peers/TSInterfaceDeclaration"), exports);
+__exportStar(require("./peers/VariableDeclaration"), exports);
+__exportStar(require("./peers/UndefinedLiteral"), exports);
+__exportStar(require("./peers/MemberExpression"), exports);
+__exportStar(require("./peers/TSClassImplements"), exports);
+__exportStar(require("./peers/TSObjectKeyword"), exports);
+__exportStar(require("./peers/ETSUnionType"), exports);
+__exportStar(require("./peers/TSPropertySignature"), exports);
+__exportStar(require("./peers/TSConditionalType"), exports);
+__exportStar(require("./peers/TSLiteralType"), exports);
+__exportStar(require("./peers/TSTypeAliasDeclaration"), exports);
+__exportStar(require("./peers/DebuggerStatement"), exports);
+__exportStar(require("./peers/ReturnStatement"), exports);
+__exportStar(require("./peers/ExportDefaultDeclaration"), exports);
+__exportStar(require("./peers/ScriptFunction"), exports);
+__exportStar(require("./peers/ClassDefinition"), exports);
+__exportStar(require("./peers/ArrayExpression"), exports);
+__exportStar(require("./peers/TSInterfaceBody"), exports);
+__exportStar(require("./peers/TSTypeQuery"), exports);
+__exportStar(require("./peers/TSBigintKeyword"), exports);
+__exportStar(require("./peers/Property"), exports);
+__exportStar(require("./peers/VariableDeclarator"), exports);
+__exportStar(require("./peers/StringLiteral"), exports);
+__exportStar(require("./peers/TSTypeAssertion"), exports);
+__exportStar(require("./peers/TSExternalModuleReference"), exports);
+__exportStar(require("./peers/TSUndefinedKeyword"), exports);
+__exportStar(require("./peers/ETSTuple"), exports);
+__exportStar(require("./peers/TryStatement"), exports);
+__exportStar(require("./peers/UnaryExpression"), exports);
+__exportStar(require("./peers/ForInStatement"), exports);
+__exportStar(require("./peers/ThisExpression"), exports);
+__exportStar(require("./peers/TSMethodSignature"), exports);
+__exportStar(require("./peers/BinaryExpression"), exports);
+__exportStar(require("./peers/SuperExpression"), exports);
+__exportStar(require("./peers/AssertStatement"), exports);
+__exportStar(require("./peers/TSStringKeyword"), exports);
+__exportStar(require("./peers/AssignmentExpression"), exports);
+__exportStar(require("./peers/ExpressionStatement"), exports);
+__exportStar(require("./peers/ETSModule"), exports);
+__exportStar(require("./peers/MetaProperty"), exports);
+__exportStar(require("./peers/TSArrayType"), exports);
+__exportStar(require("./peers/TSSignatureDeclaration"), exports);
+__exportStar(require("./peers/ExportAllDeclaration"), exports);
+__exportStar(require("./peers/ExportSpecifier"), exports);
+__exportStar(require("./peers/TSTupleType"), exports);
+__exportStar(require("./peers/FunctionExpression"), exports);
+__exportStar(require("./peers/TSIndexSignature"), exports);
+__exportStar(require("./peers/TSModuleDeclaration"), exports);
+__exportStar(require("./peers/ImportDeclaration"), exports);
+__exportStar(require("./peers/TSParenthesizedType"), exports);
+__exportStar(require("./peers/Literal"), exports);
+__exportStar(require("./peers/CharLiteral"), exports);
+__exportStar(require("./peers/ETSPackageDeclaration"), exports);
+__exportStar(require("./peers/ETSImportDeclaration"), exports);
+__exportStar(require("./peers/ETSStructDeclaration"), exports);
+__exportStar(require("./peers/TSModuleBlock"), exports);
+__exportStar(require("./peers/ETSNewArrayInstanceExpression"), exports);
+__exportStar(require("./peers/LoopStatement"), exports);
+__exportStar(require("./peers/AnnotationDeclaration"), exports);
+__exportStar(require("./peers/AnnotationUsage"), exports);
+__exportStar(require("./peers/EmptyStatement"), exports);
+__exportStar(require("./peers/ETSLaunchExpression"), exports);
+__exportStar(require("./peers/WhileStatement"), exports);
+__exportStar(require("./peers/ChainExpression"), exports);
+__exportStar(require("./peers/TSIntersectionType"), exports);
+__exportStar(require("./peers/UpdateExpression"), exports);
+__exportStar(require("./peers/BlockExpression"), exports);
+__exportStar(require("./peers/TSTypeLiteral"), exports);
+__exportStar(require("./peers/TSTypeParameter"), exports);
+__exportStar(require("./peers/TSBooleanKeyword"), exports);
+__exportStar(require("./peers/SpreadElement"), exports);
+__exportStar(require("./peers/TSTypePredicate"), exports);
+__exportStar(require("./peers/ImportNamespaceSpecifier"), exports);
+__exportStar(require("./peers/ExportNamedDeclaration"), exports);
+__exportStar(require("./peers/ETSParameterExpression"), exports);
+__exportStar(require("./peers/TSTypeParameterInstantiation"), exports);
+__exportStar(require("./peers/NullLiteral"), exports);
+__exportStar(require("./peers/TSInferType"), exports);
+__exportStar(require("./peers/SwitchCaseStatement"), exports);
+__exportStar(require("./peers/YieldExpression"), exports);
+__exportStar(require("./peers/TSImportEqualsDeclaration"), exports);
+__exportStar(require("./peers/BooleanLiteral"), exports);
+__exportStar(require("./peers/TSNumberKeyword"), exports);
+__exportStar(require("./peers/ClassStaticBlock"), exports);
+__exportStar(require("./peers/TSNonNullExpression"), exports);
+__exportStar(require("./peers/PrefixAssertionExpression"), exports);
+__exportStar(require("./peers/ClassExpression"), exports);
+__exportStar(require("./peers/ForOfStatement"), exports);
+__exportStar(require("./peers/TemplateLiteral"), exports);
+__exportStar(require("./peers/TSUnionType"), exports);
+__exportStar(require("./peers/TSUnknownKeyword"), exports);
+__exportStar(require("./peers/Identifier"), exports);
+__exportStar(require("./peers/OpaqueTypeNode"), exports);
+__exportStar(require("./peers/BlockStatement"), exports);
+__exportStar(require("./peers/Statement"), exports);
+__exportStar(require("./peers/DirectEvalExpression"), exports);
+__exportStar(require("./peers/TSTypeParameterDeclaration"), exports);
+__exportStar(require("./peers/MethodDefinition"), exports);
+__exportStar(require("./peers/TSNullKeyword"), exports);
+__exportStar(require("./peers/TSInterfaceHeritage"), exports);
+__exportStar(require("./peers/Expression"), exports);
+__exportStar(require("./peers/AnnotatedExpression"), exports);
+__exportStar(require("./peers/MaybeOptionalExpression"), exports);
+__exportStar(require("./peers/ETSClassLiteral"), exports);
+__exportStar(require("./peers/BreakStatement"), exports);
+__exportStar(require("./peers/RegExpLiteral"), exports);
+__exportStar(require("./peers/TSMappedType"), exports);
+__exportStar(require("./peers/TSAnyKeyword"), exports);
+__exportStar(require("./peers/ClassDeclaration"), exports);
+__exportStar(require("./peers/TSIndexedAccessType"), exports);
+__exportStar(require("./peers/TSQualifiedName"), exports);
+__exportStar(require("./peers/AwaitExpression"), exports);
+__exportStar(require("./peers/ContinueStatement"), exports);
+__exportStar(require("./peers/ETSNewMultiDimArrayInstanceExpression"), exports);
+__exportStar(require("./peers/TSNamedTupleMember"), exports);
+__exportStar(require("./peers/ImportExpression"), exports);
+__exportStar(require("./peers/ETSNullType"), exports);
+__exportStar(require("./peers/ETSUndefinedType"), exports);
+__exportStar(require("./peers/TypeofExpression"), exports);
+__exportStar(require("./peers/TSEnumMember"), exports);
+__exportStar(require("./peers/SwitchStatement"), exports);
+__exportStar(require("./peers/DoWhileStatement"), exports);
+__exportStar(require("./peers/CatchClause"), exports);
+__exportStar(require("./peers/SequenceExpression"), exports);
+__exportStar(require("./peers/ArrowFunctionExpression"), exports);
+__exportStar(require("./peers/OmittedExpression"), exports);
+__exportStar(require("./peers/ETSNewClassInstanceExpression"), exports);
+__exportStar(require("./peers/TSAsExpression"), exports);
+__exportStar(require("./peers/ForUpdateStatement"), exports);
+__exportStar(require("./peers/ETSTypeReferencePart"), exports);
+__exportStar(require("./peers/ETSReExportDeclaration"), exports);
+__exportStar(require("./peers/ETSPrimitiveType"), exports);
+__exportStar(require("./peers/TypeNode"), exports);
+__exportStar(require("./peers/NewExpression"), exports);
+__exportStar(require("./peers/TSParameterProperty"), exports);
+__exportStar(require("./peers/ETSWildcardType"), exports);
+__exportStar(require("./peers/TSThisType"), exports);
+__exportStar(require("./peers/ETSDynamicFunctionType"), exports);
+__exportStar(require("./peers/InterfaceDecl"), exports);
+__exportStar(require("./peers/FunctionDecl"), exports);
+//# sourceMappingURL=index.js.map
