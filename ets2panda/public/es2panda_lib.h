@@ -148,6 +148,8 @@ struct CAPI_EXPORT es2panda_Impl {
     es2panda_Program **(*ExternalSourcePrograms)(es2panda_ExternalSource *e_source, size_t *len_p);
     void (*AstNodeForEach)(es2panda_AstNode *ast, void (*func)(es2panda_AstNode *, void *), void *arg);
 
+    int (*GenerateTsDeclarationsFromContext)(es2panda_Context *context, const char *outputDts, bool exportAll);
+
 #define SET_NUMBER_LITERAL_DECL(name, type) bool (*SetNumberLiteral##name)(es2panda_AstNode * node, type new_value)
 
     SET_NUMBER_LITERAL_DECL(Int, int32_t);
