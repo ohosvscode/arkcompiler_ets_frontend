@@ -1,0 +1,1 @@
+{"version":3,"file":"AnnotatedStatement.d.ts","sourceRoot":"","sources":["../../../../src/generated/peers/AnnotatedStatement.ts"],"names":[],"mappings":"AAeA,OAAO,EAQH,OAAO,EAEP,cAAc,EAEjB,MAAM,8BAA8B,CAAA;AAErC,OAAO,EAAE,SAAS,EAAE,MAAM,aAAa,CAAA;AACvC,8BAAsB,kBAAmB,SAAQ,SAAS;gBACzC,OAAO,EAAE,cAAc;CAIvC;AACD,wBAAgB,oBAAoB,CAAC,IAAI,EAAE,OAAO,GAAG,IAAI,IAAI,kBAAkB,CAE9E"}
