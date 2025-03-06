@@ -19,7 +19,8 @@ import * as fs from 'fs';
 import * as child_process from 'child_process';
 
 // @ts-ignore
-import { arkts, arktsGlobal } from 'libarkts/arkoala-arkts/libarkts/build/src/es2panda';
+import { arkts, arktsGlobal } from 'libarkts/build/src/es2panda';
+import  * as wrapper from "libarkts2"
 
 import {
   ABC_SUFFIX,
@@ -104,11 +105,11 @@ export abstract class BaseMode {
     this.entryFiles = new Set<string>(buildConfig.compileFiles as string[]);
     this.outputDir = buildConfig.loaderOutPath as string;
     this.cacheDir = buildConfig.cachePath as string;
-    this.pandaSdkPath = buildConfig.pandaSdkPath as string;
-    this.buildSdkPath = buildConfig.buildSdkPath as string;
+    this.pandaSdkPath = path.resolve(buildConfig.pandaSdkPath as string);
+    this.buildSdkPath = path.resolve(buildConfig.buildSdkPath as string);
     this.packageName = buildConfig.packageName as string;
     this.sourceRoots = buildConfig.sourceRoots as string[];
-    this.moduleRootPath = buildConfig.moduleRootPath as string;
+    this.moduleRootPath = path.resolve(buildConfig.moduleRootPath as string);
     this.dependentModuleList = buildConfig.dependentModuleList as DependentModule[];
     this.isDebug = buildConfig.buildMode as string === BUILD_MODE.DEBUG;
 
@@ -138,17 +139,36 @@ export abstract class BaseMode {
     ets2pandaCmd.push(fileInfo.filePath);
     this.logger.printInfo('ets2pandaCmd: ' + ets2pandaCmd.join(' '));
     try {
-      arktsGlobal.config = arkts.createConfig(ets2pandaCmd);
+      arktsGlobal.filePath = fileInfo.filePath;
+      arktsGlobal.config = arkts.Config.create(ets2pandaCmd).peer;
       const source = fs.readFileSync(fileInfo.filePath).toString();
-      arktsGlobal.context = arkts.createContextFromString(arktsGlobal.config, source, fileInfo.filePath);
+      let context = arkts.Context.createFromString(source);
+      arktsGlobal.context = context.peer;
 
       arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_PARSED);
       this.logger.printInfo('parsed');
+      let ast = arkts.EtsScript.fromContext();
+
+      // enbale ts_wrapper
+      wrapper.setGlobalContext(arktsGlobal.context);
+      wrapper.setGlobalConfig(arktsGlobal.config);
+
+      PluginDriver.getInstance().getPluginContext().setArkTSAst(ast);
+      PluginDriver.getInstance().getPluginContext().setArkTSProgram(context.program);
       PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
 
+      ast = arkts.EtsScript.fromContext();
+      arkts.Context.destroyAndRecreate(ast);
       arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_CHECKED);
-      PluginDriver.getInstance().runPluginHook(PluginHook.CHECKED);
 
+      console.log('checked');
+      ast = arkts.EtsScript.fromContext();
+      PluginDriver.getInstance().getPluginContext().setArkTSAst(ast);
+      PluginDriver.getInstance().runPluginHook(PluginHook.CHECKED);
+      console.log('after checked finished');
+
+      ast = arkts.EtsScript.fromContext();
+      arkts.Context.destroyAndRecreate(ast);
       arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_BIN_GENERATED);
       this.logger.printInfo('bin generated');
     } catch (error) {
@@ -201,6 +221,7 @@ export abstract class BaseMode {
 
   private generateSystemSdkPathSection(pathSection: Record<string, string[]>): void {
     let systemSdkPath: string = path.resolve(this.buildSdkPath, SYSTEM_SDK_PATH_FROM_SDK);
+    console.log("systemSdkPath: ", systemSdkPath);
     function traverse(currentDir: string) {
       const items = fs.readdirSync(currentDir);
       for (const item of items) {
@@ -345,14 +366,15 @@ export abstract class BaseMode {
     });
 
     this.entryFiles.forEach((file: string) => {
+      const _file = path.resolve(file);
       for (const [modulePath, moduleInfo] of this.moduleInfos) {
-        if (file.startsWith(modulePath)) {
-          let filePathFromModuleRoot: string = path.relative(modulePath, file);
+        if (_file.startsWith(modulePath)) {
+          let filePathFromModuleRoot: string = path.relative(modulePath, _file);
           let filePathInCache: string = path.join(this.cacheDir, moduleInfo.packageName, filePathFromModuleRoot);
           let abcFilePath: string = path.resolve(changeFileExtension(filePathInCache, ABC_SUFFIX));
 
           let fileInfo: CompileFileInfo = {
-            filePath: file,
+            filePath: _file,
             dependentFiles: [],
             abcFilePath: abcFilePath,
             arktsConfigFile: moduleInfo.arktsConfigFile
@@ -365,7 +387,7 @@ export abstract class BaseMode {
         ErrorCode.BUILDSYSTEM_FILE_NOT_BELONG_TO_ANY_MODULE_FAIL,
         'File does not belong to any module in moduleInfos.',
         '',
-        file
+        _file
       );
       this.logger.printError(logData);
     });
