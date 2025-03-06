@@ -26,6 +26,7 @@ export const cookBookRefToFixTitle: Map<number, string> = new Map([
   [40, 'Replace with interface'],
   [46, 'Convert to arrow function'],
   [53, 'Replace to \'as\' expression'],
+  [66, 'Replace with library call Reflect.has()'],
   [69, 'Split into separate assignments'],
   [71, 'Split expression around \',\' operator'],
   [74, 'Split into separate declarations'],
