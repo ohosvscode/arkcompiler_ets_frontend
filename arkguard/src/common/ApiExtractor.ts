@@ -749,37 +749,6 @@ export namespace ApiExtractor {
     }
   };
 
-  /**
-   * desc: parse openHarmony sdk to get api list
-   * @param version version of api, e.g. version 5.0.1.0 for api 9
-   * @param sdkPath sdk real path of openHarmony
-   * @param isEts true for ets, false for js
-   * @param outputDir: sdk api output directory
-   */
-  export function parseOhSdk(sdkPath: string, version: string, isEts: boolean, outputDir: string): void {
-    mPropertySet.clear();
-
-    // visit api directory
-    const apiPath: string = path.join(sdkPath, (isEts ? 'ets' : 'js'), version, 'api');
-    traverseApiFiles(apiPath, ApiType.API);
-
-    // visit component directory if ets
-    if (isEts) {
-      const componentPath: string = path.join(sdkPath, 'ets', version, 'component');
-      traverseApiFiles(componentPath, ApiType.COMPONENT);
-    }
-
-    // visit the UI conversion API
-    const uiConversionPath: string = path.join(sdkPath, (isEts ? 'ets' : 'js'), version,
-      'build-tools', 'ets-loader', 'lib', 'pre_define.js');
-    extractStringsFromFile(uiConversionPath);
-
-    const reservedProperties: string[] = [...mPropertySet.values()];
-    mPropertySet.clear();
-
-    writeToFile(reservedProperties, path.join(outputDir, 'propertiesReserved.json'));
-  }
-
   export function extractStringsFromFile(filePath: string): void {
     let collections: string[] = [];
     const fileContent = fs.readFileSync(filePath, 'utf-8');

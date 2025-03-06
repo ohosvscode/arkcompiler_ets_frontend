@@ -15,9 +15,16 @@
 
 import { ApiExtractor } from '../../../src/common/ApiExtractor';
 import { assert, expect } from 'chai';
-import { initScanProjectConfigByMergeConfig, readProjectPropertiesByCollectedPaths } from '../../../src/common/ApiReader';
+import { 
+  initScanProjectConfigByMergeConfig, 
+  readProjectPropertiesByCollectedPaths,
+} from '../../../src/common/ApiReader';
+import { describe, it } from 'mocha';
 import { NameGeneratorType } from '../../../src/generator/NameFactory';
 import { MergedConfig } from '../../../src/ArkObfuscator';
+
+import fs from 'fs';
+import path from 'path';
 
 function collectApi(apiPath: string, apiType: ApiExtractor.ApiType): void {
   clearAll();
@@ -30,6 +37,13 @@ function clearAll(): void {
 }
 
 describe('test for ApiExtractor', function () {
+  const tempDir = path.resolve(__dirname, './ohsdk');
+  const outputDir = path.join(tempDir, 'propertiesReserved.json');
+
+  afterEach(() => {
+    ApiExtractor.mPropertySet.clear();
+  });
+
   describe('test for visitExport', function () {
     it('export {ExportDeclarationClass1, ExportDeclarationClass2}', function () {
       let exportDeclarationAst: string = 'test/ut/utils/apiTest_visitExport/exportDeclarationAst.d.ts';
@@ -647,7 +661,7 @@ describe('test for ApiExtractor', function () {
       clearAll();
       ApiExtractor.mConstructorPropertySet.clear();
     })
-  })
+  });
 
   describe('test for visitEnumMembers', function () {
     it('should collect enum members', function () {
@@ -670,5 +684,80 @@ describe('test for ApiExtractor', function () {
       collectApi(enumMembersAst, ApiExtractor.ApiType.PROJECT);
       expect(ApiExtractor.mEnumMemberSet.size === 0).to.be.true;
     })
-  })
+  });
+
+  describe('test for extractStringsFromFile', () => {
+    it('should extract string literals from a file', () => {
+      const filePath = path.join(tempDir, './api/file1.ts');
+      ApiExtractor.extractStringsFromFile(filePath);
+      expect(ApiExtractor.mPropertySet.has('Hello')).to.be.true;
+      expect(ApiExtractor.mPropertySet.has('Goodbye')).to.be.true;
+    });
+  });
+
+  describe('test for writeToFile', () => {
+    it('should write reserved properties to a file', () => {
+      const properties = ['property1', 'property2'];
+      ApiExtractor.writeToFile(properties, outputDir);
+      const content = fs.readFileSync(outputDir, 'utf-8');
+      const jsonProperties = JSON.stringify(properties, null, '\t');
+      expect(content).to.equal(jsonProperties);
+      fs.unlinkSync(outputDir);
+    });
+  });
+
+  describe('test for traverseApiFiles', () => {
+    it('should traverse directories and call correct functions', () => {
+      const apiPath = path.join(tempDir, 'api');
+      ApiExtractor.traverseApiFiles(apiPath, ApiExtractor.ApiType.API);
+      expect(ApiExtractor.mPropertySet.size === 4).to.be.true;
+      expect(ApiExtractor.mPropertySet.has('file2')).to.be.true;
+      expect(ApiExtractor.mPropertySet.has('get')).to.be.true;
+      expect(ApiExtractor.mPropertySet.has('greeting')).to.be.true;
+      expect(ApiExtractor.mPropertySet.has('farewell')).to.be.true;
+    });
+  });
+
+  describe('test for handleExportAssignment', () => {
+    it('should meet isObjectLiteralExpression condition', () => {
+      let exportAssignment: string = './test/ut/utils/apiTest_ExportAssignment/objectLiteralExpression.ts';
+      collectApi(exportAssignment, ApiExtractor.ApiType.PROJECT);
+      expect(ApiExtractor.mPropertySet.size === 4).to.be.true;
+      expect(ApiExtractor.mExportNames.size === 0).to.be.true;
+      expect(ApiExtractor.mPropertySet.has('key1')).to.be.true;
+      expect(ApiExtractor.mPropertySet.has('key2')).to.be.true;
+      expect(ApiExtractor.mPropertySet.has('nestedObject')).to.be.true;
+      expect(ApiExtractor.mPropertySet.has('nestedKey')).to.be.true;
+    });
+
+    it('should meet isClassExpression condition', () => {
+      let exportAssignment: string = './test/ut/utils/apiTest_ExportAssignment/classExpression.ts';
+      collectApi(exportAssignment, ApiExtractor.ApiType.PROJECT);
+      expect(ApiExtractor.mPropertySet.size === 6).to.be.true;
+      expect(ApiExtractor.mExportNames.size === 0).to.be.true;
+      expect(ApiExtractor.mPropertySet.has('paramProperty1')).to.be.true;
+      expect(ApiExtractor.mPropertySet.has('paramProperty2')).to.be.true;
+      expect(ApiExtractor.mPropertySet.has('paramProperty3')).to.be.true;
+      expect(ApiExtractor.mPropertySet.has('propertyWithInitializer')).to.be.true;
+      expect(ApiExtractor.mPropertySet.has('greet')).to.be.true;
+      expect(ApiExtractor.mPropertySet.has('staticProperty')).to.be.true;
+      expect(ApiExtractor.mConstructorPropertySet.size === 3).to.be.true;
+      expect(ApiExtractor.mConstructorPropertySet.has('paramProperty1')).to.be.true;
+      expect(ApiExtractor.mConstructorPropertySet.has('paramProperty2')).to.be.true;
+      expect(ApiExtractor.mConstructorPropertySet.has('paramProperty3')).to.be.true;
+      ApiExtractor.mConstructorPropertySet.clear();
+    });
+
+    it('should meet isIdentifier condition', () => {
+      let exportAssignment: string = './test/ut/utils/apiTest_ExportAssignment/identifier.ts';
+      collectApi(exportAssignment, ApiExtractor.ApiType.PROJECT);
+      expect(ApiExtractor.mPropertySet.size === 4).to.be.true;
+      expect(ApiExtractor.mExportNames.size === 1).to.be.true;
+      expect(ApiExtractor.mPropertySet.has('Car')).to.be.true;
+      expect(ApiExtractor.mPropertySet.has('brand1')).to.be.true;
+      expect(ApiExtractor.mPropertySet.has('model2')).to.be.true;
+      expect(ApiExtractor.mPropertySet.has('getDetails')).to.be.true;
+      expect(ApiExtractor.mExportNames.has('Car')).to.be.true;
+    });
+  });
 });
