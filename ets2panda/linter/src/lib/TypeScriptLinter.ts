@@ -71,6 +71,7 @@ import { StdClassVarDecls } from './utils/consts/StdClassVariableDeclarations';
 import type { LinterOptions } from './LinterOptions';
 import { BUILTIN_GENERIC_CONSTRUCTORS } from './utils/consts/BuiltinGenericConstructor';
 import { DEFAULT_DECORATOR_WHITE_LIST } from './utils/consts/DefaultDecoratorWhitelist';
+import { INVALID_IDENTIFIER_KEYWORDS } from './utils/consts/InValidIndentifierKeywords';
 
 const EXTEND_DECORATOR_NAME = 'Extend';
 const DOUBLE_DOLLAR_THIS_IDENTIFIER = '$$this';
@@ -1322,6 +1323,7 @@ export class TypeScriptLinter {
     this.handleDeclarationInferredType(tsVarDecl);
     this.handleDefiniteAssignmentAssertion(tsVarDecl);
     this.handleLimitedVoidType(tsVarDecl);
+    this.handleInvalidIdentifier(tsVarDecl);
   }
 
   private handleDeclarationDestructuring(decl: ts.VariableDeclaration | ts.ParameterDeclaration): void {
@@ -3301,6 +3303,16 @@ export class TypeScriptLinter {
     ) {
       const autofix = this.autofixer?.fixExtendDecorator(node);
       this.incrementCounters(node.parent, FaultID.ExtendDecoratorNotSupported, autofix);
+    }
+  }
+
+  private handleInvalidIdentifier(decl: ts.VariableDeclaration): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+    const identifier = decl.name as ts.Identifier;
+    if (identifier && INVALID_IDENTIFIER_KEYWORDS.includes(identifier.text)) {
+      this.incrementCounters(decl, FaultID.InvalidIdentifier);
     }
   }
 }

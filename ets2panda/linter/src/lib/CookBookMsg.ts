@@ -248,3 +248,4 @@ cookBookTag[251] = '"!!" for bidirectional data binding is not supported (arkui-
 cookBookTag[252] = '"$$" for bidirectional data binding is not supported (arkui-no-$$-bidirectional-data-binding)';
 cookBookTag[253] = '"${variable}" for decorator binding is not supported (arkui-link-decorator-passing)';
 cookBookTag[254] = '"@Extend" decorator is not supported (arkui-no-extend-decorator)';
+cookBookTag[239] = 'This keyword cannot be used as identifiers (arkts-invalid-identifier)';
