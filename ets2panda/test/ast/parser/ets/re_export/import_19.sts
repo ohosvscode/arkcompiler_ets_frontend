@@ -13,5 +13,5 @@
  * limitations under the License.
  */
 
-import {MyValue} from "./re_export_15.sts"
+import {MyValue} from "./re_export_15"
 

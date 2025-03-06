@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-import { boo } from "./file3.sts"
+import { boo } from "./file3"
 
 export function foo(): void {
     boo();

@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-import {dbl as floatingPointNumber} from "./imported_module_1.sts";
-import {flt as floatingPointNumber} from /* @@ label */"./imported_module_2.sts";
+import {dbl as floatingPointNumber} from "./imported_module_1";
+import {flt as floatingPointNumber} from /* @@ label */"./imported_module_2";
 
 
 function main() {}

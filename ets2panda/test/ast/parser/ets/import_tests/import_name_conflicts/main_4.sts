@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-import * as foo_1 from "./imported_module_2.sts"
-import {foo_1} from /* @@ label */"./imported_module_1.sts"
+import * as foo_1 from "./imported_module_2"
+import {foo_1} from /* @@ label */"./imported_module_1"
 
 function main() : void {}
 
