@@ -750,7 +750,7 @@ HEADERS_TO_BE_PARSED = [
   "parser/program/program.h",
   "es2panda.h",
   "ast_verifier/ASTVerifier.h",
-  "ast_verifier/checkContext.h",
+  "ast_verifier/checkContext.h"
 ]
 
 ES2PANDA_API_GENERATED = [
@@ -1016,7 +1016,7 @@ ES2PANDA_API_GENERATED = [
   "$LIBGEN_DIR/gen/headers/parser/ETSparser.yaml",
   "$LIBGEN_DIR/gen/headers/parser/program/program.yaml",
   "$LIBGEN_DIR/gen/headers/ast_verifier/ASTVerifier.yaml",
-  "$LIBGEN_DIR/gen/headers/ast_verifier/checkContext.yaml",
+  "$LIBGEN_DIR/gen/headers/ast_verifier/checkContext.yaml"
 ]
 
 ES2PANDA_API = [
@@ -1114,6 +1114,16 @@ ohos_shared_library("libes2panda") {
   subsystem_name = "arkcompiler"
 }
 
+group("gen_ets2panda_header") {
+   deps = [
+    ":gen_${LIB_NAME}_decl_inc",
+    ":gen_${LIB_NAME}_enums_inc",
+    ":gen_${LIB_NAME}_impl_inc",
+    ":gen_${LIB_NAME}_include_inc",
+    ":gen_${LIB_NAME}_list_inc",
+   ]
+}
+
 ohos_source_set("libes2panda_frontend_static") {
   sources = libes2panda_sources
 
@@ -1122,11 +1132,7 @@ ohos_source_set("libes2panda_frontend_static") {
   deps = [
     ":es2panda_diagnostic_gen_diagnostic_h",
     ":es2panda_options_gen_options_h",
-    ":gen_${LIB_NAME}_decl_inc",
-    ":gen_${LIB_NAME}_enums_inc",
-    ":gen_${LIB_NAME}_impl_inc",
-    ":gen_${LIB_NAME}_include_inc",
-    ":gen_${LIB_NAME}_list_inc",
+    ":gen_ets2panda_header"
     ":gen_es2panda_compiler_signatures_h",
     ":gen_es2panda_lexer_keywords_h",
     ":gen_es2panda_lexer_tokenType_h",
