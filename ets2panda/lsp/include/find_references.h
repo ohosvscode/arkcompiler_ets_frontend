@@ -16,19 +16,35 @@
 #ifndef FIND_REFERENCES_H
 #define FIND_REFERENCES_H
 
+#include <cstddef>
+#include <string>
+#include <tuple>
 #include <vector>
 
-#include "lexer/token/sourceLocation.h"
 #include "es2panda.h"
 #include "cancellation_token.h"
 
-using PositionList = std::vector<ark::es2panda::lexer::SourcePosition>;
-using FileRefMap = std::map<std::string, PositionList>;
-
 namespace ark::es2panda::lsp {
+
+// NOLINTBEGIN(misc-non-private-member-variables-in-classes)
+struct ReferencedNode {
+    std::string filePath;
+    size_t start = 0;
+    size_t end = 0;
+    size_t line = 0;
+    bool isDefinition = false;
+
+    bool operator<(const ReferencedNode &other) const
+    {
+        return std::tie(filePath, start, end, line, isDefinition) <
+               std::tie(other.filePath, other.start, other.end, other.line, other.isDefinition);
+    }
+};
+// NOLINTEND(misc-non-private-member-variables-in-classes)
+
 // Returns a map of file path and reference position list
-FileRefMap FindReferences(CancellationToken *tkn, const std::vector<SourceFile> &files, const SourceFile &file,
-                          size_t position);
+std::set<ReferencedNode> FindReferences(CancellationToken *tkn, const std::vector<SourceFile> &files,
+                                        const SourceFile &file, size_t position);
 }  // namespace ark::es2panda::lsp
 
 #endif
