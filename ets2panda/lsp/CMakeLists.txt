@@ -70,6 +70,7 @@ if(PANDA_TS_BINDINGS)
 
   set(LSP_NODE_SOURCES
     src/lsp_bindings.cpp
+    src/cancellation_token.cpp
   )
 
   set(ES2PANDA_LIBS

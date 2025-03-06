@@ -16,9 +16,60 @@
 #include <iostream>
 #include <string>
 #include "api.h"
+#include "lsp/include/cancellation_token.h"
 #include "napi.h"
 
 const int INPUT_NUMBER = 2;
+
+class EtsHostCancellationToken : public ark::es2panda::lsp::HostCancellationToken {
+private:
+    Napi::ObjectReference etsTokenRef;
+
+public:
+    EtsHostCancellationToken(const Napi::Object &etsToken) : etsTokenRef(Napi::Persistent(etsToken)) {}
+
+    ~EtsHostCancellationToken()
+    {
+        etsTokenRef.Unref();
+    }
+
+    bool IsCancellationRequested() override
+    {
+        Napi::Env env = etsTokenRef.Env();
+        Napi::HandleScope scope(env);
+
+        try {
+            Napi::Function isCancelledFn = etsTokenRef.Value().Get("isCancellationRequested").As<Napi::Function>();
+            Napi::Value result = isCancelledFn.Call(etsTokenRef.Value(), {});
+            return result.ToBoolean().Value();
+        } catch (const std::exception &) {
+            return false;
+        }
+    }
+};
+
+ark::es2panda::lsp::CancellationToken ConvertFromETSCancellationToken(const Napi::Value &etsTokenValue)
+{
+    if (etsTokenValue.IsUndefined() || etsTokenValue.IsNull()) {
+        return ark::es2panda::lsp::CancellationToken(0, nullptr);
+    }
+
+    if (!etsTokenValue.IsObject()) {
+        return ark::es2panda::lsp::CancellationToken(0, nullptr);
+    }
+
+    Napi::Object etsToken = etsTokenValue.As<Napi::Object>();
+
+    if (!etsToken.Has("isCancellationRequested") || !etsToken.Get("isCancellationRequested").IsFunction()) {
+        return ark::es2panda::lsp::CancellationToken(0, nullptr);
+    }
+
+    EtsHostCancellationToken *hostToken = new EtsHostCancellationToken(etsToken);
+
+    time_t throttleTime = 20;
+
+    return ark::es2panda::lsp::CancellationToken(throttleTime, hostToken);
+}
 
 Napi::Object DefinitionInfoToNapiObject(const DefinitionInfo &info, Napi::Env env)
 {
@@ -63,7 +114,7 @@ Napi::Object HighlightSpanToNapiObject(const HighlightSpan &info, Napi::Env env)
     Napi::Object obj = Napi::Object::New(env);
 
     obj.Set("fileName", Napi::String::New(env, info.fileName_));
-    obj.Set("isInString", Napi::Boolean::New(env, info.isInString_));
+    obj.Set("isInString", Napi::String::New(env, info.isInString_ ? "T" : "F"));
     obj.Set("textSpan", TextSpanToNapiObject(info.textSpan_, env));
     obj.Set("contextSpan", TextSpanToNapiObject(info.contextSpan_, env));
     obj.Set("kind", static_cast<int>(info.kind_));
@@ -320,6 +371,81 @@ Napi::Object ReferencesToNapiObject(const References &info, Napi::Env env)
     return obj;
 }
 
+Napi::Object ReferenceLocationToNapiObject(const ReferenceLocation &info, Napi::Env env)
+{
+    Napi::Object obj = Napi::Object::New(env);
+    obj.Set("uri", Napi::String::New(env, info.uri));
+    obj.Set("start", Napi::Number::New(env, info.start));
+    obj.Set("end", Napi::Number::New(env, info.end));
+    obj.Set("isDefinition", Napi::Number::New(env, info.isDefinition ? 1 : 0));
+    obj.Set("accessKind", Napi::Number::New(env, static_cast<int>(info.accessKind)));
+    obj.Set("isImport", Napi::Number::New(env, info.isImport ? 1 : 0));
+    return obj;
+}
+
+Napi::Object ReferenceLocationListToNapiObject(const ReferenceLocationList &info, Napi::Env env)
+{
+    Napi::Object referencesArray = Napi::Object::New(env);
+
+    for (size_t i = 0; i < info.referenceLocation.size(); i++) {
+        referencesArray.Set(std::to_string(i), ReferenceLocationToNapiObject(info.referenceLocation[i], env));
+    }
+
+    Napi::Object obj = Napi::Object::New(env);
+    obj.Set("referenceLocation", referencesArray);
+    return obj;
+}
+
+std::vector<std::string> SplitString(const std::string &s, char delimiter)
+{
+    std::vector<std::string> tokens;
+    std::string token;
+    std::istringstream tokenStream(s);
+    while (std::getline(tokenStream, token, delimiter)) {
+        tokens.push_back(token);
+    }
+    return tokens;
+}
+
+Napi::Value GetReferenceLocationAtPositionWrapper(const Napi::CallbackInfo &info)
+{
+    Napi::Env env = info.Env();
+
+    const int requiredArgs = 4;
+    if (info.Length() < requiredArgs) {
+        Napi::TypeError::New(env, "Expected four arguments").ThrowAsJavaScriptException();
+        return env.Null();
+    }
+
+    const size_t fileNameIndex = 0;
+    const size_t positionIndex = 1;
+    const size_t foldersIndex = 2;
+    const size_t cancellationTokenIndex = 3;
+
+    std::string fileName = info[fileNameIndex].As<Napi::String>();
+    size_t position = info[positionIndex].As<Napi::Number>().Uint32Value();
+
+    std::string folders = info[foldersIndex].As<Napi::String>();
+    auto autoGenerateFolders = SplitString(folders, ' ');
+
+    for (const auto &folder : autoGenerateFolders) {
+        std::cout << "[DEBUG] autoGenerateFolders: " << folder << '\n';
+    }
+
+    auto cancellationToken = ConvertFromETSCancellationToken(info[cancellationTokenIndex]);
+
+    const LSPAPI *lsp = GetImpl();
+    if (!lsp) {
+        Napi::Error::New(env, "Failed to get LSP implementation").ThrowAsJavaScriptException();
+        return env.Null();
+    }
+
+    ReferenceLocationList result =
+        lsp->getReferenceLocationAtPosition(fileName.c_str(), position, {}, cancellationToken);
+
+    return ReferenceLocationListToNapiObject(result, env);
+}
+
 Napi::Value GetReferencesAtPositionWrapper(const Napi::CallbackInfo &info)
 {
     Napi::Env env = info.Env();
@@ -432,8 +558,8 @@ Napi::Object LineAndCharacterToNapiObject(const ark::es2panda::lsp::LineAndChara
 {
     Napi::Object obj = Napi::Object::New(env);
 
-    obj.Set("line", Napi::String::New(env, lac.GetLine()));
-    obj.Set("character", Napi::Number::New(env, lac.GetCharacter());
+    obj.Set("line", Napi::Number::New(env, lac.GetLine()));
+    obj.Set("character", Napi::Number::New(env, lac.GetCharacter()));
 
     return obj;
 }
@@ -468,6 +594,7 @@ Napi::Object Init(Napi::Env env, Napi::Object exports)
     exports.Set("getSuggestionDiagnostics", Napi::Function::New(env, GetSuggestionDiagnosticsWrapper));
     exports.Set("getQuickInfoAtPosition", Napi::Function::New(env, GetQuickInfoAtPositionWrapper));
     exports.Set("getReferencesAtPosition", Napi::Function::New(env, GetReferencesAtPositionWrapper));
+    exports.Set("getReferenceLocationAtPosition", Napi::Function::New(env, GetReferenceLocationAtPositionWrapper));
     exports.Set("getImplementationAtPosition", Napi::Function::New(env, GetImplementationAtPositionWrapper));
     exports.Set("getFileReferences", Napi::Function::New(env, GetFileReferencesWrapper));
     exports.Set("getCompletionsAtPosition", Napi::Function::New(env, GetCompletionsAtPositionWrapper));
