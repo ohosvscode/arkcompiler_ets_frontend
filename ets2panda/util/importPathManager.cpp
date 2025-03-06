@@ -372,9 +372,6 @@ util::StringView ImportPathManager::FormModuleName(const util::Path &path, const
     if (!absoluteEtsPath_.empty()) {
         return FormModuleNameSolelyByAbsolutePath(path, srcPos);
     }
-    if (arktsConfig_->Package().empty()) {
-        return path.GetFileName();
-    }
 
     std::string const filePath(path.GetAbsolutePath());
 
@@ -385,6 +382,9 @@ util::StringView ImportPathManager::FormModuleName(const util::Path &path, const
             return std::nullopt;
         }
         auto relativePath = FormRelativeModuleName(filePath.substr(unitPath.size()));
+        if (unitName.empty()) {
+            return relativePath;
+        }
         return FormUnitName(unitName) + (relativePath.empty() ? "" : ("." + relativePath));
     };
 
@@ -418,6 +418,12 @@ util::StringView ImportPathManager::FormModuleName(const util::Path &path, const
     // NOTE (hurton): as a last step, try resolving using the BaseUrl again without a path delimiter at the end
     if (auto res = tryFormModuleName(arktsConfig_->Package(), arktsConfig_->BaseUrl()); res) {
         return util::UString(res.value(), allocator_).View();
+    }
+
+    // NOTE: we should remove this in the future.
+    //       but for now if we remove it, we cannot use es2panda to compiler single file outside baseUrl
+    if (arktsConfig_->Package().empty()) {
+        return path.GetFileName();
     }
 
     diagnosticEngine_.LogFatalError(
