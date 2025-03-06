@@ -57,7 +57,9 @@ import {
   isVariableDeclaration,
   visitEachChild,
   isLiteralTypeNode,
-  isStringLiteralLike
+  isStringLiteralLike,
+  canHaveModifiers,
+  isModifier
 } from 'typescript';
 import {
   getViewPUClassProperties,
@@ -342,4 +344,21 @@ export function collectReservedNameForObf(obfuscationConfig: MergedConfig | unde
       return visitEachChild(node, collectReservedNames, context);
     }
   };
+}
+
+export function hasExportModifier(node: Node): boolean {
+  // get modifiers of node
+  const modifiers = canHaveModifiers(node) ? getModifiers(node) : undefined;
+
+  if (!modifiers) {
+    return false;
+  }
+
+  for (const modifier of modifiers) {
+    if (isModifier(modifier) && modifier.kind === SyntaxKind.ExportKeyword) {
+      return true;
+    }
+  }
+
+  return false;
 }

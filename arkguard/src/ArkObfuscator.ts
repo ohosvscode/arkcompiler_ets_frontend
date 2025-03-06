@@ -35,7 +35,7 @@ import type {
 
 import path from 'path';
 
-import { LocalVariableCollections, PropCollections } from './utils/CommonCollections';
+import { AtKeepCollections, LocalVariableCollections, PropCollections } from './utils/CommonCollections';
 import type { IOptions } from './configs/IOptions';
 import { FileUtils } from './utils/FileUtils';
 import { TransformerManager } from './transformers/TransformerManager';
@@ -68,6 +68,7 @@ import {
   initPerformancePrinter,
   startSingleFileEvent,
 } from './utils/PrinterUtils';
+import { ObConfigResolver } from './initialization/ConfigResolver'
 
 export {
   EventList,
@@ -86,12 +87,12 @@ export { FileUtils } from './utils/FileUtils';
 export { MemoryUtils } from './utils/MemoryUtils';
 import { TypeUtils } from './utils/TypeUtils';
 import { handleReservedConfig } from './utils/TransformUtil';
-import { UnobfuscationCollections } from './utils/CommonCollections';
+import { UnobfuscationCollections, ProjectCollections } from './utils/CommonCollections';
 import { clearHistoryUnobfuscatedMap, historyAllUnobfuscatedNamesMap } from './initialization/Initializer';
 import { MemoryDottingDefine } from './utils/MemoryDottingDefine';
 import { nodeSymbolMap } from './utils/ScopeAnalyzer';
 import { clearUnobfuscationNamesObj } from './initialization/CommonObject';
-export { UnobfuscationCollections } from './utils/CommonCollections';
+export { UnobfuscationCollections, ProjectCollections } from './utils/CommonCollections';
 export { separateUniversalReservedItem, containWildcards, wildcardTransformer } from './utils/TransformUtil';
 export type { ReservedNameInfo } from './utils/TransformUtil';
 export type { ReseverdSetForArkguard } from './common/ApiReader';
@@ -110,6 +111,7 @@ export {
   MergedConfig,
   ObConfigResolver,
   readNameCache,
+  clearNameCache,
   writeObfuscationNameCache,
   writeUnobfuscationContent
 } from './initialization/ConfigResolver';
@@ -139,9 +141,12 @@ export function clearGlobalCaches(): void {
   PropCollections.clearPropsCollections();
   UnobfuscationCollections.clear();
   LocalVariableCollections.clear();
+  AtKeepCollections.clear();
   renameFileNameModule.clearCaches();
   clearUnobfuscationNamesObj();
   clearHistoryUnobfuscatedMap();
+  ApiExtractor.mConstructorPropertySet.clear();
+  ApiExtractor.mEnumMemberSet.clear();
 }
 
 export type ObfuscationResultType = {
@@ -181,6 +186,18 @@ export class ArkObfuscator {
 
   // If isKeptCurrentFile is true, both identifier and property obfuscation are skipped.
   static mIsKeptCurrentFile: boolean = false;
+
+  public enableIncrementalCache: boolean = true;
+
+  public isIncremental: boolean = false;
+
+  public shouldReObfuscate: boolean = false;
+
+  public filePathManager?: ProjectCollections.FilePathManager;
+
+  public fileContentManager?: ProjectCollections.FileContentManager;
+
+  public obConfig: ObConfigResolver;
 
   public constructor() {
     this.mCompilerOptions = {};
@@ -288,7 +305,7 @@ export class ArkObfuscator {
    * init ArkObfuscator according to user config
    * should be called after constructor
    */
-  public init(config: IOptions | undefined): boolean {
+  public init(config: IOptions | undefined, cachePath?: string): boolean {
     if (!config) {
       console.error('obfuscation config file is not found and no given config.');
       return false;
@@ -334,6 +351,10 @@ export class ArkObfuscator {
       UnobfuscationCollections.reservedLangForProperty = languageSet;
     }
 
+    if (cachePath) {
+      this.initIncrementalCache(cachePath, config);
+    }
+
     return true;
   }
 
@@ -350,6 +371,26 @@ export class ArkObfuscator {
   public static clearMemoryDottingCallBack(): void {
     ArkObfuscator.memoryDottingCallback = undefined;
     ArkObfuscator.memoryDottingStopCallback = undefined;
+  }
+
+  /**
+   * init incremental cache according to cachePath
+   */
+  private initIncrementalCache(cachePath: string, config: IOptions): void {
+    if (this.enableIncrementalCache) {
+      // initialize filePathManager
+      this.filePathManager = new ProjectCollections.FilePathManager(cachePath);
+
+      if (this.filePathManager.isIncreMental()) {
+        this.isIncremental = true;
+      }
+
+      // initialize fileContentManager
+      this.fileContentManager = new ProjectCollections.FileContentManager(cachePath, this.isIncremental);
+
+      // initialize fileWhiteListMangager
+      ProjectCollections.projectWhiteListManager = new ProjectCollections.ProjectWhiteListManager(cachePath, this.isIncremental, config);
+    }
   }
 
   /**

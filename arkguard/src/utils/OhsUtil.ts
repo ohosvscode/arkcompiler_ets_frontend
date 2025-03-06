@@ -75,7 +75,7 @@ import type {
 } from 'typescript';
 
 import { ApiExtractor } from '../common/ApiExtractor';
-import { UnobfuscationCollections } from './CommonCollections';
+import { UnobfuscationCollections, ProjectCollections, addToSet} from './CommonCollections';
 import { NodeUtils } from './NodeUtils';
 
 export const stringPropsSet: Set<string> = new Set();
@@ -141,6 +141,24 @@ export function isViewPUBasedClass(classNode: ClassDeclaration | undefined): boo
   return containViewPU(heritageClause);
 }
 
+export function collectReservedStruct(memberName: PropertyName, reservedStruct: Set<string>): void {
+  const fileWhiteListTemp: ProjectCollections.FileWhiteList | undefined = ProjectCollections.projectWhiteListManager?.fileWhiteListTemp;
+  if (isIdentifier(memberName)) {
+    reservedStruct.add(memberName.text);
+    fileWhiteListTemp?.fileKeepInfo.structProperties.add(memberName.text);
+  }
+
+  if (isStringLiteral(memberName)) {
+    reservedStruct.add(memberName.text);
+    fileWhiteListTemp?.fileKeepInfo.structProperties.add(memberName.text);
+  }
+
+  if (isComputedPropertyName(memberName) && isStringLiteral(memberName.expression)) {
+    reservedStruct.add(memberName.expression.text);
+    fileWhiteListTemp?.fileKeepInfo.structProperties.add(memberName.expression.text);
+  }
+}
+
 export function collectPropertyNamesAndStrings(memberName: PropertyName, propertySet: Set<string>): void {
   if (isIdentifier(memberName)) {
     propertySet.add(memberName.text);
@@ -149,11 +167,13 @@ export function collectPropertyNamesAndStrings(memberName: PropertyName, propert
   if (isStringLiteral(memberName)) {
     propertySet.add(memberName.text);
     stringPropsSet.add(memberName.text);
+    ProjectCollections.projectWhiteListManager?.fileWhiteListTemp.fileKeepInfo.stringProperties.add(memberName.text);
   }
 
   if (isComputedPropertyName(memberName) && isStringLiteral(memberName.expression)) {
     propertySet.add(memberName.expression.text);
     stringPropsSet.add(memberName.expression.text);
+    ProjectCollections.projectWhiteListManager?.fileWhiteListTemp.fileKeepInfo.stringProperties.add(memberName.expression.text);
   }
 }
 
@@ -164,6 +184,7 @@ export function getElementAccessExpressionProperties(elementAccessExpressionNode
 
   if (isStringLiteral(elementAccessExpressionNode.argumentExpression)) {
     stringPropsSet.add(elementAccessExpressionNode.argumentExpression.text);
+    ProjectCollections.projectWhiteListManager?.fileWhiteListTemp.fileKeepInfo.stringProperties.add(elementAccessExpressionNode.argumentExpression.text);
   }
 }
 
@@ -376,12 +397,18 @@ export function getObjectProperties(objNode: ObjectLiteralExpression, propertySe
 }
 
 export function getStructProperties(structNode: StructDeclaration, propertySet: Set<string>): void {
+  const fileWhiteListTemp: ProjectCollections.FileWhiteList | undefined = ProjectCollections.projectWhiteListManager?.fileWhiteListTemp;
   structNode?.members?.forEach((member) => {
     const memberName: PropertyName = member?.name;
     if (!memberName) {
       return;
     }
-    collectPropertyNamesAndStrings(memberName, propertySet);
+    if (fileWhiteListTemp) {
+      collectPropertyNamesAndStrings(memberName, fileWhiteListTemp.fileKeepInfo.structProperties);
+      addToSet(propertySet, fileWhiteListTemp.fileKeepInfo.structProperties);
+    } else {
+      collectPropertyNamesAndStrings(memberName, propertySet);
+    }
   });
 }
 
@@ -479,6 +506,7 @@ export function visitEnumInitializer(childNode: Node): void {
   }
 
   UnobfuscationCollections.reservedEnum.add(childNode.text);
+  ProjectCollections.projectWhiteListManager?.fileWhiteListTemp.fileKeepInfo.enumProperties.add(childNode.text);
 }
 
 /**
@@ -494,6 +522,6 @@ export function getViewPUClassProperties(classNode: ClassDeclaration | ClassExpr
     if (!memberName) {
       return;
     }
-    collectPropertyNamesAndStrings(memberName, UnobfuscationCollections.reservedStruct);
+    collectReservedStruct(memberName, UnobfuscationCollections.reservedStruct);
   });
 }
