@@ -29,8 +29,10 @@ import {
   mangleFilePath,
   enableObfuscatedFilePathConfig,
   handleObfuscatedFilePath,
+  handleUniversalReservedListForTest,
   enableObfuscateFileName,
   getRelativeSourcePath,
+  printWhitelist,
   OptionTypeForTest,
   SourceObConfig,
   Obfuscation,
@@ -47,13 +49,15 @@ import path from 'path';
 import fs from 'fs';
 import { FileUtils } from '../../../src/utils/FileUtils';
 import sinon from 'sinon';
-import { UnobfuscationCollections } from '../../../src/utils/CommonCollections';
 import {
   clearHistoryUnobfuscatedMap,
   historyAllUnobfuscatedNamesMap
 } from '../../../src/initialization/Initializer';
+import { LocalVariableCollections, UnobfuscationCollections } from '../../../src/utils/CommonCollections';
+import { INameObfuscationOption } from '../../../src/configs/INameObfuscationOption';
 
 const OBFUSCATE_TESTDATA_DIR = path.resolve(__dirname, '../../testData/obfuscation/system_api_obfuscation');
+const WHITELIST_DIR = path.resolve(__dirname, '../../ut/initialization/testObfuscationWhitelistDir1');
 const projectConfig = {
   obfuscationOptions: { option1: 'value1' },
   compileHar: true
@@ -1752,6 +1756,166 @@ describe('test for ConfigResolve', function() {
       expect(mkdirSyncSpy.called).to.be.false;
       fs.unlinkSync(printNameCache);
     });
+  });
+
+  describe('printWhitelist', () => {
+    it('should merge the contents of the whitelist if enableProperty is enabled', () => {
+      const obfuscationOptions = new ObOptionsForTest();
+      obfuscationOptions.enableToplevelObfuscation = false;
+      obfuscationOptions.enablePropertyObfuscation = true;
+      obfuscationOptions.enableStringPropertyObfuscation = false;
+      obfuscationOptions.enableExportObfuscation = false;
+
+      let nameOptions: INameObfuscationOption = {
+        mEnable: true,
+        mRenameProperties: true,
+        mReservedProperties: [],
+        mTopLevel: true,
+        mReservedToplevelNames: [],
+      };
+
+      UnobfuscationCollections.reservedLangForProperty = new Set (['langProperty']);
+      LocalVariableCollections.reservedLangForLocal = new Set (['lang1', 'lang2']);
+      UnobfuscationCollections.reservedStruct = new Set (['struct']);
+      UnobfuscationCollections.reservedExportNameAndProp = new Set (['exportName']);
+      UnobfuscationCollections.reservedExportName = new Set (['export1', 'export2']);
+      UnobfuscationCollections.reservedStrProp = new Set (['strProp']);
+      LocalVariableCollections.reservedConfig = new Set (['config1']);
+      UnobfuscationCollections.reservedEnum = new Set (['enum1']);
+
+      const defaultPath: string = path.join(WHITELIST_DIR, 'whitelist.json');
+      printWhitelist(obfuscationOptions, nameOptions, defaultPath);
+
+      const actualResult = FileUtils.readFileAsJson(defaultPath);
+      const expectResult = {
+        lang: [ 'langProperty', 'lang1', 'lang2' ],
+        conf: [ 'config1' ],
+        struct: [ 'struct' ],
+        exported: [ 'exportName' ],
+        strProp: [ 'strProp' ],
+        enum: [ 'enum1' ]
+      };
+      expect(actualResult).to.deep.equal(expectResult);
+      fs.unlinkSync(defaultPath);
+      UnobfuscationCollections.reservedLangForProperty.clear();
+      LocalVariableCollections.reservedLangForLocal.clear();
+      UnobfuscationCollections.reservedStruct.clear();
+      UnobfuscationCollections.reservedExportNameAndProp.clear();
+      UnobfuscationCollections.reservedExportName.clear();
+      UnobfuscationCollections.reservedStrProp.clear();
+      LocalVariableCollections.reservedConfig.clear();
+      UnobfuscationCollections.reservedEnum.clear();
+    });
+
+    it('should use the content of the LocalVariableCollections if enableProperty is not enable', () => {
+      const obfuscationOptions = new ObOptionsForTest();
+      obfuscationOptions.enableToplevelObfuscation = false;
+      obfuscationOptions.enablePropertyObfuscation = false;
+      obfuscationOptions.enableStringPropertyObfuscation = false;
+      obfuscationOptions.enableExportObfuscation = true;
+
+      let nameOptions: INameObfuscationOption = {
+        mEnable: true,
+        mRenameProperties: true,
+        mReservedProperties: ['property1', 'property2'],
+        mTopLevel: true,
+        mReservedToplevelNames: ['toplevel1', 'toplevel2'],
+      };
+
+      UnobfuscationCollections.reservedLangForProperty = new Set (['langProperty']);
+      LocalVariableCollections.reservedLangForLocal = new Set (['lang1', 'lang2']);
+      UnobfuscationCollections.reservedStruct = new Set (['struct']);
+      UnobfuscationCollections.reservedExportNameAndProp = new Set (['exportName']);
+      UnobfuscationCollections.reservedExportName = new Set (['export1', 'export2']);
+      UnobfuscationCollections.reservedStrProp = new Set (['strProp']);
+      LocalVariableCollections.reservedConfig = new Set (['config1']);
+      UnobfuscationCollections.reservedEnum = new Set (['enum1']);
+
+      const defaultPath: string = path.join(WHITELIST_DIR, 'whitelist.json');
+      printWhitelist(obfuscationOptions, nameOptions, defaultPath);
+
+      const actualResult = FileUtils.readFileAsJson(defaultPath);
+      const expectResult = {
+        lang: [ 'lang1', 'lang2' ],
+        conf: [ 'config1' ],
+        struct: [],
+        exported: [ 'export1', 'export2' ],
+        strProp: [],
+        enum: []
+      };
+      expect(actualResult).to.deep.equal(expectResult);
+      fs.unlinkSync(defaultPath);
+      UnobfuscationCollections.reservedLangForProperty.clear();
+      LocalVariableCollections.reservedLangForLocal.clear();
+      UnobfuscationCollections.reservedStruct.clear();
+      UnobfuscationCollections.reservedExportNameAndProp.clear();
+      UnobfuscationCollections.reservedExportName.clear();
+      UnobfuscationCollections.reservedStrProp.clear();
+      LocalVariableCollections.reservedConfig.clear();
+      UnobfuscationCollections.reservedEnum.clear();
+    });
+
+    it('should add mReservedProperties and mReservedToplevelNames to the conf ', () => {
+      const obfuscationOptions = new ObOptionsForTest();
+      obfuscationOptions.enableToplevelObfuscation = true;
+      obfuscationOptions.enablePropertyObfuscation = true;
+      obfuscationOptions.enableStringPropertyObfuscation = false;
+      obfuscationOptions.enableExportObfuscation = true;
+
+      let nameOptions: INameObfuscationOption = {
+        mEnable: true,
+        mRenameProperties: true,
+        mReservedProperties: ['property1', 'property2'],
+        mTopLevel: true,
+        mReservedToplevelNames: ['toplevel1', 'toplevel2'],
+      };
+
+      UnobfuscationCollections.reservedLangForProperty = new Set (['langProperty']);
+      LocalVariableCollections.reservedLangForLocal = new Set (['lang1', 'lang2']);
+      UnobfuscationCollections.reservedStruct = new Set (['struct']);
+      UnobfuscationCollections.reservedExportNameAndProp = new Set (['exportName']);
+      UnobfuscationCollections.reservedExportName = new Set (['export1', 'export2']);
+      UnobfuscationCollections.reservedStrProp = new Set (['strProp']);
+      LocalVariableCollections.reservedConfig = new Set (['config1']);
+      UnobfuscationCollections.reservedEnum = new Set (['enum1']);
+
+      const defaultPath: string = path.join(WHITELIST_DIR, 'whitelist.json');
+      printWhitelist(obfuscationOptions, nameOptions, defaultPath);
+
+      const actualResult = FileUtils.readFileAsJson(defaultPath);
+      const expectResult = {
+        lang: [ 'langProperty', 'lang1', 'lang2' ],
+        conf: [ 'config1', 'property1', 'property2', 'toplevel1', 'toplevel2' ],
+        struct: [ 'struct' ],
+        exported: [ 'exportName' ],
+        strProp: [ 'strProp' ],
+        enum: [ 'enum1' ]
+      };
+      expect(actualResult).to.deep.equal(expectResult);
+      fs.unlinkSync(defaultPath);
+      UnobfuscationCollections.reservedLangForProperty.clear();
+      LocalVariableCollections.reservedLangForLocal.clear();
+      UnobfuscationCollections.reservedStruct.clear();
+      UnobfuscationCollections.reservedExportNameAndProp.clear();
+      UnobfuscationCollections.reservedExportName.clear();
+      UnobfuscationCollections.reservedStrProp.clear();
+      LocalVariableCollections.reservedConfig.clear();
+      UnobfuscationCollections.reservedEnum.clear();
+    });
+  });
+
+  describe('handleUniversalReservedList', () => {
+    let universalList: RegExp[] = [/arr/, /brr/];
+    let configArray: string[] = [];
+    UnobfuscationCollections.reservedWildcardMap = new Map([
+      [universalList[0], 'test1'],
+      [universalList[1], 'test2'],
+    ]);
+    configArray = handleUniversalReservedListForTest(universalList, configArray);
+    const actualArray = ['test1', 'test2'];
+
+    expect(configArray).to.deep.equal(actualArray);
+    UnobfuscationCollections.reservedWildcardMap.clear();
   });
 
   describe('enableObfuscatedFilePathConfig', () => {

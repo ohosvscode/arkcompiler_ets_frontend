@@ -1189,6 +1189,11 @@ function handleUniversalReservedList(universalList: RegExp[] | undefined, config
   }
 }
 
+export function handleUniversalReservedListForTest(universalList: RegExp[] | undefined, configArray: string[]): string[] {
+  handleUniversalReservedList(universalList, configArray);
+  return configArray;
+}
+
 // Merge KeptReasons and KeptNames and output
 export function printUnobfuscationReasons(configPath: string, defaultPath: string): void {
   let property: Record<string, string[]> = {};
