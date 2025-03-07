@@ -582,6 +582,12 @@ Signature *ETSChecker::GetMostSpecificSignature(ArenaVector<Signature *> &compat
                                                 const ArenaVector<ir::Expression *> &arguments,
                                                 const lexer::SourcePosition &pos, TypeRelationFlag resolveFlags)
 {
+    // The implicit invocation in lambda with receiver body loses the receiver argument. If multiple matching signatures
+    // exist, filter according to receiver
+    if (HasStatus(CheckerStatus::IN_EXTENSION_METHOD) && HasStatus(CheckerStatus::IN_LAMBDA)) {
+        compatibleSignatures = CollectSignatureWithReceiver(compatibleSignatures);
+    }
+
     std::vector<bool> argTypeInferenceRequired = FindTypeInferenceArguments(arguments);
     Signature *mostSpecificSignature = ChooseMostSpecificSignature(compatibleSignatures, argTypeInferenceRequired, pos);
 
@@ -596,6 +602,38 @@ Signature *ETSChecker::GetMostSpecificSignature(ArenaVector<Signature *> &compat
     }
 
     return mostSpecificSignature;
+}
+
+ArenaVector<Signature *> ETSChecker::CollectSignatureWithReceiver(ArenaVector<Signature *> &compatibleSignatures)
+{
+    if (compatibleSignatures.empty() || std::next(compatibleSignatures.begin()) == compatibleSignatures.end()) {
+        return compatibleSignatures;
+    }
+
+    auto *firstParameter =
+        compatibleSignatures.front()->Function()->Params().front()->AsETSParameterExpression()->Ident();
+    if (!firstParameter->IsReceiver()) {
+        return compatibleSignatures;
+    }
+
+    auto *thisIdentifier = Context().ContainingLambda()->Function()->Params().front();
+    auto *bestTypeForReceiver = thisIdentifier->AsETSParameterExpression()->Ident()->TsType();
+    ArenaVector<Signature *> signatures(Allocator()->Adapter());
+    bool hasMostSpecific = false;
+
+    for (auto *sig : compatibleSignatures) {
+        auto *functionReceiverType =
+            sig->Function()->Params().front()->AsETSParameterExpression()->Ident()->TypeAnnotation()->TsType();
+        bool isMostSpecific = Relation()->IsIdenticalTo(functionReceiverType, bestTypeForReceiver);
+        if (isMostSpecific && !hasMostSpecific) {
+            signatures.clear();
+        }
+        hasMostSpecific |= isMostSpecific;
+        if (hasMostSpecific == isMostSpecific) {
+            signatures.insert(signatures.end(), sig);
+        }
+    }
+    return signatures;
 }
 
 void ETSChecker::ThrowSignatureMismatch(ArenaVector<Signature *> &signatures,

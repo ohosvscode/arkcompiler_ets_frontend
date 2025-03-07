@@ -38,6 +38,8 @@ void ComposeAsyncImplMethod(ETSChecker *checker, ir::MethodDefinition *node);
 void CheckPredefinedMethodReturnType(ETSChecker *checker, ir::ScriptFunction *scriptFunc);
 void CheckIteratorMethodReturnType(ETSChecker *checker, ir::ScriptFunction *scriptFunc,
                                    const lexer::SourcePosition &position, const std::string &methodName);
+checker::Signature *ResolveCallExtensionFuncForImplicitReceiver(checker::Type *functionType,
+                                                                checker::ETSChecker *checker, ir::CallExpression *expr);
 checker::Signature *ResolveCallExtensionFunction(checker::Type *functionType, checker::ETSChecker *checker,
                                                  ir::CallExpression *expr,
                                                  TypeRelationFlag reportFlag = TypeRelationFlag::NONE);
@@ -47,6 +49,11 @@ checker::Signature *ResolveCallForClassMethod(checker::ETSFunctionType *function
 checker::Signature *GetMostSpecificSigFromExtensionFuncAndClassMethod(checker::ETSExtensionFuncHelperType *type,
                                                                       checker::ETSChecker *checker,
                                                                       ir::CallExpression *expr);
+checker::Signature *MatchSignatureForDummyReceiver(checker::ETSExtensionFuncHelperType *type,
+                                                   checker::ETSChecker *checker, ir::CallExpression *expr,
+                                                   ArenaVector<Signature *> &signatures, ir::Expression *dummyReceiver);
+checker::Signature *GetMostSpecificSigForImplicitThisCall(checker::ETSExtensionFuncHelperType *type,
+                                                          checker::ETSChecker *checker, ir::CallExpression *expr);
 checker::Signature *ResolveCallForETSExtensionFuncHelperType(checker::ETSExtensionFuncHelperType *type,
                                                              checker::ETSChecker *checker, ir::CallExpression *expr);
 ArenaVector<checker::Signature *> GetUnionTypeSignatures(ETSChecker *checker, checker::ETSUnionType *etsUnionType);
