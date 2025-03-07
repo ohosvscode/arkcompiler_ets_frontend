@@ -232,6 +232,8 @@ options:
     - CheckScopeDeclaration
     - CheckConstProperties
     # - ImportExportAccessValid
+    AfterGenericBridgesLoweringPhase:
+    - CheckBigInt
   sub_options:
   - name: warnings
     type: arg_list_t

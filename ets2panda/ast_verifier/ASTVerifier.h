@@ -44,6 +44,7 @@
 #include "ast_verifier/checkScopeDeclaration.h"
 #include "ast_verifier/checkStructDeclaration.h"
 #include "ast_verifier/checkConstProperties.h"
+#include "ast_verifier/checkBigInt.h"
 
 #include "ir/astNode.h"
 #include "ir/statements/blockStatement.h"
@@ -106,7 +107,8 @@ using InvariantsRegistry =
                            IdentifierHasVariable, ReferenceTypeAnnotationIsNull, ArithmeticOperationValid,
                            SequenceExpressionHasLastType, CheckInfiniteLoop, ForLoopCorrectlyInitialized,
                            VariableHasEnclosingScope, ModifierAccessValid, VariableNameIdentifierNameSame,
-                           CheckAbstractMethod, GetterSetterValidation, CheckScopeDeclaration, CheckConstProperties>;
+                           CheckAbstractMethod, GetterSetterValidation, CheckScopeDeclaration, CheckConstProperties,
+                           CheckBigInt>;
 
 /*
  * ASTVerifier checks whether various conditions are invariant (across AST transformations).
@@ -168,6 +170,12 @@ public:
         }
         if (occurredPhaseName == "UnionLowering") {
             std::get<IdentifierHasVariable>(invariants_).SetUnionLoweringOccurred();
+        }
+        if (occurredPhaseName == "GenericBridgesLowering") {
+            for (size_t i = VerifierInvariants::AFTER_GENERIC_BRIDGES_LOWERING_PHASE_FIRST;
+                i <= VerifierInvariants::AFTER_GENERIC_BRIDGES_LOWERING_PHASE_LAST; i++) {
+               allowed_[i] = true;
+           }
         }
     }
 
