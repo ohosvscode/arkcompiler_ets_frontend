@@ -151,6 +151,7 @@ faultsAttrs[FaultID.VoidOperator] = new FaultAttributes(193);
 faultsAttrs[FaultID.LimitedLiteralType] = new FaultAttributes(202);
 faultsAttrs[FaultID.DebuggerStatement] = new FaultAttributes(206);
 faultsAttrs[FaultID.ArgumentsObject] = new FaultAttributes(207);
+faultsAttrs[FaultID.TsOverload] = new FaultAttributes(367);
 faultsAttrs[FaultID.ArrayIndexExprType] = new FaultAttributes(209);
 faultsAttrs[FaultID.SwitchExpression] = new FaultAttributes(210);
 faultsAttrs[FaultID.CaseExpression] = new FaultAttributes(211);

@@ -140,6 +140,7 @@ export enum FaultID {
   LimitedVoidType,
   DecoratorsNotSupported,
   DebuggerStatement,
+  TsOverload,
   NoSideEffectImport,
   DynamicImport,
   ImportLazyIdentifier,
