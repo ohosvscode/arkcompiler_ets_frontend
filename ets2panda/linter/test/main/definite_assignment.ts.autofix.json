@@ -1,0 +1,238 @@
+{
+    "copyright": [
+        "Copyright (c) 2025 Huawei Device Co., Ltd.",
+        "Licensed under the Apache License, Version 2.0 (the 'License');",
+        "you may not use this file except in compliance with the License.",
+        "You may obtain a copy of the License at",
+        "",
+        "http://www.apache.org/licenses/LICENSE-2.0",
+        "",
+        "Unless required by applicable law or agreed to in writing, software",
+        "distributed under the License is distributed on an 'AS IS' BASIS,",
+        "WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.",
+        "See the License for the specific language governing permissions and",
+        "limitations under the License."
+    ],
+    "result": [
+        {
+            "line": 16,
+            "column": 5,
+            "endLine": 16,
+            "endColumn": 15,
+            "problem": "DefiniteAssignmentError",
+            "autofix": [
+                {
+                    "start": 614,
+                    "end": 624,
+                    "replacementText": "x: number = 0"
+                }
+            ],
+            "suggest": "",
+            "rule": "Definite assignment assertions are not supported (arkts-no-definite-assignment)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 30,
+            "column": 7,
+            "endLine": 30,
+            "endColumn": 15,
+            "problem": "DefiniteAssignmentError",
+            "autofix": [
+                {
+                    "start": 898,
+                    "end": 906,
+                    "replacementText": "m = 100"
+                }
+            ],
+            "suggest": "",
+            "rule": "Definite assignment assertions are not supported (arkts-no-definite-assignment)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 34,
+            "column": 3,
+            "endLine": 34,
+            "endColumn": 35,
+            "problem": "DefiniteAssignmentError",
+            "autofix": [
+                {
+                    "start": 933,
+                    "end": 965,
+                    "replacementText": "private wordsPerMinute: number = 0;"
+                }
+            ],
+            "suggest": "",
+            "rule": "Definite assignment assertions are not supported (arkts-no-definite-assignment)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 35,
+            "column": 3,
+            "endLine": 35,
+            "endColumn": 36,
+            "problem": "DefiniteAssignmentError",
+            "autofix": [
+                {
+                    "start": 968,
+                    "end": 1001,
+                    "replacementText": "private wordsPerMinute2: string = \"\";"
+                }
+            ],
+            "suggest": "",
+            "rule": "Definite assignment assertions are not supported (arkts-no-definite-assignment)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 36,
+            "column": 3,
+            "endLine": 36,
+            "endColumn": 27,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 36,
+            "column": 3,
+            "endLine": 36,
+            "endColumn": 27,
+            "problem": "DefiniteAssignmentError",
+            "suggest": "",
+            "rule": "Definite assignment assertions are not supported (arkts-no-definite-assignment)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 41,
+            "column": 13,
+            "endLine": 41,
+            "endColumn": 36,
+            "problem": "DefiniteAssignmentError",
+            "autofix": [
+                {
+                    "start": 1150,
+                    "end": 1173,
+                    "replacementText": "wordsPerMinute4 = 'hi'"
+                }
+            ],
+            "suggest": "",
+            "rule": "Definite assignment assertions are not supported (arkts-no-definite-assignment)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 61,
+            "column": 5,
+            "endLine": 61,
+            "endColumn": 15,
+            "problem": "DefiniteAssignmentError",
+            "autofix": [
+                {
+                    "start": 1468,
+                    "end": 1478,
+                    "replacementText": "x: string = \"\""
+                }
+            ],
+            "suggest": "",
+            "rule": "Definite assignment assertions are not supported (arkts-no-definite-assignment)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 62,
+            "column": 5,
+            "endLine": 62,
+            "endColumn": 13,
+            "problem": "DefiniteAssignmentError",
+            "autofix": [
+                {
+                    "start": 1484,
+                    "end": 1492,
+                    "replacementText": "x: null = null"
+                }
+            ],
+            "suggest": "",
+            "rule": "Definite assignment assertions are not supported (arkts-no-definite-assignment)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 63,
+            "column": 5,
+            "endLine": 63,
+            "endColumn": 18,
+            "problem": "DefiniteAssignmentError",
+            "autofix": [
+                {
+                    "start": 1498,
+                    "end": 1511,
+                    "replacementText": "x: undefined = undefined"
+                }
+            ],
+            "suggest": "",
+            "rule": "Definite assignment assertions are not supported (arkts-no-definite-assignment)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 64,
+            "column": 5,
+            "endLine": 64,
+            "endColumn": 12,
+            "problem": "DefiniteAssignmentError",
+            "suggest": "",
+            "rule": "Definite assignment assertions are not supported (arkts-no-definite-assignment)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 65,
+            "column": 5,
+            "endLine": 65,
+            "endColumn": 7,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 65,
+            "column": 5,
+            "endLine": 65,
+            "endColumn": 7,
+            "problem": "DefiniteAssignmentError",
+            "suggest": "",
+            "rule": "Definite assignment assertions are not supported (arkts-no-definite-assignment)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 66,
+            "column": 5,
+            "endLine": 66,
+            "endColumn": 23,
+            "problem": "DefiniteAssignmentError",
+            "autofix": [
+                {
+                    "start": 1538,
+                    "end": 1556,
+                    "replacementText": "f2 = new Person()"
+                }
+            ],
+            "suggest": "",
+            "rule": "Definite assignment assertions are not supported (arkts-no-definite-assignment)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 67,
+            "column": 7,
+            "endLine": 67,
+            "endColumn": 24,
+            "problem": "DefiniteAssignmentError",
+            "autofix": [
+                {
+                    "start": 1564,
+                    "end": 1581,
+                    "replacementText": "p = new Person()"
+                }
+            ],
+            "suggest": "",
+            "rule": "Definite assignment assertions are not supported (arkts-no-definite-assignment)",
+            "severity": "ERROR"
+        }
+    ]
+}
