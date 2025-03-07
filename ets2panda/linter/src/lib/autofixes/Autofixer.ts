@@ -2046,25 +2046,25 @@ export class Autofixer {
     return [{ start: debuggerStmt.getStart(), end: debuggerStmt.getEnd(), replacementText: text }];
   }
 
-
-  findVariableDeclaration(node: ts.VariableDeclaration): Autofix[] {
-    const autofixes: Autofix[] = [];
-    if (node.type) return autofixes;
+  findVariableDeclaration(node: ts.VariableDeclaration): Autofix[] | undefined {
+    const initializer = node.initializer;
+    if (node.type || !initializer) {
+      return undefined;
+    }
     const name = node.name;
-    if (!ts.isIdentifier(name)) return autofixes;
-    const newInterfaceDecl = ts.factory.createVariableStatement(
+    if (!ts.isIdentifier(name)) {
+      return undefined;
+    }
+    if (!ts.isNumericLiteral(initializer)) {
+      return undefined;
+    }
+    const newVarDecl = ts.factory.createVariableDeclaration(
+      name,
       undefined,
-      ts.factory.createVariableDeclarationList(
-        [ts.factory.createVariableDeclaration(
-          ts.factory.createIdentifier(name.text),
-          undefined,
-          ts.factory.createKeywordTypeNode(ts.SyntaxKind.NumberKeyword),
-          ts.factory.createNumericLiteral("1")
-        )],
-        ts.NodeFlags.Let
-      )
-    )
-    const text = this.printer.printNode(ts.EmitHint.Unspecified, newInterfaceDecl, node.getSourceFile());
+      ts.factory.createKeywordTypeNode(ts.SyntaxKind.NumberKeyword),
+      initializer
+    );
+    const text = this.printer.printNode(ts.EmitHint.Unspecified, newVarDecl, node.getSourceFile());
     return [{ start: node.getFullStart(), end: node.getEnd(), replacementText: text }];
   }
 }

@@ -1333,7 +1333,7 @@ export class TypeScriptLinter {
     this.handleEsObjectDelaration(tsVarDecl);
     this.handleDeclarationInferredType(tsVarDecl);
     this.handleDefiniteAssignmentAssertion(tsVarDecl);
-    this.checkAssignmentNumericSemanticsly(tsVarDecl)
+    this.checkAssignmentNumericSemanticsly(tsVarDecl);
   }
 
   private handleDeclarationDestructuring(decl: ts.VariableDeclaration | ts.ParameterDeclaration): void {
