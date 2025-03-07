@@ -2045,4 +2045,32 @@ export class Autofixer {
     const text = SPECIAL_LIB_NAME + '.debugger()';
     return [{ start: debuggerStmt.getStart(), end: debuggerStmt.getEnd(), replacementText: text }];
   }
+
+  createImportAutofix(interfaces: Set<string>, sourceFile: ts.SourceFile): Autofix[] {
+    const specifiers: ts.ImportSpecifier[] = [];
+    for (const str of interfaces) {
+      const specifier = ts.factory.createImportSpecifier(
+        false,
+        undefined,
+        ts.factory.createIdentifier(str)
+      );
+      specifiers.push(specifier);
+    }
+    
+    const moduleName = '@ohos.arkui.components';
+
+    const importDeclaration = ts.factory.createImportDeclaration(
+      undefined,
+      ts.factory.createImportClause(
+        false,
+        undefined,
+        ts.factory.createNamedImports(specifiers)
+      ),
+      ts.factory.createStringLiteral(moduleName, true),
+      undefined
+    );
+
+    const text = this.printer.printNode(ts.EmitHint.Unspecified, importDeclaration, sourceFile) + '\n\n';
+    return [{ start: 0, end: 0, replacementText: text }];
+  }
 }

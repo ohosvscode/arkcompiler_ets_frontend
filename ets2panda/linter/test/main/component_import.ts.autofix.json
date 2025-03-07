@@ -1,0 +1,21 @@
+{
+    "result": [
+        {
+            "line": 1,
+            "column": 1,
+            "endLine": 20,
+            "endColumn": 2,
+            "problem": "ComponentImport",
+            "autofix": [
+                {
+                    "start": 0,
+                    "end": 0,
+                    "replacementText": "import { Entry, Component, Column, Button } from '@ohos.arkui.components';\n\n"
+                }
+            ],
+            "suggest": "",
+            "rule": "ArkUI interface should be imported before using (akrui-modular-interface)",
+            "severity": "ERROR"
+        }
+    ]
+}

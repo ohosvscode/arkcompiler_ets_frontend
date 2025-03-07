@@ -1,0 +1,20 @@
+@Entry
+@Component
+struct Test {
+  build() {
+    Column() {
+      Button('按钮')
+        .backgroundColor(Color.Red)
+      Circle()
+    }
+  }
+}
+
+function Circle() {
+
+}
+
+enum Color {
+  Red,
+  Blue
+}

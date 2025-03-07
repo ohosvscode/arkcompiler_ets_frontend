@@ -149,3 +149,4 @@ faultsAttrs[FaultID.DynamicCtorCall] = new FaultAttributes(186);
 faultsAttrs[FaultID.VoidOperator] = new FaultAttributes(193);
 faultsAttrs[FaultID.DebuggerStatement] = new FaultAttributes(206);
 faultsAttrs[FaultID.ArgumentsObject] = new FaultAttributes(207);
+faultsAttrs[FaultID.UIInterfaceImport] = new FaultAttributes(255);

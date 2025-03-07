@@ -698,6 +698,8 @@ export class TypeScriptLinter {
   }
 
   private handlePropertyAccessExpression(node: ts.Node): void {
+    this.handleImport(node);
+
     if (ts.isCallExpression(node.parent) && node === node.parent.expression) {
       return;
     }
@@ -1876,6 +1878,8 @@ export class TypeScriptLinter {
   }
 
   private handleCallExpression(node: ts.Node): void {
+    this.handleImport(node);
+
     const tsCallExpr = node as ts.CallExpression;
 
     const calleeSym = this.tsUtils.trueSymbolAtLocation(tsCallExpr.expression);
@@ -2235,6 +2239,8 @@ export class TypeScriptLinter {
   }
 
   private handleTypeReference(node: ts.Node): void {
+    this.handleImport(node);
+
     const typeRef = node as ts.TypeReferenceNode;
 
     const isESObject = TsUtils.isEsObjectType(typeRef);
@@ -2778,6 +2784,7 @@ export class TypeScriptLinter {
     this.fileExportSendableDeclCaches = undefined;
     this.visitSourceFile(this.sourceFile);
     this.handleCommentDirectives(this.sourceFile);
+    this.createImport(this.sourceFile);
   }
 
   private handleExportKeyword(node: ts.Node): void {
@@ -2878,6 +2885,8 @@ export class TypeScriptLinter {
   }
 
   private handleDecorator(node: ts.Node): void {
+    this.handleImport(node);
+
     const decorator: ts.Decorator = node as ts.Decorator;
     if (TsUtils.getDecoratorName(decorator) === SENDABLE_DECORATOR) {
       const parent: ts.Node = decorator.parent;
@@ -2932,5 +2941,40 @@ export class TypeScriptLinter {
     }
     const autofix = this.autofixer?.fixDebuggerStatement(node as ts.DebuggerStatement);
     this.incrementCounters(node, FaultID.DebuggerStatement, autofix);
+  }
+
+  readonly interfacesToImport: Set<string> = new Set<string>();
+
+  private handleImport(node: ts.Node): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+
+    if (!ts.isCallExpression(node) && !ts.isPropertyAccessExpression(node) &&
+      !ts.isDecorator(node) && !ts.isTypeReferenceNode(node)) {
+      return;
+    }
+
+    const identifier = ts.isTypeReferenceNode(node) ? node.typeName : node.expression;
+    if (!ts.isIdentifier(identifier)) {
+      return;
+    }
+
+    const symbol = this.tsTypeChecker.getSymbolAtLocation(identifier);
+    if (symbol) {
+      return;
+    }
+
+    if (!(identifier.getText() === "build")) {
+      this.interfacesToImport.add(identifier.getText());
+    } 
+  }
+
+  private createImport(sourceFile: ts.SourceFile): void {
+    if (this.interfacesToImport.size === 0) {
+      return;
+    }    
+    const autofix = this.autofixer?.createImportAutofix(this.interfacesToImport, sourceFile);
+    this.incrementCounters(sourceFile, FaultID.ComponentImport, autofix);
   }
 }
