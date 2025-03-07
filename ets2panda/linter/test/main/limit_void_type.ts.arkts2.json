@@ -435,6 +435,16 @@
         "severity": "ERROR"
     },
     {
+        "line": 91,
+        "column": 15,
+        "endLine": 91,
+        "endColumn": 37,
+        "problem": "AvoidUnionTypes",
+        "suggest": "",
+        "rule": "Avoid using union types (arkts-no-union-type)",
+        "severity": "ERROR"
+    },
+    {
         "line": 94,
         "column": 8,
         "endLine": 94,

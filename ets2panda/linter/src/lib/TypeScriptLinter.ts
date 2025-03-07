@@ -713,6 +713,7 @@ export class TypeScriptLinter {
   }
 
   private handlePropertyAccessExpression(node: ts.Node): void {
+    this.checkUnionTypes(node as ts.PropertyAccessExpression);
     if (ts.isCallExpression(node.parent) && node === node.parent.expression) {
       return;
     }
@@ -745,6 +746,15 @@ export class TypeScriptLinter {
     }
     if (TsUtils.isSendableFunction(baseExprType) || this.tsUtils.hasSendableTypeAlias(baseExprType)) {
       this.incrementCounters(propertyAccessNode, FaultID.SendableFunctionProperty);
+    }
+  }
+
+  checkUnionTypes(propertyAccessNode: ts.PropertyAccessExpression): void {
+    if (this.options.arkts2) {
+      const baseExprType = this.tsTypeChecker.getTypeAtLocation(propertyAccessNode.expression);
+      if (baseExprType.isUnion()) {
+        this.incrementCounters(propertyAccessNode, FaultID.AvoidUnionTypes);
+      }
     }
   }
 
