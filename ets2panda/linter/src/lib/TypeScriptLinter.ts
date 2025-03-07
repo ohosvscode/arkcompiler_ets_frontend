@@ -203,7 +203,8 @@ export class TypeScriptLinter {
     [ts.SyntaxKind.Decorator, this.handleDecorator],
     [ts.SyntaxKind.ImportType, this.handleImportType],
     [ts.SyntaxKind.VoidExpression, this.handleVoidExpression],
-    [ts.SyntaxKind.RegularExpressionLiteral, this.handleRegularExpressionLiteral]
+    [ts.SyntaxKind.RegularExpressionLiteral, this.handleRegularExpressionLiteral],
+    [ts.SyntaxKind.HeritageClause, this.checkExtendsExpression]
   ]);
 
   private getLineAndCharacterOfNode(node: ts.Node | ts.CommentRange): ts.LineAndCharacter {
@@ -2329,6 +2330,7 @@ export class TypeScriptLinter {
   private handleExpressionWithTypeArguments(node: ts.Node): void {
     const tsTypeExpr = node as ts.ExpressionWithTypeArguments;
     const symbol = this.tsUtils.trueSymbolAtLocation(tsTypeExpr.expression);
+
     if (!!symbol && TsUtils.isEsObjectSymbol(symbol)) {
       const faultId = this.options.arkts2 ? FaultID.EsObjectTypeError : FaultID.EsObjectType;
       this.incrementCounters(tsTypeExpr, faultId);
@@ -2920,5 +2922,28 @@ export class TypeScriptLinter {
     }
     const autofix = this.autofixer?.fixRegularExpressionLiteral(node as ts.RegularExpressionLiteral);
     this.incrementCounters(node, FaultID.RegularExpressionLiteral, autofix);
+  }
+
+  private checkExtendsExpression(node: ts.HeritageClause): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+    if (node.token === ts.SyntaxKind.ExtendsKeyword) {
+      node.types.forEach((type) => {
+        const expr = type.expression;
+        if (
+          ts.isIdentifier(expr) &&
+          this.isVariableReference(expr) &&
+          this.tsUtils.isBuiltinClassHeritageClause(node)
+        ) {
+          this.incrementCounters(expr, FaultID.ExtendsExpression);
+        }
+      });
+    }
+  }
+
+  private isVariableReference(identifier: ts.Identifier): boolean {
+    const symbol = this.tsTypeChecker.getSymbolAtLocation(identifier);
+    return !!symbol && (symbol.flags & ts.SymbolFlags.Variable) !== 0;
   }
 }

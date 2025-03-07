@@ -3057,4 +3057,14 @@ export class TsUtils {
     }
     return true;
   }
+
+  isBuiltinClassHeritageClause(node: ts.HeritageClause): boolean {
+    const typeNode = node.types[0].expression;
+    if (!typeNode) {
+      return false;
+    }
+
+    const symbol = this.tsTypeChecker.getSymbolAtLocation(typeNode);
+    return !!symbol && !isStdLibrarySymbol(symbol);
+  }
 }
