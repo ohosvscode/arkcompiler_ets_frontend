@@ -204,7 +204,8 @@ export class TypeScriptLinter {
     [ts.SyntaxKind.ImportType, this.handleImportType],
     [ts.SyntaxKind.VoidExpression, this.handleVoidExpression],
     [ts.SyntaxKind.RegularExpressionLiteral, this.handleRegularExpressionLiteral],
-    [ts.SyntaxKind.DebuggerStatement, this.handleDebuggerStatement]
+    [ts.SyntaxKind.DebuggerStatement, this.handleDebuggerStatement],
+    [ts.SyntaxKind.LiteralType, this.handleLimitedLiteralType]
   ]);
 
   private getLineAndCharacterOfNode(node: ts.Node | ts.CommentRange): ts.LineAndCharacter {
@@ -2932,5 +2933,21 @@ export class TypeScriptLinter {
     }
     const autofix = this.autofixer?.fixDebuggerStatement(node as ts.DebuggerStatement);
     this.incrementCounters(node, FaultID.DebuggerStatement, autofix);
+  }
+
+  private handleLimitedLiteralType(literalTypeNode: ts.LiteralTypeNode): void {
+    if (!this.options.arkts2 || !literalTypeNode) {
+      return;
+    }
+    const literal = literalTypeNode.literal;
+    if (
+      !(
+        literal.kind === ts.SyntaxKind.StringLiteral ||
+        literal.kind === ts.SyntaxKind.NullKeyword ||
+        literal.kind === ts.SyntaxKind.UndefinedKeyword
+      )
+    ) {
+      this.incrementCounters(literalTypeNode, FaultID.LimitedLiteralType);
+    }
   }
 }
