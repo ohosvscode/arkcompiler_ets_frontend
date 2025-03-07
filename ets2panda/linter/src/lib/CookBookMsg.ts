@@ -235,6 +235,7 @@ cookBookTag[193] = '"void" operator is not supported (arkts-no-void-operator)';
 cookBookTag[202] = 'Literal types are restricted(arkts-limited-literal-types)';
 cookBookTag[206] = '"debugger" is not supported (arkts-no-debugger-stmt)';
 cookBookTag[207] = 'Special arguments object inside functions are not supported (arkts-no-arguments-obj)';
+cookBookTag[367] = 'Class TS overloading is not supported(arkts-no-ts-overload)';
 cookBookTag[209] = 'The index expression must be of a numeric type (arkts-array-index-expr-type)';
 cookBookTag[210] = 'The switch expression type must be of type number,string or enum (arkts-switch-expr)';
 cookBookTag[211] = 'No two case constant expressions have identical values.(arkts-case-expr)';

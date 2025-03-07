@@ -139,6 +139,7 @@ faultDesc[FaultID.ArgumentsObject] = 'Special arguments object inside functions'
 faultDesc[FaultID.LimitedVoidType] = 'Limited void type';
 faultDesc[FaultID.DecoratorsNotSupported] = 'Decorators are not supported';
 faultDesc[FaultID.DebuggerStatement] = 'Debugger statement';
+faultDesc[FaultID.TsOverload] = 'Ts Overload';
 faultDesc[FaultID.NoSideEffectImport] = 'No side effect import';
 faultDesc[FaultID.DynamicImport] = 'Dynamic import';
 faultDesc[FaultID.ImportLazyIdentifier] = 'Import Lazy Identifier';

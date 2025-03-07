@@ -101,6 +101,7 @@ export class TypeScriptLinter {
   static filteredDiagnosticMessages: Set<ts.DiagnosticMessageChain>;
   static strictDiagnosticCache: Set<ts.Diagnostic>;
   static unknowDiagnosticCache: Set<ts.Diagnostic>;
+  private methods: { [name: string]: ts.SignatureDeclaration[] } = {};
 
   static initGlobals(): void {
     TypeScriptLinter.filteredDiagnosticMessages = new Set<ts.DiagnosticMessageChain>();
@@ -1039,6 +1040,7 @@ export class TypeScriptLinter {
         FaultID.SendableFunctionImportedVariables
       );
     }
+    this.handleTSOverload(tsFunctionDeclaration);
   }
 
   private handleMissingReturnType(
@@ -3102,6 +3104,26 @@ export class TypeScriptLinter {
     }
     const autofix = this.autofixer?.fixDebuggerStatement(node as ts.DebuggerStatement);
     this.incrementCounters(node, FaultID.DebuggerStatement, autofix);
+  }
+
+  private handleTSOverload(node: ts.Node): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+    if (ts.isFunctionDeclaration(node) && node.name) {
+      const functionName = node.name.getText();
+      if (!this.methods[functionName]) {
+        this.methods[functionName] = [];
+      }
+      this.methods[functionName].push(node);
+      for (const [name, signatures] of Object.entries(this.methods)) {
+        console.log(`Function Name is ${name}`);
+        if (signatures.length > 1) {
+          this.incrementCounters(node, FaultID.TsOverload);
+          this.methods = {};
+        }
+      }
+    }
   }
 
   private handleSwitchStatement(node: ts.Node): void {
