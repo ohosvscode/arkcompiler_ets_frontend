@@ -828,13 +828,71 @@ export class TypeScriptLinter {
     }
   }
 
+  private static getAllClassesFromSourceFile(sourceFile: ts.SourceFile): ts.ClassDeclaration[] {
+    const allClasses: ts.ClassDeclaration[] = [];
+    function visit(node: ts.Node): void {
+      if (ts.isClassDeclaration(node)) {
+        allClasses.push(node);
+      }
+      ts.forEachChild(node, visit);
+    }
+    visit(sourceFile);
+    return allClasses;
+  }
+
   private handlePropertySignature(node: ts.PropertySignature): void {
     const propName = node.name;
+    if (this.options.arkts2 && ts.isInterfaceDeclaration(node.parent)) {
+      for (const member of node.parent.members) {
+        if (ts.isPropertySignature(member) && member.type && ts.isFunctionTypeNode(member.type)) {
+          const interfaceName = node.parent.name.getText();
+          const propertyName = node.name.getText();
+          const allClasses = TypeScriptLinter.getAllClassesFromSourceFile(this.sourceFile!);
+          const isPropertyOverRiding = TypeScriptLinter.visitClassMembers(allClasses, interfaceName, propertyName);
+          if (isPropertyOverRiding) {
+            this.incrementCounters(node, FaultID.MethodOverridingField);
+          }
+        }
+      }
+    }
     if (!!propName && ts.isNumericLiteral(propName)) {
       const autofix = this.autofixer?.fixLiteralAsPropertyNamePropertyName(propName);
       this.incrementCounters(node.name, FaultID.LiteralAsPropertyName, autofix);
     }
     this.handleSendableInterfaceProperty(node);
+  }
+
+  private static getImplementsClause(classDecl: ts.ClassDeclaration): ts.HeritageClause | undefined {
+    return classDecl.heritageClauses?.find((clause) => {
+      return clause.token === ts.SyntaxKind.ImplementsKeyword;
+    });
+  }
+
+  private static checkClassForProperty(classDecl: ts.ClassDeclaration, propertyName: string): boolean {
+    for (const member of classDecl.members) {
+      if (ts.isMethodDeclaration(member) && member.name.getText() === propertyName) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private static visitClassMembers(
+    classes: ts.ClassDeclaration[],
+    interfaceName: string,
+    propertyName: string
+  ): boolean {
+    return classes.some((classDecl) => {
+      const implementsClause = TypeScriptLinter.getImplementsClause(classDecl);
+      if (
+        implementsClause?.types.some((type) => {
+          return type.getText() === interfaceName;
+        })
+      ) {
+        return TypeScriptLinter.checkClassForProperty(classDecl, propertyName);
+      }
+      return false;
+    });
   }
 
   private handleSendableInterfaceProperty(node: ts.PropertySignature): void {
