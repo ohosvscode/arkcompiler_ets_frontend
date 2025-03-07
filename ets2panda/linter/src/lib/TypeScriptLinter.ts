@@ -1039,6 +1039,7 @@ export class TypeScriptLinter {
         FaultID.SendableFunctionImportedVariables
       );
     }
+    this.handleTSOverload(tsFunctionDeclaration);
   }
 
   private handleMissingReturnType(
@@ -3102,6 +3103,24 @@ export class TypeScriptLinter {
     }
     const autofix = this.autofixer?.fixDebuggerStatement(node as ts.DebuggerStatement);
     this.incrementCounters(node, FaultID.DebuggerStatement, autofix);
+  }
+
+  private handleTSOverload(decl: ts.FunctionDeclaration): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+    const funcDeclParent = decl.parent;
+    if (!ts.isClassDeclaration(funcDeclParent)) {
+      if (ts.isFunctionDeclaration(decl) && decl.name) {
+        const symbol = this.tsTypeChecker.getSymbolAtLocation(decl.name);
+        if (symbol) {
+          const declarations = symbol.getDeclarations();
+          if (declarations && declarations.length > 1) {
+            this.incrementCounters(decl, FaultID.TsOverload);
+          }
+        }
+      }
+    }
   }
 
   private handleSwitchStatement(node: ts.Node): void {

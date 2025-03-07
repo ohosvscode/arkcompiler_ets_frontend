@@ -148,6 +148,7 @@ faultsAttrs[FaultID.ImportType] = new FaultAttributes(185);
 faultsAttrs[FaultID.DynamicCtorCall] = new FaultAttributes(186);
 faultsAttrs[FaultID.LimitedVoidType] = new FaultAttributes(192);
 faultsAttrs[FaultID.VoidOperator] = new FaultAttributes(193);
+faultsAttrs[FaultID.TsOverload] = new FaultAttributes(198);
 faultsAttrs[FaultID.LimitedLiteralType] = new FaultAttributes(202);
 faultsAttrs[FaultID.DebuggerStatement] = new FaultAttributes(206);
 faultsAttrs[FaultID.ArgumentsObject] = new FaultAttributes(207);
