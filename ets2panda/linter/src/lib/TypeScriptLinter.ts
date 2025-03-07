@@ -784,6 +784,8 @@ export class TypeScriptLinter {
   }
 
   private handlePropertyAssignment(node: ts.PropertyAssignment): void {
+    this.handleDollarBind(node);
+
     const propName = node.name;
     if (!(!!propName && ts.isNumericLiteral(propName))) {
       return;
@@ -2932,5 +2934,20 @@ export class TypeScriptLinter {
     }
     const autofix = this.autofixer?.fixDebuggerStatement(node as ts.DebuggerStatement);
     this.incrementCounters(node, FaultID.DebuggerStatement, autofix);
+  }
+
+  private handleDollarBind (node: ts.Node): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+
+    if (ts.isPropertyAssignment(node)) {
+      const text = node.initializer.getText();
+      if (!/^\$\w+$/.test(text)) {
+        return;
+      }
+      const autofix = this.autofixer?.fixDollarBind(node as ts.PropertyAssignment);
+      this.incrementCounters(node, FaultID.DollarBind, autofix);
+    }
   }
 }

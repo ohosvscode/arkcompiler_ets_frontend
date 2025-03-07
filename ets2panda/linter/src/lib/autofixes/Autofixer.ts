@@ -2045,4 +2045,19 @@ export class Autofixer {
     const text = SPECIAL_LIB_NAME + '.debugger()';
     return [{ start: debuggerStmt.getStart(), end: debuggerStmt.getEnd(), replacementText: text }];
   }
+
+  fixDollarBind(property: ts.PropertyAssignment): Autofix[] {
+    const identifier = property.initializer;
+    const paramName = identifier.getText().substring(1);
+    const newProperty = ts.factory.createPropertyAssignment(
+      property.name,
+      ts.factory.createPropertyAccessExpression(
+        ts.factory.createThis(),
+        ts.factory.createIdentifier(paramName)
+      )
+    );
+
+    const text = this.printer.printNode(ts.EmitHint.Unspecified, newProperty, property.getSourceFile());
+    return [{ start: property.getStart(), end: property.getEnd(), replacementText: text }];
+  }
 }
