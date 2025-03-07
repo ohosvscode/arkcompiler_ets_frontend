@@ -698,6 +698,8 @@ export class TypeScriptLinter {
   }
 
   private handlePropertyAccessExpression(node: ts.Node): void {
+    this.handleDoubleDollar(node);
+
     if (ts.isCallExpression(node.parent) && node === node.parent.expression) {
       return;
     }
@@ -2932,5 +2934,16 @@ export class TypeScriptLinter {
     }
     const autofix = this.autofixer?.fixDebuggerStatement(node as ts.DebuggerStatement);
     this.incrementCounters(node, FaultID.DebuggerStatement, autofix);
+  }
+
+  private handleDoubleDollar(node: ts.Node): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+
+    if (ts.isPropertyAccessExpression(node) && ts.isIdentifier(node.expression) && node.expression.escapedText === "$$this") {
+      const autofix = this.autofixer?.fixDoubleDollar(node as ts.PropertyAccessExpression);
+      this.incrementCounters(node, FaultID.DoubleDollar, autofix);
+    }
   }
 }

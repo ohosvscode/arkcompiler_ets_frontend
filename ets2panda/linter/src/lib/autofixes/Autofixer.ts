@@ -2045,4 +2045,21 @@ export class Autofixer {
     const text = SPECIAL_LIB_NAME + '.debugger()';
     return [{ start: debuggerStmt.getStart(), end: debuggerStmt.getEnd(), replacementText: text }];
   }
+
+  fixDoubleDollar(dollarExpr: ts.PropertyAccessExpression): Autofix[] {
+    const dollarValue = dollarExpr.name.escapedText as string;
+    const dollarValueExpr = ts.factory.createPropertyAccessExpression(
+      ts.factory.createThis(),
+      ts.factory.createIdentifier(dollarValue)
+    );
+    const doubleDollarIdentifier = ts.factory.createIdentifier("$$");
+    const callExpr = ts.factory.createCallExpression(
+      doubleDollarIdentifier,
+      undefined,
+      [dollarValueExpr]
+    );
+
+    const text = this.printer.printNode(ts.EmitHint.Unspecified, callExpr, dollarExpr.getSourceFile());
+    return [{ start: dollarExpr.getStart(), end: dollarExpr.getEnd(), replacementText: text }];
+  }
 }
