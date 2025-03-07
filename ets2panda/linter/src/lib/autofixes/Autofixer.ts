@@ -2045,4 +2045,26 @@ export class Autofixer {
     const text = SPECIAL_LIB_NAME + '.debugger()';
     return [{ start: debuggerStmt.getStart(), end: debuggerStmt.getEnd(), replacementText: text }];
   }
+
+
+  findVariableDeclaration(node: ts.VariableDeclaration): Autofix[] {
+    const autofixes: Autofix[] = [];
+    if (node.type) return autofixes;
+    const name = node.name;
+    if (!ts.isIdentifier(name)) return autofixes;
+    const newInterfaceDecl = ts.factory.createVariableStatement(
+      undefined,
+      ts.factory.createVariableDeclarationList(
+        [ts.factory.createVariableDeclaration(
+          ts.factory.createIdentifier(name.text),
+          undefined,
+          ts.factory.createKeywordTypeNode(ts.SyntaxKind.NumberKeyword),
+          ts.factory.createNumericLiteral("1")
+        )],
+        ts.NodeFlags.Let
+      )
+    )
+    const text = this.printer.printNode(ts.EmitHint.Unspecified, newInterfaceDecl, node.getSourceFile());
+    return [{ start: node.getFullStart(), end: node.getEnd(), replacementText: text }];
+  }
 }

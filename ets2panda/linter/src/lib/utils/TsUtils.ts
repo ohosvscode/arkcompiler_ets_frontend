@@ -3057,4 +3057,59 @@ export class TsUtils {
     }
     return true;
   }
+
+  isIntegerVariable(sym: ts.Symbol | undefined): boolean {
+    if (!sym) {
+      return false;
+    }
+    const decl = TsUtils.getDeclaration(sym);
+    if (!decl || !ts.isVariableDeclaration(decl) && !ts.isPropertyDeclaration(decl) || decl.type) {
+      return false;
+    }
+    const init = decl.initializer;
+    return !!init && ts.isNumericLiteral(init) && this.isIntegerConstantValue(init);
+  }
+
+  isIntegerValue(expr: ts.Expression): boolean {
+    if (ts.isParenthesizedExpression(expr)) {
+      return this.isIntegerValue(expr.expression);
+    } else if (ts.isBinaryExpression(expr) && TsUtils.isArithmeticOperator(expr.operatorToken)) {
+      return this.isIntegerValue(expr.left) && this.isIntegerValue(expr.right);
+    } else if (
+      (ts.isPrefixUnaryExpression(expr) || ts.isPostfixUnaryExpression(expr)) &&
+      TsUtils.isUnaryArithmeticOperator(expr.operator)
+    ) {
+      return this.isIntegerValue(expr.operand);
+    }
+
+    return (
+      ts.isNumericLiteral(expr) && this.isIntegerConstantValue(expr) ||
+      this.isIntegerVariable(this.tsTypeChecker.getSymbolAtLocation(expr))
+    );
+  }
+
+  static isArithmeticOperator(op: ts.BinaryOperatorToken): boolean {
+    switch (op.kind) {
+      case ts.SyntaxKind.PlusToken:
+      case ts.SyntaxKind.MinusToken:
+      case ts.SyntaxKind.AsteriskToken:
+      case ts.SyntaxKind.SlashToken:
+        return true;
+      default:
+        return false;
+    }
+  }
+
+  static isUnaryArithmeticOperator(op: ts.SyntaxKind): boolean {
+    switch (op) {
+      case ts.SyntaxKind.PlusToken:
+      case ts.SyntaxKind.MinusToken:
+      case ts.SyntaxKind.PlusPlusToken:
+      case ts.SyntaxKind.MinusMinusToken:
+      case ts.SyntaxKind.TildeToken:
+        return true;
+      default:
+        return false;
+    }
+  }
 }

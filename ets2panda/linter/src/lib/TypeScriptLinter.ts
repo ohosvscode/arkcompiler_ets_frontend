@@ -1155,7 +1155,8 @@ export class TypeScriptLinter {
     const tsLhsExpr = tsBinaryExpr.left;
     const tsRhsExpr = tsBinaryExpr.right;
     if (isAssignmentOperator(tsBinaryExpr.operatorToken)) {
-      this.processBinaryAssignment(node, tsLhsExpr, tsRhsExpr);
+      // this.processBinaryAssignment(node, tsLhsExpr, tsRhsExpr);
+      this.processBinaryAssignment(tsBinaryExpr, tsLhsExpr, tsRhsExpr);
     }
     const leftOperandType = this.tsTypeChecker.getTypeAtLocation(tsLhsExpr);
     const typeNode = this.tsUtils.getVariableDeclarationTypeNode(tsLhsExpr);
@@ -1176,10 +1177,15 @@ export class TypeScriptLinter {
         break;
       default:
     }
+    this.checkNumericSemantics(tsBinaryExpr);
   }
 
-  private processBinaryAssignment(node: ts.Node, tsLhsExpr: ts.Expression, tsRhsExpr: ts.Expression): void {
-    this.handleDestructuringAssignment(node, tsLhsExpr, tsRhsExpr);
+  private processBinaryAssignment(
+    binaryExpr: ts.BinaryExpression,
+    tsLhsExpr: ts.Expression,
+    tsRhsExpr: ts.Expression
+  ): void {
+    this.handleDestructuringAssignment(binaryExpr, tsLhsExpr, tsRhsExpr);
 
     if (ts.isPropertyAccessExpression(tsLhsExpr)) {
       const tsLhsSymbol = this.tsUtils.trueSymbolAtLocation(tsLhsExpr);
@@ -1219,6 +1225,38 @@ export class TypeScriptLinter {
         this.incrementCounters(node, FaultID.DestructuringAssignment, autofix);
       }
     }
+  }
+
+  private checkNumericSemantics(binaryExpr: ts.BinaryExpression): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+    if (isAssignmentOperator(binaryExpr.operatorToken)) {
+      this.checkAssignmentNumericSemantics(binaryExpr);
+    } else if (binaryExpr.operatorToken.kind === ts.SyntaxKind.SlashToken) {
+      this.checkDivisionNumericSemantics(binaryExpr);
+    }
+  }
+
+  private checkAssignmentNumericSemantics(binaryExpr: ts.BinaryExpression): void {
+    const sym = this.tsTypeChecker.getSymbolAtLocation(binaryExpr.left);
+    if (this.tsUtils.isIntegerVariable(sym) && !this.tsUtils.isIntegerValue(binaryExpr.right)) {
+      this.incrementCounters(binaryExpr, FaultID.NumericSemantics);
+    }
+  }
+
+  private checkDivisionNumericSemantics(binaryExpr: ts.BinaryExpression): void {
+    if (this.tsUtils.isIntegerValue(binaryExpr.left) && this.tsUtils.isIntegerValue(binaryExpr.right)) {
+      this.incrementCounters(binaryExpr, FaultID.NumericSemantics);
+    }
+  }
+
+  private checkAssignmentNumericSemanticsly(node: ts.Node): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+    const autofix = this.autofixer?.findVariableDeclaration(node as ts.VariableDeclaration);
+    this.incrementCounters(node, FaultID.NumericSemantics, autofix);
   }
 
   private processBinaryComma(tsBinaryExpr: ts.BinaryExpression): void {
@@ -1295,6 +1333,7 @@ export class TypeScriptLinter {
     this.handleEsObjectDelaration(tsVarDecl);
     this.handleDeclarationInferredType(tsVarDecl);
     this.handleDefiniteAssignmentAssertion(tsVarDecl);
+    this.checkAssignmentNumericSemanticsly(tsVarDecl)
   }
 
   private handleDeclarationDestructuring(decl: ts.VariableDeclaration | ts.ParameterDeclaration): void {
