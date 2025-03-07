@@ -20,6 +20,7 @@
 
 namespace ark::es2panda::checker {
 
+const std::string PROMISE_CLASS_STRING = "Promise";
 util::StringView Signature::InternalName() const
 {
     return internalName_.Empty() && func_ != nullptr ? func_->Scope()->InternalName() : internalName_;
@@ -131,8 +132,40 @@ Signature *Signature::Copy(ArenaAllocator *allocator, TypeRelation *relation, Gl
     return copiedSignature;
 }
 
-void Signature::ToString(std::stringstream &ss, const varbinder::Variable *variable, bool printAsMethod,
-                         bool precise) const
+std::string Signature::GetParamType(size_t nIndex) const
+{
+    std::string retStr = "";
+    if ((func_!= nullptr) && (!func_->Params().empty()) && (func_->Params().size() > nIndex)) {
+        auto *param = func_->Params()[nIndex];
+        if (param->AsETSParameterExpression() != nullptr) {
+            auto annotationExpr = param->AsETSParameterExpression()->Ident()->AsAnnotatedExpression();
+            if ((annotationExpr != nullptr) && (annotationExpr->TypeAnnotation() !=nullptr) &&
+                (annotationExpr->TypeAnnotation()->IsETSTypeReference())) {
+                auto typeAnnotation = annotationExpr->TypeAnnotation();
+                auto tempName = typeAnnotation->AsETSTypeReference()->Part()->Name()->AsIdentifier()->Name();
+                retStr = std::string(tempName);
+            }
+        }
+    }
+    return retStr;
+}
+
+std::string Signature::GetReturnType() const
+{
+    std::string retStr = "";
+    if ((func_!= nullptr) && (func_->Signature() != nullptr)) {
+        auto signature = func_->Signature();
+        if (signature->HasFunction()) {
+            ir::TypeNode *signatureNode = signature->Function()->ReturnTypeAnnotation();
+            if ((signatureNode != nullptr) && (signatureNode->IsETSTypeReference())) {
+                retStr = std::string(signatureNode->AsETSTypeReference()->Part()->Name()->AsIdentifier()->Name());
+            }
+        }
+    }
+    return retStr;
+}
+
+void Signature::ToStringTypeParams(std::stringstream &ss, bool precise) const
 {
     if (!signatureInfo_->typeParams.empty()) {
         ss << "<";
@@ -144,25 +177,10 @@ void Signature::ToString(std::stringstream &ss, const varbinder::Variable *varia
         }
         ss << ">";
     }
+}
 
-    ss << "(";
-
-    for (auto it = signatureInfo_->params.begin(); it != signatureInfo_->params.end(); it++) {
-        ss << (*it)->Name();
-
-        if ((*it)->HasFlag(varbinder::VariableFlags::OPTIONAL)) {
-            ss << "?";
-        }
-
-        ss << ": ";
-
-        (*it)->TsType()->ToString(ss, precise);
-
-        if (std::next(it) != signatureInfo_->params.end()) {
-            ss << ", ";
-        }
-    }
-
+void Signature::ToStringRestVar(std::stringstream &ss, bool precise) const
+{
     if (signatureInfo_->restVar != nullptr) {
         if (!signatureInfo_->params.empty()) {
             ss << ", ";
@@ -173,6 +191,52 @@ void Signature::ToString(std::stringstream &ss, const varbinder::Variable *varia
         ss << ": ";
         signatureInfo_->restVar->TsType()->ToString(ss, precise);
     }
+}
+
+void Signature::ToStringReturnType(std::stringstream &ss, bool precise) const
+{
+    std::string retType = GetReturnType();
+    if (retType.empty()) {
+        returnType_->ToString(ss, precise);
+    } else {
+        if (retType == PROMISE_CLASS_STRING) {
+            returnType_->ToString(ss, precise);
+        } else {
+            ss << retType;
+        }
+    }
+}
+
+void Signature::ToString(std::stringstream &ss, const varbinder::Variable *variable, bool printAsMethod,
+                         bool precise) const
+{
+    ToStringTypeParams(ss, precise);
+
+    ss << "(";
+    size_t paramIndex = 0;
+    std::string paramType;
+    for (auto it = signatureInfo_->params.begin(); it != signatureInfo_->params.end(); it++) {
+        ss << (*it)->Name();
+
+        if ((*it)->HasFlag(varbinder::VariableFlags::OPTIONAL)) {
+            ss << "?";
+        }
+
+        ss << ": ";
+        // get parameter type by index
+        paramType = GetParamType(paramIndex);
+        if (paramType.empty()) {
+            (*it)->TsType()->ToString(ss, precise);
+        } else {
+            ss << paramType;
+        }
+        paramIndex++;
+        if (std::next(it) != signatureInfo_->params.end()) {
+            ss << ", ";
+        }
+    }
+
+    ToStringRestVar(ss, precise);
 
     ss << ")";
 
@@ -182,7 +246,7 @@ void Signature::ToString(std::stringstream &ss, const varbinder::Variable *varia
         ss << " => ";
     }
 
-    returnType_->ToString(ss, precise);
+    ToStringReturnType(ss, precise);
 
     if (HasSignatureFlag(SignatureFlags::THROWS)) {
         ss << " throws";
