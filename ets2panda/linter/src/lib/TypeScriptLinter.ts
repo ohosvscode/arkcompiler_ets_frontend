@@ -204,7 +204,8 @@ export class TypeScriptLinter {
     [ts.SyntaxKind.ImportType, this.handleImportType],
     [ts.SyntaxKind.VoidExpression, this.handleVoidExpression],
     [ts.SyntaxKind.RegularExpressionLiteral, this.handleRegularExpressionLiteral],
-    [ts.SyntaxKind.DebuggerStatement, this.handleDebuggerStatement]
+    [ts.SyntaxKind.DebuggerStatement, this.handleDebuggerStatement],
+    [ts.SyntaxKind.NonNullExpression, this.handleNonNullExpression]
   ]);
 
   private getLineAndCharacterOfNode(node: ts.Node | ts.CommentRange): ts.LineAndCharacter {
@@ -2932,5 +2933,16 @@ export class TypeScriptLinter {
     }
     const autofix = this.autofixer?.fixDebuggerStatement(node as ts.DebuggerStatement);
     this.incrementCounters(node, FaultID.DebuggerStatement, autofix);
+  }
+
+  private handleNonNullExpression(node: ts.Node): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+
+    if (ts.isNonNullExpression(node) && ts.isNonNullExpression(node.expression)) {
+      const autofix = this.autofixer?.fixBidirectionalDataBinding(node as ts.NonNullExpression);
+      this.incrementCounters(node, FaultID.BidirectionalDataBinding, autofix);
+    }
   }
 }
