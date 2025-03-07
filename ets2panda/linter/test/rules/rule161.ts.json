@@ -16,6 +16,16 @@
     "result": [
         {
             "line": 19,
+            "column": 5,
+            "endLine": 19,
+            "endColumn": 24,
+            "problem": "StructuralIdentity",
+            "suggest": "",
+            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 19,
             "column": 12,
             "endLine": 19,
             "endColumn": 24,
