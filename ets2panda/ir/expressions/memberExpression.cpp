@@ -232,7 +232,7 @@ checker::Type *MemberExpression::TraverseUnionMember(checker::ETSChecker *checke
 {
     auto const addPropType = [this, checker, &commonPropType](checker::Type *memberType) {
         if (commonPropType != nullptr && commonPropType != memberType) {
-            checker->LogError(diagnostic::MEMBER_TYPE_MISMATCH_ACROSS_UNION, {}, Start());
+            checker->Warning("diagnostic::MEMBER_TYPE_MISMATCH_ACROSS_UNION", Start());
         } else {
             commonPropType = memberType;
         }
