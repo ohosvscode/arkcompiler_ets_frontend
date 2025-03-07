@@ -2863,6 +2863,7 @@ export class TypeScriptLinter {
     isNewStructuralCheck: boolean = false
   ): void {
     const rhsType = this.tsTypeChecker.getTypeAtLocation(rhsExpr);
+    this.handleNoTuplesArrays(field, lhsType, rhsType);
     // check that 'sendable typeAlias' is assigned correctly
     if (this.tsUtils.isWrongSendableFunctionAssignment(lhsType, rhsType)) {
       this.incrementCounters(field, FaultID.SendableFunctionAssignment);
@@ -2932,5 +2933,17 @@ export class TypeScriptLinter {
     }
     const autofix = this.autofixer?.fixDebuggerStatement(node as ts.DebuggerStatement);
     this.incrementCounters(node, FaultID.DebuggerStatement, autofix);
+  }
+  
+  private handleNoTuplesArrays(node: ts.Node, lhsType: ts.Type, rhsType: ts.Type): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+    if (
+      this.tsUtils.isOrDerivedFrom(lhsType, this.tsUtils.isArray) &&
+      this.tsUtils.isOrDerivedFrom(rhsType, TsUtils.isTuple)
+    ) {
+      this.incrementCounters(node, FaultID.NoTuplesArrays);
+    }
   }
 }
