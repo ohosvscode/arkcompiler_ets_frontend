@@ -1,0 +1,14 @@
+{
+    "result": [
+        {
+            "line": 3,
+            "column": 1,
+            "endLine": 17,
+            "endColumn": 2,
+            "problem": "ExtendDecorator",
+            "suggest": "",
+            "rule": "\"@Extend\" decorator is not supported. (arkui-no-extend-decorator)",
+            "severity": "ERROR"
+        }
+    ]
+}

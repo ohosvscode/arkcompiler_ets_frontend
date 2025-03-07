@@ -2878,6 +2878,8 @@ export class TypeScriptLinter {
   }
 
   private handleDecorator(node: ts.Node): void {
+    this.handleExtendDecorator(node);
+
     const decorator: ts.Decorator = node as ts.Decorator;
     if (TsUtils.getDecoratorName(decorator) === SENDABLE_DECORATOR) {
       const parent: ts.Node = decorator.parent;
@@ -2932,5 +2934,20 @@ export class TypeScriptLinter {
     }
     const autofix = this.autofixer?.fixDebuggerStatement(node as ts.DebuggerStatement);
     this.incrementCounters(node, FaultID.DebuggerStatement, autofix);
+  }
+
+  private handleExtendDecorator(node: ts.Node): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+
+    if (!ts.isFunctionDeclaration(node.parent) || !ts.isDecorator(node)) {
+      return;
+    }
+
+    if (ts.isCallExpression(node.expression) && ts.isIdentifier(node.expression.expression) &&node.expression.expression.text === 'Extend') {
+      const autofix = this.autofixer?.fixExtendDecorator(node);
+      this.incrementCounters(node.parent, FaultID.ExtendDecorator, autofix);
+    }
   }
 }

@@ -1,0 +1,21 @@
+{
+    "result": [
+        {
+            "line": 3,
+            "column": 1,
+            "endLine": 17,
+            "endColumn": 2,
+            "problem": "ExtendDecorator",
+            "autofix": [
+                {
+                    "start": 33,
+                    "end": 332,
+                    "replacementText": "function testStyle(this: Column): this {\n    this.backgroundColor(\"#ffff00\");\n    this.backgroundColor(\"#00ffff\");\n    this.backgroundColor(\"#ff00ff\");\n    this.backgroundColor(color);\n    this.backgroundColor(Color.Red);\n    this.borderRadius(8);\n    this.padding(8);\n    this.backgroundposition({\n        x: 0,\n        y: 0\n    });\n    return this;\n}"
+                }
+            ],
+            "suggest": "",
+            "rule": "\"@Extend\" decorator is not supported. (arkui-no-extend-decorator)",
+            "severity": "ERROR"
+        }
+    ]
+}
