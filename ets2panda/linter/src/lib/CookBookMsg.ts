@@ -244,3 +244,4 @@ cookBookTag[232] = 'Lazy import is not supported(arkts-no-lazy-import)';
 cookBookTag[233] = 'Dynamic import is not supported(arkts-no-dynamic-import)';
 cookBookTag[234] = 'Decorators are not supported(arkts-no-ts-decorators)';
 cookBookTag[237] = 'Array and tuple are different type(arkts-no-tuples-arrays)';
+cookBookTag[259] = 'ArkUI interface should be imported before using (akrui-modular-interface)';

@@ -148,3 +148,4 @@ faultDesc[FaultID.LimitedLiteralType] = 'Limited literal type';
 faultDesc[FaultID.IndexNegative] = 'Index negative';
 faultDesc[FaultID.ArrayIndexExprType] = 'Array index expr type';
 faultDesc[FaultID.NoTuplesArrays] = 'No tuples arrays';
+faultDesc[FaultID.UIInterfaceImport] = 'UI interface';

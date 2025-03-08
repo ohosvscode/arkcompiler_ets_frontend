@@ -160,3 +160,4 @@ faultsAttrs[FaultID.ImportLazyIdentifier] = new FaultAttributes(232);
 faultsAttrs[FaultID.DynamicImport] = new FaultAttributes(233);
 faultsAttrs[FaultID.DecoratorsNotSupported] = new FaultAttributes(234);
 faultsAttrs[FaultID.NoTuplesArrays] = new FaultAttributes(237);
+faultsAttrs[FaultID.UIInterfaceImport] = new FaultAttributes(259);

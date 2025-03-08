@@ -2045,4 +2045,48 @@ export class Autofixer {
     const text = SPECIAL_LIB_NAME + '.debugger()';
     return [{ start: debuggerStmt.getStart(), end: debuggerStmt.getEnd(), replacementText: text }];
   }
+
+  // readonly importEndPosition: number = 0;
+
+  fixSingleImport(ImportSpecifiers: ts.ImportSpecifier[], sourceFile: ts.SourceFile, notFirstImport: boolean, lastImportLength: number): Autofix[] {
+    const moduleName = '@ohos.arkui.components';
+    const importDeclaration = ts.factory.createImportDeclaration(
+      undefined,
+      ts.factory.createImportClause(
+        false,
+        undefined,
+        ts.factory.createNamedImports(ImportSpecifiers)
+      ),
+      ts.factory.createStringLiteral(moduleName, true),
+      undefined
+    );
+
+    let text = this.printer.printNode(ts.EmitHint.Unspecified, importDeclaration, sourceFile);
+    if (!notFirstImport) {
+      text = '\n' + text + '\n\n';
+    }
+    const start = notFirstImport ? sourceFile.getStart() + 1 : sourceFile.getStart();
+    const end = notFirstImport ? start + lastImportLength : sourceFile.getStart();
+    return [{ start: start, end: end, replacementText: text }];
+    // const text = '\n' + this.printer.printNode(ts.EmitHint.Unspecified, importDeclaration, sourceFile) + '\n\n';
+    // return [{ start: sourceFile.getStart(), end: sourceFile.getStart(), replacementText: text }];
+  }
+
+  // fixSingleImport(identifer: ts.Identifier): Autofix[] {
+  //   const moduleName = '@ohos.arkui.components';
+  //   const importDeclaration = ts.factory.createImportDeclaration(
+  //     undefined,
+  //     ts.factory.createImportClause(
+  //       false,
+  //       undefined,
+  //       ts.factory.createNamedImports([ts.factory.createImportSpecifier(false, undefined, identifer)])
+  //     ),
+  //     ts.factory.createStringLiteral(moduleName, true),
+  //     undefined
+  //   );
+
+  //   const sourceFile = identifer.getSourceFile();
+  //   const text = '\n' + this.printer.printNode(ts.EmitHint.Unspecified, importDeclaration, sourceFile) + '\n\n';
+  //   return [{ start: sourceFile.getStart(), end: sourceFile.getStart(), replacementText: text }];
+  // }
 }

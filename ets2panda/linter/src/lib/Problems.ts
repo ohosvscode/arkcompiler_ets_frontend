@@ -149,6 +149,7 @@ export enum FaultID {
   IndexNegative,
   ArrayIndexExprType,
   NoTuplesArrays,
+  UIInterfaceImport,
   // this should always be last enum
   LAST_ID
 }

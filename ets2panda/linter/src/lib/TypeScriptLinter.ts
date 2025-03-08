@@ -71,6 +71,14 @@ import { StdClassVarDecls } from './utils/consts/StdClassVariableDeclarations';
 import type { LinterOptions } from './LinterOptions';
 import { BUILTIN_GENERIC_CONSTRUCTORS } from './utils/consts/BuiltinGenericConstructor';
 import { DEFAULT_DECORATOR_WHITE_LIST } from './utils/consts/DefaultDecoratorWhitelist';
+import { Children } from 'path-scurry';
+
+const DOUBLE_DOLLAR_IDENTIFIER = '$$';
+const THIS_IDENTIFIER = 'this';
+const BUILD_IDENTIFIER = 'build';
+const STYLES_DECORATOR_NAME = 'Styles';
+const EXTEND_DECORATOR_NAME = 'Extend';
+const ANIMATABLE_EXTEND_DECORATOR_NAME = 'AnimatableExtend';
 
 export class TypeScriptLinter {
   totalVisitedNodes: number = 0;
@@ -713,6 +721,8 @@ export class TypeScriptLinter {
   }
 
   private handlePropertyAccessExpression(node: ts.Node): void {
+    this.handleInterfaceImport(node);
+
     if (ts.isCallExpression(node.parent) && node === node.parent.expression) {
       return;
     }
@@ -1965,6 +1975,8 @@ export class TypeScriptLinter {
   }
 
   private handleCallExpression(node: ts.Node): void {
+    this.handleInterfaceImport(node);
+
     const tsCallExpr = node as ts.CallExpression;
 
     const calleeSym = this.tsUtils.trueSymbolAtLocation(tsCallExpr.expression);
@@ -2347,6 +2359,8 @@ export class TypeScriptLinter {
   }
 
   private handleTypeReference(node: ts.Node): void {
+    this.handleInterfaceImport(node);
+
     const typeRef = node as ts.TypeReferenceNode;
 
     const isESObject = TsUtils.isEsObjectType(typeRef);
@@ -2890,6 +2904,7 @@ export class TypeScriptLinter {
     this.fileExportSendableDeclCaches = undefined;
     this.visitSourceFile(this.sourceFile);
     this.handleCommentDirectives(this.sourceFile);
+    this.processInterfacesToImport(this.interfaceIdentifiers);
   }
 
   private handleExportKeyword(node: ts.Node): void {
@@ -2991,6 +3006,8 @@ export class TypeScriptLinter {
   }
 
   private handleDecorator(node: ts.Node): void {
+    this.handleInterfaceImport(node);
+
     const decorator: ts.Decorator = node as ts.Decorator;
     if (TsUtils.getDecoratorName(decorator) === SENDABLE_DECORATOR) {
       const parent: ts.Node = decorator.parent;
@@ -3231,6 +3248,117 @@ export class TypeScriptLinter {
       this.tsUtils.isOrDerivedFrom(rhsType, TsUtils.isTuple)
     ) {
       this.incrementCounters(node, FaultID.NoTuplesArrays);
+    }
+  }
+
+  // readonly interfaceAndFix: Map<ts.Identifier, Autofix[]> = new Map<ts.Identifier, Autofix[]>();
+  readonly interfaceIdentifiers: ts.Identifier[] = [];
+  readonly interfacesNeedToImport: Set<string> = new Set<string>();
+
+  private handleInterfaceImport(node: ts.Node): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+
+    if (!ts.isCallExpression(node) && !ts.isPropertyAccessExpression(node) &&
+      !ts.isDecorator(node) && !ts.isTypeReferenceNode(node)) {
+      return;
+    }
+
+    const identifier = ts.isTypeReferenceNode(node) ? node.typeName : node.expression;
+    if (!ts.isIdentifier(identifier)) {
+      return;
+    }
+    if (this.isInCertainFunction(identifier)) {
+      return;
+    }
+    if (
+      identifier.getText() === BUILD_IDENTIFIER ||
+      identifier.getText() === (DOUBLE_DOLLAR_IDENTIFIER + THIS_IDENTIFIER) ||
+      identifier.getText() === EXTEND_DECORATOR_NAME
+      ) {
+      return;
+    }
+
+    const symbol = this.tsTypeChecker.getSymbolAtLocation(identifier);
+    if (symbol) {
+      return;
+    }
+
+    const interfaceName = identifier.getText();
+    if (!this.interfacesNeedToImport.has(interfaceName)) {
+      // this.interfaceAndFix.set(identifier, autofix);
+      // const autofix = this.autofixer?.fixSingleImport(identifier);
+      // this.incrementCounters(node, FaultID.UIInterfaceImport, autofix);
+      this.interfaceIdentifiers.push(identifier);
+      this.interfacesNeedToImport.add(interfaceName);
+    }
+  }
+
+  private isInCertainFunction(identifier: ts.Identifier): boolean {
+    const text = identifier.getText();
+    if (text === STYLES_DECORATOR_NAME || text === EXTEND_DECORATOR_NAME || text === ANIMATABLE_EXTEND_DECORATOR_NAME) {
+      return false;
+    }
+
+    let currentNode: ts.Node = identifier;
+    let funcDecl: ts.FunctionDeclaration | undefined;
+
+    while (currentNode) {
+      if (ts.isFunctionDeclaration(currentNode)) {
+          funcDecl = currentNode;
+          break;
+      }
+      currentNode = currentNode.parent;
+    }
+
+    if (!funcDecl) {
+        return false;
+    }
+
+    let decorators = new Set<string>();
+    this.findDecorators(funcDecl, decorators);
+    for (const decorator of decorators) {
+      if (decorator === STYLES_DECORATOR_NAME || decorator === EXTEND_DECORATOR_NAME || decorator === ANIMATABLE_EXTEND_DECORATOR_NAME) {
+        return true;
+      }
+    }
+
+    return false;
+  }
+
+  private findDecorators(node: ts.Node, decorators: Set<string>): void {
+    if (ts.isDecorator(node)) {
+      if (ts.isCallExpression(node.expression)) {
+        decorators.add(node.expression.expression.getText());
+      } else {
+        decorators.add(node.expression.getText());
+      }
+    }
+
+    ts.forEachChild(node, (child) => {
+      this.findDecorators(child, decorators);
+    });
+  }
+
+  private processInterfacesToImport(interfaceIdentifiers: ts.Identifier[]): void {
+    const ImportSpecifiers: ts.ImportSpecifier[] = [];
+    let notFirstImport: boolean = false;
+    let lastImportLength: number = 0;
+    const autofixes: Autofix[][] = [];
+    interfaceIdentifiers.forEach((identifier) => {
+      ImportSpecifiers.push(ts.factory.createImportSpecifier(false, undefined, identifier));
+      const autofix = this.autofixer?.fixSingleImport(ImportSpecifiers, identifier.getSourceFile(), notFirstImport, lastImportLength);
+      // this.incrementCounters(identifier, FaultID.UIInterfaceImport, autofix);
+      if (autofix) {
+        autofixes.push(autofix);
+        lastImportLength = autofix[0].replacementText.length;
+      }
+      notFirstImport = true;
+    });
+    // autofixes.reverse();
+    for (let i = autofixes.length - 1; i >= 0; i--) {
+      this.incrementCounters(interfaceIdentifiers[i], FaultID.UIInterfaceImport, autofixes[i]);
     }
   }
 }
