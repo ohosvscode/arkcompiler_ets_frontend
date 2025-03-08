@@ -75,10 +75,12 @@ import type { LinterOptions } from './LinterOptions';
 import { BUILTIN_GENERIC_CONSTRUCTORS } from './utils/consts/BuiltinGenericConstructor';
 import { DEFAULT_DECORATOR_WHITE_LIST } from './utils/consts/DefaultDecoratorWhitelist';
 import { INVALID_IDENTIFIER_KEYWORDS } from './utils/consts/InValidIndentifierKeywords';
-
-const EXTEND_DECORATOR_NAME = 'Extend';
-const ANIMATABLE_EXTEND_DECORATOR_NAME = 'AnimatableExtend';
-const DOUBLE_DOLLAR_THIS_IDENTIFIER = '$$this';
+import {
+  DOUBLE_DOLLAR_IDENTIFIER,
+  THIS_IDENTIFIER,
+  STATE_STYLES
+} from './utils/consts/AutofixConstants';
+import { DecoratorName } from './utils/consts/DecoratorName';
 
 export class TypeScriptLinter {
   totalVisitedNodes: number = 0;
@@ -2351,6 +2353,7 @@ export class TypeScriptLinter {
 
   private handleCallExpression(node: ts.Node): void {
     const tsCallExpr = node as ts.CallExpression;
+    this.handleStateStyles(tsCallExpr);
 
     const calleeSym = this.tsUtils.trueSymbolAtLocation(tsCallExpr.expression);
     const callSignature = this.tsTypeChecker.getResolvedSignature(tsCallExpr);
@@ -3373,6 +3376,7 @@ export class TypeScriptLinter {
     const decorator: ts.Decorator = node as ts.Decorator;
     this.handleSendableDecorator(decorator);
     this.handleConcurrentDecorator(decorator);
+    this.handleStylesDecorator(decorator);
     if (TsUtils.getDecoratorName(decorator) === SENDABLE_DECORATOR) {
       const parent: ts.Node = decorator.parent;
       if (!parent || !SENDABLE_DECORATOR_NODES.includes(parent.kind)) {
@@ -3657,7 +3661,7 @@ export class TypeScriptLinter {
     if (
       ts.isPropertyAccessExpression(node) &&
       ts.isIdentifier(node.expression) &&
-      node.expression.escapedText === DOUBLE_DOLLAR_THIS_IDENTIFIER
+      node.expression.escapedText === DOUBLE_DOLLAR_IDENTIFIER + THIS_IDENTIFIER
     ) {
       const autofix = this.autofixer?.fixDoubleDollar(node);
       this.incrementCounters(node, FaultID.DoubleDollarBindingNotSupported, autofix);
@@ -3689,10 +3693,10 @@ export class TypeScriptLinter {
     }
 
     if (ts.isCallExpression(node.expression) && ts.isIdentifier(node.expression.expression)) {
-      if (node.expression.expression.text === EXTEND_DECORATOR_NAME) {
+      if (node.expression.expression.text === DecoratorName.Extend) {
         const autofix = this.autofixer?.fixExtendDecorator(node, false);
         this.incrementCounters(node.parent, FaultID.ExtendDecoratorNotSupported, autofix);
-      } else if (node.expression.expression.text === ANIMATABLE_EXTEND_DECORATOR_NAME) {
+      } else if (node.expression.expression.text === DecoratorName.AnimatableExtend) {
         const autofix = this.autofixer?.fixExtendDecorator(node, true);
         this.incrementCounters(node.parent, FaultID.AnimatableExtendDecoratorTransform, autofix);
       }
@@ -3788,5 +3792,82 @@ export class TypeScriptLinter {
       }
       this.incrementCounters(decorator, FaultID.LimitedStdLibApi);
     }
+  }
+
+  private handleStylesDecorator(node: ts.Decorator): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+
+    if (!ts.isFunctionDeclaration(node.parent) && !ts.isMethodDeclaration(node.parent)) {
+      return;
+    }
+
+    if (!ts.isIdentifier(node.expression) || node.expression.text !== DecoratorName.Styles) {
+      return;
+    }
+
+    const decl = node.parent;
+    const declName = decl.name?.getText();
+    if (ts.isFunctionDeclaration(decl)) {
+      const functionCalls = TypeScriptLinter.findDeclarationCalls(this.sourceFile as ts.SourceFile, declName as string);
+      const autofix = this.autofixer?.fixStylesDecoratorGlobal(decl, functionCalls);
+      this.incrementCounters(decl, FaultID.StylesDecoratorNotSupported, autofix);
+    }
+
+    if (ts.isMethodDeclaration(decl)) {
+      const methodCalls = TypeScriptLinter.findDeclarationCalls(this.sourceFile as ts.SourceFile, declName as string);
+      const autofix = this.autofixer?.fixStylesDecoratorStruct(decl, methodCalls);
+      this.incrementCounters(decl, FaultID.StylesDecoratorNotSupported, autofix);
+    }
+  }
+
+  private handleStateStyles(node: ts.CallExpression): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+
+    if (node.expression.getText() !== STATE_STYLES) {
+      return;
+    }
+
+    const args = node.arguments;
+    if (args.length === 0) {
+      return;
+    }
+
+    const object = args[0];
+    if (!ts.isObjectLiteralExpression(object)) {
+      return;
+    }
+
+    const properties = object.properties;
+    if (properties.length === 0) {
+      return;
+    }
+    const property = properties[0] as ts.PropertyAssignment;
+    if (!ts.isObjectLiteralExpression(property.initializer)) {
+      return;
+    }
+
+    const autofix = this.autofixer?.fixStateStyles(object);
+    this.incrementCounters(node, FaultID.StylesDecoratorNotSupported, autofix);
+  }
+
+  private static findDeclarationCalls(sourceFile: ts.SourceFile, declName: string): ts.CallExpression[] {
+    const functionCalls: ts.CallExpression[] = [];
+
+    function traverse(node: ts.Node):void {
+      if (ts.isCallExpression(node)) {
+        const callName = node.expression.getText();
+        if (callName === declName) {
+          functionCalls.push(node);
+        }
+      }
+      ts.forEachChild(node, traverse);
+    }
+
+    traverse(sourceFile);
+    return functionCalls;
   }
 }
