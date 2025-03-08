@@ -283,6 +283,11 @@ public:
 
 private:
     Signature *CreateSignatureForSubstitute(ArenaAllocator *allocator, SignatureInfo *sigInfo, Type *returnType);
+    std::string GetParamType(size_t nIndex) const;
+    std::string GetReturnType() const;
+    void ToStringTypeParams(std::stringstream &ss, bool precise) const;
+    void ToStringRestVar(std::stringstream &ss, bool precise) const;
+    void ToStringReturnType(std::stringstream &ss, bool precise) const;
 
     checker::SignatureInfo *const signatureInfo_;
     Type *returnType_;
