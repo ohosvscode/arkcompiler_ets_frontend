@@ -480,6 +480,9 @@ bool ETSObjectType::IsBoxedPrimitive() const
     if (this->IsETSDynamicType()) {
         return false;
     }
+    if (this->IsETSEnumType()) {
+        return false;
+    }
 
     return this->IsETSUnboxableObject();
 }

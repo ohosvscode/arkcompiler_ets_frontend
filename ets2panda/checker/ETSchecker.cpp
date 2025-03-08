@@ -538,6 +538,22 @@ ETSObjectType *ETSChecker::GlobalBuiltinBoxType(Type *contents)
     }
 }
 
+void ETSChecker::SetFlagsForLegalBoxedPrimitiveConversion(TypeRelation *relation, Type *source, Type *target)
+{
+    if ((relation->GetTypeRelationFlags() & TypeRelationFlag::OVERLOADING_CONTEXT) != 0 ||
+        (relation->GetTypeRelationFlags() & TypeRelationFlag::ONLY_CHECK_BOXING_UNBOXING) != 0) {
+        return;
+    }
+    Type *sourceUnboxedType = MaybeUnboxType(source);
+    relation->GetNode()->AddBoxingUnboxingFlags(GetUnboxingFlag(sourceUnboxedType));
+    if (target->IsETSUnionType()) {
+        auto *boxedPrimitive = target->AsETSUnionType()->FindUnboxableType();
+        relation->GetNode()->AddBoxingUnboxingFlags(GetBoxingFlag(boxedPrimitive));
+    } else {
+        relation->GetNode()->AddBoxingUnboxingFlags(GetBoxingFlag(target));
+    }
+}
+
 GlobalArraySignatureMap &ETSChecker::GlobalArrayTypes()
 {
     return globalArraySignatures_;

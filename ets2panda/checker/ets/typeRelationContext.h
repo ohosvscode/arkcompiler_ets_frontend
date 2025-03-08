@@ -54,10 +54,20 @@ public:
         relation->SetFlags(flags_);
 
         if (!relation->IsAssignableTo(source, target)) {
+            auto nt = node->TsType();
             if (relation->IsLegalBoxedPrimitiveConversion(target, source)) {
-                Type *sourceUnboxedType = etsChecker->MaybeUnboxType(source);
-                relation->GetNode()->AddBoxingUnboxingFlags(etsChecker->GetUnboxingFlag(sourceUnboxedType));
-                relation->GetNode()->AddBoxingUnboxingFlags(etsChecker->GetBoxingFlag(target));
+                node->SetTsType(nt);
+                auto targetType = target->IsETSUnionType() ? relation->SelectBoxedUnionTargetType(target, source) : target;
+                auto parent = node->Parent();
+                parent->TransformChildren(
+                    [targetType, node, etsChecker](ir::AstNode *ast) -> ir::AstNode * {
+                        if (ast == node) {
+                            return util::Helpers::CastBoxedOperand(etsChecker, node, targetType);
+                        }
+                        return ast;
+                    },
+                    "cast node");
+                relation->Result(true);
             }
             if (((flags_ & TypeRelationFlag::UNBOXING) != 0) && !relation->IsTrue() && source->IsETSObjectType() &&
                 !target->IsETSObjectType()) {
@@ -107,6 +117,19 @@ public:
         relation->SetFlags(flags_ | initialFlags);
 
         if (!relation->IsAssignableTo(source, target)) {
+            if (relation->IsLegalBoxedPrimitiveConversion(target, source)) {
+                auto t = target->IsETSUnionType() ? relation->SelectBoxedUnionTargetType(target, source) : target;
+                auto parent = node->Parent();
+                parent->TransformChildren(
+                    [t, node, etsChecker](ir::AstNode *ast) -> ir::AstNode * {
+                        if (ast == node) {
+                            return util::Helpers::CastBoxedOperand(etsChecker, node, t);
+                        }
+                        return ast;
+                    },
+                    "cast node");
+                relation->Result(true);
+            }
             if (((flags_ & TypeRelationFlag::UNBOXING) != 0U) && !relation->IsTrue() && source->IsETSObjectType() &&
                 !target->IsETSObjectType()) {
                 etsChecker->CheckUnboxedSourceTypeWithWideningAssignable(relation, source, target);
