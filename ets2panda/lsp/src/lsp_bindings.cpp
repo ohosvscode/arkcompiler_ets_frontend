@@ -432,8 +432,8 @@ Napi::Object LineAndCharacterToNapiObject(const ark::es2panda::lsp::LineAndChara
 {
     Napi::Object obj = Napi::Object::New(env);
 
-    obj.Set("line", Napi::String::New(env, lac.GetLine()));
-    obj.Set("character", Napi::Number::New(env, lac.GetCharacter());
+    obj.Set("line", Napi::Number::New(env, lac.GetLine()));
+    obj.Set("character", Napi::Number::New(env, lac.GetCharacter()));
 
     return obj;
 }
