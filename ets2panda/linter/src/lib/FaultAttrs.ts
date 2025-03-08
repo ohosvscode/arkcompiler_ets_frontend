@@ -164,3 +164,4 @@ faultsAttrs[FaultID.DoubleExclaBindingNotSupported] = new FaultAttributes(251);
 faultsAttrs[FaultID.DoubleDollarBindingNotSupported] = new FaultAttributes(252);
 faultsAttrs[FaultID.DollarBindingNotSupported] = new FaultAttributes(253);
 faultsAttrs[FaultID.ExtendDecoratorNotSupported] = new FaultAttributes(254);
+faultsAttrs[FaultID.InvalidIdentifier] = new FaultAttributes(239);

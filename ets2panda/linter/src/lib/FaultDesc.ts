@@ -152,3 +152,4 @@ faultDesc[FaultID.DoubleExclaBindingNotSupported] = 'Incorrect bidirectional dat
 faultDesc[FaultID.DoubleDollarBindingNotSupported] = 'Incorrect bidirectional data binding used "$$"';
 faultDesc[FaultID.DollarBindingNotSupported] = 'Link decorator passing';
 faultDesc[FaultID.ExtendDecoratorNotSupported] = '"@Extend" decorator';
+faultDesc[FaultID.InvalidIdentifier] = 'Invalid identifiers';
