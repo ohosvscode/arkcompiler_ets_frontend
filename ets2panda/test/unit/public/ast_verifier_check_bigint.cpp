@@ -18,6 +18,7 @@
 #include "ir/astNode.h"
 #include "checker/ETSchecker.h"
 #include "ir/base/classProperty.h"
+using ark::es2panda::compiler::ast_verifier::CheckBigInt;
 
 namespace {
 TEST_F(ASTVerifierTest, FunctionBigInt)
