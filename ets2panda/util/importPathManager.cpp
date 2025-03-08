@@ -363,6 +363,17 @@ util::StringView ImportPathManager::FormModuleNameSolelyByAbsolutePath(const uti
     return util::UString(name, allocator_).View();
 }
 
+// should be implemented with a stable name -> path mapping list
+static std::optional<std::string> tryFormModuleName(std::string const &unitName, std::string const &unitPath,
+                                                    std::string const &filePath)
+{
+    if (filePath.rfind(unitPath, 0) != 0) {
+        return std::nullopt;
+    }
+    auto relativePath = FormRelativeModuleName(filePath.substr(unitPath.size()));
+    return FormUnitName(unitName) + (relativePath.empty() ? "" : ("." + relativePath));
+}
+
 util::StringView ImportPathManager::FormModuleName(const util::Path &path, const lexer::SourcePosition &srcPos)
 {
     if (!absoluteEtsPath_.empty()) {
@@ -374,46 +385,44 @@ util::StringView ImportPathManager::FormModuleName(const util::Path &path, const
 
     std::string const filePath(path.GetAbsolutePath());
 
-    // should be implemented with a stable name -> path mapping list
-    auto const tryFormModuleName = [filePath](std::string const &unitName,
-                                              std::string const &unitPath) -> std::optional<std::string> {
-        if (filePath.rfind(unitPath, 0) != 0) {
-            return std::nullopt;
-        }
-        auto relativePath = FormRelativeModuleName(filePath.substr(unitPath.size()));
-        return FormUnitName(unitName) + (relativePath.empty() ? "" : ("." + relativePath));
-    };
-
     for (auto const &[unitName, unitPath] : arktsConfig_->Entries()) {
         if (unitPath == filePath) {
             return util::UString(unitName, allocator_).View();
         }
     }
 
-    if (auto res = tryFormModuleName(arktsConfig_->Package(), arktsConfig_->BaseUrl() + pathDelimiter_.data()); res) {
+    if (auto res =
+            tryFormModuleName(arktsConfig_->Package(), arktsConfig_->BaseUrl() + pathDelimiter_.data(), filePath);
+        res) {
         return util::UString(res.value(), allocator_).View();
     }
+
     if (!stdLib_.empty()) {
-        if (auto res = tryFormModuleName("std", stdLib_ + pathDelimiter_.at(0) + "std"); res) {
+        if (auto res = tryFormModuleName("std", stdLib_ + pathDelimiter_.at(0) + "std", filePath); res) {
             return util::UString(res.value(), allocator_).View();
         }
-        if (auto res = tryFormModuleName("escompat", stdLib_ + pathDelimiter_.at(0) + "escompat"); res) {
+        if (auto res = tryFormModuleName("escompat", stdLib_ + pathDelimiter_.at(0) + "escompat", filePath); res) {
             return util::UString(res.value(), allocator_).View();
         }
     }
+
     for (auto const &[unitName, unitPath] : arktsConfig_->Paths()) {
-        if (auto res = tryFormModuleName(unitName, unitPath[0]); res) {
+        if (auto res = tryFormModuleName(unitName, unitPath[0], filePath); res) {
             return util::UString(res.value(), allocator_).View();
         }
     }
+
     for (auto const &[unitName, unitPath] : arktsConfig_->DynamicPaths()) {
-        if (auto res = tryFormModuleName(unitName, unitName); res) {
+        if (auto res = tryFormModuleName(unitName, unitName, filePath); res) {
             return util::UString(res.value(), allocator_).View();
         }
     }
-    // NOTE (hurton): as a last step, try resolving using the BaseUrl again without a path delimiter at the end
-    if (auto res = tryFormModuleName(arktsConfig_->Package(), arktsConfig_->BaseUrl()); res) {
-        return util::UString(res.value(), allocator_).View();
+
+    // NOTE (hurton): as a last step, try resolving using the SourcePrefixes again without a path delimiter at the end
+    for (auto const &srcRoot : arktsConfig_->SourcePrefixes()) {
+        if (auto res = tryFormModuleName(arktsConfig_->Package(), srcRoot, filePath); res) {
+            return util::UString(res.value(), allocator_).View();
+        }
     }
 
     diagnosticEngine_.LogFatalError(

@@ -140,6 +140,10 @@ public:
     {
         return outDir_;
     }
+    const std::vector<std::string> &SourcePrefixes() const
+    {
+        return sourcePrefixes_;
+    }
     const std::unordered_map<std::string, std::shared_ptr<ArkTsConfig>> &Dependencies() const
     {
         return dependencies_;
@@ -198,17 +202,18 @@ private:
     std::optional<std::string> ReadConfig(const std::string &path);
 
 private:
-    static constexpr const char *PACKAGE = "package";  // CC-OFF(G.NAM.03,G.NAM.03-CPP) project code style
-    static constexpr const char *BASE_URL = "baseUrl";
-    static constexpr const char *COMPILER_OPTIONS = "compilerOptions";
-    static constexpr const char *EXCLUDE = "exclude";
-    static constexpr const char *EXTENDS = "extends";
-    static constexpr const char *FILES = "files";
-    static constexpr const char *INCLUDE = "include";
-    static constexpr const char *OUT_DIR = "outDir";
-    static constexpr const char *ROOT_DIR = "rootDir";
-    static constexpr const char *DEPENDENCIES = "dependencies";  // CC-OFF(G.NAM.03,G.NAM.03-CPP) project code style
-    static constexpr const char *ENTRY = "entry";                // CC-OFF(G.NAM.03,G.NAM.03-CPP) project code style
+    static constexpr const char *PACKAGE = "package";                   // CC-OFF(G.NAM.03-CPP) project code style
+    static constexpr const char *BASE_URL = "baseUrl";                  // CC-OFF(G.NAM.03-CPP) project code style
+    static constexpr const char *SOURCE_PREFIXES = "sourcePrefixes";    // CC-OFF(G.NAM.03-CPP) project code style
+    static constexpr const char *COMPILER_OPTIONS = "compilerOptions";  // CC-OFF(G.NAM.03-CPP) project code style
+    static constexpr const char *EXCLUDE = "exclude";                   // CC-OFF(G.NAM.03-CPP) project code style
+    static constexpr const char *EXTENDS = "extends";                   // CC-OFF(G.NAM.03-CPP) project code style
+    static constexpr const char *FILES = "files";                       // CC-OFF(G.NAM.03-CPP) project code style
+    static constexpr const char *INCLUDE = "include";                   // CC-OFF(G.NAM.03-CPP) project code style
+    static constexpr const char *OUT_DIR = "outDir";                    // CC-OFF(G.NAM.03-CPP) project code style
+    static constexpr const char *ROOT_DIR = "rootDir";                  // CC-OFF(G.NAM.03-CPP) project code style
+    static constexpr const char *DEPENDENCIES = "dependencies";         // CC-OFF(G.NAM.03-CPP) project code style
+    static constexpr const char *ENTRY = "entry";                       // CC-OFF(G.NAM.03-CPP) project code style
 
     void Inherit(const ArkTsConfig &base);
 
@@ -219,6 +224,7 @@ private:
     std::string baseUrl_ {};
     std::string outDir_ {};
     std::string rootDir_ {};
+    std::vector<std::string> sourcePrefixes_ {};
     std::string entry_ {};
     PathsMap paths_ {};
     std::map<std::string, DynamicImportData, CompareByLength> dynamicPaths_ {};
