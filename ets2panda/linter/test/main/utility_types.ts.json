@@ -1,6 +1,6 @@
 {
     "copyright": [
-        "Copyright (c) 2023-2024 Huawei Device Co., Ltd.",
+        "Copyright (c) 2023-2025 Huawei Device Co., Ltd.",
         "Licensed under the Apache License, Version 2.0 (the 'License');",
         "you may not use this file except in compliance with the License.",
         "You may obtain a copy of the License at",
@@ -853,6 +853,66 @@
             "suggest": "",
             "rule": "Some of utility types are not supported (arkts-no-utility-types)",
             "severity": "ERROR"
-        }
+        },
+      {
+        "line": 260,
+        "column": 15,
+        "endLine": 260,
+        "endColumn": 16,
+        "problem": "ObjectTypeLiteral",
+        "suggest": "",
+        "rule": "Object literals cannot be used as type declarations (arkts-no-obj-literals-as-types)",
+        "severity": "ERROR"
+      },
+      {
+        "line": 264,
+        "column": 11,
+        "endLine": 264,
+        "endColumn": 26,
+        "problem": "UtilityType",
+        "suggest": "",
+        "rule": "Some of utility types are not supported (arkts-no-utility-types)",
+        "severity": "ERROR"
+      },
+      {
+        "line": 264,
+        "column": 29,
+        "endLine": 264,
+        "endColumn": 30,
+        "problem": "ObjectLiteralNoContextType",
+        "suggest": "",
+        "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+        "severity": "ERROR"
+      },
+      {
+        "line": 265,
+        "column": 30,
+        "endLine": 265,
+        "endColumn": 31,
+        "problem": "ObjectLiteralNoContextType",
+        "suggest": "",
+        "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+        "severity": "ERROR"
+      },
+      {
+        "line": 266,
+        "column": 30,
+        "endLine": 266,
+        "endColumn": 31,
+        "problem": "ObjectLiteralNoContextType",
+        "suggest": "",
+        "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+        "severity": "ERROR"
+      },
+      {
+        "line": 268,
+        "column": 11,
+        "endLine": 268,
+        "endColumn": 26,
+        "problem": "UtilityType",
+        "suggest": "",
+        "rule": "Some of utility types are not supported (arkts-no-utility-types)",
+        "severity": "ERROR"
+      }
     ]
 }

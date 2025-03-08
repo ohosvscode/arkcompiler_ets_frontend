@@ -28,7 +28,10 @@ import type { Autofix } from './autofixes/Autofixer';
 import { Autofixer } from './autofixes/Autofixer';
 import { SYMBOL, SYMBOL_CONSTRUCTOR, TsUtils } from './utils/TsUtils';
 import { FUNCTION_HAS_NO_RETURN_ERROR_CODE } from './utils/consts/FunctionHasNoReturnErrorCode';
-import { LIMITED_STANDARD_UTILITY_TYPES } from './utils/consts/LimitedStandardUtilityTypes';
+import {
+  LIMITED_STANDARD_UTILITY_TYPES,
+  LIMITED_STANDARD_UTILITY_TYPES_SECTION
+} from './utils/consts/LimitedStandardUtilityTypes';
 import {
   NON_INITIALIZABLE_PROPERTY_CLASS_DECORATORS,
   NON_INITIALIZABLE_PROPERTY_DECORATORS,
@@ -2371,8 +2374,7 @@ export class TypeScriptLinter {
       this.incrementCounters(node, FaultID.UtilityType);
       return;
     }
-
-    this.checkPartialType(node);
+    this.checkLimitStandardUtilityType(node);
 
     const typeNameType = this.tsTypeChecker.getTypeAtLocation(typeRef.typeName);
     if (this.tsUtils.isSendableClassOrInterface(typeNameType)) {
@@ -2380,12 +2382,20 @@ export class TypeScriptLinter {
     }
   }
 
-  private checkPartialType(node: ts.Node): void {
+  private checkLimitStandardUtilityType(node: ts.Node): void {
     const typeRef = node as ts.TypeReferenceNode;
-    // Using Partial<T> type is allowed only when its argument type is either Class or Interface.
-    const isStdPartial = this.tsUtils.entityNameToString(typeRef.typeName) === 'Partial';
-    if (!isStdPartial) {
-      return;
+    const typeName = this.tsUtils.entityNameToString(typeRef.typeName);
+    if (this.options.arkts2) {
+      const isAllowType = LIMITED_STANDARD_UTILITY_TYPES_SECTION.includes(typeName);
+      if (!isAllowType) {
+        return;
+      }
+    } else {
+      // Using Partial<T> type is allowed only when its argument type is either Class or Interface.
+      const isStdPartial = typeName === 'Partial';
+      if (!isStdPartial) {
+        return;
+      }
     }
 
     const hasSingleTypeArgument = !!typeRef.typeArguments && typeRef.typeArguments.length === 1;
