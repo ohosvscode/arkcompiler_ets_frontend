@@ -25,7 +25,7 @@ struct MyCard {
 
 const mycolor: string = "#ffffff"
 
-function cardStyle(this: ColumnAttribute): ColumnAttribute {
+function cardStyle(this: ColumnAttribute): this {
   this.backgroundColor("#ffff00");
   this.backgroundColor("#00ffff");
   this.backgroundColor("#ff00ff");
