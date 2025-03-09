@@ -78,6 +78,8 @@ private:
                     const lexer::SourcePosition &pos);
 
     const ir::Identifier *GetKeyIdent(const ir::Expression *key);
+    const checker::Signature *GetFuncSignature(const checker::ETSFunctionType *etsFunctionType,
+                                               const ir::MethodDefinition *methodDef);
 
     void GenType(const checker::Type *checkerType);
     void GenFunctionType(const checker::ETSFunctionType *functionType, const ir::MethodDefinition *methodDef = nullptr);
@@ -112,6 +114,8 @@ private:
     bool ShouldSkipClassDeclaration(const std::string_view &className) const;
     void HandleClassDeclarationTypeInfo(const ir::ClassDefinition *classDef, const std::string_view &className);
     void ProcessClassBody(const ir::ClassDefinition *classDef);
+    void ProcessVariableDeclsToMap(std::unordered_map<util::StringView, util::StringView>& variableMap,
+                                   const ir::Statement* stmt);
     std::string ReplaceETSGLOBAL(const std::string &typeName);
     std::string GetIndent() const;
     void ProcessIndent();

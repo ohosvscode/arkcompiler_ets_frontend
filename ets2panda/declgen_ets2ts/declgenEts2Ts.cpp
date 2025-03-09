@@ -285,32 +285,74 @@ void TSDeclGen::GenLiteral(const ir::Literal *literal)
     LogError(diagnostic::UNEXPECTED_NUMBER_LITERAL_TYPE, {}, literal->Start());
 }
 
+void TSDeclGen::ProcessVariableDeclsToMap(std::unordered_map<util::StringView, util::StringView>& variableMap,
+                                          const ir::Statement* stmt)
+{
+    if (!stmt->IsVariableDeclaration()) {
+        return;
+    }
+    GenSeparated(
+        stmt->AsVariableDeclaration()->Declarators(),[this, &variableMap](ir::VariableDeclarator *declarator) {
+        const auto *init = declarator->Init();
+        if (init != nullptr && init->IsConditionalExpression() &&
+            init->AsConditionalExpression()->Test()->IsBinaryExpression()) {
+
+            const auto *left = init->AsConditionalExpression()->Test()->AsBinaryExpression()->Left();
+            if (left->IsIdentifier()) {
+                const auto varName = GetKeyIdent(declarator->Id())->Name();
+                variableMap.insert({left->AsIdentifier()->Name(), varName});
+            }
+        }
+    }, "");
+}
+
+const checker::Signature *TSDeclGen::GetFuncSignature(const checker::ETSFunctionType *etsFunctionType,
+                                                      const ir::MethodDefinition *methodDef)
+{
+    if (etsFunctionType->IsETSArrowType()) {
+        return etsFunctionType->ArrowSignature();
+    }
+    if (methodDef != nullptr) {
+        return methodDef->Function()->Signature();
+    }
+    if (etsFunctionType->CallSignatures().size() != 1) {
+        const auto loc = methodDef != nullptr ? methodDef->Start() : lexer::SourcePosition();
+        LogError(diagnostic::NOT_OVERLOAD_SUPPORT, {}, loc);
+    }
+    return etsFunctionType->CallSignatures()[0];
+}
+
 void TSDeclGen::GenFunctionType(const checker::ETSFunctionType *etsFunctionType, const ir::MethodDefinition *methodDef)
 {
     const bool isConstructor = methodDef != nullptr ? methodDef->IsConstructor() : false;
     const bool isSetter = methodDef != nullptr ? methodDef->Kind() == ir::MethodDefinitionKind::SET : false;
     // CC-OFFNXT(G.FMT.14-CPP) project code style
-    const auto *sig = [this, methodDef, etsFunctionType]() -> const checker::Signature * {
-        if (etsFunctionType->IsETSArrowType()) {
-            return etsFunctionType->ArrowSignature();
-        }
-        if (methodDef != nullptr) {
-            return methodDef->Function()->Signature();
-        }
-        if (etsFunctionType->CallSignatures().size() != 1) {
-            const auto loc = methodDef != nullptr ? methodDef->Start() : lexer::SourcePosition();
-            LogError(diagnostic::NOT_OVERLOAD_SUPPORT, {}, loc);
-        }
-        return etsFunctionType->CallSignatures()[0];
-    }();
+    const auto *sig = GetFuncSignature(etsFunctionType, methodDef);
 
+    std::unordered_map<util::StringView, util::StringView> varNameMap;
     if (sig->HasFunction()) {
         GenTypeParameters(sig->Function()->TypeParams());
+
+        const auto *funcBody = sig->Function()->Body();
+        if (funcBody != nullptr && funcBody->IsBlockStatement() &&
+            !funcBody->AsBlockStatement()->Statements().empty()) {
+            for (const auto *statement : funcBody->AsBlockStatement()->Statements()) {
+                ProcessVariableDeclsToMap(varNameMap, statement);
+            }
+        }
     }
     OutDts("(");
 
-    GenSeparated(sig->Params(), [this](varbinder::LocalVariable *param) {
-        OutDts(param->Name());
+    GenSeparated(sig->Params(), [this, &varNameMap](varbinder::LocalVariable *param) {
+        if (std::string(param->Name()).find("<property>") != std::string::npos) {
+            return;
+        }
+        if (!varNameMap.empty() && varNameMap.find(param->Name()) != varNameMap.end()) {
+            OutDts(varNameMap[param->Name()]);
+            varNameMap.erase(param->Name());
+        } else {
+            OutDts(param->Name());
+        }
         const auto *paramType = param->TsType();
 
         if (param->HasFlag(varbinder::VariableFlags::OPTIONAL)) {
@@ -498,14 +540,14 @@ void TSDeclGen::GenModifier(const T *node, bool isProp)
         OutDts("function ");
         return;
     }
-    if (node->IsPrivate()) {
-        OutDts("private ");
-    }
-    if (node->IsProtected()) {
-        OutDts("protected ");
-    }
     if (node->IsPublic()) {
         OutDts("public ");
+    }
+    else if (node->IsPrivate()) {
+        OutDts("private ");
+    }
+    else if (node->IsProtected()) {
+        OutDts("protected ");
     }
     if (node->IsReadonly()) {
         OutDts("readonly ");
@@ -772,7 +814,12 @@ void TSDeclGen::ProcessClassBody(const ir::ClassDefinition *classDef)
                 GenMethodDeclaration(methodDef);
             }
         } else if (prop->IsClassProperty()) {
-            GenPropDeclaration(prop->AsClassProperty());
+            const auto classProp = prop->AsClassProperty();
+            const auto propName = GetKeyIdent(classProp->Key())->Name().Mutf8();
+            if (propName.find("<property>") != std::string::npos) {
+                continue;
+            }
+            GenPropDeclaration(classProp);
         } else if (prop->IsClassDeclaration() && classDef->IsNamespaceTransformed()) {
             classNode_.hasNestedClass = true;
             auto indent = GetIndent();
