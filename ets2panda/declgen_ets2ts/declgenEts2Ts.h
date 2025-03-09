@@ -188,6 +188,7 @@ private:
     DeclgenOptions declgenOptions_ {};
     std::string globalDesc_;
     ArenaMap<std::string, std::string> typeAliasMap_;
+    const checker::ETSObjectType *currentClassType_ = nullptr;
 };
 }  // namespace ark::es2panda::declgen_ets2ts
 
