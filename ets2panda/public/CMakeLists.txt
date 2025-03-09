@@ -46,7 +46,6 @@ set (HEADERS_TO_BE_PARSED
     ${ES2PANDA_ROOT}/checker/types/ets/etsFunctionType.h
     ${ES2PANDA_ROOT}/ir/base/classDefinition.h
     ${ES2PANDA_ROOT}/checker/types/ts/typeParameter.h
-    ${ES2PANDA_ROOT}/checker/types/ets/etsEnumType.h
     ${ES2PANDA_ROOT}/ir/statement.h
     ${ES2PANDA_ROOT}/ir/irnode.h
     ${ES2PANDA_ROOT}/checker/types/typeRelation.h
@@ -436,7 +435,6 @@ set (ES2PANDA_API_GENERATED
     ${LIBGEN_DIR}/gen/headers/ir/expressions/chainExpression.yaml
     ${LIBGEN_DIR}/gen/headers/ir/ts/tsIntersectionType.yaml
     ${LIBGEN_DIR}/gen/headers/ir/expressions/updateExpression.yaml
-    ${LIBGEN_DIR}/gen/headers/checker/types/ets/etsEnumType.yaml
     ${LIBGEN_DIR}/gen/headers/ir/expressions/blockExpression.yaml
     ${LIBGEN_DIR}/gen/headers/ir/ts/tsTypeLiteral.yaml
     ${LIBGEN_DIR}/gen/headers/ir/ts/tsTypeParameter.yaml
