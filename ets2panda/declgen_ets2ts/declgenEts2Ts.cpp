@@ -434,6 +434,22 @@ void TSDeclGen::GenTypeParameters(const ir::TSTypeParameterDeclaration *typePara
     }
 }
 
+void TSDeclGen::GenTypeParameters(const ir::TSTypeParameterInstantiation *typeParams)
+{
+    if (typeParams != nullptr) {
+        OutDts("<");
+        GenSeparated(typeParams->Params(), [this](ir::TypeNode *param) {
+            if (param->IsETSTypeReference()) {
+                const auto paramName = param->AsETSTypeReference()->Part()->Name()->AsIdentifier()->Name();
+                OutDts(paramName);
+            } else {
+                GenType(param->GetType(checker_));
+            }
+        });
+        OutDts(">");
+    }
+}
+
 void TSDeclGen::GenExport(const ir::Identifier *symbol)
 {
     const auto symbolName = symbol->Name().Mutf8();
@@ -603,9 +619,20 @@ void TSDeclGen::GenTypeAliasDeclaration(const ir::TSTypeAliasDeclaration *typeAl
     if (!ShouldEmitDeclarationSymbol(typeAlias->Id())) {
         return;
     }
-    const auto *aliasedType = typeAlias->TypeAnnotation()->GetType(checker_);
+    const auto typeAnnotation = typeAlias->TypeAnnotation();
+    const auto *aliasedType = typeAnnotation->GetType(checker_);
     OutDts("export type ", name, " = ");
-    GenType(aliasedType);
+    if (typeAnnotation->IsETSTypeReference()) {
+        const auto part = typeAnnotation->AsETSTypeReference()->Part();
+        const auto partName = part->Name()->AsIdentifier()->Name().Mutf8();
+        OutDts(partName);
+        const auto partParams = part->TypeParams();
+        if (partParams != nullptr) {
+            GenTypeParameters(partParams->AsTSTypeParameterInstantiation());
+        }
+    } else {
+        GenType(aliasedType);
+    }
     OutDts(";");
     OutEndlDts();
 

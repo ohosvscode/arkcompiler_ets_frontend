@@ -100,6 +100,7 @@ private:
     template <class T>
     void GenModifier(const T *node, bool isProp = false);
     void GenTypeParameters(const ir::TSTypeParameterDeclaration *typeParams);
+    void GenTypeParameters(const ir::TSTypeParameterInstantiation *typeParams);
     void GenExport(const ir::Identifier *symbol);
     void GenExport(const ir::Identifier *symbol, const std::string &alias);
     void GenDefaultExport(const ir::Identifier *symbol);
