@@ -223,7 +223,7 @@ checker::Type *ETSAnalyzer::Check(ir::MethodDefinition *node) const
         return returnErrorType();
     }
 
-    if (scriptFunc->ReturnTypeAnnotation() == nullptr &&
+    if (scriptFunc->ReturnTypeAnnotation() == nullptr && !scriptFunc->IsSetter() &&
         ((node->IsNative() || node->IsDeclare()) && !node->IsConstructor())) {
         checker->LogError(diagnostic::MISSING_RETURN_TYPE, {}, scriptFunc->Start());
         return returnErrorType();
