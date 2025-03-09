@@ -27,7 +27,7 @@ class B {
     constructor() { }
 }
 
-set field(this:B, f:int): void {
+set field(this:B, f:int) {
     this._field = f;
 }
 
