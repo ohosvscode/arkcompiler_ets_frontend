@@ -406,8 +406,19 @@ void TSDeclGen::GenObjectType(const checker::ETSObjectType *objectType)
         LogWarning(diagnostic::EMPTY_TYPE_NAME);
         OutDts("any");
     } else {
-        indirectDependencyObjects_.insert(typeName.Mutf8());
-        OutDts(typeName);
+        std::string typeStr = typeName.Mutf8();
+        if (typeStr == "Exception"){
+            OutDts("Error");
+        } else {
+            size_t partialPos = typeStr.find("$partial");
+            if (partialPos != std::string::npos) {
+                std::string baseType = typeStr.substr(0, partialPos);
+                OutDts("Partial<", baseType, ">");
+            } else {
+                OutDts(typeStr);
+            }
+        }
+        indirectDependencyObjects_.insert(typeStr);
     }
 
     const auto &typeArgs = objectType->TypeArguments();
