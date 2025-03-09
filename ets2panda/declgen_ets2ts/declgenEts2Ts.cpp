@@ -218,7 +218,13 @@ void TSDeclGen::GenType(const checker::Type *checkerType)
         return;
     }
     if (checkerType->IsETSFunctionType()) {
-        GenFunctionType(checkerType->AsETSFunctionType());
+        if (!state_.inUnionBodyStack.empty() && state_.inUnionBodyStack.top()) {
+            OutDts("(");
+            GenFunctionType(checkerType->AsETSFunctionType());
+            OutDts(")");
+        } else {
+            GenFunctionType(checkerType->AsETSFunctionType());
+        }
         return;
     }
 
@@ -368,8 +374,10 @@ void TSDeclGen::GenEnumType(const checker::ETSIntEnumType *enumType)
 
 void TSDeclGen::GenUnionType(const checker::ETSUnionType *unionType)
 {
+    state_.inUnionBodyStack.push(true);
     GenSeparated(
         unionType->ConstituentTypes(), [this](checker::Type *arg) { GenType(arg); }, " | ");
+    state_.inUnionBodyStack.pop();
 }
 
 void TSDeclGen::GenTupleType(const checker::ETSTupleType *tupleType)

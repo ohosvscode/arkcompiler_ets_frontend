@@ -170,6 +170,7 @@ private:
         bool inGlobalClass {false};
         bool inNamespace {false};
         std::string currentClassDescriptor {};
+        std::stack<bool> inUnionBodyStack {};
     } state_ {};
 
     struct ClassNode {
