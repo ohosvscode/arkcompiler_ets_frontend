@@ -89,7 +89,7 @@ enum class SignatureFlags : uint32_t {
     THROWS = 1U << 16U,
     RETHROWS = 1U << 17U,
     EXTENSION_FUNCTION = 1U << 18U,
-    DUPLICATE_ASM = 1U << 19U,
+    DUPLICATED_DECLARE = 1U << 19U,
 
     INTERNAL_PROTECTED = INTERNAL | PROTECTED,
     GETTER_OR_SETTER = GETTER | SETTER,
@@ -99,8 +99,7 @@ enum class SignatureFlags : uint32_t {
 }  // namespace ark::es2panda::checker
 
 template <>
-struct enumbitops::IsAllowedType<ark::es2panda::checker::SignatureFlags> : std::true_type {
-};
+struct enumbitops::IsAllowedType<ark::es2panda::checker::SignatureFlags> : std::true_type {};
 
 namespace ark::es2panda::checker {
 

@@ -43,3 +43,11 @@ warning:
 - name : IMPLICIT_UNBOXING_TO
   id: 8
   message: "Implicit Unboxing to {}{}."
+
+- name : DUPLICATED_DECLARE_METHOD_DELETED
+  id: 9
+  message: "Declaration method signature removed:'{}{}'"
+
+- name : DUPLICATED_DECLARE_METHOD_MERGED
+  id: 10
+  message: "Duplicated declare method signatures of '{}' method were merged as: '{}{}'"
