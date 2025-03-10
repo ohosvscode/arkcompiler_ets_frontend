@@ -1,6 +1,6 @@
 
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -26,8 +26,9 @@ namespace ark::es2panda::ir {
 
 class ImportSource {
 public:
-    explicit ImportSource(ir::StringLiteral *source, ir::StringLiteral *resolvedSource, Language lang, bool hasDecl)
-        : source_(source), resolvedSource_(resolvedSource), lang_(lang), hasDecl_(hasDecl)
+    explicit ImportSource(ir::StringLiteral *source, ir::StringLiteral *resolvedSource, Language lang,
+                          std::string_view declPath, std::string_view runtimeName)
+        : source_(source), resolvedSource_(resolvedSource), lang_(lang), declPath_(declPath), runtimeName_(runtimeName)
     {
     }
     NO_COPY_SEMANTIC(ImportSource);
@@ -59,16 +60,22 @@ public:
         return lang_;
     }
 
-    bool HasDecl() const
+    auto DeclPath() const
     {
-        return hasDecl_;
+        return declPath_;
+    }
+
+    auto RuntimeName() const
+    {
+        return runtimeName_;
     }
 
 private:
     ir::StringLiteral *source_ {};
     ir::StringLiteral *resolvedSource_ {};
     es2panda::Language lang_;
-    bool hasDecl_;
+    std::string_view declPath_;
+    std::string_view runtimeName_;
 };
 
 }  // namespace ark::es2panda::ir

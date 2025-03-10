@@ -190,34 +190,34 @@ DiagnosticBase::DiagnosticBase(const lexer::SourceLocation &loc)
     }
 }
 
-ThrowableDiagnostic::ThrowableDiagnostic(DiagnosticType type, DiagnosticMessageParams params,
+ThrowableDiagnostic::ThrowableDiagnostic(DiagnosticType type, const DiagnosticMessageParams &params,
                                          const lexer::SourceLocation &loc)
     : DiagnosticBase(loc), type_(type), message_(Format(params))
 {
 }
 
-ThrowableDiagnostic::ThrowableDiagnostic(DiagnosticType type, DiagnosticMessageParams params,
-                                         const lexer::SourcePosition &poc)
-    : DiagnosticBase(poc), type_(type), message_(Format(params))
+ThrowableDiagnostic::ThrowableDiagnostic(DiagnosticType type, const DiagnosticMessageParams &params,
+                                         const lexer::SourcePosition &pos)
+    : DiagnosticBase(pos), type_(type), message_(Format(params))
 {
 }
 
-ThrowableDiagnostic::ThrowableDiagnostic(DiagnosticType type, DiagnosticMessageParams params, std::string_view file,
-                                         size_t line, size_t offset)
+ThrowableDiagnostic::ThrowableDiagnostic(DiagnosticType type, const DiagnosticMessageParams &params,
+                                         std::string_view file, size_t line, size_t offset)
     : DiagnosticBase(file, line, offset), type_(type), message_(Format(params))
 {
 }
 
 ThrowableDiagnostic::ThrowableDiagnostic(const DiagnosticType type, const diagnostic::DiagnosticKind &diagnosticKind,
                                          const util::DiagnosticMessageParams &diagnosticParams,
-                                         const lexer::SourcePosition &poc)
-    : DiagnosticBase(poc), type_(type), message_(Format(diagnosticKind.Message(), FormatParams(diagnosticParams)))
+                                         const lexer::SourcePosition &pos)
+    : DiagnosticBase(pos), type_(type), message_(Format(diagnosticKind.Message(), FormatParams(diagnosticParams)))
 {
 }
 
 Diagnostic::Diagnostic(const diagnostic::DiagnosticKind &diagnosticKind,
-                       const util::DiagnosticMessageParams &diagnosticParams, const lexer::SourcePosition &poc)
-    : DiagnosticBase(poc), diagnosticKind_(&diagnosticKind), diagnosticParams_(FormatParams(diagnosticParams))
+                       const util::DiagnosticMessageParams &diagnosticParams, const lexer::SourcePosition &pos)
+    : DiagnosticBase(pos), diagnosticKind_(&diagnosticKind), diagnosticParams_(FormatParams(diagnosticParams))
 {
 }
 
