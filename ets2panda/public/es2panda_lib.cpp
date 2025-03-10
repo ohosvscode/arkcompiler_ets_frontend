@@ -219,9 +219,6 @@ extern "C" es2panda_Config *CreateConfig(int args, char const *const *argv)
 
 extern "C" void DestroyConfig(es2panda_Config *config)
 {
-    PoolManager::Finalize();
-    mem::MemConfig::Finalize();
-
     auto *cfg = reinterpret_cast<ConfigImpl *>(config);
     if (cfg == nullptr) {
         return;
@@ -231,6 +228,9 @@ extern "C" void DestroyConfig(es2panda_Config *config)
     delete cfg->diagnosticEngine;
     delete cfg->cache;
     delete cfg;
+
+    PoolManager::Finalize();
+    mem::MemConfig::Finalize();
 }
 
 static void CompileJob(public_lib::Context *context, varbinder::FunctionScope *scope,

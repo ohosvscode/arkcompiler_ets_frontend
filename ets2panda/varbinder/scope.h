@@ -612,6 +612,7 @@ public:
 
 protected:
     Scope *CloneBase(ArenaAllocator *allocator, Scope *clone, ir::CloneFlags options) override;
+    Scope *CloneImpl(ArenaAllocator *allocator, ir::CloneFlags options) override;
 
 private:
     LocalScope *typeAliasScope_;

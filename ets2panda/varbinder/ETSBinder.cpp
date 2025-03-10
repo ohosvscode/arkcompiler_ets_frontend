@@ -1471,4 +1471,11 @@ void ETSBinder::ThrowError(const lexer::SourcePosition &pos, const std::string_v
     GetContext()->diagnosticEngine->LogSemanticError(Program(), msg, pos);
 }
 
+RecordTableContext::RecordTableContext(ETSBinder *varBinder, parser::Program *extProgram)
+    : varBinder_(varBinder), savedRecordTable_(varBinder->recordTable_)
+{
+    if (extProgram != nullptr) {
+        varBinder->recordTable_ = varBinder->externalRecordTable_[extProgram->ModuleName()];
+    }
+}
 }  // namespace ark::es2panda::varbinder

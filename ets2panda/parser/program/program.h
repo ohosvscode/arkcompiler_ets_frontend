@@ -37,6 +37,7 @@ class VarBinder;
 namespace ark::es2panda::parser {
 enum class ScriptKind { SCRIPT, MODULE, STDLIB };
 enum class ModuleKind { MODULE, DECLARATION, PACKAGE };
+enum ProgramState : int32_t { UNKNOWN = -1, PARSED, BOUND, CHECKED, TOTAL };
 
 class Program {
 public:
@@ -142,11 +143,11 @@ public:
         return ast_;
     }
 
-    void SetAst(ir::BlockStatement *ast, bool cached = false)
+    void SetAst(ir::BlockStatement *ast, ProgramState state = ProgramState::UNKNOWN)
     {
         ast_ = ast;
         MaybeTransformToDeclarationModule();
-        cached_ = cached;
+        state_ = state;
     }
 
     ir::ClassDefinition *GlobalClass()
@@ -267,9 +268,9 @@ public:
     void AddNodeToETSNolintCollection(const ir::AstNode *node, const std::set<ETSWarnings> &warningsCollection);
     bool NodeContainsETSNolint(const ir::AstNode *node, ETSWarnings warning);
 
-    bool Cached() const
+    ProgramState State() const
     {
-        return cached_;
+        return state_;
     }
 
 private:
@@ -301,7 +302,7 @@ private:
     ModuleInfo moduleInfo_;
     bool isASTchecked_ {};
     lexer::SourcePosition packageStartPosition_ {};
-    bool cached_ {false};
+    ProgramState state_ {ProgramState::UNKNOWN};  /// NOTE(mivanov): Maybe used instead of isASTchecked_
 };
 }  // namespace ark::es2panda::parser
 

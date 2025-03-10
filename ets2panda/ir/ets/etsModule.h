@@ -103,6 +103,12 @@ public:
         return program_;
     }
 
+    void SetProgram(parser::Program *program)
+    {
+        program_ = program;
+        moduleName_ = program->ModuleName();
+    }
+
     util::StringView &ModuleName()
     {
         return moduleName_;

@@ -362,7 +362,7 @@ void ETSChecker::CheckProgram(parser::Program *program, bool runAnalysis)
     }
 
     ES2PANDA_ASSERT(Program()->Ast()->IsProgram());
-    if (Program()->Cached()) {
+    if (Program()->State() != parser::ProgramState::UNKNOWN) {
         Program()->Ast()->IterateRecursively([this](auto child) {
             if (child->IsTyped()) {
                 auto type = child->AsTyped()->TsType();

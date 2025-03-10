@@ -57,7 +57,7 @@ bool TypeRelation::IsIdenticalTo(Type *source, Type *target)
         return Result(false);
     }
 
-    if (source == target) {
+    if (source->Id() == target->Id()) {
         return Result(true);
     }
 
@@ -233,7 +233,7 @@ bool TypeRelation::IsLegalBoxedPrimitiveConversion(Type *target, Type *source)
 
 bool TypeRelation::IsSupertypeOf(Type *super, Type *sub)
 {
-    if (super == sub) {
+    if (super->Id() == sub->Id()) {
         return Result(true);
     }
 

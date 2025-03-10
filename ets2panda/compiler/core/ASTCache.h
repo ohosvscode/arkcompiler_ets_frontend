@@ -17,6 +17,7 @@
 #define ES2PANDA_PARSER_AST_CACHE_H
 
 #include "ir/statements/blockStatement.h"
+#include "parser/program/program.h"
 #include "mem/arena_allocator.h"
 
 #include <unordered_map>
@@ -44,21 +45,28 @@ public:
     void Optimize();
 #endif
 
-    void StorePermanent(util::StringView key, ir::BlockStatement *ast);
-    void StoreLimited(util::StringView key, ir::BlockStatement *ast);
-    ir::BlockStatement *Lookup(util::StringView key);
+    void StorePermanent(parser::ProgramState state, util::StringView key, ir::BlockStatement *ast,
+                        ir::CloneFlags options = ir::CloneFlags::NO_OPTS);
+    void StoreLimited(parser::ProgramState state, util::StringView key, ir::BlockStatement *ast,
+                      ir::CloneFlags options = ir::CloneFlags::NO_OPTS);
+    ir::BlockStatement *Lookup(parser::ProgramState state, util::StringView key);
 
     static constexpr size_t UNLIMITED = std::numeric_limits<size_t>::max();
 
 private:
 #if defined(AST_CACHE_VER_1)
 
-    void Store(ArenaAllocator &allocator, util::StringView key, ir::BlockStatement *ast,
-               ir::CloneFlags options = ir::CloneFlags::NO_OPTS);
+    void Store(ArenaAllocator &allocator, std::map<util::StringView, ir::BlockStatement *> &map, util::StringView key,
+               ir::BlockStatement *ast, ir::CloneFlags options);
+    ir::BlockStatement *Lookup(std::map<util::StringView, ir::BlockStatement *> &map, util::StringView key);
 
-    std::map<util::StringView, ir::BlockStatement *> map_;
-    ArenaAllocator permanent_ {SpaceType::SPACE_TYPE_COMPILER};
-    ArenaAllocator limited_ {SpaceType::SPACE_TYPE_COMPILER};
+    struct CacheStorage {
+        std::map<util::StringView, ir::BlockStatement *> map;
+        ArenaAllocator permanent {SpaceType::SPACE_TYPE_COMPILER};
+        ArenaAllocator limited {SpaceType::SPACE_TYPE_COMPILER};
+    };
+
+    std::array<CacheStorage, parser::ProgramState::TOTAL> storage_;
 
 #elif defined(AST_CACHE_VER_2)
     // AST cache constists of two storages: permanent and limited.

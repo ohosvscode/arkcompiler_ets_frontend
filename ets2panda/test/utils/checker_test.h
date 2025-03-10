@@ -42,7 +42,8 @@ public:
           publicContext_ {std::make_unique<plib_alias::Context>()},
           program_ {parser_alias::Program::NewProgram<varbinder_alias::ETSBinder>(allocator_.get())},
           es2pandaPath_ {PandaExecutablePathGetter::Get()[0]},
-          checker_(diagnosticEngine_)
+          checker_(diagnosticEngine_),
+          cache_(std::make_unique<ark::es2panda::ASTCache>())
     {
     }
     ~CheckerTest() override = default;
@@ -101,7 +102,7 @@ public:
         compiler_alias::CompilationUnit unit {input, *options, 0, options->GetExtension(), diagnosticEngine_};
         auto getPhases = compiler_alias::GetPhaseList(ark::es2panda::ScriptExtension::STS);
 
-        auto parser = Parser(program, unit.options, diagnosticEngine_,
+        auto parser = Parser(program, unit.options, diagnosticEngine_, cache_.get(),
                              static_cast<parser_alias::ParserStatus>(unit.rawParserStatus));
         auto analyzer = Analyzer(checker);
         checker->SetAnalyzer(&analyzer);
@@ -124,6 +125,7 @@ public:
         publicContext_->emitter = &emitter;
         publicContext_->parserProgram = program;
         publicContext_->diagnosticEngine = &diagnosticEngine_;
+        publicContext_->cache = cache_.get();
 
         parser.ParseScript(unit.input,
                            unit.options.GetCompilationMode() == ark::es2panda::CompilationMode::GEN_STD_LIB);
@@ -143,6 +145,7 @@ private:
     std::string es2pandaPath_;
     util_alias::DiagnosticEngine diagnosticEngine_;
     checker_alias::ETSChecker checker_;
+    std::unique_ptr<ark::es2panda::ASTCache> cache_;
 };
 
 }  // namespace test::utils

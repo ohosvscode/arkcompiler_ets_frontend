@@ -911,7 +911,7 @@ ETSObjectType const *ETSObjectType::GetConstOriginalBaseType() const noexcept
 {
     if (auto *baseIter = GetBaseType(); baseIter != nullptr) {
         auto *baseIterNext = baseIter->GetBaseType();
-        while (baseIterNext != nullptr && baseIterNext != baseIter) {
+        while (baseIterNext != nullptr && baseIterNext->Id() != baseIter->Id()) {
             baseIter = baseIterNext;
             baseIterNext = baseIter->GetBaseType();
         }

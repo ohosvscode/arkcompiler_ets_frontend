@@ -21,6 +21,11 @@
 namespace ark::es2panda::compiler {
 class StoreASTCache : public Phase {
 public:
+    StoreASTCache(parser::ProgramState state, ir::CloneFlags storeOptions)
+        : state_ {state}, storeOptions_ {storeOptions}
+    {
+    }
+
     std::string_view Name() const override
     {
         return "StoreASTCache";
@@ -30,6 +35,9 @@ public:
 
 private:
     void HandleProgram(public_lib::Context *ctx, parser::Program *program);
+
+    parser::ProgramState state_;
+    ir::CloneFlags storeOptions_;
 };
 }  // namespace ark::es2panda::compiler
 

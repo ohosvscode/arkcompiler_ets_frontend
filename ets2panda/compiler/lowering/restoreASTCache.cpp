@@ -34,11 +34,12 @@ void RestoreASTCache::HandleProgram(public_lib::Context *ctx, parser::Program *p
     }
 
     auto key = program->SourceFile().GetAbsolutePath();
-    if (auto script = ctx->cache->Lookup(key); script != nullptr) {
-        if (!util::Helpers::IsStdLib(program)) {
-            script = script->DeepClone(ctx->allocator, nullptr, ir::CloneFlags::NO_OPTS)->AsETSModule();
-        }
-        program->SetAst(script, true);
+    if (auto script = ctx->cache->Lookup(state_, key); script != nullptr) {
+        // if (!util::Helpers::IsStdLib(program)) {
+        //     script = script->DeepClone(ctx->allocator, nullptr, ir::CloneFlags::NO_OPTS)->AsETSModule();
+        // }
+        script->AsETSModule()->SetProgram(program);
+        program->SetAst(script, state_);
     }
 }
 }  // namespace ark::es2panda::compiler

@@ -319,8 +319,40 @@ parser::Program *ETSParser::ParseSource(const SourceFile &sourceFile)
     if (decl != nullptr) {
         statements.emplace_back(decl);
     }
+
+#if 0
+    ir::BlockStatement *script = nullptr;
+    if (Cache() != nullptr) {
+        auto key = program->SourceFile().GetAbsolutePath();
+        script = Cache()->Lookup(ProgramState::PARSED, key);
+        if (script != nullptr) {
+            script = script->DeepClone(Allocator(), nullptr, ir::CloneFlags::NO_OPTS)->AsETSModule();
+            script->AsETSModule()->SetProgram(program);
+            program->SetAst(script, ProgramState::PARSED);
+        }
+    }
+
+    /*if (script == nullptr)*/ {
+        script = ParseETSGlobalScript(startLoc, statements);
+        program->SetAst(script);
+        if (Cache() != nullptr) {
+            auto key = program->SourceFile().GetAbsolutePath();
+            if (Cache()->Lookup(ProgramState::PARSED, key) == nullptr) {
+                if (util::Helpers::IsStdLib(program)) {
+                    Cache()->StorePermanent(ProgramState::PARSED, key, script,
+                                            ir::CloneFlags::SKIP_FUNCTION_BODIES_WITH_EXPLICIT_RETURN_TYPE);
+                } else {
+                    Cache()->StoreLimited(ProgramState::PARSED, key, script,
+                                          ir::CloneFlags::SKIP_FUNCTION_BODIES_WITH_EXPLICIT_RETURN_TYPE);
+                }
+            }
+        }
+    }
+#else
     auto script = ParseETSGlobalScript(startLoc, statements);
     program->SetAst(script);
+#endif
+
     return program;
 }
 

@@ -1431,6 +1431,16 @@ Scope *LocalScopeWithTypeAlias::CloneBase(ArenaAllocator *allocator, Scope *clon
     return LocalScope::CloneBase(allocator, clone, options);
 }
 
+Scope *LocalScopeWithTypeAlias::CloneImpl(ArenaAllocator *allocator, [[maybe_unused]] ir::CloneFlags options)
+{
+    if (clone_ = allocator->New<LocalScopeWithTypeAlias>(allocator, nullptr); clone_ != nullptr) {
+        cloneAllocatorId_ = allocator->Id();
+        return clone_;
+    }
+
+    UNREACHABLE();
+}
+
 Scope *ClassScope::CloneBase(ArenaAllocator *allocator, Scope *clone, [[maybe_unused]] ir::CloneFlags options)
 {
     auto cloneImpl = static_cast<ClassScope *>(clone);

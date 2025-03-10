@@ -300,6 +300,8 @@ AstNode *ETSParameterExpression::CloneImpl(ArenaAllocator *allocator, AstNode *p
             cloneImpl->savedLexer_ = util::UString {savedLexer_, allocator}.View();
         }
 
+        cloneImpl->isOptional_ = isOptional_;
+
         return cloneImpl;
     }
 

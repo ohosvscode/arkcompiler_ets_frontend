@@ -21,6 +21,8 @@
 namespace ark::es2panda::compiler {
 class RestoreASTCache : public Phase {
 public:
+    RestoreASTCache(parser::ProgramState state) : state_ {state} {}
+
     std::string_view Name() const override
     {
         return "RestoreASTCache";
@@ -30,6 +32,8 @@ public:
 
 private:
     void HandleProgram(public_lib::Context *ctx, parser::Program *program);
+
+    parser::ProgramState state_;
 };
 }  // namespace ark::es2panda::compiler
 

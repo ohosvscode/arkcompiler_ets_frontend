@@ -137,6 +137,8 @@ AstNode *AnnotationDeclaration::CloneImpl(ArenaAllocator *allocator, AstNode *pa
             cloneImpl->internalName_ = util::UString {internalName_, allocator}.View();
         }
 
+        cloneImpl->policy_ = policy_;
+
         return cloneImpl;
     }
 

@@ -37,7 +37,9 @@ bool StoreASTCache::Perform(public_lib::Context *ctx, parser::Program *program)
     HandleProgram(ctx, program);
 
 #if defined(AST_CACHE_VER_2)
-    ctx->cache->Optimize();
+    if (ctx->cache != nullptr) {
+        ctx->cache->Optimize();
+    }
 #endif
 
     return true;
@@ -45,13 +47,16 @@ bool StoreASTCache::Perform(public_lib::Context *ctx, parser::Program *program)
 
 void StoreASTCache::HandleProgram(public_lib::Context *ctx, parser::Program *program)
 {
-    auto key = program->SourceFile().GetAbsolutePath();
+    if (ctx->cache == nullptr) {
+        return;
+    }
 
-    if (ctx->cache->Lookup(key) == nullptr) {
+    auto key = program->SourceFile().GetAbsolutePath();
+    if (ctx->cache->Lookup(state_, key) == nullptr) {
         if (util::Helpers::IsStdLib(program)) {
-            ctx->cache->StorePermanent(key, program->Ast());
+            ctx->cache->StorePermanent(state_, key, program->Ast(), storeOptions_);
         } else {
-            ctx->cache->StoreLimited(key, program->Ast());
+            ctx->cache->StoreLimited(state_, key, program->Ast(), storeOptions_);
         }
     }
 }

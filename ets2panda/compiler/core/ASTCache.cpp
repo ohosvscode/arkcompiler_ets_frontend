@@ -26,24 +26,16 @@ namespace ark::es2panda {
 
 #if defined(AST_CACHE_VER_1)
 
-void ASTCache::Store(ArenaAllocator &allocator, util::StringView key, ir::BlockStatement *ast, ir::CloneFlags options)
+void ASTCache::Store(ArenaAllocator &allocator, std::map<util::StringView, ir::BlockStatement *> &map,
+                     util::StringView key, ir::BlockStatement *ast, ir::CloneFlags options)
 {
     util::PerfRecord {"ASTCache::Store"};
 #if ENABLE_CACHE
     ASSERT(ast->IsETSModule());
     // auto size = allocator.GetAllocatedSize();
 
-    // clang-format off
-    auto clone = ast->DeepClone(&allocator, nullptr,
-                                options |
-                                ir::CloneFlags::SKIP_FUNCTION_BODIES |
-                                // ir::CloneFlags::SINGLE_MODULE_ONLY |
-                                // ir::CloneFlags::RESET_CHECKED_FLAGS |
-                                ir::CloneFlags::NO_OPTS)
-                     ->AsETSModule();
-    // clang-format on
-
-    map_[util::UString {key, &allocator}.View()] = clone;
+    auto clone = ast->DeepClone(&allocator, nullptr, options)->AsETSModule();
+    map[util::UString {key, &allocator}.View()] = clone;
 
     // std::cout << "Clone: " << allocator.GetAllocatedSize() - size << " | " << key << std::endl;
 
@@ -73,26 +65,33 @@ void ASTCache::Store(ArenaAllocator &allocator, util::StringView key, ir::BlockS
 #endif
 }
 
-void ASTCache::StorePermanent(util::StringView key, ir::BlockStatement *ast)
-{
-    Store(permanent_, key, ast);
-}
-
-void ASTCache::StoreLimited(util::StringView key, ir::BlockStatement *ast)
-{
-    Store(limited_, key, ast, ir::CloneFlags::ALLOW_ALLOCATOR_MISMATCH);
-}
-
-ir::BlockStatement *ASTCache::Lookup(util::StringView key)
+ir::BlockStatement *ASTCache::Lookup(std::map<util::StringView, ir::BlockStatement *> &map, util::StringView key)
 {
     util::PerfRecord {"ASTCache::Lookup"};
 #if ENABLE_CACHE
-    auto found = map_.find(key);
-    return found != map_.end() ? found->second : nullptr;
+    auto found = map.find(key);
+    return found != map.end() ? found->second : nullptr;
 #else
     (void)key;
     return nullptr;
 #endif
+}
+
+void ASTCache::StorePermanent(parser::ProgramState state, util::StringView key, ir::BlockStatement *ast,
+                              ir::CloneFlags options)
+{
+    Store(storage_[state].permanent, storage_[state].map, key, ast, options);
+}
+
+void ASTCache::StoreLimited(parser::ProgramState state, util::StringView key, ir::BlockStatement *ast,
+                            ir::CloneFlags options)
+{
+    Store(storage_[state].limited, storage_[state].map, key, ast, options);
+}
+
+ir::BlockStatement *ASTCache::Lookup(parser::ProgramState state, util::StringView key)
+{
+    return Lookup(storage_[state].map, key);
 }
 
 #elif defined(AST_CACHE_VER_2)

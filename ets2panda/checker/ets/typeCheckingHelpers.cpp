@@ -533,7 +533,7 @@ Type *ETSChecker::GetTypeOfVariable(varbinder::Variable *const var)
     checker::ScopeContext scopeCtx(this, var->GetScope());
     IterateInVariableContext(var);
 
-    return var->SetTsType(GetTypeFromVariableDeclaration(var));
+    return GetTypeFromVariableDeclaration(var);
 }
 
 // Determine if unchecked cast is needed and yield guaranteed source type

@@ -1,6 +1,0 @@
-import {A} from "./a.sts";
-
-function main(): int {
-    let a = new A()
-    return a.getA();
-}

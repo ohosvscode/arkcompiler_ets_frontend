@@ -183,13 +183,11 @@ static ir::Expression *UpdateInterfacePropertys(checker::ETSChecker *const check
             auto prevDecl = methodScope->FindDecl(name);
             ES2PANDA_ASSERT(prevDecl->IsFunctionDecl());
             prevDecl->Node()->AsMethodDefinition()->AddOverload(getter);
-            getter->Function()->AddFlag(ir::ScriptFunctionFlags::OVERLOAD);
 
             if (!prop->AsClassProperty()->IsReadonly()) {
                 auto setter = GenerateGetterOrSetter(checker, varbinder, prop->AsClassProperty(), true);
                 newPropertyList.emplace_back(setter);
                 prevDecl->Node()->AsMethodDefinition()->AddOverload(setter);
-                setter->Function()->AddFlag(ir::ScriptFunctionFlags::OVERLOAD);
             }
 
             getter->Function()->Id()->SetVariable(
@@ -201,7 +199,6 @@ static ir::Expression *UpdateInterfacePropertys(checker::ETSChecker *const check
             auto setter = GenerateGetterOrSetter(checker, varbinder, prop->AsClassProperty(), true);
             newPropertyList.emplace_back(setter);
             getter->AddOverload(setter);
-            getter->Function()->AddFlag(ir::ScriptFunctionFlags::OVERLOAD);
         }
         scope->AsClassScope()->InstanceFieldScope()->EraseBinding(name);
     }

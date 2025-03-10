@@ -26,7 +26,8 @@ public:
         : allocator_(std::make_unique<ArenaAllocator>(SpaceType::SPACE_TYPE_COMPILER)),
           publicContext_ {std::make_unique<public_lib::Context>()},
           program_ {parser::Program::NewProgram<varbinder::ETSBinder>(Allocator())},
-          checker_ {diagnosticEngine_}
+          checker_ {diagnosticEngine_},
+          cache_ {std::make_unique<ark::es2panda::ASTCache>()}
     {
     }
 
@@ -93,8 +94,8 @@ public:
         compiler::CompilationUnit unit {input, *options, 0, options->GetExtension(), diagnosticEngine_};
         auto getPhases = compiler::GetPhaseList(ScriptExtension::STS);
 
-        auto parser =
-            Parser(program, unit.options, diagnosticEngine_, static_cast<parser::ParserStatus>(unit.rawParserStatus));
+        auto parser = Parser(program, unit.options, diagnosticEngine_, cache_.get(),
+                             static_cast<parser::ParserStatus>(unit.rawParserStatus));
         auto analyzer = Analyzer(checker);
         checker->SetAnalyzer(&analyzer);
 
@@ -116,6 +117,8 @@ public:
         publicContext_->emitter = &emitter;
         publicContext_->parserProgram = program;
         publicContext_->diagnosticEngine = &diagnosticEngine_;
+        publicContext_->cache = cache_.get();
+
         parser.ParseScript(unit.input, unit.options.GetCompilationMode() == CompilationMode::GEN_STD_LIB);
         for (auto *phase : getPhases) {
             if (!phase->Apply(publicContext_.get(), program)) {
@@ -162,6 +165,7 @@ private:
     parser::Program program_;
     util::DiagnosticEngine diagnosticEngine_;
     checker::ETSChecker checker_;
+    std::unique_ptr<ark::es2panda::ASTCache> cache_;
 };
 
 }  // namespace ark::es2panda::gtests

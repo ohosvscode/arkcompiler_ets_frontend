@@ -398,7 +398,6 @@ void TSChecker::CheckFunctionParameterDeclarations(const ArenaVector<ir::Express
 {
     signatureInfo->restVar = nullptr;
     signatureInfo->minArgCount = 0;
-    signatureInfo->params.clear();
 
     for (auto it = params.rbegin(); it != params.rend(); it++) {
         auto [paramVar, restVar, isOptional] = CheckFunctionParameter(*it, signatureInfo);
