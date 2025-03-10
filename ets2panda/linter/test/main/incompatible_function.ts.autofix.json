@@ -73,16 +73,6 @@
             "column": 6,
             "endLine": 40,
             "endColumn": 3,
-            "problem": "ExplicitFunctionType",
-            "suggest": "",
-            "rule": "The function type should be explicit (arkts-no-ts-like-function)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 38,
-            "column": 6,
-            "endLine": 40,
-            "endColumn": 3,
             "problem": "NumericSemantics",
             "suggest": "",
             "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
