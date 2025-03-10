@@ -64,6 +64,12 @@ util::StringView ImportPathManager::ResolvePath(const StringView &currentModuleP
         resolvedPath.Append(pathDelimiter_);
         resolvedPath.Append(importPath.Mutf8());
 
+        auto &dynamicPaths = arktsConfig_->DynamicPaths();
+        if (auto it = dynamicPaths.find(std::string(resolvedPath.View().Utf8()));
+            it != dynamicPaths.cend() && !it->second.DeclPath().empty()) {
+            return AppendExtensionOrIndexFileIfOmitted(UString(it->second.DeclPath(), allocator_).View(), srcPos);
+        }
+
         return AppendExtensionOrIndexFileIfOmitted(resolvedPath.View(), srcPos);
     }
 
@@ -78,11 +84,12 @@ util::StringView ImportPathManager::ResolveAbsolutePath(const StringView &import
     if (importPath.Mutf8()[0] == pathDelimiter_.at(0)) {
         std::string baseUrl = arktsConfig_->BaseUrl();
         baseUrl.append(importPath.Mutf8(), 0, importPath.Mutf8().length());
+
         return AppendExtensionOrIndexFileIfOmitted(UString(baseUrl, allocator_).View(), srcPos);
     }
 
     auto &dynamicPaths = arktsConfig_->DynamicPaths();
-    if (auto it = dynamicPaths.find(importPath.Mutf8()); it != dynamicPaths.cend() && !it->second.HasDecl()) {
+    if (auto it = dynamicPaths.find(importPath.Mutf8()); it != dynamicPaths.cend() && !it->second.DeclPath().empty()) {
         return AppendExtensionOrIndexFileIfOmitted(importPath, srcPos);
     }
 
@@ -137,7 +144,7 @@ void ImportPathManager::UnixWalkThroughDirectoryAndAddToParseList(const StringVi
         }
 
         std::string filePath = directoryPath.Mutf8() + "/" + entry->d_name;
-        AddToParseList(UString(filePath, allocator_).View(), importFlags, srcPos);
+        AddToParseList(UString(filePath, allocator_).View(), ImportMetadata {importFlags}, srcPos);
     }
 
     closedir(dir);
@@ -145,23 +152,22 @@ void ImportPathManager::UnixWalkThroughDirectoryAndAddToParseList(const StringVi
 }
 #endif
 
-void ImportPathManager::AddToParseList(const StringView &resolvedPath, const ImportFlags importFlags,
+void ImportPathManager::AddToParseList(const StringView &resolvedPath, const ImportMetadata importMetadata,
                                        const lexer::SourcePosition &srcPos)
 {
-    const bool isDefaultImport = (importFlags & ImportFlags::DEFAULT_IMPORT) != 0;
-    const bool isImplicitPackageImport = (importFlags & ImportFlags::IMPLICIT_PACKAGE_IMPORT) != 0;
-    const auto parseInfo = ParseInfo {resolvedPath, false, isImplicitPackageImport};
+    const bool isDefaultImport = (importMetadata.importFlags & ImportFlags::DEFAULT_IMPORT) != 0;
+    const auto parseInfo = ParseInfo {false, resolvedPath, importMetadata};
 
     if (ark::os::file::File::IsDirectory(resolvedPath.Mutf8())) {
 #ifdef USE_UNIX_SYSCALL
-        UnixWalkThroughDirectoryAndAddToParseList(resolvedPath, importFlags, srcPos);
+        UnixWalkThroughDirectoryAndAddToParseList(resolvedPath, importMetadata.importFlags, srcPos);
 #else
         for (auto const &entry : fs::directory_iterator(resolvedPath.Mutf8())) {
             if (!fs::is_regular_file(entry) || !IsCompatibleExtension(entry.path().extension().string())) {
                 continue;
             }
 
-            AddToParseList(UString(entry.path().string(), allocator_).View(), importFlags, srcPos);
+            AddToParseList(UString(entry.path().string(), allocator_).View(), importMetadata, srcPos);
         }
         return;
 #endif
@@ -182,7 +188,7 @@ void ImportPathManager::AddToParseList(const StringView &resolvedPath, const Imp
         // surely re-parse it.
         //
         // If a file was already not implicitly package imported, then it's just a duplicate, return
-        if (!found->isImplicitPackageImported) {
+        if (!found->IsImplicitPackageImported()) {
             return;
         }
 
@@ -212,8 +218,8 @@ void ImportPathManager::AddToParseList(const StringView &resolvedPath, const Imp
     }
 }
 
-ImportPathManager::ImportData ImportPathManager::GetImportData(const util::StringView &path,
-                                                               util::gen::extension::Enum extension) const
+ImportPathManager::ImportMetadata ImportPathManager::GetImportData(const util::StringView &path,
+                                                                   util::gen::extension::Enum extension) const
 {
     const auto &dynamicPaths = arktsConfig_->DynamicPaths();
     auto key = ark::os::NormalizePath(path.Mutf8());
@@ -232,13 +238,13 @@ ImportPathManager::ImportData ImportPathManager::GetImportData(const util::Strin
     }
 
     if (it != dynamicPaths.cend()) {
-        return {it->second.GetLanguage(), key, it->second.HasDecl()};
+        return {ImportFlags::NONE, it->second.GetLanguage().GetId(), it->second.DeclPath(), it->second.RuntimeName()};
     }
 
-    return {ToLanguage(extension), path.Mutf8(), true};
+    return {ImportFlags::NONE, ToLanguage(extension).GetId(), "dummy_path", "dummy_name"};
 }
 
-void ImportPathManager::MarkAsParsed(const StringView &path)
+void ImportPathManager::MarkAsParsed(StringView path)
 {
     for (auto &parseInfo : parseList_) {
         if (parseInfo.sourcePath == path) {

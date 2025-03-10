@@ -38,18 +38,44 @@ enum class ImportFlags {
     DEFAULT_IMPORT = 1U << 1U,
     IMPLICIT_PACKAGE_IMPORT = 1U << 2U,
 };
+
+}  // namespace ark::es2panda::util
+
+namespace enumbitops {
+template <>
+struct IsAllowedType<ark::es2panda::util::ImportFlags> : std::true_type {
+};
+}  // namespace enumbitops
+
+namespace ark::es2panda::util {
+
 class ImportPathManager {
 public:
-    struct ImportData {
-        Language lang;
-        std::string module;
-        bool hasDecl;
+    struct ImportMetadata {
+        // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
+        ImportFlags importFlags {};
+        Language::Id lang {Language::Id::COUNT};
+        std::string_view declPath {};
+        std::string_view runtimeName {};
+        // NOLINTEND(misc-non-private-member-variables-in-classes)
+
+        bool HasSpecifiedDeclPath() const
+        {
+            return !declPath.empty() && (declPath != "dummy_path");
+        }
     };
 
     struct ParseInfo {
-        StringView sourcePath;
+        // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
         bool isParsed;
-        bool isImplicitPackageImported = false;
+        StringView sourcePath;
+        ImportMetadata importData;
+        // NOLINTEND(misc-non-private-member-variables-in-classes)
+
+        bool IsImplicitPackageImported() const
+        {
+            return (importData.importFlags & ImportFlags::IMPLICIT_PACKAGE_IMPORT) != 0;
+        }
     };
 
     ImportPathManager(ark::ArenaAllocator *allocator, const util::Options &options,
@@ -76,9 +102,10 @@ public:
 
     util::StringView ResolvePath(const StringView &currentModulePath, const StringView &importPath,
                                  const lexer::SourcePosition &srcPos) const;
-    void AddToParseList(const StringView &resolvedPath, ImportFlags importFlags, const lexer::SourcePosition &srcPos);
-    ImportData GetImportData(const util::StringView &path, util::gen::extension::Enum extension) const;
-    void MarkAsParsed(const StringView &path);
+    void AddToParseList(const StringView &resolvedPath, ImportMetadata importMetadata,
+                        const lexer::SourcePosition &srcPos);
+    ImportMetadata GetImportData(const util::StringView &path, util::gen::extension::Enum extension) const;
+    void MarkAsParsed(StringView path);
 
     util::StringView FormModuleNameSolelyByAbsolutePath(const util::Path &path, const lexer::SourcePosition &srcPos);
     util::StringView FormModuleName(const util::Path &path, const lexer::SourcePosition &srcPos);
@@ -104,12 +131,5 @@ private:
 };
 
 }  // namespace ark::es2panda::util
-
-namespace enumbitops {
-
-template <>
-struct IsAllowedType<ark::es2panda::util::ImportFlags> : std::true_type {
-};
-}  // namespace enumbitops
 
 #endif  // ES2PANDA_UTIL_IMPORT_PATH_MANAGER_H

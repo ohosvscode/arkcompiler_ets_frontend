@@ -100,6 +100,7 @@ bool Program::NodeContainsETSNolint(const ir::AstNode *node, ETSWarnings warning
     return nodeEtsnolints->second.find(warning) != nodeEtsnolints->second.end();
 }
 
+// NOLINTNEXTLINE(modernize-use-equals-default)
 Program::~Program()
 {
 #ifndef NDEBUG
