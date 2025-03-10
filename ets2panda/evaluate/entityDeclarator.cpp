@@ -78,7 +78,7 @@ ir::ETSImportDeclaration *EntityDeclarator::CreateIrImport(util::StringView path
     auto moduleName = debugInfoPlugin_.GetDebugInfoStorage()->GetModuleName(pathToDeclSourceFile.Utf8());
     auto *source = checker->AllocNode<ir::StringLiteral>(moduleName);
     auto importLanguage = ToLanguage(debugInfoPlugin_.GetETSBinder()->Extension());
-    auto *importSource = allocator->New<ir::ImportSource>(source, resolvedSource, importLanguage, true);
+    auto *importSource = allocator->New<ir::ImportSource>(source, resolvedSource, importLanguage, "dummy_path");
 
     auto *local = checker->AllocNode<ir::Identifier>(classDeclName, allocator);
     auto *imported = checker->AllocNode<ir::Identifier>(classImportedName, allocator);

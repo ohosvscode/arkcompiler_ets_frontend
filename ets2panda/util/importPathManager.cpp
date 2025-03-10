@@ -64,6 +64,11 @@ util::StringView ImportPathManager::ResolvePath(const StringView &currentModuleP
         resolvedPath.Append(pathDelimiter_);
         resolvedPath.Append(importPath.Mutf8());
 
+        auto &dynamicPaths = arktsConfig_->DynamicPaths();
+        if (auto it = dynamicPaths.find(std::string(resolvedPath.View().Utf8())); it != dynamicPaths.cend() && !it->second.DeclPath().empty()) {
+            return AppendExtensionOrIndexFileIfOmitted(UString(it->second.DeclPath(), allocator_).View(), srcPos);
+        }
+
         return AppendExtensionOrIndexFileIfOmitted(resolvedPath.View(), srcPos);
     }
 
@@ -78,11 +83,20 @@ util::StringView ImportPathManager::ResolveAbsolutePath(const StringView &import
     if (importPath.Mutf8()[0] == pathDelimiter_.at(0)) {
         std::string baseUrl = arktsConfig_->BaseUrl();
         baseUrl.append(importPath.Mutf8(), 0, importPath.Mutf8().length());
+
+        auto &dynamicPaths = arktsConfig_->DynamicPaths();
+        if (auto it = dynamicPaths.find(baseUrl); it != dynamicPaths.cend() && !it->second.DeclPath().empty()) {
+            return AppendExtensionOrIndexFileIfOmitted(UString(it->second.DeclPath(), allocator_).View(), srcPos);
+        }
+
         return AppendExtensionOrIndexFileIfOmitted(UString(baseUrl, allocator_).View(), srcPos);
     }
 
     auto &dynamicPaths = arktsConfig_->DynamicPaths();
-    if (auto it = dynamicPaths.find(importPath.Mutf8()); it != dynamicPaths.cend() && !it->second.HasDecl()) {
+    if (auto it = dynamicPaths.find(importPath.Mutf8()); it != dynamicPaths.cend() && !it->second.DeclPath().empty()) {
+        return AppendExtensionOrIndexFileIfOmitted(UString(it->second.DeclPath(), allocator_).View(), srcPos);
+    }
+    if (auto it = dynamicPaths.find(importPath.Mutf8()); it != dynamicPaths.cend() && it->second.DeclPath().empty()) {
         return AppendExtensionOrIndexFileIfOmitted(importPath, srcPos);
     }
 
@@ -232,10 +246,10 @@ ImportPathManager::ImportData ImportPathManager::GetImportData(const util::Strin
     }
 
     if (it != dynamicPaths.cend()) {
-        return {it->second.GetLanguage(), key, it->second.HasDecl()};
+        return {it->second.GetLanguage(), key, it->second.DeclPath()};
     }
 
-    return {ToLanguage(extension), path.Mutf8(), true};
+    return {ToLanguage(extension), path.Mutf8(), "dummy_path"};
 }
 
 void ImportPathManager::MarkAsParsed(const StringView &path)
@@ -403,13 +417,13 @@ util::StringView ImportPathManager::FormModuleName(const util::Path &path, const
             return util::UString(res.value(), allocator_).View();
         }
     }
-    for (auto const &[unitName, unitPath] : arktsConfig_->Paths()) {
-        if (auto res = tryFormModuleName(unitName, unitPath[0]); res) {
-            return util::UString(res.value(), allocator_).View();
+    for (auto const &[unitName, unitPath] : arktsConfig_->DynamicPaths()) {
+        if(filePath == unitName){
+            return util::UString(unitPath.RuntimeNames(), allocator_).View();
         }
     }
-    for (auto const &[unitName, unitPath] : arktsConfig_->DynamicPaths()) {
-        if (auto res = tryFormModuleName(unitName, unitName); res) {
+    for (auto const &[unitName, unitPath] : arktsConfig_->Paths()) {
+        if (auto res = tryFormModuleName(unitName, unitPath[0]); res) {
             return util::UString(res.value(), allocator_).View();
         }
     }
