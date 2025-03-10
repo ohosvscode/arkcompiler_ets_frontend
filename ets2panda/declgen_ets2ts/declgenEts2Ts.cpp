@@ -98,6 +98,20 @@ void TSDeclGen::ProcessClassDependencies(const ir::ClassDeclaration *classDecl)
     ProcessInterfacesDependencies(classDef->TsType()->AsETSObjectType()->Interfaces());
 }
 
+void TSDeclGen::SaveClassMethodName(const ir::ClassDefinition *classDef)
+{
+    for (const auto *prop : classDef->Body()) {
+        if (prop->IsMethodDefinition()) {
+            const auto *methodDef = prop->AsMethodDefinition();
+            const auto methodName = GetKeyIdent(methodDef->Key())->Name();
+            classMethodName_.insert(methodName);
+            if (methodDef->IsFinal() && !state_.inInterface) {
+                classMethodName_.insert("$_final");
+            }
+        }
+    }
+}
+
 void TSDeclGen::AddSuperType(const ir::Expression *super)
 {
     const auto superType = checker::ETSChecker::ETSType(super->TsType());
@@ -933,7 +947,9 @@ void TSDeclGen::PrepareClassDeclaration(const ir::ClassDefinition *classDef)
 bool TSDeclGen::ShouldSkipClassDeclaration(const std::string_view &className) const
 {
     return className == compiler::Signatures::DYNAMIC_MODULE_CLASS || className == compiler::Signatures::JSNEW_CLASS ||
-           className == compiler::Signatures::JSCALL_CLASS || (className.find("$partial") != std::string::npos);
+           className == compiler::Signatures::JSCALL_CLASS || (className.find("$partial") != std::string::npos) ||
+           classMethodName_.count("$_get") || classMethodName_.count("$_set") || classMethodName_.count("$_invoke") ||
+           classMethodName_.count("$_final");
 }
 
 void TSDeclGen::EmitClassDeclaration(const ir::ClassDefinition *classDef, const std::string_view &className)
@@ -1050,9 +1066,11 @@ void TSDeclGen::GenClassDeclaration(const ir::ClassDeclaration *classDecl)
 {
     const auto *classDef = classDecl->Definition();
     PrepareClassDeclaration(classDef);
+    SaveClassMethodName(classDef);
     const auto className = classDef->Ident()->Name().Mutf8();
     DebugPrint("GenClassDeclaration: " + className);
     if (ShouldSkipClassDeclaration(className)) {
+        classMethodName_.clear();
         return;
     }
     if (state_.inGlobalClass) {
