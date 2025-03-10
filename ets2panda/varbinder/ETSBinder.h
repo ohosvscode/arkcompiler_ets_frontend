@@ -153,8 +153,7 @@ public:
     [[nodiscard]] bool DetectNameConflict(const util::StringView localName, Variable *const var,
                                           Variable *const otherVar, const ir::StringLiteral *const importPath,
                                           bool overloadAllowed);
-    void AddSpecifiersToTopBindings(ir::AstNode *specifier, const ir::ETSImportDeclaration *import);
-    [[nodiscard]] ArenaVector<parser::Program *> GetExternalProgram(const util::StringView &sourceName,
+    [[nodiscard]] ArenaVector<parser::Program *> GetExternalProgram(util::StringView sourceName,
                                                                     const ir::StringLiteral *importPath);
     bool AddImportNamespaceSpecifiersToTopBindings(ir::AstNode *specifier,
                                                    const varbinder::Scope::VariableMap &globalBindings,
@@ -169,14 +168,14 @@ public:
                                           const ir::ETSImportDeclaration *import,
                                           const ArenaVector<parser::Program *> &recordRes,
                                           std::vector<ir::ETSImportDeclaration *> viewedReExport);
-    void ValidateImportVariable(const ir::AstNode *var, const ir::ETSImportDeclaration *const import,
+    void ValidateImportVariable(const ir::AstNode *node, const ir::ETSImportDeclaration *const import,
                                 const util::StringView &imported, const ir::StringLiteral *const importPath);
     Variable *FindImportSpecifiersVariable(const util::StringView &imported,
                                            const varbinder::Scope::VariableMap &globalBindings,
                                            const ArenaVector<parser::Program *> &recordRes);
     Variable *FindStaticBinding(const ArenaVector<parser::Program *> &recordRes, const ir::StringLiteral *importPath);
     void AddSpecifiersToTopBindings(
-        ir::AstNode *specifier, const ir::ETSImportDeclaration *import, ir::StringLiteral *path,
+        ir::AstNode *specifier, const ir::ETSImportDeclaration *import,
         std::vector<ir::ETSImportDeclaration *> viewedReExport = std::vector<ir::ETSImportDeclaration *>());
     void AddDynamicSpecifiersToTopBindings(ir::AstNode *specifier, const ir::ETSImportDeclaration *import);
 
