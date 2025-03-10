@@ -92,7 +92,7 @@ public:
 
     class DynamicImportData {
     public:
-        explicit DynamicImportData(Language lang, std::string declPath) : lang_(lang), declPath_(declPath) {}
+        explicit DynamicImportData(Language lang, std::string runtimeNames) : lang_(lang), runtimeNames_(runtimeNames) {}
 
         Language GetLanguage() const
         {
@@ -104,9 +104,15 @@ public:
             return declPath_;
         }
 
+        std::string RuntimeNames() const
+        {
+            return runtimeNames_;
+        }
+
     private:
         Language lang_;
         std::string declPath_ = "";
+        std::string runtimeNames_;
     };
 
     explicit ArkTsConfig(std::string_view configPath, util::DiagnosticEngine &de)

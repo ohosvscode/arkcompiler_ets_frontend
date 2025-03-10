@@ -417,13 +417,13 @@ util::StringView ImportPathManager::FormModuleName(const util::Path &path, const
             return util::UString(res.value(), allocator_).View();
         }
     }
-    for (auto const &[unitName, unitPath] : arktsConfig_->Paths()) {
-        if (auto res = tryFormModuleName(unitName, unitPath[0]); res) {
-            return util::UString(res.value(), allocator_).View();
+    for (auto const &[unitName, unitPath] : arktsConfig_->DynamicPaths()) {
+        if(filePath == unitName){
+            return util::UString(unitPath.RuntimeNames(), allocator_).View();
         }
     }
-    for (auto const &[unitName, unitPath] : arktsConfig_->DynamicPaths()) {
-        if (auto res = tryFormModuleName(unitName, unitName); res) {
+    for (auto const &[unitName, unitPath] : arktsConfig_->Paths()) {
+        if (auto res = tryFormModuleName(unitName, unitPath[0]); res) {
             return util::UString(res.value(), allocator_).View();
         }
     }

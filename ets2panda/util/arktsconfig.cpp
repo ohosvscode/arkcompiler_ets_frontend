@@ -229,7 +229,7 @@ bool ArkTsConfig::ParseDynamicPaths(const JsonObject::JsonObjPointer *options,
 {
     static const std::string LANGUAGE = "language";  // CC-OFF(G.NAM.03-CPP) project code style
     static const std::string DECL_PATH = "declPath";  // CC-OFF(G.NAM.03-CPP) project code style
-
+    static const std::string RUNTIME_NAMES = "runtimeNames"
     if (options == nullptr) {
         return true;
     }
@@ -267,7 +267,8 @@ bool ArkTsConfig::ParseDynamicPaths(const JsonObject::JsonObjPointer *options,
             normalizedDeclPath = ark::os::NormalizePath(*declPathValue);
         }
         auto normalizedKey = ark::os::NormalizePath(key);
-        auto res = dynamicPathsMap.insert({normalizedKey, ArkTsConfig::DynamicImportData(*lang, normalizedDeclPath)});
+        auto runtimeName = data->get()->GetValue<JsonObject::BoolT>(RUNTIME_NAMES);
+        auto res = dynamicPathsMap.insert({normalizedKey, ArkTsConfig::DynamicImportData(*lang, normalizedDeclPath, runtimeName)});
         if (!Check(res.second, diagnostic::DUPLICATED_DYNAMIC_PATH, {"Duplicated dynamic path '", key, "' for key '", key, "'"})) {
             return false;
         }
