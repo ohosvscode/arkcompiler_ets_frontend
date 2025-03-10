@@ -192,7 +192,7 @@ bool ETSChecker::ValidateAnnotationPropertyType(checker::Type *type)
         return ValidateAnnotationPropertyType(type->AsETSArrayType()->ElementType());
     }
 
-    return type->HasTypeFlag(TypeFlag::ETS_NUMERIC | TypeFlag::ETS_ENUM | TypeFlag::ETS_BOOLEAN) ||
+    return type->HasTypeFlag(TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC | TypeFlag::ETS_ENUM | TypeFlag::ETS_BOOLEAN) ||
            type->IsETSStringType();
 }
 

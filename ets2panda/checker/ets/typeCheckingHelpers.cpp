@@ -338,7 +338,7 @@ bool Type::IsETSMethodType() const
 bool Type::IsETSPrimitiveType() const
 {
     static constexpr TypeFlag ETS_PRIMITIVE =
-        TypeFlag::ETS_NUMERIC | TypeFlag::CHAR | TypeFlag::ETS_BOOLEAN | TypeFlag::ETS_ENUM;
+        TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC | TypeFlag::CHAR | TypeFlag::ETS_BOOLEAN | TypeFlag::ETS_ENUM;
 
     // Do not modify
     ES2PANDA_ASSERT(!HasTypeFlag(ETS_PRIMITIVE) == IsSaneETSReferenceType(this));
