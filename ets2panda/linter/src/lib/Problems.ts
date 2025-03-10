@@ -159,6 +159,8 @@ export enum FaultID {
   MethodOverridingField,
   ExplicitFunctionType,
   ClassstaticInitialization,
+  SendableStandartLibrary,
+  ConcurrentStandartLibrary,
   // this should always be last enum
   LAST_ID
 }

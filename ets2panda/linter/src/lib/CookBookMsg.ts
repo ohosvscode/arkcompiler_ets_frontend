@@ -16,7 +16,7 @@
 export const cookBookMsg: string[] = [];
 export const cookBookTag: string[] = [];
 
-for (let i = 0; i <= 300; i++) {
+for (let i = 0; i <= 302; i++) {
   cookBookMsg[i] = '';
 }
 
@@ -164,7 +164,7 @@ cookBookTag[136] = 'Prototype assignment is not supported (arkts-no-prototype-as
 cookBookTag[137] = '"globalThis" is not supported (arkts-no-globalthis)';
 cookBookTag[138] = 'Some of utility types are not supported (arkts-no-utility-types)';
 cookBookTag[139] = 'Declaring properties on functions is not supported (arkts-no-func-props)';
-cookBookTag[140] = '\'Function.bind\' is not supported (arkts-no-func-bind)';
+cookBookTag[140] = "'Function.bind' is not supported (arkts-no-func-bind)";
 cookBookTag[141] = '';
 cookBookTag[142] = '"as const" assertions are not supported (arkts-no-as-const)';
 cookBookTag[143] = 'Import assertions are not supported (arkts-no-import-assertions)';
@@ -175,8 +175,8 @@ cookBookTag[147] = 'No dependencies on TypeScript code are currently allowed (ar
 cookBookTag[148] = '';
 cookBookTag[149] = 'Classes cannot be used as objects (arkts-no-classes-as-obj)';
 cookBookTag[150] = '"import" statements after other statements are not allowed (arkts-no-misplaced-imports)';
-cookBookTag[151] = 'Usage of \'ESObject\' type is restricted (arkts-limited-esobj)';
-cookBookTag[152] = '\'Function.apply\', \'Function.call\' are not supported (arkts-no-func-apply-call)';
+cookBookTag[151] = "Usage of 'ESObject' type is restricted (arkts-limited-esobj)";
+cookBookTag[152] = "'Function.apply', 'Function.call' are not supported (arkts-no-func-apply-call)";
 cookBookTag[153] = 'The inheritance for "Sendable" classes is limited (arkts-sendable-class-inheritance)';
 cookBookTag[154] =
   'Properties in "Sendable" classes and interfaces must have a Sendable data type (arkts-sendable-prop-types)';
@@ -247,7 +247,7 @@ cookBookTag[232] = 'Lazy import is not supported(arkts-no-lazy-import)';
 cookBookTag[233] = 'Dynamic import is not supported(arkts-no-dynamic-import)';
 cookBookTag[234] = 'Decorators are not supported(arkts-no-ts-decorators)';
 cookBookTag[235] = 'Avoid using union types (arkts-common-union-member-access)';
-cookBookTag[236] = 'Method cant\'t override filed in interface implemented (arkts-no-method-overriding-field)';
+cookBookTag[236] = "Method cant't override filed in interface implemented (arkts-no-method-overriding-field)";
 cookBookTag[237] = 'Array and tuple are different type(arkts-no-tuples-arrays)';
 cookBookTag[238] = 'The static property has no initializer (arkts-class-static-initialization)';
 cookBookTag[251] = '"!!" for bidirectional data binding is not supported (arkui-no-!!-bidirectional-data-binding)';
@@ -255,4 +255,5 @@ cookBookTag[252] = '"$$" for bidirectional data binding is not supported (arkui-
 cookBookTag[253] = '"${variable}" for decorator binding is not supported (arkui-link-decorator-passing)';
 cookBookTag[254] = '"@Extend" decorator is not supported (arkui-no-extend-decorator)';
 cookBookTag[300] = 'The function type should be explicit (arkts-no-ts-like-function)';
-
+cookBookTag[301] = 'Usage of standart library is restricted (arkts-limited-stdlib)';
+cookBookTag[302] = 'Usage of standart library is restricted (arkts-limited-stdlib)';
