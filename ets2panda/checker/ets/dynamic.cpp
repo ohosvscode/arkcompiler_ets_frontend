@@ -421,13 +421,18 @@ void ETSChecker::ClassInitializerFromImport(ir::ETSImportDeclaration *import, Ar
         // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         AllocNode<ir::MemberExpression>(classId, methodId, ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
 
-    // Note(rsipka): this check could be avoided with appropriate language extensions
-    util::StringView sourceStr = import->ResolvedSource()->Str();
-    if (ark::os::file::File::IsRegularFile(sourceStr.Mutf8())) {
-        sourceStr = util::UString(ark::os::RemoveExtension(sourceStr.Mutf8()), Allocator()).View();
+    // NOTE: if runtimeName is specified in arktsconfig.json, it is used
+    // If it is not specified, runtimeName is constructd based on imported module name
+    // Probably need to make runtimeName mandatory field 
+    util::StringView runtimeName = util::UString(import->RuntimeName(), Allocator()).View();
+    if (runtimeName.Empty()) {
+        runtimeName = import->ResolvedSource()->Str();
+        if (ark::os::file::File::IsRegularFile(runtimeName.Mutf8())) {
+            runtimeName = util::UString(ark::os::RemoveExtension(runtimeName.Mutf8()), Allocator()).View();
+        }
     }
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-    ArenaVector<ir::Expression *> callParams({AllocNode<ir::StringLiteral>(sourceStr)}, Allocator()->Adapter());
+    ArenaVector<ir::Expression *> callParams({AllocNode<ir::StringLiteral>(runtimeName)}, Allocator()->Adapter());
 
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto *loadCall = AllocNode<ir::CallExpression>(callee, std::move(callParams), nullptr, false);

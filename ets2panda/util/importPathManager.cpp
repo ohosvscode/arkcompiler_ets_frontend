@@ -238,10 +238,10 @@ ImportPathManager::ImportMetadata ImportPathManager::GetImportData(const util::S
     }
 
     if (it != dynamicPaths.cend()) {
-        return {ImportFlags::NONE, it->second.GetLanguage().GetId(), it->second.DeclPath()};
+        return {ImportFlags::NONE, it->second.GetLanguage().GetId(), it->second.DeclPath(), it->second.RuntimeName()};
     }
 
-    return {ImportFlags::NONE, ToLanguage(extension).GetId(), "dummy_path"};
+    return {ImportFlags::NONE, ToLanguage(extension).GetId(), "dummy_path", "dummy_name"};
 }
 
 void ImportPathManager::MarkAsParsed(StringView path)

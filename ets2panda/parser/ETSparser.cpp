@@ -1042,7 +1042,7 @@ ir::ImportSource *ETSParser::ParseSourceFromClause(bool requireFrom)
         LogExpectedToken(lexer::TokenType::LITERAL_STRING);
         // Try to create DUMMY import source as error placeholder
         auto errorLiteral = AllocNode<ir::StringLiteral>(ERROR_LITERAL);
-        return Allocator()->New<ir::ImportSource>(errorLiteral, errorLiteral, Language(Language::Id::ETS), "");
+        return Allocator()->New<ir::ImportSource>(errorLiteral, errorLiteral, Language(Language::Id::ETS), "", "");
     }
 
     ES2PANDA_ASSERT(Lexer()->GetToken().Type() == lexer::TokenType::LITERAL_STRING);
@@ -1064,7 +1064,7 @@ ir::ImportSource *ETSParser::ParseSourceFromClause(bool requireFrom)
 
     Lexer()->NextToken();
 
-    return Allocator()->New<ir::ImportSource>(source, resolvedSource, importMetadata.lang, importMetadata.declPath);
+    return Allocator()->New<ir::ImportSource>(source, resolvedSource, importMetadata.lang, importMetadata.declPath, importMetadata.runtimeName);
 }
 
 ir::Statement *ETSParser::ParseImportDeclarationHelper(lexer::SourcePosition startLoc,

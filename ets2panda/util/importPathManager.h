@@ -56,6 +56,7 @@ public:
         ImportFlags importFlags {};
         Language::Id lang {Language::Id::COUNT};
         std::string_view declPath {};
+        std::string_view runtimeName {};
         // NOLINTEND(misc-non-private-member-variables-in-classes)
 
         bool HasSpecifiedDeclPath() const

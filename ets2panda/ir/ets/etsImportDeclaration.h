@@ -43,6 +43,11 @@ public:
         return source_->DeclPath();
     }
 
+    auto RuntimeName() const
+    {
+        return source_->RuntimeName();
+    }
+
     bool IsPureDynamic() const
     {
         return DeclPath().empty() && Language().IsDynamic();

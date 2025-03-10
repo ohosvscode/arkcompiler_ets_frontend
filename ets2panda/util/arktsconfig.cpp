@@ -229,6 +229,7 @@ bool ArkTsConfig::ParseDynamicPaths(const JsonObject::JsonObjPointer *options,
 {
     static const std::string LANGUAGE = "language";   // CC-OFF(G.NAM.03-CPP) project code style
     static const std::string DECL_PATH = "declPath";  // CC-OFF(G.NAM.03-CPP) project code style
+    static const std::string RUNTIME_NAME = "runtimeName";  // CC-OFF(G.NAM.03-CPP) project code style
 
     if (options == nullptr) {
         return true;
@@ -261,15 +262,21 @@ bool ArkTsConfig::ParseDynamicPaths(const JsonObject::JsonObjPointer *options,
             return false;
         }
 
+        std::string runtimeNameValue = "";
+        auto runtimeName = data->get()->GetValue<JsonObject::StringT>(RUNTIME_NAME);
+        // NOTE: probably need to make runtimeName mandatory field
+        if (runtimeName != nullptr) {
+            runtimeNameValue = *runtimeName;
+        }
+
         auto declPathValue = data->get()->GetValue<JsonObject::StringT>(DECL_PATH);
         std::string normalizedDeclPath {};
         if (declPathValue != nullptr) {
             normalizedDeclPath = ark::os::NormalizePath(*declPathValue);
         }
         auto normalizedKey = ark::os::NormalizePath(key);
-        auto res = dynamicPathsMap.insert({normalizedKey, ArkTsConfig::DynamicImportData(*lang, normalizedDeclPath)});
-        auto errmsg = "Duplicated dynamic path '";
-        if (!Check(res.second, diagnostic::DUPLICATED_DYNAMIC_PATH, {errmsg, key, "' for key '", key, "'"})) {
+        auto res = dynamicPathsMap.insert({normalizedKey, ArkTsConfig::DynamicImportData(*lang, normalizedDeclPath, runtimeNameValue)});
+        if (!Check(res.second, diagnostic::DUPLICATED_DYNAMIC_PATH, {normalizedDeclPath, key})) {
             return false;
         }
     }
@@ -406,7 +413,7 @@ bool ArkTsConfig::Parse(std::unordered_set<std::string> &parsedConfigPath)
 
     // Read input
     auto tsConfigSource = ReadConfig(configPath_);
-    if (!tsConfigSource) {
+    if (!Check(tsConfigSource.has_value(), diagnostic::UNRESOLVABLE_CONFIG_PATH, {configPath_})) {
         return false;
     }
 
