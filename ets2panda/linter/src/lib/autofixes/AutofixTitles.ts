@@ -41,5 +41,6 @@ export const cookBookRefToFixTitle: Map<number, string> = new Map([
   [251, 'Transform "!!" to "$$()"'],
   [252, 'Transform "$$" to "$$()"'],
   [253, '"$value" transform to "this.value"'],
-  [254, '"@Extend" transform to function with receiver']
+  [254, '"@Extend" transform to function with receiver'],
+  [257, '"@AnimatableExtend" transform to function with receiver']
 ]);

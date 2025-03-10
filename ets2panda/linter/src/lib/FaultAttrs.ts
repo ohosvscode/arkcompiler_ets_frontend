@@ -169,4 +169,5 @@ faultsAttrs[FaultID.DoubleExclaBindingNotSupported] = new FaultAttributes(251);
 faultsAttrs[FaultID.DoubleDollarBindingNotSupported] = new FaultAttributes(252);
 faultsAttrs[FaultID.DollarBindingNotSupported] = new FaultAttributes(253);
 faultsAttrs[FaultID.ExtendDecoratorNotSupported] = new FaultAttributes(254);
+faultsAttrs[FaultID.AnimatableExtendDecoratorTransform] = new FaultAttributes(257);
 faultsAttrs[FaultID.ExplicitFunctionType] = new FaultAttributes(300);
