@@ -38,7 +38,7 @@
             "line": 32,
             "column": 1,
             "endLine": 32,
-            "endColumn": 11,
+            "endColumn": 16,
             "problem": "GlobalThisError",
             "suggest": "",
             "rule": "\"globalThis\" is not supported (arkts-no-globalthis)",

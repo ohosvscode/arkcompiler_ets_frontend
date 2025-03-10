@@ -36,7 +36,6 @@ const GENERATED_DESTRUCT_OBJECT_TRESHOLD = 1000;
 
 const GENERATED_DESTRUCT_ARRAY_NAME = 'GeneratedDestructArray_';
 const GENERATED_DESTRUCT_ARRAY_TRESHOLD = 1000;
-
 const SPECIAL_LIB_NAME = 'specialAutofixLib';
 
 const ATTRIBUTE_SUFFIX = 'Attribute';
@@ -1979,6 +1978,29 @@ export class Autofixer {
     const text = '@' + SENDABLE_DECORATOR + '\n';
     const pos = node.getStart();
     return [{ start: pos, end: pos, replacementText: text }];
+  }
+
+  fixGlobalThisSet(decl: ts.BinaryExpression): Autofix[] | undefined {
+    void this;
+    const left = decl.left;
+    const right = decl.right;
+    if (
+      ts.isPropertyAccessExpression(left) &&
+      ts.isIdentifier(left.expression) &&
+      left.expression.text === 'globalThis'
+    ) {
+      const propertyName = left.name.text;
+      const value = right.getText();
+      const replacementText = `${SPECIAL_LIB_NAME}.globalThis.set("${propertyName}", ${value})`;
+      return [{ start: decl.getStart(), end: decl.getEnd(), replacementText: replacementText }];
+    }
+    return undefined;
+  }
+
+  fixGlobalThisGet(node: ts.PropertyAccessExpression): Autofix[] {
+    void this;
+    const replacement = `${SPECIAL_LIB_NAME}.globalThis.get("${node.name.text}")`;
+    return [{ start: node.getStart(), end: node.getEnd(), replacementText: replacement }];
   }
 
   fixVoidOperator(voidExpr: ts.VoidExpression): Autofix[] {
