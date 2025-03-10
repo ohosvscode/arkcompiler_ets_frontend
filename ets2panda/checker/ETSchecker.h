@@ -493,8 +493,8 @@ public:
     Type *BuildMethodSignature(ir::MethodDefinition *method);
     Signature *CheckEveryAbstractSignatureIsOverridden(ETSFunctionType *target, ETSFunctionType *source);
     static Signature *GetSignatureFromMethodDefinition(const ir::MethodDefinition *methodDef);
-    bool CheckIdenticalOverloads(ETSFunctionType *func, ETSFunctionType *overload,
-                                 const ir::MethodDefinition *currentFunc, bool omitSameAsm = false);
+    void CheckIdenticalOverloads(ETSFunctionType *func, ETSFunctionType *overload,
+                                 const ir::MethodDefinition *currentFunc);
     static bool CmpAssemblerTypesWithRank(Signature const *const sig1, Signature const *const sig2) noexcept;
     static bool HasSameAssemblySignature(Signature const *const sig1, Signature const *const sig2) noexcept;
     static bool HasSameAssemblySignatures(ETSFunctionType const *const func1,
@@ -867,7 +867,6 @@ public:
         ES2PANDA_ASSERT(overloadSigContainer_.empty());
         overloadSigContainer_.insert(overloadSigContainer_.end(), overloadHelperSig);
     }
-
     ArenaVector<Signature *> &GetOverloadSigContainer()
     {
         ES2PANDA_ASSERT(overloadSigContainer_.size() == 1);

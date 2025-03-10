@@ -105,15 +105,6 @@ interface es2panda_DynamicImportData {
     attribute varbinder.Variable variable;
 };
 
-interface es2panda_OverloadInfo {
-    attribute u32 minArg;
-    attribute u32 maxArg;
-    attribute boolean needHelperOverload;
-    attribute boolean isDeclare;
-    attribute boolean hasRestVar;
-    attribute boolean returnVoid;
-};
-
 dictionary es2panda_ContextState {
     i32 ES2PANDA_STATE_NEW = 0;
     i32 ES2PANDA_STATE_PARSED = 1;

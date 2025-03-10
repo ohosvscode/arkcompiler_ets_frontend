@@ -1326,16 +1326,6 @@ checker::Type *ETSAnalyzer::Check(ir::BlockExpression *st) const
 checker::Signature *ETSAnalyzer::ResolveSignature(ETSChecker *checker, ir::CallExpression *expr,
                                                   checker::Type *calleeType) const
 {
-    if (calleeType->IsETSFunctionType() && calleeType->AsETSFunctionType()->HasHelperSignature() &&
-        expr->Signature() != nullptr) {
-        // Note: Only works when rechecking in DeclareOveloadLowering phase
-        auto *helperSignature = calleeType->AsETSFunctionType()->GetHelperSignature();
-        checker->LogDiagnostic(diagnostic::DUPLICATE_SIGS, {helperSignature->Function()->Id()->Name(), helperSignature},
-                               expr->Start());
-        checker->CreateOverloadSigContainer(helperSignature);
-        return checker->ResolveCallExpressionAndTrailingLambda(checker->GetOverloadSigContainer(), expr, expr->Start());
-    }
-
     if (calleeType->IsETSExtensionFuncHelperType()) {
         auto *signature =
             ResolveCallForETSExtensionFuncHelperType(calleeType->AsETSExtensionFuncHelperType(), checker, expr);

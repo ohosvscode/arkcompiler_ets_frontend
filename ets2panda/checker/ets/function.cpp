@@ -1221,12 +1221,8 @@ void ETSChecker::CheckObjectLiteralArguments(Signature *signature, ArenaVector<i
 // Note: this function is extracted to reduce the size of `BuildMethodSignature`
 static bool CollectOverload(checker::ETSChecker *checker, ir::MethodDefinition *method, ETSFunctionType *funcType)
 {
-    ir::OverloadInfo &ldInfo = method->GetOverloadInfo();
     ArenaVector<ETSFunctionType *> overloads(checker->ProgramAllocator()->Adapter());
-
     for (ir::MethodDefinition *const currentFunc : method->Overloads()) {
-        ldInfo.isDeclare &= currentFunc->IsDeclare();
-
         currentFunc->Function()->Id()->SetVariable(currentFunc->Id()->Variable());
         checker->BuildFunctionSignature(currentFunc->Function(), method->IsConstructor());
         if (currentFunc->Function()->Signature() == nullptr) {
@@ -1234,9 +1230,7 @@ static bool CollectOverload(checker::ETSChecker *checker, ir::MethodDefinition *
             return false;
         }
         auto *const overloadType = checker->BuildMethodType(currentFunc->Function());
-        ldInfo.needHelperOverload |=
-            checker->CheckIdenticalOverloads(funcType, overloadType, currentFunc, ldInfo.isDeclare);
-
+        checker->CheckIdenticalOverloads(funcType, overloadType, currentFunc);
         currentFunc->SetTsType(overloadType);
         auto overloadSig = currentFunc->Function()->Signature();
         funcType->AddCallSignature(overloadSig);
@@ -1246,20 +1240,14 @@ static bool CollectOverload(checker::ETSChecker *checker, ir::MethodDefinition *
             funcType->GetExtensionFunctionSigs().emplace_back(overloadSig);
         }
         overloads.push_back(overloadType);
-
-        ldInfo.minArg = std::min(ldInfo.minArg, currentFunc->Function()->Signature()->MinArgCount());
-        ldInfo.maxArg = std::max(ldInfo.maxArg, currentFunc->Function()->Signature()->ArgCount());
-        ldInfo.hasRestVar |= (currentFunc->Function()->Signature()->RestVar() != nullptr);
-        ldInfo.returnVoid |= currentFunc->Function()->Signature()->ReturnType()->IsETSVoidType();
     }
-
     for (size_t baseFuncCounter = 0; baseFuncCounter < overloads.size(); ++baseFuncCounter) {
         auto *overloadType = overloads.at(baseFuncCounter);
         for (size_t compareFuncCounter = baseFuncCounter + 1; compareFuncCounter < overloads.size();
              compareFuncCounter++) {
             auto *compareOverloadType = overloads.at(compareFuncCounter);
-            ldInfo.needHelperOverload |= checker->CheckIdenticalOverloads(
-                overloadType, compareOverloadType, method->Overloads()[compareFuncCounter], ldInfo.isDeclare);
+            checker->CheckIdenticalOverloads(overloadType, compareOverloadType,
+                                             method->Overloads()[compareFuncCounter]);
         }
     }
     return true;
@@ -1277,27 +1265,20 @@ checker::Type *ETSChecker::BuildMethodSignature(ir::MethodDefinition *method)
         return method->Id()->Variable()->SetTsType(GlobalTypeError());
     }
     auto *funcType = BuildMethodType(method->Function());
-    method->InitializeOverloadInfo();
     if (!CollectOverload(this, method, funcType)) {
         return GlobalTypeError();
-    }
-    ir::OverloadInfo &ldInfo = method->GetOverloadInfo();
-
-    ldInfo.needHelperOverload &= ldInfo.isDeclare;
-    if (ldInfo.needHelperOverload) {
-        LogDiagnostic(diagnostic::FUNCTION_ASM_SIG_COLLISION, {std::string(funcType->Name())}, method->Start());
     }
 
     return method->Id()->Variable()->SetTsType(funcType);
 }
 
-bool ETSChecker::CheckIdenticalOverloads(ETSFunctionType *func, ETSFunctionType *overload,
-                                         const ir::MethodDefinition *const currentFunc, bool omitSameAsm)
+void ETSChecker::CheckIdenticalOverloads(ETSFunctionType *func, ETSFunctionType *overload,
+                                         const ir::MethodDefinition *const currentFunc)
 {
     // Don't necessary to check overload for invalid functions
     if (func->Name().Is(ERROR_LITERAL)) {
         ES2PANDA_ASSERT(IsAnyError());
-        return false;
+        return;
     }
 
     SavedTypeRelationFlagsContext savedFlagsCtx(Relation(), TypeRelationFlag::NO_RETURN_TYPE_CHECK);
@@ -1306,22 +1287,9 @@ bool ETSChecker::CheckIdenticalOverloads(ETSFunctionType *func, ETSFunctionType 
     if (Relation()->IsTrue() && func->CallSignatures()[0]->GetSignatureInfo()->restVar ==
                                     overload->CallSignatures()[0]->GetSignatureInfo()->restVar) {
         LogError(diagnostic::FUNCTION_REDECL_BY_TYPE_SIG, {func->Name().Mutf8()}, currentFunc->Start());
-        return false;
-    }
-
-    if (!HasSameAssemblySignatures(func, overload)) {
-        return false;
-    }
-
-    if (!omitSameAsm) {
+    } else if (!currentFunc->IsDeclare() && HasSameAssemblySignatures(func, overload)) {
         LogError(diagnostic::FUNCTION_REDECL_BY_ASM_SIG, {func->Name().Mutf8()}, currentFunc->Start());
-        return false;
     }
-
-    func->CallSignatures()[0]->AddSignatureFlag(SignatureFlags::DUPLICATE_ASM);
-    overload->CallSignatures()[0]->AddSignatureFlag(SignatureFlags::DUPLICATE_ASM);
-
-    return true;
 }
 
 Signature *ETSChecker::ComposeSignature(ir::ScriptFunction *func, SignatureInfo *signatureInfo, Type *returnType,

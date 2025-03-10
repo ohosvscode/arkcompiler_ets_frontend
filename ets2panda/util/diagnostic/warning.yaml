@@ -111,3 +111,11 @@ warning:
 - name: UNREACHABLE_STMT
   id: 26
   message: "Unreachable statement."
+
+- name : DUPLICATED_DECLARE_METHOD_DELETED
+  id: 26
+  message: "Declaration method signature removed:'{}{}'"
+
+- name : DUPLICATED_DECLARE_METHOD_MERGED
+  id: 27
+  message: "Duplicated declare method signatures were merged: '{}{}'"

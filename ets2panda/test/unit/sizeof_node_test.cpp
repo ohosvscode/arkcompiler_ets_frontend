@@ -238,8 +238,7 @@ size_t SizeOfNodeTest::SizeOf<MethodDefinition>()
             sizeof(node->kind_)) +
         sizeof(node->overloads_) +
         sizeof(node->baseOverloadMethod_) +
-        sizeof(node->asyncPairMethod_) +
-        sizeof(node->overloadInfo_);
+        sizeof(node->asyncPairMethod_);
     // clang-format on
 }
 

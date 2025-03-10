@@ -20,5 +20,6 @@ export declare function foo(a:A<string>):number
 export declare function foo(a:int, b:int):void
 export declare function foo(a:double):void
 
-/* @@? 18:8 Warning Warning: Function foo with this assembly signature already declared.  */
-
+/* @@? 18:8 Warning Warning: Declaration method signature removed:'foo(a: A<Double>): void' */
+/* @@? 19:8 Warning Warning: Declaration method signature removed:'foo(a: A<String>): double' */
+/* @@? 19:8 Warning Warning: Duplicated declare method signatures were merged: 'foo(_: A<String>|A<Double>): void' */
