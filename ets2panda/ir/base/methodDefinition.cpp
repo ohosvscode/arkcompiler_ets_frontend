@@ -143,7 +143,6 @@ void MethodDefinition::Dump(ir::AstDumper *dumper) const
             UNREACHABLE();
         }
     }
-
     dumper->Add({{"type", "MethodDefinition"},
                  {"key", key_},
                  {"kind", kind},
@@ -174,7 +173,7 @@ void MethodDefinition::DumpPrefix(ir::SrcDumper *dumper) const
         dumper->Add("static ");
     }
 
-    if (IsAbstract()) {
+    if (IsAbstract() && Parent() != nullptr && Parent()->IsClassDefinition()) {
         dumper->Add("abstract ");
     }
 
@@ -203,9 +202,11 @@ void MethodDefinition::DumpPrefix(ir::SrcDumper *dumper) const
 
 void MethodDefinition::Dump(ir::SrcDumper *dumper) const
 {
-    for (auto method : overloads_) {
-        method->Dump(dumper);
-        dumper->Endl();
+    if (!Function()->IsGetter() && !Function()->IsSetter()) {
+        for (auto method : overloads_) {
+            method->Dump(dumper);
+            dumper->Endl();
+        }
     }
 
     for (auto *anno : value_->AsFunctionExpression()->Function()->Annotations()) {
