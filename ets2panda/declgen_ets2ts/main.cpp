@@ -96,6 +96,10 @@ static int Run(int argc, const char **argv)
     auto *checker = reinterpret_cast<checker::ETSChecker *>(ctxImpl->checker);
 
     impl->ProceedToState(ctx, ES2PANDA_STATE_CHECKED);
+    if (ctxImpl->state == ES2PANDA_STATE_ERROR) {
+        std::cout << ctxImpl->errorMessage << std::endl;
+        return 1;
+    }
 
     int res = 0;
     if (!GenerateTsDeclarations(checker, ctxImpl->parserProgram, declgenOptions)) {
