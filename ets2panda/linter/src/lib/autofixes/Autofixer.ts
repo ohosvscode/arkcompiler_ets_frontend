@@ -2206,7 +2206,7 @@ export class Autofixer {
     return [{ start: identifier.getStart(), end: identifier.getEnd(), replacementText: text }];
   }
 
-  fixExtendDecorator(extendDecorator: ts.Decorator): Autofix[] | undefined {
+  fixExtendDecorator(extendDecorator: ts.Decorator, preserveDecorator: boolean): Autofix[] | undefined {
     if (!ts.isCallExpression(extendDecorator.expression)) {
       return undefined;
     }
@@ -2244,9 +2244,14 @@ export class Autofixer {
     if (!componentName) {
       return undefined;
     }
+    const decoratorName = extendDecorator.expression.expression.getText();
     const typeName = componentName + ATTRIBUTE_SUFFIX;
     const newFuncDecl = Autofixer.createFunctionDeclaration(funcDecl, undefined, typeName, newBlock);
-    const text = ts.createPrinter().printNode(ts.EmitHint.Unspecified, newFuncDecl, funcDecl.getSourceFile());
+
+    let text = this.printer.printNode(ts.EmitHint.Unspecified, newFuncDecl, funcDecl.getSourceFile());
+    if (preserveDecorator) {
+      text = '@' + decoratorName + '\n' + text;
+    }
     return [{ start: funcDecl.getStart(), end: funcDecl.getEnd(), replacementText: text }];
   }
 
@@ -2256,7 +2261,7 @@ export class Autofixer {
     typeName: string,
     block: ts.Block
   ): ts.FunctionDeclaration {
-    const parameterDecl = ts.factory.createParameterDeclaration(
+    const parameter = ts.factory.createParameterDeclaration(
       undefined,
       undefined,
       ts.factory.createIdentifier(THIS_IDENTIFIER),
@@ -2271,7 +2276,7 @@ export class Autofixer {
       undefined,
       funcDecl.name,
       typeParameters,
-      [parameterDecl],
+      [parameter, ...funcDecl.parameters],
       returnType,
       block
     );

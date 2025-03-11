@@ -74,6 +74,7 @@ import { BUILTIN_GENERIC_CONSTRUCTORS } from './utils/consts/BuiltinGenericConst
 import { DEFAULT_DECORATOR_WHITE_LIST } from './utils/consts/DefaultDecoratorWhitelist';
 
 const EXTEND_DECORATOR_NAME = 'Extend';
+const ANIMATABLE_EXTEND_DECORATOR_NAME = 'AnimatableExtend';
 const DOUBLE_DOLLAR_THIS_IDENTIFIER = '$$this';
 
 export class TypeScriptLinter {
@@ -3498,13 +3499,14 @@ export class TypeScriptLinter {
       return;
     }
 
-    if (
-      ts.isCallExpression(node.expression) &&
-      ts.isIdentifier(node.expression.expression) &&
-      node.expression.expression.text === EXTEND_DECORATOR_NAME
-    ) {
-      const autofix = this.autofixer?.fixExtendDecorator(node);
-      this.incrementCounters(node.parent, FaultID.ExtendDecoratorNotSupported, autofix);
+    if (ts.isCallExpression(node.expression) && ts.isIdentifier(node.expression.expression)) {
+      if (node.expression.expression.text === EXTEND_DECORATOR_NAME) {
+        const autofix = this.autofixer?.fixExtendDecorator(node, false);
+        this.incrementCounters(node.parent, FaultID.ExtendDecoratorNotSupported, autofix);
+      } else if (node.expression.expression.text === ANIMATABLE_EXTEND_DECORATOR_NAME) {
+        const autofix = this.autofixer?.fixExtendDecorator(node, true);
+        this.incrementCounters(node.parent, FaultID.AnimatableExtendDecoratorTransform, autofix);
+      }
     }
   }
 
