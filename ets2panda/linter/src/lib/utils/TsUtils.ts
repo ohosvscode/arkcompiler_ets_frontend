@@ -15,6 +15,7 @@
 
 import * as path from 'node:path';
 import * as ts from 'typescript';
+import * as fs from 'fs';
 import type { IsEtsFileCallback } from '../IsEtsFileCallback';
 import { FaultID } from '../Problems';
 import { ARKTS_IGNORE_DIRS, ARKTS_IGNORE_FILES } from './consts/ArktsIgnorePaths';
@@ -3069,5 +3070,28 @@ export class TsUtils {
       return false;
     }
     return true;
+  }
+
+  static resolveModulePath(moduleSpecifier: string, currentFilePath: string): string | null {
+    if (moduleSpecifier.startsWith('.')) {
+      const resolvedPath = path.resolve(path.dirname(currentFilePath), moduleSpecifier);
+      if (fs.existsSync(resolvedPath + '.ts')) {
+        return resolvedPath + '.ts';
+      }
+      if (fs.existsSync(resolvedPath + '.tsx')) {
+        return resolvedPath + '.tsx';
+      }
+      if (fs.existsSync(resolvedPath + '.sts')) {
+        return resolvedPath + '.sts';
+      }
+    }
+    return null;
+  }
+
+  static removeQuotes(str: string): string {
+    if (str.startsWith('\'') && str.endsWith('\'') || str.startsWith('"') && str.endsWith('"')) {
+      return str.slice(1, -1);
+    }
+    return str;
   }
 }

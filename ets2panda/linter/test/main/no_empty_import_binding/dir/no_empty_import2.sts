@@ -1,0 +1,42 @@
+/*
+ * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+import { lang } from '@kit.ArkTS';
+import { ConstEnum } from '../no_empty_import1'
+
+import type {add} from '../no_empty_import1';
+import {subtract} from '../no_empty_import1';
+import {t3}  from '../no_empty_import1';
+import type {t4}  from '../no_empty_import1';
+
+import type {CGood} from  '../no_empty_import3';
+import type {F1Good} from  '../no_empty_import3';
+
+export type {Autofix as autoFix}  from '../no_empty_import1';
+export {t5}  from '../no_empty_import1';
+export type {t6}  from '../no_empty_import1';
+export {primitive_str}  from '../no_empty_import1';
+export type {primitive_bool}  from '../no_empty_import1';
+export type {F2Good} from '../no_empty_import3';
+
+
+@Sendable
+export class D{} //sendable class is sendable type
+
+export interface F extends lang.ISendable{}
+type ff = F;
+export {ff};
+let var5: D | ff;
+export {var5};
+export type CallbackType = (name: string, param: undefined) => void;

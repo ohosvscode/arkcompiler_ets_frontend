@@ -15,6 +15,7 @@
 
 import * as path from 'node:path';
 import * as ts from 'typescript';
+import * as fs from 'fs';
 import { cookBookTag } from './CookBookMsg';
 import { faultsAttrs } from './FaultAttrs';
 import { faultDesc } from './FaultDesc';
@@ -105,6 +106,8 @@ export class TypeScriptLinter {
   static filteredDiagnosticMessages: Set<ts.DiagnosticMessageChain>;
   static strictDiagnosticCache: Set<ts.Diagnostic>;
   static unknowDiagnosticCache: Set<ts.Diagnostic>;
+  exportCache = new Map<string, Map<string, boolean>>();
+  fileContentCache = new Map<string, string>();
 
   static initGlobals(): void {
     TypeScriptLinter.filteredDiagnosticMessages = new Set<ts.DiagnosticMessageChain>();
@@ -699,6 +702,7 @@ export class TypeScriptLinter {
 
     // handle no side effect import in sendable module
     this.handleSharedModuleNoSideEffectImport(importDeclNode);
+    this.handleNoEmptyImportBindingList(importDeclNode);
   }
 
   private handleSharedModuleNoSideEffectImport(node: ts.ImportDeclaration): void {
@@ -3270,6 +3274,21 @@ export class TypeScriptLinter {
       }
     }
   }
+  private mergeExportedSymbols(filePath: string, exportedSymbols: Map<string, Map<string, boolean>>): void {
+    const currentFileExports = exportedSymbols.get(filePath);
+    if (currentFileExports) {
+      if (this.exportCache.has(filePath)) {
+        const existingExports = this.exportCache.get(filePath)!;
+        currentFileExports.forEach((value, key) => {
+          if (!existingExports.has(key)) {
+            existingExports.set(key, value);
+          }
+        });
+      } else {
+        this.exportCache.set(filePath, currentFileExports);
+      }
+    }
+  }
 
   private handleArrayType(arrayType: ts.Node): void {
     if (!this.options.arkts2) {
@@ -3524,5 +3543,176 @@ export class TypeScriptLinter {
         }
       }
     });
+  }
+  private static updateExportedSymbolsInfo(
+    filePath: string,
+    importSymbol: string,
+    name: ts.Identifier | undefined,
+    exportedSymbols: Map<string, Map<string, boolean>>,
+    isTypeExport: boolean
+  ): boolean {
+    if (!name) {
+      return false;
+    }
+    const exportedSymbol = name.text;
+    const cacheExports = exportedSymbols.get(filePath);
+    if (!cacheExports?.has(exportedSymbol)) {
+      if (!cacheExports) {
+        exportedSymbols.set(filePath, new Map());
+      }
+      exportedSymbols.get(filePath)!.set(exportedSymbol, isTypeExport);
+    }
+    if (exportedSymbol === importSymbol) {
+      return true;
+    }
+
+    return false;
+  }
+
+  private isExportedSymbolTypeOnExportDecl(
+    node: ts.ExportDeclaration,
+    filePath: string,
+    exportFile: ts.SourceFile,
+    importSymbol: string,
+    exportedSymbols: Map<string, Map<string, boolean>>
+  ): boolean {
+    const isTypeExport = node.isTypeOnly;
+    let found = false;
+    if (node.exportClause) {
+      if (ts.isNamedExports(node.exportClause)) {
+        node.exportClause.elements.forEach((element) => {
+          found = TypeScriptLinter.updateExportedSymbolsInfo(
+            filePath,
+            importSymbol,
+            element.name,
+            exportedSymbols,
+            isTypeExport
+          );
+        });
+      }
+    } else {
+      this.isExportedSymbolTypeOnModuleSpecifier(node, filePath, exportFile);
+    }
+    return found;
+  }
+
+  private isExportedSymbolTypeOnModuleSpecifier(
+    node: ts.ExportDeclaration,
+    filePath: string,
+    exportFile: ts.SourceFile
+  ): void {
+    if (!node.moduleSpecifier) {
+      return;
+    }
+    const moduleSpecifier = TsUtils.removeQuotes(node.moduleSpecifier.getText(exportFile));
+    const resolvedPath = TsUtils.resolveModulePath(moduleSpecifier, path.dirname(filePath));
+    if (resolvedPath && node.exportClause) {
+      if (ts.isNamedExports(node.exportClause)) {
+        node.exportClause.elements.forEach((element) => {
+          if (ts.isIdentifier(element.name)) {
+            const exportedSymbol = element.name.text;
+            this.isExportedSymbolType(resolvedPath, exportedSymbol);
+          }
+        });
+      }
+    }
+  }
+
+  private static isExportedSymbolTypeOnOther(
+    node: ts.Node,
+    filePath: string,
+    importSymbol: string,
+    exportedSymbols: Map<string, Map<string, boolean>>
+  ): boolean {
+    let found = false;
+    if (
+      node.modifiers?.some((modifier) => {
+        return modifier.kind === ts.SyntaxKind.ExportKeyword;
+      })
+    ) {
+      if (
+        ts.isTypeAliasDeclaration(node) ||
+        ts.isFunctionDeclaration(node) ||
+        ts.isClassDeclaration(node) ||
+        ts.isInterfaceDeclaration(node) ||
+        ts.isEnumDeclaration(node)
+      ) {
+        found = TypeScriptLinter.updateExportedSymbolsInfo(
+          filePath,
+          importSymbol,
+          node.name,
+          exportedSymbols,
+          !!ts.isTypeAliasDeclaration(node)
+        );
+      } else if (ts.isVariableStatement(node)) {
+        node.declarationList.declarations.forEach((declaration) => {
+          if (ts.isIdentifier(declaration.name)) {
+            found = TypeScriptLinter.updateExportedSymbolsInfo(
+              filePath,
+              importSymbol,
+              declaration.name,
+              exportedSymbols,
+              false
+            );
+          }
+        });
+      }
+    }
+    return found;
+  }
+
+  private isExportedSymbolType(filePath: string, importSymbol: string): boolean | null {
+    if (this.exportCache.has(filePath)) {
+      const exports = this.exportCache.get(filePath)!;
+      if (exports.has(importSymbol)) {
+        return exports.get(importSymbol)!;
+      }
+    }
+    let sourceCode = this.fileContentCache.get(filePath);
+    if (!sourceCode) {
+      sourceCode = fs.readFileSync(filePath, 'utf-8');
+      this.fileContentCache.set(filePath, sourceCode);
+    }
+
+    const exportFile = ts.createSourceFile(filePath, sourceCode, ts.ScriptTarget.Latest, true);
+    const exportedSymbols = new Map<string, Map<string, boolean>>();
+    let found = false;
+    ts.forEachChild(exportFile, (node) => {
+      if (found) {
+        return;
+      }
+      if (ts.isExportDeclaration(node)) {
+        found = this.isExportedSymbolTypeOnExportDecl(node, filePath, exportFile, importSymbol, exportedSymbols);
+      } else {
+        found = TypeScriptLinter.isExportedSymbolTypeOnOther(node, filePath, importSymbol, exportedSymbols);
+      }
+    });
+    this.mergeExportedSymbols(filePath, exportedSymbols);
+    const currentFileExports = exportedSymbols.get(filePath);
+    return currentFileExports?.has(importSymbol) ? currentFileExports.get(importSymbol)! : null;
+  }
+
+  private handleNoEmptyImportBindingList(importDecl: ts.ImportDeclaration): void {
+    if (!this.options.arkts2 || !this.sourceFile || !importDecl) {
+      return;
+    }
+    const modulePath = path.normalize(this.sourceFile.fileName);
+    if (importDecl.importClause?.namedBindings) {
+      if (ts.isNamedImports(importDecl.importClause.namedBindings)) {
+        const moduleSpecifier = TsUtils.removeQuotes(importDecl.moduleSpecifier.getText(this.sourceFile));
+        const resolvedPath = TsUtils.resolveModulePath(moduleSpecifier, modulePath);
+        if (resolvedPath) {
+          const namedImports = importDecl.importClause.namedBindings;
+          const isTypeImport = importDecl.importClause.isTypeOnly;
+          namedImports.elements.forEach((element) => {
+            const symbolName = element.name.text;
+            const isExportedAsType = this.isExportedSymbolType(resolvedPath, symbolName);
+            if (isExportedAsType !== null && isTypeImport !== isExportedAsType) {
+              this.incrementCounters(element, FaultID.NoEmptyImportBindingList);
+            }
+          });
+        }
+      }
+    }
   }
 }
