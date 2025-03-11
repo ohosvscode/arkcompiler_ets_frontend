@@ -194,6 +194,7 @@ private:
         bool hasNestedClass {false};
         bool isIndirect {false};
         size_t indentLevel {1};
+        const checker::ETSObjectType *currentClassType_ {nullptr};
     } classNode_ {};
 
     const std::unordered_set<std::string_view> numberTypes_ = {"Long",  "Float", "Double", "Byte",
