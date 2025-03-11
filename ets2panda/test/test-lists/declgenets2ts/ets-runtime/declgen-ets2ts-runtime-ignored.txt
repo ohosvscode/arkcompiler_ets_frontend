@@ -438,9 +438,9 @@ verifier_acc_type1.stsvisible_signatures.sts
 verifier_acc_type1.sts
 visible_signatures.sts
 nestedNameSpaceWithStaticField.sts
+Non-staticMethod-used-as-param.sts
 implicit_this_array.sts
-stringInSwitchCase.sts
-DefaultTypeParamWithTypeAlias.sts
+stringInSwitchCase.stsDefaultTypeParamWithTypeAlias.sts
 re_export/export/reexport_elements1.sts
 re_export/export/reexport_elements2.sts
 re_export/import.sts
