@@ -153,6 +153,16 @@
           "suggest": "",
           "rule": "Avoid using union types (arkts-common-union-member-access)",
           "severity": "ERROR"
+        }
+        {
+            "line": 137,
+            "column": 12,
+            "endLine": 137,
+            "endColumn": 19,
+            "problem": "TaggedTemplates",
+            "suggest": "",
+            "rule": "Tagged templates are not supported(arkts-no-tagged-templates)",
+            "severity": "ERROR"
         },
         {
             "line": 158,
