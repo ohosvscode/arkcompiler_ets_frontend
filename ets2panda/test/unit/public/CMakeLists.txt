@@ -56,7 +56,7 @@ ets2panda_add_gtest(ast_verifier_test_3
 ets2panda_add_gtest(ast_verifier_test_4
         CPP_SOURCES
         ast_verifier_check_struct_declaration_test.cpp
-        ast_verifier_check_bigint.cpp
+        ast_verifier_check_bigint_test.cpp
         ast_verifier_check_spread_expressions_test.cpp
         TEST_GROUP qemu_excluded_gtests
 )
