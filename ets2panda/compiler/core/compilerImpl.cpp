@@ -219,9 +219,8 @@ template <typename Parser, typename VarBinder, typename Checker, typename Analyz
 static pandasm::Program *Compile(const CompilationUnit &unit, const PhaseListGetter &getPhases,
                                  CompilerImpl *compilerImpl)
 {
-    std::unique_ptr<ArenaAllocator> allocator =
-        std::make_unique<ArenaAllocator>(SpaceType::SPACE_TYPE_COMPILER, nullptr, true);
-    auto program = parser::Program::NewProgram<VarBinder>(allocator.get());
+    ArenaAllocator allocator(SpaceType::SPACE_TYPE_COMPILER, nullptr, true);
+    auto program = parser::Program::NewProgram<VarBinder>(&allocator);
     auto parser = Parser(&program, unit.options, unit.diagnosticEngine, compilerImpl->Cache(),
                          static_cast<parser::ParserStatus>(unit.rawParserStatus));
     auto checker = Checker(unit.diagnosticEngine);
@@ -232,7 +231,7 @@ static pandasm::Program *Compile(const CompilationUnit &unit, const PhaseListGet
     varbinder->SetProgram(&program);
 
     if constexpr (std::is_same_v<Checker, checker::ETSChecker>) {
-        CreateDebuggerEvaluationPlugin(checker, *allocator, &program, unit.options);
+        CreateDebuggerEvaluationPlugin(checker, allocator, &program, unit.options);
     }
 
     public_lib::Context context;
@@ -241,7 +240,7 @@ static pandasm::Program *Compile(const CompilationUnit &unit, const PhaseListGet
     context.config = &config;
     context.config->options = &unit.options;
     context.sourceFile = &unit.input;
-    context.allocator = allocator.get();
+    context.allocator = &allocator;
     context.queue = compilerImpl->Queue();
     context.plugins = &compilerImpl->Plugins();
     context.cache = compilerImpl->Cache();
