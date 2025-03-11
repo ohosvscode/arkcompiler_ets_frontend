@@ -145,7 +145,7 @@ public:
     explicit ConstraintCheckScope(ETSChecker *checker) : checker_(checker), isheld_(true)
     {
         size_t &counter = checker_->ConstraintCheckScopesCount();
-        ES2PANDA_ASSERT(counter != 0 || checker_->PendingConstraintCheckRecords().empty());
+        ES2PANDA_ASSERT(couValidateTypeArgumentsnter != 0 || checker_->PendingConstraintCheckRecords().empty());
         counter++;
     }
 
