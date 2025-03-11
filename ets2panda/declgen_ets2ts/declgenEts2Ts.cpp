@@ -818,6 +818,9 @@ void TSDeclGen::GenTypeAliasDeclaration(const ir::TSTypeAliasDeclaration *typeAl
     if (!ShouldEmitDeclarationSymbol(typeAlias->Id())) {
         return;
     }
+    if (typeAlias->TypeParams()) {
+        return;
+    }
     const auto typeAnnotation = typeAlias->TypeAnnotation();
     const auto *aliasedType = typeAnnotation->GetType(checker_);
     OutDts("export type ", name);
@@ -876,6 +879,9 @@ void TSDeclGen::GenInterfaceDeclaration(const ir::TSInterfaceDeclaration *interf
         return;
     }
     if (!ShouldEmitDeclarationSymbol(interfaceDecl->Id())) {
+        return;
+    }
+    if (interfaceDecl->TypeParams() != nullptr) {
         return;
     }
     if (classNode_.isIndirect) {
@@ -1055,6 +1061,16 @@ void TSDeclGen::GenClassDeclaration(const ir::ClassDeclaration *classDecl)
     if (ShouldSkipClassDeclaration(className)) {
         return;
     }
+    if (classDef->TypeParams() != nullptr) {
+        return;
+    }
+    if (classDef->IsFinal()) {
+        return;
+    }
+    if (!classDef->TsType()->AsETSObjectType()->Interfaces().empty() &&
+        classDef->TsType()->AsETSObjectType()->TypeArguments().empty()) {
+        return;
+    }
     if (state_.inGlobalClass) {
         classNode_.indentLevel = 1;
         ProcessClassBody(classDef);
@@ -1104,6 +1120,9 @@ void TSDeclGen::GenMethodDeclaration(const ir::MethodDefinition *methodDef)
     const auto methodName = methodIdent->Name().Mutf8();
     if (methodName.find('#') != std::string::npos || methodName.find("$asyncimpl") != std::string::npos ||
         (!state_.inGlobalClass && methodName == compiler::Signatures::INIT_METHOD)) {
+        return;
+    }
+    if (methodDef->Function()->TypeParams() != nullptr) {
         return;
     }
     if (methodName == compiler::Signatures::INIT_METHOD) {
@@ -1204,6 +1223,9 @@ void TSDeclGen::GenPropDeclaration(const ir::ClassProperty *classProp)
 void TSDeclGen::GenGlobalVarDeclaration(const ir::ClassProperty *globalVar)
 {
     if (!globalVar->IsExported() && !globalVar->IsDefaultExported() && !declgenOptions_.exportAll) {
+        return;
+    }
+    if (!globalVar->TsType()->AsETSObjectType()->TypeArguments().empty()) {
         return;
     }
 
