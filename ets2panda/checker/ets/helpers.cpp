@@ -50,7 +50,7 @@ std::pair<varbinder::Variable *, const ETSObjectType *> ETSChecker::FindVariable
 varbinder::Variable *ETSChecker::FindVariableInGlobal(const ir::Identifier *const identifier,
                                                       const varbinder::ResolveBindingOptions options)
 {
-    return Scope()->FindInGlobal(identifier->Name(), options).variable;
+    return Scope() != nullptr ? Scope()->FindInGlobal(identifier->Name(), options).variable : nullptr;
 }
 
 bool ETSChecker::IsVariableStatic(const varbinder::Variable *var)
@@ -548,7 +548,7 @@ void ETSChecker::InferAliasLambdaType(ir::TypeNode *localTypeAnnotation, ir::Arr
     if (localTypeAnnotation->IsETSTypeReference()) {
         bool isAnnotationTypeAlias = true;
         while (localTypeAnnotation->IsETSTypeReference() && isAnnotationTypeAlias) {
-            auto *nodeVar = localTypeAnnotation->AsETSTypeReference()->Part()->Name()->AsIdentifier()->Variable();
+            auto *nodeVar = localTypeAnnotation->AsETSTypeReference()->Part()->GetIdent()->Variable();
             if (nodeVar == nullptr) {
                 break;
             }
@@ -2055,8 +2055,7 @@ void ETSChecker::CheckRethrowingFunction(ir::ScriptFunction *func)
         auto const *typeAnnotation = item->AsETSParameterExpression()->TypeAnnotation();
 
         if (typeAnnotation->IsETSTypeReference()) {
-            auto *typeDecl =
-                typeAnnotation->AsETSTypeReference()->Part()->Name()->AsIdentifier()->Variable()->Declaration();
+            auto *typeDecl = typeAnnotation->AsETSTypeReference()->Part()->GetIdent()->Variable()->Declaration();
             if (typeDecl->IsTypeAliasDecl()) {
                 typeAnnotation = typeDecl->Node()->AsTSTypeAliasDeclaration()->TypeAnnotation();
             }
@@ -2351,6 +2350,8 @@ ir::ClassProperty *ETSChecker::ClassPropToImplementationProp(ir::ClassProperty *
 
     auto fieldVar = scope->InstanceFieldScope()->AddDecl(Allocator(), fieldDecl, ScriptExtension::STS);
     fieldVar->AddFlag(varbinder::VariableFlags::PROPERTY);
+    fieldVar->SetScope(scope->InstanceFieldScope());
+
     classProp->Key()->SetVariable(fieldVar);
     fieldVar->SetTsType(classProp->TsType());
 

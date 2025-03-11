@@ -317,6 +317,7 @@ interfaceGetterSetter.sts
 interfaceMethodWithOptionalParameter.sts
 interfacePropertyFunctionType.sts
 interface_readonly_properties1.sts
+interface_prop.sts
 lambda-class-field.sts
 lambda-context.sts
 lambdaWithOptionalParam3.sts
@@ -437,6 +438,11 @@ verifier_acc_type1.stsvisible_signatures.sts
 verifier_acc_type1.sts
 visible_signatures.sts
 nestedNameSpaceWithStaticField.sts
+Non-staticMethod-used-as-param.sts
 implicit_this_array.sts
 stringInSwitchCase.sts
 DefaultTypeParamWithTypeAlias.sts
+defaultTypeParam_with_qualifiedname.sts
+re_export/export/reexport_elements1.sts
+re_export/export/reexport_elements2.sts
+re_export/import.sts
