@@ -234,6 +234,7 @@ options:
     # - ImportExportAccessValid
     AfterGenericBridgesLoweringPhase:
     - CheckBigInt
+    - CheckSpreadExpressions
   sub_options:
   - name: warnings
     type: arg_list_t
