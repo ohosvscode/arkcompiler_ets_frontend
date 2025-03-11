@@ -158,6 +158,7 @@ faultsAttrs[FaultID.SwitchExpression] = new FaultAttributes(210);
 faultsAttrs[FaultID.CaseExpression] = new FaultAttributes(211);
 faultsAttrs[FaultID.IndexNegative] = new FaultAttributes(212);
 faultsAttrs[FaultID.NoSideEffectImport] = new FaultAttributes(222);
+faultsAttrs[FaultID.NoEmptyImportBindingList] = new FaultAttributes(223);
 faultsAttrs[FaultID.ImportLazyIdentifier] = new FaultAttributes(232);
 faultsAttrs[FaultID.DynamicImport] = new FaultAttributes(233);
 faultsAttrs[FaultID.DecoratorsNotSupported] = new FaultAttributes(234);
