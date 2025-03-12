@@ -2311,4 +2311,24 @@ export class Autofixer {
       this.traverseNodes(child, parameters, values);
     });
   }
+  
+  fixArktsNoIn(node: ts.BinaryExpression): Autofix[] | undefined {
+    void this;
+    const { left, right } = node;
+    // Check right is an interface object or class object
+    const valid = this.utils.isClassOrInterfaceAndThisKewword(node);
+    if (valid) {
+      const reflectHasCall = ts.factory.createCallExpression(
+        ts.factory.createPropertyAccessExpression(
+          ts.factory.createIdentifier('Reflect'),
+          ts.factory.createIdentifier('has')
+        ),
+        undefined,
+        [right, left]
+      );
+      const text = this.printer.printNode(ts.EmitHint.Expression, reflectHasCall, node.getSourceFile());
+      return [{ start: node.getStart(), end: node.getEnd(), replacementText: text }];
+    }
+    return undefined;
+  }
 }

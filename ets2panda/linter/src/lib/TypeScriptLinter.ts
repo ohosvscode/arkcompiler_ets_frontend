@@ -1285,6 +1285,7 @@ export class TypeScriptLinter {
     }
     const leftOperandType = this.tsTypeChecker.getTypeAtLocation(tsLhsExpr);
     const typeNode = this.tsUtils.getVariableDeclarationTypeNode(tsLhsExpr);
+    let autofix;
     switch (tsBinaryExpr.operatorToken.kind) {
       // FaultID.BitOpWithWrongType - removed as rule #61
       case ts.SyntaxKind.CommaToken:
@@ -1294,7 +1295,8 @@ export class TypeScriptLinter {
         this.processBinaryInstanceOf(node, tsLhsExpr, leftOperandType);
         break;
       case ts.SyntaxKind.InKeyword:
-        this.incrementCounters(tsBinaryExpr.operatorToken, FaultID.InOperator);
+        autofix = this.autofixer?.fixArktsNoIn(tsBinaryExpr);
+        this.incrementCounters(tsBinaryExpr.operatorToken, FaultID.InOperator, autofix);
         break;
       case ts.SyntaxKind.EqualsToken:
         this.checkAssignmentMatching(tsBinaryExpr, leftOperandType, tsRhsExpr);

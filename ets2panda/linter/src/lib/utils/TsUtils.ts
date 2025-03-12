@@ -3070,4 +3070,27 @@ export class TsUtils {
     }
     return true;
   }
+
+  isClassOrInterface(node: ts.BinaryExpression): boolean {
+    const rightType = TsUtils.reduceReference(this.tsTypeChecker.getTypeAtLocation(node.right));
+    return rightType.isClassOrInterface();
+  }
+
+  isClassOrInterfaceAndThisKewword(node: ts.BinaryExpression): boolean {
+    const rightType = this.tsTypeChecker.getTypeAtLocation(node.right);
+    if (!rightType) {
+      return false;
+    }
+    const symbol = rightType.getSymbol();
+    if (!symbol) {
+      return false;
+    }
+    const declarations = symbol.getDeclarations();
+    if (!declarations || declarations.length === 0) {
+      return false;
+    }
+    return declarations.some((declaration) => {
+      return ts.isClassDeclaration(declaration) || ts.isInterfaceDeclaration(declaration);
+    });
+  }
 }
