@@ -82,8 +82,9 @@ bool ETSChecker::ComputeSuperType(ETSObjectType *type)
         type->AddObjectFlag(ETSObjectFlags::RESOLVED_SUPER);
         return false;
     }
-
-    auto superName = classDef->Super()->AsETSTypeReference()->Part()->Name()->AsIdentifier()->Name();
+    auto expName = classDef->Super()->AsETSTypeReference()->Part()->Name();
+    auto superName =
+        (expName->IsTSQualifiedName() ? expName->AsTSQualifiedName()->Right() : expName)->AsIdentifier()->Name();
     if (superName == compiler::Signatures::PARTIAL_TYPE_NAME || superName == compiler::Signatures::READONLY_TYPE_NAME ||
         superName == compiler::Signatures::REQUIRED_TYPE_NAME) {
         LogError(diagnostic::EXTENDING_UTILITY_TYPE, {classDef->Ident()->Name()}, classDef->Super()->Start());
