@@ -22,6 +22,7 @@ import { NameGenerator } from '../utils/functions/NameGenerator';
 import { isAssignmentOperator } from '../utils/functions/isAssignmentOperator';
 import { SymbolCache } from './SymbolCache';
 import { SENDABLE_DECORATOR } from '../utils/consts/SendableAPI';
+import { TypeScriptLinter } from '../TypeScriptLinter';
 
 const UNDEFINED_NAME = 'undefined';
 
@@ -2268,6 +2269,7 @@ export class Autofixer {
     }
     const decoratorName = extendDecorator.expression.expression.getText();
     const typeName = componentName + ATTRIBUTE_SUFFIX;
+    TypeScriptLinter.interfacesNeedToImport.add(typeName);
     const newFuncDecl = Autofixer.createFunctionDeclaration(funcDecl, undefined, typeName, newBlock);
 
     let text = this.printer.printNode(ts.EmitHint.Unspecified, newFuncDecl, funcDecl.getSourceFile());
@@ -2443,5 +2445,38 @@ export class Autofixer {
     );
     const text = this.printer.printNode(ts.EmitHint.Unspecified, newVarDecl, node.getSourceFile());
     return [{ start: node.getFullStart(), end: node.getEnd(), replacementText: text }];
+  }
+
+  fixSingleImport(ImportSpecifiers: ts.ImportSpecifier[], sourceFile: ts.SourceFile): Autofix[] {
+    const moduleName = '@ohos.arkui.components';
+    const importDeclaration = ts.factory.createImportDeclaration(
+      undefined,
+      ts.factory.createImportClause(
+        false,
+        undefined,
+        ts.factory.createNamedImports(ImportSpecifiers)
+      ),
+      ts.factory.createStringLiteral(moduleName, true),
+      undefined
+    );
+
+    const leadingComments = ts.getLeadingCommentRanges(sourceFile.getFullText(), 0);
+    let annotationEndLine = 0;
+    let annotationEndPos = 0;
+    if (leadingComments && leadingComments.length > 0) {
+      annotationEndPos = leadingComments[leadingComments.length - 1].end;
+      annotationEndLine = sourceFile.getLineAndCharacterOfPosition(annotationEndPos).line;
+    }
+
+    let text = this.printer.printNode(ts.EmitHint.Unspecified, importDeclaration, sourceFile);
+    if (annotationEndPos != 0) {
+      text = '\n\n' + text;
+    }
+  
+    const codeStartLine = sourceFile.getLineAndCharacterOfPosition(sourceFile.getStart()).line;
+    for (let i = 2; i > codeStartLine - annotationEndLine; i--) {
+      text = text + '\n';
+    }
+    return [{ start: annotationEndPos, end: annotationEndPos, replacementText: text }];
   }
 }
