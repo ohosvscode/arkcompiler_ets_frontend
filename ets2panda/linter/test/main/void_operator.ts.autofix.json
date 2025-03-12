@@ -402,13 +402,6 @@
             "endLine": 55,
             "endColumn": 12,
             "problem": "NumericSemantics",
-            "autofix": [
-                {
-                    "start": 1090,
-                    "end": 1095,
-                    "replacementText": "a: number = 1"
-                }
-            ],
             "suggest": "",
             "rule": "Number interpreted number as a variety of  types (arkts-numeric-semantic)",
             "severity": "ERROR"

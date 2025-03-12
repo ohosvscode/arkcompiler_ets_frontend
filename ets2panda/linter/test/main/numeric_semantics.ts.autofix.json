@@ -20,13 +20,6 @@
             "endLine": 18,
             "endColumn": 10,
             "problem": "NumericSemantics",
-            "autofix": [
-                {
-                    "start": 744,
-                    "end": 749,
-                    "replacementText": "a: number = 1"
-                }
-            ],
             "suggest": "",
             "rule": "Number interpreted number as a variety of  types (arkts-numeric-semantic)",
             "severity": "ERROR"
@@ -97,13 +90,6 @@
             "endLine": 39,
             "endColumn": 12,
             "problem": "NumericSemantics",
-            "autofix": [
-                {
-                    "start": 1377,
-                    "end": 1384,
-                    "replacementText": "c: number = 1.5"
-                }
-            ],
             "suggest": "",
             "rule": "Number interpreted number as a variety of  types (arkts-numeric-semantic)",
             "severity": "ERROR"
@@ -134,13 +120,6 @@
             "endLine": 45,
             "endColumn": 10,
             "problem": "NumericSemantics",
-            "autofix": [
-                {
-                    "start": 1561,
-                    "end": 1566,
-                    "replacementText": "d: number = 2"
-                }
-            ],
             "suggest": "",
             "rule": "Number interpreted number as a variety of  types (arkts-numeric-semantic)",
             "severity": "ERROR"
@@ -161,13 +140,6 @@
             "endLine": 51,
             "endColumn": 10,
             "problem": "NumericSemantics",
-            "autofix": [
-                {
-                    "start": 1712,
-                    "end": 1717,
-                    "replacementText": "n: number = 2"
-                }
-            ],
             "suggest": "",
             "rule": "Number interpreted number as a variety of  types (arkts-numeric-semantic)",
             "severity": "ERROR"
@@ -188,13 +160,6 @@
             "endLine": 59,
             "endColumn": 18,
             "problem": "NumericSemantics",
-            "autofix": [
-                {
-                    "start": 1786,
-                    "end": 1799,
-                    "replacementText": "t8: number = Infinity"
-                }
-            ],
             "suggest": "",
             "rule": "Number interpreted number as a variety of  types (arkts-numeric-semantic)",
             "severity": "ERROR"
@@ -205,13 +170,6 @@
             "endLine": 61,
             "endColumn": 19,
             "problem": "NumericSemantics",
-            "autofix": [
-                {
-                    "start": 1807,
-                    "end": 1821,
-                    "replacementText": "t9: number = -Infinity"
-                }
-            ],
             "suggest": "",
             "rule": "Number interpreted number as a variety of  types (arkts-numeric-semantic)",
             "severity": "ERROR"
@@ -222,13 +180,6 @@
             "endLine": 63,
             "endColumn": 14,
             "problem": "NumericSemantics",
-            "autofix": [
-                {
-                    "start": 1830,
-                    "end": 1839,
-                    "replacementText": "t10: number = NaN"
-                }
-            ],
             "suggest": "",
             "rule": "Number interpreted number as a variety of  types (arkts-numeric-semantic)",
             "severity": "ERROR"
@@ -239,13 +190,6 @@
             "endLine": 65,
             "endColumn": 27,
             "problem": "NumericSemantics",
-            "autofix": [
-                {
-                    "start": 1848,
-                    "end": 1870,
-                    "replacementText": "t11: number = Number.MAX_VALUE"
-                }
-            ],
             "suggest": "",
             "rule": "Number interpreted number as a variety of  types (arkts-numeric-semantic)",
             "severity": "ERROR"
@@ -256,13 +200,6 @@
             "endLine": 67,
             "endColumn": 27,
             "problem": "NumericSemantics",
-            "autofix": [
-                {
-                    "start": 1879,
-                    "end": 1901,
-                    "replacementText": "t12: number = Number.MIN_VALUE"
-                }
-            ],
             "suggest": "",
             "rule": "Number interpreted number as a variety of  types (arkts-numeric-semantic)",
             "severity": "ERROR"
@@ -273,13 +210,6 @@
             "endLine": 73,
             "endColumn": 11,
             "problem": "NumericSemantics",
-            "autofix": [
-                {
-                    "start": 1959,
-                    "end": 1965,
-                    "replacementText": "o2: number = o"
-                }
-            ],
             "suggest": "",
             "rule": "Number interpreted number as a variety of  types (arkts-numeric-semantic)",
             "severity": "ERROR"
@@ -290,13 +220,6 @@
             "endLine": 75,
             "endColumn": 12,
             "problem": "NumericSemantics",
-            "autofix": [
-                {
-                    "start": 1975,
-                    "end": 1982,
-                    "replacementText": "o3: number = oo"
-                }
-            ],
             "suggest": "",
             "rule": "Number interpreted number as a variety of  types (arkts-numeric-semantic)",
             "severity": "ERROR"
@@ -307,13 +230,6 @@
             "endLine": 78,
             "endColumn": 10,
             "problem": "NumericSemantics",
-            "autofix": [
-                {
-                    "start": 2001,
-                    "end": 2007,
-                    "replacementText": "a: number = 1;"
-                }
-            ],
             "suggest": "",
             "rule": "Number interpreted number as a variety of  types (arkts-numeric-semantic)",
             "severity": "ERROR"
@@ -324,13 +240,6 @@
             "endLine": 83,
             "endColumn": 14,
             "problem": "NumericSemantics",
-            "autofix": [
-                {
-                    "start": 2043,
-                    "end": 2052,
-                    "replacementText": "t2: number = +123"
-                }
-            ],
             "suggest": "",
             "rule": "Number interpreted number as a variety of  types (arkts-numeric-semantic)",
             "severity": "ERROR"
@@ -341,13 +250,6 @@
             "endLine": 85,
             "endColumn": 14,
             "problem": "NumericSemantics",
-            "autofix": [
-                {
-                    "start": 2061,
-                    "end": 2070,
-                    "replacementText": "t3: number = -234"
-                }
-            ],
             "suggest": "",
             "rule": "Number interpreted number as a variety of  types (arkts-numeric-semantic)",
             "severity": "ERROR"

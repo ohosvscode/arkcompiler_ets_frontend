@@ -20,13 +20,6 @@
             "endLine": 16,
             "endColumn": 18,
             "problem": "NumericSemantics",
-            "autofix": [
-                {
-                    "start": 616,
-                    "end": 627,
-                    "replacementText": "pi: number = 3.1416"
-                }
-            ],
             "suggest": "",
             "rule": "Number interpreted number as a variety of  types (arkts-numeric-semantic)",
             "severity": "ERROR"
