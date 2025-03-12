@@ -483,6 +483,10 @@ static uint32_t GetAccessFlags(const ir::ClassDefinition *classDef)
         accessFlags |= ACC_STATIC;
     }
 
+    if (classDef->IsIntEnumTransformed() || classDef->IsStringEnumTransformed()) {
+        accessFlags |= ACC_ENUM;
+    }
+
     return accessFlags;
 }
 
