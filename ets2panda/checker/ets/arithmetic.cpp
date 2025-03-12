@@ -664,9 +664,9 @@ static Type *HandelReferenceBinaryEquality(ETSChecker *checker, BinaryArithmOper
         (typeL->IsETSNullType() && typeR->IsETSPrimitiveType())) {
         return checker->CreateETSUnionType({typeL, typeR});
     }
-    // Do not comparing reference equality for enum.
+
     if (typeL->IsETSEnumType() && typeR->IsETSEnumType()) {
-        return nullptr;
+        return typeL;
     }
 
     if (typeL->IsETSReferenceType() && typeR->IsETSReferenceType()) {
@@ -1028,12 +1028,11 @@ bool CheckRelationalOperatorsBetweenEnums(ir::Expression *left, ir::Expression *
     const bool isRelational =
         op == lexer::TokenType::PUNCTUATOR_GREATER_THAN || op == lexer::TokenType::PUNCTUATOR_GREATER_THAN_EQUAL ||
         op == lexer::TokenType::PUNCTUATOR_LESS_THAN || op == lexer::TokenType::PUNCTUATOR_LESS_THAN_EQUAL;
-    const bool isEquality = op == lexer::TokenType::PUNCTUATOR_EQUAL || op == lexer::TokenType::PUNCTUATOR_NOT_EQUAL;
 
     if (((IsStringEnum(left) && IsStringEnum(right)) ||
          (IsIntEnum(left) && IsIntEnum(right)))) {  // NOTE(psiket) In case of int enums it has been already checked in
                                                     // the CheckNumericOperatorContext function
-        if (isRelational || isEquality) {
+        if (isRelational) {
             left->AddAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
             right->AddAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
             return true;

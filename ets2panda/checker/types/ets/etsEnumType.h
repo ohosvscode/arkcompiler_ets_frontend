@@ -37,14 +37,10 @@ public:
     ETSEnumType() = delete;
     ~ETSEnumType() override = default;
 
-    static constexpr std::string_view const TO_STRING_METHOD_NAME {"toString"};
     static constexpr std::string_view const VALUE_OF_METHOD_NAME {"valueOf"};
-    static constexpr std::string_view const GET_NAME_METHOD_NAME {"getName"};
-    static constexpr std::string_view const GET_VALUE_OF_METHOD_NAME {"getValueOf"};
     static constexpr std::string_view const FROM_VALUE_METHOD_NAME {"fromValue"};
     static constexpr std::string_view const VALUES_METHOD_NAME {"values"};
     static constexpr std::string_view const GET_ORDINAL_METHOD_NAME {"getOrdinal"};
-    static constexpr std::string_view const DOLLAR_GET_METHOD_NAME {"$_get"};
 };
 
 class ETSIntEnumType : public ETSEnumType {

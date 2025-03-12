@@ -333,6 +333,8 @@ ir::AstNode *EnumPostCheckLoweringPhase::GenerateValueOfCall(ir::AstNode *const 
         return node;
     }
     auto *callExpr = CreateCallInstanceEnumExpression(checker_, node, checker::ETSEnumType::VALUE_OF_METHOD_NAME);
+    // NOTE: not reliable
+    callExpr->AddBoxingUnboxingFlags(ir::BoxingUnboxingFlags::UNBOX_TO_LONG);
     node->RemoveAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
     return callExpr;
 }
