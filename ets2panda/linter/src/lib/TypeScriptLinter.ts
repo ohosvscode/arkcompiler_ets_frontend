@@ -2949,7 +2949,16 @@ export class TypeScriptLinter {
 
   private handleIndexSignature(node: ts.Node): void {
     if (!this.tsUtils.isAllowedIndexSignature(node as ts.IndexSignatureDeclaration)) {
-      this.incrementCounters(node, FaultID.IndexMember);
+      const parent = node.parent;
+      if (ts.isClassDeclaration(parent) || ts.isClassExpression(parent)) {
+        if(!this.options.arkts2 ) {
+          return;
+        }
+        const autofix = this.autofixer?.fixIndexSignature(node as ts.IndexSignatureDeclaration);
+        this.incrementCounters(node, FaultID.IndexMember, autofix);
+      } else {
+        this.incrementCounters(node, FaultID.IndexMember);
+      }
     }
   }
 

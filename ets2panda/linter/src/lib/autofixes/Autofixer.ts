@@ -15,6 +15,7 @@
 
 import * as ts from 'typescript';
 import { TsUtils } from '../utils/TsUtils';
+import { CreateClass } from '../utils/functions/CreateClass';
 import { FaultID } from '../Problems';
 import { scopeContainsThis } from '../utils/functions/ContainsThis';
 import { forEachNodeInSubtree } from '../utils/functions/ForEachNodeInSubtree';
@@ -2310,5 +2311,51 @@ export class Autofixer {
     ts.forEachChild(node, (child) => {
       this.traverseNodes(child, parameters, values);
     });
+  }
+  
+  fixIndexSignature(node: ts.IndexSignatureDeclaration): Autofix[] | undefined {
+    void this;
+    const parent = node.parent;
+    if (ts.isClassDeclaration(parent) && parent.name) {
+      const className = parent.name.text;
+      const parameter = node.parameters[0];
+      const propertyName = 'data';
+      const setParam = 'value';
+      let parameterName = 'key';
+      if (ts.isParameter(parameter) && ts.isIdentifier(parameter.name)) {
+        parameterName = parameter.name.text;
+      }
+      const dataProperty = CreateClass.createDataProperty(parameterName, propertyName);
+      const constructor = CreateClass.createConstructor();
+      const getMethod = CreateClass.createGetMethod(parameterName, propertyName);
+      const setMethod = CreateClass.createSetMethod(parameterName, propertyName, setParam);
+      const result = ts.transform(parent, [
+        (context) => {
+          return (rootNode: ts.ClassDeclaration): ts.ClassDeclaration => {
+            function visit(node: ts.Node): ts.Node {
+              if (ts.isClassDeclaration(node) && node.name && node.name.text === className) {
+                const members = node.members.filter((member) => {
+                  return !ts.isIndexSignatureDeclaration(member);
+                });
+                return context.factory.updateClassDeclaration(
+                  node,
+                  node.modifiers,
+                  node.name,
+                  node.typeParameters,
+                  node.heritageClauses,
+                  [dataProperty, constructor, getMethod, setMethod, ...members]
+                );
+              }
+              return ts.visitEachChild(node, visit, context);
+            }
+            return ts.visitNode(rootNode, visit);
+          };
+        }
+      ]);
+      const transformedSourceFile = result.transformed[0] as ts.DeclarationStatement;
+      const text = this.printer.printNode(ts.EmitHint.Unspecified, transformedSourceFile, parent.getSourceFile());
+      return [{ start: node.getStart(), end: node.getEnd(), replacementText: text }];
+    }
+    return undefined;
   }
 }

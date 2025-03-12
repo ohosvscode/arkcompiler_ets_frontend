@@ -19,6 +19,7 @@ export const cookBookRefToFixTitle: Map<number, string> = new Map([
   [3, 'Replace with \'private\' modifier'],
   [5, 'Replace with let'],
   [16, 'Combine static block statements into one static block'],
+  [17, 'Replace with corresponding indexable type,For class,add special getter/setter with default implementation and internal array object'],
   [25, 'Replace with field declaration'],
   [29, 'Replace with dot notation'],
   [37, 'Replace with \'new Regexp()\' stdlib API call'],
