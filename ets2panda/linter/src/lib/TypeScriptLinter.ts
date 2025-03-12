@@ -1266,12 +1266,16 @@ export class TypeScriptLinter {
       tsUnaryOp === ts.SyntaxKind.MinusToken ||
       tsUnaryOp === ts.SyntaxKind.TildeToken
     ) {
+      let autofix: Autofix[] | undefined;
+      if (this.options.arkts2) {
+        autofix = this.autofixer?.fixPolymorphicUnaryOperator(tsUnaryArithm);
+      }
       const tsOperatndType = this.tsTypeChecker.getTypeAtLocation(tsUnaryOperand);
       const isTilde = tsUnaryOp === ts.SyntaxKind.TildeToken;
       const isInvalidTilde =
         isTilde && ts.isNumericLiteral(tsUnaryOperand) && !this.tsUtils.isIntegerConstantValue(tsUnaryOperand);
       if (!this.isValidTypeForUnaryArithmeticOperator(tsOperatndType) || isInvalidTilde) {
-        this.incrementCounters(node, FaultID.UnaryArithmNotNumber);
+        this.incrementCounters(node, FaultID.UnaryArithmNotNumber, autofix);
       }
     }
   }
