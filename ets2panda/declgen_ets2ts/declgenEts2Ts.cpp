@@ -98,6 +98,20 @@ void TSDeclGen::ProcessClassDependencies(const ir::ClassDeclaration *classDecl)
     ProcessInterfacesDependencies(classDef->TsType()->AsETSObjectType()->Interfaces());
 }
 
+void TSDeclGen::SaveClassMethodName(const ir::ClassDefinition *classDef)
+{
+    for (const auto *prop : classDef->Body()) {
+        if (prop->IsMethodDefinition()) {
+            const auto *methodDef = prop->AsMethodDefinition();
+            const auto methodName = GetKeyIdent(methodDef->Key())->Name();
+            classMethodName_.insert(methodName);
+            if (methodDef->IsFinal() && !state_.inInterface) {
+                classMethodName_.insert("$_final");
+            }
+        }
+    }
+}
+
 void TSDeclGen::AddSuperType(const ir::Expression *super)
 {
     const auto superType = checker::ETSChecker::ETSType(super->TsType());
@@ -310,7 +324,11 @@ bool TSDeclGen::HandleObjectType(const checker::Type *checkerType)
     } else if (typeStr == "BigInt") {
         OutDts("bigint");
     } else {
-        GenObjectType(checkerType->AsETSObjectType());
+        if(checkerType->AsETSObjectType() == classNode_.currentClassType_) {
+            OutDts("this");
+        } else {
+            GenObjectType(checkerType->AsETSObjectType());
+        }
     }
     return true;
 }
@@ -458,7 +476,9 @@ void TSDeclGen::GenFunctionType(const checker::ETSFunctionType *etsFunctionType,
             }
         }
     }
-    OutDts("(");
+    if (methodDef->Kind() != ir::MethodDefinitionKind::GET) {
+        OutDts("(");
+    }
 
     ProcessFuncParameters(sig);
 
@@ -470,7 +490,9 @@ void TSDeclGen::GenFunctionType(const checker::ETSFunctionType *etsFunctionType,
         OutDts("...", sigInfo->restVar->Name().Mutf8(), ": ");
         GenType(sigInfo->restVar->TsType());
     }
-    OutDts(")");
+    if (methodDef->Kind() != ir::MethodDefinitionKind::GET) {
+        OutDts(")");
+    }
     if (!isSetter && !isConstructor) {
         OutDts(methodDef != nullptr ? ": " : " => ");
         GenType(sig->ReturnType());
@@ -571,11 +593,11 @@ void TSDeclGen::GenObjectType(const checker::ETSObjectType *objectType)
     }
 
     auto typeName = objectType->Name();
+    std::string typeStr = typeName.Mutf8();
     if (typeName.Empty()) {
         LogWarning(diagnostic::EMPTY_TYPE_NAME);
         OutDts("any");
     } else {
-        std::string typeStr = typeName.Mutf8();
         if (typeStr == "Exception") {
             OutDts("Error");
         } else if (size_t partialPos = typeStr.find("$partial"); partialPos != std::string::npos) {
@@ -589,7 +611,13 @@ void TSDeclGen::GenObjectType(const checker::ETSObjectType *objectType)
     const auto &typeArgs = objectType->TypeArguments();
     if (!typeArgs.empty()) {
         OutDts("<");
-        GenSeparated(typeArgs, [this](checker::Type *arg) { GenType(arg); });
+        GenSeparated(typeArgs, [this, typeStr](checker::Type *arg) {
+            if (typeStr == "Promise" && arg && arg->HasTypeFlag(checker::TypeFlag::ETS_UNDEFINED)) {
+                OutDts("void");
+            } else {
+                GenType(arg);
+            }
+        });
         OutDts(">");
     }
 }
@@ -818,6 +846,9 @@ void TSDeclGen::GenTypeAliasDeclaration(const ir::TSTypeAliasDeclaration *typeAl
     if (!ShouldEmitDeclarationSymbol(typeAlias->Id())) {
         return;
     }
+    if (typeAlias->TypeParams()) {
+        return;
+    }
     const auto typeAnnotation = typeAlias->TypeAnnotation();
     const auto *aliasedType = typeAnnotation->GetType(checker_);
     OutDts("export type ", name);
@@ -831,6 +862,8 @@ void TSDeclGen::GenTypeAliasDeclaration(const ir::TSTypeAliasDeclaration *typeAl
         if (partParams != nullptr) {
             GenTypeParameters(partParams->AsTSTypeParameterInstantiation());
         }
+    } else if (typeAnnotation->IsETSStringLiteralType()) {
+        OutDts(aliasedType->ToString());
     } else {
         GenType(aliasedType);
     }
@@ -878,6 +911,9 @@ void TSDeclGen::GenInterfaceDeclaration(const ir::TSInterfaceDeclaration *interf
     if (!ShouldEmitDeclarationSymbol(interfaceDecl->Id())) {
         return;
     }
+    if (interfaceDecl->TypeParams() != nullptr) {
+        return;
+    }
     if (classNode_.isIndirect) {
         OutDts("declare interface ", interfaceName);
     } else {
@@ -909,7 +945,17 @@ void TSDeclGen::ProcessMethodDefinition(const ir::MethodDefinition *methodDef,
                                         std::unordered_set<std::string> &processedMethods)
 {
     const auto methodName = GetKeyIdent(methodDef->Key())->Name().Mutf8();
-    if (methodDef->Kind() == ir::MethodDefinitionKind::SET) {
+    if (methodDef->Kind() == ir::MethodDefinitionKind::SET || methodDef->Kind() == ir::MethodDefinitionKind::GET) {
+        GenMethodDeclaration(methodDef);
+    }
+    if (processedMethods.find(methodName) != processedMethods.end()) {
+        return;
+    }
+    processedMethods.insert(methodName);
+    if (!methodDef->Overloads().empty()) {
+        return;
+    }
+    if (methodDef->Kind() == ir::MethodDefinitionKind::GET) {
         if (processedMethods.find(methodName) != processedMethods.end()) {
             return;
         }
@@ -933,7 +979,9 @@ void TSDeclGen::PrepareClassDeclaration(const ir::ClassDefinition *classDef)
 bool TSDeclGen::ShouldSkipClassDeclaration(const std::string_view &className) const
 {
     return className == compiler::Signatures::DYNAMIC_MODULE_CLASS || className == compiler::Signatures::JSNEW_CLASS ||
-           className == compiler::Signatures::JSCALL_CLASS || (className.find("$partial") != std::string::npos);
+           className == compiler::Signatures::JSCALL_CLASS || (className.find("$partial") != std::string::npos) ||
+           classMethodName_.count("$_get") || classMethodName_.count("$_set") || classMethodName_.count("$_invoke") ||
+           classMethodName_.count("$_final");
 }
 
 void TSDeclGen::EmitClassDeclaration(const ir::ClassDefinition *classDef, const std::string_view &className)
@@ -1012,9 +1060,10 @@ void TSDeclGen::ProcessClassBody(const ir::ClassDefinition *classDef)
 {
     for (const auto *prop : classDef->Body()) {
         if (prop->IsMethodDefinition()) {
-            GenMethodDeclaration(prop->AsMethodDefinition());
-            for (const auto *methodDef : prop->AsMethodDefinition()->Overloads()) {
-                GenMethodDeclaration(methodDef);
+            if (!prop->AsMethodDefinition()->Overloads().empty()) {
+                continue;
+            } else {
+                GenMethodDeclaration(prop->AsMethodDefinition());
             }
         } else if (prop->IsClassProperty()) {
             const auto classProp = prop->AsClassProperty();
@@ -1050,9 +1099,22 @@ void TSDeclGen::GenClassDeclaration(const ir::ClassDeclaration *classDecl)
 {
     const auto *classDef = classDecl->Definition();
     PrepareClassDeclaration(classDef);
+    SaveClassMethodName(classDef);
     const auto className = classDef->Ident()->Name().Mutf8();
     DebugPrint("GenClassDeclaration: " + className);
+    classNode_.currentClassType_ = classDef->TsType()->AsETSObjectType();
     if (ShouldSkipClassDeclaration(className)) {
+        classMethodName_.clear();
+        return;
+    }
+    if (classDef->TypeParams() != nullptr) {
+        return;
+    }
+    if (classDef->IsFinal()) {
+        return;
+    }
+    if (!classDef->TsType()->AsETSObjectType()->Interfaces().empty() &&
+        classDef->TsType()->AsETSObjectType()->TypeArguments().empty()) {
         return;
     }
     if (state_.inGlobalClass) {
@@ -1083,6 +1145,9 @@ bool TSDeclGen::ShouldSkipMethodDeclaration(const ir::MethodDefinition *methodDe
         return true;
     }
     if (methodDef->IsPrivate() && !methodDef->IsConstructor()) {
+        return true;
+    }
+    if (methodDef->Function()->TypeParams() != nullptr) {
         return true;
     }
     if (methodName == compiler::Signatures::INIT_METHOD) {
@@ -1138,12 +1203,8 @@ void TSDeclGen::GenMethodDeclaration(const ir::MethodDefinition *methodDef)
     if (methodDef->IsAbstract() && !state_.inInterface) {
         OutDts("abstract ");
     }
-    if (methodDef->Kind() == ir::MethodDefinitionKind::GET) {
-        OutDts("get ");
-    }
     if (methodDef->Kind() == ir::MethodDefinitionKind::SET) {
-        OutDts("set ");
-        OutDts(methodName, "(value: ");
+        OutDts(methodName, ": ");
         GenType(methodDef->TsType()->AsETSFunctionType()->CallSignatures()[0]->Params()[0]->TsType());
         OutDts(")");
     } else {
@@ -1245,6 +1306,9 @@ void TSDeclGen::GenGlobalVarDeclaration(const ir::ClassProperty *globalVar)
     if (!globalVar->IsExported() && !globalVar->IsDefaultExported() && !declgenOptions_.exportAll) {
         return;
     }
+    if (!globalVar->TsType()->AsETSObjectType()->TypeArguments().empty()) {
+        return;
+    }
 
     const auto symbol = GetKeyIdent(globalVar->Key());
     const auto varName = symbol->Name().Mutf8();
@@ -1252,7 +1316,16 @@ void TSDeclGen::GenGlobalVarDeclaration(const ir::ClassProperty *globalVar)
     DebugPrint("GenGlobalVarDeclaration: " + varName);
 
     OutDts(isConst ? "export declare const " : "export declare let ", varName, ": ");
-    GenType(globalVar->TsType());
+    if (globalVar->TypeAnnotation()->IsETSStringLiteralType()) {
+        const auto *aliasedType = globalVar->TypeAnnotation()->GetType(checker_);
+        OutDts(aliasedType->ToString());
+    } else if (globalVar->TypeAnnotation()->IsETSTypeReference()) {
+        const auto part = globalVar->TypeAnnotation()->AsETSTypeReference()->Part();
+        const auto partName = part->Name()->AsIdentifier()->Name().Mutf8();
+        OutDts(partName);
+    } else {
+        GenType(globalVar->TsType());
+    }
     OutDts(";");
     OutEndlDts();
 
