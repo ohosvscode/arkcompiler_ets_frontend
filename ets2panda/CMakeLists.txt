@@ -175,6 +175,8 @@ set(ES2PANDA_LIB_SRC
   ast_verifier/checkInfiniteLoop.cpp
   ast_verifier/checkBigInt.cpp
   ast_verifier/checkSpreadExpressions.cpp
+  ast_verifier/checkLambdas.cpp
+  ast_verifier/checkCompoundAssignment.cpp
   ast_verifier/checkScopeDeclaration.cpp
   ast_verifier/checkStructDeclaration.cpp
   ast_verifier/everyChildHasValidParent.cpp

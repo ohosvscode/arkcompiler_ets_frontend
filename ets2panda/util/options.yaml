@@ -235,6 +235,8 @@ options:
     AfterGenericBridgesLoweringPhase:
     - CheckBigInt
     - CheckSpreadExpressions
+    - CheckLambdas
+    - CheckCompoundAssignment
   sub_options:
   - name: warnings
     type: arg_list_t
