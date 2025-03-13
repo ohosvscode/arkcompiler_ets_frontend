@@ -576,7 +576,7 @@ void TSDeclGen::GenObjectType(const checker::ETSObjectType *objectType)
         OutDts("any");
     } else {
         std::string typeStr = typeName.Mutf8();
-        if (typeStr == "Exception") {
+        if (typeStr == "Exception" || typeStr == "NullPointerError") {
             OutDts("Error");
         } else if (size_t partialPos = typeStr.find("$partial"); partialPos != std::string::npos) {
             OutDts("Partial<", typeStr.substr(0, partialPos), ">");
@@ -616,8 +616,16 @@ void TSDeclGen::GenTypeParameters(const ir::TSTypeParameterInstantiation *typePa
         OutDts("<");
         GenSeparated(typeParams->Params(), [this](ir::TypeNode *param) {
             if (param->IsETSTypeReference()) {
-                const auto paramName = param->AsETSTypeReference()->Part()->Name()->AsIdentifier()->Name();
-                OutDts(paramName);
+                const auto paramName = param->AsETSTypeReference()->Part()->Name()->AsIdentifier()->Name().Mutf8();
+                if (stringTypes_.count(paramName)) {
+                    OutDts("string");
+                } else if (numberTypes_.count(paramName)) {
+                    OutDts("number");
+                } else if (paramName == "NullPointerError") {
+                    OutDts("Error");
+                } else {
+                    OutDts(paramName);
+                }
             } else {
                 GenType(param->GetType(checker_));
             }
@@ -825,8 +833,8 @@ void TSDeclGen::GenTypeAliasDeclaration(const ir::TSTypeAliasDeclaration *typeAl
     OutDts(" = ");
     if (typeAnnotation->IsETSTypeReference()) {
         const auto part = typeAnnotation->AsETSTypeReference()->Part();
-        const auto partName = part->Name()->AsIdentifier()->Name().Mutf8();
-        OutDts(partName);
+        const auto partName = part->Name()->AsIdentifier()->Name();
+        OutDts(partName.Is("Exception") ? "Error" : partName);
         const auto partParams = part->TypeParams();
         if (partParams != nullptr) {
             GenTypeParameters(partParams->AsTSTypeParameterInstantiation());
