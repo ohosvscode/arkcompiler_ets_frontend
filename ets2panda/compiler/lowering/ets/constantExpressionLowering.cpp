@@ -744,6 +744,47 @@ ir::AstNode *ConstantExpressionLowering::FoldMultilineString(ir::TemplateLiteral
     return result;
 }
 
+ir::AstNode *ConstantExpressionLowering::UnFoldEnumMemberExpression(ir::AstNode *constantNode)
+{
+    ir::NodeTransformer handleUnfoldEnumMember = [this, constantNode](ir::AstNode *const node) {
+        if (node->IsMemberExpression()) {
+            auto memExp = node->AsMemberExpression();
+            return FindAndReplaceEnumMember(memExp, constantNode);
+        }
+        return node;
+    };
+    constantNode->TransformChildrenRecursivelyPostorder(handleUnfoldEnumMember, Name());
+    return constantNode;
+}
+
+ir::AstNode *ConstantExpressionLowering::FindAndReplaceEnumMember(ir::MemberExpression *expr, ir::AstNode *node)
+{
+    auto objectName = expr->Object()->AsIdentifier()->Name();
+    auto propertyName = expr->Property()->AsIdentifier()->Name();
+    auto curScope = node->Scope();
+    while (curScope != nullptr) {
+        if (curScope->FindDecl(objectName) == nullptr ||
+            !curScope->FindDecl(objectName)->Node()->IsTSEnumDeclaration()) {
+            curScope = curScope->Parent();
+            continue;
+        }
+        auto members = curScope->FindDecl(objectName)->Node()->AsTSEnumDeclaration()->Members();
+        for (auto *member : members) {
+            if (member->AsTSEnumMember()->Key()->AsIdentifier()->Name() != propertyName) {
+                continue;
+            }
+            auto *transformedInit = member->AsTSEnumMember()->Init();
+            if (transformedInit == nullptr) {
+                return expr;
+            }
+            auto *clonedInit = transformedInit->Clone(context_->allocator, transformedInit->Parent());
+            return UnFoldEnumMemberExpression(clonedInit);
+        }
+        curScope = curScope->Parent();
+    }
+    return expr;
+}
+
 varbinder::Variable *ConstantExpressionLowering::FindIdentifier(ir::Identifier *ident)
 {
     auto localCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(varbinder_, NearestScope(ident));
@@ -845,8 +886,11 @@ bool ConstantExpressionLowering::PerformForModule(public_lib::Context *ctx, pars
     varbinder_ = ctx->parserProgram->VarBinder()->AsETSBinder();
     program->Ast()->TransformChildrenRecursively(
         [this](ir::AstNode *const node) -> AstNodePtr {
-            if (node->IsAnnotationDeclaration() || node->IsAnnotationUsage() || node->IsTSEnumDeclaration()) {
+            if (node->IsAnnotationDeclaration() || node->IsAnnotationUsage()) {
                 return FoldConstant(UnfoldConstIdentifiers(node));
+            }
+            if (node->IsTSEnumDeclaration()) {
+                return FoldConstant(UnFoldEnumMemberExpression(UnfoldConstIdentifiers(node)));
             }
             return node;
         },
