@@ -310,7 +310,11 @@ bool TSDeclGen::HandleObjectType(const checker::Type *checkerType)
     } else if (typeStr == "BigInt") {
         OutDts("bigint");
     } else {
-        GenObjectType(checkerType->AsETSObjectType());
+        if(checkerType->AsETSObjectType() == classNode_.currentClassType_) {
+            OutDts("this");
+        } else {
+            GenObjectType(checkerType->AsETSObjectType());
+        }
     }
     return true;
 }
@@ -575,11 +579,11 @@ void TSDeclGen::GenObjectType(const checker::ETSObjectType *objectType)
     }
 
     auto typeName = objectType->Name();
+    std::string typeStr = typeName.Mutf8();
     if (typeName.Empty()) {
         LogWarning(diagnostic::EMPTY_TYPE_NAME);
         OutDts("any");
     } else {
-        std::string typeStr = typeName.Mutf8();
         if (typeStr == "Exception") {
             OutDts("Error");
         } else if (size_t partialPos = typeStr.find("$partial"); partialPos != std::string::npos) {
@@ -593,7 +597,13 @@ void TSDeclGen::GenObjectType(const checker::ETSObjectType *objectType)
     const auto &typeArgs = objectType->TypeArguments();
     if (!typeArgs.empty()) {
         OutDts("<");
-        GenSeparated(typeArgs, [this](checker::Type *arg) { GenType(arg); });
+        GenSeparated(typeArgs, [this, typeStr](checker::Type *arg) {
+            if (typeStr == "Promise" && arg && arg->HasTypeFlag(checker::TypeFlag::ETS_UNDEFINED)) {
+                OutDts("void");
+            } else {
+                GenType(arg);
+            }
+        });
         OutDts(">");
     }
 }
@@ -921,11 +931,15 @@ void TSDeclGen::ProcessMethodDefinition(const ir::MethodDefinition *methodDef,
                                         std::unordered_set<std::string> &processedMethods)
 {
     const auto methodName = GetKeyIdent(methodDef->Key())->Name().Mutf8();
-    if (methodDef->Kind() == ir::MethodDefinitionKind::SET) {
-        if (processedMethods.find(methodName) != processedMethods.end()) {
-            return;
-        }
-        processedMethods.insert(methodName);
+    if (methodDef->Kind() == ir::MethodDefinitionKind::SET || methodDef->Kind() == ir::MethodDefinitionKind::GET) {
+        GenMethodDeclaration(methodDef);
+    }
+    if (processedMethods.find(methodName) != processedMethods.end()) {
+        return;
+    }
+    processedMethods.insert(methodName);
+    if (!methodDef->Overloads().empty()) {
+        return;
     }
     if (methodDef->Kind() == ir::MethodDefinitionKind::GET) {
         if (processedMethods.find(methodName) != processedMethods.end()) {
@@ -1030,9 +1044,10 @@ void TSDeclGen::ProcessClassBody(const ir::ClassDefinition *classDef)
 {
     for (const auto *prop : classDef->Body()) {
         if (prop->IsMethodDefinition()) {
-            GenMethodDeclaration(prop->AsMethodDefinition());
-            for (const auto *methodDef : prop->AsMethodDefinition()->Overloads()) {
-                GenMethodDeclaration(methodDef);
+            if (!prop->AsMethodDefinition()->Overloads().empty()) {
+                continue;
+            } else {
+                GenMethodDeclaration(prop->AsMethodDefinition());
             }
         } else if (prop->IsClassProperty()) {
             const auto classProp = prop->AsClassProperty();
@@ -1070,6 +1085,7 @@ void TSDeclGen::GenClassDeclaration(const ir::ClassDeclaration *classDecl)
     PrepareClassDeclaration(classDef);
     const auto className = classDef->Ident()->Name().Mutf8();
     DebugPrint("GenClassDeclaration: " + className);
+    classNode_.currentClassType_ = classDef->TsType()->AsETSObjectType();
     if (ShouldSkipClassDeclaration(className)) {
         return;
     }
