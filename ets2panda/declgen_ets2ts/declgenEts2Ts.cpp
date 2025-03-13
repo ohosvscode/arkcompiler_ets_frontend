@@ -458,7 +458,9 @@ void TSDeclGen::GenFunctionType(const checker::ETSFunctionType *etsFunctionType,
             }
         }
     }
-    OutDts("(");
+    if (methodDef->Kind() != ir::MethodDefinitionKind::GET) {
+        OutDts("(");
+    }
 
     ProcessFuncParameters(sig);
 
@@ -470,7 +472,9 @@ void TSDeclGen::GenFunctionType(const checker::ETSFunctionType *etsFunctionType,
         OutDts("...", sigInfo->restVar->Name().Mutf8(), ": ");
         GenType(sigInfo->restVar->TsType());
     }
-    OutDts(")");
+    if (methodDef->Kind() != ir::MethodDefinitionKind::GET) {
+        OutDts(")");
+    }
     if (!isSetter && !isConstructor) {
         OutDts(methodDef != nullptr ? ": " : " => ");
         GenType(sig->ReturnType());
@@ -834,6 +838,8 @@ void TSDeclGen::GenTypeAliasDeclaration(const ir::TSTypeAliasDeclaration *typeAl
         if (partParams != nullptr) {
             GenTypeParameters(partParams->AsTSTypeParameterInstantiation());
         }
+    } else if (typeAnnotation->IsETSStringLiteralType()) {
+        OutDts(aliasedType->ToString());
     } else {
         GenType(aliasedType);
     }
@@ -916,6 +922,12 @@ void TSDeclGen::ProcessMethodDefinition(const ir::MethodDefinition *methodDef,
 {
     const auto methodName = GetKeyIdent(methodDef->Key())->Name().Mutf8();
     if (methodDef->Kind() == ir::MethodDefinitionKind::SET) {
+        if (processedMethods.find(methodName) != processedMethods.end()) {
+            return;
+        }
+        processedMethods.insert(methodName);
+    }
+    if (methodDef->Kind() == ir::MethodDefinitionKind::GET) {
         if (processedMethods.find(methodName) != processedMethods.end()) {
             return;
         }
@@ -1144,12 +1156,8 @@ void TSDeclGen::GenMethodDeclaration(const ir::MethodDefinition *methodDef)
     if (methodDef->IsAbstract() && !state_.inInterface) {
         OutDts("abstract ");
     }
-    if (methodDef->Kind() == ir::MethodDefinitionKind::GET) {
-        OutDts("get ");
-    }
     if (methodDef->Kind() == ir::MethodDefinitionKind::SET) {
-        OutDts("set ");
-        OutDts(methodName, "(value: ");
+        OutDts(methodName, ": ");
         GenType(methodDef->TsType()->AsETSFunctionType()->CallSignatures()[0]->Params()[0]->TsType());
         OutDts(")");
     } else {
@@ -1235,7 +1243,16 @@ void TSDeclGen::GenGlobalVarDeclaration(const ir::ClassProperty *globalVar)
     DebugPrint("GenGlobalVarDeclaration: " + varName);
 
     OutDts(isConst ? "export declare const " : "export declare let ", varName, ": ");
-    GenType(globalVar->TsType());
+    if (globalVar->TypeAnnotation()->IsETSStringLiteralType()) {
+        const auto *aliasedType = globalVar->TypeAnnotation()->GetType(checker_);
+        OutDts(aliasedType->ToString());
+    } else if (globalVar->TypeAnnotation()->IsETSTypeReference()) {
+        const auto part = globalVar->TypeAnnotation()->AsETSTypeReference()->Part();
+        const auto partName = part->Name()->AsIdentifier()->Name().Mutf8();
+        OutDts(partName);
+    } else {
+        GenType(globalVar->TsType());
+    }
     OutDts(";");
     OutEndlDts();
 
