@@ -1359,11 +1359,16 @@ export class TypeScriptLinter {
     }
   }
 
-  private checkAssignmentNumericSemanticsly(node: ts.Node): void {
+  private checkAssignmentNumericSemanticsly(node: ts.VariableDeclaration): void {
     if (!this.options.arkts2) {
       return;
     }
-    const autofix = this.autofixer?.findVariableDeclaration(node as ts.VariableDeclaration);
+    const initializer = node.initializer;
+    const name = node.name;
+    if (node.type || !initializer || !ts.isIdentifier(name) || !ts.isNumericLiteral(initializer)) {
+      return;
+    }
+    const autofix = this.autofixer?.findVariableDeclaration(node);
     this.incrementCounters(node, FaultID.NumericSemantics, autofix);
   }
 
