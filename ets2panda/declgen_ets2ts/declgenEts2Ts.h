@@ -44,7 +44,8 @@ public:
           allocator_(SpaceType::SPACE_TYPE_COMPILER, nullptr, true),
           indirectDependencyObjects_(allocator_.Adapter()),
           typeAliasMap_(allocator_.Adapter()),
-          paramDefaultMap_(allocator_.Adapter())
+          paramDefaultMap_(allocator_.Adapter()),
+          classMethodName_(allocator_.Adapter())
     {
     }
 
@@ -97,6 +98,7 @@ private:
     void GenClassDeclaration(const ir::ClassDeclaration *classDecl);
     void GenMethodDeclaration(const ir::MethodDefinition *methodDef);
     void GenPropDeclaration(const ir::ClassProperty *classProp);
+    void GenPropAccessor(const ir::ClassProperty *classProp, const std::string &accessorKind);
     void GenGlobalVarDeclaration(const ir::ClassProperty *globalVar);
     void GenLiteral(const ir::Literal *literal);
 
@@ -113,6 +115,7 @@ private:
     void GenSeparated(const T &container, const CB &cb, const char *separator = ", ", bool isReExport = false);
 
     void PrepareClassDeclaration(const ir::ClassDefinition *classDef);
+    bool ShouldSkipMethodDeclaration(const ir::MethodDefinition *methodDef);
     bool ShouldSkipClassDeclaration(const std::string_view &className) const;
     void HandleClassDeclarationTypeInfo(const ir::ClassDefinition *classDef, const std::string_view &className);
     void ProcessClassBody(const ir::ClassDefinition *classDef);
@@ -147,6 +150,7 @@ private:
     void ProcessInterfaceBody(const ir::TSInterfaceBody *body);
     void ProcessMethodDefinition(const ir::MethodDefinition *methodDef,
                                  std::unordered_set<std::string> &processedMethods);
+    void SaveClassMethodName(const ir::ClassDefinition *classDef);
 
     void OutDts() {}
 
@@ -194,6 +198,7 @@ private:
         bool hasNestedClass {false};
         bool isIndirect {false};
         size_t indentLevel {1};
+        const checker::ETSObjectType *currentClassType_ {nullptr};
     } classNode_ {};
 
     const std::unordered_set<std::string_view> numberTypes_ = {"Long",  "Float", "Double", "Byte",
@@ -211,6 +216,7 @@ private:
     std::string globalDesc_;
     ArenaMap<std::string, std::string> typeAliasMap_;
     ArenaMap<util::StringView, util::StringView> paramDefaultMap_;
+    ArenaSet<util::StringView> classMethodName_;
 };
 }  // namespace ark::es2panda::declgen_ets2ts
 
