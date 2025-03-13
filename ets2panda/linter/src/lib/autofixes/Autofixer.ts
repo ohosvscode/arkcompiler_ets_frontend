@@ -22,7 +22,7 @@ import { NameGenerator } from '../utils/functions/NameGenerator';
 import { isAssignmentOperator } from '../utils/functions/isAssignmentOperator';
 import { SymbolCache } from './SymbolCache';
 import { SENDABLE_DECORATOR } from '../utils/consts/SendableAPI';
-import { TypeScriptLinter } from '../TypeScriptLinter';
+import { DOUBLE_DOLLAR_IDENTIFIER, THIS_IDENTIFIER, ATTRIBUTE_SUFFIX } from '../utils/consts/AutoFixConstants';
 
 const UNDEFINED_NAME = 'undefined';
 
@@ -38,10 +38,6 @@ const GENERATED_DESTRUCT_OBJECT_TRESHOLD = 1000;
 const GENERATED_DESTRUCT_ARRAY_NAME = 'GeneratedDestructArray_';
 const GENERATED_DESTRUCT_ARRAY_TRESHOLD = 1000;
 const SPECIAL_LIB_NAME = 'specialAutofixLib';
-
-const ATTRIBUTE_SUFFIX = 'Attribute';
-const DOUBLE_DOLLAR_IDENTIFIER = '$$';
-const THIS_IDENTIFIER = 'this';
 
 export interface Autofix {
   replacementText: string;
@@ -2229,16 +2225,18 @@ export class Autofixer {
     return [{ start: identifier.getStart(), end: identifier.getEnd(), replacementText: text }];
   }
 
-  fixExtendDecorator(extendDecorator: ts.Decorator, preserveDecorator: boolean): Autofix[] | undefined {
+  fixExtendDecorator(
+    extendDecorator: ts.Decorator,
+    preserveDecorator: boolean,
+    interfacesNeedToImport: Set<string>
+  ): Autofix[] | undefined {
     if (!ts.isCallExpression(extendDecorator.expression)) {
       return undefined;
     }
-
     const funcDecl = extendDecorator.parent;
     if (!ts.isFunctionDeclaration(funcDecl) || !funcDecl.body) {
       return undefined;
     }
-
     const block = funcDecl.body;
     const parameters: ts.MemberName[] = [];
     const values: ts.Expression[] = [];
@@ -2262,16 +2260,14 @@ export class Autofixer {
       }
     }
     const newBlock = Autofixer.createBlock(parameters, values, ts.factory.createThis());
-
     const componentName = extendDecorator.expression.arguments[0]?.getText();
     if (!componentName) {
       return undefined;
     }
     const decoratorName = extendDecorator.expression.expression.getText();
     const typeName = componentName + ATTRIBUTE_SUFFIX;
-    TypeScriptLinter.interfacesNeedToImport.add(typeName);
+    interfacesNeedToImport.add(typeName);
     const newFuncDecl = Autofixer.createFunctionDeclaration(funcDecl, undefined, typeName, newBlock);
-
     let text = this.printer.printNode(ts.EmitHint.Unspecified, newFuncDecl, funcDecl.getSourceFile());
     if (preserveDecorator) {
       text = '@' + decoratorName + '\n' + text;
@@ -2447,15 +2443,23 @@ export class Autofixer {
     return [{ start: node.getFullStart(), end: node.getEnd(), replacementText: text }];
   }
 
-  fixSingleImport(ImportSpecifiers: ts.ImportSpecifier[], sourceFile: ts.SourceFile): Autofix[] {
+  fixSingleImport(
+    interfacesNeedToImport: Set<string>,
+    importedInterfaces: Set<string>,
+    sourceFile: ts.SourceFile
+  ): Autofix[] {
+    const importSpecifiers: ts.ImportSpecifier[] = [];
+    interfacesNeedToImport.forEach((interfaceName) => {
+      if (importedInterfaces.has(interfaceName)) {
+        return;
+      }
+      const identifier = ts.factory.createIdentifier(interfaceName);
+      importSpecifiers.push(ts.factory.createImportSpecifier(false, undefined, identifier));
+    });
     const moduleName = '@ohos.arkui.components';
     const importDeclaration = ts.factory.createImportDeclaration(
       undefined,
-      ts.factory.createImportClause(
-        false,
-        undefined,
-        ts.factory.createNamedImports(ImportSpecifiers)
-      ),
+      ts.factory.createImportClause(false, undefined, ts.factory.createNamedImports(importSpecifiers)),
       ts.factory.createStringLiteral(moduleName, true),
       undefined
     );
@@ -2469,10 +2473,10 @@ export class Autofixer {
     }
 
     let text = this.printer.printNode(ts.EmitHint.Unspecified, importDeclaration, sourceFile);
-    if (annotationEndPos != 0) {
+    if (annotationEndPos !== 0) {
       text = '\n\n' + text;
     }
-  
+
     const codeStartLine = sourceFile.getLineAndCharacterOfPosition(sourceFile.getStart()).line;
     for (let i = 2; i > codeStartLine - annotationEndLine; i--) {
       text = text + '\n';
