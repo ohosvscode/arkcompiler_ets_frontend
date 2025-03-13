@@ -31,8 +31,16 @@ set(COMMON_SOURCE_FILES
 
 set(PLUGIN_UT_TESTS
     #"test_name test_sts_file how_to_test_mode plugin_file_extension(c|cpp) how_to_compile_mode"
-    "plugin_ut_variables_api compile.sts ${COMPILE_MODE} cpp ${EXECUTABLE_PLUGIN}"
-    "plugin_ut_OpaqueTypeNode_api compile.sts ${COMPILE_MODE} cpp ${EXECUTABLE_PLUGIN}"
+    "plugin_ut_variables_api compile.sts ${COMPILE_MODE} cpp ${LIBRARY_PLUGIN}"
+    "plugin_ut_opaque_type_node_api compile.sts ${COMPILE_MODE} cpp ${LIBRARY_PLUGIN}"
+    "plugin_ut_import_declaration_api compile.sts ${COMPILE_MODE} cpp ${LIBRARY_PLUGIN}"
+    "plugin_ut_import_default_specifier_api compile.sts ${COMPILE_MODE} cpp ${LIBRARY_PLUGIN}"
+    "plugin_ut_import_namespace_specifier_api compile.sts ${COMPILE_MODE} cpp ${LIBRARY_PLUGIN}"
+    "plugin_ut_import_specifier_api compile.sts ${COMPILE_MODE} cpp ${LIBRARY_PLUGIN}"
+    "plugin_ut_export_all_declaration_api compile.sts ${COMPILE_MODE} cpp ${LIBRARY_PLUGIN}"
+    "plugin_ut_export_default_declaration_api compile.sts ${COMPILE_MODE} cpp ${LIBRARY_PLUGIN}"
+    "plugin_ut_export_named_declaration_api compile.sts ${COMPILE_MODE} cpp ${LIBRARY_PLUGIN}"
+    "plugin_ut_export_specifier_api compile.sts ${COMPILE_MODE} cpp ${LIBRARY_PLUGIN}"
 )
 
 set(RUNTIME_ARGUMENTS
