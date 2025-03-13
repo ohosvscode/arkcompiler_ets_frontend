@@ -654,7 +654,8 @@ export class TypeScriptLinter {
     const tsForInStmt = node as ts.ForInStatement;
     const tsForInInit = tsForInStmt.initializer;
     this.checkForLoopDestructuring(tsForInInit);
-    this.incrementCounters(node, FaultID.ForInStatement);
+    const autofix = this.autofixer?.fixNoForIn(tsForInStmt);
+    this.incrementCounters(node, FaultID.ForInStatement, autofix);
   }
 
   private handleForOfStatement(node: ts.Node): void {

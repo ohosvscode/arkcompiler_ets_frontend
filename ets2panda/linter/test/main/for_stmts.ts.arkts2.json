@@ -1,0 +1,104 @@
+{
+    "result": [
+        {
+            "line": 22,
+            "column": 14,
+            "endLine": 22,
+            "endColumn": 16,
+            "problem": "ForInStatement",
+            "suggest": "",
+            "rule": "\"for .. in\" is not supported (arkts-no-for-in)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 22,
+            "column": 17,
+            "endLine": 22,
+            "endColumn": 24,
+            "problem": "ClassAsObjectError",
+            "suggest": "",
+            "rule": "Classes cannot be used as objects (arkts-no-classes-as-obj)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 49,
+            "column": 14,
+            "endLine": 49,
+            "endColumn": 16,
+            "problem": "ForInStatement",
+            "suggest": "",
+            "rule": "\"for .. in\" is not supported (arkts-no-for-in)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 75,
+            "column": 14,
+            "endLine": 75,
+            "endColumn": 16,
+            "problem": "ForInStatement",
+            "suggest": "",
+            "rule": "\"for .. in\" is not supported (arkts-no-for-in)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 91,
+            "column": 14,
+            "endLine": 91,
+            "endColumn": 30,
+            "problem": "CommaOperator",
+            "suggest": "",
+            "rule": "The comma operator \",\" is supported only in \"for\" loops (arkts-no-comma-outside-loops)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 91,
+            "column": 54,
+            "endLine": 91,
+            "endColumn": 62,
+            "problem": "CommaOperator",
+            "suggest": "",
+            "rule": "The comma operator \",\" is supported only in \"for\" loops (arkts-no-comma-outside-loops)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 99,
+            "column": 7,
+            "endLine": 99,
+            "endColumn": 25,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 99,
+            "column": 12,
+            "endLine": 99,
+            "endColumn": 25,
+            "problem": "GenericCallNoTypeArgs",
+            "suggest": "",
+            "rule": "Type inference in case of generic function calls is limited (arkts-no-inferred-generic-params)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 124,
+            "column": 12,
+            "endLine": 124,
+            "endColumn": 13,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 257,
+            "column": 11,
+            "endLine": 257,
+            "endColumn": 50,
+            "problem": "GenericCallNoTypeArgs",
+            "suggest": "",
+            "rule": "Type inference in case of generic function calls is limited (arkts-no-inferred-generic-params)",
+            "severity": "ERROR"
+        }
+    ]
+}

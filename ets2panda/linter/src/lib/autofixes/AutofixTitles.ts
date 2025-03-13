@@ -30,6 +30,7 @@ export const cookBookRefToFixTitle: Map<number, string> = new Map([
   [71, 'Split expression around \',\' operator'],
   [74, 'Split into separate declarations'],
   [79, 'Remove type annotation'],
+  [80, 'Replace with \'for-of\' and \'Object.keys()\' method call'],
   [90, 'Annotate return type'],
   [113, 'Combine enum declarations'],
   [153, 'Add \'Sendable\' decorator'],

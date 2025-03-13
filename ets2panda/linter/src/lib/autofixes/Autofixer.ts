@@ -2045,4 +2045,26 @@ export class Autofixer {
     const text = SPECIAL_LIB_NAME + '.debugger()';
     return [{ start: debuggerStmt.getStart(), end: debuggerStmt.getEnd(), replacementText: text }];
   }
+  fixNoForIn(node: ts.ForInStatement): Autofix[] {
+    void this;
+    const variableDeclaration = node.initializer;
+    const objectExpression = node.expression;
+    const objectKeysCall = ts.factory.createCallExpression(
+      ts.factory.createPropertyAccessExpression(
+          ts.factory.createIdentifier('Object'),
+          ts.factory.createIdentifier('keys')
+      ),
+      undefined,
+      [objectExpression]
+  );
+
+  const forOfStatement = ts.factory.createForOfStatement(
+      undefined,
+      variableDeclaration,
+      objectKeysCall,
+      node.statement
+  );
+  const text = this.printer.printNode(ts.EmitHint.Unspecified, forOfStatement, node.getSourceFile());
+  return [{ start: node.getStart(), end: node.getEnd(), replacementText: text }];
+  }
 }
