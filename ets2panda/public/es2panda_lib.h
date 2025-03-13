@@ -187,6 +187,7 @@ struct CAPI_EXPORT es2panda_Impl {
     const es2panda_DiagnosticStorage *(*GetSyntaxErrors)(es2panda_Context *context);
     const es2panda_DiagnosticStorage *(*GetPluginErrors)(es2panda_Context *context);
     const es2panda_DiagnosticStorage *(*GetWarnings)(es2panda_Context *context);
+    char *(*DiagnosticMessages)(es2panda_Context *context, const es2panda_DiagnosticStorage *diagnostics);
     es2panda_Scope *(*AstNodeFindNearestScope)(es2panda_Context *ctx, es2panda_AstNode *node);
     es2panda_Scope *(*AstNodeRebind)(es2panda_Context *ctx, es2panda_AstNode *node);
     void (*AstNodeRecheck)(es2panda_Context *ctx, es2panda_AstNode *node);

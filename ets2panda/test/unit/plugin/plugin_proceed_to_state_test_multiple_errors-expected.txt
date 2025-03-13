@@ -1,0 +1,38 @@
+LOAD SUCCESS
+CREATE CONTEXT SUCCESS
+PROCEED TO PARSE SUCCESS
+PROCEED TO BOUND SUCCESS
+PROCEED TO CHECKED ERROR
+TypeError: Type 'string' cannot be assigned to type 'double' [compile.sts:8:11]
+TypeError: Property 'goo' does not exist on type 'A' [compile.sts:9:7]
+TypeError: Cannot cast type 'double' to 'A' [compile.sts:10:21]
+TypeError: Type 'A' cannot be assigned to type 'double' [compile.sts:10:21]
+
+GetSemanticErrors output:
+TypeError: Type 'string' cannot be assigned to type 'double' [compile.sts:8:11]
+TypeError: Property 'goo' does not exist on type 'A' [compile.sts:9:7]
+TypeError: Cannot cast type 'double' to 'A' [compile.sts:10:21]
+TypeError: Type 'A' cannot be assigned to type 'double' [compile.sts:10:21]
+
+PROCEED TO LOWERED ERROR
+TypeError: Type 'string' cannot be assigned to type 'double' [compile.sts:8:11]
+TypeError: Property 'goo' does not exist on type 'A' [compile.sts:9:7]
+TypeError: Cannot cast type 'double' to 'A' [compile.sts:10:21]
+TypeError: Type 'A' cannot be assigned to type 'double' [compile.sts:10:21]
+
+PROCEED TO ASM ERROR
+TypeError: Type 'string' cannot be assigned to type 'double' [compile.sts:8:11]
+TypeError: Property 'goo' does not exist on type 'A' [compile.sts:9:7]
+TypeError: Cannot cast type 'double' to 'A' [compile.sts:10:21]
+TypeError: Type 'A' cannot be assigned to type 'double' [compile.sts:10:21]
+
+PROCEED TO BIN ERROR
+TypeError: Type 'string' cannot be assigned to type 'double' [compile.sts:8:11]
+TypeError: Property 'goo' does not exist on type 'A' [compile.sts:9:7]
+TypeError: Cannot cast type 'double' to 'A' [compile.sts:10:21]
+TypeError: Type 'A' cannot be assigned to type 'double' [compile.sts:10:21]
+
+TypeError: Type 'string' cannot be assigned to type 'double' [compile.sts:8:11]
+TypeError: Property 'goo' does not exist on type 'A' [compile.sts:9:7]
+TypeError: Cannot cast type 'double' to 'A' [compile.sts:10:21]
+TypeError: Type 'A' cannot be assigned to type 'double' [compile.sts:10:21]
