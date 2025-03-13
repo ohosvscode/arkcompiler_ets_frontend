@@ -728,7 +728,7 @@ void TSDeclGen::GenModifier(const T *node, bool isProp)
     if (node->IsStatic()) {
         OutDts("static ");
     }
-    if (node->IsReadonly()) {
+    if (node->IsReadonly() && isProp) {
         OutDts("readonly ");
     }
 }
@@ -1136,6 +1136,28 @@ void TSDeclGen::GenClassDeclaration(const ir::ClassDeclaration *classDecl)
     }
 }
 
+bool TSDeclGen::ShouldSkipMethodDeclaration(const ir::MethodDefinition *methodDef)
+{
+    const auto methodIdent = GetKeyIdent(methodDef->Key());
+    const auto methodName = methodIdent->Name().Mutf8();
+    if (methodName.find('#') != std::string::npos || methodName.find("$asyncimpl") != std::string::npos ||
+        (!state_.inGlobalClass && methodName == compiler::Signatures::INIT_METHOD)) {
+        return true;
+    }
+    if (methodDef->IsPrivate() && !methodDef->IsConstructor()) {
+        return true;
+    }
+    if (methodDef->Function()->TypeParams() != nullptr) {
+        return true;
+    }
+    if (methodName == compiler::Signatures::INIT_METHOD) {
+        OutTs("ETSGLOBAL.", methodName, "();");
+        OutEndlTs();
+        return true;
+    }
+    return false;
+}
+
 void TSDeclGen::EmitMethodGlueCode(const std::string &methodName, const ir::Identifier *methodIdentifier)
 {
     if (!ShouldEmitDeclarationSymbol(methodIdentifier)) {
@@ -1164,16 +1186,7 @@ void TSDeclGen::GenMethodDeclaration(const ir::MethodDefinition *methodDef)
 {
     const auto methodIdent = GetKeyIdent(methodDef->Key());
     const auto methodName = methodIdent->Name().Mutf8();
-    if (methodName.find('#') != std::string::npos || methodName.find("$asyncimpl") != std::string::npos ||
-        (!state_.inGlobalClass && methodName == compiler::Signatures::INIT_METHOD)) {
-        return;
-    }
-    if (methodDef->Function()->TypeParams() != nullptr) {
-        return;
-    }
-    if (methodName == compiler::Signatures::INIT_METHOD) {
-        OutTs("ETSGLOBAL.", methodName, "();");
-        OutEndlTs();
+    if (ShouldSkipMethodDeclaration(methodDef)) {
         return;
     }
     if (state_.inGlobalClass) {
@@ -1240,26 +1253,52 @@ void TSDeclGen::GenPropDeclaration(const ir::ClassProperty *classProp)
         GenGlobalVarDeclaration(classProp);
         return;
     }
+    if (classProp->IsPrivate()) {
+        return;
+    }
 
     const auto propName = GetKeyIdent(classProp->Key())->Name().Mutf8();
     DebugPrint("  GenPropDeclaration: " + propName);
 
     ProcessIndent();
-    GenModifier(classProp, true);
-    OutDts(propName);
-
-    OutDts(": ");
-    if (classProp->IsStatic()) {
-        OutDts("any");
+    if (!state_.inInterface) {
+        GenPropAccessor(classProp, "get ");
+        if (!classProp->IsReadonly()) {
+            ProcessIndent();
+            GenPropAccessor(classProp, "set ");
+        }
     } else {
-        GenType(classProp->TsType());
+        GenModifier(classProp, true);
+        OutDts(propName);
+        OutDts(": ");
+        classProp->IsStatic() ? OutDts("any") : GenType(classProp->TsType());
+        OutDts(";");
+        OutEndlDts();
     }
-    OutDts(";");
-    OutEndlDts();
 
     if (classNode_.hasNestedClass || state_.inNamespace) {
         EmitPropGlueCode(classProp, propName);
     }
+}
+
+void TSDeclGen::GenPropAccessor(const ir::ClassProperty *classProp, const std::string &accessorKind)
+{
+    if (accessorKind != "set " && accessorKind != "get ") {
+        return;
+    }
+    GenModifier(classProp);
+
+    const auto propName = GetKeyIdent(classProp->Key())->Name().Mutf8();
+    if (accessorKind == "set ") {
+        OutDts(accessorKind + propName + "(" + propName + ": ");
+        GenType(classProp->TsType());
+        OutDts(");");
+    } else {
+        OutDts(accessorKind + propName + "(): ");
+        GenType(classProp->TsType());
+        OutDts(";");
+    }
+    OutEndlDts();
 }
 
 void TSDeclGen::GenGlobalVarDeclaration(const ir::ClassProperty *globalVar)
