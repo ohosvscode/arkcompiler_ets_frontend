@@ -2221,29 +2221,29 @@ export class TypeScriptLinter {
     if (this.tsUtils.isOrDerivedFrom(tsElemAccessBaseExprType, this.tsUtils.isIndexableArray)) {
       this.handleIndexNegative(node);
     }
-    this.checkArrayIndexType(node, tsElemAccessBaseExprType, tsElemAccessArgType, tsElementAccessExpr);
+    this.checkArrayIndexType(tsElemAccessBaseExprType, tsElemAccessArgType, tsElementAccessExpr);
   }
 
   private checkArrayIndexType(
-    node: ts.Node,
     exprType: ts.Type,
     argType: ts.Type,
     expr: ts.ElementAccessExpression
   ): void {
     const argExpr = expr.argumentExpression;
 
-    if (!this.options.arkts2) {
+    if (!this.options.arkts2 || !this.tsUtils.isOrDerivedFrom(exprType, this.tsUtils.isIndexableArray)) {
       return;
     }
 
-    if (this.tsUtils.isOrDerivedFrom(exprType, this.tsUtils.isIndexableArray)) {
-      if (this.tsUtils.isNumberLikeType(argType)) {
-        if (ts.isNumericLiteral(argExpr) && !Number.isInteger(Number(argExpr.text))) {
-          this.incrementCounters(argExpr, FaultID.ArrayIndexExprType);
-        }
-      } else {
+    if (this.tsUtils.isNumberLikeType(argType)) {
+      const isNonIntegerLiteral = ts.isNumericLiteral(argExpr) && !Number.isInteger(Number(argExpr.text));
+      const isNonIntegerType = !ts.isNumericLiteral(argExpr) && this.tsTypeChecker.typeToString(argType) !== 'int';
+     
+      if (isNonIntegerLiteral || isNonIntegerType) {
         this.incrementCounters(argExpr, FaultID.ArrayIndexExprType);
       }
+    } else if (this.tsTypeChecker.typeToString(argType) !== 'int') {
+      this.incrementCounters(argExpr, FaultID.ArrayIndexExprType);
     }
   }
 
