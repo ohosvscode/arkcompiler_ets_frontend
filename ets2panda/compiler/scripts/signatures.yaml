@@ -124,10 +124,6 @@ defines:
     ref: GENERIC_END
   - name: ctor
     ref: CONSTRUCTOR
-  - name: <get>
-    ref: GETTER_BEGIN
-  - name: <set>
-    ref: SETTER_BEGIN
   - name: param0
     ref: CTOR_PARAM0
   - name: param1
@@ -166,7 +162,7 @@ defines:
     ref: ARRAY
   - name: 'gradual'
     ref: GRADUAL_TYPE_NAME
-  - name: '<property>'
+  - name: '%%property-'
     ref: PROPERTY
   - name: 'Any'
     ref: ANY_TYPE_NAME
@@ -771,7 +767,7 @@ signatures:
     ref: BUILTIN_STRING_CHAR_AT
 
   - callee: BUILTIN_ARRAY
-    method_name: <get>length
+    method_name: '%%get-length'
     params: []
     return_type: PRIMITIVE_DOUBLE
     ref: BUILTIN_ARRAY_LENGTH

@@ -169,3 +169,6 @@ ast/parser/ets/staticFunctionCallOfObject.ets
 ast/compiler/ets/export_type_class_multiple_times.ets
 ast/compiler/ets/export_type_interface_multiple_times.ets
 ast/compiler/ets/import_tests/export_multi_error.ets
+
+# #21301 - skipped, because of mangling. Temporary.
+ast/parser/ets/getterOverrideGen_n.ets

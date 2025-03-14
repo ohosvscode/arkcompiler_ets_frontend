@@ -31,8 +31,8 @@ function main() {
 }
 
 /* @@? 18:1 Error SyntaxError: Invalid Type. */
-/* @@? 21:13 Error TypeError: Property 'var_one' does not exist on type 'I$partial' */
-/* @@? 22:13 Error TypeError: Property 'var_one' does not exist on type 'I$partial' */
+/* @@? 21:13 Error TypeError: Property 'var_one' does not exist on type '%%partial-I' */
+/* @@? 22:13 Error TypeError: Property 'var_one' does not exist on type '%%partial-I' */
 /* @@? 27:18 Error TypeError: type I has no property named var_one */
 /* @@? 28:11 Error TypeError: Property 'var_one' does not exist on type 'I' */
 /* @@? 29:9 Error TypeError: Variable 'a' has already been declared. */
