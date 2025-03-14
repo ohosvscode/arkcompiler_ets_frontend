@@ -63,6 +63,15 @@ set(PLUGIN_TESTS
     "plugin_proceed_to_state_find_import_ident_decl import.sts ${COMPILE_MODE} cpp ${EXECUTABLE_PLUGIN}"
     "plugin_proceed_to_state_test_import_external_sources import.sts ${COMPILE_MODE} cpp ${EXECUTABLE_PLUGIN}"
     "plugin_proceed_to_state_rebind compile.sts ${COMPILE_MODE} cpp ${EXECUTABLE_PLUGIN}"
+    "plugin_proceed_to_state_create_annotation compile.sts ${EXPECTED_MODE} cpp ${EXECUTABLE_PLUGIN}"
+    "plugin_proceed_to_state_update_class compile.sts ${EXPECTED_MODE} cpp ${EXECUTABLE_PLUGIN}"
+    "plugin_proceed_to_state_new_expression compile.sts ${EXPECTED_MODE} cpp ${EXECUTABLE_PLUGIN}"
+    "plugin_proceed_to_state_misc_expression compile.sts ${EXPECTED_MODE} cpp ${EXECUTABLE_PLUGIN}"
+    "plugin_proceed_to_state_member_expression compile.sts ${EXPECTED_MODE} cpp ${EXECUTABLE_PLUGIN}"
+    "plugin_proceed_to_state_this_into_method compile.sts ${EXPECTED_MODE} cpp ${EXECUTABLE_PLUGIN}"
+    "plugin_proceed_to_state_return_expression compile.sts ${EXPECTED_MODE} cpp ${EXECUTABLE_PLUGIN}"
+    "plugin_proceed_to_state_checker_type compile.sts ${COMPILE_MODE} cpp ${EXECUTABLE_PLUGIN}"
+    "plugin_proceed_to_state_is_accessor compile.sts ${EXPECTED_MODE} cpp ${EXECUTABLE_PLUGIN}"
 )
 
 set(RUNTIME_ARGUMENTS
