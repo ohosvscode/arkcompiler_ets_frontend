@@ -560,7 +560,24 @@ bool ETSChecker::CheckValidEqualReferenceType(checker::Type *const leftType, che
         rightType->IsETSUndefinedType() || leftType->IsETSNullType() || rightType->IsETSNullType()) {
         return true;
     }
-
+        
+    if (leftType->IsETSUnionType() && rightType->IsETSUnionType()) {
+        auto leftTypes = leftType->AsETSUnionType()->ConstituentTypes();
+        auto rightTypes = rightType->AsETSUnionType()->ConstituentTypes();
+        bool result = false;
+        for (auto lType : leftTypes) {
+            for (auto rType : rightTypes) {
+                result = CheckValidEqualReferenceType(lType,rType);
+                if (result) {
+                    break;
+                }
+            }
+            if (result) {
+                break;
+            }
+        }
+        return result;
+    }
     // NOTE (mxlgv): Skip for unions. Required implementation of the specification section:
     // 7.25.6 Reference Equality Based on Actual Type (Union Equality Operators)
     if (leftType->IsETSUnionType()) {
