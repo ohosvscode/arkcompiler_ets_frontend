@@ -471,6 +471,7 @@ libes2panda_sources = [
   "util/errorRecovery.cpp",
   "util/helpers.cpp",
   "util/importPathManager.cpp",
+  "util/nameMangler.cpp",
   "util/path.cpp",
   "util/plugin.cpp",
   "util/ustring.cpp",
