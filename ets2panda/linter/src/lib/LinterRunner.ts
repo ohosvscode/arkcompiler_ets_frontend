@@ -235,7 +235,7 @@ function countProblemFiles(
       ' lines'
     );
   }
-  
+
   return filesNumber;
 }
 

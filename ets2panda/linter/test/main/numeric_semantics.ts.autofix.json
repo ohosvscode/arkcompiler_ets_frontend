@@ -22,9 +22,9 @@
             "problem": "NumericSemantics",
             "autofix": [
                 {
-                    "start": 743,
+                    "start": 744,
                     "end": 749,
-                    "replacementText": "a: number = 1"
+                    "replacementText": "let a: number = 1"
                 }
             ],
             "suggest": "",
@@ -72,16 +72,6 @@
             "severity": "ERROR"
         },
         {
-            "line": 33,
-            "column": 5,
-            "endLine": 33,
-            "endColumn": 18,
-            "problem": "NumericSemantics",
-            "suggest": "",
-            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
-            "severity": "ERROR"
-        },
-        {
             "line": 34,
             "column": 1,
             "endLine": 34,
@@ -109,9 +99,9 @@
             "problem": "NumericSemantics",
             "autofix": [
                 {
-                    "start": 1376,
+                    "start": 1377,
                     "end": 1384,
-                    "replacementText": "c: number = 1.5"
+                    "replacementText": "let c: number = 1.5"
                 }
             ],
             "suggest": "",
@@ -146,9 +136,9 @@
             "problem": "NumericSemantics",
             "autofix": [
                 {
-                    "start": 1560,
+                    "start": 1561,
                     "end": 1566,
-                    "replacementText": "d: number = 2"
+                    "replacementText": "let d: number = 2"
                 }
             ],
             "suggest": "",
@@ -173,31 +163,11 @@
             "problem": "NumericSemantics",
             "autofix": [
                 {
-                    "start": 1711,
+                    "start": 1712,
                     "end": 1717,
-                    "replacementText": "n: number = 2"
+                    "replacementText": "let n: number = 2"
                 }
             ],
-            "suggest": "",
-            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 53,
-            "column": 5,
-            "endLine": 53,
-            "endColumn": 18,
-            "problem": "NumericSemantics",
-            "suggest": "",
-            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 55,
-            "column": 5,
-            "endLine": 55,
-            "endColumn": 18,
-            "problem": "NumericSemantics",
             "suggest": "",
             "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
             "severity": "ERROR"
@@ -213,11 +183,171 @@
             "severity": "ERROR"
         },
         {
-            "line": 57,
+            "line": 59,
             "column": 5,
-            "endLine": 57,
-            "endColumn": 15,
+            "endLine": 59,
+            "endColumn": 18,
             "problem": "NumericSemantics",
+            "autofix": [
+                {
+                    "start": 1786,
+                    "end": 1799,
+                    "replacementText": "let t8: number = Infinity"
+                }
+            ],
+            "suggest": "",
+            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 61,
+            "column": 5,
+            "endLine": 61,
+            "endColumn": 19,
+            "problem": "NumericSemantics",
+            "autofix": [
+                {
+                    "start": 1807,
+                    "end": 1821,
+                    "replacementText": "let t9: number = -Infinity"
+                }
+            ],
+            "suggest": "",
+            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 63,
+            "column": 5,
+            "endLine": 63,
+            "endColumn": 14,
+            "problem": "NumericSemantics",
+            "autofix": [
+                {
+                    "start": 1830,
+                    "end": 1839,
+                    "replacementText": "let t10: number = NaN"
+                }
+            ],
+            "suggest": "",
+            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 65,
+            "column": 5,
+            "endLine": 65,
+            "endColumn": 27,
+            "problem": "NumericSemantics",
+            "autofix": [
+                {
+                    "start": 1848,
+                    "end": 1870,
+                    "replacementText": "let t11: number = Number.MAX_VALUE"
+                }
+            ],
+            "suggest": "",
+            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 67,
+            "column": 5,
+            "endLine": 67,
+            "endColumn": 27,
+            "problem": "NumericSemantics",
+            "autofix": [
+                {
+                    "start": 1879,
+                    "end": 1901,
+                    "replacementText": "let t12: number = Number.MIN_VALUE"
+                }
+            ],
+            "suggest": "",
+            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 73,
+            "column": 5,
+            "endLine": 73,
+            "endColumn": 11,
+            "problem": "NumericSemantics",
+            "autofix": [
+                {
+                    "start": 1959,
+                    "end": 1965,
+                    "replacementText": "let o2: number = o"
+                }
+            ],
+            "suggest": "",
+            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 75,
+            "column": 5,
+            "endLine": 75,
+            "endColumn": 12,
+            "problem": "NumericSemantics",
+            "autofix": [
+                {
+                    "start": 1975,
+                    "end": 1982,
+                    "replacementText": "let o3: number = oo"
+                }
+            ],
+            "suggest": "",
+            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 78,
+            "column": 4,
+            "endLine": 78,
+            "endColumn": 10,
+            "problem": "NumericSemantics",
+            "autofix": [
+                {
+                    "start": 2001,
+                    "end": 2007,
+                    "replacementText": "a: number = 1;"
+                }
+            ],
+            "suggest": "",
+            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 83,
+            "column": 5,
+            "endLine": 83,
+            "endColumn": 14,
+            "problem": "NumericSemantics",
+            "autofix": [
+                {
+                    "start": 2043,
+                    "end": 2052,
+                    "replacementText": "let t2: number = +123"
+                }
+            ],
+            "suggest": "",
+            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 85,
+            "column": 5,
+            "endLine": 85,
+            "endColumn": 14,
+            "problem": "NumericSemantics",
+            "autofix": [
+                {
+                    "start": 2061,
+                    "end": 2070,
+                    "replacementText": "let t3: number = -234"
+                }
+            ],
             "suggest": "",
             "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
             "severity": "ERROR"
