@@ -74,10 +74,13 @@ import type { LinterOptions } from './LinterOptions';
 import { BUILTIN_GENERIC_CONSTRUCTORS } from './utils/consts/BuiltinGenericConstructor';
 import { DEFAULT_DECORATOR_WHITE_LIST } from './utils/consts/DefaultDecoratorWhitelist';
 import { INVALID_IDENTIFIER_KEYWORDS } from './utils/consts/InValidIndentifierKeywords';
-
-const EXTEND_DECORATOR_NAME = 'Extend';
-const ANIMATABLE_EXTEND_DECORATOR_NAME = 'AnimatableExtend';
-const DOUBLE_DOLLAR_THIS_IDENTIFIER = '$$this';
+import {
+  EXTEND_DECORATOR_NAME,
+  ANIMATABLE_EXTEND_DECORATOR_NAME,
+  STYLES_DECORATOR_NAME,
+  DOUBLE_DOLLAR_IDENTIFIER,
+  THIS_IDENTIFIER,
+} from './utils/consts/AutoFixConstants';
 
 export class TypeScriptLinter {
   totalVisitedNodes: number = 0;
@@ -772,6 +775,7 @@ export class TypeScriptLinter {
 
   private handlePropertyAccessExpression(node: ts.Node): void {
     this.handleDoubleDollar(node);
+    this.handleInterfaceImport(node);
 
     this.checkUnionTypes(node as ts.PropertyAccessExpression);
     if (ts.isCallExpression(node.parent) && node === node.parent.expression) {
@@ -2355,6 +2359,8 @@ export class TypeScriptLinter {
   }
 
   private handleCallExpression(node: ts.Node): void {
+    this.handleInterfaceImport(node);
+
     const tsCallExpr = node as ts.CallExpression;
 
     const calleeSym = this.tsUtils.trueSymbolAtLocation(tsCallExpr.expression);
@@ -2732,6 +2738,8 @@ export class TypeScriptLinter {
   }
 
   private handleTypeReference(node: ts.Node): void {
+    this.handleInterfaceImport(node);
+
     const typeRef = node as ts.TypeReferenceNode;
 
     const isESObject = TsUtils.isEsObjectType(typeRef);
@@ -3274,8 +3282,10 @@ export class TypeScriptLinter {
 
     this.sourceFile = sourceFile;
     this.fileExportSendableDeclCaches = undefined;
+    this.extractImportedNames(this.sourceFile);
     this.visitSourceFile(this.sourceFile);
     this.handleCommentDirectives(this.sourceFile);
+    this.processInterfacesToImport();
   }
 
   private handleExportKeyword(node: ts.Node): void {
@@ -3378,6 +3388,7 @@ export class TypeScriptLinter {
 
   private handleDecorator(node: ts.Node): void {
     this.handleExtendDecorator(node);
+    this.handleInterfaceImport(node);
 
     const decorator: ts.Decorator = node as ts.Decorator;
     if (TsUtils.getDecoratorName(decorator) === SENDABLE_DECORATOR) {
@@ -3664,9 +3675,9 @@ export class TypeScriptLinter {
     if (
       ts.isPropertyAccessExpression(node) &&
       ts.isIdentifier(node.expression) &&
-      node.expression.escapedText === DOUBLE_DOLLAR_THIS_IDENTIFIER
+      node.expression.escapedText === DOUBLE_DOLLAR_IDENTIFIER + THIS_IDENTIFIER
     ) {
-      const autofix = this.autofixer?.fixDoubleDollar(node);
+      const autofix = this.autofixer?.fixDoubleDollar(node, this.interfacesNeedToImport);
       this.incrementCounters(node, FaultID.DoubleDollarBindingNotSupported, autofix);
     }
   }
@@ -3697,10 +3708,10 @@ export class TypeScriptLinter {
 
     if (ts.isCallExpression(node.expression) && ts.isIdentifier(node.expression.expression)) {
       if (node.expression.expression.text === EXTEND_DECORATOR_NAME) {
-        const autofix = this.autofixer?.fixExtendDecorator(node, false);
+        const autofix = this.autofixer?.fixExtendDecorator(node, false, this.interfacesNeedToImport);
         this.incrementCounters(node.parent, FaultID.ExtendDecoratorNotSupported, autofix);
       } else if (node.expression.expression.text === ANIMATABLE_EXTEND_DECORATOR_NAME) {
-        const autofix = this.autofixer?.fixExtendDecorator(node, true);
+        const autofix = this.autofixer?.fixExtendDecorator(node, true, this.interfacesNeedToImport);
         this.incrementCounters(node.parent, FaultID.AnimatableExtendDecoratorTransform, autofix);
       }
     }
@@ -3769,5 +3780,110 @@ export class TypeScriptLinter {
   private isVariableReference(identifier: ts.Identifier): boolean {
     const symbol = this.tsTypeChecker.getSymbolAtLocation(identifier);
     return !!symbol && (symbol.flags & ts.SymbolFlags.Variable) !== 0;
+  }
+
+  interfaceIdentifiers: ts.Identifier[] = [];
+  interfacesNeedToImport: Set<string> = new Set<string>();
+  importedInterfaces: Set<string> = new Set<string>();
+
+  private handleInterfaceImport(node: ts.Node): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+
+    if (!this.shouldProcessNode(node)) {
+      return;
+    }
+
+    const identifier = TypeScriptLinter.getIdentifierFromNode(node);
+    if (!identifier || TypeScriptLinter.shouldSkipIdentifier(identifier)) {
+      return;
+    }
+
+    const firstChar = identifier.getText().charAt(0);
+    if (!firstChar.match(/[A-Z]/)) {
+      return;
+    }
+
+    const symbol = this.tsTypeChecker.getSymbolAtLocation(identifier);
+    if (symbol && identifier.getText() != "Text") {
+      return;
+    }
+
+    const interfaceName = identifier.getText();
+    if (!this.interfacesNeedToImport.has(interfaceName) && !this.importedInterfaces.has(interfaceName)) {
+      this.interfaceIdentifiers.push(identifier);
+      this.interfacesNeedToImport.add(interfaceName);
+    }
+  }
+
+  private shouldProcessNode(node: ts.Node): boolean {
+    return (
+        ts.isCallExpression(node) ||
+        ts.isPropertyAccessExpression(node) ||
+        ts.isDecorator(node) ||
+        ts.isTypeReferenceNode(node)
+    );
+  }
+
+  private static getIdentifierFromNode(node: ts.Node): ts.Identifier | undefined {
+    const identifier = ts.isTypeReferenceNode(node) ?
+      node.typeName :
+      (node as ts.CallExpression | ts.PropertyAccessExpression | ts.Decorator).expression;
+    return ts.isIdentifier(identifier) ? identifier : undefined;
+  }
+
+  private static shouldSkipIdentifier(identifier: ts.Identifier): boolean {
+    const text = identifier.getText();
+    const skippedIdentifiers = new Set([
+      EXTEND_DECORATOR_NAME,
+      STYLES_DECORATOR_NAME
+    ]);
+
+    return skippedIdentifiers.has(text);
+  }
+
+  private processInterfacesToImport(): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+    this.interfaceIdentifiers.forEach((identifier, index) => {
+      if (index === this.interfaceIdentifiers.length - 1) {
+        const autofix = this.autofixer?.fixSingleImport(
+          this.interfacesNeedToImport,
+          this.importedInterfaces,
+          identifier.getSourceFile()
+        );
+        this.incrementCounters(identifier, FaultID.UIInterfaceImport, autofix);
+      } else {
+        this.incrementCounters(identifier, FaultID.UIInterfaceImport);
+      }
+    });
+  }
+
+  private extractImportedNames(sourceFile: ts.SourceFile): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+    for (const statement of sourceFile.statements) {
+      if (!ts.isImportDeclaration(statement)) {
+        continue;
+      }
+
+      const importClause = statement.importClause;
+      if (!importClause) {
+        continue;
+      }
+
+      const namedBindings = importClause.namedBindings;
+      if (!namedBindings || !ts.isNamedImports(namedBindings)) {
+        continue;
+      }
+
+      for (const specifier of namedBindings.elements) {
+        const importedName = specifier.name.getText(sourceFile);
+        this.importedInterfaces.add(importedName);
+      }
+    }
   }
 }

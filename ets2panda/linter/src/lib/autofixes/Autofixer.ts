@@ -22,6 +22,7 @@ import { NameGenerator } from '../utils/functions/NameGenerator';
 import { isAssignmentOperator } from '../utils/functions/isAssignmentOperator';
 import { SymbolCache } from './SymbolCache';
 import { SENDABLE_DECORATOR } from '../utils/consts/SendableAPI';
+import { DOUBLE_DOLLAR_IDENTIFIER, THIS_IDENTIFIER, ATTRIBUTE_SUFFIX } from '../utils/consts/AutoFixConstants';
 
 const UNDEFINED_NAME = 'undefined';
 
@@ -37,10 +38,6 @@ const GENERATED_DESTRUCT_OBJECT_TRESHOLD = 1000;
 const GENERATED_DESTRUCT_ARRAY_NAME = 'GeneratedDestructArray_';
 const GENERATED_DESTRUCT_ARRAY_TRESHOLD = 1000;
 const SPECIAL_LIB_NAME = 'specialAutofixLib';
-
-const ATTRIBUTE_SUFFIX = 'Attribute';
-const DOUBLE_DOLLAR_IDENTIFIER = '$$';
-const THIS_IDENTIFIER = 'this';
 
 export interface Autofix {
   replacementText: string;
@@ -2205,13 +2202,14 @@ export class Autofixer {
     return undefined;
   }
 
-  fixDoubleDollar(dollarExpr: ts.PropertyAccessExpression): Autofix[] {
+  fixDoubleDollar(dollarExpr: ts.PropertyAccessExpression, interfacesNeedToImport: Set<string>): Autofix[] {
     const dollarValue = dollarExpr.name.escapedText as string;
     const dollarValueExpr = ts.factory.createPropertyAccessExpression(
       ts.factory.createThis(),
       ts.factory.createIdentifier(dollarValue)
     );
     const doubleDollarIdentifier = ts.factory.createIdentifier(DOUBLE_DOLLAR_IDENTIFIER);
+    interfacesNeedToImport.add(DOUBLE_DOLLAR_IDENTIFIER);
     const callExpr = ts.factory.createCallExpression(doubleDollarIdentifier, undefined, [dollarValueExpr]);
     const text = this.printer.printNode(ts.EmitHint.Unspecified, callExpr, dollarExpr.getSourceFile());
     return [{ start: dollarExpr.getStart(), end: dollarExpr.getEnd(), replacementText: text }];
@@ -2228,16 +2226,18 @@ export class Autofixer {
     return [{ start: identifier.getStart(), end: identifier.getEnd(), replacementText: text }];
   }
 
-  fixExtendDecorator(extendDecorator: ts.Decorator, preserveDecorator: boolean): Autofix[] | undefined {
+  fixExtendDecorator(
+    extendDecorator: ts.Decorator,
+    preserveDecorator: boolean,
+    interfacesNeedToImport: Set<string>
+  ): Autofix[] | undefined {
     if (!ts.isCallExpression(extendDecorator.expression)) {
       return undefined;
     }
-
     const funcDecl = extendDecorator.parent;
     if (!ts.isFunctionDeclaration(funcDecl) || !funcDecl.body) {
       return undefined;
     }
-
     const block = funcDecl.body;
     const parameters: ts.MemberName[] = [];
     const values: ts.Expression[] = [];
@@ -2261,15 +2261,14 @@ export class Autofixer {
       }
     }
     const newBlock = Autofixer.createBlock(parameters, values, ts.factory.createThis());
-
     const componentName = extendDecorator.expression.arguments[0]?.getText();
     if (!componentName) {
       return undefined;
     }
     const decoratorName = extendDecorator.expression.expression.getText();
     const typeName = componentName + ATTRIBUTE_SUFFIX;
+    interfacesNeedToImport.add(typeName);
     const newFuncDecl = Autofixer.createFunctionDeclaration(funcDecl, undefined, typeName, newBlock);
-
     let text = this.printer.printNode(ts.EmitHint.Unspecified, newFuncDecl, funcDecl.getSourceFile());
     if (preserveDecorator) {
       text = '@' + decoratorName + '\n' + text;
@@ -2443,5 +2442,46 @@ export class Autofixer {
     );
     const text = this.printer.printNode(ts.EmitHint.Unspecified, newVarDecl, node.getSourceFile());
     return [{ start: node.getFullStart(), end: node.getEnd(), replacementText: text }];
+  }
+
+  fixSingleImport(
+    interfacesNeedToImport: Set<string>,
+    importedInterfaces: Set<string>,
+    sourceFile: ts.SourceFile
+  ): Autofix[] {
+    const importSpecifiers: ts.ImportSpecifier[] = [];
+    interfacesNeedToImport.forEach((interfaceName) => {
+      if (importedInterfaces.has(interfaceName)) {
+        return;
+      }
+      const identifier = ts.factory.createIdentifier(interfaceName);
+      importSpecifiers.push(ts.factory.createImportSpecifier(false, undefined, identifier));
+    });
+    const moduleName = '@ohos.arkui.components';
+    const importDeclaration = ts.factory.createImportDeclaration(
+      undefined,
+      ts.factory.createImportClause(false, undefined, ts.factory.createNamedImports(importSpecifiers)),
+      ts.factory.createStringLiteral(moduleName, true),
+      undefined
+    );
+
+    const leadingComments = ts.getLeadingCommentRanges(sourceFile.getFullText(), 0);
+    let annotationEndLine = 0;
+    let annotationEndPos = 0;
+    if (leadingComments && leadingComments.length > 0) {
+      annotationEndPos = leadingComments[leadingComments.length - 1].end;
+      annotationEndLine = sourceFile.getLineAndCharacterOfPosition(annotationEndPos).line;
+    }
+
+    let text = this.printer.printNode(ts.EmitHint.Unspecified, importDeclaration, sourceFile);
+    if (annotationEndPos !== 0) {
+      text = '\n\n' + text;
+    }
+
+    const codeStartLine = sourceFile.getLineAndCharacterOfPosition(sourceFile.getStart()).line;
+    for (let i = 2; i > codeStartLine - annotationEndLine; i--) {
+      text = text + '\n';
+    }
+    return [{ start: annotationEndPos, end: annotationEndPos, replacementText: text }];
   }
 }
