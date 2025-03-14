@@ -196,6 +196,8 @@ struct CAPI_EXPORT es2panda_Impl {
 
     int (*GenerateTsDeclarationsFromContext)(es2panda_Context *context, const char *outputDeclEts,
                                              const char *outputEts, bool exportAll);
+    char *(*GetResolvedPath)(es2panda_Context *context, es2panda_AstNode *importPath);
+    void (*InsertETSImportDeclarationAfterParse)(es2panda_Context *context, es2panda_AstNode *importDeclaration);
 
 // CC-OFFNXT(G.INC.08) project code style
 #include "generated/es2panda_lib/es2panda_lib_decl.inc"

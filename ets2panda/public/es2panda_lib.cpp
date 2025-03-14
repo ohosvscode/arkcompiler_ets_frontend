@@ -746,6 +746,36 @@ extern "C" __attribute__((unused)) int GenerateTsDeclarationsFromContext(es2pand
                                                                                                                   : 1;
 }
 
+extern "C" char *GetResolvedPath(es2panda_Context *context, es2panda_AstNode *importPath)
+{
+    auto *ctx = reinterpret_cast<Context *>(context);
+    auto *allocator = ctx->allocator;
+    auto *parser = ctx->parser->AsETSParser();
+    auto *importPathStringLiteral = reinterpret_cast<ir::StringLiteral *>(importPath);
+    auto ResolvedPath = parser->GetImportPathManager()->ResolvePath(
+        ctx->parserProgram->AbsoluteName(), importPathStringLiteral->Str(), lexer::SourcePosition());
+    return StringViewToCString(allocator, ResolvedPath);
+}
+
+extern "C" void InsertETSImportDeclarationAfterParse(es2panda_Context *context, es2panda_AstNode *importDeclaration)
+{
+    auto *ctx = reinterpret_cast<Context *>(context);
+    auto *importDeclarationE2p = reinterpret_cast<ir::ETSImportDeclaration *>(importDeclaration);
+
+    ctx->parserProgram->Ast()->Statements().insert(ctx->parserProgram->Ast()->Statements().begin(),
+                                                   importDeclarationE2p);
+    ctx->parser->AsETSParser()->GetImportPathManager()->AddToParseList(
+        importDeclarationE2p->ResolvedSource()->Str(), util::ImportFlags::NONE, lexer::SourcePosition());
+    ctx->parser->AsETSParser()->AddExternalSource(ctx->parser->AsETSParser()->ParseSources());
+
+    for (auto *specific : importDeclarationE2p->Specifiers()) {
+        if (specific->Parent() == nullptr) {
+            specific->SetParent(importDeclarationE2p);
+        }
+    }
+    importDeclarationE2p->SetParent(ctx->parserProgram->Ast());
+}
+
 es2panda_Impl g_impl = {
     ES2PANDA_LIB_VERSION,
 
@@ -793,6 +823,8 @@ es2panda_Impl g_impl = {
     Es2pandaEnumToString,
     DeclarationFromIdentifier,
     GenerateTsDeclarationsFromContext,
+    GetResolvedPath,
+    InsertETSImportDeclarationAfterParse,
 
 #include "generated/es2panda_lib/es2panda_lib_list.inc"
 
