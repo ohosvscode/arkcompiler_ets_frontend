@@ -223,7 +223,8 @@ export class TypeScriptLinter {
     [ts.SyntaxKind.ArrayType, this.handleArrayType],
     [ts.SyntaxKind.LiteralType, this.handleLimitedLiteralType],
     [ts.SyntaxKind.NonNullExpression, this.handleNonNullExpression],
-    [ts.SyntaxKind.HeritageClause, this.checkExtendsExpression]
+    [ts.SyntaxKind.HeritageClause, this.checkExtendsExpression],
+    [ts.SyntaxKind.TaggedTemplateExpression, this.handleTaggedTemplatesExpression]
   ]);
 
   private getLineAndCharacterOfNode(node: ts.Node | ts.CommentRange): ts.LineAndCharacter {
@@ -2253,8 +2254,7 @@ export class TypeScriptLinter {
     const constVal = this.tsTypeChecker.getConstantValue(tsEnumMember);
     const tsEnumMemberName = tsEnumMember.name;
     if (this.options.arkts2 && ts.isStringLiteral(tsEnumMemberName)) {
-      const autofix = this.autofixer?.fixLiteralAsPropertyNamePropertyName(tsEnumMemberName);
-      this.incrementCounters(node, FaultID.LiteralAsPropertyName, autofix);
+      this.handleStringLiteralEnumMember(tsEnumMember, tsEnumMemberName, node);
     }
 
     if (tsEnumMember.initializer && !this.tsUtils.isValidEnumMemberInit(tsEnumMember.initializer)) {
@@ -2290,6 +2290,16 @@ export class TypeScriptLinter {
     if (firstEnumMemberType !== tsEnumMemberType) {
       this.incrementCounters(node, FaultID.EnumMemberNonConstInit);
     }
+  }
+
+  private handleStringLiteralEnumMember(
+    tsEnumMember: ts.EnumMember,
+    tsEnumMemberName: ts.StringLiteral,
+    node: ts.Node
+  ): void {
+    const autofix = this.autofixer?.fixLiteralAsPropertyNamePropertyName(tsEnumMemberName);
+    this.autofixer?.checkEnumMemberNameConflict(tsEnumMember, autofix);
+    this.incrementCounters(node, FaultID.LiteralAsPropertyName, autofix);
   }
 
   private handleEnumNotSupportFloat(enumMember: ts.EnumMember): void {
