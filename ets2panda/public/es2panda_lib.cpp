@@ -318,6 +318,24 @@ extern "C" __attribute__((unused)) es2panda_Context *CreateContextFromString(es2
     return CreateContext(config, std::string(source), fileName);
 }
 
+static void CollectErrorsFromStage(Context *ctx)
+{
+    std::stringstream ss {};
+    const auto &printer = ctx->diagnosticEngine->GetPrinter();
+    for (auto diagnosticType = util::DiagnosticType::BEGIN; diagnosticType < util::DiagnosticType::COUNT;
+         diagnosticType = static_cast<util::DiagnosticType>(diagnosticType + 1)) {
+        if (!ctx->diagnosticEngine->IsError(diagnosticType)) {
+            continue;
+        }
+        const auto &diagnosticStorage = ctx->diagnosticEngine->GetDiagnosticStorage(diagnosticType);
+        for (const auto &diagnostic : diagnosticStorage) {
+            ss << printer->ToString(*diagnostic);
+        }
+    }
+
+    ctx->errorMessage = ss.str();
+}
+
 __attribute__((unused)) static Context *Parse(Context *ctx)
 {
     if (ctx->state != ES2PANDA_STATE_NEW) {
@@ -329,6 +347,9 @@ __attribute__((unused)) static Context *Parse(Context *ctx)
     ctx->parser->ParseScript(*ctx->sourceFile,
                              ctx->config->options->GetCompilationMode() == CompilationMode::GEN_STD_LIB);
     ctx->state = !ctx->diagnosticEngine->IsAnyError() ? ES2PANDA_STATE_PARSED : ES2PANDA_STATE_ERROR;
+    if (UNLIKELY(ctx->state == ES2PANDA_STATE_ERROR)) {
+        CollectErrorsFromStage(ctx);
+    }
     return ctx;
 }
 
@@ -350,6 +371,9 @@ __attribute__((unused)) static Context *Bind(Context *ctx)
         ctx->phases[ctx->currentPhase]->Apply(ctx, ctx->parserProgram);
     } while (ctx->phases[ctx->currentPhase++]->Name() != compiler::ResolveIdentifiers::NAME);
     ctx->state = !ctx->diagnosticEngine->IsAnyError() ? ES2PANDA_STATE_BOUND : ES2PANDA_STATE_ERROR;
+    if (UNLIKELY(ctx->state == ES2PANDA_STATE_ERROR)) {
+        CollectErrorsFromStage(ctx);
+    }
     return ctx;
 }
 
@@ -373,6 +397,9 @@ __attribute__((unused)) static Context *Check(Context *ctx)
         ctx->phases[ctx->currentPhase]->Apply(ctx, ctx->parserProgram);
     } while (ctx->phases[ctx->currentPhase++]->Name() != compiler::CheckerPhase::NAME);
     ctx->state = !ctx->diagnosticEngine->IsAnyError() ? ES2PANDA_STATE_CHECKED : ES2PANDA_STATE_ERROR;
+    if (UNLIKELY(ctx->state == ES2PANDA_STATE_ERROR)) {
+        CollectErrorsFromStage(ctx);
+    }
     return ctx;
 }
 
@@ -391,6 +418,9 @@ __attribute__((unused)) static Context *Lower(Context *ctx)
         ctx->phases[ctx->currentPhase++]->Apply(ctx, ctx->parserProgram);
     }
     ctx->state = !ctx->diagnosticEngine->IsAnyError() ? ES2PANDA_STATE_LOWERED : ES2PANDA_STATE_ERROR;
+    if (UNLIKELY(ctx->state == ES2PANDA_STATE_ERROR)) {
+        CollectErrorsFromStage(ctx);
+    }
     return ctx;
 }
 
@@ -424,6 +454,9 @@ __attribute__((unused)) static Context *GenerateAsm(Context *ctx)
     ES2PANDA_ASSERT(ctx->program == nullptr);
     ctx->program = emitter->Finalize(ctx->config->options->IsDumpDebugInfo(), compiler::Signatures::ETS_GLOBAL);
     ctx->state = !ctx->diagnosticEngine->IsAnyError() ? ES2PANDA_STATE_ASM_GENERATED : ES2PANDA_STATE_ERROR;
+    if (UNLIKELY(ctx->state == ES2PANDA_STATE_ERROR)) {
+        CollectErrorsFromStage(ctx);
+    }
     return ctx;
 }
 
@@ -443,6 +476,9 @@ __attribute__((unused)) Context *GenerateBin(Context *ctx)
     util::GenerateProgram(ctx->program, *ctx->config->options,
                           [ctx](const std::string &str) { ctx->diagnosticEngine->LogFatalError(str); });
     ctx->state = !ctx->diagnosticEngine->IsAnyError() ? ES2PANDA_STATE_BIN_GENERATED : ES2PANDA_STATE_ERROR;
+    if (UNLIKELY(ctx->state == ES2PANDA_STATE_ERROR)) {
+        CollectErrorsFromStage(ctx);
+    }
     return ctx;
 }
 
@@ -662,6 +698,18 @@ extern "C" const es2panda_DiagnosticStorage *GetWarnings(es2panda_Context *conte
     return GetDiagnostics(context, util::DiagnosticType::WARNING);
 }
 
+extern "C" char *DiagnosticMessages(es2panda_Context *context, const es2panda_DiagnosticStorage *diagnostics)
+{
+    auto ctx = reinterpret_cast<Context *>(context);
+    auto diagnosticStorage = reinterpret_cast<const util::DiagnosticStorage *>(diagnostics);
+    std::stringstream ss {};
+    const auto &printer = ctx->diagnosticEngine->GetPrinter();
+    for (const auto &diagnostic : *diagnosticStorage) {
+        ss << printer->ToString(*diagnostic);
+    }
+    return StdStringToCString(ctx->allocator, ss.str());
+}
+
 extern "C" size_t SourcePositionIndex([[maybe_unused]] es2panda_Context *context, es2panda_SourcePosition *position)
 {
     return reinterpret_cast<lexer::SourcePosition *>(position)->index;
@@ -786,6 +834,7 @@ es2panda_Impl g_impl = {
     GetSyntaxErrors,
     GetPluginErrors,
     GetWarnings,
+    DiagnosticMessages,
     AstNodeFindNearestScope,
     AstNodeRebind,
     AstNodeRecheck,

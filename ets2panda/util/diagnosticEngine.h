@@ -34,6 +34,7 @@ public:
     virtual ~DiagnosticPrinter() = default;
 
     virtual void Print(const DiagnosticBase &diagnostic) const = 0;
+    virtual std::string ToString(const DiagnosticBase &diagnostic) const = 0;
 };
 
 class CLIDiagnosticPrinter : public DiagnosticPrinter {
@@ -44,6 +45,7 @@ public:
     ~CLIDiagnosticPrinter() override = default;
 
     void Print(const DiagnosticBase &diagnostic) const override;
+    std::string ToString(const DiagnosticBase &diagnostic) const override;
 };
 
 using DiagnosticStorage = std::vector<std::unique_ptr<DiagnosticBase>>;
@@ -124,6 +126,11 @@ public:
     }
 
     const DiagnosticStorage &GetDiagnosticStorage(DiagnosticType type);
+    bool IsError(DiagnosticType type) const;
+    const std::unique_ptr<const DiagnosticPrinter> &GetPrinter() const
+    {
+        return printer_;
+    }
 
     static void InitializeSignalHandlers();
 
@@ -149,7 +156,6 @@ private:
     }
     [[noreturn]] void Throw(ThrowableDiagnostic diag) const;
 
-    bool IsError(DiagnosticType type) const;
     DiagnosticStorage GetAllDiagnostic();
     void WriteLog(const DiagnosticBase &error);
 
