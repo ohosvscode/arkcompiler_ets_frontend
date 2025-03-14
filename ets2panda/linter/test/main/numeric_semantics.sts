@@ -50,8 +50,8 @@ console.log(a / d); // ArkTS: integer division is used, result is integer value
 
 let n = 2;
 
-let f: number = 1
+let f: number = 1;
 
-let g = [1, 2, 3]
+let g = [1, 2, 3];
 
-let x!: number
+let x!: number;
