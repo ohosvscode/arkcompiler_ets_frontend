@@ -927,7 +927,7 @@ semantic:
   id: 230
   message: "Annotation missing '@' symbol before annotation name."
 
-- name: TUPLE_TOO_FEW_ELEMS
+- name: TUPLE_WRONG_NUMBER_OF_ELEMS
   id: 231
   message: "Initializer has {} elements, but tuple requires {}"
 
@@ -1110,3 +1110,7 @@ semantic:
 - name: UNION_METHOD_SIGNATURE
   id: 279
   message: "Union constituent types should have only one common method signature."
+
+- name: TUPLEN_NOT_IMPLEMENTED
+  id: 280
+  message: "Tuple types with arity >16 are not yet implemented"
