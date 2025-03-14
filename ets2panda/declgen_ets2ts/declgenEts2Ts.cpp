@@ -324,7 +324,7 @@ bool TSDeclGen::HandleObjectType(const checker::Type *checkerType)
     } else if (typeStr == "BigInt") {
         OutDts("bigint");
     } else {
-        if(checkerType->AsETSObjectType() == classNode_.currentClassType_) {
+        if (checkerType->AsETSObjectType() == classNode_.currentClassType_) {
             OutDts("this");
         } else {
             GenObjectType(checkerType->AsETSObjectType());
@@ -476,10 +476,7 @@ void TSDeclGen::GenFunctionType(const checker::ETSFunctionType *etsFunctionType,
             }
         }
     }
-    if (methodDef->Kind() != ir::MethodDefinitionKind::GET) {
-        OutDts("(");
-    }
-
+    OutDts("(");
     ProcessFuncParameters(sig);
 
     const auto *sigInfo = sig->GetSignatureInfo();
@@ -490,9 +487,7 @@ void TSDeclGen::GenFunctionType(const checker::ETSFunctionType *etsFunctionType,
         OutDts("...", sigInfo->restVar->Name().Mutf8(), ": ");
         GenType(sigInfo->restVar->TsType());
     }
-    if (methodDef->Kind() != ir::MethodDefinitionKind::GET) {
-        OutDts(")");
-    }
+    OutDts(")");
     if (!isSetter && !isConstructor) {
         OutDts(methodDef != nullptr ? ": " : " => ");
         GenType(sig->ReturnType());
@@ -598,7 +593,6 @@ void TSDeclGen::GenObjectType(const checker::ETSObjectType *objectType)
         LogWarning(diagnostic::EMPTY_TYPE_NAME);
         OutDts("any");
     } else {
-        std::string typeStr = typeName.Mutf8();
         if (typeStr == "Exception" || typeStr == "NullPointerError") {
             OutDts("Error");
         } else if (size_t partialPos = typeStr.find("$partial"); partialPos != std::string::npos) {
@@ -964,13 +958,9 @@ void TSDeclGen::ProcessMethodDefinition(const ir::MethodDefinition *methodDef,
     if (!methodDef->Overloads().empty()) {
         return;
     }
-    if (methodDef->Kind() == ir::MethodDefinitionKind::GET) {
-        if (processedMethods.find(methodName) != processedMethods.end()) {
-            return;
-        }
-        processedMethods.insert(methodName);
+    if (methodDef->Kind() == ir::MethodDefinitionKind::METHOD) {
+        GenMethodDeclaration(methodDef);
     }
-    GenMethodDeclaration(methodDef);
 }
 
 void TSDeclGen::PrepareClassDeclaration(const ir::ClassDefinition *classDef)
@@ -1212,8 +1202,13 @@ void TSDeclGen::GenMethodDeclaration(const ir::MethodDefinition *methodDef)
     if (methodDef->IsAbstract() && !state_.inInterface) {
         OutDts("abstract ");
     }
+    if (methodDef->Kind() == ir::MethodDefinitionKind::GET) {
+        OutDts("get ");
+    }
+
     if (methodDef->Kind() == ir::MethodDefinitionKind::SET) {
-        OutDts(methodName, ": ");
+        OutDts("set ");
+        OutDts(methodName, "(value: ");
         GenType(methodDef->TsType()->AsETSFunctionType()->CallSignatures()[0]->Params()[0]->TsType());
         OutDts(")");
     } else {
