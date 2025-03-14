@@ -1938,10 +1938,10 @@ ir::Statement *ParserImpl::AllocBrokenStatement(const lexer::SourcePosition &pos
     return AllocBrokenStatement({pos, pos});
 }
 
-ir::Statement *ParserImpl::AllocBrokenStatement(const lexer::SourceRange &range)
+ir::Statement *ParserImpl::AllocBrokenStatement(const lexer::SourceRange &pos)
 {
     auto *node = AllocEmptyStatement();
-    node->SetRange(range);
+    node->SetRange(pos);
     return node;
 }
 

@@ -28,8 +28,8 @@ public:
     OptionalInterfacePropertyCollector() = default;
     ~OptionalInterfacePropertyCollector() = default;
 
-    OptionalInterfacePropertyCollector(const OptionalInterfacePropertyCollector &) = delete;
-    OptionalInterfacePropertyCollector &operator=(const OptionalInterfacePropertyCollector &) = delete;
+    NO_COPY_SEMANTIC(OptionalInterfacePropertyCollector);
+    NO_MOVE_SEMANTIC(OptionalInterfacePropertyCollector);
 
     std::string &GetInterfaceId()
     {
@@ -38,57 +38,57 @@ public:
 
     void SetInterfaceId(std::string id)
     {
-        interfaceId_ = id;
+        interfaceId_ = std::move(id);
     }
 
     InterfacePropertyType &GetInterfaceProperty(const std::string &id)
     {
-        ES2PANDA_ASSERT(interfaceProperties_.count(id));
+        ES2PANDA_ASSERT(interfaceProperties_.count(id) != 0);
         return interfaceProperties_[id];
     }
 
-    void InsertInterfaceProperty(std::string property)
+    void InsertInterfaceProperty(const std::string &property)
     {
-        ES2PANDA_ASSERT(interfaceId_ != "" && interfaceProperties_.count(interfaceId_));
+        ES2PANDA_ASSERT(!interfaceId_.empty() && (interfaceProperties_.count(interfaceId_) != 0));
         interfaceProperties_[interfaceId_].insert(property);
     }
 
     void InitInterfacePropertyMap()
     {
-        ES2PANDA_ASSERT(interfaceId_ != "");
+        ES2PANDA_ASSERT(!interfaceId_.empty());
         interfaceProperties_.insert({interfaceId_, {}});
     }
 
     bool IsInterfaceHasProperty(const std::string &interId)
     {
-        return interfaceProperties_.count(interId);
+        return interfaceProperties_.count(interId) != 0;
     }
 
     InterfacePropertyType &GetInterfaceParent(const std::string &id)
     {
-        ES2PANDA_ASSERT(interfaceParents_.count(id));
+        ES2PANDA_ASSERT(interfaceParents_.count(id) != 0);
         return interfaceParents_[id];
     }
 
-    void InsertInterfaceParent(std::string parent)
+    void InsertInterfaceParent(std::string_view parent)
     {
-        ES2PANDA_ASSERT(interfaceId_ != "" && interfaceParents_.count(interfaceId_));
-        interfaceParents_[interfaceId_].insert(parent);
+        ES2PANDA_ASSERT(!interfaceId_.empty() && (interfaceParents_.count(interfaceId_) != 0));
+        interfaceParents_[interfaceId_].insert(std::string(parent));
     }
 
     void InitInterfaceParentMap()
     {
-        ES2PANDA_ASSERT(interfaceId_ != "");
+        ES2PANDA_ASSERT(!interfaceId_.empty());
         interfaceParents_.insert({interfaceId_, {}});
     }
 
     bool IsParentExists(const std::string &interId)
     {
-        return interfaceParents_.count(interId);
+        return interfaceParents_.count(interId) != 0;
     }
 
 private:
-    std::string interfaceId_ = "";
+    std::string interfaceId_ {};
     InterfacePropertyMapType interfaceProperties_ {};
     InterfacePropertyMapType interfaceParents_ {};
 };
@@ -131,7 +131,7 @@ private:
     void UpdateClassProperties(checker::ETSChecker *const checker, ir::ClassDefinition *const klass);
 
 private:
-    OptionalInterfacePropertyCollector propCollector_;
+    OptionalInterfacePropertyCollector propCollector_ {};
 };
 
 }  // namespace ark::es2panda::compiler

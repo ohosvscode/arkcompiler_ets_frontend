@@ -140,10 +140,10 @@ public:
 
 private:
     ArenaVector<Signature *> callSignatures_;
-    util::StringView const name_;
-    util::StringView const assemblerName_;
-    ETSFunctionType *invokeToArrowSignature_;
-    ETSObjectType *arrowToFuncInterface_;
+    util::StringView const name_ {};
+    util::StringView const assemblerName_ {};
+    ETSFunctionType *invokeToArrowSignature_ {};
+    ETSObjectType *arrowToFuncInterface_ {};
     Signature *helperSignature_ {};
 };
 }  // namespace ark::es2panda::checker

@@ -75,3 +75,7 @@ arkts_config_error:
 - name: INVALID_DESTINATION_FILE
   id: 16
   message: Invalid destination file
+
+- name: NO_RUNTIME_NAME
+  id: 17
+  message: Runtime name for module '{}' not specified
