@@ -19,24 +19,9 @@ namespace ark::es2panda::compiler::ast_verifier {
 
 CheckResult CheckBigInt::operator()(const ir::AstNode *ast)
 {
-    std::cout << "CheckBigInt" << std::endl;
     if (ast->IsBigIntLiteral() && ast->Parent() != nullptr && ast->Parent()->IsClassProperty()) {
         AddCheckMessage("Ast_Verifier checks function bigint", *ast);
-        std::cout << "CheckBigInt1" << std::endl;
         return {CheckDecision::INCORRECT, CheckAction::CONTINUE};
-    }
-    if (ast->IsBinaryExpression()) {
-        auto expr = ast->AsBinaryExpression();
-        auto left = expr->Left()->TsType();
-        auto isBigintLeft = (left != nullptr && left->IsETSBigIntType()) || expr->Left()->IsBigIntLiteral();
-        auto right = expr->Right()->TsType();
-        std::cout << "CheckBigInt2" << std::endl;
-        auto isBigintRight = (right != nullptr && right->IsETSBigIntType()) || expr->Right()->IsBigIntLiteral();
-        if (!isBigintLeft && !isBigintRight) {
-            AddCheckMessage("Ast_Verifier checks function bigint", *ast);
-            std::cout << "CheckBigInt3" << std::endl;
-            return {CheckDecision::INCORRECT, CheckAction::CONTINUE};
-        }
     }
     return {CheckDecision::CORRECT, CheckAction::CONTINUE};
 }
