@@ -17,15 +17,14 @@
 
 namespace ark::es2panda::compiler::ast_verifier {
 
-
 CheckResult CheckCompoundAssignment::operator()(const ark::es2panda::ir::AstNode *ast)
 {
     if ((ast->IsAssignmentExpression() && ast->AsAssignmentExpression()->TsType() != nullptr &&
          ast->AsAssignmentExpression()->OperatorType() != lexer::TokenType::PUNCTUATOR_SUBSTITUTION) ||
-         ast->IsUpdateExpression()) {
+        ast->IsUpdateExpression()) {
         AddCheckMessage("Ast_Verifier checks op= expressions", *ast);
         return {CheckDecision::INCORRECT, CheckAction::CONTINUE};
-   }
+    }
 
     return {CheckDecision::CORRECT, CheckAction::CONTINUE};
 }

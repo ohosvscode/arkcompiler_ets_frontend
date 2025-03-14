@@ -13,19 +13,19 @@
  * limitations under the License.
  */
 
- #include "checkSpreadExpressions.h"
+#include "checkSpreadExpressions.h"
 
- namespace ark::es2panda::compiler::ast_verifier {
- 
- CheckResult CheckSpreadExpressions::operator()(const ir::AstNode *ast)
- {
-    if(ast->IsArrayExpression() &&
-       std::any_of(ast->AsArrayExpression()->Elements().begin(), ast->AsArrayExpression()->Elements().end(),
-       [](const auto *param) { return param->Type() == ir::AstNodeType::SPREAD_ELEMENT; })) {
+namespace ark::es2panda::compiler::ast_verifier {
+
+CheckResult CheckSpreadExpressions::operator()(const ir::AstNode *ast)
+{
+    if (ast->IsArrayExpression() &&
+        std::any_of(ast->AsArrayExpression()->Elements().begin(), ast->AsArrayExpression()->Elements().end(),
+                    [](const auto *param) { return param->Type() == ir::AstNodeType::SPREAD_ELEMENT; })) {
         AddCheckMessage("Ast_Verifier checks Spread Expressions", *ast);
         return {CheckDecision::INCORRECT, CheckAction::CONTINUE};
     }
-     return {CheckDecision::CORRECT, CheckAction::CONTINUE};
- }
- 
- }  // namespace ark::es2panda::compiler::ast_verifier
+    return {CheckDecision::CORRECT, CheckAction::CONTINUE};
+}
+
+}  // namespace ark::es2panda::compiler::ast_verifier

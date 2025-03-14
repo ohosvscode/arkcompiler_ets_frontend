@@ -13,19 +13,18 @@
  * limitations under the License.
  */
 
- #ifndef ES2PANDA_COMPILER_CORE_AST_VERIFIER_CHECKLAMBDAS_H
- #define ES2PANDA_COMPILER_CORE_AST_VERIFIER_CHECKLAMBDAS_H
- 
- #include "checkContext.h"
- 
- namespace ark::es2panda::compiler::ast_verifier {
- 
- class CheckLambdas : public RecursiveInvariant<VerifierInvariants::CHECK_LAMBDAS> {
-     template <VerifierInvariants ID>
-     friend class InvariantBase;
-     [[nodiscard]] CheckResult operator()(const ir::AstNode *ast);
- };
- }  // namespace ark::es2panda::compiler::ast_verifier
- 
- #endif  // ES2PANDA_COMPILER_CORE_AST_VERIFIER_CHECKLAMBDAS_H
-  
+#ifndef ES2PANDA_COMPILER_CORE_AST_VERIFIER_CHECKLAMBDAS_H
+#define ES2PANDA_COMPILER_CORE_AST_VERIFIER_CHECKLAMBDAS_H
+
+#include "checkContext.h"
+
+namespace ark::es2panda::compiler::ast_verifier {
+
+class CheckLambdas : public RecursiveInvariant<VerifierInvariants::CHECK_LAMBDAS> {
+    template <VerifierInvariants ID>
+    friend class InvariantBase;
+    [[nodiscard]] CheckResult operator()(const ir::AstNode *ast);
+};
+
+}  // namespace ark::es2panda::compiler::ast_verifier
+#endif  // ES2PANDA_COMPILER_CORE_AST_VERIFIER_CHECKLAMBDAS_H

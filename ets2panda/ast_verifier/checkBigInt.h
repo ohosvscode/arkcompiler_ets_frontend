@@ -27,5 +27,4 @@ class CheckBigInt : public RecursiveInvariant<VerifierInvariants::CHECK_BIG_INT>
 };
 
 }  // namespace ark::es2panda::compiler::ast_verifier
-
 #endif  // ES2PANDA_COMPILER_CORE_AST_VERIFIER_CHECKBIGINT_H
