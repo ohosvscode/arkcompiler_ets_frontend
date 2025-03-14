@@ -15,9 +15,9 @@
     ],
     "result": [
         {
-            "line": 41,
+            "line": 22,
             "column": 3,
-            "endLine": 41,
+            "endLine": 22,
             "endColumn": 9,
             "problem": "DecoratorsNotSupported",
             "suggest": "",
@@ -25,9 +25,19 @@
             "severity": "ERROR"
         },
         {
-            "line": 51,
+            "line": 54,
             "column": 3,
-            "endLine": 51,
+            "endLine": 54,
+            "endColumn": 9,
+            "problem": "DecoratorsNotSupported",
+            "suggest": "",
+            "rule": "Decorators are not supported(arkts-no-ts-decorators)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 64,
+            "column": 3,
+            "endLine": 64,
             "endColumn": 7,
             "problem": "FunctionContainsThis",
             "suggest": "",
@@ -35,13 +45,53 @@
             "severity": "ERROR"
         },
         {
-            "line": 52,
+            "line": 65,
             "column": 10,
-            "endLine": 52,
+            "endLine": 65,
             "endColumn": 14,
             "problem": "FunctionContainsThis",
             "suggest": "",
             "rule": "Using \"this\" inside stand-alone functions is not supported (arkts-no-standalone-this)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 70,
+            "column": 3,
+            "endLine": 70,
+            "endColumn": 7,
+            "problem": "FunctionContainsThis",
+            "suggest": "",
+            "rule": "Using \"this\" inside stand-alone functions is not supported (arkts-no-standalone-this)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 71,
+            "column": 10,
+            "endLine": 71,
+            "endColumn": 14,
+            "problem": "FunctionContainsThis",
+            "suggest": "",
+            "rule": "Using \"this\" inside stand-alone functions is not supported (arkts-no-standalone-this)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 68,
+            "column": 1,
+            "endLine": 68,
+            "endColumn": 18,
+            "problem": "DecoratorsNotSupported",
+            "suggest": "",
+            "rule": "Decorators are not supported(arkts-no-ts-decorators)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 76,
+            "column": 3,
+            "endLine": 76,
+            "endColumn": 9,
+            "problem": "DecoratorsNotSupported",
+            "suggest": "",
+            "rule": "Decorators are not supported(arkts-no-ts-decorators)",
             "severity": "ERROR"
         }
     ]

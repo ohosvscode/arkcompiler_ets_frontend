@@ -79,8 +79,6 @@ import {
   STYLES_DECORATOR_NAME,
   DOUBLE_DOLLAR_IDENTIFIER,
   THIS_IDENTIFIER,
-  BUILD_IDENTIFIER,
-  STATE_STYLES
 } from './utils/consts/AutoFixConstants';
 
 export class TypeScriptLinter {
@@ -3634,7 +3632,7 @@ export class TypeScriptLinter {
       ts.isIdentifier(node.expression) &&
       node.expression.escapedText === DOUBLE_DOLLAR_IDENTIFIER + THIS_IDENTIFIER
     ) {
-      const autofix = this.autofixer?.fixDoubleDollar(node);
+      const autofix = this.autofixer?.fixDoubleDollar(node, this.interfacesNeedToImport);
       this.incrementCounters(node, FaultID.DoubleDollarBindingNotSupported, autofix);
     }
   }
@@ -3748,17 +3746,22 @@ export class TypeScriptLinter {
       return;
     }
 
-    if (!TypeScriptLinter.shouldProcessNode(node)) {
+    if (!this.shouldProcessNode(node)) {
       return;
     }
 
     const identifier = TypeScriptLinter.getIdentifierFromNode(node);
-    if (!identifier || this.shouldSkipIdentifier(identifier)) {
+    if (!identifier || TypeScriptLinter.shouldSkipIdentifier(identifier)) {
+      return;
+    }
+
+    const firstChar = identifier.getText().charAt(0);
+    if (!firstChar.match(/[A-Z]/)) {
       return;
     }
 
     const symbol = this.tsTypeChecker.getSymbolAtLocation(identifier);
-    if (symbol) {
+    if (symbol && identifier.getText() != "Text") {
       return;
     }
 
@@ -3769,12 +3772,12 @@ export class TypeScriptLinter {
     }
   }
 
-  private static shouldProcessNode(node: ts.Node): boolean {
+  private shouldProcessNode(node: ts.Node): boolean {
     return (
-      ts.isCallExpression(node) ||
-      ts.isPropertyAccessExpression(node) ||
-      ts.isDecorator(node) ||
-      ts.isTypeReferenceNode(node)
+        ts.isCallExpression(node) ||
+        ts.isPropertyAccessExpression(node) ||
+        ts.isDecorator(node) ||
+        ts.isTypeReferenceNode(node)
     );
   }
 
@@ -3782,72 +3785,23 @@ export class TypeScriptLinter {
     const identifier = ts.isTypeReferenceNode(node) ?
       node.typeName :
       (node as ts.CallExpression | ts.PropertyAccessExpression | ts.Decorator).expression;
-
     return ts.isIdentifier(identifier) ? identifier : undefined;
   }
 
-  private shouldSkipIdentifier(identifier: ts.Identifier): boolean {
+  private static shouldSkipIdentifier(identifier: ts.Identifier): boolean {
     const text = identifier.getText();
     const skippedIdentifiers = new Set([
-      BUILD_IDENTIFIER,
-      `${DOUBLE_DOLLAR_IDENTIFIER}${THIS_IDENTIFIER}`,
       EXTEND_DECORATOR_NAME,
-      STATE_STYLES
+      STYLES_DECORATOR_NAME
     ]);
 
-    return skippedIdentifiers.has(text) || this.isInCertainFunction(identifier);
-  }
-
-  private isInCertainFunction(identifier: ts.Identifier): boolean {
-    const text = identifier.getText();
-    if (text === ANIMATABLE_EXTEND_DECORATOR_NAME) {
-      return false;
-    }
-
-    let currentNode: ts.Node = identifier;
-    let funcDecl: ts.FunctionDeclaration | undefined;
-
-    while (currentNode) {
-      if (ts.isFunctionDeclaration(currentNode)) {
-        funcDecl = currentNode;
-        break;
-      }
-      currentNode = currentNode.parent;
-    }
-
-    if (!funcDecl) {
-      return false;
-    }
-
-    const decorators = new Set<string>();
-    this.findDecorators(funcDecl, decorators);
-    if (
-      decorators.has(STYLES_DECORATOR_NAME) ||
-      decorators.has(EXTEND_DECORATOR_NAME) ||
-      decorators.has(ANIMATABLE_EXTEND_DECORATOR_NAME)
-    ) {
-      return true;
-    }
-    return false;
-  }
-
-  private findDecorators(node: ts.Node, decorators: Set<string>): void {
-    if (ts.isDecorator(node)) {
-      let decoratorText: string;
-      if (ts.isCallExpression(node.expression)) {
-        decoratorText = node.expression.expression.getText();
-      } else {
-        decoratorText = node.expression.getText();
-      }
-      decorators.add(decoratorText);
-    }
-
-    ts.forEachChild(node, (child) => {
-      this.findDecorators(child, decorators);
-    });
+    return skippedIdentifiers.has(text);
   }
 
   private processInterfacesToImport(): void {
+    if (!this.options.arkts2) {
+      return;
+    }
     this.interfaceIdentifiers.forEach((identifier, index) => {
       if (index === this.interfaceIdentifiers.length - 1) {
         const autofix = this.autofixer?.fixSingleImport(
@@ -3863,6 +3817,9 @@ export class TypeScriptLinter {
   }
 
   private extractImportedNames(sourceFile: ts.SourceFile): void {
+    if (!this.options.arkts2) {
+      return;
+    }
     for (const statement of sourceFile.statements) {
       if (!ts.isImportDeclaration(statement)) {
         continue;

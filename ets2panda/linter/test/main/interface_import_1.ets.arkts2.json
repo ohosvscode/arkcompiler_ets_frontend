@@ -15,9 +15,9 @@
     ],
     "result": [
         {
-            "line": 47,
+            "line": 22,
             "column": 3,
-            "endLine": 47,
+            "endLine": 22,
             "endColumn": 9,
             "problem": "DecoratorsNotSupported",
             "suggest": "",
@@ -25,9 +25,19 @@
             "severity": "ERROR"
         },
         {
-            "line": 55,
+            "line": 54,
+            "column": 3,
+            "endLine": 54,
+            "endColumn": 9,
+            "problem": "DecoratorsNotSupported",
+            "suggest": "",
+            "rule": "Decorators are not supported(arkts-no-ts-decorators)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 62,
             "column": 1,
-            "endLine": 59,
+            "endLine": 66,
             "endColumn": 2,
             "problem": "ExtendDecoratorNotSupported",
             "suggest": "",
@@ -35,13 +45,53 @@
             "severity": "ERROR"
         },
         {
-            "line": 55,
+            "line": 62,
             "column": 1,
-            "endLine": 55,
+            "endLine": 62,
             "endColumn": 14,
             "problem": "DecoratorsNotSupported",
             "suggest": "",
             "rule": "Decorators are not supported(arkts-no-ts-decorators)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 68,
+            "column": 1,
+            "endLine": 71,
+            "endColumn": 2,
+            "problem": "AnimatableExtendDecoratorTransform",
+            "suggest": "",
+            "rule": "\"@AnimatableExtend\" decorator should be transformed to use receiver (arkui-animatableextend-use-receiver)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 68,
+            "column": 1,
+            "endLine": 68,
+            "endColumn": 26,
+            "problem": "DecoratorsNotSupported",
+            "suggest": "",
+            "rule": "Decorators are not supported(arkts-no-ts-decorators)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 75,
+            "column": 3,
+            "endLine": 75,
+            "endColumn": 9,
+            "problem": "DecoratorsNotSupported",
+            "suggest": "",
+            "rule": "Decorators are not supported(arkts-no-ts-decorators)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 79,
+            "column": 16,
+            "endLine": 79,
+            "endColumn": 28,
+            "problem": "DoubleDollarBindingNotSupported",
+            "suggest": "",
+            "rule": "\"$$\" for bidirectional data binding is not supported (arkui-no-$$-bidirectional-data-binding)",
             "severity": "ERROR"
         },
         {
@@ -66,8 +116,18 @@
         },
         {
             "line": 22,
-            "column": 5,
+            "column": 4,
             "endLine": 22,
+            "endColumn": 9,
+            "problem": "UIInterfaceImport",
+            "suggest": "",
+            "rule": "ArkUI interface should be imported before using (akrui-modular-interface)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 25,
+            "column": 5,
+            "endLine": 25,
             "endColumn": 11,
             "problem": "UIInterfaceImport",
             "suggest": "",
@@ -75,9 +135,9 @@
             "severity": "ERROR"
         },
         {
-            "line": 23,
+            "line": 26,
             "column": 7,
-            "endLine": 23,
+            "endLine": 26,
             "endColumn": 13,
             "problem": "UIInterfaceImport",
             "suggest": "",
@@ -85,10 +145,20 @@
             "severity": "ERROR"
         },
         {
-            "line": 47,
-            "column": 4,
-            "endLine": 47,
-            "endColumn": 9,
+            "line": 39,
+            "column": 7,
+            "endLine": 39,
+            "endColumn": 11,
+            "problem": "UIInterfaceImport",
+            "suggest": "",
+            "rule": "ArkUI interface should be imported before using (akrui-modular-interface)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 68,
+            "column": 2,
+            "endLine": 68,
+            "endColumn": 18,
             "problem": "UIInterfaceImport",
             "suggest": "",
             "rule": "ArkUI interface should be imported before using (akrui-modular-interface)",

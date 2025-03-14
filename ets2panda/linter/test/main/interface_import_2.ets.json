@@ -15,9 +15,9 @@
     ],
     "result": [
         {
-            "line": 51,
+            "line": 64,
             "column": 3,
-            "endLine": 51,
+            "endLine": 64,
             "endColumn": 7,
             "problem": "FunctionContainsThis",
             "suggest": "",
@@ -25,9 +25,39 @@
             "severity": "ERROR"
         },
         {
-            "line": 52,
+            "line": 65,
             "column": 10,
-            "endLine": 52,
+            "endLine": 65,
+            "endColumn": 14,
+            "problem": "FunctionContainsThis",
+            "suggest": "",
+            "rule": "Using \"this\" inside stand-alone functions is not supported (arkts-no-standalone-this)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 69,
+            "column": 10,
+            "endLine": 69,
+            "endColumn": 25,
+            "problem": "LimitedReturnTypeInference",
+            "suggest": "",
+            "rule": "Function return type inference is limited (arkts-no-implicit-return-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 70,
+            "column": 3,
+            "endLine": 70,
+            "endColumn": 7,
+            "problem": "FunctionContainsThis",
+            "suggest": "",
+            "rule": "Using \"this\" inside stand-alone functions is not supported (arkts-no-standalone-this)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 71,
+            "column": 10,
+            "endLine": 71,
             "endColumn": 14,
             "problem": "FunctionContainsThis",
             "suggest": "",

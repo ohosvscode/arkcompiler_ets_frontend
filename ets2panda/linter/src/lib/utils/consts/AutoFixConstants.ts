@@ -18,6 +18,4 @@ export const ANIMATABLE_EXTEND_DECORATOR_NAME = 'AnimatableExtend';
 export const STYLES_DECORATOR_NAME = 'Styles';
 export const DOUBLE_DOLLAR_IDENTIFIER = '$$';
 export const THIS_IDENTIFIER = 'this';
-export const BUILD_IDENTIFIER = 'build';
-export const STATE_STYLES = 'stateStyles';
 export const ATTRIBUTE_SUFFIX = 'Attribute';

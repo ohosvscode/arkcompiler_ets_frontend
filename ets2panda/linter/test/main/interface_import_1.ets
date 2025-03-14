@@ -18,28 +18,35 @@ import { Row, Slider } from ''
 @Entry
 @Component
 struct Test {
+
+  @State col: number = 0;
+
   build() {
     Column() {
       Button('按钮')
-        .backgroundColor(Color.Red)
+        .backgroundColor('#ffffff')
       Circle() {
         
       }
       .stateStyles({
 
       })
-      MyComponent()
-    }
+
+      MyComponent() {
+
+      }
+
+      Text("Test")
+    }.width("100%")
   }
+}
+
+enum Color {
+  Green
 }
 
 function Circle() {
 
-}
-
-enum Color {
-  Red,
-  Blue
 }
 
 @Component
@@ -55,5 +62,22 @@ struct MyComponent {
 @Extend(Text)
 function cardStyle()
 {
-  .backgroundColor1('#ffffff')
+  .backgroundColor1(Color.Green)
+}
+
+@AnimatableExtend(Column)
+function animatableWidth(width: number) {
+  .width(width)
+}
+
+@Component
+struct Myomponent {
+  @State value: number = 0;
+  build() {
+    Row() {
+      Slider({
+        value: $$this.value
+      })
+    }
+  }
 }

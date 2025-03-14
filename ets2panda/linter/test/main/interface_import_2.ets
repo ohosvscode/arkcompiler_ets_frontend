@@ -13,27 +13,40 @@
  * limitations under the License.
  */
 
-import { Entry, Component, Column, Button, State, Row, Slider, TextAttribute } from '@ohos.arkui.components'
+import { Row, Slider, Entry, Component, State, Column, Button, Text, TextAttribute, ColumnAttribute, AnimatableExtend, $$ } from '@ohos.arkui.components';
 
 @Entry
 @Component
 struct Test {
+
+  @State col: number = 0;
+
   build() {
     Column() {
       Button('按钮')
-        .backgroundColor(Color.Red)
-      Circle()
-    }
+        .backgroundColor('#ffffff')
+      Circle() {
+        
+      }
+      .stateStyles({
+
+      })
+
+      MyComponent() {
+
+      }
+
+      Text("Test")
+    }.width("100%")
   }
+}
+
+enum Color {
+  Green
 }
 
 function Circle() {
 
-}
-
-enum Color {
-  Red,
-  Blue
 }
 
 @Component
@@ -50,4 +63,22 @@ function cardStyle(this: TextAttribute): TextAttribute
 {
   this.backgroundColor1('#ffffff');
   return this;
+}
+
+@AnimatableExtend
+function animatableWidth(this: ColumnAttribute, width: number) {
+  this.width(width)
+  return this;
+}
+
+@Component
+struct Myomponent {
+  @State value: number = 0;
+  build() {
+    Row() {
+      Slider({
+        value: $$(this.value)
+      })
+    }
+  }
 }

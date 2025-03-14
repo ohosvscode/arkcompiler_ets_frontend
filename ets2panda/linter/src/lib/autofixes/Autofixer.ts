@@ -2202,13 +2202,14 @@ export class Autofixer {
     return undefined;
   }
 
-  fixDoubleDollar(dollarExpr: ts.PropertyAccessExpression): Autofix[] {
+  fixDoubleDollar(dollarExpr: ts.PropertyAccessExpression, interfacesNeedToImport: Set<string>): Autofix[] {
     const dollarValue = dollarExpr.name.escapedText as string;
     const dollarValueExpr = ts.factory.createPropertyAccessExpression(
       ts.factory.createThis(),
       ts.factory.createIdentifier(dollarValue)
     );
     const doubleDollarIdentifier = ts.factory.createIdentifier(DOUBLE_DOLLAR_IDENTIFIER);
+    interfacesNeedToImport.add(DOUBLE_DOLLAR_IDENTIFIER);
     const callExpr = ts.factory.createCallExpression(doubleDollarIdentifier, undefined, [dollarValueExpr]);
     const text = this.printer.printNode(ts.EmitHint.Unspecified, callExpr, dollarExpr.getSourceFile());
     return [{ start: dollarExpr.getStart(), end: dollarExpr.getEnd(), replacementText: text }];
