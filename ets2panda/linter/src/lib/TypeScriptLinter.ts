@@ -877,6 +877,7 @@ export class TypeScriptLinter {
     this.handleDeclarationInferredType(node);
     this.handleDefiniteAssignmentAssertion(node);
     this.handleSendableClassProperty(node);
+    this.checkAssignmentNumericSemanticslyPro(node);
   }
 
   private handleSendableClassProperty(node: ts.PropertyDeclaration): void {
@@ -1402,12 +1403,144 @@ export class TypeScriptLinter {
     }
   }
 
-  private checkAssignmentNumericSemanticsly(node: ts.Node): void {
+  private checkAssignmentNumericSemanticsly(node: ts.VariableDeclaration): void {
     if (!this.options.arkts2) {
       return;
     }
-    const autofix = this.autofixer?.findVariableDeclaration(node as ts.VariableDeclaration);
-    this.incrementCounters(node, FaultID.NumericSemantics, autofix);
+
+    const initializer = node.initializer;
+    const name = node.name;
+
+    if (node.type || !initializer || !ts.isIdentifier(name)) {
+      return;
+    }
+
+    const isNumberType = this.checkIfNumberType(initializer);
+
+    if (isNumberType) {
+      this.incrementCounters(node, FaultID.NumericSemantics);
+    }
+  }
+
+  private checkIfNumberType(initializer: ts.Expression): boolean {
+    if (ts.isNumericLiteral(initializer)) {
+      return TypeScriptLinter.checkNumericLiteral(initializer);
+    }
+
+    if (ts.isPrefixUnaryExpression(initializer)) {
+      return TypeScriptLinter.checkPrefixUnaryExpression(initializer);
+    }
+
+    if (ts.isIdentifier(initializer)) {
+      return this.checkIdentifier(initializer);
+    }
+
+    if (ts.isPropertyAccessExpression(initializer)) {
+      return TypeScriptLinter.checkPropertyAccessExpression(initializer);
+    }
+
+    return false;
+  }
+
+  private static checkNumericLiteral(numericLiteral: ts.NumericLiteral): boolean {
+    return !numericLiteral.text.startsWith('+') && !numericLiteral.text.startsWith('-');
+  }
+
+  private static checkPrefixUnaryExpression(prefixUnaryExpression: ts.PrefixUnaryExpression): boolean {
+    const operator = prefixUnaryExpression.operator;
+    const operand = prefixUnaryExpression.operand;
+
+    if (operator === ts.SyntaxKind.PlusToken || operator === ts.SyntaxKind.MinusToken) {
+      return ts.isNumericLiteral(operand) || ts.isIdentifier(operand) && operand.text === 'Infinity';
+    }
+
+    return false;
+  }
+
+  private checkIdentifier(identifier: ts.Identifier): boolean {
+    const identifierName = identifier.text;
+    const rightType = this.tsTypeChecker.getTypeAtLocation(identifier);
+
+    return (
+      identifierName === 'Infinity' ||
+      identifierName === 'NaN' ||
+      this.tsTypeChecker.typeToString(rightType) === 'number'
+    );
+  }
+
+  private static checkPropertyAccessExpression(propertyAccessExpression: ts.PropertyAccessExpression): boolean {
+    const expression = propertyAccessExpression.expression;
+    return ts.isIdentifier(expression) && expression.text === 'Number';
+  }
+
+  private checkAssignmentNumericSemanticslyPro(node: ts.PropertyDeclaration): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+
+    const initializer = node.initializer;
+    const name = node.name;
+
+    if (node.type || !initializer || !ts.isIdentifier(name)) {
+      return;
+    }
+
+    const isNumberType = this.checkIfNumberTypePro(initializer);
+
+    if (isNumberType) {
+      this.incrementCounters(node, FaultID.NumericSemantics);
+    }
+  }
+
+  private checkIfNumberTypePro(initializer: ts.Expression): boolean {
+    if (ts.isNumericLiteral(initializer)) {
+      return TypeScriptLinter.checkNumericLiteralPro(initializer);
+    }
+
+    if (ts.isPrefixUnaryExpression(initializer)) {
+      return TypeScriptLinter.checkPrefixUnaryExpressionPro(initializer);
+    }
+
+    if (ts.isIdentifier(initializer)) {
+      return this.checkIdentifierPro(initializer);
+    }
+
+    if (ts.isPropertyAccessExpression(initializer)) {
+      return TypeScriptLinter.checkPropertyAccessExpressionPro(initializer);
+    }
+
+    return false;
+  }
+
+  private static checkNumericLiteralPro(numericLiteral: ts.NumericLiteral): boolean {
+    return !numericLiteral.text.startsWith('+') && !numericLiteral.text.startsWith('-');
+  }
+
+  private static checkPrefixUnaryExpressionPro(prefixUnaryExpression: ts.PrefixUnaryExpression): boolean {
+    const operator = prefixUnaryExpression.operator;
+    const operand = prefixUnaryExpression.operand;
+
+    if (operator === ts.SyntaxKind.PlusToken || operator === ts.SyntaxKind.MinusToken) {
+      return ts.isNumericLiteral(operand) || ts.isIdentifier(operand) && operand.text === 'Infinity';
+    }
+
+    return false;
+  }
+
+  private checkIdentifierPro(identifier: ts.Identifier): boolean {
+    const identifierName = identifier.text;
+    const rightType = this.tsTypeChecker.getTypeAtLocation(identifier);
+
+    return (
+      identifierName === 'Infinity' ||
+      identifierName === 'NaN' ||
+      this.tsTypeChecker.typeToString(rightType) === 'number'
+    );
+  }
+
+  private static checkPropertyAccessExpressionPro(propertyAccessExpression: ts.PropertyAccessExpression): boolean {
+    const expression = propertyAccessExpression.expression;
+    return ts.isIdentifier(expression) && expression.text === 'Number';
   }
 
   private handleDestructuringAssignment(node: ts.Node, tsLhsExpr: ts.Expression, tsRhsExpr: ts.Expression): void {

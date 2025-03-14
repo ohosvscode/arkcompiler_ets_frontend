@@ -55,3 +55,31 @@ let f: number = 1
 let g = [1, 2, 3]
 
 let x!: number
+
+let t8 = Infinity
+
+let t9 = -Infinity;
+
+let t10 = NaN;
+
+let t11 = Number.MAX_VALUE;
+
+let t12 = Number.MIN_VALUE;
+
+let o:number = 123;
+
+const oo:number = 123;
+
+let o2 = o; 
+
+let o3 = oo; 
+
+class A{
+   a = 1;
+   constructor() {
+  }
+}
+
+let t2 = +123;
+
+let t3 = -234;
