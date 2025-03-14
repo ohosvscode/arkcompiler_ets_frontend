@@ -14,12 +14,5 @@
  */
 
 function main() {
-    let x: (value: float) => float = value => 3 as float  // CTE
+    let x: (value: float) => float = value => 3 as float
 }
-
-/* @@? 17:38 Error SyntaxError: Unexpected token 'value'.  */
-/* @@? 17:38 Error SyntaxError: Unexpected token 'value'.  */
-/* @@? 17:38 Error SyntaxError: Unexpected token 'value'.  */
-/* @@? 17:38 Error SyntaxError: Unexpected token 'value'.  */
-/* @@? 17:44 Error SyntaxError: Unexpected token '=>'.  */
-/* @@? 17:44 Error SyntaxError: Unexpected token '=>'.  */
