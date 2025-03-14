@@ -90,7 +90,7 @@ public:
         specifiers.emplace_back(specifier);
         auto importSrc = Allocator()->New<ir::ImportSource>(Allocator()->New<ir::StringLiteral>("/tmp"),
                                                             Allocator()->New<ir::StringLiteral>(),
-                                                            Language::FromString("js").value(), false);
+                                                            Language::FromString("js").value(), "");
         auto importDecl =
             util::NodeAllocator::Alloc<ir::ETSImportDeclaration>(Allocator(), importSrc, std::move(specifiers));
         compiler::InitScopesPhaseETS::RunExternalNode(importDecl, varbinder);

@@ -221,10 +221,13 @@ void ETSParser::ParseSourceList(const util::ImportPathManager::ParseInfo &parseL
                                 const ArenaVector<util::StringView> &directImportsFromMainSource,
                                 std::vector<Program *> &programs)
 {
-    parser::Program *newProg =
-        ParseSource({parseListIdx.sourcePath.Utf8(), extSrc->View().Utf8(), parseListIdx.sourcePath.Utf8(), false});
+    const auto &data = parseListIdx.importData;
+    auto parseCandidate = data.HasSpecifiedDeclPath() ? data.declPath : parseListIdx.sourcePath.Utf8();
 
-    if (!parseListIdx.isImplicitPackageImported || newProg->IsPackage()) {
+    parser::Program *newProg =
+        ParseSource({parseCandidate, extSrc->View().Utf8(), parseListIdx.sourcePath.Utf8(), false});
+
+    if (!parseListIdx.IsImplicitPackageImported() || newProg->IsPackage()) {
         AddDirectImportsToDirectExternalSources(directImportsFromMainSource, newProg);
         // don't insert the separate modules into the programs, when we collect implicit package imports
         programs.emplace_back(newProg);
@@ -267,34 +270,34 @@ std::vector<Program *> ETSParser::ParseSources(bool firstSource)
             if (parseList[idx].isParsed) {
                 continue;
             }
-            std::ifstream inputStream(parseList[idx].sourcePath.Mutf8());
-            const auto data = importPathManager_->GetImportData(parseList[idx].sourcePath, Extension());
-            if (!data.hasDecl) {
+            const auto &data = parseList[idx].importData;
+            if (data.declPath.empty()) {
                 importPathManager_->MarkAsParsed(parseList[idx].sourcePath);
                 continue;
             }
-
-            if (GetProgram()->SourceFilePath().Is(parseList[idx].sourcePath.Mutf8())) {
+            ASSERT(data.lang != Language::Id::COUNT);
+            auto parseCandidate = data.HasSpecifiedDeclPath() ? data.declPath : parseList[idx].sourcePath.Utf8();
+            if (GetProgram()->SourceFilePath().Is(parseCandidate)) {
                 importPathManager_->MarkAsParsed(parseList[idx].sourcePath);
                 return programs;
             }
 
-            if (inputStream.fail()) {
-                LogGenericError("Failed to open file: " + parseList[idx].sourcePath.Mutf8());
+            std::stringstream ss;
+            if (std::ifstream inputStream {std::string(parseCandidate)}; inputStream) {
+                ss << inputStream.rdbuf();
+            } else {
+                LogGenericError("Failed to open file: " + std::string(parseCandidate));
                 return programs;  // Error processing.
             }
 
-            std::stringstream ss;
-            ss << inputStream.rdbuf();
             auto externalSource = ss.str();
-
-            auto currentLang = GetContext().SetLanguage(data.lang);
+            auto preservedLang = GetContext().SetLanguage(data.lang);
             auto extSrc = Allocator()->New<util::UString>(externalSource, Allocator());
             importPathManager_->MarkAsParsed(parseList[idx].sourcePath);
 
             ParseSourceList(parseList[idx], extSrc, directImportsFromMainSource, programs);
 
-            GetContext().SetLanguage(currentLang);
+            GetContext().SetLanguage(preservedLang);
         }
 
         notParsedElement =
@@ -1040,29 +1043,29 @@ ir::ImportSource *ETSParser::ParseSourceFromClause(bool requireFrom)
         LogExpectedToken(lexer::TokenType::LITERAL_STRING);
         // Try to create DUMMY import source as error placeholder
         auto errorLiteral = AllocNode<ir::StringLiteral>(ERROR_LITERAL);
-        return Allocator()->New<ir::ImportSource>(errorLiteral, errorLiteral, Language(Language::Id::ETS), false);
+        return Allocator()->New<ir::ImportSource>(errorLiteral, errorLiteral, Language(Language::Id::ETS), "");
     }
 
     ES2PANDA_ASSERT(Lexer()->GetToken().Type() == lexer::TokenType::LITERAL_STRING);
     auto importPath = Lexer()->GetToken().Ident();
     auto resolvedImportPath =
         importPathManager_->ResolvePath(GetProgram()->AbsoluteName(), importPath, Lexer()->GetToken().Start());
-    if (globalProgram_->AbsoluteName() != resolvedImportPath) {
-        importPathManager_->AddToParseList(resolvedImportPath,
-                                           (GetContext().Status() & ParserStatus::IN_DEFAULT_IMPORTS) != 0U
-                                               ? util::ImportFlags::DEFAULT_IMPORT
-                                               : util::ImportFlags::NONE,
-                                           Lexer()->GetToken().Start());
-    }
 
     auto *resolvedSource = AllocNode<ir::StringLiteral>(resolvedImportPath);
-    auto importData = importPathManager_->GetImportData(resolvedImportPath, Extension());
+    auto importMetadata = importPathManager_->GetImportData(resolvedImportPath, Extension());
+    importMetadata.importFlags = (GetContext().Status() & ParserStatus::IN_DEFAULT_IMPORTS) != 0U
+                                     ? util::ImportFlags::DEFAULT_IMPORT
+                                     : util::ImportFlags::NONE;
     auto *source = AllocNode<ir::StringLiteral>(importPath);
     source->SetRange(Lexer()->GetToken().Loc());
 
+    if (globalProgram_->AbsoluteName() != resolvedImportPath) {
+        importPathManager_->AddToParseList(resolvedImportPath, importMetadata, Lexer()->GetToken().Start());
+    }
+
     Lexer()->NextToken();
 
-    return Allocator()->New<ir::ImportSource>(source, resolvedSource, importData.lang, importData.hasDecl);
+    return Allocator()->New<ir::ImportSource>(source, resolvedSource, importMetadata.lang, importMetadata.declPath);
 }
 
 ir::Statement *ETSParser::ParseImportDeclarationHelper(lexer::SourcePosition startLoc,
@@ -1971,7 +1974,8 @@ ir::FunctionDeclaration *ETSParser::ParseAccessorWithReceiver(ir::ModifierFlags 
 
 void ETSParser::AddPackageSourcesToParseList()
 {
-    importPathManager_->AddToParseList(GetProgram()->SourceFileFolder(), util::ImportFlags::IMPLICIT_PACKAGE_IMPORT,
+    importPathManager_->AddToParseList(GetProgram()->SourceFileFolder(),
+                                       {util::ImportFlags::IMPLICIT_PACKAGE_IMPORT, Language::Id::ETS, "dummy_path"},
                                        Lexer()->GetToken().Start());
 
     // Global program file is always in the same folder that we scanned, but we don't need to parse it twice

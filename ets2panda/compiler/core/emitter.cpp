@@ -472,11 +472,11 @@ static std::string CanonicalizeName(std::string name)
     return name;
 }
 
-std::string Emitter::DumpAsmFunction(std::string name, const pandasm::Function &func)
+static std::string DumpAsmFunction(std::string_view name, const pandasm::Function &func)
 {
     std::stringstream ss;
 
-    ss << ".function any " << CanonicalizeName(name) << '(';
+    ss << ".function any " << CanonicalizeName(std::string(name)) << '(';
 
     for (uint32_t i = 0; i < func.GetParamsNum(); i++) {
         ss << "any a" << std::to_string(i);

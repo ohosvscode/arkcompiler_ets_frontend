@@ -168,12 +168,12 @@ static SignatureFlags ConvertToSignatureFlags(ir::ModifierFlags inModifiers, ir:
     SignatureFlags outFlags = SignatureFlags::NO_OPTS;
 
     const auto convertModifier = [&outFlags, inModifiers](ir::ModifierFlags astFlag, SignatureFlags sigFlag) {
-        if (inModifiers & astFlag) {
+        if ((inModifiers & astFlag) != 0) {
             outFlags |= sigFlag;
         }
     };
     const auto convertFlag = [&outFlags, inFunctionFlags](ir::ScriptFunctionFlags funcFlag, SignatureFlags sigFlag) {
-        if (inFunctionFlags & funcFlag) {
+        if ((inFunctionFlags & funcFlag) != 0) {
             outFlags |= sigFlag;
         }
     };

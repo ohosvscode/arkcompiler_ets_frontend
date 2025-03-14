@@ -227,8 +227,12 @@ bool ArkTsConfig::ParsePaths(const JsonObject::JsonObjPointer *options, PathsMap
 bool ArkTsConfig::ParseDynamicPaths(const JsonObject::JsonObjPointer *options,
                                     std::map<std::string, DynamicImportData, CompareByLength> &dynamicPathsMap)
 {
-    static const std::string LANGUAGE = "language";  // CC-OFF(G.NAM.03-CPP) project code style
-    static const std::string HAS_DECL = "hasDecl";   // CC-OFF(G.NAM.03-CPP) project code style
+    static const std::string LANGUAGE = "language";   // CC-OFF(G.NAM.03-CPP) project code style
+    static const std::string DECL_PATH = "declPath";  // CC-OFF(G.NAM.03-CPP) project code style
+    static const std::string RUNTIME_NAMES = "runtimeNames"; 
+    if (options == nullptr) {
+        return true;
+    }
 
     auto dynamicPaths = options->get()->GetValue<JsonObject::JsonObjPointer>("dynamicPaths");
     if (dynamicPaths == nullptr) {
@@ -257,14 +261,16 @@ bool ArkTsConfig::ParseDynamicPaths(const JsonObject::JsonObjPointer *options,
             return false;
         }
 
-        auto hasDeclValue = data->get()->GetValue<JsonObject::BoolT>(HAS_DECL);
-        if (!Check(hasDeclValue != nullptr, diagnostic::INVALID_NAMED_VALUE, {HAS_DECL, "dynamic path", key})) {
-            return false;
+        auto declPathValue = data->get()->GetValue<JsonObject::StringT>(DECL_PATH);
+        std::string normalizedDeclPath {};
+        if (declPathValue != nullptr) {
+            normalizedDeclPath = ark::os::NormalizePath(*declPathValue);
         }
-
         auto normalizedKey = ark::os::NormalizePath(key);
-        auto res = dynamicPathsMap.insert({normalizedKey, ArkTsConfig::DynamicImportData(*lang, *hasDeclValue)});
-        if (!Check(res.second, diagnostic::DUPLICATED_DYNAMIC_PATH, {key, key})) {
+        auto runtimeNames = data->get()->GetValue<JsonObject::StringT>(RUNTIME_NAMES);
+        auto res = dynamicPathsMap.insert({normalizedKey, ArkTsConfig::DynamicImportData(*lang, normalizedDeclPath, *runtimeNames)});
+        auto errmsg = "Duplicated dynamic path '";
+        if (!Check(res.second, diagnostic::DUPLICATED_DYNAMIC_PATH, {errmsg, key, "' for key '", key, "'"})) {
             return false;
         }
     }

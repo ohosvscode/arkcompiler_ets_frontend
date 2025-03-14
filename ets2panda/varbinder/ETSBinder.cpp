@@ -709,8 +709,7 @@ bool ETSBinder::AddImportNamespaceSpecifiersToTopBindings(ir::AstNode *const spe
                 continue;
             }
 
-            AddSpecifiersToTopBindings(it, item->GetETSImportDeclarations(),
-                                       item->GetETSImportDeclarations()->Source());
+            AddSpecifiersToTopBindings(it, item->GetETSImportDeclarations());
         }
     }
 
@@ -869,7 +868,7 @@ bool ETSBinder::AddImportSpecifiersToTopBindings(ir::AstNode *const specifier,
     if (var == nullptr) {
         ir::ETSImportDeclaration *implDecl = FindImportDeclInReExports(import, viewedReExport, imported, importPath);
         if (implDecl != nullptr) {
-            AddSpecifiersToTopBindings(specifier, implDecl, implDecl->Source(), viewedReExport);
+            AddSpecifiersToTopBindings(specifier, implDecl, viewedReExport);
             return true;
         }
 
@@ -965,7 +964,15 @@ varbinder::Variable *ETSBinder::FindStaticBinding(const ArenaVector<parser::Prog
     return nullptr;
 }
 
-ArenaVector<parser::Program *> ETSBinder::GetExternalProgram(const util::StringView &sourceName,
+static auto GetExternalProgram(ETSBinder *binder, const ir::ETSImportDeclaration *const import)
+{
+    if (!import->DeclPath().empty() && (import->DeclPath() != "dummy_path")) {
+        return binder->GetExternalProgram(std::string_view {import->DeclPath()}, import->Source());
+    }
+    return binder->GetExternalProgram(import->ResolvedSource()->Str(), import->Source());
+}
+
+ArenaVector<parser::Program *> ETSBinder::GetExternalProgram(util::StringView sourceName,
                                                              const ir::StringLiteral *importPath)
 {
     if (sourceName == ERROR_LITERAL) {
@@ -994,18 +1001,14 @@ ArenaVector<parser::Program *> ETSBinder::GetExternalProgram(const util::StringV
 }
 
 void ETSBinder::AddSpecifiersToTopBindings(ir::AstNode *const specifier, const ir::ETSImportDeclaration *const import,
-                                           ir::StringLiteral *path,
                                            std::vector<ir::ETSImportDeclaration *> viewedReExport)
 {
-    const ir::StringLiteral *const importPath = path;
-
     if (import->IsPureDynamic()) {
         AddDynamicSpecifiersToTopBindings(specifier, import);
         return;
     }
 
-    const util::StringView sourceName = import->ResolvedSource()->Str();
-    auto record = GetExternalProgram(sourceName, importPath);
+    auto record = varbinder::GetExternalProgram(this, import);
     if (record.empty()) {
         return;
     }
@@ -1033,7 +1036,7 @@ void ETSBinder::AddSpecifiersToTopBindings(ir::AstNode *const specifier, const i
             }
         }
 
-        if (auto var = FindStaticBinding(record, importPath); var != nullptr) {
+        if (auto var = FindStaticBinding(record, import->Source()); var != nullptr) {
             specifier->AsImportDefaultSpecifier()->Local()->SetVariable(var);
             InsertForeignBinding(specifier, import, specifier->AsImportDefaultSpecifier()->Local()->Name(), var);
             return;
@@ -1255,7 +1258,7 @@ void ETSBinder::BuildImportDeclaration(ir::ETSImportDeclaration *decl)
     const auto &specifiers = decl->Specifiers();
 
     for (auto specifier : specifiers) {
-        AddSpecifiersToTopBindings(specifier, decl, decl->Source());
+        AddSpecifiersToTopBindings(specifier, decl);
     }
 }
 
@@ -1263,8 +1266,7 @@ Variable *ETSBinder::ValidateImportSpecifier(const ir::ImportSpecifier *const sp
                                              const ir::ETSImportDeclaration *const import,
                                              std::vector<ir::ETSImportDeclaration *> viewedReExport)
 {
-    const auto sourceName = import->ResolvedSource()->Str();
-    const auto record = GetExternalProgram(sourceName, import->Source());
+    const auto record = varbinder::GetExternalProgram(this, import);
     if (record.empty()) {
         return nullptr;
     }
