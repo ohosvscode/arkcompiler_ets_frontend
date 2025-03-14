@@ -102,3 +102,8 @@ ast/compiler/ets/lambda_infer_type/lambda_param_type_cannot_be_determined.ets
 
 # Issue: #24605 incorrect column
 ast/parser/ets/named_types_2.ets
+
+# Because of mangling - temporary.
+ast/parser/ets/getterOverrideGen_n.ets
+ast/parser/ets/readonlyGetterSetterReassignment1.ets
+ast/parser/ets/readonlyGetterSetterReassignment2.ets

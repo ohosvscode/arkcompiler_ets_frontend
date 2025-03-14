@@ -145,6 +145,8 @@ void Identifier::Dump(ir::SrcDumper *dumper) const
 
     auto name = std::string(name_);
     std::string propertyStr = compiler::Signatures::PROPERTY.data();
+    // Experimental stuff.
+    propertyStr += "-";
     if (UNLIKELY(name.find(propertyStr) != std::string::npos)) {
         name.replace(name.find(propertyStr), propertyStr.length(), "_$property$_");
     }
