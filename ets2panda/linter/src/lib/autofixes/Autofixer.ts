@@ -2425,23 +2425,45 @@ export class Autofixer {
 
   findVariableDeclaration(node: ts.VariableDeclaration): Autofix[] | undefined {
     const initializer = node.initializer;
-    if (node.type || !initializer) {
-      return undefined;
-    }
     const name = node.name;
-    if (!ts.isIdentifier(name)) {
-      return undefined;
-    }
-    if (!ts.isNumericLiteral(initializer)) {
-      return undefined;
-    }
     const newVarDecl = ts.factory.createVariableDeclaration(
       name,
       undefined,
       ts.factory.createKeywordTypeNode(ts.SyntaxKind.NumberKeyword),
       initializer
     );
-    const text = this.printer.printNode(ts.EmitHint.Unspecified, newVarDecl, node.getSourceFile());
-    return [{ start: node.getFullStart(), end: node.getEnd(), replacementText: text }];
+    const parent = node.parent;
+    if (!ts.isVariableDeclarationList(parent)) {
+      return undefined;
+    }
+
+    const newVarDeclList = ts.factory.createVariableDeclarationList([newVarDecl], parent.flags);
+    const text = this.printer.printNode(ts.EmitHint.Unspecified, newVarDeclList, node.getSourceFile());
+    return [{ start: node.getStart(), end: node.getEnd(), replacementText: text }];
+  }
+
+  findVariableDeclarationPro(node: ts.PropertyDeclaration): Autofix[] | undefined {
+    const initializer = node.initializer;
+    if (initializer === undefined) {
+      return undefined;
+    }
+
+    const propType = this.typeChecker.getTypeAtLocation(node);
+    const propTypeNode = this.typeChecker.typeToTypeNode(propType, undefined, ts.NodeBuilderFlags.None);
+    if (!propTypeNode || !this.utils.isSupportedType(propTypeNode)) {
+      return undefined;
+    }
+
+    const questionOrExclamationToken: ts.ExclamationToken | ts.QuestionToken | undefined =
+      node.questionToken ?? node.exclamationToken ?? undefined;
+    const newPropDecl: ts.PropertyDeclaration = ts.factory.createPropertyDeclaration(
+      node.modifiers,
+      node.name,
+      questionOrExclamationToken,
+      propTypeNode,
+      initializer
+    );
+    const text = this.printer.printNode(ts.EmitHint.Unspecified, newPropDecl, node.getSourceFile());
+    return [{ start: node.getStart(), end: node.getEnd(), replacementText: text }];
   }
 }

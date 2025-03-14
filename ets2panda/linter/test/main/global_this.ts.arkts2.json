@@ -76,16 +76,6 @@
         },
         {
             "line": 30,
-            "column": 7,
-            "endLine": 30,
-            "endColumn": 34,
-            "problem": "NumericSemantics",
-            "suggest": "",
-            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 30,
             "column": 15,
             "endLine": 30,
             "endColumn": 29,
