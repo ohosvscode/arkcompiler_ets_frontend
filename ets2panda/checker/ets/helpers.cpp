@@ -22,6 +22,7 @@
 #include "evaluate/scopedDebugInfoPlugin.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "compiler/lowering/util.h"
+#include "util/nameMangler.h"
 
 namespace ark::es2panda::checker {
 varbinder::Variable *ETSChecker::FindVariableInFunctionScope(const util::StringView name)
@@ -2603,10 +2604,9 @@ static void ReInitScopesForTypeAnnotation(ETSChecker *checker, ir::TypeNode *typ
 
 ir::ClassProperty *ETSChecker::ClassPropToImplementationProp(ir::ClassProperty *classProp, varbinder::ClassScope *scope)
 {
-    classProp->Key()->AsIdentifier()->SetName(
-        util::UString(std::string(compiler::Signatures::PROPERTY) + classProp->Key()->AsIdentifier()->Name().Mutf8(),
-                      Allocator())
-            .View());
+    std::string newName = util::NameMangler::GetInstance()->CreateMangledNameByTypeAndName(
+        util::NameMangler::PROPERTY, classProp->Key()->AsIdentifier()->Name());
+    classProp->Key()->AsIdentifier()->SetName(util::UString(newName, Allocator()).View());
     classProp->AddModifier(ir::ModifierFlags::PRIVATE);
 
     auto *fieldDecl = Allocator()->New<varbinder::LetDecl>(classProp->Key()->AsIdentifier()->Name());

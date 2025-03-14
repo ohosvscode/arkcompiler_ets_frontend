@@ -116,9 +116,9 @@ defines:
     ref: GENERIC_END
   - name: ctor
     ref: CONSTRUCTOR
-  - name: <get>
+  - name: \u0025\u0025get
     ref: GETTER_BEGIN
-  - name: <set>
+  - name: \u0025\u0025set
     ref: SETTER_BEGIN
   - name: param0
     ref: CTOR_PARAM0
@@ -154,7 +154,7 @@ defines:
     ref: REQUIRED_TYPE_NAME
   - name: 'Array'
     ref: ARRAY
-  - name: '<property>'
+  - name: \u0025\u0025property
     ref: PROPERTY
   - name: 'never'
     ref: NEVER_TYPE_NAME
@@ -710,7 +710,7 @@ signatures:
     ref: BUILTIN_STRING_CHAR_AT
 
   - callee: BUILTIN_ARRAY
-    method_name: <get>length
+    method_name: \u0025\u0025get-length
     params: []
     return_type: PRIMITIVE_DOUBLE
     ref: BUILTIN_ARRAY_LENGTH
