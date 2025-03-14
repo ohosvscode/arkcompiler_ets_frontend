@@ -15,23 +15,43 @@
     ],
     "result": [
         {
-            "line": 33,
-            "column": 11,
-            "endLine": 33,
-            "endColumn": 15,
+            "line": 21,
+            "column": 3,
+            "endLine": 21,
+            "endColumn": 7,
             "problem": "FunctionContainsThis",
             "suggest": "",
             "rule": "Using \"this\" inside stand-alone functions is not supported (arkts-no-standalone-this)",
             "severity": "ERROR"
         },
         {
-            "line": 33,
-            "column": 28,
-            "endLine": 33,
-            "endColumn": 32,
+            "line": 22,
+            "column": 10,
+            "endLine": 22,
+            "endColumn": 14,
             "problem": "FunctionContainsThis",
             "suggest": "",
             "rule": "Using \"this\" inside stand-alone functions is not supported (arkts-no-standalone-this)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 18,
+            "column": 1,
+            "endLine": 18,
+            "endColumn": 18,
+            "problem": "DecoratorsNotSupported",
+            "suggest": "",
+            "rule": "Decorators are not supported(arkts-no-ts-decorators)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 28,
+            "column": 3,
+            "endLine": 28,
+            "endColumn": 9,
+            "problem": "DecoratorsNotSupported",
+            "suggest": "",
+            "rule": "Decorators are not supported(arkts-no-ts-decorators)",
             "severity": "ERROR"
         }
     ]
