@@ -71,7 +71,7 @@ void ClearTypesVariablesAndScopes(ir::AstNode *node) noexcept
         }
         if (nn->IsClassDefinition()) {
             nn->AsClassDefinition()->SetModifiers(static_cast<ir::ClassDefinitionModifiers>(
-            nn->AsClassDefinition()->Modifiers() & ~ir::ClassDefinitionModifiers::CLASSDEFINITION_CHECKED));
+                nn->AsClassDefinition()->Modifiers() & ~ir::ClassDefinitionModifiers::CLASSDEFINITION_CHECKED));
         }
         if (!nn->IsETSTypeReference()) {
             nn->Iterate([&](ir::AstNode *child) { doNode(child); });
@@ -124,6 +124,13 @@ varbinder::Scope *Rebind(varbinder::ETSBinder *varBinder, ir::AstNode *node)
         for (auto [bindingName, _] : topScope->Bindings()) {
             if (!topScope->IsForeignBinding(bindingName)) {
                 topScope->EraseBinding(bindingName);
+            }
+        }
+        for (auto *statement : module->Program()->Ast()->Statements()) {
+            if (statement->IsClassDeclaration() &&
+                statement->AsClassDeclaration()->Definition()->Ident()->Name() == "ETSGLOBAL") {
+                module->Program()->SetGlobalClass(statement->AsClassDeclaration()->Definition());
+                break;
             }
         }
         auto scopePhase = compiler::InitScopesPhaseETS();
