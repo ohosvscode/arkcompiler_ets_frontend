@@ -2423,25 +2423,143 @@ export class Autofixer {
     return createCompanyFunction(expr);
   }
 
-  findVariableDeclaration(node: ts.VariableDeclaration): Autofix[] | undefined {
+  fixVariableDeclaration(node: ts.VariableDeclaration): Autofix[] | undefined {
     const initializer = node.initializer;
-    if (node.type || !initializer) {
-      return undefined;
-    }
     const name = node.name;
-    if (!ts.isIdentifier(name)) {
+    const sym = this.typeChecker.getSymbolAtLocation(name);
+    if (!sym) {
       return undefined;
     }
-    if (!ts.isNumericLiteral(initializer)) {
+
+    const type = this.typeChecker.getTypeOfSymbolAtLocation(sym, name);
+    const typeText = this.typeChecker.typeToString(type);
+
+    let typeNode: ts.TypeNode;
+    if (typeText === 'number') {
+      typeNode = ts.factory.createKeywordTypeNode(ts.SyntaxKind.NumberKeyword);
+    } else if (typeText === 'number[]') {
+      typeNode = ts.factory.createArrayTypeNode(ts.factory.createKeywordTypeNode(ts.SyntaxKind.NumberKeyword));
+    } else {
       return undefined;
     }
-    const newVarDecl = ts.factory.createVariableDeclaration(
-      name,
-      undefined,
-      ts.factory.createKeywordTypeNode(ts.SyntaxKind.NumberKeyword),
+
+    const newVarDecl = ts.factory.createVariableDeclaration(name, undefined, typeNode, initializer);
+
+    const parent = node.parent;
+    if (!ts.isVariableDeclarationList(parent)) {
+      return undefined;
+    }
+    const text = this.printer.printNode(ts.EmitHint.Unspecified, newVarDecl, node.getSourceFile());
+    return [{ start: node.getStart(), end: node.getEnd(), replacementText: text }];
+  }
+
+  fixFunctionDeclaration(node: ts.FunctionDeclaration): Autofix[] | undefined {
+    if (!node.parameters || node.parameters.length === 0) {
+      return undefined;
+    }
+    const newParameters: ts.ParameterDeclaration[] = [];
+    for (const param of node.parameters) {
+      const sym = this.typeChecker.getSymbolAtLocation(param.name);
+      if (!sym) {
+        newParameters.push(param);
+        continue;
+      }
+
+      const type = this.typeChecker.getTypeOfSymbolAtLocation(sym, param.name);
+      const typeText = this.typeChecker.typeToString(type);
+      if (typeText === 'number') {
+        const newParam = ts.factory.createParameterDeclaration(
+          param.modifiers,
+          param.dotDotDotToken,
+          param.name,
+          undefined,
+          ts.factory.createKeywordTypeNode(ts.SyntaxKind.NumberKeyword),
+          param.initializer
+        );
+        newParameters.push(newParam);
+      }
+    }
+
+    const returnType = ts.factory.createKeywordTypeNode(ts.SyntaxKind.NumberKeyword);
+    const newFunction = ts.factory.createFunctionDeclaration(
+      node.modifiers,
+      node.asteriskToken,
+      node.name,
+      node.typeParameters,
+      newParameters,
+      returnType,
+      node.body
+    );
+    const text = this.printer.printNode(ts.EmitHint.Unspecified, newFunction, node.getSourceFile());
+    return [
+      {
+        start: node.getStart(),
+        end: node.getEnd(),
+        replacementText: text
+      }
+    ];
+  }
+
+  fixPropertyDeclaration(node: ts.PropertyDeclaration): Autofix[] | undefined {
+    const initializer = node.initializer;
+    if (initializer === undefined) {
+      return undefined;
+    }
+
+    const propType = this.typeChecker.getTypeAtLocation(node);
+    const propTypeNode = this.typeChecker.typeToTypeNode(propType, undefined, ts.NodeBuilderFlags.None);
+    if (!propTypeNode || !this.utils.isSupportedType(propTypeNode)) {
+      return undefined;
+    }
+
+    const questionOrExclamationToken: ts.ExclamationToken | ts.QuestionToken | undefined =
+      node.questionToken ?? node.exclamationToken ?? undefined;
+    const newPropDecl: ts.PropertyDeclaration = ts.factory.createPropertyDeclaration(
+      node.modifiers,
+      node.name,
+      questionOrExclamationToken,
+      propTypeNode,
       initializer
     );
-    const text = this.printer.printNode(ts.EmitHint.Unspecified, newVarDecl, node.getSourceFile());
-    return [{ start: node.getFullStart(), end: node.getEnd(), replacementText: text }];
+    const text = this.printer.printNode(ts.EmitHint.Unspecified, newPropDecl, node.getSourceFile());
+    return [{ start: node.getStart(), end: node.getEnd(), replacementText: text }];
+  }
+
+  fixFunctionDeclarationly(node: ts.FunctionDeclaration): Autofix[] | undefined {
+    const hasUnconstrainedGeneric = node.typeParameters?.some((param) => {
+      return !param.constraint;
+    });
+
+    if (!hasUnconstrainedGeneric) {
+      return undefined;
+    }
+    const newTypeParameters = node.typeParameters?.map((param) => {
+      if (!param.constraint) {
+        return ts.factory.createTypeParameterDeclaration(
+          param.modifiers,
+          param.name,
+          ts.factory.createKeywordTypeNode(ts.SyntaxKind.NumberKeyword)
+        );
+      }
+      return param;
+    });
+
+    const newFunction = ts.factory.createFunctionDeclaration(
+      node.modifiers,
+      node.asteriskToken,
+      node.name,
+      newTypeParameters,
+      node.parameters,
+      node.type,
+      node.body
+    );
+    const text = this.printer.printNode(ts.EmitHint.Unspecified, newFunction, node.getSourceFile());
+    return [
+      {
+        start: node.getStart(),
+        end: node.getEnd(),
+        replacementText: text
+      }
+    ];
   }
 }

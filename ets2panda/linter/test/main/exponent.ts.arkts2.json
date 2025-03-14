@@ -21,7 +21,7 @@
             "endColumn": 24,
             "problem": "NumericSemantics",
             "suggest": "",
-            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+            "rule": "Number interpreted number as a variety of  types (arkts-numeric-semantic)",
             "severity": "ERROR"
         },
         {
@@ -41,7 +41,7 @@
             "endColumn": 15,
             "problem": "NumericSemantics",
             "suggest": "",
-            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+            "rule": "Number interpreted number as a variety of  types (arkts-numeric-semantic)",
             "severity": "ERROR"
         },
         {

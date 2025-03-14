@@ -15,13 +15,23 @@
     ],
     "result": [
         {
-            "line": 27,
+            "line": 19,
             "column": 5,
-            "endLine": 27,
-            "endColumn": 10,
+            "endLine": 19,
+            "endColumn": 17,
             "problem": "NumericSemantics",
             "suggest": "",
-            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+            "rule": "Number interpreted number as a variety of  types (arkts-numeric-semantic)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 20,
+            "column": 5,
+            "endLine": 20,
+            "endColumn": 17,
+            "problem": "NumericSemantics",
+            "suggest": "",
+            "rule": "Number interpreted number as a variety of  types (arkts-numeric-semantic)",
             "severity": "ERROR"
         },
         {
@@ -42,16 +52,6 @@
             "problem": "ClassAsObjectError",
             "suggest": "",
             "rule": "Classes cannot be used as objects (arkts-no-classes-as-obj)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 29,
-            "column": 5,
-            "endLine": 29,
-            "endColumn": 12,
-            "problem": "NumericSemantics",
-            "suggest": "",
-            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
             "severity": "ERROR"
         },
         {
@@ -81,7 +81,7 @@
             "endColumn": 13,
             "problem": "NumericSemantics",
             "suggest": "",
-            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+            "rule": "Number interpreted number as a variety of  types (arkts-numeric-semantic)",
             "severity": "ERROR"
         },
         {
@@ -91,27 +91,7 @@
             "endColumn": 13,
             "problem": "NumericSemantics",
             "suggest": "",
-            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 35,
-            "column": 5,
-            "endLine": 35,
-            "endColumn": 17,
-            "problem": "NumericSemantics",
-            "suggest": "",
-            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 36,
-            "column": 5,
-            "endLine": 36,
-            "endColumn": 19,
-            "problem": "NumericSemantics",
-            "suggest": "",
-            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+            "rule": "Number interpreted number as a variety of  types (arkts-numeric-semantic)",
             "severity": "ERROR"
         },
         {
@@ -215,23 +195,13 @@
             "severity": "ERROR"
         },
         {
-            "line": 68,
-            "column": 9,
-            "endLine": 68,
-            "endColumn": 46,
-            "problem": "NumericSemantics",
-            "suggest": "",
-            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
-            "severity": "ERROR"
-        },
-        {
             "line": 70,
             "column": 9,
             "endLine": 70,
             "endColumn": 47,
             "problem": "NumericSemantics",
             "suggest": "",
-            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+            "rule": "Number interpreted number as a variety of  types (arkts-numeric-semantic)",
             "severity": "ERROR"
         },
         {
@@ -241,7 +211,7 @@
             "endColumn": 47,
             "problem": "NumericSemantics",
             "suggest": "",
-            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+            "rule": "Number interpreted number as a variety of  types (arkts-numeric-semantic)",
             "severity": "ERROR"
         },
         {
@@ -251,57 +221,7 @@
             "endColumn": 50,
             "problem": "NumericSemantics",
             "suggest": "",
-            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 74,
-            "column": 9,
-            "endLine": 74,
-            "endColumn": 47,
-            "problem": "NumericSemantics",
-            "suggest": "",
-            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 75,
-            "column": 9,
-            "endLine": 75,
-            "endColumn": 47,
-            "problem": "NumericSemantics",
-            "suggest": "",
-            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 76,
-            "column": 9,
-            "endLine": 76,
-            "endColumn": 50,
-            "problem": "NumericSemantics",
-            "suggest": "",
-            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 78,
-            "column": 9,
-            "endLine": 78,
-            "endColumn": 46,
-            "problem": "NumericSemantics",
-            "suggest": "",
-            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 79,
-            "column": 9,
-            "endLine": 79,
-            "endColumn": 46,
-            "problem": "NumericSemantics",
-            "suggest": "",
-            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+            "rule": "Number interpreted number as a variety of  types (arkts-numeric-semantic)",
             "severity": "ERROR"
         },
         {
@@ -315,33 +235,13 @@
             "severity": "ERROR"
         },
         {
-            "line": 81,
-            "column": 9,
-            "endLine": 81,
-            "endColumn": 35,
-            "problem": "NumericSemantics",
-            "suggest": "",
-            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 85,
-            "column": 5,
-            "endLine": 85,
-            "endColumn": 29,
-            "problem": "NumericSemantics",
-            "suggest": "",
-            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
-            "severity": "ERROR"
-        },
-        {
             "line": 87,
             "column": 10,
             "endLine": 87,
             "endColumn": 18,
             "problem": "NumericSemantics",
             "suggest": "",
-            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+            "rule": "Number interpreted number as a variety of  types (arkts-numeric-semantic)",
             "severity": "ERROR"
         },
         {
@@ -385,26 +285,6 @@
             "severity": "ERROR"
         },
         {
-            "line": 96,
-            "column": 5,
-            "endLine": 96,
-            "endColumn": 59,
-            "problem": "NumericSemantics",
-            "suggest": "",
-            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 98,
-            "column": 5,
-            "endLine": 98,
-            "endColumn": 11,
-            "problem": "NumericSemantics",
-            "suggest": "",
-            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
-            "severity": "ERROR"
-        },
-        {
             "line": 98,
             "column": 8,
             "endLine": 98,
@@ -415,43 +295,13 @@
             "severity": "ERROR"
         },
         {
-            "line": 101,
-            "column": 5,
-            "endLine": 101,
-            "endColumn": 18,
-            "problem": "NumericSemantics",
-            "suggest": "",
-            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 113,
-            "column": 5,
-            "endLine": 113,
-            "endColumn": 20,
-            "problem": "NumericSemantics",
-            "suggest": "",
-            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 114,
-            "column": 5,
-            "endLine": 114,
-            "endColumn": 25,
-            "problem": "NumericSemantics",
-            "suggest": "",
-            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
-            "severity": "ERROR"
-        },
-        {
             "line": 116,
             "column": 10,
             "endLine": 116,
             "endColumn": 18,
             "problem": "NumericSemantics",
             "suggest": "",
-            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+            "rule": "Number interpreted number as a variety of  types (arkts-numeric-semantic)",
             "severity": "ERROR"
         },
         {

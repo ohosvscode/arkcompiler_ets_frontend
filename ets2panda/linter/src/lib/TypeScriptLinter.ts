@@ -880,6 +880,7 @@ export class TypeScriptLinter {
     this.handleDeclarationInferredType(node);
     this.handleDefiniteAssignmentAssertion(node);
     this.handleSendableClassProperty(node);
+    this.checkAssignmentNumericSemanticslyPro(node);
   }
 
   private handleSendableClassProperty(node: ts.PropertyDeclaration): void {
@@ -1199,6 +1200,8 @@ export class TypeScriptLinter {
       );
     }
     this.handleTSOverload(tsFunctionDeclaration);
+    this.checkAssignmentNumericSemanticsFuntion(tsFunctionDeclaration);
+    this.checkAssignmentNumericSemanticsFuntionly(tsFunctionDeclaration);
   }
 
   private handleMissingReturnType(
@@ -1405,12 +1408,132 @@ export class TypeScriptLinter {
     }
   }
 
-  private checkAssignmentNumericSemanticsly(node: ts.Node): void {
+  private checkAssignmentNumericSemanticsly(node: ts.VariableDeclaration): void {
+    const symbolAndTypeInfo = this.getSymbolAndTypeInfo(node);
+    if (!symbolAndTypeInfo) {
+      return;
+    }
+    const { typeText } = symbolAndTypeInfo;
+
+    if (typeText === 'number' || typeText === 'number[]') {
+      const autofix = this.autofixer?.fixVariableDeclaration(node);
+      this.incrementCounters(node, FaultID.NumericSemantics, autofix);
+    }
+  }
+
+  private readonly fixedNodes = new Set<ts.Node>();
+
+  private checkAssignmentNumericSemanticsFuntion(node: ts.FunctionDeclaration): void {
+    if (this.fixedNodes.has(node)) {
+      return;
+    }
+    this.fixedNodes.add(node);
     if (!this.options.arkts2) {
       return;
     }
-    const autofix = this.autofixer?.findVariableDeclaration(node as ts.VariableDeclaration);
-    this.incrementCounters(node, FaultID.NumericSemantics, autofix);
+
+    if (!node.parameters || node.parameters.length === 0) {
+      return;
+    }
+
+    const hasExplicitParameterTypes = node.parameters.every((param) => {
+      return param.type;
+    });
+    const hasExplicitReturnType = !!node.type;
+
+    if (hasExplicitParameterTypes && hasExplicitReturnType) {
+      return;
+    }
+
+    let hasFixableParameter = false;
+    for (const param of node.parameters) {
+      const sym = this.tsTypeChecker.getSymbolAtLocation(param.name);
+      if (!sym) {
+        continue;
+      }
+
+      const type = this.tsTypeChecker.getTypeOfSymbolAtLocation(sym, param.name);
+      const typeText = this.tsTypeChecker.typeToString(type);
+      if (typeText === 'number') {
+        hasFixableParameter = true;
+        break;
+      }
+    }
+    if (hasFixableParameter) {
+      const autofix = this.autofixer?.fixFunctionDeclaration(node);
+      this.incrementCounters(node, FaultID.NumericSemantics, autofix);
+    }
+  }
+
+  private checkAssignmentNumericSemanticsFuntionly(node: ts.FunctionDeclaration): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+
+    const hasUnconstrainedGeneric = node.typeParameters?.some((param) => {
+      return !param.constraint;
+    });
+    const hasNumericType = this.isFunctionUsingNumericType(node);
+    if (hasUnconstrainedGeneric && hasNumericType) {
+      const autofix = this.autofixer?.fixFunctionDeclarationly(node);
+      this.incrementCounters(node, FaultID.NumericSemantics, autofix);
+    }
+  }
+
+  private isFunctionUsingNumericType(node: ts.FunctionDeclaration): boolean {
+    if (node.parameters) {
+      for (const param of node.parameters) {
+        const type = this.tsTypeChecker.getTypeAtLocation(param);
+        const typeText = this.tsTypeChecker.typeToString(type);
+        if (typeText === 'number') {
+          return true;
+        }
+      }
+    }
+    if (node.type) {
+      const returnType = this.tsTypeChecker.getTypeAtLocation(node.type);
+      const returnTypeText = this.tsTypeChecker.typeToString(returnType);
+      if (returnTypeText === 'number') {
+        return true;
+      }
+    }
+    return true;
+  }
+
+  private checkAssignmentNumericSemanticslyPro(node: ts.PropertyDeclaration): void {
+    const symbolAndTypeInfo = this.getSymbolAndTypeInfo(node);
+    if (!symbolAndTypeInfo) {
+      return;
+    }
+
+    const { typeText } = symbolAndTypeInfo;
+    if (typeText === 'number') {
+      const autofix = this.autofixer?.fixPropertyDeclaration(node);
+      this.incrementCounters(node, FaultID.NumericSemantics, autofix);
+    }
+  }
+
+  private getSymbolAndTypeInfo(
+    node: ts.PropertyDeclaration | ts.VariableDeclaration
+  ): { sym: ts.Symbol | undefined; typeText: string } | undefined {
+    if (!this.options.arkts2) {
+      return undefined;
+    }
+    const initializer = node.initializer;
+    const name = node.name;
+    if (node.type || !initializer || !ts.isIdentifier(name)) {
+      return undefined;
+    }
+
+    const sym = this.tsTypeChecker.getSymbolAtLocation(name);
+    if (!sym) {
+      return undefined;
+    }
+
+    const type = this.tsTypeChecker.getTypeOfSymbolAtLocation(sym, name);
+    const typeText = this.tsTypeChecker.typeToString(type);
+
+    return { sym, typeText };
   }
 
   private handleDestructuringAssignment(node: ts.Node, tsLhsExpr: ts.Expression, tsRhsExpr: ts.Expression): void {
