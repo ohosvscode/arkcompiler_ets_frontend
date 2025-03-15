@@ -10,7 +10,7 @@ type_param_in_union.sts
 # FailKind.ABORT_FAIL - 1 tests:
 ArrowFunctionWithNestedNameSpace.sts
 
-# FailKind.TSC_FAIL - 33 tests:
+# FailKind.TSC_FAIL - 43 tests:
 AccessNBody.sts
 AliasClass.sts
 ClassNewInstance.sts
@@ -23,14 +23,22 @@ RecursiveTypeAlias5.sts
 RecursiveTypeAlias8.sts
 RecursiveTypeAlias9.sts
 classGetterSetter.sts
+class_implements_interface.sts
 defaultTypeParam_with_qualifiedname.sts
 enum_namespace.sts
 enum_switch.sts
 function_type_with_receiver/validReturnThisOfExtensionFunction.sts
 generic_constraint_implicit.sts
 generics_1.sts
-getterHasThrow.sts
-interfaceGetterSetter.sts
+getteSetterImplementation.sts
+getterSetterImplementationWithConstructor.sts
+implementsClassPropertyFunctionType.sts
+implementsClassPropertyFunctionType2.sts
+implementsClassPropertyUnionType1.sts
+implementsClassPropertyUnionType2.sts
+inherited_getter_setter_implementation_1.sts
+inherited_getter_setter_implementation_2.sts
+interface_prop.sts
 lambda_with_receiver/lambda_with_receiver_generics_return_this_rotate.sts
 lambda_with_receiver/lambda_with_receiver_return_this3.sts
 lambda_with_receiver/lambda_with_receiver_trailing_in_function_return_this_rotate.sts
@@ -41,6 +49,8 @@ namespace_tests/namespace_with_annotations.sts
 nestedNameSpaceWithStaticField.sts
 override_for_partial_01.sts
 override_for_partial_02.sts
+qualifiedNameInForOfStmt1.sts
+qualifiedNameInForOfStmt2.sts
 static-invoke.sts
 top_level_03.sts
 visible_signatures.sts
