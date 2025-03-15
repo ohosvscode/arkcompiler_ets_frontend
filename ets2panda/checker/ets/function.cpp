@@ -53,7 +53,53 @@
 #include "parser/program/program.h"
 #include "util/helpers.h"
 
-namespace ark::es2panda::checker {
+namespace ark::es2panda::checker { // Add anonymous namespace
+
+static bool CompareTypes(Type const* type1, Type const* type2)
+{
+    // check if both types are union types. If one of them is not a union type, return false
+    if (type1->IsETSUnionType() != type2->IsETSUnionType()) {
+        return false;
+    }
+
+    // if both types are union types, check if they have the same number of constituent types
+    if (type1->IsETSUnionType() && type2->IsETSUnionType()) {
+        auto* union1 = type1->AsETSUnionType();
+        auto* union2 = type2->AsETSUnionType();
+
+        auto const& types1 = union1->ConstituentTypes();
+        auto const& types2 = union2->ConstituentTypes();
+
+        // if they have the same number of constituent types, check if they have the same types
+        if (types1.size() != types2.size()) {
+            return false;
+        }
+
+        // check if they have the same types
+        for (auto* unionType1 : types1) {
+            bool found = false;
+            for (auto* unionType2 : types2) {
+                std::stringstream s3, s4;
+                unionType1->ToAssemblerTypeWithRank(s3);
+                unionType2->ToAssemblerTypeWithRank(s4);
+                if (s3.str() == s4.str()) {
+                    found = true;
+                    break;
+                }
+            }
+            if (!found) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // For non-union types
+    std::stringstream s1, s2;
+    type1->ToAssemblerTypeWithRank(s1);
+    type2->ToAssemblerTypeWithRank(s2);
+    return s1.str() == s2.str();
+}
 
 // NOTE: #14993 merge with InstantiationContext::ValidateTypeArg
 bool ETSChecker::IsCompatibleTypeArgument(ETSTypeParameter *typeParam, Type *typeArgument,
@@ -2124,19 +2170,23 @@ bool ETSChecker::HasSameAssemblySignature(Signature const *const sig1, Signature
     if (!CmpAssemblerTypesWithRank(sig1, sig2)) {
         return false;
     }
+
+    for (size_t ix = 0U; ix < sig1->Params().size(); ++ix) {
+        if (!CompareTypes(sig1->Params()[ix]->TsType(), sig2->Params()[ix]->TsType())) {
+            return false;
+        }
+    }
+
     auto *rv1 = sig1->RestVar();
     auto *rv2 = sig2->RestVar();
     if (rv1 == nullptr && rv2 == nullptr) {
         return true;
     }
-    if (rv1 == nullptr || rv2 == nullptr) {  // exactly one of them is null
+    if (rv1 == nullptr || rv2 == nullptr) {
         return false;
     }
-    std::stringstream s1;
-    std::stringstream s2;
-    rv1->TsType()->ToAssemblerTypeWithRank(s1);
-    rv2->TsType()->ToAssemblerTypeWithRank(s2);
-    return s1.str() == s2.str();
+
+    return CompareTypes(rv1->TsType(), rv2->TsType());
 }
 
 bool ETSChecker::HasSameAssemblySignatures(ETSFunctionType const *const func1,
