@@ -25,12 +25,13 @@
 
 /**
  * Covered C API List:
+ *   char const *(*ContextErrorMessage)(es2panda_Context *context);
  *   es2panda_AstNode **(*VariableDeclarationDeclaratorsConst)(es2panda_Context *context,
  *                                                             es2panda_AstNode *classInstance, size_t *returnTypeLen);
  *   es2panda_AstNode *(*VariableDeclaratorInit)(es2panda_Context *context, es2panda_AstNode *classInstance);
  *   es2panda_AstNode *(*VariableDeclaratorId)(es2panda_Context *context, es2panda_AstNode *classInstance);
  *   es2panda_AstNode *(*UpdateVariableDeclaration)(es2panda_Context *context, es2panda_AstNode *original,
- *                      Es2pandaVariableDeclarationKind kind, es2panda_AstNode **declarators, size_t declaratorsLen);
+ *       Es2pandaVariableDeclarationKind kind, es2panda_AstNode **declarators, size_t declaratorsLen);
  *   bool (*IsVariableDeclaration)(es2panda_AstNode *ast);
  *   void (*AstNodeIterateConst)(es2panda_Context *context, es2panda_AstNode *classInstance, NodeTraverser cb);
  *   bool (*IsMethodDefinition)(es2panda_AstNode *ast);
@@ -109,11 +110,11 @@ static void SetRightParent(es2panda_AstNode *node, void *arg)
 }
 
 /*
- *   "function main() { \nlet a = 5;\n"
+ *   "function main() { \nlet a = 5;\n }"
  *   is changed to
- *   "function main() { \nlet newVar = 5;\n"
+ *   "function main() { \nlet newVar = 5;\n }"
  */
-static bool VariableHandle(es2panda_Context *context)
+static bool UTTest(es2panda_Context *context)
 {
     auto Ast = impl->ProgramAst(context, impl->ContextProgram(context));
     std::cout << impl->AstNodeDumpJSONConst(context, Ast) << std::endl;
@@ -131,26 +132,23 @@ static bool VariableHandle(es2panda_Context *context)
     if (declaratorLen > 0) {
         for (size_t i = 0; i < declaratorLen; i++) {
             es2panda_AstNode *declaratorsElement = declarators[i];
-            std::cout << impl->AstNodeDumpJSONConst(context, declaratorsElement) << std::endl;
             es2panda_AstNode *declaratorInit = impl->VariableDeclaratorInit(context, declaratorsElement);
-
-            std::cout << impl->AstNodeDumpJSONConst(context, declaratorInit) << std::endl;
+            PointerIsNullReturnFalse(declaratorInit);
 
             es2panda_AstNode *declaratorId = impl->VariableDeclaratorId(context, declaratorsElement);
-            std::cout << impl->AstNodeDumpJSONConst(context, declaratorId) << std::endl;
+            if (declaratorId == nullptr) {
+                std::cout << "The declaratorId is nullptr." << std::endl;
+                return false;
+            }
 
             // update init
-            std::string className = std::string("newVar");
-            auto *memForName = static_cast<char *>(impl->AllocMemory(context, className.size() + 1, 1));
-            std::copy_n(className.c_str(), className.size() + 1, memForName);
             size_t n = 0;
-            es2panda_AstNode *varIdent = impl->CreateIdentifier1(context, memForName);
+            es2panda_AstNode *varIdent = impl->CreateIdentifier1(context, const_cast<char *>("newVar"));
             auto declarator = impl->CreateVariableDeclarator1(
                 context, Es2pandaVariableDeclaratorFlag::VARIABLE_DECLARATOR_FLAG_LET, varIdent,
                 impl->VariableDeclaratorInit(context,
                                              impl->VariableDeclarationDeclaratorsConst(context, letStatement, &n)[0]));
 
-            std::cout << impl->AstNodeDumpJSONConst(context, declarator) << std::endl;
             auto declaration = impl->UpdateVariableDeclaration(
                 context, letStatement, Es2pandaVariableDeclarationKind::VARIABLE_DECLARATION_KIND_LET, &declarator, 1);
 
@@ -159,9 +157,9 @@ static bool VariableHandle(es2panda_Context *context)
             impl->AstNodeForEach(Ast, SetRightParent, context);
 
             impl->AstNodeRebind(context, declaration);
-            std::cout << impl->AstNodeDumpJSONConst(context, Ast) << std::endl;
         }
     }
+    PointerIsNullReturnFalse(impl->ContextErrorMessage(context));
 
     return true;
 }
@@ -182,7 +180,7 @@ int main(int argc, char **argv)
     auto config = impl->CreateConfig(argc - 1, args);
     auto context = impl->CreateContextFromString(config, source.data(), argv[argc - 1]);
     if (context == nullptr) {
-        std::cerr << "FAILED TO CREATE CONTEXT" << std::endl;
+        std::cerr << "Faild to create context." << std::endl;
         return NULLPTR_CONTEXT_ERROR_CODE;
     }
 
@@ -192,8 +190,8 @@ int main(int argc, char **argv)
     impl->ProceedToState(context, ES2PANDA_STATE_BOUND);
     CheckForErrors("BOUND", context);
 
-    if (!VariableHandle(context)) {
-        std::cerr << "FAILED TO execute on AfterBind phase" << std::endl;
+    if (!UTTest(context)) {
+        std::cerr << "Fail to execute on AfterBind phase" << std::endl;
         return TEST_ERROR_CODE;
     }
 

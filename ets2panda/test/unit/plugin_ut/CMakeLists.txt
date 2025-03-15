@@ -32,6 +32,21 @@ set(COMMON_SOURCE_FILES
 set(PLUGIN_UT_TESTS
     #"test_name test_sts_file how_to_test_mode plugin_file_extension(c|cpp) how_to_compile_mode"
     "plugin_ut_variables_api compile.sts ${COMPILE_MODE} cpp ${EXECUTABLE_PLUGIN}"
+    "plugin_ut_expressions_api compile.sts ${COMPILE_MODE} cpp ${EXECUTABLE_PLUGIN}"
+    "plugin_ut_annotation_api compile.sts ${COMPILE_MODE} cpp ${EXECUTABLE_PLUGIN}"
+    "plugin_ut_statement_api compile.sts ${COMPILE_MODE} cpp ${EXECUTABLE_PLUGIN}"
+    "plugin_ut_import_default_specifier_api compile.sts ${COMPILE_MODE} cpp ${LIBRARY_PLUGIN}"
+    "plugin_ut_import_namespace_specifier_api compile.sts ${COMPILE_MODE} cpp ${LIBRARY_PLUGIN}"
+    "plugin_ut_export_all_declaration_api compile.sts ${COMPILE_MODE} cpp ${LIBRARY_PLUGIN}"
+    "plugin_ut_export_specifier_api compile.sts ${COMPILE_MODE} cpp ${LIBRARY_PLUGIN}"
+    "plugin_ut_functionexpression_api compile.sts ${COMPILE_MODE} cpp ${EXECUTABLE_PLUGIN}"
+    "plugin_ut_identifier_api compile.sts ${COMPILE_MODE} cpp ${EXECUTABLE_PLUGIN}"
+    "plugin_ut_declaration_api compile.sts ${COMPILE_MODE} cpp ${EXECUTABLE_PLUGIN}"
+    "plugin_ut_ts_other_types compile.sts ${COMPILE_MODE} cpp ${EXECUTABLE_PLUGIN}"
+    "plugin_ut_ts_as_expression test-as-expression.sts ${COMPILE_MODE} cpp ${EXECUTABLE_PLUGIN}"
+    "plugin_ut_ts_interface_declaration test-interface-declaration.sts ${COMPILE_MODE} cpp ${EXECUTABLE_PLUGIN}"
+    "plugin_ut_ts_type_alias_declaration test-type-alias.sts ${COMPILE_MODE} cpp ${EXECUTABLE_PLUGIN}"
+    "plugin_ut_ts_qualified_name test-ts-qualified-name.sts ${COMPILE_MODE} cpp ${EXECUTABLE_PLUGIN}"
 )
 
 set(RUNTIME_ARGUMENTS
