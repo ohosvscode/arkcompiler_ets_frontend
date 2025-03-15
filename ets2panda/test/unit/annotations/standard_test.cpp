@@ -46,36 +46,36 @@ public:
 
     void CheckAnnotations(pandasm::Program *program)
     {
-        const std::string annoName = "ClassAuthor";
+        const std::string annoName = "annotation.ClassAuthor";
         const std::vector<std::pair<std::string, std::string>> expectedAnnotations = {
             {"authorName", "Jim"},
             {"authorAge", "35.000000"},
             {"testBool", "0"},
             {"favorColor", "1"},
-            {"color", "ETSGLOBAL$ClassAuthor$color$0"},
-            {"reviewers", "ETSGLOBAL$ClassAuthor$reviewers$1"},
-            {"reviewersAge", "ETSGLOBAL$ClassAuthor$reviewersAge$2"},
-            {"testBools", "ETSGLOBAL$ClassAuthor$testBools$3"},
-            {"mutiArray", "ETSGLOBAL$ClassAuthor$mutiArray$7"},
+            {"color", "annotation.ETSGLOBAL$ClassAuthor$color$0"},
+            {"reviewers", "annotation.ETSGLOBAL$ClassAuthor$reviewers$1"},
+            {"reviewersAge", "annotation.ETSGLOBAL$ClassAuthor$reviewersAge$2"},
+            {"testBools", "annotation.ETSGLOBAL$ClassAuthor$testBools$3"},
+            {"mutiArray", "annotation.ETSGLOBAL$ClassAuthor$mutiArray$7"},
         };
         AnnotationEmitTest::CheckAnnoDecl(program, annoName, expectedAnnotations);
     }
 
     void CheckClassAnnotations(pandasm::Program *program)
     {
-        const std::string recordName = "MyClass";
+        const std::string recordName = "annotation.MyClass";
         const AnnotationMap expectedClassAnnotations = {
-            {"ClassAuthor",
+            {"annotation.ClassAuthor",
              {
                  {"authorName", "Jim"},
                  {"authorAge", "35.000000"},
                  {"testBool", "0"},
                  {"favorColor", "1"},
-                 {"color", "MyClass$ClassAuthor$color$12"},
-                 {"reviewers", "MyClass$ClassAuthor$reviewers$14"},
-                 {"reviewersAge", "MyClass$ClassAuthor$reviewersAge$15"},
-                 {"testBools", "MyClass$ClassAuthor$testBools$13"},
-                 {"mutiArray", "MyClass$ClassAuthor$mutiArray$11"},
+                 {"color", "annotation.MyClass$ClassAuthor$color$12"},
+                 {"reviewers", "annotation.MyClass$ClassAuthor$reviewers$14"},
+                 {"reviewersAge", "annotation.MyClass$ClassAuthor$reviewersAge$15"},
+                 {"testBools", "annotation.MyClass$ClassAuthor$testBools$13"},
+                 {"mutiArray", "annotation.MyClass$ClassAuthor$mutiArray$11"},
              }},
         };
         AnnotationEmitTest::CheckRecordAnnotations(program, recordName, expectedClassAnnotations);
@@ -83,17 +83,17 @@ public:
 
     void CheckFunctionAnnotations(pandasm::Program *program)
     {
-        const std::string functionName = "MyClass.foo:void;";
+        const std::string functionName = "annotation.MyClass.foo:void;";
         const AnnotationMap expectedFuncAnnotations = {
-            {"ClassAuthor",
+            {"annotation.ClassAuthor",
              {
-                 {"mutiArray", "MyClass.foo:void;$ClassAuthor$mutiArray$19"},
-                 {"color", "MyClass.foo:void;$ClassAuthor$color$20"},
-                 {"testBools", "MyClass.foo:void;$ClassAuthor$testBools$21"},
-                 {"reviewers", "MyClass.foo:void;$ClassAuthor$reviewers$22"},
+                 {"mutiArray", "annotation.MyClass.foo:void;$ClassAuthor$mutiArray$19"},
+                 {"color", "annotation.MyClass.foo:void;$ClassAuthor$color$20"},
+                 {"testBools", "annotation.MyClass.foo:void;$ClassAuthor$testBools$21"},
+                 {"reviewers", "annotation.MyClass.foo:void;$ClassAuthor$reviewers$22"},
                  {"favorColor", "1"},
                  {"testBool", "0"},
-                 {"reviewersAge", "MyClass.foo:void;$ClassAuthor$reviewersAge$23"},
+                 {"reviewersAge", "annotation.MyClass.foo:void;$ClassAuthor$reviewersAge$23"},
                  {"authorAge", "35.000000"},
                  {"authorName", "Jim"},
              }},
@@ -104,47 +104,47 @@ public:
     void CheckLiteralArrayTable(pandasm::Program *program)
     {
         std::vector<std::pair<std::string, std::vector<AnnotationValueType>>> expectedLiteralArrayTable = {
-            {"ETSGLOBAL$ClassAuthor$color$0", std::vector<AnnotationValueType> {COLOR_OPTION_0, COLOR_OPTION_1}},
-            {"ETSGLOBAL$ClassAuthor$reviewers$1",
+            {"annotation.ETSGLOBAL$ClassAuthor$color$0", std::vector<AnnotationValueType> {COLOR_OPTION_0, COLOR_OPTION_1}},
+            {"annotation.ETSGLOBAL$ClassAuthor$reviewers$1",
              std::vector<AnnotationValueType> {std::string("Bob"), std::string("Jim"), std::string("Tom")}},
-            {"ETSGLOBAL$ClassAuthor$reviewersAge$2", std::vector<AnnotationValueType> {AGE_18, AGE_21, AGE_32}},
-            {"ETSGLOBAL$ClassAuthor$testBools$3", std::vector<AnnotationValueType> {false, true, false}},
-            {"ETSGLOBAL$ClassAuthor$mutiArray$4", std::vector<AnnotationValueType> {VALUE_1, VALUE_2, VALUE_3}},
-            {"ETSGLOBAL$ClassAuthor$mutiArray$5", std::vector<AnnotationValueType> {VALUE_4, VALUE_5, VALUE_6}},
-            {"ETSGLOBAL$ClassAuthor$mutiArray$6", std::vector<AnnotationValueType> {VALUE_7, VALUE_8, VALUE_9}},
-            {"ETSGLOBAL$ClassAuthor$mutiArray$7",
-             std::vector<AnnotationValueType> {std::string("ETSGLOBAL$ClassAuthor$mutiArray$4"),
-                                               std::string("ETSGLOBAL$ClassAuthor$mutiArray$5"),
-                                               std::string("ETSGLOBAL$ClassAuthor$mutiArray$6")}},
-            {"MyClass$ClassAuthor$color$12", std::vector<AnnotationValueType> {COLOR_OPTION_0, COLOR_OPTION_1}},
-            {"MyClass$ClassAuthor$reviewers$14",
+            {"annotation.ETSGLOBAL$ClassAuthor$reviewersAge$2", std::vector<AnnotationValueType> {AGE_18, AGE_21, AGE_32}},
+            {"annotation.ETSGLOBAL$ClassAuthor$testBools$3", std::vector<AnnotationValueType> {false, true, false}},
+            {"annotation.ETSGLOBAL$ClassAuthor$mutiArray$4", std::vector<AnnotationValueType> {VALUE_1, VALUE_2, VALUE_3}},
+            {"annotation.ETSGLOBAL$ClassAuthor$mutiArray$5", std::vector<AnnotationValueType> {VALUE_4, VALUE_5, VALUE_6}},
+            {"annotation.ETSGLOBAL$ClassAuthor$mutiArray$6", std::vector<AnnotationValueType> {VALUE_7, VALUE_8, VALUE_9}},
+            {"annotation.ETSGLOBAL$ClassAuthor$mutiArray$7",
+             std::vector<AnnotationValueType> {std::string("annotation.ETSGLOBAL$ClassAuthor$mutiArray$4"),
+                                               std::string("annotation.ETSGLOBAL$ClassAuthor$mutiArray$5"),
+                                               std::string("annotation.ETSGLOBAL$ClassAuthor$mutiArray$6")}},
+            {"annotation.MyClass$ClassAuthor$color$12", std::vector<AnnotationValueType> {COLOR_OPTION_0, COLOR_OPTION_1}},
+            {"annotation.MyClass$ClassAuthor$reviewers$14",
              std::vector<AnnotationValueType> {std::string("Bob"), std::string("Jim"), std::string("Tom")}},
-            {"MyClass$ClassAuthor$reviewersAge$15", std::vector<AnnotationValueType> {AGE_18, AGE_21, AGE_32}},
-            {"MyClass$ClassAuthor$testBools$13", std::vector<AnnotationValueType> {false, true, false}},
-            {"MyClass$ClassAuthor$mutiArray$8", std::vector<AnnotationValueType> {VALUE_1, VALUE_2, VALUE_3}},
-            {"MyClass$ClassAuthor$mutiArray$9", std::vector<AnnotationValueType> {VALUE_4, VALUE_5, VALUE_6}},
-            {"MyClass$ClassAuthor$mutiArray$10", std::vector<AnnotationValueType> {VALUE_7, VALUE_8, VALUE_9}},
-            {"MyClass$ClassAuthor$mutiArray$11",
-             std::vector<AnnotationValueType> {std::string("MyClass$ClassAuthor$mutiArray$8"),
-                                               std::string("MyClass$ClassAuthor$mutiArray$9"),
-                                               std::string("MyClass$ClassAuthor$mutiArray$10")}},
-            {"MyClass.foo:void;$ClassAuthor$color$20",
+            {"annotation.MyClass$ClassAuthor$reviewersAge$15", std::vector<AnnotationValueType> {AGE_18, AGE_21, AGE_32}},
+            {"annotation.MyClass$ClassAuthor$testBools$13", std::vector<AnnotationValueType> {false, true, false}},
+            {"annotation.MyClass$ClassAuthor$mutiArray$8", std::vector<AnnotationValueType> {VALUE_1, VALUE_2, VALUE_3}},
+            {"annotation.MyClass$ClassAuthor$mutiArray$9", std::vector<AnnotationValueType> {VALUE_4, VALUE_5, VALUE_6}},
+            {"annotation.MyClass$ClassAuthor$mutiArray$10", std::vector<AnnotationValueType> {VALUE_7, VALUE_8, VALUE_9}},
+            {"annotation.MyClass$ClassAuthor$mutiArray$11",
+             std::vector<AnnotationValueType> {std::string("annotation.MyClass$ClassAuthor$mutiArray$8"),
+                                               std::string("annotation.MyClass$ClassAuthor$mutiArray$9"),
+                                               std::string("annotation.MyClass$ClassAuthor$mutiArray$10")}},
+            {"annotation.MyClass.foo:void;$ClassAuthor$color$20",
              std::vector<AnnotationValueType> {COLOR_OPTION_0, COLOR_OPTION_1}},
-            {"MyClass.foo:void;$ClassAuthor$reviewers$22",
+            {"annotation.MyClass.foo:void;$ClassAuthor$reviewers$22",
              std::vector<AnnotationValueType> {std::string("Bob"), std::string("Jim"), std::string("Tom")}},
-            {"MyClass.foo:void;$ClassAuthor$reviewersAge$23",
+            {"annotation.MyClass.foo:void;$ClassAuthor$reviewersAge$23",
              std::vector<AnnotationValueType> {AGE_18, AGE_21, AGE_32}},
-            {"MyClass.foo:void;$ClassAuthor$testBools$21", std::vector<AnnotationValueType> {false, true, false}},
-            {"MyClass.foo:void;$ClassAuthor$mutiArray$16",
+            {"annotation.MyClass.foo:void;$ClassAuthor$testBools$21", std::vector<AnnotationValueType> {false, true, false}},
+            {"annotation.MyClass.foo:void;$ClassAuthor$mutiArray$16",
              std::vector<AnnotationValueType> {VALUE_1, VALUE_2, VALUE_3}},
-            {"MyClass.foo:void;$ClassAuthor$mutiArray$17",
+            {"annotation.MyClass.foo:void;$ClassAuthor$mutiArray$17",
              std::vector<AnnotationValueType> {VALUE_4, VALUE_5, VALUE_6}},
-            {"MyClass.foo:void;$ClassAuthor$mutiArray$18",
+            {"annotation.MyClass.foo:void;$ClassAuthor$mutiArray$18",
              std::vector<AnnotationValueType> {VALUE_7, VALUE_8, VALUE_9}},
-            {"MyClass.foo:void;$ClassAuthor$mutiArray$19",
-             std::vector<AnnotationValueType> {std::string("MyClass.foo:void;$ClassAuthor$mutiArray$16"),
-                                               std::string("MyClass.foo:void;$ClassAuthor$mutiArray$17"),
-                                               std::string("MyClass.foo:void;$ClassAuthor$mutiArray$18")}},
+            {"annotation.MyClass.foo:void;$ClassAuthor$mutiArray$19",
+             std::vector<AnnotationValueType> {std::string("annotation.MyClass.foo:void;$ClassAuthor$mutiArray$16"),
+                                               std::string("annotation.MyClass.foo:void;$ClassAuthor$mutiArray$17"),
+                                               std::string("annotation.MyClass.foo:void;$ClassAuthor$mutiArray$18")}},
         };
 
         AnnotationEmitTest::CheckLiteralArrayTable(program, expectedLiteralArrayTable);

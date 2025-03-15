@@ -1008,10 +1008,7 @@ ir::ETSPackageDeclaration *ETSParser::ParsePackageDeclaration()
     auto startLoc = Lexer()->GetToken().Start();
 
     if (!Lexer()->TryEatTokenType(lexer::TokenType::KEYW_PACKAGE)) {
-        // NOTE(vpukhov): the *unnamed* modules are to be removed entirely
-        bool isUnnamed = GetOptions().IsEtsUnnamed() && GetProgram() == globalProgram_;
-        util::StringView moduleName =
-            isUnnamed ? "" : importPathManager_->FormModuleName(GetProgram()->SourceFile(), startLoc);
+        util::StringView moduleName = importPathManager_->FormModuleName(GetProgram()->SourceFile(), startLoc);
         GetProgram()->SetPackageInfo(moduleName, ModuleKind::MODULE);
         return nullptr;
     }

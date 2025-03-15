@@ -39,7 +39,7 @@ public:
 
     void CheckAnnotations(pandasm::Program *program)
     {
-        const std::string annoName = "Anno";
+        const std::string annoName = "annotation.Anno";
         const std::vector<std::pair<std::string, std::string>> expectedAnnotations = {
             {
                 {"authorName", ""},
@@ -52,9 +52,9 @@ public:
 
     void CheckInterfaceAnnotations(pandasm::Program *program)
     {
-        const std::string recordName = "A";
+        const std::string recordName = "annotation.A";
         const AnnotationMap expectedClassAnnotations = {
-            {"Anno",
+            {"annotation.Anno",
              {
                  {"authorName", "Mike"},
                  {"authorAge", "18"},
@@ -66,11 +66,11 @@ public:
 
     void CheckFunctionAnnotations(pandasm::Program *program)
     {
-        const std::string getter = "A.<get>x:i32;";
-        const std::string setter = "A.<set>x:i32;void;";
-        const std::string funcName = "A.foo:void;";
+        const std::string getter = "annotation.A.<get>x:i32;";
+        const std::string setter = "annotation.A.<set>x:i32;void;";
+        const std::string funcName = "annotation.A.foo:void;";
         const AnnotationMap expectedFuncAnnotations1 = {
-            {"Anno",
+            {"annotation.Anno",
              {
                  {"authorName", ""},
                  {"authorAge", "0"},
@@ -78,7 +78,7 @@ public:
              }},
         };
         const AnnotationMap expectedFuncAnnotations2 = {
-            {"Anno",
+            {"annotation.Anno",
              {
                  {"authorName", "John"},
                  {"authorAge", "23"},
