@@ -23,8 +23,8 @@
     "cachePath": "./dist/cache",
 
     "enableDeclgenEts2Ts": false,
-    "declgenDeclEtsOutPath": "./dist/declgen/decl_ets",
-    "declgenEtsOutPath": "./dist/declgen/ets",
+    "declgenV1OutPath": "./dist/declgen/decl_ets",
+    "declgenBridgeCodePath": "./dist/declgen/ets",
 
     "buildSdkPath": ".",
 

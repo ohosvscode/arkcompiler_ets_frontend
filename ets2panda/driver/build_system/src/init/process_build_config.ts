@@ -61,8 +61,8 @@ export interface PathConfig {
 
 export interface DeclgenConfig {
   enableDeclgenEts2Ts: boolean;
-  declgenDeclEtsOutPath?: string;
-  declgenEtsOutPath?: string;
+  declgenV1OutPath?: string;
+  declgenBridgeCodePath?: string;
 }
 
 export interface LoggerConfig {

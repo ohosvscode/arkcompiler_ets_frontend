@@ -121,8 +121,8 @@ export abstract class BaseMode {
     this.isDebug = buildConfig.buildMode as string === BUILD_MODE.DEBUG;
 
     this.enableDeclgenEts2Ts = buildConfig.enableDeclgenEts2Ts as boolean;
-    this.declgenDeclEtsOutPath = buildConfig.declgenDeclEtsOutPath as string | undefined;
-    this.declgenEtsOutPath = buildConfig.declgenEtsOutPath as string | undefined;
+    this.declgenDeclEtsOutPath = buildConfig.declgenV1OutPath as string | undefined;
+    this.declgenEtsOutPath = buildConfig.declgenBridgeCodePath as string | undefined;
 
     this.moduleInfos = new Map<string, ModuleInfo>();
     this.mergedAbcFile = path.resolve(this.outputDir, MERGED_ABC_FILE);
@@ -146,24 +146,36 @@ export abstract class BaseMode {
     ensurePathExists(etsOutputPath);
     let arktsGlobal = this.buildConfig.arktsGlobal as any;
     let arkts = this.buildConfig.arkts as any;
-    arktsGlobal.config = arkts.createConfig([
-        '_',
-        '--extension',
-        'sts',
-        '--arktsconfig',
-        fileInfo.arktsConfigFile,
-        fileInfo.filePath
-    ]);
-    arktsGlobal.context = arkts.createContextFromString(arktsGlobal.config, source, fileInfo.filePath);
-    arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_CHECKED);
-    arkts.generateTsDeclarationsFromContext(
-      arktsGlobal.context,
-      declEtsOutputPath,
-      etsOutputPath,
-      false
-    ); // Generate 1.0 declaration files & 1.0 glue code
-    arkts.destroyConfig(arktsGlobal.config);
-    console.log("declaration files generated");
+    try {
+      arktsGlobal.filePath = fileInfo.filePath;
+      arktsGlobal.config = arkts.Config.create([
+          '_',
+          '--extension',
+          'sts',
+          '--arktsconfig',
+          fileInfo.arktsConfigFile,
+          fileInfo.filePath
+      ]).peer;
+      arktsGlobal.compilerContext = arkts.Context.createFromString(source);
+      arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_CHECKED);
+      arkts.generateTsDeclarationsFromContext(
+        declEtsOutputPath,
+        etsOutputPath,
+        false
+      ); // Generate 1.0 declaration files & 1.0 glue code
+      this.logger.printInfo("declaration files generated");
+    } catch (error) {
+      if (error instanceof Error) {
+        const logData: LogData = LogDataFactory.newInstance(
+          ErrorCode.BUILDSYSTEM_DECLGEN_FAIL,
+          'Generate declaration files failed.',
+          error.message
+        );
+        this.logger.printError(logData);
+      }
+    } finally {
+      arkts.destroyConfig(arktsGlobal.config);
+    }
   }
 
   public compile(fileInfo: CompileFileInfo): void {
