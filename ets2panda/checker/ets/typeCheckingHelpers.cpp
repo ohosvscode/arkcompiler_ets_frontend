@@ -1276,8 +1276,14 @@ static ir::AstNode *DerefETSTypeReference(ir::AstNode *node)
 }
 
 // #22952: optional arrow leftovers
-bool ETSChecker::CheckLambdaAssignable(ir::Expression *param, ir::ScriptFunction *lambda)
+bool ETSChecker::CheckLambdaParamAtIndexIsAssignable(Signature *substitutedSig, ir::ScriptFunction *lambda,
+                                                     size_t index)
 {
+    if (!substitutedSig->HasFunction()) {
+        return CheckLambdaParamAtIndexTsTypeIsAssignable(substitutedSig, lambda, index);
+    }
+
+    ir::Expression *param = substitutedSig->Function()->Params()[index];
     ES2PANDA_ASSERT(param->IsETSParameterExpression());
     ir::AstNode *typeAnn = param->AsETSParameterExpression()->Ident()->TypeAnnotation();
     if (typeAnn->IsETSTypeReference()) {
@@ -1286,13 +1292,32 @@ bool ETSChecker::CheckLambdaAssignable(ir::Expression *param, ir::ScriptFunction
 
     if (!typeAnn->IsETSFunctionType()) {
         if (typeAnn->IsETSUnionType()) {
-            return CheckLambdaAssignableUnion(typeAnn, lambda);
+            return CheckLambdaParamAtIndexIsAssignableUnion(typeAnn, lambda);
         }
         return false;
     }
 
     ir::ETSFunctionType *calleeType = typeAnn->AsETSFunctionType();
     return lambda->Params().size() <= calleeType->Params().size();
+}
+
+// #23315
+bool ETSChecker::CheckLambdaParamAtIndexTsTypeIsAssignable(Signature *substitutedSig, ir::ScriptFunction *lambda,
+                                                           size_t index)
+{
+    Type *paramType = substitutedSig->Params()[index]->TsType();
+    ES2PANDA_ASSERT(!paramType->IsTypeReference());
+
+    if (!paramType->IsETSFunctionType()) {
+        if (paramType->IsETSUnionType()) {
+            return CheckLambdaParamAtIndexTsTypeIsAssignableUnion(paramType, lambda);
+        }
+        return false;
+    }
+
+    checker::ETSFunctionType *calleeType = paramType->AsETSFunctionType();
+    ES2PANDA_ASSERT(calleeType->CallSignaturesOfMethodOrArrow().size() == 1);
+    return lambda->Params().size() <= calleeType->CallSignaturesOfMethodOrArrow()[0]->Params().size();
 }
 
 bool ETSChecker::CheckLambdaInfer(ir::AstNode *typeAnnotation, ir::ArrowFunctionExpression *const arrowFuncExpr,
