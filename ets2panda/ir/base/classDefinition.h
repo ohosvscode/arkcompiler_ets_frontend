@@ -54,6 +54,7 @@ enum class ClassDefinitionModifiers : uint32_t {
     NAMESPACE_TRANSFORMED = 1U << 13U,
     STRING_ENUM_TRANSFORMED = 1U << 14U,
     INT_ENUM_TRANSFORMED = 1U << 15U,
+    FROM_STRUCT = 1U << 16U,
     DECLARATION_ID_REQUIRED = DECLARATION | ID_REQUIRED,
     ETS_MODULE = NAMESPACE_TRANSFORMED | GLOBAL
 };
@@ -275,6 +276,11 @@ public:
     void SetAnonymousModifier() noexcept
     {
         modifiers_ |= ClassDefinitionModifiers::ANONYMOUS;
+    }
+
+    void SetFromStructModifier() noexcept
+    {
+        modifiers_ |= ClassDefinitionModifiers::FROM_STRUCT;
     }
 
     void SetNamespaceTransformed() noexcept
