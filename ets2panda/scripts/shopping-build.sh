@@ -17,14 +17,36 @@
 
 set -ex
 
-SCRIPT_DIR="$(dirname "${BASH_SOURCE[0]}")"
+SCRIPT_DIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
+
+ARGS=()
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --aot)
+            BUILD_AOT=ON
+            shift
+            ;;
+        *)
+            ARGS+=("$1")
+            shift
+            ;;
+    esac
+done
+set -- "${ARGS[@]}" # restore arguments
+
 source "${SCRIPT_DIR}"/arkui-setup.sh
 
-pushd arkoala-arkts || exit 1
-NINJA_OPTIONS="${NINJA_OPTIONS}" npm run shopping:all:node | tee out.txt
-if [ -n grep "Error:" out.txt ] ; then
-    exit 1
-fi
-popd >/dev/null 2>&1 || exit 1
+(
+    export NINJA_OPTIONS="${NINJA_OPTIONS}"
+    cd arkoala-arkts
+    if [[ "${BUILD_AOT}" ]]; then
+        npm run shopping:all:node:aot
+    else
+        npm run shopping:all:node | tee out.txt
+        if grep "Error:" out.txt ; then
+            exit 1
+        fi
+    fi
+)
 
 exit 0
