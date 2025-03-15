@@ -106,6 +106,10 @@ public:
         relation->SetNode(node);
         relation->SetFlags(flags_ | initialFlags);
 
+        if ((initialFlags & TypeRelationFlag::IS_REST_OR_ARRAY_PARAM) == 0) {
+            ValidateIntegerLiteralNarrowing(relation, source, target);
+            relation->SetFlags(flags_ | TypeRelationFlag::NARROWING);
+        }
         if (!relation->IsAssignableTo(source, target)) {
             if (((flags_ & TypeRelationFlag::UNBOXING) != 0U) && !relation->IsTrue() && source->IsETSObjectType() &&
                 !target->IsETSObjectType()) {
@@ -136,6 +140,8 @@ public:
     }
 
 private:
+    void ValidateIntegerLiteralNarrowing(TypeRelation *relation, Type *source, Type *target);
+    bool IntergerNarrowingETSTypeCheck(TypeFlag sourceETSTypeFlag, TypeFlag targetETSTypeFlag);
     TypeRelationFlag flags_ = TypeRelationFlag::NONE;
     bool invocable_ {false};
 };
