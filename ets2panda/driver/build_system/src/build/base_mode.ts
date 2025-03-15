@@ -201,8 +201,8 @@ export abstract class BaseMode {
       PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
       this.logger.printInfo('plugin parsed finished');
 
-      ast = arkts.EtsScript.fromContext();
-      arkts.Context.destroyAndRecreate(ast);
+      // ast = arkts.EtsScript.fromContext();
+      // arkts.Context.destroyAndRecreate(ast);
       arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_CHECKED);
       this.logger.printInfo('es2panda proceedToState checked');
       ast = arkts.EtsScript.fromContext();
@@ -210,8 +210,8 @@ export abstract class BaseMode {
       PluginDriver.getInstance().runPluginHook(PluginHook.CHECKED);
       this.logger.printInfo('plugin checked finished');
 
-      ast = arkts.EtsScript.fromContext();
-      arkts.Context.destroyAndRecreate(ast);
+      // ast = arkts.EtsScript.fromContext();
+      // arkts.Context.destroyAndRecreate(ast);
       arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_BIN_GENERATED);
       this.logger.printInfo('es2panda bin generated');
     } catch (error) {
@@ -272,11 +272,15 @@ export abstract class BaseMode {
 
         if (stat.isFile()) {
           const basename = path.basename(item, '.d.ets');
-          const key = isExcludedDir ? basename : (relativePath ? `${relativePath}.${basename}` : basename);
+          let key = isExcludedDir ? basename : (relativePath ? `${relativePath}.${basename}` : basename);
+          if (!key.startsWith('@ohos.') && !key.startsWith('@koalaui.')) {
+              key = '@ohos.' + key;
+          }
           pathSection[key] = [changeFileExtension(itemPath, '', '.d.ets')];
         }
+
         if (stat.isDirectory()) {
-          const isCurrentDirExcluded = path.basename(currentDir) === 'api' && item === 'arkui';
+          const isCurrentDirExcluded = path.basename(currentDir) === 'arkui' && item === 'runtime-api';
           const newRelativePath = isCurrentDirExcluded ? '' : (relativePath ? `${relativePath}.${item}` : item);
           traverse(path.resolve(currentDir, item), newRelativePath, isCurrentDirExcluded || isExcludedDir);
         }
