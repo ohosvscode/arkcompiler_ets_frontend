@@ -255,7 +255,9 @@ ir::Expression *InterfacePropertyDeclarationsPhase::UpdateInterfaceProperties(ch
 
         if (!prop->AsClassProperty()->IsReadonly()) {
             auto setter = GenerateGetterOrSetter(checker, varbinder, prop->AsClassProperty(), true);
+            newPropertyList.emplace_back(setter);
             AddOverload(interface, getter, setter, variable);
+            setter->Function()->AddFlag(ir::ScriptFunctionFlags::OVERLOAD);
         }
         scope->AsClassScope()->InstanceFieldScope()->EraseBinding(name);
     }

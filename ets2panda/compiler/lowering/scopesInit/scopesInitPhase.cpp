@@ -813,6 +813,13 @@ void InitScopesPhaseETS::RunExternalNode(ir::AstNode *node, parser::Program *ctx
     scopesPhase.CallNode(node);
 }
 
+void InitScopesPhaseETS::PrepareTopScopeForRecheck(PhaseContext *ctx, parser::Program *program)
+{
+    Prepare(ctx, program);
+    BindScopeNode(GetScope(), program->Ast());
+    AddGlobalToBinder(program);
+}
+
 bool InitScopesPhaseETS::Perform(PhaseContext *ctx, parser::Program *program)
 {
     Prepare(ctx, program);
