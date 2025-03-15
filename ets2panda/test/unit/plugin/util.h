@@ -42,4 +42,10 @@ void AppendStatementToProgram(es2panda_Context *context, es2panda_AstNode *progr
 
 void PrependStatementToProgram(es2panda_Context *context, es2panda_AstNode *program, es2panda_AstNode *newStatement);
 
+template <typename T>
+bool PointerIsNullReturnFalse(T *ptr)
+{
+    return ptr != nullptr;
+}
+
 #endif
