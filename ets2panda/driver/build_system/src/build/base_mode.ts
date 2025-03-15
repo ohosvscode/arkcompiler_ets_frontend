@@ -275,8 +275,9 @@ export abstract class BaseMode {
           const key = isExcludedDir ? basename : (relativePath ? `${relativePath}.${basename}` : basename);
           pathSection[key] = [changeFileExtension(itemPath, '', '.d.ets')];
         }
+
         if (stat.isDirectory()) {
-          const isCurrentDirExcluded = path.basename(currentDir) === 'api' && item === 'arkui';
+          const isCurrentDirExcluded = path.basename(currentDir) === 'arkui' && item === 'runtime-api';
           const newRelativePath = isCurrentDirExcluded ? '' : (relativePath ? `${relativePath}.${item}` : item);
           traverse(path.resolve(currentDir, item), newRelativePath, isCurrentDirExcluded || isExcludedDir);
         }
