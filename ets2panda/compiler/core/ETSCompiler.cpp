@@ -25,6 +25,7 @@
 #include "checker/ETSchecker.h"
 #include "checker/types/ets/etsDynamicFunctionType.h"
 #include "checker/types/ets/etsTupleType.h"
+#include "checker/types/globalTypesHolder.h"
 
 namespace ark::es2panda::compiler {
 
@@ -1123,8 +1124,11 @@ void ETSCompiler::Compile(const ir::BooleanLiteral *expr) const
 void ETSCompiler::Compile(const ir::CharLiteral *expr) const
 {
     ETSGen *etsg = GetETSGen();
+    [[maybe_unused]] auto const toString = expr->HasAstNodeFlags(ir::AstNodeFlags::CONVERT_TO_STRING);
     etsg->LoadAccumulatorChar(expr, expr->Char());
-    ES2PANDA_ASSERT(etsg->Checker()->Relation()->IsIdenticalTo(etsg->GetAccumulatorType(), expr->TsType()));
+    ES2PANDA_ASSERT(etsg->Checker()->Relation()->IsIdenticalTo(
+        etsg->GetAccumulatorType(),
+        !toString ? expr->TsType() : etsg->Checker()->GetGlobalTypesHolder()->GlobalETSStringBuiltinType()));
 }
 
 void ETSCompiler::Compile(const ir::NullLiteral *expr) const
