@@ -26,6 +26,7 @@
 #include "ast_verifier/sequenceExpressionHasLastType.h"
 #include "ast_verifier/checkAbstractMethod.h"
 #include "ast_verifier/checkInfiniteLoop.h"
+#include "ast_verifier/checkParametersDefaultValue.h"
 #include "ast_verifier/everyChildHasValidParent.h"
 #include "ast_verifier/everyChildInParentRange.h"
 #include "ast_verifier/getterSetterValidation.h"
@@ -100,14 +101,12 @@ protected:
 };
 
 // NOTE(dkofanov) Fix and enable ImportExportAccessValid:
-using InvariantsRegistry =
-    InvariantsRegistryImpl<NodeHasParent, NodeHasSourceRange, EveryChildHasValidParent, EveryChildInParentRange,
-                           CheckStructDeclaration, VariableHasScope, NodeHasType, NoPrimitiveTypes,
-                           IdentifierHasVariable, ReferenceTypeAnnotationIsNull, ArithmeticOperationValid,
-                           SequenceExpressionHasLastType, CheckInfiniteLoop, ForLoopCorrectlyInitialized,
-                           VariableHasEnclosingScope, ModifierAccessValid, VariableNameIdentifierNameSame,
-                           CheckAbstractMethod, GetterSetterValidation, CheckScopeDeclaration, CheckConstProperties>;
-
+using InvariantsRegistry = InvariantsRegistryImpl<
+    NodeHasParent, NodeHasSourceRange, EveryChildHasValidParent, EveryChildInParentRange, CheckStructDeclaration,
+    VariableHasScope, CheckParametersDefaultValue, NodeHasType, NoPrimitiveTypes, IdentifierHasVariable,
+    ReferenceTypeAnnotationIsNull, ArithmeticOperationValid, SequenceExpressionHasLastType, CheckInfiniteLoop,
+    ForLoopCorrectlyInitialized, VariableHasEnclosingScope, ModifierAccessValid, VariableNameIdentifierNameSame,
+    CheckAbstractMethod, GetterSetterValidation, CheckScopeDeclaration, CheckConstProperties>;
 /*
  * ASTVerifier checks whether various conditions are invariant (across AST transformations).
  */
@@ -155,6 +154,12 @@ public:
         if (occurredPhaseName == "ScopesInitPhase") {
             for (size_t i = VerifierInvariants::AFTER_SCOPES_INIT_PHASE_FIRST;
                  i <= VerifierInvariants::AFTER_SCOPES_INIT_PHASE_LAST; i++) {
+                allowed_[i] = true;
+            }
+        }
+        if (occurredPhaseName == "ResolveIdentifiers") {
+            for (size_t i = VerifierInvariants::AFTER_RESOLVE_IDENTIFIERS_PHASE_FIRST;
+                 i <= VerifierInvariants::AFTER_RESOLVE_IDENTIFIERS_PHASE_LAST; i++) {
                 allowed_[i] = true;
             }
         }
