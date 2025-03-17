@@ -44,6 +44,11 @@
 #include "ast_verifier/checkScopeDeclaration.h"
 #include "ast_verifier/checkStructDeclaration.h"
 #include "ast_verifier/checkConstProperties.h"
+#include "ast_verifier/checkBigInt.h"
+#include "ast_verifier/checkSpreadExpressions.h"
+#include "ast_verifier/checkLambdas.h"
+#include "ast_verifier/checkCompoundAssignment.h"
+#include "ast_verifier/checkForOfStatement.h"
 
 #include "ir/astNode.h"
 #include "ir/statements/blockStatement.h"
@@ -100,13 +105,13 @@ protected:
 };
 
 // NOTE(dkofanov) Fix and enable ImportExportAccessValid:
-using InvariantsRegistry =
-    InvariantsRegistryImpl<NodeHasParent, NodeHasSourceRange, EveryChildHasValidParent, EveryChildInParentRange,
-                           CheckStructDeclaration, VariableHasScope, NodeHasType, NoPrimitiveTypes,
-                           IdentifierHasVariable, ReferenceTypeAnnotationIsNull, ArithmeticOperationValid,
-                           SequenceExpressionHasLastType, CheckInfiniteLoop, ForLoopCorrectlyInitialized,
-                           VariableHasEnclosingScope, ModifierAccessValid, VariableNameIdentifierNameSame,
-                           CheckAbstractMethod, GetterSetterValidation, CheckScopeDeclaration, CheckConstProperties>;
+using InvariantsRegistry = InvariantsRegistryImpl<
+    NodeHasParent, NodeHasSourceRange, EveryChildHasValidParent, EveryChildInParentRange, CheckStructDeclaration,
+    VariableHasScope, NodeHasType, NoPrimitiveTypes, IdentifierHasVariable, ReferenceTypeAnnotationIsNull,
+    ArithmeticOperationValid, SequenceExpressionHasLastType, CheckInfiniteLoop, ForLoopCorrectlyInitialized,
+    VariableHasEnclosingScope, ModifierAccessValid, VariableNameIdentifierNameSame, CheckAbstractMethod,
+    GetterSetterValidation, CheckScopeDeclaration, CheckConstProperties, CheckBigInt, CheckSpreadExpressions,
+    CheckLambdas, CheckCompoundAssignment, CheckForOfStatement>;
 
 /*
  * ASTVerifier checks whether various conditions are invariant (across AST transformations).
@@ -168,6 +173,12 @@ public:
         }
         if (occurredPhaseName == "UnionLowering") {
             std::get<IdentifierHasVariable>(invariants_).SetUnionLoweringOccurred();
+        }
+        if (occurredPhaseName == "GenericBridgesLowering") {
+            for (size_t i = VerifierInvariants::AFTER_GENERIC_BRIDGES_LOWERING_PHASE_FIRST;
+                i <= VerifierInvariants::AFTER_GENERIC_BRIDGES_LOWERING_PHASE_LAST; i++) {
+               allowed_[i] = true;
+           }
         }
     }
 
