@@ -105,15 +105,13 @@ protected:
 };
 
 // NOTE(dkofanov) Fix and enable ImportExportAccessValid:
-using InvariantsRegistry =
-    InvariantsRegistryImpl<NodeHasParent, NodeHasSourceRange, EveryChildHasValidParent, EveryChildInParentRange,
-                           CheckStructDeclaration, VariableHasScope, NodeHasType, NoPrimitiveTypes,
-                           IdentifierHasVariable, ReferenceTypeAnnotationIsNull, ArithmeticOperationValid,
-                           SequenceExpressionHasLastType, CheckInfiniteLoop, ForLoopCorrectlyInitialized,
-                           VariableHasEnclosingScope, ModifierAccessValid, VariableNameIdentifierNameSame,
-                           CheckAbstractMethod, GetterSetterValidation, CheckScopeDeclaration, CheckConstProperties,
-                           CheckBigInt, CheckSpreadExpressions, CheckLambdas, CheckCompoundAssignment,
-                           CheckForOfStatement>;
+using InvariantsRegistry = InvariantsRegistryImpl<
+    NodeHasParent, NodeHasSourceRange, EveryChildHasValidParent, EveryChildInParentRange, CheckStructDeclaration,
+    VariableHasScope, NodeHasType, NoPrimitiveTypes, IdentifierHasVariable, ReferenceTypeAnnotationIsNull,
+    ArithmeticOperationValid, SequenceExpressionHasLastType, CheckInfiniteLoop, ForLoopCorrectlyInitialized,
+    VariableHasEnclosingScope, ModifierAccessValid, VariableNameIdentifierNameSame, CheckAbstractMethod,
+    GetterSetterValidation, CheckScopeDeclaration, CheckConstProperties, CheckBigInt, CheckSpreadExpressions,
+    CheckLambdas, CheckCompoundAssignment, CheckForOfStatement>;
 
 /*
  * ASTVerifier checks whether various conditions are invariant (across AST transformations).

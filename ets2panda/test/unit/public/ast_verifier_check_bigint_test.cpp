@@ -61,4 +61,5 @@ TEST_F(ASTVerifierTest, FunctionBigInt2)
         EXPECT_TRUE(Verify<CheckBigInt>());
     }
 }
+
 }  // namespace
