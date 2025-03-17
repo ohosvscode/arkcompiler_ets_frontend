@@ -100,8 +100,7 @@ void ETSArrayType::AssignmentTarget(TypeRelation *relation, Type *source)
         return;
     }
     if (source->IsETSArrayType()) {
-        if (ElementType()->IsETSPrimitiveOrEnumType() ||
-            source->AsETSArrayType()->ElementType()->IsETSPrimitiveOrEnumType()) {
+        if (ElementType()->IsETSPrimitiveType() || source->AsETSArrayType()->ElementType()->IsETSPrimitiveType()) {
             return;
         }
         relation->IsAssignableTo(source->AsETSArrayType()->ElementType(), element_);
