@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -25,11 +25,8 @@ static bool IsEnumFunctionCall(const ir::Identifier *const id)
 {
     if (id->Parent() != nullptr && id->Parent()->IsMemberExpression()) {
         const auto *const expr = id->Parent()->AsMemberExpression();
-        if (expr->Object()->TsType()->IsETSEnumType()) {
-            return true;
-        }
+        return expr->Object()->TsType()->IsETSEnumType() ? true : false;
     }
-
     return false;
 }
 
