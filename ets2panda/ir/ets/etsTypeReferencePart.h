@@ -78,6 +78,7 @@ public:
 
 private:
     checker::Type *HandlePartialType(checker::ETSChecker *const checker, const Identifier *const ident);
+    checker::Type *HandleFixedArrayType(checker::ETSChecker *const checker);
     checker::Type *HandleInternalTypes(checker::ETSChecker *checker, const Identifier *ident);
 
     ir::Expression *name_;
