@@ -23,47 +23,86 @@ static bool IsInCalleePosition(const ark::es2panda::ir::Expression *expr)
 
 static bool IsEnumFunctionCall(const ir::Identifier *const id)
 {
-    if (id->Parent() != nullptr && id->Parent()->IsMemberExpression()) {
-        const auto *const expr = id->Parent()->AsMemberExpression();
-        return expr->Object()->TsType()->IsETSEnumType() ? true : false;
+    if (id->Parent() == nullptr || !id->Parent()->IsMemberExpression()) {
+        return false;
+    }
+    const auto *expr = id->Parent()->AsMemberExpression();
+    return expr->Object()->TsType()->IsETSEnumType();
+}
+
+bool CheckLambdas::CheckArrowFunction(const ir::AstNode *ast)
+{
+    if (!ast->IsArrowFunctionExpression()) {
+        return true;
+    }
+    return false;
+}
+
+bool CheckLambdas::CheckIdentifier(const ir::AstNode *ast)
+{
+    if (!ast->IsIdentifier()) {
+        return true;
+    }
+
+    auto *id = ast->AsIdentifier();
+    auto *var = id->Variable();
+    const bool isEtsFunctionRef = id->IsReference(ScriptExtension::STS) && id->TsType() != nullptr &&
+                                  id->TsType()->IsETSFunctionType() && var != nullptr &&
+                                  var->Declaration() != nullptr && var->Declaration()->IsFunctionDecl() &&
+                                  !IsInCalleePosition(id) && !IsEnumFunctionCall(id);
+
+    if (!isEtsFunctionRef) {
+        return true;
+    }
+    return false;
+}
+
+bool CheckLambdas::CheckMemberExpression(const ir::AstNode *ast)
+{
+    if (!ast->IsMemberExpression()) {
+        return true;
+    }
+
+    auto *mexpr = ast->AsMemberExpression();
+    const bool isPropertyAccess = mexpr->Kind() == ir::MemberExpressionKind::PROPERTY_ACCESS &&
+                                  mexpr->TsType() != nullptr && mexpr->TsType()->IsETSFunctionType() &&
+                                  mexpr->Object()->TsType()->IsETSObjectType();
+
+    if (!isPropertyAccess) {
+        return true;
+    }
+
+    ES2PANDA_ASSERT(mexpr->Property()->IsIdentifier());
+    auto *objectType = mexpr->Object()->TsType()->AsETSObjectType();
+
+    auto *var = objectType->GetProperty(mexpr->Property()->AsIdentifier()->Name(),
+                                        checker::PropertySearchFlags::SEARCH_INSTANCE_METHOD |
+                                        checker::PropertySearchFlags::SEARCH_STATIC_METHOD |
+                                        checker::PropertySearchFlags::DISALLOW_SYNTHETIC_METHOD_CREATION);
+
+    const bool isValidMethodCall = var != nullptr && var->Declaration()->IsFunctionDecl() &&
+                                   !var->TsType()->HasTypeFlag(checker::TypeFlag::GETTER_SETTER) &&
+                                   !IsInCalleePosition(mexpr);
+
+    if (!isValidMethodCall) {
+        return true;
     }
     return false;
 }
 
 CheckResult CheckLambdas::operator()(const ark::es2panda::ir::AstNode *ast)
 {
-    if (ast->IsArrowFunctionExpression()) {
+    if (!CheckArrowFunction(ast)) {
         AddCheckMessage("Ast_Verifier checks lambdas", *ast);
         return {CheckDecision::INCORRECT, CheckAction::CONTINUE};
     }
-    if (ast->IsIdentifier()) {
-        auto *id = ast->AsIdentifier();
-        auto *var = id->Variable();
-        // We are running this lowering only for ETS files
-        // so it is correct to pass ETS extension here to isReference()
-        if (id->IsReference(ScriptExtension::STS) && id->TsType() != nullptr && id->TsType()->IsETSFunctionType() &&
-            var != nullptr && var->Declaration() != nullptr && var->Declaration()->IsFunctionDecl() &&
-            !IsInCalleePosition(id) && !IsEnumFunctionCall(id)) {
-            AddCheckMessage("Ast_Verifier checks lambdas", *ast);
-            return {CheckDecision::INCORRECT, CheckAction::CONTINUE};
-        }
+    if (!CheckIdentifier(ast)) {
+        AddCheckMessage("Ast_Verifier checks lambdas", *ast);
+        return {CheckDecision::INCORRECT, CheckAction::CONTINUE};
     }
-    if (ast->IsMemberExpression()) {
-        auto *mexpr = ast->AsMemberExpression();
-        if (mexpr->Kind() == ir::MemberExpressionKind::PROPERTY_ACCESS && mexpr->TsType() != nullptr &&
-            mexpr->TsType()->IsETSFunctionType() && mexpr->Object()->TsType()->IsETSObjectType()) {
-            ES2PANDA_ASSERT(mexpr->Property()->IsIdentifier());
-            auto *var = mexpr->Object()->TsType()->AsETSObjectType()->GetProperty(
-                mexpr->Property()->AsIdentifier()->Name(),
-                checker::PropertySearchFlags::SEARCH_INSTANCE_METHOD |
-                    checker::PropertySearchFlags::SEARCH_STATIC_METHOD |
-                    checker::PropertySearchFlags::DISALLOW_SYNTHETIC_METHOD_CREATION);
-            if (var != nullptr && var->Declaration()->IsFunctionDecl() &&
-                !var->TsType()->HasTypeFlag(checker::TypeFlag::GETTER_SETTER) && !IsInCalleePosition(mexpr)) {
-                AddCheckMessage("Ast_Verifier checks lambdas", *ast);
-                return {CheckDecision::INCORRECT, CheckAction::CONTINUE};
-            }
-        }
+    if (!CheckMemberExpression(ast)) {
+        AddCheckMessage("Ast_Verifier checks lambdas", *ast);
+        return {CheckDecision::INCORRECT, CheckAction::CONTINUE};
     }
     return {CheckDecision::CORRECT, CheckAction::CONTINUE};
 }

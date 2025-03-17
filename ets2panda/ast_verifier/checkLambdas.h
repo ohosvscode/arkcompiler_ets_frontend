@@ -24,6 +24,9 @@ class CheckLambdas : public RecursiveInvariant<VerifierInvariants::CHECK_LAMBDAS
     template <VerifierInvariants ID>
     friend class InvariantBase;
     [[nodiscard]] CheckResult operator()(const ir::AstNode *ast);
+    bool CheckArrowFunction(const ir::AstNode *ast);
+    bool CheckIdentifier(const ir::AstNode *ast);
+    bool CheckMemberExpression(const ir::AstNode *ast);
 };
 
 }  // namespace ark::es2panda::compiler::ast_verifier
