@@ -242,6 +242,14 @@ checker::VerifiedType MethodDefinition::Check(checker::ETSChecker *checker)
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
+void MethodDefinition::modifyForPlugin()
+{
+    std::cout << "MethodDefinition::modifyForPlugin called" << std::endl;
+    if (value_ != nullptr && value_->IsFunctionExpression()) {
+        value_->modifyForPlugin();
+    }
+}
+
 MethodDefinition *MethodDefinition::Clone(ArenaAllocator *const allocator, AstNode *const parent)
 {
     auto *const key = key_->Clone(allocator, nullptr)->AsExpression();

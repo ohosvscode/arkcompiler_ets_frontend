@@ -504,6 +504,9 @@ export class Es2pandaNativeModule {
   _AstNodeDumpEtsSrcConst(context: KPtr, node: KPtr): KPtr {
     throw new Error("Not implemented")
   }
+  _AstNodeDumpEtsSrcForPlugin(context: KPtr, node: KPtr): KPtr {
+    throw new Error("Not implemented")
+  }
   _AstNodeUpdateChildren(context: KPtr, node: KPtr): void {
     throw new Error("Not implemented")
   }

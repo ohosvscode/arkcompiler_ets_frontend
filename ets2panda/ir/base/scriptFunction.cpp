@@ -140,6 +140,11 @@ void ScriptFunction::SetReturnTypeAnnotation(TypeNode *node) noexcept
     }
 }
 
+void ScriptFunction::modifyForPlugin()
+{
+    std::cout << "ScriptFunction::modifyForPlugin called" << std::endl;
+}
+
 void ScriptFunction::Dump(ir::AstDumper *dumper) const
 {
     const char *throwMarker = nullptr;

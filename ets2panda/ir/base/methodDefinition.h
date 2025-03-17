@@ -17,6 +17,7 @@
 #define ES2PANDA_PARSER_INCLUDE_AST_METHOD_DEFINITION_H
 
 #include "ir/base/classElement.h"
+#include "ir/expressions/identifier.h"
 
 namespace ark::es2panda::checker {
 class ETSAnalyzer;
@@ -175,6 +176,8 @@ public:
     void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
     void Iterate(const NodeTraverser &cb) const override;
 
+    void modifyForPlugin() override;
+
     void ResolveReferences(const NodeTraverser &cb) const;
 
     void Dump(ir::AstDumper *dumper) const override;
@@ -187,6 +190,11 @@ public:
     void Accept(ASTVisitorT *v) override
     {
         v->Accept(this);
+    }
+
+    Identifier *getKey()
+    {
+        return key_->AsIdentifier();
     }
 
 private:

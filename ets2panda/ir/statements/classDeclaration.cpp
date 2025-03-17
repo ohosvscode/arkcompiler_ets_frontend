@@ -46,6 +46,12 @@ void ClassDeclaration::Iterate(const NodeTraverser &cb) const
     cb(def_);
 }
 
+void ClassDeclaration::modifyForPlugin()
+{
+    std::cout << "ClassDeclaration::modifyForPlugin called" << std::endl;
+    def_->modifyForPlugin();
+}
+
 void ClassDeclaration::Dump(ir::AstDumper *dumper) const
 {
     dumper->Add({{"type", "ClassDeclaration"}, {"definition", def_}, {"decorators", AstDumper::Optional(decorators_)}});

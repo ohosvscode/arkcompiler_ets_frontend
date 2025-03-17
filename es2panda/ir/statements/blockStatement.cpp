@@ -30,6 +30,14 @@ void BlockStatement::Iterate(const NodeTraverser &cb) const
     }
 }
 
+void BlockStatement::modifyForPlugin()
+{
+    std::cout << "BlockStatement::modifyForPlugin called" << std::endl;
+    for (auto *it : statements_) {
+        it->modifyForPlugin();
+    }
+}
+
 void BlockStatement::Dump(ir::AstDumper *dumper) const
 {
     dumper->Add({{"type", IsProgram() ? "Program" : "BlockStatement"}, {"statements", statements_}});

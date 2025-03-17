@@ -194,7 +194,7 @@ export abstract class BaseMode {
       this.logger.printInfo('plugin checked finished');
 
       ast = arkts.EtsScript.fromContext();
-      arkts.Context.destroyAndRecreate(ast);
+      arkts.Context.destroyAndRecreateForPlugin(ast);
       arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_BIN_GENERATED);
       this.logger.printInfo('es2panda bin generated');
     } catch (error) {

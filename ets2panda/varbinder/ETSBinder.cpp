@@ -264,9 +264,19 @@ void ETSBinder::LookupIdentReference(ir::Identifier *ident)
         return;
     }
 
-    if (ident->IsReference(Extension()) && res.variable->Declaration()->IsLetOrConstDecl() &&
+    if (!ident->IsReference(Extension())) {
+        return;
+    }
+
+    if (res.variable->Declaration()->IsLetOrConstDecl() &&
         !res.variable->HasFlag(VariableFlags::INITIALIZED)) {
         ThrowTDZ(ident->Start(), name);
+    }
+
+    auto declNode = res.variable->Declaration()->Node();
+    if (declNode && (declNode->IsClassProperty() || declNode->IsMethodDefinition()) &&
+        declNode->Parent() == Program()->GlobalClass()) {
+            ident->SetGlobalClassPropertyRef();
     }
 }
 

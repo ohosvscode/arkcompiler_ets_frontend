@@ -65,6 +65,8 @@ public:
 
     checker::Type *Check(checker::TSChecker *checker) override;
     checker::VerifiedType Check(checker::ETSChecker *checker) override;
+    
+    void modifyForPlugin() override;
 
     void Accept(ASTVisitorT *v) override
     {

@@ -40,50 +40,40 @@
 
 // NOLINTBEGIN
 static std::string source = R"(
-class A {
-    m: number = 0;
-
-    get member() {
-        return this.m;
-    }
-
-    set member(value: number) {
-        this.m = value;
-    }
-}
+export async function asyncFoo() { let a = 1 }
 )";
 static es2panda_Impl *impl = nullptr;
 static es2panda_Context *context = nullptr;
-static es2panda_AstNode *setter = nullptr;
-static es2panda_AstNode *getter = nullptr;
+// static es2panda_AstNode *setter = nullptr;
+// static es2panda_AstNode *getter = nullptr;
 
-static void FindSetter(es2panda_AstNode *node)
-{
-    if (!impl->IsMethodDefinition(node)) {
-        impl->AstNodeIterateConst(context, node, FindSetter);
-        return;
-    }
-    auto kind = impl->MethodDefinitionKindConst(context, node);
-    if (kind != METHOD_DEFINITION_KIND_SET) {
-        impl->AstNodeIterateConst(context, node, FindSetter);
-        return;
-    }
-    setter = node;
-}
+// static void FindSetter(es2panda_AstNode *node)
+// {
+//     if (!impl->IsMethodDefinition(node)) {
+//         impl->AstNodeIterateConst(context, node, FindSetter);
+//         return;
+//     }
+//     auto kind = impl->MethodDefinitionKindConst(context, node);
+//     if (kind != METHOD_DEFINITION_KIND_SET) {
+//         impl->AstNodeIterateConst(context, node, FindSetter);
+//         return;
+//     }
+//     setter = node;
+// }
 
-static void FindGetter(es2panda_AstNode *node)
-{
-    if (!impl->IsMethodDefinition(node)) {
-        impl->AstNodeIterateConst(context, node, FindGetter);
-        return;
-    }
-    auto kind = impl->MethodDefinitionKindConst(context, node);
-    if (kind != METHOD_DEFINITION_KIND_GET) {
-        impl->AstNodeIterateConst(context, node, FindGetter);
-        return;
-    }
-    getter = node;
-}
+// static void FindGetter(es2panda_AstNode *node)
+// {
+//     if (!impl->IsMethodDefinition(node)) {
+//         impl->AstNodeIterateConst(context, node, FindGetter);
+//         return;
+//     }
+//     auto kind = impl->MethodDefinitionKindConst(context, node);
+//     if (kind != METHOD_DEFINITION_KIND_GET) {
+//         impl->AstNodeIterateConst(context, node, FindGetter);
+//         return;
+//     }
+//     getter = node;
+// }
 
 int main(int argc, char **argv)
 {
@@ -109,18 +99,27 @@ int main(int argc, char **argv)
     CheckForErrors("PARSE", context);
 
     es2panda_AstNode *programNode = impl->ProgramAst(context, impl->ContextProgram(context));
+    
+    std::cout << "AFTER PARSE DumpEtsSrc:" << std::endl;
+    std::cout << impl->AstNodeDumpEtsSrcConst(context, programNode) << std::endl;
 
-    FindSetter(programNode);
-    FindGetter(programNode);
+    // FindSetter(programNode);
+    // FindGetter(programNode);
 
-    std::cout << "SETTER: \n" << impl->AstNodeDumpEtsSrcConst(context, setter) << std::endl;
-    std::cout << "GETTER: \n" << impl->AstNodeDumpEtsSrcConst(context, getter) << std::endl;
+    // std::cout << "SETTER: \n" << impl->AstNodeDumpEtsSrcConst(context, setter) << std::endl;
+    // std::cout << "GETTER: \n" << impl->AstNodeDumpEtsSrcConst(context, getter) << std::endl;
 
     impl->ProceedToState(context, ES2PANDA_STATE_BOUND);
     CheckForErrors("BOUND", context);
 
     impl->ProceedToState(context, ES2PANDA_STATE_CHECKED);
     CheckForErrors("CHECKED", context);
+
+    std::cout << "AFTER CHECK DumpEtsSrc:" << std::endl;
+    std::cout << impl->AstNodeDumpEtsSrcConst(context, programNode) << std::endl;
+
+    std::cout << "AFTER CHECK DumpEtsSrcForPlugin:" << std::endl;
+    std::cout << impl->AstNodeDumpEtsSrcForPlugin(context, programNode) << std::endl;
 
     impl->ProceedToState(context, ES2PANDA_STATE_LOWERED);
     CheckForErrors("LOWERED", context);

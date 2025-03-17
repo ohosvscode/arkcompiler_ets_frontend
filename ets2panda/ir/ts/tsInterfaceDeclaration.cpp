@@ -118,6 +118,11 @@ void TSInterfaceDeclaration::Dump(ir::SrcDumper *dumper) const
     if (IsDeclare()) {
         dumper->Add("declare ");
     }
+
+    if (IsExported()) {
+        dumper->Add("export ");
+    }
+
     dumper->Add("interface ");
     id_->Dump(dumper);
 
