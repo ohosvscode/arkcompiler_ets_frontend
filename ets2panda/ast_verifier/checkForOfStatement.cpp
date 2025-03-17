@@ -27,12 +27,10 @@ CheckResult CheckForOfStatement::operator()(const ark::es2panda::ir::AstNode *as
         if (auto const *const exprType = ast->AsForOfStatement()->Right()->TsType();
             hasIterator(exprType) || (exprType != nullptr && exprType->IsETSUnionType() &&
                                       exprType->AsETSUnionType()->AllOfConstituentTypes(hasIterator))) {
-                                        std::cout<<"CheckForOfStatement"<<std::endl;
             AddCheckMessage("Ast_Verifier checks For Of Statement", *ast);
             return {CheckDecision::INCORRECT, CheckAction::CONTINUE};
         }
     }
-    std::cout<<"CheckForOfStatement1"<<std::endl;
     return {CheckDecision::CORRECT, CheckAction::CONTINUE};
 }
 
