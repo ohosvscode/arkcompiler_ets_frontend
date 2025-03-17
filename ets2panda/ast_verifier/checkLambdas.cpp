@@ -20,6 +20,9 @@
 #include "ir/expressions/identifier.h"
 #include "checker/types/ets/etsObjectTypeConstants.h"
 #include "util/options.h"
+#include "generated/options.h"
+
+using ScriptExtension = util::gen::extension::Enum;
 
 namespace ark::es2panda::compiler::ast_verifier {
 static bool IsInCalleePosition(const ark::es2panda::ir::Expression *expr)
