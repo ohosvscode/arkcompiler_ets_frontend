@@ -17,6 +17,7 @@
 #define ES2PANDA_COMPILER_CHECKER_ETS_TYPE_RELATION_CONTEXT_H
 
 #include "checker/ETSchecker.h"
+#include "checker/ets/narrowingChecker.h"
 
 namespace ark::es2panda::checker {
 class ETSChecker;
@@ -44,6 +45,8 @@ public:
         // CC-OFFNXT(G.FMT.02) project code style
         flags_ |= flags;
         relation->SetNode(node);
+
+        NarrowingChecker::ApplyNarrowingRules(node, etsChecker, source, target, flags_);
 
         // NOTE (oeotvos) The narrowing flag will be applied here. It means, that the result of "let tmp: int = 1.5"
         // will be 1, which could cause problems.
@@ -94,7 +97,7 @@ public:
     // CC-OFFNXT(G.FUN.01-CPP) solid logic
     InvocationContext(TypeRelation *relation, ir::Expression *node, Type *source, Type *target,
                       const lexer::SourcePosition &pos, const util::DiagnosticMessageParams &list,
-                      TypeRelationFlag initialFlags = TypeRelationFlag::NONE)
+                      TypeRelationFlag initialFlags = TypeRelationFlag::NONE, bool unique = true)
     {
         flags_ |=
             ((initialFlags & TypeRelationFlag::NO_BOXING) != 0) ? TypeRelationFlag::NONE : TypeRelationFlag::BOXING;
@@ -106,6 +109,9 @@ public:
         relation->SetNode(node);
         relation->SetFlags(flags_ | initialFlags);
 
+        if (unique && NarrowingChecker::ApplyInvocationNarrowingRules(node, etsChecker, source, target, flags_)) {
+            relation->SetFlags(flags_);
+        }
         if (!relation->IsAssignableTo(source, target)) {
             if (((flags_ & TypeRelationFlag::UNBOXING) != 0U) && !relation->IsTrue() && source->IsETSObjectType() &&
                 !target->IsETSObjectType()) {

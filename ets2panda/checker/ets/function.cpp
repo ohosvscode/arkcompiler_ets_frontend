@@ -288,10 +288,11 @@ bool ETSChecker::ValidateArgumentAsIdentifier(const ir::Identifier *identifier)
     return result.variable != nullptr && (result.variable->HasFlag(varbinder::VariableFlags::CLASS_OR_INTERFACE));
 }
 
-bool ETSChecker::ValidateSignatureRequiredParams(Signature *substitutedSig,
-                                                 const ArenaVector<ir::Expression *> &arguments, TypeRelationFlag flags,
+bool ETSChecker::ValidateSignatureRequiredParams(std::tuple<Signature *, TypeRelationFlag, const bool> info,
+                                                 const ArenaVector<ir::Expression *> &arguments,
                                                  const std::vector<bool> &argTypeInferenceRequired, bool reportError)
 {
+    auto [substitutedSig, flags, unique] = info;
     auto const commonArity = std::min(arguments.size(), substitutedSig->ArgCount());
     for (size_t index = 0; index < commonArity; ++index) {
         auto &argument = arguments[index];
@@ -335,7 +336,7 @@ bool ETSChecker::ValidateSignatureRequiredParams(Signature *substitutedSig,
         }
 
         // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-        if (!ValidateSignatureInvocationContext(substitutedSig, argument, index, flags)) {
+        if (!ValidateSignatureInvocationContext(substitutedSig, argument, index, flags, unique)) {
             return false;
         }
     }
@@ -344,7 +345,7 @@ bool ETSChecker::ValidateSignatureRequiredParams(Signature *substitutedSig,
 }
 
 bool ETSChecker::ValidateSignatureInvocationContext(Signature *substitutedSig, ir::Expression *argument,
-                                                    std::size_t index, TypeRelationFlag flags)
+                                                    std::size_t index, TypeRelationFlag flags, const bool unique)
 {
     Type *targetType = substitutedSig->Params()[index]->TsType();
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
@@ -354,13 +355,14 @@ bool ETSChecker::ValidateSignatureInvocationContext(Signature *substitutedSig, i
 
     auto const invocationCtx = checker::InvocationContext(
         Relation(), argument, argumentType, targetType, argument->Start(),
-        {"Type '", argumentType, "' is not compatible with type '", targetType, "' at index ", index + 1}, flags);
+        {"Type '", argumentType, "' is not compatible with type '", targetType, "' at index ", index + 1}, flags,
+        unique);
 
     return invocationCtx.IsInvocable() || CheckOptionalLambdaFunction(argument, substitutedSig, index);
 }
 
 bool ETSChecker::IsValidRestArgument(ir::Expression *const argument, Signature *const substitutedSig,
-                                     const TypeRelationFlag flags, const std::size_t index)
+                                     const TypeRelationFlag flags, const std::size_t index, const bool unique)
 {
     const auto argumentType = argument->Check(this);
     auto *targetType = substitutedSig->RestVar()->TsType();
@@ -378,7 +380,7 @@ bool ETSChecker::IsValidRestArgument(ir::Expression *const argument, Signature *
         checker::InvocationContext(Relation(), argument, argumentType, targetType, argument->Start(),
                                    {"Type '", argumentType, "' is not compatible with rest parameter type '",
                                     targetType, "' at index ", index + 1},
-                                   flags);
+                                   flags, unique);
 
     return invocationCtx.IsInvocable();
 }
@@ -394,7 +396,7 @@ bool ETSChecker::ValidateSignatureRestParams(Signature *substitutedSig, const Ar
         auto &argument = arguments[index];
 
         if (!argument->IsSpreadElement()) {
-            if (!IsValidRestArgument(argument, substitutedSig, flags, index)) {
+            if (!IsValidRestArgument(argument, substitutedSig, flags, index, unique)) {
                 return false;
             }
             continue;
@@ -459,7 +461,8 @@ Signature *ETSChecker::ValidateSignature(
     auto count = std::min(signature->ArgCount(), argCount);
     // Check all required formal parameter(s) first
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-    if (!ValidateSignatureRequiredParams(signature, arguments, flags, argTypeInferenceRequired, reportError)) {
+    if (!ValidateSignatureRequiredParams(std::make_tuple(signature, flags, unique), arguments, argTypeInferenceRequired,
+                                         reportError)) {
         return nullptr;
     }
 

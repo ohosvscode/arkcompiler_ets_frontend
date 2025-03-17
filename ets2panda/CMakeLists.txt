@@ -516,6 +516,7 @@ set(ES2PANDA_LIB_SRC
   checker/ets/validateHelpers.cpp
   checker/ets/typeCheckingHelpers.cpp
   checker/ets/helpers.cpp
+  checker/ets/narrowingChecker.cpp
   checker/ets/narrowingConverter.cpp
   checker/ets/narrowingWideningConverter.cpp
   checker/ets/object.cpp

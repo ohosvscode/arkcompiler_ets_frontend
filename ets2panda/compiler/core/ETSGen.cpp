@@ -1103,8 +1103,20 @@ void ETSGen::ApplyConversionCast(const ir::AstNode *node, const checker::Type *t
             CastToLong(node);
             break;
         }
+        case checker::TypeFlag::INT: {
+            CastToInt(node);
+            break;
+        }
+        case checker::TypeFlag::SHORT: {
+            CastToShort(node);
+            break;
+        }
         case checker::TypeFlag::CHAR: {
             CastToChar(node);
+            break;
+        }
+        case checker::TypeFlag::BYTE: {
+            CastToByte(node);
             break;
         }
         case checker::TypeFlag::ETS_ARRAY:
