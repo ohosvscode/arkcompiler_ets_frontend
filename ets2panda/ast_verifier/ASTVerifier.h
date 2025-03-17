@@ -48,6 +48,7 @@
 #include "ast_verifier/checkSpreadExpressions.h"
 #include "ast_verifier/checkLambdas.h"
 #include "ast_verifier/checkCompoundAssignment.h"
+#include "ast_verifier/checkForOfStatement.h"
 
 #include "ir/astNode.h"
 #include "ir/statements/blockStatement.h"
@@ -111,7 +112,8 @@ using InvariantsRegistry =
                            SequenceExpressionHasLastType, CheckInfiniteLoop, ForLoopCorrectlyInitialized,
                            VariableHasEnclosingScope, ModifierAccessValid, VariableNameIdentifierNameSame,
                            CheckAbstractMethod, GetterSetterValidation, CheckScopeDeclaration, CheckConstProperties,
-                           CheckBigInt, CheckSpreadExpressions, CheckLambdas, CheckCompoundAssignment>;
+                           CheckBigInt, CheckSpreadExpressions, CheckLambdas, CheckCompoundAssignment,
+                           CheckForOfStatement>;
 
 /*
  * ASTVerifier checks whether various conditions are invariant (across AST transformations).

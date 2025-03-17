@@ -237,6 +237,7 @@ options:
     - CheckSpreadExpressions
     - CheckLambdas
     - CheckCompoundAssignment
+    - CheckForOfStatement
   sub_options:
   - name: warnings
     type: arg_list_t

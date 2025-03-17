@@ -60,6 +60,7 @@ ets2panda_add_gtest(ast_verifier_test_4
         ast_verifier_check_spread_expressions_test.cpp
         ast_verifier_check_lambdas_test.cpp
         ast_verifier_check_Compound_Assignment_test.cpp
+        ast_verifier_check_for_of_statement_test.cpp
         TEST_GROUP qemu_excluded_gtests
 )
 
