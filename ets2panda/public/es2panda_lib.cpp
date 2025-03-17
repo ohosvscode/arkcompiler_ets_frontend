@@ -699,6 +699,12 @@ extern "C" es2panda_Scope *AstNodeRebind(es2panda_Context *ctx, es2panda_AstNode
     auto E2pNode = reinterpret_cast<ir::AstNode *>(node);
     auto context = reinterpret_cast<Context *>(ctx);
     auto varbinder = context->parserProgram->VarBinder()->AsETSBinder();
+    if (E2pNode->IsScriptFunction() ||
+        E2pNode->FindChild([](ir::AstNode *n) { return n->IsScriptFunction(); }) != nullptr) {
+        while (!E2pNode->IsProgram()) {
+            E2pNode = E2pNode->Parent();
+        }
+    }
     return reinterpret_cast<es2panda_Scope *>(compiler::Rebind(varbinder, E2pNode));
 }
 
@@ -708,6 +714,12 @@ extern "C" void AstNodeRecheck(es2panda_Context *ctx, es2panda_AstNode *node)
     auto context = reinterpret_cast<Context *>(ctx);
     auto varbinder = context->parserProgram->VarBinder()->AsETSBinder();
     auto checker = context->checker->AsETSChecker();
+    if (E2pNode->IsScriptFunction() ||
+        E2pNode->FindChild([](ir::AstNode *n) { return n->IsScriptFunction(); }) != nullptr) {
+        while (!E2pNode->IsProgram()) {
+            E2pNode = E2pNode->Parent();
+        }
+    }
     return compiler::Recheck(varbinder, checker, E2pNode);
 }
 

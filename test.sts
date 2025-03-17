@@ -1,0 +1,7 @@
+interface AAA {
+    param<T>(index: int, value:T): void;
+}
+
+function func(a: AAA) {
+    a.param<int>(0, 10)
+}

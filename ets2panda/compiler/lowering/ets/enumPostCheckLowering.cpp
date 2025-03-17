@@ -373,6 +373,7 @@ bool EnumPostCheckLoweringPhase::PerformForModule(public_lib::Context *ctx, pars
     parser_ = ctx->parser->AsETSParser();
     checker_ = ctx->checker->AsETSChecker();
     varbinder_ = ctx->parserProgram->VarBinder()->AsETSBinder();
+    Recheck(varbinder_, checker_, program->Ast());
 
     program->Ast()->TransformChildrenRecursivelyPostorder(
         // clang-format off
