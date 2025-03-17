@@ -13,28 +13,28 @@
  * limitations under the License.
  */
 
- #include <gtest/gtest.h>
- #include "ast_verifier_test.h"
- #include "ir/astNode.h"
- #include "checker/ETSchecker.h"
- #include "ir/base/classProperty.h"
- using ark::es2panda::compiler::ast_verifier::CheckSpreadExpressions;
+#include <gtest/gtest.h>
+#include "ast_verifier_test.h"
+#include "ir/astNode.h"
+#include "checker/ETSchecker.h"
+#include "ir/base/classProperty.h"
+using ark::es2panda::compiler::ast_verifier::CheckSpreadExpressions;
 
- namespace {
- TEST_F(ASTVerifierTest, FunctionSpreadExpressions)
- {
-     char const *text = R"(
+namespace {
+TEST_F(ASTVerifierTest, FunctionSpreadExpressions)
+{
+    char const *text = R"(
         let a = [1, 2, 3];
         let b = [-1, -2, ...a, -3, -4];
     )";
     CONTEXT(ES2PANDA_STATE_LOWERED, text)
-     {
-         EXPECT_TRUE(Verify<CheckSpreadExpressions>());
-     }
- }
- 
- TEST_F(ASTVerifierTest, FunctionSpreadExpressions1)
- {
+    {
+        EXPECT_TRUE(Verify<CheckSpreadExpressions>());
+    }
+}
+
+TEST_F(ASTVerifierTest, FunctionSpreadExpressions1)
+{
     char const *text = R"(
         let a = [1, 2, 3];
         let b = [-1, -2, ...a, -3, -4];
@@ -43,10 +43,10 @@
     {
         EXPECT_TRUE(Verify<CheckSpreadExpressions>(ExpectVerifierMessage {"Ast_Verifier checks Spread Expressions"}));
     }
- }
- 
- TEST_F(ASTVerifierTest, FunctionSpreadExpressions2)
- {
+}
+
+TEST_F(ASTVerifierTest, FunctionSpreadExpressions2)
+{
     char const *text = R"(
         let a = [1, 2, 3];
         let b = [-1, -2, 1, 2, 3, -3, -4];
@@ -55,7 +55,6 @@
     {
         EXPECT_TRUE(Verify<CheckSpreadExpressions>());
     }
- }
- 
- }  // namespace
- 
+}
+
+}  // namespace

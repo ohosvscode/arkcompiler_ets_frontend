@@ -13,17 +13,17 @@
  * limitations under the License.
  */
 
- #include <gtest/gtest.h>
- #include "ast_verifier_test.h"
- #include "ir/astNode.h"
- #include "checker/ETSchecker.h"
- #include "ir/base/classProperty.h"
- using ark::es2panda::compiler::ast_verifier::CheckForOfStatement;
+#include <gtest/gtest.h>
+#include "ast_verifier_test.h"
+#include "ir/astNode.h"
+#include "checker/ETSchecker.h"
+#include "ir/base/classProperty.h"
+using ark::es2panda::compiler::ast_verifier::CheckForOfStatement;
 
- namespace {
- TEST_F(ASTVerifierTest, FunctionForOfStatement)
- {
-     char const *text = R"(
+namespace {
+TEST_F(ASTVerifierTest, FunctionForOfStatement)
+{
+    char const *text = R"(
         class A {
             data: string[] = ['a', 'b', 'c'];
             $_iterator() {
@@ -58,13 +58,13 @@
         }
     )";
     CONTEXT(ES2PANDA_STATE_LOWERED, text)
-     {
-         EXPECT_TRUE(Verify<CheckForOfStatement>());
-     }
- }
- 
- TEST_F(ASTVerifierTest, FunctionForOfStatement1)
- {
+    {
+        EXPECT_TRUE(Verify<CheckForOfStatement>());
+    }
+}
+
+TEST_F(ASTVerifierTest, FunctionForOfStatement1)
+{
     char const *text = R"(
         class A {
             data: string[] = ['a', 'b', 'c'];
@@ -112,10 +112,10 @@
     {
         EXPECT_TRUE(Verify<CheckForOfStatement>(ExpectVerifierMessage {"Ast_Verifier checks For Of Statement"}));
     }
- }
- 
- TEST_F(ASTVerifierTest, FunctionForOfStatement2)
- {
+}
+
+TEST_F(ASTVerifierTest, FunctionForOfStatement2)
+{
     char const *text = R"(
         let a = [1, 2, 3];
         let b = [-1, -2, 1, 2, 3, -3, -4];
@@ -124,7 +124,6 @@
     {
         EXPECT_TRUE(Verify<CheckForOfStatement>());
     }
- }
+}
 
- }  // namespace
- 
+}  // namespace
