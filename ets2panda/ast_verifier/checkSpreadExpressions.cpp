@@ -14,6 +14,8 @@
  */
 
 #include "checkSpreadExpressions.h"
+#include "ir/expressions/arrayExpression.h"
+#include "ir/astNode.h"
 
 namespace ark::es2panda::compiler::ast_verifier {
 

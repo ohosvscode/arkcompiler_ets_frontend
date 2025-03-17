@@ -14,6 +14,8 @@
  */
 
 #include "checkForOfStatement.h"
+#include "ir/statements/forOfStatement.h"
+#include "ir/astNode.h"
 
 namespace ark::es2panda::compiler::ast_verifier {
 

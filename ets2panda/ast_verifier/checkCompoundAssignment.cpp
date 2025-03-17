@@ -14,6 +14,7 @@
  */
 
 #include "checkCompoundAssignment.h"
+#include "ir/expressions/assignmentExpression.h"
 
 namespace ark::es2panda::compiler::ast_verifier {
 
