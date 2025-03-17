@@ -15,7 +15,7 @@
 
 #include "checkForOfStatement.h"
 #include "ir/statements/forOfStatement.h"
-#include "ir/ets/etsUnionType.h"
+#include "checker/types/ets/etsUnionType.h"
 
 namespace ark::es2panda::compiler::ast_verifier {
 
