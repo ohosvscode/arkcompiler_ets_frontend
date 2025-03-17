@@ -238,7 +238,6 @@ options:
     - CheckLambdas
     - CheckCompoundAssignment
     - CheckForOfStatement
-    - CheckMemberExpressionIndex
   sub_options:
   - name: warnings
     type: arg_list_t
