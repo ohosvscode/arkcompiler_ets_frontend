@@ -27,4 +27,17 @@ function foo(index:number){
   let h = an_array[12.]
   let i = an_array[12.0]
   let j = an_array[0]
+  let k = an_array[Number.MAX_VALUE]
+  let l = an_array[Number.MIN_VALUE]
+  let m = an_array[Number.EPSILON]
 }
+
+let array = [1,2,3]
+const index_1: number = 1.3;
+let index_2: number = 1.3;
+let index_3: number = 1;
+array[index_1];
+array[index_2];
+array[index_3];
+let index_4: int = 2
+array[index_4];

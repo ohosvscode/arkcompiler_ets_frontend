@@ -20,15 +20,8 @@
             "endLine": 16,
             "endColumn": 18,
             "problem": "NumericSemantics",
-            "autofix": [
-                {
-                    "start": 615,
-                    "end": 627,
-                    "replacementText": "pi: number = 3.1416"
-                }
-            ],
             "suggest": "",
-            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+            "rule": "Number interpreted number as a variety of  types (arkts-numeric-semantic)",
             "severity": "ERROR"
         },
         {
@@ -93,16 +86,6 @@
             "problem": "AnyType",
             "suggest": "",
             "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 30,
-            "column": 7,
-            "endLine": 30,
-            "endColumn": 34,
-            "problem": "NumericSemantics",
-            "suggest": "",
-            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
             "severity": "ERROR"
         },
         {
