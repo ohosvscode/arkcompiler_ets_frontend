@@ -14,6 +14,7 @@
  */
 
 #include "checkLambdas.h"
+#include "ir/expressions/callExpression.h"
 
 namespace ark::es2panda::compiler::ast_verifier {
 static bool IsInCalleePosition(const ark::es2panda::ir::Expression *expr)
@@ -43,14 +44,12 @@ bool CheckLambdas::CheckIdentifier(const ir::AstNode *ast)
     if (!ast->IsIdentifier()) {
         return true;
     }
-
     auto *id = ast->AsIdentifier();
     auto *var = id->Variable();
     const bool isEtsFunctionRef = id->IsReference(ScriptExtension::STS) && id->TsType() != nullptr &&
                                   id->TsType()->IsETSFunctionType() && var != nullptr &&
                                   var->Declaration() != nullptr && var->Declaration()->IsFunctionDecl() &&
                                   !IsInCalleePosition(id) && !IsEnumFunctionCall(id);
-
     if (!isEtsFunctionRef) {
         return true;
     }
@@ -62,28 +61,22 @@ bool CheckLambdas::CheckMemberExpression(const ir::AstNode *ast)
     if (!ast->IsMemberExpression()) {
         return true;
     }
-
     auto *mexpr = ast->AsMemberExpression();
     const bool isPropertyAccess = mexpr->Kind() == ir::MemberExpressionKind::PROPERTY_ACCESS &&
                                   mexpr->TsType() != nullptr && mexpr->TsType()->IsETSFunctionType() &&
                                   mexpr->Object()->TsType()->IsETSObjectType();
-
     if (!isPropertyAccess) {
         return true;
     }
-
     ES2PANDA_ASSERT(mexpr->Property()->IsIdentifier());
     auto *objectType = mexpr->Object()->TsType()->AsETSObjectType();
-
     auto *var = objectType->GetProperty(mexpr->Property()->AsIdentifier()->Name(),
                                         checker::PropertySearchFlags::SEARCH_INSTANCE_METHOD |
                                         checker::PropertySearchFlags::SEARCH_STATIC_METHOD |
                                         checker::PropertySearchFlags::DISALLOW_SYNTHETIC_METHOD_CREATION);
-
     const bool isValidMethodCall = var != nullptr && var->Declaration()->IsFunctionDecl() &&
                                    !var->TsType()->HasTypeFlag(checker::TypeFlag::GETTER_SETTER) &&
                                    !IsInCalleePosition(mexpr);
-
     if (!isValidMethodCall) {
         return true;
     }
