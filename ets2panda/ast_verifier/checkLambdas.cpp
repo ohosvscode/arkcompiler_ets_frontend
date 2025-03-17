@@ -15,6 +15,8 @@
 
 #include "checkLambdas.h"
 #include "ir/expressions/callExpression.h"
+#include "ir/expressions/memberExpression.h"
+#include "ir/expressions/identifier.h"
 
 namespace ark::es2panda::compiler::ast_verifier {
 static bool IsInCalleePosition(const ark::es2panda::ir::Expression *expr)
