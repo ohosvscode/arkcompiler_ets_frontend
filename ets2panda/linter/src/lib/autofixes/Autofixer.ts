@@ -2444,4 +2444,44 @@ export class Autofixer {
     const text = this.printer.printNode(ts.EmitHint.Unspecified, newVarDecl, node.getSourceFile());
     return [{ start: node.getFullStart(), end: node.getEnd(), replacementText: text }];
   }
+
+  setEnumMemberAutofix(tsEnumMember: ts.EnumMember, autofix: Autofix[] | undefined): void {
+    if (autofix?.length) {
+      const parentEnum = tsEnumMember.parent;
+      const conflictCheckNeeded = parentEnum.members.some((member) => {
+        return (
+          member !== tsEnumMember &&
+          (ts.isStringLiteral(member.name) || member.name.getText() === autofix[0].replacementText)
+        );
+      });
+      if (conflictCheckNeeded) {
+        const existingNames = new Set(
+          parentEnum.members.
+            filter((m) => {
+              return m !== tsEnumMember;
+            }).
+            map((m) => {
+              const nameNode = m.name;
+              if (ts.isStringLiteral(nameNode)) {
+                const fix = this.fixLiteralAsPropertyNamePropertyName(nameNode);
+                return fix?.[0]?.replacementText || nameNode.text;
+              }
+              return nameNode.getText();
+            })
+        );
+
+        const baseName = autofix[0].replacementText;
+        let newName = baseName;
+        let counter = 1;
+
+        while (existingNames.has(newName)) {
+          newName = `${baseName}_${counter++}`;
+        }
+
+        autofix.forEach((fix) => {
+          fix.replacementText = newName;
+        });
+      }
+    }
+  }
 }

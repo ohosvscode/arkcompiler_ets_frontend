@@ -2258,8 +2258,7 @@ export class TypeScriptLinter {
     const constVal = this.tsTypeChecker.getConstantValue(tsEnumMember);
     const tsEnumMemberName = tsEnumMember.name;
     if (this.options.arkts2 && ts.isStringLiteral(tsEnumMemberName)) {
-      const autofix = this.autofixer?.fixLiteralAsPropertyNamePropertyName(tsEnumMemberName);
-      this.incrementCounters(node, FaultID.LiteralAsPropertyName, autofix);
+      this.handleStringLiteralEnumMember(tsEnumMember, tsEnumMemberName, node);
     }
 
     if (tsEnumMember.initializer && !this.tsUtils.isValidEnumMemberInit(tsEnumMember.initializer)) {
@@ -2295,6 +2294,16 @@ export class TypeScriptLinter {
     if (firstEnumMemberType !== tsEnumMemberType) {
       this.incrementCounters(node, FaultID.EnumMemberNonConstInit);
     }
+  }
+
+  private handleStringLiteralEnumMember(
+    tsEnumMember: ts.EnumMember,
+    tsEnumMemberName: ts.StringLiteral,
+    node: ts.Node
+  ): void {
+    const autofix = this.autofixer?.fixLiteralAsPropertyNamePropertyName(tsEnumMemberName);
+    this.autofixer?.setEnumMemberAutofix(tsEnumMember, autofix);
+    this.incrementCounters(node, FaultID.LiteralAsPropertyName, autofix);
   }
 
   private handleEnumNotSupportFloat(enumMember: ts.EnumMember): void {
