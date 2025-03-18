@@ -58,7 +58,7 @@ void Function::Serialize(const panda::pandasm::Function &function, protoPanda::F
         Label::Serialize(label, *protoLabel);
     }
 
-    for (const auto &insn : function.ins) {
+    for (const auto *insn : function.ins) {
         auto *protoIns = protoFunction.add_ins();
         Ins::Serialize(insn, *protoIns);
     }
@@ -123,9 +123,9 @@ void Function::DeserializeProtoIns(const protoPanda::Function &protoFunction, pa
 {
     function.ins.reserve(protoFunction.ins_size());
     for (const auto &protoIns : protoFunction.ins()) {
-        panda::pandasm::Ins ins;
+        panda::pandasm::Ins *ins {nullptr};
         Ins::Deserialize(protoIns, ins);
-        function.ins.emplace_back(std::move(ins));
+        function.ins.emplace_back(ins);
     }
 }
 
