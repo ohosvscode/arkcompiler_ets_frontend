@@ -17,6 +17,7 @@
 #define ES2PANDA_COMPILER_CHECKER_TYPES_ETS_FUNCTION_TYPE_H
 
 #include "checker/types/type.h"
+#include "checker/checker.h"
 #include "checker/types/signature.h"
 #include "ir/base/scriptFunction.h"
 
@@ -59,7 +60,11 @@ public:
     template <class UnaryPredicate>
     Signature *FindSpecificSignature(UnaryPredicate predicate) const noexcept
     {
-        ES2PANDA_ASSERT(!IsETSArrowType());
+        if (IsETSArrowType()) {
+            checker_->LogError(diagnostic::ARROW_TYPE_NOT_ALLOWED, {callSignatures_.front()->Function()->Id()->Name()}, callSignatures_.front()->Function()->Start());
+            return callSignatures_.front();
+        }
+        //ES2PANDA_ASSERT(!IsETSArrowType());
         auto const it = std::find_if(callSignatures_.cbegin(), callSignatures_.cend(), predicate);
         return it != callSignatures_.cend() ? *it : nullptr;
     }
@@ -145,6 +150,7 @@ private:
     ETSFunctionType *invokeToArrowSignature_;
     ETSObjectType *arrowToFuncInterface_;
     Signature *helperSignature_ {};
+    Checker *checker_;
 };
 }  // namespace ark::es2panda::checker
 
