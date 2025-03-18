@@ -89,6 +89,16 @@ export interface TimeAndMemInfo {
   filePath?: string;
 }
 
+// performance data interface
+export interface TimeInfo {
+  name: string,
+  ph: string,
+  pid: number,
+  tid: number,
+  ts: number,
+  dur: number
+}
+
 const MILLISECOND_TO_SECOND = 1000;
 const BYTE_TO_MB = 1024 * 1024;
 const SIG_FIGS = 3; // Significant figures
