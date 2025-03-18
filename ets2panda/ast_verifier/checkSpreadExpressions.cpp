@@ -16,9 +16,6 @@
 #include "checkSpreadExpressions.h"
 #include "ir/expressions/arrayExpression.h"
 #include "ir/astNode.h"
-#include "checker/ETSchecker.h"
-#include "checker/types/ets/etsTupleType.h"
-#include "compiler/lowering/util.h"
 
 namespace ark::es2panda::compiler::ast_verifier {
 

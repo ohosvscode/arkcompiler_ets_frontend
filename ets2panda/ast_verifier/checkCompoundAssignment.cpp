@@ -14,18 +14,8 @@
  */
 
 #include "checkCompoundAssignment.h"
-#include "parser/ETSparser.h"
-#include "varbinder/ETSBinder.h"
-#include "checker/ETSchecker.h"
-#include "compiler/lowering/util.h"
-#include "compiler/lowering/scopesInit/scopesInitPhase.h"
-#include "ir/opaqueTypeNode.h"
 #include "ir/expressions/assignmentExpression.h"
-#include "ir/expressions/identifier.h"
-#include "ir/expressions/memberExpression.h"
-#include "ir/expressions/blockExpression.h"
-#include "ir/statements/blockStatement.h"
-#include "ir/statements/expressionStatement.h"
+#include "generated/tokenType.h"
 
 namespace ark::es2panda::compiler::ast_verifier {
 

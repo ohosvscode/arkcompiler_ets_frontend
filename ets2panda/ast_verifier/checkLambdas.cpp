@@ -14,12 +14,15 @@
  */
 
 #include "checkLambdas.h"
-#include "checker/ets/typeRelationContext.h"
-#include "compiler/lowering/scopesInit/scopesInitPhase.h"
-#include "compiler/lowering/util.h"
-#include "util/options.h"
+#include "es2panda.h"
+#include "ir/expressions/callExpression.h"
+#include "ir/expressions/memberExpression.h"
+#include "ir/expressions/identifier.h"
+#include "checker/types/ets/etsObjectTypeConstants.h"
 
 namespace ark::es2panda::compiler::ast_verifier {
+using ark::es2panda::ScriptExtension;
+
 static bool IsInCalleePosition(const ark::es2panda::ir::Expression *expr)
 {
     return expr->Parent()->IsCallExpression() && expr->Parent()->AsCallExpression()->Callee() == expr;

@@ -14,8 +14,6 @@
  */
 
 #include "checkBigInt.h"
-#include "compiler/lowering/scopesInit/scopesInitPhase.h"
-#include "compiler/lowering/util.h"
 
 namespace ark::es2panda::compiler::ast_verifier {
 
