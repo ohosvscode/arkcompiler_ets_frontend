@@ -176,5 +176,6 @@ faultsAttrs[FaultID.DollarBindingNotSupported] = new FaultAttributes(253);
 faultsAttrs[FaultID.ExtendDecoratorNotSupported] = new FaultAttributes(254);
 faultsAttrs[FaultID.ExtendsExpression] = new FaultAttributes(255);
 faultsAttrs[FaultID.AnimatableExtendDecoratorTransform] = new FaultAttributes(257);
+faultsAttrs[FaultID.DataObservation] = new FaultAttributes(258);
 faultsAttrs[FaultID.ExplicitFunctionType] = new FaultAttributes(300);
 faultsAttrs[FaultID.NoDuplicateFunctionName] = new FaultAttributes(304);

@@ -2444,4 +2444,15 @@ export class Autofixer {
     const text = this.printer.printNode(ts.EmitHint.Unspecified, newVarDecl, node.getSourceFile());
     return [{ start: node.getFullStart(), end: node.getEnd(), replacementText: text }];
   }
+  
+  fixDataObservation(classDecl: ts.ClassDeclaration | undefined): Autofix[] | undefined {
+    if (!classDecl) {
+      return undefined;
+    }
+
+    const observedDecorator = ts.factory.createDecorator(ts.factory.createIdentifier("Observed"));
+    const sourceFile = classDecl.getSourceFile();
+    const text = this.printer.printNode(ts.EmitHint.Unspecified, observedDecorator, sourceFile) + '\n';
+    return [{ start: classDecl.getStart(), end: classDecl.getStart(), replacementText: text }];
+  }
 }
