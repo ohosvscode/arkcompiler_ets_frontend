@@ -661,6 +661,7 @@ public:
     ir::Expression *GenerateImplicitInstantiateArg(const std::string &className);
     void GenerateGetterSetterBody(ArenaVector<ir::Statement *> &stmts, ArenaVector<ir::Expression *> &params,
                                   ir::ClassProperty *field, varbinder::FunctionParamScope *paramScope, bool isSetter);
+    ir::TypeNode *GenerateGetterSetterTypeAnnotation(ir::ClassProperty *const field);
     static ir::MethodDefinition *GenerateDefaultGetterSetter(ir::ClassProperty *property, ir::ClassProperty *field,
                                                              varbinder::ClassScope *scope, bool isSetter,
                                                              ETSChecker *checker);
