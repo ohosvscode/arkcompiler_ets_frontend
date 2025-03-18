@@ -152,6 +152,11 @@ public:
         return callee_->IsThisExpression() || callee_->IsSuperExpression();
     }
 
+    bool IsLastArgumentScriptFunction() const
+    {
+        return Arguments().empty() ? false : Arguments().back()->IsScriptFunction();
+    }
+
     [[nodiscard]] CallExpression *Clone(ArenaAllocator *allocator, AstNode *parent) override;
 
     void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;

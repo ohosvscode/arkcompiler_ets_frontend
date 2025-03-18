@@ -17,10 +17,9 @@ function f(c: ()=>void) {
     c();
 }
 
-/* @@ label */f(()=>{
+f(()=>{
 
 }) {
 
 }
 
-/* @@@ label Error TypeError: No matching call signature with trailing lambda  */
