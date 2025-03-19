@@ -27,4 +27,5 @@ class CheckSpreadExpressions : public RecursiveInvariant<VerifierInvariants::CHE
 };
 
 }  // namespace ark::es2panda::compiler::ast_verifier
+
 #endif  // ES2PANDA_COMPILER_CORE_AST_VERIFIER_CHECKSPREADEXPRESSIONS_H

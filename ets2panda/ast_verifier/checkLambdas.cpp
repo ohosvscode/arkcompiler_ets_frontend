@@ -78,8 +78,8 @@ bool CheckLambdas::CheckMemberExpression(const ir::AstNode *ast)
     auto *objectType = mexpr->Object()->TsType()->AsETSObjectType();
     auto *var = objectType->GetProperty(mexpr->Property()->AsIdentifier()->Name(),
                                         checker::PropertySearchFlags::SEARCH_INSTANCE_METHOD |
-                                        checker::PropertySearchFlags::SEARCH_STATIC_METHOD |
-                                        checker::PropertySearchFlags::DISALLOW_SYNTHETIC_METHOD_CREATION);
+                                            checker::PropertySearchFlags::SEARCH_STATIC_METHOD |
+                                            checker::PropertySearchFlags::DISALLOW_SYNTHETIC_METHOD_CREATION);
     const bool isValidMethodCall = var != nullptr && var->Declaration()->IsFunctionDecl() &&
                                    !var->TsType()->HasTypeFlag(checker::TypeFlag::GETTER_SETTER) &&
                                    !IsInCalleePosition(mexpr);

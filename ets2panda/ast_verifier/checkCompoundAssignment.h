@@ -27,4 +27,5 @@ class CheckCompoundAssignment : public RecursiveInvariant<VerifierInvariants::CH
 };
 
 }  // namespace ark::es2panda::compiler::ast_verifier
+
 #endif  // ES2PANDA_COMPILER_CORE_AST_VERIFIER_CHECKCOMPOUNDASSIGNMENT_H

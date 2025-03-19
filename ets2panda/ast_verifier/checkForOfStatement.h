@@ -25,6 +25,7 @@ class CheckForOfStatement : public RecursiveInvariant<VerifierInvariants::CHECK_
     friend class InvariantBase;
     [[nodiscard]] CheckResult operator()(const ir::AstNode *ast);
 };
+
 }  // namespace ark::es2panda::compiler::ast_verifier
 
 #endif  // ES2PANDA_COMPILER_CORE_AST_VERIFIER_CHECKFOROFSTATEMENT_H
