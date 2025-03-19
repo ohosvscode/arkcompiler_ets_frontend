@@ -371,6 +371,15 @@ static ir::MethodDefinition *CreateCalleeMethod(public_lib::Context *ctx, ir::Ar
     return SetUpCalleeMethod(ctx, info, cmInfo, func, scopeForMethod);
 }
 
+static void SetUpFunctionFlags(ir::ArrowFunctionExpression *lambda, CalleeMethodInfo *cmInfo)
+{
+    cmInfo->auxFunctionFlags |=
+        (lambda->Function()->IsThrowing() ? ir::ScriptFunctionFlags::THROWS : cmInfo->auxFunctionFlags) |
+        (lambda->Function()->IsRethrowing() ? ir::ScriptFunctionFlags::RETHROWS : cmInfo->auxFunctionFlags) |
+        (lambda->Function()->HasThrowStatement() ? ir::ScriptFunctionFlags::HAS_THROW : cmInfo->auxFunctionFlags) |
+        (lambda->Function()->HasReturnStatement() ? ir::ScriptFunctionFlags::HAS_RETURN : cmInfo->auxFunctionFlags);
+}
+
 static ir::MethodDefinition *CreateCallee(public_lib::Context *ctx, ir::ArrowFunctionExpression *lambda,
                                           LambdaInfo const *info)
 {
@@ -386,6 +395,7 @@ static ir::MethodDefinition *CreateCallee(public_lib::Context *ctx, ir::ArrowFun
     cmInfo.calleeName = calleeName;
     cmInfo.body = body;
     cmInfo.forcedReturnType = forcedReturnType;
+    SetUpFunctionFlags(lambda, &cmInfo);
     auto *method = CreateCalleeMethod(ctx, lambda, info, &cmInfo);
 
     if (lambda->Function()->IsAsyncFunc()) {
