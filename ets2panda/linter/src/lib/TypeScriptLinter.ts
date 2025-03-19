@@ -87,6 +87,7 @@ import {
 } from './utils/consts/ArkuiConstants';
 import { arkuiImportList } from './utils/consts/ArkuiImportList';
 import { REFLECT_PROPERTIES, USE_STATIC } from './utils/consts/InteropAPI';
+import { EXTNAME_JS } from './utils/consts/ExtensionName';
 
 export class TypeScriptLinter {
   totalVisitedNodes: number = 0;
@@ -111,6 +112,7 @@ export class TypeScriptLinter {
   private fileExportSendableDeclCaches: Set<ts.Node> | undefined;
 
   private sourceFile?: ts.SourceFile;
+  private useStatic?: boolean;
   private readonly compatibleSdkVersion: number;
   private readonly compatibleSdkVersionStage: string;
   private static sharedModulesCache: Map<string, boolean>;
@@ -769,6 +771,7 @@ export class TypeScriptLinter {
     // handle no side effect import in sendable module
     this.handleSharedModuleNoSideEffectImport(importDeclNode);
     this.handleInvalidIdentifier(importDeclNode);
+    this.handleInterOpImportJs(importDeclNode);
   }
 
   private handleImportModule(importDeclNode: ts.ImportDeclaration): void {
@@ -3778,6 +3781,7 @@ export class TypeScriptLinter {
     }
 
     this.sourceFile = sourceFile;
+    this.useStatic = TsUtils.isArkts12File(sourceFile);
     this.fileExportSendableDeclCaches = undefined;
     this.extractImportedNames(this.sourceFile);
     this.visitSourceFile(this.sourceFile);
@@ -4774,5 +4778,53 @@ export class TypeScriptLinter {
     node: ts.Node
   ): node is ts.FunctionDeclaration | ts.MethodDeclaration | ts.FunctionExpression {
     return ts.isFunctionDeclaration(node) || ts.isMethodDeclaration(node) || ts.isFunctionExpression(node);
+  }
+
+  private handleInterOpImportJs(importDecl: ts.ImportDeclaration): void {
+    if (!this.options.arkts2 || !importDecl || !this.useStatic) {
+      return;
+    }
+    const importClause = importDecl.importClause;
+    if (!importClause) {
+      return;
+    }
+    const namedBindings = importClause.namedBindings;
+    let symbol: ts.Symbol | undefined;
+    let defaultSymbol: ts.Symbol | undefined;
+    if (importClause.name) {
+      defaultSymbol = this.tsUtils.trueSymbolAtLocation(importClause.name);
+    }
+    if (namedBindings) {
+      if (ts.isNamedImports(namedBindings)) {
+        symbol = this.tsUtils.trueSymbolAtLocation(namedBindings.elements[0].name);
+      } else if (ts.isNamespaceImport(namedBindings)) {
+        symbol = this.tsUtils.trueSymbolAtLocation(namedBindings.name);
+      }
+    }
+    const symbolToUse = defaultSymbol || symbol;
+    if (symbolToUse) {
+      this.tryAutoFixInterOpImportJs(importDecl, importClause, symbolToUse, defaultSymbol);
+    }
+  }
+
+  private tryAutoFixInterOpImportJs(
+    importDecl: ts.ImportDeclaration,
+    importClause: ts.ImportClause,
+    symbolToUse: ts.Symbol,
+    defaultSymbol?: ts.Symbol
+  ): void {
+    const declaration = symbolToUse.declarations?.[0];
+    if (declaration) {
+      const sourceFile = declaration.getSourceFile();
+      if (sourceFile.fileName.endsWith(EXTNAME_JS)) {
+        const autofix = this.autofixer?.fixInterOpImportJs(
+          importDecl,
+          importClause,
+          TsUtils.removeOrReplaceQuotes(importDecl.moduleSpecifier.getText(this.sourceFile), false),
+          defaultSymbol
+        );
+        this.incrementCounters(importDecl, FaultID.InterOpImportJs, autofix);
+      }
+    }
   }
 }
