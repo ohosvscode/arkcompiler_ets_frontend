@@ -671,6 +671,13 @@ Signature *ETSChecker::GetMostSpecificSignature(ArenaVector<Signature *> &compat
         return nullptr;
     }
 
+    for (size_t i = 0; i != mostSpecificSignature->GetSignatureInfo()->params.size(); i++) {
+        if (mostSpecificSignature->GetSignatureInfo()->params[i]->TsType()->IsETSStringEnumType() ||
+            mostSpecificSignature->GetSignatureInfo()->params[i]->TsType()->IsETSIntEnumType()) {
+            arguments[i]->RemoveAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
+        }
+    }
+
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     if (!TypeInference(mostSpecificSignature, arguments, resolveFlags)) {
         return nullptr;
