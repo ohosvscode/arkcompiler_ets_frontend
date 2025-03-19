@@ -110,8 +110,8 @@ using InvariantsRegistry = InvariantsRegistryImpl<
     VariableHasScope, NodeHasType, NoPrimitiveTypes, IdentifierHasVariable, ReferenceTypeAnnotationIsNull,
     ArithmeticOperationValid, SequenceExpressionHasLastType, CheckInfiniteLoop, ForLoopCorrectlyInitialized,
     VariableHasEnclosingScope, ModifierAccessValid, VariableNameIdentifierNameSame, CheckAbstractMethod,
-    GetterSetterValidation, CheckScopeDeclaration, CheckConstProperties, CheckBigInt, CheckSpreadExpressions,
-    CheckLambdas, CheckCompoundAssignment, CheckForOfStatement>;
+    GetterSetterValidation, CheckScopeDeclaration, CheckConstProperties, CheckBigInt, CheckCompoundAssignment,
+    CheckForOfStatement, CheckLambdas, CheckSpreadExpressions>;
 /*
  * ASTVerifier checks whether various conditions are invariant (across AST transformations).
  */
