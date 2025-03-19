@@ -158,6 +158,8 @@ defines:
     ref: STD_ANNOTATIONS_RETENTION
   - name: Retention
     ref: BUILTIN_RETENTION
+  - name: escompat.Array
+    ref: STD_ARRAY
 
 packages:
   - name: 'std.core'
