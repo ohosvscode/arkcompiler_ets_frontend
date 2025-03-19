@@ -13,5 +13,7 @@
  * limitations under the License.
  */
 
-let a: string = "hello world"
-console.log(a)
+function main() {
+  let a: string = "hello world"
+  console.log(a)
+}
