@@ -25,7 +25,7 @@ struct MyCard {
 
 const mycolor: string = "#ffffff"
 
-@Extend(Column)
+@Extend(Row)
 function cardStyle()
 {
   .backgroundColor("#ffff00")
@@ -39,4 +39,11 @@ function cardStyle()
     x: 0,
     y: 0
   });
+}
+
+@Extend(Column)
+function superCard(padding: number)
+{
+  .cardStyle()
+  .padding(10)
 }

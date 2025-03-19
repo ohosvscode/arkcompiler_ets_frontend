@@ -35,6 +35,16 @@
             "severity": "ERROR"
         },
         {
+            "line": 17,
+            "column": 63,
+            "endLine": 17,
+            "endColumn": 67,
+            "problem": "ThisType",
+            "suggest": "",
+            "rule": "Type notation using \"this\" is not supported (arkts-no-typing-with-this)",
+            "severity": "ERROR"
+        },
+        {
             "line": 35,
             "column": 11,
             "endLine": 35,
