@@ -166,3 +166,5 @@ faultDesc[FaultID.ExtendsExpression] = 'Extends Expression';
 faultDesc[FaultID.NumericSemantics] = 'Numeric semantics';
 faultDesc[FaultID.AnimatableExtendDecoratorTransform] = '"@AnimatableExtend" decorator';
 faultDesc[FaultID.NoDuplicateFunctionName] = 'No duplicate function name';
+faultDesc[FaultID.UIInterfaceImport] = 'UI interface';
+faultDesc[FaultID.StylesDecoratorNotSupported] = '"@Styles" decorator';

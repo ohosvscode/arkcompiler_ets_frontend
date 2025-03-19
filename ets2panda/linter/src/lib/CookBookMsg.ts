@@ -260,7 +260,9 @@ cookBookTag[252] = '"$$" for bidirectional data binding is not supported (arkui-
 cookBookTag[253] = '"${variable}" for decorator binding is not supported (arkui-link-decorator-passing)';
 cookBookTag[254] = '"@Extend" decorator is not supported (arkui-no-extend-decorator)';
 cookBookTag[255] = 'Extends or implemetns expression are not supported(arkts-no-extends-expression)';
+cookBookTag[256] = '"@Styles" decorator is not supported (arkts-no-styles-decorator)';
 cookBookTag[257] =
   '"@AnimatableExtend" decorator should be transformed to use receiver (arkui-animatableextend-use-receiver)';
+cookBookTag[259] = 'ArkUI interface should be imported before using (akrui-modular-interface)';
 cookBookTag[300] = 'The function type should be explicit (arkts-no-ts-like-function)';
 cookBookTag[304] = 'Duplicate function name in namespace are not allowed (arkts-no-duplicate-function-name)';

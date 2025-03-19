@@ -20,7 +20,6 @@ export const arkts2Rules: number[] = [
   34,
   37,
   29,
-  46,
   137,
   139,
   140,
@@ -55,5 +54,8 @@ export const arkts2Rules: number[] = [
   253,
   254,
   255,
+  257,
+  259,
+  256,
   300
 ];

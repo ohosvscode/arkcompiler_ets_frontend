@@ -167,6 +167,8 @@ export enum FaultID {
   NumericSemantics,
   AnimatableExtendDecoratorTransform,
   NoDuplicateFunctionName,
+  UIInterfaceImport,
+  StylesDecoratorNotSupported,
   // this should always be last enum
   LAST_ID
 }
