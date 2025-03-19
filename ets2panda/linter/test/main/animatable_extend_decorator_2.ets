@@ -14,7 +14,7 @@
  */
 
 @AnimatableExtend
-function animatableWidth(this: TextAttribute, width: number): TextAttribute
+function animatableWidth(this: TextAttribute, width: number): this
 {
   this.width(width);
   return this;
