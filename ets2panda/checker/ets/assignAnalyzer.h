@@ -145,6 +145,7 @@ private:
     void NewVar(const ir::AstNode *node);
     void LetInit(const ir::AstNode *node);
     void CheckInit(const ir::AstNode *node);
+    void CheckOverridenPropertyType(const ir::AstNode *node);
     void Split(bool setToNull);
     void Merge();
     void CheckPendingExits();

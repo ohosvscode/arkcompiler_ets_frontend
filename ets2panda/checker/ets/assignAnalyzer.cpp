@@ -439,6 +439,7 @@ void AssignAnalyzer::AnalyzeClassDef(const ir::ClassDefinition *classDef)
         if (it->IsClassProperty() && !it->IsStatic()) {
             const auto prop = it->AsClassProperty();
             NewVar(prop);
+            CheckOverridenPropertyType(prop);
             if (prop->Value() != nullptr) {
                 LetInit(prop);
             }
@@ -1461,6 +1462,40 @@ void AssignAnalyzer::CheckInit(const ir::AstNode *node)
             }
 
             Warning(ss.str(), pos);
+        }
+    }
+}
+
+void AssignAnalyzer::CheckOverridenPropertyType(const ir::AstNode *node)
+{
+    NodeId adr = GetNodeId(node);
+    if (adr == INVALID_ID) {
+        return;
+    }
+
+    if (node->IsClassProperty() && node->Parent() && node->Parent()->IsClassDefinition()) {
+        const auto *superClass = node->Parent()->AsClassDefinition()->Super();
+
+        if (superClass == nullptr || superClass->TsType() == nullptr ||
+            !superClass->TsType()->IsETSObjectType()) {
+            return;
+        }
+
+        auto const &superClassBody =
+            superClass->TsType()->AsETSObjectType()->GetDeclNode()->AsClassDefinition()->Body();
+
+        for (const auto *it : superClassBody) {
+            if (it->IsClassProperty()) {
+                const auto name = GetVariableName(node);
+                const auto tsType = node->AsClassProperty()->TsType()->ToString();
+                const auto parentPropName = GetVariableName(it);
+                const auto parentPropTsType = it->AsClassProperty()->TsType()->ToString();
+
+                if ((parentPropName == name) && (parentPropTsType != tsType)) {
+                    const lexer::SourcePosition &pos = GetVariablePosition(node);
+                    checker_->LogError(diagnostic::INIT_NOT_ASSIGNABLE, {tsType, parentPropTsType}, pos);
+                }
+            }
         }
     }
 }
