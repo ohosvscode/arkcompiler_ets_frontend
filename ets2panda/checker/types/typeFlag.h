@@ -18,8 +18,6 @@
 
 #include "util/enumbitops.h"
 
-#include <cinttypes>
-
 namespace ark::es2panda::checker {
 
 using ENUMBITOPS_OPERATORS;
