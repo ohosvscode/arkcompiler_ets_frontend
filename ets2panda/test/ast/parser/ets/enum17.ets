@@ -15,9 +15,8 @@
 
 enum InvalidInitTypeEnum {
   Red,
-  Green = /* @@ label */0xFFFFFFFFF,
+  Green = /* @@ label */0x7FFFFFFFFFFFFFFF,
   Blue
 }
 
-/* @@@ label Error SyntaxError: Invalid enum initialization value  */
 /* @@? 19:7 Error SyntaxError: Invalid enum initialization value  */
