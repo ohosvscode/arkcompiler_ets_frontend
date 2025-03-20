@@ -88,6 +88,7 @@ import {
 } from './utils/consts/ArkuiConstants';
 import { arkuiImportList } from './utils/consts/ArkuiImportList';
 import { REFLECT_PROPERTIES, USE_STATIC } from './utils/consts/InteropAPI';
+import { TS, JS } from './utils/consts/TsSuffix';
 
 export class TypeScriptLinter {
   totalVisitedNodes: number = 0;
@@ -112,6 +113,7 @@ export class TypeScriptLinter {
   private fileExportSendableDeclCaches: Set<ts.Node> | undefined;
 
   private sourceFile?: ts.SourceFile;
+  private useStatic?: boolean;
   private readonly compatibleSdkVersion: number;
   private readonly compatibleSdkVersionStage: string;
   private static sharedModulesCache: Map<string, boolean>;
@@ -835,7 +837,21 @@ export class TypeScriptLinter {
     const exprSym = this.tsUtils.trueSymbolAtLocation(propertyAccessNode);
     const baseExprSym = this.tsUtils.trueSymbolAtLocation(propertyAccessNode.expression);
     const baseExprType = this.tsTypeChecker.getTypeAtLocation(propertyAccessNode.expression);
-
+    if (this.useStatic && this.options.arkts2) {
+      const declaration = exprSym?.declarations?.[0];
+      if (declaration && declaration.getSourceFile().fileName.endsWith(JS)) {
+        if (
+          ts.isBinaryExpression(propertyAccessNode.parent) &&
+          propertyAccessNode.parent.operatorToken.kind === ts.SyntaxKind.EqualsToken
+        ) {
+          const autofix = this.autofixer?.fixInteropBinaryExpression(propertyAccessNode.parent);
+          this.incrementCounters(propertyAccessNode.parent, FaultID.InteropObjectProperty, autofix);
+        } else {
+          const autofix = this.autofixer?.fixInteropPropertyAccessExpression(propertyAccessNode);
+          this.incrementCounters(propertyAccessNode, FaultID.InteropObjectProperty, autofix);
+        }
+      }
+    }
     if (this.isPrototypePropertyAccess(propertyAccessNode, exprSym, baseExprSym, baseExprType)) {
       this.incrementCounters(propertyAccessNode.name, FaultID.Prototype);
     }
@@ -3837,6 +3853,7 @@ export class TypeScriptLinter {
     }
 
     this.sourceFile = sourceFile;
+    this.useStatic = TsUtils.isStaticModule(sourceFile);
     this.fileExportSendableDeclCaches = undefined;
     this.extractImportedNames(this.sourceFile);
     this.visitSourceFile(this.sourceFile);
