@@ -103,7 +103,10 @@ export class ArkTSConfigGenerator {
 
         if (stat.isFile()) {
           const basename = path.basename(item, '.d.ets');
-          const key = isExcludedDir ? basename : (relativePath ? `${relativePath}.${basename}` : basename);
+          let key = isExcludedDir ? basename : (relativePath ? `${relativePath}.${basename}` : basename);
+          if (key.startsWith('arkui.')) {
+            key = '@ohos.' + key;
+          }
           pathSection[key] = [changeFileExtension(itemPath, '', '.d.ets')];
         }
         if (stat.isDirectory()) {
@@ -111,7 +114,7 @@ export class ArkTSConfigGenerator {
           // fill path section with `"pathFromApi.subdir.fileName" = [${absolute_path_to_file}]`;
           // For arkui files under api dir,
           // fill path section with `"fileName" = [${absolute_path_to_file}]`.
-          const isCurrentDirExcluded = path.basename(currentDir) === 'api' && item === 'arkui';
+          const isCurrentDirExcluded = path.basename(currentDir) === 'arkui' && item === 'runtime-api';
           const newRelativePath = isCurrentDirExcluded ? '' : (relativePath ? `${relativePath}.${item}` : item);
           traverse(path.resolve(currentDir, item), newRelativePath, isCurrentDirExcluded || isExcludedDir);
         }
