@@ -950,15 +950,24 @@ FunctionSignature ParserImpl::ParseFunctionSignature(ParserStatus status)
     } else {
         returnTypeAnnotation = ParseFunctionReturnType(status);
     }
-
+    bool isNonNullish = false;
+    if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_EXCLAMATION_MARK) {
+        returnTypeAnnotation->SetParent(returnTypeAnnotation);
+        lexer_->NextToken();
+        isNonNullish = true;
+    }
     if (GetContext().IsExtensionAccessor() && !hasReceiver) {
         LogError(diagnostic::EXTENSION_ACCESSOR_RECEIVER);
     }
 
-    ir::ScriptFunctionFlags throwMarker = ParseFunctionThrowMarker(true);
+    ir::ScriptFunctionFlags flags;
+    flags |= ParseFunctionThrowMarker(true);
+    if (isNonNullish) {
+        flags |= ir::ScriptFunctionFlags::NONNULLISH_RETURN_TYPE;
+    }
 
     auto res = ir::FunctionSignature(typeParamDecl, std::move(params), returnTypeAnnotation, hasReceiver);
-    return {std::move(res), throwMarker};
+    return {std::move(res), flags};
 }
 
 ir::ScriptFunction *ParserImpl::ParseFunction(ParserStatus newStatus)
@@ -967,7 +976,7 @@ ir::ScriptFunction *ParserImpl::ParseFunction(ParserStatus newStatus)
 
     lexer::SourcePosition startLoc = lexer_->GetToken().Start();
 
-    auto [signature, throw_marker] = ParseFunctionSignature(newStatus);
+    auto [signature, scriptFunctionFlags] = ParseFunctionSignature(newStatus);
 
     auto [letDeclare, body, endLoc, isOverload] = ParseFunctionBody(signature.Params(), newStatus, context_.Status());
 
@@ -975,7 +984,7 @@ ir::ScriptFunction *ParserImpl::ParseFunction(ParserStatus newStatus)
         functionContext.AddFlag(ir::ScriptFunctionFlags::OVERLOAD);
     }
 
-    functionContext.AddFlag(throw_marker);
+    functionContext.AddFlag(scriptFunctionFlags);
     auto *funcNode = AllocNode<ir::ScriptFunction>(
         Allocator(),
         ir::ScriptFunction::ScriptFunctionData {body,
