@@ -80,6 +80,20 @@ const EXTEND_DECORATOR_NAME = 'Extend';
 const ANIMATABLE_EXTEND_DECORATOR_NAME = 'AnimatableExtend';
 const DOUBLE_DOLLAR_THIS_IDENTIFIER = '$$this';
 
+enum DecoratorName {
+  State = "State",
+  Prop = "Prop",
+  Link = "Link",
+  Provide = "Provide",
+  Consume = "Consume",
+  Observed = "Observed",
+  LocalStorageProp = "LocalStorageProp",
+  LocalStorageLink = "LocalStorageLink",
+  StorageProp = "StorageProp",
+  StorageLink = "StorageLink",
+  Track = "Track"
+}
+
 export class TypeScriptLinter {
   totalVisitedNodes: number = 0;
   nodeCounters: number[] = [];
@@ -846,6 +860,8 @@ export class TypeScriptLinter {
   }
 
   private handlePropertyDeclaration(node: ts.PropertyDeclaration): void {
+    this.handleDataObservation(node);
+
     const propName = node.name;
     if (!!propName && (ts.isNumericLiteral(propName) || (this.options.arkts2 && ts.isStringLiteral(propName)))) {
       const autofix = this.autofixer?.fixLiteralAsPropertyNamePropertyName(propName);
@@ -3811,5 +3827,95 @@ export class TypeScriptLinter {
       }
       this.incrementCounters(decorator, FaultID.LimitedStdLibApi);
     }
+  }
+
+  needObservation: Set<string> = new Set<string>();
+
+  private handleDataObservation(node: ts.PropertyDeclaration): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+    
+    const decorators = ts.getDecorators(node);
+    if (!decorators || decorators.length === 0) {
+      return;
+    }
+    
+    const decorator = decorators[0];
+    let decoratorName = '';
+    if (ts.isIdentifier(decorator.expression)) {
+      decoratorName = decorator.expression.getText();
+    } else if (ts.isCallExpression(decorator.expression)) {
+      decoratorName = decorator.expression.expression.getText();
+    }
+    const targetDecorators = Object.values(DecoratorName) as string[];
+    if (!targetDecorators.includes(decoratorName)) {
+      return;
+    }
+
+    const type = node.type;
+    if (!type) {
+      return;
+    }
+
+    const targets: ts.Node[] = [];
+    if (ts.isUnionTypeNode(type)) {
+      const types = type.types;
+      types.forEach(typeNode => {
+        this.processTypeNode(typeNode, targets);
+      });
+    } else {
+      this.processTypeNode(type, targets);
+    }
+
+    targets.forEach(target => {
+      const targetName = target.getText();
+      const classDecl = this.findClassDeclaration(targetName);
+      if (this.hasObservedDecorator(classDecl)) {
+        return;
+      }
+      const autofix = this.autofixer?.fixDataObservation(classDecl);
+      this.incrementCounters(target, FaultID.DataObservation, autofix);
+    });
+  }
+
+  private processTypeNode(typeNode: ts.TypeNode, targets: ts.Node[]): void {
+    if (ts.isTypeReferenceNode(typeNode)) {
+        const target = typeNode.typeName;
+        const targetName = target.getText();
+        if (!this.needObservation.has(targetName)) {
+            targets.push(target);
+            this.needObservation.add(targetName);
+        }
+    }
+  }
+
+  private hasObservedDecorator(classDecl: ts.ClassDeclaration | undefined): boolean {
+    if (!classDecl || !ts.isClassDeclaration(classDecl)) {
+      return false;
+    }
+
+    return ts.getDecorators(classDecl)?.some(decorator => {
+      return decorator.getText() === '@' + DecoratorName.Observed;
+    }) ?? false;
+  }
+
+  private findClassDeclaration(targetName: string): ts.ClassDeclaration | undefined {
+    const sourceFile = this.sourceFile as ts.SourceFile;
+    const statements = sourceFile.statements;
+    if (!statements) {
+        return undefined;
+    }
+
+    const classDecl = statements.find(statement => 
+      ts.isClassDeclaration(statement) && 
+      statement.name?.getText() === targetName
+    );
+
+    if (!classDecl || !ts.isClassDeclaration(classDecl)) {
+      return undefined;
+    }
+
+    return classDecl;
   }
 }
