@@ -1,0 +1,32 @@
+  private processBinaryAssignment(
+    binaryExpr: ts.BinaryExpression,
+    tsLhsExpr: ts.Expression,
+    tsRhsExpr: ts.Expression
+  ): void {
+    this.handleDestructuringAssignment(binaryExpr, tsLhsExpr, tsRhsExpr);
+
+    if (ts.isPropertyAccessExpression(tsLhsExpr)) {
+      const tsLhsSymbol = this.tsUtils.trueSymbolAtLocation(tsLhsExpr);
+      const tsLhsBaseSymbol = this.tsUtils.trueSymbolAtLocation(tsLhsExpr.expression);
+      if (tsLhsSymbol && tsLhsSymbol.flags & ts.SymbolFlags.Method) {
+        this.incrementCounters(tsLhsExpr, FaultID.MethodReassignment);
+      }
+      if (
+        (this.options.arkts2 || TsUtils.isMethodAssignment(tsLhsSymbol)) &&
+        tsLhsBaseSymbol &&
+        ((tsLhsBaseSymbol.flags & ts.SymbolFlags.Function) !== 0 || this.symbolIsArrowFunction(tsLhsBaseSymbol))
+      ) {
+        this.incrementCounters(tsLhsExpr, FaultID.PropertyDeclOnFunction);
+      }
+    }
+  }
+
+  private symbolIsArrowFunction(symbol: ts.Symbol): boolean{
+    return symbol.declarations?.some(declaration => {
+      if (ts.isVariableDeclaration(declaration)) {
+        const initializer = declaration.initializer;
+        return initializer && ts.isArrowFunction(initializer);
+      }
+      return false;
+    }) ?? false;
+  }
