@@ -997,6 +997,7 @@ ES2PANDA_API_GENERATED = [
   "$LIBGEN_DIR/gen/headers/ir/statements/forUpdateStatement.yaml",
   "$LIBGEN_DIR/gen/headers/ir/ets/etsTypeReferencePart.yaml",
   "$LIBGEN_DIR/gen/headers/ir/ets/etsReExportDeclaration.yaml",
+  "$LIBGEN_DIR/gen/headers/ir/ets/etsKeyofType.yaml",
   "$LIBGEN_DIR/gen/headers/ir/ets/etsPrimitiveType.yaml",
   "$LIBGEN_DIR/gen/headers/ir/typeNode.yaml",
   "$LIBGEN_DIR/gen/headers/ir/expressions/newExpression.yaml",
