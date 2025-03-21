@@ -18,6 +18,9 @@
 
 #include "macros.h"
 #include "lexer/token/sourceLocation.h"
+#include <string>
+#include <stdexcept>
+#include <iostream>
 namespace ark::es2panda::parser {
 class Program;
 }  // namespace ark::es2panda::parser
@@ -30,11 +33,31 @@ void CompilerBugAction(const lexer::SourcePosition &pos);
 #ifndef NDEBUG
 // CC-OFFNXT(G.PRE.06) solid logic
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
-#define ES2PANDA_ASSERT_POS(cond, position)         \
-    if (UNLIKELY(!(cond))) {                        \
-        ark::es2panda::CompilerBugAction(position); \
-        ASSERT_FAIL(#cond);                         \
+// Original implementation:
+// #define ES2PANDA_ASSERT_POS(cond, position)         \
+//     if (UNLIKELY(!(cond))) {                        \
+//         ark::es2panda::CompilerBugAction(position); \
+//         ASSERT_FAIL(#cond);                         \
+//     }
+
+// Option 1: Throw error
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
+#define ES2PANDA_ASSERT_POS(cond, position)                                                   \
+    if (UNLIKELY(!(cond))) {                                                                  \
+        ark::es2panda::CompilerBugAction(position);                                           \
+        std::string error_msg = std::string("Assertion failed: ") + #cond + " at " +          \
+                               std::string(__FILE__) + ":" + std::to_string(__LINE__);        \
+        throw std::runtime_error(error_msg);                                                  \
     }
+
+// Option 2: Log message (commented out by default)
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
+// #define ES2PANDA_ASSERT_POS(cond, position)                                               \
+//     if (UNLIKELY(!(cond))) {                                                              \
+//         ark::es2panda::CompilerBugAction(position);                                       \
+//         std::cerr << "ASSERTION WARNING: " << #cond << std::endl;                         \
+//         std::cerr << "IN " << __FILE__ << ":" << __LINE__ << ": " << __FUNCTION__ << std::endl; \
+//     }
 
 // CC-OFFNXT(G.PRE.06) solid logic
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
