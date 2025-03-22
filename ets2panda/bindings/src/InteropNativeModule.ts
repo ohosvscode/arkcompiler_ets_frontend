@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+import path from "path"
 import { KNativePointer as KPtr, KInt, KUInt } from "./InteropTypes"
 import { loadNativeModuleLibrary, registerNativeModuleLibraryName } from "./loadLibraries"
 import { throwError } from "./utils"
@@ -59,9 +60,10 @@ export class InteropNativeModule {
 export function initInterop(): InteropNativeModule {
   let libPath = process.env.BINDINGS_PATH
   if (libPath == undefined) {
-    throwError("Cannot find env variable $BINDINGS_PATH")
+    registerNativeModuleLibraryName("InteropNativeModule", path.resolve(__dirname, "../ts_bindings.node"))
+  } else {
+    registerNativeModuleLibraryName("InteropNativeModule", path.join(libPath, "ts_bindings.node"))
   }
-  registerNativeModuleLibraryName("InteropNativeModule", libPath + "/ts_bindings.node")
   const instance = new InteropNativeModule()
   loadNativeModuleLibrary("InteropNativeModule", instance)
   return instance
