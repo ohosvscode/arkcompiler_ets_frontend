@@ -127,6 +127,12 @@ public:
     {
         v->Accept(this);
     }
+    
+    void CleanUp() override
+    {
+        AstNode::CleanUp();
+        preferredType_ = nullptr;
+    }
 
 private:
     std::tuple<bool, varbinder::Variable *, checker::Type *, varbinder::LocalVariable *> CheckPatternIsShorthand(
