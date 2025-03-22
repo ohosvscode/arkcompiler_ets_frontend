@@ -44,6 +44,7 @@
 #include "compiler/lowering/ets/partialExportClassGen.h"
 #include "compiler/lowering/ets/promiseVoid.h"
 #include "compiler/lowering/ets/recordLowering.h"
+#include "compiler/lowering/ets/restArgsLowering.h"
 #include "compiler/lowering/ets/spreadLowering.h"
 #include "compiler/lowering/ets/stringComparison.h"
 #include "compiler/lowering/ets/stringConstantsLowering.h"
@@ -102,6 +103,7 @@ static PartialExportClassGen g_partialExportClassGen;
 static PackageImplicitImport g_packageImplicitImport;
 static GenericBridgesPhase g_genericBridgesLowering;
 static BoxedTypeLowering g_boxedTypeLowering;
+static RestArgsLowering g_restArgsLowering;
 static PluginPhase g_pluginsAfterParse {"plugins-after-parse", ES2PANDA_STATE_PARSED, &util::Plugin::AfterParse};
 static PluginPhase g_pluginsAfterBind {"plugins-after-bind", ES2PANDA_STATE_BOUND, &util::Plugin::AfterBind};
 static PluginPhase g_pluginsAfterCheck {"plugins-after-check", ES2PANDA_STATE_CHECKED, &util::Plugin::AfterCheck};
@@ -140,6 +142,7 @@ std::vector<Phase *> GetETSPhaseList()
         &g_declareOverloadLowering,
         &g_enumPostCheckLoweringPhase,
         &g_spreadConstructionPhase,
+        &g_restArgsLowering,
         &g_bigintLowering,
         &g_opAssignmentLowering,
         &g_extensionAccessorPhase,
