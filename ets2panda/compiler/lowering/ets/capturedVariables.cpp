@@ -15,6 +15,7 @@
 
 #include "capturedVariables.h"
 #include "util/options.h"
+#include "compiler/lowering/util.h"
 
 namespace ark::es2panda::compiler {
 

@@ -18,6 +18,8 @@
 #include "checker/TSchecker.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
+#include "classDefinition.h"
+#include "ir/ts/tsInterfaceBody.h"
 
 namespace ark::es2panda::ir {
 
@@ -276,6 +278,41 @@ void MethodDefinition::InitializeOverloadInfo()
                      this->IsDeclare(),
                      (this->Function()->Signature()->RestVar() != nullptr),
                      this->Function()->Signature()->ReturnType()->IsETSVoidType()};
+}
+
+void MethodDefinition::CleanUp()
+{
+    AstNode::CleanUp();
+
+    auto baseOverloadMethod = baseOverloadMethod_;
+    baseOverloadMethod_ = nullptr;
+    for(auto overload : overloads_) {
+        overload->CleanUp();
+    }
+    ClearOverloads();
+
+    if (!Function() || !Function()->IsOverload()) {
+        return;
+    }
+
+    Function()->RemoveFlag(ir::ScriptFunctionFlags::OVERLOAD);
+    if (GetTopStatement() != baseOverloadMethod->GetTopStatement()) {
+        return;
+    }
+
+    auto parent = baseOverloadMethod->Parent();
+    ES2PANDA_ASSERT(parent->IsClassDefinition() || parent->IsTSInterfaceBody());
+    auto &body = parent->IsClassDefinition() ? parent->AsClassDefinition()->Body() :
+                 parent->AsTSInterfaceBody()->Body();
+
+    for (auto *elem : body) {
+        if (elem == this) {
+            return;
+        }
+    }
+
+    parent->IsClassDefinition() ? parent->AsClassDefinition()->AddToPendingList(this) :
+        parent->AsTSInterfaceBody()->AddToPendingList(this);
 }
 
 }  // namespace ark::es2panda::ir

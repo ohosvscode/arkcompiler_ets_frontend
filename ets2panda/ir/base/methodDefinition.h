@@ -189,6 +189,8 @@ public:
         v->Accept(this);
     }
 
+    void CleanUp() override;
+
 private:
     void DumpPrefix(ir::SrcDumper *dumper) const;
 
