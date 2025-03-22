@@ -88,6 +88,7 @@ public:
           ctor_(ctor),
           superClass_(superClass),
           body_(std::move(body)),
+          pendingForAdded_(body_.get_allocator()),
           modifiers_(modifiers),
           lang_(lang),
           capturedVars_(body_.get_allocator()),
@@ -103,6 +104,7 @@ public:
           ident_(ident),
           implements_(allocator->Adapter()),
           body_(std::move(body)),
+          pendingForAdded_(body_.get_allocator()),
           modifiers_(modifiers),
           lang_(lang),
           capturedVars_(allocator->Adapter()),
@@ -118,6 +120,7 @@ public:
           ident_(ident),
           implements_(allocator->Adapter()),
           body_(allocator->Adapter()),
+          pendingForAdded_(body_.get_allocator()),
           modifiers_(modifiers),
           lang_(lang),
           capturedVars_(allocator->Adapter()),
@@ -406,6 +409,23 @@ public:
         return origEnumDecl_;
     }
 
+    void AddPendingToBody()
+    {
+        for (auto *elem : pendingForAdded_) {
+            if (std::find(body_.begin(), body_.end(), elem) != body_.end())
+            {
+                continue;
+            }
+            body_.emplace_back(elem);
+        }
+        pendingForAdded_.clear();
+    }
+
+    void AddToPendingList(AstNode *ast)
+    {
+        pendingForAdded_.emplace_back(ast);
+    }
+
     ClassDeclaration *GetAnonClass() noexcept
     {
         return anonClass_;
@@ -467,6 +487,7 @@ private:
     MethodDefinition *ctor_ {};
     Expression *superClass_ {};
     ArenaVector<AstNode *> body_;
+    ArenaVector<AstNode *> pendingForAdded_;
     ClassDefinitionModifiers modifiers_;
     es2panda::Language lang_;
     ArenaSet<varbinder::Variable *> capturedVars_;

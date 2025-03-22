@@ -178,6 +178,8 @@ checker::Type *ETSTypeReferencePart::GetType(checker::ETSChecker *checker)
         }
 
         if (TsType() == nullptr) {
+            static int count;
+            ++count;
             checker::Type *baseType = checker->GetReferencedTypeBase(name_);
 
             ES2PANDA_ASSERT(baseType != nullptr);
