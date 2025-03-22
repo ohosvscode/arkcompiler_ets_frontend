@@ -2544,7 +2544,8 @@ void ETSChecker::GenerateGetterSetterBody(ArenaVector<ir::Statement *> &stmts, A
     auto *paramIdent = field->Key()->AsIdentifier()->Clone(Allocator(), nullptr);
     if (field->TypeAnnotation() != nullptr) {
         // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-        auto *const typeAnnotation = field->TypeAnnotation()->Clone(Allocator(), paramIdent);
+        auto *const typeAnnotation = GenerateGetterSetterTypeAnnotation(field);
+        typeAnnotation->SetParent(paramIdent);
         paramIdent->SetTsTypeAnnotation(typeAnnotation);
     } else {
         paramIdent->SetTsType(field->TsType());
@@ -2572,6 +2573,34 @@ void ETSChecker::GenerateGetterSetterBody(ArenaVector<ir::Statement *> &stmts, A
     stmts.push_back(AllocNode<ir::ExpressionStatement>(assignmentExpression));
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     stmts.push_back(Allocator()->New<ir::ReturnStatement>(nullptr));
+}
+
+ir::TypeNode *ETSChecker::GenerateGetterSetterTypeAnnotation(ir::ClassProperty *const field)
+{
+    ES2PANDA_ASSERT(field->TypeAnnotation() != nullptr);
+    auto clonedType = field->TypeAnnotation()->Clone(Allocator(), nullptr);
+    if (!field->IsOptionalDeclaration()) {
+        return clonedType;
+    }
+
+    if (clonedType->IsETSUnionType()) {
+        auto unionTypes = clonedType->AsETSUnionType()->Types();
+        for (const auto &type : unionTypes) {
+            if (type->IsETSUndefinedType()) {
+                return clonedType;
+            }
+        }
+        ArenaVector<ir::TypeNode *> types(unionTypes, Allocator()->Adapter());
+        types.emplace_back(AllocNode<ir::ETSUndefinedType>(Allocator()));
+        return AllocNode<ir::ETSUnionType>(std::move(types), Allocator());
+    } else if (clonedType->IsETSUndefinedType()) {
+        return clonedType;
+    } else {
+        ArenaVector<ir::TypeNode *> types(Allocator()->Adapter());
+        types.push_back(clonedType);
+        types.push_back(AllocNode<ir::ETSUndefinedType>(Allocator()));
+        return AllocNode<ir::ETSUnionType>(std::move(types), Allocator());
+    }
 }
 
 static ir::BlockStatement *GenGetterSetterBodyHelper(ETSChecker *checker, ArenaVector<ir::Statement *> &stmts,
@@ -2607,7 +2636,7 @@ ir::MethodDefinition *ETSChecker::GenerateDefaultGetterSetter(ir::ClassProperty 
     auto *const returnTypeAnn = isSetter || field->TypeAnnotation() == nullptr
                                     ? nullptr
                                     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-                                    : field->TypeAnnotation()->Clone(checker->Allocator(), nullptr);
+                                    : checker->GenerateGetterSetterTypeAnnotation(field);
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     ir::ModifierFlags modifierFlag =
         (ir::ModifierFlags::PUBLIC |
