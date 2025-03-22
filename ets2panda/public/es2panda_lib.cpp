@@ -708,7 +708,9 @@ extern "C" void AstNodeRecheck(es2panda_Context *ctx, es2panda_AstNode *node)
     auto context = reinterpret_cast<Context *>(ctx);
     auto varbinder = context->parserProgram->VarBinder()->AsETSBinder();
     auto checker = context->checker->AsETSChecker();
-    return compiler::Recheck(varbinder, checker, E2pNode);
+    compiler::Recheck(varbinder, checker, E2pNode);
+    context->state = !context->diagnosticEngine->IsAnyError() ? ES2PANDA_STATE_CHECKED : ES2PANDA_STATE_ERROR;
+    return;
 }
 
 #include "generated/es2panda_lib/es2panda_lib_impl.inc"

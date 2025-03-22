@@ -1416,6 +1416,7 @@ checker::Type *ETSAnalyzer::Check(ir::CallExpression *expr) const
     }
     ES2PANDA_ASSERT(!expr->IsOptional());
 
+
     auto *oldCallee = expr->Callee();
     checker::Type *calleeType = checker->GetApparentType(expr->Callee()->Check(checker));
     if (calleeType->IsTypeError()) {
