@@ -28,7 +28,7 @@ public:
     NO_MOVE_SEMANTIC(TSInterfaceBody);
 
     explicit TSInterfaceBody(ArenaVector<AstNode *> &&body)
-        : Expression(AstNodeType::TS_INTERFACE_BODY), body_(std::move(body))
+    : Expression(AstNodeType::TS_INTERFACE_BODY), body_(std::move(body)), pendingForAdded_(body_.get_allocator())
     {
     }
 
@@ -47,6 +47,22 @@ public:
         return body_;
     }
 
+    void AddPendingToBody()
+    {
+        for (auto *elem : pendingForAdded_) {
+            if (std::find(body_.begin(), body_.end(), elem) != body_.end()) {
+                continue;
+            }
+            body_.emplace_back(elem);
+        }
+        pendingForAdded_.clear();
+    }
+
+    void AddToPendingList(AstNode *ast)
+    {
+        pendingForAdded_.emplace_back(ast);
+    }
+
     void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
@@ -63,6 +79,8 @@ public:
 
 private:
     ArenaVector<AstNode *> body_;
+    ArenaVector<AstNode *> pendingForAdded_;
+
 };
 }  // namespace ark::es2panda::ir
 
