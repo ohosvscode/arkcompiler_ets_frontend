@@ -133,6 +133,12 @@ varbinder::Scope *Rebind(varbinder::ETSBinder *varBinder, ir::AstNode *node)
                 });
                 prog->Ast()->IterateRecursively([](ir::AstNode *ast) -> void { ast->CleanUp(); });
                 prog->Ast()->ClearScope();
+                for (auto *statement : prog->Ast()->Statements()) {
+                    if (statement->IsClassDeclaration() && statement->AsClassDeclaration()->Definition()->IsGlobal()) {
+                        prog->SetGlobalClass(statement->AsClassDeclaration()->Definition());
+                        break;
+                    }
+                }
             }
         }
 
@@ -146,6 +152,12 @@ varbinder::Scope *Rebind(varbinder::ETSBinder *varBinder, ir::AstNode *node)
         });
         program->Ast()->IterateRecursively([](ir::AstNode *ast) -> void { ast->CleanUp(); });
         program->Ast()->ClearScope();
+        for (auto *statement : program->Ast()->Statements()) {
+            if (statement->IsClassDeclaration() && statement->AsClassDeclaration()->Definition()->IsGlobal()) {
+                program->SetGlobalClass(statement->AsClassDeclaration()->Definition());
+                break;
+            }
+        }
 
         varBinder->CleanUp();
         for (auto *phase : GetRebindPhase()) {
