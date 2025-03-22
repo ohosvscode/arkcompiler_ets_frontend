@@ -255,17 +255,16 @@ __attribute__((unused)) static es2panda_Context *CreateContext(es2panda_Config *
         return reinterpret_cast<es2panda_Context *>(res);
     }
 
-    res->sourceFile = new SourceFile(res->sourceFileName, res->input, cfg->options->IsModule());
     res->allocator = new ArenaAllocator(SpaceType::SPACE_TYPE_COMPILER, nullptr, true);
     res->queue = new compiler::CompileQueue(cfg->options->GetThread());
-
+    res->sourceFile = res->allocator->New<SourceFile>(res->sourceFileName, res->input, cfg->options->IsModule());
     auto *varbinder = res->allocator->New<varbinder::ETSBinder>(res->allocator);
-    res->parserProgram = new parser::Program(res->allocator, varbinder);
+    res->parserProgram = res->allocator->New<parser::Program>(res->allocator, varbinder);
     res->diagnosticEngine = cfg->diagnosticEngine;
-    res->parser =
-        new parser::ETSParser(res->parserProgram, *cfg->options, *cfg->diagnosticEngine, parser::ParserStatus::NO_OPTS);
-    res->checker = new checker::ETSChecker(*res->diagnosticEngine);
-    res->analyzer = new checker::ETSAnalyzer(res->checker);
+    res->parser = res->allocator->New<parser::ETSParser>(res->parserProgram, *cfg->options, *cfg->diagnosticEngine,
+                                                         parser::ParserStatus::NO_OPTS);
+    res->checker = res->allocator->New<checker::ETSChecker>(*res->diagnosticEngine);
+    res->analyzer = res->allocator->New<checker::ETSAnalyzer>(res->checker);
     res->checker->SetAnalyzer(res->analyzer);
 
     varbinder->SetProgram(res->parserProgram);
@@ -274,7 +273,7 @@ __attribute__((unused)) static es2panda_Context *CreateContext(es2panda_Config *
     res->codeGenCb = CompileJob;
     res->phases = compiler::GetPhaseList(ScriptExtension::ETS);
     res->currentPhase = 0;
-    res->emitter = new compiler::ETSEmitter(res);
+    res->emitter = res->allocator->New<compiler::ETSEmitter>(res);
     res->program = nullptr;
     res->state = ES2PANDA_STATE_NEW;
     return reinterpret_cast<es2panda_Context *>(res);
@@ -473,15 +472,8 @@ extern "C" __attribute__((unused)) es2panda_Context *ProceedToState(es2panda_Con
 extern "C" __attribute__((unused)) void DestroyContext(es2panda_Context *context)
 {
     auto *ctx = reinterpret_cast<Context *>(context);
-    delete ctx->program;
-    delete ctx->emitter;
-    delete ctx->analyzer;
-    delete ctx->checker;
-    delete ctx->parser;
-    delete ctx->parserProgram;
     delete ctx->queue;
     delete ctx->allocator;
-    delete ctx->sourceFile;
     delete ctx;
 }
 
@@ -690,6 +682,12 @@ extern "C" es2panda_Scope *AstNodeRebind(es2panda_Context *ctx, es2panda_AstNode
     auto E2pNode = reinterpret_cast<ir::AstNode *>(node);
     auto context = reinterpret_cast<Context *>(ctx);
     auto varbinder = context->parserProgram->VarBinder()->AsETSBinder();
+    if (E2pNode->IsScriptFunction() ||
+        E2pNode->FindChild([](ir::AstNode *n) { return n->IsScriptFunction(); }) != nullptr) {
+        while (!E2pNode->IsProgram()) {
+            E2pNode = E2pNode->Parent();
+        }
+    }
     return reinterpret_cast<es2panda_Scope *>(compiler::Rebind(varbinder, E2pNode));
 }
 
@@ -699,7 +697,15 @@ extern "C" void AstNodeRecheck(es2panda_Context *ctx, es2panda_AstNode *node)
     auto context = reinterpret_cast<Context *>(ctx);
     auto varbinder = context->parserProgram->VarBinder()->AsETSBinder();
     auto checker = context->checker->AsETSChecker();
-    return compiler::Recheck(varbinder, checker, E2pNode);
+    if (E2pNode->IsScriptFunction() ||
+        E2pNode->FindChild([](ir::AstNode *n) { return n->IsScriptFunction(); }) != nullptr) {
+        while (!E2pNode->IsProgram()) {
+            E2pNode = E2pNode->Parent();
+        }
+    }
+    compiler::Recheck(varbinder, checker, E2pNode);
+    context->state = !context->diagnosticEngine->IsAnyError() ? ES2PANDA_STATE_CHECKED : ES2PANDA_STATE_ERROR;
+    return;
 }
 
 #include "generated/es2panda_lib/es2panda_lib_impl.inc"
