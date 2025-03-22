@@ -19,6 +19,11 @@
 
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "compiler/lowering/util.h"
+#include "ir/astNode.h"
+#include "ir/expression.h"
+#include "ir/expressions/identifier.h"
+#include "ir/expressions/memberExpression.h"
+#include "util/ustring.h"
 
 namespace ark::es2panda::compiler {
 
@@ -60,6 +65,18 @@ RecordLowering::KeyType RecordLowering::TypeToKey(checker::Type *type) const
     }
     ES2PANDA_UNREACHABLE();
     return {};
+}
+
+RecordLowering::KeyType RecordLowering::EnumInitToKey(ir::TSEnumMember *member) const
+{
+    auto init = member->Init();
+    if (init->IsStringLiteral()) {
+        return init->AsStringLiteral()->Str();
+    }
+    if (init->IsNumberLiteral()) {
+        return init->AsNumberLiteral()->Number().GetInt();
+    }
+    UNREACHABLE();
 }
 
 bool RecordLowering::PerformForModule(public_lib::Context *ctx, parser::Program *program)
@@ -106,6 +123,11 @@ void RecordLowering::CheckDuplicateKey(KeySetType &keySet, ir::ObjectExpression 
                 ctx->checker->AsETSChecker()->LogError(diagnostic::OBJ_LIT_UNKNOWN_PROP, {}, expr->Start());
                 break;
             }
+            case ir::AstNodeType::MEMBER_EXPRESSION: {
+                ctx->checker->AsETSChecker()->LogTypeError("Dynamic access to properties is not supported",
+                                                           expr->Start());
+                break;
+            }
             default: {
                 ES2PANDA_UNREACHABLE();
                 break;
@@ -114,9 +136,32 @@ void RecordLowering::CheckDuplicateKey(KeySetType &keySet, ir::ObjectExpression 
     }
 }
 
+void RecordLowering::CheckEnumLiteralCompleteness(checker::ETSObjectType *keyType, KeySetType &keySet,
+                                                  ir::ObjectExpression *expr, public_lib::Context *ctx)
+{
+    auto originalEnum = keyType->GetDeclNode()->AsClassDefinition()->OrigEnumDecl();
+    auto enumName = originalEnum->Key()->Name();
+    auto enumMembers = originalEnum->Members();
+    for (auto member : enumMembers) {
+        auto enumMem = member->AsTSEnumMember();
+        if (keySet.find(EnumInitToKey(enumMem)) == keySet.end()) {
+            ctx->checker->AsETSChecker()->LogTypeError(
+                {"Key ", enumName, ".", enumMem->Key()->AsIdentifier()->Name(), " is missing"}, expr->Start());
+        }
+    }
+    if (enumMembers.size() != keySet.size()) {
+        ctx->checker->AsETSChecker()->LogTypeError(
+            "Record key set must contain all of the enum keys and no other values", expr->Start());
+    }
+}
+
 void RecordLowering::CheckLiteralsCompleteness(KeySetType &keySet, ir::ObjectExpression *expr, public_lib::Context *ctx)
 {
     auto *keyType = expr->PreferredType()->AsETSObjectType()->TypeArguments().front();
+    if (keyType->IsETSObjectType() && keyType->AsETSObjectType()->HasObjectFlag(checker::ETSObjectFlags::ENUM_OBJECT)) {
+        CheckEnumLiteralCompleteness(keyType->AsETSObjectType(), keySet, expr, ctx);
+        return;
+    }
     if (!keyType->IsETSUnionType()) {
         return;
     }
@@ -196,6 +241,46 @@ ir::Expression *RecordLowering::UpdateObjectExpression(ir::ObjectExpression *exp
     return block;
 }
 
+ir::Identifier *RecordLowering::FindEnumKeyByEnumValue(ArenaVector<ir::AstNode *> &enumMembers, ir::Expression *propKey)
+{
+    auto hasIdenticalValue = [&propKey](ir::AstNode *enumInit) {
+        if (propKey->IsNumberLiteral() && enumInit->IsNumberLiteral()) {
+            return !propKey->AsNumberLiteral()->Number().IsInt() ? false :
+            propKey->AsNumberLiteral()->Number().GetInt() == enumInit->AsNumberLiteral()->Number().GetInt();
+        }
+        if (propKey->IsStringLiteral() && enumInit->IsStringLiteral()) {
+            return propKey->AsStringLiteral()->Str() == enumInit->AsStringLiteral()->Str();
+        }
+        return false;
+    };
+    for (auto member : enumMembers) {
+        auto enumMem = member->AsTSEnumMember();
+        if (hasIdenticalValue(enumMem->Init())) {
+            return enumMem->Key()->AsIdentifier();
+        }
+    }
+    return nullptr;
+}
+
+ir::Expression *RecordLowering::ProcessKey(checker::ETSChecker *checker, checker::Type *keyType, ir::Expression *key)
+{
+    if (keyType->IsETSEnumType()) {
+        auto originalEnum = keyType->AsETSObjectType()->GetDeclNode()->AsClassDefinition()->OrigEnumDecl();
+        auto enumKey = originalEnum->Key();
+        auto enumMembers = originalEnum->Members();
+        auto res = FindEnumKeyByEnumValue(enumMembers, key);
+        if (res == nullptr) {
+            return nullptr;
+        }
+        auto memberExpr = checker->AllocNode<ir::MemberExpression>(
+            enumKey->Clone(checker->Allocator(), nullptr), res->Clone(checker->Allocator(), nullptr),
+            ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
+        return memberExpr;
+    } else {
+        return key;
+    }
+}
+
 ir::Expression *RecordLowering::CreateBlockExpression(ir::ObjectExpression *expr, checker::Type *keyType,
                                                       checker::Type *valueType, public_lib::Context *ctx)
 {
@@ -224,17 +309,22 @@ ir::Expression *RecordLowering::CreateBlockExpression(ir::ObjectExpression *expr
         containerType = "Record";
     }
 
+    auto typeString = TypeToString(keyType);
     const std::string createSrc =
-        "let @@I1 = new " + containerType + "<" + TypeToString(keyType) + "," + TypeToString(valueType) + ">()";
+        "let @@I1 = new " + containerType + "<" + typeString + "," + TypeToString(valueType) + ">()";
     statements.push_back(CreateStatement(createSrc, ident, nullptr, nullptr, ctx));
 
     // Build statements from properties
-
     for (const auto &property : properties) {
         ES2PANDA_ASSERT(property->IsProperty());
         auto p = property->AsProperty();
-        statements.push_back(
-            CreateStatement("@@I1.set(@@E2, @@E3)", ident->Clone(ctx->allocator, nullptr), p->Key(), p->Value(), ctx));
+        auto processedKey = ProcessKey(checker, keyType, p->Key());
+        // Error proceeding.
+        if (processedKey == nullptr) {
+            continue;
+        }
+        statements.push_back(CreateStatement("@@I1.set(@@E2, @@E3)", ident->Clone(ctx->allocator, nullptr),
+                                             processedKey, p->Value(), ctx));
     }
     statements.push_back(CreateStatement("@@I1", ident->Clone(ctx->allocator, nullptr), nullptr, nullptr, ctx));
 

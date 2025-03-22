@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2023-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2023-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -35,10 +35,15 @@ private:
                                           public_lib::Context *ctx);
     std::string TypeToString(checker::Type *type) const;
     KeyType TypeToKey(checker::Type *type) const;
+    KeyType EnumInitToKey(ir::TSEnumMember *member) const;
     void CheckDuplicateKey(KeySetType &keySet, ir::ObjectExpression *expr, public_lib::Context *ctx);
     void CheckLiteralsCompleteness(KeySetType &keySet, ir::ObjectExpression *expr, public_lib::Context *ctx);
+    void CheckEnumLiteralCompleteness(checker::ETSObjectType *keyType, KeySetType &keySet, ir::ObjectExpression *expr,
+                                      public_lib::Context *ctx);
     ir::Statement *CreateStatement(const std::string &src, ir::Expression *ident, ir::Expression *key,
                                    ir::Expression *value, public_lib::Context *ctx);
+    ir::Identifier *FindEnumKeyByEnumValue(ArenaVector<ir::AstNode *> &enumMembers, ir::Expression *propKey);
+    ir::Expression *ProcessKey(checker::ETSChecker *checker, checker::Type *keyType, ir::Expression *key);
 };
 
 }  // namespace ark::es2panda::compiler

@@ -265,6 +265,9 @@ builtins:
   - name: Type
     package: PKG_STD_CORE
     ref: BUILTIN_TYPE
+  - name: Numeric
+    package: PKG_STD_CORE
+    ref: BUILTIN_NUMERIC
   - name: Boolean
     package: PKG_STD_CORE
     ref: BUILTIN_BOOLEAN
