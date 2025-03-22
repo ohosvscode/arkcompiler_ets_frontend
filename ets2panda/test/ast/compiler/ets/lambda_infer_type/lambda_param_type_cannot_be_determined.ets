@@ -16,8 +16,7 @@
 function foo<T>(f: (i: T) => undefined) {}
 
 function main() {
-    foo(/* @@ label */(/* @@ label1 */value) => {})
+    /* @@ label */foo((value) => {})
 }
 
-/* @@@ label1 Error TypeError: The type of parameter 'value' cannot be inferred  */
-/* @@@ label Error TypeError: Type '(value: *ERROR_TYPE*) => void' is not compatible with type '(i: *ERROR_TYPE*) => undefined' at index 1  */
+/* @@@ label Error TypeError: No matching call signature for foo((value: *ERROR_TYPE*) => void)  */
