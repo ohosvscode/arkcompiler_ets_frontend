@@ -29,15 +29,15 @@ class CodeGen;
 
 class AllocatorBase {
 public:
-    explicit AllocatorBase(CodeGen *const cg) noexcept;
+    explicit AllocatorBase(CodeGen *const cg) ;
     NO_COPY_SEMANTIC(AllocatorBase);
     NO_MOVE_SEMANTIC(AllocatorBase);
     ~AllocatorBase() = default;
 
 protected:
     void PushBack(IRNode *ins) const;
-    [[nodiscard]] CodeGen &GetCodeGen() noexcept;
-    [[nodiscard]] const CodeGen &GetCodeGen() const noexcept;
+    [[nodiscard]] CodeGen &GetCodeGen() ;
+    [[nodiscard]] const CodeGen &GetCodeGen() const ;
 
     template <typename T, typename... Args>
     [[nodiscard]] T *Alloc(const ir::AstNode *const node, Args &&...args)
@@ -52,15 +52,15 @@ protected:
     }
 
 private:
-    [[nodiscard]] ArenaAllocator &Allocator() noexcept;
-    [[nodiscard]] const ArenaAllocator &Allocator() const noexcept;
+    [[nodiscard]] ArenaAllocator &Allocator() ;
+    [[nodiscard]] const ArenaAllocator &Allocator() const ;
 
     CodeGen *cg_;
 };
 
 class SimpleAllocator final : public AllocatorBase {
 public:
-    explicit SimpleAllocator(CodeGen *const cg) noexcept;
+    explicit SimpleAllocator(CodeGen *const cg) ;
     NO_COPY_SEMANTIC(SimpleAllocator);
     NO_MOVE_SEMANTIC(SimpleAllocator);
     ~SimpleAllocator() = default;
@@ -77,14 +77,14 @@ public:
 
 class RegAllocatorBase : public AllocatorBase {
 public:
-    explicit RegAllocatorBase(CodeGen *cg, RegSpiller *spiller) noexcept;
+    explicit RegAllocatorBase(CodeGen *cg, RegSpiller *spiller) ;
     NO_COPY_SEMANTIC(RegAllocatorBase);
     NO_MOVE_SEMANTIC(RegAllocatorBase);
     ~RegAllocatorBase() = default;
 
 protected:
-    [[nodiscard]] RegSpiller &Spiller() noexcept;
-    [[nodiscard]] const RegSpiller &Spiller() const noexcept;
+    [[nodiscard]] RegSpiller &Spiller() ;
+    [[nodiscard]] const RegSpiller &Spiller() const ;
     VReg Spill(IRNode *ins, VReg reg) const;
     void Restore(const IRNode *ins) const;
 
@@ -96,7 +96,7 @@ private:
 
 class RegAllocator final : public RegAllocatorBase {
 public:
-    explicit RegAllocator(CodeGen *cg, RegSpiller *spiller) noexcept;
+    explicit RegAllocator(CodeGen *cg, RegSpiller *spiller) ;
     NO_COPY_SEMANTIC(RegAllocator);
     NO_MOVE_SEMANTIC(RegAllocator);
     ~RegAllocator() = default;
@@ -114,7 +114,7 @@ private:
 
 class RangeRegAllocator final : public RegAllocatorBase {
 public:
-    explicit RangeRegAllocator(CodeGen *cg, RegSpiller *spiller) noexcept;
+    explicit RangeRegAllocator(CodeGen *cg, RegSpiller *spiller) ;
     NO_COPY_SEMANTIC(RangeRegAllocator);
     NO_MOVE_SEMANTIC(RangeRegAllocator);
     ~RangeRegAllocator() = default;

@@ -42,13 +42,13 @@ public:
         bool isNamespace;
         // NOLINTEND(misc-non-private-member-variables-in-classes)
 
-        [[nodiscard]] bool IsValid() const noexcept
+        [[nodiscard]] bool IsValid() const 
         {
             return isTopLevel || isLocal || isNamespace;
         }
     };
 
-    EnumLoweringPhase() noexcept = default;
+    EnumLoweringPhase()  = default;
     std::string_view Name() const override
     {
         return "EnumLoweringPhase";

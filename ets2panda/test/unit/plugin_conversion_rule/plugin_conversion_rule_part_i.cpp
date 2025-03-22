@@ -54,7 +54,7 @@ TEST_F(PluginConversionRuleUnitTest, ArenaVectorInputParameter)
     EXPECT_TRUE(HasMatched(targetAPIWithNoSpace));
 }
 
-/* [[nodiscard]] ArenaVector<ir::AnnotationUsage *> &Annotations() noexcept */
+/* [[nodiscard]] ArenaVector<ir::AnnotationUsage *> &Annotations()  */
 /* ir::AnnotationAllowedPtrMethodCall */
 TEST_F(PluginConversionRuleUnitTest, ArenaVectorReturnValue)
 {
@@ -449,7 +449,7 @@ es2panda_AstNode *classInstance/*return_args:*/)
     EXPECT_TRUE(HasMatched(targetAPIWithNoSpace));
 }
 
-/* void SetParent(AstNode *const parent) noexcept */
+/* void SetParent(AstNode *const parent)  */
 TEST_F(PluginConversionRuleUnitTest, AstNodePtrInputParameterAndMethodCall)
 {
     std::string targetCAPI {R"(
@@ -465,7 +465,7 @@ TEST_F(PluginConversionRuleUnitTest, AstNodePtrInputParameterAndMethodCall)
     EXPECT_TRUE(HasMatched(targetAPIWithNoSpace));
 }
 
-/* [[nodiscard]] const AstNode *Parent() const noexcept */
+/* [[nodiscard]] const AstNode *Parent() const  */
 TEST_F(PluginConversionRuleUnitTest, AstNodePtrReturnValue)
 {
     std::string targetCAPI {R"(

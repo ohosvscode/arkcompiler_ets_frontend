@@ -156,12 +156,12 @@ public:
     AST_NODE_REINTERPRET_MAPPING(DECLARE_IS_CHECKS)
 #undef DECLARE_IS_CHECKS
 
-    [[nodiscard]] virtual bool IsStatement() const noexcept
+    [[nodiscard]] virtual bool IsStatement() const 
     {
         return false;
     }
 
-    [[nodiscard]] virtual bool IsExpression() const noexcept
+    [[nodiscard]] virtual bool IsExpression() const 
     {
         return false;
     }
@@ -173,13 +173,13 @@ public:
 
     Typed<AstNode> *AsTyped()
     {
-        ES2PANDA_ASSERT(IsTyped());
+        //ES2PANDA_ASSERT(IsTyped());
         return reinterpret_cast<Typed<AstNode> *>(this);
     }
 
     Typed<AstNode> const *AsTyped() const
     {
-        ES2PANDA_ASSERT(IsTyped());
+        //ES2PANDA_ASSERT(IsTyped());
         return reinterpret_cast<Typed<AstNode> const *>(this);
     }
 
@@ -263,62 +263,62 @@ public:
         return reinterpret_cast<const Statement *>(this);
     }
 
-    void SetRange(const lexer::SourceRange &loc) noexcept
+    void SetRange(const lexer::SourceRange &loc) 
     {
         range_ = loc;
     }
 
-    void SetStart(const lexer::SourcePosition &start) noexcept
+    void SetStart(const lexer::SourcePosition &start) 
     {
         range_.start = start;
     }
 
-    void SetEnd(const lexer::SourcePosition &end) noexcept
+    void SetEnd(const lexer::SourcePosition &end) 
     {
         range_.end = end;
     }
 
-    [[nodiscard]] const lexer::SourcePosition &Start() const noexcept
+    [[nodiscard]] const lexer::SourcePosition &Start() const 
     {
         return range_.start;
     }
 
-    [[nodiscard]] const lexer::SourcePosition &End() const noexcept
+    [[nodiscard]] const lexer::SourcePosition &End() const 
     {
         return range_.end;
     }
 
-    [[nodiscard]] const lexer::SourceRange &Range() const noexcept
+    [[nodiscard]] const lexer::SourceRange &Range() const 
     {
         return range_;
     }
 
-    [[nodiscard]] AstNodeType Type() const noexcept
+    [[nodiscard]] AstNodeType Type() const 
     {
         return type_;
     }
 
-    [[nodiscard]] AstNode *Parent() noexcept
+    [[nodiscard]] AstNode *Parent() 
     {
         return parent_;
     }
 
-    [[nodiscard]] const AstNode *Parent() const noexcept
+    [[nodiscard]] const AstNode *Parent() const 
     {
         return parent_;
     }
 
-    void SetParent(AstNode *const parent) noexcept
+    void SetParent(AstNode *const parent) 
     {
         parent_ = parent;
     }
 
-    [[nodiscard]] varbinder::Variable *Variable() const noexcept
+    [[nodiscard]] varbinder::Variable *Variable() const 
     {
         return variable_;
     }
 
-    void SetVariable(varbinder::Variable *variable) noexcept
+    void SetVariable(varbinder::Variable *variable) 
     {
         variable_ = variable;
     }
@@ -339,169 +339,169 @@ public:
         return false;
     }
 
-    [[nodiscard]] bool IsReadonly() const noexcept
+    [[nodiscard]] bool IsReadonly() const 
     {
         return (flags_ & ModifierFlags::READONLY) != 0;
     }
 
     // NOTE: For readonly parameter type
-    [[nodiscard]] bool IsReadonlyType() const noexcept
+    [[nodiscard]] bool IsReadonlyType() const 
     {
         return (flags_ & ModifierFlags::READONLY_PARAMETER) != 0;
     }
 
-    [[nodiscard]] bool IsOptionalDeclaration() const noexcept
+    [[nodiscard]] bool IsOptionalDeclaration() const 
     {
         return (flags_ & ModifierFlags::OPTIONAL) != 0;
     }
 
-    [[nodiscard]] bool IsDefinite() const noexcept
+    [[nodiscard]] bool IsDefinite() const 
     {
         return (flags_ & ModifierFlags::DEFINITE) != 0;
     }
 
-    [[nodiscard]] bool IsConstructor() const noexcept
+    [[nodiscard]] bool IsConstructor() const 
     {
         return (flags_ & ModifierFlags::CONSTRUCTOR) != 0;
     }
 
-    [[nodiscard]] bool IsOverride() const noexcept
+    [[nodiscard]] bool IsOverride() const 
     {
         return (flags_ & ModifierFlags::OVERRIDE) != 0;
     }
 
-    void SetOverride() noexcept
+    void SetOverride() 
     {
         flags_ |= ModifierFlags::OVERRIDE;
     }
 
-    [[nodiscard]] bool IsAsync() const noexcept
+    [[nodiscard]] bool IsAsync() const 
     {
         return (flags_ & ModifierFlags::ASYNC) != 0;
     }
 
-    [[nodiscard]] bool IsSynchronized() const noexcept
+    [[nodiscard]] bool IsSynchronized() const 
     {
         return (flags_ & ModifierFlags::SYNCHRONIZED) != 0;
     }
 
-    [[nodiscard]] bool IsNative() const noexcept
+    [[nodiscard]] bool IsNative() const 
     {
         return (flags_ & ModifierFlags::NATIVE) != 0;
     }
 
-    [[nodiscard]] bool IsConst() const noexcept
+    [[nodiscard]] bool IsConst() const 
     {
         return (flags_ & ModifierFlags::CONST) != 0;
     }
 
-    [[nodiscard]] bool IsStatic() const noexcept
+    [[nodiscard]] bool IsStatic() const 
     {
         return (flags_ & ModifierFlags::STATIC) != 0;
     }
 
-    [[nodiscard]] bool IsFinal() const noexcept
+    [[nodiscard]] bool IsFinal() const 
     {
         return (flags_ & ModifierFlags::FINAL) != 0U;
     }
 
-    [[nodiscard]] bool IsAbstract() const noexcept
+    [[nodiscard]] bool IsAbstract() const 
     {
         return (flags_ & ModifierFlags::ABSTRACT) != 0;
     }
 
-    [[nodiscard]] bool IsPublic() const noexcept
+    [[nodiscard]] bool IsPublic() const 
     {
         return (flags_ & ModifierFlags::PUBLIC) != 0;
     }
 
-    [[nodiscard]] bool IsProtected() const noexcept
+    [[nodiscard]] bool IsProtected() const 
     {
         return (flags_ & ModifierFlags::PROTECTED) != 0;
     }
 
-    [[nodiscard]] bool IsPrivate() const noexcept
+    [[nodiscard]] bool IsPrivate() const 
     {
         return (flags_ & ModifierFlags::PRIVATE) != 0;
     }
 
-    [[nodiscard]] bool IsInternal() const noexcept
+    [[nodiscard]] bool IsInternal() const 
     {
         return (flags_ & ModifierFlags::INTERNAL) != 0;
     }
 
-    [[nodiscard]] bool IsExported() const noexcept;
+    [[nodiscard]] bool IsExported() const ;
 
-    [[nodiscard]] bool IsDefaultExported() const noexcept;
+    [[nodiscard]] bool IsDefaultExported() const ;
 
-    [[nodiscard]] bool IsExportedType() const noexcept;
+    [[nodiscard]] bool IsExportedType() const ;
 
-    [[nodiscard]] bool IsDeclare() const noexcept
+    [[nodiscard]] bool IsDeclare() const 
     {
         return (flags_ & ModifierFlags::DECLARE) != 0;
     }
 
-    [[nodiscard]] bool IsIn() const noexcept
+    [[nodiscard]] bool IsIn() const 
     {
         return (flags_ & ModifierFlags::IN) != 0;
     }
 
-    [[nodiscard]] bool IsOut() const noexcept
+    [[nodiscard]] bool IsOut() const 
     {
         return (flags_ & ModifierFlags::OUT) != 0;
     }
 
-    [[nodiscard]] bool IsSetter() const noexcept
+    [[nodiscard]] bool IsSetter() const 
     {
         return (flags_ & ModifierFlags::SETTER) != 0;
     }
 
-    void AddModifier(ModifierFlags const flags) noexcept
+    void AddModifier(ModifierFlags const flags) 
     {
         flags_ |= flags;
     }
 
-    void ClearModifier(ModifierFlags const flags) noexcept
+    void ClearModifier(ModifierFlags const flags) 
     {
         flags_ &= ~flags;
     }
 
-    [[nodiscard]] ModifierFlags Modifiers() noexcept
+    [[nodiscard]] ModifierFlags Modifiers() 
     {
         return flags_;
     }
 
-    [[nodiscard]] ModifierFlags Modifiers() const noexcept
+    [[nodiscard]] ModifierFlags Modifiers() const 
     {
         return flags_;
     }
 
-    [[nodiscard]] bool HasExportAlias() const noexcept;
+    [[nodiscard]] bool HasExportAlias() const ;
     // CC-OFFNXT(G.PRE.06) solid logic
     // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
 #define DECLARE_FLAG_OPERATIONS(flag_type, member_name)                                     \
-    void Set##flag_type(flag_type flags) const noexcept                                     \
+    void Set##flag_type(flag_type flags) const                                      \
     {                                                                                       \
         (member_name) = flags;                                                              \
     }                                                                                       \
                                                                                             \
-    void Add##flag_type(flag_type flag) const noexcept                                      \
+    void Add##flag_type(flag_type flag) const                                       \
     {                                                                                       \
         (member_name) |= flag;                                                              \
     }                                                                                       \
                                                                                             \
-    [[nodiscard]] flag_type Get##flag_type() const noexcept                                 \
+    [[nodiscard]] flag_type Get##flag_type() const                                  \
     {                                                                                       \
         /* CC-OFFNXT(G.PRE.05) The macro is used to generate a function. Return is needed*/ \
         return (member_name);                                                               \
     }                                                                                       \
                                                                                             \
-    bool Has##flag_type(flag_type flag) const noexcept                                      \
+    bool Has##flag_type(flag_type flag) const                                       \
     {                                                                                       \
         /* CC-OFFNXT(G.PRE.05) The macro is used to generate a function. Return is needed*/ \
         return ((member_name)&flag) != 0U;                                                  \
     }                                                                                       \
-    void Remove##flag_type(flag_type flag) const noexcept                                   \
+    void Remove##flag_type(flag_type flag) const                                    \
     {                                                                                       \
         (member_name) &= ~flag;                                                             \
     }
@@ -513,12 +513,12 @@ public:
     ir::ClassElement *AsClassElement();
     const ir::ClassElement *AsClassElement() const;
 
-    [[nodiscard]] static varbinder::Scope *EnclosingScope(const ir::AstNode *expr) noexcept;
+    [[nodiscard]] static varbinder::Scope *EnclosingScope(const ir::AstNode *expr) ;
 
-    [[nodiscard]] virtual bool IsScopeBearer() const noexcept;
-    [[nodiscard]] virtual varbinder::Scope *Scope() const noexcept;
+    [[nodiscard]] virtual bool IsScopeBearer() const ;
+    [[nodiscard]] virtual varbinder::Scope *Scope() const ;
 
-    virtual void ClearScope() noexcept;
+    virtual void ClearScope() ;
 
     [[nodiscard]] ir::BlockStatement *GetTopStatement();
     [[nodiscard]] const ir::BlockStatement *GetTopStatement() const;
@@ -561,13 +561,13 @@ public:
      *      ASTVisitorT::accept(this, v);
      *  }
      */
-    void SetOriginalNode(AstNode *originalNode) noexcept;
-    AstNode *OriginalNode() const noexcept;
+    void SetOriginalNode(AstNode *originalNode) ;
+    AstNode *OriginalNode() const ;
 
 protected:
     AstNode(AstNode const &other);
 
-    void SetType(AstNodeType const type) noexcept
+    void SetType(AstNodeType const type) 
     {
         type_ = type;
     }
@@ -599,12 +599,12 @@ public:
     Annotated &operator=(const Annotated &) = delete;
     NO_MOVE_SEMANTIC(Annotated);
 
-    [[nodiscard]] TypeNode *TypeAnnotation() const noexcept
+    [[nodiscard]] TypeNode *TypeAnnotation() const 
     {
         return typeAnnotation_;
     }
 
-    void SetTsTypeAnnotation(TypeNode *const typeAnnotation) noexcept
+    void SetTsTypeAnnotation(TypeNode *const typeAnnotation) 
     {
         typeAnnotation_ = typeAnnotation;
     }

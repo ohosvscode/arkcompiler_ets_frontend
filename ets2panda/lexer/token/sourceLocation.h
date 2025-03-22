@@ -34,9 +34,9 @@ namespace ark::es2panda::lexer {
 class SourceLocation;
 class SourcePosition {
 public:
-    explicit SourcePosition() noexcept = default;
-    explicit SourcePosition(const parser::Program *prog) noexcept : program_(prog) {}
-    explicit SourcePosition(size_t i, size_t l, const parser::Program *prog) noexcept
+    explicit SourcePosition()  = default;
+    explicit SourcePosition(const parser::Program *prog)  : program_(prog) {}
+    explicit SourcePosition(size_t i, size_t l, const parser::Program *prog) 
         : index(i), line(l), program_(prog)
     {
     }
@@ -58,8 +58,8 @@ private:
 
 class SourceRange {
 public:
-    explicit SourceRange() noexcept = default;
-    SourceRange(SourcePosition s, SourcePosition e) noexcept : start(s), end(e) {}
+    explicit SourceRange()  = default;
+    SourceRange(SourcePosition s, SourcePosition e)  : start(s), end(e) {}
     DEFAULT_COPY_SEMANTIC(SourceRange);
     DEFAULT_MOVE_SEMANTIC(SourceRange);
     ~SourceRange() = default;
@@ -72,8 +72,8 @@ public:
 
 class SourceLocation {
 public:
-    explicit SourceLocation() noexcept = default;
-    explicit SourceLocation(size_t l, size_t c, const parser::Program *prog) noexcept : line(l), col(c), program_(prog)
+    explicit SourceLocation()  = default;
+    explicit SourceLocation(size_t l, size_t c, const parser::Program *prog)  : line(l), col(c), program_(prog)
     {
     }
     DEFAULT_COPY_SEMANTIC(SourceLocation);
@@ -93,7 +93,7 @@ private:
 
 class Range {
 public:
-    explicit Range(size_t bS) noexcept : byteSize(bS) {}
+    explicit Range(size_t bS)  : byteSize(bS) {}
 
     DEFAULT_COPY_SEMANTIC(Range);
     DEFAULT_MOVE_SEMANTIC(Range);
@@ -126,13 +126,13 @@ private:
 
 class LineIndex {
 public:
-    explicit LineIndex(const util::StringView &source) noexcept;
+    explicit LineIndex(const util::StringView &source) ;
     NO_COPY_SEMANTIC(LineIndex);
     NO_MOVE_SEMANTIC(LineIndex);
     ~LineIndex() = default;
 
-    SourceLocation GetLocation(SourcePosition pos) const noexcept;
-    size_t GetOffset(SourceLocation loc) const noexcept;
+    SourceLocation GetLocation(SourcePosition pos) const ;
+    size_t GetOffset(SourceLocation loc) const ;
 
 private:
     std::vector<OffsetEntry> entries_;

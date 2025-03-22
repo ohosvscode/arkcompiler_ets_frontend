@@ -195,7 +195,7 @@ public:
 
     template <typename Tret, typename Ret = Tret, typename... Base>
     static Ret StrToNumeric(Tret (*converter)(const char *, char **, Base...), const char *str,
-                            ConversionResult &result, Base... base) noexcept
+                            ConversionResult &result, Base... base) 
     {
         Ret ret {};
         char *endPtr;
@@ -325,7 +325,7 @@ protected:
     bool ScanNumberRadix(bool leadingMinus, bool allowNumericSeparator = true);
     void ScanNumber(bool const leadingMinus = false, bool allowBigInt = true);
     std::optional<std::size_t> ScanCharLex(bool parseExponent, bool &allowBigInt, NumberFlags &flags);
-    std::optional<std::size_t> ScanSignOfNumber() noexcept;
+    std::optional<std::size_t> ScanSignOfNumber() ;
     virtual void ConvertNumber(NumberFlags flags);
     void ScanDecimalLiteral();
     void ScanDecimalDigits(bool allowNumericSeparator);

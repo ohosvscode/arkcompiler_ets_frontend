@@ -29,15 +29,15 @@ namespace ark::es2panda::compiler {
 class ETSGen final : public CodeGen {
 public:
     explicit ETSGen(ArenaAllocator *allocator, RegSpiller *spiller, public_lib::Context *context,
-                    std::tuple<varbinder::FunctionScope *, ProgramElement *, AstCompiler *> toCompile) noexcept;
+                    std::tuple<varbinder::FunctionScope *, ProgramElement *, AstCompiler *> toCompile) ;
 
-    [[nodiscard]] const checker::ETSChecker *Checker() const noexcept;
-    [[nodiscard]] const varbinder::ETSBinder *VarBinder() const noexcept;
-    [[nodiscard]] const checker::Type *ReturnType() const noexcept;
-    [[nodiscard]] const checker::ETSObjectType *ContainingObjectType() const noexcept;
+    [[nodiscard]] const checker::ETSChecker *Checker() const ;
+    [[nodiscard]] const varbinder::ETSBinder *VarBinder() const ;
+    [[nodiscard]] const checker::Type *ReturnType() const ;
+    [[nodiscard]] const checker::ETSObjectType *ContainingObjectType() const ;
 
-    [[nodiscard]] VReg &Acc() noexcept;
-    [[nodiscard]] VReg Acc() const noexcept;
+    [[nodiscard]] VReg &Acc() ;
+    [[nodiscard]] VReg Acc() const ;
 
     void SetAccumulatorType(const checker::Type *type);
     [[nodiscard]] const checker::Type *GetAccumulatorType() const;
@@ -51,7 +51,7 @@ public:
     [[nodiscard]] IRNode *AllocMov(const ir::AstNode *node, OutVReg vd, VReg vs) override;
     void MoveVreg(const ir::AstNode *node, VReg vd, VReg vs);
 
-    [[nodiscard]] checker::Type const *TypeForVar(varbinder::Variable const *var) const noexcept override;
+    [[nodiscard]] checker::Type const *TypeForVar(varbinder::Variable const *var) const  override;
 
     void LoadVar(const ir::Identifier *node, varbinder::Variable const *var);
     void LoadDynamicModuleVariable(const ir::AstNode *node, varbinder::Variable const *var);

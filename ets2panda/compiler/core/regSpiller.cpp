@@ -19,12 +19,12 @@
 
 namespace ark::es2panda::compiler {
 
-CodeGen *RegSpiller::GetCodeGen() const noexcept
+CodeGen *RegSpiller::GetCodeGen() const 
 {
     return cg_;
 }
 
-std::pair<RegSpiller::SpillInfo, const checker::Type *> RegSpiller::New() noexcept
+std::pair<RegSpiller::SpillInfo, const checker::Type *> RegSpiller::New() 
 {
     const VReg origin {VReg::REG_START - spillIndex_++};
     const auto *const originType = cg_->GetVRegType(origin);
@@ -32,7 +32,7 @@ std::pair<RegSpiller::SpillInfo, const checker::Type *> RegSpiller::New() noexce
     return std::make_pair(spillInfo, originType);
 }
 
-void RegSpiller::Adjust(const std::unordered_set<VReg> &regs) noexcept
+void RegSpiller::Adjust(const std::unordered_set<VReg> &regs) 
 {
     while (true) {
         const VReg origin {VReg::REG_START - spillIndex_};
@@ -45,17 +45,17 @@ void RegSpiller::Adjust(const std::unordered_set<VReg> &regs) noexcept
     }
 }
 
-void RegSpiller::SetCodeGen(CodeGen &cg) noexcept
+void RegSpiller::SetCodeGen(CodeGen &cg) 
 {
     cg_ = &cg;
 }
 
-std::uint32_t RegSpiller::SpillIndex() const noexcept
+std::uint32_t RegSpiller::SpillIndex() const 
 {
     return spillIndex_;
 }
 
-std::uint32_t &RegSpiller::SpillIndex() noexcept
+std::uint32_t &RegSpiller::SpillIndex() 
 {
     return spillIndex_;
 }
@@ -84,7 +84,7 @@ IRNode *DynamicRegSpiller::MoveReg(const ir::AstNode *const node, const VReg vd,
     return GetCodeGen()->AllocMov(node, vd, vs);
 }
 
-void DynamicRegSpiller::Finalize() noexcept
+void DynamicRegSpiller::Finalize() 
 {
     ES2PANDA_ASSERT(SpillIndex() == 0);
 }
@@ -128,7 +128,7 @@ IRNode *StaticRegSpiller::MoveReg(const ir::AstNode *const node, const VReg vd, 
     return GetCodeGen()->AllocMov(node, vd, vs);
 }
 
-void StaticRegSpiller::Finalize() noexcept
+void StaticRegSpiller::Finalize() 
 {
     SpillIndex() = 0;
 }

@@ -34,12 +34,12 @@ public:
     {
     }
 
-    [[nodiscard]] const util::StringView &Pattern() const noexcept
+    [[nodiscard]] const util::StringView &Pattern() const 
     {
         return pattern_;
     }
 
-    [[nodiscard]] const lexer::RegExpFlags &Flags() const noexcept
+    [[nodiscard]] const lexer::RegExpFlags &Flags() const 
     {
         return flags_;
     }

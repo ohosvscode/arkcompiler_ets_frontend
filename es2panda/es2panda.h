@@ -133,9 +133,9 @@ enum class ErrorType {
 
 class Error : public std::exception {
 public:
-    Error() noexcept = default;
-    explicit Error(ErrorType type, const std::string_view &message) noexcept : type_(type), message_(message) {}
-    explicit Error(ErrorType type, const std::string_view &message, size_t line, size_t column) noexcept
+    Error()  = default;
+    explicit Error(ErrorType type, const std::string_view &message)  : type_(type), message_(message) {}
+    explicit Error(ErrorType type, const std::string_view &message, size_t line, size_t column) 
         : type_(type), message_(message), line_(line), col_(column)
     {
     }
@@ -143,12 +143,12 @@ public:
     DEFAULT_COPY_SEMANTIC(Error);
     DEFAULT_MOVE_SEMANTIC(Error);
 
-    ErrorType Type() const noexcept
+    ErrorType Type() const 
     {
         return type_;
     }
 
-    const char *TypeString() const noexcept
+    const char *TypeString() const 
     {
         switch (type_) {
             case ErrorType::SYNTAX:
@@ -162,17 +162,17 @@ public:
         return "Error";
     }
 
-    const char *what() const noexcept override
+    const char *what() const  override
     {
         return message_.c_str();
     }
 
-    int ErrorCode() const noexcept
+    int ErrorCode() const 
     {
         return errorCode_;
     }
 
-    const std::string &Message() const noexcept
+    const std::string &Message() const 
     {
         return message_;
     }
@@ -231,7 +231,7 @@ public:
 
     static void DumpAsm(const panda::pandasm::Program *prog);
 
-    Error &GetError() noexcept
+    Error &GetError() 
     {
         return error_;
     }

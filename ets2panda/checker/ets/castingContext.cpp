@@ -50,7 +50,7 @@ CastingContext::CastingContext(TypeRelation *relation, const util::DiagnosticMes
     relation->SetNode(nullptr);
 }
 
-bool CastingContext::UncheckedCast() const noexcept
+bool CastingContext::UncheckedCast() const 
 {
     return uncheckedCast_;
 }

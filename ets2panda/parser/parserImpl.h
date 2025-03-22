@@ -77,7 +77,7 @@ public:
 
     ScriptExtension Extension() const;
 
-    [[nodiscard]] virtual bool IsETSParser() const noexcept
+    [[nodiscard]] virtual bool IsETSParser() const 
     {
         return false;
     }
@@ -233,7 +233,7 @@ protected:
         return false;
     }
 
-    util::StringView ParseSymbolIteratorIdentifier() const noexcept;
+    util::StringView ParseSymbolIteratorIdentifier() const ;
     ir::Identifier *ExpectIdentifier(bool isReference = false, bool isUserDefinedType = false,
                                      TypeAnnotationParsingOptions options = TypeAnnotationParsingOptions::REPORT_ERROR);
     void ExpectToken(lexer::TokenType tokenType, bool consumeToken = true);

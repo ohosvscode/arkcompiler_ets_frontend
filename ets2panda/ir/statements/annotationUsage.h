@@ -34,17 +34,17 @@ public:
     {
     }
 
-    [[nodiscard]] Expression *Expr() noexcept
+    [[nodiscard]] Expression *Expr() 
     {
         return expr_;
     }
 
-    [[nodiscard]] ArenaVector<AstNode *> &Properties() noexcept
+    [[nodiscard]] ArenaVector<AstNode *> &Properties() 
     {
         return properties_;
     }
 
-    [[nodiscard]] const ArenaVector<AstNode *> &Properties() const noexcept
+    [[nodiscard]] const ArenaVector<AstNode *> &Properties() const 
     {
         return properties_;
     }
@@ -79,12 +79,12 @@ public:
         v->Accept(this);
     }
 
-    [[nodiscard]] bool IsScopeBearer() const noexcept override
+    [[nodiscard]] bool IsScopeBearer() const  override
     {
         return true;
     }
 
-    [[nodiscard]] varbinder::AnnotationParamScope *Scope() const noexcept override
+    [[nodiscard]] varbinder::AnnotationParamScope *Scope() const  override
     {
         return propertiesScope_;
     }
@@ -95,7 +95,7 @@ public:
         propertiesScope_ = scope;
     }
 
-    void ClearScope() noexcept override
+    void ClearScope()  override
     {
         propertiesScope_ = nullptr;
     }

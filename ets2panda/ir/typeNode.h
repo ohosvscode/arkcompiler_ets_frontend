@@ -33,7 +33,7 @@ public:
     NO_COPY_SEMANTIC(TypeNode);
     NO_MOVE_SEMANTIC(TypeNode);
 
-    [[nodiscard]] bool IsTypeNode() const noexcept override
+    [[nodiscard]] bool IsTypeNode() const  override
     {
         return true;
     }

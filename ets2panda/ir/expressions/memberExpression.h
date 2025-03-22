@@ -84,39 +84,39 @@ public:
     friend class compiler::JSCompiler;
     friend class compiler::ETSCompiler;
 
-    [[nodiscard]] Expression *Object() noexcept
+    [[nodiscard]] Expression *Object() 
     {
         return object_;
     }
 
-    [[nodiscard]] const Expression *Object() const noexcept
+    [[nodiscard]] const Expression *Object() const 
     {
         return object_;
     }
 
-    void SetObject(Expression *object) noexcept
+    void SetObject(Expression *object) 
     {
         object_ = object;
         object_->SetParent(this);
     }
 
-    void SetProperty(Expression *prop) noexcept
+    void SetProperty(Expression *prop) 
     {
         property_ = prop;
         property_->SetParent(this);
     }
 
-    [[nodiscard]] Expression *Property() noexcept
+    [[nodiscard]] Expression *Property() 
     {
         return property_;
     }
 
-    [[nodiscard]] const Expression *Property() const noexcept
+    [[nodiscard]] const Expression *Property() const 
     {
         return property_;
     }
 
-    [[nodiscard]] varbinder::LocalVariable *PropVar() noexcept
+    [[nodiscard]] varbinder::LocalVariable *PropVar() 
     {
         if (Kind() == MemberExpressionKind::ELEMENT_ACCESS) {
             return nullptr;
@@ -124,7 +124,7 @@ public:
         return Property()->Variable() != nullptr ? Property()->Variable()->AsLocalVariable() : nullptr;
     }
 
-    [[nodiscard]] const varbinder::LocalVariable *PropVar() const noexcept
+    [[nodiscard]] const varbinder::LocalVariable *PropVar() const 
     {
         if (Kind() == MemberExpressionKind::ELEMENT_ACCESS) {
             return nullptr;
@@ -132,32 +132,32 @@ public:
         return Property()->Variable() != nullptr ? Property()->Variable()->AsLocalVariable() : nullptr;
     }
 
-    [[nodiscard]] bool IsComputed() const noexcept
+    [[nodiscard]] bool IsComputed() const 
     {
         return computed_;
     }
 
-    [[nodiscard]] MemberExpressionKind Kind() const noexcept
+    [[nodiscard]] MemberExpressionKind Kind() const 
     {
         return kind_;
     }
 
-    void AddMemberKind(MemberExpressionKind kind) noexcept
+    void AddMemberKind(MemberExpressionKind kind) 
     {
         kind_ |= kind;
     }
 
-    [[nodiscard]] bool HasMemberKind(MemberExpressionKind kind) const noexcept
+    [[nodiscard]] bool HasMemberKind(MemberExpressionKind kind) const 
     {
         return (kind_ & kind) != 0;
     }
 
-    void RemoveMemberKind(MemberExpressionKind const kind) noexcept
+    void RemoveMemberKind(MemberExpressionKind const kind) 
     {
         kind_ &= ~kind;
     }
 
-    [[nodiscard]] checker::ETSObjectType *ObjType() const noexcept
+    [[nodiscard]] checker::ETSObjectType *ObjType() const 
     {
         return objType_;
     }
@@ -174,33 +174,33 @@ public:
         extensionAccessorReturnType_ = eaccReturnType;
     }
 
-    void SetPropVar(varbinder::LocalVariable *propVar) noexcept
+    void SetPropVar(varbinder::LocalVariable *propVar) 
     {
         ES2PANDA_ASSERT(Property());
         Property()->SetVariable(propVar);
     }
 
-    void SetObjectType(checker::ETSObjectType *objType) noexcept
+    void SetObjectType(checker::ETSObjectType *objType) 
     {
         objType_ = objType;
     }
 
-    [[nodiscard]] bool IsIgnoreBox() const noexcept
+    [[nodiscard]] bool IsIgnoreBox() const 
     {
         return ignoreBox_;
     }
 
-    void SetIgnoreBox() noexcept
+    void SetIgnoreBox() 
     {
         ignoreBox_ = true;
     }
 
-    [[nodiscard]] checker::Type *UncheckedType() const noexcept
+    [[nodiscard]] checker::Type *UncheckedType() const 
     {
         return uncheckedType_;
     }
 
-    [[nodiscard]] bool IsPrivateReference() const noexcept;
+    [[nodiscard]] bool IsPrivateReference() const ;
 
     [[nodiscard]] MemberExpression *Clone(ArenaAllocator *allocator, AstNode *parent) override;
     checker::Type *GetExtensionAccessorReturnType(checker::ETSChecker *checker);

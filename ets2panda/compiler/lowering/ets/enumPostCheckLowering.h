@@ -31,7 +31,7 @@ enum class EnumCastType {
 
 class EnumPostCheckLoweringPhase : public PhaseForBodies {
 public:
-    EnumPostCheckLoweringPhase() noexcept = default;
+    EnumPostCheckLoweringPhase()  = default;
     std::string_view Name() const override
     {
         return "EnumPostCheckLoweringPhase";

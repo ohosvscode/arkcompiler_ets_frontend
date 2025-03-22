@@ -36,12 +36,12 @@ public:
     {
     }
 
-    [[nodiscard]] bool HasDelegate() const noexcept
+    [[nodiscard]] bool HasDelegate() const 
     {
         return delegate_;
     }
 
-    [[nodiscard]] const Expression *Argument() const noexcept
+    [[nodiscard]] const Expression *Argument() const 
     {
         return argument_;
     }

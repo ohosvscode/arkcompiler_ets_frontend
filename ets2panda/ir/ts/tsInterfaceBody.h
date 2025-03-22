@@ -37,12 +37,12 @@ public:
         return &body_;
     }
 
-    [[nodiscard]] ArenaVector<AstNode *> &Body() noexcept
+    [[nodiscard]] ArenaVector<AstNode *> &Body() 
     {
         return body_;
     }
 
-    [[nodiscard]] ArenaVector<AstNode *> const &Body() const noexcept
+    [[nodiscard]] ArenaVector<AstNode *> const &Body() const 
     {
         return body_;
     }

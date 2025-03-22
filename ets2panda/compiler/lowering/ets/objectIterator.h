@@ -34,7 +34,7 @@ private:
                                                        varbinder::ETSBinder *varbinder,
                                                        ir::ForOfStatement *forOfStatement) const;
 
-    void TransferForOfLoopBody(ir::Statement *forBody, ir::BlockStatement *whileBody, bool needCleaning) const noexcept;
+    void TransferForOfLoopBody(ir::Statement *forBody, ir::BlockStatement *whileBody, bool needCleaning) const ;
 };
 
 }  // namespace ark::es2panda::compiler

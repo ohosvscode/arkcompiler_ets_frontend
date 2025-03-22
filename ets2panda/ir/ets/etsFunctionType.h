@@ -29,7 +29,7 @@ class TSTypeParameterDeclaration;
 class ETSFunctionType : public TypeNode {
 public:
     explicit ETSFunctionType(FunctionSignature &&signature, ir::ScriptFunctionFlags const funcFlags,
-                             ArenaAllocator *const allocator) noexcept
+                             ArenaAllocator *const allocator) 
         : TypeNode(AstNodeType::ETS_FUNCTION_TYPE, allocator), signature_(std::move(signature)), funcFlags_(funcFlags)
     {
     }
@@ -39,12 +39,12 @@ public:
     NO_COPY_SEMANTIC(ETSFunctionType);
     NO_MOVE_SEMANTIC(ETSFunctionType);
 
-    [[nodiscard]] bool IsScopeBearer() const noexcept override
+    [[nodiscard]] bool IsScopeBearer() const  override
     {
         return true;
     }
 
-    [[nodiscard]] varbinder::Scope *Scope() const noexcept override
+    [[nodiscard]] varbinder::Scope *Scope() const  override
     {
         return scope_;
     }
@@ -54,7 +54,7 @@ public:
         scope_ = scope;
     }
 
-    void ClearScope() noexcept override
+    void ClearScope()  override
     {
         scope_ = nullptr;
     }

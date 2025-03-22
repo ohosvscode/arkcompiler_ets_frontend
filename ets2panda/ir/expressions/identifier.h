@@ -66,19 +66,19 @@ public:
     explicit Identifier(util::StringView const name, TypeNode *const typeAnnotation, ArenaAllocator *const allocator);
     explicit Identifier(Tag tag, Identifier const &other, ArenaAllocator *allocator);
 
-    [[nodiscard]] const util::StringView &Name() const noexcept
+    [[nodiscard]] const util::StringView &Name() const 
     {
         return name_;
     }
 
-    [[nodiscard]] util::StringView &Name() noexcept
+    [[nodiscard]] util::StringView &Name() 
     {
         return name_;
     }
 
-    void SetName(const util::StringView &newName) noexcept;
+    void SetName(const util::StringView &newName) ;
 
-    [[nodiscard]] const ArenaVector<Decorator *> &Decorators() const noexcept
+    [[nodiscard]] const ArenaVector<Decorator *> &Decorators() const 
     {
         return decorators_;
     }
@@ -88,17 +88,17 @@ public:
         return &Decorators();
     }
 
-    bool IsErrorPlaceHolder() const noexcept
+    bool IsErrorPlaceHolder() const 
     {
         return (flags_ & IdentifierFlags::ERROR_PLACEHOLDER) != 0;
     }
 
-    [[nodiscard]] bool IsOptional() const noexcept
+    [[nodiscard]] bool IsOptional() const 
     {
         return (flags_ & IdentifierFlags::OPTIONAL) != 0;
     }
 
-    void SetOptional(bool const optional) noexcept
+    void SetOptional(bool const optional) 
     {
         if (optional) {
             flags_ |= IdentifierFlags::OPTIONAL;
@@ -107,52 +107,52 @@ public:
         }
     }
 
-    [[nodiscard]] bool IsReference(ScriptExtension ext) const noexcept
+    [[nodiscard]] bool IsReference(ScriptExtension ext) const 
     {
         return !IsDeclaration(ext);
     }
 
-    [[nodiscard]] bool IsTdz() const noexcept
+    [[nodiscard]] bool IsTdz() const 
     {
         return (flags_ & IdentifierFlags::TDZ) != 0;
     }
 
-    void SetTdz() noexcept
+    void SetTdz() 
     {
         flags_ |= IdentifierFlags::TDZ;
     }
 
-    void SetAccessor() noexcept
+    void SetAccessor() 
     {
         flags_ |= IdentifierFlags::GET;
     }
 
-    [[nodiscard]] bool IsAccessor() const noexcept
+    [[nodiscard]] bool IsAccessor() const 
     {
         return (flags_ & IdentifierFlags::GET) != 0;
     }
 
-    void SetMutator() noexcept
+    void SetMutator() 
     {
         flags_ |= IdentifierFlags::SET;
     }
 
-    [[nodiscard]] bool IsMutator() const noexcept
+    [[nodiscard]] bool IsMutator() const 
     {
         return (flags_ & IdentifierFlags::SET) != 0;
     }
 
-    [[nodiscard]] bool IsReceiver() const noexcept
+    [[nodiscard]] bool IsReceiver() const 
     {
         return name_ == varbinder::VarBinder::MANDATORY_PARAM_THIS;
     }
 
-    [[nodiscard]] bool IsPrivateIdent() const noexcept
+    [[nodiscard]] bool IsPrivateIdent() const 
     {
         return (flags_ & IdentifierFlags::PRIVATE) != 0;
     }
 
-    void SetPrivate(bool const isPrivate) noexcept
+    void SetPrivate(bool const isPrivate) 
     {
         if (isPrivate) {
             flags_ |= IdentifierFlags::PRIVATE;
@@ -161,32 +161,32 @@ public:
         }
     }
 
-    [[nodiscard]] bool IsIgnoreBox() const noexcept
+    [[nodiscard]] bool IsIgnoreBox() const 
     {
         return (flags_ & IdentifierFlags::IGNORE_BOX) != 0;
     }
 
-    void SetIgnoreBox() noexcept
+    void SetIgnoreBox() 
     {
         flags_ |= IdentifierFlags::IGNORE_BOX;
     }
 
-    [[nodiscard]] bool IsAnnotationDecl() const noexcept
+    [[nodiscard]] bool IsAnnotationDecl() const 
     {
         return (flags_ & IdentifierFlags::ANNOTATIONDECL) != 0;
     }
 
-    void SetAnnotationDecl() noexcept
+    void SetAnnotationDecl() 
     {
         flags_ |= IdentifierFlags::ANNOTATIONDECL;
     }
 
-    [[nodiscard]] bool IsAnnotationUsage() const noexcept
+    [[nodiscard]] bool IsAnnotationUsage() const 
     {
         return (flags_ & IdentifierFlags::ANNOTATIONUSAGE) != 0;
     }
 
-    void SetAnnotationUsage() noexcept
+    void SetAnnotationUsage() 
     {
         flags_ |= IdentifierFlags::ANNOTATIONUSAGE;
     }

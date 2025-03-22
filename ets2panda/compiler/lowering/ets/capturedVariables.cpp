@@ -18,12 +18,12 @@
 
 namespace ark::es2panda::compiler {
 
-static bool OnLeftSideOfAssignment(ir::Identifier const *const ident) noexcept
+static bool OnLeftSideOfAssignment(ir::Identifier const *const ident) 
 {
     return ident->Parent()->IsAssignmentExpression() && ident->Parent()->AsAssignmentExpression()->Left() == ident;
 }
 
-static void AddScopes(ir::AstNode *node, std::set<varbinder::Scope *> &scopes) noexcept
+static void AddScopes(ir::AstNode *node, std::set<varbinder::Scope *> &scopes) 
 {
     if (node->Scope()->IsFunctionScope()) {
         scopes.emplace(node->Scope()->AsFunctionScope()->ParamScope());
@@ -37,7 +37,7 @@ static void AddScopes(ir::AstNode *node, std::set<varbinder::Scope *> &scopes) n
     scopes.emplace(node->Scope());
 }
 
-static varbinder::Variable *FindVariable(ir::Identifier *ident, std::set<varbinder::Scope *> const &scopes) noexcept
+static varbinder::Variable *FindVariable(ir::Identifier *ident, std::set<varbinder::Scope *> const &scopes) 
 {
     auto *var = ident->Variable();
     //  NOTE! For some unknown reasons :) variables exist in scope collections but are not set to identifiers after
@@ -66,7 +66,7 @@ static varbinder::Variable *FindVariable(ir::Identifier *ident, std::set<varbind
 }
 
 static void FindModifiedCaptured(ir::ScriptFunction const *const scriptFunction,
-                                 std::set<varbinder::Variable *> &variables) noexcept
+                                 std::set<varbinder::Variable *> &variables) 
 {
     auto scopes = std::set<varbinder::Scope *> {};
     bool inLambda = false;
@@ -101,7 +101,7 @@ static void FindModifiedCaptured(ir::ScriptFunction const *const scriptFunction,
     scriptFunction->Iterate(walker);
 }
 
-static void HandleScriptFunction(ir::ScriptFunction const *const scriptFunction) noexcept
+static void HandleScriptFunction(ir::ScriptFunction const *const scriptFunction) 
 {
     auto variables = std::set<varbinder::Variable *> {};
     FindModifiedCaptured(scriptFunction, variables);

@@ -390,7 +390,7 @@ void ScopesInitPhase::VisitTSFunctionType(ir::TSFunctionType *funcType)
     Iterate(funcType);
 }
 
-void ScopesInitPhase::SetProgram(parser::Program *program) noexcept
+void ScopesInitPhase::SetProgram(parser::Program *program) 
 {
     program_ = program;
 }
@@ -908,7 +908,7 @@ void InitScopesPhaseETS::VisitImportSpecifier(ir::ImportSpecifier *importSpec)
 }
 
 //  Auxiliary method to avoid extra nested levels and too large function size
-void AddOverload(ir::MethodDefinition *overload, varbinder::Variable *variable) noexcept
+void AddOverload(ir::MethodDefinition *overload, varbinder::Variable *variable) 
 {
     auto *currentNode = variable->Declaration()->Node();
     currentNode->AsMethodDefinition()->AddOverload(overload);

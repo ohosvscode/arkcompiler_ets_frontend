@@ -40,33 +40,33 @@ public:
     {
     }
 
-    [[nodiscard]] Identifier *Id() noexcept;
+    [[nodiscard]] Identifier *Id() ;
 
-    [[nodiscard]] const Identifier *Id() const noexcept;
+    [[nodiscard]] const Identifier *Id() const ;
 
-    [[nodiscard]] Expression *Key() noexcept
+    [[nodiscard]] Expression *Key() 
     {
         return key_;
     }
 
-    [[nodiscard]] const Expression *Key() const noexcept
+    [[nodiscard]] const Expression *Key() const 
     {
         return key_;
     }
 
-    [[nodiscard]] Expression *Value() noexcept
+    [[nodiscard]] Expression *Value() 
     {
         return value_;
     }
 
-    void SetValue(Expression *value) noexcept;
+    void SetValue(Expression *value) ;
 
-    [[nodiscard]] const Expression *Value() const noexcept
+    [[nodiscard]] const Expression *Value() const 
     {
         return value_;
     }
 
-    [[nodiscard]] const TSEnumMember *OriginEnumMember() const noexcept
+    [[nodiscard]] const TSEnumMember *OriginEnumMember() const 
     {
         return enumMember_;
     }
@@ -76,9 +76,9 @@ public:
         enumMember_ = enumMember;
     }
 
-    [[nodiscard]] bool IsPrivateElement() const noexcept;
+    [[nodiscard]] bool IsPrivateElement() const ;
 
-    [[nodiscard]] const ArenaVector<Decorator *> &Decorators() const noexcept
+    [[nodiscard]] const ArenaVector<Decorator *> &Decorators() const 
     {
         return decorators_;
     }
@@ -88,7 +88,7 @@ public:
         return &Decorators();
     }
 
-    [[nodiscard]] bool IsComputed() const noexcept
+    [[nodiscard]] bool IsComputed() const 
     {
         return isComputed_;
     }

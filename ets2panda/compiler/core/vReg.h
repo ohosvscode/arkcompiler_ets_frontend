@@ -24,98 +24,98 @@ namespace ark::es2panda::compiler {
 class VReg final {
 public:
     using Index = uint32_t;
-    explicit constexpr VReg() noexcept : VReg(INVALID_IDX) {}
-    explicit constexpr VReg(const uint32_t idx) noexcept : idx_(idx) {}
+    explicit constexpr VReg()  : VReg(INVALID_IDX) {}
+    explicit constexpr VReg(const uint32_t idx)  : idx_(idx) {}
 
-    [[nodiscard]] constexpr Index GetIndex() const noexcept
+    [[nodiscard]] constexpr Index GetIndex() const 
     {
         return idx_;
     }
 
-    constexpr void SetIndex(const Index idx) noexcept
+    constexpr void SetIndex(const Index idx) 
     {
         idx_ = idx;
     }
 
-    [[nodiscard]] static constexpr VReg Invalid() noexcept
+    [[nodiscard]] static constexpr VReg Invalid() 
     {
         return VReg(INVALID_IDX);
     }
 
-    [[nodiscard]] static constexpr VReg RegStart() noexcept
+    [[nodiscard]] static constexpr VReg RegStart() 
     {
         return VReg(REG_START);
     }
 
-    [[nodiscard]] constexpr bool IsInvalid() const noexcept
+    [[nodiscard]] constexpr bool IsInvalid() const 
     {
         return idx_ == INVALID_IDX;
     }
 
-    [[nodiscard]] constexpr bool IsValid(uint32_t limit) const noexcept
+    [[nodiscard]] constexpr bool IsValid(uint32_t limit) const 
     {
         return (idx_ >= REG_MAX - limit) && (limit == REG_MAX || !IsParameter());
     }
 
-    [[nodiscard]] constexpr bool IsParameter() const noexcept
+    [[nodiscard]] constexpr bool IsParameter() const 
     {
         return idx_ >= PARAM_START;
     }
 
-    constexpr VReg &operator++() noexcept
+    constexpr VReg &operator++() 
     {
         idx_++;
         return *this;
     }
 
     // NOLINTNEXTLINE(readability-const-return-type)
-    constexpr const VReg operator++(int) noexcept
+    constexpr const VReg operator++(int) 
     {
         const auto temp = *this;
         ++*this;
         return temp;
     }
 
-    constexpr VReg &operator--() noexcept
+    constexpr VReg &operator--() 
     {
         idx_--;
         return *this;
     }
 
     // NOLINTNEXTLINE(readability-const-return-type)
-    constexpr const VReg operator--(int) noexcept
+    constexpr const VReg operator--(int) 
     {
         const auto temp = *this;
         --*this;
         return temp;
     }
 
-    [[nodiscard]] constexpr bool operator!=(const VReg other) const noexcept
+    [[nodiscard]] constexpr bool operator!=(const VReg other) const 
     {
         return !(*this == other);
     }
 
-    [[nodiscard]] constexpr bool operator==(const VReg other) const noexcept
+    [[nodiscard]] constexpr bool operator==(const VReg other) const 
     {
         return idx_ == other.idx_;
     }
 
-    [[nodiscard]] constexpr bool operator!=(const Index idx) const noexcept
+    [[nodiscard]] constexpr bool operator!=(const Index idx) const 
     {
         return !(*this == idx);
     }
 
-    [[nodiscard]] constexpr bool operator==(const Index idx) const noexcept
+    [[nodiscard]] constexpr bool operator==(const Index idx) const 
     {
         return idx_ == idx;
     }
 
-    [[nodiscard]] constexpr VReg operator+(const Index idx) const noexcept
+    [[nodiscard]] constexpr VReg operator+(const Index idx) const 
     {
         return VReg(idx_ + idx);
     }
 
-    [[nodiscard]] constexpr VReg operator+(const VReg other) const noexcept
+    [[nodiscard]] constexpr VReg operator+(const VReg other) const 
     {
         return VReg(idx_ + other.idx_);
     }

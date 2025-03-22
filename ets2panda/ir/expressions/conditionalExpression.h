@@ -37,49 +37,49 @@ public:
     {
     }
 
-    [[nodiscard]] const Expression *Test() const noexcept
+    [[nodiscard]] const Expression *Test() const 
     {
         return test_;
     }
 
-    [[nodiscard]] Expression *Test() noexcept
+    [[nodiscard]] Expression *Test() 
     {
         return test_;
     }
 
-    void SetTest(Expression *expr) noexcept
+    void SetTest(Expression *expr) 
     {
         test_ = expr;
         test_->SetParent(this);
     }
 
-    [[nodiscard]] const Expression *Consequent() const noexcept
+    [[nodiscard]] const Expression *Consequent() const 
     {
         return consequent_;
     }
 
-    [[nodiscard]] Expression *Consequent() noexcept
+    [[nodiscard]] Expression *Consequent() 
     {
         return consequent_;
     }
 
-    void SetConsequent(Expression *expr) noexcept
+    void SetConsequent(Expression *expr) 
     {
         consequent_ = expr;
         consequent_->SetParent(this);
     }
 
-    [[nodiscard]] const Expression *Alternate() const noexcept
+    [[nodiscard]] const Expression *Alternate() const 
     {
         return alternate_;
     }
 
-    [[nodiscard]] Expression *Alternate() noexcept
+    [[nodiscard]] Expression *Alternate() 
     {
         return alternate_;
     }
 
-    void SetAlternate(Expression *expr) noexcept
+    void SetAlternate(Expression *expr) 
     {
         alternate_ = expr;
         alternate_->SetParent(this);

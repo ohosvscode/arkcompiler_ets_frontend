@@ -26,6 +26,15 @@ lexer::SourcePosition GetPositionForDiagnostic()
 
 void CompilerBugAction(const lexer::SourcePosition &position)
 {
+    // 添加静态标志，防止递归调用
+    static bool handling_error = false;
+    if (handling_error) {
+        // 已经在处理错误，直接返回避免递归
+        return;
+    }
+    handling_error = true;
+
+    // 原有代码
     if (g_diagnosticEngine != nullptr) {
         g_diagnosticEngine->FlushDiagnostic();
     }
@@ -47,5 +56,9 @@ void CompilerBugAction(const lexer::SourcePosition &position)
     std::cerr << "https://gitee.com/openharmony/arkcompiler_ets_frontend/issues";
     std::cerr << " and include the crash backtrace, source code and associated run script. ";
     std::cerr << std::endl;
+    
+    // 重置标志，允许后续错误报告
+    // 注意：这里不一定会执行到，因为可能会抛出异常
+    handling_error = false;
 }
 }  // namespace ark::es2panda

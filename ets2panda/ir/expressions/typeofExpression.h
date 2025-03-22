@@ -31,7 +31,7 @@ public:
     {
     }
 
-    [[nodiscard]] Expression *Argument() const noexcept
+    [[nodiscard]] Expression *Argument() const 
     {
         return argument_;
     }

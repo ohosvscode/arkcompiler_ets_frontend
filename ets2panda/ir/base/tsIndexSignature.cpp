@@ -20,7 +20,7 @@
 #include "compiler/core/pandagen.h"
 
 namespace ark::es2panda::ir {
-TSIndexSignature::TSIndexSignatureKind TSIndexSignature::Kind() const noexcept
+TSIndexSignature::TSIndexSignatureKind TSIndexSignature::Kind() const 
 {
     return param_->AsIdentifier()->TypeAnnotation()->IsTSNumberKeyword() ? TSIndexSignatureKind::NUMBER
                                                                          : TSIndexSignatureKind::STRING;

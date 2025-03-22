@@ -59,48 +59,48 @@ inline constexpr bool dependent_false_v = false;
 class Number {
 public:
     // NOLINTBEGIN(cppcoreguidelines-pro-type-member-init)
-    explicit Number() noexcept : num_(static_cast<int32_t>(0)) {};
-    explicit Number(util::StringView str) noexcept : str_(str) {}
+    explicit Number()  : num_(static_cast<int32_t>(0)) {};
+    explicit Number(util::StringView str)  : str_(str) {}
     // NOLINTNEXTLINE(bugprone-exception-escape)
-    explicit Number(util::StringView str, NumberFlags flags) noexcept;
-    explicit Number(util::StringView str, double num) noexcept : str_(str), num_(num) {}
-    explicit Number(uint32_t num) noexcept : Number(static_cast<int32_t>(num)) {}
-    explicit Number(int32_t num) noexcept : num_(num) {}
-    explicit Number(uint64_t num) noexcept : Number(static_cast<int64_t>(num)) {}
-    explicit Number(int64_t num) noexcept : num_(num) {}
-    explicit Number(float num) noexcept : num_(num) {}
-    explicit Number(double num) noexcept : num_(num) {}
+    explicit Number(util::StringView str, NumberFlags flags) ;
+    explicit Number(util::StringView str, double num)  : str_(str), num_(num) {}
+    explicit Number(uint32_t num)  : Number(static_cast<int32_t>(num)) {}
+    explicit Number(int32_t num)  : num_(num) {}
+    explicit Number(uint64_t num)  : Number(static_cast<int64_t>(num)) {}
+    explicit Number(int64_t num)  : num_(num) {}
+    explicit Number(float num)  : num_(num) {}
+    explicit Number(double num)  : num_(num) {}
     DEFAULT_COPY_SEMANTIC(Number);
     DEFAULT_MOVE_SEMANTIC(Number);
     ~Number() = default;
     // NOLINTEND(cppcoreguidelines-pro-type-member-init)
 
-    bool IsInt() const noexcept
+    bool IsInt() const 
     {
         return std::holds_alternative<int32_t>(num_);
     }
 
-    bool IsLong() const noexcept
+    bool IsLong() const 
     {
         return std::holds_alternative<int64_t>(num_);
     }
 
-    bool IsInteger() const noexcept
+    bool IsInteger() const 
     {
         return IsInt() || IsLong();
     }
 
-    bool IsFloat() const noexcept
+    bool IsFloat() const 
     {
         return std::holds_alternative<float>(num_);
     }
 
-    bool IsDouble() const noexcept
+    bool IsDouble() const 
     {
         return std::holds_alternative<double>(num_);
     }
 
-    bool IsReal() const noexcept
+    bool IsReal() const 
     {
         return IsFloat() || IsDouble();
     }
@@ -157,7 +157,7 @@ public:
     }
 
     template <typename RT>
-    bool CanGetValue() const noexcept
+    bool CanGetValue() const 
     {
         using T = typename std::remove_cv_t<typename std::remove_reference_t<RT>>;
 

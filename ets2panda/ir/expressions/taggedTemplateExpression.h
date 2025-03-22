@@ -35,17 +35,17 @@ public:
     {
     }
 
-    [[nodiscard]] const Expression *Tag() const noexcept
+    [[nodiscard]] const Expression *Tag() const 
     {
         return tag_;
     }
 
-    [[nodiscard]] const TemplateLiteral *Quasi() const noexcept
+    [[nodiscard]] const TemplateLiteral *Quasi() const 
     {
         return quasi_;
     }
 
-    [[nodiscard]] const TSTypeParameterInstantiation *TypeParams() const noexcept
+    [[nodiscard]] const TSTypeParameterInstantiation *TypeParams() const 
     {
         return typeParams_;
     }

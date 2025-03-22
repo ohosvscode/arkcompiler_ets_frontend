@@ -49,12 +49,12 @@ public:
     {
     }
 
-    [[nodiscard]] bool IsDeclareIndexer() const noexcept
+    [[nodiscard]] bool IsDeclareIndexer() const 
     {
         return (flag_ & ir::DummyNodeFlag::INDEXER) != 0;
     }
 
-    void SetAmbientIndexer(bool const ambientIndexer) noexcept
+    void SetAmbientIndexer(bool const ambientIndexer) 
     {
         if (ambientIndexer) {
             flag_ |= DummyNodeFlag::INDEXER;

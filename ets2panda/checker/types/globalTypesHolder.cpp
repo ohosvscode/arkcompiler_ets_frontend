@@ -506,7 +506,7 @@ Type *GlobalTypesHolder::GlobalArithmeticErrorBuiltinType()
     return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_ARITHMETIC_ERROR_BUILTIN));
 }
 
-Type *GlobalTypesHolder::GlobalClassCastErrorBuiltinType() const noexcept
+Type *GlobalTypesHolder::GlobalClassCastErrorBuiltinType() const 
 {
     return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ETS_CLASS_CAST_ERROR_BUILTIN));
 }

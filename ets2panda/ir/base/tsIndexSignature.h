@@ -43,22 +43,22 @@ public:
     // NOTE (csabahurton): friend relationship can be removed once there are getters for private fields
     friend class checker::TSAnalyzer;
 
-    [[nodiscard]] const Expression *Param() const noexcept
+    [[nodiscard]] const Expression *Param() const 
     {
         return param_;
     }
 
-    [[nodiscard]] const TypeNode *TypeAnnotation() const noexcept
+    [[nodiscard]] const TypeNode *TypeAnnotation() const 
     {
         return typeAnnotation_;
     }
 
-    [[nodiscard]] bool Readonly() const noexcept
+    [[nodiscard]] bool Readonly() const 
     {
         return readonly_;
     }
 
-    [[nodiscard]] TSIndexSignatureKind Kind() const noexcept;
+    [[nodiscard]] TSIndexSignatureKind Kind() const ;
 
     [[nodiscard]] TSIndexSignature *Clone(ArenaAllocator *allocator, AstNode *parent) override;
 

@@ -99,12 +99,12 @@ public:
     NO_COPY_SEMANTIC(ETSChecker);
     NO_MOVE_SEMANTIC(ETSChecker);
 
-    [[nodiscard]] static inline TypeFlag ETSType(const Type *const type) noexcept
+    [[nodiscard]] static inline TypeFlag ETSType(const Type *const type) 
     {
         return static_cast<TypeFlag>(type->TypeFlags() & TypeFlag::ETS_TYPE);
     }
 
-    [[nodiscard]] static inline TypeFlag TypeKind(const Type *const type) noexcept
+    [[nodiscard]] static inline TypeFlag TypeKind(const Type *const type) 
     {
         return static_cast<checker::TypeFlag>(type->TypeFlags() & checker::TypeFlag::ETS_TYPE);
     }
@@ -169,7 +169,7 @@ public:
     Type *GuaranteedTypeForUncheckedCallReturn(Signature *sig);
     Type *GuaranteedTypeForUncheckedPropertyAccess(varbinder::Variable *prop);
 
-    [[nodiscard]] bool IsETSChecker() const noexcept override
+    [[nodiscard]] bool IsETSChecker() const  override
     {
         return true;
     }
@@ -473,10 +473,10 @@ public:
     static Signature *GetSignatureFromMethodDefinition(const ir::MethodDefinition *methodDef);
     bool CheckIdenticalOverloads(ETSFunctionType *func, ETSFunctionType *overload,
                                  const ir::MethodDefinition *currentFunc, bool omitSameAsm = false);
-    static bool CmpAssemblerTypesWithRank(Signature const *const sig1, Signature const *const sig2) noexcept;
-    static bool HasSameAssemblySignature(Signature const *const sig1, Signature const *const sig2) noexcept;
+    static bool CmpAssemblerTypesWithRank(Signature const *const sig1, Signature const *const sig2) ;
+    static bool HasSameAssemblySignature(Signature const *const sig1, Signature const *const sig2) ;
     static bool HasSameAssemblySignatures(ETSFunctionType const *const func1,
-                                          ETSFunctionType const *const func2) noexcept;
+                                          ETSFunctionType const *const func2) ;
 
     Signature *AdjustForTypeParameters(Signature *source, Signature *target);
     void ReportOverrideError(Signature *signature, Signature *overriddenSignature, const OverrideErrorCode &errorCode);
@@ -741,7 +741,7 @@ public:
                                                                      bool strict);
     [[nodiscard]] std::pair<Type *, Type *> CheckTestObjectCondition(ETSArrayType *testedType, Type *actualType);
 
-    void ApplySmartCast(varbinder::Variable const *variable, checker::Type *smartType) noexcept;
+    void ApplySmartCast(varbinder::Variable const *variable, checker::Type *smartType) ;
 
     bool IsInLocalClass(const ir::AstNode *node) const;
     // Exception

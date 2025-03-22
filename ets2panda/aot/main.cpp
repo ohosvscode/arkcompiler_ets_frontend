@@ -171,6 +171,20 @@ static int Run(Span<const char *const> args)
 
 int main(int argc, const char *argv[])
 {
-    ark::es2panda::aot::MemManager mm;
-    return ark::es2panda::aot::Run(ark::Span<const char *const>(argv, argc));
+    try {
+        ark::es2panda::aot::MemManager mm;
+        return ark::es2panda::aot::Run(ark::Span<const char *const>(argv, argc));
+    } catch (const std::runtime_error &e) {
+        // 捕获断言错误等runtime_error
+        std::cerr << "ES2PANDA ASSERTION ERROR: " << e.what() << std::endl;
+        return 1;
+    } catch (const std::exception &e) {
+        // 捕获其他标准异常
+        std::cerr << "ES2PANDA ERROR: " << e.what() << std::endl;
+        return 2;
+    } catch (...) {
+        // 捕获所有其他类型的异常
+        std::cerr << "ES2PANDA UNKNOWN ERROR: Unexpected exception occurred" << std::endl;
+        return 3;
+    }
 }

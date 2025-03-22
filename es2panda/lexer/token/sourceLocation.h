@@ -32,8 +32,8 @@ enum class SourceLocationFlag {
 
 class SourcePosition {
 public:
-    explicit SourcePosition() noexcept = default;
-    explicit SourcePosition(size_t i, size_t l) noexcept : index(i), line(l) {}
+    explicit SourcePosition()  = default;
+    explicit SourcePosition(size_t i, size_t l)  : index(i), line(l) {}
     DEFAULT_COPY_SEMANTIC(SourcePosition);
     DEFAULT_MOVE_SEMANTIC(SourcePosition);
     ~SourcePosition() = default;
@@ -44,8 +44,8 @@ public:
 
 class SourceRange {
 public:
-    explicit SourceRange() noexcept = default;
-    SourceRange(SourcePosition s, SourcePosition e) noexcept : start(s), end(e) {}
+    explicit SourceRange()  = default;
+    SourceRange(SourcePosition s, SourcePosition e)  : start(s), end(e) {}
     DEFAULT_COPY_SEMANTIC(SourceRange);
     DEFAULT_MOVE_SEMANTIC(SourceRange);
     ~SourceRange() = default;
@@ -56,8 +56,8 @@ public:
 
 class SourceLocation {
 public:
-    explicit SourceLocation() noexcept = default;
-    explicit SourceLocation(size_t l, size_t c) noexcept : line(l), col(c) {}
+    explicit SourceLocation()  = default;
+    explicit SourceLocation(size_t l, size_t c)  : line(l), col(c) {}
     DEFAULT_COPY_SEMANTIC(SourceLocation);
     DEFAULT_MOVE_SEMANTIC(SourceLocation);
     ~SourceLocation() = default;
@@ -68,7 +68,7 @@ public:
 
 class Range {
 public:
-    explicit Range(size_t bS) noexcept : byteSize(bS) {}
+    explicit Range(size_t bS)  : byteSize(bS) {}
 
     DEFAULT_COPY_SEMANTIC(Range);
     DEFAULT_MOVE_SEMANTIC(Range);
@@ -97,13 +97,13 @@ private:
 
 class LineIndex {
 public:
-    explicit LineIndex(const util::StringView &source) noexcept;
-    explicit LineIndex() noexcept = default;
+    explicit LineIndex(const util::StringView &source) ;
+    explicit LineIndex()  = default;
     DEFAULT_COPY_SEMANTIC(LineIndex);
     DEFAULT_MOVE_SEMANTIC(LineIndex);
     ~LineIndex() = default;
 
-    SourceLocation GetLocation(SourcePosition pos) noexcept;
+    SourceLocation GetLocation(SourcePosition pos) ;
 
 private:
     std::vector<OffsetEntry> entrys_;

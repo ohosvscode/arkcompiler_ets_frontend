@@ -34,12 +34,12 @@ public:
     {
     }
 
-    [[nodiscard]] const util::StringView &Raw() const noexcept
+    [[nodiscard]] const util::StringView &Raw() const 
     {
         return raw_;
     }
 
-    [[nodiscard]] const util::StringView &Cooked() const noexcept
+    [[nodiscard]] const util::StringView &Cooked() const 
     {
         return cooked_;
     }

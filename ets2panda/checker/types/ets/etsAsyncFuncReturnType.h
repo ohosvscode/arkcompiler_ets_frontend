@@ -47,12 +47,12 @@ public:
         return promiseType_->TypeArguments()[0];
     }
 
-    [[nodiscard]] const Type *PromiseType() const noexcept
+    [[nodiscard]] const Type *PromiseType() const 
     {
         return promiseType_;
     }
 
-    [[nodiscard]] Type *PromiseType() noexcept
+    [[nodiscard]] Type *PromiseType() 
     {
         return promiseType_;
     }

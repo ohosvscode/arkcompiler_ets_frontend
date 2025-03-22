@@ -77,58 +77,58 @@ public:
         return kind_;
     }
 
-    [[nodiscard]] bool IsConstructor() const noexcept
+    [[nodiscard]] bool IsConstructor() const 
     {
         return kind_ == MethodDefinitionKind::CONSTRUCTOR;
     }
 
-    [[nodiscard]] bool IsMethod() const noexcept
+    [[nodiscard]] bool IsMethod() const 
     {
         return kind_ == MethodDefinitionKind::METHOD;
     }
 
-    [[nodiscard]] bool IsExtensionMethod() const noexcept
+    [[nodiscard]] bool IsExtensionMethod() const 
     {
         return (kind_ == MethodDefinitionKind::EXTENSION_METHOD) || (kind_ == MethodDefinitionKind::EXTENSION_GET) ||
                (kind_ == MethodDefinitionKind::EXTENSION_SET);
     }
 
-    [[nodiscard]] bool IsGetter() const noexcept
+    [[nodiscard]] bool IsGetter() const 
     {
         return kind_ == MethodDefinitionKind::GET;
     }
 
-    [[nodiscard]] bool IsSetter() const noexcept
+    [[nodiscard]] bool IsSetter() const 
     {
         return kind_ == MethodDefinitionKind::SET;
     }
 
-    [[nodiscard]] const OverloadsT &Overloads() const noexcept
+    [[nodiscard]] const OverloadsT &Overloads() const 
     {
         return overloads_;
     }
 
-    [[nodiscard]] const MethodDefinition *BaseOverloadMethod() const noexcept
+    [[nodiscard]] const MethodDefinition *BaseOverloadMethod() const 
     {
         return baseOverloadMethod_;
     }
 
-    [[nodiscard]] MethodDefinition *BaseOverloadMethod() noexcept
+    [[nodiscard]] MethodDefinition *BaseOverloadMethod() 
     {
         return baseOverloadMethod_;
     }
 
-    [[nodiscard]] const MethodDefinition *AsyncPairMethod() const noexcept
+    [[nodiscard]] const MethodDefinition *AsyncPairMethod() const 
     {
         return asyncPairMethod_;
     }
 
-    [[nodiscard]] MethodDefinition *AsyncPairMethod() noexcept
+    [[nodiscard]] MethodDefinition *AsyncPairMethod() 
     {
         return asyncPairMethod_;
     }
 
-    [[nodiscard]] OverloadInfo &GetOverloadInfo() noexcept
+    [[nodiscard]] OverloadInfo &GetOverloadInfo() 
     {
         return overloadInfo_;
     }
@@ -160,7 +160,7 @@ public:
         asyncPairMethod_ = method;
     }
 
-    [[nodiscard]] bool HasOverload(MethodDefinition *overload) noexcept
+    [[nodiscard]] bool HasOverload(MethodDefinition *overload) 
     {
         return std::find(overloads_.begin(), overloads_.end(), overload) != overloads_.end();
     }

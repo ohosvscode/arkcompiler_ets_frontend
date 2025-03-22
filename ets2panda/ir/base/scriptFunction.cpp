@@ -44,7 +44,7 @@ ScriptFunction::ScriptFunction(ArenaAllocator *allocator, ScriptFunctionData &&d
     }
 }
 
-std::size_t ScriptFunction::FormalParamsLength() const noexcept
+std::size_t ScriptFunction::FormalParamsLength() const 
 {
     std::size_t length = 0U;
 
@@ -59,7 +59,7 @@ std::size_t ScriptFunction::FormalParamsLength() const noexcept
     return length;
 }
 
-void ScriptFunction::SetIdent(Identifier *id) noexcept
+void ScriptFunction::SetIdent(Identifier *id) 
 {
     id_ = id;
     id_->SetParent(this);
@@ -131,7 +131,7 @@ void ScriptFunction::Iterate(const NodeTraverser &cb) const
     }
 }
 
-void ScriptFunction::SetReturnTypeAnnotation(TypeNode *node) noexcept
+void ScriptFunction::SetReturnTypeAnnotation(TypeNode *node) 
 {
     irSignature_.SetReturnType(node);
     if (node != nullptr) {

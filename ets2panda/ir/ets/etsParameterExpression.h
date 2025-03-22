@@ -41,62 +41,62 @@ public:
     explicit ETSParameterExpression(AnnotatedExpression *identOrSpread, ir::Expression *initializer,
                                     ArenaAllocator *const allocator);
 
-    [[nodiscard]] const util::StringView &Name() const noexcept;
+    [[nodiscard]] const util::StringView &Name() const ;
 
-    [[nodiscard]] const Identifier *Ident() const noexcept;
-    [[nodiscard]] Identifier *Ident() noexcept;
+    [[nodiscard]] const Identifier *Ident() const ;
+    [[nodiscard]] Identifier *Ident() ;
 
-    void SetIdent(Identifier *ident) noexcept
+    void SetIdent(Identifier *ident) 
     {
         ident_ = ident;
         ident_->SetParent(this);
     }
 
-    [[nodiscard]] const SpreadElement *RestParameter() const noexcept;
-    [[nodiscard]] SpreadElement *RestParameter() noexcept;
+    [[nodiscard]] const SpreadElement *RestParameter() const ;
+    [[nodiscard]] SpreadElement *RestParameter() ;
 
-    [[nodiscard]] const Expression *Initializer() const noexcept;
-    [[nodiscard]] Expression *Initializer() noexcept;
+    [[nodiscard]] const Expression *Initializer() const ;
+    [[nodiscard]] Expression *Initializer() ;
 
-    void SetLexerSaved(util::StringView s) noexcept;
-    [[nodiscard]] util::StringView LexerSaved() const noexcept;
+    void SetLexerSaved(util::StringView s) ;
+    [[nodiscard]] util::StringView LexerSaved() const ;
 
-    [[nodiscard]] varbinder::Variable *Variable() const noexcept;
-    void SetVariable(varbinder::Variable *variable) noexcept;
+    [[nodiscard]] varbinder::Variable *Variable() const ;
+    void SetVariable(varbinder::Variable *variable) ;
 
-    [[nodiscard]] TypeNode const *TypeAnnotation() const noexcept;
-    [[nodiscard]] TypeNode *TypeAnnotation() noexcept;
+    [[nodiscard]] TypeNode const *TypeAnnotation() const ;
+    [[nodiscard]] TypeNode *TypeAnnotation() ;
 
-    void SetTypeAnnotation(TypeNode *typeNode) noexcept;
+    void SetTypeAnnotation(TypeNode *typeNode) ;
 
-    [[nodiscard]] bool IsOptional() const noexcept
+    [[nodiscard]] bool IsOptional() const 
     {
         return isOptional_;
     }
 
-    void SetOptional(bool value) noexcept
+    void SetOptional(bool value) 
     {
         isOptional_ = value;
         ES2PANDA_ASSERT(isOptional_ || initializer_ == nullptr);
     }
 
-    void SetInitializer(Expression *initExpr) noexcept
+    void SetInitializer(Expression *initExpr) 
     {
         initializer_ = initExpr;
         ES2PANDA_ASSERT(isOptional_ || initializer_ == nullptr);
     }
 
-    [[nodiscard]] bool IsRestParameter() const noexcept
+    [[nodiscard]] bool IsRestParameter() const 
     {
         return spread_ != nullptr;
     }
 
-    [[nodiscard]] std::size_t GetRequiredParams() const noexcept
+    [[nodiscard]] std::size_t GetRequiredParams() const 
     {
         return extraValue_;
     }
 
-    void SetRequiredParams(std::size_t const value) noexcept
+    void SetRequiredParams(std::size_t const value) 
     {
         extraValue_ = value;
     }

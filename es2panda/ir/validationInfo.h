@@ -22,8 +22,8 @@
 namespace panda::es2panda::ir {
 class ValidationInfo {
 public:
-    ValidationInfo() noexcept = default;
-    ValidationInfo(util::StringView m, lexer::SourcePosition p) noexcept : msg(m), pos(p) {}
+    ValidationInfo()  = default;
+    ValidationInfo(util::StringView m, lexer::SourcePosition p)  : msg(m), pos(p) {}
 
     inline bool Fail() const
     {

@@ -40,7 +40,7 @@ public:
 
     [[nodiscard]] ETSClassLiteral *Clone(ArenaAllocator *allocator, AstNode *parent) override;
 
-    [[nodiscard]] ir::TypeNode *Expr() const noexcept
+    [[nodiscard]] ir::TypeNode *Expr() const 
     {
         return expr_;
     }

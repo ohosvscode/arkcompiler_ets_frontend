@@ -359,7 +359,7 @@ void ETSUnionType::CheckVarianceRecursively(TypeRelation *relation, VarianceFlag
     }
 }
 
-bool ETSUnionType::IsAssignableType(checker::Type *sourceType) const noexcept
+bool ETSUnionType::IsAssignableType(checker::Type *sourceType) const 
 {
     if (sourceType->IsETSTypeParameter() || sourceType->IsTypeError()) {
         return true;
@@ -374,7 +374,7 @@ bool ETSUnionType::IsAssignableType(checker::Type *sourceType) const noexcept
 
 //  NOTE! When calling this method we assume that 'AssignmentTarget(...)' check was passes successfully,
 //  thus the required assignable type always exists.
-checker::Type *ETSUnionType::GetAssignableType(checker::ETSChecker *checker, checker::Type *sourceType) const noexcept
+checker::Type *ETSUnionType::GetAssignableType(checker::ETSChecker *checker, checker::Type *sourceType) const 
 {
     if (IsAssignableType(sourceType)) {
         return sourceType;
@@ -418,7 +418,7 @@ checker::Type *ETSUnionType::GetAssignableType(checker::ETSChecker *checker, che
 
 checker::Type *ETSUnionType::GetAssignableBuiltinType(
     checker::ETSChecker *checker, checker::ETSObjectType *sourceType, bool const isBool, bool const isChar,
-    std::map<std::uint32_t, checker::Type *> &numericTypes) const noexcept
+    std::map<std::uint32_t, checker::Type *> &numericTypes) const 
 {
     checker::Type *assignableType = nullptr;
 
@@ -450,7 +450,7 @@ checker::Type *ETSUnionType::GetAssignableBuiltinType(
 }
 
 bool ETSUnionType::ExtractType(checker::ETSChecker *checker, checker::ETSObjectType *sourceType,
-                               ArenaVector<Type *> &unionTypes) noexcept
+                               ArenaVector<Type *> &unionTypes) 
 {
     std::map<std::uint32_t, ArenaVector<checker::Type *>::const_iterator> numericTypes {};
     bool const isBool = sourceType->HasObjectFlag(ETSObjectFlags::BUILTIN_BOOLEAN);
@@ -513,7 +513,7 @@ bool ETSUnionType::ExtractType(checker::ETSChecker *checker, checker::ETSObjectT
 }
 
 bool ETSUnionType::ExtractType(checker::ETSChecker *checker, checker::ETSArrayType *sourceType,
-                               ArenaVector<Type *> &unionTypes) noexcept
+                               ArenaVector<Type *> &unionTypes) 
 {
     auto it = unionTypes.cbegin();
     while (it != unionTypes.cend()) {

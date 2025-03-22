@@ -52,37 +52,37 @@ public:
     {
     }
 
-    [[nodiscard]] AstNode *Left() noexcept
+    [[nodiscard]] AstNode *Left() 
     {
         return left_;
     }
 
-    [[nodiscard]] const AstNode *Left() const noexcept
+    [[nodiscard]] const AstNode *Left() const 
     {
         return left_;
     }
 
-    [[nodiscard]] Expression *Right() noexcept
+    [[nodiscard]] Expression *Right() 
     {
         return right_;
     }
 
-    [[nodiscard]] const Expression *Right() const noexcept
+    [[nodiscard]] const Expression *Right() const 
     {
         return right_;
     }
 
-    [[nodiscard]] Statement *Body() noexcept
+    [[nodiscard]] Statement *Body() 
     {
         return body_;
     }
 
-    [[nodiscard]] const Statement *Body() const noexcept
+    [[nodiscard]] const Statement *Body() const 
     {
         return body_;
     }
 
-    [[nodiscard]] bool IsAwait() const noexcept
+    [[nodiscard]] bool IsAwait() const 
     {
         return isAwait_;
     }

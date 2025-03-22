@@ -36,7 +36,7 @@ public:
     {
     }
 
-    [[nodiscard]] MetaPropertyKind Kind() const noexcept
+    [[nodiscard]] MetaPropertyKind Kind() const 
     {
         return kind_;
     }

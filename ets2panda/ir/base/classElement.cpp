@@ -20,7 +20,7 @@
 
 namespace ark::es2panda::ir {
 
-void ClassElement::SetValue(Expression *value) noexcept
+void ClassElement::SetValue(Expression *value) 
 {
     if (value != nullptr) {
         value->SetParent(this);
@@ -28,17 +28,17 @@ void ClassElement::SetValue(Expression *value) noexcept
     value_ = value;
 }
 
-Identifier *ClassElement::Id() noexcept
+Identifier *ClassElement::Id() 
 {
     return key_ != nullptr && key_->IsIdentifier() ? key_->AsIdentifier() : nullptr;
 }
 
-const Identifier *ClassElement::Id() const noexcept
+const Identifier *ClassElement::Id() const 
 {
     return key_ != nullptr && key_->IsIdentifier() ? key_->AsIdentifier() : nullptr;
 }
 
-bool ClassElement::IsPrivateElement() const noexcept
+bool ClassElement::IsPrivateElement() const 
 {
     if (IsClassStaticBlock()) {
         return false;

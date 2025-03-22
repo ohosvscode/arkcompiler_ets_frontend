@@ -264,12 +264,12 @@ PandaGen::PandaGen(ArenaAllocator *const allocator, RegSpiller *const spiller, p
     Function::Compile(this);
 }
 
-FunctionBuilder *PandaGen::FuncBuilder() const noexcept
+FunctionBuilder *PandaGen::FuncBuilder() const 
 {
     return builder_;
 }
 
-EnvScope *PandaGen::GetEnvScope() const noexcept
+EnvScope *PandaGen::GetEnvScope() const 
 {
     return envScope_;
 }
@@ -617,7 +617,7 @@ void PandaGen::StoreGlobalVar(const ir::AstNode *node, const util::StringView &n
     Sa().Emit<EcmaStglobalvar>(node, name);
 }
 
-VReg PandaGen::LexEnv() const noexcept
+VReg PandaGen::LexEnv() const 
 {
     return envScope_->LexEnv();
 }

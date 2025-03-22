@@ -65,89 +65,89 @@ public:
         return callee_;
     }
 
-    [[nodiscard]] Expression *Callee() noexcept
+    [[nodiscard]] Expression *Callee() 
     {
         return callee_;
     }
 
-    void SetCallee(Expression *callee) noexcept
+    void SetCallee(Expression *callee) 
     {
         callee_ = callee;
         callee_->SetParent(this);
     }
 
-    [[nodiscard]] const TSTypeParameterInstantiation *TypeParams() const noexcept
+    [[nodiscard]] const TSTypeParameterInstantiation *TypeParams() const 
     {
         return typeParams_;
     }
 
-    [[nodiscard]] TSTypeParameterInstantiation *TypeParams() noexcept
+    [[nodiscard]] TSTypeParameterInstantiation *TypeParams() 
     {
         return typeParams_;
     }
 
-    [[nodiscard]] const ArenaVector<Expression *> &Arguments() const noexcept
+    [[nodiscard]] const ArenaVector<Expression *> &Arguments() const 
     {
         return arguments_;
     }
 
-    [[nodiscard]] ArenaVector<Expression *> &Arguments() noexcept
+    [[nodiscard]] ArenaVector<Expression *> &Arguments() 
     {
         return arguments_;
     }
 
-    [[nodiscard]] bool HasTrailingComma() const noexcept
+    [[nodiscard]] bool HasTrailingComma() const 
     {
         return trailingComma_;
     }
 
-    [[nodiscard]] checker::Signature *Signature() noexcept
+    [[nodiscard]] checker::Signature *Signature() 
     {
         return signature_;
     }
 
-    [[nodiscard]] checker::Signature *Signature() const noexcept
+    [[nodiscard]] checker::Signature *Signature() const 
     {
         return signature_;
     }
 
-    void SetSignature(checker::Signature *const signature) noexcept
+    void SetSignature(checker::Signature *const signature) 
     {
         signature_ = signature;
     }
 
-    void SetTypeParams(TSTypeParameterInstantiation *typeParams) noexcept;
+    void SetTypeParams(TSTypeParameterInstantiation *typeParams) ;
 
-    [[nodiscard]] checker::Type *UncheckedType() const noexcept
+    [[nodiscard]] checker::Type *UncheckedType() const 
     {
         return uncheckedType_;
     }
 
-    void SetUncheckedType(checker::Type *type) noexcept
+    void SetUncheckedType(checker::Type *type) 
     {
         uncheckedType_ = type;
     }
 
-    void SetTrailingBlock(ir::BlockStatement *const block) noexcept;
+    void SetTrailingBlock(ir::BlockStatement *const block) ;
 
     bool IsExtensionAccessorCall();
 
-    [[nodiscard]] ir::BlockStatement *TrailingBlock() const noexcept
+    [[nodiscard]] ir::BlockStatement *TrailingBlock() const 
     {
         return trailingBlock_;
     }
 
-    void SetIsTrailingBlockInNewLine(bool const isNewLine) noexcept
+    void SetIsTrailingBlockInNewLine(bool const isNewLine) 
     {
         isTrailingBlockInNewLine_ = isNewLine;
     }
 
-    [[nodiscard]] bool IsTrailingBlockInNewLine() const noexcept
+    [[nodiscard]] bool IsTrailingBlockInNewLine() const 
     {
         return isTrailingBlockInNewLine_;
     }
 
-    bool IsETSConstructorCall() const noexcept
+    bool IsETSConstructorCall() const 
     {
         return callee_->IsThisExpression() || callee_->IsSuperExpression();
     }

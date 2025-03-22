@@ -41,22 +41,22 @@ public:
     friend class checker::ETSAnalyzer;
     friend class compiler::ETSCompiler;
 
-    Expression *Argument() noexcept
+    Expression *Argument() 
     {
         return argument_;
     }
 
-    const Expression *Argument() const noexcept
+    const Expression *Argument() const 
     {
         return argument_;
     }
 
-    checker::Type *ReturnType() noexcept
+    checker::Type *ReturnType() 
     {
         return returnType_;
     }
 
-    const checker::Type *ReturnType() const noexcept
+    const checker::Type *ReturnType() const 
     {
         return returnType_;
     }

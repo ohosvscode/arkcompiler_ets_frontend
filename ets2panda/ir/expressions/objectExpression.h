@@ -51,32 +51,32 @@ public:
     // NOTE (vivienvoros): these friend relationships can be removed once there are getters for private fields
     friend class checker::ETSAnalyzer;
 
-    [[nodiscard]] const ArenaVector<Expression *> &Properties() const noexcept
+    [[nodiscard]] const ArenaVector<Expression *> &Properties() const 
     {
         return properties_;
     }
 
-    [[nodiscard]] bool IsDeclaration() const noexcept
+    [[nodiscard]] bool IsDeclaration() const 
     {
         return isDeclaration_;
     }
 
-    [[nodiscard]] bool IsOptional() const noexcept
+    [[nodiscard]] bool IsOptional() const 
     {
         return optional_;
     }
 
-    void SetPreferredType(checker::Type *const preferredType) noexcept
+    void SetPreferredType(checker::Type *const preferredType) 
     {
         preferredType_ = preferredType;
     }
 
-    [[nodiscard]] checker::Type *PreferredType() const noexcept
+    [[nodiscard]] checker::Type *PreferredType() const 
     {
         return preferredType_;
     }
 
-    [[nodiscard]] const ArenaVector<Decorator *> &Decorators() const noexcept
+    [[nodiscard]] const ArenaVector<Decorator *> &Decorators() const 
     {
         return decorators_;
     }

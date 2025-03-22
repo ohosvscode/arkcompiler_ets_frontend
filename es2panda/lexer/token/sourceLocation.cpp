@@ -40,7 +40,7 @@ void OffsetEntry::AddCol(size_t offset)
     }
 }
 
-LineIndex::LineIndex(const util::StringView &source) noexcept
+LineIndex::LineIndex(const util::StringView &source) 
 {
     auto iter = util::StringView::Iterator(source);
     entrys_.emplace_back(0);
@@ -78,7 +78,7 @@ LineIndex::LineIndex(const util::StringView &source) noexcept
     }
 }
 
-SourceLocation LineIndex::GetLocation(SourcePosition pos) noexcept
+SourceLocation LineIndex::GetLocation(SourcePosition pos) 
 {
     size_t line = pos.line;
 

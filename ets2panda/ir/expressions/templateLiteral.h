@@ -42,12 +42,12 @@ public:
 
     explicit TemplateLiteral(Tag tag, TemplateLiteral const &other, ArenaAllocator *allocator);
 
-    [[nodiscard]] const ArenaVector<TemplateElement *> &Quasis() const noexcept
+    [[nodiscard]] const ArenaVector<TemplateElement *> &Quasis() const 
     {
         return quasis_;
     }
 
-    [[nodiscard]] const ArenaVector<Expression *> &Expressions() const noexcept
+    [[nodiscard]] const ArenaVector<Expression *> &Expressions() const 
     {
         return expressions_;
     }

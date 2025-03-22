@@ -28,12 +28,12 @@ public:
     NO_COPY_SEMANTIC(LoopStatement);
     NO_MOVE_SEMANTIC(LoopStatement);
 
-    [[nodiscard]] bool IsScopeBearer() const noexcept override
+    [[nodiscard]] bool IsScopeBearer() const  override
     {
         return true;
     }
 
-    [[nodiscard]] varbinder::LoopScope *Scope() const noexcept final
+    [[nodiscard]] varbinder::LoopScope *Scope() const  final
     {
         return scope_;
     }
@@ -44,7 +44,7 @@ public:
         scope_ = scope;
     }
 
-    void ClearScope() noexcept override
+    void ClearScope()  override
     {
         scope_ = nullptr;
     }

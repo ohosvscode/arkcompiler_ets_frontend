@@ -38,37 +38,37 @@ public:
     NO_COPY_SEMANTIC(FunctionSignature);
     DEFAULT_MOVE_SEMANTIC(FunctionSignature);
 
-    [[nodiscard]] const ArenaVector<ir::Expression *> &Params() const noexcept
+    [[nodiscard]] const ArenaVector<ir::Expression *> &Params() const 
     {
         return params_;
     }
 
-    [[nodiscard]] ArenaVector<ir::Expression *> &Params() noexcept
+    [[nodiscard]] ArenaVector<ir::Expression *> &Params() 
     {
         return params_;
     }
 
-    [[nodiscard]] TSTypeParameterDeclaration *TypeParams() noexcept
+    [[nodiscard]] TSTypeParameterDeclaration *TypeParams() 
     {
         return typeParams_;
     }
 
-    [[nodiscard]] const TSTypeParameterDeclaration *TypeParams() const noexcept
+    [[nodiscard]] const TSTypeParameterDeclaration *TypeParams() const 
     {
         return typeParams_;
     }
 
-    [[nodiscard]] TypeNode *ReturnType() noexcept
+    [[nodiscard]] TypeNode *ReturnType() 
     {
         return returnTypeAnnotation_;
     }
 
-    void SetReturnType(TypeNode *type) noexcept
+    void SetReturnType(TypeNode *type) 
     {
         returnTypeAnnotation_ = type;
     }
 
-    [[nodiscard]] const TypeNode *ReturnType() const noexcept
+    [[nodiscard]] const TypeNode *ReturnType() const 
     {
         return returnTypeAnnotation_;
     }
@@ -78,7 +78,7 @@ public:
 
     [[nodiscard]] FunctionSignature Clone(ArenaAllocator *allocator);
 
-    [[nodiscard]] bool HasReceiver() const noexcept
+    [[nodiscard]] bool HasReceiver() const 
     {
         return hasReceiver_;
     }

@@ -34,22 +34,22 @@ BitSet::~BitSet()
     delete[] data_;
 }
 
-size_t BitSet::DataSize() const noexcept
+size_t BitSet::DataSize() const 
 {
     return (size_ >> shiftOffset) + 1;
 }
 
-void BitSet::Clear(bool value) noexcept
+void BitSet::Clear(bool value) 
 {
     memset_s(data_, DataSize(), value ? ((sizeof(uint8_t) << 8U) - 1) : 0, DataSize());
 }
 
-void BitSet::Set(size_t pos) noexcept
+void BitSet::Set(size_t pos) 
 {
     Set(pos, true);
 }
 
-void BitSet::Set(size_t pos, bool value) noexcept
+void BitSet::Set(size_t pos, bool value) 
 {
     ASSERT(pos < size_);
     size_t idx = pos >> shiftOffset;
@@ -62,7 +62,7 @@ void BitSet::Set(size_t pos, bool value) noexcept
     }
 }
 
-bool BitSet::Test(size_t pos) const noexcept
+bool BitSet::Test(size_t pos) const 
 {
     ASSERT(pos < size_);
     size_t idx = pos >> shiftOffset;

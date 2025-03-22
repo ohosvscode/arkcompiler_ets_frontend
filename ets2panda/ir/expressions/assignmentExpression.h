@@ -50,27 +50,27 @@ public:
     // NOTE (vivienvoros): these friend relationships can be removed once there are getters for private fields
     friend class checker::ETSAnalyzer;
 
-    [[nodiscard]] const Expression *Left() const noexcept
+    [[nodiscard]] const Expression *Left() const 
     {
         return left_;
     }
 
-    [[nodiscard]] Expression *Left() noexcept
+    [[nodiscard]] Expression *Left() 
     {
         return left_;
     }
 
-    [[nodiscard]] Expression *Right() noexcept
+    [[nodiscard]] Expression *Right() 
     {
         return right_;
     }
 
-    [[nodiscard]] const Expression *Right() const noexcept
+    [[nodiscard]] const Expression *Right() const 
     {
         return right_;
     }
 
-    void SetRight(Expression *const expr) noexcept
+    void SetRight(Expression *const expr) 
     {
         right_ = expr;
 
@@ -79,7 +79,7 @@ public:
         }
     }
 
-    void SetLeft(Expression *const expr) noexcept
+    void SetLeft(Expression *const expr) 
     {
         left_ = expr;
 
@@ -88,44 +88,44 @@ public:
         }
     }
 
-    [[nodiscard]] const Expression *Result() const noexcept
+    [[nodiscard]] const Expression *Result() const 
     {
         return result_;
     }
 
-    [[nodiscard]] Expression *Result() noexcept
+    [[nodiscard]] Expression *Result() 
     {
         return result_;
     }
 
-    [[nodiscard]] lexer::TokenType OperatorType() const noexcept
+    [[nodiscard]] lexer::TokenType OperatorType() const 
     {
         return operator_;
     }
 
-    lexer::TokenType SetOperatorType(lexer::TokenType tokenType) noexcept
+    lexer::TokenType SetOperatorType(lexer::TokenType tokenType) 
     {
         return operator_ = tokenType;
     }
 
-    void SetResult(Expression *expr) noexcept
+    void SetResult(Expression *expr) 
     {
         left_ = expr;
         SetStart(left_->Start());
     }
 
-    [[nodiscard]] bool IsLogicalExtended() const noexcept
+    [[nodiscard]] bool IsLogicalExtended() const 
     {
         return operator_ == lexer::TokenType::PUNCTUATOR_LOGICAL_AND ||
                operator_ == lexer::TokenType::PUNCTUATOR_LOGICAL_OR;
     }
 
-    [[nodiscard]] varbinder::Variable *Target() noexcept
+    [[nodiscard]] varbinder::Variable *Target() 
     {
         return target_;
     }
 
-    [[nodiscard]] varbinder::Variable *Target() const noexcept
+    [[nodiscard]] varbinder::Variable *Target() const 
     {
         return target_;
     }

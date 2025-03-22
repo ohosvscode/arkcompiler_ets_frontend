@@ -43,22 +43,22 @@ public:
     friend class checker::ETSAnalyzer;
     friend class compiler::ETSCompiler;
 
-    [[nodiscard]] const Expression *Expr() const noexcept
+    [[nodiscard]] const Expression *Expr() const 
     {
         return expression_;
     }
 
-    [[nodiscard]] Expression *Expr() noexcept;
-    void SetExpr(Expression *expr) noexcept;
+    [[nodiscard]] Expression *Expr() ;
+    void SetExpr(Expression *expr) ;
 
-    [[nodiscard]] bool IsConst() const noexcept
+    [[nodiscard]] bool IsConst() const 
     {
         return isConst_;
     }
 
     [[nodiscard]] TSAsExpression *Clone(ArenaAllocator *allocator, AstNode *parent) override;
 
-    void SetUncheckedCast(bool isUncheckedCast) noexcept
+    void SetUncheckedCast(bool isUncheckedCast) 
     {
         isUncheckedCast_ = isUncheckedCast;
     }

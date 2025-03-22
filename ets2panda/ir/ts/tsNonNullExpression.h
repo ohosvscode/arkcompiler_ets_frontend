@@ -29,27 +29,27 @@ public:
     // NOTE (vivienvoros): these friend relationships can be removed once there are getters for private fields
     friend class checker::ETSAnalyzer;
 
-    const Expression *Expr() const noexcept
+    const Expression *Expr() const 
     {
         return expr_;
     }
 
-    Expression *Expr() noexcept
+    Expression *Expr() 
     {
         return expr_;
     }
 
-    void SetExpr(Expression *expr) noexcept
+    void SetExpr(Expression *expr) 
     {
         expr_ = expr;
     }
 
-    checker::Type *OriginalType() const noexcept
+    checker::Type *OriginalType() const 
     {
         return originalType_;
     }
 
-    void SetOriginalType(checker::Type *type) noexcept
+    void SetOriginalType(checker::Type *type) 
     {
         originalType_ = type;
     }

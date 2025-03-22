@@ -91,7 +91,7 @@ public:
 
 class RelationKeyHasher {
 public:
-    size_t operator()(const RelationKey &key) const noexcept
+    size_t operator()(const RelationKey &key) const 
     {
         return static_cast<size_t>(key.sourceId ^ key.targetId);
     }
@@ -194,37 +194,37 @@ public:
         return (flags_ & TypeRelationFlag::IGNORE_TYPE_PARAMETERS) != 0;
     }
 
-    [[nodiscard]] bool InCastingContext() const noexcept
+    [[nodiscard]] bool InCastingContext() const 
     {
         return (flags_ & TypeRelationFlag::IN_CASTING_CONTEXT) != 0;
     }
 
-    [[nodiscard]] bool UncheckedCast() const noexcept
+    [[nodiscard]] bool UncheckedCast() const 
     {
         return (flags_ & TypeRelationFlag::UNCHECKED_CAST) != 0;
     }
 
-    [[nodiscard]] bool NoThrow() const noexcept
+    [[nodiscard]] bool NoThrow() const 
     {
         return (flags_ & TypeRelationFlag::NO_THROW) != 0;
     }
 
-    [[nodiscard]] bool NoThrowGenericTypeAlias() const noexcept
+    [[nodiscard]] bool NoThrowGenericTypeAlias() const 
     {
         return (flags_ & TypeRelationFlag::NO_THROW_GENERIC_TYPEALIAS) != 0;
     }
 
-    [[nodiscard]] bool IsOverridingCheck() const noexcept
+    [[nodiscard]] bool IsOverridingCheck() const 
     {
         return (flags_ & TypeRelationFlag::OVERRIDING_CONTEXT) != 0;
     }
 
-    [[nodiscard]] bool IsBridgeCheck() const noexcept
+    [[nodiscard]] bool IsBridgeCheck() const 
     {
         return (flags_ & TypeRelationFlag::BRIDGE_CHECK) == helpers::ToUnderlying(TypeRelationFlag::BRIDGE_CHECK);
     }
 
-    [[nodiscard]] TypeRelationFlag GetTypeRelationFlags() const noexcept
+    [[nodiscard]] TypeRelationFlag GetTypeRelationFlags() const 
     {
         return flags_;
     }

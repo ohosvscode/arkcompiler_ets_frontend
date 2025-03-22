@@ -28,12 +28,12 @@ public:
     NO_MOVE_SEMANTIC(ASBinder);
     ~ASBinder() override = default;
 
-    [[nodiscard]] ScriptExtension Extension() const noexcept override
+    [[nodiscard]] ScriptExtension Extension() const  override
     {
         return ScriptExtension::AS;
     }
 
-    [[nodiscard]] ResolveBindingOptions BindingOptions() const noexcept override
+    [[nodiscard]] ResolveBindingOptions BindingOptions() const  override
     {
         return ResolveBindingOptions::BINDINGS;
     }

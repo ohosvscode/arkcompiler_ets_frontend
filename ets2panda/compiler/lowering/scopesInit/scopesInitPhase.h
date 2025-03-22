@@ -49,7 +49,7 @@ public:
     bool Perform(PhaseContext *ctx, parser::Program *program) override;
 
 protected:
-    void SetProgram(parser::Program *program) noexcept;
+    void SetProgram(parser::Program *program) ;
 
     void Prepare(PhaseContext *ctx, parser::Program *program);
 

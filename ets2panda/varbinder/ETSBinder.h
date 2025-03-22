@@ -76,47 +76,47 @@ public:
     NO_MOVE_SEMANTIC(ETSBinder);
     ~ETSBinder() override = default;
 
-    [[nodiscard]] ScriptExtension Extension() const noexcept override
+    [[nodiscard]] ScriptExtension Extension() const  override
     {
         return ScriptExtension::ETS;
     }
 
-    [[nodiscard]] ResolveBindingOptions BindingOptions() const noexcept override
+    [[nodiscard]] ResolveBindingOptions BindingOptions() const  override
     {
         return ResolveBindingOptions::BINDINGS;
     }
 
-    [[nodiscard]] RecordTable *GetRecordTable() noexcept
+    [[nodiscard]] RecordTable *GetRecordTable() 
     {
         return recordTable_;
     }
 
-    [[nodiscard]] const RecordTable *GetRecordTable() const noexcept
+    [[nodiscard]] const RecordTable *GetRecordTable() const 
     {
         return recordTable_;
     }
 
-    void SetRecordTable(RecordTable *table) noexcept
+    void SetRecordTable(RecordTable *table) 
     {
         recordTable_ = table;
     }
 
-    [[nodiscard]] RecordTable *GetGlobalRecordTable() noexcept
+    [[nodiscard]] RecordTable *GetGlobalRecordTable() 
     {
         return &globalRecordTable_;
     }
 
-    [[nodiscard]] const RecordTable *GetGlobalRecordTable() const noexcept
+    [[nodiscard]] const RecordTable *GetGlobalRecordTable() const 
     {
         return &globalRecordTable_;
     }
 
-    [[nodiscard]] ArenaMap<parser::Program *, RecordTable *> &GetExternalRecordTable() noexcept
+    [[nodiscard]] ArenaMap<parser::Program *, RecordTable *> &GetExternalRecordTable() 
     {
         return externalRecordTable_;
     }
 
-    [[nodiscard]] const ArenaMap<parser::Program *, RecordTable *> &GetExternalRecordTable() const noexcept
+    [[nodiscard]] const ArenaMap<parser::Program *, RecordTable *> &GetExternalRecordTable() const 
     {
         return externalRecordTable_;
     }
@@ -195,49 +195,49 @@ public:
 
     void ThrowError(const lexer::SourcePosition &pos, const std::string_view msg) const override;
 
-    void SetDefaultImports(ArenaVector<ir::ETSImportDeclaration *> defaultImports) noexcept
+    void SetDefaultImports(ArenaVector<ir::ETSImportDeclaration *> defaultImports) 
     {
         defaultImports_ = std::move(defaultImports);
     }
 
     void AddDynamicImport(ir::ETSImportDeclaration *import);
 
-    [[nodiscard]] const ArenaVector<ir::ETSImportDeclaration *> &DynamicImports() const noexcept
+    [[nodiscard]] const ArenaVector<ir::ETSImportDeclaration *> &DynamicImports() const 
     {
         return dynamicImports_;
     }
 
-    void AddReExportImport(ir::ETSReExportDeclaration *reExport) noexcept
+    void AddReExportImport(ir::ETSReExportDeclaration *reExport) 
     {
         reExportImports_.push_back(reExport);
     }
 
-    [[nodiscard]] const ArenaVector<ir::ETSReExportDeclaration *> &ReExportImports() const noexcept
+    [[nodiscard]] const ArenaVector<ir::ETSReExportDeclaration *> &ReExportImports() const 
     {
         return reExportImports_;
     }
 
-    [[nodiscard]] const DynamicImportVariables &DynamicImportVars() const noexcept
+    [[nodiscard]] const DynamicImportVariables &DynamicImportVars() const 
     {
         return dynamicImportVars_;
     }
 
-    [[nodiscard]] const ir::AstNode *DefaultExport() noexcept
+    [[nodiscard]] const ir::AstNode *DefaultExport() 
     {
         return defaultExport_;
     }
 
-    void SetDefaultExport(ir::AstNode *defaultExport) noexcept
+    void SetDefaultExport(ir::AstNode *defaultExport) 
     {
         defaultExport_ = defaultExport;
     }
 
     /* Returns the list of programs belonging to the same compilation unit based on a program path */
-    [[nodiscard]] ArenaVector<parser::Program *> GetProgramList(const util::StringView &path) const noexcept;
+    [[nodiscard]] ArenaVector<parser::Program *> GetProgramList(const util::StringView &path) const ;
 
-    [[nodiscard]] bool IsDynamicModuleVariable(const Variable *var) const noexcept;
-    [[nodiscard]] bool IsDynamicNamespaceVariable(const Variable *var) const noexcept;
-    [[nodiscard]] const DynamicImportData *DynamicImportDataForVar(const Variable *var) const noexcept;
+    [[nodiscard]] bool IsDynamicModuleVariable(const Variable *var) const ;
+    [[nodiscard]] bool IsDynamicNamespaceVariable(const Variable *var) const ;
+    [[nodiscard]] const DynamicImportData *DynamicImportDataForVar(const Variable *var) const ;
 
     void ResolveReferenceForScope(ir::AstNode *node, Scope *scope);
     void ResolveReferencesForScope(ir::AstNode const *parent, Scope *scope);
@@ -245,9 +245,9 @@ public:
     void ResolveReferencesForScopeWithContext(ir::AstNode *node, Scope *scope);
 
     [[nodiscard]] bool AddSelectiveExportAlias(util::StringView const &path, util::StringView const &key,
-                                               util::StringView const &value, ir::AstNode const *decl) noexcept;
+                                               util::StringView const &value, ir::AstNode const *decl) ;
 
-    [[nodiscard]] const ModulesToExportedNamesWithAliases &GetSelectiveExportAliasMultimap() const noexcept
+    [[nodiscard]] const ModulesToExportedNamesWithAliases &GetSelectiveExportAliasMultimap() const 
     {
         return selectiveExportAliasMultimap_;
     }

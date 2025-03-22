@@ -27,7 +27,7 @@ AnnotatedExpression::AnnotatedExpression(AnnotatedExpression const &other, Arena
     }
 }
 
-bool Expression::IsBrokenExpression() const noexcept
+bool Expression::IsBrokenExpression() const 
 {
     return IsIdentifier() && AsIdentifier()->IsErrorPlaceHolder();
 }

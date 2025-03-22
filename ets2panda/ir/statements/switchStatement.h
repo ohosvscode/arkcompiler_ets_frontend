@@ -42,17 +42,17 @@ public:
     {
     }
 
-    [[nodiscard]] const Expression *Discriminant() const noexcept
+    [[nodiscard]] const Expression *Discriminant() const 
     {
         return discriminant_;
     }
 
-    [[nodiscard]] Expression *Discriminant() noexcept
+    [[nodiscard]] Expression *Discriminant() 
     {
         return discriminant_;
     }
 
-    void SetDiscriminant(Expression *discriminant) noexcept
+    void SetDiscriminant(Expression *discriminant) 
     {
         if (discriminant != nullptr) {
             discriminant->SetParent(this);
@@ -60,33 +60,33 @@ public:
         discriminant_ = discriminant;
     }
 
-    [[nodiscard]] const ArenaVector<SwitchCaseStatement *> &Cases() const noexcept
+    [[nodiscard]] const ArenaVector<SwitchCaseStatement *> &Cases() const 
     {
         return cases_;
     }
 
-    [[nodiscard]] ArenaVector<SwitchCaseStatement *> &Cases() noexcept
+    [[nodiscard]] ArenaVector<SwitchCaseStatement *> &Cases() 
     {
         return cases_;
     }
 
-    [[nodiscard]] bool IsScopeBearer() const noexcept override
+    [[nodiscard]] bool IsScopeBearer() const  override
     {
         return true;
     }
 
-    [[nodiscard]] varbinder::LocalScope *Scope() const noexcept override
+    [[nodiscard]] varbinder::LocalScope *Scope() const  override
     {
         return scope_;
     }
 
-    void SetScope(varbinder::LocalScope *scope) noexcept
+    void SetScope(varbinder::LocalScope *scope) 
     {
         ES2PANDA_ASSERT(scope_ == nullptr);
         scope_ = scope;
     }
 
-    void ClearScope() noexcept override
+    void ClearScope()  override
     {
         scope_ = nullptr;
     }

@@ -28,107 +28,107 @@
 namespace ark::es2panda::util {
 class StringView {
 public:
-    explicit StringView() noexcept = default;
-    explicit StringView(const ArenaString *str) noexcept : sv_(*str) {}
+    explicit StringView()  = default;
+    explicit StringView(const ArenaString *str)  : sv_(*str) {}
     // CC-OFFNXT(G.FMT.06-CPP,G.CLS.03-CPP) same as clang, project code style
     // NOLINTNEXTLINE(google-explicit-constructor)
-    StringView(std::string_view sv) noexcept : sv_(sv) {}
+    StringView(std::string_view sv)  : sv_(sv) {}
     // CC-OFFNXT(G.FMT.06-CPP, G.CLS.03-CPP) same as clang, project code style
     // NOLINTNEXTLINE(google-explicit-constructor)
-    StringView(const char *str) noexcept : sv_(str == nullptr ? "" : str) {}
+    StringView(const char *str)  : sv_(str == nullptr ? "" : str) {}
     DEFAULT_COPY_SEMANTIC(StringView);
     DEFAULT_MOVE_SEMANTIC(StringView);
     ~StringView() = default;
 
-    bool operator==(const StringView &rhs) const noexcept
+    bool operator==(const StringView &rhs) const 
     {
         return sv_ == rhs.sv_;
     }
 
-    bool operator!=(const StringView &rhs) const noexcept
+    bool operator!=(const StringView &rhs) const 
     {
         return sv_ != rhs.sv_;
     }
 
-    bool operator<(const StringView &rhs) const noexcept
+    bool operator<(const StringView &rhs) const 
     {
         return sv_ < rhs.sv_;
     }
 
-    bool operator>(const StringView &rhs) const noexcept
+    bool operator>(const StringView &rhs) const 
     {
         return sv_ > rhs.sv_;
     }
 
-    bool operator<=(const StringView &rhs) const noexcept
+    bool operator<=(const StringView &rhs) const 
     {
         return sv_ <= rhs.sv_;
     }
 
-    bool operator>=(const StringView &rhs) const noexcept
+    bool operator>=(const StringView &rhs) const 
     {
         return sv_ >= rhs.sv_;
     }
 
-    int Compare(const StringView &other) const noexcept
+    int Compare(const StringView &other) const 
     {
         return sv_.compare(other.sv_);
     }
 
-    int Compare(const std::string_view &other) const noexcept
+    int Compare(const std::string_view &other) const 
     {
         return sv_.compare(other);
     }
 
-    bool Is(const char *str) const noexcept
+    bool Is(const char *str) const 
     {
         return sv_ == str;
     }
 
-    bool Is(const std::string_view str) const noexcept
+    bool Is(const std::string_view str) const 
     {
         return sv_ == str;
     }
 
-    bool StartsWith(const std::string_view str) const noexcept
+    bool StartsWith(const std::string_view str) const 
     {
         auto const length = str.size();
         return sv_.size() >= length && sv_.substr(0U, length) == str;
     }
 
-    bool EndsWith(const std::string_view str) const noexcept
+    bool EndsWith(const std::string_view str) const 
     {
         auto const myLength = sv_.size();
         auto const strLength = str.size();
         return myLength >= strLength && sv_.substr(myLength - strLength, strLength) == str;
     }
 
-    size_t Length() const noexcept
+    size_t Length() const 
     {
         return sv_.length();
     }
 
-    bool Empty() const noexcept
+    bool Empty() const 
     {
         return sv_.empty();
     }
 
-    const std::string_view &Utf8() const noexcept
+    const std::string_view &Utf8() const 
     {
         return sv_;
     }
 
-    explicit operator std::string() const noexcept
+    explicit operator std::string() const 
     {
         return std::string {sv_};
     }
 
-    const char *Bytes() const noexcept
+    const char *Bytes() const 
     {
         return sv_.data();
     }
 
-    StringView Substr(size_t begin, size_t end) const noexcept
+    StringView Substr(size_t begin, size_t end) const 
     {
         // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-pointer-arithmetic)
         return StringView(std::string_view(sv_.data() + begin, end - begin));
@@ -144,7 +144,7 @@ public:
         return (cp >= Constants::SURROGATE_LOW_MIN && cp < Constants::SURROGATE_LOW_MAX);
     }
 
-    std::string Mutf8() const noexcept;
+    std::string Mutf8() const ;
     static char32_t DecodeSurrogates(char32_t high, char32_t low);
     static std::tuple<char32_t, char32_t> EncodeSurrogate(char32_t cp);
 
@@ -162,7 +162,7 @@ public:
     public:
         static char32_t constexpr INVALID_CP = std::numeric_limits<char32_t>::max();
 
-        explicit Iterator(const StringView &sv) noexcept : sv_(sv.sv_), iter_(sv_.begin()) {}
+        explicit Iterator(const StringView &sv)  : sv_(sv.sv_), iter_(sv_.begin()) {}
         DEFAULT_COPY_SEMANTIC(Iterator);
         DEFAULT_MOVE_SEMANTIC(Iterator);
         ~Iterator() = default;
@@ -309,7 +309,7 @@ public:
         return util::StringView(str_);
     }
 
-    util::UString &Append(char32_t ch) noexcept
+    util::UString &Append(char32_t ch) 
     {
         if (str_ == nullptr) {
             Alloc();
@@ -319,7 +319,7 @@ public:
         return *this;
     }
 
-    util::UString &Append(const StringView &other) noexcept
+    util::UString &Append(const StringView &other) 
     {
         if (str_ == nullptr) {
             Alloc();
@@ -329,7 +329,7 @@ public:
         return *this;
     }
 
-    util::UString &Append(const char *other) noexcept
+    util::UString &Append(const char *other) 
     {
         if (str_ == nullptr) {
             Alloc();
@@ -339,7 +339,7 @@ public:
         return *this;
     }
 
-    util::UString &Append(const std::string &other) noexcept
+    util::UString &Append(const std::string &other) 
     {
         if (str_ == nullptr) {
             Alloc();

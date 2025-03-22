@@ -104,81 +104,81 @@ public:
     ~ParserContext() = default;
     ParserContext() = delete;
 
-    [[nodiscard]] const Program *GetProgram() const noexcept
+    [[nodiscard]] const Program *GetProgram() const 
     {
         return program_;
     }
 
-    void SetProgram(Program *program) noexcept
+    void SetProgram(Program *program) 
     {
         program_ = program;
     }
 
-    [[nodiscard]] Language GetLanguage() const noexcept
+    [[nodiscard]] Language GetLanguage() const 
     {
         return lang_;
     }
 
-    Language SetLanguage(Language lang) noexcept
+    Language SetLanguage(Language lang) 
     {
         auto res = lang_;
         lang_ = lang;
         return res;
     }
 
-    [[nodiscard]] ParserContext *Prev() const noexcept
+    [[nodiscard]] ParserContext *Prev() const 
     {
         return prev_;
     }
 
-    [[nodiscard]] const ParserStatus &Status() const noexcept
+    [[nodiscard]] const ParserStatus &Status() const 
     {
         return status_;
     }
 
-    [[nodiscard]] ParserStatus &Status() noexcept
+    [[nodiscard]] ParserStatus &Status() 
     {
         return status_;
     }
 
-    [[nodiscard]] bool AllowReceiver() const noexcept
+    [[nodiscard]] bool AllowReceiver() const 
     {
         return (status_ & ParserStatus::ALLOW_RECEIVER) != 0;
     }
 
-    [[nodiscard]] bool IsExtensionAccessor() const noexcept
+    [[nodiscard]] bool IsExtensionAccessor() const 
     {
         return (status_ & ParserStatus::EXTENSION_ACCESSOR) != 0;
     }
 
-    [[nodiscard]] bool IsGenerator() const noexcept
+    [[nodiscard]] bool IsGenerator() const 
     {
         return (status_ & ParserStatus::GENERATOR_FUNCTION) != 0;
     }
 
-    [[nodiscard]] bool IsFunctionOrParam() const noexcept
+    [[nodiscard]] bool IsFunctionOrParam() const 
     {
         return (status_ & (ParserStatus::FUNCTION | ParserStatus::FUNCTION_PARAM)) != 0;
     }
 
-    [[nodiscard]] bool IsAsync() const noexcept
+    [[nodiscard]] bool IsAsync() const 
     {
         return (status_ & ParserStatus::ASYNC_FUNCTION) != 0;
     }
 
-    [[nodiscard]] bool IsModule() const noexcept
+    [[nodiscard]] bool IsModule() const 
     {
         return (status_ & ParserStatus::MODULE) != 0;
     }
 
-    [[nodiscard]] bool IsDynamic() const noexcept
+    [[nodiscard]] bool IsDynamic() const 
     {
         return lang_.IsDynamic();
     }
 
     const ParserContext *FindLabel(const util::StringView &label) const;
 
-    [[nodiscard]] std::string_view FormattingFileName() const noexcept
+    [[nodiscard]] std::string_view FormattingFileName() const 
     {
         return formattingFileName_;
     }

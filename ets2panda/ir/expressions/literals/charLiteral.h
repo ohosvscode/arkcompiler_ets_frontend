@@ -30,7 +30,7 @@ public:
     explicit CharLiteral() : CharLiteral(u'\u0000') {}
     explicit CharLiteral(char16_t const character) : Literal(AstNodeType::CHAR_LITERAL), char_(character) {}
 
-    [[nodiscard]] char16_t Char() const noexcept
+    [[nodiscard]] char16_t Char() const 
     {
         return char_;
     }

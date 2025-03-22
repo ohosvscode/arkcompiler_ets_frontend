@@ -74,12 +74,12 @@ public:
 
     Variable *AddParamDecl(ir::Expression *param);
 
-    void SetProgram(parser::Program *program) noexcept
+    void SetProgram(parser::Program *program) 
     {
         program_ = program;
     }
 
-    [[nodiscard]] parser::Program *Program() noexcept
+    [[nodiscard]] parser::Program *Program() 
     {
         return program_;
     }
@@ -102,22 +102,22 @@ public:
         return context_;
     }
 
-    void SetGenStdLib(bool genStdLib) noexcept
+    void SetGenStdLib(bool genStdLib) 
     {
         genStdLib_ = genStdLib;
     }
 
-    [[nodiscard]] bool IsGenStdLib() noexcept
+    [[nodiscard]] bool IsGenStdLib() 
     {
         return genStdLib_;
     }
 
-    [[nodiscard]] Scope *GetScope() const noexcept
+    [[nodiscard]] Scope *GetScope() const 
     {
         return scope_;
     }
 
-    void ResetAllScopes(GlobalScope *topScope, VariableScope *varScope, Scope *scope) noexcept
+    void ResetAllScopes(GlobalScope *topScope, VariableScope *varScope, Scope *scope) 
     {
         topScope_ = topScope;
         varScope_ = varScope;
@@ -132,17 +132,17 @@ public:
         scope_ = topScope_;
     }
 
-    [[nodiscard]] GlobalScope *TopScope() const noexcept
+    [[nodiscard]] GlobalScope *TopScope() const 
     {
         return topScope_;
     }
 
-    [[nodiscard]] VariableScope *VarScope() const noexcept
+    [[nodiscard]] VariableScope *VarScope() const 
     {
         return varScope_;
     }
 
-    [[nodiscard]] bool IsETSBinder() const noexcept
+    [[nodiscard]] bool IsETSBinder() const 
     {
         return Extension() == ScriptExtension::ETS;
     }
@@ -171,27 +171,27 @@ public:
     template <typename T>
     friend class LexicalScope;
 
-    [[nodiscard]] ArenaAllocator *Allocator() const noexcept
+    [[nodiscard]] ArenaAllocator *Allocator() const 
     {
         return allocator_;
     }
 
-    [[nodiscard]] const ArenaVector<FunctionScope *> &Functions() const noexcept
+    [[nodiscard]] const ArenaVector<FunctionScope *> &Functions() const 
     {
         return functionScopes_;
     }
 
-    [[nodiscard]] ArenaVector<FunctionScope *> &Functions() noexcept
+    [[nodiscard]] ArenaVector<FunctionScope *> &Functions() 
     {
         return functionScopes_;
     }
 
-    [[nodiscard]] virtual ScriptExtension Extension() const noexcept
+    [[nodiscard]] virtual ScriptExtension Extension() const 
     {
         return ScriptExtension::JS;
     }
 
-    [[nodiscard]] virtual ResolveBindingOptions BindingOptions() const noexcept
+    [[nodiscard]] virtual ResolveBindingOptions BindingOptions() const 
     {
         return ResolveBindingOptions::BINDINGS;
     }

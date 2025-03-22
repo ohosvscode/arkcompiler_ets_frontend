@@ -53,7 +53,7 @@ Identifier::Identifier(util::StringView const name, TypeNode *const typeAnnotati
     }
 }
 
-void Identifier::SetName(const util::StringView &newName) noexcept
+void Identifier::SetName(const util::StringView &newName) 
 {
     ES2PANDA_ASSERT(newName != ERROR_LITERAL);
     name_ = newName;

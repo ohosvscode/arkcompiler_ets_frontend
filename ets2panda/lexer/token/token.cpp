@@ -61,19 +61,19 @@ bool Token::IsUpdate() const
     return (type_ == TokenType::PUNCTUATOR_MINUS_MINUS || type_ == TokenType::PUNCTUATOR_PLUS_PLUS);
 }
 
-bool Token::IsPropNameLiteral() const noexcept
+bool Token::IsPropNameLiteral() const 
 {
     return (type_ == TokenType::LITERAL_STRING || type_ == TokenType::LITERAL_NUMBER ||
             type_ == TokenType::LITERAL_TRUE || type_ == TokenType::LITERAL_FALSE);
 }
 
-bool Token::IsLiteral() const noexcept
+bool Token::IsLiteral() const 
 {
     return (type_ == TokenType::LITERAL_IDENT || IsPropNameLiteral() || type_ == TokenType::LITERAL_CHAR ||
             type_ == TokenType::LITERAL_REGEXP || type_ == TokenType::LITERAL_NULL);
 }
 
-std::string_view Token::ToString() const noexcept
+std::string_view Token::ToString() const 
 {
     if (!IsLiteral()) {
         return TokenToString(type_);

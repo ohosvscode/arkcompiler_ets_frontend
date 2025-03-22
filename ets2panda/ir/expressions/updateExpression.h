@@ -42,22 +42,22 @@ public:
     friend class checker::TSAnalyzer;
     friend class checker::ETSAnalyzer;
 
-    [[nodiscard]] lexer::TokenType OperatorType() const noexcept
+    [[nodiscard]] lexer::TokenType OperatorType() const 
     {
         return operator_;
     }
 
-    [[nodiscard]] Expression *Argument() noexcept
+    [[nodiscard]] Expression *Argument() 
     {
         return argument_;
     }
 
-    [[nodiscard]] const Expression *Argument() const noexcept
+    [[nodiscard]] const Expression *Argument() const 
     {
         return argument_;
     }
 
-    [[nodiscard]] bool IsPrefix() const noexcept
+    [[nodiscard]] bool IsPrefix() const 
     {
         return prefix_;
     }

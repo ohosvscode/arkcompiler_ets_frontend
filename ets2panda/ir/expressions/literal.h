@@ -27,7 +27,7 @@ public:
     NO_COPY_SEMANTIC(Literal);
     NO_MOVE_SEMANTIC(Literal);
 
-    [[nodiscard]] bool IsLiteral() const noexcept override
+    [[nodiscard]] bool IsLiteral() const  override
     {
         return true;
     }

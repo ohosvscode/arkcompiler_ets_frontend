@@ -925,7 +925,7 @@ static varbinder::LocalVariable *CopyPropertyWithTypeArguments(varbinder::LocalV
     return copiedProp;
 }
 
-ETSObjectType const *ETSObjectType::GetConstOriginalBaseType() const noexcept
+ETSObjectType const *ETSObjectType::GetConstOriginalBaseType() const 
 {
     if (auto *baseIter = GetBaseType(); baseIter != nullptr) {
         auto *baseIterNext = baseIter->GetBaseType();
@@ -1161,7 +1161,7 @@ std::string ETSObjectType::NameToDescriptor(util::StringView name)
     return desc;
 }
 
-std::uint32_t ETSObjectType::GetPrecedence(checker::ETSChecker *checker, ETSObjectType const *type) noexcept
+std::uint32_t ETSObjectType::GetPrecedence(checker::ETSChecker *checker, ETSObjectType const *type) 
 {
     ES2PANDA_ASSERT(type != nullptr);
     if (type->HasObjectFlag(ETSObjectFlags::BUILTIN_BYTE)) {

@@ -31,12 +31,12 @@ public:
     Expression &operator=(const Expression &) = delete;
     NO_MOVE_SEMANTIC(Expression);
 
-    [[nodiscard]] bool IsGrouped() const noexcept
+    [[nodiscard]] bool IsGrouped() const 
     {
         return grouped_;
     }
 
-    void SetGrouped() noexcept
+    void SetGrouped() 
     {
         grouped_ = true;
     }
@@ -53,22 +53,22 @@ public:
         return reinterpret_cast<Literal *>(this);
     }
 
-    [[nodiscard]] virtual bool IsLiteral() const noexcept
+    [[nodiscard]] virtual bool IsLiteral() const 
     {
         return false;
     }
 
-    [[nodiscard]] virtual bool IsTypeNode() const noexcept
+    [[nodiscard]] virtual bool IsTypeNode() const 
     {
         return false;
     }
 
-    [[nodiscard]] virtual bool IsAnnotatedExpression() const noexcept
+    [[nodiscard]] virtual bool IsAnnotatedExpression() const 
     {
         return false;
     }
 
-    [[nodiscard]] bool IsExpression() const noexcept override
+    [[nodiscard]] bool IsExpression() const  override
     {
         return true;
     }
@@ -97,7 +97,7 @@ public:
         return reinterpret_cast<const AnnotatedExpression *>(this);
     }
 
-    bool IsBrokenExpression() const noexcept;
+    bool IsBrokenExpression() const ;
 
     [[nodiscard]] virtual std::string ToString() const;
 
@@ -122,7 +122,7 @@ public:
     NO_COPY_SEMANTIC(AnnotatedExpression);
     NO_MOVE_SEMANTIC(AnnotatedExpression);
 
-    [[nodiscard]] bool IsAnnotatedExpression() const noexcept override
+    [[nodiscard]] bool IsAnnotatedExpression() const  override
     {
         return true;
     }
@@ -145,12 +145,12 @@ public:
     MaybeOptionalExpression &operator=(const MaybeOptionalExpression &) = delete;
     NO_MOVE_SEMANTIC(MaybeOptionalExpression);
 
-    [[nodiscard]] bool IsOptional() const noexcept
+    [[nodiscard]] bool IsOptional() const 
     {
         return optional_;
     }
 
-    void ClearOptional() noexcept
+    void ClearOptional() 
     {
         optional_ = false;
     }

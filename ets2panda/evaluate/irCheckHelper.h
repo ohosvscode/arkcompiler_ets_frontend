@@ -63,7 +63,7 @@ public:
     explicit IrCheckHelper(checker::ETSChecker *checker, varbinder::ETSBinder *varBinder);
     NO_COPY_SEMANTIC(IrCheckHelper);
     NO_MOVE_SEMANTIC(IrCheckHelper);
-    ~IrCheckHelper() noexcept = default;
+    ~IrCheckHelper()  = default;
 
     /**
      * @brief Runs scope and type checks on the given IR node

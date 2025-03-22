@@ -979,7 +979,7 @@ static std::pair<Type *, Type *> ComputeConditionalSubtypes(TypeRelation *relati
     return {condition, actual};
 }
 
-checker::Type *CheckerContext::GetUnionOfTypes(checker::Type *const type1, checker::Type *const type2) const noexcept
+checker::Type *CheckerContext::GetUnionOfTypes(checker::Type *const type1, checker::Type *const type2) const 
 {
     if (type1 == nullptr || type2 == nullptr) {
         return type1 == nullptr ? type2 : type1;
@@ -1009,7 +1009,7 @@ static std::optional<checker::Type *> GetIntersectionOfTypeAndTypeSetIfExist(ETS
 // union types. Currently this is good enough, and the correct implementation with type algebra will be in the complete
 // smart type rework with CFG.
 checker::Type *CheckerContext::GetIntersectionOfTypes(checker::Type *const type1,
-                                                      checker::Type *const type2) const noexcept
+                                                      checker::Type *const type2) const 
 {
     if (type1 == nullptr || type2 == nullptr) {
         return type1 == nullptr ? type2 : type1;
@@ -1227,7 +1227,7 @@ bool ETSChecker::CheckVoidAnnotation(const ir::ETSPrimitiveType *typeAnnotation)
     LogError(diagnostic::ANNOT_IS_VOID, {}, typeAnnotation->Start());
     return false;
 }
-void ETSChecker::ApplySmartCast(varbinder::Variable const *const variable, checker::Type *const smartType) noexcept
+void ETSChecker::ApplySmartCast(varbinder::Variable const *const variable, checker::Type *const smartType) 
 {
     ES2PANDA_ASSERT(variable != nullptr);
     if (smartType != nullptr) {

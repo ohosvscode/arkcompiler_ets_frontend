@@ -91,7 +91,7 @@ public:
         return finalizerInsertions_.back();
     }
 
-    [[nodiscard]] bool HasFinalizer() const noexcept
+    [[nodiscard]] bool HasFinalizer() const 
     {
         return finalizer_ != nullptr;
     }

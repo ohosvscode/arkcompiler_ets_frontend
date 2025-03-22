@@ -35,22 +35,22 @@ public:
     // NOTE (somas): this friend relationship can be removed once there are getters for private fields
     friend class checker::ETSAnalyzer;
 
-    [[nodiscard]] bool IsScopeBearer() const noexcept override
+    [[nodiscard]] bool IsScopeBearer() const  override
     {
         return true;
     }
 
-    [[nodiscard]] varbinder::Scope *Scope() const noexcept override
+    [[nodiscard]] varbinder::Scope *Scope() const  override
     {
         return scope_;
     }
 
-    void SetScope(varbinder::Scope *scope) noexcept
+    void SetScope(varbinder::Scope *scope) 
     {
         scope_ = scope;
     }
 
-    void ClearScope() noexcept override
+    void ClearScope()  override
     {
         scope_ = nullptr;
     }
