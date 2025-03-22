@@ -137,6 +137,11 @@ public:
 
     [[nodiscard]] ETSFunctionType *Clone(ArenaAllocator *allocator, AstNode *parent) override;
 
+    void CleanUp() override
+    {
+        AstNode::CleanUp();
+    }
+
 private:
     varbinder::Scope *scope_ {};
     FunctionSignature signature_;
