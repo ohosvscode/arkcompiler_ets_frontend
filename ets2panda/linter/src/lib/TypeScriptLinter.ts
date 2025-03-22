@@ -2913,12 +2913,6 @@ export class TypeScriptLinter {
     if (this.tsUtils.isWrongSendableFunctionAssignment(targetType, exprType)) {
       this.incrementCounters(tsAsExpr, FaultID.SendableFunctionAsExpr);
     }
-    if (
-      this.options.arkts2 &&
-      this.tsUtils.needToDeduceStructuralIdentity(targetType, exprType, tsAsExpr.expression, true)
-    ) {
-      this.incrementCounters(node, FaultID.StructuralIdentity);
-    }
   }
 
   private handleTypeReference(node: ts.Node): void {
