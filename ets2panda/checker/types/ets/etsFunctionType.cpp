@@ -36,7 +36,8 @@ ETSFunctionType::ETSFunctionType(ETSChecker *checker, Signature *signature)
       name_(""),
       assemblerName_(checker->GlobalBuiltinFunctionType(signature->MinArgCount(), signature->HasRestParameter())
                          ->AsETSObjectType()
-                         ->AssemblerName())
+                         ->AssemblerName()),
+      checker_(checker)
 {
 }
 
