@@ -60,6 +60,7 @@
 #include "public/es2panda_lib.h"
 #include "util/options.h"
 #include "checker/checker.h"
+#include "compiler/lowering/util.h"
 
 namespace ark::es2panda::compiler {
 
@@ -113,6 +114,23 @@ static InitScopesPhaseAS g_initScopesPhaseAs;
 static InitScopesPhaseTs g_initScopesPhaseTs;
 static InitScopesPhaseJs g_initScopesPhaseJs;
 // NOLINTEND(fuchsia-statically-constructed-objects)
+
+std::vector<Phase *> GetRebindPhase(){
+    return {
+        &g_initScopesPhaseEts,
+        &g_resolveIdentifiers,
+    };
+}
+
+std::vector<Phase *> GetRecheckPhase(){
+    return {
+        &g_initScopesPhaseEts,
+        &g_resolveIdentifiers,
+        &g_capturedVariables,
+        &g_checkerPhase,
+    };
+}
+
 
 std::vector<Phase *> GetETSPhaseList()
 {
@@ -218,6 +236,7 @@ bool Phase::Apply(public_lib::Context *ctx, parser::Program *program)
     if (!Perform(ctx, program)) {
         return false;  // NOLINT(readability-simplify-boolean-expr)
     }
+    
 
 #ifndef NDEBUG
     if (!Postcondition(ctx, program)) {

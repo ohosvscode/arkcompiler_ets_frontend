@@ -230,6 +230,7 @@ void ScopesInitPhase::VisitCatchClause(ir::CatchClause *catchClause)
     BindScopeNode(catchScope, catchClause);
 }
 
+
 void ScopesInitPhase::VisitVariableDeclarator(ir::VariableDeclarator *varDecl)
 {
     auto init = varDecl->Id();
