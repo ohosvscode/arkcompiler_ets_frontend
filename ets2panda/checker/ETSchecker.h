@@ -502,7 +502,7 @@ public:
                                            bool createDecl = true);
     // CC-OFFNXT(G.FUN.01-CPP) solid logic
     ir::MethodDefinition *CreateMethod(const util::StringView &name, ir::ModifierFlags modifiers,
-                                       ir::ScriptFunctionFlags flags, ArenaVector<ir::Expression *> &&params,
+                                       ir::ScriptFunctionFlags flags,ArenaVector<ir::Expression *> &&params,
                                        varbinder::FunctionParamScope *paramScope, ir::TypeNode *returnType,
                                        ir::AstNode *body);
     varbinder::FunctionParamScope *CopyParams(const ArenaVector<ir::Expression *> &params,

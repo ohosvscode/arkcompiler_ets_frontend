@@ -292,7 +292,7 @@ public:
 
     void ClearFlag(ir::ScriptFunctionFlags flags) noexcept
     {
-        funcFlags_ ^= flags;
+        funcFlags_ &= (~flags);
     }
 
     void AddModifier(ir::ModifierFlags flags) noexcept
@@ -359,6 +359,12 @@ public:
         v->Accept(this);
     }
 
+    void CleanUp() override
+    {
+        AstNode::CleanUp();
+        signature_ = nullptr;
+        preferredReturnType_ = nullptr;
+    }
 private:
     Identifier *id_ {};
     FunctionSignature irSignature_;

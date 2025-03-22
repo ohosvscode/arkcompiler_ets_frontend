@@ -46,6 +46,7 @@
 #include "checker/ASchecker.h"
 #include "checker/JSchecker.h"
 #include "public/public.h"
+#include "compiler/lowering/util.h"
 
 namespace ark::es2panda::compiler {
 
@@ -139,10 +140,16 @@ static bool RunVerifierAndPhases(public_lib::Context &context, const std::vector
             return false;
         }
 
+
         if (!phase->Apply(&context, &program)) {
             //  Seems that some critical error happened inside lowering and code refactoring required.
             //  For normal processing this call shouldn't return false!
             return false;
+        }
+
+        if (phase->Name() == "CheckerPhase") {
+            Recheck(program.VarBinder()->AsETSBinder(), context.checker->AsETSChecker(), program.Ast());
+            Recheck(program.VarBinder()->AsETSBinder(), context.checker->AsETSChecker(), program.Ast());
         }
 
         if (verifierEachPhase || options.HasVerifierPhase(name)) {
