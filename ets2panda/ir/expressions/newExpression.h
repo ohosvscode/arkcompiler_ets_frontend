@@ -43,12 +43,12 @@ public:
     // NOTE (csabahurton): friend relationship can be removed once there are getters for private fields
     friend class checker::TSAnalyzer;
 
-    [[nodiscard]] const Expression *Callee() const noexcept
+    [[nodiscard]] const Expression *Callee() const 
     {
         return callee_;
     }
 
-    [[nodiscard]] const ArenaVector<Expression *> &Arguments() const noexcept
+    [[nodiscard]] const ArenaVector<Expression *> &Arguments() const 
     {
         return arguments_;
     }

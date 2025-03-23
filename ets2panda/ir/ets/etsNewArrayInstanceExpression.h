@@ -44,37 +44,37 @@ public:
     {
     }
 
-    [[nodiscard]] ir::TypeNode *TypeReference() noexcept
+    [[nodiscard]] ir::TypeNode *TypeReference() 
     {
         return typeReference_;
     }
 
-    [[nodiscard]] ir::TypeNode const *TypeReference() const noexcept
+    [[nodiscard]] ir::TypeNode const *TypeReference() const 
     {
         return typeReference_;
     }
 
-    [[nodiscard]] ir::Expression *Dimension() noexcept
+    [[nodiscard]] ir::Expression *Dimension() 
     {
         return dimension_;
     }
 
-    [[nodiscard]] ir::Expression const *Dimension() const noexcept
+    [[nodiscard]] ir::Expression const *Dimension() const 
     {
         return dimension_;
     }
 
-    [[nodiscard]] checker::Signature *Signature() const noexcept
+    [[nodiscard]] checker::Signature *Signature() const 
     {
         return defaultConstructorSignature_;
     }
 
-    [[nodiscard]] checker::Signature *Signature() noexcept
+    [[nodiscard]] checker::Signature *Signature() 
     {
         return defaultConstructorSignature_;
     }
 
-    void SetDimension(ir::Expression *dimension) noexcept
+    void SetDimension(ir::Expression *dimension) 
     {
         dimension_ = dimension;
         if (dimension_ != nullptr) {
@@ -82,7 +82,7 @@ public:
         }
     }
 
-    void SetSignature(checker::Signature *signature) noexcept
+    void SetSignature(checker::Signature *signature) 
     {
         defaultConstructorSignature_ = signature;
     }

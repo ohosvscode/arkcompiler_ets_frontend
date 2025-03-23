@@ -101,12 +101,12 @@ public:
         return typeParamTypes_;
     }
 
-    [[nodiscard]] ArenaVector<ir::AnnotationUsage *> &Annotations() noexcept
+    [[nodiscard]] ArenaVector<ir::AnnotationUsage *> &Annotations() 
     {
         return annotations_;
     }
 
-    [[nodiscard]] const ArenaVector<ir::AnnotationUsage *> &Annotations() const noexcept
+    [[nodiscard]] const ArenaVector<ir::AnnotationUsage *> &Annotations() const 
     {
         return annotations_;
     }

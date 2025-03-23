@@ -36,7 +36,7 @@ public:
     // NOTE (csabahurton): friend relationship can be removed once there are getters for private fields
     friend class checker::ETSAnalyzer;
 
-    [[nodiscard]] const Expression *Argument() const noexcept
+    [[nodiscard]] const Expression *Argument() const 
     {
         return argument_;
     }

@@ -153,7 +153,7 @@ CallExpression *CallExpression::Clone(ArenaAllocator *const allocator, AstNode *
     return clone;
 }
 
-void CallExpression::SetTypeParams(TSTypeParameterInstantiation *typeParams) noexcept
+void CallExpression::SetTypeParams(TSTypeParameterInstantiation *typeParams) 
 {
     typeParams_ = typeParams;
     if (typeParams_ != nullptr) {
@@ -161,7 +161,7 @@ void CallExpression::SetTypeParams(TSTypeParameterInstantiation *typeParams) noe
     }
 }
 
-void CallExpression::SetTrailingBlock(ir::BlockStatement *const block) noexcept
+void CallExpression::SetTrailingBlock(ir::BlockStatement *const block) 
 {
     trailingBlock_ = block;
     if (trailingBlock_ != nullptr) {

@@ -20,12 +20,12 @@
 #include "compiler/lowering/util.h"
 
 namespace ark::es2panda::varbinder {
-VariableScope *Scope::EnclosingVariableScope() noexcept
+VariableScope *Scope::EnclosingVariableScope() 
 {
     return const_cast<VariableScope *>(const_cast<Scope const *>(this)->EnclosingVariableScope());
 }
 
-const VariableScope *Scope::EnclosingVariableScope() const noexcept
+const VariableScope *Scope::EnclosingVariableScope() const 
 {
     const auto *iter = this;
 
@@ -40,7 +40,7 @@ const VariableScope *Scope::EnclosingVariableScope() const noexcept
     return nullptr;
 }
 
-bool Scope::IsSuperscopeOf(const varbinder::Scope *subscope) const noexcept
+bool Scope::IsSuperscopeOf(const varbinder::Scope *subscope) const 
 {
     while (subscope != nullptr) {
         if (subscope == this) {
@@ -156,7 +156,7 @@ ConstScopeFindResult Scope::Find(const util::StringView &name, const ResolveBind
     return FindImpl<ConstScopeFindResult>(this, name, options);
 }
 
-Decl *Scope::FindDecl(const util::StringView &name) const noexcept
+Decl *Scope::FindDecl(const util::StringView &name) const 
 {
     for (auto *it : decls_) {
         if (it->Name() == name) {

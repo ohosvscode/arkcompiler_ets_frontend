@@ -57,29 +57,29 @@ public:
     void AddCallSignature(Signature *signature);
 
     template <class UnaryPredicate>
-    Signature *FindSpecificSignature(UnaryPredicate predicate) const noexcept
+    Signature *FindSpecificSignature(UnaryPredicate predicate) const 
     {
         ES2PANDA_ASSERT(!IsETSArrowType());
         auto const it = std::find_if(callSignatures_.cbegin(), callSignatures_.cend(), predicate);
         return it != callSignatures_.cend() ? *it : nullptr;
     }
 
-    [[nodiscard]] Signature *FindSignature(const ir::ScriptFunction *func) const noexcept
+    [[nodiscard]] Signature *FindSignature(const ir::ScriptFunction *func) const 
     {
         return FindSpecificSignature([func](auto const *const sig) -> bool { return sig->Function() == func; });
     }
 
-    [[nodiscard]] Signature *FindGetter() const noexcept
+    [[nodiscard]] Signature *FindGetter() const 
     {
         return FindSpecificSignature([](auto const *const sig) -> bool { return sig->Function()->IsGetter(); });
     }
 
-    [[nodiscard]] Signature *FindSetter() const noexcept
+    [[nodiscard]] Signature *FindSetter() const 
     {
         return FindSpecificSignature([](auto const *const sig) -> bool { return sig->Function()->IsSetter(); });
     }
 
-    [[nodiscard]] Signature *FirstAbstractSignature() const noexcept
+    [[nodiscard]] Signature *FirstAbstractSignature() const 
     {
         return FindSpecificSignature(
             [](auto const *const sig) -> bool { return sig->HasSignatureFlag(SignatureFlags::ABSTRACT); });
@@ -118,7 +118,7 @@ public:
         return {false, false};
     }
 
-    void SetHelperSignature(Signature *signature) noexcept
+    void SetHelperSignature(Signature *signature) 
     {
         helperSignature_ = signature;
     }

@@ -37,12 +37,12 @@ public:
 
     explicit SequenceExpression(Tag tag, SequenceExpression const &other, ArenaAllocator *allocator);
 
-    [[nodiscard]] const ArenaVector<Expression *> &Sequence() const noexcept
+    [[nodiscard]] const ArenaVector<Expression *> &Sequence() const 
     {
         return sequence_;
     }
 
-    [[nodiscard]] ArenaVector<Expression *> &Sequence() noexcept
+    [[nodiscard]] ArenaVector<Expression *> &Sequence() 
     {
         return sequence_;
     }

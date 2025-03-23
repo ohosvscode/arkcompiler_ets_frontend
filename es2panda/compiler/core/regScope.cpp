@@ -76,7 +76,7 @@ LocalRegScope::LocalRegScope(PandaGen *pg, binder::Scope *scope) : RegScope(pg)
     Hoisting::Hoist(pg_);
 }
 
-LocalRegScope::~LocalRegScope() noexcept
+LocalRegScope::~LocalRegScope() 
 {
     if (!prevScope_) {
         return;
@@ -127,7 +127,7 @@ FunctionRegScope::FunctionRegScope(PandaGen *pg) : RegScope(pg), envScope_(pg->A
     pg_->SetSourceLocationFlag(lexer::SourceLocationFlag::VALID_SOURCE_LOCATION);
 }
 
-FunctionRegScope::~FunctionRegScope() noexcept
+FunctionRegScope::~FunctionRegScope() 
 {
     if (pg_->IsDebug()) {
         pg_->topScope_->SetScopeStart(pg_->insns_.front());

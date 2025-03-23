@@ -55,12 +55,12 @@ public:
     NO_COPY_SEMANTIC(PandaGen);
     NO_MOVE_SEMANTIC(PandaGen);
 
-    [[nodiscard]] FunctionBuilder *FuncBuilder() const noexcept;
-    [[nodiscard]] EnvScope *GetEnvScope() const noexcept;
+    [[nodiscard]] FunctionBuilder *FuncBuilder() const ;
+    [[nodiscard]] EnvScope *GetEnvScope() const ;
 
     void OptionalChainCheck(bool optional, VReg obj) const;
 
-    [[nodiscard]] VReg LexEnv() const noexcept;
+    [[nodiscard]] VReg LexEnv() const ;
 
     bool FunctionHasFinalizer() const;
     void FunctionInit(CatchTable *catchTable);

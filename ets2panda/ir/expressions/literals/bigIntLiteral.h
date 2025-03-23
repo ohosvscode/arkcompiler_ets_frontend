@@ -30,7 +30,7 @@ public:
 
     explicit BigIntLiteral(util::StringView const src) : Literal(AstNodeType::BIGINT_LITERAL), src_(src) {}
 
-    const util::StringView &Str() const noexcept
+    const util::StringView &Str() const 
     {
         return src_;
     }

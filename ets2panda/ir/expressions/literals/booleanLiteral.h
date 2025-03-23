@@ -29,7 +29,7 @@ public:
 
     explicit BooleanLiteral(bool const value) : Literal(AstNodeType::BOOLEAN_LITERAL), boolean_(value) {}
 
-    [[nodiscard]] bool Value() const noexcept
+    [[nodiscard]] bool Value() const 
     {
         return boolean_;
     }

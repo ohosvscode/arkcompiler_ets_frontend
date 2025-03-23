@@ -38,27 +38,27 @@ public:
     {
     }
 
-    [[nodiscard]] const Expression *Key() const noexcept
+    [[nodiscard]] const Expression *Key() const 
     {
         return key_;
     }
 
-    [[nodiscard]] Expression *Key() noexcept
+    [[nodiscard]] Expression *Key() 
     {
         return key_;
     }
 
-    [[nodiscard]] bool Computed() const noexcept
+    [[nodiscard]] bool Computed() const 
     {
         return computed_;
     }
 
-    [[nodiscard]] bool Optional() const noexcept
+    [[nodiscard]] bool Optional() const 
     {
         return optional_;
     }
 
-    [[nodiscard]] bool Readonly() const noexcept
+    [[nodiscard]] bool Readonly() const 
     {
         return readonly_;
     }

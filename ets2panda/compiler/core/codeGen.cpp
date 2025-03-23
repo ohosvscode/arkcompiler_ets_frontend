@@ -27,57 +27,57 @@
 
 namespace ark::es2panda::compiler {
 
-ArenaAllocator *CodeGen::Allocator() const noexcept
+ArenaAllocator *CodeGen::Allocator() const 
 {
     return allocator_;
 }
 
-const ArenaVector<CatchTable *> &CodeGen::CatchList() const noexcept
+const ArenaVector<CatchTable *> &CodeGen::CatchList() const 
 {
     return catchList_;
 }
 
-const varbinder::FunctionScope *CodeGen::TopScope() const noexcept
+const varbinder::FunctionScope *CodeGen::TopScope() const 
 {
     return topScope_;
 }
 
-const varbinder::Scope *CodeGen::Scope() const noexcept
+const varbinder::Scope *CodeGen::Scope() const 
 {
     return scope_;
 }
 
-const ir::AstNode *CodeGen::RootNode() const noexcept
+const ir::AstNode *CodeGen::RootNode() const 
 {
     return rootNode_;
 }
 
-ArenaVector<IRNode *> &CodeGen::Insns() noexcept
+ArenaVector<IRNode *> &CodeGen::Insns() 
 {
     return insns_;
 }
 
-const ArenaVector<IRNode *> &CodeGen::Insns() const noexcept
+const ArenaVector<IRNode *> &CodeGen::Insns() const 
 {
     return insns_;
 }
 
-VReg CodeGen::NextReg() const noexcept
+VReg CodeGen::NextReg() const 
 {
     return VReg {usedRegs_};
 }
 
-std::uint32_t CodeGen::TotalRegsNum() const noexcept
+std::uint32_t CodeGen::TotalRegsNum() const 
 {
     return totalRegs_;
 }
 
-std::size_t CodeGen::LabelCount() const noexcept
+std::size_t CodeGen::LabelCount() const 
 {
     return labelId_;
 }
 
-const DebugInfo &CodeGen::Debuginfo() const noexcept
+const DebugInfo &CodeGen::Debuginfo() const 
 {
     return debugInfo_;
 }
@@ -107,7 +107,7 @@ const checker::Type *CodeGen::GetVRegType(const VReg vreg) const
     return it != typeMap_.end() ? it->second : nullptr;
 }
 
-checker::Type const *CodeGen::TypeForVar(varbinder::Variable const *var) const noexcept
+checker::Type const *CodeGen::TypeForVar(varbinder::Variable const *var) const 
 {
     return var->TsType();
 }
@@ -118,12 +118,12 @@ Label *CodeGen::AllocLabel()
     return sa_.AllocLabel(std::move(id));
 }
 
-bool CodeGen::IsDebug() const noexcept
+bool CodeGen::IsDebug() const 
 {
     return context_->config->options->IsDebugInfo();
 }
 
-std::uint32_t CodeGen::ParamCount() const noexcept
+std::uint32_t CodeGen::ParamCount() const 
 {
     if (rootNode_->IsProgram()) {
         return 0U;
@@ -132,7 +132,7 @@ std::uint32_t CodeGen::ParamCount() const noexcept
     return rootNode_->AsScriptFunction()->Params().size();
 }
 
-std::uint32_t CodeGen::FormalParametersCount() const noexcept
+std::uint32_t CodeGen::FormalParametersCount() const 
 {
     if (rootNode_->IsProgram()) {
         return 0U;
@@ -143,23 +143,23 @@ std::uint32_t CodeGen::FormalParametersCount() const noexcept
     return rootNode_->AsScriptFunction()->FormalParamsLength();
 }
 
-std::uint32_t CodeGen::InternalParamCount() const noexcept
+std::uint32_t CodeGen::InternalParamCount() const 
 {
     static constexpr std::uint32_t HIDDEN_PARAMS = 3U;
     return ParamCount() + HIDDEN_PARAMS;
 }
 
-const util::StringView &CodeGen::InternalName() const noexcept
+const util::StringView &CodeGen::InternalName() const 
 {
     return topScope_->InternalName();
 }
 
-const util::StringView &CodeGen::FunctionName() const noexcept
+const util::StringView &CodeGen::FunctionName() const 
 {
     return topScope_->Name();
 }
 
-varbinder::VarBinder *CodeGen::VarBinder() const noexcept
+varbinder::VarBinder *CodeGen::VarBinder() const 
 {
     return context_->parserProgram->VarBinder();
 }
@@ -289,7 +289,7 @@ void CodeGen::SortCatchTables()
                      [](const CatchTable *a, const CatchTable *b) { return b->Depth() < a->Depth(); });
 }
 
-void CodeGen::SetFirstStmt(const ir::Statement *stmt) noexcept
+void CodeGen::SetFirstStmt(const ir::Statement *stmt) 
 {
     debugInfo_.firstStmt_ = stmt;
 }
@@ -300,52 +300,52 @@ void CodeGen::Unimplemented()
     ES2PANDA_UNREACHABLE();
 }
 
-SimpleAllocator &CodeGen::Sa() noexcept
+SimpleAllocator &CodeGen::Sa() 
 {
     return sa_;
 }
 
-const SimpleAllocator &CodeGen::Sa() const noexcept
+const SimpleAllocator &CodeGen::Sa() const 
 {
     return sa_;
 }
 
-RegAllocator &CodeGen::Ra() noexcept
+RegAllocator &CodeGen::Ra() 
 {
     return ra_;
 }
 
-const RegAllocator &CodeGen::Ra() const noexcept
+const RegAllocator &CodeGen::Ra() const 
 {
     return ra_;
 }
 
-RangeRegAllocator &CodeGen::Rra() noexcept
+RangeRegAllocator &CodeGen::Rra() 
 {
     return rra_;
 }
 
-const RangeRegAllocator &CodeGen::Rra() const noexcept
+const RangeRegAllocator &CodeGen::Rra() const 
 {
     return rra_;
 }
 
-public_lib::Context *CodeGen::Context() const noexcept
+public_lib::Context *CodeGen::Context() const 
 {
     return context_;
 }
 
-ProgramElement *CodeGen::ProgElement() const noexcept
+ProgramElement *CodeGen::ProgElement() const 
 {
     return programElement_;
 }
 
-CodeGen::TypeMap &CodeGen::GetTypeMap() noexcept
+CodeGen::TypeMap &CodeGen::GetTypeMap() 
 {
     return typeMap_;
 }
 
-const CodeGen::TypeMap &CodeGen::GetTypeMap() const noexcept
+const CodeGen::TypeMap &CodeGen::GetTypeMap() const 
 {
     return typeMap_;
 }

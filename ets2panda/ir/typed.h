@@ -46,7 +46,7 @@ public:
         return tsType_;
     }
 
-    checker::Type *SetTsType(checker::Type *tsType) noexcept
+    checker::Type *SetTsType(checker::Type *tsType) 
     {
         return (tsType_ = tsType);
     }

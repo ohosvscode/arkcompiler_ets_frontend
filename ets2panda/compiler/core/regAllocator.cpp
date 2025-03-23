@@ -24,36 +24,36 @@
 namespace ark::es2panda::compiler {
 // AllocatorBase
 
-AllocatorBase::AllocatorBase(CodeGen *const cg) noexcept : cg_(cg) {}
+AllocatorBase::AllocatorBase(CodeGen *const cg)  : cg_(cg) {}
 
 void AllocatorBase::PushBack(IRNode *const ins) const
 {
     cg_->Insns().push_back(ins);
 }
 
-CodeGen &AllocatorBase::GetCodeGen() noexcept
+CodeGen &AllocatorBase::GetCodeGen() 
 {
     return *cg_;
 }
 
-const CodeGen &AllocatorBase::GetCodeGen() const noexcept
+const CodeGen &AllocatorBase::GetCodeGen() const 
 {
     return *cg_;
 }
 
-ArenaAllocator &AllocatorBase::Allocator() noexcept
+ArenaAllocator &AllocatorBase::Allocator() 
 {
     return *cg_->Allocator();
 }
 
-const ArenaAllocator &AllocatorBase::Allocator() const noexcept
+const ArenaAllocator &AllocatorBase::Allocator() const 
 {
     return *cg_->Allocator();
 }
 
 // SimpleAllocator
 
-SimpleAllocator::SimpleAllocator(CodeGen *const cg) noexcept : AllocatorBase(cg) {}
+SimpleAllocator::SimpleAllocator(CodeGen *const cg)  : AllocatorBase(cg) {}
 
 Label *SimpleAllocator::AllocLabel(std::string &&id)
 {
@@ -69,17 +69,17 @@ void SimpleAllocator::AddLabel(Label *const label) const
 
 // RegAllocatorBase
 
-RegAllocatorBase::RegAllocatorBase(CodeGen *const cg, RegSpiller *const spiller) noexcept
+RegAllocatorBase::RegAllocatorBase(CodeGen *const cg, RegSpiller *const spiller) 
     : AllocatorBase(cg), spiller_(spiller)
 {
 }
 
-RegSpiller &RegAllocatorBase::Spiller() noexcept
+RegSpiller &RegAllocatorBase::Spiller() 
 {
     return *spiller_;
 }
 
-const RegSpiller &RegAllocatorBase::Spiller() const noexcept
+const RegSpiller &RegAllocatorBase::Spiller() const 
 {
     return *spiller_;
 }
@@ -140,7 +140,7 @@ void RegAllocatorBase::Restore(const IRNode *const ins) const
 
 // RegAllocator
 
-RegAllocator::RegAllocator(CodeGen *const cg, RegSpiller *const spiller) noexcept : RegAllocatorBase(cg, spiller) {}
+RegAllocator::RegAllocator(CodeGen *const cg, RegSpiller *const spiller)  : RegAllocatorBase(cg, spiller) {}
 
 void RegAllocator::Run(IRNode *const ins, const int32_t spillMax)
 {
@@ -204,7 +204,7 @@ void RegAllocator::Run(IRNode *const ins, const int32_t spillMax)
 
 // RangeRegAllocator
 
-RangeRegAllocator::RangeRegAllocator(CodeGen *const cg, RegSpiller *const spiller) noexcept
+RangeRegAllocator::RangeRegAllocator(CodeGen *const cg, RegSpiller *const spiller) 
     : RegAllocatorBase(cg, spiller)
 {
 }

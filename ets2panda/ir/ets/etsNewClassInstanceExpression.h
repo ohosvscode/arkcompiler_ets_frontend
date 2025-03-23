@@ -53,17 +53,17 @@ public:
 
     explicit ETSNewClassInstanceExpression(ETSNewClassInstanceExpression const &other, ArenaAllocator *allocator);
 
-    [[nodiscard]] ir::Expression *GetTypeRef() const noexcept
+    [[nodiscard]] ir::Expression *GetTypeRef() const 
     {
         return typeReference_;
     }
 
-    [[nodiscard]] ArenaVector<ir::Expression *> &GetArguments() noexcept
+    [[nodiscard]] ArenaVector<ir::Expression *> &GetArguments() 
     {
         return arguments_;
     }
 
-    [[nodiscard]] const ArenaVector<ir::Expression *> &GetArguments() const noexcept
+    [[nodiscard]] const ArenaVector<ir::Expression *> &GetArguments() const 
     {
         return arguments_;
     }
@@ -73,12 +73,12 @@ public:
         arguments_ = std::move(arguments);
     }
 
-    [[nodiscard]] checker::Signature *GetSignature() const noexcept
+    [[nodiscard]] checker::Signature *GetSignature() const 
     {
         return signature_;
     }
 
-    void SetSignature(checker::Signature *const signature) noexcept
+    void SetSignature(checker::Signature *const signature) 
     {
         signature_ = signature;
     }

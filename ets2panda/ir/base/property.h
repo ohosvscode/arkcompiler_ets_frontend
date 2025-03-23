@@ -52,52 +52,52 @@ public:
 
     explicit Property(Tag tag, Property const &other, Expression *key, Expression *value);
 
-    [[nodiscard]] Expression *Key() noexcept
+    [[nodiscard]] Expression *Key() 
     {
         return key_;
     }
 
-    [[nodiscard]] const Expression *Key() const noexcept
+    [[nodiscard]] const Expression *Key() const 
     {
         return key_;
     }
 
-    [[nodiscard]] const Expression *Value() const noexcept
+    [[nodiscard]] const Expression *Value() const 
     {
         return value_;
     }
 
-    [[nodiscard]] Expression *Value() noexcept
+    [[nodiscard]] Expression *Value() 
     {
         return value_;
     }
 
-    [[nodiscard]] PropertyKind Kind() const noexcept
+    [[nodiscard]] PropertyKind Kind() const 
     {
         return kind_;
     }
 
-    [[nodiscard]] bool IsMethod() const noexcept
+    [[nodiscard]] bool IsMethod() const 
     {
         return isMethod_;
     }
 
-    [[nodiscard]] bool IsShorthand() const noexcept
+    [[nodiscard]] bool IsShorthand() const 
     {
         return isShorthand_;
     }
 
-    [[nodiscard]] bool IsComputed() const noexcept
+    [[nodiscard]] bool IsComputed() const 
     {
         return isComputed_;
     }
 
-    [[nodiscard]] bool IsAccessor() const noexcept
+    [[nodiscard]] bool IsAccessor() const 
     {
         return IsAccessorKind(kind_);
     }
 
-    [[nodiscard]] static bool IsAccessorKind(PropertyKind kind) noexcept
+    [[nodiscard]] static bool IsAccessorKind(PropertyKind kind) 
     {
         return kind == PropertyKind::GET || kind == PropertyKind::SET;
     }

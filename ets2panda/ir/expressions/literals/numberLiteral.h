@@ -32,7 +32,7 @@ public:
     explicit NumberLiteral(util::StringView const str) : Literal(AstNodeType::NUMBER_LITERAL), number_(str) {}
     explicit NumberLiteral(lexer::Number const number) : Literal(AstNodeType::NUMBER_LITERAL), number_(number) {}
 
-    [[nodiscard]] const util::StringView &Str() const noexcept
+    [[nodiscard]] const util::StringView &Str() const 
     {
         return number_.Str();
     }
@@ -42,7 +42,7 @@ public:
         return number_;
     }
 
-    [[nodiscard]] const lexer::Number &Number() const noexcept
+    [[nodiscard]] const lexer::Number &Number() const 
     {
         return number_;
     }

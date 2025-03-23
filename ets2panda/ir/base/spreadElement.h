@@ -39,22 +39,22 @@ public:
 
     explicit SpreadElement(Tag tag, SpreadElement const &other, ArenaAllocator *allocator);
 
-    [[nodiscard]] const Expression *Argument() const noexcept
+    [[nodiscard]] const Expression *Argument() const 
     {
         return argument_;
     }
 
-    [[nodiscard]] Expression *Argument() noexcept
+    [[nodiscard]] Expression *Argument() 
     {
         return argument_;
     }
 
-    [[nodiscard]] bool IsOptional() const noexcept
+    [[nodiscard]] bool IsOptional() const 
     {
         return optional_;
     }
 
-    [[nodiscard]] const ArenaVector<Decorator *> &Decorators() const noexcept
+    [[nodiscard]] const ArenaVector<Decorator *> &Decorators() const 
     {
         return decorators_;
     }
@@ -74,7 +74,7 @@ public:
         return true;
     }
 
-    void SetOptional(bool optional) noexcept
+    void SetOptional(bool optional) 
     {
         optional_ = optional;
     }

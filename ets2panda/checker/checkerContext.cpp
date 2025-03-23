@@ -30,7 +30,7 @@ CheckerContext::CheckerContext(Checker *checker, CheckerStatus newStatus, ETSObj
 {
 }
 
-void CheckerContext::SetSmartCast(varbinder::Variable const *const variable, checker::Type *const smartType) noexcept
+void CheckerContext::SetSmartCast(varbinder::Variable const *const variable, checker::Type *const smartType) 
 {
     // Just block captured and modified variables here instead of finding all their usage occurrences.
     if (!variable->HasFlag(varbinder::VariableFlags::CAPTURED_MODIFIED)) {
@@ -38,7 +38,7 @@ void CheckerContext::SetSmartCast(varbinder::Variable const *const variable, che
     }
 }
 
-SmartCastTypes CheckerContext::CloneTestSmartCasts(bool const clearData) noexcept
+SmartCastTypes CheckerContext::CloneTestSmartCasts(bool const clearData) 
 {
     if (testSmartCasts_.empty()) {
         return std::nullopt;
@@ -60,7 +60,7 @@ SmartCastTypes CheckerContext::CloneTestSmartCasts(bool const clearData) noexcep
     return std::make_optional(smartCasts);
 }
 
-SmartCastArray CheckerContext::CloneSmartCasts(bool const clearData) noexcept
+SmartCastArray CheckerContext::CloneSmartCasts(bool const clearData) 
 {
     SmartCastArray smartCasts {};
 
@@ -89,7 +89,7 @@ void CheckerContext::RestoreSmartCasts(SmartCastArray const &otherSmartCasts)
     }
 }
 
-void CheckerContext::RemoveSmartCasts(SmartCastArray const &otherSmartCasts) noexcept
+void CheckerContext::RemoveSmartCasts(SmartCastArray const &otherSmartCasts) 
 {
     if (!smartCasts_.empty()) {
         auto it = smartCasts_.begin();
@@ -107,7 +107,7 @@ void CheckerContext::RemoveSmartCasts(SmartCastArray const &otherSmartCasts) noe
 
 //  Auxiliary private method returning combined type (if types differ) or 'nullptr' if types are identical
 //  and no smart cast change is required.
-checker::Type *CheckerContext::CombineTypes(checker::Type *const typeOne, checker::Type *const typeTwo) const noexcept
+checker::Type *CheckerContext::CombineTypes(checker::Type *const typeOne, checker::Type *const typeTwo) const 
 {
     ES2PANDA_ASSERT(typeOne != nullptr && typeTwo != nullptr);
     auto *const checker = parent_->AsETSChecker();
@@ -145,7 +145,7 @@ void CheckerContext::CombineSmartCasts(SmartCastArray const &otherSmartCasts)
 
 // Second return value shows if the 'IN_LOOP' flag should be cleared on exit from the loop (case of nested loops).
 std::pair<SmartCastArray, bool> CheckerContext::EnterLoop(const ir::LoopStatement &loop,
-                                                          const SmartCastTypes loopConditionSmartCasts) noexcept
+                                                          const SmartCastTypes loopConditionSmartCasts) 
 {
     bool const clearFlag = !IsInLoop();
     if (clearFlag) {
@@ -194,7 +194,7 @@ std::pair<SmartCastArray, bool> CheckerContext::EnterLoop(const ir::LoopStatemen
 }
 
 void CheckerContext::ExitLoop(SmartCastArray &prevSmartCasts, bool const clearFlag,
-                              ir::LoopStatement *loopStatement) noexcept
+                              ir::LoopStatement *loopStatement) 
 {
     if (clearFlag) {
         status_ &= ~CheckerStatus::IN_LOOP;
@@ -217,7 +217,7 @@ void CheckerContext::ExitLoop(SmartCastArray &prevSmartCasts, bool const clearFl
     CombineSmartCasts(prevSmartCasts);
 }
 
-void CheckerContext::CheckAssignments(ir::AstNode const *node, ReassignedVariableMap &changedVariables) const noexcept
+void CheckerContext::CheckAssignments(ir::AstNode const *node, ReassignedVariableMap &changedVariables) const 
 {
     if (node == nullptr) {  //  Just in case!
         return;
@@ -253,7 +253,7 @@ void CheckerContext::CheckAssignments(ir::AstNode const *node, ReassignedVariabl
         [this, &changedVariables](ir::AstNode *childNode) { CheckAssignments(childNode, changedVariables); });
 }
 
-SmartCastArray CheckerContext::CheckTryBlock(ir::BlockStatement const &tryBlock) noexcept
+SmartCastArray CheckerContext::CheckTryBlock(ir::BlockStatement const &tryBlock) 
 {
     ReassignedVariableMap changedVariables {};
     tryBlock.Iterate(
@@ -275,7 +275,7 @@ SmartCastArray CheckerContext::CheckTryBlock(ir::BlockStatement const &tryBlock)
 
 //  Check that the expression is a part of logical OR/AND or unary negation operators chain
 //  (other cases are not interested)
-bool CheckerContext::IsInValidChain(ir::AstNode const *parent) noexcept
+bool CheckerContext::IsInValidChain(ir::AstNode const *parent) 
 {
     while (parent != nullptr && !parent->IsIfStatement() && !parent->IsWhileStatement() &&
            !parent->IsConditionalExpression()) {
@@ -297,7 +297,7 @@ bool CheckerContext::IsInValidChain(ir::AstNode const *parent) noexcept
     return parent != nullptr;
 }
 
-void CheckerContext::CheckIdentifierSmartCastCondition(ir::Identifier const *const identifier) noexcept
+void CheckerContext::CheckIdentifierSmartCastCondition(ir::Identifier const *const identifier) 
 {
     if (!IsInTestExpression()) {
         return;
@@ -321,7 +321,7 @@ void CheckerContext::CheckIdentifierSmartCastCondition(ir::Identifier const *con
     }
 }
 
-void CheckerContext::CheckUnarySmartCastCondition(ir::UnaryExpression const *const unaryExpression) noexcept
+void CheckerContext::CheckUnarySmartCastCondition(ir::UnaryExpression const *const unaryExpression) 
 {
     if (!IsInTestExpression() || unaryExpression->OperatorType() != lexer::TokenType::PUNCTUATOR_EXCLAMATION_MARK) {
         return;
@@ -341,7 +341,7 @@ void CheckerContext::CheckUnarySmartCastCondition(ir::UnaryExpression const *con
     }
 }
 
-void CheckerContext::CheckBinarySmartCastCondition(ir::BinaryExpression *const binaryExpression) noexcept
+void CheckerContext::CheckBinarySmartCastCondition(ir::BinaryExpression *const binaryExpression) 
 {
     if (!IsInTestExpression() || !IsInValidChain(binaryExpression->Parent())) {
         return;
@@ -363,7 +363,7 @@ void CheckerContext::CheckBinarySmartCastCondition(ir::BinaryExpression *const b
 }
 
 //  Extracted just to avoid large length and depth of method 'CheckBinarySmartCastCondition()'.
-void CheckerContext::CheckSmartCastEqualityCondition(ir::BinaryExpression *const binaryExpression) noexcept
+void CheckerContext::CheckSmartCastEqualityCondition(ir::BinaryExpression *const binaryExpression) 
 {
     varbinder::Variable const *variable = nullptr;
     checker::Type *testedType = nullptr;
@@ -403,14 +403,14 @@ void CheckerContext::CheckSmartCastEqualityCondition(ir::BinaryExpression *const
     }
 }
 
-void CheckerContext::ClearTestSmartCasts() noexcept
+void CheckerContext::ClearTestSmartCasts() 
 {
     testCondition_ = {};
     testSmartCasts_.clear();
     operatorType_ = lexer::TokenType::EOS;
 }
 
-checker::Type *CheckerContext::GetSmartCast(varbinder::Variable const *const variable) const noexcept
+checker::Type *CheckerContext::GetSmartCast(varbinder::Variable const *const variable) const 
 {
     if (IsInTestExpression()) {
         if (operatorType_ == lexer::TokenType::PUNCTUATOR_LOGICAL_AND) {

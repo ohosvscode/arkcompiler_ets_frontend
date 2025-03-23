@@ -160,12 +160,12 @@ void ETSTypeParameter::ToDebugInfoType(std::stringstream &ss) const
     GetConstraintType()->ToDebugInfoType(ss);
 }
 
-ETSTypeParameter *ETSTypeParameter::GetOriginal() const noexcept
+ETSTypeParameter *ETSTypeParameter::GetOriginal() const 
 {
     return GetDeclNode()->Name()->Variable()->TsType()->AsETSTypeParameter();
 }
 
-util::StringView const &ETSTypeParameter::Name() const noexcept
+util::StringView const &ETSTypeParameter::Name() const 
 {
     return GetDeclNode()->Name()->Name();
 }

@@ -43,7 +43,7 @@ public:
 
 class RelationKeyHasher {
 public:
-    size_t operator()(const RelationKey &key) const noexcept
+    size_t operator()(const RelationKey &key) const 
     {
         return static_cast<size_t>(key.sourceId ^ key.targetId);
     }

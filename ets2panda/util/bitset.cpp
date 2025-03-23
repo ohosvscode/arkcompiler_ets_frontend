@@ -34,22 +34,22 @@ BitSet::~BitSet()
     delete[] data_;
 }
 
-size_t BitSet::DataSize() const noexcept
+size_t BitSet::DataSize() const 
 {
     return (size_ >> SHIFT_OFFSET) + 1;
 }
 
-void BitSet::Clear(bool value) noexcept
+void BitSet::Clear(bool value) 
 {
     memset_s(data_, DataSize(), value ? ((sizeof(uint8_t) << 8U) - 1) : 0, DataSize());
 }
 
-void BitSet::Set(size_t pos) noexcept
+void BitSet::Set(size_t pos) 
 {
     Set(pos, true);
 }
 
-void BitSet::Set(size_t pos, bool value) noexcept
+void BitSet::Set(size_t pos, bool value) 
 {
     ES2PANDA_ASSERT(pos < size_);
     size_t idx = pos >> SHIFT_OFFSET;
@@ -62,7 +62,7 @@ void BitSet::Set(size_t pos, bool value) noexcept
     }
 }
 
-bool BitSet::Test(size_t pos) const noexcept
+bool BitSet::Test(size_t pos) const 
 {
     ES2PANDA_ASSERT(pos < size_);
     size_t idx = pos >> SHIFT_OFFSET;
@@ -71,7 +71,7 @@ bool BitSet::Test(size_t pos) const noexcept
     return (data_[idx] & (1U << slot)) != 0;  // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
 }
 
-bool BitSet::Any(bool value) const noexcept
+bool BitSet::Any(bool value) const 
 {
     for (uint32_t i = 0; i < size_; i++) {
         if (Test(i) == value) {
@@ -82,7 +82,7 @@ bool BitSet::Any(bool value) const noexcept
     return false;
 }
 
-bool BitSet::All(bool value) const noexcept
+bool BitSet::All(bool value) const 
 {
     for (uint32_t i = 0; i < size_; i++) {
         if (Test(i) != value) {

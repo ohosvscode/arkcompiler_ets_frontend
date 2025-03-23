@@ -60,7 +60,7 @@ public:
 
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
 #define TYPE_IS_CHECKS(typeFlag, typeName)                                                  \
-    bool Is##typeName() const noexcept                                                      \
+    bool Is##typeName() const                                                       \
     {                                                                                       \
         /* CC-OFFNXT(G.PRE.05) The macro is used to generate a function. Return is needed*/ \
         return HasTypeFlag(typeFlag);                                                       \
@@ -276,7 +276,7 @@ public:
                                           [[maybe_unused]] VarianceFlag varianceFlag)
     {
     }
-    [[nodiscard]] static std::uint32_t GetPrecedence(Type const *type) noexcept;
+    [[nodiscard]] static std::uint32_t GetPrecedence(Type const *type) ;
 
     virtual Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes);
     [[nodiscard]] virtual Type *Clone(Checker *checker);

@@ -31,12 +31,12 @@ public:
     {
     }
 
-    [[nodiscard]] bool IsScopeBearer() const noexcept override
+    [[nodiscard]] bool IsScopeBearer() const  override
     {
         return true;
     }
 
-    [[nodiscard]] varbinder::LocalScope *Scope() const noexcept override
+    [[nodiscard]] varbinder::LocalScope *Scope() const  override
     {
         return scope_;
     }
@@ -46,7 +46,7 @@ public:
         scope_ = scope;
     }
 
-    void ClearScope() noexcept override
+    void ClearScope()  override
     {
         scope_ = nullptr;
     }

@@ -71,9 +71,17 @@ void DiagnosticEngine::FlushDiagnostic()
 
 static void SigSegvHandler([[maybe_unused]] int sig)
 {
+    // 添加静态标志防止递归调用
+    static bool handling_segv = false;
+    if (handling_segv) {
+        // 已经在处理段错误，直接终止程序避免递归
+        std::abort();  // 递归情况下必须终止
+        return;
+    }
+    handling_segv = true;
+
     CompilerBugAction(lexer::SourcePosition {});
     ark::PrintStack(ark::GetStacktrace(), std::cerr);
-    std::abort();  // CC-OFF(G.STD.16-CPP) fatal error
 }
 
 void DiagnosticEngine::InitializeSignalHandlers()
@@ -81,7 +89,7 @@ void DiagnosticEngine::InitializeSignalHandlers()
     std::signal(SIGSEGV, SigSegvHandler);
 }
 
-bool DiagnosticEngine::IsAnyError() const noexcept
+bool DiagnosticEngine::IsAnyError() const 
 {
     for (size_t i = DiagnosticType::BEGIN; i < DiagnosticType::COUNT; ++i) {
         if (IsError(static_cast<DiagnosticType>(i)) && !diagnostics_[i].empty()) {

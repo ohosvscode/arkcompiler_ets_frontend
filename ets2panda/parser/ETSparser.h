@@ -53,7 +53,7 @@ public:
         return globalProgram_->AbsoluteName();
     }
 
-    [[nodiscard]] bool IsETSParser() const noexcept override;
+    [[nodiscard]] bool IsETSParser() const  override;
 
     void AddDirectImportsToDirectExternalSources(const ArenaVector<util::StringView> &directImportsFromMainSource,
                                                  parser::Program *newProg) const;
@@ -283,7 +283,7 @@ private:
     void AddPackageSourcesToParseList();
     ArenaVector<ir::Statement *> ParseTopLevelStatements();
 
-    static bool IsClassMethodModifier(lexer::TokenType type) noexcept;
+    static bool IsClassMethodModifier(lexer::TokenType type) ;
 
 #ifdef USE_FTW
     static int NFTWCallBack(const char *fpath, const struct stat * /*unused*/, int tflag, struct FTW * /*unused*/);

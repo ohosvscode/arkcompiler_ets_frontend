@@ -35,17 +35,17 @@ public:
     {
     }
 
-    [[nodiscard]] Expression *Test() noexcept
+    [[nodiscard]] Expression *Test() 
     {
         return test_;
     }
 
-    [[nodiscard]] const Expression *Test() const noexcept
+    [[nodiscard]] const Expression *Test() const 
     {
         return test_;
     }
 
-    void SetTest(Expression *test) noexcept
+    void SetTest(Expression *test) 
     {
         if (test != nullptr) {
             test->SetParent(this);
@@ -53,7 +53,7 @@ public:
         test_ = test;
     }
 
-    [[nodiscard]] const ArenaVector<Statement *> &Consequent() const noexcept
+    [[nodiscard]] const ArenaVector<Statement *> &Consequent() const 
     {
         return consequent_;
     }

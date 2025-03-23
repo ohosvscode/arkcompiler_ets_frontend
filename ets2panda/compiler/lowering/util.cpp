@@ -57,7 +57,7 @@ void SetSourceRangesRecursively(ir::AstNode *node, const lexer::SourceRange &ran
 }
 
 // Function to clear expression node types and identifier node variables (for correct re-binding and re-checking)
-void ClearTypesVariablesAndScopes(ir::AstNode *node) noexcept
+void ClearTypesVariablesAndScopes(ir::AstNode *node) 
 {
     std::function<void(ir::AstNode *)> doNode = [&](ir::AstNode *nn) {
         if (nn->IsScopeBearer()) {
@@ -77,7 +77,7 @@ void ClearTypesVariablesAndScopes(ir::AstNode *node) noexcept
     doNode(node);
 }
 
-ArenaSet<varbinder::Variable *> FindCaptured(ArenaAllocator *allocator, ir::AstNode *scopeBearer) noexcept
+ArenaSet<varbinder::Variable *> FindCaptured(ArenaAllocator *allocator, ir::AstNode *scopeBearer) 
 {
     auto result = ArenaSet<varbinder::Variable *> {allocator->Adapter()};
     auto scopes = ArenaSet<varbinder::Scope *> {allocator->Adapter()};

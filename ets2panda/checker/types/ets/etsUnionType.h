@@ -27,7 +27,7 @@ public:
     // constituentTypes must be normalized
     explicit ETSUnionType(ETSChecker *checker, ArenaVector<Type *> &&constituentTypes);
 
-    [[nodiscard]] const ArenaVector<Type *> &ConstituentTypes() const noexcept
+    [[nodiscard]] const ArenaVector<Type *> &ConstituentTypes() const 
     {
         return constituentTypes_;
     }
@@ -74,7 +74,7 @@ public:
         return std::all_of(constituentTypes_.cbegin(), constituentTypes_.cend(), p);
     }
 
-    [[nodiscard]] checker::Type *GetAssignableType(ETSChecker *checker, checker::Type *sourceType) const noexcept;
+    [[nodiscard]] checker::Type *GetAssignableType(ETSChecker *checker, checker::Type *sourceType) const ;
     [[nodiscard]] std::pair<checker::Type *, checker::Type *> GetComplimentaryType(ETSChecker *checker,
                                                                                    checker::Type *sourceType);
 
@@ -87,15 +87,15 @@ private:
 
     static void LinearizeAndEraseIdentical(TypeRelation *relation, ArenaVector<Type *> &types);
     [[nodiscard]] static bool ExtractType(ETSChecker *checker, checker::ETSObjectType *sourceType,
-                                          ArenaVector<Type *> &unionTypes) noexcept;
+                                          ArenaVector<Type *> &unionTypes) ;
     [[nodiscard]] static bool ExtractType(ETSChecker *checker, checker::ETSArrayType *sourceType,
-                                          ArenaVector<Type *> &unionTypes) noexcept;
+                                          ArenaVector<Type *> &unionTypes) ;
 
     [[nodiscard]] checker::Type *GetAssignableBuiltinType(
         checker::ETSChecker *checker, checker::ETSObjectType *sourceType, bool isBool, bool isChar,
-        std::map<std::uint32_t, checker::Type *> &numericTypes) const noexcept;
+        std::map<std::uint32_t, checker::Type *> &numericTypes) const ;
 
-    bool IsAssignableType(checker::Type *sourceType) const noexcept;
+    bool IsAssignableType(checker::Type *sourceType) const ;
 
     static Type *ComputeAssemblerLUB(ETSChecker *checker, ETSUnionType *un);
 

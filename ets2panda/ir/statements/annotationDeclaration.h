@@ -60,22 +60,22 @@ public:
         internalName_ = internalName;
     }
 
-    [[nodiscard]] const Expression *Expr() const noexcept
+    [[nodiscard]] const Expression *Expr() const 
     {
         return expr_;
     }
 
-    [[nodiscard]] Expression *Expr() noexcept
+    [[nodiscard]] Expression *Expr() 
     {
         return expr_;
     }
 
-    [[nodiscard]] ArenaVector<AstNode *> &Properties() noexcept
+    [[nodiscard]] ArenaVector<AstNode *> &Properties() 
     {
         return properties_;
     }
 
-    [[nodiscard]] const ArenaVector<AstNode *> &Properties() const noexcept
+    [[nodiscard]] const ArenaVector<AstNode *> &Properties() const 
     {
         return properties_;
     }
@@ -90,32 +90,32 @@ public:
         properties_ = std::move(properties);
     }
 
-    [[nodiscard]] bool IsSourceRetention() const noexcept
+    [[nodiscard]] bool IsSourceRetention() const 
     {
         return (policy_ & RetentionPolicy::SOURCE) != 0;
     }
 
-    [[nodiscard]] bool IsBytecodeRetention() const noexcept
+    [[nodiscard]] bool IsBytecodeRetention() const 
     {
         return (policy_ & RetentionPolicy::BYTECODE) != 0;
     }
 
-    [[nodiscard]] bool IsRuntimeRetention() const noexcept
+    [[nodiscard]] bool IsRuntimeRetention() const 
     {
         return (policy_ & RetentionPolicy::RUNTIME) != 0;
     }
 
-    void SetSourceRetention() noexcept
+    void SetSourceRetention() 
     {
         policy_ = RetentionPolicy::SOURCE;
     }
 
-    void SetBytecodeRetention() noexcept
+    void SetBytecodeRetention() 
     {
         policy_ = RetentionPolicy::BYTECODE;
     }
 
-    void SetRuntimeRetention() noexcept
+    void SetRuntimeRetention() 
     {
         policy_ = RetentionPolicy::RUNTIME;
     }
@@ -134,12 +134,12 @@ public:
         v->Accept(this);
     }
 
-    [[nodiscard]] bool IsScopeBearer() const noexcept override
+    [[nodiscard]] bool IsScopeBearer() const  override
     {
         return true;
     }
 
-    [[nodiscard]] varbinder::LocalScope *Scope() const noexcept override
+    [[nodiscard]] varbinder::LocalScope *Scope() const  override
     {
         return scope_;
     }
@@ -150,7 +150,7 @@ public:
         scope_ = scope;
     }
 
-    void ClearScope() noexcept override
+    void ClearScope()  override
     {
         scope_ = nullptr;
     }

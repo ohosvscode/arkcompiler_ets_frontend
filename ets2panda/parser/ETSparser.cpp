@@ -92,7 +92,7 @@ ETSParser::ETSParser(Program *program, std::nullptr_t, util::DiagnosticEngine &d
     namespaceNestedRank_ = 0;
 }
 
-bool ETSParser::IsETSParser() const noexcept
+bool ETSParser::IsETSParser() const 
 {
     return true;
 }

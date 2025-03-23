@@ -33,7 +33,7 @@ public:
 
     CastingContext(TypeRelation *relation, const util::DiagnosticMessageParams &list, ConstructorData &&data);
 
-    [[nodiscard]] bool UncheckedCast() const noexcept;
+    [[nodiscard]] bool UncheckedCast() const ;
 
 private:
     TypeRelationFlag flags_ {TypeRelationFlag::CASTING_CONTEXT | TypeRelationFlag::IN_CASTING_CONTEXT};

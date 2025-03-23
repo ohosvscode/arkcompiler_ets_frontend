@@ -71,17 +71,17 @@ public:
     VARIABLE_TYPES(DECLARE_CHECKS_CASTS)
 #undef DECLARE_CHECKS_CASTS
 
-    [[nodiscard]] const Decl *Declaration() const noexcept
+    [[nodiscard]] const Decl *Declaration() const 
     {
         return decl_;
     }
 
-    [[nodiscard]] Decl *Declaration() noexcept
+    [[nodiscard]] Decl *Declaration() 
     {
         return decl_;
     }
 
-    [[nodiscard]] VariableFlags Flags() const noexcept
+    [[nodiscard]] VariableFlags Flags() const 
     {
         return flags_;
     }
@@ -91,43 +91,43 @@ public:
         return tsType_;
     }
 
-    [[nodiscard]] Scope *GetScope() const noexcept
+    [[nodiscard]] Scope *GetScope() const 
     {
         return scope_;
     }
 
-    checker::Type *SetTsType(checker::Type *tsType) noexcept
+    checker::Type *SetTsType(checker::Type *tsType) 
     {
         return (tsType_ = tsType);
     }
 
-    void SetScope(varbinder::Scope *scope) noexcept
+    void SetScope(varbinder::Scope *scope) 
     {
         scope_ = scope;
     }
 
-    void AddFlag(VariableFlags flag) noexcept
+    void AddFlag(VariableFlags flag) 
     {
         flags_ |= flag;
     }
 
-    [[nodiscard]] bool HasFlag(VariableFlags flag) const noexcept
+    [[nodiscard]] bool HasFlag(VariableFlags flag) const 
     {
         return (flags_ & flag) != 0;
     }
 
-    void RemoveFlag(VariableFlags flag) noexcept
+    void RemoveFlag(VariableFlags flag) 
     {
         flags_ &= ~flag;
     }
 
-    void Reset(Decl *decl, VariableFlags flags) noexcept
+    void Reset(Decl *decl, VariableFlags flags) 
     {
         decl_ = decl;
         flags_ = flags;
     }
 
-    [[nodiscard]] bool LexicalBound() const noexcept
+    [[nodiscard]] bool LexicalBound() const 
     {
         return HasFlag(VariableFlags::LEXICAL_BOUND);
     }

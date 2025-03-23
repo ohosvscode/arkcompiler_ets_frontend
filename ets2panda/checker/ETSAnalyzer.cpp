@@ -166,7 +166,7 @@ static void HandleNativeAndAsyncMethods(ETSChecker *checker, ir::MethodDefinitio
 }
 
 //  Extacted from 'ETSAnalyzer::Check(ir::MethodDefinition *node)' to reduce its size
-static checker::Type *CheckMethodDefinitionHelper(ETSChecker *checker, ir::MethodDefinition *node) noexcept
+static checker::Type *CheckMethodDefinitionHelper(ETSChecker *checker, ir::MethodDefinition *node) 
 {
     auto *scriptFunc = node->Function();
 

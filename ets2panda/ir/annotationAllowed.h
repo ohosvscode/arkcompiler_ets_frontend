@@ -31,12 +31,12 @@ public:
     NO_COPY_OPERATOR(AnnotationAllowed);
     NO_MOVE_SEMANTIC(AnnotationAllowed);
 
-    [[nodiscard]] ArenaVector<ir::AnnotationUsage *> &Annotations() noexcept
+    [[nodiscard]] ArenaVector<ir::AnnotationUsage *> &Annotations() 
     {
         return annotations_;
     }
 
-    [[nodiscard]] const ArenaVector<ir::AnnotationUsage *> &Annotations() const noexcept
+    [[nodiscard]] const ArenaVector<ir::AnnotationUsage *> &Annotations() const 
     {
         return annotations_;
     }

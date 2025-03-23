@@ -37,7 +37,7 @@ public:
     explicit TSTypeParameterInstantiation(Tag tag, TSTypeParameterInstantiation const &other,
                                           ArenaAllocator *allocator);
 
-    [[nodiscard]] const ArenaVector<TypeNode *> &Params() const noexcept
+    [[nodiscard]] const ArenaVector<TypeNode *> &Params() const 
     {
         return params_;
     }

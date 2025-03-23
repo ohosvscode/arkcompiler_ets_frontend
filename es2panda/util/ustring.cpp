@@ -19,7 +19,7 @@
 
 namespace panda::es2panda::util {
 
-std::string StringView::Mutf8() const noexcept
+std::string StringView::Mutf8() const 
 {
     std::string mutf8;
     mutf8.reserve(sv_.size());

@@ -38,22 +38,22 @@ public:
     explicit ContinueStatement() : Statement(AstNodeType::CONTINUE_STATEMENT) {}
     explicit ContinueStatement(Identifier *ident) : Statement(AstNodeType::CONTINUE_STATEMENT), ident_(ident) {}
 
-    [[nodiscard]] const Identifier *Ident() const noexcept
+    [[nodiscard]] const Identifier *Ident() const 
     {
         return ident_;
     }
 
-    Identifier *Ident() noexcept
+    Identifier *Ident() 
     {
         return ident_;
     }
 
-    [[nodiscard]] const ir::AstNode *Target() const noexcept
+    [[nodiscard]] const ir::AstNode *Target() const 
     {
         return target_;
     }
 
-    void SetTarget(ir::AstNode const *target) noexcept
+    void SetTarget(ir::AstNode const *target) 
     {
         target_ = target;
     }

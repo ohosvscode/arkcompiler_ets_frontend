@@ -31,7 +31,7 @@ public:
 
     explicit Decorator(Expression *expr) : Statement(AstNodeType::DECORATOR), expr_(expr) {}
 
-    [[nodiscard]] const Expression *Expr() const noexcept
+    [[nodiscard]] const Expression *Expr() const 
     {
         return expr_;
     }

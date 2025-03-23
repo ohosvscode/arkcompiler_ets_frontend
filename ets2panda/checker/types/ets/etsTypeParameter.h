@@ -28,30 +28,30 @@ public:
     {
     }
 
-    void SetDeclNode(ir::TSTypeParameter *decl) noexcept
+    void SetDeclNode(ir::TSTypeParameter *decl) 
     {
         declNode_ = decl;
     }
 
-    [[nodiscard]] ir::TSTypeParameter *GetDeclNode() const noexcept
+    [[nodiscard]] ir::TSTypeParameter *GetDeclNode() const 
     {
         return declNode_;
     }
 
-    [[nodiscard]] ETSTypeParameter *GetOriginal() const noexcept;
-    [[nodiscard]] util::StringView const &Name() const noexcept;
+    [[nodiscard]] ETSTypeParameter *GetOriginal() const ;
+    [[nodiscard]] util::StringView const &Name() const ;
 
-    void SetDefaultType(Type *type) noexcept
+    void SetDefaultType(Type *type) 
     {
         default_ = type;
     }
 
-    [[nodiscard]] Type *GetDefaultType() const noexcept
+    [[nodiscard]] Type *GetDefaultType() const 
     {
         return default_;
     }
 
-    void SetConstraintType(Type *type) noexcept
+    void SetConstraintType(Type *type) 
     {
         constraint_ = type;
     }

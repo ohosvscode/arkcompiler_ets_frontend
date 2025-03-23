@@ -48,17 +48,17 @@ public:
     friend class checker::ETSAnalyzer;
     friend class checker::TSAnalyzer;
 
-    [[nodiscard]] lexer::TokenType OperatorType() const noexcept
+    [[nodiscard]] lexer::TokenType OperatorType() const 
     {
         return operator_;
     }
 
-    [[nodiscard]] Expression *Argument() noexcept
+    [[nodiscard]] Expression *Argument() 
     {
         return argument_;
     }
 
-    [[nodiscard]] const Expression *Argument() const noexcept
+    [[nodiscard]] const Expression *Argument() const 
     {
         return argument_;
     }

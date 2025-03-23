@@ -264,7 +264,7 @@ public:
     Type *GlobalStackTraceBuiltinType();
     Type *GlobalArrayIndexOutOfBoundsErrorBuiltinType();
     Type *GlobalArithmeticErrorBuiltinType();
-    [[nodiscard]] Type *GlobalClassCastErrorBuiltinType() const noexcept;
+    [[nodiscard]] Type *GlobalClassCastErrorBuiltinType() const ;
     Type *GlobalETSStringBuiltinType();
     Type *GlobalETSBigIntBuiltinType();
     Type *GlobalETSBigIntLiteralType();

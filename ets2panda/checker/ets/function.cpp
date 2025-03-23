@@ -2118,7 +2118,7 @@ size_t &ETSChecker::ConstraintCheckScopesCount()
     return constraintCheckScopesCount_;
 }
 
-bool ETSChecker::CmpAssemblerTypesWithRank(Signature const *const sig1, Signature const *const sig2) noexcept
+bool ETSChecker::CmpAssemblerTypesWithRank(Signature const *const sig1, Signature const *const sig2) 
 {
     for (size_t ix = 0U; ix < sig1->Params().size(); ++ix) {
         std::stringstream s1;
@@ -2133,7 +2133,7 @@ bool ETSChecker::CmpAssemblerTypesWithRank(Signature const *const sig1, Signatur
     return true;
 }
 
-bool ETSChecker::HasSameAssemblySignature(Signature const *const sig1, Signature const *const sig2) noexcept
+bool ETSChecker::HasSameAssemblySignature(Signature const *const sig1, Signature const *const sig2) 
 {
     if (sig1->ArgCount() != sig2->ArgCount()) {
         return false;
@@ -2158,7 +2158,7 @@ bool ETSChecker::HasSameAssemblySignature(Signature const *const sig1, Signature
 }
 
 bool ETSChecker::HasSameAssemblySignatures(ETSFunctionType const *const func1,
-                                           ETSFunctionType const *const func2) noexcept
+                                           ETSFunctionType const *const func2) 
 {
     for (auto const *sig1 : func1->CallSignatures()) {
         for (auto const *sig2 : func2->CallSignatures()) {

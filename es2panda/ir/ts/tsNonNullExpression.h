@@ -43,7 +43,7 @@ public:
         return expr_;
     }
 
-    void SetExpr(Expression *expr) noexcept
+    void SetExpr(Expression *expr) 
     {
         expr_ = expr;
     }

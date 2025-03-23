@@ -125,7 +125,7 @@ es2panda_GlobalTypesHolder *classInstance/*return_args:*/)
     EXPECT_TRUE(HasMatched(targetAPIWithNoSpace));
 }
 
-/* [[nodiscard]] Type *GlobalClassCastErrorBuiltinType() const noexcept */
+/* [[nodiscard]] Type *GlobalClassCastErrorBuiltinType() const  */
 TEST_F(PluginConversionRuleUnitTest, CheckerGlobalTypesHolderPtrMethodCall)
 {
     std::string targetCAPI {R"(
@@ -244,7 +244,7 @@ es2panda_AstNode *classInstance/*return_args:*/)
     EXPECT_TRUE(HasMatched(targetAPIWithNoSpace));
 }
 
-/* void SetVariable(varbinder::Variable *variable) noexcept */
+/* void SetVariable(varbinder::Variable *variable)  */
 TEST_F(PluginConversionRuleUnitTest, VariablePtrInputParameter)
 {
     std::string targetCAPI {R"(
@@ -277,7 +277,7 @@ es2panda_Signature *classInstance/*return_args:*/)
     EXPECT_TRUE(HasMatched(targetAPIWithNoSpace));
 }
 
-/* [[nodiscard]] const Decl *Declaration() const noexcept */
+/* [[nodiscard]] const Decl *Declaration() const  */
 TEST_F(PluginConversionRuleUnitTest, VariablePtrMethodCall)
 {
     std::string targetCAPI {R"(
@@ -327,7 +327,7 @@ es2panda_Scope *classInstance/*return_args:*/)
     EXPECT_TRUE(HasMatched(targetAPIWithNoSpace));
 }
 
-/* void Reset(Decl *decl, VariableFlags flags) noexcept */
+/* void Reset(Decl *decl, VariableFlags flags)  */
 TEST_F(PluginConversionRuleUnitTest, DeclarationPtrInputParameter)
 {
     std::string targetCAPI {R"(
@@ -344,7 +344,7 @@ TEST_F(PluginConversionRuleUnitTest, DeclarationPtrInputParameter)
     EXPECT_TRUE(HasMatched(targetAPIWithNoSpace));
 }
 
-/* [[nodiscard]] const Decl *Declaration() const noexcept */
+/* [[nodiscard]] const Decl *Declaration() const  */
 TEST_F(PluginConversionRuleUnitTest, DeclarationPtrReturnValue)
 {
     std::string targetCAPI {R"(
@@ -456,7 +456,7 @@ TEST_F(PluginConversionRuleUnitTest, BindingPropsPtrInputParameter)
     EXPECT_TRUE(HasMatched(targetAPIWithNoSpace));
 }
 
-/* [[nodiscard]] static std::uint32_t GetPrecedence(Type const *type) noexcept */
+/* [[nodiscard]] static std::uint32_t GetPrecedence(Type const *type)  */
 TEST_F(PluginConversionRuleUnitTest, CheckerPtrInputParameter)
 {
     std::string targetCAPI {R"(

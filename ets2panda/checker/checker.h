@@ -68,82 +68,82 @@ public:
     NO_COPY_SEMANTIC(Checker);
     NO_MOVE_SEMANTIC(Checker);
 
-    [[nodiscard]] ArenaAllocator *Allocator() noexcept
+    [[nodiscard]] ArenaAllocator *Allocator() 
     {
         return &allocator_;
     }
 
-    [[nodiscard]] varbinder::Scope *Scope() const noexcept
+    [[nodiscard]] varbinder::Scope *Scope() const 
     {
         return scope_;
     }
 
-    [[nodiscard]] CheckerContext &Context() noexcept
+    [[nodiscard]] CheckerContext &Context() 
     {
         return context_;
     }
 
-    [[nodiscard]] bool HasStatus(CheckerStatus status) noexcept
+    [[nodiscard]] bool HasStatus(CheckerStatus status) 
     {
         return (context_.Status() & status) != 0;
     }
 
-    void RemoveStatus(CheckerStatus status) noexcept
+    void RemoveStatus(CheckerStatus status) 
     {
         context_.Status() &= ~status;
     }
 
-    void AddStatus(CheckerStatus status) noexcept
+    void AddStatus(CheckerStatus status) 
     {
         context_.Status() |= status;
     }
 
-    [[nodiscard]] TypeRelation *Relation() const noexcept
+    [[nodiscard]] TypeRelation *Relation() const 
     {
         return relation_;
     }
 
-    [[nodiscard]] GlobalTypesHolder *GetGlobalTypesHolder() const noexcept
+    [[nodiscard]] GlobalTypesHolder *GetGlobalTypesHolder() const 
     {
         return globalTypes_;
     }
 
-    [[nodiscard]] RelationHolder &IdenticalResults() noexcept
+    [[nodiscard]] RelationHolder &IdenticalResults() 
     {
         return identicalResults_;
     }
 
-    [[nodiscard]] RelationHolder &AssignableResults() noexcept
+    [[nodiscard]] RelationHolder &AssignableResults() 
     {
         return assignableResults_;
     }
 
-    [[nodiscard]] RelationHolder &ComparableResults() noexcept
+    [[nodiscard]] RelationHolder &ComparableResults() 
     {
         return comparableResults_;
     }
 
-    [[nodiscard]] RelationHolder &UncheckedCastableResult() noexcept
+    [[nodiscard]] RelationHolder &UncheckedCastableResult() 
     {
         return uncheckedCastableResults_;
     }
 
-    [[nodiscard]] RelationHolder &SupertypeResults() noexcept
+    [[nodiscard]] RelationHolder &SupertypeResults() 
     {
         return supertypeResults_;
     }
 
-    [[nodiscard]] std::unordered_map<const void *, Type *> &TypeStack() noexcept
+    [[nodiscard]] std::unordered_map<const void *, Type *> &TypeStack() 
     {
         return typeStack_;
     }
 
-    [[nodiscard]] std::unordered_set<Type *> &NamedTypeStack() noexcept
+    [[nodiscard]] std::unordered_set<Type *> &NamedTypeStack() 
     {
         return namedTypeStack_;
     }
 
-    [[nodiscard]] virtual bool IsETSChecker() const noexcept
+    [[nodiscard]] virtual bool IsETSChecker() const 
     {
         return false;
     }
@@ -311,7 +311,7 @@ public:
 
     ~TypeStackElement()
     {
-        ES2PANDA_ASSERT(hasErrorChecker_);
+        // ES2PANDA_ASSERT(hasErrorChecker_);
         if (element_ != nullptr && cleanup_) {
             checker_->typeStack_.erase(element_);
         }

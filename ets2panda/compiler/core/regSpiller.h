@@ -30,11 +30,11 @@ class RegSpiller {
 protected:
     class SpillInfo final {
     public:
-        constexpr explicit SpillInfo(VReg originReg, VReg spillReg) noexcept;
+        constexpr explicit SpillInfo(VReg originReg, VReg spillReg) ;
 
-        [[nodiscard]] constexpr VReg OriginReg() const noexcept;
-        [[nodiscard]] constexpr VReg SpillReg() const noexcept;
-        [[nodiscard]] constexpr SpillInfo Reversed() const noexcept;
+        [[nodiscard]] constexpr VReg OriginReg() const ;
+        [[nodiscard]] constexpr VReg SpillReg() const ;
+        [[nodiscard]] constexpr SpillInfo Reversed() const ;
 
     private:
         VReg originReg_ {VReg::Invalid()};
@@ -51,16 +51,16 @@ public:
     [[nodiscard]] virtual SpillInfo Restore() = 0;
     [[nodiscard]] virtual bool Restored() const = 0;
     [[nodiscard]] virtual IRNode *MoveReg(const ir::AstNode *node, VReg vd, VReg vs, bool spillMov) = 0;
-    virtual void Finalize() noexcept = 0;
+    virtual void Finalize()  = 0;
 
-    [[nodiscard]] CodeGen *GetCodeGen() const noexcept;
-    [[nodiscard]] std::pair<SpillInfo, const checker::Type *> New() noexcept;
-    void Adjust(const std::unordered_set<VReg> &regs) noexcept;
+    [[nodiscard]] CodeGen *GetCodeGen() const ;
+    [[nodiscard]] std::pair<SpillInfo, const checker::Type *> New() ;
+    void Adjust(const std::unordered_set<VReg> &regs) ;
 
 protected:
-    void SetCodeGen(CodeGen &cg) noexcept;
-    std::uint32_t SpillIndex() const noexcept;
-    std::uint32_t &SpillIndex() noexcept;
+    void SetCodeGen(CodeGen &cg) ;
+    std::uint32_t SpillIndex() const ;
+    std::uint32_t &SpillIndex() ;
 
 private:
     CodeGen *cg_ {};
@@ -78,7 +78,7 @@ public:
     [[nodiscard]] SpillInfo Restore() override;
     [[nodiscard]] bool Restored() const override;
     [[nodiscard]] IRNode *MoveReg(const ir::AstNode *node, VReg vd, VReg vs, bool spillMov) override;
-    void Finalize() noexcept override;
+    void Finalize()  override;
 
 private:
     std::uint32_t regEnd_ {0};
@@ -95,28 +95,28 @@ public:
     [[nodiscard]] SpillInfo Restore() override;
     [[nodiscard]] bool Restored() const override;
     [[nodiscard]] IRNode *MoveReg(const ir::AstNode *node, VReg vd, VReg vs, bool spillMov) override;
-    void Finalize() noexcept override;
+    void Finalize()  override;
 
 private:
     std::vector<SpillInfo> spills_ {};
 };
 
-constexpr RegSpiller::SpillInfo::SpillInfo(const VReg originReg, const VReg spillReg) noexcept
+constexpr RegSpiller::SpillInfo::SpillInfo(const VReg originReg, const VReg spillReg) 
     : originReg_(originReg), spillReg_(spillReg)
 {
 }
 
-constexpr VReg RegSpiller::SpillInfo::OriginReg() const noexcept
+constexpr VReg RegSpiller::SpillInfo::OriginReg() const 
 {
     return originReg_;
 }
 
-constexpr VReg RegSpiller::SpillInfo::SpillReg() const noexcept
+constexpr VReg RegSpiller::SpillInfo::SpillReg() const 
 {
     return spillReg_;
 }
 
-constexpr RegSpiller::SpillInfo RegSpiller::SpillInfo::Reversed() const noexcept
+constexpr RegSpiller::SpillInfo RegSpiller::SpillInfo::Reversed() const 
 {
     return SpillInfo {spillReg_, originReg_};
 }

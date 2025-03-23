@@ -31,7 +31,7 @@ public:
 
     explicit ClassExpression(ClassDefinition *const def) : Expression(AstNodeType::CLASS_EXPRESSION), def_(def) {}
 
-    [[nodiscard]] const ClassDefinition *Definition() const noexcept
+    [[nodiscard]] const ClassDefinition *Definition() const 
     {
         return def_;
     }

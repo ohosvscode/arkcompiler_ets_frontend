@@ -31,7 +31,7 @@ AstNode::AstNode(AstNode const &other)
     // boxing_unboxing_flags_ {};  leave default value!
 }
 
-[[nodiscard]] bool AstNode::IsExported() const noexcept
+[[nodiscard]] bool AstNode::IsExported() const 
 {
     if (UNLIKELY(IsClassDefinition())) {
         return parent_->IsExported();
@@ -40,7 +40,7 @@ AstNode::AstNode(AstNode const &other)
     return (flags_ & ModifierFlags::EXPORT) != 0;
 }
 
-[[nodiscard]] bool AstNode::IsDefaultExported() const noexcept
+[[nodiscard]] bool AstNode::IsDefaultExported() const 
 {
     if (UNLIKELY(IsClassDefinition())) {
         return parent_->IsDefaultExported();
@@ -49,7 +49,7 @@ AstNode::AstNode(AstNode const &other)
     return (flags_ & ModifierFlags::DEFAULT_EXPORT) != 0;
 }
 
-[[nodiscard]] bool AstNode::IsExportedType() const noexcept
+[[nodiscard]] bool AstNode::IsExportedType() const 
 {
     if (UNLIKELY(IsClassDefinition())) {
         return this->parent_->IsExportedType();
@@ -58,7 +58,7 @@ AstNode::AstNode(AstNode const &other)
     return (flags_ & ModifierFlags::EXPORT_TYPE) != 0;
 }
 
-[[nodiscard]] bool AstNode::HasExportAlias() const noexcept
+[[nodiscard]] bool AstNode::HasExportAlias() const 
 {
     if (UNLIKELY(IsClassDefinition())) {
         return parent_->HasExportAlias();
@@ -67,17 +67,17 @@ AstNode::AstNode(AstNode const &other)
     return (astNodeFlags_ & AstNodeFlags::HAS_EXPORT_ALIAS) != 0;
 }
 
-bool AstNode::IsScopeBearer() const noexcept
+bool AstNode::IsScopeBearer() const 
 {
     return false;
 }
 
-varbinder::Scope *AstNode::Scope() const noexcept
+varbinder::Scope *AstNode::Scope() const 
 {
     ES2PANDA_UNREACHABLE();
 }
 
-void AstNode::ClearScope() noexcept
+void AstNode::ClearScope() 
 {
     ES2PANDA_UNREACHABLE();
 }
@@ -210,7 +210,7 @@ AstNode *AstNode::FindChild(const NodePredicate &cb) const
     return found;
 }
 
-varbinder::Scope *AstNode::EnclosingScope(const ir::AstNode *expr) noexcept
+varbinder::Scope *AstNode::EnclosingScope(const ir::AstNode *expr) 
 {
     while (expr != nullptr && !expr->IsScopeBearer()) {
         expr = expr->Parent();
@@ -230,12 +230,12 @@ std::string AstNode::DumpEtsSrc() const
     return dumper.Str();
 }
 
-void AstNode::SetOriginalNode(AstNode *originalNode) noexcept
+void AstNode::SetOriginalNode(AstNode *originalNode) 
 {
     originalNode_ = originalNode;
 }
 
-AstNode *AstNode::OriginalNode() const noexcept
+AstNode *AstNode::OriginalNode() const 
 {
     return originalNode_;
 }

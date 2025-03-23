@@ -18,7 +18,7 @@
 
 namespace ark::es2panda::lexer {
 // NOLINTNEXTLINE(cppcoreguidelines-pro-type-member-init,bugprone-exception-escape)
-Number::Number(util::StringView str, NumberFlags flags) noexcept : str_(str), flags_(flags)
+Number::Number(util::StringView str, NumberFlags flags)  : str_(str), flags_(flags)
 {
     Lexer::ConversionResult res {};
 

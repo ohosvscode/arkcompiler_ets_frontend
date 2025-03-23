@@ -55,32 +55,32 @@ public:
 
     explicit ScriptFunction(ArenaAllocator *allocator, ScriptFunctionData &&data);
 
-    [[nodiscard]] const Identifier *Id() const noexcept
+    [[nodiscard]] const Identifier *Id() const 
     {
         return id_;
     }
 
-    [[nodiscard]] Identifier *Id() noexcept
+    [[nodiscard]] Identifier *Id() 
     {
         return id_;
     }
 
-    [[nodiscard]] const checker::Signature *Signature() const noexcept
+    [[nodiscard]] const checker::Signature *Signature() const 
     {
         return signature_;
     }
 
-    [[nodiscard]] checker::Signature *Signature() noexcept
+    [[nodiscard]] checker::Signature *Signature() 
     {
         return signature_;
     }
 
-    [[nodiscard]] const ArenaVector<ir::Expression *> &Params() const noexcept
+    [[nodiscard]] const ArenaVector<ir::Expression *> &Params() const 
     {
         return irSignature_.Params();
     }
 
-    [[nodiscard]] ArenaVector<ir::Expression *> &Params() noexcept
+    [[nodiscard]] ArenaVector<ir::Expression *> &Params() 
     {
         return irSignature_.Params();
     }
@@ -95,22 +95,22 @@ public:
         return returnStatements_;
     }
 
-    [[nodiscard]] const TSTypeParameterDeclaration *TypeParams() const noexcept
+    [[nodiscard]] const TSTypeParameterDeclaration *TypeParams() const 
     {
         return irSignature_.TypeParams();
     }
 
-    [[nodiscard]] TSTypeParameterDeclaration *TypeParams() noexcept
+    [[nodiscard]] TSTypeParameterDeclaration *TypeParams() 
     {
         return irSignature_.TypeParams();
     }
 
-    [[nodiscard]] const AstNode *Body() const noexcept
+    [[nodiscard]] const AstNode *Body() const 
     {
         return body_;
     }
 
-    [[nodiscard]] AstNode *Body() noexcept
+    [[nodiscard]] AstNode *Body() 
     {
         return body_;
     }
@@ -120,49 +120,49 @@ public:
         returnStatements_.push_back(returnStatement);
     }
 
-    void SetBody(AstNode *body) noexcept
+    void SetBody(AstNode *body) 
     {
         body_ = body;
     }
 
-    [[nodiscard]] const TypeNode *ReturnTypeAnnotation() const noexcept
+    [[nodiscard]] const TypeNode *ReturnTypeAnnotation() const 
     {
         return irSignature_.ReturnType();
     }
 
-    [[nodiscard]] TypeNode *ReturnTypeAnnotation() noexcept
+    [[nodiscard]] TypeNode *ReturnTypeAnnotation() 
     {
         return irSignature_.ReturnType();
     }
 
-    void SetReturnTypeAnnotation(TypeNode *node) noexcept;
+    void SetReturnTypeAnnotation(TypeNode *node) ;
 
-    [[nodiscard]] bool IsEntryPoint() const noexcept
+    [[nodiscard]] bool IsEntryPoint() const 
     {
         return (funcFlags_ & ir::ScriptFunctionFlags::ENTRY_POINT) != 0;
     }
 
-    [[nodiscard]] bool IsGenerator() const noexcept
+    [[nodiscard]] bool IsGenerator() const 
     {
         return (funcFlags_ & ir::ScriptFunctionFlags::GENERATOR) != 0;
     }
 
-    [[nodiscard]] bool IsAsyncFunc() const noexcept
+    [[nodiscard]] bool IsAsyncFunc() const 
     {
         return (funcFlags_ & ir::ScriptFunctionFlags::ASYNC) != 0;
     }
 
-    [[nodiscard]] bool IsAsyncImplFunc() const noexcept
+    [[nodiscard]] bool IsAsyncImplFunc() const 
     {
         return (funcFlags_ & ir::ScriptFunctionFlags::ASYNC_IMPL) != 0;
     }
 
-    [[nodiscard]] bool IsArrow() const noexcept
+    [[nodiscard]] bool IsArrow() const 
     {
         return (funcFlags_ & ir::ScriptFunctionFlags::ARROW) != 0;
     }
 
-    [[nodiscard]] bool IsOverload() const noexcept
+    [[nodiscard]] bool IsOverload() const 
     {
         return (funcFlags_ & ir::ScriptFunctionFlags::OVERLOAD) != 0;
     }
@@ -172,151 +172,151 @@ public:
         return (funcFlags_ & ir::ScriptFunctionFlags::EXTERNAL_OVERLOAD) != 0;
     }
 
-    [[nodiscard]] bool IsConstructor() const noexcept
+    [[nodiscard]] bool IsConstructor() const 
     {
         return (funcFlags_ & ir::ScriptFunctionFlags::CONSTRUCTOR) != 0;
     }
 
-    [[nodiscard]] bool IsGetter() const noexcept
+    [[nodiscard]] bool IsGetter() const 
     {
         return (funcFlags_ & ir::ScriptFunctionFlags::GETTER) != 0;
     }
 
-    [[nodiscard]] bool IsSetter() const noexcept
+    [[nodiscard]] bool IsSetter() const 
     {
         return (funcFlags_ & ir::ScriptFunctionFlags::SETTER) != 0;
     }
 
-    [[nodiscard]] bool IsExtensionAccessor() const noexcept
+    [[nodiscard]] bool IsExtensionAccessor() const 
     {
         return IsExtensionMethod() && (IsGetter() || IsSetter());
     }
 
-    [[nodiscard]] bool IsMethod() const noexcept
+    [[nodiscard]] bool IsMethod() const 
     {
         return (funcFlags_ & ir::ScriptFunctionFlags::METHOD) != 0;
     }
 
-    [[nodiscard]] bool IsProxy() const noexcept
+    [[nodiscard]] bool IsProxy() const 
     {
         return (funcFlags_ & ir::ScriptFunctionFlags::PROXY) != 0;
     }
 
-    [[nodiscard]] bool IsStaticBlock() const noexcept
+    [[nodiscard]] bool IsStaticBlock() const 
     {
         return (funcFlags_ & ir::ScriptFunctionFlags::STATIC_BLOCK) != 0;
     }
 
-    [[nodiscard]] bool IsEnum() const noexcept
+    [[nodiscard]] bool IsEnum() const 
     {
         return (funcFlags_ & ir::ScriptFunctionFlags::ENUM) != 0;
     }
 
-    [[nodiscard]] bool IsHidden() const noexcept
+    [[nodiscard]] bool IsHidden() const 
     {
         return (funcFlags_ & ir::ScriptFunctionFlags::HIDDEN) != 0;
     }
 
-    [[nodiscard]] bool IsExternal() const noexcept
+    [[nodiscard]] bool IsExternal() const 
     {
         return (funcFlags_ & ir::ScriptFunctionFlags::EXTERNAL) != 0;
     }
 
-    [[nodiscard]] bool IsImplicitSuperCallNeeded() const noexcept
+    [[nodiscard]] bool IsImplicitSuperCallNeeded() const 
     {
         return (funcFlags_ & ir::ScriptFunctionFlags::IMPLICIT_SUPER_CALL_NEEDED) != 0;
     }
 
-    [[nodiscard]] bool HasBody() const noexcept
+    [[nodiscard]] bool HasBody() const 
     {
         return body_ != nullptr;
     }
 
-    [[nodiscard]] bool HasRestParameter() const noexcept
+    [[nodiscard]] bool HasRestParameter() const 
     {
         return signature_->RestVar() != nullptr;
     }
 
-    [[nodiscard]] bool HasReturnStatement() const noexcept
+    [[nodiscard]] bool HasReturnStatement() const 
     {
         return (funcFlags_ & ir::ScriptFunctionFlags::HAS_RETURN) != 0;
     }
 
-    [[nodiscard]] bool HasThrowStatement() const noexcept
+    [[nodiscard]] bool HasThrowStatement() const 
     {
         return (funcFlags_ & ir::ScriptFunctionFlags::HAS_THROW) != 0;
     }
 
-    [[nodiscard]] bool IsThrowing() const noexcept
+    [[nodiscard]] bool IsThrowing() const 
     {
         return (funcFlags_ & ir::ScriptFunctionFlags::THROWS) != 0;
     }
 
-    [[nodiscard]] bool IsRethrowing() const noexcept
+    [[nodiscard]] bool IsRethrowing() const 
     {
         return (funcFlags_ & ir::ScriptFunctionFlags::RETHROWS) != 0;
     }
 
-    [[nodiscard]] bool IsDynamic() const noexcept
+    [[nodiscard]] bool IsDynamic() const 
     {
         return lang_.IsDynamic();
     }
 
-    [[nodiscard]] bool IsExtensionMethod() const noexcept
+    [[nodiscard]] bool IsExtensionMethod() const 
     {
         return (funcFlags_ & ir::ScriptFunctionFlags::INSTANCE_EXTENSION_METHOD) != 0;
     }
 
-    [[nodiscard]] ir::ScriptFunctionFlags Flags() const noexcept
+    [[nodiscard]] ir::ScriptFunctionFlags Flags() const 
     {
         return funcFlags_;
     }
 
-    [[nodiscard]] bool HasReceiver() const noexcept
+    [[nodiscard]] bool HasReceiver() const 
     {
         return irSignature_.HasReceiver();
     }
 
-    void SetIdent(Identifier *id) noexcept;
+    void SetIdent(Identifier *id) ;
 
-    void SetSignature(checker::Signature *signature) noexcept
+    void SetSignature(checker::Signature *signature) 
     {
         signature_ = signature;
     }
 
-    void AddFlag(ir::ScriptFunctionFlags flags) noexcept
+    void AddFlag(ir::ScriptFunctionFlags flags) 
     {
         funcFlags_ |= flags;
     }
 
-    void AddModifier(ir::ModifierFlags flags) noexcept
+    void AddModifier(ir::ModifierFlags flags) 
     {
         flags_ |= flags;
     }
 
-    [[nodiscard]] std::size_t FormalParamsLength() const noexcept;
+    [[nodiscard]] std::size_t FormalParamsLength() const ;
 
-    [[nodiscard]] bool IsScopeBearer() const noexcept override
+    [[nodiscard]] bool IsScopeBearer() const  override
     {
         return true;
     }
 
-    [[nodiscard]] varbinder::FunctionScope *Scope() const noexcept override
+    [[nodiscard]] varbinder::FunctionScope *Scope() const  override
     {
         return scope_;
     }
 
-    void SetScope(varbinder::FunctionScope *scope) noexcept
+    void SetScope(varbinder::FunctionScope *scope) 
     {
         scope_ = scope;
     }
 
-    void ClearScope() noexcept override
+    void ClearScope()  override
     {
         scope_ = nullptr;
     }
 
-    [[nodiscard]] es2panda::Language Language() const noexcept
+    [[nodiscard]] es2panda::Language Language() const 
     {
         return lang_;
     }

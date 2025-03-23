@@ -43,12 +43,12 @@ public:
     // NOTE (csabahurton): friend relationship can be removed once there are getters for private fields
     friend class checker::TSAnalyzer;
 
-    [[nodiscard]] bool IsScopeBearer() const noexcept override
+    [[nodiscard]] bool IsScopeBearer() const  override
     {
         return true;
     }
 
-    [[nodiscard]] varbinder::Scope *Scope() const noexcept override
+    [[nodiscard]] varbinder::Scope *Scope() const  override
     {
         return scope_;
     }
@@ -59,12 +59,12 @@ public:
         scope_ = scope;
     }
 
-    void ClearScope() noexcept override
+    void ClearScope()  override
     {
         scope_ = nullptr;
     }
 
-    [[nodiscard]] const TSTypeParameterDeclaration *TypeParams() const noexcept
+    [[nodiscard]] const TSTypeParameterDeclaration *TypeParams() const 
     {
         return signature_.TypeParams();
     }
@@ -74,22 +74,22 @@ public:
         return signature_.TypeParams();
     }
 
-    [[nodiscard]] const ArenaVector<ir::Expression *> &Params() const noexcept
+    [[nodiscard]] const ArenaVector<ir::Expression *> &Params() const 
     {
         return signature_.Params();
     }
 
-    [[nodiscard]] const TypeNode *ReturnTypeAnnotation() const noexcept
+    [[nodiscard]] const TypeNode *ReturnTypeAnnotation() const 
     {
         return signature_.ReturnType();
     }
 
-    TypeNode *ReturnTypeAnnotation() noexcept
+    TypeNode *ReturnTypeAnnotation() 
     {
         return signature_.ReturnType();
     }
 
-    [[nodiscard]] TSSignatureDeclarationKind Kind() const noexcept
+    [[nodiscard]] TSSignatureDeclarationKind Kind() const 
     {
         return kind_;
     }

@@ -30,15 +30,15 @@ public:
     DEFAULT_MOVE_SEMANTIC(BitSet);
     ~BitSet();
 
-    void Clear(bool value) noexcept;
-    void Set(size_t pos) noexcept;
-    void Set(size_t pos, bool value) noexcept;
-    bool Test(size_t pos) const noexcept;
+    void Clear(bool value) ;
+    void Set(size_t pos) ;
+    void Set(size_t pos, bool value) ;
+    bool Test(size_t pos) const ;
 
 private:
     static const size_t shiftOffset = 3;
     static const size_t shiftMask = (1U << shiftOffset) - 1;
-    size_t DataSize() const noexcept;
+    size_t DataSize() const ;
 
     uint8_t *data_;
     size_t size_;

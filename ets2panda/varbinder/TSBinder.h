@@ -28,12 +28,12 @@ public:
     NO_MOVE_SEMANTIC(TSBinder);
     ~TSBinder() override = default;
 
-    [[nodiscard]] ScriptExtension Extension() const noexcept override
+    [[nodiscard]] ScriptExtension Extension() const  override
     {
         return ScriptExtension::TS;
     }
 
-    [[nodiscard]] ResolveBindingOptions BindingOptions() const noexcept override
+    [[nodiscard]] ResolveBindingOptions BindingOptions() const  override
     {
         return ResolveBindingOptions::ALL;
     }

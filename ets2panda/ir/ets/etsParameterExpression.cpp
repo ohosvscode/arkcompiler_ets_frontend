@@ -50,72 +50,72 @@ ETSParameterExpression::ETSParameterExpression(AnnotatedExpression *const identO
     SetInitializer(initializer);
 }
 
-const util::StringView &ETSParameterExpression::Name() const noexcept
+const util::StringView &ETSParameterExpression::Name() const 
 {
     return ident_->Name();
 }
 
-const Identifier *ETSParameterExpression::Ident() const noexcept
+const Identifier *ETSParameterExpression::Ident() const 
 {
     return ident_;
 }
 
-Identifier *ETSParameterExpression::Ident() noexcept
+Identifier *ETSParameterExpression::Ident() 
 {
     return ident_;
 }
 
-const SpreadElement *ETSParameterExpression::RestParameter() const noexcept
+const SpreadElement *ETSParameterExpression::RestParameter() const 
 {
     return spread_;
 }
 
-SpreadElement *ETSParameterExpression::RestParameter() noexcept
+SpreadElement *ETSParameterExpression::RestParameter() 
 {
     return spread_;
 }
 
-const Expression *ETSParameterExpression::Initializer() const noexcept
+const Expression *ETSParameterExpression::Initializer() const 
 {
     return initializer_;
 }
 
-Expression *ETSParameterExpression::Initializer() noexcept
+Expression *ETSParameterExpression::Initializer() 
 {
     return initializer_;
 }
 
-varbinder::Variable *ETSParameterExpression::Variable() const noexcept
+varbinder::Variable *ETSParameterExpression::Variable() const 
 {
     return ident_->Variable();
 }
 
-TypeNode const *ETSParameterExpression::TypeAnnotation() const noexcept
+TypeNode const *ETSParameterExpression::TypeAnnotation() const 
 {
     return !IsRestParameter() ? ident_->TypeAnnotation() : spread_->TypeAnnotation();
 }
 
-TypeNode *ETSParameterExpression::TypeAnnotation() noexcept
+TypeNode *ETSParameterExpression::TypeAnnotation() 
 {
     return !IsRestParameter() ? ident_->TypeAnnotation() : spread_->TypeAnnotation();
 }
 
-void ETSParameterExpression::SetTypeAnnotation(TypeNode *typeNode) noexcept
+void ETSParameterExpression::SetTypeAnnotation(TypeNode *typeNode) 
 {
     !IsRestParameter() ? ident_->SetTsTypeAnnotation(typeNode) : spread_->SetTsTypeAnnotation(typeNode);
 }
 
-void ETSParameterExpression::SetVariable(varbinder::Variable *const variable) noexcept
+void ETSParameterExpression::SetVariable(varbinder::Variable *const variable) 
 {
     ident_->SetVariable(variable);
 }
 
-void ETSParameterExpression::SetLexerSaved(util::StringView s) noexcept
+void ETSParameterExpression::SetLexerSaved(util::StringView s) 
 {
     savedLexer_ = s;
 }
 
-util::StringView ETSParameterExpression::LexerSaved() const noexcept
+util::StringView ETSParameterExpression::LexerSaved() const 
 {
     return savedLexer_;
 }

@@ -41,55 +41,55 @@ public:
     // NOTE (csabahurton): friend relationship can be removed once there are getters for private fields
     friend class checker::ETSAnalyzer;
 
-    [[nodiscard]] const Expression *Left() const noexcept
+    [[nodiscard]] const Expression *Left() const 
     {
         return left_;
     }
 
-    [[nodiscard]] Expression *Left() noexcept
+    [[nodiscard]] Expression *Left() 
     {
         return left_;
     }
 
-    [[nodiscard]] const Expression *Right() const noexcept
+    [[nodiscard]] const Expression *Right() const 
     {
         return right_;
     }
 
-    [[nodiscard]] Expression *Right() noexcept
+    [[nodiscard]] Expression *Right() 
     {
         return right_;
     }
 
-    [[nodiscard]] const Expression *Result() const noexcept
+    [[nodiscard]] const Expression *Result() const 
     {
         return result_;
     }
 
-    [[nodiscard]] Expression *Result() noexcept
+    [[nodiscard]] Expression *Result() 
     {
         return result_;
     }
 
-    [[nodiscard]] lexer::TokenType OperatorType() const noexcept
+    [[nodiscard]] lexer::TokenType OperatorType() const 
     {
         return operator_;
     }
 
-    [[nodiscard]] bool IsLogical() const noexcept
+    [[nodiscard]] bool IsLogical() const 
     {
         return operator_ == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING ||
                operator_ == lexer::TokenType::PUNCTUATOR_LOGICAL_OR ||
                operator_ == lexer::TokenType::PUNCTUATOR_LOGICAL_AND;
     }
 
-    [[nodiscard]] bool IsLogicalExtended() const noexcept
+    [[nodiscard]] bool IsLogicalExtended() const 
     {
         return operator_ == lexer::TokenType::PUNCTUATOR_LOGICAL_AND ||
                operator_ == lexer::TokenType::PUNCTUATOR_LOGICAL_OR;
     }
 
-    [[nodiscard]] bool IsBitwise() const noexcept
+    [[nodiscard]] bool IsBitwise() const 
     {
         return operator_ == lexer::TokenType::PUNCTUATOR_BITWISE_OR ||
                operator_ == lexer::TokenType::PUNCTUATOR_BITWISE_XOR ||
@@ -99,7 +99,7 @@ public:
                operator_ == lexer::TokenType::PUNCTUATOR_BITWISE_XOR_EQUAL;
     }
 
-    [[nodiscard]] bool IsArithmetic() const noexcept
+    [[nodiscard]] bool IsArithmetic() const 
     {
         return operator_ == lexer::TokenType::PUNCTUATOR_PLUS || operator_ == lexer::TokenType::PUNCTUATOR_MINUS ||
                operator_ == lexer::TokenType::PUNCTUATOR_MULTIPLY || operator_ == lexer::TokenType::PUNCTUATOR_DIVIDE ||
@@ -110,44 +110,44 @@ public:
                operator_ == lexer::TokenType::PUNCTUATOR_MOD_EQUAL || IsBitwise();
     }
 
-    void SetLeft(Expression *expr) noexcept
+    void SetLeft(Expression *expr) 
     {
         left_ = expr;
         left_->SetParent(this);
         SetStart(left_->Start());
     }
 
-    void SetRight(Expression *expr) noexcept
+    void SetRight(Expression *expr) 
     {
         right_ = expr;
         right_->SetParent(this);
         SetEnd(right_->End());
     }
 
-    void SetResult(Expression *expr) noexcept
+    void SetResult(Expression *expr) 
     {
         result_ = expr;
         result_->SetParent(this);
         SetStart(result_->Start());
     }
 
-    void SetOperator(lexer::TokenType operatorType) noexcept
+    void SetOperator(lexer::TokenType operatorType) 
     {
         operator_ = operatorType;
         type_ = AstNodeType::BINARY_EXPRESSION;
     }
 
-    [[nodiscard]] checker::Type *OperationType() noexcept
+    [[nodiscard]] checker::Type *OperationType() 
     {
         return operationType_;
     }
 
-    void SetOperationType(checker::Type *const operationType) noexcept
+    void SetOperationType(checker::Type *const operationType) 
     {
         operationType_ = operationType;
     }
 
-    [[nodiscard]] const checker::Type *OperationType() const noexcept
+    [[nodiscard]] const checker::Type *OperationType() const 
     {
         return operationType_;
     }

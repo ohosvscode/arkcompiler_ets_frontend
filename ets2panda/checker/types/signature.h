@@ -116,47 +116,47 @@ public:
     NO_COPY_SEMANTIC(Signature);
     NO_MOVE_SEMANTIC(Signature);
 
-    [[nodiscard]] const SignatureInfo *GetSignatureInfo() const noexcept
+    [[nodiscard]] const SignatureInfo *GetSignatureInfo() const 
     {
         return signatureInfo_;
     }
 
-    [[nodiscard]] SignatureInfo *GetSignatureInfo() noexcept
+    [[nodiscard]] SignatureInfo *GetSignatureInfo() 
     {
         return signatureInfo_;
     }
 
-    [[nodiscard]] const ArenaVector<Type *> &TypeParams() const noexcept
+    [[nodiscard]] const ArenaVector<Type *> &TypeParams() const 
     {
         return signatureInfo_->typeParams;
     }
 
-    [[nodiscard]] ArenaVector<Type *> &TypeParams() noexcept
+    [[nodiscard]] ArenaVector<Type *> &TypeParams() 
     {
         return signatureInfo_->typeParams;
     }
 
-    [[nodiscard]] const ArenaVector<varbinder::LocalVariable *> &Params() const noexcept
+    [[nodiscard]] const ArenaVector<varbinder::LocalVariable *> &Params() const 
     {
         return signatureInfo_->params;
     }
 
-    [[nodiscard]] ArenaVector<varbinder::LocalVariable *> &Params() noexcept
+    [[nodiscard]] ArenaVector<varbinder::LocalVariable *> &Params() 
     {
         return signatureInfo_->params;
     }
 
-    [[nodiscard]] const Type *ReturnType() const noexcept
+    [[nodiscard]] const Type *ReturnType() const 
     {
         return returnType_;
     }
 
-    [[nodiscard]] Type *ReturnType() noexcept
+    [[nodiscard]] Type *ReturnType() 
     {
         return returnType_;
     }
 
-    [[nodiscard]] uint32_t MinArgCount() const noexcept
+    [[nodiscard]] uint32_t MinArgCount() const 
     {
         return signatureInfo_->minArgCount;
     }
@@ -166,33 +166,33 @@ public:
         return signatureInfo_->params.size();
     }
 
-    void SetReturnType(Type *type) noexcept
+    void SetReturnType(Type *type) 
     {
         returnType_ = type;
     }
 
-    void SetOwner(ETSObjectType *owner) noexcept
+    void SetOwner(ETSObjectType *owner) 
     {
         ownerObj_ = owner;
     }
 
-    void SetOwnerVar(varbinder::Variable *owner) noexcept
+    void SetOwnerVar(varbinder::Variable *owner) 
     {
         ownerVar_ = owner;
     }
 
-    [[nodiscard]] bool HasFunction() const noexcept
+    [[nodiscard]] bool HasFunction() const 
     {
         return func_ != nullptr;
     }
 
-    [[nodiscard]] ir::ScriptFunction *Function() noexcept
+    [[nodiscard]] ir::ScriptFunction *Function() 
     {
         ES2PANDA_ASSERT(HasFunction());
         return func_;
     }
 
-    [[nodiscard]] const ir::ScriptFunction *Function() const noexcept
+    [[nodiscard]] const ir::ScriptFunction *Function() const 
     {
         ES2PANDA_ASSERT(HasFunction());
         return func_;
@@ -208,22 +208,22 @@ public:
         return ownerObj_;
     }
 
-    [[nodiscard]] const ETSObjectType *Owner() const noexcept
+    [[nodiscard]] const ETSObjectType *Owner() const 
     {
         return ownerObj_;
     }
 
-    [[nodiscard]] varbinder::Variable *OwnerVar() noexcept
+    [[nodiscard]] varbinder::Variable *OwnerVar() 
     {
         return ownerVar_;
     }
 
-    [[nodiscard]] const varbinder::LocalVariable *RestVar() const noexcept
+    [[nodiscard]] const varbinder::LocalVariable *RestVar() const 
     {
         return signatureInfo_->restVar;
     }
 
-    [[nodiscard]] uint8_t ProtectionFlag() const noexcept
+    [[nodiscard]] uint8_t ProtectionFlag() const 
     {
         if ((flags_ & SignatureFlags::PRIVATE) != 0) {
             return 2U;
@@ -236,32 +236,32 @@ public:
         return 0;
     }
 
-    [[nodiscard]] SignatureFlags Flags() const noexcept
+    [[nodiscard]] SignatureFlags Flags() const 
     {
         return flags_;
     }
 
-    void AddSignatureFlag(SignatureFlags const flag) noexcept
+    void AddSignatureFlag(SignatureFlags const flag) 
     {
         flags_ |= flag;
     }
 
-    void RemoveSignatureFlag(SignatureFlags const flag) noexcept
+    void RemoveSignatureFlag(SignatureFlags const flag) 
     {
         flags_ &= ~flag;
     }
 
-    [[nodiscard]] bool HasSignatureFlag(SignatureFlags const flag) const noexcept
+    [[nodiscard]] bool HasSignatureFlag(SignatureFlags const flag) const 
     {
         return (flags_ & flag) != 0U;
     }
 
-    [[nodiscard]] bool HasRestParameter() const noexcept
+    [[nodiscard]] bool HasRestParameter() const 
     {
         return signatureInfo_->restVar != nullptr;
     }
 
-    [[nodiscard]] bool IsFinal() const noexcept
+    [[nodiscard]] bool IsFinal() const 
     {
         return HasSignatureFlag(SignatureFlags::FINAL);
     }

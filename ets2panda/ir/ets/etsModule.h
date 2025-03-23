@@ -70,22 +70,22 @@ public:
         return program_;
     }
 
-    [[nodiscard]] bool IsETSScript() const noexcept
+    [[nodiscard]] bool IsETSScript() const 
     {
         return (flag_ & ModuleFlag::ETSSCRIPT) != 0;
     }
 
-    [[nodiscard]] bool IsNamespace() const noexcept
+    [[nodiscard]] bool IsNamespace() const 
     {
         return (flag_ & ModuleFlag::NAMESPACE) != 0;
     }
 
-    [[nodiscard]] bool IsNamespaceChainLastNode() const noexcept
+    [[nodiscard]] bool IsNamespaceChainLastNode() const 
     {
         return (flag_ & ModuleFlag::NAMESPACE_CHAIN_LAST_NODE) != 0;
     }
 
-    void SetNamespaceChainLastNode() noexcept
+    void SetNamespaceChainLastNode() 
     {
         ES2PANDA_ASSERT(IsNamespace());
         flag_ |= ModuleFlag::NAMESPACE_CHAIN_LAST_NODE;

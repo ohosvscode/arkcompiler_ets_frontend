@@ -102,12 +102,12 @@ public:
     SCOPE_TYPES(DECLARE_CHECKS_CASTS)
 #undef DECLARE_CHECKS_CASTS
 
-    [[nodiscard]] bool IsVariableScope() const noexcept
+    [[nodiscard]] bool IsVariableScope() const 
     {
         return Type() > ScopeType::LOCAL;
     }
 
-    [[nodiscard]] bool IsFunctionVariableScope() const noexcept
+    [[nodiscard]] bool IsFunctionVariableScope() const 
     {
         return Type() >= ScopeType::FUNCTION;
     }
@@ -136,80 +136,80 @@ public:
         return reinterpret_cast<const VariableScope *>(this);
     }
 
-    [[nodiscard]] VariableScope *EnclosingVariableScope() noexcept;
-    [[nodiscard]] const VariableScope *EnclosingVariableScope() const noexcept;
+    [[nodiscard]] VariableScope *EnclosingVariableScope() ;
+    [[nodiscard]] const VariableScope *EnclosingVariableScope() const ;
 
-    void AddFlag(ScopeFlags flag) noexcept
+    void AddFlag(ScopeFlags flag) 
     {
         flags_ |= flag;
     }
 
-    void ClearFlag(ScopeFlags flag) noexcept
+    void ClearFlag(ScopeFlags flag) 
     {
         flags_ &= ~flag;
     }
 
-    [[nodiscard]] bool HasFlag(ScopeFlags flag) const noexcept
+    [[nodiscard]] bool HasFlag(ScopeFlags flag) const 
     {
         return (flags_ & flag) != 0;
     }
 
-    [[nodiscard]] ArenaVector<Decl *> &Decls() noexcept
+    [[nodiscard]] ArenaVector<Decl *> &Decls() 
     {
         return decls_;
     }
 
-    [[nodiscard]] const ArenaVector<Decl *> &Decls() const noexcept
+    [[nodiscard]] const ArenaVector<Decl *> &Decls() const 
     {
         return decls_;
     }
 
-    void SetParent(Scope *parent) noexcept
+    void SetParent(Scope *parent) 
     {
         parent_ = parent;
     }
 
-    [[nodiscard]] Scope *Parent() noexcept
+    [[nodiscard]] Scope *Parent() 
     {
         return parent_;
     }
 
-    [[nodiscard]] const Scope *Parent() const noexcept
+    [[nodiscard]] const Scope *Parent() const 
     {
         return parent_;
     }
 
-    [[nodiscard]] const compiler::IRNode *ScopeStart() const noexcept
+    [[nodiscard]] const compiler::IRNode *ScopeStart() const 
     {
         return startIns_;
     }
 
-    [[nodiscard]] const compiler::IRNode *ScopeEnd() const noexcept
+    [[nodiscard]] const compiler::IRNode *ScopeEnd() const 
     {
         return endIns_;
     }
 
-    void SetScopeStart(const compiler::IRNode *ins) noexcept
+    void SetScopeStart(const compiler::IRNode *ins) 
     {
         startIns_ = ins;
     }
 
-    void SetScopeEnd(const compiler::IRNode *ins) noexcept
+    void SetScopeEnd(const compiler::IRNode *ins) 
     {
         endIns_ = ins;
     }
 
-    [[nodiscard]] ir::AstNode *Node() noexcept
+    [[nodiscard]] ir::AstNode *Node() 
     {
         return node_;
     }
 
-    [[nodiscard]] const ir::AstNode *Node() const noexcept
+    [[nodiscard]] const ir::AstNode *Node() const 
     {
         return node_;
     }
 
-    void BindNode(ir::AstNode *node) noexcept
+    void BindNode(ir::AstNode *node) 
     {
         node_ = node;
     }
@@ -246,12 +246,12 @@ public:
     virtual void MergeBindings(VariableMap const &bindings);
     virtual VariableMap::size_type EraseBinding(const util::StringView &name);
 
-    [[nodiscard]] const VariableMap &Bindings() const noexcept
+    [[nodiscard]] const VariableMap &Bindings() const 
     {
         return bindings_;
     }
 
-    [[nodiscard]] ArenaMap<util::StringView, Variable *> OrderedBindings(ArenaAllocator *allocator) const noexcept
+    [[nodiscard]] ArenaMap<util::StringView, Variable *> OrderedBindings(ArenaAllocator *allocator) const 
     {
         ArenaMap<util::StringView, Variable *> result(allocator->Adapter());
         result.insert(bindings_.begin(), bindings_.end());
@@ -263,7 +263,7 @@ public:
 
     virtual Variable *FindLocal(const util::StringView &name, ResolveBindingOptions options) const;
 
-    [[nodiscard]] bool IsSuperscopeOf(const varbinder::Scope *subscope) const noexcept;
+    [[nodiscard]] bool IsSuperscopeOf(const varbinder::Scope *subscope) const ;
 
     ConstScopeFindResult Find(const util::StringView &name,
                               ResolveBindingOptions options = ResolveBindingOptions::BINDINGS) const;
@@ -276,7 +276,7 @@ public:
     ConstScopeFindResult FindInFunctionScope(const util::StringView &name,
                                              ResolveBindingOptions options = ResolveBindingOptions::BINDINGS) const;
 
-    [[nodiscard]] Decl *FindDecl(const util::StringView &name) const noexcept;
+    [[nodiscard]] Decl *FindDecl(const util::StringView &name) const ;
 
 protected:
     explicit Scope(ArenaAllocator *allocator, Scope *parent)
@@ -467,7 +467,7 @@ public:
         functionScope_ = funcScope;
     }
 
-    [[nodiscard]] LocalVariable *NameVar() const noexcept
+    [[nodiscard]] LocalVariable *NameVar() const 
     {
         return nameVar_;
     }

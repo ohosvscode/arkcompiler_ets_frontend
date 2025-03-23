@@ -23,7 +23,7 @@ namespace ark::es2panda::compiler {
 std::string GenericBridgesPhase::CreateMethodDefinitionString(ir::ClassDefinition const *classDefinition,
                                                               checker::Signature const *baseSignature,
                                                               ir::ScriptFunction const *derivedFunction,
-                                                              std::vector<ir::AstNode *> &typeNodes) const noexcept
+                                                              std::vector<ir::AstNode *> &typeNodes) const 
 {
     constexpr std::size_t SOURCE_CODE_LENGTH = 128U;
 
@@ -229,7 +229,7 @@ void GenericBridgesPhase::CreateGenericBridges(ir::ClassDefinition const *const 
 }
 
 GenericBridgesPhase::Substitutions GenericBridgesPhase::GetSubstitutions(
-    checker::ETSObjectType const *const objectType, ArenaVector<checker::Type *> const &typeParameters) const noexcept
+    checker::ETSObjectType const *const objectType, ArenaVector<checker::Type *> const &typeParameters) const 
 {
     auto const &typeArguments = objectType->TypeArguments();
     auto const parameterNumber = typeParameters.size();

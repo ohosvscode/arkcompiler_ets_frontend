@@ -1140,7 +1140,7 @@ static constexpr size_t GetOperatorPrecedenceArithmeticAndComparison(const lexer
     }
 }
 
-static constexpr size_t GetOperatorPrecedence(const lexer::TokenType operatorType)
+static size_t GetOperatorPrecedence(const lexer::TokenType operatorType)
 {
     ES2PANDA_ASSERT(operatorType == lexer::TokenType::KEYW_AS || lexer::Token::IsBinaryToken(operatorType));
 

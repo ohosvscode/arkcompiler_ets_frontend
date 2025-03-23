@@ -40,12 +40,12 @@ public:
     // NOTE (csabahurton): friend relationship can be removed once there are getters for private fields
     friend class checker::TSAnalyzer;
 
-    const Expression *GetExpression() const noexcept
+    const Expression *GetExpression() const 
     {
         return expression_;
     }
 
-    Expression *GetExpression() noexcept
+    Expression *GetExpression() 
     {
         return expression_;
     }

@@ -32,22 +32,22 @@ public:
     explicit TSQualifiedName(Expression *left, Identifier *right, ArenaAllocator *allocator);
     explicit TSQualifiedName(Tag tag, TSQualifiedName const &other, ArenaAllocator *allocator);
 
-    [[nodiscard]] const Expression *Left() const noexcept
+    [[nodiscard]] const Expression *Left() const 
     {
         return left_;
     }
 
-    [[nodiscard]] Expression *Left() noexcept
+    [[nodiscard]] Expression *Left() 
     {
         return left_;
     }
 
-    [[nodiscard]] const Identifier *Right() const noexcept
+    [[nodiscard]] const Identifier *Right() const 
     {
         return right_;
     }
 
-    [[nodiscard]] Identifier *Right() noexcept
+    [[nodiscard]] Identifier *Right() 
     {
         return right_;
     }

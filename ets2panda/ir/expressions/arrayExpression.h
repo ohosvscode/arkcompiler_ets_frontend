@@ -59,62 +59,62 @@ public:
     friend class checker::ETSAnalyzer;
     friend class compiler::ETSCompiler;
 
-    [[nodiscard]] Expression *GetElementNodeAtIdx(const size_t idx) const noexcept
+    [[nodiscard]] Expression *GetElementNodeAtIdx(const size_t idx) const 
     {
         return elements_[idx];
     }
 
-    [[nodiscard]] const ArenaVector<Expression *> &Elements() const noexcept
+    [[nodiscard]] const ArenaVector<Expression *> &Elements() const 
     {
         return elements_;
     }
 
-    [[nodiscard]] ArenaVector<Expression *> &Elements() noexcept
+    [[nodiscard]] ArenaVector<Expression *> &Elements() 
     {
         return elements_;
     }
 
-    void SetElements(ArenaVector<Expression *> &&elements) noexcept
+    void SetElements(ArenaVector<Expression *> &&elements) 
     {
         elements_ = std::move(elements);
     }
 
-    [[nodiscard]] bool IsDeclaration() const noexcept
+    [[nodiscard]] bool IsDeclaration() const 
     {
         return isDeclaration_;
     }
 
-    [[nodiscard]] bool IsOptional() const noexcept
+    [[nodiscard]] bool IsOptional() const 
     {
         return optional_;
     }
 
-    void SetDeclaration() noexcept
+    void SetDeclaration() 
     {
         isDeclaration_ = true;
     }
 
-    void SetOptional(bool optional) noexcept
+    void SetOptional(bool optional) 
     {
         optional_ = optional;
     }
 
-    void SetPreferredType(checker::Type *preferredType) noexcept
+    void SetPreferredType(checker::Type *preferredType) 
     {
         preferredType_ = preferredType;
     }
 
-    [[nodiscard]] checker::Type *GetPreferredType() noexcept
+    [[nodiscard]] checker::Type *GetPreferredType() 
     {
         return preferredType_;
     }
 
-    [[nodiscard]] checker::Type const *GetPreferredType() const noexcept
+    [[nodiscard]] checker::Type const *GetPreferredType() const 
     {
         return preferredType_;
     }
 
-    [[nodiscard]] const ArenaVector<Decorator *> &Decorators() const noexcept
+    [[nodiscard]] const ArenaVector<Decorator *> &Decorators() const 
     {
         return decorators_;
     }

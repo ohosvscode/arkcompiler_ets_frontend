@@ -135,42 +135,42 @@ public:
     DEFAULT_COPY_SEMANTIC(CheckerContext);
     DEFAULT_MOVE_SEMANTIC(CheckerContext);
 
-    [[nodiscard]] const CapturedVarsMap &CapturedVars() const noexcept
+    [[nodiscard]] const CapturedVarsMap &CapturedVars() const 
     {
         return capturedVars_;
     }
 
-    [[nodiscard]] CapturedVarsMap &CapturedVars() noexcept
+    [[nodiscard]] CapturedVarsMap &CapturedVars() 
     {
         return capturedVars_;
     }
 
-    [[nodiscard]] const CheckerStatus &Status() const noexcept
+    [[nodiscard]] const CheckerStatus &Status() const 
     {
         return status_;
     }
 
-    [[nodiscard]] ETSObjectType *ContainingClass() const noexcept
+    [[nodiscard]] ETSObjectType *ContainingClass() const 
     {
         return const_cast<ETSObjectType *>(containingClass_);
     }
 
-    [[nodiscard]] Signature *ContainingSignature() const noexcept
+    [[nodiscard]] Signature *ContainingSignature() const 
     {
         return containingSignature_;
     }
 
-    [[nodiscard]] CheckerStatus &Status() noexcept
+    [[nodiscard]] CheckerStatus &Status() 
     {
         return status_;
     }
 
-    void SetContainingSignature(Signature *containingSignature) noexcept
+    void SetContainingSignature(Signature *containingSignature) 
     {
         containingSignature_ = containingSignature;
     }
 
-    void SetContainingClass(ETSObjectType *containingClass) noexcept
+    void SetContainingClass(ETSObjectType *containingClass) 
     {
         containingClass_ = containingClass;
     }
@@ -179,41 +179,41 @@ public:
     {
         capturedVars_.emplace(var, pos);
     }
-    [[nodiscard]] ir::ArrowFunctionExpression *ContainingLambda() const noexcept
+    [[nodiscard]] ir::ArrowFunctionExpression *ContainingLambda() const 
     {
         return containingLambda_;
     }
 
-    void SetContainingLambda(ir::ArrowFunctionExpression *containingLambda) noexcept
+    void SetContainingLambda(ir::ArrowFunctionExpression *containingLambda) 
     {
         containingLambda_ = containingLambda;
     }
 
-    void ClearSmartCasts() noexcept
+    void ClearSmartCasts() 
     {
         smartCasts_.clear();
     }
 
-    void RemoveSmartCast(varbinder::Variable const *const variable) noexcept
+    void RemoveSmartCast(varbinder::Variable const *const variable) 
     {
         smartCasts_.erase(variable);
     }
 
-    void SetSmartCast(varbinder::Variable const *const variable, checker::Type *const smartType) noexcept;
+    void SetSmartCast(varbinder::Variable const *const variable, checker::Type *const smartType) ;
 
-    [[nodiscard]] checker::Type *GetSmartCast(varbinder::Variable const *const variable) const noexcept;
-    [[nodiscard]] SmartCastArray CloneSmartCasts(bool clearData = false) noexcept;
+    [[nodiscard]] checker::Type *GetSmartCast(varbinder::Variable const *const variable) const ;
+    [[nodiscard]] SmartCastArray CloneSmartCasts(bool clearData = false) ;
     void RestoreSmartCasts(SmartCastArray const &otherSmartCasts);
     void CombineSmartCasts(SmartCastArray const &otherSmartCasts);
 
-    [[nodiscard]] SmartCastArray EnterTestExpression() noexcept
+    [[nodiscard]] SmartCastArray EnterTestExpression() 
     {
         status_ |= CheckerStatus::IN_TEST_EXPRESSION;
         ClearTestSmartCasts();
         return CloneSmartCasts(false);
     }
 
-    [[nodiscard]] bool IsInTestExpression() const noexcept
+    [[nodiscard]] bool IsInTestExpression() const 
     {
         return (status_ & CheckerStatus::IN_TEST_EXPRESSION) != 0;
     }
@@ -226,22 +226,22 @@ public:
     }
 
     [[nodiscard]] std::pair<SmartCastArray, bool> EnterLoop(const ir::LoopStatement &loop,
-                                                            SmartCastTypes loopConditionSmartCasts) noexcept;
+                                                            SmartCastTypes loopConditionSmartCasts) ;
 
-    [[nodiscard]] bool IsInLoop() const noexcept
+    [[nodiscard]] bool IsInLoop() const 
     {
         return (status_ & CheckerStatus::IN_LOOP) != 0;
     }
 
-    void ExitLoop(SmartCastArray &prevSmartCasts, bool clearFlag, ir::LoopStatement *loopStatement) noexcept;
+    void ExitLoop(SmartCastArray &prevSmartCasts, bool clearFlag, ir::LoopStatement *loopStatement) ;
 
-    void EnterPath() noexcept
+    void EnterPath() 
     {
         status_ &= ~(CheckerStatus::MEET_RETURN | CheckerStatus::MEET_BREAK | CheckerStatus::MEET_CONTINUE |
                      CheckerStatus::MEET_THROW);
     }
 
-    [[nodiscard]] bool ExitPath() noexcept
+    [[nodiscard]] bool ExitPath() 
     {
         auto const rc = (status_ & (CheckerStatus::MEET_RETURN | CheckerStatus::MEET_BREAK |
                                     CheckerStatus::MEET_CONTINUE | CheckerStatus::MEET_THROW)) != 0;
@@ -250,17 +250,17 @@ public:
         return rc;
     }
 
-    [[nodiscard]] SmartCastArray CheckTryBlock(ir::BlockStatement const &tryBlock) noexcept;
+    [[nodiscard]] SmartCastArray CheckTryBlock(ir::BlockStatement const &tryBlock) ;
 
-    checker::Type *GetIntersectionOfTypes(checker::Type *type1, checker::Type *type2) const noexcept;
-    checker::Type *GetUnionOfTypes(checker::Type *type1, checker::Type *type2) const noexcept;
+    checker::Type *GetIntersectionOfTypes(checker::Type *type1, checker::Type *type2) const ;
+    checker::Type *GetUnionOfTypes(checker::Type *type1, checker::Type *type2) const ;
     void MergeSmartTypesForLogicalAnd(SmartCastTuple &newSmartCastTypes);
     void InvalidateNecessarySmartCastsInLogicalAnd(std::optional<SmartCastTuple> &newSmartCastTypes);
     ReassignedVariableMap GetReassignedVariablesInNode(const ir::AstNode *node) const;
     void CheckTestSmartCastCondition(lexer::TokenType operatorType);
-    void CheckIdentifierSmartCastCondition(ir::Identifier const *identifier) noexcept;
-    void CheckUnarySmartCastCondition(ir::UnaryExpression const *unaryExpression) noexcept;
-    void CheckBinarySmartCastCondition(ir::BinaryExpression *binaryExpression) noexcept;
+    void CheckIdentifierSmartCastCondition(ir::Identifier const *identifier) ;
+    void CheckUnarySmartCastCondition(ir::UnaryExpression const *unaryExpression) ;
+    void CheckBinarySmartCastCondition(ir::BinaryExpression *binaryExpression) ;
 
     void OnBreakStatement(ir::BreakStatement const *breakStatement);
     void AddBreakSmartCasts(ir::Statement const *targetStatement, SmartCastArray &&smartCasts);
@@ -282,15 +282,15 @@ private:
 
     PreservedSmartCastsMap breakSmartCasts_;
 
-    void RemoveSmartCasts(SmartCastArray const &otherSmartCasts) noexcept;
-    [[nodiscard]] checker::Type *CombineTypes(checker::Type *typeOne, checker::Type *typeTwo) const noexcept;
-    [[nodiscard]] static bool IsInValidChain(ir::AstNode const *parent) noexcept;
-    void CheckSmartCastEqualityCondition(ir::BinaryExpression *binaryExpression) noexcept;
-    [[nodiscard]] SmartCastTypes CloneTestSmartCasts(bool clearData = true) noexcept;
-    void ClearTestSmartCasts() noexcept;
+    void RemoveSmartCasts(SmartCastArray const &otherSmartCasts) ;
+    [[nodiscard]] checker::Type *CombineTypes(checker::Type *typeOne, checker::Type *typeTwo) const ;
+    [[nodiscard]] static bool IsInValidChain(ir::AstNode const *parent) ;
+    void CheckSmartCastEqualityCondition(ir::BinaryExpression *binaryExpression) ;
+    [[nodiscard]] SmartCastTypes CloneTestSmartCasts(bool clearData = true) ;
+    void ClearTestSmartCasts() ;
     [[nodiscard]] std::optional<SmartCastTuple> ResolveSmartCastTypes();
     [[nodiscard]] bool CheckTestOrSmartCastCondition(SmartCastTuple const &types);
-    void CheckAssignments(ir::AstNode const *node, ReassignedVariableMap &changedVariables) const noexcept;
+    void CheckAssignments(ir::AstNode const *node, ReassignedVariableMap &changedVariables) const ;
 };
 
 class SavedCheckerContextStatus final {

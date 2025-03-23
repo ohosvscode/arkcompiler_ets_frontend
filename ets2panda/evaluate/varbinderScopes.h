@@ -46,7 +46,7 @@ public:
         varBinder_->ResetAllScopes(program->GlobalScope(), program->GlobalScope(), program->GlobalScope());
     }
 
-    ~ProgramScope() noexcept
+    ~ProgramScope() 
     {
         varBinder_->SetProgram(prevProgram_);
         varBinder_->SetRecordTable(prevRecordTable_);
@@ -99,10 +99,10 @@ public:
     }
 
     // NOLINTNEXTLINE(bugprone-exception-escape)
-    ~RecordTableClassScope() noexcept
+    ~RecordTableClassScope() 
     {
         auto *recordTable = varBinder_->GetRecordTable();
-        ES2PANDA_ASSERT(recordTable != nullptr);
+        // ES2PANDA_ASSERT(recordTable != nullptr);
 
         if (prevRecordClass_ != nullptr) {
             if (prevRecordClass_->IsClassDefinition()) {

@@ -70,7 +70,7 @@ public:
     using TypeMap = ArenaUnorderedMap<VReg, const checker::Type *>;
 
     explicit CodeGen(ArenaAllocator *allocator, RegSpiller *spiller, public_lib::Context *context,
-                     std::tuple<varbinder::FunctionScope *, ProgramElement *, AstCompiler *> toCompile) noexcept
+                     std::tuple<varbinder::FunctionScope *, ProgramElement *, AstCompiler *> toCompile) 
         : astCompiler_(std::get<AstCompiler *>(toCompile)),
           allocator_(allocator),
           context_(context),
@@ -95,34 +95,34 @@ public:
     [[nodiscard]] virtual IRNode *AllocMov(const ir::AstNode *node, VReg vd, VReg vs) = 0;
     [[nodiscard]] virtual IRNode *AllocMov(const ir::AstNode *node, OutVReg vd, VReg vs) = 0;
 
-    [[nodiscard]] ArenaAllocator *Allocator() const noexcept;
-    [[nodiscard]] const ArenaVector<CatchTable *> &CatchList() const noexcept;
-    [[nodiscard]] const varbinder::FunctionScope *TopScope() const noexcept;
-    [[nodiscard]] const varbinder::Scope *Scope() const noexcept;
-    [[nodiscard]] const ir::AstNode *RootNode() const noexcept;
+    [[nodiscard]] ArenaAllocator *Allocator() const ;
+    [[nodiscard]] const ArenaVector<CatchTable *> &CatchList() const ;
+    [[nodiscard]] const varbinder::FunctionScope *TopScope() const ;
+    [[nodiscard]] const varbinder::Scope *Scope() const ;
+    [[nodiscard]] const ir::AstNode *RootNode() const ;
 
-    [[nodiscard]] ArenaVector<IRNode *> &Insns() noexcept;
-    [[nodiscard]] const ArenaVector<IRNode *> &Insns() const noexcept;
+    [[nodiscard]] ArenaVector<IRNode *> &Insns() ;
+    [[nodiscard]] const ArenaVector<IRNode *> &Insns() const ;
 
     [[nodiscard]] VReg AllocReg();
     [[nodiscard]] VReg AllocRegWithType(const checker::Type *type);
-    [[nodiscard]] VReg NextReg() const noexcept;
+    [[nodiscard]] VReg NextReg() const ;
 
-    [[nodiscard]] std::uint32_t TotalRegsNum() const noexcept;
-    [[nodiscard]] std::size_t LabelCount() const noexcept;
-    [[nodiscard]] const DebugInfo &Debuginfo() const noexcept;
-    [[nodiscard]] constexpr std::uint32_t IcSize() const noexcept
+    [[nodiscard]] std::uint32_t TotalRegsNum() const ;
+    [[nodiscard]] std::size_t LabelCount() const ;
+    [[nodiscard]] const DebugInfo &Debuginfo() const ;
+    [[nodiscard]] constexpr std::uint32_t IcSize() const 
     {
         return 0U;
     }
 
-    [[nodiscard]] bool IsDebug() const noexcept;
-    [[nodiscard]] std::uint32_t ParamCount() const noexcept;
-    [[nodiscard]] std::uint32_t FormalParametersCount() const noexcept;
-    [[nodiscard]] std::uint32_t InternalParamCount() const noexcept;
-    [[nodiscard]] const util::StringView &InternalName() const noexcept;
-    [[nodiscard]] const util::StringView &FunctionName() const noexcept;
-    [[nodiscard]] varbinder::VarBinder *VarBinder() const noexcept;
+    [[nodiscard]] bool IsDebug() const ;
+    [[nodiscard]] std::uint32_t ParamCount() const ;
+    [[nodiscard]] std::uint32_t FormalParametersCount() const ;
+    [[nodiscard]] std::uint32_t InternalParamCount() const ;
+    [[nodiscard]] const util::StringView &InternalName() const ;
+    [[nodiscard]] const util::StringView &FunctionName() const ;
+    [[nodiscard]] varbinder::VarBinder *VarBinder() const ;
 
     [[nodiscard]] Label *AllocLabel();
     [[nodiscard]] std::uint32_t AddLiteralBuffer(LiteralBuffer &&buf);
@@ -140,7 +140,7 @@ public:
     [[nodiscard]] CatchTable *CreateCatchTable(LabelPair tryLabelPair, util::StringView exceptionType = "");
     void SortCatchTables();
 
-    void SetFirstStmt(const ir::Statement *stmt) noexcept;
+    void SetFirstStmt(const ir::Statement *stmt) ;
 
     [[noreturn]] static void Unimplemented();
 
@@ -148,22 +148,22 @@ public:
 
     [[nodiscard]] virtual const checker::Type *GetVRegType(VReg vreg) const;
 
-    [[nodiscard]] public_lib::Context *Context() const noexcept;
+    [[nodiscard]] public_lib::Context *Context() const ;
 
-    [[nodiscard]] virtual checker::Type const *TypeForVar(varbinder::Variable const *var) const noexcept;
+    [[nodiscard]] virtual checker::Type const *TypeForVar(varbinder::Variable const *var) const ;
 
     compiler::AstCompiler *GetAstCompiler() const;
 
 protected:
-    [[nodiscard]] SimpleAllocator &Sa() noexcept;
-    [[nodiscard]] const SimpleAllocator &Sa() const noexcept;
-    [[nodiscard]] RegAllocator &Ra() noexcept;
-    [[nodiscard]] const RegAllocator &Ra() const noexcept;
-    [[nodiscard]] RangeRegAllocator &Rra() noexcept;
-    [[nodiscard]] const RangeRegAllocator &Rra() const noexcept;
-    [[nodiscard]] ProgramElement *ProgElement() const noexcept;
-    [[nodiscard]] TypeMap &GetTypeMap() noexcept;
-    [[nodiscard]] const TypeMap &GetTypeMap() const noexcept;
+    [[nodiscard]] SimpleAllocator &Sa() ;
+    [[nodiscard]] const SimpleAllocator &Sa() const ;
+    [[nodiscard]] RegAllocator &Ra() ;
+    [[nodiscard]] const RegAllocator &Ra() const ;
+    [[nodiscard]] RangeRegAllocator &Rra() ;
+    [[nodiscard]] const RangeRegAllocator &Rra() const ;
+    [[nodiscard]] ProgramElement *ProgElement() const ;
+    [[nodiscard]] TypeMap &GetTypeMap() ;
+    [[nodiscard]] const TypeMap &GetTypeMap() const ;
 
 private:
     AstCompiler *astCompiler_;

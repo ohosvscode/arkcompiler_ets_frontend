@@ -65,7 +65,7 @@ public:
     // NOTE(schernykh): should be removed
     const DiagnosticBase &GetAnyError() const;
 
-    [[nodiscard]] bool IsAnyError() const noexcept;
+    [[nodiscard]] bool IsAnyError() const ;
 
     template <typename... T>
     void LogDiagnostic(T &&...args)

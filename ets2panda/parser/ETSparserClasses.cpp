@@ -299,7 +299,7 @@ ir::ModifierFlags ETSParser::ParseClassFieldModifiers(bool seenStatic)
     return flags;
 }
 
-bool ETSParser::IsClassMethodModifier(lexer::TokenType type) noexcept
+bool ETSParser::IsClassMethodModifier(lexer::TokenType type) 
 {
     switch (type) {
         case lexer::TokenType::KEYW_STATIC:

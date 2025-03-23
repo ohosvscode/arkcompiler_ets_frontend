@@ -21,12 +21,12 @@
 #include "compiler/core/pandagen.h"
 
 namespace ark::es2panda::ir {
-Expression *TSAsExpression::Expr() noexcept
+Expression *TSAsExpression::Expr() 
 {
     return expression_;
 }
 
-void TSAsExpression::SetExpr(Expression *expr) noexcept
+void TSAsExpression::SetExpr(Expression *expr) 
 {
     expression_ = expr;
     if (expression_ != nullptr) {

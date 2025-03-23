@@ -205,7 +205,7 @@ void ETSBinder::ResolveReferencesForScopeWithContext(ir::AstNode *node, Scope *s
 }
 
 bool ETSBinder::AddSelectiveExportAlias(util::StringView const &path, util::StringView const &key,
-                                        util::StringView const &value, ir::AstNode const *decl) noexcept
+                                        util::StringView const &value, ir::AstNode const *decl) 
 {
     if (auto foundMap = selectiveExportAliasMultimap_.find(path); foundMap != selectiveExportAliasMultimap_.end()) {
         return foundMap->second.insert({key, std::make_pair(value, decl)}).second;
@@ -1405,7 +1405,7 @@ void ETSBinder::ImportGlobalProperties(const ir::ClassDefinition *const classDef
     }
 }
 
-const DynamicImportData *ETSBinder::DynamicImportDataForVar(const Variable *var) const noexcept
+const DynamicImportData *ETSBinder::DynamicImportDataForVar(const Variable *var) const 
 {
     auto it = dynamicImportVars_.find(var);
     if (it == dynamicImportVars_.cend()) {
@@ -1415,7 +1415,7 @@ const DynamicImportData *ETSBinder::DynamicImportDataForVar(const Variable *var)
     return &it->second;
 }
 
-ArenaVector<parser::Program *> ETSBinder::GetProgramList(const util::StringView &path) const noexcept
+ArenaVector<parser::Program *> ETSBinder::GetProgramList(const util::StringView &path) const 
 {
     auto const *globalProgram = globalRecordTable_.Program();
 
@@ -1439,7 +1439,7 @@ ArenaVector<parser::Program *> ETSBinder::GetProgramList(const util::StringView 
     return ArenaVector<parser::Program *>(Allocator()->Adapter());
 }
 
-bool ETSBinder::IsDynamicModuleVariable(const Variable *var) const noexcept
+bool ETSBinder::IsDynamicModuleVariable(const Variable *var) const 
 {
     auto *data = DynamicImportDataForVar(var);
     if (data == nullptr) {
@@ -1449,7 +1449,7 @@ bool ETSBinder::IsDynamicModuleVariable(const Variable *var) const noexcept
     return data->specifier->IsImportSpecifier();
 }
 
-bool ETSBinder::IsDynamicNamespaceVariable(const Variable *var) const noexcept
+bool ETSBinder::IsDynamicNamespaceVariable(const Variable *var) const 
 {
     auto *data = DynamicImportDataForVar(var);
     if (data == nullptr) {

@@ -106,7 +106,7 @@ public:
 
     static void DumpAsm(const pandasm::Program *prog);
 
-    const util::ThrowableDiagnostic &GetError() const noexcept
+    const util::ThrowableDiagnostic &GetError() const 
     {
         return error_;
     }

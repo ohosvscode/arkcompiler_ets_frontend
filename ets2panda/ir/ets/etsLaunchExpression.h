@@ -62,7 +62,7 @@ public:
 
     bool IsStaticCall() const;
 
-    [[nodiscard]] const CallExpression *Call() const noexcept
+    [[nodiscard]] const CallExpression *Call() const 
     {
         return expr_;
     }

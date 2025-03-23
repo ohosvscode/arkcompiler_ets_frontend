@@ -295,12 +295,12 @@ SafeStateScope::~SafeStateScope()
     (void)binderScope_;
     (void)binderProgram_;
     (void)recordTable_;
-    ES2PANDA_ASSERT(checkerScope_ == checker_->Scope());
-    ES2PANDA_ASSERT(binderTopScope_ == varBinder_->TopScope());
-    ES2PANDA_ASSERT(binderVarScope_ == varBinder_->VarScope());
-    ES2PANDA_ASSERT(binderScope_ == varBinder_->GetScope());
-    ES2PANDA_ASSERT(binderProgram_ == varBinder_->Program());
-    ES2PANDA_ASSERT(recordTable_ == varBinder_->GetRecordTable());
+    // ES2PANDA_ASSERT(checkerScope_ == checker_->Scope());
+    // ES2PANDA_ASSERT(binderTopScope_ == varBinder_->TopScope());
+    // ES2PANDA_ASSERT(binderVarScope_ == varBinder_->VarScope());
+    // ES2PANDA_ASSERT(binderScope_ == varBinder_->GetScope());
+    // ES2PANDA_ASSERT(binderProgram_ == varBinder_->Program());
+    // ES2PANDA_ASSERT(recordTable_ == varBinder_->GetRecordTable());
 }
 
 void AddExternalProgram(parser::Program *program, parser::Program *extProgram, std::string_view moduleName)

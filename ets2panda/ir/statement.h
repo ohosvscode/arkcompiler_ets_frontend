@@ -29,7 +29,7 @@ public:
     Statement &operator=(const Statement &) = delete;
     NO_MOVE_SEMANTIC(Statement);
 
-    [[nodiscard]] bool IsStatement() const noexcept override
+    [[nodiscard]] bool IsStatement() const  override
     {
         return true;
     }

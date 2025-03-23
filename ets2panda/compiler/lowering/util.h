@@ -27,8 +27,8 @@ varbinder::Scope *NearestScope(const ir::AstNode *ast);
 checker::ETSObjectType const *ContainingClass(const ir::AstNode *ast);
 ir::Identifier *Gensym(ArenaAllocator *allocator);
 util::UString GenName(ArenaAllocator *allocator);
-void ClearTypesVariablesAndScopes(ir::AstNode *node) noexcept;
-ArenaSet<varbinder::Variable *> FindCaptured(ArenaAllocator *allocator, ir::AstNode *scopeBearer) noexcept;
+void ClearTypesVariablesAndScopes(ir::AstNode *node) ;
+ArenaSet<varbinder::Variable *> FindCaptured(ArenaAllocator *allocator, ir::AstNode *scopeBearer) ;
 void SetSourceRangesRecursively(ir::AstNode *node, const lexer::SourceRange &range);
 
 // Rerun varbinder on the node.

@@ -55,7 +55,7 @@ static inline bool IsWidePrimitiveType(checker::Type const *type)
 }
 
 ETSGen::ETSGen(ArenaAllocator *allocator, RegSpiller *spiller, public_lib::Context *context,
-               std::tuple<varbinder::FunctionScope *, ProgramElement *, AstCompiler *> toCompile) noexcept
+               std::tuple<varbinder::FunctionScope *, ProgramElement *, AstCompiler *> toCompile) 
     : CodeGen(allocator, spiller, context, toCompile),
       containingObjectType_(util::Helpers::GetContainingObjectType(RootNode()))
 {
@@ -95,32 +95,32 @@ void ETSGen::CompileAndCheck(const ir::Expression *expr)
                             " instead of " + exprType->ToString());
 }
 
-const checker::ETSChecker *ETSGen::Checker() const noexcept
+const checker::ETSChecker *ETSGen::Checker() const 
 {
     return Context()->checker->AsETSChecker();
 }
 
-const varbinder::ETSBinder *ETSGen::VarBinder() const noexcept
+const varbinder::ETSBinder *ETSGen::VarBinder() const 
 {
     return Context()->parserProgram->VarBinder()->AsETSBinder();
 }
 
-const checker::Type *ETSGen::ReturnType() const noexcept
+const checker::Type *ETSGen::ReturnType() const 
 {
     return RootNode()->AsScriptFunction()->Signature()->ReturnType();
 }
 
-const checker::ETSObjectType *ETSGen::ContainingObjectType() const noexcept
+const checker::ETSObjectType *ETSGen::ContainingObjectType() const 
 {
     return containingObjectType_;
 }
 
-VReg &ETSGen::Acc() noexcept
+VReg &ETSGen::Acc() 
 {
     return acc_;
 }
 
-VReg ETSGen::Acc() const noexcept
+VReg ETSGen::Acc() const 
 {
     return acc_;
 }
@@ -208,7 +208,7 @@ IRNode *ETSGen::AllocMov(const ir::AstNode *const node, OutVReg vd, const VReg v
     return Allocator()->New<Mov>(node, *vd.reg, vs);
 }
 
-checker::Type const *ETSGen::TypeForVar(varbinder::Variable const *var) const noexcept
+checker::Type const *ETSGen::TypeForVar(varbinder::Variable const *var) const 
 {
     return var->TsType();
 }

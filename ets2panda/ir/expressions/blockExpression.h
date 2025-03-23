@@ -36,12 +36,12 @@ public:
     explicit BlockExpression(ArenaVector<ir::Statement *> &&statements);
     explicit BlockExpression(Tag tag, BlockExpression const &other, ArenaAllocator *allocator);
 
-    [[nodiscard]] ArenaVector<ir::Statement *> const &Statements() const noexcept
+    [[nodiscard]] ArenaVector<ir::Statement *> const &Statements() const 
     {
         return statements_;
     }
 
-    [[nodiscard]] ArenaVector<ir::Statement *> &Statements() noexcept
+    [[nodiscard]] ArenaVector<ir::Statement *> &Statements() 
     {
         return statements_;
     }
@@ -68,12 +68,12 @@ public:
 
     [[nodiscard]] BlockExpression *Clone(ArenaAllocator *allocator, AstNode *parent) override;
 
-    [[nodiscard]] bool IsScopeBearer() const noexcept override
+    [[nodiscard]] bool IsScopeBearer() const  override
     {
         return true;
     }
 
-    [[nodiscard]] varbinder::Scope *Scope() const noexcept override
+    [[nodiscard]] varbinder::Scope *Scope() const  override
     {
         return scope_;
     }
@@ -84,7 +84,7 @@ public:
         scope_ = scope;
     }
 
-    void ClearScope() noexcept override
+    void ClearScope()  override
     {
         scope_ = nullptr;
     }

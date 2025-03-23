@@ -144,7 +144,7 @@ Type *Type::Substitute([[maybe_unused]] TypeRelation *relation, [[maybe_unused]]
     return this;
 }
 
-std::uint32_t Type::GetPrecedence(Type const *type) noexcept
+std::uint32_t Type::GetPrecedence(Type const *type) 
 {
     ES2PANDA_ASSERT(type != nullptr);
     if (type->HasTypeFlag(TypeFlag::BYTE)) {

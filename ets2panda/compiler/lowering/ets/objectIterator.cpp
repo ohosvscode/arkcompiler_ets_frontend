@@ -49,7 +49,7 @@ std::string_view ObjectIteratorLowering::Name() const
 }
 
 void ObjectIteratorLowering::TransferForOfLoopBody(ir::Statement *const forBody, ir::BlockStatement *const whileBody,
-                                                   bool const needCleaning) const noexcept
+                                                   bool const needCleaning) const 
 {
     ES2PANDA_ASSERT(forBody != nullptr && whileBody != nullptr);
     auto &whileStatements = whileBody->Statements();

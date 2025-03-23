@@ -154,7 +154,7 @@ void ClassDefinition::Iterate(const NodeTraverser &cb) const
     }
 }
 
-void ClassDefinition::SetIdent(ir::Identifier *ident) noexcept
+void ClassDefinition::SetIdent(ir::Identifier *ident) 
 {
     ident_ = ident;
     if (ident_ != nullptr) {

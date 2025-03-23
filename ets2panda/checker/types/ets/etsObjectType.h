@@ -204,24 +204,24 @@ public:
         baseType_ = baseType;
     }
 
-    ETSObjectType *GetBaseType() noexcept
+    ETSObjectType *GetBaseType() 
     {
         return baseType_;
     }
 
-    const ETSObjectType *GetBaseType() const noexcept
+    const ETSObjectType *GetBaseType() const 
     {
         return baseType_;
     }
 
-    ETSObjectType const *GetConstOriginalBaseType() const noexcept;
+    ETSObjectType const *GetConstOriginalBaseType() const ;
 
-    ETSObjectType *GetOriginalBaseType() const noexcept
+    ETSObjectType *GetOriginalBaseType() const 
     {
         return const_cast<ETSObjectType *>(GetConstOriginalBaseType());
     }
 
-    bool IsGlobalETSObjectType() const noexcept
+    bool IsGlobalETSObjectType() const 
     {
         return superType_ == nullptr;
     }
@@ -338,12 +338,12 @@ public:
         propertiesInstantiated_ = true;
     }
 
-    [[nodiscard]] bool IsGeneric() const noexcept
+    [[nodiscard]] bool IsGeneric() const 
     {
         return !typeArguments_.empty();
     }
 
-    [[nodiscard]] bool IsPartial() const noexcept
+    [[nodiscard]] bool IsPartial() const 
     {
         return name_.EndsWith(PARTIAL_CLASS_SUFFIX);
     }
@@ -402,7 +402,7 @@ public:
         return {false, false};
     }
 
-    [[nodiscard]] static std::uint32_t GetPrecedence(checker::ETSChecker *checker, ETSObjectType const *type) noexcept;
+    [[nodiscard]] static std::uint32_t GetPrecedence(checker::ETSChecker *checker, ETSObjectType const *type) ;
 
     bool IsPropertiesInstantiated() const
     {

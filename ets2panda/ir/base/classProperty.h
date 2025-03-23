@@ -43,12 +43,12 @@ public:
     {
     }
 
-    [[nodiscard]] TypeNode *TypeAnnotation() const noexcept
+    [[nodiscard]] TypeNode *TypeAnnotation() const 
     {
         return typeAnnotation_;
     }
 
-    void SetTypeAnnotation(TypeNode *typeAnnotation) noexcept
+    void SetTypeAnnotation(TypeNode *typeAnnotation) 
     {
         typeAnnotation_ = typeAnnotation;
     }

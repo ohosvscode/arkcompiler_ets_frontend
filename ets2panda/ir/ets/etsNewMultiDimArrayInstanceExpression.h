@@ -48,37 +48,37 @@ public:
     explicit ETSNewMultiDimArrayInstanceExpression(ETSNewMultiDimArrayInstanceExpression const &other,
                                                    ArenaAllocator *allocator);
 
-    [[nodiscard]] ir::TypeNode *TypeReference() noexcept
+    [[nodiscard]] ir::TypeNode *TypeReference() 
     {
         return typeReference_;
     }
 
-    [[nodiscard]] ir::TypeNode const *TypeReference() const noexcept
+    [[nodiscard]] ir::TypeNode const *TypeReference() const 
     {
         return typeReference_;
     }
 
-    [[nodiscard]] ArenaVector<ir::Expression *> &Dimensions() noexcept
+    [[nodiscard]] ArenaVector<ir::Expression *> &Dimensions() 
     {
         return dimensions_;
     }
 
-    [[nodiscard]] ArenaVector<ir::Expression *> const &Dimensions() const noexcept
+    [[nodiscard]] ArenaVector<ir::Expression *> const &Dimensions() const 
     {
         return dimensions_;
     }
 
-    [[nodiscard]] checker::Signature *Signature() noexcept
+    [[nodiscard]] checker::Signature *Signature() 
     {
         return signature_;
     }
 
-    [[nodiscard]] const checker::Signature *Signature() const noexcept
+    [[nodiscard]] const checker::Signature *Signature() const 
     {
         return signature_;
     }
 
-    void SetSignature(checker::Signature *signature) noexcept
+    void SetSignature(checker::Signature *signature) 
     {
         signature_ = signature;
     }

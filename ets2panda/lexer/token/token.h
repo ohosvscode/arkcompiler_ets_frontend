@@ -136,9 +136,9 @@ public:
     bool IsReadonlyModifier() const;
     bool IsUpdate() const;
     bool IsUnary() const;
-    [[nodiscard]] bool IsLiteral() const noexcept;
-    [[nodiscard]] bool IsPropNameLiteral() const noexcept;
-    [[nodiscard]] std::string_view ToString() const noexcept;
+    [[nodiscard]] bool IsLiteral() const ;
+    [[nodiscard]] bool IsPropNameLiteral() const ;
+    [[nodiscard]] std::string_view ToString() const ;
     bool IsKeyword() const;
     bool IsReservedTypeName() const;
     bool IsDefinableTypeName() const;

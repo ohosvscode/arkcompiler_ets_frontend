@@ -30,7 +30,7 @@ MemberExpression::MemberExpression([[maybe_unused]] Tag const tag, MemberExpress
     property_ = other.property_ != nullptr ? other.property_->Clone(allocator, this)->AsExpression() : nullptr;
 }
 
-bool MemberExpression::IsPrivateReference() const noexcept
+bool MemberExpression::IsPrivateReference() const 
 {
     return property_->IsIdentifier() && property_->AsIdentifier()->IsPrivateIdent();
 }

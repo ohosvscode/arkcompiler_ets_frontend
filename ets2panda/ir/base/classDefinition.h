@@ -128,12 +128,12 @@ public:
     {
     }
 
-    [[nodiscard]] bool IsScopeBearer() const noexcept override
+    [[nodiscard]] bool IsScopeBearer() const  override
     {
         return true;
     }
 
-    [[nodiscard]] varbinder::LocalScope *Scope() const noexcept override
+    [[nodiscard]] varbinder::LocalScope *Scope() const  override
     {
         return scope_;
     }
@@ -144,39 +144,39 @@ public:
         scope_ = scope;
     }
 
-    void ClearScope() noexcept override
+    void ClearScope()  override
     {
         scope_ = nullptr;
     }
 
-    [[nodiscard]] const Identifier *Ident() const noexcept
+    [[nodiscard]] const Identifier *Ident() const 
     {
         return ident_;
     }
 
-    [[nodiscard]] Identifier *Ident() noexcept
+    [[nodiscard]] Identifier *Ident() 
     {
         return ident_;
     }
 
-    void SetIdent(ir::Identifier *ident) noexcept;
+    void SetIdent(ir::Identifier *ident) ;
 
-    [[nodiscard]] const util::StringView &InternalName() const noexcept
+    [[nodiscard]] const util::StringView &InternalName() const 
     {
         return internalName_;
     }
 
-    void SetInternalName(util::StringView internalName) noexcept
+    void SetInternalName(util::StringView internalName) 
     {
         internalName_ = internalName;
     }
 
-    [[nodiscard]] Expression *Super() noexcept
+    [[nodiscard]] Expression *Super() 
     {
         return superClass_;
     }
 
-    [[nodiscard]] const Expression *Super() const noexcept
+    [[nodiscard]] const Expression *Super() const 
     {
         return superClass_;
     }
@@ -189,116 +189,120 @@ public:
         }
     }
 
-    [[nodiscard]] bool IsGlobal() const noexcept
+    [[nodiscard]] bool IsGlobal() const 
     {
         return (modifiers_ & ClassDefinitionModifiers::GLOBAL) != 0;
     }
 
-    [[nodiscard]] bool IsLocal() const noexcept
+    [[nodiscard]] bool IsLocal() const 
     {
         return (modifiers_ & ClassDefinitionModifiers::LOCAL) != 0;
     }
 
-    [[nodiscard]] bool IsExtern() const noexcept
+    [[nodiscard]] bool IsExtern() const 
     {
         return (modifiers_ & ClassDefinitionModifiers::EXTERN) != 0;
     }
 
-    [[nodiscard]] bool IsFromExternal() const noexcept
+    [[nodiscard]] bool IsFromExternal() const 
     {
         return (modifiers_ & ClassDefinitionModifiers::FROM_EXTERNAL) != 0;
     }
-    [[nodiscard]] bool IsInner() const noexcept
+    [[nodiscard]] bool IsInner() const 
     {
         return (modifiers_ & ClassDefinitionModifiers::INNER) != 0;
     }
 
-    [[nodiscard]] bool IsGlobalInitialized() const noexcept
+    [[nodiscard]] bool IsGlobalInitialized() const 
     {
         return (modifiers_ & ClassDefinitionModifiers::GLOBAL_INITIALIZED) != 0;
     }
 
-    [[nodiscard]] bool IsClassDefinitionChecked() const noexcept
+    [[nodiscard]] bool IsClassDefinitionChecked() const 
     {
         return (modifiers_ & ClassDefinitionModifiers::CLASSDEFINITION_CHECKED) != 0;
     }
 
-    [[nodiscard]] bool IsAnonymous() const noexcept
+    [[nodiscard]] bool IsAnonymous() const 
     {
         return (modifiers_ & ClassDefinitionModifiers::ANONYMOUS) != 0;
     }
 
-    [[nodiscard]] bool IsIntEnumTransformed() const noexcept
+    [[nodiscard]] bool IsIntEnumTransformed() const 
     {
         return (modifiers_ & ClassDefinitionModifiers::INT_ENUM_TRANSFORMED) != 0;
     }
 
-    [[nodiscard]] bool IsStringEnumTransformed() const noexcept
+    [[nodiscard]] bool IsStringEnumTransformed() const 
     {
         return (modifiers_ & ClassDefinitionModifiers::STRING_ENUM_TRANSFORMED) != 0;
     }
 
-    [[nodiscard]] bool IsEnumTransformed() const noexcept
+    [[nodiscard]] bool IsEnumTransformed() const 
     {
         return IsIntEnumTransformed() || IsStringEnumTransformed();
     }
 
-    [[nodiscard]] bool IsNamespaceTransformed() const noexcept
+    [[nodiscard]] bool IsNamespaceTransformed() const 
     {
         return (modifiers_ & ClassDefinitionModifiers::NAMESPACE_TRANSFORMED) != 0;
     }
 
-    [[nodiscard]] bool IsFromStruct() const noexcept
+    [[nodiscard]] bool IsFromStruct() const
     {
         return (modifiers_ & ClassDefinitionModifiers::FROM_STRUCT) != 0;
     }
 
-    [[nodiscard]] bool IsModule() const noexcept
+    [[nodiscard]] bool IsModule() const 
     {
         return IsGlobal() || IsNamespaceTransformed();
     }
 
-    [[nodiscard]] es2panda::Language Language() const noexcept
+    [[nodiscard]] es2panda::Language Language() const 
     {
         return lang_;
     }
 
-    void SetGlobalInitialized() noexcept
+    void SetGlobalInitialized() 
     {
         modifiers_ |= ClassDefinitionModifiers::GLOBAL_INITIALIZED;
     }
 
-    void SetInnerModifier() noexcept
+    void SetInnerModifier() 
     {
         modifiers_ |= ClassDefinitionModifiers::INNER;
     }
 
-    void SetClassDefinitionChecked() noexcept
+    void SetClassDefinitionChecked() 
     {
         modifiers_ |= ClassDefinitionModifiers::CLASSDEFINITION_CHECKED;
     }
 
-    void SetAnonymousModifier() noexcept
+    void SetAnonymousModifier() 
     {
         modifiers_ |= ClassDefinitionModifiers::ANONYMOUS;
     }
 
-    void SetNamespaceTransformed() noexcept
+    void SetNamespaceTransformed() 
     {
         modifiers_ |= ClassDefinitionModifiers::NAMESPACE_TRANSFORMED;
     }
 
+<<<<<<< HEAD
     void SetFromStructModifier() noexcept
     {
         modifiers_ |= ClassDefinitionModifiers::FROM_STRUCT;
     }
 
     [[nodiscard]] ClassDefinitionModifiers Modifiers() const noexcept
+=======
+    [[nodiscard]] ClassDefinitionModifiers Modifiers() const 
+>>>>>>> 21eeaf512 (throw error debug)
     {
         return modifiers_;
     }
 
-    void SetModifiers(ClassDefinitionModifiers modifiers) noexcept
+    void SetModifiers(ClassDefinitionModifiers modifiers) 
     {
         modifiers_ = modifiers;
     }
@@ -312,17 +316,17 @@ public:
         body_.insert(body_.end(), body.begin(), body.end());
     }
 
-    [[nodiscard]] ArenaVector<AstNode *> &Body() noexcept
+    [[nodiscard]] ArenaVector<AstNode *> &Body() 
     {
         return body_;
     }
 
-    [[nodiscard]] const ArenaVector<AstNode *> &Body() const noexcept
+    [[nodiscard]] const ArenaVector<AstNode *> &Body() const 
     {
         return body_;
     }
 
-    [[nodiscard]] MethodDefinition *Ctor() noexcept
+    [[nodiscard]] MethodDefinition *Ctor() 
     {
         return ctor_;
     }
@@ -332,22 +336,22 @@ public:
         ctor_ = ctor;
     }
 
-    [[nodiscard]] ArenaVector<ir::TSClassImplements *> &Implements() noexcept
+    [[nodiscard]] ArenaVector<ir::TSClassImplements *> &Implements() 
     {
         return implements_;
     }
 
-    [[nodiscard]] const ArenaVector<ir::TSClassImplements *> &Implements() const noexcept
+    [[nodiscard]] const ArenaVector<ir::TSClassImplements *> &Implements() const 
     {
         return implements_;
     }
 
-    [[nodiscard]] const ir::TSTypeParameterDeclaration *TypeParams() const noexcept
+    [[nodiscard]] const ir::TSTypeParameterDeclaration *TypeParams() const 
     {
         return typeParams_;
     }
 
-    [[nodiscard]] ir::TSTypeParameterDeclaration *TypeParams() noexcept
+    [[nodiscard]] ir::TSTypeParameterDeclaration *TypeParams() 
     {
         return typeParams_;
     }
@@ -367,17 +371,17 @@ public:
         return superTypeParams_;
     }
 
-    [[nodiscard]] static int LocalTypeCounter() noexcept
+    [[nodiscard]] static int LocalTypeCounter() 
     {
         return classCounter_;
     }
 
-    [[nodiscard]] int LocalIndex() const noexcept
+    [[nodiscard]] int LocalIndex() const 
     {
         return localIndex_;
     }
 
-    [[nodiscard]] const std::string &LocalPrefix() const noexcept
+    [[nodiscard]] const std::string &LocalPrefix() const 
     {
         return localPrefix_;
     }
@@ -397,7 +401,7 @@ public:
         return localVariableIsNeeded_.find(var) != localVariableIsNeeded_.end();
     }
 
-    [[nodiscard]] const ArenaSet<varbinder::Variable *> &CapturedVariables() const noexcept
+    [[nodiscard]] const ArenaSet<varbinder::Variable *> &CapturedVariables() const 
     {
         return capturedVars_;
     }
@@ -417,12 +421,12 @@ public:
         return origEnumDecl_;
     }
 
-    ClassDeclaration *GetAnonClass() noexcept
+    ClassDeclaration *GetAnonClass() 
     {
         return anonClass_;
     }
 
-    void SetAnonClass(ClassDeclaration *anonClass) noexcept
+    void SetAnonClass(ClassDeclaration *anonClass) 
     {
         anonClass_ = anonClass;
     }

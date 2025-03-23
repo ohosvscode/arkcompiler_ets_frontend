@@ -393,7 +393,7 @@ std::optional<std::size_t> Lexer::ScanCharLex(bool const parseExponent, bool &al
     return rc;
 }
 
-std::optional<std::size_t> Lexer::ScanSignOfNumber() noexcept
+std::optional<std::size_t> Lexer::ScanSignOfNumber() 
 {
     switch (Iterator().Peek()) {
         case LEX_CHAR_UNDERSCORE: {

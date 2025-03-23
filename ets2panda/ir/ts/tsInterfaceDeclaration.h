@@ -61,12 +61,12 @@ public:
         }
     }
 
-    [[nodiscard]] bool IsScopeBearer() const noexcept override
+    [[nodiscard]] bool IsScopeBearer() const  override
     {
         return true;
     }
 
-    [[nodiscard]] varbinder::LocalScope *Scope() const noexcept override
+    [[nodiscard]] varbinder::LocalScope *Scope() const  override
     {
         return scope_;
     }
@@ -77,7 +77,7 @@ public:
         scope_ = scope;
     }
 
-    void ClearScope() noexcept override
+    void ClearScope()  override
     {
         scope_ = nullptr;
     }
@@ -169,17 +169,17 @@ public:
         return lang_;
     }
 
-    ClassDeclaration *GetAnonClass() noexcept
+    ClassDeclaration *GetAnonClass() 
     {
         return anonClass_;
     }
 
-    ClassDeclaration *GetAnonClass() const noexcept
+    ClassDeclaration *GetAnonClass() const 
     {
         return anonClass_;
     }
 
-    void SetAnonClass(ClassDeclaration *anonClass) noexcept
+    void SetAnonClass(ClassDeclaration *anonClass) 
     {
         anonClass_ = anonClass;
     }

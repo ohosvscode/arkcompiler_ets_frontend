@@ -41,12 +41,12 @@ public:
 
     explicit ArrowFunctionExpression(ArrowFunctionExpression const &other, ArenaAllocator *const allocator);
 
-    [[nodiscard]] const ScriptFunction *Function() const noexcept
+    [[nodiscard]] const ScriptFunction *Function() const 
     {
         return func_;
     }
 
-    [[nodiscard]] ScriptFunction *Function() noexcept
+    [[nodiscard]] ScriptFunction *Function() 
     {
         return func_;
     }

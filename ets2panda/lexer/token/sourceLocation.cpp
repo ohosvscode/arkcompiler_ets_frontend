@@ -40,7 +40,7 @@ void OffsetEntry::AddCol(size_t offset)
     }
 }
 
-LineIndex::LineIndex(const util::StringView &source) noexcept
+LineIndex::LineIndex(const util::StringView &source) 
 {
     auto iter = util::StringView::Iterator(source);
     entries_.emplace_back(0);
@@ -70,7 +70,7 @@ LineIndex::LineIndex(const util::StringView &source) noexcept
     }
 }
 
-SourceLocation LineIndex::GetLocation(SourcePosition pos) const noexcept
+SourceLocation LineIndex::GetLocation(SourcePosition pos) const 
 {
     size_t line = pos.line;
 
@@ -101,7 +101,7 @@ SourceLocation LineIndex::GetLocation(SourcePosition pos) const noexcept
     return SourceLocation(line + 1, col + 1, pos.Program());
 }
 
-size_t LineIndex::GetOffset(SourceLocation loc) const noexcept
+size_t LineIndex::GetOffset(SourceLocation loc) const 
 {
     ES2PANDA_ASSERT(loc.line != 0);
     ES2PANDA_ASSERT(loc.col != 0);
