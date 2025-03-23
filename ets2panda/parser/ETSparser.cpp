@@ -346,7 +346,7 @@ ir::ScriptFunction *ETSParser::ParseFunction(ParserStatus newStatus)
 {
     FunctionContext functionContext(this, newStatus | ParserStatus::FUNCTION);
     lexer::SourcePosition startLoc = Lexer()->GetToken().Start();
-    auto [signature, throwMarker] = ParseFunctionSignature(newStatus);
+    auto [signature, scriptFunctionFlags] = ParseFunctionSignature(newStatus);
 
     ir::AstNode *body = nullptr;
     lexer::SourcePosition endLoc = startLoc;
@@ -383,7 +383,7 @@ ir::ScriptFunction *ETSParser::ParseFunction(ParserStatus newStatus)
         GetContext().Status() ^= ParserStatus::FUNCTION_HAS_THROW_STATEMENT;
     }
 
-    functionContext.AddFlag(throwMarker);
+    functionContext.AddFlag(scriptFunctionFlags);
 
     bool isDeclare = InAmbientContext();
     if (functionContext.IsAsync() && isDeclare) {

@@ -680,6 +680,11 @@ bool CheckReturnType(ETSChecker *checker, checker::Type *funcReturnType, checker
         }
     }
 
+    if (((containingFunc->Flags() & ir::ScriptFunctionFlags::NONNULLISH_RETURN_TYPE) != 0) &&
+        !argumentType->IsETSNonNullishType()) {
+        checker->LogError(diagnostic::RETURN_TYPE_MISMATCH, {}, stArgument->Start());
+        return false;
+    }
     if (!checker::AssignmentContext(checker->Relation(), stArgument, argumentType, funcReturnType, stArgument->Start(),
                                     {}, checker::TypeRelationFlag::DIRECT_RETURN | checker::TypeRelationFlag::NO_THROW)
              // CC-OFFNXT(G.FMT.02) project code style

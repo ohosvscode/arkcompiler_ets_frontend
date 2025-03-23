@@ -923,7 +923,7 @@ ir::MethodDefinition *ETSParser::ParseInterfaceMethod(ir::ModifierFlags flags, i
 
     lexer::SourcePosition startLoc = Lexer()->GetToken().Start();
 
-    auto [signature, throwMarker] = ParseFunctionSignature(ParserStatus::NEED_RETURN_TYPE);
+    auto [signature, scriptFunctionFlags] = ParseFunctionSignature(ParserStatus::NEED_RETURN_TYPE);
 
     ir::BlockStatement *body = nullptr;
 
@@ -941,7 +941,7 @@ ir::MethodDefinition *ETSParser::ParseInterfaceMethod(ir::ModifierFlags flags, i
         LogError(diagnostic::PRIVATE_INTERFACE_MISSING_BODY, {}, startLoc);
     }
 
-    functionContext.AddFlag(throwMarker);
+    functionContext.AddFlag(scriptFunctionFlags);
 
     if ((GetContext().Status() & ParserStatus::FUNCTION_HAS_RETURN_STATEMENT) != 0) {
         functionContext.AddFlag(ir::ScriptFunctionFlags::HAS_RETURN);
