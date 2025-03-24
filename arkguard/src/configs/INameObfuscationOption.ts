@@ -40,6 +40,8 @@ export interface INameObfuscationOption {
   mReservedToplevelNames?: string[];
 
   mUniversalReservedToplevelNames?: RegExp[];
+
+  readonly mEnableAtKeep?: boolean;
 }
 
 export interface IFileNameObfuscationOption {
@@ -83,6 +85,14 @@ export interface IPrinterOption {
 
   //Output path of printer
   readonly mOutputPath?: string;
+}
+
+export interface IPrinterTimeAndMemOption {
+  // Print obfuscation time&memory performance data of files 
+  readonly mFilesPrinter?: boolean;
+
+  // Print obfuscation time&memory performance data of single file
+  readonly mSingleFilePrinter?: boolean;
 }
 
 /**
