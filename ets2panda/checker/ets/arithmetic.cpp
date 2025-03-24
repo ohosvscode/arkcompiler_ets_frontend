@@ -341,25 +341,75 @@ checker::Type *ETSChecker::CheckBinaryOperatorMulDivMod(
     return (tsType != nullptr) ? tsType : promotedType;
 }
 
+static checker::Type *ResolveETSBuiltinTypeForIntEnums(ETSChecker *checker, const ETSObjectType *boxedType)
+{
+    if (boxedType->HasObjectFlag(ETSObjectFlags::BUILTIN_DOUBLE)) {
+        return checker->GlobalDoubleType();
+    }
+
+    if (boxedType->HasObjectFlag(ETSObjectFlags::BUILTIN_FLOAT)) {
+        return checker->GlobalFloatType();
+    }
+
+    if (boxedType->HasObjectFlag(ETSObjectFlags::BUILTIN_LONG)) {
+        return checker->GlobalLongType();
+    }
+
+    if (boxedType->HasObjectFlag(ETSObjectFlags::BUILTIN_BIGINT)) {
+        return checker->GlobalETSBigIntType();
+    }
+
+    // Note: this rest numeric type need handled as int.
+    if (boxedType->HasObjectFlag(ETSObjectFlags::BUILTIN_NUMERIC) ||
+        boxedType->HasObjectFlag(ETSObjectFlags::BUILTIN_CHAR)) {
+        return checker->GlobalIntType();
+    }
+
+    if (boxedType->HasObjectFlag(ETSObjectFlags::BUILTIN_STRING) ||
+        boxedType->HasObjectFlag(ETSObjectFlags::BUILTIN_BOOLEAN)) {
+        return checker->CreateETSUnionType({checker->GlobalIntType(), const_cast<ETSObjectType *>(boxedType)});
+    }
+
+    if (boxedType->IsGlobalETSObjectType()) {
+        return const_cast<ETSObjectType *>(boxedType);
+    }
+    return nullptr;
+}
+
 checker::Type *ETSChecker::CheckBinaryOperatorForIntEnums(const checker::Type *const leftType,
                                                           const checker::Type *const rightType)
 {
-    if (leftType->HasTypeFlag(TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC) &&
-        rightType->HasTypeFlag(TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC)) {
-        if (leftType->IsETSIntEnumType() && rightType->IsETSIntEnumType()) {
-            return GlobalIntType();
-        }
-        if (leftType->IsFloatType() || rightType->IsFloatType()) {
+    if (!leftType->IsETSEnumType() && !rightType->IsETSEnumType()) {
+        return nullptr;
+    }
+
+    if (leftType->IsETSIntEnumType() && rightType->IsETSIntEnumType()) {
+        return GlobalIntType();
+    }
+
+    auto nonEnumType = rightType->IsETSEnumType() ? leftType : rightType;
+    if (nonEnumType->IsETSObjectType()) {
+        return ResolveETSBuiltinTypeForIntEnums(this, nonEnumType->AsETSObjectType());
+    }
+
+    if (nonEnumType->HasTypeFlag(TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC)) {
+        if (nonEnumType->IsFloatType()) {
             return GlobalFloatType();
         }
-        if (leftType->IsDoubleType() || rightType->IsDoubleType()) {
+        if (nonEnumType->IsDoubleType()) {
             return GlobalDoubleType();
         }
-        if (leftType->IsLongType() || rightType->IsLongType()) {
+        if (nonEnumType->IsLongType()) {
             return GlobalLongType();
         }
         return GlobalIntType();
     }
+
+    if (nonEnumType->IsETSBooleanType() || nonEnumType->IsETSUnionType() || nonEnumType->IsETSArrayType() ||
+        nonEnumType->IsETSNullType() || nonEnumType->IsETSUndefinedType()) {
+        return CreateETSUnionType({GlobalIntType(), const_cast<Type *>(nonEnumType)});
+    }
+
     return nullptr;
 }
 
@@ -570,11 +620,17 @@ checker::Type *ETSChecker::CheckBinaryOperatorLogical(ir::Expression *left, ir::
         return GlobalTypeError();
     }
     // Don't do any boxing for primitive type when another operand is Enum. Enum will become primitive type later.
+    // Note: Only for IntEnum now, same behavior of StringEnum may be implemented in the near feature.
+    if (leftType->IsETSIntEnumType() || rightType->IsETSIntEnumType()) {
+        return CheckBinaryOperatorForIntEnums(leftType, rightType);
+    }
+
     if (leftType->IsETSEnumType() || rightType->IsETSEnumType()) {
         left->RemoveAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
         right->RemoveAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
         return CreateETSUnionType({MaybeBoxExpression(left), MaybeBoxExpression(right)});
     }
+
     if (right->IsNumberLiteral() && AdjustNumberLiteralType(right->AsNumberLiteral(), rightType, leftType)) {
         return leftType;
     }
@@ -708,6 +764,40 @@ static Type *CheckOperatorEqualDynamic(ETSChecker *checker, BinaryArithmOperands
     return checker->GlobalETSNullishObjectType();
 }
 
+static void TryAddGenValueFlag(ir::BinaryExpression *expr, const Type *typeL, const Type *typeR)
+{
+    if (!typeR->IsETSEnumType() && !typeL->IsETSEnumType()) {
+        return;
+    }
+
+    if (typeR->IsETSEnumType() && typeL->IsETSEnumType()) {
+        expr->Right()->AddAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
+        expr->Left()->AddAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
+        return;
+    }
+
+    bool need = false;
+    auto *exprWaitingCheck = typeR->IsETSEnumType() ? expr->Left() : expr->Right();
+    if (exprWaitingCheck->HasAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF) || exprWaitingCheck->IsLiteral()) {
+        need = true;
+    }
+
+    auto cb = [&need](ir::AstNode *const node) -> void {
+        if (node->HasAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF)) {
+            need = true;
+        }
+    };
+
+    if (!need) {
+        exprWaitingCheck->IterateRecursivelyPreorder(cb);
+    }
+
+    if (need) {
+        exprWaitingCheck == expr->Left() ? expr->Right()->AddAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF)
+                                         : expr->Left()->AddAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
+    }
+}
+
 static Type *HandelReferenceBinaryEquality(ETSChecker *checker, BinaryArithmOperands const &ops)
 {
     [[maybe_unused]] auto const [expr, typeL, typeR, reducedL, reducedR] = ops;
@@ -718,6 +808,15 @@ static Type *HandelReferenceBinaryEquality(ETSChecker *checker, BinaryArithmOper
     // Do not comparing reference equality for enum.
     if (typeL->IsETSEnumType() && typeR->IsETSEnumType()) {
         return nullptr;
+    }
+
+    if (typeR->IsETSIntEnumType() || typeL->IsETSIntEnumType()) {
+        TryAddGenValueFlag(expr, typeL, typeR);
+        auto result =
+            typeR->IsETSEnumType()
+                ? checker->CreateETSUnionType({checker->CheckBinaryOperatorForIntEnums(typeL, typeR), reducedL})
+                : checker->CreateETSUnionType({checker->CheckBinaryOperatorForIntEnums(typeL, typeR), reducedR});
+        return result;
     }
 
     if (typeL->IsETSReferenceType() && typeR->IsETSReferenceType()) {

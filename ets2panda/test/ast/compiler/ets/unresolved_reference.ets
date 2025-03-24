@@ -37,5 +37,7 @@ function main() {
     let a = (new A).b
 }
 
+/* @@? 24:13 Error TypeError: Bad operand type, the types of the operands must be numeric type. */
+/* @@? 24:17 Error TypeError: Bad operand type, the types of the operands must be numeric type, enum or String. */
 /* @@? 28:13 Error TypeError: Unresolved reference b */
 /* @@? 37:21 Error TypeError: Property 'b' does not exist on type 'A' */
