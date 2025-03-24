@@ -1076,13 +1076,24 @@ static bool StringEqualsPropertyName(const util::StringView pname1, const ir::Ex
     return pname1 == pname2;
 }
 
+util::StringView RemovePropertyPrefix(const util::StringView pname, ArenaAllocator *allocator)
+{
+    const std::string prefix = std::string(compiler::Signatures::PROPERTY);
+    if (pname.Mutf8().substr(0, prefix.size()) == prefix) {
+        return util::UString(pname.Mutf8().substr(prefix.size()), allocator).View();
+    }
+    return pname;
+}
+
 void ETSChecker::ValidateObjectLiteralForRequiredType(const ETSObjectType *const requiredType,
                                                       const ir::ObjectExpression *const initObjExpr)
 {
-    auto initObjExprContainsField = [&initObjExpr](const util::StringView pname1) {
+    auto initObjExprContainsField = [&initObjExpr, this](const util::StringView pname1) {
         return std::find_if(initObjExpr->Properties().begin(), initObjExpr->Properties().end(),
-                            [&pname1](const ir::Expression *const initProp) {
-                                return StringEqualsPropertyName(pname1, initProp->AsProperty()->Key());
+                            [&pname1, this](const ir::Expression *const initProp) {
+                                return StringEqualsPropertyName(pname1, initProp->AsProperty()->Key()) ||
+                                       StringEqualsPropertyName(RemovePropertyPrefix(pname1, Allocator()),
+                                       initProp->AsProperty()->Key());
                             }) != initObjExpr->Properties().end();
     };
 

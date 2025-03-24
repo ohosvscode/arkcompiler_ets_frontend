@@ -189,13 +189,29 @@ std::pair<checker::Type *, varbinder::LocalVariable *> MemberExpression::Resolve
     }
 }
 
+static checker::Type *TryGetTypeFromNullishUnionObject(checker::ETSChecker *checker,
+    checker::Type *memberType)
+{
+    if (memberType == nullptr || !memberType->IsETSUnionType()) {
+        return memberType;
+    }
+    auto *unionType = memberType->AsETSUnionType();
+    for (auto *const type : unionType->ConstituentTypes()) {
+        if (type->IsETSObjectType()) {
+            return checker->MaybeUnboxType(type);
+        }
+    }
+    return memberType;
+}
+
 checker::Type *MemberExpression::TraverseUnionMember(checker::ETSChecker *checker, checker::ETSUnionType *unionType,
                                                      checker::Type *commonPropType)
 
 {
     auto const addPropType = [this, checker, &commonPropType](checker::Type *memberType) {
         if ((memberType != nullptr && memberType->IsETSMethodType()) ||
-            (commonPropType != nullptr && !checker->IsTypeIdenticalTo(commonPropType, memberType))) {
+            (commonPropType != nullptr && !checker->IsTypeIdenticalTo(commonPropType,
+            TryGetTypeFromNullishUnionObject(checker, memberType)))) {
             checker->LogError(diagnostic::MEMBER_TYPE_MISMATCH_ACROSS_UNION, {}, Start());
         } else {
             commonPropType = memberType;
