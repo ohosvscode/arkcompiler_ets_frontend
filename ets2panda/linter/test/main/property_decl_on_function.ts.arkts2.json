@@ -73,6 +73,26 @@
             "suggest": "",
             "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
             "severity": "ERROR"
+        },
+        {
+            "line": 28,
+            "column": 7,
+            "endLine": 30,
+            "endColumn": 2,
+            "problem": "NumericSemantics",
+            "suggest": "",
+            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 31,
+            "column": 1,
+            "endLine": 31,
+            "endColumn": 9,
+            "problem": "PropertyDeclOnFunction",
+            "suggest": "",
+            "rule": "Declaring properties on functions is not supported (arkts-no-func-props)",
+            "severity": "ERROR"
         }
     ]
 }

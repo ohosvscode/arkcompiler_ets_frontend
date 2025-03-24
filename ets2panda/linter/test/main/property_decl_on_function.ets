@@ -24,3 +24,8 @@ foo.bar = (path: string): string => {
 foo.baz = 1;
 
 foo.bah = { x: 1, y: 2 };
+
+const foo2 = (path: string)=> {
+  console.log(path)
+};
+foo2.baz = 123;

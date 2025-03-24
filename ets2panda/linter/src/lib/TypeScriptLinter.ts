@@ -1380,11 +1380,24 @@ export class TypeScriptLinter {
       if (
         (this.options.arkts2 || TsUtils.isMethodAssignment(tsLhsSymbol)) &&
         tsLhsBaseSymbol &&
-        (tsLhsBaseSymbol.flags & ts.SymbolFlags.Function) !== 0
+        ((tsLhsBaseSymbol.flags & ts.SymbolFlags.Function) !== 0 ||
+          TypeScriptLinter.symbolIsArrowFunction(tsLhsBaseSymbol))
       ) {
         this.incrementCounters(tsLhsExpr, FaultID.PropertyDeclOnFunction);
       }
     }
+  }
+
+  private static symbolIsArrowFunction(symbol: ts.Symbol): boolean {
+    return (
+      symbol.declarations?.some((declaration) => {
+        if (ts.isVariableDeclaration(declaration)) {
+          const initializer = declaration.initializer;
+          return initializer && ts.isArrowFunction(initializer);
+        }
+        return false;
+      }) ?? false
+    );
   }
 
   private checkNumericSemantics(binaryExpr: ts.BinaryExpression): void {
