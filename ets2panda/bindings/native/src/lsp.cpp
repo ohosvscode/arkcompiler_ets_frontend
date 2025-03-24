@@ -22,21 +22,21 @@
 #include <string>
 #include <variant>
 
-KNativePointer impl_getCurrentTokenValue(KStringPtr &filenamePtr, KInt position)
+KNativePointer impl_getCurrentTokenValue(KNativePointer context, KInt position)
 {
     LSPAPI const *ctx = GetImpl();
-    return new std::string(ctx->getCurrentTokenValue(GetStringCopy(filenamePtr), static_cast<std::size_t>(position)));
+    return new std::string(ctx->getCurrentTokenValue(reinterpret_cast<es2panda_Context *>(context), static_cast<std::size_t>(position)));
 }
-TS_INTEROP_2(getCurrentTokenValue, KNativePointer, KStringPtr, KInt)
+TS_INTEROP_2(getCurrentTokenValue, KNativePointer, KNativePointer, KInt)
 
 // diagnostics related
-KNativePointer impl_getSemanticDiagnostics(KStringPtr &filenamePtr)
+KNativePointer impl_getSemanticDiagnostics(KNativePointer context)
 {
     LSPAPI const *ctx = GetImpl();
-    auto *ptrDiag = new DiagnosticReferences(ctx->getSemanticDiagnostics(GetStringCopy(filenamePtr)));
+    auto *ptrDiag = new DiagnosticReferences(ctx->getSemanticDiagnostics(reinterpret_cast<es2panda_Context *>(context)));
     return ptrDiag;
 }
-TS_INTEROP_1(getSemanticDiagnostics, KNativePointer, KStringPtr)
+TS_INTEROP_1(getSemanticDiagnostics, KNativePointer, KNativePointer)
 
 KNativePointer impl_getDiags(KNativePointer diagRefsPtr)
 {
@@ -232,40 +232,40 @@ KNativePointer impl_getReferenceFileName(KNativePointer ref)
 }
 TS_INTEROP_1(getReferenceFileName, KNativePointer, KNativePointer)
 
-KNativePointer impl_getQuickInfoAtPosition(KStringPtr &filenamePtr, KInt position)
+KNativePointer impl_getQuickInfoAtPosition(KNativePointer context, KInt position, KStringPtr &fileName)
 {
     LSPAPI const *ctx = GetImpl();
-    auto *qi = new QuickInfo(ctx->getQuickInfoAtPosition(GetStringCopy(filenamePtr), position));
+    auto *qi = new QuickInfo(ctx->getQuickInfoAtPosition(reinterpret_cast<es2panda_Context *>(context), static_cast<std::size_t>(position), GetStringCopy(fileName)));
     return qi;
 }
-TS_INTEROP_2(getQuickInfoAtPosition, KNativePointer, KStringPtr, KInt)
+TS_INTEROP_3(getQuickInfoAtPosition, KNativePointer, KNativePointer, KInt, KStringPtr)
 
-KNativePointer impl_getCompletionAtPosition(KStringPtr &filenamePtr, KInt position)
+KNativePointer impl_getCompletionAtPosition(KNativePointer context, KInt position)
 {
     LSPAPI const *ctx = GetImpl();
     auto *ci =
-        new ark::es2panda::lsp::CompletionInfo(ctx->getCompletionsAtPosition(GetStringCopy(filenamePtr), position));
+        new ark::es2panda::lsp::CompletionInfo(ctx->getCompletionsAtPosition(reinterpret_cast<es2panda_Context *>(context), static_cast<std::size_t>(position)));
     return ci;
 }
-TS_INTEROP_2(getCompletionAtPosition, KNativePointer, KStringPtr, KInt)
+TS_INTEROP_2(getCompletionAtPosition, KNativePointer, KNativePointer, KInt)
 
-KNativePointer impl_getImplementationAtPosition(KStringPtr &filenamePtr, KInt position)
+KNativePointer impl_getImplementationAtPosition(KNativePointer context, KInt position)
 {
     LSPAPI const *ctx = GetImpl();
     auto *defInfo = new DefinitionInfo(
-        ctx->getImplementationAtPosition(GetStringCopy(filenamePtr), static_cast<std::size_t>(position)));
+        ctx->getImplementationAtPosition(reinterpret_cast<es2panda_Context *>(context), static_cast<std::size_t>(position)));
     return defInfo;
 }
-TS_INTEROP_2(getImplementationAtPosition, KNativePointer, KStringPtr, KInt)
+TS_INTEROP_2(getImplementationAtPosition, KNativePointer, KNativePointer, KInt)
 
-KNativePointer impl_getDefinitionAtPosition(KStringPtr &filenamePtr, KInt position)
+KNativePointer impl_getDefinitionAtPosition(KNativePointer context, KInt position)
 {
     LSPAPI const *ctx = GetImpl();
     auto *defInfo = new DefinitionInfo(
-        ctx->getDefinitionAtPosition(GetStringCopy(filenamePtr), static_cast<std::size_t>(position)));
+        ctx->getDefinitionAtPosition(reinterpret_cast<es2panda_Context *>(context), static_cast<std::size_t>(position)));
     return defInfo;
 }
-TS_INTEROP_2(getDefinitionAtPosition, KNativePointer, KStringPtr, KInt)
+TS_INTEROP_2(getDefinitionAtPosition, KNativePointer, KNativePointer, KInt)
 
 KNativePointer impl_getFileNameFromDef(KNativePointer defPtr)
 {
@@ -288,13 +288,13 @@ KInt impl_getLengthFromDef(KNativePointer defPtr)
 }
 TS_INTEROP_1(getLengthFromDef, KInt, KNativePointer)
 
-KNativePointer impl_getDocumentHighlights(KStringPtr &fileName, KInt pos)
+KNativePointer impl_getDocumentHighlights(KNativePointer context, KInt pos)
 {
     LSPAPI const *ctx = GetImpl();
-    auto *docs = new DocumentHighlightsReferences(ctx->getDocumentHighlights(GetStringCopy(fileName), pos));
+    auto *docs = new DocumentHighlightsReferences(ctx->getDocumentHighlights(reinterpret_cast<es2panda_Context *>(context), static_cast<std::size_t>(pos)));
     return docs;
 }
-TS_INTEROP_2(getDocumentHighlights, KNativePointer, KStringPtr, KInt)
+TS_INTEROP_2(getDocumentHighlights, KNativePointer, KNativePointer, KInt)
 
 KNativePointer impl_getDocumentHighs(KNativePointer doc)
 {
@@ -307,13 +307,13 @@ KNativePointer impl_getDocumentHighs(KNativePointer doc)
 }
 TS_INTEROP_1(getDocumentHighs, KNativePointer, KNativePointer)
 
-KNativePointer impl_getSuggestionDiagnostics(KStringPtr &filenamePtr)
+KNativePointer impl_getSuggestionDiagnostics(KNativePointer context)
 {
     LSPAPI const *ctx = GetImpl();
-    auto *ptrDiag = new DiagnosticReferences(ctx->getSemanticDiagnostics(GetStringCopy(filenamePtr)));
+    auto *ptrDiag = new DiagnosticReferences(ctx->getSemanticDiagnostics(reinterpret_cast<es2panda_Context *>(context)));
     return ptrDiag;
 }
-TS_INTEROP_1(getSuggestionDiagnostics, KNativePointer, KStringPtr)
+TS_INTEROP_1(getSuggestionDiagnostics, KNativePointer, KNativePointer)
 
 KNativePointer impl_getDisplayPartsText(KNativePointer ref)
 {
@@ -580,13 +580,13 @@ TS_INTEROP_1(getLocationFromList, KNativePointer, KNativePointer)
 
 using ark::es2panda::lsp::LineAndCharacter;
 
-KNativePointer impl_toLineColumnOffset(KStringPtr &filenamePtr, KInt position)
+KNativePointer impl_toLineColumnOffset(KNativePointer context, KInt position)
 {
     LSPAPI const *ctx = GetImpl();
-    auto *ptrDiag = new LineAndCharacter(ctx->toLineColumnOffset(GetStringCopy(filenamePtr), position));
+    auto *ptrDiag = new LineAndCharacter(ctx->toLineColumnOffset(reinterpret_cast<es2panda_Context *>(context), position));
     return ptrDiag;
 }
-TS_INTEROP_2(toLineColumnOffset, KNativePointer, KStringPtr, KInt)
+TS_INTEROP_2(toLineColumnOffset, KNativePointer, KNativePointer, KInt)
 
 KInt impl_getLine(KNativePointer locPtr)
 {

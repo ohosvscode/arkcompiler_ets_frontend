@@ -169,6 +169,7 @@ action("build_bindings") {
     "./src/ts-reflection.ts",
     "./src/types.ts",
     "./src/utils.ts",
+    "./src/lsp_helper.ts"
   ]
   script = "build_bindings.py"
 

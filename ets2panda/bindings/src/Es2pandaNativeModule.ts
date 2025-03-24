@@ -534,11 +534,11 @@ export class Es2pandaNativeModule {
     throw new Error("Not implemented")
   }
 
-  _getCurrentTokenValue(filename: String, position: KInt): KPtr {
+  _getCurrentTokenValue(context: KNativePointer, position: KInt): KPtr {
     throw new Error("Not implemented")
   }
 
-  _getSemanticDiagnostics(filename: String): KPtr {
+  _getSemanticDiagnostics(context: KNativePointer): KPtr {
     throw new Error("Not implemented")
   }
 
@@ -554,7 +554,7 @@ export class Es2pandaNativeModule {
     throw new Error("Not implemented")
   }
 
-  _getDefinitionAtPosition(filename: String, position: KInt): KPtr {
+  _getDefinitionAtPosition(context: KNativePointer, position: KInt): KPtr {
     throw new Error("Not implemented")
   }
 
@@ -633,7 +633,7 @@ export class Es2pandaNativeModule {
     throw new Error("Not implemented")
   }
 
-  _getImplementationAtPosition(filename: String, position: KInt): KPtr {
+  _getImplementationAtPosition(context: KNativePointer, position: KInt): KPtr {
     throw new Error("Not implemented")
   }
 
@@ -669,11 +669,11 @@ export class Es2pandaNativeModule {
     throw new Error("Not implemented")
   }
 
-  _getSuggestionDiagnostics(filename: String): KPtr {
+  _getSuggestionDiagnostics(context: KNativePointer): KPtr {
     throw new Error("Not implemented")
   }
 
-  _getQuickInfoAtPosition(filename: String, position: KInt): KPtr {
+  _getQuickInfoAtPosition(context: KNativePointer, position: KInt, filename: String): KPtr {
     throw new Error("Not implemented")
   }
 
@@ -733,11 +733,11 @@ export class Es2pandaNativeModule {
     throw new Error("Not implemented")
   }
 
-  _getDocumentHighlights(filename: String, position: KInt): KPtr {
+  _getDocumentHighlights(context: KNativePointer, position: KInt): KPtr {
     throw new Error("Not implemented")
   }
 
-  _getCompletionAtPosition(filename: String, position: KInt): KPtr {
+  _getCompletionAtPosition(context: KNativePointer, position: KInt): KPtr {
     throw new Error("Not implemented")
   }
 
@@ -821,7 +821,7 @@ export class Es2pandaNativeModule {
     throw new Error("Not implemented")
   }
 
-  _toLineColumnOffset(filename: String, position: KInt): KPtr {
+  _toLineColumnOffset(context: KNativePointer, position: KInt): KPtr {
     throw new Error("Not implemented")
   }
 }
