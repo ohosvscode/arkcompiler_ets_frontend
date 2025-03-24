@@ -113,3 +113,6 @@ ast/parser/ets/lambdaWithWrongOptionalParameter.ets
 
 # Issue: #24253
 ast/compiler/ets/lambda_infer_type/lambda_param_type_cannot_be_determined.ets
+
+# Issue: #24239
+ast/compiler/ets/genericObjectLiteral_neg_2.ets

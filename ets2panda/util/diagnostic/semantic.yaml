@@ -1106,3 +1106,7 @@ semantic:
 - name: LOCAL_CLASS_NATIVE_METHOD
   id: 278
   message: "Local class '{}' shouldn't have native methods/constructors"
+
+- name: EXTENDS_FINAL_CLASS
+  id: 279
+  message: "Cannot extend final class '{}'"
