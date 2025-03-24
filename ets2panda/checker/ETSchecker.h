@@ -430,6 +430,7 @@ public:
                              std::size_t index);
     bool ValidateSignatureRestParams(Signature *substitutedSig, const ArenaVector<ir::Expression *> &arguments,
                                      TypeRelationFlag flags, bool reportError, bool unique);
+    std::string GetExpressionType(ir::Expression *exprArgument);
     void ThrowSignatureMismatch(ArenaVector<Signature *> &signatures, const ArenaVector<ir::Expression *> &arguments,
                                 const lexer::SourcePosition &pos, std::string_view signatureKind);
     // CC-OFFNXT(G.FUN.01-CPP) solid logic

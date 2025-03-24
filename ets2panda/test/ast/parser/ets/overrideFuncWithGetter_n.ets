@@ -23,5 +23,5 @@ class C implements A /* @@ label */{
     }
 }
 
-/* @@@ label Error TypeError: C is not abstract and does not override abstract method length(): double in A  */
-/* @@@ label1 Error TypeError: Method length(): double in C not overriding any method  */
+/* @@@ label Error TypeError: C is not abstract and does not override abstract method length(): number in A  */
+/* @@@ label1 Error TypeError: Method length(): number in C not overriding any method  */

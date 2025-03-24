@@ -21,6 +21,7 @@
 
 namespace ark::es2panda::checker {
 
+const std::string PROMISE_CLASS_STRING = "Promise";
 util::StringView Signature::InternalName() const
 {
     return internalName_.Empty() && func_ != nullptr ? func_->Scope()->InternalName() : internalName_;
@@ -132,8 +133,106 @@ Signature *Signature::Copy(ArenaAllocator *allocator, TypeRelation *relation, Gl
     return copiedSignature;
 }
 
-void Signature::ToString(std::stringstream &ss, const varbinder::Variable *variable, bool printAsMethod,
-                         bool precise) const
+std::string Signature::GetParamType(varbinder::LocalVariable *curVar) const
+{
+    std::string retStr = "";
+    std::string_view varName = curVar->Name().Utf8();
+    if ((func_ != nullptr) && (!func_->Params().empty())) {
+        for (auto funcParam : func_->Params()) {
+            if ((funcParam->IsETSParameterExpression()) && (funcParam->AsETSParameterExpression() != nullptr) &&
+                (funcParam->AsETSParameterExpression()->Ident()->AsIdentifier()->Name().Utf8() == varName)) {
+                auto annotationExpr = funcParam->AsETSParameterExpression()->Ident()->AsAnnotatedExpression();
+                if ((annotationExpr != nullptr) && (annotationExpr->TypeAnnotation() != nullptr)) {
+                    auto typeAnnotation = annotationExpr->TypeAnnotation();
+                    if (typeAnnotation->IsETSTypeReference()) {
+                        auto partName = typeAnnotation->AsETSTypeReference()->Part()->AsETSTypeReferencePart()->Name();
+                        if (partName->IsIdentifier()) {
+                            auto tempName = partName->AsIdentifier()->Name();
+                            retStr = std::string(tempName);
+                        }
+                    } else if (typeAnnotation->IsTSArrayType() &&
+                               (typeAnnotation->AsTSArrayType()->ElementType() != nullptr) &&
+                               (typeAnnotation->AsTSArrayType()->ElementType()->IsETSTypeReference())) {
+                        auto partName = typeAnnotation->AsTSArrayType()
+                                            ->ElementType()
+                                            ->AsETSTypeReference()
+                                            ->Part()
+                                            ->AsETSTypeReferencePart()
+                                            ->Name();
+                        if (partName->IsIdentifier()) {
+                            auto tempName = partName->AsIdentifier()->Name();
+                            retStr = std::string(tempName) + "[]";
+                        }
+                    }
+                }
+                break;
+            }
+        }
+    }
+    return retStr;
+}
+
+void Signature::ToStringInputParamType(varbinder::LocalVariable *curVar, std::stringstream &ss, bool precise) const
+{
+    // get variable name
+    std::string retStr = GetParamType(curVar);
+    if (retStr.empty()) {
+        curVar->TsType()->ToString(ss, precise);
+    } else {
+        ss << retStr;
+    }
+}
+
+void Signature::ToStringRestVarType(varbinder::LocalVariable *curVar, std::stringstream &ss, bool precise) const
+{
+    // get variable name
+    std::string retStr = "";
+    if ((curVar != nullptr) && (curVar->Declaration() != nullptr) && (curVar->Declaration()->IsParameterDecl()) &&
+        (curVar->Declaration()->AsParameterDecl()->Node() != nullptr) &&
+        (curVar->Declaration()->AsParameterDecl()->Node()->IsETSParameterExpression())) {
+        auto paramExpr = curVar->Declaration()->AsParameterDecl()->Node()->AsETSParameterExpression();
+
+        if ((paramExpr->RestParameter() != nullptr && (paramExpr->RestParameter()->TypeAnnotation() != nullptr) &&
+             (paramExpr->RestParameter()->TypeAnnotation()->IsTSArrayType()) &&
+             (paramExpr->RestParameter()->TypeAnnotation()->AsTSArrayType()->ElementType() != nullptr) &&
+             (paramExpr->RestParameter()->TypeAnnotation()->AsTSArrayType()->ElementType()->IsETSTypeReference()))) {
+            auto partName = paramExpr->RestParameter()
+                                ->TypeAnnotation()
+                                ->AsTSArrayType()
+                                ->ElementType()
+                                ->AsETSTypeReference()
+                                ->Part()
+                                ->AsETSTypeReferencePart()
+                                ->Name();
+            if (partName->IsIdentifier()) {
+                auto tempName = partName->AsIdentifier()->Name();
+                retStr = std::string(tempName) + "[]";
+            }
+        }
+    }
+    if (retStr.empty()) {
+        curVar->TsType()->ToString(ss, precise);
+    } else {
+        ss << retStr;
+    }
+}
+
+std::string Signature::GetReturnType() const
+{
+    std::string retStr = "";
+    if ((func_ != nullptr) && (func_->Signature() != nullptr)) {
+        auto signature = func_->Signature();
+        if (signature->HasFunction()) {
+            ir::TypeNode *signatureNode = signature->Function()->ReturnTypeAnnotation();
+            if ((signatureNode != nullptr) && (signatureNode->IsETSTypeReference())) {
+                retStr = std::string(signatureNode->AsETSTypeReference()->Part()->Name()->AsIdentifier()->Name());
+            }
+        }
+    }
+    return retStr;
+}
+
+void Signature::ToStringTypeParams(std::stringstream &ss, bool precise) const
 {
     if (!signatureInfo_->typeParams.empty()) {
         ss << "<";
@@ -145,25 +244,10 @@ void Signature::ToString(std::stringstream &ss, const varbinder::Variable *varia
         }
         ss << ">";
     }
+}
 
-    ss << "(";
-
-    for (auto it = signatureInfo_->params.begin(); it != signatureInfo_->params.end(); it++) {
-        ss << (!(*it)->Name().StartsWith(compiler::GENSYM_CORE) ? (*it)->Name().Utf8() : compiler::DUMMY_ID);
-
-        if ((*it)->HasFlag(varbinder::VariableFlags::OPTIONAL)) {
-            ss << "?";
-        }
-
-        ss << ": ";
-
-        (*it)->TsType()->ToString(ss, precise);
-
-        if (std::next(it) != signatureInfo_->params.end()) {
-            ss << ", ";
-        }
-    }
-
+void Signature::ToStringRestVar(std::stringstream &ss, bool precise) const
+{
     if (signatureInfo_->restVar != nullptr) {
         if (!signatureInfo_->params.empty()) {
             ss << ", ";
@@ -174,8 +258,48 @@ void Signature::ToString(std::stringstream &ss, const varbinder::Variable *varia
                    ? signatureInfo_->restVar->Name().Utf8()
                    : compiler::DUMMY_ID);
         ss << ": ";
-        signatureInfo_->restVar->TsType()->ToString(ss, precise);
+
+        ToStringRestVarType(signatureInfo_->restVar, ss, precise);
     }
+}
+
+void Signature::ToStringReturnType(std::stringstream &ss, bool precise) const
+{
+    std::string retType = GetReturnType();
+    if (retType.empty()) {
+        returnType_->ToString(ss, precise);
+    } else {
+        if (retType == PROMISE_CLASS_STRING) {
+            returnType_->ToString(ss, precise);
+        } else {
+            ss << retType;
+        }
+    }
+}
+
+void Signature::ToString(std::stringstream &ss, const varbinder::Variable *variable, bool printAsMethod,
+                         bool precise) const
+{
+    ToStringTypeParams(ss, precise);
+
+    ss << "(";
+    for (auto it = signatureInfo_->params.begin(); it != signatureInfo_->params.end(); it++) {
+        ss << (!(*it)->Name().StartsWith(compiler::GENSYM_CORE) ? (*it)->Name().Utf8() : compiler::DUMMY_ID);
+
+        if ((*it)->HasFlag(varbinder::VariableFlags::OPTIONAL)) {
+            ss << "?";
+        }
+
+        ss << ": ";
+
+        ToStringInputParamType((*it), ss, precise);
+
+        if (std::next(it) != signatureInfo_->params.end()) {
+            ss << ", ";
+        }
+    }
+
+    ToStringRestVar(ss, precise);
 
     ss << ")";
 
@@ -185,7 +309,7 @@ void Signature::ToString(std::stringstream &ss, const varbinder::Variable *varia
         ss << " => ";
     }
 
-    returnType_->ToString(ss, precise);
+    ToStringReturnType(ss, precise);
 
     if (HasSignatureFlag(SignatureFlags::THROWS)) {
         ss << " throws";

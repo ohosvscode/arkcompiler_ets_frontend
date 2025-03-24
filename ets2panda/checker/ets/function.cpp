@@ -352,14 +352,21 @@ bool ETSChecker::ValidateSignatureInvocationContext(Signature *substitutedSig, i
                                                     std::size_t index, TypeRelationFlag flags)
 {
     Type *targetType = substitutedSig->Params()[index]->TsType();
+    std::string strTarget = substitutedSig->GetParamType(substitutedSig->Params()[index]);
+    if (strTarget.empty()) {
+        strTarget = targetType->ToString();
+    }
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     Type *argumentType = argument->Check(this);
-
+    std::string strArgumentType = GetExpressionType(argument);
+    if (strArgumentType.empty()) {
+        strArgumentType = argumentType->ToString();
+    }
     flags |= TypeRelationFlag::ONLY_CHECK_WIDENING;
 
     auto const invocationCtx = checker::InvocationContext(
         Relation(), argument, argumentType, targetType, argument->Start(),
-        {"Type '", argumentType, "' is not compatible with type '", targetType, "' at index ", index + 1}, flags);
+        {"Type '", strArgumentType, "' is not compatible with type '", strTarget, "' at index ", index + 1}, flags);
 
     return invocationCtx.IsInvocable() || CheckOptionalLambdaFunction(argument, substitutedSig, index);
 }
@@ -606,6 +613,26 @@ Signature *ETSChecker::GetMostSpecificSignature(ArenaVector<Signature *> &compat
     return mostSpecificSignature;
 }
 
+std::string ETSChecker::GetExpressionType(ir::Expression *exprArgument)
+{
+    std::string retStr = "";
+    if ((exprArgument != nullptr) && (exprArgument->IsAnnotatedExpression()) &&
+        (exprArgument->AsAnnotatedExpression()->Variable() != nullptr) &&
+        (exprArgument->AsAnnotatedExpression()->Variable()->Declaration() != nullptr) &&
+        (exprArgument->AsAnnotatedExpression()->Variable()->Declaration()->Node() != nullptr) &&
+        (exprArgument->AsAnnotatedExpression()->Variable()->Declaration()->Node()->IsIdentifier())) {
+        auto identifier = exprArgument->AsAnnotatedExpression()->Variable()->Declaration()->Node()->AsIdentifier();
+        if ((identifier != nullptr) && (identifier->AsAnnotatedExpression() != nullptr) &&
+            (identifier->AsAnnotatedExpression()->TypeAnnotation() != nullptr) &&
+            (identifier->AsAnnotatedExpression()->TypeAnnotation()->IsETSTypeReference())) {
+            auto typeAnnotation = identifier->AsAnnotatedExpression()->TypeAnnotation();
+            auto tempName = typeAnnotation->AsETSTypeReference()->Part()->Name()->AsIdentifier()->Name();
+            retStr = std::string(tempName);
+        }
+    }
+    return retStr;
+}
+
 void ETSChecker::ThrowSignatureMismatch(ArenaVector<Signature *> &signatures,
                                         const ArenaVector<ir::Expression *> &arguments,
                                         const lexer::SourcePosition &pos, std::string_view signatureKind)
@@ -627,7 +654,10 @@ void ETSChecker::ThrowSignatureMismatch(ArenaVector<Signature *> &signatures,
         for (std::size_t index = 0U; index < arguments.size(); ++index) {
             auto const &argument = arguments[index];
             Type const *const argumentType = argument->Check(this);
-            if (!argumentType->IsTypeError()) {
+            std::string strType = GetExpressionType(argument);
+            if (!strType.empty()) {
+                msg += strType;
+            } else if (!argumentType->IsTypeError()) {
                 msg += argumentType->ToString();
             } else {
                 //  NOTE (DZ): extra cases for some specific nodes can be added here (as for 'ArrowFunctionExpression')

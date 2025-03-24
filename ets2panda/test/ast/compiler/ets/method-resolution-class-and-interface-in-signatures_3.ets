@@ -34,4 +34,4 @@ function main(): int {
 }
 
 
-/* @@@ label Error TypeError: Call to `foo` is ambiguous as `2` versions of `foo` are available: `foo(x: I): String` and `foo(x: J): String`  */
+/* @@@ label Error TypeError: Call to `foo` is ambiguous as `2` versions of `foo` are available: `foo(x: I): string` and `foo(x: J): string`  */
