@@ -419,16 +419,30 @@ void ArrayExpression::SetPreferredTypeBasedOnFuncParam(checker::ETSChecker *chec
     }
 
     param = possiblePreferredType.value();
-
-    auto *elementType =
-        param->IsETSArrayType() ? param->AsETSArrayType()->ElementType() : param->AsETSTupleType()->GetLubType();
     bool isAssignable = true;
 
+    const auto getElementType = param->IsETSArrayType()
+                                    // CC-OFFNXT(G.FMT.14-CPP) project code style
+                                    ? std::function([&param]([[maybe_unused]] const int idx) -> checker::Type * {
+                                          return param->AsETSArrayType()->ElementType();
+                                      })
+                                    : param->AsETSTupleType()->GetTupleTypesList().size() == elements_.size()
+                                          // CC-OFFNXT(G.FMT.14-CPP) project code style
+                                          ? std::function([&param](const int idx) -> checker::Type * {
+                                                return param->AsETSTupleType()->GetTupleTypesList()[idx];
+                                            })
+                                          // CC-OFFNXT(G.FMT.14-CPP) project code style
+                                          : std::function([&param]([[maybe_unused]] const int idx) -> checker::Type * {
+                                                return param->AsETSTupleType()->GetLubType();
+                                            });
+    int idx = 0;
     for (auto *const elem : elements_) {
-        checker->SetPreferredTypeIfPossible(elem, elementType);
-        auto assignCtx = checker::AssignmentContext(checker->Relation(), elem, elem->Check(checker), elementType,
-                                                    elem->Start(), {""}, checker::TypeRelationFlag::NO_THROW | flags);
-        isAssignable &= assignCtx.IsAssignable();
+        checker::Type *elementType = getElementType(idx);
+        ark::es2panda::checker::ETSChecker::SetPreferredTypeIfPossible(elem, elementType);
+        isAssignable &= checker::AssignmentContext(checker->Relation(), elem, elem->Check(checker), elementType,
+                                                   elem->Start(), {""}, checker::TypeRelationFlag::NO_THROW | flags)
+                            .IsAssignable();
+        ++idx;
     }
 
     if (isAssignable) {
