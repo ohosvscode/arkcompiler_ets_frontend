@@ -223,7 +223,7 @@
                           "type": "VariableDeclarator",
                           "id": {
                             "type": "Identifier",
-                            "name": "float",
+                            "name": "*ERROR_LITERAL*",
                             "typeAnnotation": {
                               "type": "ETSPrimitiveType",
                               "loc": {
@@ -243,12 +243,12 @@
                             "loc": {
                               "start": {
                                 "line": 17,
-                                "column": 9,
+                                "column": 15,
                                 "program": "user_defined_2.ets"
                               },
                               "end": {
                                 "line": 17,
-                                "column": 14,
+                                "column": 15,
                                 "program": "user_defined_2.ets"
                               }
                             }
@@ -262,7 +262,7 @@
                             },
                             "end": {
                               "line": 17,
-                              "column": 14,
+                              "column": 15,
                               "program": "user_defined_2.ets"
                             }
                           }
@@ -289,7 +289,7 @@
                           "type": "VariableDeclarator",
                           "id": {
                             "type": "Identifier",
-                            "name": "boolean",
+                            "name": "*ERROR_LITERAL*",
                             "typeAnnotation": {
                               "type": "ETSPrimitiveType",
                               "loc": {
@@ -309,12 +309,12 @@
                             "loc": {
                               "start": {
                                 "line": 18,
-                                "column": 9,
+                                "column": 17,
                                 "program": "user_defined_2.ets"
                               },
                               "end": {
                                 "line": 18,
-                                "column": 16,
+                                "column": 17,
                                 "program": "user_defined_2.ets"
                               }
                             }
@@ -328,7 +328,7 @@
                             },
                             "end": {
                               "line": 18,
-                              "column": 16,
+                              "column": 17,
                               "program": "user_defined_2.ets"
                             }
                           }
@@ -355,7 +355,7 @@
                           "type": "VariableDeclarator",
                           "id": {
                             "type": "Identifier",
-                            "name": "double",
+                            "name": "*ERROR_LITERAL*",
                             "typeAnnotation": {
                               "type": "ETSPrimitiveType",
                               "loc": {
@@ -375,12 +375,12 @@
                             "loc": {
                               "start": {
                                 "line": 19,
-                                "column": 9,
+                                "column": 16,
                                 "program": "user_defined_2.ets"
                               },
                               "end": {
                                 "line": 19,
-                                "column": 15,
+                                "column": 16,
                                 "program": "user_defined_2.ets"
                               }
                             }
@@ -394,7 +394,7 @@
                             },
                             "end": {
                               "line": 19,
-                              "column": 15,
+                              "column": 16,
                               "program": "user_defined_2.ets"
                             }
                           }
@@ -421,7 +421,7 @@
                           "type": "VariableDeclarator",
                           "id": {
                             "type": "Identifier",
-                            "name": "byte",
+                            "name": "*ERROR_LITERAL*",
                             "typeAnnotation": {
                               "type": "ETSPrimitiveType",
                               "loc": {
@@ -441,12 +441,12 @@
                             "loc": {
                               "start": {
                                 "line": 20,
-                                "column": 9,
+                                "column": 14,
                                 "program": "user_defined_2.ets"
                               },
                               "end": {
                                 "line": 20,
-                                "column": 13,
+                                "column": 14,
                                 "program": "user_defined_2.ets"
                               }
                             }
@@ -460,7 +460,7 @@
                             },
                             "end": {
                               "line": 20,
-                              "column": 13,
+                              "column": 14,
                               "program": "user_defined_2.ets"
                             }
                           }
@@ -487,7 +487,7 @@
                           "type": "VariableDeclarator",
                           "id": {
                             "type": "Identifier",
-                            "name": "short",
+                            "name": "*ERROR_LITERAL*",
                             "typeAnnotation": {
                               "type": "ETSPrimitiveType",
                               "loc": {
@@ -507,12 +507,12 @@
                             "loc": {
                               "start": {
                                 "line": 21,
-                                "column": 9,
+                                "column": 15,
                                 "program": "user_defined_2.ets"
                               },
                               "end": {
                                 "line": 21,
-                                "column": 14,
+                                "column": 15,
                                 "program": "user_defined_2.ets"
                               }
                             }
@@ -526,7 +526,7 @@
                             },
                             "end": {
                               "line": 21,
-                              "column": 14,
+                              "column": 15,
                               "program": "user_defined_2.ets"
                             }
                           }
@@ -553,7 +553,7 @@
                           "type": "VariableDeclarator",
                           "id": {
                             "type": "Identifier",
-                            "name": "int",
+                            "name": "*ERROR_LITERAL*",
                             "typeAnnotation": {
                               "type": "ETSPrimitiveType",
                               "loc": {
@@ -573,12 +573,12 @@
                             "loc": {
                               "start": {
                                 "line": 22,
-                                "column": 9,
+                                "column": 13,
                                 "program": "user_defined_2.ets"
                               },
                               "end": {
                                 "line": 22,
-                                "column": 12,
+                                "column": 13,
                                 "program": "user_defined_2.ets"
                               }
                             }
@@ -592,7 +592,7 @@
                             },
                             "end": {
                               "line": 22,
-                              "column": 12,
+                              "column": 13,
                               "program": "user_defined_2.ets"
                             }
                           }
@@ -619,7 +619,7 @@
                           "type": "VariableDeclarator",
                           "id": {
                             "type": "Identifier",
-                            "name": "char",
+                            "name": "*ERROR_LITERAL*",
                             "typeAnnotation": {
                               "type": "ETSPrimitiveType",
                               "loc": {
@@ -639,12 +639,12 @@
                             "loc": {
                               "start": {
                                 "line": 23,
-                                "column": 9,
+                                "column": 14,
                                 "program": "user_defined_2.ets"
                               },
                               "end": {
                                 "line": 23,
-                                "column": 13,
+                                "column": 14,
                                 "program": "user_defined_2.ets"
                               }
                             }
@@ -658,7 +658,7 @@
                             },
                             "end": {
                               "line": 23,
-                              "column": 13,
+                              "column": 14,
                               "program": "user_defined_2.ets"
                             }
                           }
@@ -685,7 +685,7 @@
                           "type": "VariableDeclarator",
                           "id": {
                             "type": "Identifier",
-                            "name": "long",
+                            "name": "*ERROR_LITERAL*",
                             "typeAnnotation": {
                               "type": "ETSPrimitiveType",
                               "loc": {
@@ -705,12 +705,12 @@
                             "loc": {
                               "start": {
                                 "line": 24,
-                                "column": 9,
+                                "column": 14,
                                 "program": "user_defined_2.ets"
                               },
                               "end": {
                                 "line": 24,
-                                "column": 13,
+                                "column": 14,
                                 "program": "user_defined_2.ets"
                               }
                             }
@@ -724,7 +724,7 @@
                             },
                             "end": {
                               "line": 24,
-                              "column": 13,
+                              "column": 14,
                               "program": "user_defined_2.ets"
                             }
                           }
@@ -840,3 +840,11 @@
     }
   }
 }
+SyntaxError: Identifier expected, got 'float'. [user_defined_2.ets:17:9]
+SyntaxError: Identifier expected, got 'boolean'. [user_defined_2.ets:18:9]
+SyntaxError: Identifier expected, got 'double'. [user_defined_2.ets:19:9]
+SyntaxError: Identifier expected, got 'byte'. [user_defined_2.ets:20:9]
+SyntaxError: Identifier expected, got 'short'. [user_defined_2.ets:21:9]
+SyntaxError: Identifier expected, got 'int'. [user_defined_2.ets:22:9]
+SyntaxError: Identifier expected, got 'char'. [user_defined_2.ets:23:9]
+SyntaxError: Identifier expected, got 'long'. [user_defined_2.ets:24:9]
