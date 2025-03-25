@@ -853,7 +853,10 @@ export class TypeScriptLinter {
   private handleLiteralAsPropertyName(node: ts.PropertyDeclaration): void {
     const propName = node.name;
     if (!!propName && (ts.isNumericLiteral(propName) || this.options.arkts2 && ts.isStringLiteral(propName))) {
-      const autofix = this.autofixer?.fixLiteralAsPropertyNamePropertyName(propName);
+      let autofix;
+      this.tsUtils.testAPITime(() => {
+        autofix = this.autofixer?.fixLiteralAsPropertyNamePropertyName(propName);
+      }, 'arkts-identifiers-as-prop-names');
       this.incrementCounters(node.name, FaultID.LiteralAsPropertyName, autofix);
     }
   }
@@ -861,7 +864,10 @@ export class TypeScriptLinter {
   private handlePropertyDeclaration(node: ts.PropertyDeclaration): void {
     const propName = node.name;
     if (!!propName && (ts.isNumericLiteral(propName) || this.options.arkts2 && ts.isStringLiteral(propName))) {
-      const autofix = this.autofixer?.fixLiteralAsPropertyNamePropertyName(propName);
+      let autofix;
+      this.tsUtils.testAPITime(() => {
+        autofix = this.autofixer?.fixLiteralAsPropertyNamePropertyName(propName);
+      }, 'arkts-identifiers-as-prop-names');
       this.incrementCounters(node.name, FaultID.LiteralAsPropertyName, autofix);
     }
     this.handleLiteralAsPropertyName(node);
@@ -939,7 +945,10 @@ export class TypeScriptLinter {
 
     isDynamic = isLibraryType || this.tsUtils.isDynamicLiteralInitializer(node.parent);
     if (!isRecordObjectInitializer && !isDynamic) {
-      const autofix = this.autofixer?.fixLiteralAsPropertyNamePropertyAssignment(node);
+      let autofix;
+      this.tsUtils.testAPITime(() => {
+        autofix = this.autofixer?.fixLiteralAsPropertyNamePropertyAssignment(node);
+      }, 'arkts-identifiers-as-prop-names');
       this.incrementCounters(node.name, FaultID.LiteralAsPropertyName, autofix);
     }
   }
@@ -972,11 +981,17 @@ export class TypeScriptLinter {
     const propName = node.name;
     this.handleInterfaceProperty(node);
     if (!!propName && (ts.isNumericLiteral(propName) || this.options.arkts2 && ts.isStringLiteral(propName))) {
-      const autofix = this.autofixer?.fixLiteralAsPropertyNamePropertyName(propName);
+      let autofix;
+      this.tsUtils.testAPITime(() => {
+        autofix = this.autofixer?.fixLiteralAsPropertyNamePropertyName(propName);
+      }, 'arkts-identifiers-as-prop-names');
       this.incrementCounters(node.name, FaultID.LiteralAsPropertyName, autofix);
     }
     if (!!propName && (ts.isNumericLiteral(propName) || this.options.arkts2 && ts.isStringLiteral(propName))) {
-      const autofix = this.autofixer?.fixLiteralAsPropertyNamePropertyName(propName);
+      let autofix;
+      this.tsUtils.testAPITime(() => {
+        autofix = this.autofixer?.fixLiteralAsPropertyNamePropertyName(propName);
+      }, 'arkts-identifiers-as-prop-names');
       this.incrementCounters(node.name, FaultID.LiteralAsPropertyName, autofix);
     }
     this.handleSendableInterfaceProperty(node);
@@ -1489,7 +1504,10 @@ export class TypeScriptLinter {
     const typeText = this.tsTypeChecker.typeToString(type);
 
     if (typeText === 'number' || typeText === 'number[]') {
-      const autofix = this.autofixer?.fixVariableDeclaration(node);
+      let autofix;
+      this.tsUtils.testAPITime(() => {
+        autofix = this.autofixer?.fixVariableDeclaration(node);
+      }, 'arkts-numeric-semantic');
       this.incrementCounters(node, FaultID.NumericSemantics, autofix);
     }
   }
@@ -1510,7 +1528,10 @@ export class TypeScriptLinter {
       const type = this.tsTypeChecker.getTypeOfSymbolAtLocation(sym, param.name);
       const typeText = this.tsTypeChecker.typeToString(type);
       if (typeText === 'number') {
-        const autofix = this.autofixer?.fixParameter(param);
+        let autofix;
+        this.tsUtils.testAPITime(() => {
+          autofix = this.autofixer?.fixParameter(param);
+        }, 'arkts-numeric-semantic');
         if (autofix) {
           this.incrementCounters(node, FaultID.NumericSemantics, autofix);
         }
@@ -1527,7 +1548,10 @@ export class TypeScriptLinter {
         if (!returnTypeNode) {
           return;
         }
-        const autofix = this.autofixer?.fixMissingReturnType(node, returnTypeNode);
+        let autofix;
+        this.tsUtils.testAPITime(() => {
+          autofix = this.autofixer?.fixMissingReturnType(node, returnTypeNode);
+        }, 'arkts-numeric-semantic');
         this.incrementCounters(node, FaultID.NumericSemantics, autofix);
       }
     }
@@ -1551,7 +1575,10 @@ export class TypeScriptLinter {
     const type = this.tsTypeChecker.getTypeOfSymbolAtLocation(sym, name);
     const typeText = this.tsTypeChecker.typeToString(type);
     if (typeText === 'number') {
-      const autofix = this.autofixer?.fixPropertyDeclaration(node);
+      let autofix;
+      this.tsUtils.testAPITime(() => {
+        autofix = this.autofixer?.fixPropertyDeclaration(node);
+      }, 'arkts-numeric-semantic');
       this.incrementCounters(node, FaultID.NumericSemantics, autofix);
     }
   }
@@ -2542,7 +2569,10 @@ export class TypeScriptLinter {
     tsEnumMemberName: ts.StringLiteral,
     node: ts.Node
   ): void {
-    const autofix = this.autofixer?.fixLiteralAsPropertyNamePropertyName(tsEnumMemberName);
+    let autofix;
+    this.tsUtils.testAPITime(() => {
+      autofix = this.autofixer?.fixLiteralAsPropertyNamePropertyName(tsEnumMemberName);
+    }, 'arkts-identifiers-as-prop-names');
     this.autofixer?.checkEnumMemberNameConflict(tsEnumMember, autofix);
     this.incrementCounters(node, FaultID.LiteralAsPropertyName, autofix);
   }
@@ -2786,7 +2816,10 @@ export class TypeScriptLinter {
         return typeNode;
       });
       const resolvedTypeArgsNodeArray = ts.factory.createNodeArray(resolvedTypeArgs);
-      const autofix = this.autofixer?.fixFunctionDeclarationly(callLikeExpr, resolvedTypeArgsNodeArray);
+      let autofix;
+      this.tsUtils.testAPITime(() => {
+        autofix = this.autofixer?.fixFunctionDeclarationly(callLikeExpr, resolvedTypeArgsNodeArray);
+      }, 'arkts-numeric-semantic');
       this.incrementCounters(callLikeExpr, FaultID.NumericSemantics, autofix);
     }
   }
@@ -3404,7 +3437,10 @@ export class TypeScriptLinter {
     if (ctorDecl.body) {
       paramTypes = this.collectCtorParamTypes(ctorDecl);
     }
-    const autofix = this.autofixer?.fixCtorParameterProperties(ctorDecl, paramTypes);
+    let autofix;
+    this.tsUtils.testAPITime(() => {
+      autofix = this.autofixer?.fixCtorParameterProperties(ctorDecl, paramTypes);
+    }, 'arkts-no-ctor-prop-decls');
     for (const param of paramProperties) {
       this.incrementCounters(param, FaultID.ParameterProperties, autofix);
     }
@@ -3724,7 +3760,10 @@ export class TypeScriptLinter {
     if (!this.options.arkts2) {
       return;
     }
-    const autofix = this.autofixer?.fixVoidOperator(node as ts.VoidExpression);
+    let autofix;
+    this.tsUtils.testAPITime(() => {
+      autofix = this.autofixer?.fixVoidOperator(node as ts.VoidExpression);
+    }, 'arkts-no-void-operator');
     this.incrementCounters(node, FaultID.VoidOperator, autofix);
   }
 
@@ -3732,7 +3771,10 @@ export class TypeScriptLinter {
     if (!this.options.arkts2) {
       return;
     }
-    const autofix = this.autofixer?.fixRegularExpressionLiteral(node as ts.RegularExpressionLiteral);
+    let autofix;
+    this.tsUtils.testAPITime(() => {
+      autofix = this.autofixer?.fixRegularExpressionLiteral(node as ts.RegularExpressionLiteral);
+    }, 'arkts-no-regexp-literals');
     this.incrementCounters(node, FaultID.RegularExpressionLiteral, autofix);
   }
 
@@ -4059,7 +4101,10 @@ export class TypeScriptLinter {
     if (!this.options.arkts2) {
       return;
     }
-    const autofix = this.autofixer?.fixExponent(node.parent);
+    let autofix;
+    this.tsUtils.testAPITime(() => {
+      autofix = this.autofixer?.fixExponent(node.parent);
+    }, 'arkts-no-exponent-op');
     this.incrementCounters(node, FaultID.ExponentOp, autofix);
   }
 
@@ -4158,7 +4203,10 @@ export class TypeScriptLinter {
 
   private checkFunctionTypeCompatible(lhsTypeNode: ts.TypeNode | undefined, rhsExpr: ts.Expression): void {
     if (this.options.arkts2 && lhsTypeNode && this.tsUtils.isIncompatibleFunctionals(lhsTypeNode, rhsExpr)) {
-      const autofix = this.autofixer?.fixIncompatibleFunction(rhsExpr, lhsTypeNode);
+      let autofix;
+      this.tsUtils.testAPITime(() => {
+        autofix = this.autofixer?.fixIncompatibleFunction(rhsExpr, lhsTypeNode);
+      }, 'arkts-incompatible-function-types');
       this.incrementCounters(rhsExpr, FaultID.IncompationbleFunctionType, autofix);
     }
   }

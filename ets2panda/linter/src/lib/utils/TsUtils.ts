@@ -3251,4 +3251,22 @@ export class TsUtils {
         return false;
     }
   }
+
+  testAPITime(fn: () => void, type: string): void {
+    void this;
+    const startTime: number = performance.now();
+    console.log(`test autofix ${type} startTime: ${startTime.toFixed(3)}ms`);
+
+    try {
+      fn();
+    } catch (error) {
+      console.error(`Error occurred while executing ${type}:`, error);
+    }
+
+    const endTime: number = performance.now();
+    console.log(`test autofix ${type} endTime: ${endTime.toFixed(3)}ms`);
+
+    const elapsedTime: number = endTime - startTime;
+    console.log(`test autofix ${type} elapsedTime: ${(elapsedTime * 1000).toFixed(3)}μs`);
+  }
 }
