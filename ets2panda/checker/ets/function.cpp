@@ -14,6 +14,7 @@
  */
 
 #include "checker/types/ets/etsTupleType.h"
+#include "generated/signatures.h"
 #include "varbinder/ETSBinder.h"
 #include "checker/ETSchecker.h"
 #include "checker/ets/function_helpers.h"
@@ -368,14 +369,19 @@ bool ETSChecker::IsValidRestArgument(ir::Expression *const argument, Signature *
                                      const TypeRelationFlag flags, const std::size_t index)
 {
     const auto argumentType = argument->Check(this);
-    auto *targetType = substitutedSig->RestVar()->TsType();
-    if (targetType->IsETSTupleType()) {
+    auto *restParam = substitutedSig->RestVar()->TsType();
+    if (restParam->IsETSTupleType()) {
         // NOTE (mmartin): check tuple assignability for rest arguments
         LogTypeError("Tuple types for rest arguments are not yet implemented", argument->Start());
         return false;
     }
+    if (argument->HasAstNodeFlags(ir::AstNodeFlags::RECHECK)) {
+        return true;
+    }
 
-    targetType = substitutedSig->RestVar()->TsType()->AsETSArrayType()->ElementType();
+    auto arrayType = substitutedSig->RestVar()->TsType();
+    auto targetType = arrayType->IsETSArrayType() ? arrayType->AsETSArrayType()->ElementType()
+                                             : arrayType->AsETSResizableArrayType()->ElementType();
     if (substitutedSig->OwnerVar() == nullptr) {
         targetType = MaybeBoxType(targetType);
     }
