@@ -84,7 +84,7 @@ class PhaseForBodies : public Phase {
 };
 
 std::vector<Phase *> GetPhaseList(ScriptExtension ext);
-
+std::vector<Phase *> GetRebindPhase();
 }  // namespace ark::es2panda::compiler
 
 #endif
