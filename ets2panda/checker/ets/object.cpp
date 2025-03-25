@@ -1062,7 +1062,8 @@ void ETSChecker::CheckLocalClass(ir::ClassDefinition *classDef, CheckerStatus &c
 {
     if (classDef->IsLocal()) {
         checkerStatus |= CheckerStatus::IN_LOCAL_CLASS;
-        if (!classDef->Parent()->Parent()->IsBlockStatement()) {
+        bool inSwitch = classDef->Parent()->Parent()->IsSwitchCaseStatement();
+        if (!classDef->Parent()->Parent()->IsBlockStatement() && !inSwitch) {
             LogError(diagnostic::LOCAL_CLASS_INVALID_CTX, {}, classDef->Start());
         }
     }
