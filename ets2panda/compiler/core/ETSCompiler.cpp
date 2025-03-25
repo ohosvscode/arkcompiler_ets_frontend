@@ -670,7 +670,7 @@ void ETSCompiler::Compile(const ir::BinaryExpression *expr) const
 static void ConvertRestArguments(checker::ETSChecker *const checker, const ir::CallExpression *expr,
                                  checker::Signature *signature)
 {
-    if (signature->RestVar() != nullptr) {
+    if (signature->RestVar() != nullptr && signature->RestVar()->TsType()->IsETSArrayType()) {
         std::size_t const argumentCount = expr->Arguments().size();
         std::size_t const parameterCount = signature->Params().size();
         ES2PANDA_ASSERT(argumentCount >= parameterCount);

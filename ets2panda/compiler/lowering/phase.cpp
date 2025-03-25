@@ -15,6 +15,8 @@
 
 #include "phase.h"
 #include "compiler/lowering/checkerPhase.h"
+#include "compiler/lowering/ets/ambientLowering.h"
+#include "compiler/lowering/ets/arrayLiteralLowering.h"
 #include "compiler/lowering/ets/bigintLowering.h"
 #include "compiler/lowering/ets/boxingForLocals.h"
 #include "compiler/lowering/ets/boxedTypeLowering.h"
@@ -45,6 +47,8 @@
 #include "compiler/lowering/ets/partialExportClassGen.h"
 #include "compiler/lowering/ets/promiseVoid.h"
 #include "compiler/lowering/ets/recordLowering.h"
+#include "compiler/lowering/ets/resizableArrayLowering.h"
+#include "compiler/lowering/ets/restArgsLowering.h"
 #include "compiler/lowering/ets/setJumpTarget.h"
 #include "compiler/lowering/ets/spreadLowering.h"
 #include "compiler/lowering/ets/stringComparison.h"
@@ -56,7 +60,6 @@
 #include "compiler/lowering/plugin_phase.h"
 #include "compiler/lowering/resolveIdentifiers.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
-#include "ets/ambientLowering.h"
 #include "generated/diagnostic.h"
 #include "lexer/token/sourceLocation.h"
 #include "public/es2panda_lib.h"
@@ -70,6 +73,7 @@ static SetJumpTargetPhase g_setJumpTargetPhase;
 static CFGBuilderPhase g_cfgBuilderPhase;
 static ResolveIdentifiers g_resolveIdentifiers {};
 static AmbientLowering g_ambientLowering;
+static ArrayLiteralLowering g_arrayLiteralLowering;
 static BigIntLowering g_bigintLowering;
 static StringConstructorLowering g_stringConstructorLowering;
 static ConstantExpressionLowering g_constantExpressionLowering;
@@ -106,6 +110,8 @@ static PartialExportClassGen g_partialExportClassGen;
 static PackageImplicitImport g_packageImplicitImport;
 static GenericBridgesPhase g_genericBridgesLowering;
 static BoxedTypeLowering g_boxedTypeLowering;
+static ResizableArrayConvert g_resizableArrayConvert;
+static RestArgsLowering g_restArgsLowering;
 static PluginPhase g_pluginsAfterParse {"plugins-after-parse", ES2PANDA_STATE_PARSED, &util::Plugin::AfterParse};
 static PluginPhase g_pluginsAfterBind {"plugins-after-bind", ES2PANDA_STATE_BOUND, &util::Plugin::AfterBind};
 static PluginPhase g_pluginsAfterCheck {"plugins-after-check", ES2PANDA_STATE_CHECKED, &util::Plugin::AfterCheck};
@@ -144,6 +150,7 @@ std::vector<Phase *> GetETSPhaseList()
         &g_stringConstantsLowering,
         &g_packageImplicitImport,
         &g_topLevelStatements,
+        &g_resizableArrayConvert,
         &g_expressionLambdaConstructionPhase,
         &g_defaultParametersInConstructorLowering,
         &g_defaultParametersLowering,
@@ -162,8 +169,10 @@ std::vector<Phase *> GetETSPhaseList()
         &g_checkerPhase,        // please DO NOT change order of these two phases: checkerPhase and pluginsAfterCheck
         &g_pluginsAfterCheck,   // pluginsAfterCheck has to go right after checkerPhase, nothing should be between them
         &g_declareOverloadLowering,
+        &g_arrayLiteralLowering,
         &g_enumPostCheckLoweringPhase,
         &g_spreadConstructionPhase,
+        &g_restArgsLowering,
         &g_bigintLowering,
         &g_opAssignmentLowering,
         &g_extensionAccessorPhase,
