@@ -178,3 +178,4 @@ faultsAttrs[FaultID.ExtendsExpression] = new FaultAttributes(255);
 faultsAttrs[FaultID.AnimatableExtendDecoratorTransform] = new FaultAttributes(257);
 faultsAttrs[FaultID.ExplicitFunctionType] = new FaultAttributes(300);
 faultsAttrs[FaultID.NoDuplicateFunctionName] = new FaultAttributes(304);
+faultsAttrs[FaultID.ProvideAnnotation] = new FaultAttributes(263);

@@ -80,6 +80,8 @@ import { WORKER_MODULES, WORKER_TEXT } from './utils/consts/WorkerAPI';
 const EXTEND_DECORATOR_NAME = 'Extend';
 const ANIMATABLE_EXTEND_DECORATOR_NAME = 'AnimatableExtend';
 const DOUBLE_DOLLAR_THIS_IDENTIFIER = '$$this';
+const PROVIDE_DECORATOR_NAME = 'Provide';
+const PROVIDE_ALLOW_OVERRIDE_PROPERTY_NAME = 'allowOverride';
 
 export class TypeScriptLinter {
   totalVisitedNodes: number = 0;
@@ -311,7 +313,11 @@ export class TypeScriptLinter {
     }
   }
 
-  private incrementCountersIdeInteractiveMode(node: ts.Node | ts.CommentRange, faultId: number, autofix?: Autofix[]): void {
+  private incrementCountersIdeInteractiveMode(
+    node: ts.Node | ts.CommentRange,
+    faultId: number,
+    autofix?: Autofix[]
+  ): void {
     if (!this.options.ideInteractive) {
       return;
     }
@@ -3571,6 +3577,7 @@ export class TypeScriptLinter {
 
   private handleDecorator(node: ts.Node): void {
     this.handleExtendDecorator(node);
+    this.handleProvideDecorator(node);
 
     const decorator: ts.Decorator = node as ts.Decorator;
     this.handleSendableDecorator(decorator);
@@ -3583,6 +3590,41 @@ export class TypeScriptLinter {
       }
     }
     this.handleNotSupportCustomDecorators(decorator);
+  }
+
+  private handleProvideDecorator(node: ts.Node): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+
+    if (!ts.isDecorator(node)) {
+      return;
+    }
+
+    if (ts.isCallExpression(node.expression) && ts.isIdentifier(node.expression.expression)) {
+      if (node.expression.expression.text !== PROVIDE_DECORATOR_NAME || node.expression.arguments.length !== 1) {
+        return;
+      }
+      const arg = node.expression.arguments[0];
+      if (!ts.isStringLiteral(arg) && !ts.isObjectLiteralExpression(arg)) {
+        return;
+      }
+      if (ts.isObjectLiteralExpression(arg)) {
+        const properties = arg.properties;
+        if (properties.length !== 1) {
+          return;
+        }
+        const property = properties[0] as ts.PropertyAssignment;
+        if (!ts.isIdentifier(property.name) || !ts.isStringLiteral(property.initializer)) {
+          return;
+        }
+        if (property.name.escapedText !== PROVIDE_ALLOW_OVERRIDE_PROPERTY_NAME) {
+          return;
+        }
+      }
+      const autofix = this.autofixer?.fixProvideDecorator(node);
+      this.incrementCounters(node.parent, FaultID.ProvideAnnotation, autofix);
+    }
   }
 
   private isSendableDecoratorValid(decl: ts.FunctionDeclaration | ts.TypeAliasDeclaration): boolean {

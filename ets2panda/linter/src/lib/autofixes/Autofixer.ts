@@ -42,6 +42,10 @@ const ATTRIBUTE_SUFFIX = 'Attribute';
 const DOUBLE_DOLLAR_IDENTIFIER = '$$';
 const THIS_IDENTIFIER = 'this';
 
+const PROVIDE_DECORATOR_NAME = 'Provide';
+const PROVIDE_ALIAS_PROPERTY_NAME = 'alias';
+const PROVIDE_ALLOW_OVERRIDE_PROPERTY_NAME = 'allowOverride';
+
 export interface Autofix {
   replacementText: string;
   start: number;
@@ -2269,6 +2273,51 @@ export class Autofixer {
       text = '@' + decoratorName + '\n' + text;
     }
     return [{ start: funcDecl.getStart(), end: funcDecl.getEnd(), replacementText: text }];
+  }
+
+  fixProvideDecorator(provideDecorator: ts.Decorator): Autofix[] | undefined {
+    const callExpr = provideDecorator.expression as ts.CallExpression;
+    const args = callExpr.arguments;
+    const parentNode = provideDecorator.parent;
+    const arg = args[0];
+    let provideAnnotationFixed: ts.Decorator | undefined;
+    if (ts.isStringLiteral(arg)) {
+      provideAnnotationFixed = Autofixer.createProvideDecorator(arg);
+    }
+    if (ts.isObjectLiteralExpression(arg)) {
+      const properties = arg.properties;
+      const property = properties[0] as ts.PropertyAssignment;
+      const propertyInitializer = property.initializer as ts.StringLiteral;
+      provideAnnotationFixed = Autofixer.createProvideDecorator(propertyInitializer, true);
+    }
+    if (provideAnnotationFixed !== undefined) {
+      const text = this.printer.printNode(ts.EmitHint.Unspecified, provideAnnotationFixed, parentNode.getSourceFile());
+      return [{ start: provideDecorator.getStart(), end: provideDecorator.getEnd(), replacementText: text }];
+    }
+    return undefined;
+  }
+
+  private static createProvideDecorator(
+    alias: ts.StringLiteral,
+    allowOverride: boolean | undefined = undefined
+  ): ts.Decorator {
+    const properties: ts.PropertyAssignment[] = [];
+    properties.push(
+      ts.factory.createPropertyAssignment(ts.factory.createIdentifier(PROVIDE_ALIAS_PROPERTY_NAME), alias)
+    );
+    if (allowOverride !== undefined && allowOverride) {
+      properties.push(
+        ts.factory.createPropertyAssignment(
+          ts.factory.createIdentifier(PROVIDE_ALLOW_OVERRIDE_PROPERTY_NAME),
+          ts.factory.createTrue()
+        )
+      );
+    }
+    const objectLiteralExpr = ts.factory.createObjectLiteralExpression(properties, false);
+    const callExpr = ts.factory.createCallExpression(ts.factory.createIdentifier(PROVIDE_DECORATOR_NAME), undefined, [
+      objectLiteralExpr
+    ]);
+    return ts.factory.createDecorator(callExpr);
   }
 
   private static createFunctionDeclaration(
