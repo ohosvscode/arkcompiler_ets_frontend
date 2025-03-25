@@ -63,6 +63,7 @@ enum class TypeRelationFlag : uint32_t {
     OVERRIDING_CONTEXT = 1U << 25U,
     IGNORE_REST_PARAM = 1U << 26U,
     STRING_TO_CHAR = 1U << 27U,
+    ASSIGNMENT_EXPR = 1U << 28U,
 
     ASSIGNMENT_CONTEXT = WIDENING | BOXING | UNBOXING,
     BRIDGE_CHECK = OVERRIDING_CONTEXT | IGNORE_TYPE_PARAMETERS | NO_RETURN_TYPE_CHECK,
@@ -192,6 +193,11 @@ public:
     bool IgnoreTypeParameters() const
     {
         return (flags_ & TypeRelationFlag::IGNORE_TYPE_PARAMETERS) != 0;
+    }
+
+    bool CheckAssignmentExpression() const
+    {
+        return (flags_ & TypeRelationFlag::ASSIGNMENT_EXPR) != 0;
     }
 
     [[nodiscard]] bool InCastingContext() const noexcept
