@@ -16,6 +16,7 @@
 #include "common.h"
 
 #include "public/es2panda_lib.h"
+#include "declgen_ets2ts/declgenEts2Ts.h"
 
 KNativePointer impl_ProceedToState(KNativePointer contextPtr, KInt state)
 {
