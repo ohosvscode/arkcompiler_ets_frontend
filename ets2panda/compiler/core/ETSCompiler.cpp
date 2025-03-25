@@ -228,7 +228,7 @@ static void CreateDynamicObject(const ir::AstNode *node, compiler::ETSGen *etsg,
 
 static void ConvertRestArguments(checker::ETSChecker *const checker, const ir::ETSNewClassInstanceExpression *expr)
 {
-    if (expr->GetSignature()->RestVar() != nullptr) {
+    if (expr->GetSignature()->RestVar() != nullptr && expr->GetSignature()->RestVar()->TsType()->IsETSArrayType()) {
         std::size_t const argumentCount = expr->GetArguments().size();
         std::size_t const parameterCount = expr->GetSignature()->Params().size();
         ES2PANDA_ASSERT(argumentCount >= parameterCount);
@@ -1292,11 +1292,12 @@ void ETSCompiler::Compile(const ir::ExpressionStatement *st) const
 
 void ETSCompiler::Compile(const ir::ForOfStatement *st) const
 {
-    ETSGen *etsg = GetETSGen();
+    ETSGen *etsg = GetETSGen(); 
     compiler::LocalRegScope declRegScope(etsg, st->Scope()->DeclScope()->InitScope());
 
     checker::Type const *const exprType = st->Right()->TsType();
-    ES2PANDA_ASSERT(exprType->IsETSArrayType() || exprType->IsETSStringType() || exprType->IsETSUnionType());
+    ES2PANDA_ASSERT(exprType->IsETSResizableArrayType() || exprType->IsETSArrayType() || exprType->IsETSStringType() ||
+                    exprType->IsETSUnionType());
 
     st->Right()->Compile(etsg);
     compiler::VReg objReg = etsg->AllocReg();
@@ -1321,7 +1322,7 @@ void ETSCompiler::Compile(const ir::ForOfStatement *st) const
 
     auto lref = compiler::ETSLReference::Create(etsg, st->Left(), false);
 
-    if (exprType->IsETSArrayType()) {
+    if (exprType->IsETSArrayType() || exprType->IsETSResizableArrayType()) {
         etsg->LoadArrayElement(st, objReg);
     } else if (exprType->IsETSUnionType()) {
         HandleUnionTypeInForOf(etsg, exprType, st, objReg, &countReg);

@@ -375,6 +375,15 @@ bool ArrayExpression::TrySetPreferredTypeForNestedArrayExpr(checker::ETSChecker 
         return true;
     }
 
+    if (preferredType_->IsETSResizableArrayType()) {
+        auto *const arrayElementType = preferredType_->AsETSObjectType()->TypeArguments()[0];
+        if (!doesArrayExprFitInTuple(arrayElementType)) {
+            return false;
+        }
+        nestedArrayExpr->SetPreferredType(arrayElementType);
+        return true;
+    }
+
     if (nestedArrayExpr->GetPreferredType() == nullptr) {
         nestedArrayExpr->SetPreferredType(preferredType_);
     }

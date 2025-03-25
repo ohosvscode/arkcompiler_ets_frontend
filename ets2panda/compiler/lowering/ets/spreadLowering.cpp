@@ -86,9 +86,9 @@ static ir::Identifier *CreateNewArrayDeclareStatement(public_lib::Context *ctx, 
     auto *const allocator = ctx->allocator;
     auto *const parser = ctx->parser->AsETSParser();
     ir::Identifier *newArrayId = Gensym(allocator);
-    checker::Type *arrayElementType = array->TsType()->IsETSArrayType()
-                                          ? array->TsType()->AsETSArrayType()->ElementType()
-                                          : array->TsType()->AsETSTupleType()->GetLubType();
+    checker::Type *arrayElementType = array->TsType()->IsETSTupleType()
+                                          ? array->TsType()->AsETSTupleType()->GetLubType()
+                                          : checker->GetElementTypeOfArray(array->TsType());
     checker::Type *newArrayElementType = arrayElementType;
 
     // NOTE: If arrayElementType is ETSUnionType(String|Int) or ETSObjectType(private constructor) or ..., we cannot
@@ -119,7 +119,7 @@ static ir::Statement *CreateSpreadArrIteratorStatement(public_lib::Context *ctx,
 {
     auto *const allocator = ctx->allocator;
     auto *const parser = ctx->parser->AsETSParser();
-    checker::Type *arrayElementType = array->TsType()->AsETSArrayType()->ElementType();
+    checker::Type *arrayElementType = ctx->checker->AsETSChecker()->GetElementTypeOfArray(array->TsType());
 
     std::stringstream spArrIterDeclareStr;
     spArrIterDeclareStr << "let @@I1: @@T2;" << std::endl;

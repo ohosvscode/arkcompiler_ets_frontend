@@ -335,6 +335,14 @@ bool ETSChecker::ValidateSignatureRequiredParams(Signature *substitutedSig,
             argument->AsArrayExpression()->SetPreferredTypeBasedOnFuncParam(this, paramType, flags);
         }
 
+        if (argument->IsETSNewArrayInstanceExpression()) {
+            argument->AsETSNewArrayInstanceExpression()->SetPreferredTypeBasedOnFuncParam(this, paramType, flags);
+        }
+
+        if (argument->IsETSNewMultiDimArrayInstanceExpression()) {
+            argument->AsETSNewMultiDimArrayInstanceExpression()->SetPreferredTypeBasedOnFuncParam(this, paramType, flags);
+        }
+
         if (argument->IsIdentifier() && ValidateArgumentAsIdentifier(argument->AsIdentifier())) {
             LogError(diagnostic::ARG_IS_CLASS_ID, {}, argument->Start());
             return false;
@@ -380,8 +388,7 @@ bool ETSChecker::IsValidRestArgument(ir::Expression *const argument, Signature *
     }
 
     auto arrayType = substitutedSig->RestVar()->TsType();
-    auto targetType = arrayType->IsETSArrayType() ? arrayType->AsETSArrayType()->ElementType()
-                                             : arrayType->AsETSResizableArrayType()->ElementType();
+    auto targetType = GetElementTypeOfArray(arrayType);
     if (substitutedSig->OwnerVar() == nullptr) {
         targetType = MaybeBoxType(targetType);
     }
@@ -723,7 +730,9 @@ Signature *ETSChecker::FindMostSpecificSignature(const ArenaVector<Signature *> 
 static Type *GetParatmeterTypeOrRestAtIdx(Signature *sig, const size_t idx)
 {
     return idx < sig->ArgCount() ? sig->Params().at(idx)->TsType()
-                                 : sig->RestVar()->TsType()->AsETSArrayType()->ElementType();
+           : sig->RestVar()->TsType()->IsETSArrayType()
+               ? sig->RestVar()->TsType()->AsETSArrayType()->ElementType()
+               : sig->RestVar()->TsType()->AsETSResizableArrayType()->ElementType();
 }
 
 static void InitMostSpecificType(const ArenaVector<Signature *> &signatures, [[maybe_unused]] Type *&mostSpecificType,

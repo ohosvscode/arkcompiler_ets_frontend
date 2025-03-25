@@ -1,0 +1,167 @@
+/**
+ * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+#include "arrayLiteralLowering.h"
+#include <sstream>
+
+#include "compiler/lowering/util.h"
+#include "ir/expressions/literals/numberLiteral.h"
+#include "lexer/token/number.h"
+#include "util/es2pandaMacros.h"
+
+namespace ark::es2panda::compiler {
+
+using AstNodePtr = ir::AstNode *;
+
+std::string_view ArrayLiteralLowering::Name() const
+{
+    return "ArrayLiteralLowering";
+}
+
+checker::Type *ArrayLiteralLowering::GetArrayElementType(checker::ETSResizableArrayType *arrayType)
+{
+    return checker_->MaybeBoxType(arrayType->ElementType());
+}
+
+ir::AstNode *ArrayLiteralLowering::TryTransformLiteralArrayToRefArray(ir::ArrayExpression *literalArray)
+{
+    auto literalArrayType =
+        literalArray->TsType() != nullptr ? literalArray->TsType() : literalArray->GetPreferredType();
+    if (literalArrayType->IsETSArrayType() || literalArrayType->IsETSTupleType()) {
+        return literalArray;
+    }
+    auto *arrayType = GetArrayElementType(literalArrayType->AsETSResizableArrayType());
+    std::vector<ir::AstNode *> newStmts;
+    std::stringstream ss;
+    auto *genSymIdent = Gensym(Allocator());
+    auto *type = checker_->AllocNode<ir::OpaqueTypeNode>(arrayType, Allocator());
+    ss << "let @@I1 : FixedArray<@@T2> = @@E3;";
+    ss << "Array.from<@@T4>(@@I5);";
+    newStmts.emplace_back(genSymIdent);
+    newStmts.emplace_back(type);
+    newStmts.emplace_back(literalArray->Clone(Allocator(), nullptr));
+    newStmts.emplace_back(type->Clone(Allocator(), nullptr));
+    newStmts.emplace_back(genSymIdent->Clone(Allocator(), nullptr));
+
+    auto *loweringResult = parser_->CreateFormattedExpression(ss.str(), newStmts);
+    loweringResult->SetRange(literalArray->Range());
+    loweringResult->SetParent(literalArray->Parent());
+
+    auto *scope = NearestScope(loweringResult->Parent());
+    auto bscope = varbinder::LexicalScope<varbinder::Scope>::Enter(varbinder_, scope);
+    CheckLoweredNode(varbinder_, checker_, loweringResult);
+    return loweringResult;
+}
+
+ir::AstNode *ArrayLiteralLowering::TryTransformNewArrayExprToRefArray(ir::ETSNewArrayInstanceExpression *newExpr)
+{
+    if (newExpr->TsType()->IsETSArrayType()) {
+        return newExpr;
+    }
+    ES2PANDA_ASSERT(newExpr->TsType()->IsETSResizableArrayType());
+    auto *arrayType = GetArrayElementType(newExpr->TsType()->AsETSResizableArrayType());
+    std::vector<ir::AstNode *> newStmts;
+    std::stringstream ss;
+    ss << "new Array<@@T1>(@@E2)";
+    auto *type = checker_->AllocNode<ir::OpaqueTypeNode>(arrayType, Allocator());
+    auto *dimension = newExpr->Dimension()->Clone(Allocator(), nullptr);
+    newStmts.emplace_back(type);
+    newStmts.emplace_back(dimension);
+    auto *loweringResult = parser_->CreateFormattedExpression(ss.str(), newStmts);
+    loweringResult->SetRange(newExpr->Range());
+    loweringResult->SetParent(newExpr->Parent());
+    Recheck(varbinder_, checker_, loweringResult);
+    return loweringResult;
+}
+
+ir::Statement *ArrayLiteralLowering::CreateNestedArrayCreationStatement(ArenaVector<ir::Expression *> dimVector,
+                                                                        size_t currentDim, checker::Type *type,
+                                                                        ir::Expression *expr)
+{
+    auto lastDim = dimVector[currentDim - 1]->Clone(Allocator(), nullptr);
+    auto *genSymIdent = Gensym(Allocator());
+    auto *arrayType = GetArrayElementType(type->AsETSResizableArrayType());
+    auto typeNode = checker_->AllocNode<ir::OpaqueTypeNode>(arrayType, Allocator());
+    auto arrayAccessExpr = checker_->AllocNode<ir::MemberExpression>(
+        expr->Clone(Allocator(), nullptr)->AsExpression(), genSymIdent->Clone(Allocator(), nullptr),
+        ir::MemberExpressionKind::ELEMENT_ACCESS, true, false);
+    std::string creationTemplate = "for (let @@I1 = 0; @@I2 < @@E3; @@I4++) { @@E5 = new Array<@@T6>(@@E7) }";
+    ir::Statement *forUpdateStmt = parser_->CreateFormattedStatement(
+        creationTemplate, genSymIdent, genSymIdent->Clone(Allocator(), nullptr), lastDim->Clone(Allocator(), nullptr),
+        genSymIdent->Clone(Allocator(), nullptr), arrayAccessExpr, typeNode,
+        dimVector[currentDim]->Clone(Allocator(), nullptr));
+    if (dimVector.size() > currentDim + 1) {
+        auto consequentStmt = CreateNestedArrayCreationStatement(dimVector, currentDim + 1, arrayType, arrayAccessExpr);
+        forUpdateStmt->AsForUpdateStatement()->Body()->AsBlockStatement()->AddStatement(consequentStmt);
+    }
+    return forUpdateStmt;
+}
+
+ir::AstNode *ArrayLiteralLowering::TryTransformNewMultiDimArrayToRefArray(
+    ir::ETSNewMultiDimArrayInstanceExpression *newExpr)
+{
+    if (newExpr->TsType()->IsETSArrayType()) {
+        return newExpr;
+    }
+    ES2PANDA_ASSERT(newExpr->TsType()->IsETSResizableArrayType());
+    ArenaVector<ir::Statement *> statements(Allocator()->Adapter());
+    // Create outer forloop
+    auto arrayType = GetArrayElementType(newExpr->TsType()->AsETSResizableArrayType());
+    auto *type = checker_->AllocNode<ir::OpaqueTypeNode>(arrayType, Allocator());
+    auto *genSymIdent = Gensym(Allocator());
+    std::string newArray = "let @@I1 = new Array<@@T2>(@@E3)";
+    auto newArraystatement = parser_->CreateFormattedStatement(newArray, genSymIdent, type,
+                                                               newExpr->Dimensions()[0]->Clone(Allocator(), nullptr));
+    auto nestedArrayCreationStmt = CreateNestedArrayCreationStatement(newExpr->Dimensions(), 1, arrayType, genSymIdent);
+    auto returnStmt = parser_->CreateFormattedStatement("@@I1", genSymIdent->Clone(Allocator(), nullptr));
+    statements.push_back(newArraystatement);
+    statements.push_back(nestedArrayCreationStmt);
+    statements.push_back(returnStmt);
+    auto loweringResult = checker_->AllocNode<ir::BlockExpression>(std::move(statements));
+    loweringResult->SetRange(newExpr->Range());
+    loweringResult->SetParent(newExpr->Parent());
+    Recheck(varbinder_, checker_, loweringResult);
+    return loweringResult;
+}
+
+bool ArrayLiteralLowering::PerformForModule(public_lib::Context *ctx, parser::Program *program)
+{
+    parser_ = ctx->parser->AsETSParser();
+    varbinder_ = ctx->parserProgram->VarBinder()->AsETSBinder();
+    checker_ = ctx->checker->AsETSChecker();
+    program->Ast()->TransformChildrenRecursively(
+        [this](ir::AstNode *ast) -> AstNodePtr {
+            if (ast->IsArrayExpression()) {
+                return TryTransformLiteralArrayToRefArray(ast->AsArrayExpression());
+            }
+            if (ast->IsETSNewArrayInstanceExpression()) {
+                return TryTransformNewArrayExprToRefArray(ast->AsETSNewArrayInstanceExpression());
+            }
+            if (ast->IsETSNewMultiDimArrayInstanceExpression()) {
+                return TryTransformNewMultiDimArrayToRefArray(ast->AsETSNewMultiDimArrayInstanceExpression());
+            }
+            return ast;
+        },
+        Name());
+
+    return true;
+}
+
+ArenaAllocator *ArrayLiteralLowering::Allocator()
+{
+    return checker_->Allocator();
+}
+
+}  // namespace ark::es2panda::compiler

@@ -74,6 +74,12 @@ public:
         }
     }
 
+    void AddStatement(Statement *stmt)
+    {
+        stmt->SetParent(this);
+        statements_.emplace_back(stmt);
+    }
+
     void AddTrailingBlock(AstNode *stmt, BlockStatement *trailingBlock)
     {
         trailingBlocks_.emplace(stmt, trailingBlock);

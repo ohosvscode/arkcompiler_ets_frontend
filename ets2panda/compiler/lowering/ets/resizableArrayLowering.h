@@ -20,7 +20,7 @@
 
 namespace ark::es2panda::compiler {
 
-class ResizableArrayConvert : public PhaseForBodies {
+class ResizableArrayConvert : public PhaseForDeclarations {
 public:
     std::string_view Name() const override
     {
@@ -28,8 +28,6 @@ public:
     }
 
     bool PerformForModule(public_lib::Context *ctx, parser::Program *program) override;
-
-    ir::CallExpression *UpdateCallExpression(ir::CallExpression *callExpr, public_lib::Context *ctx);
 };
 
 }  // namespace ark::es2panda::compiler

@@ -20,7 +20,7 @@
 
 namespace ark::es2panda::compiler {
 
-class RestArgsLowering : public PhaseForBodies {
+class RestArgsLowering : public PhaseForDeclarations {
 public:
     std::string_view Name() const override
     {
@@ -29,7 +29,7 @@ public:
 
     bool PerformForModule(public_lib::Context *ctx, parser::Program *program) override;
 
-    ir::CallExpression *UpdateCallExpression(ir::CallExpression *callExpr, public_lib::Context *ctx);
+    ir::CallExpression *TransformCallExpressionWithRestArgs(ir::CallExpression *callExpr, public_lib::Context *context);
 };
 
 }  // namespace ark::es2panda::compiler
