@@ -16,7 +16,7 @@
 @interface Anno{}
 
 // annotations for readonly Type
-let readonlyArray: readonly @Anno @Anno() Int[][]
+let readonlyArray: readonly @Anno @Anno() FixedArray<FixedArray<Int>>
 let readonlyTuple: readonly @Anno @Anno() [Int, String, Float, FixedArray<Object>]
 
 /* @@? 19:36 Error TypeError: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element.  */

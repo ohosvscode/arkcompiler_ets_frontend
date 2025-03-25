@@ -28,6 +28,7 @@
 }
 
 // annotations for readonly Type
+let readonlyArray: readonly @Message @Anno1 FixedArray<FixedArray<Int>>
 let readonlyTuple: readonly @Message @Anno1 @Anno2 [Int, String, Float, FixedArray<Object>]
 
 function main(){}
