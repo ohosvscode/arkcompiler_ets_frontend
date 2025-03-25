@@ -51,13 +51,15 @@ ir::AstNode *ArrayLiteralLowering::TryTransformLiteralArrayToRefArray(ir::ArrayE
     ss << "Array.from<@@T4>(@@I5);";
     newStmts.emplace_back(genSymIdent);
     newStmts.emplace_back(type);
-    newStmts.emplace_back(literalArray->Clone(Allocator(), nullptr));
+    literalArray->SetTsType(nullptr);
+    newStmts.emplace_back(literalArray);
     newStmts.emplace_back(type->Clone(Allocator(), nullptr));
     newStmts.emplace_back(genSymIdent->Clone(Allocator(), nullptr));
 
+    auto *parent = literalArray->Parent();
     auto *loweringResult = parser_->CreateFormattedExpression(ss.str(), newStmts);
     loweringResult->SetRange(literalArray->Range());
-    loweringResult->SetParent(literalArray->Parent());
+    loweringResult->SetParent(parent);
 
     auto *scope = NearestScope(loweringResult->Parent());
     auto bscope = varbinder::LexicalScope<varbinder::Scope>::Enter(varbinder_, scope);
@@ -74,7 +76,7 @@ ir::AstNode *ArrayLiteralLowering::TryTransformNewArrayExprToRefArray(ir::ETSNew
     auto *arrayType = GetArrayElementType(newExpr->TsType()->AsETSResizableArrayType());
     std::vector<ir::AstNode *> newStmts;
     std::stringstream ss;
-    ss << "new Array<@@T1>(@@E2)";
+    ss << "new Array<@@T1>(@@E2);";
     auto *type = checker_->AllocNode<ir::OpaqueTypeNode>(arrayType, Allocator());
     auto *dimension = newExpr->Dimension()->Clone(Allocator(), nullptr);
     newStmts.emplace_back(type);
