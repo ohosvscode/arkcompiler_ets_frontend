@@ -80,6 +80,7 @@ import { ETS_PART, OH_MODULE_INDICATOR, PATH_SEPARATOR, VALID_OHM_URL_PART } fro
 import { DOUBLE_DOLLAR_IDENTIFIER, THIS_IDENTIFIER, STATE_STYLES } from './utils/consts/AutofixConstants';
 import { DecoratorName } from './utils/consts/DecoratorName';
 import { REFLECT_PROPERTIES, USE_STATIC } from './utils/consts/InteropAPI';
+import { EXTNAME_JS } from './utils/consts/ExtensionName';
 
 export class TypeScriptLinter {
   totalVisitedNodes: number = 0;
@@ -104,6 +105,7 @@ export class TypeScriptLinter {
   private fileExportSendableDeclCaches: Set<ts.Node> | undefined;
 
   private sourceFile?: ts.SourceFile;
+  private useStatic?: boolean;
   private readonly compatibleSdkVersion: number;
   private readonly compatibleSdkVersionStage: string;
   private static sharedModulesCache: Map<string, boolean>;
@@ -228,7 +230,8 @@ export class TypeScriptLinter {
     [ts.SyntaxKind.LiteralType, this.handleLimitedLiteralType],
     [ts.SyntaxKind.NonNullExpression, this.handleNonNullExpression],
     [ts.SyntaxKind.HeritageClause, this.checkExtendsExpression],
-    [ts.SyntaxKind.TaggedTemplateExpression, this.handleTaggedTemplatesExpression]
+    [ts.SyntaxKind.TaggedTemplateExpression, this.handleTaggedTemplatesExpression],
+    [ts.SyntaxKind.TypeOfExpression, this.handleInterOpImportJsOnTypeOfNode]
   ]);
 
   private getLineAndCharacterOfNode(node: ts.Node | ts.CommentRange): ts.LineAndCharacter {
@@ -3775,6 +3778,7 @@ export class TypeScriptLinter {
     }
 
     this.sourceFile = sourceFile;
+    this.useStatic = TsUtils.isArkts12File(sourceFile);
     this.fileExportSendableDeclCaches = undefined;
     this.extractImportedNames(this.sourceFile);
     this.visitSourceFile(this.sourceFile);
@@ -4801,5 +4805,60 @@ export class TypeScriptLinter {
     node: ts.Node
   ): node is ts.FunctionDeclaration | ts.MethodDeclaration | ts.FunctionExpression {
     return ts.isFunctionDeclaration(node) || ts.isMethodDeclaration(node) || ts.isFunctionExpression(node);
+  }
+  private getOriginalSymbol(node: ts.Node): ts.Symbol | undefined {
+    if (ts.isIdentifier(node)) {
+      const variableDeclaration = TypeScriptLinter.findVariableDeclaration(node);
+      if (variableDeclaration?.initializer) {
+        return this.getOriginalSymbol(variableDeclaration.initializer);
+      }
+    } else if (ts.isNewExpression(node)) {
+      const constructor = node.expression;
+      if (ts.isIdentifier(constructor)) {
+        return this.tsUtils.trueSymbolAtLocation(constructor);
+      }
+    } else if (ts.isCallExpression(node)) {
+      const callee = node.expression;
+      if (ts.isIdentifier(callee)) {
+        return this.tsUtils.trueSymbolAtLocation(callee);
+      } else if (ts.isPropertyAccessExpression(callee)) {
+        return this.getOriginalSymbol(callee.expression);
+      }
+    } else if (ts.isPropertyAccessExpression(node)) {
+      return this.getOriginalSymbol(node.expression);
+    }
+    return this.tsUtils.trueSymbolAtLocation(node);
+  }
+
+  private handleInterOpImportJsOnTypeOfNode(typeofExpress: ts.TypeOfExpression): void {
+    if (!this.options.arkts2 || !typeofExpress || !this.useStatic) {
+      return;
+    }
+    const targetSymbol = this.getOriginalSymbol(typeofExpress.expression);
+    if (targetSymbol) {
+      const declaration = targetSymbol.declarations?.[0];
+      if (declaration) {
+        const sourceFile = declaration.getSourceFile();
+        if (sourceFile.fileName.endsWith(EXTNAME_JS)) {
+          this.incrementCounters(typeofExpress, FaultID.InterOpImportJsForTypeOf);
+        }
+      }
+    }
+  }
+
+  static findVariableDeclaration(identifier: ts.Identifier): ts.VariableDeclaration | undefined {
+    const sourceFile = identifier.getSourceFile();
+    const statements = sourceFile.statements;
+    for (const statement of statements) {
+      if (!ts.isVariableStatement(statement)) {
+        continue;
+      }
+      for (const declaration of statement.declarationList.declarations) {
+        if (declaration.name.getText() === identifier.getText()) {
+          return declaration;
+        }
+      }
+    }
+    return undefined;
   }
 }

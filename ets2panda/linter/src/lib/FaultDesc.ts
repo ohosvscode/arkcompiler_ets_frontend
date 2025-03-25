@@ -171,3 +171,4 @@ faultDesc[FaultID.StylesDecoratorNotSupported] = '"@Styles" decorator';
 faultDesc[FaultID.DataObservation] = 'Data observation';
 faultDesc[FaultID.InteropCallReflect] = 'Interop call with Reflect API';
 faultDesc[FaultID.InteropCallObjectParam] = 'Interop call with "Object" parameter';
+faultDesc[FaultID.InterOpImportJsForTypeOf] = 'ArkTS1.2 cannot import js files directly for typeOf';
