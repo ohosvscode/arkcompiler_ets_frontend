@@ -317,12 +317,13 @@ public:
      */
     bool Perform(PhaseContext *ctx, parser::Program *program) override;
 
+    void PrepareTopScopeForRecheck(PhaseContext *ctx, parser::Program *program);
+    void HandleETSModule(ir::BlockStatement *script);
+
     ~InitScopesPhaseETS() override = default;
 
 private:
     void HandleProgram(parser::Program *program);
-
-    void HandleETSModule(ir::BlockStatement *script);
 
     void ParseGlobalClass(ir::ClassDefinition *global);
 

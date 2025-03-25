@@ -236,6 +236,7 @@ ir::Expression *InterfacePropertyDeclarationsPhase::UpdateInterfaceProperties(ch
             auto setter = GenerateGetterOrSetter(checker, varbinder, prop->AsClassProperty(), true);
             newPropertyList.emplace_back(setter);
             getter->AddOverload(setter);
+            setter->Function()->AddFlag(ir::ScriptFunctionFlags::OVERLOAD);
         }
         scope->AsClassScope()->InstanceFieldScope()->EraseBinding(name);
     }
