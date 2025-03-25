@@ -49,6 +49,11 @@ public:
         return scope_;
     }
 
+    const auto &IrSignature() const
+    {
+        return signature_;
+    }
+
     void SetScope(varbinder::Scope *scope)
     {
         scope_ = scope;

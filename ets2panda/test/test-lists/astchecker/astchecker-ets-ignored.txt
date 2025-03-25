@@ -82,11 +82,6 @@ ast/parser/ets/cast_expressions7.ets
 ast/parser/ets/cast_expressions8.ets
 ast/parser/ets/cast_expressions9.ets
 
-# Issue: #23080
-ast/parser/ets/default_parameter3.ets
-ast/parser/ets/default_parameters_multi_error.ets
-ast/parser/ets/rest_parameter_03.ets
-
 # Issue: #23074
 # inccorect context of method usage
 ast/compiler/ets/FunctionType1.ets
