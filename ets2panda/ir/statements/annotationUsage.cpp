@@ -53,9 +53,9 @@ void AnnotationUsage::Dump(ir::SrcDumper *dumper) const
     ES2PANDA_ASSERT(expr_ != nullptr);
     dumper->Add("@");
     expr_->Dump(dumper);
-    dumper->Add("(");
 
     if (!properties_.empty()) {
+        dumper->Add("(");
         dumper->Add("{");
         for (auto elem : properties_) {
             dumper->Add(elem->AsClassProperty()->Id()->Name().Mutf8());
@@ -66,8 +66,9 @@ void AnnotationUsage::Dump(ir::SrcDumper *dumper) const
             }
         }
         dumper->Add("}");
+        dumper->Add(")");
     }
-    dumper->Add(")");
+    dumper->Add(" ");
 }
 
 AnnotationUsage *AnnotationUsage::Clone(ArenaAllocator *const allocator, AstNode *const parent)
