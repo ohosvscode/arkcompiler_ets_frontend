@@ -1029,7 +1029,8 @@ checker::Type *ETSAnalyzer::Check(ir::AssignmentExpression *const expr) const
                 // CC-OFFNXT(G.FMT.06-CPP) project code style
                 checker->Relation(), relationNode, rightType, leftType, expr->Right()->Start(),
                 // CC-OFFNXT(G.FMT.06-CPP) project code style
-                {"Type '", rightType, "' cannot be assigned to type '", leftType, "'"});
+                {"Type '", rightType, "' cannot be assigned to type '", leftType, "'"},
+                TypeRelationFlag::ASSIGNMENT_EXPR);
             ctx.IsAssignable()) {
             smartType = GetSmartType(expr, leftType, rightType);
         }
