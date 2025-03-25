@@ -1,6 +1,6 @@
 {
     "copyright": [
-        "Copyright (c) 2024 Huawei Device Co., Ltd.",
+        "Copyright (c) 2024-2025 Huawei Device Co., Ltd.",
         "Licensed under the Apache License, Version 2.0 (the 'License');",
         "you may not use this file except in compliance with the License.",
         "You may obtain a copy of the License at",
@@ -65,18 +65,8 @@
             "severity": "ERROR"
         },
         {
-            "line": 57,
-            "column": 13,
-            "endLine": 57,
-            "endColumn": 23,
-            "problem": "StructuralIdentity",
-            "suggest": "",
-            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
-            "severity": "ERROR"
-        },
-        {
             "line": 66,
-            "column": 13,
+            "column": 5,
             "endLine": 66,
             "endColumn": 23,
             "problem": "StructuralIdentity",
@@ -375,300 +365,10 @@
             "severity": "ERROR"
         },
         {
-            "line": 214,
-            "column": 1,
-            "endLine": 214,
-            "endColumn": 15,
-            "problem": "StructuralIdentity",
-            "suggest": "",
-            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 215,
-            "column": 1,
-            "endLine": 215,
-            "endColumn": 16,
-            "problem": "StructuralIdentity",
-            "suggest": "",
-            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 217,
-            "column": 1,
-            "endLine": 217,
-            "endColumn": 16,
-            "problem": "StructuralIdentity",
-            "suggest": "",
-            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 218,
-            "column": 1,
-            "endLine": 218,
-            "endColumn": 15,
-            "problem": "StructuralIdentity",
-            "suggest": "",
-            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 221,
-            "column": 1,
-            "endLine": 221,
-            "endColumn": 16,
-            "problem": "StructuralIdentity",
-            "suggest": "",
-            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 244,
-            "column": 1,
-            "endLine": 244,
-            "endColumn": 16,
-            "problem": "StructuralIdentity",
-            "suggest": "",
-            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 245,
-            "column": 1,
-            "endLine": 245,
-            "endColumn": 16,
-            "problem": "StructuralIdentity",
-            "suggest": "",
-            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 246,
-            "column": 1,
-            "endLine": 246,
-            "endColumn": 17,
-            "problem": "StructuralIdentity",
-            "suggest": "",
-            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 247,
-            "column": 1,
-            "endLine": 247,
-            "endColumn": 17,
-            "problem": "StructuralIdentity",
-            "suggest": "",
-            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 248,
-            "column": 1,
-            "endLine": 248,
-            "endColumn": 17,
-            "problem": "StructuralIdentity",
-            "suggest": "",
-            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 249,
-            "column": 1,
-            "endLine": 249,
-            "endColumn": 17,
-            "problem": "StructuralIdentity",
-            "suggest": "",
-            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 250,
-            "column": 1,
-            "endLine": 250,
-            "endColumn": 16,
-            "problem": "StructuralIdentity",
-            "suggest": "",
-            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 251,
-            "column": 1,
-            "endLine": 251,
-            "endColumn": 16,
-            "problem": "StructuralIdentity",
-            "suggest": "",
-            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 252,
-            "column": 1,
-            "endLine": 252,
-            "endColumn": 17,
-            "problem": "StructuralIdentity",
-            "suggest": "",
-            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 253,
-            "column": 1,
-            "endLine": 253,
-            "endColumn": 17,
-            "problem": "StructuralIdentity",
-            "suggest": "",
-            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 254,
-            "column": 1,
-            "endLine": 254,
-            "endColumn": 17,
-            "problem": "StructuralIdentity",
-            "suggest": "",
-            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 255,
-            "column": 1,
-            "endLine": 255,
-            "endColumn": 17,
-            "problem": "StructuralIdentity",
-            "suggest": "",
-            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 281,
-            "column": 1,
-            "endLine": 281,
-            "endColumn": 16,
-            "problem": "StructuralIdentity",
-            "suggest": "",
-            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 282,
-            "column": 1,
-            "endLine": 282,
-            "endColumn": 16,
-            "problem": "StructuralIdentity",
-            "suggest": "",
-            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 283,
-            "column": 1,
-            "endLine": 283,
-            "endColumn": 17,
-            "problem": "StructuralIdentity",
-            "suggest": "",
-            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 284,
-            "column": 1,
-            "endLine": 284,
-            "endColumn": 17,
-            "problem": "StructuralIdentity",
-            "suggest": "",
-            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 285,
-            "column": 1,
-            "endLine": 285,
-            "endColumn": 17,
-            "problem": "StructuralIdentity",
-            "suggest": "",
-            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 286,
-            "column": 1,
-            "endLine": 286,
-            "endColumn": 17,
-            "problem": "StructuralIdentity",
-            "suggest": "",
-            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 287,
-            "column": 1,
-            "endLine": 287,
-            "endColumn": 16,
-            "problem": "StructuralIdentity",
-            "suggest": "",
-            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 288,
-            "column": 1,
-            "endLine": 288,
-            "endColumn": 16,
-            "problem": "StructuralIdentity",
-            "suggest": "",
-            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 289,
-            "column": 1,
-            "endLine": 289,
-            "endColumn": 17,
-            "problem": "StructuralIdentity",
-            "suggest": "",
-            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 290,
-            "column": 1,
-            "endLine": 290,
-            "endColumn": 17,
-            "problem": "StructuralIdentity",
-            "suggest": "",
-            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 291,
-            "column": 1,
-            "endLine": 291,
-            "endColumn": 17,
-            "problem": "StructuralIdentity",
-            "suggest": "",
-            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 292,
-            "column": 1,
-            "endLine": 292,
-            "endColumn": 17,
-            "problem": "StructuralIdentity",
-            "suggest": "",
-            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
-            "severity": "ERROR"
-        },
-        {
             "line": 329,
-            "column": 10,
+            "column": 3,
             "endLine": 329,
-            "endColumn": 21,
+            "endColumn": 4,
             "problem": "StructuralIdentity",
             "suggest": "",
             "rule": "Structural typing is not supported (arkts-no-structural-typing)",
@@ -676,7 +376,7 @@
         },
         {
             "line": 333,
-            "column": 12,
+            "column": 5,
             "endLine": 333,
             "endColumn": 18,
             "problem": "StructuralIdentity",
@@ -765,176 +465,6 @@
             "severity": "ERROR"
         },
         {
-            "line": 400,
-            "column": 3,
-            "endLine": 400,
-            "endColumn": 11,
-            "problem": "StructuralIdentity",
-            "suggest": "",
-            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 401,
-            "column": 3,
-            "endLine": 401,
-            "endColumn": 19,
-            "problem": "StructuralIdentity",
-            "suggest": "",
-            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 402,
-            "column": 3,
-            "endLine": 402,
-            "endColumn": 19,
-            "problem": "StructuralIdentity",
-            "suggest": "",
-            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 406,
-            "column": 3,
-            "endLine": 406,
-            "endColumn": 32,
-            "problem": "StructuralIdentity",
-            "suggest": "",
-            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 451,
-            "column": 3,
-            "endLine": 451,
-            "endColumn": 16,
-            "problem": "StructuralIdentity",
-            "suggest": "",
-            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 452,
-            "column": 3,
-            "endLine": 452,
-            "endColumn": 20,
-            "problem": "StructuralIdentity",
-            "suggest": "",
-            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 453,
-            "column": 3,
-            "endLine": 453,
-            "endColumn": 15,
-            "problem": "StructuralIdentity",
-            "suggest": "",
-            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 457,
-            "column": 3,
-            "endLine": 457,
-            "endColumn": 46,
-            "problem": "StructuralIdentity",
-            "suggest": "",
-            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 460,
-            "column": 3,
-            "endLine": 460,
-            "endColumn": 37,
-            "problem": "StructuralIdentity",
-            "suggest": "",
-            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 463,
-            "column": 3,
-            "endLine": 463,
-            "endColumn": 20,
-            "problem": "StructuralIdentity",
-            "suggest": "",
-            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 464,
-            "column": 3,
-            "endLine": 464,
-            "endColumn": 22,
-            "problem": "StructuralIdentity",
-            "suggest": "",
-            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 465,
-            "column": 3,
-            "endLine": 465,
-            "endColumn": 17,
-            "problem": "StructuralIdentity",
-            "suggest": "",
-            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 467,
-            "column": 3,
-            "endLine": 467,
-            "endColumn": 50,
-            "problem": "StructuralIdentity",
-            "suggest": "",
-            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 468,
-            "column": 3,
-            "endLine": 468,
-            "endColumn": 42,
-            "problem": "StructuralIdentity",
-            "suggest": "",
-            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 469,
-            "column": 3,
-            "endLine": 469,
-            "endColumn": 52,
-            "problem": "StructuralIdentity",
-            "suggest": "",
-            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 471,
-            "column": 3,
-            "endLine": 471,
-            "endColumn": 43,
-            "problem": "StructuralIdentity",
-            "suggest": "",
-            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 472,
-            "column": 3,
-            "endLine": 472,
-            "endColumn": 43,
-            "problem": "StructuralIdentity",
-            "suggest": "",
-            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
-            "severity": "ERROR"
-        },
-        {
             "line": 480,
             "column": 1,
             "endLine": 480,
@@ -966,12 +496,12 @@
         },
         {
             "line": 503,
-            "column": 28,
+            "column": 7,
             "endLine": 503,
             "endColumn": 48,
-            "problem": "SendableAsExpr",
+            "problem": "StructuralIdentity",
             "suggest": "",
-            "rule": "Casting \"Non-sendable\" data to \"Sendable\" type is not allowed (arkts-sendable-as-expr)",
+            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
             "severity": "ERROR"
         },
         {
@@ -979,9 +509,9 @@
             "column": 28,
             "endLine": 503,
             "endColumn": 48,
-            "problem": "StructuralIdentity",
+            "problem": "SendableAsExpr",
             "suggest": "",
-            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
+            "rule": "Casting \"Non-sendable\" data to \"Sendable\" type is not allowed (arkts-sendable-as-expr)",
             "severity": "ERROR"
         },
         {
@@ -996,12 +526,12 @@
         },
         {
             "line": 512,
-            "column": 6,
+            "column": 1,
             "endLine": 512,
             "endColumn": 26,
-            "problem": "SendableAsExpr",
+            "problem": "StructuralIdentity",
             "suggest": "",
-            "rule": "Casting \"Non-sendable\" data to \"Sendable\" type is not allowed (arkts-sendable-as-expr)",
+            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
             "severity": "ERROR"
         },
         {
@@ -1009,9 +539,9 @@
             "column": 6,
             "endLine": 512,
             "endColumn": 26,
-            "problem": "StructuralIdentity",
+            "problem": "SendableAsExpr",
             "suggest": "",
-            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
+            "rule": "Casting \"Non-sendable\" data to \"Sendable\" type is not allowed (arkts-sendable-as-expr)",
             "severity": "ERROR"
         },
         {
@@ -1029,9 +559,9 @@
             "column": 4,
             "endLine": 521,
             "endColumn": 24,
-            "problem": "SendableAsExpr",
+            "problem": "StructuralIdentity",
             "suggest": "",
-            "rule": "Casting \"Non-sendable\" data to \"Sendable\" type is not allowed (arkts-sendable-as-expr)",
+            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
             "severity": "ERROR"
         },
         {
@@ -1039,9 +569,9 @@
             "column": 4,
             "endLine": 521,
             "endColumn": 24,
-            "problem": "StructuralIdentity",
+            "problem": "SendableAsExpr",
             "suggest": "",
-            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
+            "rule": "Casting \"Non-sendable\" data to \"Sendable\" type is not allowed (arkts-sendable-as-expr)",
             "severity": "ERROR"
         },
         {
@@ -1059,9 +589,9 @@
             "column": 21,
             "endLine": 528,
             "endColumn": 41,
-            "problem": "SendableAsExpr",
+            "problem": "StructuralIdentity",
             "suggest": "",
-            "rule": "Casting \"Non-sendable\" data to \"Sendable\" type is not allowed (arkts-sendable-as-expr)",
+            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
             "severity": "ERROR"
         },
         {
@@ -1069,9 +599,9 @@
             "column": 21,
             "endLine": 528,
             "endColumn": 41,
-            "problem": "StructuralIdentity",
+            "problem": "SendableAsExpr",
             "suggest": "",
-            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
+            "rule": "Casting \"Non-sendable\" data to \"Sendable\" type is not allowed (arkts-sendable-as-expr)",
             "severity": "ERROR"
         },
         {
@@ -1089,9 +619,9 @@
             "column": 9,
             "endLine": 543,
             "endColumn": 29,
-            "problem": "SendableAsExpr",
+            "problem": "StructuralIdentity",
             "suggest": "",
-            "rule": "Casting \"Non-sendable\" data to \"Sendable\" type is not allowed (arkts-sendable-as-expr)",
+            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
             "severity": "ERROR"
         },
         {
@@ -1099,9 +629,9 @@
             "column": 9,
             "endLine": 543,
             "endColumn": 29,
-            "problem": "StructuralIdentity",
+            "problem": "SendableAsExpr",
             "suggest": "",
-            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
+            "rule": "Casting \"Non-sendable\" data to \"Sendable\" type is not allowed (arkts-sendable-as-expr)",
             "severity": "ERROR"
         },
         {
@@ -1116,12 +646,12 @@
         },
         {
             "line": 554,
-            "column": 28,
+            "column": 17,
             "endLine": 554,
-            "endColumn": 48,
-            "problem": "SendableAsExpr",
+            "endColumn": 18,
+            "problem": "ObjectLiteralNoContextType",
             "suggest": "",
-            "rule": "Casting \"Non-sendable\" data to \"Sendable\" type is not allowed (arkts-sendable-as-expr)",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
             "severity": "ERROR"
         },
         {
@@ -1129,9 +659,9 @@
             "column": 28,
             "endLine": 554,
             "endColumn": 48,
-            "problem": "StructuralIdentity",
+            "problem": "SendableAsExpr",
             "suggest": "",
-            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
+            "rule": "Casting \"Non-sendable\" data to \"Sendable\" type is not allowed (arkts-sendable-as-expr)",
             "severity": "ERROR"
         },
         {
@@ -1156,12 +686,22 @@
         },
         {
             "line": 559,
-            "column": 32,
+            "column": 20,
             "endLine": 559,
-            "endColumn": 52,
-            "problem": "SendableAsExpr",
+            "endColumn": 55,
+            "problem": "ArrayLiteralNoContextType",
             "suggest": "",
-            "rule": "Casting \"Non-sendable\" data to \"Sendable\" type is not allowed (arkts-sendable-as-expr)",
+            "rule": "Array literals must contain elements of only inferrable types (arkts-no-noninferrable-arr-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 559,
+            "column": 21,
+            "endLine": 559,
+            "endColumn": 22,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
             "severity": "ERROR"
         },
         {
@@ -1169,9 +709,9 @@
             "column": 32,
             "endLine": 559,
             "endColumn": 52,
-            "problem": "StructuralIdentity",
+            "problem": "SendableAsExpr",
             "suggest": "",
-            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
+            "rule": "Casting \"Non-sendable\" data to \"Sendable\" type is not allowed (arkts-sendable-as-expr)",
             "severity": "ERROR"
         },
         {
@@ -1266,9 +806,249 @@
         },
         {
             "line": 614,
-            "column": 12,
+            "column": 5,
             "endLine": 614,
-            "endColumn": 24,
+            "endColumn": 34,
+            "problem": "StructuralIdentity",
+            "suggest": "",
+            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 621,
+            "column": 38,
+            "endLine": 621,
+            "endColumn": 93,
+            "problem": "GenericCallNoTypeArgs",
+            "suggest": "",
+            "rule": "Type inference in case of generic function calls is limited (arkts-no-inferred-generic-params)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 621,
+            "column": 73,
+            "endLine": 621,
+            "endColumn": 91,
+            "problem": "LimitedReturnTypeInference",
+            "suggest": "",
+            "rule": "Function return type inference is limited (arkts-no-implicit-return-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 621,
+            "column": 74,
+            "endLine": 621,
+            "endColumn": 75,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 622,
+            "column": 50,
+            "endLine": 622,
+            "endColumn": 58,
+            "problem": "StructuralIdentity",
+            "suggest": "",
+            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 626,
+            "column": 5,
+            "endLine": 626,
+            "endColumn": 22,
+            "problem": "StructuralIdentity",
+            "suggest": "",
+            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 627,
+            "column": 5,
+            "endLine": 627,
+            "endColumn": 30,
+            "problem": "StructuralIdentity",
+            "suggest": "",
+            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 628,
+            "column": 5,
+            "endLine": 628,
+            "endColumn": 36,
+            "problem": "StructuralIdentity",
+            "suggest": "",
+            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 630,
+            "column": 5,
+            "endLine": 630,
+            "endColumn": 32,
+            "problem": "StructuralIdentity",
+            "suggest": "",
+            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 632,
+            "column": 5,
+            "endLine": 632,
+            "endColumn": 32,
+            "problem": "StructuralIdentity",
+            "suggest": "",
+            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 633,
+            "column": 5,
+            "endLine": 633,
+            "endColumn": 42,
+            "problem": "StructuralIdentity",
+            "suggest": "",
+            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 636,
+            "column": 26,
+            "endLine": 636,
+            "endColumn": 30,
+            "problem": "StructuralIdentity",
+            "suggest": "",
+            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 637,
+            "column": 32,
+            "endLine": 637,
+            "endColumn": 36,
+            "problem": "StructuralIdentity",
+            "suggest": "",
+            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 638,
+            "column": 41,
+            "endLine": 638,
+            "endColumn": 45,
+            "problem": "StructuralIdentity",
+            "suggest": "",
+            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 646,
+            "column": 10,
+            "endLine": 646,
+            "endColumn": 14,
+            "problem": "StructuralIdentity",
+            "suggest": "",
+            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 652,
+            "column": 3,
+            "endLine": 652,
+            "endColumn": 7,
+            "problem": "StructuralIdentity",
+            "suggest": "",
+            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 653,
+            "column": 3,
+            "endLine": 653,
+            "endColumn": 7,
+            "problem": "StructuralIdentity",
+            "suggest": "",
+            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 654,
+            "column": 3,
+            "endLine": 654,
+            "endColumn": 7,
+            "problem": "StructuralIdentity",
+            "suggest": "",
+            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 656,
+            "column": 24,
+            "endLine": 656,
+            "endColumn": 28,
+            "problem": "StructuralIdentity",
+            "suggest": "",
+            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 657,
+            "column": 30,
+            "endLine": 657,
+            "endColumn": 34,
+            "problem": "StructuralIdentity",
+            "suggest": "",
+            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 658,
+            "column": 39,
+            "endLine": 658,
+            "endColumn": 43,
+            "problem": "StructuralIdentity",
+            "suggest": "",
+            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 659,
+            "column": 3,
+            "endLine": 659,
+            "endColumn": 4,
+            "problem": "StructuralIdentity",
+            "suggest": "",
+            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 660,
+            "column": 3,
+            "endLine": 660,
+            "endColumn": 4,
+            "problem": "StructuralIdentity",
+            "suggest": "",
+            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 665,
+            "column": 12,
+            "endLine": 665,
+            "endColumn": 16,
+            "problem": "StructuralIdentity",
+            "suggest": "",
+            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 671,
+            "column": 10,
+            "endLine": 671,
+            "endColumn": 14,
             "problem": "StructuralIdentity",
             "suggest": "",
             "rule": "Structural typing is not supported (arkts-no-structural-typing)",

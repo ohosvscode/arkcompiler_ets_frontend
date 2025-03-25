@@ -628,6 +628,9 @@ export class TsUtils {
     rhsExpr: ts.Expression,
     isStrict: boolean
   ): boolean {
+    if (this.needToDeduceStructuralIdentityHandleUnionsIsStrict(lhsType, rhsType, rhsExpr, isStrict)) {
+      return true;
+    }
     if (rhsType.isUnion()) {
       // Each Class/Interface of the RHS union type must be compatible with LHS type.
       for (const compType of rhsType.types) {
@@ -637,16 +640,49 @@ export class TsUtils {
       }
       return false;
     }
-    if (lhsType.isUnion()) {
+    if (lhsType.isUnion() && TsUtils.isTypeReference(rhsType)) {
+      let needDeduce = false;
       // RHS type needs to be compatible with at least one type of the LHS union.
       for (const compType of lhsType.types) {
-        if (!this.needToDeduceStructuralIdentity(compType, rhsType, rhsExpr, isStrict)) {
-          return false;
+        if (!TsUtils.isTypeReference(compType) && !TsUtils.isISendableInterface(compType)) {
+          continue;
+        }
+        if (this.needToDeduceStructuralIdentity(compType, rhsType, rhsExpr, isStrict)) {
+          needDeduce = true;
+        } else {
+          needDeduce = false;
+          break;
         }
       }
-      return true;
+      return needDeduce;
     }
     // should be unreachable
+    return false;
+  }
+
+  needToDeduceStructuralIdentityHandleUnionsIsStrict(
+    lhsType: ts.Type,
+    rhsType: ts.Type,
+    rhsExpr: ts.Expression,
+    isStrict: boolean
+  ): boolean {
+    if (rhsType.isUnion() && lhsType.isUnion()) {
+      for (const compRhsType of rhsType.types) {
+        let needDeduce = false;
+        for (const compLhsType of lhsType.types) {
+          if (this.needToDeduceStructuralIdentity(compLhsType, compRhsType, rhsExpr, isStrict)) {
+            needDeduce = true;
+          } else {
+            needDeduce = false;
+            break;
+          }
+        }
+        if (needDeduce) {
+          return true;
+        }
+      }
+      return false;
+    }
     return false;
   }
 
@@ -684,6 +720,9 @@ export class TsUtils {
         // The 'arkts-sendable-obj-init' rule already exists. Wait for the new 'strict type' to be modified.
         return false;
       }
+      if (this.needToDeduceStructuralIdentityIsStrict(lhsType, rhsType, rhsExpr, isStrict)) {
+        return true;
+      }
       // eslint-disable-next-line no-param-reassign
       lhsType = TsUtils.reduceReference(lhsType);
       // eslint-disable-next-line no-param-reassign
@@ -696,7 +735,36 @@ export class TsUtils {
     );
   }
 
+  needToDeduceStructuralIdentityIsStrict(
+    lhsType: ts.Type,
+    rhsType: ts.Type,
+    rhsExpr: ts.Expression,
+    isStrict: boolean = false
+  ): boolean {
+    if (
+      TsUtils.reduceReference(lhsType) === TsUtils.reduceReference(rhsType) &&
+      TsUtils.isTypeReference(lhsType) &&
+      TsUtils.isTypeReference(rhsType)
+    ) {
+      const lhsArgs = lhsType.typeArguments;
+      const rhsArgs = rhsType.typeArguments;
+      if (lhsArgs && lhsArgs.length > 0) {
+        if (rhsArgs && rhsArgs.length > 0) {
+          return this.needToDeduceStructuralIdentity(lhsArgs[0], rhsArgs[0], rhsExpr, isStrict);
+        }
+        return this.needToDeduceStructuralIdentity(lhsArgs[0], rhsType, rhsExpr, isStrict);
+      }
+    }
+    if (ts.isAsExpression(rhsExpr)) {
+      const targetType = this.tsTypeChecker.getTypeAtLocation(rhsExpr.type).getNonNullableType();
+      const exprType = this.tsTypeChecker.getTypeAtLocation(rhsExpr.expression).getNonNullableType();
+      return this.needToDeduceStructuralIdentity(targetType, exprType, rhsExpr.expression, isStrict);
+    }
+    return false;
+  }
+
   private needToDeduceStructuralIdentityAdvancedClassChecks(lhsType: ts.Type, rhsType: ts.Type): boolean {
+    // missing exact rule
     return (
       !!this.options.advancedClassChecks &&
       TsUtils.isClassValueType(rhsType) &&
