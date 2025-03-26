@@ -1,4 +1,4 @@
-/**
+/* *
  * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -35,16 +35,15 @@ const FunctionExpression *ClassDefinition::Ctor() const
 
 bool ClassDefinition::HasPrivateMethod() const
 {
-    return std::any_of(body_.cbegin(), body_.cend(), [](auto *element) {
-        return element->IsMethodDefinition() && element->AsClassElement()->IsPrivateElement();
-    });
+    return std::any_of(body_.cbegin(), body_.cend(),
+        [](auto *element) { return element->IsMethodDefinition() && element->AsClassElement()->IsPrivateElement(); });
 }
 
 bool ClassDefinition::HasComputedInstanceField() const
 {
     return std::any_of(body_.cbegin(), body_.cend(), [](auto *element) {
         return element->IsClassProperty() && element->AsClassElement()->IsComputed() &&
-               !(element->AsClassElement()->Modifiers() & ir::ModifierFlags::STATIC);
+            !(element->AsClassElement()->Modifiers() & ir::ModifierFlags::STATIC);
     });
 }
 
@@ -167,14 +166,14 @@ void ClassDefinition::Dump(ir::AstDumper *dumper) const
     auto propFilter = [](AstNode *prop) -> bool {
         return !prop->IsClassStaticBlock() || !prop->AsClassStaticBlock()->Function()->IsHidden();
     };
-    dumper->Add({{"id", AstDumper::Nullish(ident_)},
-                 {"typeParameters", AstDumper::Optional(typeParams_)},
-                 {"superClass", AstDumper::Nullish(superClass_)},
-                 {"superTypeParameters", AstDumper::Optional(superTypeParams_)},
-                 {"implements", implements_},
-                 {"annotations", AstDumper::Optional(Annotations())},
-                 {"constructor", AstDumper::Optional(ctor_)},
-                 {"body", body_, propFilter}});
+    dumper->Add({ { "id", AstDumper::Nullish(ident_) },
+        { "typeParameters", AstDumper::Optional(typeParams_) },
+        { "superClass", AstDumper::Nullish(superClass_) },
+        { "superTypeParameters", AstDumper::Optional(superTypeParams_) },
+        { "implements", implements_ },
+        { "annotations", AstDumper::Optional(Annotations()) },
+        { "constructor", AstDumper::Optional(ctor_) },
+        { "body", body_, propFilter } });
 }
 
 // This method is needed by OHOS CI code checker
@@ -197,6 +196,9 @@ void ClassDefinition::DumpBody(ir::SrcDumper *dumper) const
 
 void ClassDefinition::Dump(ir::SrcDumper *dumper) const
 {
+    if ((ident_->Name().StartsWith("$dynmodule")) || (ident_->Name().StartsWith("$jscall"))) {
+        return;
+    }
     for (auto *anno : Annotations()) {
         anno->Dump(dumper);
     }
@@ -264,9 +266,8 @@ checker::Type *ClassDefinition::Check(checker::TSChecker *checker)
 
 checker::VerifiedType ClassDefinition::Check(checker::ETSChecker *checker)
 {
-    return {this, checker->GetAnalyzer()->Check(this)};
+    return { this, checker->GetAnalyzer()->Check(this) };
 }
 
 int ClassDefinition::classCounter_ = 0;
-
-}  // namespace ark::es2panda::ir
+} // namespace ark::es2panda::ir
