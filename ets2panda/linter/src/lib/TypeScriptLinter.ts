@@ -113,6 +113,7 @@ export class TypeScriptLinter {
   private fileExportSendableDeclCaches: Set<ts.Node> | undefined;
 
   private sourceFile?: ts.SourceFile;
+  private useStatic?: boolean;
   private readonly compatibleSdkVersion: number;
   private readonly compatibleSdkVersionStage: string;
   private static sharedModulesCache: Map<string, boolean>;
@@ -3290,6 +3291,44 @@ export class TypeScriptLinter {
         this.incrementCounters(node, FaultID.StructuralIdentity);
       }
     }
+    this.handleAsExpressionNumber(tsAsExpr);
+  }
+
+  private handleAsExpressionNumber(tsAsExpr): void {
+    const type = tsAsExpr.type;
+    if (
+      this.useStatic &&
+      this.options.arkts2 &&
+      ts.isAsExpression(tsAsExpr) &&
+      type.kind === ts.SyntaxKind.NumberKeyword
+    ) {
+      const expr = ts.isPropertyAccessExpression(tsAsExpr.expression)
+        ? tsAsExpr.expression.expression
+        : tsAsExpr.expression;
+      if (ts.isIdentifier(expr)) {
+        const importDecl = this.findImportDeclaration(expr.text, tsAsExpr);
+        if (importDecl?.moduleSpecifier.getText().toLowerCase().endsWith('.js"')) {
+          this.incrementCounters(tsAsExpr, FaultID.InterOpConvertImport);
+        }
+      }
+    }
+  }
+
+  private findImportDeclaration(importName: string, node: ts.Node): ts.ImportDeclaration | undefined {
+    const sourceFile = node.getSourceFile();
+    let result: ts.ImportDeclaration | undefined;
+    ts.forEachChild(sourceFile, current => {
+      if (!result && ts.isImportDeclaration(current)) {
+        const namedBindings = current.importClause?.namedBindings;
+        if (namedBindings && ts.isNamedImports(namedBindings)) {
+          const found = namedBindings.elements.some(
+            el => el.name.text === importName
+          );
+          if (found) result = current;
+        }
+      }
+    });
+    return result;
   }
 
   private handleTypeReference(node: ts.Node): void {
@@ -3838,6 +3877,7 @@ export class TypeScriptLinter {
     }
 
     this.sourceFile = sourceFile;
+    this.useStatic = TsUtils.isStaticModule(sourceFile);
     this.fileExportSendableDeclCaches = undefined;
     this.extractImportedNames(this.sourceFile);
     this.visitSourceFile(this.sourceFile);
