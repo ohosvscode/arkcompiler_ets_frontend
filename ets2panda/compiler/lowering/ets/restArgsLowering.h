@@ -30,6 +30,8 @@ public:
     bool PerformForModule(public_lib::Context *ctx, parser::Program *program) override;
 
     ir::CallExpression *TransformCallExpressionWithRestArgs(ir::CallExpression *callExpr, public_lib::Context *context);
+    ir::ETSNewClassInstanceExpression *TransformCallConstructWithRestArgs(ir::ETSNewClassInstanceExpression *expr,
+                                                                          public_lib::Context *context);
 };
 
 }  // namespace ark::es2panda::compiler

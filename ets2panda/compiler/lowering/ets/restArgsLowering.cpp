@@ -1,6 +1,5 @@
 /*
- * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
- * Licensed under the Apache License, Version 2.0 (the "License");
+ * Copyright(c) 2025 Huawei Device Co., Ltd.*Licensed under the Apache License, Version 2.0(the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
  *
@@ -22,20 +21,6 @@ static bool IsRedirectingConstructorCall(ir::CallExpression *expr)
     return expr->Callee()->IsThisExpression() || expr->Callee()->IsSuperExpression();
 }
 
-bool RestArgsLowering::PerformForModule(public_lib::Context *context, parser::Program *program)
-{
-    program->Ast()->TransformChildrenRecursively(
-        [this, context](ir::AstNode *node) -> ir::AstNode * {
-            if (node->IsCallExpression() && !IsRedirectingConstructorCall(node->AsCallExpression())) {
-                return TransformCallExpressionWithRestArgs(node->AsCallExpression(), context);
-            }
-            return node;
-        },
-        Name());
-
-    return true;
-}
-
 static ir::BlockExpression *CreateRestArgsBlockExpression(public_lib::Context *context,
                                                           ir::SpreadElement *spreadElement)
 {
@@ -44,22 +29,21 @@ static ir::BlockExpression *CreateRestArgsBlockExpression(public_lib::Context *c
     auto *checker = context->checker->AsETSChecker();
 
     ArenaVector<ir::Statement *> blockStatements(allocator->Adapter());
-    std::stringstream loopCodeBuilder;
-
-    auto arraySymbol = Gensym(allocator);
-    auto iteratorSymbol = Gensym(allocator);
-
-    auto elementType = checker->GetElementTypeOfArray(spreadElement->Argument()->TsType());
-    auto *typeNode = allocator->New<ir::OpaqueTypeNode>(elementType, allocator);
+    const auto arraySymbol = Gensym(allocator);
+    // const auto collectionSymbol = Gensym(allocator);
+    const auto iteratorSymbol = Gensym(allocator);
+    const auto elementType = checker->GetElementTypeOfArray(spreadElement->Argument()->TsType());
 
     // Initialize array
+    auto *typeNode = allocator->New<ir::OpaqueTypeNode>(elementType, allocator);
     blockStatements.push_back(parser->CreateFormattedStatement("let @@I1 = new Array<@@T2>();", arraySymbol, typeNode));
 
     // Build for-of loop
-    loopCodeBuilder << "for(let @@I1 of " + spreadElement->Argument()->DumpEtsSrc() + ") { @@I2.push(@@I3) }";
-    ir::Statement *loopStatement =
-        parser->CreateFormattedStatement(loopCodeBuilder.str(), iteratorSymbol, arraySymbol->Clone(allocator, nullptr),
-                                         iteratorSymbol->Clone(allocator, nullptr));
+    // blockStatements.push_back(parser->CreateFormattedStatement("let @@I1 = "+ spreadElement->Argument()->DumpEtsSrc()
+    // +"", collectionSymbol));
+    std::string loopCode = "for(let @@I1 of " + spreadElement->Argument()->DumpEtsSrc() + ") { @@I2.push(@@I3) }";
+    ir::Statement *loopStatement = parser->CreateFormattedStatement(
+        loopCode, iteratorSymbol, arraySymbol->Clone(allocator, nullptr), iteratorSymbol->Clone(allocator, nullptr));
 
     blockStatements.push_back(loopStatement);
     blockStatements.push_back(parser->CreateFormattedStatement("@@I1", arraySymbol->Clone(allocator, nullptr)));
@@ -78,33 +62,38 @@ static ir::BlockExpression *ConvertSpreadToBlockExpression(public_lib::Context *
     for (auto *statement : blockExpression->Statements()) {
         SetSourceRangesRecursively(statement, spreadElement->Range());
     }
-
     return blockExpression;
 }
 
-static ir::Expression *CreateRestArgsArrayExpression(public_lib::Context *context, ir::CallExpression *callExpr,
-                                                     checker::Signature *functionSignature)
+static bool ShouldProcessRestParameters(checker::Signature *signature, const ArenaVector<ir::Expression *> &arguments)
+{
+    return signature != nullptr && signature->HasRestParameter() && !signature->RestVar()->TsType()->IsETSArrayType() &&
+           arguments.size() > signature->Params().size();
+}
+
+static ir::Expression *CreateRestArgsArray(public_lib::Context *context, const ArenaVector<ir::Expression *> &arguments,
+                                           checker::Signature *signature)
 {
     auto *allocator = context->allocator;
     auto *parser = context->parser->AsETSParser();
 
     // Handle single spread element case
-    const bool hasSingleSpreadArg = callExpr->Arguments().size() - functionSignature->Params().size() == 1 &&
-                                    callExpr->Arguments().back()->IsSpreadElement();
-    if (hasSingleSpreadArg) {
-        return ConvertSpreadToBlockExpression(context, callExpr->Arguments().back()->AsSpreadElement());
+    const size_t extraArgs = arguments.size() - signature->Params().size();
+    if (extraArgs == 1 && arguments.back()->IsSpreadElement()) {
+        return ConvertSpreadToBlockExpression(context, arguments.back()->AsSpreadElement());
     }
 
-    // Build rest arguments array
-    std::stringstream restArgsBuilder;
-    for (size_t i = functionSignature->Params().size(); i < callExpr->Arguments().size(); ++i) {
-        restArgsBuilder << callExpr->Arguments()[i]->DumpEtsSrc();
-        if (i != callExpr->Arguments().size() - 1) {
-            restArgsBuilder << ", ";
+    // Build rest arguments list
+    std::stringstream argsBuilder;
+    for (size_t i = signature->Params().size(); i < arguments.size(); ++i) {
+        argsBuilder << arguments[i]->DumpEtsSrc();
+        if (i != arguments.size() - 1) {
+            argsBuilder << ", ";
         }
     }
 
-    checker::Type *arrayType = functionSignature->RestVar()->TsType();
+    // Determine array type
+    checker::Type *arrayType = signature->RestVar()->TsType();
     if (arrayType->AsETSObjectType()->GetInstantiationMap().size() != 0) {
         arrayType = arrayType->AsETSObjectType()->GetInstantiationMap().begin()->second;
     }
@@ -112,47 +101,104 @@ static ir::Expression *CreateRestArgsArrayExpression(public_lib::Context *contex
     auto *elementType = arrayType->AsETSResizableArrayType()->ElementType();
     auto *typeNode = allocator->New<ir::OpaqueTypeNode>(elementType, allocator);
 
-    return parser->CreateFormattedExpression("Array.of<@@T1>( " + restArgsBuilder.str() + ")", typeNode)
-        ->AsCallExpression();
+    return parser->CreateFormattedExpression("Array.of<@@T1>(" + argsBuilder.str() + ")", typeNode)->AsCallExpression();
+}
+
+static ir::CallExpression *RebuildCallExpression(public_lib::Context *context, ir::CallExpression *originalCall,
+                                                 checker::Signature *signature, ir::Expression *restArgsArray)
+{
+    auto *allocator = context->allocator;
+    ArenaVector<ir::Expression *> newArgs(allocator->Adapter());
+
+    for (size_t i = 0; i < signature->Params().size(); ++i) {
+        newArgs.push_back(originalCall->Arguments()[i]);
+    }
+
+    newArgs.push_back(restArgsArray);
+
+    auto *newCall = util::NodeAllocator::ForceSetParent<ir::CallExpression>(allocator, originalCall->Callee(),
+                                                                            std::move(newArgs), nullptr, false);
+
+    restArgsArray->SetParent(newCall);
+    newCall->SetParent(originalCall->Parent());
+    newCall->AddModifier(originalCall->Modifiers());
+    newCall->AddBoxingUnboxingFlags(originalCall->GetBoxingUnboxingFlags());
+
+    Recheck(context->checker->VarBinder()->AsETSBinder(), context->checker->AsETSChecker(), newCall);
+    return newCall;
+}
+
+static ir::ETSNewClassInstanceExpression *RebuildNewClassInstanceExpression(
+    public_lib::Context *context, ir::ETSNewClassInstanceExpression *originalCall, checker::Signature *signature,
+    ir::Expression *restArgsArray)
+{
+    auto *allocator = context->allocator;
+    ArenaVector<ir::Expression *> newArgs(allocator->Adapter());
+
+    for (size_t i = 0; i < signature->Params().size(); ++i) {
+        newArgs.push_back(originalCall->GetArguments()[i]);
+    }
+
+    newArgs.push_back(restArgsArray);
+
+    auto *newCall = util::NodeAllocator::ForceSetParent<ir::ETSNewClassInstanceExpression>(
+        allocator, originalCall->GetTypeRef()->Clone(allocator, nullptr)->AsETSTypeReference(), std::move(newArgs));
+
+    restArgsArray->SetParent(newCall);
+    newCall->SetParent(originalCall->Parent());
+    newCall->AddModifier(originalCall->Modifiers());
+    newCall->AddBoxingUnboxingFlags(originalCall->GetBoxingUnboxingFlags());
+
+    Recheck(context->checker->VarBinder()->AsETSBinder(), context->checker->AsETSChecker(), newCall);
+    return newCall;
+}
+
+ir::ETSNewClassInstanceExpression *RestArgsLowering::TransformCallConstructWithRestArgs(
+    ir::ETSNewClassInstanceExpression *expr, public_lib::Context *context)
+{
+    checker::Signature *signature = expr->GetSignature();
+    if (!ShouldProcessRestParameters(signature, expr->GetArguments())) {
+        return expr;
+    }
+
+    auto *restArgsArray = CreateRestArgsArray(context, expr->GetArguments(), signature);
+    restArgsArray->AddAstNodeFlags(ir::AstNodeFlags::RECHECK);
+
+    return RebuildNewClassInstanceExpression(context, expr, signature, restArgsArray);
 }
 
 ir::CallExpression *RestArgsLowering::TransformCallExpressionWithRestArgs(ir::CallExpression *callExpr,
                                                                           public_lib::Context *context)
 {
-    auto *allocator = context->allocator;
-    auto *varBinder = context->checker->VarBinder()->AsETSBinder();
-    auto *typeChecker = context->checker->AsETSChecker();
-
     checker::Type *calleeType = callExpr->Callee()->TsType();
     if (calleeType == nullptr || calleeType->IsETSDynamicType() || calleeType->IsETSArrowType()) {
         return callExpr;
     }
 
-    checker::Signature *functionSignature = callExpr->Signature();
-
-    if (functionSignature->HasRestParameter() && !functionSignature->RestVar()->TsType()->IsETSArrayType()) {
-        auto *restArgsArray = CreateRestArgsArrayExpression(context, callExpr, functionSignature);
-        restArgsArray->AddAstNodeFlags(ir::AstNodeFlags::RECHECK);
-
-        ArenaVector<ir::Expression *> transformedArgs(allocator->Adapter());
-        for (size_t i = 0; i < functionSignature->Params().size(); ++i) {
-            transformedArgs.push_back(callExpr->Arguments()[i]);
-        }
-        transformedArgs.push_back(restArgsArray);
-
-        auto *newCallExpr = util::NodeAllocator::ForceSetParent<ir::CallExpression>(
-            allocator, callExpr->Callee(), std::move(transformedArgs), nullptr, false);
-
-        restArgsArray->SetParent(newCallExpr);
-        newCallExpr->SetParent(callExpr->Parent());
-        newCallExpr->AddModifier(callExpr->Modifiers());
-        newCallExpr->AddBoxingUnboxingFlags(callExpr->GetBoxingUnboxingFlags());
-
-        Recheck(varBinder, typeChecker, newCallExpr);
-        return newCallExpr;
+    checker::Signature *signature = callExpr->Signature();
+    if (!ShouldProcessRestParameters(signature, callExpr->Arguments())) {
+        return callExpr;
     }
 
-    return callExpr;
+    auto *restArgsArray = CreateRestArgsArray(context, callExpr->Arguments(), signature);
+    restArgsArray->AddAstNodeFlags(ir::AstNodeFlags::RECHECK);
+
+    return RebuildCallExpression(context, callExpr, signature, restArgsArray);
 }
 
+bool RestArgsLowering::PerformForModule(public_lib::Context *context, parser::Program *program)
+{
+    program->Ast()->TransformChildrenRecursively(
+        [this, context](ir::AstNode *node) -> ir::AstNode * {
+            if (node->IsCallExpression() && !IsRedirectingConstructorCall(node->AsCallExpression())) {
+                return TransformCallExpressionWithRestArgs(node->AsCallExpression(), context);
+            }
+            if (node->IsETSNewClassInstanceExpression()) {
+                return TransformCallConstructWithRestArgs(node->AsETSNewClassInstanceExpression(), context);
+            }
+            return node;
+        },
+        Name());
+    return true;
+}
 }  // namespace ark::es2panda::compiler
