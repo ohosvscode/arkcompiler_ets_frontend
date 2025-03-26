@@ -340,7 +340,8 @@ bool ETSChecker::ValidateSignatureRequiredParams(Signature *substitutedSig,
         }
 
         if (argument->IsETSNewMultiDimArrayInstanceExpression()) {
-            argument->AsETSNewMultiDimArrayInstanceExpression()->SetPreferredTypeBasedOnFuncParam(this, paramType, flags);
+            argument->AsETSNewMultiDimArrayInstanceExpression()->SetPreferredTypeBasedOnFuncParam(this, paramType,
+                                                                                                  flags);
         }
 
         if (argument->IsIdentifier() && ValidateArgumentAsIdentifier(argument->AsIdentifier())) {
@@ -1082,6 +1083,13 @@ checker::Type *ETSChecker::BuildMethodSignature(ir::MethodDefinition *method)
     if (ldInfo.needHelperOverload) {
         Warning("Function " + std::string(funcType->Name()) + " with this assembly signature already declared.",
                 method->Start());
+    }
+
+    if (method->Function()->Signature()->HasRestParameter()) {
+        auto *restVar = method->Function()->Signature()->RestVar();
+        if (!restVar->TsType()->IsETSArrayType() && !(restVar->TsType()->IsETSResizableArrayType())) {
+            LogError(diagnostic::ONLY_ARRAY_FOR_REST, {}, restVar->Declaration()->Node()->Start());
+        }
     }
 
     return method->Id()->Variable()->SetTsType(funcType);

@@ -16,11 +16,6 @@
 #include "compiler/lowering/util.h"
 
 namespace ark::es2panda::compiler {
-static bool IsRedirectingConstructorCall(ir::CallExpression *expr)
-{
-    return expr->Callee()->IsThisExpression() || expr->Callee()->IsSuperExpression();
-}
-
 static ir::BlockExpression *CreateRestArgsBlockExpression(public_lib::Context *context,
                                                           ir::SpreadElement *spreadElement)
 {
@@ -29,9 +24,7 @@ static ir::BlockExpression *CreateRestArgsBlockExpression(public_lib::Context *c
     auto *checker = context->checker->AsETSChecker();
 
     ArenaVector<ir::Statement *> blockStatements(allocator->Adapter());
-    const auto argumentSymbol = Gensym(allocator);
     const auto arraySymbol = Gensym(allocator);
-    // const auto collectionSymbol = Gensym(allocator);
     const auto iteratorSymbol = Gensym(allocator);
     const auto elementType = checker->GetElementTypeOfArray(spreadElement->Argument()->TsType());
 
@@ -40,14 +33,9 @@ static ir::BlockExpression *CreateRestArgsBlockExpression(public_lib::Context *c
     blockStatements.push_back(parser->CreateFormattedStatement("let @@I1 = new Array<@@T2>();", arraySymbol, typeNode));
 
     // Build for-of loop
-    // blockStatements.push_back(parser->CreateFormattedStatement("let @@I1 = "+ spreadElement->Argument()->DumpEtsSrc()
-    // +"", collectionSymbol));
-    auto *argument = spreadElement->Argument();
-    std::stringstream ss;
-    ss << "let @@I1 = @@E2;";
-    ss << "for(let @@I3 of @@I4) { @@I5.push(@@I6) }";
+    std::string loopCode = "for(let @@I1 of @@E2) { @@I3.push(@@I4) }";
     ir::Statement *loopStatement = parser->CreateFormattedStatement(
-        ss.str(), argumentSymbol, argument, iteratorSymbol, argumentSymbol->Clone(allocator, nullptr),
+        loopCode, iteratorSymbol, spreadElement->Argument()->Clone(allocator, nullptr),
         arraySymbol->Clone(allocator, nullptr), iteratorSymbol->Clone(allocator, nullptr));
 
     blockStatements.push_back(loopStatement);
@@ -128,9 +116,9 @@ static ir::CallExpression *RebuildCallExpression(public_lib::Context *context, i
     newCall->SetParent(originalCall->Parent());
     newCall->AddModifier(originalCall->Modifiers());
     newCall->AddBoxingUnboxingFlags(originalCall->GetBoxingUnboxingFlags());
-    auto *scope = NearestScope(newCall->Parent());
-    auto bscope = varbinder::LexicalScope<varbinder::Scope>::Enter(context->checker->VarBinder()->AsETSBinder(), scope);
-    CheckLoweredNode(context->checker->VarBinder()->AsETSBinder(), context->checker->AsETSChecker(), newCall);
+    newCall->AddAstNodeFlags(ir::AstNodeFlags::RECHECK);
+
+    Recheck(context->checker->VarBinder()->AsETSBinder(), context->checker->AsETSChecker(), newCall);
     return newCall;
 }
 
@@ -197,7 +185,7 @@ bool RestArgsLowering::PerformForModule(public_lib::Context *context, parser::Pr
 {
     program->Ast()->TransformChildrenRecursively(
         [this, context](ir::AstNode *node) -> ir::AstNode * {
-            if (node->IsCallExpression() && !IsRedirectingConstructorCall(node->AsCallExpression())) {
+            if (node->IsCallExpression()) {
                 return TransformCallExpressionWithRestArgs(node->AsCallExpression(), context);
             }
             if (node->IsETSNewClassInstanceExpression()) {
