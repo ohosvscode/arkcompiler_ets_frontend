@@ -118,3 +118,87 @@ export class Context extends ArktsObject {
     )
   }
 }
+
+// ProjectConfig begins
+export interface PluginsConfig {
+  [pluginName: string]: string;
+}
+
+export interface BuildBaseConfig {
+  buildType: 'build' | 'preview' | 'hotreload' | 'coldreload';
+  buildMode: 'Debug' | 'Release';
+  hasMainModule: boolean;
+  arkts: object;
+  arktsGlobal: object;
+}
+
+export interface ModuleConfig {
+  packageName: string;
+  moduleType: string;
+  moduleRootPath: string;
+  sourceRoots: string[];
+}
+
+export interface PathConfig {
+  loaderOutPath: string;
+  cachePath: string;
+  buildSdkPath: string;
+  pandaSdkPath?: string;  // path to panda sdk lib/bin, for local test
+  pandaStdlibPath?: string;  // path to panda sdk stdlib, for local test
+  abcLinkerPath?: string;
+}
+
+export interface DeclgenConfig {
+  enableDeclgenEts2Ts: boolean;
+  declgenV1OutPath?: string;
+  declgenBridgeCodePath?: string;
+}
+
+export interface LoggerConfig {
+  getHvigorConsoleLogger?: Function;
+}
+
+export interface DependentModuleConfig {
+  packageName: string;
+  moduleName: string;
+  moduleType: string;
+  modulePath: string;
+  sourceRoots: string[];
+  entryFile: string;
+  language: string,
+  declFilesPath?: string,
+  dependencies?: string[]
+}
+
+export interface BuildConfig extends BuildBaseConfig, DeclgenConfig, LoggerConfig, ModuleConfig, PathConfig {
+  plugins: PluginsConfig;
+  compileFiles: string[];
+  dependentModuleList: DependentModuleConfig[];
+}
+// ProjectConfig ends
+
+export interface CompileFileInfo {
+  filePath: string,
+  dependentFiles: string[],
+  abcFilePath: string,
+  arktsConfigFile: string,
+  packageName: string,
+};
+
+export interface ModuleInfo {
+  isMainModule: boolean,
+  packageName: string,
+  moduleRootPath: string,
+  moduleType: string,
+  sourceRoots: string[],
+  entryFile: string,
+  arktsConfigFile: string,
+  compileFileInfos: CompileFileInfo[],
+  declgenV1OutPath: string | undefined,
+  declgenBridgeCodePath: string | undefined,
+  dependencies?: string[]
+  staticDepModuleInfos: Map<string, ModuleInfo>;
+  dynamicDepModuleInfos: Map<string, ModuleInfo>;
+  language?: string;
+  declFilesPath?: string;
+}
