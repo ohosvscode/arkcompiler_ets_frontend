@@ -49,5 +49,6 @@ export const cookBookRefToFixTitle: Map<number, string> = new Map([
   [259, 'Add UI Interface Import'],
   [260, '"@Entry" annotaion fixed'],
   [263, '"@Provide" annotation fixed'],
-  [320, 'Convert import named objects from JS to ESObject']
+  [320, 'Convert import named objects from JS to ESObject'],
+  [325, 'Using \'ESObject\' interface call']
 ]);
