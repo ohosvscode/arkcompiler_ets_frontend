@@ -431,7 +431,6 @@ MemberExpression *MemberExpression::Clone(ArenaAllocator *const allocator, AstNo
     if (parent != nullptr) {
         clone->SetParent(parent);
     }
-
     clone->SetRange(Range());
     return clone;
 }

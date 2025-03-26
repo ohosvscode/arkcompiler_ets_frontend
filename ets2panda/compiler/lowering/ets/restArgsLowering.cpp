@@ -29,6 +29,7 @@ static ir::BlockExpression *CreateRestArgsBlockExpression(public_lib::Context *c
     auto *checker = context->checker->AsETSChecker();
 
     ArenaVector<ir::Statement *> blockStatements(allocator->Adapter());
+    const auto argumentSymbol = Gensym(allocator);
     const auto arraySymbol = Gensym(allocator);
     // const auto collectionSymbol = Gensym(allocator);
     const auto iteratorSymbol = Gensym(allocator);
@@ -41,9 +42,13 @@ static ir::BlockExpression *CreateRestArgsBlockExpression(public_lib::Context *c
     // Build for-of loop
     // blockStatements.push_back(parser->CreateFormattedStatement("let @@I1 = "+ spreadElement->Argument()->DumpEtsSrc()
     // +"", collectionSymbol));
-    std::string loopCode = "for(let @@I1 of " + spreadElement->Argument()->DumpEtsSrc() + ") { @@I2.push(@@I3) }";
+    auto *argument = spreadElement->Argument();
+    std::stringstream ss;
+    ss << "let @@I1 = @@E2;";
+    ss << "for(let @@I3 of @@I4) { @@I5.push(@@I6) }";
     ir::Statement *loopStatement = parser->CreateFormattedStatement(
-        loopCode, iteratorSymbol, arraySymbol->Clone(allocator, nullptr), iteratorSymbol->Clone(allocator, nullptr));
+        ss.str(), argumentSymbol, argument, iteratorSymbol, argumentSymbol->Clone(allocator, nullptr),
+        arraySymbol->Clone(allocator, nullptr), iteratorSymbol->Clone(allocator, nullptr));
 
     blockStatements.push_back(loopStatement);
     blockStatements.push_back(parser->CreateFormattedStatement("@@I1", arraySymbol->Clone(allocator, nullptr)));
@@ -123,8 +128,9 @@ static ir::CallExpression *RebuildCallExpression(public_lib::Context *context, i
     newCall->SetParent(originalCall->Parent());
     newCall->AddModifier(originalCall->Modifiers());
     newCall->AddBoxingUnboxingFlags(originalCall->GetBoxingUnboxingFlags());
-
-    Recheck(context->checker->VarBinder()->AsETSBinder(), context->checker->AsETSChecker(), newCall);
+    auto *scope = NearestScope(newCall->Parent());
+    auto bscope = varbinder::LexicalScope<varbinder::Scope>::Enter(context->checker->VarBinder()->AsETSBinder(), scope);
+    CheckLoweredNode(context->checker->VarBinder()->AsETSBinder(), context->checker->AsETSChecker(), newCall);
     return newCall;
 }
 
@@ -148,8 +154,9 @@ static ir::ETSNewClassInstanceExpression *RebuildNewClassInstanceExpression(
     newCall->SetParent(originalCall->Parent());
     newCall->AddModifier(originalCall->Modifiers());
     newCall->AddBoxingUnboxingFlags(originalCall->GetBoxingUnboxingFlags());
-
-    Recheck(context->checker->VarBinder()->AsETSBinder(), context->checker->AsETSChecker(), newCall);
+    auto *scope = NearestScope(newCall->Parent());
+    auto bscope = varbinder::LexicalScope<varbinder::Scope>::Enter(context->checker->VarBinder()->AsETSBinder(), scope);
+    CheckLoweredNode(context->checker->VarBinder()->AsETSBinder(), context->checker->AsETSChecker(), newCall);
     return newCall;
 }
 

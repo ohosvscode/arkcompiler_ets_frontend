@@ -108,7 +108,6 @@ TSAsExpression *TSAsExpression::Clone(ArenaAllocator *const allocator, AstNode *
         typeAnnotation->SetParent(clone);
     }
 
-    clone->SetTsType(TsType());
     if (parent != nullptr) {
         clone->SetParent(parent);
     }

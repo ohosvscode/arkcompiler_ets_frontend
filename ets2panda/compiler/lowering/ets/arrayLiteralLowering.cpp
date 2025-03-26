@@ -84,7 +84,9 @@ ir::AstNode *ArrayLiteralLowering::TryTransformNewArrayExprToRefArray(ir::ETSNew
     auto *loweringResult = parser_->CreateFormattedExpression(ss.str(), newStmts);
     loweringResult->SetRange(newExpr->Range());
     loweringResult->SetParent(newExpr->Parent());
-    Recheck(varbinder_, checker_, loweringResult);
+    auto *scope = NearestScope(loweringResult->Parent());
+    auto bscope = varbinder::LexicalScope<varbinder::Scope>::Enter(varbinder_, scope);
+    CheckLoweredNode(varbinder_, checker_, loweringResult);
     return loweringResult;
 }
 
@@ -134,7 +136,9 @@ ir::AstNode *ArrayLiteralLowering::TryTransformNewMultiDimArrayToRefArray(
     auto loweringResult = checker_->AllocNode<ir::BlockExpression>(std::move(statements));
     loweringResult->SetRange(newExpr->Range());
     loweringResult->SetParent(newExpr->Parent());
-    Recheck(varbinder_, checker_, loweringResult);
+    auto *scope = NearestScope(loweringResult->Parent());
+    auto bscope = varbinder::LexicalScope<varbinder::Scope>::Enter(varbinder_, scope);
+    CheckLoweredNode(varbinder_, checker_, loweringResult);
     return loweringResult;
 }
 
