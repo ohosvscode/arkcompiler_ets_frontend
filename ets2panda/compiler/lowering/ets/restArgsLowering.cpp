@@ -14,6 +14,9 @@
 
 #include "restArgsLowering.h"
 #include "compiler/lowering/util.h"
+#include "ir/expressions/arrayExpression.h"
+
+#include <checker/ETSchecker.h>
 
 namespace ark::es2panda::compiler {
 static ir::BlockExpression *CreateRestArgsBlockExpression(public_lib::Context *context,
@@ -64,11 +67,12 @@ static bool ShouldProcessRestParameters(checker::Signature *signature, const Are
            arguments.size() > signature->Params().size();
 }
 
-static ir::Expression *CreateRestArgsArray(public_lib::Context *context, const ArenaVector<ir::Expression *> &arguments,
+static ir::Expression *CreateRestArgsArray(public_lib::Context *context, ArenaVector<ir::Expression *> &arguments,
                                            checker::Signature *signature)
 {
     auto *allocator = context->allocator;
     auto *parser = context->parser->AsETSParser();
+    auto *checker = context->checker->AsETSChecker();
 
     // Handle single spread element case
     const size_t extraArgs = arguments.size() - signature->Params().size();
@@ -76,25 +80,24 @@ static ir::Expression *CreateRestArgsArray(public_lib::Context *context, const A
         return ConvertSpreadToBlockExpression(context, arguments.back()->AsSpreadElement());
     }
 
-    // Build rest arguments list
-    std::stringstream argsBuilder;
-    for (size_t i = signature->Params().size(); i < arguments.size(); ++i) {
-        argsBuilder << arguments[i]->DumpEtsSrc();
-        if (i != arguments.size() - 1) {
-            argsBuilder << ", ";
-        }
-    }
-
+    ArenaVector<ir::Expression *> copiedArguments(arguments.begin() + signature->Params().size(), arguments.end(), allocator->Adapter());
     // Determine array type
     checker::Type *arrayType = signature->RestVar()->TsType();
-    if (arrayType->AsETSObjectType()->GetInstantiationMap().size() != 0) {
-        arrayType = arrayType->AsETSObjectType()->GetInstantiationMap().begin()->second;
-    }
-
-    auto *elementType = arrayType->AsETSResizableArrayType()->ElementType();
-    auto *typeNode = allocator->New<ir::OpaqueTypeNode>(elementType, allocator);
-
-    return parser->CreateFormattedExpression("Array.of<@@T1>(" + argsBuilder.str() + ")", typeNode)->AsCallExpression();
+    // if (arrayType->AsETSObjectType()->GetInstantiationMap().size() != 0) {
+    //     arrayType = arrayType->AsETSObjectType()->GetInstantiationMap().begin()->second;
+    // }
+    std::stringstream ss;
+    auto *genSymIdent = Gensym(allocator);
+    auto *type = checker->AllocNode<ir::OpaqueTypeNode>(checker->GetElementTypeOfArray(arrayType), allocator);
+    ss << "let @@I1 : FixedArray<@@T2> = @@E3;";
+    ss << "Array.from<@@T4>(@@I5);";
+    // std::cout << ss.str() << std::endl;
+    auto *arrayExpr = checker->AllocNode<ir::ArrayExpression>(std::move(copiedArguments), allocator);
+    auto *loweringResult =
+        parser->CreateFormattedExpression(ss.str(), genSymIdent, type, arrayExpr, type->Clone(allocator, nullptr),
+                                          genSymIdent->Clone(allocator, nullptr));
+    // std::cout << loweringResult->DumpEtsSrc() << std::endl;
+    return loweringResult;
 }
 
 static ir::CallExpression *RebuildCallExpression(public_lib::Context *context, ir::CallExpression *originalCall,
