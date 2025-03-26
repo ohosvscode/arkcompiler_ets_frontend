@@ -75,6 +75,14 @@ public:
     NO_COPY_OPERATOR(TypedAstNode);
     NO_MOVE_SEMANTIC(TypedAstNode);
 
+    void CleanUp() override{
+        AstNode::CleanUp();
+        if(TsType()!=nullptr){
+            std::cout<<"Type:"<< static_cast<uint32_t>(Type())<<std::endl;
+            ASSERT(0);
+        }
+    }
+
 protected:
     explicit TypedAstNode(AstNodeType const type) : Typed<AstNode>(type) {}
     explicit TypedAstNode(AstNodeType const type, ModifierFlags const flags) : Typed<AstNode>(type, flags) {}
@@ -110,6 +118,14 @@ public:
 
     NO_COPY_OPERATOR(TypedStatement);
     NO_MOVE_SEMANTIC(TypedStatement);
+
+    void CleanUp() override{
+        AstNode::CleanUp();
+        if(TsType()!=nullptr){
+            std::cout<<"Type:"<< static_cast<uint32_t>(Type())<<std::endl;
+            ASSERT(0);
+        }
+    }
 
 protected:
     explicit TypedStatement(AstNodeType type) : Typed<Statement>(type) {};

@@ -19,6 +19,16 @@
 namespace ark::es2panda::compiler {
 bool CheckerPhase::Perform(public_lib::Context *ctx, [[maybe_unused]] parser::Program *program)
 {
+    for (auto [_, programList] : program->ExternalSources()) {
+        for (auto prog : programList) {
+            for (auto stmt : prog->Ast()->Statements()) {
+                stmt->AddAstNodeFlags(ir::AstNodeFlags::NOCLEANUP);
+            }
+        }
+    }
+    for (auto stmt : program->Ast()->Statements()) {
+        stmt->AddAstNodeFlags(ir::AstNodeFlags::NOCLEANUP);
+    }
     auto checkerResult = ctx->checker->StartChecker(ctx->parserProgram->VarBinder(), *ctx->config->options);
     return checkerResult;
 }

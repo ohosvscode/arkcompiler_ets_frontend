@@ -230,6 +230,7 @@ void ScopesInitPhase::VisitCatchClause(ir::CatchClause *catchClause)
     BindScopeNode(catchScope, catchClause);
 }
 
+
 void ScopesInitPhase::VisitVariableDeclarator(ir::VariableDeclarator *varDecl)
 {
     auto init = varDecl->Id();
@@ -811,6 +812,13 @@ void InitScopesPhaseETS::RunExternalNode(ir::AstNode *node, parser::Program *ctx
     auto scopesPhase = InitScopesPhaseETS();
     scopesPhase.SetProgram(ctx);
     scopesPhase.CallNode(node);
+}
+
+void InitScopesPhaseETS::PrepareTopScopeForRecheck(PhaseContext *ctx, parser::Program *program)
+{
+    Prepare(ctx, program);
+    BindScopeNode(GetScope(), program->Ast());
+    AddGlobalToBinder(program);
 }
 
 bool InitScopesPhaseETS::Perform(PhaseContext *ctx, parser::Program *program)
