@@ -243,6 +243,10 @@ bool ETSChecker::StartChecker(varbinder::VarBinder *varbinder, const util::Optio
         return false;
     }
 
+    if (IsAnyError()) {
+        return false;
+    }
+
     auto *etsBinder = varbinder->AsETSBinder();
     InitializeBuiltins(etsBinder);
 
