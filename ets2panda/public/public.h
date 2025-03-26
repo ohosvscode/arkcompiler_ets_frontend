@@ -54,6 +54,7 @@ struct Context {
     std::vector<util::Plugin> const *plugins = nullptr;
     std::vector<compiler::Phase *> phases;
     std::vector<compiler::LiteralBuffer> contextLiterals;
+    std::map<parser::Program *, std::vector<ir::Statement *>> savedToplevelstmt;
     CodeGenCb codeGenCb;
     size_t currentPhase = 0;
 
