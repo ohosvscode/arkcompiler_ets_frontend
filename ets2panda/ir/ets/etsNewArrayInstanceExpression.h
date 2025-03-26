@@ -103,6 +103,12 @@ public:
         v->Accept(this);
     }
 
+    void CleanUp() override
+    {
+        AstNode::CleanUp();
+        defaultConstructorSignature_ = nullptr;
+    }
+
 private:
     ir::TypeNode *typeReference_;
     ir::Expression *dimension_;
