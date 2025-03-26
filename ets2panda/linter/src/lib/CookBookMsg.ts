@@ -264,3 +264,5 @@ cookBookTag[257] =
   '"@AnimatableExtend" decorator should be transformed to use receiver (arkui-animatableextend-use-receiver)';
 cookBookTag[301] = 'Importing from "oh module" requires specifying full path (arkts-ohmurl-full-path)';
 cookBookTag[304] = 'Duplicate function name in namespace are not allowed (arkts-no-duplicate-function-name)';
+cookBookTag[305] = 'Importing directly from "JS" module is not supported (arkts-no-js-import)';
+cookBookTag[309] = 'Importing directly index from "JS" module is not supported (arkts-no-js-index-import)';
