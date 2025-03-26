@@ -32,6 +32,10 @@ using EvalMode = util::gen::eval_mode::Enum;
 using ScriptExtension = util::gen::extension::Enum;
 
 constexpr std::string_view ES2PANDA_VERSION = "0.1";
+constexpr std::string_view ARK_VERSION_MAJOR = "0";
+constexpr std::string_view ARK_VERSION_MINOR = "0";
+constexpr std::string_view ARK_VERSION_PATCH = "0";
+
 constexpr auto COMPILER_SIZE = sizeof(size_t) <= 4 ? 2_GB : 32_GB;
 
 namespace util {
