@@ -1453,9 +1453,12 @@ bool ETSChecker::ValidateArrayIndex(ir::Expression *const expr, bool relaxed)
         return false;
     }
 
-    Type const *const unboxedExpressionType = MaybeUnboxInRelation(expressionType);
-    if (expressionType->IsETSObjectType() && (unboxedExpressionType != nullptr)) {
-        expr->AddBoxingUnboxingFlags(GetUnboxingFlag(unboxedExpressionType));
+    if (expressionType->IsETSObjectType()) {
+        std::stringstream message("");
+        expressionType->ToString(message);
+
+        LogError(diagnostic::INVALID_INDEX_TYPE, {message.str()}, expr->Start());
+        return false;
     }
 
     Type const *const indexType = ApplyUnaryOperatorPromotion(expressionType);
