@@ -55,5 +55,6 @@ export const arkts2Rules: number[] = [
   253,
   254,
   255,
-  300
+  300,
+  301
 ];
