@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -66,7 +66,7 @@ static ir::CallExpression *CallInstanceEnumMethod(checker::ETSChecker *checker, 
 
 static ir::CallExpression *GenerateValueOfCall(checker::ETSChecker *checker, ir::AstNode *const node)
 {
-    ASSERT(node->IsExpression());
+    ES2PANDA_ASSERT(node->IsExpression());
     auto expr = node->AsExpression();
     auto parent = expr->Parent();
     parent->AddAstNodeFlags(ir::AstNodeFlags::RECHECK);
@@ -101,24 +101,23 @@ static ir::CallExpression *GenerateValueOfCall(checker::ETSChecker *checker, ir:
     return callExpr;
 }
 
-bool EnumPostCheckLoweringPhase::Perform(public_lib::Context *ctx, parser::Program *program)
+bool EnumPostCheckLoweringPhase::PerformForModule(public_lib::Context *ctx, parser::Program *program)
 {
-    if (program->Extension() != ScriptExtension::ETS) {
+    if (program->Extension() != ScriptExtension::STS) {
         return true;
     }
 
-    for (auto &[_, extPrograms] : program->ExternalSources()) {
-        (void)_;
-        for (auto *extProg : extPrograms) {
-            Perform(ctx, extProg);
-        }
-    }
     program->Ast()->TransformChildrenRecursivelyPostorder(
         // clang-format off
         [ctx](ir::AstNode *const node) -> ir::AstNode* {
             if (node->HasAstNodeFlags(ir::AstNodeFlags::RECHECK)) {
                 if (node->IsExpression()) {
                     node->AsExpression()->SetTsType(nullptr);  // force recheck
+                }
+                if (ctx->checker->AsETSChecker()->Context().ContainingClass() == nullptr) {
+                    auto *parentClass = util::Helpers::FindAncestorGivenByType(node, ir::AstNodeType::CLASS_DEFINITION);
+                    ctx->checker->AsETSChecker()->Context().SetContainingClass(
+                        parentClass->AsClassDefinition()->TsType()->AsETSObjectType());
                 }
                 node->Check(ctx->checker->AsETSChecker());
                 node->RemoveAstNodeFlags(ir::AstNodeFlags::RECHECK);
@@ -127,7 +126,7 @@ bool EnumPostCheckLoweringPhase::Perform(public_lib::Context *ctx, parser::Progr
                 return GenerateValueOfCall(ctx->checker->AsETSChecker(), node);
             }
             if (node->HasAstNodeFlags(ir::AstNodeFlags::GENERATE_GET_NAME)) {
-                ASSERT(node->IsMemberExpression());
+                ES2PANDA_ASSERT(node->IsMemberExpression());
                 auto memberExpr = node->AsMemberExpression();
 
                 auto *enumIf = memberExpr->Object()->TsType()->AsETSEnumType();

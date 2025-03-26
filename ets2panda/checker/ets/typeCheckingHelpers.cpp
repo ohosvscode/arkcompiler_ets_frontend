@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -18,11 +18,7 @@
 #include "checker/types/globalTypesHolder.h"
 #include "checker/types/ets/etsObjectType.h"
 #include "checker/types/ets/etsPartialTypeParameter.h"
-#include "checker/types/typeFlag.h"
-#include "ir/astNode.h"
 #include "ir/base/catchClause.h"
-#include "ir/expression.h"
-#include "ir/typeNode.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/methodDefinition.h"
@@ -40,11 +36,6 @@
 #include "ir/ts/tsEnumMember.h"
 #include "ir/ts/tsTypeParameter.h"
 #include "ir/ets/etsUnionType.h"
-#include "ir/ets/etsTypeReference.h"
-#include "ir/ets/etsTypeReferencePart.h"
-#include "utils/arena_containers.h"
-#include "varbinder/variable.h"
-#include "varbinder/scope.h"
 #include "varbinder/declaration.h"
 #include "parser/program/program.h"
 #include "checker/ETSchecker.h"
@@ -57,7 +48,7 @@
 namespace ark::es2panda::checker {
 void ETSChecker::CheckTruthinessOfType(ir::Expression *expr)
 {
-    auto *const testType = expr->Check(this);
+    auto const testType = expr->Check(this);
     auto *const conditionType = MaybeUnboxConditionalInRelation(testType);
 
     expr->SetTsType(conditionType);
@@ -79,11 +70,16 @@ void ETSChecker::CheckTruthinessOfType(ir::Expression *expr)
 
 bool ETSChecker::CheckNonNullish(ir::Expression const *expr)
 {
-    if (expr->TsType()->PossiblyETSNullish()) {
-        LogTypeError("Value is possibly nullish.", expr->Start());
+    if (!expr->TsType()->PossiblyETSNullish()) {
+        return true;
+    }
+
+    if (HasStatus(checker::CheckerStatus::IN_EXTENSION_ACCESSOR_CHECK)) {
         return false;
     }
-    return true;
+
+    LogTypeError("Value is possibly nullish.", expr->Start());
+    return false;
 }
 
 Type *ETSChecker::GetNonNullishType(Type *type)
@@ -94,7 +90,9 @@ Type *ETSChecker::GetNonNullishType(Type *type)
     if (type->IsETSTypeParameter()) {
         return Allocator()->New<ETSNonNullishType>(type->AsETSTypeParameter());
     }
-
+    if (type->IsETSPartialTypeParameter()) {
+        return type->AsETSPartialTypeParameter()->GetUnderlying();
+    }
     if (type->IsETSNullType() || type->IsETSUndefinedType()) {
         return GetGlobalTypesHolder()->GlobalETSNeverType();
     }
@@ -116,14 +114,15 @@ Type *ETSChecker::RemoveNullType(Type *const type)
     }
 
     if (type->IsETSTypeParameter()) {
-        return Allocator()->New<ETSNonNullishType>(type->AsETSTypeParameter());
+        // Strict equality produces incorrect NonNullish types #21526
+        return type;
     }
 
     if (type->IsETSNullType()) {
         return GetGlobalTypesHolder()->GlobalETSNeverType();
     }
 
-    ASSERT(type->IsETSUnionType());
+    ES2PANDA_ASSERT(type->IsETSUnionType());
     ArenaVector<Type *> copiedTypes(Allocator()->Adapter());
 
     for (auto *constituentType : type->AsETSUnionType()->ConstituentTypes()) {
@@ -143,14 +142,15 @@ Type *ETSChecker::RemoveUndefinedType(Type *const type)
     }
 
     if (type->IsETSTypeParameter()) {
-        return Allocator()->New<ETSNonNullishType>(type->AsETSTypeParameter());
+        // Strict equality produces incorrect NonNullish types #21526
+        return type;
     }
 
     if (type->IsETSUndefinedType()) {
         return GetGlobalTypesHolder()->GlobalETSNeverType();
     }
 
-    ASSERT(type->IsETSUnionType());
+    ES2PANDA_ASSERT(type->IsETSUnionType());
     ArenaVector<Type *> copiedTypes(Allocator()->Adapter());
 
     for (auto *constituentType : type->AsETSUnionType()->ConstituentTypes()) {
@@ -178,7 +178,7 @@ std::pair<Type *, Type *> ETSChecker::RemoveNullishTypes(Type *type)
         return {type, GetGlobalTypesHolder()->GlobalETSNeverType()};
     }
 
-    ASSERT(type->IsETSUnionType());
+    ES2PANDA_ASSERT(type->IsETSUnionType());
     ArenaVector<Type *> nullishTypes(Allocator()->Adapter());
     ArenaVector<Type *> notNullishTypes(Allocator()->Adapter());
 
@@ -304,7 +304,13 @@ bool Type::PossiblyETSValueTypedExceptNullish() const
 
 bool Type::IsETSArrowType() const
 {
-    return IsETSFunctionType() && AsETSFunctionType()->CallSignatures().size() == 1;
+    // Arrow types (in form `(p: A) => B`) will be isolated from Methods
+    return IsETSFunctionType() && !IsETSMethodType();
+}
+
+bool Type::IsETSMethodType() const
+{
+    return HasTypeFlag(TypeFlag::ETS_METHOD);
 }
 
 [[maybe_unused]] static bool IsSaneETSReferenceType(Type const *type)
@@ -334,7 +340,7 @@ bool Type::IsETSPrimitiveType() const
         TypeFlag::ETS_NUMERIC | TypeFlag::CHAR | TypeFlag::ETS_BOOLEAN | TypeFlag::ETS_ENUM;
 
     // Do not modify
-    ASSERT(!HasTypeFlag(ETS_PRIMITIVE) == IsSaneETSReferenceType(this));
+    ES2PANDA_ASSERT(!HasTypeFlag(ETS_PRIMITIVE) == IsSaneETSReferenceType(this));
     return HasTypeFlag(ETS_PRIMITIVE);
 }
 
@@ -412,6 +418,7 @@ Type *ETSChecker::GetTypeOfSetterGetter(varbinder::Variable *const var)
     if (propType->HasTypeFlag(checker::TypeFlag::GETTER)) {
         return propType->FindGetter()->ReturnType();
     }
+
     return propType->FindSetter()->Params()[0]->TsType();
 }
 
@@ -424,23 +431,23 @@ void ETSChecker::IterateInVariableContext(varbinder::Variable *const var)
     while (iter != nullptr) {
         if (iter->IsMethodDefinition()) {
             auto *methodDef = iter->AsMethodDefinition();
-            ASSERT(methodDef->TsType());
+            ES2PANDA_ASSERT(methodDef->TsType());
             Context().SetContainingSignature(methodDef->Function()->Signature());
-        }
-
-        if (iter->IsClassDefinition()) {
+        } else if (iter->IsClassDefinition()) {
             auto *classDef = iter->AsClassDefinition();
-            ETSObjectType *containingClass {};
+            Type *containingClass {};
 
             if (classDef->TsType() == nullptr) {
                 containingClass = BuildBasicClassProperties(classDef);
-                ResolveDeclaredMembersOfObject(containingClass);
+                ResolveDeclaredMembersOfObject(containingClass->AsETSObjectType());
             } else {
                 containingClass = classDef->TsType()->AsETSObjectType();
             }
 
-            ASSERT(classDef->TsType());
-            Context().SetContainingClass(containingClass);
+            ES2PANDA_ASSERT(classDef->TsType());
+            if (!containingClass->IsTypeError()) {
+                Context().SetContainingClass(containingClass->AsETSObjectType());
+            }
         }
 
         iter = iter->Parent();
@@ -449,43 +456,58 @@ void ETSChecker::IterateInVariableContext(varbinder::Variable *const var)
 
 Type *ETSChecker::GetTypeFromVariableDeclaration(varbinder::Variable *const var)
 {
+    Type *variableType = nullptr;
+
     switch (var->Declaration()->Type()) {
         case varbinder::DeclType::CLASS: {
             auto *classDef = var->Declaration()->Node()->AsClassDefinition();
             BuildBasicClassProperties(classDef);
-            return classDef->TsType();
+            variableType = classDef->TsType();
+            break;
         }
+
         case varbinder::DeclType::ENUM_LITERAL:
+            [[fallthrough]];
         case varbinder::DeclType::CONST:
+            [[fallthrough]];
         case varbinder::DeclType::READONLY:
+            [[fallthrough]];
         case varbinder::DeclType::LET:
+            [[fallthrough]];
         case varbinder::DeclType::VAR: {
             auto *declNode = var->Declaration()->Node();
             if (var->Declaration()->Node()->IsIdentifier()) {
                 declNode = declNode->Parent();
             }
-            return declNode->Check(this);
+            variableType = declNode->Check(this);
+            break;
         }
+
         case varbinder::DeclType::FUNC:
-        case varbinder::DeclType::IMPORT: {
-            return var->Declaration()->Node()->Check(this);
-        }
-        case varbinder::DeclType::TYPE_ALIAS: {
-            return GetTypeFromTypeAliasReference(var);
-        }
-        case varbinder::DeclType::INTERFACE: {
-            return BuildBasicInterfaceProperties(var->Declaration()->Node()->AsTSInterfaceDeclaration());
-        }
-        case varbinder::DeclType::ANNOTATIONUSAGE: {
-            return GlobalTypeError();
-        }
-        case varbinder::DeclType::ANNOTATIONDECL: {
-            return GlobalTypeError();
-        }
-        default: {
-            UNREACHABLE();
-        }
+            [[fallthrough]];
+        case varbinder::DeclType::IMPORT:
+            variableType = var->Declaration()->Node()->Check(this);
+            break;
+
+        case varbinder::DeclType::TYPE_ALIAS:
+            variableType = GetTypeFromTypeAliasReference(var);
+            break;
+
+        case varbinder::DeclType::INTERFACE:
+            variableType = BuildBasicInterfaceProperties(var->Declaration()->Node()->AsTSInterfaceDeclaration());
+            break;
+
+        case varbinder::DeclType::ANNOTATIONUSAGE:
+            [[fallthrough]];
+        case varbinder::DeclType::ANNOTATIONDECL:
+            break;
+
+        default:
+            ES2PANDA_ASSERT(IsAnyError());
+            break;
     }
+
+    return variableType != nullptr ? variableType : GlobalTypeError();
 }
 
 Type *ETSChecker::GetTypeOfVariable(varbinder::Variable *const var)
@@ -531,6 +553,11 @@ Type *ETSChecker::GuaranteedTypeForUncheckedPropertyAccess(varbinder::Variable *
     if (IsVariableStatic(prop)) {
         return nullptr;
     }
+
+    if (prop->TsType() != nullptr && prop->TsType()->IsTypeError()) {
+        return nullptr;
+    }
+
     if (IsVariableGetterSetter(prop)) {
         auto *method = prop->TsType()->AsETSFunctionType();
         if (!method->HasTypeFlag(checker::TypeFlag::GETTER)) {
@@ -543,49 +570,34 @@ Type *ETSChecker::GuaranteedTypeForUncheckedPropertyAccess(varbinder::Variable *
         return nullptr;
     }
 
-    varbinder::Variable *baseProp = nullptr;
     switch (auto node = prop->Declaration()->Node(); node->Type()) {
-        case ir::AstNodeType::CLASS_PROPERTY:
-            baseProp = node->AsClassProperty()->Id()->Variable();
-            break;
+        case ir::AstNodeType::CLASS_PROPERTY: {
+            auto baseProp = node->AsClassProperty()->Id()->Variable();
+            if (baseProp == prop) {
+                return nullptr;
+            }
+            return GuaranteedTypeForUncheckedCast(GetTypeOfVariable(baseProp), GetTypeOfVariable(prop));
+        }
         case ir::AstNodeType::METHOD_DEFINITION:
-            baseProp = node->AsMethodDefinition()->Variable();
-            break;
-            // NOTE(vpukhov): should not be a case of unchecked access
         case ir::AstNodeType::CLASS_DEFINITION:
-            baseProp = node->AsClassDefinition()->Ident()->Variable();
-            break;
+            return GetTypeOfVariable(prop);
         default:
             UNREACHABLE();
     }
-
-    if (baseProp == prop) {
-        return nullptr;
-    }
-    return GuaranteedTypeForUncheckedCast(GetTypeOfVariable(baseProp), GetTypeOfVariable(prop));
 }
 
 // Determine if substituted method cast requires cast from erased type
 Type *ETSChecker::GuaranteedTypeForUncheckedCallReturn(Signature *sig)
 {
-    if (sig->HasSignatureFlag(checker::SignatureFlags::THIS_RETURN_TYPE)) {
+    ASSERT(sig->HasFunction());
+    if (sig->HasSignatureFlag(SignatureFlags::THIS_RETURN_TYPE)) {
         return sig->ReturnType();
     }
-    auto *baseSig = sig->Function()->Signature();
-    if (baseSig == sig) {
+    auto *const baseSig = sig->Function() != nullptr ? sig->Function()->Signature() : nullptr;
+    if (baseSig == nullptr || baseSig == sig) {
         return nullptr;
     }
-    return GuaranteedTypeForUncheckedCast(baseSig->ReturnType(), sig->ReturnType());
-}
-
-void ETSChecker::CheckEtsFunctionType(ir::Identifier *const ident, ir::Identifier const *const id)
-{
-    const auto *const targetType = GetTypeOfVariable(id->Variable());
-    ASSERT(targetType != nullptr);
-
-    if (!targetType->IsETSObjectType() && !targetType->IsETSUnionType()) {
-        LogTypeError("Initializers type is not assignable to the target type", ident->Start());
-    }
+    return GuaranteedTypeForUncheckedCast(MaybeBoxType(baseSig->ReturnType()), MaybeBoxType(sig->ReturnType()));
 }
 
 bool ETSChecker::IsAllowedTypeAliasRecursion(const ir::TSTypeAliasDeclaration *typeAliasNode,
@@ -692,7 +704,9 @@ Type *ETSChecker::GetTypeFromClassReference(varbinder::Variable *var)
         return var->TsType();
     }
 
-    auto *classType = BuildBasicClassProperties(var->Declaration()->Node()->AsClassDefinition());
+    auto classDef = var->Declaration()->Node()->AsClassDefinition();
+
+    auto *classType = BuildBasicClassProperties(classDef);
     var->SetTsType(classType);
     return classType;
 }
@@ -718,11 +732,11 @@ Type *ETSChecker::GetTypeFromEnumReference([[maybe_unused]] varbinder::Variable 
 
 Type *ETSChecker::GetTypeFromTypeParameterReference(varbinder::LocalVariable *var, const lexer::SourcePosition &pos)
 {
-    ASSERT(var->Declaration()->Node()->IsTSTypeParameter());
+    ES2PANDA_ASSERT(var->Declaration()->Node()->IsTSTypeParameter());
     if ((var->Declaration()->Node()->AsTSTypeParameter()->Parent()->Parent()->IsClassDefinition() ||
          var->Declaration()->Node()->AsTSTypeParameter()->Parent()->Parent()->IsTSInterfaceDeclaration()) &&
         HasStatus(CheckerStatus::IN_STATIC_CONTEXT)) {
-        return TypeError(var, FormatMsg({"Cannot make a static reference to the non-static type ", var->Name()}), pos);
+        return TypeError(var, {"Cannot make a static reference to the non-static type ", var->Name()}, pos);
     }
 
     return var->TsType();
@@ -744,7 +758,7 @@ bool ETSChecker::CheckAmbientAnnotationFieldInitializer(ir::Expression *init, ir
             if (CheckAmbientAnnotationFieldInitializerValue(init, expected)) {
                 break;
             }
-            LogTypeError({"The initial value does not match the expected value."}, init->Start());
+            LogTypeError("The initial value does not match the expected value.", init->Start());
             return false;
         }
         default:
@@ -830,7 +844,8 @@ void ETSChecker::CheckAmbientAnnotation(ir::AnnotationDeclaration *annoImpl, ir:
         }
 
         auto *fieldDecl = fieldDeclIter->second;
-        if (field->TsType() != fieldDecl->TsType()) {
+        fieldDecl->Check(this);
+        if (!Relation()->IsIdenticalTo(field->TsType(), fieldDecl->TsType())) {
             LogTypeError({"Field '", fieldName, "' has a type mismatch with the ambient annotation '",
                           annoDecl->GetBaseName()->Name(), "'."},
                          field->TypeAnnotation()->Start());
@@ -856,8 +871,35 @@ void ETSChecker::CheckAmbientAnnotation(ir::AnnotationDeclaration *annoImpl, ir:
     }
 }
 
-bool ETSChecker::CheckDuplicateAnnotations(const ArenaVector<ir::AnnotationUsage *> &annotations)
+void ETSChecker::CheckFunctionSignatureAnnotations(const ArenaVector<ir::Expression *> &params,
+                                                   ir::TSTypeParameterDeclaration *typeParams,
+                                                   ir::TypeNode *returnTypeAnnotation)
 {
+    for (auto *param : params) {
+        if (param->IsETSParameterExpression()) {
+            CheckAnnotations(param->AsETSParameterExpression()->Annotations());
+            if (param->AsETSParameterExpression()->TypeAnnotation() != nullptr) {
+                param->AsETSParameterExpression()->TypeAnnotation()->Check(this);
+            }
+        }
+    }
+
+    if (typeParams != nullptr) {
+        for (auto *typeParam : typeParams->Params()) {
+            CheckAnnotations(typeParam->Annotations());
+        }
+    }
+
+    if (returnTypeAnnotation != nullptr) {
+        CheckAnnotations(returnTypeAnnotation->Annotations());
+    }
+}
+
+void ETSChecker::CheckAnnotations(const ArenaVector<ir::AnnotationUsage *> &annotations)
+{
+    if (annotations.empty()) {
+        return;
+    }
     std::unordered_set<util::StringView> seenAnnotations;
     for (const auto &anno : annotations) {
         auto annoName = anno->GetBaseName()->Name();
@@ -865,27 +907,28 @@ bool ETSChecker::CheckDuplicateAnnotations(const ArenaVector<ir::AnnotationUsage
             LogTypeError({"Duplicate annotations are not allowed. The annotation '", annoName,
                           "' has already been applied to this element."},
                          anno->Start());
-            return false;
         }
         seenAnnotations.insert(annoName);
+        anno->Check(this);
     }
-    return true;
 }
 
 void ETSChecker::CheckAnnotationPropertyType(ir::ClassProperty *property)
 {
     // typeAnnotation check
     if (!ValidateAnnotationPropertyType(property->TsType())) {
-        LogTypeError({"Invalid annotation field type. Only numeric, boolean, string, enum, or "
-                      "arrays of these types are permitted for annotation fields."},
-                     property->Start());
+        LogTypeError(
+            "Invalid annotation field type. Only numeric, boolean, string, enum, or "
+            "arrays of these types are permitted for annotation fields.",
+            property->Start());
     }
 
     // The type of the Initializer has been check in the parser,
     // except for the enumeration type, because it is a member expression,
     // so here is an additional check to the enumeration type.
-    if (property->Value() != nullptr && property->Value()->IsMemberExpression() &&
-        !property->TsType()->IsETSEnumType()) {
+    if (property->Value() != nullptr &&
+        ((property->Value()->IsMemberExpression() && !property->TsType()->IsETSEnumType()) ||
+         property->Value()->IsIdentifier())) {
         LogTypeError("Invalid value for annotation field, expected a constant literal.", property->Value()->Start());
     }
 }
@@ -898,14 +941,11 @@ void ETSChecker::CheckSinglePropertyAnnotation(ir::AnnotationUsage *st, ir::Anno
                      st->Start());
     }
     auto singleField = annoDecl->Properties().at(0)->AsClassProperty();
-    auto ctx = checker::AssignmentContext(Relation(), param->Value(), param->TsType(), singleField->TsType(),
-                                          param->Start(), {}, TypeRelationFlag::NO_THROW);
-    if (!ctx.IsAssignable()) {
-        LogTypeError({"The value provided for annotation '", st->GetBaseName()->Name(), "' field '",
-                      param->Id()->Name(), "' is of type '", param->TsType(), "', but expected type is '",
-                      singleField->TsType(), "'."},
-                     param->Start());
-    }
+    auto clone = singleField->TypeAnnotation()->Clone(Allocator(), param);
+    param->SetTypeAnnotation(clone);
+    ScopeContext scopeCtx(this, st->Scope());
+    param->Check(this);
+    CheckAnnotationPropertyType(param);
 }
 
 void ETSChecker::ProcessRequiredFields(ArenaUnorderedMap<util::StringView, ir::ClassProperty *> &fieldMap,
@@ -919,12 +959,11 @@ void ETSChecker::ProcessRequiredFields(ArenaUnorderedMap<util::StringView, ir::C
             continue;
         }
         auto *clone = entry.second->Clone(checker->Allocator(), st);
-        clone->Check(checker);
         st->AddProperty(clone);
     }
 }
 
-void ETSChecker::CheckMultiplePropertiesAnnotation(ir::AnnotationUsage *st, ir::AnnotationDeclaration *annoDecl,
+void ETSChecker::CheckMultiplePropertiesAnnotation(ir::AnnotationUsage *st, util::StringView const &baseName,
                                                    ArenaUnorderedMap<util::StringView, ir::ClassProperty *> &fieldMap)
 {
     for (auto *it : st->Properties()) {
@@ -932,19 +971,16 @@ void ETSChecker::CheckMultiplePropertiesAnnotation(ir::AnnotationUsage *st, ir::
         auto result = fieldMap.find(param->Id()->Name());
         if (result == fieldMap.end()) {
             LogTypeError({"The parameter '", param->Id()->Name(),
-                          "' does not match any declared property in the annotation '", annoDecl->GetBaseName()->Name(),
-                          "'."},
+                          "' does not match any declared property in the annotation '", baseName, "'."},
                          param->Start());
             continue;
         }
-        auto ctx = checker::AssignmentContext(Relation(), param->Value(), param->TsType(), result->second->TsType(),
-                                              param->Start(), {}, TypeRelationFlag::NO_THROW);
-        if (!ctx.IsAssignable()) {
-            LogTypeError({"The value provided for annotation '", st->GetBaseName()->Name(), "' field '",
-                          param->Id()->Name(), "' is of type '", param->TsType(), "', but expected type is '",
-                          result->second->TsType(), "'."},
-                         param->Start());
-        }
+
+        auto clone = result->second->TypeAnnotation()->Clone(Allocator(), param);
+        param->SetTypeAnnotation(clone);
+        ScopeContext scopeCtx(this, st->Scope());
+        param->Check(this);
+        CheckAnnotationPropertyType(param);
         fieldMap.erase(result);
     }
 }
@@ -973,7 +1009,7 @@ Type *ETSChecker::MaybeUnboxInRelation(Type *type)
 
 Type *ETSChecker::MaybeUnboxConditionalInRelation(Type *const objectType)
 {
-    if (objectType->IsTypeError()) {
+    if (objectType != nullptr && objectType->IsTypeError()) {
         return objectType;
     }
 
@@ -1136,7 +1172,7 @@ void ETSChecker::CheckUnboxedTypesAssignable(TypeRelation *relation, Type *sourc
 
 void ETSChecker::CheckBoxedSourceTypeAssignable(TypeRelation *relation, Type *source, Type *target)
 {
-    ASSERT(relation != nullptr);
+    ES2PANDA_ASSERT(relation != nullptr);
     checker::SavedTypeRelationFlagsContext savedTypeRelationFlagCtx(
         relation, (relation->ApplyWidening() ? TypeRelationFlag::WIDENING : TypeRelationFlag::NONE) |
                       (relation->ApplyNarrowing() ? TypeRelationFlag::NARROWING : TypeRelationFlag::NONE) |
@@ -1147,7 +1183,7 @@ void ETSChecker::CheckBoxedSourceTypeAssignable(TypeRelation *relation, Type *so
     if (boxedSourceType == nullptr) {
         return;
     }
-    ASSERT(target != nullptr);
+    ES2PANDA_ASSERT(target != nullptr);
     // Do not box primitive in case of cast to dynamic types
     if (target->IsETSDynamicType()) {
         return;
@@ -1185,12 +1221,12 @@ void ETSChecker::CheckUnboxedSourceTypeWithWideningAssignable(TypeRelation *rela
 
 static ir::AstNode *DerefETSTypeReference(ir::AstNode *node)
 {
-    ASSERT(node->IsETSTypeReference());
+    ES2PANDA_ASSERT(node->IsETSTypeReference());
     do {
         auto *name = node->AsETSTypeReference()->Part()->Name();
-        ASSERT(name->IsIdentifier());
+        ES2PANDA_ASSERT(name->IsIdentifier());
         auto *var = name->AsIdentifier()->Variable();
-        ASSERT(var != nullptr);
+        ES2PANDA_ASSERT(var != nullptr);
         auto *declNode = var->Declaration()->Node();
         if (!declNode->IsTSTypeAliasDeclaration()) {
             return declNode;
@@ -1200,6 +1236,7 @@ static ir::AstNode *DerefETSTypeReference(ir::AstNode *node)
     return node;
 }
 
+// #22952: optional arrow leftovers
 bool ETSChecker::CheckLambdaAssignable(ir::Expression *param, ir::ScriptFunction *lambda)
 {
     ASSERT(param->IsETSParameterExpression());
@@ -1207,15 +1244,16 @@ bool ETSChecker::CheckLambdaAssignable(ir::Expression *param, ir::ScriptFunction
     if (typeAnn->IsETSTypeReference()) {
         typeAnn = DerefETSTypeReference(typeAnn);
     }
+
     if (!typeAnn->IsETSFunctionType()) {
         if (typeAnn->IsETSUnionType()) {
             return CheckLambdaAssignableUnion(typeAnn, lambda);
         }
-
         return false;
     }
+
     ir::ETSFunctionType *calleeType = typeAnn->AsETSFunctionType();
-    return lambda->Params().size() == calleeType->Params().size();
+    return lambda->Params().size() <= calleeType->Params().size();
 }
 
 bool ETSChecker::CheckLambdaInfer(ir::AstNode *typeAnnotation, ir::ArrowFunctionExpression *const arrowFuncExpr,
@@ -1231,10 +1269,7 @@ bool ETSChecker::CheckLambdaInfer(ir::AstNode *typeAnnotation, ir::ArrowFunction
 
     ir::ScriptFunction *const lambda = arrowFuncExpr->Function();
     auto calleeType = typeAnnotation->AsETSFunctionType();
-    // Lambda function will only have exactly one signature.
-    auto functionSignature =
-        TryGettingFunctionTypeFromInvokeFunction(subParameterType)->AsETSFunctionType()->CallSignatures()[0];
-    InferTypesForLambda(lambda, calleeType, functionSignature);
+    InferTypesForLambda(lambda, calleeType, subParameterType->AsETSFunctionType()->ArrowSignature());
 
     return true;
 }
@@ -1254,8 +1289,13 @@ bool ETSChecker::CheckLambdaTypeAnnotation(ir::AstNode *typeAnnotation,
 
     //  process `single` type as usual.
     if (!typeAnnotation->IsETSUnionType()) {
-        ASSERT(!parameterType->IsETSUnionType());
-        return CheckLambdaInfer(typeAnnotation, arrowFuncExpr, parameterType) && checkInvocable(flags);
+        auto param = typeAnnotation->Parent()->Parent()->AsETSParameterExpression();
+        // #22952: infer optional parameter heuristics
+        auto nonNullishParam = param->IsOptional() ? GetNonNullishType(parameterType) : parameterType;
+        if (!nonNullishParam->IsETSFunctionType()) {
+            return true;
+        }
+        return CheckLambdaInfer(typeAnnotation, arrowFuncExpr, nonNullishParam) && checkInvocable(flags);
     }
 
     // Preserve actual lambda types
@@ -1266,8 +1306,8 @@ bool ETSChecker::CheckLambdaTypeAnnotation(ir::AstNode *typeAnnotation,
     }
     auto *const lambdaReturnTypeAnnotation = lambda->ReturnTypeAnnotation();
 
-    ASSERT(parameterType->AsETSUnionType()->ConstituentTypes().size() ==
-           typeAnnotation->AsETSUnionType()->Types().size());
+    ES2PANDA_ASSERT(parameterType->AsETSUnionType()->ConstituentTypes().size() ==
+                    typeAnnotation->AsETSUnionType()->Types().size());
     const auto typeAnnsOfUnion = typeAnnotation->AsETSUnionType()->Types();
     const auto typeParamOfUnion = parameterType->AsETSUnionType()->ConstituentTypes();
     for (size_t ix = 0; ix < typeAnnsOfUnion.size(); ++ix) {
@@ -1279,8 +1319,7 @@ bool ETSChecker::CheckLambdaTypeAnnotation(ir::AstNode *typeAnnotation,
 
         //  Restore inferring lambda types:
         for (std::size_t i = 0U; i < lambda->Params().size(); ++i) {
-            auto *const lambdaParamTypeAnnotation = lambdaParamTypes[i];
-            if (lambdaParamTypeAnnotation == nullptr) {
+            if (lambdaParamTypes[i] == nullptr) {
                 lambda->Params()[i]->AsETSParameterExpression()->Ident()->SetTsTypeAnnotation(nullptr);
             }
         }
@@ -1297,16 +1336,15 @@ bool ETSChecker::TypeInference(Signature *signature, const ArenaVector<ir::Expre
 {
     bool invocable = true;
     auto const argumentCount = arguments.size();
-    auto const parameterCount = signature->Params().size();
-    auto const count = std::min(parameterCount, argumentCount);
+    auto const commonArity = std::min(signature->ArgCount(), argumentCount);
 
-    for (size_t index = 0U; index < count; ++index) {
+    for (size_t index = 0U; index < commonArity; ++index) {
         auto const &argument = arguments[index];
         if (!argument->IsArrowFunctionExpression()) {
             continue;
         }
 
-        if (index == arguments.size() - 1 && (flags & TypeRelationFlag::NO_CHECK_TRAILING_LAMBDA) != 0) {
+        if (index == argumentCount - 1 && (flags & TypeRelationFlag::NO_CHECK_TRAILING_LAMBDA) != 0) {
             continue;
         }
 
@@ -1323,10 +1361,9 @@ bool ETSChecker::TypeInference(Signature *signature, const ArenaVector<ir::Expre
         bool const rc = CheckLambdaTypeAnnotation(typeAnn, arrowFuncExpr, parameterType, flags);
         if (!rc && (flags & TypeRelationFlag::NO_THROW) == 0) {
             Type *const argumentType = arrowFuncExpr->Check(this);
-            const Type *targetType = TryGettingFunctionTypeFromInvokeFunction(parameterType);
-            const std::initializer_list<TypeErrorMessageElement> list = {
-                "Type '", argumentType, "' is not compatible with type '", targetType, "' at index ", index + 1};
-            LogTypeError(list, arrowFuncExpr->Start());
+            LogTypeError(
+                {"Type '", argumentType, "' is not compatible with type '", parameterType, "' at index ", index + 1},
+                arrowFuncExpr->Start());
             return false;
         }
 
@@ -1336,14 +1373,42 @@ bool ETSChecker::TypeInference(Signature *signature, const ArenaVector<ir::Expre
     return invocable;
 }
 
-bool ETSChecker::ExtensionETSFunctionType(checker::Type *type)
+// #22951 requires complete refactoring
+bool ETSChecker::IsExtensionETSFunctionType(checker::Type *type)
 {
-    if (!type->IsETSFunctionType()) {
+    if (type == nullptr || (!type->IsETSFunctionType() && !type->IsETSObjectType())) {
         return false;
     }
 
+    if (type->IsETSObjectType()) {
+        return type->AsETSObjectType()->HasObjectFlag(checker::ETSObjectFlags::EXTENSION_FUNCTION);
+    }
+
+    if (type->IsETSArrowType()) {
+        return type->AsETSFunctionType()->ArrowSignature()->HasSignatureFlag(SignatureFlags::EXTENSION_FUNCTION);
+    }
+
     for (auto *signature : type->AsETSFunctionType()->CallSignatures()) {
-        if (signature->Function()->IsExtensionMethod()) {
+        if (signature->HasFunction() && signature->Function()->IsExtensionMethod()) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// #22951 requires complete refactoring
+bool ETSChecker::IsExtensionAccessorFunctionType(checker::Type *type)
+{
+    if (type == nullptr || !type->IsETSFunctionType()) {
+        return false;
+    }
+    if (type->IsETSArrowType()) {
+        return type->AsETSFunctionType()->ArrowSignature()->HasSignatureFlag(SignatureFlags::EXTENSION_FUNCTION) &&
+               type->AsETSFunctionType()->ArrowSignature()->HasSignatureFlag(SignatureFlags::GETTER_OR_SETTER);
+    }
+
+    for (auto *signature : type->AsETSFunctionType()->CallSignatures()) {
+        if (signature->HasFunction() && signature->Function()->IsExtensionAccessor()) {
             return true;
         }
     }

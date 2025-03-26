@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-package import_tests.packages.subpackage_b;
+/* @@ label */package import_tests.packages.subpackage_b;
 
 export let b: String = "SubpackageA";
 

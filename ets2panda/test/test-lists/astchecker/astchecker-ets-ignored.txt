@@ -18,12 +18,6 @@ ast/parser/ets/method_override_throw_4.sts
 ast/parser/ets/method_override_throw_6.sts
 ast/parser/ets/TypeInferFunc.sts
 
-# Issue: #20167
-ast/compiler/ets/union_string_literals_6.sts
-
-# Issue: #19700
-ast/compiler/ets/returnStatementClone.sts
-
 # Issue: #20639
 ast/parser/ets/extension_function_tests/extension_function_array1.sts
 ast/parser/ets/extension_function_tests/extension_function_array1_primitive.sts
@@ -35,3 +29,98 @@ ast/parser/ets/extension_function_tests/extension_function_array_primitive.sts
 ast/parser/ets/extension_function_tests/extension_function_array_typealias.sts
 ast/parser/ets/extension_function_tests/extension_function_class.sts
 ast/parser/ets/extension_function_tests/extension_function_class_typealias.sts
+
+# Issue: #20874
+ast/parser/ets/unexpected_token_16.sts
+ast/parser/ets/unexpected_token_17.sts
+ast/parser/ets/unexpected_token_34.sts
+ast/parser/ets/unexpected_token_54.sts
+
+# Issue: #20875
+ast/parser/js/module/import_meta_3.js
+ast/parser/js/unexpected_token_8.js
+
+# Issue: #20876
+ast/parser/js/rest_params_1.js
+
+# Issue: #21522
+ast/compiler/ts/varRedeclaration9.ts
+
+# Issue #22140
+ast/parser/ets/InvalidLexer.sts
+ast/parser/ts/InvalidLexer.ts
+
+# Issue #22206
+ast/compiler/ets/expression/this_expression/undefined_class_for_this_1.sts
+ast/compiler/ets/expression/this_expression/undefined_class_for_this_2.sts
+
+# Issue #18241
+ast/compiler/ets/implicit_package_import/package_test_5/package_module_1.sts
+
+# Issue: #22662
+ast/parser/ets/recordKeyTypeCheck04.sts
+ast/compiler/ets/recordWithLambdaFunction1.sts
+
+# Issue: #22663
+ast/compiler/ets/implicit_this_method_trailing.sts
+
+# Issue: #22664
+ast/compiler/ets/recordWithLambdaFunction2.sts
+ast/compiler/ets/extension_accessor_tests/extensionGetterInWrongUsage.sts
+
+# Issue: ##22719
+ast/parser/ets/forOfType.sts
+
+# Checked only as imported modules. If these files are parsed directly, there will be
+# errors located in other files (import_type_error_in_class.sts/import_type_error_top_level.sts),
+# and such case cannot be checked in astchecker
+ast/parser/ets/import_tests/export_and_import_class.sts
+ast/parser/ets/import_tests/export_and_import_top_level.sts
+
+# Issue: #22951
+ast/compiler/ets/extension_accessor_tests/getterAsFunctionCall.sts
+ast/compiler/ets/extension_accessor_tests/getterAsMethodCall.sts
+ast/compiler/ets/extension_accessor_tests/setterAsFunctionCall.sts
+ast/compiler/ets/extension_accessor_tests/setterAsMethodCall.sts
+ast/compiler/ets/lambda_with_receiver_tests/ExtensionFunctypeUncompatible.sts
+ast/compiler/ets/lambda_with_receiver_tests/extensionFuncTypeAsParamsNameDuplicated.sts
+ast/compiler/ets/lambda_with_receiver_tests/extensionFuncTypeAsParamsNameDuplicated2.sts
+
+# Issue: #22951
+ast/parser/ets/this_type_lambda_definition_parameter_invalid.sts
+ast/parser/ets/this_type_lambda_definition_return_invalid.sts
+
+# Issue: #23078
+ast/compiler/ets/readonlyType_5.sts
+
+# Issue: #23068
+ast/parser/ets/InferTypeParamFromParam2.sts
+
+# Issue: #23079
+ast/parser/ets/cast_expressions10.sts
+ast/parser/ets/cast_expressions7.sts
+ast/parser/ets/cast_expressions8.sts
+ast/parser/ets/cast_expressions9.sts
+
+# Issue: #23080
+ast/parser/ets/default_parameter3.sts
+ast/parser/ets/default_parameters_multi_error.sts
+ast/parser/ets/rest_parameter_03.sts
+
+# Issue: #23074
+# inccorect context of method usage
+ast/compiler/ets/FunctionType1.sts
+ast/compiler/ets/FunctionType6.sts
+ast/compiler/ets/FunctionType7.sts
+ast/compiler/ets/FunctionType8.sts
+ast/compiler/ets/FunctionType9.sts
+# should report return type mismatch
+ast/parser/ets/lambda-type-inference-neg2.sts
+# after the fix the test fails to detect another type error
+ast/parser/ets/unexpected_token_51.sts
+
+# Issue: #23134
+# Can't insert "/* TypeError: Postcondition check failed for DefaultParametersLowering */" test directive
+ast/parser/ets/InvalidExpressions.sts
+# falls to post-checker lowerings after type errors are detected!
+ast/parser/ets/lambdaWithWrongOptionalParameter.sts

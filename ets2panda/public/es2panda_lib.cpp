@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -17,6 +17,7 @@
 #include <cstring>
 #include <cstdint>
 
+#include "util/diagnostic.h"
 #include "varbinder/varbinder.h"
 #include "varbinder/scope.h"
 #include "public/public.h"
@@ -32,6 +33,7 @@
 #include "compiler/core/regSpiller.h"
 #include "compiler/lowering/phase.h"
 #include "compiler/lowering/checkerPhase.h"
+#include "compiler/lowering/resolveIdentifiers.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "ir/astNode.h"
 #include "ir/expressions/arrowFunctionExpression.h"
@@ -52,6 +54,7 @@
 #include "parser/program/program.h"
 #include "util/generateBin.h"
 #include "util/options.h"
+#include "compiler/lowering/util.h"
 #include "generated/es2panda_lib/es2panda_lib_include.inc"
 
 // NOLINTBEGIN
@@ -95,7 +98,7 @@ __attribute__((unused)) char *StringViewToCString(ArenaAllocator *allocator, uti
     }
     char *res = reinterpret_cast<char *>(allocator->Alloc(utf8.size() + 1));
     [[maybe_unused]] auto err = memmove_s(res, utf8.size() + 1, utf8.cbegin(), utf8.size());
-    ASSERT(err == EOK);
+    ES2PANDA_ASSERT(err == EOK);
     res[utf8.size()] = '\0';
     return res;
     // NOLINTEND(cppcoreguidelines-pro-bounds-pointer-arithmetic, readability-simplify-subscript-expr)
@@ -110,7 +113,7 @@ char *StringViewToCString(ArenaAllocator *allocator, std::string_view const utf8
     }
     char *res = reinterpret_cast<char *>(allocator->Alloc(utf8.size() + 1));
     [[maybe_unused]] auto err = memmove_s(res, utf8.size() + 1, utf8.cbegin(), utf8.size());
-    ASSERT(err == EOK);
+    ES2PANDA_ASSERT(err == EOK);
     res[utf8.size()] = '\0';
     return res;
     // NOLINTEND(cppcoreguidelines-pro-bounds-pointer-arithmetic, readability-simplify-subscript-expr)
@@ -121,7 +124,7 @@ __attribute__((unused)) char *StdStringToCString(ArenaAllocator *allocator, std:
     // NOLINTBEGIN(cppcoreguidelines-pro-bounds-pointer-arithmetic, readability-simplify-subscript-expr)
     char *res = reinterpret_cast<char *>(allocator->Alloc(str.length() + 1));
     [[maybe_unused]] auto err = memcpy_s(res, str.length() + 1, str.c_str(), str.length() + 1);
-    ASSERT(err == EOK);
+    ES2PANDA_ASSERT(err == EOK);
     return res;
     // NOLINTEND(cppcoreguidelines-pro-bounds-pointer-arithmetic, readability-simplify-subscript-expr)
 }
@@ -187,32 +190,29 @@ __attribute__((unused)) char const *ArenaStrdup(ArenaAllocator *allocator, char 
     size_t len = strlen(src);
     char *res = reinterpret_cast<char *>(allocator->Alloc(len + 1));
     [[maybe_unused]] auto err = memmove_s(res, len + 1, src, len);
-    ASSERT(err == EOK);
+    ES2PANDA_ASSERT(err == EOK);
 
     // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-pointer-arithmetic)
     res[len] = '\0';
     return res;
 }
 
-extern "C" es2panda_Config *CreateConfig(int args, char const **argv)
+extern "C" es2panda_Config *CreateConfig(int args, char const *const *argv)
 {
-    constexpr auto COMPILER_SIZE = 256_MB;
-
     mem::MemConfig::Initialize(0, 0, COMPILER_SIZE, 0, 0, 0);
     PoolManager::Initialize(PoolType::MMAP);
-
-    auto *options = new util::Options();
-    if (!options->Parse(args, argv)) {
-        // NOTE: gogabr. report option errors properly.
-        std::cerr << options->ErrorMsg() << std::endl;
+    auto diagnosticEngine = new util::DiagnosticEngine();
+    auto *options = new util::Options(argv[0], *diagnosticEngine);
+    if (!options->Parse(Span(argv, args))) {
         return nullptr;
     }
-    Logger::ComponentMask mask {};
-    mask.set(Logger::Component::ES2PANDA);
-    Logger::InitializeStdLogging(Logger::LevelFromString(options->LogLevel()), mask);
+    ark::Logger::ComponentMask mask {};
+    mask.set(ark::Logger::Component::ES2PANDA);
+    ark::Logger::InitializeStdLogging(options->LogLevel(), mask);
 
     auto *res = new ConfigImpl;
     res->options = options;
+    res->diagnosticEngine = diagnosticEngine;
     return reinterpret_cast<es2panda_Config *>(res);
 }
 
@@ -227,6 +227,7 @@ extern "C" void DestroyConfig(es2panda_Config *config)
     }
 
     delete cfg->options;
+    delete cfg->diagnosticEngine;
     delete cfg;
 }
 
@@ -241,27 +242,38 @@ static void CompileJob(public_lib::Context *context, varbinder::FunctionScope *s
     funcEmitter.Generate();
 }
 
-__attribute__((unused)) static es2panda_Context *CreateContext(es2panda_Config *config, std::string const &&source,
-                                                               std::string const &&fileName)
+__attribute__((unused)) static es2panda_Context *CreateContext(es2panda_Config *config, std::string &&source,
+                                                               const char *fileName)
 {
     auto *cfg = reinterpret_cast<ConfigImpl *>(config);
     auto *res = new Context;
-    res->input = source;
+    res->input = std::move(source);
     res->sourceFileName = fileName;
     res->config = cfg;
 
+    if (cfg == nullptr) {
+        res->errorMessage = "Config is nullptr.";
+        res->state = ES2PANDA_STATE_ERROR;
+        return reinterpret_cast<es2panda_Context *>(res);
+    }
+
+    if (cfg->options->GetExtension() != ScriptExtension::STS) {
+        res->errorMessage = "Invalid extension. Plugin API supports only STS.";
+        res->state = ES2PANDA_STATE_ERROR;
+        return reinterpret_cast<es2panda_Context *>(res);
+    }
+
     try {
-        res->sourceFile = new SourceFile(res->sourceFileName, res->input, cfg->options->ParseModule());
+        res->sourceFile = new SourceFile(res->sourceFileName, res->input, cfg->options->IsModule());
         res->allocator = new ArenaAllocator(SpaceType::SPACE_TYPE_COMPILER, nullptr, true);
-        res->queue = new compiler::CompileQueue(cfg->options->ThreadCount());
+        res->queue = new compiler::CompileQueue(cfg->options->GetThread());
 
         auto *varbinder = res->allocator->New<varbinder::ETSBinder>(res->allocator);
         res->parserProgram = new parser::Program(res->allocator, varbinder);
-        res->parserProgram->MarkEntry();
-        res->parser =
-            new parser::ETSParser(res->parserProgram, cfg->options->CompilerOptions(), parser::ParserStatus::NO_OPTS);
-        res->checker = new checker::ETSChecker();
-        res->checker->ErrorLogger()->SetOstream(nullptr);
+        res->diagnosticEngine = cfg->diagnosticEngine;
+        res->parser = new parser::ETSParser(res->parserProgram, *cfg->options, *cfg->diagnosticEngine,
+                                            parser::ParserStatus::NO_OPTS);
+        res->checker = new checker::ETSChecker(*res->diagnosticEngine);
         res->analyzer = new checker::ETSAnalyzer(res->checker);
         res->checker->SetAnalyzer(res->analyzer);
 
@@ -269,14 +281,15 @@ __attribute__((unused)) static es2panda_Context *CreateContext(es2panda_Config *
 
         varbinder->SetContext(res);
         res->codeGenCb = CompileJob;
-        res->phases = compiler::GetPhaseList(ScriptExtension::ETS);
+        res->phases = compiler::GetPhaseList(ScriptExtension::STS);
         res->currentPhase = 0;
         res->emitter = new compiler::ETSEmitter(res);
         res->program = nullptr;
         res->state = ES2PANDA_STATE_NEW;
-    } catch (Error &e) {
+    } catch (util::ThrowableDiagnostic &e) {
         std::stringstream ss;
-        ss << e.TypeString() << ": " << e.Message() << "[" << e.File() << ":" << e.Line() << "," << e.Col() << "]";
+        ss << util::DiagnosticTypeToString(e.Type()) << ": " << e.Message() << "[" << e.File() << ":" << e.Line() << ","
+           << e.Offset() << "]";
         res->errorMessage = ss.str();
         res->state = ES2PANDA_STATE_ERROR;
     }
@@ -306,10 +319,10 @@ extern "C" __attribute__((unused)) es2panda_Context *CreateContextFromFile(es2pa
 }
 
 extern "C" __attribute__((unused)) es2panda_Context *CreateContextFromString(es2panda_Config *config,
-                                                                             char const *source, char const *fileName)
+                                                                             const char *source, char const *fileName)
 {
     // NOTE: gogabr. avoid copying source.
-    return CreateContext(config, source, fileName);
+    return CreateContext(config, std::string(source), fileName);
 }
 
 __attribute__((unused)) static Context *Parse(Context *ctx)
@@ -319,31 +332,29 @@ __attribute__((unused)) static Context *Parse(Context *ctx)
         ctx->errorMessage = "Bad state at entry to Parse, needed NEW";
         return ctx;
     }
-    auto handleError = [ctx](Error const &e) {
+    auto handleError = [ctx](const util::DiagnosticBase &e) {
         std::stringstream ss;
-        ss << e.TypeString() << ": " << e.Message() << "[" << e.File() << ":" << e.Line() << "," << e.Col() << "]";
+        ss << util::DiagnosticTypeToString(e.Type()) << ": " << e.Message() << "[" << e.File() << ":" << e.Line() << ","
+           << e.Offset() << "]";
         ctx->errorMessage = ss.str();
         ctx->state = ES2PANDA_STATE_ERROR;
     };
 
     try {
-        ctx->parser->ParseScript(*ctx->sourceFile, ctx->config->options->CompilerOptions().compilationMode ==
-                                                       CompilationMode::GEN_STD_LIB);
+        ctx->parser->ParseScript(*ctx->sourceFile,
+                                 ctx->config->options->GetCompilationMode() == CompilationMode::GEN_STD_LIB);
         ctx->state = ES2PANDA_STATE_PARSED;
-        if (ctx->parser->ErrorLogger()->IsAnyError()) {
-            handleError(ctx->parser->ErrorLogger()->Log()[0]);
+        if (ctx->diagnosticEngine->IsAnyError()) {
+            handleError(ctx->parser->DiagnosticEngine().GetAnyError());
         }
-    } catch (Error &e) {
-        std::stringstream ss;
-        ss << e.TypeString() << ": " << e.Message() << "[" << e.File() << ":" << e.Line() << "," << e.Col() << "]";
-        ctx->errorMessage = ss.str();
-        ctx->state = ES2PANDA_STATE_ERROR;
+    } catch (const util::ThrowableDiagnostic &e) {
+        handleError(e);
     }
 
     return ctx;
 }
 
-__attribute__((unused)) static Context *InitScopes(Context *ctx)
+__attribute__((unused)) static Context *Bind(Context *ctx)
 {
     // NOTE: Remove duplicated code in all phases
     if (ctx->state < ES2PANDA_STATE_PARSED) {
@@ -353,7 +364,7 @@ __attribute__((unused)) static Context *InitScopes(Context *ctx)
         return ctx;
     }
 
-    ASSERT(ctx->state == ES2PANDA_STATE_PARSED);
+    ES2PANDA_ASSERT(ctx->state == ES2PANDA_STATE_PARSED);
 
     try {
         do {
@@ -361,11 +372,12 @@ __attribute__((unused)) static Context *InitScopes(Context *ctx)
                 break;
             }
             ctx->phases[ctx->currentPhase]->Apply(ctx, ctx->parserProgram);
-        } while (ctx->phases[ctx->currentPhase++]->Name() != compiler::ScopesInitPhase::NAME);
-        ctx->state = ES2PANDA_STATE_SCOPE_INITED;
-    } catch (Error &e) {
+        } while (ctx->phases[ctx->currentPhase++]->Name() != compiler::ResolveIdentifiers::NAME);
+        ctx->state = ES2PANDA_STATE_BOUND;
+    } catch (util::ThrowableDiagnostic &e) {
         std::stringstream ss;
-        ss << e.TypeString() << ": " << e.Message() << "[" << e.File() << ":" << e.Line() << "," << e.Col() << "]";
+        ss << util::DiagnosticTypeToString(e.Type()) << ": " << e.Message() << "[" << e.File() << ":" << e.Line() << ","
+           << e.Offset() << "]";
         ctx->errorMessage = ss.str();
         ctx->state = ES2PANDA_STATE_ERROR;
     }
@@ -382,11 +394,12 @@ __attribute__((unused)) static Context *Check(Context *ctx)
         return ctx;
     }
 
-    ASSERT(ctx->state >= ES2PANDA_STATE_PARSED && ctx->state < ES2PANDA_STATE_CHECKED);
+    ES2PANDA_ASSERT(ctx->state >= ES2PANDA_STATE_PARSED && ctx->state < ES2PANDA_STATE_CHECKED);
 
-    auto handleError = [ctx](Error const &e) {
+    auto handleError = [ctx](const util::DiagnosticBase &e) {
         std::stringstream ss;
-        ss << e.TypeString() << ": " << e.Message() << "[" << e.File() << ":" << e.Line() << "," << e.Col() << "]";
+        ss << util::DiagnosticTypeToString(e.Type()) << ": " << e.Message() << "[" << e.File() << ":" << e.Line() << ","
+           << e.Offset() << "]";
         ctx->errorMessage = ss.str();
         ctx->state = ES2PANDA_STATE_ERROR;
     };
@@ -399,14 +412,12 @@ __attribute__((unused)) static Context *Check(Context *ctx)
 
             ctx->phases[ctx->currentPhase]->Apply(ctx, ctx->parserProgram);
         } while (ctx->phases[ctx->currentPhase++]->Name() != compiler::CheckerPhase::NAME);
-        if (ctx->checker->ErrorLogger()->IsAnyError()) {
-            handleError(ctx->checker->ErrorLogger()->Log()[0]);
-        } else if (ctx->parser->ErrorLogger()->IsAnyError()) {
-            handleError(ctx->parser->ErrorLogger()->Log()[0]);
+        if (ctx->diagnosticEngine->IsAnyError()) {
+            handleError(ctx->diagnosticEngine->GetAnyError());
         } else {
             ctx->state = ES2PANDA_STATE_CHECKED;
         }
-    } catch (Error &e) {
+    } catch (const util::ThrowableDiagnostic &e) {
         handleError(e);
     }
     return ctx;
@@ -422,7 +433,7 @@ __attribute__((unused)) static Context *Lower(Context *ctx)
         return ctx;
     }
 
-    ASSERT(ctx->state == ES2PANDA_STATE_CHECKED);
+    ES2PANDA_ASSERT(ctx->state == ES2PANDA_STATE_CHECKED);
 
     try {
         while (ctx->currentPhase < ctx->phases.size()) {
@@ -430,9 +441,10 @@ __attribute__((unused)) static Context *Lower(Context *ctx)
         }
 
         ctx->state = ES2PANDA_STATE_LOWERED;
-    } catch (Error &e) {
+    } catch (util::ThrowableDiagnostic &e) {
         std::stringstream ss;
-        ss << e.TypeString() << ": " << e.Message() << "[" << e.File() << ":" << e.Line() << "," << e.Col() << "]";
+        ss << util::DiagnosticTypeToString(e.Type()) << ": " << e.Message() << "[" << e.File() << ":" << e.Line() << ","
+           << e.Offset() << "]";
         ctx->errorMessage = ss.str();
         ctx->state = ES2PANDA_STATE_ERROR;
     }
@@ -450,7 +462,7 @@ __attribute__((unused)) static Context *GenerateAsm(Context *ctx)
         return ctx;
     }
 
-    ASSERT(ctx->state == ES2PANDA_STATE_LOWERED);
+    ES2PANDA_ASSERT(ctx->state == ES2PANDA_STATE_LOWERED);
 
     auto *emitter = ctx->emitter;
     try {
@@ -469,14 +481,14 @@ __attribute__((unused)) static Context *GenerateAsm(Context *ctx)
         ctx->queue->Consume();
         ctx->queue->Wait(
             [emitter](compiler::CompileJob *job) { emitter->AddProgramElement(job->GetProgramElement()); });
-        ASSERT(ctx->program == nullptr);
-        ctx->program =
-            emitter->Finalize(ctx->config->options->CompilerOptions().dumpDebugInfo, compiler::Signatures::ETS_GLOBAL);
+        ES2PANDA_ASSERT(ctx->program == nullptr);
+        ctx->program = emitter->Finalize(ctx->config->options->IsDumpDebugInfo(), compiler::Signatures::ETS_GLOBAL);
 
         ctx->state = ES2PANDA_STATE_ASM_GENERATED;
-    } catch (Error &e) {
+    } catch (util::ThrowableDiagnostic &e) {
         std::stringstream ss;
-        ss << e.TypeString() << ": " << e.Message() << "[" << e.File() << ":" << e.Line() << "," << e.Col() << "]";
+        ss << util::DiagnosticTypeToString(e.Type()) << ": " << e.Message() << "[" << e.File() << ":" << e.Line() << ","
+           << e.Offset() << "]";
         ctx->errorMessage = ss.str();
         ctx->state = ES2PANDA_STATE_ERROR;
     }
@@ -493,17 +505,18 @@ __attribute__((unused)) Context *GenerateBin(Context *ctx)
         return ctx;
     }
 
-    ASSERT(ctx->state == ES2PANDA_STATE_ASM_GENERATED);
+    ES2PANDA_ASSERT(ctx->state == ES2PANDA_STATE_ASM_GENERATED);
 
     try {
-        ASSERT(ctx->program != nullptr);
-        util::GenerateProgram(ctx->program, ctx->config->options,
+        ES2PANDA_ASSERT(ctx->program != nullptr);
+        util::GenerateProgram(ctx->program, *ctx->config->options,
                               [ctx](const std::string &str) { ctx->errorMessage = str; });
 
         ctx->state = ES2PANDA_STATE_BIN_GENERATED;
-    } catch (Error &e) {
+    } catch (util::ThrowableDiagnostic &e) {
         std::stringstream ss;
-        ss << e.TypeString() << ": " << e.Message() << "[" << e.File() << ":" << e.Line() << "," << e.Col() << "]";
+        ss << util::DiagnosticTypeToString(e.Type()) << ": " << e.Message() << "[" << e.File() << ":" << e.Line() << ","
+           << e.Offset() << "]";
         ctx->errorMessage = ss.str();
         ctx->state = ES2PANDA_STATE_ERROR;
     }
@@ -520,8 +533,8 @@ extern "C" __attribute__((unused)) es2panda_Context *ProceedToState(es2panda_Con
         case ES2PANDA_STATE_PARSED:
             ctx = Parse(ctx);
             break;
-        case ES2PANDA_STATE_SCOPE_INITED:
-            ctx = InitScopes(ctx);
+        case ES2PANDA_STATE_BOUND:
+            ctx = Bind(ctx);
             break;
         case ES2PANDA_STATE_CHECKED:
             ctx = Check(ctx);
@@ -640,6 +653,28 @@ SET_NUMBER_LITERAL_IMPL(Float, float)
 
 #undef SET_NUMBER_LITERAL_IMPL
 
+template <typename T>
+es2panda_AstNode *CreateNumberLiteral(es2panda_Context *ctx, T value)
+{
+    auto number = ark::es2panda::lexer::Number(value);
+    auto allocator = reinterpret_cast<Context *>(ctx)->allocator;
+    auto node = allocator->New<ir::NumberLiteral>(number);
+    return reinterpret_cast<es2panda_AstNode *>(node);
+}
+
+template <typename T>
+es2panda_AstNode *UpdateNumberLiteral(es2panda_Context *ctx, es2panda_AstNode *original, T value)
+{
+    auto number = ark::es2panda::lexer::Number(value);
+    auto allocator = reinterpret_cast<Context *>(ctx)->allocator;
+    auto node = allocator->New<ir::NumberLiteral>(number);
+    auto *e2pOriginal = reinterpret_cast<ir::AstNode *>(original);
+    node->SetOriginalNode(e2pOriginal);
+    node->SetParent(e2pOriginal->Parent());
+    node->SetRange(e2pOriginal->Range());
+    return reinterpret_cast<es2panda_AstNode *>(node);
+}
+
 extern "C" void *AllocMemory(es2panda_Context *context, size_t numberOfElements, size_t sizeOfElement)
 {
     auto *allocator = reinterpret_cast<Context *>(context)->allocator;
@@ -660,6 +695,29 @@ extern "C" es2panda_SourceRange *CreateSourceRange(es2panda_Context *context, es
     auto startE2p = *(reinterpret_cast<lexer::SourcePosition *>(start));
     auto endE2p = *(reinterpret_cast<lexer::SourcePosition *>(end));
     return reinterpret_cast<es2panda_SourceRange *>(allocator->New<lexer::SourceRange>(startE2p, endE2p));
+}
+
+extern "C" void LogTypeError(es2panda_Context *context, const char *errorMsg, es2panda_SourcePosition *pos)
+{
+    auto ctx = reinterpret_cast<Context *>(context);
+    auto posE2p = *(reinterpret_cast<lexer::SourcePosition *>(pos));
+    ctx->checker->Initialize(ctx->parserProgram->VarBinder());
+    ctx->checker->LogTypeError(errorMsg, posE2p);
+}
+
+extern "C" void LogWarning(es2panda_Context *context, const char *warnMsg, es2panda_SourcePosition *pos)
+{
+    auto ctx = reinterpret_cast<Context *>(context);
+    auto posE2p = *(reinterpret_cast<lexer::SourcePosition *>(pos));
+    ctx->checker->Initialize(ctx->parserProgram->VarBinder());
+    ctx->checker->Warning(warnMsg, posE2p);
+}
+
+extern "C" void LogSyntaxError(es2panda_Context *context, const char *errorMsg, es2panda_SourcePosition *pos)
+{
+    auto *parser = reinterpret_cast<Context *>(context)->parser;
+    auto posE2p = *(reinterpret_cast<lexer::SourcePosition *>(pos));
+    parser->LogSyntaxError(errorMsg, posE2p);
 }
 
 extern "C" size_t SourcePositionIndex([[maybe_unused]] es2panda_Context *context, es2panda_SourcePosition *position)
@@ -688,7 +746,47 @@ extern "C" es2panda_SourcePosition *SourceRangeEnd([[maybe_unused]] es2panda_Con
     return reinterpret_cast<es2panda_SourcePosition *>(allocator->New<lexer::SourcePosition>(E2pRange->end));
 }
 
+extern "C" es2panda_Scope *AstNodeFindNearestScope([[maybe_unused]] es2panda_Context *ctx, es2panda_AstNode *node)
+{
+    auto E2pNode = reinterpret_cast<ir::AstNode *>(node);
+    return reinterpret_cast<es2panda_Scope *>(compiler::NearestScope(E2pNode));
+}
+
+extern "C" es2panda_Scope *AstNodeRebind(es2panda_Context *ctx, es2panda_AstNode *node)
+{
+    auto E2pNode = reinterpret_cast<ir::AstNode *>(node);
+    auto context = reinterpret_cast<Context *>(ctx);
+    auto varbinder = context->parserProgram->VarBinder()->AsETSBinder();
+    return reinterpret_cast<es2panda_Scope *>(compiler::Rebind(varbinder, E2pNode));
+}
+
+extern "C" void AstNodeRecheck(es2panda_Context *ctx, es2panda_AstNode *node)
+{
+    auto E2pNode = reinterpret_cast<ir::AstNode *>(node);
+    auto context = reinterpret_cast<Context *>(ctx);
+    auto varbinder = context->parserProgram->VarBinder()->AsETSBinder();
+    auto checker = context->checker->AsETSChecker();
+    return compiler::Recheck(varbinder, checker, E2pNode);
+}
+
 #include "generated/es2panda_lib/es2panda_lib_impl.inc"
+
+extern "C" Es2pandaEnum Es2pandaEnumFromString([[maybe_unused]] es2panda_Context *ctx, const char *str)
+{
+    return IrToE2pEnum(es2panda::util::gen::ast_verifier::FromString(str));
+}
+
+extern "C" char *Es2pandaEnumToString(es2panda_Context *ctx, Es2pandaEnum id)
+{
+    auto *allocator = reinterpret_cast<Context *>(ctx)->allocator;
+    return StringViewToCString(allocator, es2panda::util::gen::ast_verifier::ToString(E2pToIrEnum(id)));
+}
+
+extern "C" es2panda_AstNode *DeclarationFromIdentifier([[maybe_unused]] es2panda_Context *ctx, es2panda_AstNode *node)
+{
+    auto E2pNode = reinterpret_cast<ir::Identifier *>(node);
+    return reinterpret_cast<es2panda_AstNode *>(compiler::DeclarationFromIdentifier(E2pNode));
+}
 
 es2panda_Impl g_impl = {
     ES2PANDA_LIB_VERSION,
@@ -711,6 +809,14 @@ es2panda_Impl g_impl = {
     SetNumberLiteralLong,
     SetNumberLiteralDouble,
     SetNumberLiteralFloat,
+    CreateNumberLiteral<int32_t>,
+    UpdateNumberLiteral<int32_t>,
+    CreateNumberLiteral<int64_t>,
+    UpdateNumberLiteral<int64_t>,
+    CreateNumberLiteral<double>,
+    UpdateNumberLiteral<double>,
+    CreateNumberLiteral<float>,
+    UpdateNumberLiteral<float>,
     AllocMemory,
     CreateSourcePosition,
     CreateSourceRange,
@@ -718,6 +824,15 @@ es2panda_Impl g_impl = {
     SourcePositionLine,
     SourceRangeStart,
     SourceRangeEnd,
+    LogTypeError,
+    LogWarning,
+    LogSyntaxError,
+    AstNodeFindNearestScope,
+    AstNodeRebind,
+    AstNodeRecheck,
+    Es2pandaEnumFromString,
+    Es2pandaEnumToString,
+    DeclarationFromIdentifier,
 
 #include "generated/es2panda_lib/es2panda_lib_list.inc"
 

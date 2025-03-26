@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -21,4 +21,5 @@ function main(): void {
    gf("abc" as String, (x: String): Int => { return x=="TEST"?0:1})
 }
 
-/* @@@ label Error SyntaxError: Default value is allowed only for optional parameters  */
+/* @@@ label Error SyntaxError: Default value is allowed only for optional parameters.  */
+/* @@? 21:24 Error TypeError: Type '(x: String) => Int' is not compatible with type '(x: String|undefined) => Int' at index 2 */

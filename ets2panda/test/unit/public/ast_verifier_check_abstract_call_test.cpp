@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -18,12 +18,11 @@
 #include "ir/expressions/callExpression.h"
 #include "checker/ETSchecker.h"
 #include "checker/types/signature.h"
-
+#include "util/diagnosticEngine.h"
 #include <gtest/gtest.h>
 
 using ark::es2panda::checker::SignatureFlags;
-using ark::es2panda::compiler::ast_verifier::ASTVerifier;
-using ark::es2panda::compiler::ast_verifier::InvariantNameSet;
+using ark::es2panda::compiler::ast_verifier::CheckAbstractMethod;
 using ark::es2panda::ir::AstNode;
 using ark::es2panda::ir::Identifier;
 using ark::es2panda::ir::MemberExpression;
@@ -34,8 +33,8 @@ namespace {
 
 TEST_F(ASTVerifierTest, LabelsHaveReferences)
 {
-    ark::es2panda::checker::ETSChecker checker;
-    ASTVerifier verifier {Allocator()};
+    ark::es2panda::util::DiagnosticEngine de;
+    ark::es2panda::checker::ETSChecker checker(de);
 
     char const *text = R"(
         abstract class A {
@@ -50,11 +49,10 @@ TEST_F(ASTVerifierTest, LabelsHaveReferences)
         }
     )";
 
-    es2panda_Context *ctx = impl_->CreateContextFromString(cfg_, text, "dummy.sts");
-    impl_->ProceedToState(ctx, ES2PANDA_STATE_CHECKED);
+    es2panda_Context *ctx = CreateContextAndProceedToState(impl_, cfg_, text, "dummy.sts", ES2PANDA_STATE_CHECKED);
     ASSERT_EQ(impl_->ContextState(ctx), ES2PANDA_STATE_CHECKED);
 
-    auto *ast = reinterpret_cast<AstNode *>(impl_->ProgramAst(impl_->ContextProgram(ctx)));
+    auto ast = GetAstFromContext<AstNode>(impl_, ctx);
 
     // Setup call to abstract method via super
     ast->IterateRecursively([&checker, this](ark::es2panda::ir::AstNode *child) {
@@ -74,9 +72,7 @@ TEST_F(ASTVerifierTest, LabelsHaveReferences)
         }
     });
 
-    InvariantNameSet checks;
-    checks.insert("CheckAbstractMethodForAll");
-    const auto &messages = verifier.Verify(ast, checks);
+    const auto &messages = Verify<CheckAbstractMethod>(ast);
 
     // Expecting warning
     ASSERT_EQ(messages.size(), 1);

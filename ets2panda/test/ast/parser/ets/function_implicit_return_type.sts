@@ -1,6 +1,6 @@
 
 /*
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -20,15 +20,12 @@ let void2: (i: int) => void = void1;
 let void3: (i: int)  => void  = (i: int): void => { return; };
 let void4: (i: int) =>  void = (  i: int)      => { return; };
 function void5(fn1: () => void, fn2: (x: int) => void) { fn1(); fn2(2); }
-let void6: (i: int  )       = void1; // CTE; need return type
+let void6: (i: int  )       /* @@ label */= void1 /* @@ label1 */; // CTE; need return type
 
 function main() {}
 
-/* @@? 23:29 Error SyntaxError: Unexpected token, expected: '=>'. */
-/* @@? 23:29 Error SyntaxError: Invalid Type */
-/* @@? 23:29 Error SyntaxError: Invalid Type */
-/* @@? 23:29 Error SyntaxError: Invalid Type */
-/* @@? 23:29 Error SyntaxError: Variable must be initialized or it's type must be declared */
-/* @@? 1:1 Node {
-    "type": "Program"
-}  */
+/* @@@ label Error SyntaxError: Unexpected token, expected '=>'. */
+/* @@@ label Error SyntaxError: Unexpected token, expected '('. */
+/* @@@ label Error SyntaxError: Invalid Type. */
+/* @@@ label Error SyntaxError: Unexpected token '('. */
+/* @@@ label1 Error SyntaxError: Unexpected token, expected ')'. */

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -31,10 +31,21 @@ export class AccessNSieve {
     }
   }
 }
-
-/* @@? 29:13 Error SyntaxError: Unexpected token, expected: ';'.  */
-/* @@? 29:14 Error SyntaxError: Unexpected token ':'.  */
-/* @@? 29:14 Error SyntaxError: Unexpected token, expected: ';'.  */
-/* @@? 29:23 Error SyntaxError: Missing right parenthesis in 'for' statement.  */
-/* @@? 29:36 Error SyntaxError: Unexpected token ')'.  */
-/* @@? 29:36 Error SyntaxError: Unexpected token ')'.  */
+/* @@? 29:10 Error TypeError: Unresolved reference le */
+/* @@? 29:13 Error SyntaxError: Expected ';', got 'identification literal'. */
+/* @@? 29:13 Error TypeError: Unresolved reference i */
+/* @@? 29:14 Error SyntaxError: Expected ';', got ':'. */
+/* @@? 29:14 Error SyntaxError: Unexpected token ':'. */
+/* @@? 29:14 Error SyntaxError: Expected ')', got ':'. */
+/* @@? 29:14 Error SyntaxError: Unexpected token ':'. */
+/* @@? 29:14 Error SyntaxError: Unexpected token ':'. */
+/* @@? 29:14 Error SyntaxError: Unexpected token ':'. */
+/* @@? 29:14 Error SyntaxError: Unexpected token ':'. */
+/* @@? 29:16 Error TypeError: Unresolved reference int */
+/* @@? 29:25 Error TypeError: Bad operand type, the types of the operands must be numeric, same enumeration, or boolean type. */
+/* @@? 29:25 Error TypeError: Unresolved reference i */
+/* @@? 29:33 Error TypeError: Unresolved reference i */
+/* @@? 29:36 Error SyntaxError: Unexpected token ')'. */
+/* @@? 29:36 Error SyntaxError: Unexpected token ')'. */
+/* @@? 29:36 Error SyntaxError: Unexpected token ')'. */
+/* @@? 30:28 Error TypeError: Unresolved reference i */

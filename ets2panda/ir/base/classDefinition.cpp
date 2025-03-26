@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -85,14 +85,14 @@ void ClassDefinition::TransformChildren(const NodeTransformer &cb, std::string_v
         }
     }
 
-    for (auto *&it : implements_) {
+    for (auto *&it : VectorIterationGuard(implements_)) {
         if (auto *transformedNode = cb(it); it != transformedNode) {
             it->SetTransformedNode(transformationName, transformedNode);
             it = transformedNode->AsTSClassImplements();
         }
     }
 
-    for (auto *&it : annotations_) {
+    for (auto *&it : VectorIterationGuard(Annotations())) {
         if (auto *transformedNode = cb(it); it != transformedNode) {
             it->SetTransformedNode(transformationName, transformedNode);
             it = transformedNode->AsAnnotationUsage();
@@ -106,10 +106,12 @@ void ClassDefinition::TransformChildren(const NodeTransformer &cb, std::string_v
         }
     }
 
-    for (auto *&it : body_) {
-        if (auto *transformedNode = cb(it); it != transformedNode) {
-            it->SetTransformedNode(transformationName, transformedNode);
-            it = transformedNode;
+    // Survives adding new elements to the end
+    // NOLINTNEXTLINE(modernize-loop-convert)
+    for (size_t ix = 0; ix < body_.size(); ix++) {
+        if (auto *transformedNode = cb(body_[ix]); body_[ix] != transformedNode) {
+            body_[ix]->SetTransformedNode(transformationName, transformedNode);
+            body_[ix] = transformedNode;
         }
     }
 }
@@ -138,7 +140,7 @@ void ClassDefinition::Iterate(const NodeTraverser &cb) const
         cb(implements_[ix]);
     }
 
-    for (auto *it : annotations_) {
+    for (auto *it : VectorIterationGuard(Annotations())) {
         cb(it);
     }
 
@@ -170,7 +172,7 @@ void ClassDefinition::Dump(ir::AstDumper *dumper) const
                  {"superClass", AstDumper::Nullish(superClass_)},
                  {"superTypeParameters", AstDumper::Optional(superTypeParams_)},
                  {"implements", implements_},
-                 {"annotations", AstDumper::Optional(annotations_)},
+                 {"annotations", AstDumper::Optional(Annotations())},
                  {"constructor", AstDumper::Optional(ctor_)},
                  {"body", body_, propFilter}});
 }
@@ -195,10 +197,10 @@ void ClassDefinition::DumpBody(ir::SrcDumper *dumper) const
 
 void ClassDefinition::Dump(ir::SrcDumper *dumper) const
 {
-    for (auto *anno : annotations_) {
+    for (auto *anno : Annotations()) {
         anno->Dump(dumper);
     }
-    ASSERT(ident_ != nullptr);
+    ES2PANDA_ASSERT(ident_ != nullptr);
 
     if (IsExtern()) {
         dumper->Add("extern ");
@@ -220,7 +222,7 @@ void ClassDefinition::Dump(ir::SrcDumper *dumper) const
         dumper->Add("abstract ");
     }
 
-    dumper->Add("class ");
+    dumper->Add(parent_->IsETSStructDeclaration() ? "struct " : "class ");
     ident_->Dump(dumper);
 
     if (typeParams_ != nullptr) {
@@ -260,9 +262,9 @@ checker::Type *ClassDefinition::Check(checker::TSChecker *checker)
     return checker->GetAnalyzer()->Check(this);
 }
 
-checker::Type *ClassDefinition::Check(checker::ETSChecker *checker)
+checker::VerifiedType ClassDefinition::Check(checker::ETSChecker *checker)
 {
-    return checker->GetAnalyzer()->Check(this);
+    return {this, checker->GetAnalyzer()->Check(this)};
 }
 
 int ClassDefinition::classCounter_ = 0;

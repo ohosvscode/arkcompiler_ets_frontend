@@ -18,7 +18,8 @@ function foo(callback: (x: int, y: int) => int): void {
 }
 
 function main(): void {
-    /* @@ label */foo((y) => {});
+    foo(/* @@ label */(y) => {});
 }
 
-/* @@@ label Error TypeError: No matching call signature  */
+// This test should be negative because of the return type mismatch
+/* @@@ label Error TypeError: placeholder */

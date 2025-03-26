@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2023-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2023-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -52,6 +52,12 @@ util::UString GenName(ArenaAllocator *const allocator)
     return util::UString {GENSYM_CORE + std::to_string(++gensymCounter), allocator};
 }
 
+void SetSourceRangesRecursively(ir::AstNode *node, const lexer::SourceRange &range)
+{
+    node->SetRange(range);
+    node->IterateRecursively([](ir::AstNode *n) { n->SetRange(n->Parent()->Range()); });
+}
+
 // Function to clear expression node types and identifier node variables (for correct re-binding and re-checking)
 void ClearTypesVariablesAndScopes(ir::AstNode *node) noexcept
 {
@@ -87,7 +93,7 @@ ArenaSet<varbinder::Variable *> FindCaptured(ArenaAllocator *allocator, ir::AstN
                 scopes.insert(ast->Scope()->Parent());
             }
         }
-        if (ast->IsIdentifier()) {
+        if (ast->IsIdentifier() && !ast->Parent()->IsLabelledStatement()) {
             auto *var = ast->AsIdentifier()->Variable();
             if (var == nullptr || !var->HasFlag(varbinder::VariableFlags::LOCAL)) {
                 return;
@@ -101,8 +107,8 @@ ArenaSet<varbinder::Variable *> FindCaptured(ArenaAllocator *allocator, ir::AstN
     return result;
 }
 
-// Rerun varbinder and checker on the node.
-void Recheck(varbinder::ETSBinder *varBinder, checker::ETSChecker *checker, ir::AstNode *node)
+// Rerun varbinder on the node. (First clear typesVariables and scopes)
+varbinder::Scope *Rebind(varbinder::ETSBinder *varBinder, ir::AstNode *node)
 {
     auto *scope = NearestScope(node->Parent());
     auto bscope = varbinder::LexicalScope<varbinder::Scope>::Enter(varBinder, scope);
@@ -111,17 +117,42 @@ void Recheck(varbinder::ETSBinder *varBinder, checker::ETSChecker *checker, ir::
     InitScopesPhaseETS::RunExternalNode(node, varBinder);
     varBinder->ResolveReferencesForScopeWithContext(node, scope);
 
-    auto *containingClass = ContainingClass(node);
+    return scope;
+}
+
+// Rerun varbinder and checker on the node.
+void Recheck(varbinder::ETSBinder *varBinder, checker::ETSChecker *checker, ir::AstNode *node)
+{
+    auto *scope = Rebind(varBinder, node);
+
     // NOTE(gogabr: should determine checker status more finely.
-    auto checkerCtx = checker::SavedCheckerContext(
-        checker, (containingClass == nullptr) ? checker::CheckerStatus::NO_OPTS : checker::CheckerStatus::IN_CLASS,
-        containingClass);
+    auto *containingClass = ContainingClass(node);
+    checker::CheckerStatus newStatus =
+        (containingClass == nullptr) ? checker::CheckerStatus::NO_OPTS : checker::CheckerStatus::IN_CLASS;
+    if ((checker->Context().Status() & checker::CheckerStatus::IN_EXTENSION_ACCESSOR_CHECK) != 0) {
+        newStatus |= checker::CheckerStatus::IN_EXTENSION_ACCESSOR_CHECK;
+    }
+    auto checkerCtx = checker::SavedCheckerContext(checker, newStatus, containingClass);
     auto scopeCtx = checker::ScopeContext(checker, scope);
 
     node->Check(checker);
 }
 
-// Note: run varbinder and checker on the new node generated in lowering phases
+// NOTE: used to get the declaration from identifier in Plugin API and LSP
+ir::AstNode *DeclarationFromIdentifier(ir::Identifier *node)
+{
+    auto idVar = node->Variable();
+    if (idVar == nullptr) {
+        return nullptr;
+    }
+    auto decl = idVar->Declaration();
+    if (decl == nullptr) {
+        return nullptr;
+    }
+    return decl->Node();
+}
+
+// Note: run varbinder and checker on the new node generated in lowering phases (without ClearTypesVariablesAndScopes)
 void CheckLoweredNode(varbinder::ETSBinder *varBinder, checker::ETSChecker *checker, ir::AstNode *node)
 {
     InitScopesPhaseETS::RunExternalNode(node, varBinder);
@@ -129,12 +160,24 @@ void CheckLoweredNode(varbinder::ETSBinder *varBinder, checker::ETSChecker *chec
     varBinder->ResolveReferencesForScopeWithContext(node, scope);
 
     auto *containingClass = ContainingClass(node);
-    auto checkerCtx = checker::SavedCheckerContext(
-        checker, (containingClass == nullptr) ? checker::CheckerStatus::NO_OPTS : checker::CheckerStatus::IN_CLASS,
-        containingClass);
+    checker::CheckerStatus newStatus =
+        (containingClass == nullptr) ? checker::CheckerStatus::NO_OPTS : checker::CheckerStatus::IN_CLASS;
+    if ((checker->Context().Status() & checker::CheckerStatus::IN_EXTENSION_ACCESSOR_CHECK) != 0) {
+        newStatus |= checker::CheckerStatus::IN_EXTENSION_ACCESSOR_CHECK;
+    }
+    auto checkerCtx = checker::SavedCheckerContext(checker, newStatus, containingClass);
     auto scopeCtx = checker::ScopeContext(checker, scope);
 
     node->Check(checker);
 }
 
+bool IsAnonymousClassType(const checker::Type *type)
+{
+    if (type == nullptr || !type->IsETSObjectType()) {
+        return false;
+    }
+
+    auto declNode = type->AsETSObjectType()->GetDeclNode();
+    return declNode != nullptr && declNode->IsClassDefinition() && declNode->AsClassDefinition()->IsAnonymous();
+}
 }  // namespace ark::es2panda::compiler

@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -71,7 +71,7 @@ enum class GlobalTypeId : std::size_t {
     ETS_EXCEPTION_BUILTIN,
     ETS_FLOAT_BUILTIN,
     ETS_FLOATING_BUILTIN,
-    ETS_INTEGER_BUILTIN,
+    ETS_INT_BUILTIN,
     ETS_INTEGRAL_BUILTIN,
     ETS_LONG_BUILTIN,
     ETS_MAP_BUILTIN,
@@ -82,13 +82,9 @@ enum class GlobalTypeId : std::size_t {
     ETS_SHORT_BUILTIN,
     ETS_STACK_TRACE_ELEMENT_BUILTIN,
     ETS_STACK_TRACE_BUILTIN,
-    ETS_NULL_POINTER_EXCEPTION_BUILTIN,
     ETS_ARRAY_INDEX_OUT_OF_BOUNDS_ERROR_BUILTIN,
     ETS_ARITHMETIC_ERROR_BUILTIN,
-    ETS_CLASS_NOT_FOUND_EXCEPTION_BUILTIN,
     ETS_CLASS_CAST_ERROR_BUILTIN,
-    ETS_OUT_OF_MEMORY_ERROR_BUILTIN,
-    ETS_NO_SUCH_METHOD_ERROR_BUILTIN,
     ETS_ASSERTION_ERROR_BUILTIN,
     ETS_DIVIDE_BY_ZERO_ERROR_BUILTIN,
     ETS_NULL_POINTER_ERROR_BUILTIN,
@@ -171,6 +167,63 @@ enum class GlobalTypeId : std::size_t {
     ETS_RETHROWING_FUNCTION16_CLASS,
     ETS_RETHROWING_FUNCTIONN_CLASS,
 
+    ETS_LAMBDA0_CLASS,
+    ETS_LAMBDA1_CLASS,
+    ETS_LAMBDA2_CLASS,
+    ETS_LAMBDA3_CLASS,
+    ETS_LAMBDA4_CLASS,
+    ETS_LAMBDA5_CLASS,
+    ETS_LAMBDA6_CLASS,
+    ETS_LAMBDA7_CLASS,
+    ETS_LAMBDA8_CLASS,
+    ETS_LAMBDA9_CLASS,
+    ETS_LAMBDA10_CLASS,
+    ETS_LAMBDA11_CLASS,
+    ETS_LAMBDA12_CLASS,
+    ETS_LAMBDA13_CLASS,
+    ETS_LAMBDA14_CLASS,
+    ETS_LAMBDA15_CLASS,
+    ETS_LAMBDA16_CLASS,
+    ETS_LAMBDAN_CLASS,
+
+    ETS_THROWING_LAMBDA0_CLASS,
+    ETS_THROWING_LAMBDA1_CLASS,
+    ETS_THROWING_LAMBDA2_CLASS,
+    ETS_THROWING_LAMBDA3_CLASS,
+    ETS_THROWING_LAMBDA4_CLASS,
+    ETS_THROWING_LAMBDA5_CLASS,
+    ETS_THROWING_LAMBDA6_CLASS,
+    ETS_THROWING_LAMBDA7_CLASS,
+    ETS_THROWING_LAMBDA8_CLASS,
+    ETS_THROWING_LAMBDA9_CLASS,
+    ETS_THROWING_LAMBDA10_CLASS,
+    ETS_THROWING_LAMBDA11_CLASS,
+    ETS_THROWING_LAMBDA12_CLASS,
+    ETS_THROWING_LAMBDA13_CLASS,
+    ETS_THROWING_LAMBDA14_CLASS,
+    ETS_THROWING_LAMBDA15_CLASS,
+    ETS_THROWING_LAMBDA16_CLASS,
+    ETS_THROWING_LAMBDAN_CLASS,
+
+    ETS_RETHROWING_LAMBDA0_CLASS,
+    ETS_RETHROWING_LAMBDA1_CLASS,
+    ETS_RETHROWING_LAMBDA2_CLASS,
+    ETS_RETHROWING_LAMBDA3_CLASS,
+    ETS_RETHROWING_LAMBDA4_CLASS,
+    ETS_RETHROWING_LAMBDA5_CLASS,
+    ETS_RETHROWING_LAMBDA6_CLASS,
+    ETS_RETHROWING_LAMBDA7_CLASS,
+    ETS_RETHROWING_LAMBDA8_CLASS,
+    ETS_RETHROWING_LAMBDA9_CLASS,
+    ETS_RETHROWING_LAMBDA10_CLASS,
+    ETS_RETHROWING_LAMBDA11_CLASS,
+    ETS_RETHROWING_LAMBDA12_CLASS,
+    ETS_RETHROWING_LAMBDA13_CLASS,
+    ETS_RETHROWING_LAMBDA14_CLASS,
+    ETS_RETHROWING_LAMBDA15_CLASS,
+    ETS_RETHROWING_LAMBDA16_CLASS,
+    ETS_RETHROWING_LAMBDAN_CLASS,
+
     TYPE_ERROR,
 
     COUNT,
@@ -249,10 +302,8 @@ public:
     Type *GlobalShortBuiltinType();
     Type *GlobalStackTraceElementBuiltinType();
     Type *GlobalStackTraceBuiltinType();
-    Type *GlobalNullPointerExceptionBuiltinType();
     Type *GlobalArrayIndexOutOfBoundsErrorBuiltinType();
     Type *GlobalArithmeticErrorBuiltinType();
-    Type *GlobalClassNotFoundExceptionBuiltinType();
     [[nodiscard]] Type *GlobalClassCastErrorBuiltinType() const noexcept;
     Type *GlobalETSStringBuiltinType();
     Type *GlobalETSBigIntBuiltinType();
@@ -271,14 +322,19 @@ public:
     Type *GlobalFloatBoxBuiltinType();
     Type *GlobalDoubleBoxBuiltinType();
 
+    enum class ThrowMarker {
+        NONE,
+        THROWS,
+        RETHROWS,
+    };
+
     // Functional types
     size_t VariadicFunctionTypeThreshold();
-    Type *GlobalFunctionBuiltinType(size_t nargs, ir::ScriptFunctionFlags flags);
+    Type *GlobalFunctionBuiltinType(size_t nargs, ThrowMarker flags);
+    Type *GlobalLambdaBuiltinType(size_t nargs, ThrowMarker flags);
 
     // ETS escompat layer
     Type *GlobalArrayBuiltinType();
-    Type *GlobalClassOutOfMemoryErrorBuiltinType();
-    Type *GlobalNoSuchMethodErrorBuiltinType();
     Type *GlobalAssertionErrorBuiltinType();
     Type *GlobalDivideByZeroErrorBuiltinType();
     Type *GlobalNullPointerErrorBuiltinType();
@@ -305,6 +361,14 @@ public:
     const Holder &GlobalTypes() const
     {
         return globalTypes_;
+    }
+
+    std::optional<GlobalTypeId> NameToId(util::StringView name) const
+    {
+        if (auto it = builtinNameMappings_.find(name); it != builtinNameMappings_.end()) {
+            return it->second;
+        }
+        return std::nullopt;
     }
 
 private:

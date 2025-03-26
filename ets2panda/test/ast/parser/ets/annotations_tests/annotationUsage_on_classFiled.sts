@@ -21,5 +21,3 @@ class A{
     @MyAnno1({testProperty1: "123", testProperty2: 123})
     a:string = ""
 }
-
-/* @@? 22:5 Error SyntaxError: Annotations are not allowed on this type of declaration.  */

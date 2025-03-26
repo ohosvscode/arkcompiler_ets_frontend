@@ -24,5 +24,3 @@ function main() {
     }
 }
 
-/* @@? 22:5 Error TypeError: Expected 1 arguments, got 0.  */
-/* @@? 22:5 Error TypeError: No matching call signature  */

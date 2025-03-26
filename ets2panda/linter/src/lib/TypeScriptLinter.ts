@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2022-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -186,7 +186,9 @@ export class TypeScriptLinter {
     [ts.SyntaxKind.ExportDeclaration, this.handleExportDeclaration],
     [ts.SyntaxKind.ReturnStatement, this.handleReturnStatement],
     [ts.SyntaxKind.Decorator, this.handleDecorator],
-    [ts.SyntaxKind.ImportType, this.handleImportType]
+    [ts.SyntaxKind.ImportType, this.handleImportType],
+    [ts.SyntaxKind.VoidExpression, this.handleVoidExpression],
+    [ts.SyntaxKind.RegularExpressionLiteral, this.handleRegularExpressionLiteral]
   ]);
 
   private getLineAndCharacterOfNode(node: ts.Node | ts.CommentRange): ts.LineAndCharacter {
@@ -753,7 +755,8 @@ export class TypeScriptLinter {
     }
     const typeNode = node.type;
     if (!typeNode) {
-      this.incrementCounters(node, FaultID.SendableExplicitFieldType);
+      const autofix = this.autofixer?.fixSendableExplicitFieldType(node);
+      this.incrementCounters(node, FaultID.SendableExplicitFieldType, autofix);
       return;
     }
     TsUtils.getDecoratorsIfInSendableClass(node)?.forEach((decorator) => {
@@ -936,7 +939,8 @@ export class TypeScriptLinter {
         this.incrementCounters(decorator, FaultID.SendableFunctionDecorator);
       });
       if (!TsUtils.hasSendableDecorator(tsFunctionDeclaration)) {
-        this.incrementCounters(tsFunctionDeclaration, FaultID.SendableFunctionOverloadDecorator);
+        const autofix = this.autofixer?.addSendableDecorator(tsFunctionDeclaration);
+        this.incrementCounters(tsFunctionDeclaration, FaultID.SendableFunctionOverloadDecorator, autofix);
       }
       this.scanCapturedVarsInSendableScope(
         tsFunctionDeclaration,
@@ -1365,7 +1369,8 @@ export class TypeScriptLinter {
       if (!isSendableClass) {
         // Non-Sendable class can not implements sendable interface / extends sendable class
         if (isSendableBaseType) {
-          this.incrementCounters(tsTypeExpr, FaultID.SendableClassInheritance);
+          const autofix = this.autofixer?.addClassSendableDecorator(hClause, tsTypeExpr);
+          this.incrementCounters(tsTypeExpr, FaultID.SendableClassInheritance, autofix);
         }
         continue;
       }
@@ -1379,33 +1384,11 @@ export class TypeScriptLinter {
           this.incrementCounters(tsTypeExpr, FaultID.SendableClassInheritance);
           continue;
         }
-        if (!this.isValidSendableClassExtends(tsTypeExpr)) {
+        if (!this.tsUtils.isValidSendableClassExtends(tsTypeExpr)) {
           this.incrementCounters(tsTypeExpr, FaultID.SendableClassInheritance);
         }
       }
     }
-  }
-
-  private isValidSendableClassExtends(tsTypeExpr: ts.ExpressionWithTypeArguments): boolean {
-    const expr = tsTypeExpr.expression;
-    const sym = this.tsTypeChecker.getSymbolAtLocation(expr);
-    if (sym && (sym.flags & ts.SymbolFlags.Class) === 0) {
-      // handle non-class situation(local / import)
-      if ((sym.flags & ts.SymbolFlags.Alias) !== 0) {
-
-        /*
-         * Sendable class can not extends imported sendable class variable
-         * Sendable class can extends imported sendable class
-         */
-        const realSym = this.tsTypeChecker.getAliasedSymbol(sym);
-        if (realSym && (realSym.flags & ts.SymbolFlags.Class) === 0) {
-          return false;
-        }
-        return true;
-      }
-      return false;
-    }
-    return true;
   }
 
   private checkSendableTypeParameter(typeParamDecl: ts.TypeParameterDeclaration): void {
@@ -2829,5 +2812,21 @@ export class TypeScriptLinter {
       return;
     }
     this.incrementCounters(node, FaultID.ImportType);
+  }
+
+  private handleVoidExpression(node: ts.Node): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+    const autofix = this.autofixer?.fixVoidOperator(node as ts.VoidExpression);
+    this.incrementCounters(node, FaultID.VoidOperator, autofix);
+  }
+
+  private handleRegularExpressionLiteral(node: ts.Node): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+    const autofix = this.autofixer?.fixRegularExpressionLiteral(node as ts.RegularExpressionLiteral);
+    this.incrementCounters(node, FaultID.RegularExpressionLiteral, autofix);
   }
 }

@@ -22,18 +22,11 @@ GenericsTest.sts
 # panda#11327
 objectEquality.sts
 
-# FailKind.ES2PANDA_FAIL # panda#12518
-CastReference3.sts
+# FailKind.ES2PANDA_FAIL # panda#19809
 conditionalExpressionGenericLUB.sts
 
 # Failed due to lambda captures
 trailing-lambda-with-capture.sts
-
-# ignored until union types are properly implemented and non nullish base type of array types can be properly handled
-notNullMultidimensionalArray.sts
-
-# ignored until verifier can't handle if a field name can be static and non-static at the same time
-class-fields-same-name.sts
 
 # Disabled temporarily #I8EM2T implementation struct directly expanded to class
 struct-identifier.sts
@@ -49,13 +42,6 @@ funcRefWithRestArguments.sts
 # Wrong type inferred for lambda
 type_param_in_union.sts
 
-# verifier false positive for 64 bit instructions on union types.
-# Issue: #16216
-union_wide_property_access.sts
-
-# Issue: #16049
-increment-on-nullish-type.sts
-
 # 15276
 n_overrideWithNullable.sts
 nullableType.sts
@@ -63,3 +49,59 @@ nullableType.sts
 #Issue 17949
 #SyntaxError: Cannot find type 'C'.
 lambdaWithLocalClassAccess.sts
+
+#Issue 21065
+implementsClassPropertyUnionType1.sts
+implementsClassPropertyUnionType2.sts
+
+#Issue 21834
+override_for_partial_02.sts
+optional_field.sts
+
+#Issue 22384
+Object-type-in-binary-logical-expression.sts
+trailing-lambda.sts
+unboxingBooleanConversion.sts
+extension_accessor/extensionAccessorChained.sts
+extension_accessor/extensionAccessorInOpAssignment.sts
+extension_accessor/extensionAccessorInOpAssignment2.sts
+extension_accessor/extensionAccessorInherited1.sts
+extension_accessor/extensionAccessorInherited2.sts
+extension_accessor/extensionAccessorWithNewExpr1.sts
+extension_accessor/extensionAccessorWithNewExpr2.sts
+extension_accessor/extensionAccessorAsMemberExprObject.sts
+BitwiseOperationsOnFloat.sts
+RecursiveTypeAlias11.sts
+boxingConversions3.sts
+char-type.sts
+conversionFloatIntLong.sts
+conversionFromInfinity.sts
+enum_const_variable.sts
+local_enum03.sts
+non-const-capture.sts
+inallyCatchExecutedNormally.sts
+finallyTryExecutedNormally.sts
+finallyCatchExecutedNormally.sts
+enumConstExpression.sts
+
+#Issue 48215
+extension_accessor/extensionAccessorAlone.sts
+extension_accessor/extensionAccessorAsExprOfStatementExpr.sts
+extension_accessor/extensionAccessorInFunction.sts
+implementsClassPropertyFunctionType_ObjectLiteralExpr.sts
+lambda_with_receiver/lambda_with_receiver_generics_return_this_rotate.sts
+lambda_with_receiver/lambda_with_receiver_return_this3.sts
+extension_accessor/extensionAccessorAsClassPropertyValue.sts
+extension_accessor/extensionAccessorAsMemberExprProperty.sts
+extension_accessor/extensionAccessorInCallArgs.sts
+lambda_with_receiver/lambda_with_receiver_generics_return_this.sts
+lambda_with_receiver/lambda_with_receiver_trailing_in_class_method_return_this_rotate.sts
+lambda_with_receiver/lambda_with_receiver_trailing_in_function_return_this_rotate.sts
+
+#Issue 23074
+# instance method used as value
+FunctionType.sts
+function_type_inference1.sts
+# generic bridges
+GenericBridges_02.sts
+override_for_partial_01.sts

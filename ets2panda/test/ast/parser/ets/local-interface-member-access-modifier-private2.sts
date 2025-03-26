@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -17,8 +17,8 @@ function foo()
 {
     interface LocalInterface
     {
-        private method() : void;
+        /* @@ label */private method/* @@ label1 */() : void;
     }
 }
-/* @@? 20:9 Error SyntaxError: Local interface declaration members can not have access modifiers  */
-/* @@? 20:23 Error SyntaxError: Private interface methods must have body  */
+/* @@@ label Error SyntaxError: Local class or interface declaration members can not have access modifies.  */
+/* @@@ label1 Error SyntaxError: Private interface methods must have body.  */

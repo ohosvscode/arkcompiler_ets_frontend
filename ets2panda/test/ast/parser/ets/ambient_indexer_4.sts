@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -15,11 +15,14 @@
 
 declare class A {
     [index : number]
-}
+/* @@ label */}
 
-function main() {
+/* @@ label1 */function main/* @@ label3 */() {
     let a : A = new A();
 }
 
-/* @@? 18:1 Error SyntaxError: An index signature must have a type annotation.  */
-/* @@? 20:1 Error SyntaxError: Return type of index signature from exported class or interface need to be identifier  */
+/* @@@ label Error SyntaxError: An index signature must have a type annotation.  */
+/* @@@ label1 Error SyntaxError: Return type of index signature from exported class or interface need to be identifier.  */
+/* @@@ label3 Error TypeError: Native and Declare methods should have explicit return type.  */
+/* @@@ label2 Error SyntaxError: Expected '}', got 'eos'.  */
+/* @@ label2 */

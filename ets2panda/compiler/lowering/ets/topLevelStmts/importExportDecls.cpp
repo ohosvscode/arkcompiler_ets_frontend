@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023 - 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2023-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -14,9 +14,6 @@
  */
 
 #include "compiler/lowering/ets/topLevelStmts/importExportDecls.h"
-#include "ir/ets/etsReExportDeclaration.h"
-#include "parser/program/program.h"
-#include "util/importPathManager.h"
 
 namespace ark::es2panda::compiler {
 
@@ -31,44 +28,17 @@ void ImportExportDecls::ParseDefaultSources()
     varbinder_->SetDefaultImports(std::move(imports));
 }
 
-/**
- * @brief checks if `prog` matches with the path in `stmt` (an ImportDeclaration statement)
- *
- * @return true if `prog` is part of a package
- * @return false otherwise
- */
-bool ImportExportDecls::MatchResolvedPathWithProgram(std::string_view resolvedPath, parser::Program *prog)
+void ImportExportDecls::ProcessProgramStatements(parser::Program *program,
+                                                 const ArenaVector<ir::Statement *> &statements,
+                                                 GlobalClassHandler::ModuleDependencies &moduleDependencies)
 {
-    if (util::Helpers::IsStdLib(prog)) {
-        return false;
-    }
-    if (prog->IsDeclarationModule()) {
-        return false;
-    }
-    if (prog->AbsoluteName().Is(resolvedPath)) {
-        return true;
-    }
-    if (prog->IsPackageModule() && prog->SourceFileFolder().Is(resolvedPath)) {
-        return true;
-    }
-    return false;
-}
-
-/**
- * @brief Collects imported programs to initialize from the owner classes of the imported programs
- *
- * If match is found, `prog` is inserted into a container (`moduleDependencies`) that will be used when
- * calling the initializers inside the entrypoint's `_$init$_`.
- */
-void ImportExportDecls::CollectImportedProgramsFromStmts(ark::es2panda::ir::ETSImportDeclaration *stmt,
-                                                         parser::Program *program,
-                                                         GlobalClassHandler::ModuleDependencies *moduleDependencies)
-{
-    for (auto const &[_, programs] : program->DirectExternalSources()) {
-        (void)_;
-        parser::Program *first = programs.front();
-        if (MatchResolvedPathWithProgram(stmt->ResolvedSource()->Str().Utf8(), first)) {
-            moduleDependencies->insert(first);
+    for (auto stmt : statements) {
+        if (stmt->IsETSModule()) {
+            ProcessProgramStatements(program, stmt->AsETSModule()->Statements(), moduleDependencies);
+        }
+        stmt->Accept(this);
+        if (stmt->IsExportNamedDeclaration()) {
+            PopulateAliasMap(stmt->AsExportNamedDeclaration(), program->SourceFilePath());
         }
     }
 }
@@ -85,34 +55,23 @@ GlobalClassHandler::ModuleDependencies ImportExportDecls::HandleGlobalStmts(Aren
         fieldMap_.clear();
         exportNameMap_.clear();
         exportedTypes_.clear();
-        for (auto stmt : program->Ast()->Statements()) {
-            // note (hurton): Current implementation of triggering the imported programs top level statements does
-            // not support type imports and re-exports.
-            if (stmt->IsETSImportDeclaration() && !stmt->AsETSImportDeclaration()->IsTypeKind() &&
-                !util::Helpers::IsStdLib(program) && !program->IsDeclarationModule()) {
-                CollectImportedProgramsFromStmts(stmt->AsETSImportDeclaration(), program, &moduleDependencies);
-            }
-            stmt->Accept(this);
-            if (stmt->IsExportNamedDeclaration()) {
-                PopulateAliasMap(stmt->AsExportNamedDeclaration(), program->SourceFilePath());
-            }
-        }
+        exportDefaultName_ = nullptr;
+        ProcessProgramStatements(program, program->Ast()->Statements(), moduleDependencies);
         for (auto const &[exportName, startLoc] : exportNameMap_) {
             const bool isType = exportedTypes_.find(exportName) != exportedTypes_.end();
             util::StringView originalName = varbinder_->FindNameInAliasMap(program->SourceFilePath(), exportName);
 
-            ASSERT(!originalName.Empty());
+            ES2PANDA_ASSERT(!originalName.Empty());
             auto result = fieldMap_.find(originalName);
             if (result == fieldMap_.end() && !isType && importedSpecifiersForExportCheck_.count(originalName) == 0) {
-                util::ErrorHandler::LogSyntaxError(parser_->ErrorLogger(), varbinder_->Program(),
-                                                   "Cannot find name '" + originalName.Mutf8() + "' to export",
-                                                   startLoc);
+                parser_->DiagnosticEngine().LogSyntaxError(
+                    varbinder_->Program(), "Cannot find name '" + originalName.Mutf8() + "' to export", startLoc);
             }
             if (result != fieldMap_.end() && result->second->IsAnnotationDeclaration() && exportName != originalName) {
-                util::ErrorHandler::LogSyntaxError(parser_->ErrorLogger(), varbinder_->Program(),
-                                                   "Can not rename annotation '" + originalName.Mutf8() +
-                                                       "' in export or import statements.",
-                                                   startLoc);
+                parser_->DiagnosticEngine().LogSyntaxError(varbinder_->Program(),
+                                                           "Can not rename annotation '" + originalName.Mutf8() +
+                                                               "' in export or import statements.",
+                                                           startLoc);
             }
             if (!isType) {
                 HandleSelectiveExportWithAlias(originalName, exportName, startLoc);
@@ -126,10 +85,11 @@ void ImportExportDecls::PopulateAliasMap(const ir::ExportNamedDeclaration *decl,
 {
     for (auto spec : decl->Specifiers()) {
         if (!varbinder_->AddSelectiveExportAlias(path, spec->Local()->Name(), spec->Exported()->Name())) {
-            util::ErrorHandler::LogSyntaxError(parser_->ErrorLogger(), varbinder_->Program(),
-                                               "The given name '" + spec->Local()->Name().Mutf8() +
-                                                   "' is already used in another export",
-                                               spec->Start());
+            parser_->DiagnosticEngine().LogSyntaxError(varbinder_->Program(),
+                                                       "The given name '" + spec->Local()->Name().Mutf8() +
+                                                           "' is already used in another export",
+                                                       lastExportErrorPos_);
+            lastExportErrorPos_ = lexer::SourcePosition();
         }
     }
 }
@@ -143,11 +103,15 @@ void ImportExportDecls::HandleSelectiveExportWithAlias(util::StringView original
         if ((field->Modifiers() & ir::ModifierFlags::EXPORTED) != 0) {
             // Note (oeotvos) Needs to be discussed, whether we would like to allow exporting the same program
             // element using its original name and also an alias, like: export {test_func, test_func as foo}.
-            util::ErrorHandler::LogSyntaxError(
-                parser_->ErrorLogger(), varbinder_->Program(),
-                "Cannot export '" + originalFieldName.Mutf8() + "', it was already exported", startLoc);
+            parser_->DiagnosticEngine().LogSyntaxError(
+                varbinder_->Program(), "Cannot export '" + originalFieldName.Mutf8() + "', it was already exported",
+                startLoc);
         }
-        field->AddModifier(ir::ModifierFlags::EXPORT);
+        if (originalFieldName == exportDefaultName_) {
+            field->AddModifier(ir::ModifierFlags::DEFAULT_EXPORT);
+        } else {
+            field->AddModifier(ir::ModifierFlags::EXPORT);
+        }
     }
 
     if (exportName != originalFieldName) {
@@ -156,8 +120,8 @@ void ImportExportDecls::HandleSelectiveExportWithAlias(util::StringView original
             // have an alias yet.
             if (((declItem->second->Modifiers() & ir::ModifierFlags::EXPORTED) != 0) &&
                 !declItem->second->HasExportAlias()) {
-                util::ErrorHandler::LogSyntaxError(
-                    parser_->ErrorLogger(), varbinder_->Program(),
+                parser_->DiagnosticEngine().LogSyntaxError(
+                    varbinder_->Program(),
                     "The given name '" + exportName.Mutf8() + "' is already used in another export", startLoc);
             }
         }
@@ -185,6 +149,11 @@ void ImportExportDecls::VisitClassDeclaration(ir::ClassDeclaration *classDecl)
     fieldMap_.emplace(classDecl->Definition()->Ident()->Name(), classDecl);
 }
 
+void ImportExportDecls::VisitTSEnumDeclaration(ir::TSEnumDeclaration *enumDecl)
+{
+    fieldMap_.emplace(enumDecl->Key()->Name(), enumDecl);
+}
+
 void ImportExportDecls::VisitTSTypeAliasDeclaration(ir::TSTypeAliasDeclaration *typeAliasDecl)
 {
     fieldMap_.emplace(typeAliasDecl->Id()->Name(), typeAliasDecl);
@@ -200,16 +169,33 @@ void ImportExportDecls::VisitAnnotationDeclaration(ir::AnnotationDeclaration *an
     fieldMap_.emplace(annotationDecl->GetBaseName()->Name(), annotationDecl);
 }
 
+void ImportExportDecls::VisitETSModule(ir::ETSModule *etsModule)
+{
+    if (etsModule->IsETSScript()) {
+        return;
+    }
+    fieldMap_.emplace(etsModule->Ident()->Name(), etsModule);
+}
+
 void ImportExportDecls::VisitExportNamedDeclaration(ir::ExportNamedDeclaration *exportDecl)
 {
     for (auto spec : exportDecl->Specifiers()) {
         auto local = spec->Local();
+        // If this was enterred more than once, CTE must has been logged in parser.
+        if ((exportDecl->Modifiers() & ir::ModifierFlags::DEFAULT_EXPORT) != 0) {
+            if (exportDefaultName_ != nullptr) {
+                parser_->LogError(diagnostic::EXPORT_DEFAULT_WITH_MUPLTIPLE_SPECIFIER, {}, local->Start());
+                continue;
+            }
+            exportDefaultName_ = local->Name();
+        }
         if (exportDecl->IsExportedType()) {
             exportedTypes_.insert(local->Name());
         }
         if (!exportNameMap_.emplace(local->Name(), local->Start()).second) {
-            util::ErrorHandler::LogSyntaxError(
-                parser_->ErrorLogger(), varbinder_->Program(),
+            lastExportErrorPos_ = local->Start();
+            parser_->DiagnosticEngine().LogSyntaxError(
+                varbinder_->Program(),
                 "The given name '" + local->Name().Mutf8() + "' is already used in another export", local->Start());
         }
     }
@@ -237,14 +223,13 @@ void ImportExportDecls::HandleSimpleType(std::set<util::StringView> &exportedTyp
     }
 
     if (exportedStatements.find(name) != exportedStatements.end()) {
-        util::ErrorHandler::LogSyntaxError(
-            parser_->ErrorLogger(), program,
-            "Name '" + name.Mutf8() + "' cannot be exported and type exported at the same time.", pos);
+        parser_->DiagnosticEngine().LogSyntaxError(
+            program, "Name '" + name.Mutf8() + "' cannot be exported and type exported at the same time.", pos);
     }
 
     if (exportedTypes.find(name) != exportedTypes.end()) {
-        util::ErrorHandler::LogSyntaxError(parser_->ErrorLogger(), program,
-                                           "Cannot export the same '" + name.Mutf8() + "' type twice.", pos);
+        parser_->DiagnosticEngine().LogSyntaxError(program, "Cannot export the same '" + name.Mutf8() + "' type twice.",
+                                                   pos);
     } else {
         exportedTypes.insert(name);
     }
@@ -291,8 +276,8 @@ void ImportExportDecls::VerifyType(ir::Statement *stmt, parser::Program *program
     }
 
     if (!stmt->IsExportNamedDeclaration()) {
-        util::ErrorHandler::LogSyntaxError(parser_->ErrorLogger(), program, "Can only type export class or interface!",
-                                           stmt->Start());
+        parser_->DiagnosticEngine().LogSyntaxError(program, "Can only type export class or interface!", stmt->Start());
+        return;
     }
 
     for (auto spec : stmt->AsExportNamedDeclaration()->Specifiers()) {
@@ -301,8 +286,8 @@ void ImportExportDecls::VerifyType(ir::Statement *stmt, parser::Program *program
 
         auto element = typesMap.find(nameFind);
         if (element == typesMap.end()) {
-            util::ErrorHandler::LogSyntaxError(parser_->ErrorLogger(), program,
-                                               "Can only type export class or interface!", spec->Local()->Start());
+            parser_->DiagnosticEngine().LogSyntaxError(program, "Can only type export class or interface!",
+                                                       spec->Local()->Start());
             continue;
         }
         if (!element->second->IsExportedType()) {
@@ -319,14 +304,13 @@ void ImportExportDecls::VerifyType(ir::Statement *stmt, parser::Program *program
 void ImportExportDecls::VerifySingleExportDefault(const ArenaVector<parser::Program *> &programs)
 {
     bool metDefaultExport = false;
-    auto logger = parser_->ErrorLogger();
-    auto verifyDefault = [&metDefaultExport, logger](ir::Statement *stmt, parser::Program *program) {
+    auto &logger = parser_->DiagnosticEngine();
+    auto verifyDefault = [&metDefaultExport, &logger](ir::Statement *stmt, parser::Program *program) {
         if ((stmt->Modifiers() & ir::ModifierFlags::DEFAULT_EXPORT) == 0) {
             return;
         }
         if (metDefaultExport) {
-            util::ErrorHandler::LogSyntaxError(logger, program, "Only one default export is allowed in a module",
-                                               stmt->Start());
+            logger.LogSemanticError(program, "Only one default export is allowed in a module", stmt->Start());
         }
         metDefaultExport = true;
     };

@@ -13,13 +13,13 @@
  * limitations under the License.
 */
 
-// Annotation declaretion:
+// Annotation declaration:
 @interface FuncAuthor {
    authorName: string = "Jim"
 }
 
 // Annotation use:
-@FuncAuthor ()
+@FuncAuthor()
 function foo():void {}
 function main(): void {
    
