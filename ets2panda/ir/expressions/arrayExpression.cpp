@@ -398,7 +398,7 @@ checker::VerifiedType ArrayExpression::Check(checker::ETSChecker *checker)
 
 static std::optional<checker::Type *> ExtractPossiblePreferredType(checker::Type *type)
 {
-    if (type->IsETSArrayType() || type->IsETSTupleType()) {
+    if (type->IsETSArrayType() || type->IsETSTupleType() || type->IsETSResizableArrayType()) {
         return std::make_optional(type);
     }
 
@@ -429,8 +429,15 @@ void ArrayExpression::SetPreferredTypeBasedOnFuncParam(checker::ETSChecker *chec
 
     param = possiblePreferredType.value();
 
-    auto *elementType =
-        param->IsETSArrayType() ? param->AsETSArrayType()->ElementType() : param->AsETSTupleType()->GetLubType();
+    checker::Type *elementType;
+    if (param->IsETSArrayType()) {
+        elementType = param->AsETSArrayType()->ElementType();
+    } else if (param->IsETSTupleType()) {
+        elementType = param->AsETSTupleType()->GetLubType();
+    } else if (param->IsETSResizableArrayType()) {
+        elementType = param->AsETSResizableArrayType()->ElementType();
+    }
+
     bool isAssignable = true;
 
     for (auto *const elem : elements_) {
