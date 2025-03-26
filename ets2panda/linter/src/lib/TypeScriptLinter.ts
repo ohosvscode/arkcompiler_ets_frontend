@@ -77,6 +77,7 @@ import { DEFAULT_DECORATOR_WHITE_LIST } from './utils/consts/DefaultDecoratorWhi
 import { INVALID_IDENTIFIER_KEYWORDS } from './utils/consts/InValidIndentifierKeywords';
 import { WORKER_MODULES, WORKER_TEXT } from './utils/consts/WorkerAPI';
 import { ETS_PART, OH_MODULE_INDICATOR, PATH_SEPARATOR, VALID_OHM_URL_PART } from './utils/consts/OhmUrl';
+import { EXTNAME_JS } from './utils/consts/ExtensionName';
 
 const EXTEND_DECORATOR_NAME = 'Extend';
 const ANIMATABLE_EXTEND_DECORATOR_NAME = 'AnimatableExtend';
@@ -105,6 +106,7 @@ export class TypeScriptLinter {
   private fileExportSendableDeclCaches: Set<ts.Node> | undefined;
 
   private sourceFile?: ts.SourceFile;
+  private useStatic?: boolean;
   private readonly compatibleSdkVersion: number;
   private readonly compatibleSdkVersionStage: string;
   private static sharedModulesCache: Map<string, boolean>;
@@ -763,6 +765,7 @@ export class TypeScriptLinter {
     // handle no side effect import in sendable module
     this.handleSharedModuleNoSideEffectImport(importDeclNode);
     this.handleInvalidIdentifier(importDeclNode);
+    this.handleInterOpImportJs(importDeclNode);
   }
 
   private handleImportModule(importDeclNode: ts.ImportDeclaration): void {
@@ -2469,6 +2472,29 @@ export class TypeScriptLinter {
       this.handleIndexNegative(node);
     }
     this.checkArrayIndexType(tsElemAccessBaseExprType, tsElemAccessArgType, tsElementAccessExpr);
+    this.checkInterOpImportJsIndex(tsElementAccessExpr);
+  }
+
+  private checkInterOpImportJsIndex(expr: ts.ElementAccessExpression): void {
+    if (!this.useStatic || !this.options.arkts2) {
+      return;
+    }
+
+    const exprSym = this.tsUtils.trueSymbolAtLocation(expr.expression);
+    const exprDeclaration = exprSym?.declarations?.[0] as ts.VariableDeclaration;
+    const initializer = exprDeclaration.initializer as ts.PropertyAccessExpression;
+    const initializerSym = this.tsUtils.trueSymbolAtLocation(initializer.expression);
+    const initializerDecl = initializerSym?.declarations?.[0];
+
+    if (initializerDecl?.getSourceFile().fileName.endsWith(EXTNAME_JS)) {
+      if (ts.isBinaryExpression(expr.parent) && expr.parent.operatorToken.kind === ts.SyntaxKind.EqualsToken) {
+        const autofix = this.autofixer?.fixInteropArrayBinaryExpression(expr.parent);
+        this.incrementCounters(expr.parent, FaultID.InterOpImportJsIndex, autofix);
+      } else {
+        const autofix = this.autofixer?.fixInteropArrayElementAccessExpression(expr);
+        this.incrementCounters(expr, FaultID.InterOpImportJsIndex, autofix);
+      }
+    }
   }
 
   private checkArrayIndexType(exprType: ts.Type, argType: ts.Type, expr: ts.ElementAccessExpression): void {
@@ -3614,6 +3640,7 @@ export class TypeScriptLinter {
     }
 
     this.sourceFile = sourceFile;
+    this.useStatic = TsUtils.isArkts12File(sourceFile);
     this.fileExportSendableDeclCaches = undefined;
     this.visitSourceFile(this.sourceFile);
     this.handleCommentDirectives(this.sourceFile);
@@ -4292,6 +4319,42 @@ export class TypeScriptLinter {
       const sourceFile = decl.getSourceFile();
       if (WORKER_MODULES.includes(path.basename(sourceFile.fileName).toLowerCase())) {
         this.incrementCounters(node, FaultID.LimitedStdLibApi);
+      }
+    }
+  }
+
+  private handleInterOpImportJs(importDecl: ts.ImportDeclaration): void {
+    if (!this.options.arkts2 || !importDecl || !this.useStatic) {
+      return;
+    }
+    const importClause = importDecl.importClause;
+    if (!importClause) {
+      return;
+    }
+    const namedBindings = importClause.namedBindings;
+    let symbol: ts.Symbol | undefined;
+    if (importClause.name) {
+      symbol = this.tsUtils.trueSymbolAtLocation(importClause.name);
+    }
+    if (namedBindings) {
+      if (ts.isNamedImports(namedBindings)) {
+        symbol = this.tsUtils.trueSymbolAtLocation(namedBindings.elements[0].name);
+      } else if (ts.isNamespaceImport(namedBindings)) {
+        symbol = this.tsUtils.trueSymbolAtLocation(namedBindings.name);
+      }
+    }
+    if (symbol) {
+      const declaration = symbol.declarations?.[0];
+      if (declaration) {
+        const sourceFile = declaration.getSourceFile();
+        if (sourceFile.fileName.endsWith(EXTNAME_JS)) {
+          const autofix = this.autofixer?.fixInterOpImportJs(
+            importDecl,
+            importClause,
+            TsUtils.removeOrReplaceQuotes(importDecl.moduleSpecifier.getText(this.sourceFile), false)
+          );
+          this.incrementCounters(importDecl, FaultID.InterOpImportJs, autofix);
+        }
       }
     }
   }

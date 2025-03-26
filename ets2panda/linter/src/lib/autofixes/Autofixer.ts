@@ -23,6 +23,7 @@ import { isAssignmentOperator } from '../utils/functions/isAssignmentOperator';
 import { SymbolCache } from './SymbolCache';
 import { SENDABLE_DECORATOR } from '../utils/consts/SendableAPI';
 import { PATH_SEPARATOR, SRC_AND_MAIN } from '../utils/consts/OhmUrl';
+import { ES_OBJECT } from '../utils/consts/ESObject';
 
 const UNDEFINED_NAME = 'undefined';
 
@@ -37,6 +38,10 @@ const GENERATED_DESTRUCT_OBJECT_TRESHOLD = 1000;
 
 const GENERATED_DESTRUCT_ARRAY_NAME = 'GeneratedDestructArray_';
 const GENERATED_DESTRUCT_ARRAY_TRESHOLD = 1000;
+
+const GENERATED_DESTRUCT_IMPORT_NAME = 'GeneratedDestructImport_';
+const GENERATED_DESTRUCT_IMPORT_TRESHOLD = 1000;
+
 const SPECIAL_LIB_NAME = 'specialAutofixLib';
 
 const ATTRIBUTE_SUFFIX = 'Attribute';
@@ -81,6 +86,14 @@ export class Autofixer {
     GENERATED_OBJECT_LITERAL_INTERFACE_NAME,
     GENERATED_OBJECT_LITERAL_INTERFACE_TRESHOLD
   );
+
+  private readonly destructImportNameGenerator = new NameGenerator(
+    GENERATED_DESTRUCT_IMPORT_NAME,
+    GENERATED_DESTRUCT_IMPORT_TRESHOLD
+  );
+
+  private modVarName: string = '';
+  private readonly lastImportEndMap = new Map<string, number>();
 
   private readonly symbolCache: SymbolCache;
 
@@ -2599,5 +2612,145 @@ export class Autofixer {
     autofix.forEach((fix) => {
       fix.replacementText = newName;
     });
+  }
+
+  private static createVariableForInteropImport(
+    newVarName: string,
+    interopObject: string,
+    interopMethod: string,
+    interopPropertyOrModule: string
+  ): ts.VariableStatement {
+    const newVarDecl = ts.factory.createVariableStatement(
+      undefined,
+      ts.factory.createVariableDeclarationList(
+        [
+          ts.factory.createVariableDeclaration(
+            ts.factory.createIdentifier(newVarName),
+            undefined,
+            undefined,
+            ts.factory.createCallExpression(
+              ts.factory.createPropertyAccessExpression(
+                ts.factory.createIdentifier(interopObject),
+                ts.factory.createIdentifier(interopMethod)
+              ),
+              undefined,
+              [ts.factory.createStringLiteral(interopPropertyOrModule)]
+            )
+          )
+        ],
+        ts.NodeFlags.Let
+      )
+    );
+    return newVarDecl;
+  }
+
+  fixInterOpImportJs(
+    importDecl: ts.ImportDeclaration,
+    importClause: ts.ImportClause,
+    moduleSpecifier: string
+  ): Autofix[] | undefined {
+    let statements: string[] = [];
+    statements = this.constructAndSaveimportDecl2Arrays(importDecl, moduleSpecifier, undefined, statements, true);
+    if (importClause.name) {
+      const symbolName = importClause.name.text;
+      statements = this.constructAndSaveimportDecl2Arrays(importDecl, symbolName, undefined, statements, false);
+    }
+    const namedBindings = importClause.namedBindings;
+    if (namedBindings && ts.isNamedImports(namedBindings)) {
+      namedBindings.elements.map((element) => {
+        const symbolName = element.name.text;
+        const originalName = element.propertyName ? element.propertyName.text : symbolName;
+        statements = this.constructAndSaveimportDecl2Arrays(importDecl, symbolName, originalName, statements, false);
+        return statements;
+      });
+    }
+    let lastImportEnd = this.lastImportEndMap.get(this.sourceFile.fileName);
+    if (!lastImportEnd) {
+      lastImportEnd = this.getLastImportEnd();
+      this.lastImportEndMap.set(this.sourceFile.fileName, lastImportEnd);
+    }
+    return [
+      { start: importDecl.getStart(), end: importDecl.getEnd(), replacementText: '' },
+      { start: lastImportEnd, end: lastImportEnd, replacementText: statements.join('\n') }
+    ];
+  }
+
+  private constructAndSaveimportDecl2Arrays(
+    importDecl: ts.ImportDeclaration,
+    symbolName: string,
+    originalName: string | undefined,
+    statements: string[],
+    isLoad: boolean
+  ): string[] {
+    if (isLoad) {
+      const newVarName = TsUtils.generateUniqueName(this.destructImportNameGenerator, this.sourceFile);
+      if (!newVarName) {
+        throw new Error('Failed to generate a unique name.');
+      }
+      this.modVarName = newVarName;
+    }
+    const propertyName = originalName || symbolName;
+    const constructDeclInfo: string[] = isLoad ?
+      [this.modVarName, ES_OBJECT, 'load'] :
+      [symbolName, this.modVarName, 'getPropertyByName'];
+    const newVarDecl = Autofixer.createVariableForInteropImport(
+      constructDeclInfo[0],
+      constructDeclInfo[1],
+      constructDeclInfo[2],
+      propertyName
+    );
+    const text = this.printer.printNode(ts.EmitHint.Unspecified, newVarDecl, importDecl.getSourceFile());
+    statements.push(TsUtils.removeOrReplaceQuotes(text, true));
+    return statements;
+  }
+
+  private getLastImportEnd(): number {
+    let lastImportEnd = 0;
+    this.sourceFile.statements.forEach((statement) => {
+      if (ts.isImportDeclaration(statement)) {
+        lastImportEnd = statement.getEnd();
+      }
+    });
+    return lastImportEnd;
+  }
+
+  fixInteropArrayElementAccessExpression(express: ts.ElementAccessExpression): Autofix[] | undefined {
+    let test: string = '';
+    const statements = ts.factory.createCallExpression(
+      ts.factory.createPropertyAccessExpression(express.expression, ts.factory.createIdentifier('getPropertyByIndex')),
+      undefined,
+      [ts.factory.createNumericLiteral(express.argumentExpression.getText())]
+    );
+    test = this.printer.printNode(ts.EmitHint.Unspecified, statements, express.getSourceFile());
+    return [{ start: express.getStart(), end: express.getEnd(), replacementText: test }];
+  }
+
+  fixInteropArrayBinaryExpression(express: ts.BinaryExpression): Autofix[] | undefined {
+    let replacementText: string = '';
+    const left = express.left as ts.ElementAccessExpression;
+    const right = express.right;
+    const statements = ts.factory.createExpressionStatement(
+      ts.factory.createCallExpression(
+        ts.factory.createPropertyAccessExpression(
+          ts.factory.createIdentifier(left.expression.getText()),
+          ts.factory.createIdentifier('setPropertyByIndex')
+        ),
+        undefined,
+        [
+          ts.factory.createNumericLiteral(left.argumentExpression.getText()),
+          ts.factory.createCallExpression(
+            ts.factory.createPropertyAccessExpression(
+              ts.factory.createIdentifier(ES_OBJECT),
+              ts.factory.createIdentifier('wrap')
+            ),
+            undefined,
+            [ts.factory.createIdentifier(right.getText())]
+          )
+        ]
+      )
+    );
+
+    replacementText = this.printer.printNode(ts.EmitHint.Unspecified, statements, express.getSourceFile());
+    return [{ start: express.getStart(), end: express.getEnd(), replacementText: replacementText }];
   }
 }

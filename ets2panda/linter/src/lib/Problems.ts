@@ -167,6 +167,8 @@ export enum FaultID {
   AnimatableExtendDecoratorTransform,
   NoDuplicateFunctionName,
   OhmUrlFullPath,
+  InterOpImportJs,
+  InterOpImportJsIndex,
   // this should always be last enum
   LAST_ID
 }

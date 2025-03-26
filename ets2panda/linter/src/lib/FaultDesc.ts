@@ -166,3 +166,5 @@ faultDesc[FaultID.NumericSemantics] = 'Numeric semantics';
 faultDesc[FaultID.AnimatableExtendDecoratorTransform] = '"@AnimatableExtend" decorator';
 faultDesc[FaultID.NoDuplicateFunctionName] = 'No duplicate function name';
 faultDesc[FaultID.OhmUrlFullPath] = 'Require full path file name';
+faultDesc[FaultID.InterOpImportJs] = 'ArkTS1.2 cannot import js files directly';
+faultDesc[FaultID.InterOpImportJsIndex] = 'No js index import';

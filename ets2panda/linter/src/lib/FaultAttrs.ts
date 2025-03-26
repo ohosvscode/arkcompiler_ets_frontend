@@ -178,3 +178,5 @@ faultsAttrs[FaultID.ExtendsExpression] = new FaultAttributes(255);
 faultsAttrs[FaultID.AnimatableExtendDecoratorTransform] = new FaultAttributes(257);
 faultsAttrs[FaultID.OhmUrlFullPath] = new FaultAttributes(301);
 faultsAttrs[FaultID.NoDuplicateFunctionName] = new FaultAttributes(304);
+faultsAttrs[FaultID.InterOpImportJs] = new FaultAttributes(305);
+faultsAttrs[FaultID.InterOpImportJsIndex] = new FaultAttributes(309);
