@@ -79,3 +79,7 @@ ets2panda_add_gtest(lsp_api_test_auto_completion CPP_SOURCES
 ets2panda_add_gtest(lsp_api_test_find_rename_locations CPP_SOURCES
     find_rename_locations_test.cpp
 )
+
+ets2panda_add_gtest(lsp_api_test_todo_comments CPP_SOURCES
+    todo_comments_test.cpp
+)
