@@ -264,6 +264,7 @@ public:
     [[nodiscard]] Type const *GetApparentType(Type const *type) const;
     ETSObjectType *GetClosestCommonAncestor(ETSObjectType *source, ETSObjectType *target);
     bool HasETSFunctionType(ir::TypeNode *typeAnnotation);
+    ark::es2panda::util::StringView ValidateInterfaceAndReadonlyProperty(ir::ClassProperty *classProp);
 
     // Type creation
     ByteType *CreateByteType(int8_t value);

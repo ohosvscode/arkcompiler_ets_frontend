@@ -22,6 +22,7 @@
 #include "lsp/include/internal_api.h"
 #include "public/es2panda_lib.h"
 #include "public/public.h"
+#include "checker/ETSchecker.h"
 
 using ark::es2panda::lsp::Initializer;
 
@@ -666,5 +667,53 @@ TEST_F(LSPAPITests, GetTokenPosOfNode3)
     size_t const pos = 29;
     ASSERT_EQ(result, pos);
 
+    initializer.DestroyContext(ctx);
+}
+
+TEST_F(LSPAPITests, interfacePropertyTest)
+{
+    using ark::es2panda::ir::AstNode;
+
+    auto initializer = Initializer();
+    auto ctx = initializer.CreateContext("dummy.sts", ES2PANDA_STATE_CHECKED, R"(
+    interface Style {
+        writable: number;
+        set color(s: string);
+    }
+
+    class StyleClassTwo implements Style {
+        readonly color: string = ""; // expected compile-time error
+        readonly writable: number = 0; // expected compile-time error
+    }
+
+    function write_into_read_only(s: Style){
+        s.color = "Black";
+        s.writable = 123;
+    }
+
+    function main()  {
+        write_into_read_only(new StyleClassTwo);
+    }
+)");
+    ark::es2panda::util::StringView check = nullptr;
+    ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
+    auto ast = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx)->parserProgram->Ast();
+    auto checker = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx)->checker->AsETSChecker();
+    ast->IterateRecursively([&checker, &check](ark::es2panda::ir::AstNode *node) {
+        if (!node->IsClassProperty()) {
+            return false;
+        }
+        if (!node->AsClassProperty()->IsReadonly()) {
+            return false;
+        }
+        if (!node->AsClassProperty()->Parent()->IsClassDefinition()) {
+            return false;
+        }
+        check = checker->ValidateInterfaceAndReadonlyProperty(node->AsClassProperty());
+        if (check == nullptr) {
+            return false;
+        }
+        return true;
+    });
     initializer.DestroyContext(ctx);
 }
