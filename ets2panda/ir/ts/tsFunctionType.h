@@ -100,6 +100,11 @@ public:
         v->Accept(this);
     }
 
+    void CleanUp() override
+    {
+        AstNode::CleanUp();
+    }
+
 private:
     varbinder::Scope *scope_ {nullptr};
     FunctionSignature signature_;

@@ -74,6 +74,14 @@ public:
         }
     }
 
+    void SetStatements(std::vector<Statement *> &statementList)
+    {
+        for (auto *statement : statementList) {
+            statements_.push_back(statement);
+            statement->SetParent(this);
+        }
+    }
+
     void AddTrailingBlock(AstNode *stmt, BlockStatement *trailingBlock)
     {
         trailingBlocks_.emplace(stmt, trailingBlock);

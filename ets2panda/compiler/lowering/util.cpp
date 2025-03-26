@@ -17,6 +17,8 @@
 
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "ir/expressions/identifier.h"
+#include "checker/checker.h"
+#include "checker/ETSAnalyzer.h"
 
 namespace ark::es2panda::compiler {
 
@@ -110,6 +112,45 @@ ArenaSet<varbinder::Variable *> FindCaptured(ArenaAllocator *allocator, ir::AstN
 // Rerun varbinder on the node. (First clear typesVariables and scopes)
 varbinder::Scope *Rebind(varbinder::ETSBinder *varBinder, ir::AstNode *node)
 {
+    if (node->IsProgram()) {
+        auto program = node->AsETSModule()->Program();
+        if (program->IsPackage()) {
+            return nullptr;
+        }
+
+        for (auto [_, program_list] : program->ExternalSources()) {
+            for (auto prog : program_list) {
+                prog->Ast()->IterateRecursively([](ir::AstNode *ast) -> void { ast->CleanUp(); });
+                prog->Ast()->IterateRecursively([](ir::AstNode *ast) -> void {
+                    if (ast->IsClassDefinition()) {
+                        ast->AsClassDefinition()->AddPendingToBody();
+                    } else if (ast->IsTSInterfaceBody()) {
+                        ast->AsTSInterfaceBody()->AddPendingToBody();
+                    }
+                });
+                prog->Ast()->IterateRecursively([](ir::AstNode *ast) -> void { ast->CleanUp(); });
+                prog->Ast()->ClearScope();
+            }
+        }
+
+        program->Ast()->IterateRecursively([](ir::AstNode *ast) -> void { ast->CleanUp(); });
+        program->Ast()->IterateRecursively([](ir::AstNode *ast) -> void {
+            if (ast->IsClassDefinition()) {
+                ast->AsClassDefinition()->AddPendingToBody();
+            } else if (ast->IsTSInterfaceBody()) {
+                ast->AsTSInterfaceBody()->AddPendingToBody();
+            }
+        });
+        program->Ast()->IterateRecursively([](ir::AstNode *ast) -> void { ast->CleanUp(); });
+        program->Ast()->ClearScope();
+
+        varBinder->CleanUp();
+        for (auto *phase : GetRebindPhase()) {
+            phase->Apply(varBinder->GetContext(), program);
+        }
+        return varBinder->TopScope();
+    }
+
     auto *scope = NearestScope(node->Parent());
     auto bscope = varbinder::LexicalScope<varbinder::Scope>::Enter(varBinder, scope);
 
@@ -120,9 +161,99 @@ varbinder::Scope *Rebind(varbinder::ETSBinder *varBinder, ir::AstNode *node)
     return scope;
 }
 
+static void ResetGlobalClass(parser::Program* prog)
+{
+    for (auto *statement : prog->Ast()->Statements()) {
+        if (statement->IsClassDeclaration() && statement->AsClassDeclaration()->Definition()->IsGlobal()) {
+            prog->SetGlobalClass(statement->AsClassDeclaration()->Definition());
+            break;
+        }
+    }
+}
+
+static bool IsGeneratedForUtilityType(ir::AstNode const *ast)
+{
+    if (ast->IsClassDeclaration()) {
+        auto &name = ast->AsClassDeclaration()->Definition()->Ident()->Name();
+        return name.EndsWith("$partial");
+    } else if (ast->IsTSInterfaceDeclaration()) {
+        auto &name = ast->AsTSInterfaceDeclaration()->Id()->Name();
+        return name.EndsWith("$partial");
+    } else {
+        return false;
+    }
+}
+
+static void ClearHelper(parser::Program* prog)
+{   
+    ResetGlobalClass(prog);
+    auto &stmts = prog->Ast()->Statements();
+    stmts.erase(std::remove_if(stmts.begin(), stmts.end(), [](ir::AstNode *ast)->bool{
+        return !ast->HasAstNodeFlags(ir::AstNodeFlags::NOCLEANUP) || IsGeneratedForUtilityType(ast);
+    }), stmts.end());
+
+    
+    prog->Ast()->IterateRecursively([](ir::AstNode *ast) -> void { ast->CleanUp(); });
+    prog->Ast()->IterateRecursively([](ir::AstNode *ast) -> void {
+        if (ast->IsClassDefinition()) {
+            ast->AsClassDefinition()->AddPendingToBody();
+        } else if (ast->IsTSInterfaceBody()) {
+            ast->AsTSInterfaceBody()->AddPendingToBody();
+        }
+    });
+    prog->Ast()->IterateRecursively([](ir::AstNode *ast) -> void { ast->CleanUp(); });
+    prog->Ast()->ClearScope();
+
+    auto &stmt = prog->Ast()->Statements();
+    stmt.erase(std::remove_if(stmt.begin(), stmt.end(), [](ir::AstNode *ast)->bool{
+        return ast->HasAstNodeFlags(ir::AstNodeFlags::TOREENTER);
+    }), stmt.end());
+
+    // prog->Ast()->IterateRecursively([](ir::AstNode *ast) -> void {
+    //     if (ast->IsClassDefinition()) {
+    //         auto &body = ast->AsClassDefinition()->Body();
+    //         body.erase(std::remove_if(body.begin(), body.end(), [](ir::AstNode *ast)->bool{
+    //             return ast->HasAstNodeFlags(ir::AstNodeFlags::TOREENTER);
+    //         }), body.end());
+         
+    //     }
+    // })
+
+}
+
 // Rerun varbinder and checker on the node.
 void Recheck(varbinder::ETSBinder *varBinder, checker::ETSChecker *checker, ir::AstNode *node)
 {
+    if (node->IsProgram()) {
+        auto program = node->AsETSModule()->Program();
+        if (program->IsPackage()) {
+            return;
+        }
+
+        for (auto [_, program_list] : program->ExternalSources()) {
+            for (auto prog : program_list) {
+                ClearHelper(prog);
+            }
+        }
+
+        ClearHelper(program);
+
+        varBinder->CleanUp();
+
+        auto newChecker = varBinder->GetContext()->allocator->New<checker::ETSChecker>(checker->DiagnosticEngine());
+        auto analyzer = varBinder->GetContext()->allocator->New<checker::ETSAnalyzer>(newChecker);
+        newChecker->SetAnalyzer(analyzer);
+        varBinder->GetContext()->checker = newChecker;
+        varBinder->GetContext()->analyzer = analyzer;
+        newChecker->Initialize(varBinder);
+
+        for (auto *phase : GetRecheckPhase()) {
+            phase->Apply(varBinder->GetContext(), program);
+        }
+        return;
+    }
+
+
     auto *scope = Rebind(varBinder, node);
 
     // NOTE(gogabr: should determine checker status more finely.
