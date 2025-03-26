@@ -2825,4 +2825,27 @@ export class Autofixer {
     const text = this.printer.printNode(ts.EmitHint.Unspecified, observedDecorator, sourceFile) + '\n';
     return [{ start: classDecl.getStart(), end: classDecl.getStart(), replacementText: text }];
   }
+
+  fixInteropInterfaceConvertNum(express: ts.PrefixUnaryExpression): Autofix[] | undefined {
+    let text = '';
+    if (ts.isPropertyAccessExpression(express.operand)) {
+      const states = ts.factory.createCallExpression(
+        ts.factory.createPropertyAccessExpression(
+          ts.factory.createCallExpression(
+            ts.factory.createPropertyAccessExpression(
+              ts.factory.createIdentifier(express.operand.expression.getText()),
+              ts.factory.createIdentifier('getPropertyByName')
+            ),
+            undefined,
+            [ts.factory.createStringLiteral(express.operand.name.getText())]
+          ),
+          ts.factory.createIdentifier('toNumber')
+        ),
+        undefined,
+        []
+      );
+      text = this.printer.printNode(ts.EmitHint.Unspecified, states, express.getSourceFile());
+    }
+    return [{ start: express.operand.getStart(), end: express.operand.getEnd(), replacementText: text }];
+  }
 }
