@@ -152,6 +152,8 @@ public:
     [[nodiscard]] bool DetectNameConflict(const util::StringView localName, Variable *const var,
                                           Variable *const otherVar, const ir::StringLiteral *const importPath,
                                           bool overloadAllowed);
+    void ValidateImportTypeKind(const ir::AstNode *externalVar, const ir::ETSImportDeclaration *import,
+                                const ir::StringLiteral *importPath, const util::StringView &importName);
     [[nodiscard]] ArenaVector<parser::Program *> GetExternalProgram(util::StringView sourceName,
                                                                     const ir::StringLiteral *importPath);
 
@@ -171,7 +173,7 @@ public:
     Variable *FindImportSpecifiersVariable(const util::StringView &imported,
                                            const varbinder::Scope::VariableMap &globalBindings,
                                            Span<parser::Program *const> record);
-    Variable *FindStaticBinding(Span<parser::Program *const> records, const ir::StringLiteral *importPath);
+    Variable *FindStaticBinding(Span<parser::Program *const> records, const ir::ETSImportDeclaration *import);
     void AddSpecifiersToTopBindings(ir::AstNode *specifier, const ir::ETSImportDeclaration *import);
     void AddDynamicSpecifiersToTopBindings(ir::AstNode *specifier, const ir::ETSImportDeclaration *import);
 

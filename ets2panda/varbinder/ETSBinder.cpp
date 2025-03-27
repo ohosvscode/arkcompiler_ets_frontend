@@ -811,10 +811,14 @@ void ETSBinder::ValidateImportVariable(const ir::AstNode *node, const ir::ETSImp
 {
     if (node->IsDefaultExported()) {
         ThrowError(importPath->Start(), "Use the default import syntax to import a default exported element");
-    } else if (import->IsTypeKind() && !node->IsExportedType()) {
+    }
+
+    if (import->IsTypeKind() && !node->IsExportedType()) {
         ThrowError(importPath->Start(),
                    "Cannot import '" + imported.Mutf8() + "', imported type imports only exported types.");
-    } else if (!node->IsExported() && !node->IsExportedType() && !node->IsDefaultExported()) {
+    }
+
+    if (!node->IsExported() && !node->IsExportedType() && !node->IsDefaultExported()) {
         ThrowError(importPath->Start(), "Imported element not exported '" + imported.Mutf8() + "'");
     }
 }
@@ -929,13 +933,15 @@ void ETSBinder::AddImportDefaultSpecifiersToTopBindings(Span<parser::Program *co
         auto item1 = std::find_if(selectMap2->second.begin(), selectMap2->second.end(), isDefaultExpored);
         if (item1 != selectMap2->second.end()) {
             auto item2 = FindImportSpecifiersVariable(item1->first, globalBindings, records);
+            ValidateImportTypeKind(item2 == nullptr ? nullptr : item2->Declaration()->Node(), import, import->Source(),
+                                   item1->first);
             importDefaultSpecifier->Local()->SetVariable(item2);
             InsertForeignBinding(importDefaultSpecifier, import, importDefaultSpecifier->Local()->Name(), item2);
             return;
         }
     }
 
-    if (auto var = FindStaticBinding(records, import->Source()); var != nullptr) {
+    if (auto var = FindStaticBinding(records, import); var != nullptr) {
         importDefaultSpecifier->Local()->SetVariable(var);
         InsertForeignBinding(importDefaultSpecifier, import, importDefaultSpecifier->Local()->Name(), var);
         return;
@@ -981,18 +987,20 @@ static Variable *FindInInstance(parser::Program *program)
 }
 
 varbinder::Variable *ETSBinder::FindStaticBinding(Span<parser::Program *const> records,
-                                                  const ir::StringLiteral *const importPath)
+                                                  const ir::ETSImportDeclaration *const import)
 {
     auto result = FindInInstance(records[0]);
-    if (result != nullptr) {
+    if (result == nullptr) {
+        result = FindInStatic(records[0]);
+    }
+
+    if (result == nullptr) {
+        ThrowError(import->Source()->Start(), "Cannot find default imported element in the target");
         return result;
     }
-    result = FindInStatic(records[0]);
-    if (result != nullptr) {
-        return result;
-    }
-    ThrowError(importPath->Start(), "Cannot find default imported element in the target");
-    return nullptr;
+
+    ValidateImportTypeKind(result->Declaration()->Node(), import, import->Source(), result->Name());
+    return result;
 }
 
 ArenaVector<parser::Program *> ETSBinder::GetExternalProgram(util::StringView sourceName,
@@ -1021,6 +1029,16 @@ ArenaVector<parser::Program *> ETSBinder::GetExternalProgram(util::StringView so
     }
 
     return programList;
+}
+
+void ETSBinder::ValidateImportTypeKind(const ir::AstNode *const externalNode,
+                                       const ir::ETSImportDeclaration *const import,
+                                       const ir::StringLiteral *const importPath, const util::StringView &importName)
+{
+    if (externalNode != nullptr && import->IsTypeKind() && !externalNode->IsExportedType()) {
+        ThrowError(importPath->Start(),
+                   "Cannot import '" + importName.Mutf8() + "', imported type imports only exported types.");
+    }
 }
 
 void ETSBinder::AddSpecifiersToTopBindings(ir::AstNode *const specifier, const ir::ETSImportDeclaration *const import)
