@@ -73,7 +73,7 @@ void ETSChecker::ValidateCallExpressionIdentifier(ir::Identifier *const ident, T
     if (type->IsETSFunctionType() || type->IsETSDynamicType()) {
         return;
     }
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    // stinvoke SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     if (TryTransformingToStaticInvoke(ident, type)) {
         return;
     }
@@ -148,12 +148,12 @@ void ETSChecker::ValidateResolvedIdentifier(ir::Identifier *const ident)
     }
 
     auto *smartType = Context().GetSmartCast(resolved);
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    // partials - SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto *const resolvedType = GetApparentType(smartType != nullptr ? smartType : GetTypeOfVariable(resolved));
 
     switch (ident->Parent()->Type()) {
         case ir::AstNodeType::CALL_EXPRESSION:
-            // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+            // stinvoke SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
             ValidateCallExpressionIdentifier(ident, resolvedType);
             break;
         case ir::AstNodeType::ETS_NEW_CLASS_INSTANCE_EXPRESSION:
@@ -231,7 +231,7 @@ void ETSChecker::ValidateGenericTypeAliasForClonedNode(ir::TSTypeAliasDeclaratio
         return;
     }
 
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    // validate-cloned-subtree SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto *const clonedNode = typeAliasNode->TypeAnnotation()->Clone(Allocator(), typeAliasNode);
 
     // Basic check, we really don't want to change the original type nodes, more precise checking should be made
@@ -276,7 +276,7 @@ void ETSChecker::ValidateGenericTypeAliasForClonedNode(ir::TSTypeAliasDeclaratio
                 return node;
             }
 
-            // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+            // validate-cloned-subtree SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
             return typeParamType->Clone(Allocator(), nullptr);
         },
         TRANSFORMATION_NAME);

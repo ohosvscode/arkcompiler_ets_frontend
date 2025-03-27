@@ -47,10 +47,8 @@ ir::ClassDeclaration *ClassBuilder::Build(parser::Program *program) &&
     BuildFields(classBody);
     BuildMethods(classBody);
 
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto *classId = checker_->AllocNode<ir::Identifier>(className_, allocator);
 
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto *classDef = checker_->AllocNode<ir::ClassDefinition>(
         classId, nullptr, nullptr, ArenaVector<ir::TSClassImplements *>(allocator->Adapter()), nullptr, superClass_,
         ArenaVector<ir::AstNode *>(allocator->Adapter()), classModifiers_, modifierFlags_,
@@ -59,7 +57,6 @@ ir::ClassDeclaration *ClassBuilder::Build(parser::Program *program) &&
     // Set parents for all class'es fields and methods.
     classDef->AddProperties(std::move(classBody));
 
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto *classDecl = checker_->AllocNode<ir::ClassDeclaration>(classDef, allocator);
     // Declare everything as exported for correct import resolution.
     classDecl->AddModifier(ir::ModifierFlags::EXPORT);

@@ -588,7 +588,7 @@ Type *ETSChecker::TypeError(varbinder::Variable *var, const util::DiagnosticMess
 
 void ETSChecker::HandleUpdatedCallExpressionNode(ir::CallExpression *callExpr)
 {
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    // debug-plugin SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     VarBinder()->AsETSBinder()->HandleCustomNodes(callExpr);
 }
 

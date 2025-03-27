@@ -25,10 +25,6 @@ namespace ark::es2panda::parser {
 class Program;
 }  // namespace ark::es2panda::parser
 
-namespace ark::es2panda::checker {
-class Signature;
-}  // namespace ark::es2panda::checker
-
 namespace ark::es2panda::ir {
 class ClassDefinition;
 class TSInterfaceDeclaration;

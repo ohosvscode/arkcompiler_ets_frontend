@@ -15,7 +15,6 @@
 
 #include "variable.h"
 
-#include "checker/types/type.h"
 #include "varbinder/scope.h"
 
 #include <utility>

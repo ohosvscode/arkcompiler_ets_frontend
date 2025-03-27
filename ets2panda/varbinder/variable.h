@@ -22,7 +22,6 @@
 
 namespace ark::es2panda::checker {
 class Type;
-enum class PropertyType;
 // NOLINTBEGIN(readability-redundant-declaration)
 bool IsTypeError(Type const *tp);
 // NOLINTEND(readability-redundant-declaration)
