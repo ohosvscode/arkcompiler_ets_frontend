@@ -76,7 +76,7 @@ public:
     struct ImportMetadata {
         // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
         ImportFlags importFlags {};
-        Language::Id lang {Language::Id::COUNT};
+        Language::Id lang {Language::Id::ETS};
         std::string_view resolvedSource {};
         std::string_view declPath {};
         std::string_view ohmUrl {};

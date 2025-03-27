@@ -39,6 +39,7 @@ public:
         : ETSImportDeclaration(importPath, util::ImportPathManager::ImportMetadata {}, std::move(specifiers),
                                importKinds)
     {
+        std::cout << "aa" << std::endl;
     }
 
     void SetImportMetadata(util::ImportFlags importFlags, Language::Id lang, std::string_view resolvedSource,
