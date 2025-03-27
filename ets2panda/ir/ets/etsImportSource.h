@@ -26,8 +26,8 @@ namespace ark::es2panda::ir {
 
 class ImportSource {
 public:
-    explicit ImportSource(ir::StringLiteral *source, ir::StringLiteral *resolvedSource, Language lang, bool hasDecl)
-        : source_(source), resolvedSource_(resolvedSource), lang_(lang), hasDecl_(hasDecl)
+    explicit ImportSource(ir::StringLiteral *source, ir::StringLiteral *resolvedSource, Language lang, std::string declPath)
+        : source_(source), resolvedSource_(resolvedSource), lang_(lang), declPath_(declPath)
     {
     }
     NO_COPY_SEMANTIC(ImportSource);
@@ -59,16 +59,16 @@ public:
         return lang_;
     }
 
-    bool HasDecl() const
+    std::string DeclPath() const
     {
-        return hasDecl_;
+        return declPath_;
     }
 
 private:
     ir::StringLiteral *source_ {};
     ir::StringLiteral *resolvedSource_ {};
     es2panda::Language lang_;
-    bool hasDecl_;
+    std::string declPath_;
 };
 
 }  // namespace ark::es2panda::ir

@@ -43,7 +43,7 @@ public:
     struct ImportData {
         Language lang;
         std::string module;
-        bool hasDecl;
+        std::string declPath;
     };
 
     struct ParseInfo {

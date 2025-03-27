@@ -269,7 +269,7 @@ std::vector<Program *> ETSParser::ParseSources(bool firstSource)
             }
             std::ifstream inputStream(parseList[idx].sourcePath.Mutf8());
             const auto data = importPathManager_->GetImportData(parseList[idx].sourcePath, Extension());
-            if (!data.hasDecl) {
+            if (data.declPath.empty()) {
                 importPathManager_->MarkAsParsed(parseList[idx].sourcePath);
                 continue;
             }
@@ -1055,7 +1055,7 @@ ir::ImportSource *ETSParser::ParseSourceFromClause(bool requireFrom)
         LogExpectedToken(lexer::TokenType::LITERAL_STRING);
         // Try to create DUMMY import source as error placeholder
         auto errorLiteral = AllocNode<ir::StringLiteral>(ERROR_LITERAL);
-        return Allocator()->New<ir::ImportSource>(errorLiteral, errorLiteral, Language(Language::Id::ETS), false);
+        return Allocator()->New<ir::ImportSource>(errorLiteral, errorLiteral, Language(Language::Id::ETS), "");
     }
 
     ES2PANDA_ASSERT(Lexer()->GetToken().Type() == lexer::TokenType::LITERAL_STRING);
@@ -1077,7 +1077,7 @@ ir::ImportSource *ETSParser::ParseSourceFromClause(bool requireFrom)
 
     Lexer()->NextToken();
 
-    return Allocator()->New<ir::ImportSource>(source, resolvedSource, importData.lang, importData.hasDecl);
+    return Allocator()->New<ir::ImportSource>(source, resolvedSource, importData.lang, importData.declPath);
 }
 
 ir::Statement *ETSParser::ParseImportDeclarationHelper(lexer::SourcePosition startLoc,
