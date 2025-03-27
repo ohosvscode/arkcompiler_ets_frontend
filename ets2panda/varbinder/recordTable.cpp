@@ -21,7 +21,6 @@
 #include "ir/statements/annotationDeclaration.h"
 #include "ir/ts/tsEnumDeclaration.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
-#include "checker/types/ets/etsObjectType.h"
 #include "generated/signatures.h"
 
 namespace ark::es2panda::varbinder {

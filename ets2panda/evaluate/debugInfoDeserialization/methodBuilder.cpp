@@ -98,7 +98,6 @@ ir::AstNode *MethodBuilder::Build() &&
     auto *retStatement = CreateTypedReturnStatement(checker_, returnType_);
     statements.push_back(retStatement);
 
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto *id = checker_->AllocNode<ir::Identifier>(methodName_, checker_->Allocator());
     auto *body = CreateBody(std::move(statements));
 
@@ -119,9 +118,7 @@ void MethodBuilder::CollectParametersAndReturnType()
     // Start from 1, because 0 is return type
     for (size_t idx = 1U; idx < parameters.size(); ++idx) {
         util::UString paramName(GetFieldName(idx), allocator);
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         auto *paramIdent = checker_->AllocNode<ir::Identifier>(paramName.View(), parameters[idx], allocator);
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         auto *param = checker_->AllocNode<ir::ETSParameterExpression>(paramIdent, false, allocator);
         params_.push_back(param);
     }
@@ -137,7 +134,6 @@ ir::BlockStatement *MethodBuilder::CreateBody(ArenaVector<ir::Statement *> state
 
     ir::BlockStatement *body = nullptr;
     if (needToCreateBody) {
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         body = checker_->AllocNode<ir::BlockStatement>(checker_->Allocator(), std::move(statements));
     }
 
@@ -150,12 +146,9 @@ ir::ExpressionStatement *MethodBuilder::CreateSuperConstructorExpressionCall()
     // but currently frontend do not check args number.
     ArenaVector<ir::Expression *> callArguments(checker_->Allocator()->Adapter());
 
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto *callee = checker_->AllocNode<ir::SuperExpression>();
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto *superConstructorCall =
         checker_->AllocNode<ir::CallExpression>(callee, std::move(callArguments), nullptr, false);
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     return checker_->AllocNode<ir::ExpressionStatement>(superConstructorCall);
 }
 
@@ -169,12 +162,10 @@ ir::AstNode *MethodBuilder::CreateIrConstructor(ir::Identifier *id, ir::BlockSta
     auto *allocator = checker_->Allocator();
 
     if constexpr (IS_STATIC) {
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         auto *staticBlock = checker_->AllocNode<ir::ClassStaticBlock>(funcExpr, allocator);
         staticBlock->AddModifier(ir::ModifierFlags::STATIC);
         return staticBlock;
     }
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     return checker_->AllocNode<ir::MethodDefinition>(ir::MethodDefinitionKind::CONSTRUCTOR,
                                                      id->Clone(allocator, nullptr), funcExpr, ir::ModifierFlags::NONE,
                                                      allocator, false);
@@ -184,7 +175,6 @@ ir::MethodDefinition *MethodBuilder::CreateIrMethod(ir::Identifier *id, ir::Bloc
 {
     auto *allocator = checker_->Allocator();
     auto *funcExpr = CreateFunctionExpression(id, body, ir::ScriptFunctionFlags::METHOD);
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto *method = checker_->AllocNode<ir::MethodDefinition>(ir::MethodDefinitionKind::METHOD,
                                                              funcExpr->Function()->Id()->Clone(allocator, nullptr),
                                                              funcExpr, modifierFlags_, allocator, false);
@@ -196,7 +186,6 @@ ir::FunctionExpression *MethodBuilder::CreateFunctionExpression(ir::Identifier *
 {
     auto funcSignature = ir::FunctionSignature(nullptr, std::move(params_), nullptr);
 
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto *func = checker_->AllocNode<ir::ScriptFunction>(
         checker_->Allocator(),
         ir::ScriptFunction::ScriptFunctionData {body, std::move(funcSignature), scriptFuncFlags, modifierFlags_});
@@ -204,7 +193,6 @@ ir::FunctionExpression *MethodBuilder::CreateFunctionExpression(ir::Identifier *
     func->SetIdent(id);
     func->SetReturnTypeAnnotation(returnType_);
 
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     return checker_->AllocNode<ir::FunctionExpression>(func);
 }
 

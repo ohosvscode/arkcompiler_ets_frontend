@@ -37,7 +37,6 @@ static ir::ClassProperty *CreateCapturedField(checker::ETSChecker *checker, cons
     // Create the name for the synthetic property node
     util::UString fieldName(util::StringView("field#"), allocator);
     fieldName.Append(std::to_string(idx));
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto *fieldIdent = allocator->New<ir::Identifier>(fieldName.View(), allocator);
 
     // Create the synthetic class property node
@@ -62,7 +61,6 @@ static ir::Statement *CreateCtorFieldInit(checker::ETSChecker *checker, util::St
     // Create synthetic field initializers for the local class fields
     // The node structure is the following: this.field0 = field0, where the left hand side refers to the local
     // classes field, and the right hand side is refers to the constructors parameter
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto *allocator = checker->Allocator();
 
     auto *thisExpr = allocator->New<ir::ThisExpression>();
