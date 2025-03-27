@@ -1048,6 +1048,20 @@ static bool IsFunctionOrMethodCall(ir::CallExpression const *node)
     return var != nullptr && !IsVariableOriginalAccessor(var) && (var->Flags() & varbinder::VariableFlags::METHOD) != 0;
 }
 
+static bool LambdaClassHasRestParameter(checker::ETSObjectType *oldType)
+{
+    bool hasRestParam = false;
+    auto properties = oldType->AsETSObjectType()->GetAllProperties();
+    for (auto *property : properties) {
+        auto invokeMethod = property->TsType();
+        if (!invokeMethod->IsETSFunctionType()) {
+            continue;
+        }
+        hasRestParam |= invokeMethod->AsETSFunctionType()->CallSignatures().front()->HasRestParameter();
+    }
+    return hasRestParam;
+}
+
 static ir::AstNode *InsertInvokeCall(public_lib::Context *ctx, ir::CallExpression *call)
 {
     auto *allocator = ctx->allocator;
@@ -1063,8 +1077,13 @@ static ir::AstNode *InsertInvokeCall(public_lib::Context *ctx, ir::CallExpressio
     if (ifaceType->IsETSDynamicType()) {
         return call;
     }
-    bool hasRestParam =
-        oldType->IsETSFunctionType() && oldType->AsETSFunctionType()->ArrowSignature()->HasRestParameter();
+    bool hasRestParam = oldType->IsETSFunctionType()
+                            ? oldType->AsETSFunctionType()->ArrowSignature()->HasRestParameter()
+                            : LambdaClassHasRestParameter(oldType->AsETSObjectType());
+    if (hasRestParam && !call->Arguments().empty() && call->Arguments().back()->IsSpreadElement()) {
+        arity--;
+        ifaceType = checker->GlobalBuiltinFunctionType(arity, true)->AsETSObjectType();
+    }
     util::StringView invokeMethodName =
         util::UString {checker::FunctionalInterfaceInvokeName(arity, hasRestParam), allocator}.View();
     auto *prop = ifaceType->GetProperty(invokeMethodName, checker::PropertySearchFlags::SEARCH_INSTANCE_METHOD |
