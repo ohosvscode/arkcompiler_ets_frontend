@@ -104,6 +104,7 @@ static ir::CallExpression *RebuildCallExpression(public_lib::Context *context, i
                                                  checker::Signature *signature, ir::Expression *restArgsArray)
 {
     auto *allocator = context->allocator;
+    auto *varbinder = context->checker->VarBinder()->AsETSBinder();
     ArenaVector<ir::Expression *> newArgs(allocator->Adapter());
 
     for (size_t i = 0; i < signature->Params().size(); ++i) {
@@ -121,7 +122,11 @@ static ir::CallExpression *RebuildCallExpression(public_lib::Context *context, i
     newCall->AddBoxingUnboxingFlags(originalCall->GetBoxingUnboxingFlags());
     newCall->AddAstNodeFlags(ir::AstNodeFlags::RECHECK);
 
-    Recheck(context->checker->VarBinder()->AsETSBinder(), context->checker->AsETSChecker(), newCall);
+    static int i= 0;
+    i++;
+    auto *scope = NearestScope(newCall->Parent());
+    auto bscope = varbinder::LexicalScope<varbinder::Scope>::Enter(varbinder, scope);
+    CheckLoweredNode(context->checker->VarBinder()->AsETSBinder(), context->checker->AsETSChecker(), newCall);
     return newCall;
 }
 
