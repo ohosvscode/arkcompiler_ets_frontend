@@ -25,4 +25,4 @@ function main(): void {
   let Long_a: FixedArray<FixedArray<Long>> = /* @@ label */Int_a as FixedArray<FixedArray<Long>>;
 }
 
-
+/* @@@ label Error TypeError: Cannot cast type 'Int[][]' to 'Long[][]'  */
