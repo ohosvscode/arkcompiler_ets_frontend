@@ -20,6 +20,8 @@
 #include "ir/expressions/literals/numberLiteral.h"
 #include "lexer/token/number.h"
 #include "util/es2pandaMacros.h"
+#include "checker/ETSchecker.h"
+
 
 namespace ark::es2panda::compiler {
 

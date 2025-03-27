@@ -17,6 +17,7 @@
 #define ES2PANDA_IR_ETS_NEW_MULTI_DIM_ARRAY_INSTANCE_EXPRESSION_H
 
 #include "ir/expression.h"
+#include "checker/types/type.h"
 
 namespace ark::es2panda::checker {
 class ETSAnalyzer;

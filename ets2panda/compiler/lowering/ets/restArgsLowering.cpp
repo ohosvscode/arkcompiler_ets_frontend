@@ -27,6 +27,7 @@ static ir::BlockExpression *CreateRestArgsBlockExpression(public_lib::Context *c
     auto *checker = context->checker->AsETSChecker();
 
     ArenaVector<ir::Statement *> blockStatements(allocator->Adapter());
+    const auto argumentSymbol = Gensym(allocator);
     const auto arraySymbol = Gensym(allocator);
     const auto iteratorSymbol = Gensym(allocator);
     const auto elementType = checker->GetElementTypeOfArray(spreadElement->Argument()->TsType());
@@ -36,9 +37,9 @@ static ir::BlockExpression *CreateRestArgsBlockExpression(public_lib::Context *c
     blockStatements.push_back(parser->CreateFormattedStatement("let @@I1 = new Array<@@T2>();", arraySymbol, typeNode));
 
     // Build for-of loop
-    std::string loopCode = "for(let @@I1 of @@E2) { @@I3.push(@@I4) }";
+    std::string loopCode = "let @@I1 = @@E2; for(let @@I3 of @@I4) { @@I5.push(@@I6) }";
     ir::Statement *loopStatement = parser->CreateFormattedStatement(
-        loopCode, iteratorSymbol, spreadElement->Argument()->Clone(allocator, nullptr),
+            loopCode, argumentSymbol, spreadElement->Argument(), iteratorSymbol, argumentSymbol->Clone(allocator, nullptr),
         arraySymbol->Clone(allocator, nullptr), iteratorSymbol->Clone(allocator, nullptr));
 
     blockStatements.push_back(loopStatement);
