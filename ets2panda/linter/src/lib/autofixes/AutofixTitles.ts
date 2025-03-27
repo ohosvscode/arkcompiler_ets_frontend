@@ -46,5 +46,6 @@ export const cookBookRefToFixTitle: Map<number, string> = new Map([
   [256, '"@Styles" transform to function with receiver'],
   [257, '"@AnimatableExtend" transform to function with receiver'],
   [258, 'Add "@Observed" decorator'],
-  [259, 'Add UI Interface Import']
+  [259, 'Add UI Interface Import'],
+  [311, 'Create JS objects using instantite']
 ]);
