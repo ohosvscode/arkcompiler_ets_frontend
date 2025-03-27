@@ -330,13 +330,14 @@ static ir::Expression *InsertPrimitiveConversionIfNeeded(UnboxContext *uctx, ir:
                                                          checker::Type *expectedType)
 {
     auto *checker = uctx->checker;
+    auto *relation = checker->Relation();
     auto *allocator = checker->Allocator();
     auto *actualType = expr->TsType();
     auto *parent = expr->Parent();
 
     ASSERT(IsRecursivelyUnboxed(actualType));
 
-    if (uctx->checker->Relation()->IsSupertypeOf(expectedType, uctx->checker->MaybeBoxType(actualType))) {
+    if (relation->IsSupertypeOf(expectedType, uctx->checker->MaybeBoxType(actualType))) {
         return expr;
     }
 
@@ -355,7 +356,8 @@ static ir::Expression *InsertPrimitiveConversionIfNeeded(UnboxContext *uctx, ir:
     checkSubtyping(checker->GlobalLongBuiltinType());
     checkSubtyping(checker->GlobalFloatBuiltinType());
     checkSubtyping(checker->GlobalDoubleBuiltinType());
-    if (toConvert == nullptr && actualType->IsCharType() && expectedType->IsETSStringType()) {
+    if (toConvert == nullptr && actualType->IsCharType() &&
+        relation->IsSupertypeOf(expectedType, checker->GlobalBuiltinETSStringType())) {
         toConvert = uctx->checker->GlobalBuiltinETSStringType();
     }
     ASSERT(toConvert != nullptr);
@@ -365,6 +367,10 @@ static ir::Expression *InsertPrimitiveConversionIfNeeded(UnboxContext *uctx, ir:
         allocator, expr, allocator->New<ir::OpaqueTypeNode>(toConvertUnboxed, allocator), false);
     res->SetParent(parent);
     res->SetTsType(toConvertUnboxed);
+
+    if (toConvert->IsETSStringType() && actualType->IsCharType()) {
+        res->AddAstNodeFlags(ir::AstNodeFlags::CONVERT_TO_STRING);
+    }
 
     return res;
 }
@@ -789,8 +795,15 @@ struct UnboxVisitor : public ir::visitor::EmptyAstVisitor {
             bexpr->SetOperationType(leftType);
         } else {
             // The result is _not_ primitive, so wrap box both operands if needed
-            bexpr->SetLeft(AdjustType(uctx_, bexpr->Left(), uctx_->checker->MaybeBoxType(leftType)));
-            bexpr->SetRight(AdjustType(uctx_, bexpr->Right(), uctx_->checker->MaybeBoxType(rightType)));
+            auto oldLeft = bexpr->Left();
+            auto oldRight = bexpr->Right();
+            bexpr->SetLeft(AdjustType(uctx_, oldLeft, uctx_->checker->MaybeBoxType(leftType)));
+            bexpr->SetRight(AdjustType(uctx_, oldRight, uctx_->checker->MaybeBoxType(rightType)));
+            if (bexpr->Result() == oldLeft) {
+                bexpr->SetResult(bexpr->Left());
+            } else {
+                bexpr->SetResult(bexpr->Right());
+            }
             bexpr->SetTsType(uctx_->checker->CreateETSUnionType({bexpr->Left()->TsType(), bexpr->Right()->TsType()}));
             bexpr->SetOperationType(bexpr->TsType());
         }
@@ -965,10 +978,6 @@ struct UnboxVisitor : public ir::visitor::EmptyAstVisitor {
                 asExpr->TypeAnnotation()->SetTsType(boxedTargetType);
                 asExpr->SetTsType(boxedTargetType);
             }
-        } else if (targetType->IsETSStringType() && exprType->IsETSCharType()) {
-            // cast Char to String
-            // ???????
-            asExpr->SetExpr(AdjustType(uctx_, asExpr->Expr(), uctx_->checker->MaybeUnboxType(exprType)));
         } else if (exprType->IsETSPrimitiveType()) {
             asExpr->SetExpr(InsertBoxing(uctx_, asExpr->Expr()));
         }
@@ -1028,6 +1037,11 @@ struct UnboxVisitor : public ir::visitor::EmptyAstVisitor {
         ES2PANDA_ASSERT(lastStmt->IsExpressionStatement());
 
         bexpr->SetTsType(lastStmt->AsExpressionStatement()->GetExpression()->TsType());
+    }
+
+    void VisitSequenceExpression(ir::SequenceExpression *sexpr) override
+    {
+        sexpr->SetTsType(sexpr->Sequence().back()->TsType());
     }
 
     void HandleLiteral(ir::Literal *lit)

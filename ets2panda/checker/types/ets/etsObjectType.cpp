@@ -471,6 +471,10 @@ bool ETSObjectType::CheckIdenticalFlags(ETSObjectType *other) const
 
 bool ETSObjectType::AssignmentSource(TypeRelation *const relation, [[maybe_unused]] Type *const target)
 {
+    if (target->IsETSStringType() && IsETSCharType()) {
+        relation->GetNode()->AddAstNodeFlags(ir::AstNodeFlags::CONVERT_TO_STRING);
+        return relation->Result(true);
+    }
     // NOTE: do not modify, to be implied by the relation
     return relation->IsSupertypeOf(target, this);
 }

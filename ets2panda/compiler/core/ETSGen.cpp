@@ -1342,6 +1342,8 @@ void ETSGen::EmitBoxingConversion(const ir::AstNode *node)
         auto boxedType = const_cast<checker::Type *>(GetAccumulatorType());
         const_cast<ir::Expression *>(node->AsExpression())->SetTsType(boxedType);
     }
+
+    node->RemoveBoxingUnboxingFlags(boxingFlag);
 }
 
 void ETSGen::SwapBinaryOpArgs(const ir::AstNode *const node, const VReg lhs)
@@ -1727,9 +1729,13 @@ void ETSGen::CastToInt(const ir::AstNode *node)
 
 void ETSGen::CastToReftype(const ir::AstNode *const node, const checker::Type *const targetType, const bool unchecked)
 {
-    ES2PANDA_ASSERT(GetAccumulatorType()->IsETSReferenceType());
-
     const auto *const sourceType = GetAccumulatorType();
+    // sourceType can be either RefType or CharType
+    ES2PANDA_ASSERT(sourceType->IsETSReferenceType() || sourceType->IsCharType());
+    if (sourceType->IsCharType()) {
+        // NOTE: temporary flag have to be set for CastToString
+        node->SetBoxingUnboxingFlags(ir::BoxingUnboxingFlags::BOX_TO_CHAR);
+    }
 
     if (sourceType->IsETSDynamicType()) {
         CastDynamicToObject(node, targetType);

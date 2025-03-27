@@ -766,15 +766,16 @@ void ETSChecker::SearchAmongMostSpecificTypes(Type *&mostSpecificType, Signature
 {
     auto [pos, idx, sig] = info;
     Type *sigType = GetParatmeterTypeOrRestAtIdx(sig, idx);
+    Relation()->SetNode(prevSig->Function()->Params()[idx]->AsETSParameterExpression());
     const bool isClassType =
         sigType->IsETSObjectType() && !sigType->AsETSObjectType()->HasObjectFlag(ETSObjectFlags::INTERFACE);
     if (isClassType == lookForClassType) {
         if (Relation()->IsIdenticalTo(sigType, mostSpecificType)) {
+            Relation()->SetNode(nullptr);
             return;
         }
         if (isClassType && sigType->AsETSObjectType()->IsBoxedPrimitive() && mostSpecificType->IsETSObjectType() &&
             mostSpecificType->AsETSObjectType()->IsBoxedPrimitive()) {
-            Relation()->SetNode(prevSig->Function()->Params()[idx]->AsETSParameterExpression());
             TypeRelationFlag flags = TypeRelationFlag::NO_THROW | TypeRelationFlag::UNBOXING |
                                      TypeRelationFlag::BOXING | TypeRelationFlag::WIDENING;
             Relation()->SetFlags(flags);
