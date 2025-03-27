@@ -41,7 +41,7 @@ import {
 interface DynamicPathItem {
   language: string,
   declPath: string,
-  runtimeName: string
+  ohmUrl: string
 }
 
 interface ArkTSConfigObject {
@@ -177,8 +177,8 @@ export class ArkTSConfigGenerator {
         let ohmurl: string = this.getOhmurl(file, depModuleInfo);
         dynamicPathSection[ohmurl] = {
           language: "js",
-          declPath: declFilesObject.files[file].declPath,
-          runtimeName: declFilesObject.files[file].ohmUrl
+          declPath: declFilesObject.files[file].declFile,
+          ohmUrl: declFilesObject.files[file].ohmUrl
         }
 
         let absFilePath: string = path.resolve(depModuleInfo.moduleRootPath, file);
