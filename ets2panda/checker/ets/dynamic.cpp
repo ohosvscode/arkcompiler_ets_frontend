@@ -359,7 +359,6 @@ ir::ClassDeclaration *ETSChecker::BuildClass(util::StringView name, const ClassB
 
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto *classDecl = AllocNode<ir::ClassDeclaration>(classDef, Allocator());
-
     VarBinder()->Program()->Ast()->Statements().push_back(classDecl);
     classDecl->SetParent(VarBinder()->Program()->Ast());
 

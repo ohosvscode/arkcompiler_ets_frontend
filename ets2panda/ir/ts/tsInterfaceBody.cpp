@@ -34,8 +34,8 @@ void TSInterfaceBody::TransformChildren(const NodeTransformer &cb, std::string_v
 
 void TSInterfaceBody::Iterate(const NodeTraverser &cb) const
 {
-    for (auto *it : VectorIterationGuard(body_)) {
-        cb(it);
+    for (size_t idx = 0; idx < body_.size(); idx++) {
+        cb(body_[idx]);
     }
 }
 

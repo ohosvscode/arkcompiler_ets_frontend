@@ -125,6 +125,9 @@ int main(int argc, char **argv)
         return 1;
     }
 
+    // Note this testcase uses wrong C-api interface, need to be fixed
+    // impl->AstNodeRecheck(context, program);
+
     impl->ProceedToState(context, ES2PANDA_STATE_BIN_GENERATED);
     CheckForErrors("BIN", context);
     if (impl->ContextState(context) == ES2PANDA_STATE_ERROR) {
