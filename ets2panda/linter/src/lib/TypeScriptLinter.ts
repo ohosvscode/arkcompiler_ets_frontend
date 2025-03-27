@@ -1417,6 +1417,15 @@ export class TypeScriptLinter {
         this.checkAssignmentMatching(tsBinaryExpr, leftOperandType, tsRhsExpr);
         this.checkFunctionTypeCompatible(typeNode, tsRhsExpr);
         this.handleEsObjectAssignment(tsBinaryExpr, typeNode, tsRhsExpr);
+        if (!this.options.arkts2) {
+          return;
+        }
+        if (ts.isPostfixUnaryExpression(tsRhsExpr) || ts.isPrefixUnaryExpression(tsRhsExpr)) {
+          const autofix = Autofixer.fixAutoIncrementDecrement(tsRhsExpr);
+          if (autofix) {
+            this.incrementCounters(tsRhsExpr, FaultID.ObjectsIncreaseAndDecrease, autofix);
+          }
+        }
         break;
       default:
     }

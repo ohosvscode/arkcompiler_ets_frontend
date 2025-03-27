@@ -263,3 +263,4 @@ cookBookTag[255] = 'Extends or implemetns expression are not supported(arkts-no-
 cookBookTag[257] =
   '"@AnimatableExtend" decorator should be transformed to use receiver (arkui-animatableextend-use-receiver)';
 cookBookTag[304] = 'Duplicate function name in namespace are not allowed (arkts-no-duplicate-function-name)';
+cookBookTag[313] = 'Scenario in which objects are automatically added or deleted (arkts-no-js-obj-increases-decreases)';

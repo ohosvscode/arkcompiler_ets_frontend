@@ -177,3 +177,4 @@ faultsAttrs[FaultID.ExtendDecoratorNotSupported] = new FaultAttributes(254);
 faultsAttrs[FaultID.ExtendsExpression] = new FaultAttributes(255);
 faultsAttrs[FaultID.AnimatableExtendDecoratorTransform] = new FaultAttributes(257);
 faultsAttrs[FaultID.NoDuplicateFunctionName] = new FaultAttributes(304);
+faultsAttrs[FaultID.ObjectsIncreaseAndDecrease] = new FaultAttributes(313);

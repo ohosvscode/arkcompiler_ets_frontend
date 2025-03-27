@@ -2587,4 +2587,22 @@ export class Autofixer {
       fix.replacementText = newName;
     });
   }
+
+  static fixAutoIncrementDecrement(node: ts.PostfixUnaryExpression | ts.PrefixUnaryExpression): Autofix[] {
+    const operand = node.operand;
+    if (!ts.isPropertyAccessExpression(operand)) {
+      return [];
+    }
+    const isPrefix = ts.isPrefixUnaryExpression(node);
+    const isIncrement = node.operator === ts.SyntaxKind.PlusPlusToken;
+    const operator = isIncrement ? '+' : '-';
+    const propName = operand.name.text;
+    const newCode = `
+        let num = ${operand.expression.getText()}.getPropertyByName('${propName}');
+        let tmp: number = num.toNumber()${isPrefix ? ` ${operator} 1` : ''};
+        ${operand.expression.getText()}.setPropertyByName('${propName}', ESObject(tmp ${isPrefix ? '' : ` ${operator} 1`}));
+        a = tmp;`;
+
+    return [{ start: node.getStart(), end: node.getEnd(), replacementText: newCode }];
+  }
 }
