@@ -72,7 +72,11 @@ public:
         if (ret == nullptr) {
             return nullptr;
         }
-        ret->Iterate([ret](ir::AstNode *child) { child->SetParent(ret); });
+        ret->Iterate([ret](ir::AstNode *child) {
+            if (child != nullptr) {
+                child->SetParent(ret);
+            }
+        });
         return ret;
     }
 

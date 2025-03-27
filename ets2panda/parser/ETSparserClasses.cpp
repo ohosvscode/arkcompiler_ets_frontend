@@ -1177,7 +1177,6 @@ std::pair<ir::ModifierFlags, lexer::SourcePosition> ETSParser::ParseMemberModifi
             } else {
                 LogError(diagnostic::NATIVE_FLAG_ONLY_FOR_TOP_FUN);
             }
-            Lexer()->GetToken().SetTokenType(lexer::TokenType::KEYW_FUNCTION);
         }
     }
     return std::make_pair(memberModifiers, startLoc);

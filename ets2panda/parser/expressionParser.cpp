@@ -572,6 +572,10 @@ ir::Expression *ParserImpl::ParseAssignmentExpressionHelper()
 ir::Expression *ParserImpl::CreateBinaryAssignmentExpression(ir::Expression *assignmentExpression,
                                                              ir::Expression *lhsExpression, lexer::TokenType tokenType)
 {
+    if (assignmentExpression == nullptr) {
+        assignmentExpression = AllocBrokenExpression(Lexer()->GetToken().Loc());
+    }
+
     auto *binaryAssignmentExpression =
         AllocNode<ir::AssignmentExpression>(lhsExpression, assignmentExpression, tokenType);
 

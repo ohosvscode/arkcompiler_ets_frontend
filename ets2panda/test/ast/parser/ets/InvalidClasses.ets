@@ -106,19 +106,13 @@ interface I1 {
 /* @@? 54:23 Error SyntaxError: Initializers are not allowed in ambient contexts. */
 /* @@? 58:9 Error SyntaxError: Unexpected token 'native'. */
 /* @@? 58:16 Error SyntaxError: 'native' flags must be used for functions only at top-level. */
-/* @@? 58:22 Error TypeError: Native and Declare methods should have explicit return type. */
-/* @@? 58:24 Error SyntaxError: Unexpected token, expected '('. */
-/* @@? 58:25 Error SyntaxError: Unexpected token, expected an identifier. */
-/* @@? 58:25 Error SyntaxError: Parameter declaration should have an explicit type annotation. */
-/* @@? 58:25 Error SyntaxError: Unexpected token, expected ',' or ')'. */
-/* @@? 58:25 Error SyntaxError: Unexpected token '}'. */
 /* @@? 62:9 Error SyntaxError: Local class or interface declaration members can not have access modifies. */
 /* @@? 66:9 Error SyntaxError: Local class or interface declaration members can not have access modifies. */
 /* @@? 66:18 Error SyntaxError: Private interface methods must have body. */
 /* @@? 67:9 Error SyntaxError: Unexpected token, expected 'private' or identifier. */
+/* @@? 67:16 Error SyntaxError: Identifier expected. */
 /* @@? 67:16 Error SyntaxError: Unexpected token, expected ','. */
 /* @@? 67:16 Error SyntaxError: Unexpected token, expected 'private' or identifier. */
-/* @@? 67:16 Error SyntaxError: Identifier expected. */
 /* @@? 67:24 Error SyntaxError: Private interface methods must have body. */
 /* @@? 72:5 Error SyntaxError: Unexpected token, expected 'private' or identifier. */
 /* @@? 72:13 Error SyntaxError: Interface fields must have type annotation. */
