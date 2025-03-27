@@ -200,6 +200,48 @@ static std::string GenerateMangledName(const std::string &baseName, const std::s
     return baseName + "$" + propName;
 }
 
+static void StoreEntity(std::vector<pandasm::LiteralArray::Literal> &literals, uint8_t type)
+{
+    uint32_t emptyValue = 0;
+    literals.emplace_back(pandasm::LiteralArray::Literal {panda_file::LiteralTag::TAGVALUE,
+                                                          static_cast<uint8_t>(panda_file::LiteralTag::INTEGER)});
+    literals.emplace_back(pandasm::LiteralArray::Literal {panda_file::LiteralTag::INTEGER, emptyValue});
+
+    literals.emplace_back(pandasm::LiteralArray::Literal {panda_file::LiteralTag::TAGVALUE,
+                                                          static_cast<uint8_t>(panda_file::LiteralTag::TAGVALUE)});
+    literals.emplace_back(pandasm::LiteralArray::Literal {panda_file::LiteralTag::TAGVALUE, type});
+
+    literals.emplace_back(pandasm::LiteralArray::Literal {panda_file::LiteralTag::TAGVALUE,
+                                                          static_cast<uint8_t>(panda_file::LiteralTag::INTEGER)});
+    literals.emplace_back(pandasm::LiteralArray::Literal {panda_file::LiteralTag::INTEGER, emptyValue});
+}
+
+[[maybe_unused]]static std::vector<std::pair<std::string, std::string>> StoreExportNodes(
+    std::vector<std::pair<std::string, ir::AstNode *>> declGen, pandasm::Program *program)
+{
+    std::vector<pandasm::LiteralArray::Literal> literals;
+    std::vector<std::pair<std::string, std::string>> result;
+    for (auto pair : declGen) {
+        auto declString = pair.first;
+        auto *node = pair.second;
+        if (node->IsClassProperty() && node->IsConst()) {
+            StoreEntity(literals, 0);
+            result.emplace_back(declString, node->AsClassProperty()->Id()->Name().Mutf8());
+        } else if (node->IsMethodDefinition()) {
+            StoreEntity(literals, 1);
+            result.emplace_back(declString, node->AsMethodDefinition()->Function()->Scope()->InternalName());
+        } else if (node->IsClassDefinition()) {
+            StoreEntity(literals, 2);
+            result.emplace_back(declString, node->AsClassDefinition()->InternalName().Mutf8());
+        } else if (node->IsTSInterfaceDeclaration()) {
+            StoreEntity(literals, 3);
+            result.emplace_back(declString, node->AsTSInterfaceDeclaration()->InternalName().Mutf8());
+        }
+    }
+    program->literalarrayTable.emplace("export_entitys", literals);
+    return result;
+}
+
 void ETSEmitter::GenAnnotation()
 {
     Program()->lang = EXTENSION;
@@ -213,10 +255,12 @@ void ETSEmitter::GenAnnotation()
     }
 
     for (auto *classDecl : globalRecordTable->ClassDefinitions()) {
+        Context()->parserProgram->AddDeclGenExportNode(classDecl->DumpEtsSrc(), classDecl);
         GenClassRecord(classDecl, classDecl->IsDeclare());
     }
 
     for (auto *interfaceDecl : globalRecordTable->InterfaceDeclarations()) {
+        Context()->parserProgram->AddDeclGenExportNode(interfaceDecl->DumpEtsSrc(), interfaceDecl);
         GenInterfaceRecord(interfaceDecl, interfaceDecl->IsDeclare());
     }
 
@@ -246,6 +290,8 @@ void ETSEmitter::GenAnnotation()
     for (auto [arrType, signature] : checker->GlobalArrayTypes()) {
         GenGlobalArrayRecord(arrType, signature);
     }
+    auto result = StoreExportNodes(Context()->parserProgram->DeclGenExportNodes(), Program());
+    Program()->origStr2AsmStrMap = std::move(result);
 }
 
 static bool IsFromSelfHeadFile(const std::string &name, const parser::Program *curProg, const parser::Program *extProg)

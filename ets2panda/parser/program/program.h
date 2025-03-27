@@ -267,6 +267,18 @@ public:
     void AddNodeToETSNolintCollection(const ir::AstNode *node, const std::set<ETSWarnings> &warningsCollection);
     bool NodeContainsETSNolint(const ir::AstNode *node, ETSWarnings warning);
 
+    std::vector<std::pair<std::string, ir::AstNode*>> &DeclGenExportNodes()
+    {
+        ES2PANDA_ASSERT(!declGenExportNodes_.empty());
+        return declGenExportNodes_;
+    }
+
+    void AddDeclGenExportNode(const std::string &declGenExportStr, ir::AstNode *node)
+    {
+        declGenExportNodes_.emplace_back(declGenExportStr, node);
+    }
+
+
     // The name "IsDied", because correct value of canary is a necessary condition for the life of "Program", but
     // not sufficient
     bool IsDied() const
@@ -312,7 +324,11 @@ private:
     ModuleInfo moduleInfo_;
     bool isASTchecked_ {};
     lexer::SourcePosition packageStartPosition_ {};
+<<<<<<< HEAD
     compiler::CFG *cfg_;
+=======
+    std::vector<std::pair<std::string, ir::AstNode*>> declGenExportNodes_;
+>>>>>>> cdf2e248e (Support Export Table in ets_frontend)
 
 #ifndef NDEBUG
     const static uint32_t POISON_VALUE {0x12346789};

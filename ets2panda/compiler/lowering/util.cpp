@@ -185,4 +185,15 @@ bool ClassDefinitionIsEnumTransformed(const ir::AstNode *node)
 {
     return node != nullptr && node->IsClassDefinition() && node->AsClassDefinition()->IsEnumTransformed();
 }
+
+parser::Program *GetProgram(ir::AstNode *node)
+{
+    ES2PANDA_ASSERT(node != nullptr);
+    while (node->Parent() != nullptr) {
+        node = node->Parent();
+    }
+
+    ES2PANDA_ASSERT(node->IsETSModule());
+    return node->AsETSModule()->Program();
+}
 }  // namespace ark::es2panda::compiler
