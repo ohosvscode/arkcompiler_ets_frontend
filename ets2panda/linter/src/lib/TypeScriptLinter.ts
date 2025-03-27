@@ -2054,6 +2054,7 @@ export class TypeScriptLinter {
   private handleTypeAliasDeclaration(node: ts.Node): void {
     const tsTypeAlias = node as ts.TypeAliasDeclaration;
     this.countDeclarationsWithDuplicateName(tsTypeAlias.name, tsTypeAlias);
+    this.handleInvalidIdentifier(tsTypeAlias);
     if (TsUtils.hasSendableDecorator(tsTypeAlias)) {
       if (!this.isSendableDecoratorValid(tsTypeAlias)) {
         return;
@@ -3624,6 +3625,7 @@ export class TypeScriptLinter {
     this.visitSourceFile(this.sourceFile);
     this.handleCommentDirectives(this.sourceFile);
     this.processInterfacesToImport();
+    this.handleStaticInStruct();
   }
 
   private handleExportKeyword(node: ts.Node): void {
@@ -4193,6 +4195,24 @@ export class TypeScriptLinter {
     });
   }
 
+  private handleStaticInStruct(): void {
+    const sourceFile = this.sourceFile as ts.SourceFile;
+    for (const statement of sourceFile.statements) {
+      if (isStructDeclaration(statement)) {
+        statement.forEachChild(member => {
+          if (
+            ts.isPropertyDeclaration(member) &&
+            member.modifiers?.some((modifier) =>  modifier.kind === ts.SyntaxKind.StaticKeyword)
+          ) {
+            if (!member.initializer) {
+              this.incrementCounters(member, FaultID.ClassstaticInitialization);
+            }
+          }
+        })
+      }
+    }
+  }
+
   private handleTaggedTemplatesExpression(node: ts.Node): void {
     if (!this.options.arkts2) {
       return;
@@ -4208,7 +4228,7 @@ export class TypeScriptLinter {
   }
 
   private handleInvalidIdentifier(
-    decl:
+    decl: ts.TypeAliasDeclaration
       | ts.VariableDeclaration
       | ts.FunctionDeclaration
       | ts.MethodSignature

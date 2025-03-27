@@ -13,5 +13,16 @@
         "See the License for the specific language governing permissions and",
         "limitations under the License."
     ],
-    "result": []
+    "result": [
+        {
+            "line": 46,
+            "column": 3,
+            "endLine": 46,
+            "endColumn": 29,
+            "problem": "ClassstaticInitialization",
+            "suggest": "",
+            "rule": "The static property has no initializer (arkts-class-static-initialization)",
+            "severity": "ERROR"
+        }
+    ]
 }
