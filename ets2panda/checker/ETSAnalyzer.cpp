@@ -2145,8 +2145,22 @@ checker::Type *ETSAnalyzer::Check(ir::NumberLiteral *expr) const
         return expr->TsType();
     }
 
-    expr->SetTsType(checker->CreateDoubleType(expr->Number().GetDouble()));
-    return expr->TsType();
+    if (expr->Number().IsDouble()) {
+        expr->SetTsType(checker->CreateDoubleType(expr->Number().GetDouble()));
+        return expr->TsType();
+    }
+
+    if (expr->Number().IsShort()) {
+        expr->SetTsType(checker->CreateShortType(expr->Number().GetShort()));
+        return expr->TsType();
+    }
+
+    if (expr->Number().IsByte()) {
+        expr->SetTsType(checker->CreateByteType(expr->Number().GetByte()));
+        return expr->TsType();
+    }
+
+    return checker->GlobalTypeError();
 }
 
 checker::Type *ETSAnalyzer::Check(ir::StringLiteral *expr) const

@@ -64,6 +64,10 @@ public:
     // NOLINTNEXTLINE(bugprone-exception-escape)
     explicit Number(util::StringView str, NumberFlags flags) noexcept;
     explicit Number(util::StringView str, double num) noexcept : str_(str), num_(num) {}
+    explicit Number(uint8_t num) noexcept : Number(static_cast<int8_t>(num)) {}
+    explicit Number(int8_t num) noexcept : num_(num) {}
+    explicit Number(uint16_t num) noexcept : Number(static_cast<int16_t>(num)) {}
+    explicit Number(int16_t num) noexcept : num_(num) {}
     explicit Number(uint32_t num) noexcept : Number(static_cast<int32_t>(num)) {}
     explicit Number(int32_t num) noexcept : num_(num) {}
     explicit Number(uint64_t num) noexcept : Number(static_cast<int64_t>(num)) {}
@@ -74,6 +78,16 @@ public:
     DEFAULT_MOVE_SEMANTIC(Number);
     ~Number() = default;
     // NOLINTEND(cppcoreguidelines-pro-type-member-init)
+
+    bool IsByte() const noexcept
+    {
+        return std::holds_alternative<int8_t>(num_);
+    }
+
+    bool IsShort() const noexcept
+    {
+        return std::holds_alternative<int16_t>(num_);
+    }
 
     bool IsInt() const noexcept
     {
@@ -87,7 +101,7 @@ public:
 
     bool IsInteger() const noexcept
     {
-        return IsInt() || IsLong();
+        return IsByte() || IsShort() || IsInt() || IsLong();
     }
 
     bool IsFloat() const noexcept
@@ -108,6 +122,18 @@ public:
     bool ConversionError() const
     {
         return (flags_ & NumberFlags::ERROR) != 0;
+    }
+
+    int8_t GetByte() const
+    {
+        ES2PANDA_ASSERT(IsByte());
+        return std::get<int8_t>(num_);
+    }
+
+    int16_t GetShort() const
+    {
+        ES2PANDA_ASSERT(IsShort());
+        return std::get<int16_t>(num_);
     }
 
     int32_t GetInt() const
@@ -145,6 +171,11 @@ public:
         return str_;
     }
 
+    void SetStr(util::StringView str)
+    {
+        str_ = str;
+    }
+
     void Negate()
     {
         std::visit(overloaded {[](auto &value) { value = -value; }}, num_);
@@ -166,9 +197,13 @@ public:
         } else if constexpr (std::is_same_v<T, int32_t>) {
             return IsInt();
         } else if constexpr (std::is_same_v<T, double>) {
-            return true;
+            return IsDouble();
         } else if constexpr (std::is_same_v<T, float>) {
             return IsFloat();
+        } else if constexpr (std::is_same_v<T, int16_t>) {
+            return IsShort();
+        } else if constexpr (std::is_same_v<T, int8_t>) {
+            return IsByte();
         } else {
             return false;
         }
@@ -187,6 +222,10 @@ public:
             return GetDouble();
         } else if constexpr (std::is_same_v<T, float>) {
             return GetFloat();
+        } else if constexpr (std::is_same_v<T, int16_t>) {
+            return GetShort();
+        } else if constexpr (std::is_same_v<T, int8_t>) {
+            return GetByte();
         } else {
             static_assert(dependent_false_v<T>, "Invalid value type was requested for Number.");
         }
@@ -207,7 +246,7 @@ public:
 
 private:
     util::StringView str_ {};
-    std::variant<int32_t, int64_t, float, double> num_;
+    std::variant<int8_t, int16_t, int32_t, int64_t, float, double> num_;
     NumberFlags flags_ {NumberFlags::NONE};
 };
 }  // namespace ark::es2panda::lexer
