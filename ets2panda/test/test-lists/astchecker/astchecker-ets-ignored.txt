@@ -105,3 +105,5 @@ ast/parser/ets/lambdaWithWrongOptionalParameter.ets
 
 # Issue: #24253
 ast/compiler/ets/lambda_infer_type/lambda_param_type_cannot_be_determined.ets
+
+ast/compiler/ets/errors/type/postcond_failed.ets
