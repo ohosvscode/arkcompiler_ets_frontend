@@ -17,8 +17,6 @@
 #include <string>
 #include "public/es2panda_lib.h"
 
-// NOLINTBEGIN
-
 std::string GetString(KStringPtr ptr)
 {
     return ptr.data();
@@ -36,14 +34,14 @@ inline KUInt UnpackUInt(const KByte *bytes)
 
 KNativePointer impl_CreateConfig(KInt argc, KStringArray argvPtr)
 {
-    const std::size_t HEADER_LEN = 4;
+    const std::size_t headerLen = 4;
 
     const char **argv = new const char *[static_cast<unsigned int>(argc)];
-    std::size_t position = HEADER_LEN;
+    std::size_t position = headerLen;
     std::size_t strLen;
     for (std::size_t i = 0; i < static_cast<std::size_t>(argc); ++i) {
         strLen = UnpackUInt(argvPtr + position);
-        position += HEADER_LEN;
+        position += headerLen;
         argv[i] = strdup(std::string(reinterpret_cast<const char *>(argvPtr + position), strLen).c_str());
         position += strLen;
     }
@@ -66,5 +64,3 @@ KNativePointer impl_DestroyContext(KNativePointer contextPtr)
     return nullptr;
 }
 TS_INTEROP_1(DestroyContext, KNativePointer, KNativePointer)
-
-// NOLINTEND

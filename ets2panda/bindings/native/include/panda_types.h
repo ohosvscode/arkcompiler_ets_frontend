@@ -22,8 +22,6 @@
 #include <cstring>
 #include "securec.h"
 
-// NOLINTBEGIN
-
 struct KStringPtrImpl {
     KStringPtrImpl(const char *str) : value(nullptr), owned(true)
     {
@@ -191,7 +189,6 @@ struct KLength {
     KInt resource;
 };
 
-// CC-OFFNXT(G.FUD.06) switch-case, ODR
 inline void ParseKLength(const KStringPtrImpl &string, KLength *result)
 {
     char *suffixPtr = nullptr;
@@ -255,7 +252,5 @@ KNativePointer fnPtr(void (*pointer)(T *))
 {
     return reinterpret_cast<KNativePointer>(pointer);
 }
-
-// NOLINTEND
 
 #endif /* TS_TYPES_H */

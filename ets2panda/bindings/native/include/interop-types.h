@@ -18,8 +18,6 @@
 
 #include <cstdint>
 
-// NOLINTBEGIN
-
 typedef enum InteropTag {
     INTEROP_TAG_UNDEFINED = 101,
     INTEROP_TAG_INT32 = 102,
@@ -137,7 +135,5 @@ typedef struct InteropBuffer {
     InteropNativePointer data;
     InteropInt64 length;
 } InteropBuffer;
-
-// NOLINTEND
 
 #endif  // INTEROP_TYPES_H_

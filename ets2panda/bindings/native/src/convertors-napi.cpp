@@ -20,8 +20,6 @@
 #include "interop-logging.h"
 #include "convertors-napi.h"
 
-// NOLINTBEGIN
-
 // Adapter for NAPI_MODULE
 #define NODE_API_MODULE_ADAPTER(modname, regfunc)                        \
     static napi_value __napi_##regfunc(napi_env env, napi_value exports) \
@@ -373,5 +371,3 @@ static napi_value InitModule(napi_env env, napi_value exports)
 }
 
 NAPI_MODULE(INTEROP_LIBRARY_NAME, InitModule)
-
-// NOLINTEND

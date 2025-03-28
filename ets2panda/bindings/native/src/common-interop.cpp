@@ -20,8 +20,6 @@
 #include <map>
 #include <securec.h>
 
-// NOLINTBEGIN
-
 #ifdef TS_INTEROP_MODULE
 #undef TS_INTEROP_MODULE
 #endif
@@ -232,7 +230,7 @@ void impl_CallCallbackResourceReleaser(KNativePointer releaser, KInt resourceId)
 }
 TS_INTEROP_V2(CallCallbackResourceReleaser, KNativePointer, KInt)
 
-// CC-OFFNXT(G.EXP.01) false positive
+
 #define __QUOTE(x) #x
 #define QUOTE(x) __QUOTE(x)
 
@@ -332,5 +330,3 @@ KInteropReturnBuffer impl_RawReturnData([[maybe_unused]] KVMContext vmContext, K
     return buffer;
 }
 TS_INTEROP_CTX_2(RawReturnData, KInteropReturnBuffer, KInt, KInt)
-
-// NOLINTEND
