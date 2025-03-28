@@ -103,6 +103,7 @@ export class TypeScriptLinter {
   private fileExportSendableDeclCaches: Set<ts.Node> | undefined;
 
   private sourceFile?: ts.SourceFile;
+  private useStatic?: boolean;
   private readonly compatibleSdkVersion: number;
   private readonly compatibleSdkVersionStage: string;
   private static sharedModulesCache: Map<string, boolean>;
@@ -227,7 +228,8 @@ export class TypeScriptLinter {
     [ts.SyntaxKind.LiteralType, this.handleLimitedLiteralType],
     [ts.SyntaxKind.NonNullExpression, this.handleNonNullExpression],
     [ts.SyntaxKind.HeritageClause, this.checkExtendsExpression],
-    [ts.SyntaxKind.TaggedTemplateExpression, this.handleTaggedTemplatesExpression]
+    [ts.SyntaxKind.TaggedTemplateExpression, this.handleTaggedTemplatesExpression],
+    [ts.SyntaxKind.PostfixUnaryExpression, this.handlePostfixUnaryExpression]
   ]);
 
   private getLineAndCharacterOfNode(node: ts.Node | ts.CommentRange): ts.LineAndCharacter {
@@ -1409,6 +1411,13 @@ export class TypeScriptLinter {
     return isNumberLike || isAllowedNumericType;
   }
 
+  private handlePostfixUnaryExpression(node: ts.Node): void {
+    const unaryExpr = node as ts.PostfixUnaryExpression;
+    if (unaryExpr.operator === ts.SyntaxKind.PlusPlusToken || unaryExpr.operator === ts.SyntaxKind.MinusMinusToken) {
+      this.checkAutoIncrementDecrement(unaryExpr);
+    }
+  }
+
   private handlePrefixUnaryExpression(node: ts.Node): void {
     const tsUnaryArithm = node as ts.PrefixUnaryExpression;
     const tsUnaryOp = tsUnaryArithm.operator;
@@ -1425,6 +1434,12 @@ export class TypeScriptLinter {
       if (!this.isValidTypeForUnaryArithmeticOperator(tsOperatndType) || isInvalidTilde) {
         this.incrementCounters(node, FaultID.UnaryArithmNotNumber);
       }
+    }
+    if (
+      tsUnaryArithm.operator === ts.SyntaxKind.PlusPlusToken ||
+      tsUnaryArithm.operator === ts.SyntaxKind.MinusMinusToken
+    ) {
+      this.checkAutoIncrementDecrement(tsUnaryArithm);
     }
   }
 
@@ -3619,6 +3634,7 @@ export class TypeScriptLinter {
     }
 
     this.sourceFile = sourceFile;
+    this.useStatic = TsUtils.isArkts12File(sourceFile);
     this.fileExportSendableDeclCaches = undefined;
     this.extractImportedNames(this.sourceFile);
     this.visitSourceFile(this.sourceFile);
@@ -4597,5 +4613,25 @@ export class TypeScriptLinter {
     }
 
     return classDecl;
+  }
+
+  private isFromJSModule(node: ts.Node): boolean {
+    const symbol = this.tsUtils.trueSymbolAtLocation(node);
+    if (symbol?.declarations?.[0]) {
+      const sourceFile = symbol.declarations[0].getSourceFile();
+      return sourceFile.fileName.endsWith('.js');
+    }
+    return false;
+  }
+
+  private checkAutoIncrementDecrement(unaryExpr: ts.PostfixUnaryExpression | ts.PrefixUnaryExpression): void {
+    if (ts.isPropertyAccessExpression(unaryExpr.operand)) {
+      const propertyAccess = unaryExpr.operand;
+      if (this.useStatic && this.options.arkts2) {
+        if (this.isFromJSModule(propertyAccess.expression)) {
+          this.incrementCounters(unaryExpr, FaultID.ObjectsIncreaseAndDecrease);
+        }
+      }
+    }
   }
 }

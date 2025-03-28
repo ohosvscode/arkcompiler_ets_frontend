@@ -181,3 +181,4 @@ faultsAttrs[FaultID.DataObservation] = new FaultAttributes(258);
 faultsAttrs[FaultID.UIInterfaceImport] = new FaultAttributes(259);
 faultsAttrs[FaultID.OhmUrlFullPath] = new FaultAttributes(301);
 faultsAttrs[FaultID.NoDuplicateFunctionName] = new FaultAttributes(304);
+faultsAttrs[FaultID.ObjectsIncreaseAndDecrease] = new FaultAttributes(313);

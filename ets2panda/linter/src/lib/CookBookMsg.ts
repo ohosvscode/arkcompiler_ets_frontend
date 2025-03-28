@@ -267,3 +267,4 @@ cookBookTag[258] = 'Data observation needs to add "@Observed" (arkui-data-observ
 cookBookTag[259] = 'ArkUI interface should be imported before using (akrui-modular-interface)';
 cookBookTag[301] = 'Importing from "oh module" requires specifying full path (arkts-ohmurl-full-path)';
 cookBookTag[304] = 'Duplicate function name in namespace are not allowed (arkts-no-duplicate-function-name)';
+cookBookTag[313] = 'Scenario in which objects are automatically added or deleted (arkts-no-js-obj-increases-decreases)';
