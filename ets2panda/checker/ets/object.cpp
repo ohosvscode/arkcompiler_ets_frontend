@@ -48,6 +48,54 @@
 #include "generated/diagnostic.h"
 
 namespace ark::es2panda::checker {
+ark::es2panda::util::StringView ETSChecker::ValidateInterfaceAndReadonlyProperty(ir::ClassProperty *classProp)
+{
+    if (!classProp || !classProp->IsClassProperty() || !classProp->IsReadonly()) {
+        return nullptr;
+    }
+
+    const auto &classPropName = classProp->Key()->AsIdentifier()->Name();
+    if (!classPropName.StartsWith("<property>")) {
+        return nullptr;
+    }
+
+    const auto &name = classPropName.Substr(10, classPropName.Length());
+    const auto &definitionNode = classProp->Parent()->AsClassDefinition();
+
+    for (const auto &impl : definitionNode->Implements()) {
+        if (!impl->Expr()->AsETSTypeReference()) {
+            continue;
+        }
+
+        const auto &interfaceNode = impl->Expr()->AsETSTypeReference()->BaseName()->Variable()->Declaration()->Node();
+
+        ark::es2panda::util::StringView foundMatch = nullptr;
+
+        interfaceNode->FindChild([&name, &foundMatch, this](ark::es2panda::ir::AstNode *nodeMD) {
+            if (!nodeMD->IsMethodDefinition()) {
+                return false;
+            }
+
+            if (nodeMD->AsMethodDefinition()->Kind() == ark::es2panda::ir::MethodDefinitionKind::SET &&
+                nodeMD->AsMethodDefinition()->Key()->AsIdentifier()->Name() == name) {
+                /* std::cout << "Implemented interface field is set; you cannot declare it as readonly: " <<
+                   name.Mutf8()
+                          << std::endl; */
+                LogTypeError("Implemented interface field is set; you cannot declare it as readonly: ",
+                             nodeMD->Start());
+                foundMatch = name;  // Save the found property name-
+                return true;        // Stop searching
+            }
+            return false;
+        });
+
+        if (foundMatch != nullptr) {
+            return foundMatch;  // Immediately return if a match is found
+        }
+    }
+
+    return nullptr;
+}
 ETSObjectType *ETSChecker::GetSuperType(ETSObjectType *type)
 {
     ComputeSuperType(type);
