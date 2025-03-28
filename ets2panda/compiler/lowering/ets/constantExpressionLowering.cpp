@@ -744,54 +744,116 @@ ir::AstNode *ConstantExpressionLowering::FoldMultilineString(ir::TemplateLiteral
     return result;
 }
 
-varbinder::Variable *ConstantExpressionLowering::FindIdentifier(ir::Identifier *ident)
+varbinder::Variable *ConstantExpressionLowering::ResolveMemberExpressionProperty(ir::MemberExpression *me)
 {
-    auto localCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(varbinder_, NearestScope(ident));
-    auto option = varbinder::ResolveBindingOptions::ALL_VARIABLES;
-    auto *resolved = localCtx.GetScope()->FindInFunctionScope(ident->Name(), option).variable;
-    if (resolved == nullptr) {
-        resolved = localCtx.GetScope()->FindInGlobal(ident->Name(), option).variable;
+    varbinder::ResolveBindingOptions option =
+        varbinder::ResolveBindingOptions::ALL_DECLARATION | varbinder::ResolveBindingOptions::ALL_VARIABLES;
+
+    varbinder::Variable *var = nullptr;
+    auto meObject = me->Object();
+
+    if (meObject->IsMemberExpression()) {
+        var = ResolveMemberExpressionProperty(meObject->AsMemberExpression());
+    } else if (meObject->IsIdentifier()) {
+        var = ResolveIdentifier(meObject->AsIdentifier());
     }
+
+    if (var == nullptr) {
+        return nullptr;
+    }
+
+    auto decl = var->Declaration();
+    if (decl->IsClassDecl()) {
+        auto scope = decl->AsClassDecl()->Node()->AsClassDefinition()->Scope();
+        return scope->FindLocal(me->Property()->AsIdentifier()->Name(), option);
+    }
+
+    return nullptr;
+}
+
+varbinder::Variable *ConstantExpressionLowering::ResolveIdentifier(ir::Identifier *ident)
+{
+    varbinder::ResolveBindingOptions option =
+        varbinder::ResolveBindingOptions::ALL_DECLARATION | varbinder::ResolveBindingOptions::ALL_VARIABLES;
+
+    varbinder::Scope *scope = NearestScope(ident);
+    auto *resolved = scope->Find(ident->Name(), option).variable;
     return resolved;
 }
 
-ir::AstNode *ConstantExpressionLowering::UnfoldConstIdentifier(ir::AstNode *node, ir::AstNode *originNode)
+ir::AstNode *ConstantExpressionLowering::UnfoldResolvedReference(ir::AstNode *resolved, ir::AstNode *node)
 {
+    auto isUnfoldable = [](ir::AstNode *ast) {
+        return ast->IsBinaryExpression() || ast->IsUnaryExpression() || ast->IsTSAsExpression() ||
+               ast->IsConditionalExpression() || ast->IsTemplateLiteral() ||
+               (ast->IsExpression() && IsSupportedLiteral(ast->AsExpression()));
+    };
+
     ir::AstNode *resNode = nullptr;
-    if (node->IsClassProperty()) {
-        auto prop = node->AsClassElement();
-        resNode = prop->Value()->Clone(context_->allocator, originNode->Parent());
-        resNode->SetRange(originNode->Range());
-    }
-    if (node->Parent()->IsVariableDeclarator()) {
-        resNode = node->Parent()->AsVariableDeclarator()->Init()->Clone(context_->allocator, originNode->Parent());
-        resNode->SetRange(originNode->Range());
-    }
-    if (resNode != nullptr) {
-        return UnfoldConstIdentifiers(resNode);
+    if (resolved->IsClassProperty()) {
+        auto propVal = resolved->AsClassElement()->Value();
+        if (propVal != nullptr && isUnfoldable(propVal)) {
+            resNode = propVal->Clone(context_->allocator, node->Parent());
+            resNode->SetRange(node->Range());
+        }
+    } else if (resolved->Parent()->IsVariableDeclarator()) {
+        auto init = resolved->Parent()->AsVariableDeclarator()->Init();
+        if (init != nullptr && isUnfoldable(init)) {
+            resNode = init->Clone(context_->allocator, node->Parent());
+            resNode->SetRange(node->Range());
+        }
     }
 
+    if (resNode != nullptr) {
+        return MaybeUnfold(resNode);
+    }
+
+    // failed to unfold
     return node;
 }
 
-ir::AstNode *ConstantExpressionLowering::UnfoldConstIdentifiers(ir::AstNode *constantNode)
+ir::AstNode *ConstantExpressionLowering::MaybeUnfoldIdentifier(ir::Identifier *node)
 {
-    ir::NodeTransformer handleUnfoldIdentifiers = [this](ir::AstNode *const node) {
-        if (node->IsIdentifier()) {
-            auto *ident = node->AsIdentifier();
-            auto *resolved = FindIdentifier(ident);
-            if (resolved == nullptr) {
-                return node;
-            }
-            if (!resolved->Declaration()->IsConstDecl()) {
-                return node;
-            }
-            return UnfoldConstIdentifier(resolved->Declaration()->Node(), node);
-        }
+    if (!node->IsReference(varbinder_->Extension())) {
         return node;
+    }
+
+    auto *resolved = ResolveIdentifier(node);
+    if (resolved == nullptr || !resolved->Declaration()->IsConstDecl()) {
+        return node;
+    }
+    return UnfoldResolvedReference(resolved->Declaration()->Node(), node);
+}
+
+ir::AstNode *ConstantExpressionLowering::MaybeUnfoldMemberExpression(ir::MemberExpression *node)
+{
+    if (node->Kind() != ir::MemberExpressionKind::PROPERTY_ACCESS) {
+        return node;
+    }
+
+    auto resolved = ResolveMemberExpressionProperty(node);
+    if (resolved == nullptr || !resolved->Declaration()->IsReadonlyDecl()) {
+        return node;
+    }
+    return UnfoldResolvedReference(resolved->Declaration()->Node(), node);
+}
+
+ir::AstNode *ConstantExpressionLowering::MaybeUnfold(ir::AstNode *node)
+{
+    ir::NodeTransformer handleMaybeUnfold = [this](ir::AstNode *const ast) {
+        if (ast->IsIdentifier()) {
+            return MaybeUnfoldIdentifier(ast->AsIdentifier());
+        }
+
+        if (ast->IsMemberExpression()) {
+            return MaybeUnfoldMemberExpression(ast->AsMemberExpression());
+        }
+
+        return ast;
     };
-    constantNode->TransformChildrenRecursivelyPostorder(handleUnfoldIdentifiers, Name());
-    return constantNode;
+
+    node->TransformChildrenRecursivelyPostorder(handleMaybeUnfold, Name());
+    return node;
 }
 
 ir::AstNode *ConstantExpressionLowering::FoldConstant(ir::AstNode *constantNode)
@@ -802,35 +864,30 @@ ir::AstNode *ConstantExpressionLowering::FoldConstant(ir::AstNode *constantNode)
             if (tmpLiteral->Expressions().empty()) {
                 return FoldMultilineString(tmpLiteral);
             }
-            LogSyntaxError("String Interpolation Expression is not constant expression", node->Start());
         }
         if (node->IsTSAsExpression()) {
             auto tsAsExpr = node->AsTSAsExpression();
             if (IsSupportedLiteral(tsAsExpr->Expr())) {
                 return FoldTSAsExpression(tsAsExpr);
             }
-            LogSyntaxError("Only constant expression is expected in the field", node->Start());
         }
         if (node->IsUnaryExpression()) {
             auto unaryOp = node->AsUnaryExpression();
             if (IsSupportedLiteral(unaryOp->Argument())) {
                 return FoldUnaryConstant(unaryOp);
             }
-            LogSyntaxError("Only constant expression is expected in the field", node->Start());
         }
         if (node->IsBinaryExpression()) {
             auto binop = node->AsBinaryExpression();
             if (IsSupportedLiteral(binop->Left()) && IsSupportedLiteral(binop->Right())) {
                 return FoldBinaryConstant(binop);
             }
-            LogSyntaxError("Only constant expression is expected in the field", node->Start());
         }
         if (node->IsConditionalExpression()) {
             auto condExp = node->AsConditionalExpression();
             if (IsSupportedLiteral(condExp->Test())) {
                 return FoldTernaryConstant(condExp);
             }
-            LogSyntaxError("Only constant expression is expected in the field", node->Start());
         }
         return node;
     };
@@ -844,13 +901,7 @@ bool ConstantExpressionLowering::PerformForModule(public_lib::Context *ctx, pars
     program_ = program;
     varbinder_ = ctx->parserProgram->VarBinder()->AsETSBinder();
     program->Ast()->TransformChildrenRecursively(
-        [this](ir::AstNode *const node) -> AstNodePtr {
-            if (node->IsAnnotationDeclaration() || node->IsAnnotationUsage() || node->IsTSEnumDeclaration()) {
-                return FoldConstant(UnfoldConstIdentifiers(node));
-            }
-            return node;
-        },
-        Name());
+        [this](ir::AstNode *const node) -> AstNodePtr { return FoldConstant(MaybeUnfold(node)); }, Name());
 
     return true;
 }
