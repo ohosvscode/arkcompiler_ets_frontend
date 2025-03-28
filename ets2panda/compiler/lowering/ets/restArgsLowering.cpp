@@ -65,7 +65,7 @@ static ir::BlockExpression *ConvertSpreadToBlockExpression(public_lib::Context *
 static bool ShouldProcessRestParameters(checker::Signature *signature, const ArenaVector<ir::Expression *> &arguments)
 {
     return signature != nullptr && signature->HasRestParameter() && !signature->RestVar()->TsType()->IsETSArrayType() &&
-           arguments.size() > signature->Params().size();
+           arguments.size() >= signature->Params().size();
 }
 
 static ir::Expression *CreateRestArgsArray(public_lib::Context *context, ArenaVector<ir::Expression *> &arguments,
@@ -80,24 +80,23 @@ static ir::Expression *CreateRestArgsArray(public_lib::Context *context, ArenaVe
     if (extraArgs == 1 && arguments.back()->IsSpreadElement()) {
         return ConvertSpreadToBlockExpression(context, arguments.back()->AsSpreadElement());
     }
-
-    ArenaVector<ir::Expression *> copiedArguments(arguments.begin() + signature->Params().size(), arguments.end(), allocator->Adapter());
     // Determine array type
     checker::Type *arrayType = signature->RestVar()->TsType();
-    // if (arrayType->AsETSObjectType()->GetInstantiationMap().size() != 0) {
-    //     arrayType = arrayType->AsETSObjectType()->GetInstantiationMap().begin()->second;
-    // }
+    auto *type = checker->AllocNode<ir::OpaqueTypeNode>(checker->GetElementTypeOfArray(arrayType), allocator);
+    if (extraArgs == 0) {
+        return parser->CreateFormattedExpression("new Array<@@T1>(0)", type);
+    }
+
+    ArenaVector<ir::Expression *> copiedArguments(arguments.begin() + signature->Params().size(), arguments.end(), allocator->Adapter());
+
     std::stringstream ss;
     auto *genSymIdent = Gensym(allocator);
-    auto *type = checker->AllocNode<ir::OpaqueTypeNode>(checker->GetElementTypeOfArray(arrayType), allocator);
     ss << "let @@I1 : FixedArray<@@T2> = @@E3;";
     ss << "Array.from<@@T4>(@@I5);";
-    // std::cout << ss.str() << std::endl;
     auto *arrayExpr = checker->AllocNode<ir::ArrayExpression>(std::move(copiedArguments), allocator);
     auto *loweringResult =
         parser->CreateFormattedExpression(ss.str(), genSymIdent, type, arrayExpr, type->Clone(allocator, nullptr),
                                           genSymIdent->Clone(allocator, nullptr));
-    // std::cout << loweringResult->DumpEtsSrc() << std::endl;
     return loweringResult;
 }
 
