@@ -24,6 +24,7 @@ static ir::AstNode *ConvertToResizableArrayType(ir::TSArrayType *node, public_li
     ir::TypeNode *typeAnnotation = parser->CreateFormattedTypeAnnotation("Array<" + node->ElementType()->DumpEtsSrc() + ">");
     typeAnnotation->SetParent(node->Parent());
     typeAnnotation->SetRange(node->Range());
+    typeAnnotation->AddModifier(node->Modifiers());
     return typeAnnotation;
 }
 
