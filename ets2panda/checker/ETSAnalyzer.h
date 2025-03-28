@@ -64,6 +64,9 @@ private:
 
     checker::Type *ResolveMemberExpressionByBaseType(ETSChecker *checker, checker::Type *baseType,
                                                      ir::MemberExpression *expr) const;
+    bool CheckUnionObjectExprProps(ir::ObjectExpression *expr, checker::PropertySearchFlags searchFlags) const;
+    bool CheckUnionConstituentType(ir::ObjectExpression *expr, checker::ETSObjectType *objType,
+                                   checker::PropertySearchFlags searchFlags) const;
 
     void CheckVoidTypeExpression(ETSChecker *checker, const ir::Expression *expr) const
     {

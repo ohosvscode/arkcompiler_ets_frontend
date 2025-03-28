@@ -358,6 +358,19 @@ bool Type::IsETSPrimitiveOrEnumType() const
     return IsETSPrimitiveType() || IsETSEnumType();
 }
 
+bool Type::IsETSUnionedObjectType() const
+{
+    if (IsETSUnionType()) {
+        for (auto const &t : AsETSUnionType()->ConstituentTypes()) {
+            if (!t->IsETSObjectType()) {
+                return false;
+            }
+        }
+        return true;
+    }
+    return false;
+}
+
 bool Type::IsETSReferenceType() const
 {
     // Do not modify
