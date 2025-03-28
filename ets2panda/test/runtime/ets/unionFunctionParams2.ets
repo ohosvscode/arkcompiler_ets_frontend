@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,14 +13,25 @@
  * limitations under the License.
  */
 
-class B {
-    fld: Number | undefined = 2.0;
+class A {
+    a: number = 1.0;
+    b: number = 2.0;
+    c: string = "";
 }
 
-function main(): void {
-    let req_b: Required<B> = {fld: 3.0};
-    let b_class: B = new B();
-    b_class = /* @@ label */req_b;
+class C {
+    a: number = 1.0;
+    b: number = 2.0;
+    c: string = "";
 }
 
-/* @@@ label Error TypeError: Type 'Required<B>' cannot be assigned to type 'B'  */
+
+function test(a: A|C): string {
+    return a.c + " " + a.a
+}
+
+function main() {
+    assertEQ(test({a: 1.0, b: 2.0, c: "str"}), "str 1");
+    let a : A = {a: 2.0, b: 3.0, c: "str"}
+    assertEQ(test(a), "str 2")
+}

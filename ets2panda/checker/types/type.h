@@ -98,6 +98,7 @@ public:
     bool IsETSUnboxableObject() const;
     bool IsETSPrimitiveOrEnumType() const;
     bool IsETSResizableArrayType() const;
+    bool IsETSUnionedObjectType() const;
 
     bool PossiblyETSNull() const;
     bool PossiblyETSUndefined() const;
