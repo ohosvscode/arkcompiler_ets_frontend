@@ -32,11 +32,9 @@ void SwitchCaseStatement::TransformChildren(const NodeTransformer &cb, std::stri
         }
     }
 
-    for (auto *&it : VectorIterationGuard(consequent_)) {
-        if (auto *transformedNode = cb(it); it != transformedNode) {
-            it->SetTransformedNode(transformationName, transformedNode);
-            it = transformedNode->AsStatement();
-        }
+    if (auto *transformedNode = cb(body_); body_ != transformedNode) {
+        body_->SetTransformedNode(transformationName, transformedNode);
+        body_ = transformedNode->AsBlockStatement();
     }
 }
 
@@ -46,14 +44,14 @@ void SwitchCaseStatement::Iterate(const NodeTraverser &cb) const
         cb(test_);
     }
 
-    for (auto *it : VectorIterationGuard(consequent_)) {
-        cb(it);
+    if (body_ != nullptr) {
+        cb(body_);
     }
 }
 
 void SwitchCaseStatement::Dump(ir::AstDumper *dumper) const
 {
-    dumper->Add({{"type", "SwitchCase"}, {"test", AstDumper::Nullish(test_)}, {"consequent", consequent_}});
+    dumper->Add({{"type", "SwitchCase"}, {"test", AstDumper::Nullish(test_)}, {"body", body_}});
 }
 
 void SwitchCaseStatement::Dump(ir::SrcDumper *dumper) const
@@ -65,16 +63,8 @@ void SwitchCaseStatement::Dump(ir::SrcDumper *dumper) const
     } else {
         dumper->Add("default:");
     }
-    if (!consequent_.empty()) {
-        dumper->IncrIndent();
-        dumper->Endl();
-        for (auto cs : consequent_) {
-            cs->Dump(dumper);
-            if (!cs->IsBlockStatement() && cs != consequent_.back()) {
-                dumper->Endl();
-            }
-        }
-        dumper->DecrIndent();
+    if (body_ != nullptr) {
+        body_->Dump(dumper);
     }
 }
 
@@ -133,21 +123,13 @@ void SwitchCaseStatement::CheckAndTestCase(checker::ETSChecker *checker, checker
         isDefaultCase = true;
     }
 
-    for (auto *caseStmt : consequent_) {
-        caseStmt->Check(checker);
-    }
+    body_->Check(checker);
 }
 
 SwitchCaseStatement *SwitchCaseStatement::Clone(ArenaAllocator *const allocator, AstNode *const parent)
 {
     auto *const test = test_->Clone(allocator, nullptr)->AsExpression();
-    ArenaVector<Statement *> consequent(allocator->Adapter());
-
-    for (auto *statement : consequent_) {
-        consequent.push_back(statement->Clone(allocator, nullptr)->AsStatement());
-    }
-
-    auto clone = util::NodeAllocator::ForceSetParent<ir::SwitchCaseStatement>(allocator, test, std::move(consequent));
+    auto clone = util::NodeAllocator::ForceSetParent<ir::SwitchCaseStatement>(allocator, test, body_);
 
     clone->SetParent(parent);
     clone->SetRange(Range());

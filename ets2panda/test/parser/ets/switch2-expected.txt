@@ -431,7 +431,22 @@
                               }
                             }
                           },
-                          "consequent": [],
+                          "body": {
+                            "type": "BlockStatement",
+                            "statements": [],
+                            "loc": {
+                              "start": {
+                                "line": 1,
+                                "column": 1,
+                                "program": null
+                              },
+                              "end": {
+                                "line": 1,
+                                "column": 1,
+                                "program": null
+                              }
+                            }
+                          },
                           "loc": {
                             "start": {
                               "line": 21,
@@ -463,36 +478,51 @@
                               }
                             }
                           },
-                          "consequent": [
-                            {
-                              "type": "ExpressionStatement",
-                              "expression": {
-                                "type": "AssignmentExpression",
-                                "operator": "=",
-                                "left": {
-                                  "type": "Identifier",
-                                  "name": "result",
-                                  "decorators": [],
+                          "body": {
+                            "type": "BlockStatement",
+                            "statements": [
+                              {
+                                "type": "ExpressionStatement",
+                                "expression": {
+                                  "type": "AssignmentExpression",
+                                  "operator": "=",
+                                  "left": {
+                                    "type": "Identifier",
+                                    "name": "result",
+                                    "decorators": [],
+                                    "loc": {
+                                      "start": {
+                                        "line": 23,
+                                        "column": 4,
+                                        "program": "switch2.ets"
+                                      },
+                                      "end": {
+                                        "line": 23,
+                                        "column": 10,
+                                        "program": "switch2.ets"
+                                      }
+                                    }
+                                  },
+                                  "right": {
+                                    "type": "NumberLiteral",
+                                    "value": 1,
+                                    "loc": {
+                                      "start": {
+                                        "line": 23,
+                                        "column": 13,
+                                        "program": "switch2.ets"
+                                      },
+                                      "end": {
+                                        "line": 23,
+                                        "column": 14,
+                                        "program": "switch2.ets"
+                                      }
+                                    }
+                                  },
                                   "loc": {
                                     "start": {
                                       "line": 23,
                                       "column": 4,
-                                      "program": "switch2.ets"
-                                    },
-                                    "end": {
-                                      "line": 23,
-                                      "column": 10,
-                                      "program": "switch2.ets"
-                                    }
-                                  }
-                                },
-                                "right": {
-                                  "type": "NumberLiteral",
-                                  "value": 1,
-                                  "loc": {
-                                    "start": {
-                                      "line": 23,
-                                      "column": 13,
                                       "program": "switch2.ets"
                                     },
                                     "end": {
@@ -510,41 +540,41 @@
                                   },
                                   "end": {
                                     "line": 23,
-                                    "column": 14,
+                                    "column": 15,
                                     "program": "switch2.ets"
                                   }
                                 }
                               },
-                              "loc": {
-                                "start": {
-                                  "line": 23,
-                                  "column": 4,
-                                  "program": "switch2.ets"
-                                },
-                                "end": {
-                                  "line": 23,
-                                  "column": 15,
-                                  "program": "switch2.ets"
+                              {
+                                "type": "BreakStatement",
+                                "label": null,
+                                "loc": {
+                                  "start": {
+                                    "line": 24,
+                                    "column": 4,
+                                    "program": "switch2.ets"
+                                  },
+                                  "end": {
+                                    "line": 24,
+                                    "column": 10,
+                                    "program": "switch2.ets"
+                                  }
                                 }
                               }
-                            },
-                            {
-                              "type": "BreakStatement",
-                              "label": null,
-                              "loc": {
-                                "start": {
-                                  "line": 24,
-                                  "column": 4,
-                                  "program": "switch2.ets"
-                                },
-                                "end": {
-                                  "line": 24,
-                                  "column": 10,
-                                  "program": "switch2.ets"
-                                }
+                            ],
+                            "loc": {
+                              "start": {
+                                "line": 1,
+                                "column": 1,
+                                "program": null
+                              },
+                              "end": {
+                                "line": 1,
+                                "column": 1,
+                                "program": null
                               }
                             }
-                          ],
+                          },
                           "loc": {
                             "start": {
                               "line": 22,
@@ -576,36 +606,51 @@
                               }
                             }
                           },
-                          "consequent": [
-                            {
-                              "type": "ExpressionStatement",
-                              "expression": {
-                                "type": "AssignmentExpression",
-                                "operator": "=",
-                                "left": {
-                                  "type": "Identifier",
-                                  "name": "result",
-                                  "decorators": [],
+                          "body": {
+                            "type": "BlockStatement",
+                            "statements": [
+                              {
+                                "type": "ExpressionStatement",
+                                "expression": {
+                                  "type": "AssignmentExpression",
+                                  "operator": "=",
+                                  "left": {
+                                    "type": "Identifier",
+                                    "name": "result",
+                                    "decorators": [],
+                                    "loc": {
+                                      "start": {
+                                        "line": 26,
+                                        "column": 4,
+                                        "program": "switch2.ets"
+                                      },
+                                      "end": {
+                                        "line": 26,
+                                        "column": 10,
+                                        "program": "switch2.ets"
+                                      }
+                                    }
+                                  },
+                                  "right": {
+                                    "type": "NumberLiteral",
+                                    "value": 2,
+                                    "loc": {
+                                      "start": {
+                                        "line": 26,
+                                        "column": 13,
+                                        "program": "switch2.ets"
+                                      },
+                                      "end": {
+                                        "line": 26,
+                                        "column": 14,
+                                        "program": "switch2.ets"
+                                      }
+                                    }
+                                  },
                                   "loc": {
                                     "start": {
                                       "line": 26,
                                       "column": 4,
-                                      "program": "switch2.ets"
-                                    },
-                                    "end": {
-                                      "line": 26,
-                                      "column": 10,
-                                      "program": "switch2.ets"
-                                    }
-                                  }
-                                },
-                                "right": {
-                                  "type": "NumberLiteral",
-                                  "value": 2,
-                                  "loc": {
-                                    "start": {
-                                      "line": 26,
-                                      "column": 13,
                                       "program": "switch2.ets"
                                     },
                                     "end": {
@@ -623,41 +668,41 @@
                                   },
                                   "end": {
                                     "line": 26,
-                                    "column": 14,
+                                    "column": 15,
                                     "program": "switch2.ets"
                                   }
                                 }
                               },
-                              "loc": {
-                                "start": {
-                                  "line": 26,
-                                  "column": 4,
-                                  "program": "switch2.ets"
-                                },
-                                "end": {
-                                  "line": 26,
-                                  "column": 15,
-                                  "program": "switch2.ets"
+                              {
+                                "type": "BreakStatement",
+                                "label": null,
+                                "loc": {
+                                  "start": {
+                                    "line": 27,
+                                    "column": 4,
+                                    "program": "switch2.ets"
+                                  },
+                                  "end": {
+                                    "line": 27,
+                                    "column": 10,
+                                    "program": "switch2.ets"
+                                  }
                                 }
                               }
-                            },
-                            {
-                              "type": "BreakStatement",
-                              "label": null,
-                              "loc": {
-                                "start": {
-                                  "line": 27,
-                                  "column": 4,
-                                  "program": "switch2.ets"
-                                },
-                                "end": {
-                                  "line": 27,
-                                  "column": 10,
-                                  "program": "switch2.ets"
-                                }
+                            ],
+                            "loc": {
+                              "start": {
+                                "line": 1,
+                                "column": 1,
+                                "program": null
+                              },
+                              "end": {
+                                "line": 1,
+                                "column": 1,
+                                "program": null
                               }
                             }
-                          ],
+                          },
                           "loc": {
                             "start": {
                               "line": 25,
@@ -674,36 +719,51 @@
                         {
                           "type": "SwitchCase",
                           "test": null,
-                          "consequent": [
-                            {
-                              "type": "ExpressionStatement",
-                              "expression": {
-                                "type": "AssignmentExpression",
-                                "operator": "=",
-                                "left": {
-                                  "type": "Identifier",
-                                  "name": "result",
-                                  "decorators": [],
+                          "body": {
+                            "type": "BlockStatement",
+                            "statements": [
+                              {
+                                "type": "ExpressionStatement",
+                                "expression": {
+                                  "type": "AssignmentExpression",
+                                  "operator": "=",
+                                  "left": {
+                                    "type": "Identifier",
+                                    "name": "result",
+                                    "decorators": [],
+                                    "loc": {
+                                      "start": {
+                                        "line": 29,
+                                        "column": 4,
+                                        "program": "switch2.ets"
+                                      },
+                                      "end": {
+                                        "line": 29,
+                                        "column": 10,
+                                        "program": "switch2.ets"
+                                      }
+                                    }
+                                  },
+                                  "right": {
+                                    "type": "NumberLiteral",
+                                    "value": -1,
+                                    "loc": {
+                                      "start": {
+                                        "line": 29,
+                                        "column": 13,
+                                        "program": "switch2.ets"
+                                      },
+                                      "end": {
+                                        "line": 29,
+                                        "column": 15,
+                                        "program": "switch2.ets"
+                                      }
+                                    }
+                                  },
                                   "loc": {
                                     "start": {
                                       "line": 29,
                                       "column": 4,
-                                      "program": "switch2.ets"
-                                    },
-                                    "end": {
-                                      "line": 29,
-                                      "column": 10,
-                                      "program": "switch2.ets"
-                                    }
-                                  }
-                                },
-                                "right": {
-                                  "type": "NumberLiteral",
-                                  "value": -1,
-                                  "loc": {
-                                    "start": {
-                                      "line": 29,
-                                      "column": 13,
                                       "program": "switch2.ets"
                                     },
                                     "end": {
@@ -721,25 +781,25 @@
                                   },
                                   "end": {
                                     "line": 29,
-                                    "column": 15,
+                                    "column": 16,
                                     "program": "switch2.ets"
                                   }
                                 }
+                              }
+                            ],
+                            "loc": {
+                              "start": {
+                                "line": 1,
+                                "column": 1,
+                                "program": null
                               },
-                              "loc": {
-                                "start": {
-                                  "line": 29,
-                                  "column": 4,
-                                  "program": "switch2.ets"
-                                },
-                                "end": {
-                                  "line": 29,
-                                  "column": 16,
-                                  "program": "switch2.ets"
-                                }
+                              "end": {
+                                "line": 1,
+                                "column": 1,
+                                "program": null
                               }
                             }
-                          ],
+                          },
                           "loc": {
                             "start": {
                               "line": 28,

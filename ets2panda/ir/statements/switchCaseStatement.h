@@ -30,8 +30,8 @@ public:
     NO_COPY_SEMANTIC(SwitchCaseStatement);
     NO_MOVE_SEMANTIC(SwitchCaseStatement);
 
-    explicit SwitchCaseStatement(Expression *test, ArenaVector<Statement *> &&consequent)
-        : Statement(AstNodeType::SWITCH_CASE_STATEMENT), test_(test), consequent_(std::move(consequent))
+    explicit SwitchCaseStatement(Expression *test, BlockStatement *body)
+        : Statement(AstNodeType::SWITCH_CASE_STATEMENT), test_(test), body_(body)
     {
     }
 
@@ -53,9 +53,14 @@ public:
         test_ = test;
     }
 
-    [[nodiscard]] const ArenaVector<Statement *> &Consequent() const noexcept
+    [[nodiscard]] const BlockStatement *Body() const noexcept
     {
-        return consequent_;
+        return body_;
+    }
+
+    [[nodiscard]] BlockStatement *Body() noexcept
+    {
+        return body_;
     }
 
     void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
@@ -80,7 +85,7 @@ public:
 
 private:
     Expression *test_;
-    ArenaVector<Statement *> consequent_;
+    BlockStatement *body_;
 };
 }  // namespace ark::es2panda::ir
 

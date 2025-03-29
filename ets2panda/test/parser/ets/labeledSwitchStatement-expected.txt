@@ -695,7 +695,22 @@
                                       }
                                     }
                                   },
-                                  "consequent": [],
+                                  "body": {
+                                    "type": "BlockStatement",
+                                    "statements": [],
+                                    "loc": {
+                                      "start": {
+                                        "line": 1,
+                                        "column": 1,
+                                        "program": null
+                                      },
+                                      "end": {
+                                        "line": 1,
+                                        "column": 1,
+                                        "program": null
+                                      }
+                                    }
+                                  },
                                   "loc": {
                                     "start": {
                                       "line": 23,
@@ -727,36 +742,51 @@
                                       }
                                     }
                                   },
-                                  "consequent": [
-                                    {
-                                      "type": "ExpressionStatement",
-                                      "expression": {
-                                        "type": "AssignmentExpression",
-                                        "operator": "=",
-                                        "left": {
-                                          "type": "Identifier",
-                                          "name": "result",
-                                          "decorators": [],
+                                  "body": {
+                                    "type": "BlockStatement",
+                                    "statements": [
+                                      {
+                                        "type": "ExpressionStatement",
+                                        "expression": {
+                                          "type": "AssignmentExpression",
+                                          "operator": "=",
+                                          "left": {
+                                            "type": "Identifier",
+                                            "name": "result",
+                                            "decorators": [],
+                                            "loc": {
+                                              "start": {
+                                                "line": 25,
+                                                "column": 17,
+                                                "program": "labeledSwitchStatement.ets"
+                                              },
+                                              "end": {
+                                                "line": 25,
+                                                "column": 23,
+                                                "program": "labeledSwitchStatement.ets"
+                                              }
+                                            }
+                                          },
+                                          "right": {
+                                            "type": "NumberLiteral",
+                                            "value": 1,
+                                            "loc": {
+                                              "start": {
+                                                "line": 25,
+                                                "column": 26,
+                                                "program": "labeledSwitchStatement.ets"
+                                              },
+                                              "end": {
+                                                "line": 25,
+                                                "column": 27,
+                                                "program": "labeledSwitchStatement.ets"
+                                              }
+                                            }
+                                          },
                                           "loc": {
                                             "start": {
                                               "line": 25,
                                               "column": 17,
-                                              "program": "labeledSwitchStatement.ets"
-                                            },
-                                            "end": {
-                                              "line": 25,
-                                              "column": 23,
-                                              "program": "labeledSwitchStatement.ets"
-                                            }
-                                          }
-                                        },
-                                        "right": {
-                                          "type": "NumberLiteral",
-                                          "value": 1,
-                                          "loc": {
-                                            "start": {
-                                              "line": 25,
-                                              "column": 26,
                                               "program": "labeledSwitchStatement.ets"
                                             },
                                             "end": {
@@ -774,41 +804,41 @@
                                           },
                                           "end": {
                                             "line": 25,
-                                            "column": 27,
+                                            "column": 28,
                                             "program": "labeledSwitchStatement.ets"
                                           }
                                         }
                                       },
-                                      "loc": {
-                                        "start": {
-                                          "line": 25,
-                                          "column": 17,
-                                          "program": "labeledSwitchStatement.ets"
-                                        },
-                                        "end": {
-                                          "line": 25,
-                                          "column": 28,
-                                          "program": "labeledSwitchStatement.ets"
+                                      {
+                                        "type": "BreakStatement",
+                                        "label": null,
+                                        "loc": {
+                                          "start": {
+                                            "line": 26,
+                                            "column": 17,
+                                            "program": "labeledSwitchStatement.ets"
+                                          },
+                                          "end": {
+                                            "line": 26,
+                                            "column": 23,
+                                            "program": "labeledSwitchStatement.ets"
+                                          }
                                         }
                                       }
-                                    },
-                                    {
-                                      "type": "BreakStatement",
-                                      "label": null,
-                                      "loc": {
-                                        "start": {
-                                          "line": 26,
-                                          "column": 17,
-                                          "program": "labeledSwitchStatement.ets"
-                                        },
-                                        "end": {
-                                          "line": 26,
-                                          "column": 23,
-                                          "program": "labeledSwitchStatement.ets"
-                                        }
+                                    ],
+                                    "loc": {
+                                      "start": {
+                                        "line": 1,
+                                        "column": 1,
+                                        "program": null
+                                      },
+                                      "end": {
+                                        "line": 1,
+                                        "column": 1,
+                                        "program": null
                                       }
                                     }
-                                  ],
+                                  },
                                   "loc": {
                                     "start": {
                                       "line": 24,
@@ -840,36 +870,51 @@
                                       }
                                     }
                                   },
-                                  "consequent": [
-                                    {
-                                      "type": "ExpressionStatement",
-                                      "expression": {
-                                        "type": "AssignmentExpression",
-                                        "operator": "=",
-                                        "left": {
-                                          "type": "Identifier",
-                                          "name": "result",
-                                          "decorators": [],
+                                  "body": {
+                                    "type": "BlockStatement",
+                                    "statements": [
+                                      {
+                                        "type": "ExpressionStatement",
+                                        "expression": {
+                                          "type": "AssignmentExpression",
+                                          "operator": "=",
+                                          "left": {
+                                            "type": "Identifier",
+                                            "name": "result",
+                                            "decorators": [],
+                                            "loc": {
+                                              "start": {
+                                                "line": 28,
+                                                "column": 17,
+                                                "program": "labeledSwitchStatement.ets"
+                                              },
+                                              "end": {
+                                                "line": 28,
+                                                "column": 23,
+                                                "program": "labeledSwitchStatement.ets"
+                                              }
+                                            }
+                                          },
+                                          "right": {
+                                            "type": "NumberLiteral",
+                                            "value": 2,
+                                            "loc": {
+                                              "start": {
+                                                "line": 28,
+                                                "column": 26,
+                                                "program": "labeledSwitchStatement.ets"
+                                              },
+                                              "end": {
+                                                "line": 28,
+                                                "column": 27,
+                                                "program": "labeledSwitchStatement.ets"
+                                              }
+                                            }
+                                          },
                                           "loc": {
                                             "start": {
                                               "line": 28,
                                               "column": 17,
-                                              "program": "labeledSwitchStatement.ets"
-                                            },
-                                            "end": {
-                                              "line": 28,
-                                              "column": 23,
-                                              "program": "labeledSwitchStatement.ets"
-                                            }
-                                          }
-                                        },
-                                        "right": {
-                                          "type": "NumberLiteral",
-                                          "value": 2,
-                                          "loc": {
-                                            "start": {
-                                              "line": 28,
-                                              "column": 26,
                                               "program": "labeledSwitchStatement.ets"
                                             },
                                             "end": {
@@ -887,57 +932,57 @@
                                           },
                                           "end": {
                                             "line": 28,
-                                            "column": 27,
+                                            "column": 28,
                                             "program": "labeledSwitchStatement.ets"
                                           }
                                         }
                                       },
-                                      "loc": {
-                                        "start": {
-                                          "line": 28,
-                                          "column": 17,
-                                          "program": "labeledSwitchStatement.ets"
+                                      {
+                                        "type": "ContinueStatement",
+                                        "label": {
+                                          "type": "Identifier",
+                                          "name": "label1",
+                                          "decorators": [],
+                                          "loc": {
+                                            "start": {
+                                              "line": 29,
+                                              "column": 26,
+                                              "program": "labeledSwitchStatement.ets"
+                                            },
+                                            "end": {
+                                              "line": 29,
+                                              "column": 32,
+                                              "program": "labeledSwitchStatement.ets"
+                                            }
+                                          }
                                         },
-                                        "end": {
-                                          "line": 28,
-                                          "column": 28,
-                                          "program": "labeledSwitchStatement.ets"
-                                        }
-                                      }
-                                    },
-                                    {
-                                      "type": "ContinueStatement",
-                                      "label": {
-                                        "type": "Identifier",
-                                        "name": "label1",
-                                        "decorators": [],
                                         "loc": {
                                           "start": {
                                             "line": 29,
-                                            "column": 26,
+                                            "column": 17,
                                             "program": "labeledSwitchStatement.ets"
                                           },
                                           "end": {
                                             "line": 29,
-                                            "column": 32,
+                                            "column": 33,
                                             "program": "labeledSwitchStatement.ets"
                                           }
                                         }
+                                      }
+                                    ],
+                                    "loc": {
+                                      "start": {
+                                        "line": 1,
+                                        "column": 1,
+                                        "program": null
                                       },
-                                      "loc": {
-                                        "start": {
-                                          "line": 29,
-                                          "column": 17,
-                                          "program": "labeledSwitchStatement.ets"
-                                        },
-                                        "end": {
-                                          "line": 29,
-                                          "column": 33,
-                                          "program": "labeledSwitchStatement.ets"
-                                        }
+                                      "end": {
+                                        "line": 1,
+                                        "column": 1,
+                                        "program": null
                                       }
                                     }
-                                  ],
+                                  },
                                   "loc": {
                                     "start": {
                                       "line": 27,
@@ -954,36 +999,51 @@
                                 {
                                   "type": "SwitchCase",
                                   "test": null,
-                                  "consequent": [
-                                    {
-                                      "type": "ExpressionStatement",
-                                      "expression": {
-                                        "type": "AssignmentExpression",
-                                        "operator": "=",
-                                        "left": {
-                                          "type": "Identifier",
-                                          "name": "result",
-                                          "decorators": [],
+                                  "body": {
+                                    "type": "BlockStatement",
+                                    "statements": [
+                                      {
+                                        "type": "ExpressionStatement",
+                                        "expression": {
+                                          "type": "AssignmentExpression",
+                                          "operator": "=",
+                                          "left": {
+                                            "type": "Identifier",
+                                            "name": "result",
+                                            "decorators": [],
+                                            "loc": {
+                                              "start": {
+                                                "line": 31,
+                                                "column": 17,
+                                                "program": "labeledSwitchStatement.ets"
+                                              },
+                                              "end": {
+                                                "line": 31,
+                                                "column": 23,
+                                                "program": "labeledSwitchStatement.ets"
+                                              }
+                                            }
+                                          },
+                                          "right": {
+                                            "type": "NumberLiteral",
+                                            "value": 3400,
+                                            "loc": {
+                                              "start": {
+                                                "line": 31,
+                                                "column": 26,
+                                                "program": "labeledSwitchStatement.ets"
+                                              },
+                                              "end": {
+                                                "line": 31,
+                                                "column": 30,
+                                                "program": "labeledSwitchStatement.ets"
+                                              }
+                                            }
+                                          },
                                           "loc": {
                                             "start": {
                                               "line": 31,
                                               "column": 17,
-                                              "program": "labeledSwitchStatement.ets"
-                                            },
-                                            "end": {
-                                              "line": 31,
-                                              "column": 23,
-                                              "program": "labeledSwitchStatement.ets"
-                                            }
-                                          }
-                                        },
-                                        "right": {
-                                          "type": "NumberLiteral",
-                                          "value": 3400,
-                                          "loc": {
-                                            "start": {
-                                              "line": 31,
-                                              "column": 26,
                                               "program": "labeledSwitchStatement.ets"
                                             },
                                             "end": {
@@ -1001,25 +1061,25 @@
                                           },
                                           "end": {
                                             "line": 31,
-                                            "column": 30,
+                                            "column": 31,
                                             "program": "labeledSwitchStatement.ets"
                                           }
                                         }
+                                      }
+                                    ],
+                                    "loc": {
+                                      "start": {
+                                        "line": 1,
+                                        "column": 1,
+                                        "program": null
                                       },
-                                      "loc": {
-                                        "start": {
-                                          "line": 31,
-                                          "column": 17,
-                                          "program": "labeledSwitchStatement.ets"
-                                        },
-                                        "end": {
-                                          "line": 31,
-                                          "column": 31,
-                                          "program": "labeledSwitchStatement.ets"
-                                        }
+                                      "end": {
+                                        "line": 1,
+                                        "column": 1,
+                                        "program": null
                                       }
                                     }
-                                  ],
+                                  },
                                   "loc": {
                                     "start": {
                                       "line": 30,
@@ -1567,7 +1627,22 @@
                                       }
                                     }
                                   },
-                                  "consequent": [],
+                                  "body": {
+                                    "type": "BlockStatement",
+                                    "statements": [],
+                                    "loc": {
+                                      "start": {
+                                        "line": 1,
+                                        "column": 1,
+                                        "program": null
+                                      },
+                                      "end": {
+                                        "line": 1,
+                                        "column": 1,
+                                        "program": null
+                                      }
+                                    }
+                                  },
                                   "loc": {
                                     "start": {
                                       "line": 43,
@@ -1599,36 +1674,51 @@
                                       }
                                     }
                                   },
-                                  "consequent": [
-                                    {
-                                      "type": "ExpressionStatement",
-                                      "expression": {
-                                        "type": "AssignmentExpression",
-                                        "operator": "=",
-                                        "left": {
-                                          "type": "Identifier",
-                                          "name": "result",
-                                          "decorators": [],
+                                  "body": {
+                                    "type": "BlockStatement",
+                                    "statements": [
+                                      {
+                                        "type": "ExpressionStatement",
+                                        "expression": {
+                                          "type": "AssignmentExpression",
+                                          "operator": "=",
+                                          "left": {
+                                            "type": "Identifier",
+                                            "name": "result",
+                                            "decorators": [],
+                                            "loc": {
+                                              "start": {
+                                                "line": 45,
+                                                "column": 17,
+                                                "program": "labeledSwitchStatement.ets"
+                                              },
+                                              "end": {
+                                                "line": 45,
+                                                "column": 23,
+                                                "program": "labeledSwitchStatement.ets"
+                                              }
+                                            }
+                                          },
+                                          "right": {
+                                            "type": "NumberLiteral",
+                                            "value": 1,
+                                            "loc": {
+                                              "start": {
+                                                "line": 45,
+                                                "column": 26,
+                                                "program": "labeledSwitchStatement.ets"
+                                              },
+                                              "end": {
+                                                "line": 45,
+                                                "column": 27,
+                                                "program": "labeledSwitchStatement.ets"
+                                              }
+                                            }
+                                          },
                                           "loc": {
                                             "start": {
                                               "line": 45,
                                               "column": 17,
-                                              "program": "labeledSwitchStatement.ets"
-                                            },
-                                            "end": {
-                                              "line": 45,
-                                              "column": 23,
-                                              "program": "labeledSwitchStatement.ets"
-                                            }
-                                          }
-                                        },
-                                        "right": {
-                                          "type": "NumberLiteral",
-                                          "value": 1,
-                                          "loc": {
-                                            "start": {
-                                              "line": 45,
-                                              "column": 26,
                                               "program": "labeledSwitchStatement.ets"
                                             },
                                             "end": {
@@ -1646,41 +1736,41 @@
                                           },
                                           "end": {
                                             "line": 45,
-                                            "column": 27,
+                                            "column": 28,
                                             "program": "labeledSwitchStatement.ets"
                                           }
                                         }
                                       },
-                                      "loc": {
-                                        "start": {
-                                          "line": 45,
-                                          "column": 17,
-                                          "program": "labeledSwitchStatement.ets"
-                                        },
-                                        "end": {
-                                          "line": 45,
-                                          "column": 28,
-                                          "program": "labeledSwitchStatement.ets"
+                                      {
+                                        "type": "BreakStatement",
+                                        "label": null,
+                                        "loc": {
+                                          "start": {
+                                            "line": 46,
+                                            "column": 17,
+                                            "program": "labeledSwitchStatement.ets"
+                                          },
+                                          "end": {
+                                            "line": 46,
+                                            "column": 23,
+                                            "program": "labeledSwitchStatement.ets"
+                                          }
                                         }
                                       }
-                                    },
-                                    {
-                                      "type": "BreakStatement",
-                                      "label": null,
-                                      "loc": {
-                                        "start": {
-                                          "line": 46,
-                                          "column": 17,
-                                          "program": "labeledSwitchStatement.ets"
-                                        },
-                                        "end": {
-                                          "line": 46,
-                                          "column": 23,
-                                          "program": "labeledSwitchStatement.ets"
-                                        }
+                                    ],
+                                    "loc": {
+                                      "start": {
+                                        "line": 1,
+                                        "column": 1,
+                                        "program": null
+                                      },
+                                      "end": {
+                                        "line": 1,
+                                        "column": 1,
+                                        "program": null
                                       }
                                     }
-                                  ],
+                                  },
                                   "loc": {
                                     "start": {
                                       "line": 44,
@@ -1712,36 +1802,51 @@
                                       }
                                     }
                                   },
-                                  "consequent": [
-                                    {
-                                      "type": "ExpressionStatement",
-                                      "expression": {
-                                        "type": "AssignmentExpression",
-                                        "operator": "=",
-                                        "left": {
-                                          "type": "Identifier",
-                                          "name": "result",
-                                          "decorators": [],
+                                  "body": {
+                                    "type": "BlockStatement",
+                                    "statements": [
+                                      {
+                                        "type": "ExpressionStatement",
+                                        "expression": {
+                                          "type": "AssignmentExpression",
+                                          "operator": "=",
+                                          "left": {
+                                            "type": "Identifier",
+                                            "name": "result",
+                                            "decorators": [],
+                                            "loc": {
+                                              "start": {
+                                                "line": 48,
+                                                "column": 17,
+                                                "program": "labeledSwitchStatement.ets"
+                                              },
+                                              "end": {
+                                                "line": 48,
+                                                "column": 23,
+                                                "program": "labeledSwitchStatement.ets"
+                                              }
+                                            }
+                                          },
+                                          "right": {
+                                            "type": "NumberLiteral",
+                                            "value": 2,
+                                            "loc": {
+                                              "start": {
+                                                "line": 48,
+                                                "column": 26,
+                                                "program": "labeledSwitchStatement.ets"
+                                              },
+                                              "end": {
+                                                "line": 48,
+                                                "column": 27,
+                                                "program": "labeledSwitchStatement.ets"
+                                              }
+                                            }
+                                          },
                                           "loc": {
                                             "start": {
                                               "line": 48,
                                               "column": 17,
-                                              "program": "labeledSwitchStatement.ets"
-                                            },
-                                            "end": {
-                                              "line": 48,
-                                              "column": 23,
-                                              "program": "labeledSwitchStatement.ets"
-                                            }
-                                          }
-                                        },
-                                        "right": {
-                                          "type": "NumberLiteral",
-                                          "value": 2,
-                                          "loc": {
-                                            "start": {
-                                              "line": 48,
-                                              "column": 26,
                                               "program": "labeledSwitchStatement.ets"
                                             },
                                             "end": {
@@ -1759,57 +1864,57 @@
                                           },
                                           "end": {
                                             "line": 48,
-                                            "column": 27,
+                                            "column": 28,
                                             "program": "labeledSwitchStatement.ets"
                                           }
                                         }
                                       },
-                                      "loc": {
-                                        "start": {
-                                          "line": 48,
-                                          "column": 17,
-                                          "program": "labeledSwitchStatement.ets"
+                                      {
+                                        "type": "BreakStatement",
+                                        "label": {
+                                          "type": "Identifier",
+                                          "name": "label1",
+                                          "decorators": [],
+                                          "loc": {
+                                            "start": {
+                                              "line": 49,
+                                              "column": 23,
+                                              "program": "labeledSwitchStatement.ets"
+                                            },
+                                            "end": {
+                                              "line": 49,
+                                              "column": 29,
+                                              "program": "labeledSwitchStatement.ets"
+                                            }
+                                          }
                                         },
-                                        "end": {
-                                          "line": 48,
-                                          "column": 28,
-                                          "program": "labeledSwitchStatement.ets"
-                                        }
-                                      }
-                                    },
-                                    {
-                                      "type": "BreakStatement",
-                                      "label": {
-                                        "type": "Identifier",
-                                        "name": "label1",
-                                        "decorators": [],
                                         "loc": {
                                           "start": {
                                             "line": 49,
-                                            "column": 23,
+                                            "column": 17,
                                             "program": "labeledSwitchStatement.ets"
                                           },
                                           "end": {
                                             "line": 49,
-                                            "column": 29,
+                                            "column": 30,
                                             "program": "labeledSwitchStatement.ets"
                                           }
                                         }
+                                      }
+                                    ],
+                                    "loc": {
+                                      "start": {
+                                        "line": 1,
+                                        "column": 1,
+                                        "program": null
                                       },
-                                      "loc": {
-                                        "start": {
-                                          "line": 49,
-                                          "column": 17,
-                                          "program": "labeledSwitchStatement.ets"
-                                        },
-                                        "end": {
-                                          "line": 49,
-                                          "column": 30,
-                                          "program": "labeledSwitchStatement.ets"
-                                        }
+                                      "end": {
+                                        "line": 1,
+                                        "column": 1,
+                                        "program": null
                                       }
                                     }
-                                  ],
+                                  },
                                   "loc": {
                                     "start": {
                                       "line": 47,
@@ -1826,36 +1931,51 @@
                                 {
                                   "type": "SwitchCase",
                                   "test": null,
-                                  "consequent": [
-                                    {
-                                      "type": "ExpressionStatement",
-                                      "expression": {
-                                        "type": "AssignmentExpression",
-                                        "operator": "=",
-                                        "left": {
-                                          "type": "Identifier",
-                                          "name": "result",
-                                          "decorators": [],
+                                  "body": {
+                                    "type": "BlockStatement",
+                                    "statements": [
+                                      {
+                                        "type": "ExpressionStatement",
+                                        "expression": {
+                                          "type": "AssignmentExpression",
+                                          "operator": "=",
+                                          "left": {
+                                            "type": "Identifier",
+                                            "name": "result",
+                                            "decorators": [],
+                                            "loc": {
+                                              "start": {
+                                                "line": 51,
+                                                "column": 17,
+                                                "program": "labeledSwitchStatement.ets"
+                                              },
+                                              "end": {
+                                                "line": 51,
+                                                "column": 23,
+                                                "program": "labeledSwitchStatement.ets"
+                                              }
+                                            }
+                                          },
+                                          "right": {
+                                            "type": "NumberLiteral",
+                                            "value": 3400,
+                                            "loc": {
+                                              "start": {
+                                                "line": 51,
+                                                "column": 26,
+                                                "program": "labeledSwitchStatement.ets"
+                                              },
+                                              "end": {
+                                                "line": 51,
+                                                "column": 30,
+                                                "program": "labeledSwitchStatement.ets"
+                                              }
+                                            }
+                                          },
                                           "loc": {
                                             "start": {
                                               "line": 51,
                                               "column": 17,
-                                              "program": "labeledSwitchStatement.ets"
-                                            },
-                                            "end": {
-                                              "line": 51,
-                                              "column": 23,
-                                              "program": "labeledSwitchStatement.ets"
-                                            }
-                                          }
-                                        },
-                                        "right": {
-                                          "type": "NumberLiteral",
-                                          "value": 3400,
-                                          "loc": {
-                                            "start": {
-                                              "line": 51,
-                                              "column": 26,
                                               "program": "labeledSwitchStatement.ets"
                                             },
                                             "end": {
@@ -1873,25 +1993,25 @@
                                           },
                                           "end": {
                                             "line": 51,
-                                            "column": 30,
+                                            "column": 31,
                                             "program": "labeledSwitchStatement.ets"
                                           }
                                         }
+                                      }
+                                    ],
+                                    "loc": {
+                                      "start": {
+                                        "line": 1,
+                                        "column": 1,
+                                        "program": null
                                       },
-                                      "loc": {
-                                        "start": {
-                                          "line": 51,
-                                          "column": 17,
-                                          "program": "labeledSwitchStatement.ets"
-                                        },
-                                        "end": {
-                                          "line": 51,
-                                          "column": 31,
-                                          "program": "labeledSwitchStatement.ets"
-                                        }
+                                      "end": {
+                                        "line": 1,
+                                        "column": 1,
+                                        "program": null
                                       }
                                     }
-                                  ],
+                                  },
                                   "loc": {
                                     "start": {
                                       "line": 50,

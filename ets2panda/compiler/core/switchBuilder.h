@@ -65,9 +65,7 @@ public:
 
     void CompileCaseStatements(uint32_t index)
     {
-        for (const auto *stmt : stmt_->Cases()[index]->Consequent()) {
-            stmt->Compile(cg_);
-        }
+        stmt_->Cases()[index]->Body()->Compile(cg_);
     }
 
     void JumpIfCase(const VReg tag, const uint32_t index)

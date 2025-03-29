@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -24,8 +24,8 @@ namespace ark::es2panda::ir {
 
 class SwitchCaseStatementBuilder : public AstBuilder<ir::SwitchCaseStatement> {
 public:
-    explicit SwitchCaseStatementBuilder(ark::ArenaAllocator *allocator)
-        : AstBuilder(allocator), consequent_(allocator->Adapter())
+    explicit SwitchCaseStatementBuilder(ark::ArenaAllocator *allocator, BlockStatement *body)
+        : AstBuilder(allocator), body_(body)
     {
     }
 
@@ -35,21 +35,21 @@ public:
         return *this;
     }
 
-    SwitchCaseStatementBuilder &SetConsequent(ArenaVector<Statement *> consequent)
+    SwitchCaseStatementBuilder &SetBody(BlockStatement *body)
     {
-        consequent_ = std::move(consequent);
+        body_ = body;
         return *this;
     }
 
     SwitchCaseStatement *Build()
     {
-        auto node = AllocNode(test_, std::move(consequent_));
+        auto node = AllocNode(test_, body_);
         return node;
     }
 
 private:
     Expression *test_ {};
-    ark::ArenaVector<Statement *> consequent_;
+    BlockStatement *body_;
 };
 
 }  // namespace ark::es2panda::ir

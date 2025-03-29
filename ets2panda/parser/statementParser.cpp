@@ -1178,7 +1178,8 @@ ir::SwitchCaseStatement *ParserImpl::ParseSwitchCaseStatement(bool *seenDefault)
         consequents.push_back(consequent);
     }
 
-    auto *caseNode = AllocNode<ir::SwitchCaseStatement>(testExpr, std::move(consequents));
+    auto *blockStatementNode = AllocNode<ir::BlockStatement>(Allocator(), std::move(consequents));
+    auto *caseNode = AllocNode<ir::SwitchCaseStatement>(testExpr, blockStatementNode);
     caseNode->SetRange({caseStartLoc, caseEndLoc});
     return caseNode;
 }
