@@ -31,6 +31,7 @@
 #include "find_references.h"
 #include "find_rename_locations.h"
 #include "completions.h"
+#include "util/diagnosticEngine.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -368,6 +369,7 @@ typedef struct LSPAPI {
     std::vector<TextSpan> (*getBraceMatchingAtPosition)(char const *fileName, size_t position);
     std::vector<Location> (*getImplementationLocationAtPosition)(es2panda_Context *context, int position);
     ark::es2panda::lsp::LineAndCharacter (*toLineColumnOffset)(char const *fileName, size_t position);
+    es2panda_Config *(*createCfg)(int args, char const *const *argv);
 } LSPAPI;
 
 CAPI_EXPORT LSPAPI const *GetImpl();

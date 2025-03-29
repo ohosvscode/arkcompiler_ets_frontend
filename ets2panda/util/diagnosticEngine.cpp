@@ -84,7 +84,7 @@ void DiagnosticEngine::InitializeSignalHandlers()
 bool DiagnosticEngine::IsAnyError() const noexcept
 {
     for (size_t i = DiagnosticType::BEGIN; i < DiagnosticType::COUNT; ++i) {
-        if (IsError(static_cast<DiagnosticType>(i)) && !diagnostics_[i].empty()) {
+        if (IsError(static_cast<DiagnosticType>(i)) && !diagnostics_[i].empty() && !editingMode_) {
             return true;
         }
     }

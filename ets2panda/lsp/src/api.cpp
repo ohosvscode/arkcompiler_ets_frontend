@@ -335,6 +335,27 @@ LineAndCharacter ToLineColumnOffsetWrapper(char const *fileName, size_t position
     return result;
 }
 
+es2panda_Config *CreateCfg(int args, char const *const *argv)
+{
+    mem::MemConfig::Initialize(0, 0, COMPILER_SIZE, 0, 0, 0);
+    PoolManager::Initialize(PoolType::MMAP);
+    auto diagnosticEngine = new util::DiagnosticEngine();
+    diagnosticEngine->SetEditingMode(true);
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-pointer-arithmetic)
+    auto *options = new util::Options(argv[0], *diagnosticEngine);
+    if (!options->Parse(Span(argv, args))) {
+        return nullptr;
+    }
+    ark::Logger::ComponentMask mask {};
+    mask.set(ark::Logger::Component::ES2PANDA);
+    ark::Logger::InitializeStdLogging(options->LogLevel(), mask);
+
+    auto *res = new public_lib::ConfigImpl;
+    res->options = options;
+    res->diagnosticEngine = diagnosticEngine;
+    return reinterpret_cast<es2panda_Config *>(res);
+}
+
 LSPAPI g_lspImpl = {GetDefinitionAtPosition,
                     GetImplementationAtPosition,
                     GetFileReferences,
@@ -355,7 +376,8 @@ LSPAPI g_lspImpl = {GetDefinitionAtPosition,
                     GetCompletionsAtPosition,
                     GetBraceMatchingAtPositionWrapper,
                     GetImplementationLocationAtPositionWrapper,
-                    ToLineColumnOffsetWrapper};
+                    ToLineColumnOffsetWrapper,
+                    CreateCfg};
 }  // namespace ark::es2panda::lsp
 
 CAPI_EXPORT LSPAPI const *GetImpl()
