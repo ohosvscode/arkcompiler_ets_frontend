@@ -386,8 +386,10 @@ public:
                                    Type *parameterType, TypeRelationFlag flags);
     bool CheckLambdaInfer(ir::AstNode *typeAnnotation, ir::ArrowFunctionExpression *arrowFuncExpr,
                           Type *const subParameterType);
-    bool CheckLambdaAssignable(ir::Expression *param, ir::ScriptFunction *lambda);
-    bool CheckLambdaAssignableUnion(ir::AstNode *typeAnn, ir::ScriptFunction *lambda);
+    bool CheckLambdaParamAtIndexIsAssignable(Signature *substitutedSig, ir::ScriptFunction *lambda, size_t index);
+    bool CheckLambdaParamAtIndexIsAssignableUnion(ir::AstNode *typeAnn, ir::ScriptFunction *lambda);
+    bool CheckLambdaParamAtIndexTsTypeIsAssignable(Signature *substitutedSig, ir::ScriptFunction *lambda, size_t index);
+    bool CheckLambdaParamAtIndexTsTypeIsAssignableUnion(Type *paramType, ir::ScriptFunction *lambda);
     bool IsCompatibleTypeArgument(ETSTypeParameter *typeParam, Type *typeArgument, const Substitution *substitution);
     Substitution *NewSubstitution()
     {

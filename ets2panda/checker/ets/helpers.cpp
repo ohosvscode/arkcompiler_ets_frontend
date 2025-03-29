@@ -2413,11 +2413,25 @@ std::vector<bool> ETSChecker::FindTypeInferenceArguments(const ArenaVector<ir::E
 }
 
 // #22952: optional arrow leftovers
-bool ETSChecker::CheckLambdaAssignableUnion(ir::AstNode *typeAnn, ir::ScriptFunction *lambda)
+bool ETSChecker::CheckLambdaParamAtIndexIsAssignableUnion(ir::AstNode *typeAnn, ir::ScriptFunction *lambda)
 {
     for (auto *type : typeAnn->AsETSUnionType()->Types()) {
         if (type->IsETSFunctionType()) {
             return lambda->Params().size() == type->AsETSFunctionType()->Params().size();
+        }
+    }
+
+    return false;
+}
+
+// #23315
+bool ETSChecker::CheckLambdaParamAtIndexTsTypeIsAssignableUnion(Type *paramType, ir::ScriptFunction *lambda)
+{
+    for (auto *type : paramType->AsETSUnionType()->ConstituentTypes()) {
+        if (type->IsETSFunctionType()) {
+            ArenaVector<Signature *> &arrowFuncSig = type->AsETSFunctionType()->CallSignaturesOfMethodOrArrow();
+            ES2PANDA_ASSERT(arrowFuncSig.size() == 1);
+            return lambda->Params().size() <= arrowFuncSig[0]->Params().size();
         }
     }
 

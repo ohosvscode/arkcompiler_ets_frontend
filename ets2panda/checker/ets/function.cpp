@@ -276,7 +276,7 @@ bool ETSChecker::CheckOptionalLambdaFunction(ir::Expression *argument, Signature
         auto *const arrowFuncExpr = argument->AsArrowFunctionExpression();
 
         if (ir::ScriptFunction *const lambda = arrowFuncExpr->Function();
-            CheckLambdaAssignable(substitutedSig->Function()->Params()[index], lambda)) {
+            CheckLambdaParamAtIndexIsAssignable(substitutedSig, lambda, index)) {
             if (arrowFuncExpr->TsType() != nullptr) {
                 arrowFuncExpr->Check(this);
                 return true;
@@ -324,7 +324,7 @@ bool ETSChecker::ValidateSignatureRequiredParams(Signature *substitutedSig,
             ES2PANDA_ASSERT(argument->IsArrowFunctionExpression());
             auto *const arrowFuncExpr = argument->AsArrowFunctionExpression();
             ir::ScriptFunction *const lambda = arrowFuncExpr->Function();
-            if (CheckLambdaAssignable(substitutedSig->Function()->Params()[index], lambda)) {
+            if (CheckLambdaParamAtIndexIsAssignable(substitutedSig, lambda, index)) {
                 continue;
             }
             return false;
@@ -614,8 +614,10 @@ Signature *ETSChecker::GetMostSpecificSignature(ArenaVector<Signature *> &compat
     }
 
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-    if (!TypeInference(mostSpecificSignature, arguments, resolveFlags)) {
-        return nullptr;
+    if (mostSpecificSignature->HasFunction()) {
+        if (!TypeInference(mostSpecificSignature, arguments, resolveFlags)) {
+            return nullptr;
+        }
     }
 
     return mostSpecificSignature;
