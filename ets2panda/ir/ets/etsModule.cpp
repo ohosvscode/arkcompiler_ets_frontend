@@ -53,4 +53,16 @@ void ETSModule::Dump(ir::SrcDumper *dumper) const
     }
 }
 
+void ETSModule::modifyForPlugin()
+{
+    std::cout << "ETSModule::modifyForPlugin called" << std::endl;
+    
+    // Access statements through the base class interface
+    for (auto stmt : Statements()) {
+        if (stmt != nullptr) {
+            stmt->modifyForPlugin();
+        }
+    }
+}
+
 }  // namespace ark::es2panda::ir

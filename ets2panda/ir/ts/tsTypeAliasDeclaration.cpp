@@ -101,6 +101,10 @@ void TSTypeAliasDeclaration::Dump(ir::SrcDumper *dumper) const
         anno->Dump(dumper);
     }
 
+    if (IsExportedType()) {
+        dumper->Add("export ");
+    }
+
     dumper->Add("type ");
     id_->Dump(dumper);
     if (typeParams_ != nullptr) {

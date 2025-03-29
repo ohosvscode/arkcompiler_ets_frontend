@@ -541,6 +541,13 @@ public:
 
     std::string DumpJSON() const;
     std::string DumpEtsSrc() const;
+    virtual std::string DumpEtsSrcForPlugin() { 
+        modifyForPlugin();
+        return DumpEtsSrc();
+     };
+    virtual void modifyForPlugin() { 
+        std::cout << "AstNode::modifyForPlugin called for node type: " << static_cast<int>(Type()) << std::endl;
+    };
 
     virtual void Dump(ir::AstDumper *dumper) const = 0;
     virtual void Dump(ir::SrcDumper *dumper) const = 0;

@@ -120,6 +120,11 @@ public:
         returnStatements_.push_back(returnStatement);
     }
 
+    AstNode *GetBody() const
+    {
+        return body_;
+    }
+
     void SetBody(AstNode *body) noexcept
     {
         body_ = body;
@@ -346,7 +351,7 @@ public:
 
     void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
     void Iterate(const NodeTraverser &cb) const override;
-
+    void modifyForPlugin() override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
     void Compile(compiler::PandaGen *pg) const override;

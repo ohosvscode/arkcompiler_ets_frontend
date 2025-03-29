@@ -78,4 +78,12 @@ checker::VerifiedType ExpressionStatement::Check(checker::ETSChecker *checker)
 {
     return {this, checker->GetAnalyzer()->Check(this)};
 }
+
+void ExpressionStatement::modifyForPlugin()
+{
+    std::cout << "ExpressionStatement::modifyForPlugin called" << std::endl;
+    if (expression_ != nullptr) {
+        expression_->modifyForPlugin();
+    }
+}
 }  // namespace ark::es2panda::ir

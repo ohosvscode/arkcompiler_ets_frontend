@@ -33,6 +33,12 @@ void FunctionExpression::Iterate(const NodeTraverser &cb) const
     cb(func_);
 }
 
+void FunctionExpression::modifyForPlugin()
+{
+    std::cout << "FunctionExpression::modifyForPlugin called" << std::endl;
+    func_->modifyForPlugin();
+}
+
 void FunctionExpression::Dump(ir::AstDumper *dumper) const
 {
     dumper->Add({{"type", "FunctionExpression"}, {"function", func_}});

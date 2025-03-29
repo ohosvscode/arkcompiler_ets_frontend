@@ -56,6 +56,10 @@ export abstract class Node extends ArktsObject {
   public dumpSrc(): string {
     return unpackString(global.es2panda._AstNodeDumpEtsSrcConst(global.context, this.peer))
   }
+
+  public dumpSrcForPlugin(): string {
+    return unpackString(global.es2panda._AstNodeDumpEtsSrcForPlugin(global.context, this.peer))
+  }
 }
 
 export class Config extends ArktsObject {

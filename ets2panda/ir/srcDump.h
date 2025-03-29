@@ -41,6 +41,11 @@ public:
         return ss_.str();
     }
 
+    std::string StrForPlugin() const
+    {
+        return ss_.str();
+    }
+
     void IncrIndent();
     void DecrIndent();
     void Endl(size_t num = 1);

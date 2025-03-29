@@ -100,7 +100,7 @@ public:
     {
         v->Accept(this);
     }
-
+    void modifyForPlugin() override;
 private:
     Identifier *ident_;
     ModuleFlag flag_;
