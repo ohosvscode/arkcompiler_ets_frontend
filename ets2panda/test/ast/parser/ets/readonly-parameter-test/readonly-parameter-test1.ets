@@ -17,4 +17,4 @@
 function foo (x: readonly int/* @@ label */) {
 }
 
-/* @@@ label Error SyntaxError: 'readonly' type modifier is only permitted on array and tuple types. */
+/* @@@ label Error SyntaxError: 'readonly' type modifier is only permitted on resizable array and tuple types. */
