@@ -167,6 +167,8 @@ defines:
     ref: BUILTIN_RETENTION
   - name: 'Symbol'
     ref: SYMBOL
+  - name: escompat.Array
+    ref: STD_ARRAY
 
 packages:
   - name: 'std.core'
@@ -310,6 +312,9 @@ builtins:
   - name: BigInt
     package: PKG_ESCOMPAT
     ref: BUILTIN_BIGINT
+  - name: Array
+    package: PKG_ESCOMPAT
+    ref: BUILTIN_ARRAY
   - name: AssertionError
     package: PKG_STD_CORE
     ref: BUILTIN_ASSERTION_ERROR

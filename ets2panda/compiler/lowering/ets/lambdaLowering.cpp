@@ -502,21 +502,38 @@ static ArenaVector<ark::es2panda::ir::Statement *> CreateRestArgumentsArrayReall
     if (lciInfo->lambdaSignature->HasRestParameter()) {
         auto *restParameterType = lciInfo->lambdaSignature->RestVar()->TsType();
         auto *restParameterSubstituteType = restParameterType->Substitute(checker->Relation(), lciInfo->substitution);
-        auto *elementType = restParameterSubstituteType->AsETSArrayType()->ElementType();
-        auto restParameterIndex = GenName(allocator).View();
-        auto spreadArrIterator = GenName(allocator).View();
+        bool isFixedArray = restParameterSubstituteType->IsETSArrayType();
         std::stringstream lengthString;
-        lengthString << "let @@I1:int = 0;"
-                     << "let @@I2:@@T3[] = new @@T4[@@I5.length];"
-                     << "for (let @@I6:@@T7 of @@I8){"
-                     << "@@I9[@@I10] = @@I11 as @@T12 as @@T13;"
-                     << "@@I14 = @@I15 + 1;"
-                     << "}";
-        auto *args = parser->CreateFormattedStatement(
-            lengthString.str(), restParameterIndex, lciInfo->restArgumentIdentifier, elementType, elementType,
-            lciInfo->restParameterIdentifier, spreadArrIterator, checker->GlobalETSNullishObjectType(),
-            lciInfo->restParameterIdentifier, lciInfo->restArgumentIdentifier, restParameterIndex, spreadArrIterator,
-            checker->MaybeBoxType(elementType), elementType, restParameterIndex, restParameterIndex);
+        ir::Statement *args = nullptr;
+        auto *elementType = checker->GetElementTypeOfArray(restParameterSubstituteType);
+        if (isFixedArray) {
+            auto restParameterIndex = GenName(allocator).View();
+            auto spreadArrIterator = GenName(allocator).View();
+            lengthString << "let @@I1:int = 0;"
+                         << "let @@I2:FixedArray<@@T3> = new @@T4[@@I5.length];"
+                         << "for (let @@I6:@@T7 of @@I8){"
+                         << "@@I9[@@I10] = @@I11 as @@T12 as @@T13;"
+                         << "@@I14 = @@I15 + 1;"
+                         << "}";
+            args = parser->CreateFormattedStatement(
+                lengthString.str(), restParameterIndex, lciInfo->restArgumentIdentifier, elementType, elementType,
+                lciInfo->restParameterIdentifier, spreadArrIterator, checker->GlobalETSNullishObjectType(),
+                lciInfo->restParameterIdentifier, lciInfo->restArgumentIdentifier, restParameterIndex,
+                spreadArrIterator, checker->MaybeBoxType(elementType), elementType, restParameterIndex,
+                restParameterIndex);
+        } else {
+            auto spreadArrIterator = GenName(allocator).View();
+            auto *typeNode = allocator->New<ir::OpaqueTypeNode>(
+                checker->GetElementTypeOfArray(lciInfo->lambdaSignature->RestVar()->TsType()), allocator);
+            lengthString << "let @@I1 = new Array<@@T2>();"
+                         << "for (let @@I3:@@T4 of @@I5){"
+                         << "@@I6.push(@@I7 as @@T8 as @@T9);"
+                         << "}";
+            args = parser->CreateFormattedStatement(lengthString.str(), lciInfo->restArgumentIdentifier, typeNode,
+                                                    spreadArrIterator, checker->GlobalETSNullishObjectType(),
+                                                    lciInfo->restParameterIdentifier, lciInfo->restArgumentIdentifier,
+                                                    spreadArrIterator, checker->MaybeBoxType(elementType), elementType);
+        }
         return ArenaVector<ir::Statement *>(std::move(args->AsBlockStatement()->Statements()));
     }
     return ArenaVector<ir::Statement *>(allocator->Adapter());
@@ -533,7 +550,7 @@ static void CreateInvokeMethodRestParameter(public_lib::Context *ctx, LambdaClas
     lciInfo->restParameterIdentifier = restIdent->Name();
     lciInfo->restArgumentIdentifier = GenName(allocator).View();
     auto *spread = allocator->New<ir::SpreadElement>(ir::AstNodeType::REST_ELEMENT, allocator, restIdent);
-    auto *arr = checker->CreateETSArrayType(anyType, false);
+    auto *arr = checker->CreateETSArrayType(anyType);
     auto *typeAnnotation = allocator->New<ir::OpaqueTypeNode>(arr, allocator);
 
     spread->SetTsTypeAnnotation(typeAnnotation);
@@ -576,10 +593,16 @@ static ArenaVector<ir::Expression *> CreateCallArgumentsForLambdaClassInvoke(pub
     }
 
     if (lciInfo->lambdaSignature->HasRestParameter()) {
-        auto *restIdent = allocator->New<ir::Identifier>(lciInfo->restArgumentIdentifier, allocator);
-        auto *spread = allocator->New<ir::SpreadElement>(ir::AstNodeType::SPREAD_ELEMENT, allocator, restIdent);
-        restIdent->SetParent(spread);
-        callArguments.push_back(spread);
+        if (lciInfo->lambdaSignature->RestVar()->TsType()->IsETSArrayType()) {
+            auto *restIdent = allocator->New<ir::Identifier>(lciInfo->restArgumentIdentifier, allocator);
+            auto *spread = allocator->New<ir::SpreadElement>(ir::AstNodeType::SPREAD_ELEMENT, allocator, restIdent);
+            restIdent->SetParent(spread);
+            callArguments.push_back(spread);
+        } else {
+            auto *restIdent = allocator->New<ir::Identifier>(lciInfo->restArgumentIdentifier, allocator);
+            restIdent->AddAstNodeFlags(ir::AstNodeFlags::RECHECK);
+            callArguments.push_back(restIdent);
+        }
     }
     return callArguments;
 }

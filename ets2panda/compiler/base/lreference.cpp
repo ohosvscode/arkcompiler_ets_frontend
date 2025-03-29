@@ -289,8 +289,10 @@ void ETSLReference::SetValueComputed(const ir::MemberExpression *memberExpr) con
     if (objectType->IsETSTupleType()) {
         etsg_->StoreTupleElement(Node(), baseReg_, propReg_, objectType->AsETSTupleType()->GetLubType());
     } else {
-        etsg_->StoreArrayElement(Node(), baseReg_, propReg_,
-                                 etsg_->GetVRegType(baseReg_)->AsETSArrayType()->ElementType());
+        auto vRegtype = etsg_->GetVRegType(baseReg_);
+        auto *elementType = vRegtype->IsETSArrayType() ? vRegtype->AsETSArrayType()->ElementType()
+                                                       : vRegtype->AsETSResizableArrayType()->ElementType();
+        etsg_->StoreArrayElement(Node(), baseReg_, propReg_, elementType);
     }
 }
 

@@ -1417,10 +1417,6 @@ ir::Expression *ETSParser::ParseFunctionParameter()
             // the compiler can't process "declare class A { static foo(x: {key: string}[]):void; }" correctly
             // and resolve "{key: string}" as function body, so skip invalid types
             SkipInvalidType();
-        } else if (paramIdent->IsRestElement() && !typeAnnotation->IsTSArrayType() &&
-                   !IsFixedArrayTypeNode(typeAnnotation)) {
-            // NOTE (mmartin): implement tuple types for rest parameters
-            LogError(diagnostic::ONLY_ARRAY_FOR_REST);
         }
         typeAnnotation->SetParent(paramIdent);
         paramIdent->SetTsTypeAnnotation(typeAnnotation);

@@ -14,6 +14,7 @@
  */
 
 #include "checker/types/ets/etsTupleType.h"
+#include "generated/signatures.h"
 #include "varbinder/ETSBinder.h"
 #include "checker/ETSchecker.h"
 #include "checker/ets/function_helpers.h"
@@ -334,6 +335,15 @@ bool ETSChecker::ValidateSignatureRequiredParams(Signature *substitutedSig,
             argument->AsArrayExpression()->SetPreferredTypeBasedOnFuncParam(this, paramType, flags);
         }
 
+        if (argument->IsETSNewArrayInstanceExpression()) {
+            argument->AsETSNewArrayInstanceExpression()->SetPreferredTypeBasedOnFuncParam(this, paramType, flags);
+        }
+
+        if (argument->IsETSNewMultiDimArrayInstanceExpression()) {
+            argument->AsETSNewMultiDimArrayInstanceExpression()->SetPreferredTypeBasedOnFuncParam(this, paramType,
+                                                                                                  flags);
+        }
+
         if (argument->IsIdentifier() && ValidateArgumentAsIdentifier(argument->AsIdentifier())) {
             LogError(diagnostic::ARG_IS_CLASS_ID, {}, argument->Start());
             return false;
@@ -368,14 +378,18 @@ bool ETSChecker::IsValidRestArgument(ir::Expression *const argument, Signature *
                                      const TypeRelationFlag flags, const std::size_t index)
 {
     const auto argumentType = argument->Check(this);
-    auto *targetType = substitutedSig->RestVar()->TsType();
-    if (targetType->IsETSTupleType()) {
+    auto *restParam = substitutedSig->RestVar()->TsType();
+    if (restParam->IsETSTupleType()) {
         // NOTE (mmartin): check tuple assignability for rest arguments
         LogTypeError("Tuple types for rest arguments are not yet implemented", argument->Start());
         return false;
     }
+    if (argument->HasAstNodeFlags(ir::AstNodeFlags::RECHECK)) {
+        return true;
+    }
 
-    targetType = substitutedSig->RestVar()->TsType()->AsETSArrayType()->ElementType();
+    auto arrayType = substitutedSig->RestVar()->TsType();
+    auto targetType = GetElementTypeOfArray(arrayType);
     if (substitutedSig->OwnerVar() == nullptr) {
         targetType = MaybeBoxType(targetType);
     }
@@ -717,7 +731,9 @@ Signature *ETSChecker::FindMostSpecificSignature(const ArenaVector<Signature *> 
 static Type *GetParatmeterTypeOrRestAtIdx(Signature *sig, const size_t idx)
 {
     return idx < sig->ArgCount() ? sig->Params().at(idx)->TsType()
-                                 : sig->RestVar()->TsType()->AsETSArrayType()->ElementType();
+           : sig->RestVar()->TsType()->IsETSArrayType()
+               ? sig->RestVar()->TsType()->AsETSArrayType()->ElementType()
+               : sig->RestVar()->TsType()->AsETSResizableArrayType()->ElementType();
 }
 
 static void InitMostSpecificType(const ArenaVector<Signature *> &signatures, [[maybe_unused]] Type *&mostSpecificType,
@@ -1067,6 +1083,13 @@ checker::Type *ETSChecker::BuildMethodSignature(ir::MethodDefinition *method)
     if (ldInfo.needHelperOverload) {
         Warning("Function " + std::string(funcType->Name()) + " with this assembly signature already declared.",
                 method->Start());
+    }
+
+    if (method->Function()->Signature()->HasRestParameter()) {
+        auto *restVar = method->Function()->Signature()->RestVar();
+        if (!restVar->TsType()->IsETSArrayType() && !(restVar->TsType()->IsETSResizableArrayType())) {
+            LogError(diagnostic::ONLY_ARRAY_FOR_REST, {}, restVar->Declaration()->Node()->Start());
+        }
     }
 
     return method->Id()->Variable()->SetTsType(funcType);

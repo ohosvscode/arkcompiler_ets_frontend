@@ -545,7 +545,7 @@ checker::Type *ETSChecker::CheckArrayElements(ir::ArrayExpression *init)
             : CreateETSUnionType(std::move(elementTypes));
 
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-    return Allocator()->New<ETSArrayType>(elementType);
+    return CreateETSResizableArrayType(elementType);
 }
 
 void ETSChecker::InferAliasLambdaType(ir::TypeNode *localTypeAnnotation, ir::ArrowFunctionExpression *init)
@@ -618,11 +618,19 @@ bool ETSChecker::CheckInit(ir::Identifier *ident, ir::TypeNode *typeAnnotation, 
     if (typeAnnotation == nullptr) {
         if (init->IsArrayExpression()) {
             annotationType = CheckArrayElements(init->AsArrayExpression());
-            if (bindingVar != nullptr) {
-                bindingVar->SetTsType(annotationType);
-            }
         }
-
+        if (init->IsETSNewArrayInstanceExpression()) {
+            annotationType = init->AsETSNewArrayInstanceExpression()->TypeReference()->GetType(this);
+            annotationType = CreateETSResizableArrayType(annotationType);
+        }
+        if (init->IsETSNewMultiDimArrayInstanceExpression()) {
+            auto multiArray = init->AsETSNewMultiDimArrayInstanceExpression();
+            annotationType = multiArray->TypeReference()->GetType(this);
+            annotationType = CreateETSMultiDimResizableArrayType(annotationType, multiArray->Dimensions().size());
+        }
+        if (bindingVar != nullptr) {
+            bindingVar->SetTsType(annotationType);
+        }
         if (init->IsObjectExpression()) {
             LogError(diagnostic::CANNOT_INFER_OBJ_LIT, {ident->Name()}, ident->Start());
             return false;
@@ -652,6 +660,13 @@ bool ETSChecker::CheckInit(ir::Identifier *ident, ir::TypeNode *typeAnnotation, 
 
     if (init->IsObjectExpression() && annotationType != nullptr) {
         init->AsObjectExpression()->SetPreferredType(PreferredObjectTypeFromAnnotation(annotationType));
+    }
+
+    if (init->IsETSNewArrayInstanceExpression() && annotationType != nullptr) {
+        init->AsETSNewArrayInstanceExpression()->SetPreferredType(annotationType);
+    }
+    if (init->IsETSNewMultiDimArrayInstanceExpression() && annotationType != nullptr) {
+        init->AsETSNewMultiDimArrayInstanceExpression()->SetPreferredType(annotationType);
     }
 
     if (typeAnnotation != nullptr && init->IsArrowFunctionExpression()) {
@@ -1741,6 +1756,29 @@ Type *ETSChecker::ResolveReferencedType(varbinder::LocalVariable *refVar, const 
         default:
             ES2PANDA_UNREACHABLE();
     }
+}
+
+checker::Type *ETSChecker::GetElementTypeOfArray(checker::Type *type)
+{
+    if (type->IsTypeError()) {
+        return GlobalTypeError();
+    }
+    if (type->IsETSArrayType()) {
+        return type->AsETSArrayType()->ElementType();
+    }
+
+    ES2PANDA_ASSERT(type->IsETSResizableArrayType());
+    return type->AsETSResizableArrayType()->ElementType();
+}
+
+const checker::Type *ETSChecker::GetElementTypeOfArray(checker::Type *type) const
+{
+    if (type->IsETSArrayType()) {
+        return type->AsETSArrayType()->ElementType();
+    }
+
+    ES2PANDA_ASSERT(type->IsETSResizableArrayType());
+    return type->AsETSResizableArrayType()->ElementType();
 }
 
 void ETSChecker::ConcatConstantString(util::UString &target, Type *type)

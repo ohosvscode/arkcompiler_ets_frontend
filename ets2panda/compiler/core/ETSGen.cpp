@@ -3112,7 +3112,9 @@ void ETSGen::LoadArrayLength(const ir::AstNode *node, VReg arrayReg)
 
 void ETSGen::LoadArrayElement(const ir::AstNode *node, VReg objectReg)
 {
-    auto *elementType = GetVRegType(objectReg)->AsETSArrayType()->ElementType();
+    auto *vRegType = GetVRegType(objectReg);
+    auto *elementType = vRegType->IsETSArrayType() ? vRegType->AsETSArrayType()->ElementType()
+                                                   : vRegType->AsETSResizableArrayType()->ElementType();
     if (elementType->IsETSReferenceType()) {
         Ra().Emit<LdarrObj>(node, objectReg);
         SetAccumulatorType(elementType);

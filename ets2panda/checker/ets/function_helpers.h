@@ -123,6 +123,13 @@ static const Substitution *BuildImplicitSubstitutionForArguments(ETSChecker *che
     InferUntilFail(signature, arguments, checker, substitution);
 
     if (substitution->size() != sigParams.size()) {
+        if (substitution->size() != sigParams.size() &&
+            (signature->Function()->ReturnTypeAnnotation() == nullptr ||
+             !checker->EnhanceSubstitutionForType(sigInfo->typeParams,
+                                                  signature->Function()->ReturnTypeAnnotation()->TsType(),
+                                                  signature->ReturnType(), substitution))) {
+            return nullptr;
+        }
         for (const auto typeParam : sigParams) {
             auto newTypeParam = typeParam->AsETSTypeParameter();
             if (auto it = substitution->find(newTypeParam); it != substitution->cend()) {
@@ -136,14 +143,6 @@ static const Substitution *BuildImplicitSubstitutionForArguments(ETSChecker *che
             if (!checker->EnhanceSubstitutionForType(sigInfo->typeParams, newTypeParam, dflt, substitution)) {
                 return nullptr;
             }
-        }
-
-        if (substitution->size() != sigParams.size() &&
-            (signature->Function()->ReturnTypeAnnotation() == nullptr ||
-             !checker->EnhanceSubstitutionForType(sigInfo->typeParams,
-                                                  signature->Function()->ReturnTypeAnnotation()->TsType(),
-                                                  signature->ReturnType(), substitution))) {
-            return nullptr;
         }
     }
 
