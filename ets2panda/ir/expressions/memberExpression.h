@@ -199,6 +199,11 @@ public:
         return uncheckedType_;
     }
 
+    void SetUncheckedType(checker::Type *type)
+    {
+        uncheckedType_ = type;
+    }
+
     [[nodiscard]] bool IsPrivateReference() const noexcept;
 
     [[nodiscard]] MemberExpression *Clone(ArenaAllocator *allocator, AstNode *parent) override;

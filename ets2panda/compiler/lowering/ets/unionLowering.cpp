@@ -16,6 +16,8 @@
 #include "unionLowering.h"
 #include "varbinder/ETSBinder.h"
 #include "checker/ETSchecker.h"
+#include "checker/types/ets/etsUnionType.h"
+#include "ir/ets/etsUnionType.h"
 
 namespace ark::es2panda::compiler {
 
@@ -72,6 +74,7 @@ static ir::ClassDefinition *GetUnionAccessClass(checker::ETSChecker *checker, va
 
 static varbinder::LocalVariable *CreateNamedAccessProperty(checker::ETSChecker *checker,
                                                            varbinder::VarBinder *varbinder, checker::Type *fieldType,
+                                                           checker::Type *uncheckedType,
                                                            const util::StringView &propName)
 {
     auto *const allocator = checker->Allocator();
@@ -81,8 +84,9 @@ static varbinder::LocalVariable *CreateNamedAccessProperty(checker::ETSChecker *
     // Enter the union filed class instance field scope
     auto fieldCtx = varbinder::LexicalScope<varbinder::LocalScope>::Enter(varbinder, classScope->InstanceFieldScope());
 
+    auto *typeToSet = uncheckedType == nullptr ? fieldType : uncheckedType;
     if (auto *var = classScope->FindLocal(propName, varbinder::ResolveBindingOptions::VARIABLES); var != nullptr) {
-        ES2PANDA_ASSERT(checker->IsTypeIdenticalTo(var->TsType(), fieldType));
+        ES2PANDA_ASSERT(checker->IsTypeIdenticalTo(var->TsType(), typeToSet));
         return var->AsLocalVariable();
     }
 
@@ -96,9 +100,9 @@ static varbinder::LocalVariable *CreateNamedAccessProperty(checker::ETSChecker *
     // Add the declaration to the scope
     auto [decl, var] = varbinder->NewVarDecl<varbinder::LetDecl>(fieldIdent->Start(), fieldIdent->Name());
     var->AddFlag(varbinder::VariableFlags::PROPERTY);
-    var->SetTsType(fieldType);
+    var->SetTsType(typeToSet);
     fieldIdent->SetVariable(var);
-    field->SetTsType(fieldType);
+    field->SetTsType(typeToSet);
     decl->BindNode(field);
 
     ArenaVector<ir::AstNode *> fieldDecl {allocator->Adapter()};
@@ -117,8 +121,8 @@ static void HandleUnionPropertyAccess(checker::ETSChecker *checker, varbinder::V
     [[maybe_unused]] auto const *const parent = expr->Parent();
     ES2PANDA_ASSERT(!(parent->IsCallExpression() && parent->AsCallExpression()->Callee() == expr &&
                       !parent->AsCallExpression()->Signature()->HasFunction()));
-    expr->SetPropVar(
-        CreateNamedAccessProperty(checker, vbind, expr->TsType(), expr->Property()->AsIdentifier()->Name()));
+    expr->SetPropVar(CreateNamedAccessProperty(checker, vbind, expr->TsType(), expr->UncheckedType(),
+                                               expr->Property()->AsIdentifier()->Name()));
     ES2PANDA_ASSERT(expr->PropVar() != nullptr);
 }
 
@@ -180,6 +184,47 @@ static ir::TSAsExpression *HandleUnionCastToPrimitive(checker::ETSChecker *check
     return node;
 }
 
+void FindUnchechedTypeForUnionField(checker::ETSChecker *checker, ir::MemberExpression *memberExpression,
+                                    checker::Type *objType)
+{
+    const auto *etsUnionType = objType->AsETSUnionType();
+    const auto &types = etsUnionType->ConstituentTypes();
+    ArenaVector<checker::Type *> apparentTypes {checker->Allocator()->Adapter()};
+    const auto &propertyName = memberExpression->Property()->AsIdentifier()->Name();
+    for (auto *type : types) {
+        const auto *etsBaseType = type->AsETSObjectType()->GetConstOriginalBaseType();
+        const auto *fieldVar = etsBaseType->GetProperty(propertyName, checker::PropertySearchFlags::SEARCH_FIELD);
+        while (fieldVar == nullptr && type->AsETSObjectType()->SuperType() != nullptr) {
+            type = type->AsETSObjectType()->SuperType();
+            etsBaseType = type->AsETSObjectType()->GetConstOriginalBaseType();
+            fieldVar = etsBaseType->GetProperty(propertyName, checker::PropertySearchFlags::SEARCH_FIELD);
+        }
+        if (fieldVar != nullptr) {
+            auto *fieldType = fieldVar->TsType();
+            if (!fieldType->IsETSReferenceType()) {
+                /*
+                 * Don't set up unchecked type in case of having non ets reference type
+                 * because in this case cannot create union of base types and compute LUB
+                 */
+                return;
+            }
+            apparentTypes.push_back(checker->GetApparentType(fieldType));
+        }
+    }
+    auto *unionType = checker->CreateETSUnionType(std::move(apparentTypes));
+    if (!unionType) {
+        // Zero apparent types
+        return;
+    }
+    if (unionType->IsETSUnionType()) {
+        checker::Type *typeLUB = unionType->AsETSUnionType()->GetAssemblerLUB();
+        memberExpression->SetUncheckedType(typeLUB);
+    } else {
+        // Is case of single apparent type, just return itself
+        memberExpression->SetUncheckedType(unionType);
+    }
+}
+
 bool UnionLowering::PerformForModule(public_lib::Context *ctx, parser::Program *program)
 {
     checker::ETSChecker *checker = ctx->checker->AsETSChecker();
@@ -191,6 +236,7 @@ bool UnionLowering::PerformForModule(public_lib::Context *ctx, parser::Program *
                 auto *objType =
                     checker->GetApparentType(checker->GetNonNullishType(ast->AsMemberExpression()->Object()->TsType()));
                 if (objType->IsETSUnionType()) {
+                    FindUnchechedTypeForUnionField(checker, ast->AsMemberExpression(), objType);
                     HandleUnionPropertyAccess(checker, checker->VarBinder(), ast->AsMemberExpression());
                     return ast;
                 }
