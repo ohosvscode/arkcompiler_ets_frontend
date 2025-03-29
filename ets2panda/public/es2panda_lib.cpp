@@ -743,13 +743,15 @@ extern "C" __attribute__((unused)) int GenerateTsDeclarationsFromContext(es2pand
                                                                                                                   : 1;
 }
 
-extern "C" void InsertETSImportDeclarationAndParse(es2panda_Context *context, es2panda_AstNode *importDeclaration)
+extern "C" void InsertETSImportDeclarationAndParse(es2panda_Context *context, es2panda_Program *E2pProgram, es2panda_AstNode *importDeclaration)
 {
     auto *ctx = reinterpret_cast<Context *>(context);
     auto *importDeclE2p = reinterpret_cast<ir::ETSImportDeclaration *>(importDeclaration);
+    auto *program = reinterpret_cast<parser::Program *>(E2pProgram);
 
-    ctx->parserProgram->Ast()->Statements().insert(ctx->parserProgram->Ast()->Statements().begin(), importDeclE2p);
-    importDeclE2p->SetParent(ctx->parserProgram->Ast());
+
+    program->Ast()->Statements().insert(program->Ast()->Statements().begin(), importDeclE2p);
+    importDeclE2p->SetParent(program->Ast());
 
     ctx->parser->AsETSParser()->AddExternalSource(ctx->parser->AsETSParser()->ParseSources());
 
