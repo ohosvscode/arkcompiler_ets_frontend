@@ -237,6 +237,12 @@ options:
     - CheckScopeDeclaration
     - CheckConstProperties
     # - ImportExportAccessValid
+    AfterGenericBridgesLoweringPhase:
+    - CheckBigInt
+    - CheckCompoundAssignment
+    - CheckForOfStatement
+    - CheckLambdas
+    - CheckSpreadExpressions
   sub_options:
   - name: warnings
     type: arg_list_t
@@ -253,6 +259,11 @@ options:
     # - CheckConstProperties
     # - CheckInfiniteLoop
     # - CheckScopeDeclaration
+    - CheckBigInt
+    - CheckCompoundAssignment
+    - CheckForOfStatement
+    - CheckLambdas
+    - CheckSpreadExpressions
     - CheckStructDeclaration
     - EveryChildHasValidParent
     # - EveryChildInParentRange
