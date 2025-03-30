@@ -80,6 +80,9 @@ ir::FunctionSignature InterfacePropertyDeclarationsPhase::GenerateGetterOrSetter
         paramIdent->SetTsTypeAnnotation(field->TypeAnnotation()->Clone(checker->Allocator(), nullptr));
         paramIdent->TypeAnnotation()->SetParent(paramIdent);
 
+        if (paramIdent->TypeAnnotation()->IsETSFunctionType()) {
+            paramIdent->TypeAnnotation()->AsETSFunctionType()->ClearScope();
+        }
         auto classCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(varbinder, paramScope);
         InitScopesPhaseETS::RunExternalNode(paramIdent, varbinder);
 

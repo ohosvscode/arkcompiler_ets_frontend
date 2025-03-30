@@ -2547,9 +2547,49 @@ ir::ClassProperty *ETSChecker::ClassPropToImplementationProp(ir::ClassProperty *
     fieldVar->SetTsType(classProp->TsType());
 
     auto classCtx = varbinder::LexicalScope<varbinder::ClassScope>::Enter(VarBinder(), scope);
+    if (classProp->TypeAnnotation() != nullptr && classProp->TypeAnnotation()->IsETSFunctionType()) {
+        classProp->TypeAnnotation()->AsETSFunctionType()->ClearScope();
+        compiler::InitScopesPhaseETS::RunExternalNode(classProp->TypeAnnotation(), VarBinder());
+    }
     compiler::InitScopesPhaseETS::RunExternalNode(classProp->Value(), VarBinder());
 
     return classProp;
+}
+
+static ir::ETSParameterExpression *CreateSetterParameterExpression(ETSChecker *checker, ir::ClassProperty *field,
+                                                                   varbinder::FunctionParamScope *paramScope)
+{
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    auto *paramIdent = field->Key()->AsIdentifier()->Clone(checker->Allocator(), nullptr);
+
+    if (field->TypeAnnotation() != nullptr) {
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        auto *typeAnn = field->TypeAnnotation()->Clone(checker->Allocator(), paramIdent);
+        paramIdent->SetTsTypeAnnotation(typeAnn);
+        paramIdent->TypeAnnotation()->SetParent(paramIdent);
+
+        if (paramIdent->TypeAnnotation()->IsETSFunctionType()) {
+            paramIdent->TypeAnnotation()->AsETSFunctionType()->ClearScope();
+            auto classCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(checker->VarBinder(), paramScope);
+            compiler::InitScopesPhaseETS::RunExternalNode(paramIdent->TypeAnnotation(), checker->VarBinder());
+        }
+    } else {
+        paramIdent->SetTsType(field->TsType());
+    }
+
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    auto *paramExpr = checker->AllocNode<ir::ETSParameterExpression>(paramIdent, false, checker->Allocator());
+    paramExpr->SetRange(paramIdent->Range());
+
+    auto [var, node] = paramScope->AddParamDecl(checker->Allocator(), paramExpr);
+    if (node != nullptr) {
+        checker->VarBinder()->ThrowRedeclaration(node->Start(), var->Name());
+    }
+
+    paramIdent->SetVariable(var);
+    paramExpr->SetVariable(var);
+
+    return paramExpr;
 }
 
 void ETSChecker::GenerateGetterSetterBody(ArenaVector<ir::Statement *> &stmts, ArenaVector<ir::Expression *> &params,
@@ -2586,26 +2626,7 @@ void ETSChecker::GenerateGetterSetterBody(ArenaVector<ir::Statement *> &stmts, A
         return;
     }
 
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-    auto *paramIdent = field->Key()->AsIdentifier()->Clone(Allocator(), nullptr);
-    if (field->TypeAnnotation() != nullptr) {
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-        auto *const typeAnnotation = field->TypeAnnotation()->Clone(Allocator(), paramIdent);
-        paramIdent->SetTsTypeAnnotation(typeAnnotation);
-    } else {
-        paramIdent->SetTsType(field->TsType());
-    }
-
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-    auto *paramExpression = AllocNode<ir::ETSParameterExpression>(paramIdent, false, Allocator());
-    paramExpression->SetRange(paramIdent->Range());
-
-    auto [paramVar, node] = paramScope->AddParamDecl(Allocator(), paramExpression);
-    if (node != nullptr) {
-        VarBinder()->ThrowRedeclaration(node->Start(), paramVar->Name());
-    }
-
-    paramExpression->SetVariable(paramVar);
+    auto paramExpression = CreateSetterParameterExpression(this, field, paramScope);
     params.push_back(paramExpression);
 
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
@@ -2615,7 +2636,7 @@ void ETSChecker::GenerateGetterSetterBody(ArenaVector<ir::Statement *> &stmts, A
         // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         AllocNode<ir::AssignmentExpression>(memberExpression, ident, lexer::TokenType::PUNCTUATOR_SUBSTITUTION);
     ident->SetParent(assignmentExpression);
-    assignmentExpression->SetTsType(paramVar->TsType());
+    assignmentExpression->SetTsType(paramExpression->Variable()->TsType());
 
     assignmentExpression->SetRange({field->Start(), field->End()});
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
@@ -2636,6 +2657,22 @@ static ir::BlockStatement *GenGetterSetterBodyHelper(ETSChecker *checker, ArenaV
     return body;
 }
 
+static ir::TypeNode *GetSetterReturnTypeAnnotation(ETSChecker *checker, ir::ClassProperty *const field,
+                                                   varbinder::FunctionParamScope *paramScope, bool isSetter)
+{
+    ir::TypeNode *returnTypeAnn = isSetter || field->TypeAnnotation() == nullptr
+                                      ? nullptr
+                                      // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+                                      : field->TypeAnnotation()->Clone(checker->Allocator(), nullptr);
+
+    if (returnTypeAnn != nullptr && returnTypeAnn->IsETSFunctionType()) {
+        returnTypeAnn->AsETSFunctionType()->ClearScope();
+        auto classCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(checker->VarBinder(), paramScope);
+        compiler::InitScopesPhaseETS::RunExternalNode(returnTypeAnn, checker->VarBinder());
+    }
+    return returnTypeAnn;
+}
+
 ir::MethodDefinition *ETSChecker::GenerateDefaultGetterSetter(ir::ClassProperty *const property,
                                                               ir::ClassProperty *const field,
                                                               varbinder::ClassScope *classScope, bool isSetter,
@@ -2654,10 +2691,7 @@ ir::MethodDefinition *ETSChecker::GenerateDefaultGetterSetter(ir::ClassProperty 
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto funcFlags = isSetter ? ir::ScriptFunctionFlags::SETTER
                               : ir::ScriptFunctionFlags::GETTER | ir::ScriptFunctionFlags::HAS_RETURN;
-    auto *const returnTypeAnn = isSetter || field->TypeAnnotation() == nullptr
-                                    ? nullptr
-                                    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-                                    : field->TypeAnnotation()->Clone(checker->Allocator(), nullptr);
+    auto returnTypeAnn = GetSetterReturnTypeAnnotation(checker, field, paramScope, isSetter);
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     ir::ModifierFlags modifierFlag =
         (ir::ModifierFlags::PUBLIC |
@@ -2778,6 +2812,10 @@ void ETSChecker::GenerateGetterSetterPropertyAndMethod(ir::ClassProperty *origin
     interfaceProp->SetRange(originalProp->Range());
 
     auto classCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(VarBinder(), scope);
+    if (interfaceProp->TypeAnnotation() != nullptr && interfaceProp->TypeAnnotation()->IsETSFunctionType()) {
+        interfaceProp->TypeAnnotation()->ClearScope();
+        compiler::InitScopesPhaseETS::RunExternalNode(interfaceProp->TypeAnnotation(), VarBinder());
+    }
     compiler::InitScopesPhaseETS::RunExternalNode(interfaceProp->Value(), VarBinder());
 
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
