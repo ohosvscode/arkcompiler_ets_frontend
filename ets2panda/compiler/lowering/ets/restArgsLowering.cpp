@@ -14,9 +14,11 @@
 
 #include "restArgsLowering.h"
 #include "compiler/lowering/util.h"
+#include "ir/astNode.h"
 #include "ir/expressions/arrayExpression.h"
 
 #include <checker/ETSchecker.h>
+#include <sstream>
 
 namespace ark::es2panda::compiler {
 static ir::BlockExpression *CreateRestArgsBlockExpression(public_lib::Context *context,
@@ -27,20 +29,37 @@ static ir::BlockExpression *CreateRestArgsBlockExpression(public_lib::Context *c
     auto *checker = context->checker->AsETSChecker();
 
     ArenaVector<ir::Statement *> blockStatements(allocator->Adapter());
-    const auto argumentSymbol = Gensym(allocator);
     const auto arraySymbol = Gensym(allocator);
+    const auto argumentSymbol = Gensym(allocator);
+    const auto iteratorIndex = Gensym(allocator);
     const auto iteratorSymbol = Gensym(allocator);
     const auto elementType = checker->GetElementTypeOfArray(spreadElement->Argument()->TsType());
 
-    // Initialize array
+    std::vector<ir::AstNode*> args;
+    std::stringstream ss;
+    ss << "let @@I1 = @@E2;";
+    args.emplace_back(argumentSymbol);
+    args.emplace_back(spreadElement->Argument());
+    ss << "let @@I3:int = 0;";
+    args.emplace_back(iteratorIndex);
+    ss << "let @@I4 = new Array<@@T5>(@@I6.length);";
+    args.emplace_back(arraySymbol);
     auto *typeNode = allocator->New<ir::OpaqueTypeNode>(elementType, allocator);
-    blockStatements.push_back(parser->CreateFormattedStatement("let @@I1 = new Array<@@T2>();", arraySymbol, typeNode));
-
-    // Build for-of loop
-    std::string loopCode = "let @@I1 = @@E2; for(let @@I3 of @@I4) { @@I5.push(@@I6) }";
-    ir::Statement *loopStatement = parser->CreateFormattedStatement(
-            loopCode, argumentSymbol, spreadElement->Argument(), iteratorSymbol, argumentSymbol->Clone(allocator, nullptr),
-        arraySymbol->Clone(allocator, nullptr), iteratorSymbol->Clone(allocator, nullptr));
+    args.emplace_back(typeNode);
+    args.emplace_back(argumentSymbol->Clone(allocator, nullptr));
+    // ss << "for(let @@I6 = 0; @@I7 < (@@I8).length; @@I9++) { @@I10[@@I11] = @@I12[@@I13]};";
+    ss << "for (let @@I7 of @@I8){";
+    args.emplace_back(iteratorSymbol);
+    args.emplace_back(argumentSymbol->Clone(allocator, nullptr));
+    ss << "@@I9[@@I10] = @@I11;";
+    args.emplace_back(arraySymbol->Clone(allocator, nullptr));
+    args.emplace_back(iteratorIndex->Clone(allocator, nullptr));
+    args.emplace_back(iteratorSymbol->Clone(allocator, nullptr));
+    ss << "@@I12 = @@I13 + 1;";
+    args.emplace_back(iteratorIndex->Clone(allocator, nullptr));
+    args.emplace_back(iteratorIndex->Clone(allocator, nullptr));
+    ss << "}";
+    ir::Statement *loopStatement = parser->CreateFormattedStatement(ss.str(), args);
 
     blockStatements.push_back(loopStatement);
     blockStatements.push_back(parser->CreateFormattedStatement("@@I1", arraySymbol->Clone(allocator, nullptr)));
@@ -87,7 +106,8 @@ static ir::Expression *CreateRestArgsArray(public_lib::Context *context, ArenaVe
         return parser->CreateFormattedExpression("new Array<@@T1>(0)", type);
     }
 
-    ArenaVector<ir::Expression *> copiedArguments(arguments.begin() + signature->Params().size(), arguments.end(), allocator->Adapter());
+    ArenaVector<ir::Expression *> copiedArguments(arguments.begin() + signature->Params().size(), arguments.end(),
+                                                  allocator->Adapter());
 
     std::stringstream ss;
     auto *genSymIdent = Gensym(allocator);
@@ -122,7 +142,7 @@ static ir::CallExpression *RebuildCallExpression(public_lib::Context *context, i
     newCall->AddBoxingUnboxingFlags(originalCall->GetBoxingUnboxingFlags());
     newCall->AddAstNodeFlags(ir::AstNodeFlags::RECHECK);
 
-    static int i= 0;
+    static int i = 0;
     i++;
     auto *scope = NearestScope(newCall->Parent());
     auto bscope = varbinder::LexicalScope<varbinder::Scope>::Enter(varbinder, scope);
