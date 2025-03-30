@@ -34,28 +34,22 @@ static ir::BlockExpression *CreateRestArgsBlockExpression(public_lib::Context *c
     const auto iteratorIndex = Gensym(allocator);
     const auto iteratorSymbol = Gensym(allocator);
     const auto elementType = checker->GetElementTypeOfArray(spreadElement->Argument()->TsType());
-
-    std::vector<ir::AstNode*> args;
-    std::stringstream ss;
-    ss << "let @@I1 = @@E2;";
-    args.emplace_back(argumentSymbol);
-    args.emplace_back(spreadElement->Argument());
-    ss << "let @@I3:int = 0;";
-    args.emplace_back(iteratorIndex);
-    ss << "let @@I4 = new Array<@@T5>(@@I6.length);";
-    args.emplace_back(arraySymbol);
     auto *typeNode = allocator->New<ir::OpaqueTypeNode>(elementType, allocator);
-    args.emplace_back(typeNode);
-    args.emplace_back(argumentSymbol->Clone(allocator, nullptr));
-    // ss << "for(let @@I6 = 0; @@I7 < (@@I8).length; @@I9++) { @@I10[@@I11] = @@I12[@@I13]};";
-    ss << "for (let @@I7 of @@I8){";
+    blockStatements.push_back(
+        parser->CreateFormattedStatement("let @@I1 = @@E2;", argumentSymbol, spreadElement->Argument()));
+    blockStatements.push_back(parser->CreateFormattedStatement("let @@I1 = 0;", iteratorIndex));
+    blockStatements.push_back(parser->CreateFormattedStatement("let @@I1 = new Array<@@T2>(@@I3.length);", arraySymbol,
+                                                               typeNode, argumentSymbol->Clone(allocator, nullptr)));
+    std::vector<ir::AstNode *> args;
+    std::stringstream ss;
+    ss << "for (let @@I1 of @@I2){";
     args.emplace_back(iteratorSymbol);
     args.emplace_back(argumentSymbol->Clone(allocator, nullptr));
-    ss << "@@I9[@@I10] = @@I11;";
+    ss << "@@I3[@@I4] = @@I5;";
     args.emplace_back(arraySymbol->Clone(allocator, nullptr));
     args.emplace_back(iteratorIndex->Clone(allocator, nullptr));
     args.emplace_back(iteratorSymbol->Clone(allocator, nullptr));
-    ss << "@@I12 = @@I13 + 1;";
+    ss << "@@I6 = @@I7 + 1;";
     args.emplace_back(iteratorIndex->Clone(allocator, nullptr));
     args.emplace_back(iteratorIndex->Clone(allocator, nullptr));
     ss << "}";
@@ -63,7 +57,6 @@ static ir::BlockExpression *CreateRestArgsBlockExpression(public_lib::Context *c
 
     blockStatements.push_back(loopStatement);
     blockStatements.push_back(parser->CreateFormattedStatement("@@I1", arraySymbol->Clone(allocator, nullptr)));
-
     auto *blockExpr = util::NodeAllocator::ForceSetParent<ir::BlockExpression>(allocator, std::move(blockStatements));
     return blockExpr;
 }
