@@ -123,6 +123,11 @@ public:
         wError_ = wError;
     }
 
+    void SetEditingMode(bool editingMode)
+    {
+        editingMode_ = editingMode;
+    }
+
     const DiagnosticStorage &GetDiagnosticStorage(DiagnosticType type);
 
     static void InitializeSignalHandlers();
@@ -157,6 +162,7 @@ private:
     std::array<DiagnosticStorage, static_cast<size_t>(DiagnosticType::COUNT)> diagnostics_;
     std::unique_ptr<const DiagnosticPrinter> printer_;
     bool wError_ {false};
+    bool editingMode_ {false};
 };
 
 }  // namespace ark::es2panda::util
