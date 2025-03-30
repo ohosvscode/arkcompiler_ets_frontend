@@ -727,6 +727,18 @@ std::string TSDeclGen::RemoveModuleExtensionName(const std::string &filepath)
     return filepath;
 }
 
+template <class T>
+void TSDeclGen::GenAnnotations(const T *node)
+{
+    GenSeparated(
+        node->Annotations(),
+        [this](ir::AnnotationUsage *anno) {
+            OutDts("@", anno->GetBaseName()->Name());
+            OutEndlDts();
+        },
+        "");
+}
+
 void TSDeclGen::GenImportDeclaration(const ir::ETSImportDeclaration *importDeclaration)
 {
     DebugPrint("GenImportDeclaration");
@@ -845,6 +857,7 @@ void TSDeclGen::GenTypeAliasDeclaration(const ir::TSTypeAliasDeclaration *typeAl
     }
     const auto typeAnnotation = typeAlias->TypeAnnotation();
     const auto *aliasedType = typeAnnotation->GetType(checker_);
+    GenAnnotations(typeAlias);
     OutDts("export type ", name);
     GenTypeParameters(typeAlias->TypeParams());
     OutDts(" = ");
@@ -912,6 +925,7 @@ void TSDeclGen::GenInterfaceDeclaration(const ir::TSInterfaceDeclaration *interf
     if (!ShouldEmitDeclarationSymbol(interfaceDecl->Id())) {
         return;
     }
+    GenAnnotations(interfaceDecl);
     if (classNode_.isIndirect) {
         OutDts("declare interface ", interfaceName);
     } else {
@@ -975,6 +989,7 @@ void TSDeclGen::PrepareClassDeclaration(const ir::ClassDefinition *classDef)
     } else {
         state_.isClassInNamespace = true;
     }
+    classNode_.isStruct = classDef->IsFromStruct();
     classNode_.isIndirect = false;
 }
 
@@ -986,7 +1001,11 @@ bool TSDeclGen::ShouldSkipClassDeclaration(const std::string_view &className) co
 
 void TSDeclGen::EmitClassDeclaration(const ir::ClassDefinition *classDef, const std::string_view &className)
 {
-    if (classDef->IsNamespaceTransformed()) {
+    std::cout << "TSDeclGen::EmitClassDeclaration start" << std::endl;
+    if (classDef->IsFromStruct()) {
+        std::cout << "TSDeclGen::EmitClassDeclaration struct" << std::endl;
+        OutDts("export declare struct ", className);
+    } else if (classDef->IsNamespaceTransformed()) {
         OutDts(classNode_.indentLevel > 1 ? "namespace " : "export declare namespace ", className);
         OutTs("export namespace ", className, " {");
     } else if (classDef->IsEnumTransformed()) {
@@ -1038,9 +1057,9 @@ void TSDeclGen::HandleClassDeclarationTypeInfo(const ir::ClassDefinition *classD
     if (!ShouldEmitDeclarationSymbol(classDef->Ident())) {
         return;
     }
+    GenAnnotations(classDef);
     EmitClassDeclaration(classDef, className);
     GenTypeParameters(classDef->TypeParams());
-
     const auto *super = classDef->Super();
     state_.super = super;
     if (super != nullptr) {
@@ -1077,8 +1096,11 @@ void TSDeclGen::EmitClassGlueCode(const ir::ClassDefinition *classDef, const std
 void TSDeclGen::ProcessClassBody(const ir::ClassDefinition *classDef)
 {
     std::unordered_set<std::string> processedMethods;
+    std::cout << "TSDeclGen::ProcessClassBody" << std::endl;
     for (const auto *prop : classDef->Body()) {
-        if (classDef->IsEnumTransformed()) {
+        if (prop->IsClassDeclaration() && classDef->IsFromStruct()) {
+            GenClassDeclaration(prop->AsClassDeclaration());
+        } else if (classDef->IsEnumTransformed()) {
             if (prop->IsClassProperty()) {
                 state_.inEnum = true;
                 GenPropDeclaration(prop->AsClassProperty());
@@ -1164,6 +1186,9 @@ bool TSDeclGen::ShouldSkipMethodDeclaration(const ir::MethodDefinition *methodDe
     if (methodName == compiler::Signatures::INIT_METHOD) {
         return true;
     }
+    if (classNode_.isStruct && methodDef->IsConstructor()) {
+        return true;
+    }
     return false;
 }
 
@@ -1204,6 +1229,10 @@ void TSDeclGen::GenMethodDeclaration(const ir::MethodDefinition *methodDef)
         }
         OutDts("export declare function ");
     } else {
+        if (!methodDef->Function()->Annotations().empty()) {
+            ProcessIndent();
+            GenAnnotations(methodDef->Function());
+        }
         ProcessIndent();
         GenModifier(methodDef);
     }
@@ -1286,13 +1315,17 @@ void TSDeclGen::GenPropDeclaration(const ir::ClassProperty *classProp)
 
     ProcessIndent();
 
-    if ((!state_.inInterface && !state_.inNamespace) || state_.isClassInNamespace) {
+    if ((!state_.inInterface && !state_.inNamespace && !classNode_.isStruct) || state_.isClassInNamespace) {
         GenPropAccessor(classProp, "get ");
         if (!classProp->IsReadonly()) {
             ProcessIndent();
             GenPropAccessor(classProp, "set ");
         }
     } else {
+        if (!classProp->Annotations().empty()) {
+            GenAnnotations(classProp);
+            ProcessIndent();
+        }
         GenModifier(classProp, true);
         OutDts(propName);
         OutDts(": ");
@@ -1310,6 +1343,10 @@ void TSDeclGen::GenPropAccessor(const ir::ClassProperty *classProp, const std::s
 {
     if (accessorKind != "set " && accessorKind != "get ") {
         return;
+    }
+    if (!classProp->Annotations().empty()) {
+        GenAnnotations(classProp);
+        ProcessIndent();
     }
     GenModifier(classProp);
 

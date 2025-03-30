@@ -127,13 +127,48 @@ export abstract class BaseMode {
           fileInfo.filePath
       ]).peer;
       arktsGlobal.compilerContext = arkts.Context.createFromString(source);
-      arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_CHECKED);
+      // console.error("lxc --- source " + source);
+      PluginDriver.getInstance().getPluginContext().setArkTSProgram(arktsGlobal.compilerContext.program);
+
+      console.error("lxc --- declgen start " + fileInfo.filePath);
+
+      // console.error("lxc --- ES2PANDA_STATE_PARSED start");
+
+      arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_PARSED, true);
+      let ast = arkts.EtsScript.fromContext();
+
+      console.error("lxc --- ES2PANDA_STATE_PARSED end");
+      // console.error(ast.dumpSrc());
+      // console.error()
+
+      PluginDriver.getInstance().getPluginContext().setArkTSAst(ast);
+      PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
+
+      ast = arkts.EtsScript.fromContext();
+      console.error("lxc --- declgen 1 after parsed " + ast.dumpSrc());
+      // arkts.Context.destroyAndRecreate(ast);
+      arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_CHECKED, true);
+
+      ast = arkts.EtsScript.fromContext();
+      PluginDriver.getInstance().getPluginContext().setArkTSAst(ast);
+      PluginDriver.getInstance().runPluginHook(PluginHook.CHECKED);
+
+      // console.error("lxc --- declgen 2.1 " + declEtsOutputPath);
+      // console.error("lxc --- declgen 2.2 " + etsOutputPath);
+      // console.error("lxc --- declgen 2.3 after checked " + ast.dumpSrc());
+
       arkts.generateTsDeclarationsFromContext(
         declEtsOutputPath,
         etsOutputPath,
         false
       ); // Generate 1.0 declaration files & 1.0 glue code
+      // console.error("lxc --- declgen 3, end");
       this.logger.printInfo("declaration files generated");
+
+      // ast = arkts.EtsScript.fromContext();
+      // console.error("lxc --- after declgen 4: " + ast.dumpSrc());
+      console.error("lxc --- declgen end " + fileInfo.filePath);
+
     } catch (error) {
       if (error instanceof Error) {
         const logData: LogData = LogDataFactory.newInstance(
@@ -176,6 +211,8 @@ export abstract class BaseMode {
       arktsGlobal.compilerContext = arkts.Context.createFromString(source);
       PluginDriver.getInstance().getPluginContext().setArkTSProgram(arktsGlobal.compilerContext.program);
 
+      console.error("lxc --- compile start " + fileInfo.filePath);
+
       arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_PARSED);
       this.logger.printInfo('es2panda proceedToState parsed');
       let ast = arkts.EtsScript.fromContext();
@@ -183,15 +220,21 @@ export abstract class BaseMode {
       PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
       this.logger.printInfo('plugin parsed finished');
 
+      console.error("lxc --- compile after parsed: " + ast.dumpSrc());
+
       arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_CHECKED);
       this.logger.printInfo('es2panda proceedToState checked');
       ast = arkts.EtsScript.fromContext();
+      // console.error("lxc --- compile after checked: " + ast.dumpSrc());
+
       PluginDriver.getInstance().getPluginContext().setArkTSAst(ast);
       PluginDriver.getInstance().runPluginHook(PluginHook.CHECKED);
       this.logger.printInfo('plugin checked finished');
 
       arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_BIN_GENERATED);
       this.logger.printInfo('es2panda bin generated');
+
+      console.error("lxc --- compile end " + fileInfo.filePath);
     } catch (error) {
       if (error instanceof Error) {
         const logData: LogData = LogDataFactory.newInstance(
@@ -374,7 +417,7 @@ export abstract class BaseMode {
   private generateModuleInfos(): void {
     this.collectModuleInfos();
     this.collectCompileFiles();
-    console.log(this.moduleInfos);
+    // console.log(this.moduleInfos);
   }
 
   public async generateDeclaration(): Promise<void> {
