@@ -2893,7 +2893,7 @@ checker::Type *ETSAnalyzer::Check(ir::TSAsExpression *expr) const
 {
     ETSChecker *checker = GetETSChecker();
 
-    if (expr->TsType() != nullptr) {
+    if (expr->TsType() != nullptr && expr->Expr()->TsType() != nullptr) {
         return expr->TsType();
     }
 
