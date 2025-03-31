@@ -25,6 +25,20 @@ import { PluginDriver } from './plugins/plugins_driver';
 import { BuildConfig } from './types';
 
 export function build(projectConfig: BuildConfig): void {
+
+// @ts-ignore
+if (projectConfig.enableDeclgenEts2Ts === true && projectConfig.isIDE === undefined) {
+  // console.log("lxc --- entry build " + projectConfig.plugins['ArkUI']);
+  projectConfig.plugins = {};
+  projectConfig.plugins["interop-plugin"] =
+    "D:\\download\\deveco-studio_0319\\deveco-studio\\sdk\\default\\openharmony\\ets\\ets1.2\\build-tools\\ui-plugins\\lib\\interop-plugins\\index.js";
+} else {
+  // ignore
+  console.log("lxc --- entry build enableDeclgenEts2Ts false");
+  // @ts-ignore
+  // projectConfig.plugins["interop-plugin"] = undefined;
+}
+
   Logger.getInstance(projectConfig);
   let buildConfig: BuildConfig = processBuildConfig(projectConfig);
 
