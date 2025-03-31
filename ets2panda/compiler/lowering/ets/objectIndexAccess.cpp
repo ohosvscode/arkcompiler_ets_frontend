@@ -34,18 +34,27 @@ ir::Expression *ObjectIndexLowering::ProcessIndexSetAccess(parser::ETSParser *pa
 {
     //  Note! We assume that parser and checker phase nave been already passed correctly, thus the class has
     //  required accessible index method[s] and all the types are properly resolved.
+    ArenaVector<ir::Statement *> blockStatements(checker->Allocator()->Adapter());
+    auto res = Gensym(checker->Allocator());
+    blockStatements.push_back(parser->CreateFormattedStatement("let @@I1 = @@E2", res, assignmentExpression->Right()));
     static std::string const CALL_EXPRESSION =
         std::string {"@@E1."} + std::string {compiler::Signatures::SET_INDEX_METHOD} + "(@@E2, @@E3)";
-
     // Parse ArkTS code string and create and process corresponding AST node(s)
     auto *const memberExpression = assignmentExpression->Left()->AsMemberExpression();
-    auto *const loweringResult = parser->CreateFormattedExpression(
-        CALL_EXPRESSION, memberExpression->Object(), memberExpression->Property(), assignmentExpression->Right());
-    loweringResult->SetParent(assignmentExpression->Parent());
-    loweringResult->SetRange(assignmentExpression->Range());
-
-    CheckLoweredNode(checker->VarBinder()->AsETSBinder(), checker, loweringResult);
-    return loweringResult;
+    auto *const loweringResult =
+        parser->CreateFormattedStatement(CALL_EXPRESSION, memberExpression->Object(), memberExpression->Property(),
+                                         res->Clone(checker->Allocator(), nullptr));
+    blockStatements.push_back(loweringResult);
+    blockStatements.push_back(parser->CreateFormattedStatement("@@I1", res->Clone(checker->Allocator(), nullptr)));
+    auto *blockExpr =
+        util::NodeAllocator::ForceSetParent<ir::BlockExpression>(checker->Allocator(), std::move(blockStatements));
+    blockExpr->SetParent(assignmentExpression->Parent());
+    blockExpr->SetRange(assignmentExpression->Range());
+    auto scope = varbinder::LexicalScope<varbinder::Scope>::Enter(checker->VarBinder(),
+                                                                  NearestScope(assignmentExpression->Parent()));
+    CheckLoweredNode(checker->VarBinder()->AsETSBinder(), checker, blockExpr);
+    blockExpr->SetParent(assignmentExpression->Parent());
+    return blockExpr;
 }
 
 ir::Expression *ObjectIndexLowering::ProcessIndexGetAccess(parser::ETSParser *parser, checker::ETSChecker *checker,
