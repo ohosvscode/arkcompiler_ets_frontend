@@ -170,6 +170,9 @@ set(ES2PANDA_LIB_SRC
   ast_verifier/checkAbstractMethod.cpp
   ast_verifier/checkConstProperties.cpp
   ast_verifier/checkInfiniteLoop.cpp
+  ast_verifier/checkInterfaceObjectType.cpp
+  ast_verifier/checkObjectIndexAccess.cpp
+  ast_verifier/checkParametersDefaultValue.cpp  
   ast_verifier/checkScopeDeclaration.cpp
   ast_verifier/checkStructDeclaration.cpp
   ast_verifier/everyChildHasValidParent.cpp
@@ -178,9 +181,12 @@ set(ES2PANDA_LIB_SRC
   ast_verifier/helpers.cpp
   ast_verifier/identifierHasVariable.cpp
   ast_verifier/importExportAccessValid.cpp
+  ast_verifier/lambdaCheckArrowFunction.cpp
   ast_verifier/nodeHasParent.cpp
   ast_verifier/nodeHasSourceRange.cpp
   ast_verifier/nodeHasType.cpp
+  ast_verifier/noHaveChainExpression.cpp
+  ast_verifier/onlyHaveGettersAndSetters.cpp
   ast_verifier/referenceTypeAnnotationIsNull.cpp
   ast_verifier/forLoopCorrectlyInitialized.cpp
   ast_verifier/modifierAccessValid.cpp
