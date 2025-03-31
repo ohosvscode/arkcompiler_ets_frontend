@@ -682,11 +682,10 @@ void ETSChecker::ThrowSignatureMismatch(ArenaVector<Signature *> &signatures,
     LogError(diagnostic::NO_MATCHING_SIG_2, {signatureKind}, pos);
 }
 
-
-static void UpdateArrayArgs(ETSChecker* checker,Signature* sig,const ArenaVector<ir::Expression *> &arguments)
+static void UpdateArrayArgs(ETSChecker *checker, Signature *sig, const ArenaVector<ir::Expression *> &arguments)
 {
     auto const commonArity = std::min(arguments.size(), sig->ArgCount());
-    for (size_t index=0;index<commonArity;++index) {
+    for (size_t index = 0; index < commonArity; ++index) {
         auto argument = arguments[index];
         auto const paramType = checker->GetNonNullishType(sig->Params()[index]->TsType());
         auto flags = TypeRelationFlag::NO_THROW | TypeRelationFlag::BOXING | TypeRelationFlag::UNBOXING |
@@ -706,8 +705,7 @@ static void UpdateArrayArgs(ETSChecker* checker,Signature* sig,const ArenaVector
             continue;
         }
 
-        compiler::Recheck(checker->VarBinder()->AsETSBinder(),checker,argument);
-
+        compiler::Recheck(checker->VarBinder()->AsETSBinder(), checker, argument);
     }
 }
 
@@ -724,7 +722,7 @@ Signature *ETSChecker::ValidateSignatures(ArenaVector<Signature *> &signatures,
         auto sig = GetMostSpecificSignature(compatibleSignatures, arguments, pos, resolveFlags);
         // revalidate signature for arrays
         if (sig) {
-            UpdateArrayArgs(this,sig,arguments);
+            UpdateArrayArgs(this, sig, arguments);
         }
 
         return sig;
@@ -888,8 +886,12 @@ Signature *ETSChecker::ChooseMostSpecificSignature(ArenaVector<Signature *> &sig
             return *zeroParamSignature;
         }
         // If there are multiple rest parameter signatures with different argument types, throw error
-        if (signatures.size() > 1 && std::any_of(signatures.begin(), signatures.end(), [signatures](const auto *param) {
-                return param->RestVar()->TsType() != signatures.front()->RestVar()->TsType();
+        if (signatures.size() > 1 &&
+            std::any_of(signatures.begin(), signatures.end(), [signatures, this](const auto *param) {
+                auto left = MaybeBoxType(GetElementTypeOfArray(param->RestVar()->TsType()));
+                auto right = MaybeBoxType(GetElementTypeOfArray(signatures.front()->RestVar()->TsType()));
+                Relation()->IsIdenticalTo(left, right);
+                return !Relation()->IsTrue();
             })) {
             LogError(diagnostic::AMBIGUOUS_CALL_2, {signatures.front()->Function()->Id()->Name()}, pos);
             return nullptr;

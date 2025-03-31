@@ -123,14 +123,6 @@ static const Substitution *BuildImplicitSubstitutionForArguments(ETSChecker *che
     InferUntilFail(signature, arguments, checker, substitution);
 
     if (substitution->size() != sigParams.size()) {
-        // TODO: ekkoruse mark 05.generics/01.type_parameters/02.type_parameter_default/generic_functions/function_type_parameter_default_0.ets
-        if (substitution->size() != sigParams.size() &&
-            (signature->Function()->ReturnTypeAnnotation() == nullptr ||
-             !checker->EnhanceSubstitutionForType(sigInfo->typeParams,
-                                                  signature->Function()->ReturnTypeAnnotation()->TsType(),
-                                                  signature->ReturnType(), substitution))) {
-            return nullptr;
-        }
         for (const auto typeParam : sigParams) {
             auto newTypeParam = typeParam->AsETSTypeParameter();
             if (auto it = substitution->find(newTypeParam); it != substitution->cend()) {
@@ -145,6 +137,13 @@ static const Substitution *BuildImplicitSubstitutionForArguments(ETSChecker *che
                 return nullptr;
             }
         }
+    }
+    if (substitution->size() != sigParams.size() &&
+        (signature->Function()->ReturnTypeAnnotation() == nullptr ||
+         !checker->EnhanceSubstitutionForType(sigInfo->typeParams,
+                                              signature->Function()->ReturnTypeAnnotation()->TsType(),
+                                              signature->ReturnType(), substitution))) {
+        return nullptr;
     }
 
     return substitution;
