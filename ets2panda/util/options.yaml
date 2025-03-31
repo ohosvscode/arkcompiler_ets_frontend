@@ -225,6 +225,11 @@ options:
     - CheckStructDeclaration
     AfterScopesInitPhase:
     - VariableHasScope
+    AfterResolveIdentifiersPhase:
+    - CheckParametersDefaultValue
+    - LambdaCheckArrowFunction
+    - NoHaveChainExpression
+    - OnlyHaveGettersAndSetters
     AfterCheckerPhase:
     - NodeHasType
     - NoPrimitiveTypes
@@ -242,6 +247,9 @@ options:
     - CheckScopeDeclaration
     - CheckConstProperties
     # - ImportExportAccessValid
+    AfterGenericBridgesLoweringPhase:
+    - CheckInterfaceObjectType
+    - CheckObjectIndexAccess
   sub_options:
   - name: warnings
     type: arg_list_t
@@ -258,7 +266,13 @@ options:
     # - CheckConstProperties
     # - CheckInfiniteLoop
     # - CheckScopeDeclaration
+    - CheckInterfaceObjectType
+    - CheckObjectIndexAccess
     - CheckStructDeclaration
+    - CheckParametersDefaultValue
+    - LambdaCheckArrowFunction
+    - NoHaveChainExpression
+    - OnlyHaveGettersAndSetters
     - EveryChildHasValidParent
     # - EveryChildInParentRange
     - ForLoopCorrectlyInitialized
