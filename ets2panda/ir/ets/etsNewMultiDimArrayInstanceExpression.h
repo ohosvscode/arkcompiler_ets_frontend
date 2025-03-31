@@ -124,6 +124,8 @@ public:
         signature_ = nullptr;
     }
 
+    void ClearPreferredType();
+
 private:
     ir::TypeNode *typeReference_;
     ArenaVector<ir::Expression *> dimensions_;

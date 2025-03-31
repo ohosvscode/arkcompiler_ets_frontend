@@ -349,6 +349,18 @@ checker::Type *ArrayExpression::CheckPattern(checker::TSChecker *checker)
     return checker->CreateTupleType(desc, std::move(elementFlags), tupleTypeInfo);
 }
 
+void ArrayExpression::ClearPreferredType()
+{
+    SetPreferredType(nullptr);
+    SetTsType(nullptr);
+    for (auto element:Elements()) {
+        element->SetBoxingUnboxingFlags(ir::BoxingUnboxingFlags::NONE);
+        if (element->IsArrayExpression()) {
+            element->AsArrayExpression()->ClearPreferredType();
+        }
+    }
+}
+
 bool ArrayExpression::TrySetPreferredTypeForNestedArrayExpr(checker::ETSChecker *const checker,
                                                             ArrayExpression *const nestedArrayExpr,
                                                             const std::size_t idx) const
@@ -396,7 +408,7 @@ checker::VerifiedType ArrayExpression::Check(checker::ETSChecker *checker)
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-static std::optional<checker::Type *> ExtractPossiblePreferredType(checker::Type *type)
+std::optional<checker::Type *> ArrayExpression::ExtractPossiblePreferredType(checker::Type *type)
 {
     if (type->IsETSArrayType() || type->IsETSTupleType() || type->IsETSResizableArrayType()) {
         return std::make_optional(type);

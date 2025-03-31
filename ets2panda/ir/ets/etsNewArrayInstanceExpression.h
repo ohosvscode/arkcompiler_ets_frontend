@@ -127,6 +127,8 @@ public:
         defaultConstructorSignature_ = nullptr;
     }
 
+    void ClearPreferredType();
+
 private:
     ir::TypeNode *typeReference_;
     ir::Expression *dimension_;

@@ -54,6 +54,8 @@
 #include "parser/program/program.h"
 #include "util/helpers.h"
 
+#include <compiler/lowering/util.h>
+
 namespace ark::es2panda::checker {
 
 // NOTE: #14993 merge with InstantiationContext::ValidateTypeArg
@@ -332,14 +334,18 @@ bool ETSChecker::ValidateSignatureRequiredParams(Signature *substitutedSig,
         }
 
         if (argument->IsArrayExpression()) {
+            // fixed array and resizeable array will cause problem here, so clear it.
+            argument->AsArrayExpression()->ClearPreferredType();
             argument->AsArrayExpression()->SetPreferredTypeBasedOnFuncParam(this, paramType, flags);
         }
 
         if (argument->IsETSNewArrayInstanceExpression()) {
+            argument->AsETSNewArrayInstanceExpression()->ClearPreferredType();
             argument->AsETSNewArrayInstanceExpression()->SetPreferredTypeBasedOnFuncParam(this, paramType, flags);
         }
 
         if (argument->IsETSNewMultiDimArrayInstanceExpression()) {
+            argument->AsETSNewMultiDimArrayInstanceExpression()->ClearPreferredType();
             argument->AsETSNewMultiDimArrayInstanceExpression()->SetPreferredTypeBasedOnFuncParam(this, paramType,
                                                                                                   flags);
         }
@@ -676,6 +682,35 @@ void ETSChecker::ThrowSignatureMismatch(ArenaVector<Signature *> &signatures,
     LogError(diagnostic::NO_MATCHING_SIG_2, {signatureKind}, pos);
 }
 
+
+static void UpdateArrayArgs(ETSChecker* checker,Signature* sig,const ArenaVector<ir::Expression *> &arguments)
+{
+    auto const commonArity = std::min(arguments.size(), sig->ArgCount());
+    for (size_t index=0;index<commonArity;++index) {
+        auto argument = arguments[index];
+        auto const paramType = checker->GetNonNullishType(sig->Params()[index]->TsType());
+        auto flags = TypeRelationFlag::NO_THROW | TypeRelationFlag::BOXING | TypeRelationFlag::UNBOXING |
+                     TypeRelationFlag::WIDENING;
+        if (argument->IsArrayExpression()) {
+            // fixed array and resizeable array will cause problem here, so clear it.
+            argument->AsArrayExpression()->ClearPreferredType();
+            argument->AsArrayExpression()->SetPreferredTypeBasedOnFuncParam(checker, paramType, flags);
+        } else if (argument->IsETSNewArrayInstanceExpression()) {
+            argument->AsETSNewArrayInstanceExpression()->ClearPreferredType();
+            argument->AsETSNewArrayInstanceExpression()->SetPreferredTypeBasedOnFuncParam(checker, paramType, flags);
+        } else if (argument->IsETSNewMultiDimArrayInstanceExpression()) {
+            argument->AsETSNewMultiDimArrayInstanceExpression()->ClearPreferredType();
+            argument->AsETSNewMultiDimArrayInstanceExpression()->SetPreferredTypeBasedOnFuncParam(checker, paramType,
+                                                                                                  flags);
+        } else {
+            continue;
+        }
+
+        compiler::Recheck(checker->VarBinder()->AsETSBinder(),checker,argument);
+
+    }
+}
+
 Signature *ETSChecker::ValidateSignatures(ArenaVector<Signature *> &signatures,
                                           const ir::TSTypeParameterInstantiation *typeArguments,
                                           const ArenaVector<ir::Expression *> &arguments,
@@ -686,7 +721,13 @@ Signature *ETSChecker::ValidateSignatures(ArenaVector<Signature *> &signatures,
     auto compatibleSignatures = CollectSignatures(signatures, typeArguments, arguments, pos, resolveFlags);
     if (!compatibleSignatures.empty()) {
         // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-        return GetMostSpecificSignature(compatibleSignatures, arguments, pos, resolveFlags);
+        auto sig = GetMostSpecificSignature(compatibleSignatures, arguments, pos, resolveFlags);
+        // revalidate signature for arrays
+        if (sig) {
+            UpdateArrayArgs(this,sig,arguments);
+        }
+
+        return sig;
     }
 
     if ((resolveFlags & TypeRelationFlag::NO_THROW) == 0) {

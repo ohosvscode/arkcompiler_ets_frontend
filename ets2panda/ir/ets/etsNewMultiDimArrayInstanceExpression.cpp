@@ -83,6 +83,13 @@ checker::VerifiedType ETSNewMultiDimArrayInstanceExpression::Check(checker::ETSC
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
+void ETSNewMultiDimArrayInstanceExpression::ClearPreferredType()
+{
+    SetPreferredType(nullptr);
+    SetTsType(nullptr);
+    TypeReference()->SetBoxingUnboxingFlags(BoxingUnboxingFlags::NONE);
+}
+
 ETSNewMultiDimArrayInstanceExpression::ETSNewMultiDimArrayInstanceExpression(
     ETSNewMultiDimArrayInstanceExpression const &other, ArenaAllocator *const allocator)
     : Expression(static_cast<Expression const &>(other)),
