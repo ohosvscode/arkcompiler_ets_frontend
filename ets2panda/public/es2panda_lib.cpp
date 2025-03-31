@@ -135,8 +135,8 @@ __attribute__((unused)) char *UStringToCString(ArenaAllocator *allocator, util::
     return StringViewToCString(allocator, sv.View());
 }
 
-__attribute__((unused)) es2panda_variantDoubleCharArrayBool EnumMemberResultToEs2pandaVariant(
-    ArenaAllocator *allocator, varbinder::EnumMemberResult variant)
+__attribute__((unused)) es2panda_variantDoubleCharArrayBool
+EnumMemberResultToEs2pandaVariant(ArenaAllocator *allocator, varbinder::EnumMemberResult variant)
 {
     // NOLINTBEGIN(cppcoreguidelines-pro-type-union-access)
     // NOLINTBEGIN(cppcoreguidelines-pro-bounds-pointer-arithmetic, readability-simplify-subscript-expr)
@@ -173,8 +173,8 @@ __attribute__((unused)) es2panda_DynamicImportData *DynamicImportDataToE2p(
     return es2pandaDynamicImportData;
 }
 
-__attribute__((unused)) es2panda_DynamicImportData DynamicImportDataToE2p(
-    const varbinder::DynamicImportData dynamicImportData)
+__attribute__((unused)) es2panda_DynamicImportData
+DynamicImportDataToE2p(const varbinder::DynamicImportData dynamicImportData)
 {
     auto import = reinterpret_cast<const es2panda_AstNode *>(dynamicImportData.import);
     auto specifier = reinterpret_cast<const es2panda_AstNode *>(dynamicImportData.specifier);

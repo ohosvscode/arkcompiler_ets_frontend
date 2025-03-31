@@ -59,6 +59,8 @@ private:
     const std::string_view message_;
 };
 
+constexpr static DiagnosticKind INVALID_KIND {util::DiagnosticType::INVALID, 0, ""};
+
 % Diagnostic::diagnostics.each do |desc|
     constexpr static DiagnosticKind <%= desc.name %> {util::DiagnosticType::<%= desc.type.upcase %>, <%= desc.id %>, "<%= desc.message %>"};
 % end

@@ -145,6 +145,11 @@ std::string Diagnostic::Message() const
     return Format(diagnosticKind_->Message(), diagnosticParams_);
 }
 
+const diagnostic::DiagnosticKind &Diagnostic::Kind() const
+{
+    return *diagnosticKind_;
+}
+
 const char *DiagnosticTypeToString(DiagnosticType type)
 {
     switch (type) {
@@ -190,26 +195,32 @@ DiagnosticBase::DiagnosticBase(const lexer::SourceLocation &loc)
 
 ThrowableDiagnostic::ThrowableDiagnostic(DiagnosticType type, DiagnosticMessageParams params,
                                          const lexer::SourceLocation &loc)
-    : DiagnosticBase(loc), type_(type), message_(Format(params))
+    : DiagnosticBase(loc), type_(type), message_(Format(params)), diagnosticKind_(&diagnostic::INVALID_KIND)
 {
 }
 
 ThrowableDiagnostic::ThrowableDiagnostic(DiagnosticType type, DiagnosticMessageParams params,
                                          const lexer::SourcePosition &poc)
-    : DiagnosticBase(poc), type_(type), message_(Format(params))
+    : DiagnosticBase(poc), type_(type), message_(Format(params)), diagnosticKind_(&diagnostic::INVALID_KIND)
 {
 }
 
 ThrowableDiagnostic::ThrowableDiagnostic(DiagnosticType type, DiagnosticMessageParams params, std::string_view file,
                                          size_t line, size_t offset)
-    : DiagnosticBase(file, line, offset), type_(type), message_(Format(params))
+    : DiagnosticBase(file, line, offset),
+      type_(type),
+      message_(Format(params)),
+      diagnosticKind_(&diagnostic::INVALID_KIND)
 {
 }
 
 ThrowableDiagnostic::ThrowableDiagnostic(const DiagnosticType type, const diagnostic::DiagnosticKind &diagnosticKind,
                                          const util::DiagnosticMessageParams &diagnosticParams,
                                          const lexer::SourcePosition &poc)
-    : DiagnosticBase(poc), type_(type), message_(Format(diagnosticKind.Message(), FormatParams(diagnosticParams)))
+    : DiagnosticBase(poc),
+      type_(type),
+      message_(Format(diagnosticKind.Message(), FormatParams(diagnosticParams))),
+      diagnosticKind_(&diagnosticKind)
 {
 }
 

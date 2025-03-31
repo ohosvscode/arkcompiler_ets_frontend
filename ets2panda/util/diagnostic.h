@@ -24,6 +24,8 @@
 
 namespace ark::es2panda::diagnostic {
 class DiagnosticKind;
+
+// extern constexpr static DiagnosticKind INVALID_KIND;
 }  // namespace ark::es2panda::diagnostic
 
 namespace ark::es2panda::checker {
@@ -70,6 +72,7 @@ public:
 
     virtual DiagnosticType Type() const = 0;
     virtual std::string Message() const = 0;
+    virtual const diagnostic::DiagnosticKind &Kind() const = 0;
 
     bool operator<(const DiagnosticBase &rhs) const;
     bool operator==(const DiagnosticBase &rhs) const;
@@ -156,9 +159,15 @@ public:
         return message_;
     }
 
+    const diagnostic::DiagnosticKind &Kind() const override
+    {
+        return *diagnosticKind_;
+    }
+
 private:
     DiagnosticType type_ {DiagnosticType::INVALID};
     std::string message_ {};
+    const diagnostic::DiagnosticKind *diagnosticKind_ {nullptr};
 };
 
 class Diagnostic : public DiagnosticBase {
@@ -174,6 +183,7 @@ public:
 
     DiagnosticType Type() const override;
     std::string Message() const override;
+    const diagnostic::DiagnosticKind &Kind() const override;
 
 private:
     const diagnostic::DiagnosticKind *diagnosticKind_;
