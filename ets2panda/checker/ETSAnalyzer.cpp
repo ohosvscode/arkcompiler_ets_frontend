@@ -2465,8 +2465,8 @@ static bool ValidateAndProcessIteratorType(ETSChecker *checker, Type *elemType, 
     auto *const relation = checker->Relation();
     relation->SetFlags(checker::TypeRelationFlag::ASSIGNMENT_CONTEXT);
     relation->SetNode(ident);
-
-    if (!relation->IsAssignableTo(elemType, iterType)) {
+    
+    if (!relation->IsAssignableTo(checker->MaybeUnboxType(elemType), checker->MaybeUnboxType(iterType))) {
         checker->LogError(diagnostic::ITERATOR_ELEMENT_TYPE_MISMATCH, {elemType, iterType}, st->Start());
         return false;
     }
