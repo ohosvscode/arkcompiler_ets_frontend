@@ -16,9 +16,9 @@
 @interface MyAnno {
     testProperty1: string
     testProperty2: boolean
-    testProperty3: FixedArray<int>
+    testProperty3: int[]
     testProperty4: Color
-    testProperty5: FixedArray<Size>
+    testProperty5: Size[]
 }
 
 enum Color{GREEN, RED, BLUE}
