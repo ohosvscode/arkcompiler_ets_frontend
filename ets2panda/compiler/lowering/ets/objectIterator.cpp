@@ -97,6 +97,19 @@ ir::Statement *ObjectIteratorLowering::ProcessObjectIterator(parser::ETSParser *
     ir::Identifier *const nextIdent = Gensym(allocator);
     bool declared = true;
     ir::Identifier *loopVariableIdent = nullptr;
+    // find $_iterator->typeArguments[0]
+    auto *itor =
+        forOfStatement->Right()->TsType()->AsETSObjectType()->GetOwnProperty<checker::PropertyType::INSTANCE_METHOD>(
+            compiler::Signatures::ITERATOR_METHOD);
+    auto *type = itor->TsType()
+                     ->AsETSFunctionType()
+                     ->CallSignatures()
+                     .front()
+                     ->ReturnType()
+                     ->AsETSObjectType()
+                     ->TypeArguments()
+                     .front();
+    auto *typeNode = allocator->New<ir::OpaqueTypeNode>(type, allocator);
 
     //  Replace the for-of loop with the while loop using the provided iterator interface
     std::string whileStatement = "let @@I1 = (@@E2)." + std::string {compiler::Signatures::ITERATOR_METHOD} + "(); ";
@@ -115,13 +128,12 @@ ir::Statement *ObjectIteratorLowering::ProcessObjectIterator(parser::ETSParser *
     } else {
         ES2PANDA_UNREACHABLE();
     }
-
-    whileStatement += "@@I6 = @@I7.value!;}; ";
+    whileStatement += "@@I6 = (@@I7.value as @@T8);}; ";
 
     // Parse ArkTS code string and create corresponding AST nodes
     auto *const loweringResult = parser->CreateFormattedStatement(
         whileStatement, iterIdent, forOfStatement->Right(), nextIdent, iterIdent->Clone(allocator, nullptr),
-        nextIdent->Clone(allocator, nullptr), loopVariableIdent, nextIdent->Clone(allocator, nullptr));
+        nextIdent->Clone(allocator, nullptr), loopVariableIdent, nextIdent->Clone(allocator, nullptr), typeNode);
     loweringResult->SetParent(forOfStatement->Parent());
 
     TransferForOfLoopBody(forOfStatement->Body(),
