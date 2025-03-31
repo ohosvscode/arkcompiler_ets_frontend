@@ -258,7 +258,7 @@ extern "C" <%= classData.constructor_type().lib_type_to_str()
     }
     auto oriOverloads = e2pOriginal->AsMethodDefinition()->Overloads();
     newE2pNode->AsMethodDefinition()->SetOverloads(std::move(oriOverloads));
-    
+    newE2pNode->AsMethodDefinition()->SetAsyncPairMethod(e2pOriginal->AsMethodDefinition()->AsyncPairMethod());
 % end
     return reinterpret_cast<<%= classData.constructor_type().lib_type_to_str()
     %>>(newE2pNode);

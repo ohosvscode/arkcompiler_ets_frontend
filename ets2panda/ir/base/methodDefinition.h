@@ -196,6 +196,7 @@ public:
 private:
     void DumpPrefix(ir::SrcDumper *dumper) const;
     void ResetOverloads();
+    void ClearAsyncImpl();
 
     MethodDefinitionKind kind_;
     // Overloads are stored like in an 1:N fashion.

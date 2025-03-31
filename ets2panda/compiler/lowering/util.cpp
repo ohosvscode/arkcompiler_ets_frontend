@@ -147,6 +147,22 @@ static void ClearHelper(parser::Program *prog)
     // clang-format on
 
     prog->Ast()->IterateRecursively([](ir::AstNode *ast) -> void { ast->CleanUp(); });
+    prog->Ast()->IterateRecursively([](ir::AstNode *ast) -> void {
+        if (ast->IsClassDefinition()) {
+            auto &body = ast->AsClassDefinition()->Body();
+            body.erase(std::remove_if(body.begin(), body.end(),[](ir::AstNode* classElement)->bool {
+                return classElement->IsMethodDefinition() && classElement->AsMethodDefinition()->Function() != nullptr && classElement->AsMethodDefinition()->Function()->IsAsyncImplFunc();
+            }), body.end());
+            return;
+        }
+        if (ast->IsTSInterfaceBody()) {
+            auto &body = ast->AsTSInterfaceBody()->Body();
+            body.erase(std::remove_if(body.begin(), body.end(),[](ir::AstNode* classElement)->bool {
+                return classElement->IsMethodDefinition() && classElement->AsMethodDefinition()->Function() != nullptr && classElement->AsMethodDefinition()->Function()->IsAsyncImplFunc();
+            }), body.end());
+        }
+
+    });
     prog->Ast()->ClearScope();
 }
 
