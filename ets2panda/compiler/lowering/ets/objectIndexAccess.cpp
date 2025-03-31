@@ -36,6 +36,7 @@ ir::Expression *ObjectIndexLowering::ProcessIndexSetAccess(parser::ETSParser *pa
     //  required accessible index method[s] and all the types are properly resolved.
     ArenaVector<ir::Statement *> blockStatements(checker->Allocator()->Adapter());
     auto res = Gensym(checker->Allocator());
+    assignmentExpression->Right()->SetBoxingUnboxingFlags(ir::BoxingUnboxingFlags::NONE);
     blockStatements.push_back(parser->CreateFormattedStatement("let @@I1 = @@E2", res, assignmentExpression->Right()));
     static std::string const CALL_EXPRESSION =
         std::string {"@@E1."} + std::string {compiler::Signatures::SET_INDEX_METHOD} + "(@@E2, @@E3)";
