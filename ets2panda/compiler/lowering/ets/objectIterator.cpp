@@ -39,8 +39,8 @@
 
 namespace ark::es2panda::compiler {
 
-static constexpr std::size_t const WHILE_LOOP_POSITION = 2U;
-static constexpr std::size_t const WHILE_LOOP_SIZE = 2U;
+static constexpr std::size_t const WHILE_LOOP_POSITION = 1U;
+static constexpr std::size_t const WHILE_LOOP_SIZE = 3U;
 
 std::string_view ObjectIteratorLowering::Name() const
 {
@@ -62,7 +62,6 @@ void ObjectIteratorLowering::TransferForOfLoopBody(ir::Statement *const forBody,
         std::size_t const forSize = forStatements.size();
 
         whileStatements.resize(WHILE_LOOP_SIZE + forSize);
-        whileStatements[WHILE_LOOP_SIZE + forSize - 1U] = whileStatements[WHILE_LOOP_SIZE - 1U];
 
         for (std::size_t i = 0U; i < forSize; ++i) {
             auto &statement = forStatements[i];
@@ -71,17 +70,16 @@ void ObjectIteratorLowering::TransferForOfLoopBody(ir::Statement *const forBody,
                 // Note: we don't need to clean top-level statement itself because it doesn't have type.
                 ClearTypesVariablesAndScopes(statement);
             }
-            whileStatements[WHILE_LOOP_SIZE + i - 1U] = statement;
+            whileStatements[WHILE_LOOP_SIZE + i] = statement;
         }
     } else {
         whileStatements.resize(WHILE_LOOP_SIZE + 1U);
-        whileStatements[WHILE_LOOP_SIZE] = whileStatements[WHILE_LOOP_SIZE - 1U];
 
         forBody->SetParent(whileBody);
         if (needCleaning) {
             ClearTypesVariablesAndScopes(forBody);
         }
-        whileStatements[WHILE_LOOP_SIZE - 1U] = forBody;
+        whileStatements[WHILE_LOOP_SIZE] = forBody;
     }
 }
 
@@ -102,8 +100,9 @@ ir::Statement *ObjectIteratorLowering::ProcessObjectIterator(parser::ETSParser *
 
     //  Replace the for-of loop with the while loop using the provided iterator interface
     std::string whileStatement = "let @@I1 = (@@E2)." + std::string {compiler::Signatures::ITERATOR_METHOD} + "(); ";
+    whileStatement += "while (true) { ";
     whileStatement += "let @@I3 = @@I4.next(); ";
-    whileStatement += "while (!@@I5.done) { ";
+    whileStatement += "if (@@I5.done) break;";
 
     if (auto *const left = forOfStatement->Left(); left->IsVariableDeclaration()) {
         auto *const declaration = left->AsVariableDeclaration();
@@ -117,15 +116,12 @@ ir::Statement *ObjectIteratorLowering::ProcessObjectIterator(parser::ETSParser *
         ES2PANDA_UNREACHABLE();
     }
 
-    whileStatement += "@@I6 = @@I7.value!; ";
-    //  later on here we will insert the current for-of-loop body.
-    whileStatement += "@@I8 = @@I9.next(); }";
+    whileStatement += "@@I6 = @@I7.value!;}; ";
 
     // Parse ArkTS code string and create corresponding AST nodes
     auto *const loweringResult = parser->CreateFormattedStatement(
         whileStatement, iterIdent, forOfStatement->Right(), nextIdent, iterIdent->Clone(allocator, nullptr),
-        nextIdent->Clone(allocator, nullptr), loopVariableIdent, nextIdent->Clone(allocator, nullptr),
-        nextIdent->Clone(allocator, nullptr), iterIdent->Clone(allocator, nullptr));
+        nextIdent->Clone(allocator, nullptr), loopVariableIdent, nextIdent->Clone(allocator, nullptr));
     loweringResult->SetParent(forOfStatement->Parent());
 
     TransferForOfLoopBody(forOfStatement->Body(),
@@ -135,7 +131,6 @@ ir::Statement *ObjectIteratorLowering::ProcessObjectIterator(parser::ETSParser *
                               ->Body()
                               ->AsBlockStatement(),
                           declared);
-
     CheckLoweredNode(varbinder, checker, loweringResult);
     return loweringResult;
 }
