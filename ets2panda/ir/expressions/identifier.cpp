@@ -143,6 +143,10 @@ void Identifier::Dump(ir::SrcDumper *dumper) const
         dumper->Add("private ");
     }
 
+    if (IsGlobalClassPropertyRef()) {
+        dumper->Add("ETSGLOBAL.");
+    }
+
     dumper->Add(std::string(name_));
     if (IsOptional()) {
         dumper->Add("?");

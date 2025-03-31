@@ -38,7 +38,8 @@ enum class IdentifierFlags : uint32_t {
     IGNORE_BOX = 1U << 5U,
     ANNOTATIONDECL = 1U << 6U,
     ANNOTATIONUSAGE = 1U << 7U,
-    ERROR_PLACEHOLDER = 1U << 8U,
+    GLOBALCLASSPROPERTYREF = 1U << 8U,
+    ERROR_PLACEHOLDER = 1U << 9U,
 };
 
 }  // namespace ark::es2panda::ir
@@ -194,6 +195,16 @@ public:
     void AddDecorators([[maybe_unused]] ArenaVector<ir::Decorator *> &&decorators) override
     {
         decorators_ = std::move(decorators);
+    }
+
+    void SetGlobalClassPropertyRef() noexcept
+    {
+        flags_ |= IdentifierFlags::GLOBALCLASSPROPERTYREF;
+    }
+
+    bool IsGlobalClassPropertyRef() const noexcept
+    {
+        return (flags_ & IdentifierFlags::GLOBALCLASSPROPERTYREF) != 0;
     }
 
     [[nodiscard]] Identifier *Clone(ArenaAllocator *allocator, AstNode *parent) override;
