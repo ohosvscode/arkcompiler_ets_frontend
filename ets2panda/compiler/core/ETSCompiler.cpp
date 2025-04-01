@@ -1191,15 +1191,6 @@ static void ThrowError(compiler::ETSGen *const etsg, const ir::AssertStatement *
 void ETSCompiler::Compile(const ir::AssertStatement *st) const
 {
     ETSGen *etsg = GetETSGen();
-    auto res = compiler::Condition::CheckConstantExpr(etsg, st->Test());
-    if (res == compiler::Condition::Result::CONST_TRUE) {
-        return;
-    }
-
-    if (res == compiler::Condition::Result::CONST_FALSE) {
-        ThrowError(etsg, st);
-        return;
-    }
 
     compiler::Label *trueLabel = etsg->AllocLabel();
     compiler::Label *falseLabel = etsg->AllocLabel();
@@ -1378,20 +1369,6 @@ void ETSCompiler::Compile(const ir::ForUpdateStatement *st) const
 void ETSCompiler::Compile(const ir::IfStatement *st) const
 {
     ETSGen *etsg = GetETSGen();
-    auto res = compiler::Condition::CheckConstantExpr(etsg, st->Test());
-    if (res == compiler::Condition::Result::CONST_TRUE) {
-        st->Test()->Compile(etsg);
-        st->Consequent()->Compile(etsg);
-        return;
-    }
-
-    if (res == compiler::Condition::Result::CONST_FALSE) {
-        st->Test()->Compile(etsg);
-        if (st->Alternate() != nullptr) {
-            st->Alternate()->Compile(etsg);
-        }
-        return;
-    }
 
     auto *consequentEnd = etsg->AllocLabel();
     compiler::Label *statementEnd = consequentEnd;
