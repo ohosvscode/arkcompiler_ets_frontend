@@ -1771,7 +1771,7 @@ checker::Type *ETSChecker::GetElementTypeOfArray(checker::Type *type)
     return type->AsETSResizableArrayType()->ElementType();
 }
 
-const checker::Type *ETSChecker::GetElementTypeOfArray(checker::Type *type) const
+const checker::Type *ETSChecker::GetElementTypeOfArray(const checker::Type *type) const
 {
     if (type->IsETSArrayType()) {
         return type->AsETSArrayType()->ElementType();
