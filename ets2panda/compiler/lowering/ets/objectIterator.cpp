@@ -110,8 +110,9 @@ checker::Type *FindInstantiatedTypeParamFromIterator(checker::ETSObjectType *ito
 static ir::OpaqueTypeNode *FindIterValueType(ir::ForOfStatement *forOfStatement, ArenaAllocator *allocator)
 {
     auto *itor = forOfStatement->Right()->TsType()->AsETSObjectType()->GetProperty(
-        compiler::Signatures::ITERATOR_METHOD,
-        checker::PropertySearchFlags::SEARCH_INSTANCE_METHOD | checker::PropertySearchFlags::SEARCH_IN_INTERFACES);
+        compiler::Signatures::ITERATOR_METHOD, checker::PropertySearchFlags::SEARCH_INSTANCE_METHOD |
+                                                   checker::PropertySearchFlags::SEARCH_IN_INTERFACES |
+                                                   checker::PropertySearchFlags::SEARCH_IN_BASE);
     auto const &sigs = itor->TsType()->AsETSFunctionType()->CallSignatures();
     checker::ETSObjectType *itorReturnType = nullptr;
     for (auto &sig : sigs) {
