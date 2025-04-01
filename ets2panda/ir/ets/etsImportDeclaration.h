@@ -101,9 +101,20 @@ public:
         v->Accept(this);
     }
 
+    bool IsRemovable() const
+    {
+        return isRemovable_;
+    }
+
+    void SetRemovable(bool isRemovable)
+    {
+        isRemovable_ = isRemovable;
+    }
+
 private:
     util::ImportPathManager::ImportMetadata importMetadata_;
     util::StringView assemblerName_ {};
+    bool isRemovable_ {false};
 };
 }  // namespace ark::es2panda::ir
 

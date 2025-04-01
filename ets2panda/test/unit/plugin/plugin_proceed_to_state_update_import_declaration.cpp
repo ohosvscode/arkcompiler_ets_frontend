@@ -43,8 +43,10 @@
  * - ProceedToState
  * - ProgramAst
  * - UpdateImportDeclaration
+ * - ETSImportDeclarationIsRemovableConst
+ * - ETSImportDeclarationSetRemovable
  *
- * Total unique words found: 19
+ * Total unique words found: 21
  */
 
 // NOLINTBEGIN
@@ -56,11 +58,14 @@ static std::string originalSourceCode = R"(
 import { PI as PI } from "std/math"
 )";
 
-void UpdateImportDeclaration(es2panda_Context *context)
+bool UpdateImportDeclaration(es2panda_Context *context)
 {
     size_t sizeOfStatements = 0;
     auto *statements = impl->BlockStatementStatements(context, program, &sizeOfStatements);
     auto *importNode = statements[0];
+    if (impl->ETSImportDeclarationIsRemovableConst(context, importNode)) {
+        return false;
+    }
 
     const char *sourceName = "new/std/math";
     auto *memForSource = static_cast<char *>(impl->AllocMemory(context, strlen(sourceName) + 1, 1));
@@ -82,6 +87,13 @@ void UpdateImportDeclaration(es2panda_Context *context)
 
     auto newNode = impl->UpdateImportDeclaration(context, importNode, newSource, &newSpecifier, 1,
                                                  Es2pandaImportKinds::IMPORT_KINDS_ALL);
+    if (newNode == nullptr) {
+        return false;
+    }
+    impl->ETSImportDeclarationSetRemovable(context, newNode, true);
+    if (impl->ETSImportDeclarationIsRemovableConst(context, newNode) == false) {
+        return false;
+    }
 
     impl->AstNodeSetParent(context, newSource, newNode);
     impl->AstNodeSetParent(context, newSpecifier, newNode);
@@ -95,6 +107,7 @@ void UpdateImportDeclaration(es2panda_Context *context)
 
     impl->BlockStatementSetStatements(context, program, newStatements, sizeOfStatements);
     impl->AstNodeSetParent(context, newNode, program);
+    return true;
 }
 
 int main(int argc, char **argv)
@@ -115,7 +128,9 @@ int main(int argc, char **argv)
     CheckForErrors("CHECKED", context);
 
     program = impl->ProgramAst(context, impl->ContextProgram(context));
-    UpdateImportDeclaration(context);
+    if (UpdateImportDeclaration(context) == false) {
+        return 1;
+    }
 
     const char *src = impl->AstNodeDumpEtsSrcConst(context, program);
     const char *expected = "import { E as E } from \"new/std/math\"";
