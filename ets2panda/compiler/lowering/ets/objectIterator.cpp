@@ -31,6 +31,8 @@
 
 #include "objectIterator.h"
 
+#include "generated/signatures.h"
+#include "macros.h"
 #include "parser/ETSparser.h"
 #include "compiler/lowering/util.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
@@ -83,6 +85,46 @@ void ObjectIteratorLowering::TransferForOfLoopBody(ir::Statement *const forBody,
     }
 }
 
+// interface Iterator<T> maybe implements by other classes
+// we need the instantiated <T>
+// so to find in interface and super
+checker::Type *FindInstantiatedTypeParamFromIterator(checker::ETSObjectType *itor)
+{
+    if (!itor) {
+        return nullptr;
+    }
+    if (itor->Name() == compiler::Signatures::ITERATOR_CLASS) {
+        return itor->TypeArguments().front();
+    }
+    for (auto interface : itor->Interfaces()) {
+        if (auto type = FindInstantiatedTypeParamFromIterator(interface); type != nullptr) {
+            return type;
+        }
+    }
+    if (auto type = FindInstantiatedTypeParamFromIterator(itor->SuperType()); type != nullptr) {
+        return type;
+    }
+    return nullptr;
+}
+
+static ir::OpaqueTypeNode *FindIterValueType(ir::ForOfStatement *forOfStatement, ArenaAllocator *allocator)
+{
+    auto *itor = forOfStatement->Right()->TsType()->AsETSObjectType()->GetProperty(
+        compiler::Signatures::ITERATOR_METHOD,
+        checker::PropertySearchFlags::SEARCH_INSTANCE_METHOD | checker::PropertySearchFlags::SEARCH_IN_INTERFACES);
+    auto const &sigs = itor->TsType()->AsETSFunctionType()->CallSignatures();
+    checker::ETSObjectType *itorReturnType = nullptr;
+    for (auto &sig : sigs) {
+        if (sig->Params().size() == 0) {
+            itorReturnType = sig->ReturnType()->AsETSObjectType();
+            break;
+        }
+    }
+    ES2PANDA_ASSERT(itorReturnType);
+    auto *valueType = FindInstantiatedTypeParamFromIterator(itorReturnType);
+    return allocator->New<ir::OpaqueTypeNode>(valueType, allocator);
+}
+
 ir::Statement *ObjectIteratorLowering::ProcessObjectIterator(parser::ETSParser *parser, checker::ETSChecker *checker,
                                                              varbinder::ETSBinder *varbinder,
                                                              ir::ForOfStatement *forOfStatement) const
@@ -97,19 +139,10 @@ ir::Statement *ObjectIteratorLowering::ProcessObjectIterator(parser::ETSParser *
     ir::Identifier *const nextIdent = Gensym(allocator);
     bool declared = true;
     ir::Identifier *loopVariableIdent = nullptr;
-    // find $_iterator->typeArguments[0]
-    auto *itor =
-        forOfStatement->Right()->TsType()->AsETSObjectType()->GetOwnProperty<checker::PropertyType::INSTANCE_METHOD>(
-            compiler::Signatures::ITERATOR_METHOD);
-    auto *type = itor->TsType()
-                     ->AsETSFunctionType()
-                     ->CallSignatures()
-                     .front()
-                     ->ReturnType()
-                     ->AsETSObjectType()
-                     ->TypeArguments()
-                     .front();
-    auto *typeNode = allocator->New<ir::OpaqueTypeNode>(type, allocator);
+
+    // find $_iterator->ReturnType->Iterator<number>->number
+    // we cannot simply use next().value! , because value itself maybe undefined or null
+    auto *typeNode = FindIterValueType(forOfStatement, allocator);
 
     //  Replace the for-of loop with the while loop using the provided iterator interface
     std::string whileStatement = "let @@I1 = (@@E2)." + std::string {compiler::Signatures::ITERATOR_METHOD} + "(); ";
