@@ -271,3 +271,6 @@ cookBookTag[302] =
 cookBookTag[303] =
   'Reflect API usage is not allowed in interop calls when an "Object" parameter receives a class instance (arkts-interop-call-reflect)';
 cookBookTag[304] = 'Duplicate function name in namespace are not allowed (arkts-no-duplicate-function-name)';
+cookBookTag[305] = 'Importing directly from "JS" module is not supported (arkts-no-js-import)';
+cookBookTag[317] =
+  'Importing data directly from the "JS" module for comparison is not supported (arkts-js-data-compare)';

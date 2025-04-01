@@ -80,6 +80,7 @@ import { ETS_PART, OH_MODULE_INDICATOR, PATH_SEPARATOR, VALID_OHM_URL_PART } fro
 import { DOUBLE_DOLLAR_IDENTIFIER, THIS_IDENTIFIER, STATE_STYLES } from './utils/consts/AutofixConstants';
 import { DecoratorName } from './utils/consts/DecoratorName';
 import { REFLECT_PROPERTIES, USE_STATIC } from './utils/consts/InteropAPI';
+import { EXTNAME_JS } from './utils/consts/ExtensionName';
 
 export class TypeScriptLinter {
   totalVisitedNodes: number = 0;
@@ -104,6 +105,7 @@ export class TypeScriptLinter {
   private fileExportSendableDeclCaches: Set<ts.Node> | undefined;
 
   private sourceFile?: ts.SourceFile;
+  private useStatic?: boolean;
   private readonly compatibleSdkVersion: number;
   private readonly compatibleSdkVersionStage: string;
   private static sharedModulesCache: Map<string, boolean>;
@@ -762,6 +764,7 @@ export class TypeScriptLinter {
     // handle no side effect import in sendable module
     this.handleSharedModuleNoSideEffectImport(importDeclNode);
     this.handleInvalidIdentifier(importDeclNode);
+    this.handleInterOpImportJs(importDeclNode);
   }
 
   private handleImportModule(importDeclNode: ts.ImportDeclaration): void {
@@ -1476,6 +1479,51 @@ export class TypeScriptLinter {
       default:
     }
     this.checkNumericSemantics(tsBinaryExpr);
+    this.checkInterOpImportJsDataCompare(tsBinaryExpr);
+  }
+
+  private checkInterOpImportJsDataCompare(expr: ts.BinaryExpression): void {
+    if (!this.useStatic || !this.options.arkts2 || !TypeScriptLinter.isComparisonOperator(expr.operatorToken.kind)) {
+      return;
+    }
+
+    const processExpression = (expr: ts.Expression): void => {
+      const symbol = this.tsUtils.trueSymbolAtLocation(expr);
+      if (!symbol) {
+        return;
+      }
+
+      const declaration = symbol.declarations?.[0];
+      if (declaration && !ts.isVariableDeclaration(declaration)) {
+        return;
+      }
+
+      const initializer = declaration?.initializer;
+      if (!initializer) {
+        return;
+      }
+
+      if (ts.isPropertyAccessExpression(initializer)) {
+        const autofix = this.autofixer?.fixInteropDataComparePropertyAccessExpression(initializer);
+        this.incrementCounters(expr, FaultID.InterOpImportJsDataCompare, autofix);
+      } else {
+        const autofix = this.autofixer?.fixInteropDataCompareExpression(expr);
+        this.incrementCounters(expr, FaultID.InterOpImportJsDataCompare, autofix);
+      }
+    };
+
+    processExpression(expr.left);
+    processExpression(expr.right);
+  }
+
+  private static isComparisonOperator(kind: ts.SyntaxKind): boolean {
+    return [
+      ts.SyntaxKind.GreaterThanToken,
+      ts.SyntaxKind.LessThanToken,
+      ts.SyntaxKind.GreaterThanEqualsToken,
+      ts.SyntaxKind.LessThanEqualsToken,
+      ts.SyntaxKind.EqualsToken
+    ].includes(kind);
   }
 
   private processBinaryAssignment(
@@ -3775,6 +3823,7 @@ export class TypeScriptLinter {
     }
 
     this.sourceFile = sourceFile;
+    this.useStatic = TsUtils.isArkts12File(sourceFile);
     this.fileExportSendableDeclCaches = undefined;
     this.extractImportedNames(this.sourceFile);
     this.visitSourceFile(this.sourceFile);
@@ -4801,5 +4850,53 @@ export class TypeScriptLinter {
     node: ts.Node
   ): node is ts.FunctionDeclaration | ts.MethodDeclaration | ts.FunctionExpression {
     return ts.isFunctionDeclaration(node) || ts.isMethodDeclaration(node) || ts.isFunctionExpression(node);
+  }
+
+  private handleInterOpImportJs(importDecl: ts.ImportDeclaration): void {
+    if (!this.options.arkts2 || !importDecl || !this.useStatic) {
+      return;
+    }
+    const importClause = importDecl.importClause;
+    if (!importClause) {
+      return;
+    }
+    const namedBindings = importClause.namedBindings;
+    let symbol: ts.Symbol | undefined;
+    let defaultSymbol: ts.Symbol | undefined;
+    if (importClause.name) {
+      defaultSymbol = this.tsUtils.trueSymbolAtLocation(importClause.name);
+    }
+    if (namedBindings) {
+      if (ts.isNamedImports(namedBindings)) {
+        symbol = this.tsUtils.trueSymbolAtLocation(namedBindings.elements[0].name);
+      } else if (ts.isNamespaceImport(namedBindings)) {
+        symbol = this.tsUtils.trueSymbolAtLocation(namedBindings.name);
+      }
+    }
+    const symbolToUse = defaultSymbol || symbol;
+    if (symbolToUse) {
+      this.tryAutoFixInterOpImportJs(importDecl, importClause, symbolToUse, defaultSymbol);
+    }
+  }
+
+  private tryAutoFixInterOpImportJs(
+    importDecl: ts.ImportDeclaration,
+    importClause: ts.ImportClause,
+    symbolToUse: ts.Symbol,
+    defaultSymbol?: ts.Symbol
+  ): void {
+    const declaration = symbolToUse.declarations?.[0];
+    if (declaration) {
+      const sourceFile = declaration.getSourceFile();
+      if (sourceFile.fileName.endsWith(EXTNAME_JS)) {
+        const autofix = this.autofixer?.fixInterOpImportJs(
+          importDecl,
+          importClause,
+          TsUtils.removeOrReplaceQuotes(importDecl.moduleSpecifier.getText(this.sourceFile), false),
+          defaultSymbol
+        );
+        this.incrementCounters(importDecl, FaultID.InterOpImportJs, autofix);
+      }
+    }
   }
 }
