@@ -1991,7 +1991,7 @@ static checker::Type *GetTypeOfStringType(checker::Type *argType, ETSChecker *ch
     if (argType->IsETSUndefinedType()) {
         return checker->CreateETSStringLiteralType("undefined");
     }
-    if (argType->IsETSArrayType() || argType->IsETSNullType()) {
+    if (argType->IsETSArrayType() || argType->IsETSNullType() || argType->IsETSResizableArrayType()) {
         return checker->CreateETSStringLiteralType("object");
     }
     if (argType->IsETSStringType()) {
