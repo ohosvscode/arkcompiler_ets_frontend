@@ -710,7 +710,11 @@ static Type *HandelReferenceBinaryEquality(ETSChecker *checker, BinaryArithmOper
     [[maybe_unused]] auto const [expr, typeL, typeR, reducedL, reducedR] = ops;
     if ((typeR->IsETSNullType() && typeL->IsETSPrimitiveType()) ||
         (typeL->IsETSNullType() && typeR->IsETSPrimitiveType())) {
-        return checker->CreateETSUnionType({typeL, typeR});
+        return expr->OperatorType() != lexer::TokenType::PUNCTUATOR_STRICT_EQUAL &&
+                       expr->OperatorType() != lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL
+                   ? checker->CreateETSUnionType({typeL, typeR})
+                   : checker->CreateETSUnionType(
+                         {checker->MaybeBoxExpression(expr->Left()), checker->MaybeBoxExpression(expr->Right())});
     }
     // Do not comparing reference equality for enum.
     if (typeL->IsETSEnumType() && typeR->IsETSEnumType()) {
