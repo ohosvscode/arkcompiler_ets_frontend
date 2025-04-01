@@ -1106,3 +1106,7 @@ semantic:
 - name: LOCAL_CLASS_NATIVE_METHOD
   id: 278
   message: "Local class '{}' shouldn't have native methods/constructors"
+
+- name: INDEX_NEGATIVE_VALUE
+  id: 279
+  message: "Index value must be non-negative"
