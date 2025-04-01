@@ -1319,6 +1319,8 @@ void ETSGen::EmitBoxingConversion(ir::BoxingUnboxingFlags boxingFlag, const ir::
         case ir::BoxingUnboxingFlags::BOX_TO_DOUBLE:
             callBox(Signatures::BUILTIN_DOUBLE_VALUE_OF, Checker()->GlobalDoubleType());
             return;
+        case ir::BoxingUnboxingFlags::BOX_TO_ENUM:
+            return;
         default:
             ES2PANDA_UNREACHABLE();
     }

@@ -19,6 +19,10 @@
 #include "checker/types/ets/etsObjectType.h"
 #include "checker/types/ets/etsObjectTypeConstants.h"
 #include "checker/types/typeFlag.h"
+#include "ir/expressions/memberExpression.h"
+#include "ir/ts/tsEnumDeclaration.h"
+#include "ir/ts/tsEnumMember.h"
+#include "util/ustring.h"
 
 namespace ark::es2panda::checker {
 
@@ -27,7 +31,8 @@ public:
     explicit ETSEnumType(ArenaAllocator *allocator, util::StringView name, util::StringView internalName,
                          ir::AstNode *declNode, TypeRelation *relation)
         : ETSObjectType(allocator, name, internalName,
-                        std::make_tuple(declNode, ETSObjectFlags::CLASS | ETSObjectFlags::ENUM_OBJECT, relation))
+                        std::make_tuple(declNode, ETSObjectFlags::CLASS | ETSObjectFlags::ENUM_OBJECT, relation)),
+        decl_(declNode->AsClassDefinition()->OrigEnumDecl())
     {
     }
 
@@ -45,6 +50,19 @@ public:
     static constexpr std::string_view const VALUES_METHOD_NAME {"values"};
     static constexpr std::string_view const GET_ORDINAL_METHOD_NAME {"getOrdinal"};
     static constexpr std::string_view const DOLLAR_GET_METHOD_NAME {"$_get"};
+
+    const ir::TSEnumDeclaration *EnumDecl() const
+    {
+        return decl_;
+    }
+
+    virtual ir::TSEnumMember *LookupConstant([[maybe_unused]] Type *type)
+    {
+        return nullptr;
+    };
+
+private:
+    const ir::TSEnumDeclaration *decl_;
 };
 
 class ETSIntEnumType : public ETSEnumType {
@@ -66,6 +84,7 @@ public:
     void AssignmentTarget(TypeRelation *relation, Type *source) override;
     void Cast(TypeRelation *relation, Type *target) override;
     void CastTarget(TypeRelation *relation, Type *source) override;
+    ir::TSEnumMember *LookupConstant(Type *type) override;
 };
 
 class ETSStringEnumType : public ETSEnumType {
@@ -87,6 +106,7 @@ public:
     void AssignmentTarget(TypeRelation *relation, Type *source) override;
     void Cast(TypeRelation *relation, Type *target) override;
     void CastTarget(TypeRelation *relation, Type *source) override;
+    ir::TSEnumMember *LookupConstant(Type *type) override;
 };
 
 }  // namespace ark::es2panda::checker
