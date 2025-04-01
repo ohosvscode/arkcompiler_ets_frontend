@@ -104,7 +104,8 @@ static ir::Identifier *CreateNewArrayDeclareStatement(public_lib::Context *ctx, 
     }
 
     std::stringstream newArrayDeclareStr;
-    newArrayDeclareStr << "let @@I1: @@T2[] = new @@T3[@@I4];" << std::endl;
+    newArrayDeclareStr << "let @@I1: " << (array->TsType()->IsETSResizableArrayType() ? "@@T2[]" : "FixedArray<@@T2>")
+                       << " = new @@T3[@@I4];" << std::endl;
 
     ir::Statement *newArrayDeclareSt = parser->CreateFormattedStatement(
         newArrayDeclareStr.str(), newArrayId->Clone(allocator, nullptr), newArrayElementType, newArrayElementType,
