@@ -169,10 +169,10 @@ std::vector<Phase *> GetETSPhaseList()
         &g_checkerPhase,        // please DO NOT change order of these two phases: checkerPhase and pluginsAfterCheck
         &g_pluginsAfterCheck,   // pluginsAfterCheck has to go right after checkerPhase, nothing should be between them
         &g_declareOverloadLowering,
-        &g_arrayLiteralLowering,
         &g_enumPostCheckLoweringPhase,
         &g_spreadConstructionPhase,
         &g_restArgsLowering,
+        &g_arrayLiteralLowering,
         &g_bigintLowering,
         &g_opAssignmentLowering,
         &g_extensionAccessorPhase,

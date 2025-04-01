@@ -22,7 +22,6 @@
 #include "util/es2pandaMacros.h"
 #include "checker/ETSchecker.h"
 
-
 namespace ark::es2panda::compiler {
 
 using AstNodePtr = ir::AstNode *;
@@ -75,14 +74,39 @@ ir::AstNode *ArrayLiteralLowering::TryTransformNewArrayExprToRefArray(ir::ETSNew
         return newExpr;
     }
     ES2PANDA_ASSERT(newExpr->TsType()->IsETSResizableArrayType());
+
     auto *arrayType = GetArrayElementType(newExpr->TsType()->AsETSResizableArrayType());
     std::vector<ir::AstNode *> newStmts;
+    auto *genSymIdent = Gensym(Allocator());
+    auto *indexSymbol = Gensym(Allocator());
+    auto *lengthSymbol = Gensym(Allocator());
     std::stringstream ss;
-    ss << "new Array<@@T1>(@@E2);";
+    ss << "let @@I1 = new Array<@@T2>(@@E3);";
     auto *type = checker_->AllocNode<ir::OpaqueTypeNode>(arrayType, Allocator());
     auto *dimension = newExpr->Dimension()->Clone(Allocator(), nullptr);
+    newStmts.emplace_back(genSymIdent);
     newStmts.emplace_back(type);
     newStmts.emplace_back(dimension);
+    if (!arrayType->IsETSUnionType()) {
+        ss << "let @@I4 : int = @@I5.length as int;";
+        newStmts.emplace_back(lengthSymbol);
+        newStmts.emplace_back(genSymIdent->Clone(Allocator(), nullptr));
+        ss << "for (let @@I6 = 0; @@I7 < @@E8; @@I9++) {";
+        newStmts.emplace_back(indexSymbol);
+        newStmts.emplace_back(indexSymbol->Clone(Allocator(), nullptr));
+        newStmts.emplace_back(lengthSymbol->Clone(Allocator(), nullptr));
+        newStmts.emplace_back(indexSymbol->Clone(Allocator(), nullptr));
+        ss << "@@I10[@@I11] = new @@T12() }";
+        newStmts.emplace_back(genSymIdent->Clone(Allocator(), nullptr));
+        newStmts.emplace_back(indexSymbol->Clone(Allocator(), nullptr));
+        newStmts.emplace_back(type->Clone(Allocator(), nullptr));
+        ss << "@@I13;";
+    } else {
+        ss << "@@I4;";
+    }
+
+    newStmts.emplace_back(genSymIdent->Clone(Allocator(), nullptr));
+
     auto *loweringResult = parser_->CreateFormattedExpression(ss.str(), newStmts);
     loweringResult->SetRange(newExpr->Range());
     loweringResult->SetParent(newExpr->Parent());

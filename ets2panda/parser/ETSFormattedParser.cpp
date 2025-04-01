@@ -112,8 +112,7 @@ ir::TypeNode *ETSParser::ParseTypeFormatPlaceholder(std::optional<ParserImpl::No
 
         nodeFormat = GetFormatPlaceholderType();
         if (std::get<0>(*nodeFormat) || std::get<1>(*nodeFormat) != TYPE_FORMAT_NODE) {
-            LogError(diagnostic::INVALID_NODE_TYPE, {}, Lexer()->GetToken().Start());
-            ES2PANDA_UNREACHABLE();
+            return nullptr;
         }
     }
 
