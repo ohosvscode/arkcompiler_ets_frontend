@@ -35,18 +35,27 @@ ir::Expression *ObjectIndexLowering::ProcessIndexSetAccess(parser::ETSParser *pa
     //  Note! We assume that parser and checker phase nave been already passed correctly, thus the class has
     //  required accessible index method[s] and all the types are properly resolved.
     ArenaVector<ir::Statement *> blockStatements(checker->Allocator()->Adapter());
-    auto res = Gensym(checker->Allocator());
+    auto indexSymbol = Gensym(checker->Allocator());
     assignmentExpression->Right()->SetBoxingUnboxingFlags(ir::BoxingUnboxingFlags::NONE);
-    blockStatements.push_back(parser->CreateFormattedStatement("let @@I1 = @@E2", res, assignmentExpression->Right()));
+    auto *const memberExpression = assignmentExpression->Left()->AsMemberExpression();
+
+    blockStatements.push_back(
+        parser->CreateFormattedStatement("let @@I1 = @@E2", indexSymbol, memberExpression->Property()));
     static std::string const CALL_EXPRESSION =
         std::string {"@@E1."} + std::string {compiler::Signatures::SET_INDEX_METHOD} + "(@@E2, @@E3)";
     // Parse ArkTS code string and create and process corresponding AST node(s)
-    auto *const memberExpression = assignmentExpression->Left()->AsMemberExpression();
-    auto *const loweringResult =
-        parser->CreateFormattedStatement(CALL_EXPRESSION, memberExpression->Object(), memberExpression->Property(),
-                                         res->Clone(checker->Allocator(), nullptr));
+    auto *const loweringResult = parser->CreateFormattedStatement(CALL_EXPRESSION, memberExpression->Object(),
+                                                                  indexSymbol->Clone(checker->Allocator(), nullptr),
+                                                                  assignmentExpression->Right());
     blockStatements.push_back(loweringResult);
-    blockStatements.push_back(parser->CreateFormattedStatement("@@I1", res->Clone(checker->Allocator(), nullptr)));
+    // Generate call to $_get to handle the chained assignment expression
+    if (assignmentExpression->Parent()->IsAssignmentExpression()) {
+        static std::string const GET_EXPRESSION =
+            std::string {"@@E1."} + std::string {compiler::Signatures::GET_INDEX_METHOD} + "(@@E2)";
+        blockStatements.push_back(parser->CreateFormattedStatement(
+            GET_EXPRESSION, memberExpression->Object()->Clone(checker->Allocator(), nullptr),
+            indexSymbol->Clone(checker->Allocator(), nullptr)));
+    }
     auto *blockExpr =
         util::NodeAllocator::ForceSetParent<ir::BlockExpression>(checker->Allocator(), std::move(blockStatements));
     blockExpr->SetParent(assignmentExpression->Parent());
