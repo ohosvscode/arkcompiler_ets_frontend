@@ -642,12 +642,11 @@ bool ETSChecker::CheckInit(ir::Identifier *ident, ir::TypeNode *typeAnnotation, 
     }
 
     if (init->IsArrayExpression() && (annotationType != nullptr) && !annotationType->IsETSDynamicType()) {
-        if (annotationType->IsETSTupleType() &&
-            !IsArrayExprSizeValidForTuple(init->AsArrayExpression(), annotationType->AsETSTupleType())) {
-            return false;
-        }
+        return SetTuplePreferredForArrayExpression(init->AsArrayExpression(), annotationType);
+    }
 
-        init->AsArrayExpression()->SetPreferredType(annotationType);
+    if (init->IsETSNewClassInstanceExpression() && (annotationType != nullptr) && !annotationType->IsETSDynamicType()) {
+        SetTuplePreferredForNewArray(init->AsETSNewClassInstanceExpression(), annotationType);
     }
 
     if (init->IsObjectExpression() && annotationType != nullptr) {
@@ -1436,6 +1435,37 @@ void ETSChecker::SetArrayPreferredTypeForNestedMemberExpressions(ir::MemberExpre
         ir::ArrayExpression *array = object->AsArrayExpression();
         array->SetPreferredType(CreateETSArrayType(elementType));
     }
+}
+
+void ETSChecker::SetTuplePreferredForNewArray(ir::ETSNewClassInstanceExpression *expr, Type *annotationType)
+{
+    if (expr->GetArguments().empty() || !annotationType->IsETSResizableArrayType()) {
+        return;
+    }
+
+    auto *tupleType = annotationType->AsETSObjectType()->TypeArguments().front();
+    if (!tupleType->IsETSTupleType()) {
+        return;
+    }
+
+    for (auto *argument : expr->GetArguments()) {
+        if (!argument->IsArrayExpression()) {
+            continue;
+        }
+        if (IsArrayExprSizeValidForTuple(argument->AsArrayExpression(), tupleType->AsETSTupleType())) {
+            argument->AsArrayExpression()->SetPreferredType(tupleType);
+        }
+    }
+}
+
+bool ETSChecker::SetTuplePreferredForArrayExpression(ir::ArrayExpression *expr, Type *annotationType)
+{
+    if (annotationType->IsETSTupleType() && !IsArrayExprSizeValidForTuple(expr, annotationType->AsETSTupleType())) {
+        return false;
+    }
+
+    expr->SetPreferredType(annotationType);
+    return true;
 }
 
 // 22955: type alias should be instantiated with Substitute
