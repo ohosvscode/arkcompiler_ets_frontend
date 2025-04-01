@@ -209,7 +209,11 @@ private:
 
         if (!Relation()->OnlyCheckWidening()) {
             ES2PANDA_ASSERT(Relation()->GetNode());
-            Relation()->GetNode()->SetTsType(Checker()->Allocator()->New<TargetType>(static_cast<TType>(value)));
+            if (Relation()->CheckAssignmentExpression()) {
+                Relation()->GetNode()->SetTsType(Checker()->Allocator()->New<SourceType>(value));
+            } else {
+                Relation()->GetNode()->SetTsType(Checker()->Allocator()->New<TargetType>(static_cast<TType>(value)));
+            }
         }
     }
 };
