@@ -352,7 +352,7 @@ bool ETSChecker::ValidateSignatureInvocationContext(Signature *substitutedSig, i
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     Type *argumentType = argument->Check(this);
 
-    flags |= TypeRelationFlag::ONLY_CHECK_WIDENING;
+    flags |= TypeRelationFlag::ONLY_CHECK_WIDENING | TypeRelationFlag::ASSIGNMENT_EXPR;
 
     auto const invocationCtx = checker::InvocationContext(
         Relation(), argument, argumentType, targetType, argument->Start(),
