@@ -40,7 +40,7 @@ ir::Expression *ObjectIndexLowering::ProcessIndexSetAccess(parser::ETSParser *pa
     auto *const memberExpression = assignmentExpression->Left()->AsMemberExpression();
     ir::Expression *loweringResult = nullptr;
     // Generate call to $_get to handle the chained assignment expression
-    if (assignmentExpression->Parent()->IsAssignmentExpression()) {
+    if (!assignmentExpression->Parent()->IsBlockStatement()) {
         ArenaVector<ir::Statement *> blockStatements(checker->Allocator()->Adapter());
         blockStatements.push_back(
             parser->CreateFormattedStatement("let @@I1 = @@E2", indexSymbol, memberExpression->Property()));

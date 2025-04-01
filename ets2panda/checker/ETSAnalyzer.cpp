@@ -1116,8 +1116,7 @@ std::tuple<Type *, ir::Expression *> ETSAnalyzer::CheckAssignmentExprOperatorTyp
             break;
         }
         case lexer::TokenType::PUNCTUATOR_SUBSTITUTION: {
-            if ((leftType->IsETSArrayType() || leftType->IsETSResizableArrayType()) &&
-                expr->Right()->IsArrayExpression()) {
+            if (expr->Right()->IsArrayExpression()) {
                 checker->ModifyPreferredType(expr->Right()->AsArrayExpression(), leftType);
             }
 
