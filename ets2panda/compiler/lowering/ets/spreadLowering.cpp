@@ -99,7 +99,7 @@ static ir::Identifier *CreateNewArrayDeclareStatement(public_lib::Context *ctx, 
     //       But now cast Expression doesn't support built-in array (cast fatherType[] to sonType[]), so "newArrayName
     //       as arrayType" should be added after cast Expression is implemented completely.
     //       Related issue: #issue20162
-    if (checker->IsReferenceType(arrayElementType)) {
+    if (!newArrayElementType->IsETSArrayType() && checker->IsReferenceType(arrayElementType)) {
         newArrayElementType = checker->CreateETSUnionType({arrayElementType, checker->GlobalETSUndefinedType()});
     }
 
