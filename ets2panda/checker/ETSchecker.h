@@ -421,15 +421,15 @@ public:
         std::tuple<Signature *, const ir::TSTypeParameterInstantiation *, TypeRelationFlag> info,
         const ArenaVector<ir::Expression *> &arguments, const lexer::SourcePosition &pos,
         const std::vector<bool> &argTypeInferenceRequired, const bool unique);
-    bool ValidateSignatureRequiredParams(Signature *substitutedSig, const ArenaVector<ir::Expression *> &arguments,
-                                         TypeRelationFlag flags, const std::vector<bool> &argTypeInferenceRequired,
-                                         bool reportError);
+    bool ValidateSignatureRequiredParams(std::tuple<Signature *, TypeRelationFlag, const bool> info,
+                                         const ArenaVector<ir::Expression *> &arguments,
+                                         const std::vector<bool> &argTypeInferenceRequired, bool reportError);
     bool ValidateSignatureInvocationContext(Signature *substitutedSig, ir::Expression *argument, std::size_t index,
-                                            TypeRelationFlag flags);
+                                            TypeRelationFlag flags, const bool unique);
     bool CheckOptionalLambdaFunction(ir::Expression *argument, Signature *substitutedSig, std::size_t index);
     bool ValidateArgumentAsIdentifier(const ir::Identifier *identifier);
     bool IsValidRestArgument(ir::Expression *argument, Signature *substitutedSig, TypeRelationFlag flags,
-                             std::size_t index);
+                             std::size_t index, const bool unique);
     bool ValidateSignatureRestParams(Signature *substitutedSig, const ArenaVector<ir::Expression *> &arguments,
                                      TypeRelationFlag flags, bool reportError, bool unique);
     void ThrowSignatureMismatch(ArenaVector<Signature *> &signatures, const ArenaVector<ir::Expression *> &arguments,
