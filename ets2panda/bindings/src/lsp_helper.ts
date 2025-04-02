@@ -20,6 +20,8 @@ import { unpackString } from "./private"
 import { Es2pandaContextState } from "./generated/Es2pandaEnums"
 import { BuildConfig, EtsScript } from './types'
 import { PluginDriver, PluginHook } from './ui_plugins_driver'
+import { generateArkTsConfigByModules } from "./arktsConfigGenerate"
+import { ModuleDescriptor } from './buildConfigGenerate';
 
 import * as fs from "fs"
 import * as path from 'path'
@@ -28,11 +30,16 @@ export class Lsp {
   private fileNameToArktsconfig: any // Map<fileName, arktsconfig.json>
   private moduleToBuildConfig: any // Map<moduleName, build_config.json>
 
-  constructor(projectPath: string) {
-    let compileFileInfoPath = path.join(projectPath, '.idea', '.deveco', 'lsp_compileFileInfos.json')
-    this.fileNameToArktsconfig = JSON.parse(fs.readFileSync(compileFileInfoPath, 'utf-8'))
-    let buildConfigPath = path.join(projectPath, '.idea', '.deveco', 'lsp_build_config.json')
-    this.moduleToBuildConfig = JSON.parse(fs.readFileSync(buildConfigPath, 'utf-8'))
+  constructor(buildSdkPath: string, projectRoot: string, modules?: ModuleDescriptor[]) {
+    let config = generateArkTsConfigByModules(buildSdkPath, projectRoot, modules)
+    this.fileNameToArktsconfig = config.compileFileInfos
+    this.moduleToBuildConfig = config.allBuildConfig
+  }
+
+  updateConfig(buildSdkPath: string, projectRoot: string, modules?: ModuleDescriptor[]) {
+    let config = generateArkTsConfigByModules(buildSdkPath, projectRoot, modules)
+    this.fileNameToArktsconfig = config.compileFileInfos
+    this.moduleToBuildConfig = config.allBuildConfig
   }
 
   getDefinitionAtPosition(filename: String, offset: number): LspDefinitionData {
