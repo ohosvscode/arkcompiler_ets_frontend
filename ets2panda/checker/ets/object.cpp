@@ -1471,11 +1471,15 @@ bool ETSChecker::ValidateArrayIndex(ir::Expression *const expr, bool relaxed)
         if (!expr->IsNumberLiteral()) {
             return true;
         }
+<<<<<<< Updated upstream
 
         auto num = expr->AsNumberLiteral()->Number();
         ES2PANDA_ASSERT(num.IsReal());
         double value = num.GetDouble();
         double intpart;
+=======
+        double intpart; 
+>>>>>>> Stashed changes
         if (std::modf(value, &intpart) != 0.0) {
             LogError(diagnostic::INDEX_NONINTEGRAL_FLOAT, {}, expr->Start());
             return false;

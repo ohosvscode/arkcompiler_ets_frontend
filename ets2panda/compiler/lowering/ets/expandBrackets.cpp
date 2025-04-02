@@ -136,6 +136,7 @@ ir::Expression *ExpandBracketsPhase::CreateNewMultiDimArrayInstanceExpression(
     checker::ETSChecker *checker, ir::ETSNewMultiDimArrayInstanceExpression *newInstanceExpression,
     ir::BlockExpression *blockExpression) const
 {
+<<<<<<< Updated upstream
     blockExpression->SetParent(newInstanceExpression->Parent());
     newInstanceExpression->SetTsType(nullptr);
     blockExpression->AddStatement(checker->AllocNode<ir::ExpressionStatement>(newInstanceExpression));
@@ -145,6 +146,84 @@ ir::Expression *ExpandBracketsPhase::CreateNewMultiDimArrayInstanceExpression(
     blockExpression->Check(checker);
 
     return blockExpression;
+=======
+    if (!memberExpression->IsComputed()) {
+        return memberExpression;
+    }
+    auto *index = memberExpression->Property();
+    auto *indexType = index->TsType();
+    if (auto unboxed = checker->MaybeUnboxType(indexType); unboxed->IsETSPrimitiveType()) {
+        indexType = unboxed;
+    }
+    if (!indexType->HasTypeFlag(checker::TypeFlag::ETS_FLOATING_POINT)) {
+        return memberExpression;
+    }
+    // std::cout << memberExpression->Parent()->Parent()->Parent()->DumpJSON() << std::endl;
+
+    auto *parent = memberExpression->Parent();
+    if (parent->IsAssignmentExpression() && parent->AsAssignmentExpression()->Left() == memberExpression) {
+        auto *const allocator = checker->Allocator();
+        auto *ident = Gensym(allocator);
+        auto *object = memberExpression->Object();
+        auto *exprType = checker->AllocNode<ir::OpaqueTypeNode>(indexType, allocator);
+        auto *rightside = parent->AsAssignmentExpression()->Right();
+        // ✅ Index'in float olup olmadığını kontrol eden ve integer'a cast eden lowering işlemi
+        auto *sequenceExpr = parser->CreateFormattedExpression(
+            "const @@I1 = (@@E2) as @@T3;"
+            "if (test()) {"
+            "  throw new TypeError(\"Index fractional part should not be different from 0.0\");"
+            "};"
+            "@@E5[@@I6 as int] = @@E7;",  // ✅ index'i integer yap ve sağ tarafı al
+            ident, index, exprType, ident->Clone(allocator, nullptr), object, ident->Clone(allocator, nullptr),
+            rightside);  // ✅ Sağ tarafı ekle
+
+        std::cout << memberExpression->DumpJSON() << "\n";
+        sequenceExpr->SetParent(parent->Parent());
+
+        SetSourceRangesRecursively(sequenceExpr, memberExpression->Range());
+        InitScopesPhaseETS::RunExternalNode(sequenceExpr, checker->VarBinder());
+        checker->VarBinder()->AsETSBinder()->ResolveReferencesForScope(sequenceExpr, NearestScope(sequenceExpr));
+        sequenceExpr->Check(checker);
+
+        return sequenceExpr->;
+    }
+
+    if (index->IsNumberLiteral()) {
+        auto *castedIndex = parser->CreateFormattedExpression("(@@E1) as int", index);
+        castedIndex->Check(checker);
+        memberExpression->SetProperty(castedIndex);
+        return memberExpression;
+    }
+
+    auto *scope = NearestScope(memberExpression);
+    if (scope == nullptr) {
+        scope = checker->VarBinder()->VarScope() != nullptr ? checker->VarBinder()->VarScope()
+                                                            : checker->VarBinder()->TopScope();
+    }
+    auto expressionCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(checker->VarBinder(), scope);
+    auto *const allocator = checker->Allocator();
+    auto *ident = Gensym(allocator);
+    auto *object = memberExpression->Object();
+    auto *exprType = checker->AllocNode<ir::OpaqueTypeNode>(indexType, allocator);
+    auto *sequenceExpr = parser->CreateFormattedExpression(
+        "const @@I1 = (@@E2) as @@T3;"
+        "if (test()) {"
+        "  throw new TypeError(\"Index fractional part should not be different from 0.0\");"
+        "};"
+        "@@E5[@@I6 as int];",
+        ident, index, exprType, ident->Clone(allocator, nullptr), object, ident->Clone(allocator, nullptr));
+    std::cout << memberExpression->Parent()->DumpJSON() << "---------------------" << std::endl;
+    sequenceExpr->SetParent(memberExpression->Parent());
+    std::cout << sequenceExpr->Parent()->DumpJSON() << "---------------------" << std::endl;
+    SetSourceRangesRecursively(sequenceExpr, memberExpression->Range());
+    InitScopesPhaseETS::RunExternalNode(sequenceExpr, checker->VarBinder());
+    checker->VarBinder()->AsETSBinder()->ResolveReferencesForScope(sequenceExpr, NearestScope(sequenceExpr));
+    sequenceExpr->Check(checker);
+    // BLOCKEXPRESSIN type_ geliyor bunu memberexpression type_ ile setlemeyi dene
+    std::cout << sequenceExpr->DumpJSON() << "---------------------" << std::endl;
+
+    return sequenceExpr;
+>>>>>>> Stashed changes
 }
 
 bool ExpandBracketsPhase::PerformForModule(public_lib::Context *ctx, parser::Program *program)
