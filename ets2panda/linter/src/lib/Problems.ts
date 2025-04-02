@@ -174,6 +174,7 @@ export enum FaultID {
   InteropCallReflect,
   InteropCallObjectParam,
   InteropNoDecorators,
+  NoJsImportAwait,
   // this should always be last enum
   LAST_ID
 }
