@@ -57,6 +57,8 @@ import {
 } from '../types';
 import { ArkTSConfigGenerator } from './generate_arktsconfig';
 import { SetupClusterOptions } from '../types';
+import { BuildLog, CompileSingleData } from './build_log';
+
 export abstract class BaseMode {
   buildConfig: BuildConfig;
   entryFiles: Set<string>;
@@ -80,6 +82,7 @@ export abstract class BaseMode {
   declgenBridgeCodePath: string | undefined;
   hasMainModule: boolean;
   abcFiles: Set<string>;
+  buildLog: BuildLog;
 
   constructor(buildConfig: BuildConfig) {
     this.buildConfig = buildConfig;
@@ -107,6 +110,8 @@ export abstract class BaseMode {
     this.abcLinkerCmd = ['"' + this.buildConfig.abcLinkerPath + '"'];
 
     this.logger = Logger.getInstance();
+
+    this.buildLog = new BuildLog();
   }
 
   public declgen(fileInfo: CompileFileInfo): void {
@@ -193,28 +198,58 @@ export abstract class BaseMode {
     let arktsGlobal = this.buildConfig.arktsGlobal;
     let arkts = this.buildConfig.arkts;
     try {
+      console.log("Start Compile:", fileInfo.filePath)
+      // arkts.Performance.getInstance().createEvent('Compile-ALL');
+      let res: CompileSingleData = this.buildLog.getSumSingle(fileInfo.filePath);
+      let timeKey = this.buildLog.start();
+
       arktsGlobal.filePath = fileInfo.filePath;
       arktsGlobal.config = arkts.Config.create(ets2pandaCmd).peer;
       const source = fs.readFileSync(fileInfo.filePath).toString();
+      this.buildLog.record(timeKey, res, 'source');
+      this.buildLog.append(res, 'source');
+
       arktsGlobal.compilerContext = arkts.Context.createFromString(source);
       PluginDriver.getInstance().getPluginContext().setArkTSProgram(arktsGlobal.compilerContext.program);
+      this.buildLog.record(timeKey, res, 'program');
+      this.buildLog.append(res, 'program');
 
       arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_PARSED);
       this.logger.printInfo('es2panda proceedToState parsed');
       let ast = arkts.EtsScript.fromContext();
+      this.buildLog.record(timeKey, res, 'parse');
+      this.buildLog.append(res, 'parse');
+
       PluginDriver.getInstance().getPluginContext().setArkTSAst(ast);
       PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
       this.logger.printInfo('plugin parsed finished');
+      this.buildLog.record(timeKey, res, 'ui1');
+      this.buildLog.append(res, 'ui1');
 
       arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_CHECKED);
       this.logger.printInfo('es2panda proceedToState checked');
+      this.buildLog.record(timeKey, res, 'checker');
+      this.buildLog.append(res, 'checker');
+
       ast = arkts.EtsScript.fromContext();
       PluginDriver.getInstance().getPluginContext().setArkTSAst(ast);
       PluginDriver.getInstance().runPluginHook(PluginHook.CHECKED);
       this.logger.printInfo('plugin checked finished');
+      this.buildLog.record(timeKey, res, 'ui2');
+      this.buildLog.append(res, 'ui2');
 
       arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_BIN_GENERATED);
+      // arkts.Performance.getInstance().stopEvent('Compile-ALL', true);
+      // arkts.Performance.getInstance().clearAllEvents();
       this.logger.printInfo('es2panda bin generated');
+      this.buildLog.record(timeKey, res, 'bin');
+      this.buildLog.append(res, 'bin');
+
+      this.buildLog.end(timeKey, res, 'compileFilesSingle');
+      this.buildLog.append(res, 'compileFilesSingle');
+      this.buildLog.compileSumData.time.total++;
+
+      this.buildLog.writeSumSingle(this.moduleRootPath, res);
     } catch (error) {
       if (error instanceof Error) {
         const logData: LogData = LogDataFactory.newInstance(
@@ -415,8 +450,13 @@ export abstract class BaseMode {
   }
 
   public async generateDeclaration(): Promise<void> {
+    let timeKey = this.buildLog.start();
+
     this.generateModuleInfos();
+    this.buildLog.record(timeKey, this.buildLog.compileSumData, 'generateModuleInfosDecl');
+
     this.generateArkTSConfigForModules();
+    this.buildLog.record(timeKey, this.buildLog.compileSumData, 'generateArkTSConfigForModulesDecl');
 
     const compilePromises: Promise<void>[] = [];
     this.compileFiles.forEach((fileInfo: CompileFileInfo, file: string) => {
@@ -426,11 +466,20 @@ export abstract class BaseMode {
       }));
     });
     await Promise.all(compilePromises);
+    this.buildLog.record(timeKey, this.buildLog.compileSumData, 'compileFilesDecl');
+    this.buildLog.compileSumData.time.size = this.compileFiles.size;
+
+    this.buildLog.writeSum(this.moduleRootPath, 'decl');
   }
 
   public async run(): Promise<void> {
+    let timeKey = this.buildLog.start();
+
     this.generateModuleInfos();
+    this.buildLog.record(timeKey, this.buildLog.compileSumData, 'generateModuleInfosRun');
+
     this.generateArkTSConfigForModules();
+    this.buildLog.record(timeKey, this.buildLog.compileSumData, 'generateArkTSConfigForModulesRun');
 
     const compilePromises: Promise<void>[] = [];
     this.compileFiles.forEach((fileInfo: CompileFileInfo, file: string) => {
@@ -440,8 +489,13 @@ export abstract class BaseMode {
       }));
     });
     await Promise.all(compilePromises);
+    this.buildLog.record(timeKey, this.buildLog.compileSumData, 'compileFilesRun');
+    this.buildLog.compileSumData.time.size = this.compileFiles.size;
 
     this.mergeAbcFiles();
+    this.buildLog.record(timeKey, this.buildLog.compileSumData, 'mergeAbcFilesRun');
+
+    this.buildLog.writeSum(this.moduleRootPath, 'run');
   }
 
   private terminateAllWorkers(): void {
