@@ -2138,7 +2138,14 @@ void ETSChecker::CheckValidInheritance(ETSObjectType *classType, ir::ClassDefini
         auto interfaceList = GetInterfaces(classType);
         varbinder::LocalVariable *foundInInterface = nullptr;
         for (auto *interface : interfaceList) {
-            auto *propertyFound = interface->GetProperty(it->Name(), searchFlag);
+            auto *propertyFound = CheckImplementedPropertyAsReadonly(it, interface);
+            if (propertyFound != nullptr) {
+                foundInInterface = propertyFound;
+                interfaceFound = interface;
+                break;
+            }
+
+            propertyFound = interface->GetProperty(it->Name(), searchFlag);
             if (propertyFound == nullptr) {
                 continue;
             }
@@ -2153,7 +2160,37 @@ void ETSChecker::CheckValidInheritance(ETSObjectType *classType, ir::ClassDefini
         CheckProperties(classType, classDef, it, foundInInterface, interfaceFound);
     }
 }
-
+varbinder::LocalVariable *ETSChecker::CheckImplementedPropertyAsReadonly(varbinder::LocalVariable *it,
+                                                                         ETSObjectType *interface)
+{
+    const std::string propertyTag = "<property>";
+    const int startIndex = 10;
+    const auto searchFlag = PropertySearchFlags::SEARCH_ALL | PropertySearchFlags::SEARCH_IN_BASE |
+                            PropertySearchFlags::SEARCH_IN_INTERFACES |
+                            PropertySearchFlags::DISALLOW_SYNTHETIC_METHOD_CREATION;
+    if (!it->Declaration()->Node()->IsClassProperty()) {
+        return nullptr;
+    }
+    if (!it->Name().StartsWith(propertyTag)) {
+        return nullptr;
+    }
+    if (!it->Declaration()->Node()->IsClassProperty()) {
+        return nullptr;
+    }
+    if (!it->Declaration()->Node()->IsReadonly()) {
+        return nullptr;
+    }
+    const auto &name = it->Name().Substr(startIndex, it->Name().Length());
+    auto *propertyFound = interface->GetProperty(name, searchFlag);
+    if (propertyFound == nullptr) {
+        return nullptr;
+    }
+    auto setter = propertyFound->TsType()->AsETSFunctionType()->FindSetter();
+    if (setter != nullptr) {
+        return propertyFound;
+    }
+    return nullptr;
+}
 void ETSChecker::CheckProperties(ETSObjectType *classType, ir::ClassDefinition *classDef, varbinder::LocalVariable *it,
                                  varbinder::LocalVariable *found, ETSObjectType *interfaceFound)
 {
