@@ -15,12 +15,15 @@
 
 #include "arrayLiteralLowering.h"
 #include <sstream>
+#include <utility>
+#include <vector>
 
 #include "compiler/lowering/util.h"
 #include "ir/expressions/literals/numberLiteral.h"
 #include "lexer/token/number.h"
 #include "util/es2pandaMacros.h"
 #include "checker/ETSchecker.h"
+#include "utils/arena_containers.h"
 
 namespace ark::es2panda::compiler {
 
@@ -116,27 +119,49 @@ ir::AstNode *ArrayLiteralLowering::TryTransformNewArrayExprToRefArray(ir::ETSNew
     return loweringResult;
 }
 
-ir::Statement *ArrayLiteralLowering::CreateNestedArrayCreationStatement(ArenaVector<ir::Expression *> dimVector,
+ir::Statement *ArrayLiteralLowering::CreateNestedArrayCreationStatement(ArenaVector<ir::Identifier *> identDims,
                                                                         size_t currentDim, checker::Type *type,
                                                                         ir::Expression *expr)
 {
-    auto lastDim = dimVector[currentDim - 1]->Clone(Allocator(), nullptr);
     auto *genSymIdent = Gensym(Allocator());
+    auto *lastDimIdent = identDims[currentDim - 1];
+    auto *currentDimIdent = identDims[currentDim];
     auto *arrayType = GetArrayElementType(type->AsETSResizableArrayType());
     auto typeNode = checker_->AllocNode<ir::OpaqueTypeNode>(arrayType, Allocator());
     auto arrayAccessExpr = checker_->AllocNode<ir::MemberExpression>(
         expr->Clone(Allocator(), nullptr)->AsExpression(), genSymIdent->Clone(Allocator(), nullptr),
         ir::MemberExpressionKind::ELEMENT_ACCESS, true, false);
-    std::string creationTemplate = "for (let @@I1 = 0; @@I2 < @@E3; @@I4++) { @@E5 = new Array<@@T6>(@@E7) }";
+
+    std::string creationTemplate = "for (let @@I1 = 0; @@I2 < @@I3; @@I4++) { @@E5 = new Array<@@T6>(@@E7) }";
     ir::Statement *forUpdateStmt = parser_->CreateFormattedStatement(
-        creationTemplate, genSymIdent, genSymIdent->Clone(Allocator(), nullptr), lastDim->Clone(Allocator(), nullptr),
-        genSymIdent->Clone(Allocator(), nullptr), arrayAccessExpr, typeNode,
-        dimVector[currentDim]->Clone(Allocator(), nullptr));
-    if (dimVector.size() > currentDim + 1) {
-        auto consequentStmt = CreateNestedArrayCreationStatement(dimVector, currentDim + 1, arrayType, arrayAccessExpr);
+        creationTemplate, genSymIdent, genSymIdent->Clone(Allocator(), nullptr),
+        lastDimIdent->Clone(Allocator(), nullptr), genSymIdent->Clone(Allocator(), nullptr), arrayAccessExpr, typeNode,
+        currentDimIdent->Clone(Allocator(), nullptr));
+    if (identDims.size() > currentDim + 1) {
+        auto consequentStmt = CreateNestedArrayCreationStatement(identDims, currentDim + 1, arrayType, arrayAccessExpr);
         forUpdateStmt->AsForUpdateStatement()->Body()->AsBlockStatement()->AddStatement(consequentStmt);
     }
     return forUpdateStmt;
+}
+
+ArenaVector<ir::Identifier *> ArrayLiteralLowering::TransformDimVectorToIdentVector(
+    ArenaVector<ir::Expression *> &dimVector, ArenaVector<ir::Statement *> &stmts)
+{
+    std::vector<ir::AstNode *> statements;
+    ArenaVector<ir::Identifier *> idents(Allocator()->Adapter());
+    auto addNode = [&statements](ir::AstNode *node) -> int {
+        statements.emplace_back(node);
+        return statements.size();
+    };
+
+    std::stringstream ss;
+    for (size_t i = 0; i < dimVector.size(); ++i) {
+        idents.emplace_back(Gensym(Allocator()));
+        ss << "let @@I" << addNode(idents[i]) << " = @@E" << addNode(dimVector[i]->Clone(Allocator(), nullptr)) << ";";
+    }
+    auto parsedStatement = parser_->CreateFormattedStatements(ss.str(), statements);
+    stmts.insert(stmts.end(), parsedStatement.begin(), parsedStatement.end());
+    return idents;
 }
 
 ir::AstNode *ArrayLiteralLowering::TryTransformNewMultiDimArrayToRefArray(
@@ -151,12 +176,13 @@ ir::AstNode *ArrayLiteralLowering::TryTransformNewMultiDimArrayToRefArray(
     auto arrayType = GetArrayElementType(newExpr->TsType()->AsETSResizableArrayType());
     auto *type = checker_->AllocNode<ir::OpaqueTypeNode>(arrayType, Allocator());
     auto *genSymIdent = Gensym(Allocator());
-    std::string newArray = "let @@I1 = new Array<@@T2>(@@E3)";
-    auto newArraystatement = parser_->CreateFormattedStatement(newArray, genSymIdent, type,
-                                                               newExpr->Dimensions()[0]->Clone(Allocator(), nullptr));
-    auto nestedArrayCreationStmt = CreateNestedArrayCreationStatement(newExpr->Dimensions(), 1, arrayType, genSymIdent);
+    std::string newArray = "let @@I1 = new Array<@@T2>(@@I3)";
+    auto idents = TransformDimVectorToIdentVector(newExpr->Dimensions(), statements);
+    auto newArraystatement =
+        parser_->CreateFormattedStatements(newArray, genSymIdent, type, idents[0]->Clone(Allocator(), nullptr));
+    auto nestedArrayCreationStmt = CreateNestedArrayCreationStatement(idents, 1, arrayType, genSymIdent);
     auto returnStmt = parser_->CreateFormattedStatement("@@I1", genSymIdent->Clone(Allocator(), nullptr));
-    statements.push_back(newArraystatement);
+    statements.insert(statements.end(), newArraystatement.begin(), newArraystatement.end());
     statements.push_back(nestedArrayCreationStmt);
     statements.push_back(returnStmt);
     auto loweringResult = checker_->AllocNode<ir::BlockExpression>(std::move(statements));

@@ -33,10 +33,12 @@ public:
 
 private:
     checker::Type *GetArrayElementType(checker::ETSResizableArrayType *arrayType);
-    ir::Statement *CreateNestedArrayCreationStatement(ArenaVector<ir::Expression *> dimVector, size_t currentDim,
+    ir::Statement *CreateNestedArrayCreationStatement(ArenaVector<ir::Identifier *> identDims, size_t currentDim,
                                                       checker::Type *type, ir::Expression *expr);
     ir::AstNode *TryTransformLiteralArrayToRefArray(ir::ArrayExpression *literalArray);
     ir::AstNode *TryTransformNewArrayExprToRefArray(ir::ETSNewArrayInstanceExpression *newExpr);
+    ArenaVector<ir::Identifier *> TransformDimVectorToIdentVector(ArenaVector<ir::Expression *> &dimVector,
+                                                                  ArenaVector<ir::Statement *> &stmts);
     ir::AstNode *TryTransformNewMultiDimArrayToRefArray(ir::ETSNewMultiDimArrayInstanceExpression *newExpr);
 
     ArenaAllocator *Allocator();
