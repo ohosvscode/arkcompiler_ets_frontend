@@ -149,6 +149,9 @@ void ImportExportDecls::HandleSelectiveExportWithAlias(util::StringView original
 
 void ImportExportDecls::VisitFunctionDeclaration(ir::FunctionDeclaration *funcDecl)
 {
+    if (funcDecl->Parent()->IsETSModule() && funcDecl->Parent()->AsETSModule()->IsNamespace()) {
+        return;
+    }
     fieldMap_.emplace(funcDecl->Function()->Id()->Name(), funcDecl->Function());
 }
 
