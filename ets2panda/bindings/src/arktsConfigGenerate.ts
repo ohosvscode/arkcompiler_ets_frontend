@@ -20,7 +20,6 @@ import {
   PANDA_SDK_PATH_FROM_SDK
 } from './preDefine';
 
-import * as fs from 'fs';
 import * as path from 'path';
 import { PluginDriver } from './ui_plugins_driver';
 
@@ -35,10 +34,6 @@ function processBuildConfig(projectConfig: BuildConfig): BuildConfig {
 export function generateArkTsConfigByModules(buildSdkPath: string, projectRoot: string, modules?: ModuleDescriptor[]) {
   const allBuildConfig = generateBuildConfigs(buildSdkPath, projectRoot, modules);
   let compileFileInfos: Record<string, string> = {};
-  const compileFileInfosPath = path.join(
-    path.join(projectRoot, '.idea', '.deveco'),
-    'lsp_compileFileInfos.json'
-  )
   Object.keys(allBuildConfig).forEach(moduleName => {
     const moduleConfig = allBuildConfig[moduleName] as BuildConfig;
     const processedConfig = processBuildConfig(moduleConfig);
@@ -46,10 +41,5 @@ export function generateArkTsConfigByModules(buildSdkPath: string, projectRoot: 
     const buildMode = new BuildMode(processedConfig);
     buildMode.generateArkTSConfig(compileFileInfos);
   });
-  try {
-    const jsonCompileFileInfos = JSON.stringify(compileFileInfos, null, 2);
-    fs.writeFileSync(compileFileInfosPath, jsonCompileFileInfos, 'utf-8');
-  } catch (err) {
-    console.error(`Failed to write compileFileInfos to ${compileFileInfosPath} with error: ${err}`);
-  }
+  return {compileFileInfos, allBuildConfig};
 }
