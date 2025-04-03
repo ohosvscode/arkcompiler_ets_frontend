@@ -173,6 +173,7 @@ export enum FaultID {
   DataObservation,
   InteropCallReflect,
   InteropCallObjectParam,
+  InteropEqualityJudgment,
   // this should always be last enum
   LAST_ID
 }

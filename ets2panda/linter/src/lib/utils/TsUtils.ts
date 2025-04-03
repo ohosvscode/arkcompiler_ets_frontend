@@ -41,6 +41,7 @@ import { isAssignmentOperator } from './functions/isAssignmentOperator';
 import { isIntrinsicObjectType } from './functions/isIntrinsicObjectType';
 import type { LinterOptions } from '../LinterOptions';
 import { STRINGLITERAL_NUMBER, STRINGLITERAL_NUMBER_ARRAY } from './consts/StringLiteral';
+import { USE_STATIC } from './consts/InteropAPI';
 
 export const SYMBOL = 'Symbol';
 export const SYMBOL_CONSTRUCTOR = 'SymbolConstructor';
@@ -3330,5 +3331,17 @@ export class TsUtils {
       (typeFlags & ts.TypeFlags.NumberLiteral) !== 0 ||
       isEnum;
     return isNumberLike;
+  }
+
+  static isArkts12File(sourceFile: ts.SourceFile): boolean {
+    if (!sourceFile) {
+      return false;
+    }
+    const statements = sourceFile.statements;
+    return (
+      ts.isExpressionStatement(statements[0]) &&
+      ts.isStringLiteral(statements[0].expression) &&
+      statements[0].expression.getText() === USE_STATIC
+    );
   }
 }
