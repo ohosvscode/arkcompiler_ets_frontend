@@ -3963,7 +3963,7 @@ export class TypeScriptLinter {
     if (
       this.compatibleSdkVersion > SENDBALE_FUNCTION_START_VERSION ||
       this.compatibleSdkVersion === SENDBALE_FUNCTION_START_VERSION &&
-      !SENDABLE_FUNCTION_UNSUPPORTED_STAGES_IN_API12.includes(this.compatibleSdkVersionStage)
+        !SENDABLE_FUNCTION_UNSUPPORTED_STAGES_IN_API12.includes(this.compatibleSdkVersionStage)
     ) {
       return true;
     }
@@ -4011,6 +4011,10 @@ export class TypeScriptLinter {
 
   private handleLimitedVoidWithCall(node: ts.CallExpression): void {
     if (!this.options.arkts2) {
+      return;
+    }
+
+    if (ts.isPropertyAccessExpression(node.parent)) {
       return;
     }
 
