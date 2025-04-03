@@ -1,0 +1,214 @@
+/**
+ * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+#include <algorithm>
+#include <cstddef>
+#include <cstring>
+#include <iostream>
+#include <ostream>
+#include <string>
+#include "../plugin/util.h"
+#include "public/es2panda_lib.h"
+
+// NOLINTBEGIN
+/**
+ * Covered C API List:
+ *   AstNodeDumpJSONConst
+ *   AstNodeDumpEtsSrcConst
+ *   AstNodeIterateConst
+ *   AstNodeSetParent
+ *   AstNodeTransformChildrenRecursively
+ *   CreateBlockStatement
+ *   CreateBooleanLiteral
+ *   CreateConfig
+ *   CreateContextFromString
+ *   CreateDoWhileStatement
+ *   CreateIdentifier1
+ *   CreateNumberLiteral
+ *   CreateVariableDeclaration
+ *   CreateVariableDeclarator1
+ *   DestroyConfig
+ *   DoWhileStatementBody
+ *   DoWhileStatementBodyConst
+ *   DoWhileStatementTest
+ *   DoWhileStatementTestConst
+ *   IsDoWhileStatement
+ *   UpdateDoWhileStatement
+ */
+
+static es2panda_Impl *g_impl = nullptr;
+static es2panda_Context *g_ctx = nullptr;
+static es2panda_AstNode *doWhileStatement = nullptr;
+
+es2panda_AstNode *parNode = nullptr;
+es2panda_Context *newCtx = nullptr;
+
+static auto source = std::string(R"(
+do {
+    let a = 2;
+} while (false);
+)");
+
+static void FindDoWhileStatementLet(es2panda_AstNode *ast)
+{
+    if (!g_impl->IsDoWhileStatement(ast)) {
+        g_impl->AstNodeIterateConst(g_ctx, ast, FindDoWhileStatementLet);
+        return;
+    }
+    doWhileStatement = ast;
+}
+
+/*
+ *  Test the CreateDoWhileStatement scene contents
+ */
+es2panda_AstNode *CreateDoWhileStatementHandle(es2panda_AstNode *ast)
+{
+    if (g_impl->IsDoWhileStatement(ast)) {
+        es2panda_AstNode *numberLiteral = g_impl->CreateNumberLiteral(g_ctx, 3);
+        es2panda_AstNode *varIdent = g_impl->CreateIdentifier1(g_ctx, const_cast<char *>("b"));
+        auto declarator = g_impl->CreateVariableDeclarator1(
+            g_ctx, Es2pandaVariableDeclaratorFlag::VARIABLE_DECLARATOR_FLAG_LET, varIdent, numberLiteral);
+        es2panda_AstNode *variableDecl = g_impl->CreateVariableDeclaration(
+            g_ctx, Es2pandaVariableDeclarationKind::VARIABLE_DECLARATION_KIND_VAR, &declarator, 1);
+
+        es2panda_AstNode *blockState = g_impl->CreateBlockStatement(g_ctx, &variableDecl, 1);
+        es2panda_AstNode *boolean = g_impl->CreateBooleanLiteral(g_ctx, true);
+        es2panda_AstNode *doWhileState = g_impl->CreateDoWhileStatement(g_ctx, blockState, boolean);
+
+        g_impl->AstNodeSetParent(g_ctx, numberLiteral, declarator);
+        g_impl->AstNodeSetParent(g_ctx, varIdent, declarator);
+        g_impl->AstNodeSetParent(g_ctx, declarator, variableDecl);
+        g_impl->AstNodeSetParent(g_ctx, variableDecl, blockState);
+        g_impl->AstNodeSetParent(g_ctx, boolean, doWhileState);
+        g_impl->AstNodeSetParent(g_ctx, blockState, doWhileState);
+        return doWhileState;
+    }
+    return ast;
+}
+
+/*
+ *  Test the UpdateDoWhileStatement scene contents
+ */
+es2panda_AstNode *UpdateDoWhileStatementHandle(es2panda_AstNode *ast)
+{
+    if (g_impl->IsDoWhileStatement(ast)) {
+        es2panda_AstNode *numberLiteral = g_impl->CreateNumberLiteral(g_ctx, 4);
+        es2panda_AstNode *varIdent = g_impl->CreateIdentifier1(g_ctx, const_cast<char *>("c"));
+        auto declarator = g_impl->CreateVariableDeclarator1(
+            g_ctx, Es2pandaVariableDeclaratorFlag::VARIABLE_DECLARATOR_FLAG_LET, varIdent, numberLiteral);
+        es2panda_AstNode *variableDecl = g_impl->CreateVariableDeclaration(
+            g_ctx, Es2pandaVariableDeclarationKind::VARIABLE_DECLARATION_KIND_VAR, &declarator, 1);
+
+        es2panda_AstNode *blockState = g_impl->CreateBlockStatement(g_ctx, &variableDecl, 1);
+        es2panda_AstNode *boolean = g_impl->CreateBooleanLiteral(g_ctx, true);
+        es2panda_AstNode *doWhileState = g_impl->UpdateDoWhileStatement(g_ctx, ast, blockState, boolean);
+
+        g_impl->AstNodeSetParent(g_ctx, numberLiteral, declarator);
+        g_impl->AstNodeSetParent(g_ctx, varIdent, declarator);
+        g_impl->AstNodeSetParent(g_ctx, declarator, variableDecl);
+        g_impl->AstNodeSetParent(g_ctx, variableDecl, blockState);
+        g_impl->AstNodeSetParent(g_ctx, boolean, doWhileState);
+        g_impl->AstNodeSetParent(g_ctx, blockState, doWhileState);
+        return doWhileState;
+    }
+    return ast;
+}
+
+/*
+ *  Test the content of the StatsDoWhileStatement scene property
+ */
+static bool StatsDoWhileStatement(es2panda_Context *context, [[maybe_unused]] es2panda_AstNode *ast)
+{
+    const es2panda_AstNode *bodyConst = g_impl->DoWhileStatementBodyConst(context, doWhileStatement);
+    if (strcmp(g_impl->AstNodeDumpEtsSrcConst(context, const_cast<es2panda_AstNode *>(bodyConst)), "var c = 4;") != 0) {
+        return false;
+    }
+
+    const es2panda_AstNode *testConst = g_impl->DoWhileStatementTestConst(context, doWhileStatement);
+    if (strcmp(g_impl->AstNodeDumpEtsSrcConst(context, const_cast<es2panda_AstNode *>(testConst)), "true") != 0) {
+        return false;
+    }
+
+    es2panda_AstNode *body = g_impl->DoWhileStatementBody(context, doWhileStatement);
+    if (strcmp(g_impl->AstNodeDumpEtsSrcConst(context, body), "var c = 4;") != 0) {
+        return false;
+    }
+
+    es2panda_AstNode *test = g_impl->DoWhileStatementTest(context, doWhileStatement);
+    if (strcmp(g_impl->AstNodeDumpEtsSrcConst(context, test), "true") != 0) {
+        return false;
+    }
+    return true;
+}
+
+static bool Handle(es2panda_Context *context, [[maybe_unused]] es2panda_AstNode *ast)
+{
+    g_impl->AstNodeTransformChildrenRecursively(context, ast, CreateDoWhileStatementHandle,
+                                                const_cast<char *>("CreateDoWhileStatementHandle"));
+    g_impl->AstNodeIterateConst(context, ast, FindDoWhileStatementLet);
+
+    std::string createStr(g_impl->AstNodeDumpEtsSrcConst(context, ast));
+    if (createStr.find("while(true)") == std::string::npos) {
+        std::cout << "Fail to find create expression value." << std::endl;
+        return false;
+    }
+
+    g_impl->AstNodeTransformChildrenRecursively(context, ast, UpdateDoWhileStatementHandle,
+                                                const_cast<char *>("UpdateDoWhileStatementHandle"));
+    g_impl->AstNodeIterateConst(g_ctx, ast, FindDoWhileStatementLet);
+    std::string updateStr(g_impl->AstNodeDumpEtsSrcConst(context, ast));
+    if (updateStr.find("var c = 4;") == std::string::npos) {
+        std::cout << "Fail to find update expression value." << std::endl;
+        return false;
+    }
+
+    if (!StatsDoWhileStatement(context, ast)) {
+        return false;
+    }
+    return true;
+}
+
+int main(int argc, char **argv)
+{
+    if (argc < MIN_ARGC) {
+        return INVALID_ARGC_ERROR_CODE;
+    }
+
+    if (GetImpl() == nullptr) {
+        return NULLPTR_IMPL_ERROR_CODE;
+    }
+
+    g_impl = GetImpl();
+
+    const char **args = const_cast<const char **>(&(argv[1]));
+    auto config = g_impl->CreateConfig(argc - 1, args);
+
+    g_ctx = g_impl->CreateContextFromString(config, source.data(), argv[argc - 1]);
+    if (g_ctx == nullptr) {
+        std::cerr << "Fail to create context." << std::endl;
+        return NULLPTR_CONTEXT_ERROR_CODE;
+    }
+
+    int retCode = Test(g_ctx, g_impl, ES2PANDA_STATE_PARSED, Handle);
+    if (retCode != 0) {
+        g_impl->DestroyConfig(config);
+        return retCode;
+    }
+
+    g_impl->DestroyConfig(config);
+
+    return 0;
+}
+// NOLINTEND
