@@ -2873,4 +2873,77 @@ export class Autofixer {
     const text = this.printer.printNode(ts.EmitHint.Unspecified, observedDecorator, sourceFile) + '\n';
     return [{ start: classDecl.getStart(), end: classDecl.getStart(), replacementText: text }];
   }
+
+  fixEqualityJudgment(tsBinaryExpr: ts.BinaryExpression, binaryOperator: ts.BinaryOperator): Autofix[] | undefined {
+    switch (binaryOperator) {
+      case ts.SyntaxKind.EqualsEqualsToken:
+        return [
+          {
+            start: tsBinaryExpr.getStart(),
+            end: tsBinaryExpr.getEnd(),
+            replacementText: this.getEqualReplacementText(tsBinaryExpr, true)
+          }
+        ];
+      case ts.SyntaxKind.ExclamationEqualsToken:
+        return [
+          {
+            start: tsBinaryExpr.getStart(),
+            end: tsBinaryExpr.getEnd(),
+            replacementText: this.getEqualReplacementText(tsBinaryExpr, false)
+          }
+        ];
+      case ts.SyntaxKind.EqualsEqualsEqualsToken:
+        return [
+          {
+            start: tsBinaryExpr.getStart(),
+            end: tsBinaryExpr.getEnd(),
+            replacementText: this.getStrictlyEqualReplacementText(tsBinaryExpr, true)
+          }
+        ];
+      case ts.SyntaxKind.ExclamationEqualsEqualsToken:
+        return [
+          {
+            start: tsBinaryExpr.getStart(),
+            end: tsBinaryExpr.getEnd(),
+            replacementText: this.getStrictlyEqualReplacementText(tsBinaryExpr, false)
+          }
+        ];
+      default:
+    }
+    return undefined;
+  }
+
+  private getEqualReplacementText(tsBinaryExpr: ts.BinaryExpression, isEqual: boolean): string {
+    const tsLhsExpr = tsBinaryExpr.left;
+    const tsRhsExpr = tsBinaryExpr.right;
+    const callExpression = ts.factory.createCallExpression(
+      ts.factory.createPropertyAccessExpression(
+        ts.factory.createIdentifier(tsLhsExpr.getText()),
+        ts.factory.createIdentifier('areEqual')
+      ),
+      undefined,
+      [ts.factory.createIdentifier(tsRhsExpr.getText())]
+    );
+    if (isEqual) {
+      return this.printer.printNode(ts.EmitHint.Unspecified, callExpression, tsBinaryExpr.getSourceFile());
+    }
+    return '!'.concat(this.printer.printNode(ts.EmitHint.Unspecified, callExpression, tsBinaryExpr.getSourceFile()));
+  }
+
+  private getStrictlyEqualReplacementText(tsBinaryExpr: ts.BinaryExpression, isStrictlyEqual: boolean): string {
+    const tsLhsExpr = tsBinaryExpr.left;
+    const tsRhsExpr = tsBinaryExpr.right;
+    const callExpression = ts.factory.createCallExpression(
+      ts.factory.createPropertyAccessExpression(
+        ts.factory.createIdentifier(tsLhsExpr.getText()),
+        ts.factory.createIdentifier('areStrictlyEqual')
+      ),
+      undefined,
+      [ts.factory.createIdentifier(tsRhsExpr.getText())]
+    );
+    if (isStrictlyEqual) {
+      return this.printer.printNode(ts.EmitHint.Unspecified, callExpression, tsBinaryExpr.getSourceFile());
+    }
+    return '!'.concat(this.printer.printNode(ts.EmitHint.Unspecified, callExpression, tsBinaryExpr.getSourceFile()));
+  }
 }
