@@ -56,6 +56,17 @@ ets2panda_add_gtest(ast_verifier_test_3
 ets2panda_add_gtest(ast_verifier_test_4
         CPP_SOURCES
         ast_verifier_check_struct_declaration_test.cpp
+        ast_verifier_check_bigint_test.cpp
+        ast_verifier_check_spread_expressions_test.cpp
+        ast_verifier_check_lambdas_test.cpp
+        ast_verifier_check_Compound_Assignment_test.cpp
+        ast_verifier_check_for_of_statement_test.cpp
+	ast_verifier_check_parameters_default_value_test.cpp
+        ast_verifier_only_have_getters_and_setters_test.cpp
+        ast_verifier_no_have_chain_expression_test.cpp
+        ast_verifier_lambda_check_arrow_function_test.cpp
+        ast_verifier_check_object_index_access_test.cpp
+        ast_verifier_check_interface_object_type_test.cpp
         TEST_GROUP qemu_excluded_gtests
 )
 

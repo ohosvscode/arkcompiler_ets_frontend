@@ -220,6 +220,11 @@ options:
     - CheckStructDeclaration
     AfterScopesInitPhase:
     - VariableHasScope
+    AfterResolveIdentifiersPhase:
+    - CheckParametersDefaultValue
+    - LambdaCheckArrowFunction
+    - NoHaveChainExpression
+    - OnlyHaveGettersAndSetters
     AfterCheckerPhase:
     - NodeHasType
     - NoPrimitiveTypes
@@ -237,6 +242,14 @@ options:
     - CheckScopeDeclaration
     - CheckConstProperties
     # - ImportExportAccessValid
+    AfterGenericBridgesLoweringPhase:
+    - CheckInterfaceObjectType
+    - CheckObjectIndexAccess
+    - CheckBigInt
+    - CheckCompoundAssignment
+    - CheckForOfStatement
+    - CheckLambdas
+    - CheckSpreadExpressions
   sub_options:
   - name: warnings
     type: arg_list_t
@@ -251,6 +264,8 @@ options:
     - ArithmeticOperationValid
     - CheckAbstractMethod
     # - CheckConstProperties
+    - CheckInterfaceObjectType
+    - CheckObjectIndexAccess
     # - CheckInfiniteLoop
     # - CheckScopeDeclaration
     - CheckStructDeclaration
@@ -269,6 +284,16 @@ options:
     - VariableHasEnclosingScope
     - VariableHasScope
     - VariableNameIdentifierNameSame
+    - CheckInterfaceObjectType
+    - CheckBigInt
+    - CheckCompoundAssignment
+    - CheckForOfStatement
+    - CheckLambdas
+    - CheckSpreadExpressions
+    - CheckParametersDefaultValue
+    - LambdaCheckArrowFunction
+    - NoHaveChainExpression
+    - OnlyHaveGettersAndSetters
     possible_values: *VerifierInvariants
     delimiter: ':'
   - name: phases
