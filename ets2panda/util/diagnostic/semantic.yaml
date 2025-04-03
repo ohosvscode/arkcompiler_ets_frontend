@@ -1106,3 +1106,7 @@ semantic:
 - name: LOCAL_CLASS_NATIVE_METHOD
   id: 278
   message: "Local class '{}' shouldn't have native methods/constructors"
+
+- name: FIELD_ILLEGAL_MODIFIER
+  id: 279
+  message: "Field '{}' has illegal modifier '{}'."
