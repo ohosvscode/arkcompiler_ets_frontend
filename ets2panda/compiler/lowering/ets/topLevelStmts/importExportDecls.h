@@ -143,9 +143,10 @@ private:
     void UpdateExportMap()
     {
         auto &exportMap = imExDecl_->varbinder_->GetSelectiveExportAliasMultimap();
-        exportAliasMultimapPrev_ = exportMap.find(program_->SourceFilePath())->second;
-
-        exportMap.erase(program_->SourceFilePath());
+        if (exportMap.find(program_->SourceFilePath()) != exportMap.end()) {
+            exportAliasMultimapPrev_ = exportMap.find(program_->SourceFilePath())->second;
+            exportMap.erase(program_->SourceFilePath());
+        }
 
         ArenaMap<util::StringView, std::pair<util::StringView, ir::AstNode const *>> newMap(
             program_->Allocator()->Adapter());
@@ -163,6 +164,11 @@ private:
     ArenaMap<util::StringView, std::pair<util::StringView, ir::AstNode const *>> SaveExportAliasMultimap()
     {
         auto &exportMap = imExDecl_->varbinder_->GetSelectiveExportAliasMultimap();
+        ArenaMap<util::StringView, std::pair<util::StringView, ir::AstNode const *>> map(
+            program_->Allocator()->Adapter());
+        if (exportMap.find(program_->SourceFilePath()) == exportMap.end()) {
+            return map;
+        }
         return exportMap.find(program_->SourceFilePath())->second;
     }
 
