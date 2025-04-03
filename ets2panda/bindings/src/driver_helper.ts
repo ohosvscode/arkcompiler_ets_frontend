@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import * as path from 'path';
+
 import { Context, Config } from "./types"
 import { global } from "./global"
 import { throwError } from "./utils"
@@ -88,7 +90,13 @@ export class LspDriverHelper {
   }
 
   public createCtx(source: string, filePath: string, cfg: Config): Context {
-    return Context.lspCreateFromString(source, filePath, cfg)
+    let koalaWrapperPath: string = path.resolve(__dirname, '../../koala-wrapper/build/lib/es2panda');
+    const arktsGlobal = require(koalaWrapperPath);
+    const ctx: Context = Context.lspCreateFromString(source, filePath, cfg);
+    arktsGlobal.compilerContext = ctx;
+    arktsGlobal.filePath = filePath;
+    arktsGlobal.config = cfg;
+    return ctx;
   }
 
   public proceedToState(ctx: Context, state: Es2pandaContextState) {
