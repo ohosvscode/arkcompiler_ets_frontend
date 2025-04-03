@@ -236,7 +236,8 @@ export class TypeScriptLinter {
     [ts.SyntaxKind.LiteralType, this.handleLimitedLiteralType],
     [ts.SyntaxKind.NonNullExpression, this.handleNonNullExpression],
     [ts.SyntaxKind.HeritageClause, this.checkExtendsExpression],
-    [ts.SyntaxKind.TaggedTemplateExpression, this.handleTaggedTemplatesExpression]
+    [ts.SyntaxKind.TaggedTemplateExpression, this.handleTaggedTemplatesExpression],
+    [ts.SyntaxKind.TryStatement, this.handleTryStatement]
   ]);
 
   private getLineAndCharacterOfNode(node: ts.Node | ts.CommentRange): ts.LineAndCharacter {
@@ -4833,5 +4834,33 @@ export class TypeScriptLinter {
     node: ts.Node
   ): node is ts.FunctionDeclaration | ts.MethodDeclaration | ts.FunctionExpression {
     return ts.isFunctionDeclaration(node) || ts.isMethodDeclaration(node) || ts.isFunctionExpression(node);
+  }
+
+  handleTryStatement(node: ts.Node): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+
+    if (!ts.isTryStatement(node)) {
+      return;
+    }
+
+    const tryBlock = node.tryBlock;
+    for (const childNode of tryBlock.getChildren()) {
+      if (!ts.isCallExpression(childNode)) {
+        return;
+      }
+
+      /*
+       * get identifier of the callExpression, after that try to find if the function is declared inside ts.
+       * use @sefaunalyilmaz's locate function to get the declaration file of the function
+       * if ts add error message
+       * This is WIP will need to refactor this as soon as the other work is complete
+       */
+      const isFunctionFromTS = true;
+      if (isFunctionFromTS) {
+        this.incrementCounters(node, FaultID.InteropTSFunctionInTryCatch);
+      }
+    }
   }
 }
