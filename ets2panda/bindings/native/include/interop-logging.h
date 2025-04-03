@@ -18,8 +18,6 @@
 #include <cstdio>
 #include <cstdint>
 
-// NOLINTBEGIN
-
 // CC-OFFNXT(G.PRE.09) code generation
 #define LOG(msg) fprintf(stdout, msg "\n");
 // CC-OFFNXT(G.PRE.09) code generation
@@ -35,7 +33,5 @@
 #else
 #define INTEROP_API_EXPORT __attribute__((visibility("default")))
 #endif
-
-// NOLINTEND
 
 #endif  // INTEROP_LOGGING_H

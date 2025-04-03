@@ -626,9 +626,13 @@ set(ES2PANDA_PUBLIC_SOURCES
 
 
 panda_add_library(es2panda-public ${PANDA_DEFAULT_LIB_TYPE} ${ES2PANDA_PUBLIC_SOURCES})
+
+if(PANDA_TARGET_WINDOWS)
+    set_target_properties(PANDA_DEFAULT_LIB_TYPE "PROPERTIES SUFFIX ".dll"")
+endif()
+
 add_dependencies(es2panda-lib gen_api)
 add_dependencies(es2panda-public es2panda-lib)
-
 
 panda_target_include_directories(es2panda-public
     PRIVATE ${ES2PANDA_ROOT}/

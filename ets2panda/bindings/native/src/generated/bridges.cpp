@@ -16,8 +16,6 @@
 #include <common.h>
 #include "public/es2panda_lib.h"
 
-// NOLINTBEGIN
-
 // CC-OFFNXT(G.FUN.01-CPP) solid logic
 KNativePointer impl_CreateMemberExpression(KNativePointer context, KNativePointer objectArg, KNativePointer property,
                                            KInt kind, KBoolean computed, KBoolean optionalArg)
@@ -82,5 +80,3 @@ KInt impl_MemberExpressionKindConst(KNativePointer context, KNativePointer recei
     return result;
 }
 TS_INTEROP_2(MemberExpressionKindConst, KInt, KNativePointer, KNativePointer)
-
-// NOLINTEND

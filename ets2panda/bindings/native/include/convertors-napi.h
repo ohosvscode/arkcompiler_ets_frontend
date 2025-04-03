@@ -28,7 +28,6 @@
 #endif
 #include "panda_types.h"
 
-// NOLINTBEGIN
 template <class T>
 struct InteropTypeConverter {
     using InteropType = T;
@@ -214,15 +213,15 @@ struct InteropTypeConverter<KInteropReturnBuffer> {
     } while (0)
 
 // CC-OFFNXT(G.PRE.02-CPP) code generation
-#define NAPI_ASSERT_INDEX(info, index, result)                        \
-    do {                                                              \
-        /* CC-OFFNXT(G.PRE.02) name part*/                            \
-        if (static_cast<size_t>(index) >= info.Length()) {            \
-            /* CC-OFFNXT(G.PRE.02) name part*/                        \
-            napi_throw_error(info.Env(), nullptr, "No such element"); \
-            /* CC-OFFNXT(G.PRE.05) function gen */                    \
-            return result;                                            \
-        }                                                             \
+#define NAPI_ASSERT_INDEX(info, index, result)                          \
+    do {                                                                \
+        /* CC-OFFNXT(G.PRE.02) name part*/                              \
+        if ((static_cast<size_t>(index)) >= (info).Length()) {          \
+            /* CC-OFFNXT(G.PRE.02) name part*/                          \
+            napi_throw_error((info).Env(), nullptr, "No such element"); \
+            /* CC-OFFNXT(G.PRE.05) function gen */                      \
+            return result;                                              \
+        }                                                               \
     } while (0)
 
 // Helpers from node-addon-api
@@ -1512,7 +1511,5 @@ napi_value getKoalaNapiCallbackDispatcher(napi_env env);
 
 #define TS_INTEROP_CALL_VOID_INTS32(venv, id, argc, args) TS_INTEROP_CALL_VOID(venv, id, (argc) * sizeof(int32_t), args)
 #define TS_INTEROP_CALL_INT_INTS32(venv, id, argc, args) TS_INTEROP_CALL_INT(venv, id, (argc) * sizeof(int32_t), args)
-
-// NOLINTEND
 
 #endif  // CONVERTORS_NAPI_H_
