@@ -3,18 +3,11 @@
 
 namespace ark::es2panda::compiler {
 
-static bool isFieldOverrriden(ir::AstNode *node)
-{
-    return false;
-}
-
-static replacePropertyAccessWithSetter(ir::MemberExpression *node) {}
-
 bool FieldOveriding::PerformForModule(public_lib::Context *ctx, parser::Program *program)
 {
-    // 1 - Find overriden fields
-    // 2 - Provide getters/setters for them if they don't have one
-    // 3 - 
+    // 1 - Search all properties for all classes
+    // 2 - Provide getters / setters for them if they don't have one (no setter if read-only)
+    // 3 - Search all member-expressions replace them with their getters / setters
     checker::ETSChecker *const checker = ctx->checker->AsETSChecker();
     program->Ast()->IterateRecursively([&](ir::AstNode *node) {});
     return true;
