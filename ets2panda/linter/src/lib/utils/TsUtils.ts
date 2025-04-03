@@ -45,6 +45,7 @@ import { STRINGLITERAL_NUMBER, STRINGLITERAL_NUMBER_ARRAY } from './consts/Strin
 export const SYMBOL = 'Symbol';
 export const SYMBOL_CONSTRUCTOR = 'SymbolConstructor';
 const ITERATOR = 'iterator';
+const USE_STATIC = 'use static';
 
 export type CheckType = (this: TsUtils, t: ts.Type) => boolean;
 export class TsUtils {
@@ -3330,5 +3331,17 @@ export class TsUtils {
       (typeFlags & ts.TypeFlags.NumberLiteral) !== 0 ||
       isEnum;
     return isNumberLike;
+  }
+
+  static isArkts12File(sourceFile: ts.SourceFile): boolean {
+    if (!sourceFile) {
+      return false;
+    }
+    const statements = sourceFile.statements;
+    return (
+      ts.isExpressionStatement(statements[0]) &&
+      ts.isStringLiteral(statements[0].expression) &&
+      statements[0].expression.text === USE_STATIC
+    );
   }
 }

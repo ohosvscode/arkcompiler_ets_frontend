@@ -88,6 +88,7 @@ import {
 } from './utils/consts/ArkuiConstants';
 import { arkuiImportList } from './utils/consts/ArkuiImportList';
 import { REFLECT_PROPERTIES, USE_STATIC } from './utils/consts/InteropAPI';
+import { EXTNAME_JS } from './utils/consts/ExtensionName';
 
 export class TypeScriptLinter {
   totalVisitedNodes: number = 0;
@@ -112,6 +113,7 @@ export class TypeScriptLinter {
   private fileExportSendableDeclCaches: Set<ts.Node> | undefined;
 
   private sourceFile?: ts.SourceFile;
+  private useStatic?: boolean;
   private readonly compatibleSdkVersion: number;
   private readonly compatibleSdkVersionStage: string;
   private static sharedModulesCache: Map<string, boolean>;
@@ -1483,6 +1485,31 @@ export class TypeScriptLinter {
       default:
     }
     this.checkNumericSemantics(tsBinaryExpr);
+    this.checkInteropEqualityJudgment(tsBinaryExpr);
+  }
+
+  private checkInteropEqualityJudgment(tsBinaryExpr: ts.BinaryExpression): void {
+    if (this.useStatic && this.options.arkts2) {
+      const leftSym = this.tsUtils.trueSymbolAtLocation(tsBinaryExpr.left);
+      const rightSym = this.tsUtils.trueSymbolAtLocation(tsBinaryExpr.right);
+      switch (tsBinaryExpr.operatorToken.kind) {
+        case ts.SyntaxKind.EqualsEqualsToken:
+        case ts.SyntaxKind.ExclamationEqualsToken:
+        case ts.SyntaxKind.EqualsEqualsEqualsToken:
+        case ts.SyntaxKind.ExclamationEqualsEqualsToken:
+          if (this.isJsType(leftSym) || this.isJsType(rightSym)) {
+            const autofix = this.autofixer?.fixEqualityJudgment(tsBinaryExpr, tsBinaryExpr.operatorToken.kind);
+            this.incrementCounters(tsBinaryExpr, FaultID.InteropEqualityJudgment, autofix);
+          }
+          break;
+        default:
+      }
+    }
+  }
+
+  isJsType(sym: ts.Symbol | undefined): boolean {
+    void this;
+    return !!sym && !!sym.declarations && sym.declarations[0].getSourceFile().fileName.endsWith(EXTNAME_JS);
   }
 
   private processBinaryAssignment(
@@ -3837,6 +3864,7 @@ export class TypeScriptLinter {
     }
 
     this.sourceFile = sourceFile;
+    this.useStatic = TsUtils.isArkts12File(sourceFile);
     this.fileExportSendableDeclCaches = undefined;
     this.extractImportedNames(this.sourceFile);
     this.visitSourceFile(this.sourceFile);
