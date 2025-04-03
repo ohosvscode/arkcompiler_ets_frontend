@@ -25,9 +25,9 @@
             "severity": "ERROR"
         },
         {
-            "line": 38,
+            "line": 34,
             "column": 3,
-            "endLine": 41,
+            "endLine": 40,
             "endColumn": 4,
             "problem": "StylesDecoratorNotSupported",
             "suggest": "",
@@ -35,9 +35,9 @@
             "severity": "ERROR"
         },
         {
-            "line": 43,
+            "line": 64,
             "column": 3,
-            "endLine": 46,
+            "endLine": 67,
             "endColumn": 4,
             "problem": "StylesDecoratorNotSupported",
             "suggest": "",
@@ -45,9 +45,19 @@
             "severity": "ERROR"
         },
         {
-            "line": 53,
+            "line": 69,
+            "column": 3,
+            "endLine": 72,
+            "endColumn": 4,
+            "problem": "StylesDecoratorNotSupported",
+            "suggest": "",
+            "rule": "\"@Styles\" decorator is not supported (arkui-no-styles-decorator)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 79,
             "column": 15,
-            "endLine": 53,
+            "endLine": 79,
             "endColumn": 34,
             "problem": "LimitedVoidType",
             "suggest": "",
@@ -55,9 +65,9 @@
             "severity": "ERROR"
         },
         {
-            "line": 54,
+            "line": 80,
             "column": 16,
-            "endLine": 54,
+            "endLine": 80,
             "endColumn": 36,
             "problem": "LimitedVoidType",
             "suggest": "",
@@ -95,9 +105,19 @@
             "severity": "ERROR"
         },
         {
-            "line": 34,
+            "line": 42,
+            "column": 23,
+            "endLine": 42,
+            "endColumn": 28,
+            "problem": "UIInterfaceImport",
+            "suggest": "",
+            "rule": "ArkUI interface should be imported before using (arkui-modular-interface)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 60,
             "column": 4,
-            "endLine": 34,
+            "endLine": 60,
             "endColumn": 16,
             "problem": "UIInterfaceImport",
             "suggest": "",
@@ -105,9 +125,9 @@
             "severity": "ERROR"
         },
         {
-            "line": 35,
+            "line": 61,
             "column": 4,
-            "endLine": 35,
+            "endLine": 61,
             "endColumn": 11,
             "problem": "UIInterfaceImport",
             "suggest": "",
@@ -115,19 +135,9 @@
             "severity": "ERROR"
         },
         {
-            "line": 40,
-            "column": 22,
-            "endLine": 40,
-            "endColumn": 27,
-            "problem": "UIInterfaceImport",
-            "suggest": "",
-            "rule": "ArkUI interface should be imported before using (arkui-modular-interface)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 49,
+            "line": 75,
             "column": 5,
-            "endLine": 49,
+            "endLine": 75,
             "endColumn": 11,
             "problem": "UIInterfaceImport",
             "suggest": "",
