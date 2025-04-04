@@ -147,6 +147,7 @@ void ETSCompiler::Compile(const ir::ETSNewArrayInstanceExpression *expr) const
     compiler::TargetTypeContext ttctx(etsg, checker->GlobalIntType());
 
     expr->Dimension()->Compile(etsg);
+    etsg->ApplyConversion(expr->Dimension(), checker->GlobalIntType());
 
     compiler::VReg arr = etsg->AllocReg();
     compiler::VReg dim = etsg->AllocReg();
