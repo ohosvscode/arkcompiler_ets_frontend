@@ -1,0 +1,88 @@
+/*
+ * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+Reference Array
+var1:superclass[] = var2:subclass/undefined
+var1:superclass/undefined = var2:subclass/undefined
+
+Question 1: Assuming that union is in read-only position, is it required that union contains covariant/invariance Type parameter, or can union only contain covariantType parameter?
+
+For example
+
+<in T1,out T2,T3>
+readonly readonlyfield6:T2|T3|undefined;    //CTE or Pass?
+
+Question 2: Assuming that an out Type parameter is passed, is the union required to contain contravariant/invariance, or can the union only contain contravariant?
+For example
+
+<in T1,out T2,T3>
+paramsFunc2(a:T1){} 
+paramsFunc3(a:T1|T3|undefined){
+    paramsFunc2(a);    //CTE or Pass?
+} 
+
+class A123<in T1,out T2,T3>{
+    field1:T1|string|undefined;   //CTE field1 is mutable, T1 is contravariant
+    field2:T2|string|undefined;   //CTE field2 is mutable, T2 is covariant
+    field3:T3|string|undefined;
+    field4:T1|T2|undefined;   //CTE field4 is mutable, T1 is contravariant, T2 is covariant
+    field5:T1|T3|undefined;   //CTE field5 is mutable, T1 is contravariant
+    field6:T2|T3|undefined;   //CTE field6 is mutable, T2 is covariant
+    field7:T1|T2|T3;   //CTE field7 is mutable, T1 is contravariant, T2 is covariant
+
+    readonly readonlyfield1:T1|string|undefined;   //CTE readonlyfield1 is readonly, T1 is contravariant
+    readonly readonlyfield2:T2|string|undefined;
+    readonly readonlyfield3:T3|string|undefined;
+    readonly readonlyfield4:T1|T2|undefined;   //CTE readonlyfield4 is readonly, T1 is contravariant
+    readonly readonlyfield5:T1|T3|undefined;   //CTE readonlyfield5 is readonly, T1 is contravariant
+    readonly readonlyfield6:T2|T3|undefined;
+    readonly readonlyfield7:T1|T2|T3;   //CTE readonlyfield7 is readonly, T1 is contravariant
+
+    returnTypeFunc1():T1|string|undefined{   //CTE returntype is readonly, T1 is contravariant
+        return this.readonlyfield1;
+    }
+
+    returnTypeFunc2():T2|string|undefined{
+        return this.readonlyfield2;
+    }
+
+    returnTypeFunc3():T3|string|undefined{
+        return this.readonlyfield3;
+    }
+
+    returnTypeFunc4():T1|T2|undefined{   //CTE returntype is readonly, T1 is contravariant
+        return this.readonlyfield4;
+    }
+
+    returnTypeFunc5():T1|T3|undefined{   //CTE returntype is readonly, T1 is contravariant
+        return this.readonlyfield5;
+    }
+
+    returnTypeFunc6():T2|T3|undefined{
+        return this.readonlyfield6;
+    }
+
+     returnTypeFunc7():T1|T2|T3{   //CTE returntype is readonly, T1 is contravariant
+        return this.readonlyfield7;
+    }
+
+    paramsFunc1(a:T1|string|undefined){}
+    paramsFunc2(a:T2|string|undefined){}   //CTE param is write-only, T2 is covariant
+    paramsFunc3(a:T3|string|undefined){}
+    paramsFunc4(a:T1|T2|undefined){}   //CTE param is write-only, T2 is covariant
+    paramsFunc5(a:T1|T3|undefined){}
+    paramsFunc6(a:T2|T3|undefined){}   //CTE param is write-only, T2 is covariant
+    paramsFunc7(a:T1|T2|T3){}   //CTE param is write-only, T2 is covariant
+}

@@ -1,0 +1,38 @@
+/*
+ * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+
+
+Question 1: Can a Type parameter modified by covariant pass to covariant/invariance type Argument, or can only pass to covariant type Argument
+
+For example
+
+class InB<in T> {}
+class OutB<out T> {}
+class B<T> {}
+
+class A123<in T1,out T2,T3>{
+    readonly readonlyfield1:InB<T1>;
+    readonly readonlyfield2:InB<T2>;   //CTE 1.readonlyfield2 is read-only , 2.InB<in T>~T is contravariant, InB<T2>~T2 is covariant, InB<T2> is contravariant
+    readonly readonlyfield3:InB<T3>;
+    readonly readonlyfield4:InB<T1|T3>;   //CTE or Pass?
+    readonly readonlyfield5:InB<[T1,T3,number]>;   //CTE or Pass?
+    readonly readonlyfield7:OutB<T1>;   //CTE 1.readonlyfield7 is read-only , 2.OutB<out T>~T is covariant, OutB<T1>~T1 is contravariant, InB<T2> is contravariant
+    readonly readonlyfield8:OutB<T2>;
+    readonly readonlyfield9:OutB<T3>;
+    readonly readonlyfield10:B<T1>;   //CTE
+    readonly readonlyfield11:B<T2>;   //CTE
+    readonly readonlyfield12:B<T3>;
+}

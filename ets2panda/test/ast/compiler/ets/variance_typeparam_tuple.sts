@@ -1,0 +1,39 @@
+/*
+ * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+class A<in T1,out T2,T3>{
+    field1:[number,T1,string];   //CTE field1 is mutable, T1 is contravariant
+    field2:[number,T2,string];   //CTE field2 is mutable, T2 is covariant
+    field3:[number,T3,string];
+    readonly readonlyfield1:[number,T1,string];   //CTE readonlyfield1 is read-only, T1 is contravariant
+    readonly readonlyfield2:[number,T2,string];
+    readonly readonlyfield3:[number,T3,string];
+
+    returnTypeFunc1():[number,T1,string]{   //CTE returntype is read-only, T1 is contravariant
+        return this.readonlyfield1;
+    }
+
+    returnTypeFunc2():[number,T2,string]{
+        return this.readonlyfield2;
+    }
+
+    returnTypeFunc3():[number,T3,string]{
+        return this.readonlyfield3;
+    }
+
+    paramsFunc1(a:[number,T1,string]){}
+    paramsFunc2(a:[number,T2,string]){}   //CTE param is write-only, T2 is covariant
+    paramsFunc3(a:[number,T3,string]){}
+}
