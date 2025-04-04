@@ -173,3 +173,4 @@ faultDesc[FaultID.DataObservation] = 'Data observation';
 faultDesc[FaultID.InteropCallReflect] = 'Interop call with Reflect API';
 faultDesc[FaultID.InteropCallObjectParam] = 'Interop call with "Object" parameter';
 faultDesc[FaultID.InteropNoDecorators] = 'Interop decorators not supported';
+faultDesc[FaultID.LimitedVoidTypeFromSdk] = 'Limited void type from sdk';
