@@ -451,6 +451,11 @@ ir::AstNode *ETSParser::ParseInnerTypeDeclaration(ir::ModifierFlags memberModifi
     Lexer()->Rewind(savedPos);
     if (isStepToken) {
         Lexer()->NextToken();
+        if ((memberModifiers & ir::ModifierFlags::INTERNAL) != 0 &&
+            (memberModifiers & ir::ModifierFlags::PROTECTED) != 0) {
+            // 'internal protected' consists of two tokens, so we need to shift again
+            Lexer()->NextToken();
+        }
     }
 
     Lexer()->GetToken().SetTokenType(Lexer()->GetToken().KeywordType());
