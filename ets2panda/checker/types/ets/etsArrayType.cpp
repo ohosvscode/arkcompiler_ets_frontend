@@ -126,7 +126,6 @@ void ETSArrayType::Cast(TypeRelation *const relation, Type *const target)
             relation->Result(true);
             return;
         }
-        relation->Result(relation->InCastingContext());
         return;
     }
 
