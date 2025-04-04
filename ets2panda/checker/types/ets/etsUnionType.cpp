@@ -719,6 +719,17 @@ bool ETSUnionType::HasType(Type *type) const
     return false;
 }
 
+static bool IsBothNumericOrNullishType(Type *ct, Type *type)
+{
+    if (ct->IsETSObjectType() && type->IsETSObjectType()) {
+        return ct->AsETSObjectType()->HasObjectFlag(ETSObjectFlags::BUILTIN_NUMERIC) &&
+               type->AsETSObjectType()->HasObjectFlag(ETSObjectFlags::BUILTIN_NUMERIC);
+    }
+
+    return ct->HasTypeFlag(TypeFlag::ETS_NULL | TypeFlag::ETS_UNDEFINED) &&
+           type->HasTypeFlag(TypeFlag::ETS_NULL | TypeFlag::ETS_UNDEFINED);
+}
+
 bool ETSUnionType::IsOverlapWith(TypeRelation *relation, Type *type)
 {
     // NOTE(aakmaev): replace this func with intersection type when it will be implemented
@@ -727,6 +738,10 @@ bool ETSUnionType::IsOverlapWith(TypeRelation *relation, Type *type)
             return true;
         }
         if (relation->IsSupertypeOf(ct, type) || relation->IsSupertypeOf(type, ct)) {
+            return true;
+        }
+        // numeric and nullish have different types in stdlib, but they should be judged according to the actual value.
+        if (IsBothNumericOrNullishType(ct, type)) {
             return true;
         }
     }
