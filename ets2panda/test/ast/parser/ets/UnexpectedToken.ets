@@ -32,6 +32,7 @@ function main(): void {
 /* @@? 18:78 Error TypeError: Cannot find type 'A'. */
 /* @@? 19:1 Error SyntaxError: Unexpected token ')'. */
 /* @@? 19:4 Error TypeError: Unresolved reference i */
+/* @@? 19:4 Error TypeError: Bad operand type, the types of the operands must be numeric type, enum or String. */
 /* @@? 19:10 Error SyntaxError: Unexpected token ')'. */
 /* @@? 19:10 Error SyntaxError: Unexpected token ')'. */
 /* @@? 19:10 Error SyntaxError: Unexpected token ')'. */

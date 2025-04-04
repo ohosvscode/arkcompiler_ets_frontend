@@ -20,7 +20,7 @@ class Banana {
 }
 
 function name(this:Banana): int {
-    return 1 + /* @@ label */this.price();
+    return /* @@ label1 */1 + /* @@ label2 */this.price();
 }
 
 function main() {
@@ -28,5 +28,6 @@ function main() {
     console.println(banana.name());
 }
 
-/* @@@ label Error TypeError: Signature price(): int is not visible here.  */
-/* @@@ label Error TypeError: No matching call signature  */
+/* @@@ label1 Error TypeError: Bad operand type, the types of the operands must be numeric type, enum or String.  */
+/* @@@ label2 Error TypeError: Signature price(): int is not visible here.  */
+/* @@@ label2 Error TypeError: No matching call signature  */

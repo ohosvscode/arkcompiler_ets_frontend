@@ -18,7 +18,7 @@ class Banana {
 }
 
 function name(this: Banana): int {
-    return 1 + this./* @@ label */id;
+    return /* @@ label1 */1 + this./* @@ label2 */id;
 }
 
 function main() {
@@ -26,4 +26,5 @@ function main() {
     console.println(banana.name());
 }
 
-/* @@@ label Error TypeError: Property id is not visible here.  */
+/* @@@ label1 Error TypeError: Bad operand type, the types of the operands must be numeric type, enum or String.  */
+/* @@@ label2 Error TypeError: Property id is not visible here.  */

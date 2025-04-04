@@ -46,7 +46,9 @@ function foo4() {
 /* @@? 25:5 Error SyntaxError: Illegal continue statement. */
 /* @@? 25:5 Error TypeError: Control flow redirection statement can not be used out of loop or switch statement. */
 /* @@? 27:17 Error TypeError: Unresolved reference a */
+/* @@? 27:17 Error TypeError: Bad operand type, the types of the operands must be numeric type, enum or String. */
 /* @@? 32:5 Error SyntaxError: Illegal break statement. */
 /* @@? 32:5 Error TypeError: Control flow redirection statement can not be used out of loop or switch statement. */
 /* @@? 39:5 Error SyntaxError: Illegal break statement. */
 /* @@? 39:5 Error TypeError: Control flow redirection statement can not be used out of loop or switch statement. */
+/* @@? 41:17 Error TypeError: Bad operand type, the types of the operands must be numeric type, enum or String. */
