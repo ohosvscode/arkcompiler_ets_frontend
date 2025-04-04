@@ -489,6 +489,11 @@ std::tuple<varbinder::Decl *, varbinder::Variable *> ScopesInitPhase::AddOrGetVa
         }
     }
 
+    auto curScope = VarBinder()->GetScope();
+    if (curScope->FindLocal(name, varbinder::ResolveBindingOptions::TYPE_ALIASES) != nullptr) {
+        VarBinder()->ThrowRedeclaration(id->Start(), name);
+    }
+
     switch (flag) {
         case ir::VariableDeclaratorFlag::LET:
             return VarBinder()->NewVarDecl<varbinder::LetDecl>(id->Start(), name);
@@ -1249,7 +1254,9 @@ void InitScopesPhaseETS::VisitClassProperty(ir::ClassProperty *classProp)
 {
     auto curScope = VarBinder()->GetScope();
     const auto name = classProp->Key()->AsIdentifier()->Name();
-
+    if (curScope->FindLocal(name, varbinder::ResolveBindingOptions::TYPE_ALIASES) != nullptr) {
+        VarBinder()->ThrowRedeclaration(classProp->Start(), name);
+    }
     ES2PANDA_ASSERT(!classProp->IsClassStaticBlock());
 
     if (classProp->IsConst()) {
