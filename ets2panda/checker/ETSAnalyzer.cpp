@@ -2919,6 +2919,9 @@ checker::Type *ETSAnalyzer::Check(ir::TSAsExpression *expr) const
         if (!checker->Relation()->IsIdenticalTo(sourceType, boxedTargetType)) {
             expr->Expr()->AddAstNodeFlags(ir::AstNodeFlags::CHECKCAST);
         }
+        if (sourceType == boxedTargetType) {
+            expr->Expr()->AddAstNodeFlags(ir::AstNodeFlags::CHECKCAST);
+        }
     }
 
     if (sourceType->DefinitelyETSNullish() && !targetType->PossiblyETSNullish()) {
