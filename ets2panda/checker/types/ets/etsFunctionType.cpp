@@ -73,9 +73,24 @@ static ETSObjectType *FunctionTypeToFunctionalInterfaceType(ETSChecker *checker,
     if (signature->RestVar() != nullptr) {
         auto *functionN = checker->GlobalBuiltinFunctionType(arity, true)->AsETSObjectType();
         auto *substitution = checker->NewSubstitution();
-        substitution->emplace(functionN->TypeArguments()[0]->AsETSTypeParameter(),
+        for (size_t i = 0; i < signature->Params().size(); i++) {
+            substitution->emplace(functionN->TypeArguments()[i]->AsETSTypeParameter(),
+                                  checker->MaybeBoxType(signature->Params()[i]->TsType()));
+        }
+        for (size_t i = signature->Params().size(); i < arity; i++) {
+            substitution->emplace(
+                functionN->TypeArguments()[i]->AsETSTypeParameter(),
+                checker->MaybeBoxType(signature->RestVar()->TsType()->AsETSArrayType()->ElementType()));
+        }
+        substitution->emplace(functionN->TypeArguments()[arity]->AsETSTypeParameter(),
                               checker->MaybeBoxType(signature->RestVar()->TsType()->AsETSArrayType()->ElementType()));
-        return functionN->Substitute(checker->Relation(), substitution, true, isExtensionHack);
+        substitution->emplace(functionN->TypeArguments().back()->AsETSTypeParameter(),
+                              checker->MaybeBoxType(signature->ReturnType()));
+        auto result = functionN->Substitute(checker->Relation(), substitution, true, isExtensionHack);
+        if (signature->HasSignatureFlag(SignatureFlags::THIS_RETURN_TYPE)) {
+            HackThisParameterInExtensionFunctionInvoke(result, arity);
+        }
+        return result;
     }
 
     ES2PANDA_ASSERT(arity >= signature->MinArgCount() && arity <= signature->ArgCount());
