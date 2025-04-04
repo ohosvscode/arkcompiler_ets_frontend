@@ -624,6 +624,8 @@ public:
     varbinder::Variable *FindVariableInGlobal(const ir::Identifier *identifier);
     varbinder::Variable *ExtraCheckForResolvedError(ir::Identifier *ident);
     void ValidateResolvedIdentifier(ir::Identifier *ident);
+    void ValidateResolvedIdentifierByIdentType(ir::Identifier *const ident, Type *const resolvedType,
+                                               varbinder::Variable *const resolved);
     static bool IsVariableStatic(const varbinder::Variable *var);
     static bool IsVariableGetterSetter(const varbinder::Variable *var);
     static bool IsVariableExtensionAccessor(const varbinder::Variable *var);
