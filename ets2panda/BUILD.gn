@@ -1125,6 +1125,16 @@ ohos_shared_library("libes2panda") {
   subsystem_name = "arkcompiler"
 }
 
+group("gen_ets2panda_header") {
+  deps = [
+    ":gen_${LIB_NAME}_decl_inc",
+    ":gen_${LIB_NAME}_enums_inc",
+    ":gen_${LIB_NAME}_impl_inc",
+    ":gen_${LIB_NAME}_include_inc",
+    ":gen_${LIB_NAME}_list_inc",
+  ]
+}
+
 ohos_source_set("libes2panda_frontend_static") {
   sources = libes2panda_sources
 
@@ -1133,11 +1143,7 @@ ohos_source_set("libes2panda_frontend_static") {
   deps = [
     ":es2panda_diagnostic_gen_diagnostic_h",
     ":es2panda_options_gen_options_h",
-    ":gen_${LIB_NAME}_decl_inc",
-    ":gen_${LIB_NAME}_enums_inc",
-    ":gen_${LIB_NAME}_impl_inc",
-    ":gen_${LIB_NAME}_include_inc",
-    ":gen_${LIB_NAME}_list_inc",
+    ":gen_ets2panda_header",
     ":gen_es2panda_compiler_signatures_h",
     ":gen_es2panda_lexer_keywords_h",
     ":gen_es2panda_lexer_tokenType_h",
