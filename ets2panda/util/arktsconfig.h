@@ -197,6 +197,7 @@ public:
 private:
     bool ParseCompilerOptions(std::string &arktsConfigDir, std::unordered_set<std::string> &parsedConfigPath,
                               const JsonObject *arktsConfig);
+    bool ParseIncludeOptions(std::string &arktsConfigDir, const JsonObject *arktsConfig);
     std::optional<ArkTsConfig> ParseExtends(const std::string &configPath, const std::string &extends,
                                             const std::string &configDir,
                                             std::unordered_set<std::string> &parsedConfigPath);

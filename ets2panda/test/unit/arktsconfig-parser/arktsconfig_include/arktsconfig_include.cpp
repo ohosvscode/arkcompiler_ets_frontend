@@ -13,53 +13,70 @@
  * limitations under the License.
  */
 
-#include "common.h"
+#include "test/unit/arktsconfig-parser/common.h"
 #include "util/arktsconfig.h"
 #include "util/diagnosticEngine.h"
+
 namespace {
 
 // NOTE(morlovsky): change to non-sideeffect ones (without opening the file)
 // This will help with this nonsense of file opening on every parse
-common::Params EmptyIncludeNeg()
+common::Params<bool> EmptyIncludeNeg()
 {
-    return common::Params {
+    std::string jsonPath =
+        ark::es2panda::JoinPaths(common::CurrentSourceFileDir(__FILE__), "arktsconfig_include_empty.json");
+    return common::Params<bool> {
         R"({
-        "include": []
+        "compilerOptions": {
+            "include": []
+        }
         })",
-        ark::es2panda::JoinPaths(common::CurrentSourceFileDir(), "arktsconfig_include_empty.json"), false};
+        jsonPath, false};
 }
 
-common::Params IncludeStringNeg()
+common::Params<bool> IncludeStringNeg()
 {
-    return common::Params {
+    std::string jsonPath =
+        ark::es2panda::JoinPaths(common::CurrentSourceFileDir(__FILE__), "arktsconfig_include_string.json");
+    return common::Params<bool> {
         R"({
-        "include": "abc"
+        "compilerOptions": {
+            "include": "abc"
+        }
         })",
-        ark::es2panda::JoinPaths(common::CurrentSourceFileDir(), "arktsconfig_include_string.json"), false};
+        jsonPath, false};
 }
 
-common::Params IncludeSomethingNeg()
+common::Params<bool> IncludeSomethingNeg()
 {
-    return common::Params {
+    std::string jsonPath =
+        ark::es2panda::JoinPaths(common::CurrentSourceFileDir(__FILE__), "arktsconfig_include_something.json");
+    return common::Params<bool> {
         R"({
-        "include": null
+        "compilerOptions": {
+            "include": null
+        }
         })",
-        ark::es2panda::JoinPaths(common::CurrentSourceFileDir(), "arktsconfig_include_something.json"), false};
+        jsonPath, false};
 }
 
-common::Params IncludeCorrect()
+common::Params<bool> IncludeCorrect()
 {
-    return common::Params {
+    std::string jsonPath =
+        ark::es2panda::JoinPaths(common::CurrentSourceFileDir(__FILE__), "arktsconfig_include_correct.json");
+    return common::Params<bool> {
         R"({
-        "include": [
-                "foo",
-                "bar"
+        "compilerOptions": {
+            "include": [
+                    "foo",
+                    "bar"
             ]
+        }
         })",
-        ark::es2panda::JoinPaths(common::CurrentSourceFileDir(), "arktsconfig_include_correct.json"), true};
+        jsonPath, true};
 }
 
-class ArkTsConfigInclude : public ::testing::TestWithParam<common::Params> {};
+class ArkTsConfigInclude : public ::testing::TestWithParam<common::Params<bool>> {};
 
 TEST_P(ArkTsConfigInclude, CheckInclude)
 {

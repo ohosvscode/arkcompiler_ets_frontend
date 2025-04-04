@@ -87,6 +87,21 @@ std::string ParentPath(const std::string &path)
 #endif  // ARKTSCONFIG_USE_FILESYSTEM
 }
 
+std::string ConfigFileName(const std::string &path)
+{
+#ifndef ARKTSCONFIG_USE_FILESYSTEM
+    auto pos = path.find('/');
+    return pos == std::string::npos ? path : path.substr(pos + 1, path.size() - pos - 1);
+#else
+    return fs::path(path).filename().string();
+#endif  // ARKTSCONFIG_USE_FILESYSTEM
+}
+
+bool IsArkTSConfig(const std::string &configFileName)
+{
+    return configFileName.find("arktsconfig") != std::string::npos;
+}
+
 static std::string MakeAbsolute(const std::string &path, const std::string &base)
 {
     return IsAbsolute(path) ? path : JoinPaths(base, path);
@@ -392,6 +407,32 @@ bool ArkTsConfig::ParseCompilerOptions(std::string &arktsConfigDir, std::unorder
     return true;
 }
 
+bool ArkTsConfig::ParseIncludeOptions(std::string &arktsConfigDir, const JsonObject *arktsConfig)
+{
+    auto compilerOptions = arktsConfig->GetValue<JsonObject::JsonObjPointer>(COMPILER_OPTIONS);
+    const ark::JsonObject *jsonPointer =
+        IsArkTSConfig(ConfigFileName(configPath_)) ? compilerOptions->get() : arktsConfig;
+
+    // Parse "files"
+    auto concatPath = [&arktsConfigDir](const auto &val) { return MakeAbsolute(val, arktsConfigDir); };
+    if (jsonPointer->HasKey(FILES) && !ParseCollection(jsonPointer, files_, FILES, concatPath)) {
+        return false;
+    }
+
+#ifdef ARKTSCONFIG_USE_FILESYSTEM
+    // Parse "include" and "exclude"
+    auto consPattern = [&arktsConfigDir](const auto &val) { return Pattern {val, arktsConfigDir}; };
+    if (jsonPointer->HasKey(INCLUDE) && !ParseCollection(jsonPointer, include_, INCLUDE, consPattern)) {
+        return false;
+    }
+    if (jsonPointer->HasKey(EXCLUDE) && !ParseCollection(jsonPointer, exclude_, EXCLUDE, consPattern)) {
+        return false;
+    }
+#endif  // ARKTSCONFIG_USE_FILESYSTEM
+
+    return true;
+}
+
 // CC-OFFNXT(huge_method[C++], G.FUN.01-CPP, G.FUD.05) solid logic
 bool ArkTsConfig::Parse(std::unordered_set<std::string> &parsedConfigPath)
 {
@@ -437,25 +478,11 @@ bool ArkTsConfig::Parse(std::unordered_set<std::string> &parsedConfigPath)
         !ParseCompilerOptions(arktsConfigDir, parsedConfigPath, arktsConfig.get())) {
         return false;
     }
-
-    // Parse "files"
-    auto concatPath = [&arktsConfigDir](const auto &val) { return MakeAbsolute(val, arktsConfigDir); };
-    if (arktsConfig->HasKey(FILES) && !ParseCollection(arktsConfig.get(), files_, FILES, concatPath)) {
-        return false;
+    if (!(arktsConfig->HasKey(COMPILER_OPTIONS)) && IsArkTSConfig(ConfigFileName(configPath_))) {
+        return true;
     }
 
-#ifdef ARKTSCONFIG_USE_FILESYSTEM
-    // Parse "include" and "exclude"
-    auto consPattern = [&arktsConfigDir](const auto &val) { return Pattern {val, arktsConfigDir}; };
-    if (arktsConfig->HasKey(INCLUDE) && !ParseCollection(arktsConfig.get(), include_, INCLUDE, consPattern)) {
-        return false;
-    }
-    if (arktsConfig->HasKey(EXCLUDE) && !ParseCollection(arktsConfig.get(), exclude_, EXCLUDE, consPattern)) {
-        return false;
-    }
-#endif  // ARKTSCONFIG_USE_FILESYSTEM
-
-    return true;
+    return ParseIncludeOptions(arktsConfigDir, arktsConfig.get());
 }
 
 void ArkTsConfig::Inherit(const ArkTsConfig &base)
