@@ -51,16 +51,15 @@ static std::string Usage(const ark::PandArgParser &argparser)
     return ss.str();
 }
 
-static std::string GetVersion()
+static std::string GetEs2pandaVersion()
 {
+    // Es2panda ----------------------------------------------------------------
     std::stringstream ss;
 
     ss << std::endl;
     ss << "  Es2panda Version " << ES2PANDA_VERSION << std::endl;
 
-// add check for PANDA_PRODUCT_BUILD after normal version tracking will be implemented
 #ifdef ES2PANDA_DATE
-    ss << std::endl;
     ss << "  Build date: ";
     ss << ES2PANDA_DATE;
 #endif  // ES2PANDA_DATE
@@ -70,6 +69,29 @@ static std::string GetVersion()
     ss << ES2PANDA_HASH;
     ss << std::endl;
 #endif  // ES2PANDA_HASH
+
+    ss << std::endl;
+    return ss.str();
+}
+
+static std::string GetArkVersion()
+{
+    // Ark      ----------------------------------------------------------------
+    std::stringstream ss;
+
+    ss << std::endl;
+    ss << "  Ark Version " << ARK_VERSION_MAJOR << '.' << ARK_VERSION_MINOR << '.' << ARK_VERSION_PATCH << std::endl;
+
+#ifdef ARK_DATE
+    ss << "  Build date: ";
+    ss << ARK_DATE;
+#endif  // ARK_DATE
+#ifdef ARK_HASH
+    ss << std::endl;
+    ss << "  Last commit hash: ";
+    ss << ARK_HASH;
+    ss << std::endl;
+#endif  // ARK_HASH
 
     return ss.str();
 }
@@ -210,7 +232,8 @@ bool Options::Parse(Span<const char *const> args)
     }
 
     if (IsVersion()) {
-        std::cerr << GetVersion();
+        std::cerr << GetEs2pandaVersion();
+        std::cerr << GetArkVersion();
         return false;
     }
 #ifdef PANDA_WITH_BYTECODE_OPTIMIZER

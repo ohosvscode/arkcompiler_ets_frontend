@@ -66,21 +66,38 @@ if(PANDA_WITH_ETS)
   file(COPY "${GENERATED_DIR}/arktsconfig.json" DESTINATION "${CMAKE_BINARY_DIR}/bin-gtests")
 endif()
 
-# add check for PANDA_PRODUCT_BUILD after normal version tracking will be implemented
+# ark version
+execute_process(
+    COMMAND date "+%Y-%m-%d_%H:%M:%S"
+    WORKING_DIRECTORY ${PANDA_ROOT}
+    OUTPUT_VARIABLE CURRENT_DATE_ARK
+    OUTPUT_STRIP_TRAILING_WHITESPACE
+)
+execute_process(
+  COMMAND git rev-parse HEAD
+  WORKING_DIRECTORY ${PANDA_ROOT}
+  OUTPUT_VARIABLE LAST_COMMIT_HASH_ARK
+  OUTPUT_STRIP_TRAILING_WHITESPACE
+)
+
+add_definitions(-DARK_DATE="${CURRENT_DATE_ARK}")
+add_definitions(-DARK_HASH="${LAST_COMMIT_HASH_ARK}")
+
+# Es2panda version
 execute_process(
   COMMAND date "+%Y-%m-%d_%H:%M:%S"
-  OUTPUT_VARIABLE CURRENT_DATE
+  OUTPUT_VARIABLE CURRENT_DATE_ES2PANDA
   OUTPUT_STRIP_TRAILING_WHITESPACE
 )
 execute_process(
   COMMAND git rev-parse HEAD
   WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
-  OUTPUT_VARIABLE LAST_COMMIT_HASH
+  OUTPUT_VARIABLE LAST_COMMIT_HASH_ES2PANDA
   OUTPUT_STRIP_TRAILING_WHITESPACE
 )
 
-add_definitions(-DES2PANDA_DATE="${CURRENT_DATE}")
-add_definitions(-DES2PANDA_HASH="${LAST_COMMIT_HASH}")
+add_definitions(-DES2PANDA_DATE="${CURRENT_DATE_ES2PANDA}")
+add_definitions(-DES2PANDA_HASH="${LAST_COMMIT_HASH_ES2PANDA}")
 
 
 add_custom_command(
