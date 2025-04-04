@@ -652,6 +652,8 @@ public:
     util::StringView GetHashFromFunctionType(ir::ETSFunctionType *type);
     static ETSObjectType *GetOriginalBaseType(Type *object);
     void SetArrayPreferredTypeForNestedMemberExpressions(ir::MemberExpression *expr, Type *annotationType);
+    void SetTuplePreferredForNewArray(ir::ETSNewClassInstanceExpression *expr, Type *annotationType);
+    bool SetTuplePreferredForArrayExpression(ir::ArrayExpression *expr, Type *annotationType);
     bool IsExtensionETSFunctionType(const checker::Type *type);
     bool IsExtensionAccessorFunctionType(const checker::Type *type);
     bool IsArrayExprSizeValidForTuple(const ir::ArrayExpression *arrayExpr, const ETSTupleType *tuple);

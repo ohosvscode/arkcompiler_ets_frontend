@@ -789,6 +789,22 @@ void ETSAnalyzer::GetUnionPreferredType(ir::ArrayExpression *expr) const
     expr->preferredType_ = preferredType;
 }
 
+void ETSAnalyzer::SetTuplePreferred(ir::ArrayExpression *expr) const
+{
+    if (!expr->Parent()->IsMemberExpression() &&
+        !(expr->Parent()->IsCallExpression() && expr->Parent()->AsCallExpression()->Callee()->IsMemberExpression())) {
+        return;
+    }
+    auto *objtype = expr->Parent()->IsCallExpression()
+                        ? expr->Parent()->AsCallExpression()->Callee()->AsMemberExpression()->ObjType()
+                        : expr->Parent()->AsMemberExpression()->ObjType();
+    if (objtype == nullptr || !objtype->IsETSResizableArrayType() ||
+        !objtype->TypeArguments().front()->IsETSTupleType()) {
+        return;
+    }
+    expr->SetPreferredType(objtype->TypeArguments().front());
+}
+
 checker::Type *ETSAnalyzer::Check(ir::ArrayExpression *expr) const
 {
     ETSChecker *checker = GetETSChecker();
@@ -814,6 +830,9 @@ checker::Type *ETSAnalyzer::Check(ir::ArrayExpression *expr) const
     }
 
     if (!expr->Elements().empty()) {
+        if (expr->GetPreferredType() == nullptr) {
+            SetTuplePreferred(expr);
+        }
         if (expr->GetPreferredType() == nullptr || expr->GetPreferredType() == checker->GlobalETSObjectType()) {
             /*
              * NOTE(SM): If elements has different types
