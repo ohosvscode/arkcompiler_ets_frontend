@@ -76,6 +76,9 @@ annotation_tests/annotationUsageSingleFileds06.ets
 annotation_tests/annotationUsageSingleFileds07.ets
 annotation_tests/annotationUsage_scope_check02.ets
 annotation_tests/annotationUsage_scope_check03.ets
+annotation_tests/AnnotationForVariableDecl.ets
+exportDefault_1.ets
+exportDefault_2.ets
 defaultTypeParam_with_qualifiedname.ets
 enum_namespace.ets
 enum_switch.ets
