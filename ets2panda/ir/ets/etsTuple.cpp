@@ -117,15 +117,12 @@ checker::Type *ETSTuple::GetType(checker::ETSChecker *const checker)
         typeList.emplace_back(checkedType);
     }
 
-    auto *lubType = GetHolderTypeForTuple(checker, typeList);
-    checker::ETSTupleType *tupleType =
-        checker->Allocator()
-            ->New<checker::ETSTupleType>(typeList, lubType, checker->CreateETSArrayType(lubType))
-            ->AsETSTupleType();
+    auto *tupleType = checker->Allocator()->New<checker::ETSTupleType>(checker, typeList);
 
     if (IsReadonlyType()) {
         tupleType = checker->GetReadonlyType(tupleType)->AsETSTupleType();
     }
+
     SetTsType(tupleType);
     return TsType();
 }
