@@ -2171,7 +2171,7 @@ void ETSChecker::CheckProperties(ETSObjectType *classType, ir::ClassDefinition *
             return;
         }
 
-        if (it->TsType()->IsETSFunctionType()) {
+        if (it->TsType()->IsETSFunctionType() && it->HasFlag(varbinder::VariableFlags::METHOD)) {
             auto getter = it->TsType()->AsETSFunctionType()->FindGetter();
             if (getter != nullptr && Relation()->IsIdenticalTo(getter->ReturnType(), found->TsType())) {
                 return;
