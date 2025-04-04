@@ -1278,6 +1278,56 @@ export class Autofixer {
     return [{ start: pos, end: pos, replacementText: text }];
   }
 
+  fixLimitReturnTypeUnderNonBlock(funcLikeDecl: ts.FunctionDeclaration): Autofix[] {
+    const typeVoidKeyword: ts.TypeNode = ts.factory.createToken(ts.SyntaxKind.VoidKeyword);
+    const node = ts.factory.updateFunctionDeclaration(
+      funcLikeDecl,
+      funcLikeDecl.modifiers,
+      funcLikeDecl.asteriskToken,
+      funcLikeDecl.name,
+      funcLikeDecl.typeParameters,
+      funcLikeDecl.parameters,
+      typeVoidKeyword,
+      funcLikeDecl.body
+    );
+    const text = this.printer.printNode(ts.EmitHint.Unspecified, node, funcLikeDecl.getSourceFile());
+    return [{ start: funcLikeDecl.getStart(), end: funcLikeDecl.getEnd(), replacementText: text }];
+  }
+
+  static fixLimitReturnTypeUnderParametersInitializer(node: ts.Node): Autofix[] {
+    let text = '';
+    const tsFunctionDeclaration = node as ts.FunctionDeclaration;
+    let changeFunFullDes = tsFunctionDeclaration.getText();
+
+    ts.forEachChild(node, (childNode) => {
+      if (ts.isParameter(childNode)) {
+        const isInitializer = !!childNode.initializer;
+        if (isInitializer) {
+          text = Autofixer.removeSectionFromString(changeFunFullDes, childNode.initializer?.getText());
+          changeFunFullDes = text;
+        }
+      }
+    });
+    return [{ start: tsFunctionDeclaration.getStart(), end: tsFunctionDeclaration.getEnd(), replacementText: text }];
+  }
+
+  private static removeSectionFromString(input: string, endMarker: string): string {
+    const startMarker = '=';
+
+    const startIndex = input.indexOf(startMarker);
+    if (startIndex === -1) {
+      return input;
+    }
+
+    const endIndex = input.indexOf(endMarker, startIndex + startMarker.length);
+    if (endIndex === -1) {
+      return input;
+    }
+    const before = input.substring(0, startIndex);
+    const after = input.substring(endIndex + endMarker.length);
+    return before + after;
+  }
+
   dropTypeOnVarDecl(varDecl: ts.VariableDeclaration): Autofix[] {
     const newVarDecl = ts.factory.createVariableDeclaration(varDecl.name, undefined, undefined, undefined);
     const text = this.printer.printNode(ts.EmitHint.Unspecified, newVarDecl, varDecl.getSourceFile());

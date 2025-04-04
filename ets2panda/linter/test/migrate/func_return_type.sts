@@ -144,3 +144,10 @@ declare class ImplicitTestClass {
   bar1(); // CTE - no type in declaration
   bar2(): number; // OK - type is specified explicitly
 }
+
+declare function asd(x: number = 1)
+declare function fds();
+declare function bar(y: number = 1): void
+function bar(x: number = 2,y: number = 1,z?: string){
+  return "";
+}

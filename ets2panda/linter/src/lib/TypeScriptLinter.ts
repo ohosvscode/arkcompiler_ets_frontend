@@ -1291,7 +1291,9 @@ export class TypeScriptLinter {
     this.options.cancellationToken?.throwIfCancellationRequested();
 
     const tsFunctionDeclaration = node as ts.FunctionDeclaration;
-    if (!tsFunctionDeclaration.type) {
+    if (this.options.arkts2) {
+      this.handleMissingReturnType(tsFunctionDeclaration);
+    } else if (!tsFunctionDeclaration.type) {
       this.handleMissingReturnType(tsFunctionDeclaration);
     }
     if (tsFunctionDeclaration.name) {
@@ -1333,6 +1335,12 @@ export class TypeScriptLinter {
   private handleMissingReturnType(
     funcLikeDecl: ts.FunctionLikeDeclaration | ts.MethodSignature
   ): [boolean, ts.TypeNode | undefined] {
+    if (this.options.arkts2) {
+      return this.handleLimitReturnType(funcLikeDecl);
+    }
+    if (funcLikeDecl.type) {
+      return [false, funcLikeDecl.type];
+    }
     if (this.options.useRtLogic && funcLikeDecl.type) {
       return [false, funcLikeDecl.type];
     }
@@ -1349,6 +1357,60 @@ export class TypeScriptLinter {
     }
 
     return this.tryAutofixMissingReturnType(funcLikeDecl);
+  }
+
+  private handleLimitReturnType(
+    funcLikeDecl: ts.FunctionLikeDeclaration | ts.MethodSignature
+  ): [boolean, ts.TypeNode | undefined] {
+    let autofix: Autofix[] | undefined;
+    const isDeclareDeclaration = TsUtils.isAmbientNode(funcLikeDecl);
+
+    // Note: Return type can't be inferred for function without body.
+    const isSignature = ts.isMethodSignature(funcLikeDecl);
+    const node = funcLikeDecl as ts.Node;
+    const foundOptionalParam = this.checkForOptionalParameters(node);
+    if (foundOptionalParam && isDeclareDeclaration) {
+      autofix = Autofixer.fixLimitReturnTypeUnderParametersInitializer(node);
+      this.incrementCounters(funcLikeDecl, FaultID.LimitedReturnTypeInference, autofix);
+    }
+    if (funcLikeDecl.type) {
+      return [false, undefined];
+    }
+    if (isSignature || !funcLikeDecl.body) {
+      // Ambient flag is not exposed, so we apply dirty hack to make it visible
+      const isDeclareDeclaration = TsUtils.isAmbientNode(funcLikeDecl);
+      if (isSignature || isDeclareDeclaration) {
+        if (this.options.arkts2 && ts.isFunctionDeclaration(funcLikeDecl)) {
+          this.handleLimitReturnTypeOnBody(funcLikeDecl, autofix);
+        }
+      }
+      return [false, undefined];
+    }
+    return this.tryAutofixMissingReturnType(funcLikeDecl);
+  }
+
+  private handleLimitReturnTypeOnBody(funcLikeDecl: ts.FunctionDeclaration, autofix: Autofix[] | undefined): void {
+    const isDeclareDeclarationOnBody: boolean = !funcLikeDecl.body && TsUtils.isAmbientNode(funcLikeDecl);
+    if (isDeclareDeclarationOnBody) {
+      autofix = this.autofixer?.fixLimitReturnTypeUnderNonBlock(funcLikeDecl);
+    }
+    this.incrementCounters(funcLikeDecl, FaultID.LimitedReturnTypeInference, autofix);
+  }
+
+  private checkForOptionalParameters(node: ts.Node): boolean {
+    let foundOptionalParam = false;
+
+    ts.forEachChild(node, (childNode) => {
+      if (ts.isParameter(childNode)) {
+        const isInitializer = !!childNode.initializer;
+        if (isInitializer) {
+          foundOptionalParam = true;
+        }
+      }
+      foundOptionalParam ||= this.checkForOptionalParameters(childNode);
+    });
+
+    return foundOptionalParam;
   }
 
   private tryAutofixMissingReturnType(funcLikeDecl: ts.FunctionLikeDeclaration): [boolean, ts.TypeNode | undefined] {
