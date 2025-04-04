@@ -703,6 +703,9 @@ export class TsUtils {
     if (this.areCompatibleFunctionals(lhsType, rhsType)) {
       return false;
     }
+    if (this.shouldSkipStructuralCheck(rhsType, rhsExpr)) {
+      return false;
+    }
     if (rhsType.isUnion() || lhsType.isUnion()) {
       return this.needToDeduceStructuralIdentityHandleUnions(lhsType, rhsType, rhsExpr, isStrict);
     }
@@ -729,6 +732,37 @@ export class TsUtils {
       rhsType.isClassOrInterface() &&
       !this.relatedByInheritanceOrIdentical(rhsType, lhsType)
     );
+  }
+
+  private shouldSkipStructuralCheck(rhsType: ts.Type, rhsExpr: ts.Expression): boolean {
+    if (this.isIteratorResultType(rhsType) || this.isPromiseOfIteratorResult(rhsType)) {
+      return true;
+    }
+    if (
+      ts.isArrowFunction(rhsExpr.parent) &&
+      ts.isCallExpression(rhsExpr.parent.parent) &&
+      ts.isPropertyAccessExpression(rhsExpr.parent.parent.expression) &&
+      rhsExpr.parent.parent.expression.name.text === 'then'
+    ) {
+      return true;
+    }
+    return false;
+  }
+
+  // eslint-disable-next-line class-methods-use-this
+  private isIteratorResultType(type: ts.Type): boolean {
+    const propNames = type.getApparentProperties().map((p) => {
+      return p.name;
+    });
+    return propNames.includes('value') && propNames.includes('done') && !type.isClassOrInterface();
+  }
+
+  private isPromiseOfIteratorResult(type: ts.Type): boolean {
+    if (!TsUtils.isTypeReference(type) || type.symbol?.name !== 'Promise') {
+      return false;
+    }
+    const typeArg = type.typeArguments?.[0];
+    return typeArg ? this.isIteratorResultType(typeArg) : false;
   }
 
   needToDeduceStructuralIdentityIsStrict(
@@ -1098,6 +1132,18 @@ export class TsUtils {
           this.trueSymbolAtLocation(rhsExpr) :
           this.tsTypeChecker.getSymbolAtLocation(rhsExpr);
       if (rhsSym && this.isLibrarySymbol(rhsSym)) {
+        return true;
+      }
+    }
+    if (ts.isObjectLiteralExpression(rhsExpr)) {
+      const props = rhsExpr.properties;
+      const hasValue = props.some((p) => {
+        return ts.isPropertyAssignment(p) && p.name.getText() === 'value';
+      });
+      const hasDone = props.some((p) => {
+        return ts.isPropertyAssignment(p) && p.name.getText() === 'done';
+      });
+      if (hasValue && hasDone) {
         return true;
       }
     }
