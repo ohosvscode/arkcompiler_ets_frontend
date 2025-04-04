@@ -38,7 +38,14 @@ config("libes2panda_lsp_config") {
   cflags_cc = [ "-Wno-return-type-c-linkage" ]
 }
 
-ohos_source_set("libes2panda_lsp_static") {
+config("lsp_build_config") {
+  ldflags = [
+    "-Wl,--gc-sections",
+  ]
+  ldflags += [ "-shared-libstdc++" ]
+}
+
+ohos_shared_library("libes2panda_lsp") {
   sources = [
     "src/api.cpp",
     "src/brace_matching.cpp",
@@ -66,6 +73,7 @@ ohos_source_set("libes2panda_lsp_static") {
     "$ark_root/libpandabase:arkbase_public_config",
     "$ark_root/libpandafile:arkfile_public_config",
     ":libes2panda_lsp_config",
+    ":lsp_build_config",
   ]
 
   deps = [
@@ -77,13 +85,6 @@ ohos_source_set("libes2panda_lsp_static") {
     "runtime_core:libarktsbytecodeopt_package",
     sdk_libc_secshared_dep,
   ]
-  part_name = "ets_frontend"
-  subsystem_name = "arkcompiler"
-}
-
-ohos_shared_library("libes2panda_lsp") {
-  deps = [ ":libes2panda_lsp_static" ]
-  output_extension = "so"
   part_name = "ets_frontend"
   subsystem_name = "arkcompiler"
 }

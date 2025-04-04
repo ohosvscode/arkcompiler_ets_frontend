@@ -231,6 +231,13 @@ std::string AstNode::DumpEtsSrc() const
     return dumper.Str();
 }
 
+std::string AstNode::TransformDecl(bool isDeclgen) const
+{
+    ir::SrcDumper dumper {this, isDeclgen};
+    dumper.Run();
+    return dumper.Str();
+}
+
 void AstNode::SetOriginalNode(AstNode *originalNode) noexcept
 {
     originalNode_ = originalNode;
