@@ -46,6 +46,7 @@
 #include "checker/ASchecker.h"
 #include "checker/JSchecker.h"
 #include "public/public.h"
+#include "compiler/lowering/util.h"
 
 namespace ark::es2panda::compiler {
 
@@ -144,6 +145,10 @@ static bool RunVerifierAndPhases(public_lib::Context &context, const std::vector
             //  For normal processing this call shouldn't return false!
             return false;
         }
+
+        // if (phase->Name() == "CheckerPhase") {
+        //     Recheck(context.checker->VarBinder()->AsETSBinder(),context.checker->AsETSChecker(), program.Ast());
+        // }
 
         if (verifierEachPhase || options.HasVerifierPhase(name)) {
             verifier.Verify(phase->Name());

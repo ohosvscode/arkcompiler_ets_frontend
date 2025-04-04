@@ -318,9 +318,21 @@ void MethodDefinition::ResetOverloads()
     body.emplace_back(this);
 }
 
+void MethodDefinition::ClearAsyncImpl()
+{
+    auto funcBody = asyncPairMethod_->Function()->Body();
+    ClearModifier(ir::ModifierFlags::NATIVE);
+    Function()->ClearModifier(ir::ModifierFlags::NATIVE);
+    Function()->SetBody(funcBody);
+    asyncPairMethod_ = nullptr;
+}
+
 void MethodDefinition::CleanUp()
 {
     AstNode::CleanUp();
+    if (asyncPairMethod_ != nullptr) {
+        ClearAsyncImpl();
+    }
     ResetOverloads();
 }
 
