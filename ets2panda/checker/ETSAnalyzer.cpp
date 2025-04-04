@@ -73,6 +73,24 @@ checker::Type *ETSAnalyzer::Check(ir::ClassDefinition *node) const
     return node->TsType();
 }
 
+static void CheckFieldModifiers(ETSChecker *checker, ir::ClassProperty *st)
+{
+    auto fieldName = st->Id()->Name();
+
+    if (st->IsAbstract() && st->Parent()->IsClassDefinition()) {
+        checker->LogError(diagnostic::FIELD_ILLEGAL_MODIFIER, {fieldName, "abstract"}, st->Start());
+    }
+    if (st->IsFinal()) {
+        checker->LogError(diagnostic::FIELD_ILLEGAL_MODIFIER, {fieldName, "final"}, st->Start());
+    }
+    if (st->IsNative()) {
+        checker->LogError(diagnostic::FIELD_ILLEGAL_MODIFIER, {fieldName, "native"}, st->Start());
+    }
+    if (st->IsAsync()) {
+        checker->LogError(diagnostic::FIELD_ILLEGAL_MODIFIER, {fieldName, "async"}, st->Start());
+    }
+}
+
 checker::Type *ETSAnalyzer::Check(ir::ClassProperty *st) const
 {
     if (st->TsType() != nullptr) {
@@ -89,6 +107,7 @@ checker::Type *ETSAnalyzer::Check(ir::ClassProperty *st) const
 
     ES2PANDA_ASSERT(st->Id()->Variable() != nullptr);
 
+    CheckFieldModifiers(checker, st);
     checker->CheckAnnotations(st->Annotations());
     if (st->TypeAnnotation() != nullptr) {
         st->TypeAnnotation()->Check(checker);
