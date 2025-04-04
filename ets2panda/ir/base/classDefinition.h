@@ -20,6 +20,7 @@
 #include "varbinder/variable.h"
 #include "ir/annotationAllowed.h"
 #include "ir/astNode.h"
+#include "ir/astNodeHistory.h"
 #include "ir/expressions/identifier.h"
 #include "ir/srcDump.h"
 #include "ir/statements/annotationUsage.h"
@@ -96,10 +97,12 @@ public:
           localIndex_(classCounter_++),
           localPrefix_("$" + std::to_string(localIndex_))
     {
+        EnableHistory();
     }
     // CC-OFFNXT(G.FUN.01-CPP) solid logic
     explicit ClassDefinition(ArenaAllocator *allocator, Identifier *ident, ArenaVector<AstNode *> &&body,
-                             ClassDefinitionModifiers modifiers, ModifierFlags flags, Language lang)
+                             ClassDefinitionModifiers modifiers, ModifierFlags flags, Language lang,
+                             AstNodeHistory *history = nullptr)
         : AnnotationAllowed<TypedAstNode>(AstNodeType::CLASS_DEFINITION, flags, allocator),
           ident_(ident),
           implements_(allocator->Adapter()),
@@ -111,6 +114,11 @@ public:
           localIndex_(classCounter_++),
           localPrefix_("$" + std::to_string(localIndex_))
     {
+        if (history != nullptr) {
+            history_ = history;
+        } else {
+            EnableHistory();
+        }
     }
 
     explicit ClassDefinition(ArenaAllocator *allocator, Identifier *ident, ClassDefinitionModifiers modifiers,
@@ -126,6 +134,7 @@ public:
           localIndex_(classCounter_++),
           localPrefix_("$" + std::to_string(localIndex_))
     {
+        EnableHistory();
     }
 
     [[nodiscard]] bool IsScopeBearer() const noexcept override
