@@ -1348,6 +1348,7 @@ export class TsUtils {
     [FaultID.StructuralIdentity, TsUtils.getStructuralIdentityHighlightRange],
     [FaultID.VoidOperator, TsUtils.getVoidOperatorHighlightRange],
     [FaultID.ImportLazyIdentifier, TsUtils.getImportLazyHighlightRange],
+    [FaultID.KeyOfKeyword, TsUtils.getKeyOfKeywordHighlightRange],
     [FaultID.IncompationbleFunctionType, TsUtils.getIncompationbleFunctionTypeHighlightRange]
   ]);
 
@@ -1515,6 +1516,10 @@ export class TsUtils {
       }
     }
     return [node.getStart(), node.getEnd()];
+  }
+
+  static getKeyOfKeywordHighlightRange(nodeOrComment: ts.Node | ts.CommentRange): [number, number] | undefined {
+    return this.getKeywordHighlightRange(nodeOrComment, 'keyof');
   }
 
   static getVoidOperatorHighlightRange(nodeOrComment: ts.Node | ts.CommentRange): [number, number] | undefined {

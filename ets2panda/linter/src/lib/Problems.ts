@@ -165,6 +165,7 @@ export enum FaultID {
   InvalidIdentifier,
   ExtendsExpression,
   NumericSemantics,
+  KeyOfKeyword,
   AnimatableExtendDecoratorTransform,
   NoDuplicateFunctionName,
   OhmUrlFullPath,

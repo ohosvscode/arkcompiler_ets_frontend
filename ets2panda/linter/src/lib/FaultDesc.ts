@@ -164,6 +164,7 @@ faultDesc[FaultID.TaggedTemplates] = 'Tagged template';
 faultDesc[FaultID.InvalidIdentifier] = 'Invalid identifiers';
 faultDesc[FaultID.ExtendsExpression] = 'Extends Expression';
 faultDesc[FaultID.NumericSemantics] = 'Numeric semantics';
+faultDesc[FaultID.KeyOfKeyword] = 'KeyOf Keyword';
 faultDesc[FaultID.AnimatableExtendDecoratorTransform] = '"@AnimatableExtend" decorator';
 faultDesc[FaultID.NoDuplicateFunctionName] = 'No duplicate function name';
 faultDesc[FaultID.OhmUrlFullPath] = 'Require full path file name';
