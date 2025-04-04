@@ -295,9 +295,16 @@ public:
     void AssignmentTarget(TypeRelation *relation, Signature *source);
     [[nodiscard]] Signature *ToArrowSignature(ETSChecker *checker);
     friend class ETSExtensionFuncHelperType;
+    std::string GetParamType(varbinder::LocalVariable *curVar) const;
 
 private:
     Signature *CreateSignatureForSubstitute(ArenaAllocator *allocator, SignatureInfo *sigInfo, Type *returnType);
+    void ToStringInputParamType(varbinder::LocalVariable *curVar, std::stringstream &ss, bool precise) const;
+    void ToStringRestVarType(varbinder::LocalVariable *curVar, std::stringstream &ss, bool precise) const;
+    std::string GetReturnType() const;
+    void ToStringTypeParams(std::stringstream &ss, bool precise) const;
+    void ToStringRestVar(std::stringstream &ss, bool precise) const;
+    void ToStringReturnType(std::stringstream &ss, bool precise) const;
 
     checker::SignatureInfo *const signatureInfo_;
     Type *returnType_;
