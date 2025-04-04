@@ -1547,6 +1547,29 @@ bool ETSChecker::ValidateTupleIndexFromEtsObject(const ETSTupleType *const tuple
     return true;
 }
 
+bool ETSChecker::CheckThisInCallExpression(const Signature *sig, const ir::Expression *node)
+{
+    const auto what = "this";
+    for (auto *statement : sig->Function()->Body()->AsBlockStatement()->Statements()) {
+        if (!statement->IsExpressionStatement() ||
+            !statement->AsExpressionStatement()->GetExpression()->IsCallExpression() ||
+            !statement->AsExpressionStatement()->GetExpression()->AsCallExpression()->Callee()->IsSuperExpression()) {
+            continue;
+        }
+        auto arguments = statement->AsExpressionStatement()->GetExpression()->AsCallExpression()->Arguments();
+        if (arguments.size() == 0) {
+            continue;
+        }
+        for (auto *arg : arguments) {
+            if (arg->IsThisExpression()) {
+                LogError(diagnostic::THIS_OR_SUPER_IN_CTOR, {what}, node->Start());
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
 ETSObjectType *ETSChecker::CheckThisOrSuperAccess(ir::Expression *node, ETSObjectType *classType, std::string_view msg)
 {
     if ((Context().Status() & CheckerStatus::IGNORE_VISIBILITY) != 0U) {
@@ -1564,6 +1587,10 @@ ETSObjectType *ETSChecker::CheckThisOrSuperAccess(ir::Expression *node, ETSObjec
 
         if (!sig->HasSignatureFlag(checker::SignatureFlags::CONSTRUCT)) {
             LogError(diagnostic::CTOR_CLASS_NOT_FIRST, {msg}, node->Start());
+            return classType;
+        }
+
+        if (!CheckThisInCallExpression(sig, node)) {
             return classType;
         }
 
