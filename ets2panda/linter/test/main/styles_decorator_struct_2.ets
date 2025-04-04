@@ -15,10 +15,10 @@
 
 @Component
 struct MyCard1 {
-  cardStyle1 = @Memo (instance: CommonMethod): void => {
+  cardStyle1 = (instance: CommonMethod): void => {
     instance.backgroundColor('#ffffff');
     instance.borderRadius(8);
-  }
+  };
 
   build() {
     Column() {
@@ -29,16 +29,41 @@ struct MyCard1 {
 }
 
 @Component
+struct MyCard2 {
+  cardStyle2 = (instance: CommonMethod): void => {
+    instance.border({
+      color: this.getColor(),
+      width: this.getWidth()
+    });
+  };
+  
+  private getColor(): Color {
+    return Color.Red
+  }
+  
+  private getWidth(): number {
+    return 10
+  }
+
+  build() {
+    Column() {
+      Text('Card')
+    }
+    .cardStyle2()
+  }
+}
+
+@Component
 struct MyButton {
   @BuilderParam
   @Require
   content: () => void;
 
-  NormalStyles = @Memo (instance: CommonMethod): void => {
+  NormalStyles = (instance: CommonMethod): void => {
     instance.backgroundColor(Color.Red);
   }
 
-  PressedStyles = @Memo (instance: CommonMethod): void => {
+  PressedStyles = (instance: CommonMethod): void => {
     instance.backgroundColor(Color.Green);
   }
 

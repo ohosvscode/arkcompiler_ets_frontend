@@ -30,6 +30,32 @@ struct MyCard1 {
 }
 
 @Component
+struct MyCard2 {
+  @Styles
+  cardStyle2() {
+    .border({
+      color: this.getColor(),
+      width: this.getWidth()
+    })
+  }
+  
+  private getColor(): Color {
+    return Color.Red
+  }
+  
+  private getWidth(): number {
+    return 10
+  }
+
+  build() {
+    Column() {
+      Text('Card')
+    }
+    .cardStyle2()
+  }
+}
+
+@Component
 struct MyButton {
   @BuilderParam
   @Require

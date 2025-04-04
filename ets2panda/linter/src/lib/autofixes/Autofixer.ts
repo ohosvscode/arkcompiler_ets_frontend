@@ -2337,7 +2337,6 @@ export class Autofixer {
     }
     const typeName = componentName + ATTRIBUTE_SUFFIX;
     interfacesNeedToImport.add(typeName);
-    interfacesNeedToImport.add(CustomDecoratorName.Memo);
     const parameDecl = ts.factory.createParameterDeclaration(
       undefined,
       undefined,
@@ -2348,18 +2347,10 @@ export class Autofixer {
     );
     const returnType = ts.factory.createTypeReferenceNode(ts.factory.createIdentifier(THIS_IDENTIFIER), undefined);
     const newFuncDecl = Autofixer.createFunctionDeclaration(funcDecl, undefined, parameDecl, returnType, newBlock);
-    const newDecorators: ts.Decorator[] = [];
+    let text = this.printer.printNode(ts.EmitHint.Unspecified, newFuncDecl, funcDecl.getSourceFile());
     if (preserveDecorator) {
-      newDecorators.push(ts.factory.createDecorator(ts.factory.createIdentifier(CustomDecoratorName.AnimatableExtend)));
+      text = '@' + CustomDecoratorName.AnimatableExtend + '\n' + text;
     }
-    newDecorators.push(ts.factory.createDecorator(ts.factory.createIdentifier(CustomDecoratorName.Memo)));
-    const text1 = this.printer.printList(
-      ts.ListFormat.Decorators,
-      ts.factory.createNodeArray(newDecorators),
-      funcDecl.getSourceFile()
-    );
-    const text2 = this.printer.printNode(ts.EmitHint.Unspecified, newFuncDecl, funcDecl.getSourceFile());
-    const text = text1 + text2;
     return [{ start: funcDecl.getStart(), end: funcDecl.getEnd(), replacementText: text }];
   }
 
@@ -2405,6 +2396,9 @@ export class Autofixer {
 
   traverseNodes(node: ts.Node, parameters: ts.MemberName[], values: ts.Expression[][]): void {
     if (ts.isCallExpression(node)) {
+      if (ts.isPropertyAssignment(node.parent) && !ts.isPropertyAssignment(node.parent.parent.parent)) {
+        return;
+      }
       if (ts.isPropertyAccessExpression(node.expression)) {
         const propertyAccess = node.expression;
         parameters.push(propertyAccess.name);
@@ -2687,22 +2681,10 @@ export class Autofixer {
     );
     const returnType = ts.factory.createKeywordTypeNode(ts.SyntaxKind.VoidKeyword);
     const newFuncDecl = Autofixer.createFunctionDeclaration(funcDecl, undefined, parameDecl, returnType, newBlock);
-    const MemoDecorator = ts.factory.createDecorator(ts.factory.createIdentifier(CustomDecoratorName.Memo));
     needImport.add(COMMON_METHOD_IDENTIFIER);
-    needImport.add(CustomDecoratorName.Memo);
-    const text1 = this.printer.printNode(ts.EmitHint.Unspecified, MemoDecorator, funcDecl.getSourceFile());
-    const text2 = this.printer.printNode(ts.EmitHint.Unspecified, newFuncDecl, funcDecl.getSourceFile());
-    const text = text1 + '\n' + text2;
+    const text = this.printer.printNode(ts.EmitHint.Unspecified, newFuncDecl, funcDecl.getSourceFile());
     const autofix = [{ start: funcDecl.getStart(), end: funcDecl.getEnd(), replacementText: text }];
-    calls.forEach((call) => {
-      const callExpr = ts.factory.createCallExpression(
-        ts.factory.createIdentifier(APPLY_STYLES_IDENTIFIER),
-        undefined,
-        [funcDecl.name as ts.Identifier]
-      );
-      const text = this.printer.printNode(ts.EmitHint.Unspecified, callExpr, call.getSourceFile());
-      autofix.push({ start: call.getStart(), end: call.getEnd(), replacementText: text });
-    });
+    this.addAutofixFromCalls(calls, autofix, funcDecl.name as ts.Identifier);
     return autofix;
   }
 
@@ -2733,29 +2715,28 @@ export class Autofixer {
       ts.factory.createToken(ts.SyntaxKind.EqualsGreaterThanToken),
       newBlock
     );
-    const MemoDecorator = ts.factory.createDecorator(ts.factory.createIdentifier(CustomDecoratorName.Memo));
-    needImport.add(COMMON_METHOD_IDENTIFIER);
-    needImport.add(CustomDecoratorName.Memo);
-    const text1 = this.printer.printNode(ts.EmitHint.Unspecified, methodDecl.name, methodDecl.getSourceFile());
-    const text2 = this.printer.printNode(
-      ts.EmitHint.Unspecified,
-      ts.factory.createToken(ts.SyntaxKind.EqualsToken),
-      methodDecl.getSourceFile()
+    const expr = ts.factory.createExpressionStatement(
+      ts.factory.createBinaryExpression(
+        methodDecl.name as ts.Expression,
+        ts.factory.createToken(ts.SyntaxKind.EqualsToken),
+        arrowFunc
+      )
     );
-    const text3 = this.printer.printNode(ts.EmitHint.Unspecified, MemoDecorator, methodDecl.getSourceFile());
-    const text4 = this.printer.printNode(ts.EmitHint.Unspecified, arrowFunc, methodDecl.getSourceFile());
-    const text = text1 + ' ' + text2 + ' ' + text3 + ' ' + text4;
+    needImport.add(COMMON_METHOD_IDENTIFIER);
+
+    const text = this.printer.printNode(ts.EmitHint.Unspecified, expr, methodDecl.getSourceFile());
     const autofix = [{ start: methodDecl.getStart(), end: methodDecl.getEnd(), replacementText: text }];
-    this.addAutofixFromCalls(calls, autofix, methodDecl.name as ts.Identifier);
+    const argument = ts.factory.createPropertyAccessExpression(ts.factory.createThis(), methodDecl.name as ts.Identifier);
+    this.addAutofixFromCalls(calls, autofix, argument);
     return autofix;
   }
 
-  private addAutofixFromCalls(calls: ts.CallExpression[], autofix: Autofix[], methodDeclName: ts.Identifier): void {
+  private addAutofixFromCalls(calls: ts.CallExpression[], autofix: Autofix[], argument: ts.Expression): void {
     calls.forEach((call) => {
       const callExpr = ts.factory.createCallExpression(
         ts.factory.createIdentifier(APPLY_STYLES_IDENTIFIER),
         undefined,
-        [ts.factory.createPropertyAccessExpression(ts.factory.createThis(), methodDeclName)]
+        [argument]
       );
       const text = this.printer.printNode(ts.EmitHint.Unspecified, callExpr, call.getSourceFile());
       autofix.push({ start: call.getStart(), end: call.getEnd(), replacementText: text });
@@ -2806,16 +2787,19 @@ export class Autofixer {
       stateValues.push(values);
     }
     needImport.add(COMMON_METHOD_IDENTIFIER);
-    needImport.add(CustomDecoratorName.Memo);
-    const text = this.createPropertyText(stateParams, stateValues, stateStyles);
+    const newExpr = ts.factory.createObjectLiteralExpression(
+      Autofixer.createPropertyAssignments(stateParams, stateValues, stateStyles),
+      true
+    );
+    const text = ts.createPrinter().printNode(ts.EmitHint.Unspecified, newExpr, object.getSourceFile());
     return [{ start: object.getStart(), end: object.getEnd(), replacementText: text }];
   }
 
-  private createPropertyText(
+  private static createPropertyAssignments(
     stateParams: ts.MemberName[][],
     sateValues: ts.Expression[][][],
     stateStyles: ts.Identifier[]
-  ): string {
+  ): ts.PropertyAssignment[] {
     const blocks: ts.Block[] = [];
     for (let i = 0; i < stateParams.length; i++) {
       const parameters = stateParams[i];
@@ -2823,6 +2807,7 @@ export class Autofixer {
       const block = Autofixer.createBlock(parameters, values, ts.factory.createIdentifier(INSTANCE_IDENTIFIER));
       blocks.push(block);
     }
+
     const parameterDecl = ts.factory.createParameterDeclaration(
       undefined,
       undefined,
@@ -2833,32 +2818,15 @@ export class Autofixer {
     );
     const voidToken = ts.factory.createToken(ts.SyntaxKind.VoidKeyword);
     const arrowToken = ts.factory.createToken(ts.SyntaxKind.EqualsGreaterThanToken);
-    const MemoDecorator = ts.factory.createDecorator(ts.factory.createIdentifier(CustomDecoratorName.Memo));
-    const propertyTexts: string[] = [];
+    const newProperties: ts.PropertyAssignment[] = [];
     for (let i = 0; i < blocks.length; i++) {
-      const arrowFunc = ts.factory.createArrowFunction(
-        undefined,
-        undefined,
-        [parameterDecl],
-        voidToken,
-        arrowToken,
-        blocks[i]
+      const property = ts.factory.createPropertyAssignment(
+        stateStyles[i],
+        ts.factory.createArrowFunction(undefined, undefined, [parameterDecl], voidToken, arrowToken, blocks[i])
       );
-      const sourceFile = stateStyles[i].getSourceFile();
-      const text1 = this.printer.printNode(ts.EmitHint.Unspecified, stateStyles[i], sourceFile);
-      const text2 = this.printer.printNode(ts.EmitHint.Unspecified, MemoDecorator, sourceFile);
-      const text3 = this.printer.printNode(ts.EmitHint.Unspecified, arrowFunc, sourceFile);
-      const propertyText = text1 + ': ' + text2 + ' ' + text3;
-      propertyTexts.push(propertyText);
+      newProperties.push(property);
     }
-    let innerText = propertyTexts.join(',\n');
-    innerText = innerText.
-      split('\n').
-      map((line) => {
-        return '    ' + line;
-      }).
-      join('\n');
-    return '{\n' + innerText + '\n}';
+    return newProperties;
   }
 
   fixDataObservation(classDecl: ts.ClassDeclaration | undefined): Autofix[] | undefined {

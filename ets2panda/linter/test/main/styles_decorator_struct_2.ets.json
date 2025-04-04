@@ -13,46 +13,5 @@
         "See the License for the specific language governing permissions and",
         "limitations under the License."
     ],
-    "result": [
-        {
-            "line": 18,
-            "column": 3,
-            "endLine": 18,
-            "endColumn": 15,
-            "problem": "AnyType",
-            "suggest": "",
-            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 37,
-            "column": 3,
-            "endLine": 37,
-            "endColumn": 17,
-            "problem": "AnyType",
-            "suggest": "",
-            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 18,
-            "column": 46,
-            "endLine": 18,
-            "endColumn": 46,
-            "problem": "StrictDiagnostic",
-            "suggest": "Property '(Missing)' has no initializer and is not definitely assigned in the constructor.",
-            "rule": "Property '(Missing)' has no initializer and is not definitely assigned in the constructor.",
-            "severity": "ERROR"
-        },
-        {
-            "line": 37,
-            "column": 48,
-            "endLine": 37,
-            "endColumn": 48,
-            "problem": "StrictDiagnostic",
-            "suggest": "Property '(Missing)' has no initializer and is not definitely assigned in the constructor.",
-            "rule": "Property '(Missing)' has no initializer and is not definitely assigned in the constructor.",
-            "severity": "ERROR"
-        }
-    ]
+    "result": []
 }
