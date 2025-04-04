@@ -72,7 +72,18 @@ void TSEnumDeclaration::Dump(ir::SrcDumper *dumper) const
 {
     ES2PANDA_ASSERT(isConst_ == false);
     ES2PANDA_ASSERT(key_ != nullptr);
-    if (IsDeclare()) {
+    if (!key_->Parent()->IsDefaultExported() && !key_->Parent()->IsExported() && dumper->IsDeclgen() &&
+        !dumper->IsIndirectDepPhase()) {
+        auto name = key_->AsIdentifier()->Name().Mutf8();
+        dumper->AddNode(name, this);
+        return;
+    }
+    if (key_->Parent()->IsExported() && dumper->IsDeclgen()) {
+        dumper->Add("export ");
+    } else if (key_->Parent()->IsDefaultExported() && dumper->IsDeclgen()) {
+        dumper->Add("export default ");
+    }
+    if (IsDeclare() && !dumper->IsDeclgen()) {
         dumper->Add("declare ");
     }
     dumper->Add("enum ");

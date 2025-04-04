@@ -57,6 +57,7 @@
 #include "compiler/lowering/util.h"
 #include "generated/es2panda_lib/es2panda_lib_include.inc"
 #include "declgen_ets2ts/declgenEts2Ts.h"
+#include <execinfo.h> 
 
 // NOLINTBEGIN
 
@@ -311,7 +312,10 @@ extern "C" __attribute__((unused)) es2panda_Context *CreateContextFromString(es2
 
 __attribute__((unused)) static Context *Parse(Context *ctx)
 {
+    std::cout << "xuhangqi------Parse" << std::endl;
+    std::cout << "xuhangqi------state：" << ctx->state << std::endl;
     if (ctx->state != ES2PANDA_STATE_NEW) {
+        std::cout << "xuhangqi------Parse-1" << std::endl;
         ctx->state = ES2PANDA_STATE_ERROR;
         ctx->errorMessage = "Bad state at entry to Parse, needed NEW";
         return ctx;
@@ -346,11 +350,14 @@ __attribute__((unused)) static Context *Bind(Context *ctx)
 
 __attribute__((unused)) static Context *Check(Context *ctx)
 {
+    std::cout << "xuhangqi------Check" << std::endl;
     if (ctx->state < ES2PANDA_STATE_PARSED) {
+        std::cout << "xuhangqi------Check-Parse" << std::endl;
         ctx = Parse(ctx);
     }
 
     if (ctx->state == ES2PANDA_STATE_ERROR) {
+        std::cout << "xuhangqi------Check-Error" << std::endl;
         return ctx;
     }
 
@@ -369,11 +376,14 @@ __attribute__((unused)) static Context *Check(Context *ctx)
 
 __attribute__((unused)) static Context *Lower(Context *ctx)
 {
+    std::cout << "xuhangqi------Lower" << std::endl;
     if (ctx->state < ES2PANDA_STATE_CHECKED) {
+        std::cout << "xuhangqi------Lower-Check" << std::endl;
         ctx = Check(ctx);
     }
 
     if (ctx->state == ES2PANDA_STATE_ERROR) {
+        std::cout << "xuhangqi------Lower-Error" << std::endl;
         return ctx;
     }
 
@@ -387,25 +397,28 @@ __attribute__((unused)) static Context *Lower(Context *ctx)
 
 __attribute__((unused)) static Context *GenerateAsm(Context *ctx)
 {
+    std::cout << "xuhangqi------GenerateAsm" << std::endl;
     if (ctx->state < ES2PANDA_STATE_LOWERED) {
+        std::cout << "xuhangqi------GenerateAsm-Lower" << std::endl;
         ctx = Lower(ctx);
     }
 
     if (ctx->state == ES2PANDA_STATE_ERROR) {
+        std::cout << "xuhangqi------GenerateAsm-Error" << std::endl;
         return ctx;
     }
 
     ES2PANDA_ASSERT(ctx->state == ES2PANDA_STATE_LOWERED);
-
+    std::cout << "xuhangqi------GenerateAsm-1" << std::endl;
     auto *emitter = ctx->emitter;
     emitter->GenAnnotation();
-
+    std::cout << "xuhangqi------GenerateAsm-2" << std::endl;
     // Handle context literals.
     uint32_t index = 0;
     for (const auto &buff : ctx->contextLiterals) {
         emitter->AddLiteralBuffer(buff, index++);
     }
-
+    std::cout << "xuhangqi------GenerateAsm-3" << std::endl;
     emitter->LiteralBufferIndex() += ctx->contextLiterals.size();
 
     /* Main thread can also be used instead of idling */
@@ -413,29 +426,40 @@ __attribute__((unused)) static Context *GenerateAsm(Context *ctx)
     ctx->queue->Consume();
     ctx->queue->Wait([emitter](compiler::CompileJob *job) { emitter->AddProgramElement(job->GetProgramElement()); });
     ES2PANDA_ASSERT(ctx->program == nullptr);
+    std::cout << "xuhangqi------GenerateAsm-4 :"<< ctx->config->options->IsDumpDebugInfo() << std::endl;
     ctx->program = emitter->Finalize(ctx->config->options->IsDumpDebugInfo(), compiler::Signatures::ETS_GLOBAL);
+    std::cout << "xuhangqi------GenerateAsm-5 :" << std::endl;
     ctx->state = !ctx->diagnosticEngine->IsAnyError() ? ES2PANDA_STATE_ASM_GENERATED : ES2PANDA_STATE_ERROR;
+    std::cout << "xuhangqi------GenerateAsm-6-state"<< ctx->state << std::endl;
     return ctx;
 }
 
 __attribute__((unused)) Context *GenerateBin(Context *ctx)
 {
+    std::cout << "xuhangqi---0" << std::endl;
     if (ctx->state < ES2PANDA_STATE_ASM_GENERATED) {
+        std::cout << "xuhangqi---1" << std::endl;
         ctx = GenerateAsm(ctx);
     }
 
     if (ctx->state == ES2PANDA_STATE_ERROR) {
+        std::cout << "xuhangqi---2" << std::endl;
         return ctx;
     }
-
+    std::cout << "xuhangqi---3" << std::endl;
     ES2PANDA_ASSERT(ctx->state == ES2PANDA_STATE_ASM_GENERATED);
-
+    std::cout << "xuhangqi---4" << std::endl;
     ES2PANDA_ASSERT(ctx->program != nullptr);
+    std::cout << "xuhangqi---5" << std::endl;
     util::GenerateProgram(ctx->program, *ctx->config->options,
                           [ctx](const diagnostic::DiagnosticKind &kind, const util::DiagnosticMessageParams &params) {
-                              ctx->diagnosticEngine->LogDiagnostic(kind, params);
-                          });
+                              
+                            std::cout << "xuhangqi---6:"<< std::endl;
+                            ctx->diagnosticEngine->LogDiagnostic(kind, params);
+                          
+                         });
     ctx->state = !ctx->diagnosticEngine->IsAnyError() ? ES2PANDA_STATE_BIN_GENERATED : ES2PANDA_STATE_ERROR;
+    std::cout << "xuhangqi---7" << std::endl;
     return ctx;
 }
 
