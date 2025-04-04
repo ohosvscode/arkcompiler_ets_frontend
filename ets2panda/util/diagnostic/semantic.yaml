@@ -1106,3 +1106,12 @@ semantic:
 - name: LOCAL_CLASS_NATIVE_METHOD
   id: 278
   message: "Local class '{}' shouldn't have native methods/constructors"
+
+- name: INVALID_OVERRIDE_FIELDTYPE
+  id: 279
+  message: "Overriden field type'{}', differs from the declared type '{}'"
+
+- name: INVALID_OVERRIDE_STATIC_FIELD
+  id: 280
+  message: "Overriden field '{}' must have same static/non-static status with parent."
+  
