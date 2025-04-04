@@ -1958,6 +1958,10 @@ static checker::Type *ComputeTypeOfType(ETSChecker *checker, checker::Type *argT
             types.push_back(elType);
         }
         ret = checker->CreateETSUnionType(std::move(types));
+        // The resulting type of typeof should always be string type even if the arg type is union and can't be merged.
+        if (ret->IsETSUnionType()) {
+            ret = checker->GlobalBuiltinETSStringType();
+        }
     } else {
         ret = GetTypeOfStringType(argType, checker);
     }

@@ -33,6 +33,8 @@ function test2(t: int): Object | undefined {
   return undefined
 }
 
+class test3{};
+
 enum Color { Red, Green, Blue }
 
 function main() {
@@ -123,6 +125,9 @@ function main() {
   let o6: Object | undefined = test2(1)
   let o7: Object | undefined = test2(0)
   let o8: (a: boolean) => boolean | long[] = test
+  let o9: Number | null;
+  let o10: Number | test3;
+  let o11: Number | string;
   assertEQ(typeof o0, "string")
   assertEQ(typeof o1, "object")
   assertEQ(typeof o2, "boolean")
@@ -132,6 +137,15 @@ function main() {
   assertEQ(typeof o6, "undefined")
   assertEQ(typeof o7, "object")
   assertEQ(typeof o8, "function")
+  assertTrue((typeof o9) == "undefined")
+  assertTrue((typeof o10) == "undefined")
+  assertTrue((typeof o11) == "undefined")
+  o9 = 1;
+  o10 = new test3();
+  o11 = "abc";
+  assertTrue((typeof o9) == "number")
+  assertTrue((typeof o10) == "object")
+  assertTrue((typeof o11) == "string")
 
   let e0 = Color.Red
   let e1: Color
