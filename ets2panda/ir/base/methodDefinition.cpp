@@ -184,7 +184,7 @@ void MethodDefinition::DumpPrefix(ir::SrcDumper *dumper) const
         dumper->Add("final ");
     }
 
-    if (IsNative()) {
+    if (IsNative() && !IsAsync()) {
         dumper->Add("native ");
     }
 
