@@ -367,9 +367,9 @@ bool ArkTsConfig::ParseCompilerOptions(std::string &arktsConfigDir, std::unorder
         entry_ = MakeAbsolute(ValueOrEmptyString(compilerOptions, ENTRY), baseUrl_);
     }
 
-    // Parse "useUrl"
+    // Parse "useEmptyPackage"
     if (compilerOptions->get()->HasKey(USE_EMPTY_PACKAGE)) {
-        useUrl_ = *(compilerOptions->get()->GetValue<JsonObject::BoolT>(USE_EMPTY_PACKAGE));
+        useEmptyPackage_ = *(compilerOptions->get()->GetValue<JsonObject::BoolT>(USE_EMPTY_PACKAGE));
     }
 
     // Parse "dependencies"

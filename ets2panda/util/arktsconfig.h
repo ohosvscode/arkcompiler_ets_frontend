@@ -169,9 +169,9 @@ public:
     {
         return files_;
     }
-    const bool &UseUrl() const
+    const bool &useEmptyPackage() const
     {
-        return useUrl_;
+        return useEmptyPackage_;
     }
     const PathsMap &Paths() const
     {
@@ -231,7 +231,7 @@ private:
 
     std::string package_ {};
     std::string baseUrl_ {};
-    bool useUrl_ = false;
+    bool useEmptyPackage_ = false;
     std::string outDir_ {};
     std::string rootDir_ {};
     std::string entry_ {};

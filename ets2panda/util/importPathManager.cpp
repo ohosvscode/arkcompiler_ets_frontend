@@ -445,7 +445,7 @@ util::StringView ImportPathManager::FormModuleName(const util::Path &path)
         return FormModuleNameSolelyByAbsolutePath(path);
     }
 
-    if (arktsConfig_->Package().empty() && !arktsConfig_->UseUrl()) {
+    if (arktsConfig_->Package().empty() && !arktsConfig_->useEmptyPackage()) {
         return path.GetFileName();
     }
 
