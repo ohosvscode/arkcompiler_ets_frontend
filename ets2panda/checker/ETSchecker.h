@@ -416,6 +416,7 @@ public:
     std::pair<ArenaVector<Type *>, bool> CreateUnconstrainedTypeParameters(
         ir::TSTypeParameterDeclaration const *typeParams);
     void AssignTypeParameterConstraints(ir::TSTypeParameterDeclaration const *typeParams);
+
     Signature *ValidateParameterlessConstructor(Signature *signature, const lexer::SourcePosition &pos,
                                                 bool throwError);
     Signature *CollectParameterlessConstructor(ArenaVector<Signature *> &signatures, const lexer::SourcePosition &pos);
@@ -931,6 +932,7 @@ private:
     using TypeSet = std::unordered_set<varbinder::Variable *>;
     bool CheckTypeParameterConstraint(ir::TSTypeParameter *param, Type2TypeMap &extends);
     bool CheckDefaultTypeParameter(const ir::TSTypeParameter *param, TypeSet &typeParameterDecls);
+    void CheckTypeParameterConstraintLimits(ir::TSTypeParameter *param);
 
     void SetUpTypeParameterConstraint(ir::TSTypeParameter *param);
     ETSObjectType *UpdateGlobalType(ETSObjectType *objType, util::StringView name);

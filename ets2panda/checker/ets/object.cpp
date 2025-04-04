@@ -305,6 +305,21 @@ bool ETSChecker::CheckTypeParameterConstraint(ir::TSTypeParameter *param, Type2T
     return true;
 }
 
+void ETSChecker::CheckTypeParameterConstraintLimits(ir::TSTypeParameter *param)
+{
+    ETSTypeParameter *const paramType = param->Name()->Variable()->TsType()->AsETSTypeParameter();
+    Type *const constraintType = paramType->GetConstraintType();
+    if (constraintType == nullptr) {
+        return;
+    }
+    // Note: Modify condition after primitive type refactoring patch is merged
+    if ((constraintType->IsETSObjectType() && constraintType->AsETSObjectType()->GetDeclNode() != nullptr &&
+         constraintType->AsETSObjectType()->GetDeclNode()->IsFinal()) ||
+        constraintType->IsETSPrimitiveType()) {
+        LogError(diagnostic::EXTENDS_FINAL_CLASS, {constraintType->ToString()}, param->Constraint()->Start());
+    }
+}
+
 void ETSChecker::SetUpTypeParameterConstraint(ir::TSTypeParameter *const param)
 {
     ETSTypeParameter *const paramType = param->Name()->Variable()->TsType()->AsETSTypeParameter();
@@ -332,6 +347,8 @@ void ETSChecker::SetUpTypeParameterConstraint(ir::TSTypeParameter *const param)
         // NOTE: #14993 ensure default matches constraint
         paramType->SetDefaultType(MaybeBoxType(param->DefaultType()->GetType(this)));
     }
+
+    CheckTypeParameterConstraintLimits(param);
 }
 
 ETSTypeParameter *ETSChecker::SetUpParameterType(ir::TSTypeParameter *const param)
