@@ -364,6 +364,28 @@ ir::SwitchStatement *EnumPostCheckLoweringPhase::GenerateGetOrdinalCallForSwitch
     return node;
 }
 
+ir::AstNode *EnumPostCheckLoweringPhase::TryBoxConstantToEnum(ir::AstNode *const node)
+{
+    node->RemoveBoxingUnboxingFlags(ir::BoxingUnboxingFlags::BOX_TO_ENUM);
+    checker::ETSEnumType *enumType = node->Variable()->TsType()->AsETSEnumType();
+    ir::TSEnumMember *member = enumType->LookupConstant(node->AsExpression()->TsType());
+
+    if (member == nullptr) {
+        checker_->LogTypeError({"No enum constant with the given value in ", enumType}, node->Start());
+        return nullptr;
+    }
+    auto *enumIdent = member->Parent()->AsTSEnumDeclaration()->Key()->Clone(checker_->Allocator(), nullptr);
+    auto *memberIdent = member->Key()->AsIdentifier()->Clone(checker_->Allocator(), nullptr);
+    auto *loweringResult = checker_->AllocNode<ir::MemberExpression>(
+        enumIdent, memberIdent, ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
+    loweringResult->SetParent(node->Parent());
+    loweringResult->SetRange(node->Range());
+
+    CheckLoweredNode(varbinder_, checker_, loweringResult);
+
+    return loweringResult;
+}
+
 bool EnumPostCheckLoweringPhase::PerformForModule(public_lib::Context *ctx, parser::Program *program)
 {
     if (program->Extension() != ScriptExtension::ETS) {
@@ -392,6 +414,9 @@ bool EnumPostCheckLoweringPhase::PerformForModule(public_lib::Context *ctx, pars
                     !node->AsExpression()->TsType()->IsETSIntEnumType()) {
                     node->RemoveAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
                 }
+            }
+            if (node->HasBoxingUnboxingFlags(ir::BoxingUnboxingFlags::BOX_TO_ENUM)) {
+                return TryBoxConstantToEnum(node);
             }
             if (node->HasAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF)) {
                 return GenerateValueOfCall(node);

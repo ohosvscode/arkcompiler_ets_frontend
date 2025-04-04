@@ -29,7 +29,7 @@ void ClassProperty::TransformChildren(const NodeTransformer &cb, std::string_vie
     }
 
     if (value_ != nullptr) {
-        if (auto *transformedNode = cb(value_); value_ != transformedNode) {
+        if (auto *transformedNode = cb(value_); transformedNode && value_ != transformedNode) {
             value_->SetTransformedNode(transformationName, transformedNode);
             value_ = transformedNode->AsExpression();
         }

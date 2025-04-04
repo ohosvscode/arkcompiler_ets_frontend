@@ -338,9 +338,56 @@ checker::Type *ETSChecker::CheckBinaryOperatorMulDivMod(
     return (tsType != nullptr) ? tsType : promotedType;
 }
 
+static checker::Type *ResolveETSBuiltinTypeForIntEnums(ETSChecker *checker, const ETSObjectType *boxedType)
+{
+    if (boxedType->HasObjectFlag(ETSObjectFlags::BUILTIN_DOUBLE)) {
+        return checker->GlobalDoubleType();
+    }
+
+    if (boxedType->HasObjectFlag(ETSObjectFlags::BUILTIN_FLOAT)) {
+        return checker->GlobalFloatType();
+    }
+
+    if (boxedType->HasObjectFlag(ETSObjectFlags::BUILTIN_LONG)) {
+        return checker->GlobalLongType();
+    }
+
+    if (boxedType->HasObjectFlag(ETSObjectFlags::BUILTIN_BIGINT)) {
+        return checker->GlobalETSBigIntType();
+    }
+
+    // Note: this rest numeric type need handled as int.
+    if (boxedType->HasObjectFlag(ETSObjectFlags::BUILTIN_NUMERIC) ||
+        boxedType->HasObjectFlag(ETSObjectFlags::BUILTIN_CHAR)) {
+        return checker->GlobalIntType();
+    }
+
+    if (boxedType->HasObjectFlag(ETSObjectFlags::BUILTIN_STRING) ||
+        boxedType->HasObjectFlag(ETSObjectFlags::BUILTIN_BOOLEAN)) {
+        return checker->CreateETSUnionType({checker->GlobalIntType(), const_cast<ETSObjectType *>(boxedType)});
+    }
+
+    if (boxedType->IsGlobalETSObjectType()) {
+        return const_cast<ETSObjectType *>(boxedType);
+    }
+    return nullptr;
+}
+
 checker::Type *ETSChecker::CheckBinaryOperatorForIntEnums(const checker::Type *const leftType,
                                                           const checker::Type *const rightType)
 {
+    if (!leftType->IsETSEnumType() && !rightType->IsETSEnumType()) {
+        return nullptr;
+    }
+
+    if (leftType->IsETSIntEnumType() && rightType->IsETSIntEnumType()) {
+        return GlobalIntType();
+    }
+
+    auto nonEnumType = rightType->IsETSEnumType() ? leftType : rightType;
+    if (nonEnumType->IsETSObjectType()) {
+        return ResolveETSBuiltinTypeForIntEnums(this, nonEnumType->AsETSObjectType());
+    }
     if (leftType->HasTypeFlag(TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC) &&
         rightType->HasTypeFlag(TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC)) {
         if (leftType->IsETSIntEnumType() && rightType->IsETSIntEnumType()) {
