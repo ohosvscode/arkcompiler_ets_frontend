@@ -1381,6 +1381,17 @@ void AssignAnalyzer::LetInit(const ir::AstNode *node)
         return;
     }
 
+    if (declNode->Modifiers() & ir::ModifierFlags::GETTER_SETTER) {
+        util::StringView name = declNode->AsMethodDefinition()->Key()->AsIdentifier()->Name();
+        std::string interfacename = std::string("<property>") + std::string(name.Utf8());
+        for (auto it = nodeIdMap_.begin(); it != nodeIdMap_.end(); it++) {
+            if (it->first->AsClassProperty()->Key()->AsIdentifier()->Name().Is(interfacename)) {
+                declNode = it->first;
+                break;
+            }
+        }
+    }
+
     NodeId adr = GetNodeId(declNode);
     if (adr == INVALID_ID) {
         return;
@@ -1456,11 +1467,11 @@ void AssignAnalyzer::CheckInit(const ir::AstNode *node)
             std::stringstream ss;
             if (node->IsClassProperty()) {
                 ss << "Property '" << name << "' might not have been initialized.";
+                checker_->LogTypeError(ss.str(), pos);
             } else {
                 ss << Capitalize(type) << " '" << name << "' is used before being assigned.";
+                Warning(ss.str(), pos);
             }
-
-            Warning(ss.str(), pos);
         }
     }
 }
