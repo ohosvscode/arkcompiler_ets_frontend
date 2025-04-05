@@ -17,12 +17,14 @@ import * as os from 'os';
 import * as path from 'path';
 import * as fs from 'fs';
 import * as child_process from 'child_process';
-
+import  cluster from 'node:cluster';
+import type { Worker } from 'node:cluster';
 import {
   ABC_SUFFIX,
   ARKTSCONFIG_JSON_FILE,
   BUILD_MODE,
   DECL_ETS_SUFFIX,
+  KOALA_WRAPPER_PATH_FROM_SDK,
   LANGUAGE_VERSION,
   LINKER_INPUT_FILE,
   MERGED_ABC_FILE,
@@ -407,16 +409,179 @@ export abstract class BaseMode {
   public async run(): Promise<void> {
     this.generateModuleInfos();
     this.generateArkTSConfigForModules();
-
-    const compilePromises: Promise<void>[] = [];
-    this.compileFiles.forEach((fileInfo: CompileFileInfo, file: string) => {
-      compilePromises.push(new Promise<void>((resolve) => {
-        this.compile(fileInfo);
-        resolve();
-      }));
-    });
-    await Promise.all(compilePromises);
-
-    this.mergeAbcFiles();
+  
+    if (cluster.isPrimary) {
+      // 主进程逻辑
+      const numCPUs = os.cpus().length;
+      const maxWorkers = Math.max(1, numCPUs - 1);
+      const compileQueue = Array.from(this.compileFiles.values());
+      const completedFiles = new Set<string>();
+      const totalFiles = compileQueue.length;
+      let activeWorkers = 0;
+  
+      this.logger.printInfo(`Starting compilation with ${maxWorkers} workers for ${totalFiles} files`);
+  
+      // 创建工作进程
+      for (let i = 0; i < maxWorkers; i++) {
+        cluster.fork();
+      }
+  
+      return new Promise<void>((resolve, reject) => {
+        let hasError = false;
+  
+        // 处理工作进程的消息
+        cluster.on('message', (worker: Worker, message: {
+          type: 'complete' | 'error';
+          filePath: string;
+          errorMessage?: string;
+        }) => {
+          activeWorkers--;
+  
+          if (message.type === 'complete') {
+            completedFiles.add(message.filePath);
+            this.logger.printInfo(
+              `Compiled ${message.filePath} (${completedFiles.size}/${totalFiles})`
+            );
+          } else {
+            hasError = true;
+            this.logger.printError(LogDataFactory.newInstance(
+              ErrorCode.BUILDSYSTEM_COMPILE_ABC_FAIL,
+              `Compilation failed for ${message.filePath}`,
+              message.errorMessage || 'Unknown error'
+            ));
+          }
+  
+          // 分配新任务
+          if (compileQueue.length > 0) {
+            const nextFile = compileQueue.shift()!;
+            if (!completedFiles.has(nextFile.filePath)) {
+              worker.send({
+                type: 'compile',
+                filePath: nextFile.filePath,
+                abcFilePath: nextFile.abcFilePath,
+                arktsConfigFile: nextFile.arktsConfigFile,
+                buildSdkPath: this.buildSdkPath,
+                isDebug: this.isDebug
+              });
+              activeWorkers++;
+            }
+          } else if (activeWorkers === 0) {
+            if (completedFiles.size === totalFiles) {
+              this.logger.printInfo('All files compiled successfully');
+              for (const id in cluster.workers) {
+                cluster.workers[id]?.kill();
+              }
+              resolve();
+            } else if (hasError) {
+              reject(new Error(`Compilation failed: ${totalFiles - completedFiles.size} files not compiled`));
+            }
+          }
+        });
+  
+        // 处理工作进程退出
+        cluster.on('exit', (worker, code, signal) => {
+          if (code !== 0 && !worker.exitedAfterDisconnect) {
+            hasError = true;
+            this.logger.printError(LogDataFactory.newInstance(
+              ErrorCode.BUILDSYSTEM_COMPILE_ABC_FAIL,
+              'Worker process exited unexpectedly',
+              `Worker ${worker.id} died with code ${code}`
+            ));
+          }
+        });
+  
+        // 初始分配任务给工作进程
+        for (const id in cluster.workers) {
+          if (compileQueue.length > 0) {
+            const fileInfo = compileQueue.shift()!;
+            if (!completedFiles.has(fileInfo.filePath)) {
+              cluster.workers[id]?.send({
+                type: 'compile',
+                filePath: fileInfo.filePath,
+                abcFilePath: fileInfo.abcFilePath,
+                arktsConfigFile: fileInfo.arktsConfigFile,
+                buildSdkPath: this.buildSdkPath,
+                isDebug: this.isDebug
+              });
+              activeWorkers++;
+            }
+          }
+        }
+      }).then(() => {
+        this.logger.printInfo(`Successfully compiled ${completedFiles.size} files`);
+        this.mergeAbcFiles();
+      }).catch((error) => {
+        this.logger.printError(LogDataFactory.newInstance(
+          ErrorCode.BUILDSYSTEM_COMPILE_ABC_FAIL,
+          'Compilation process failed',
+          `${error.message}\nCompleted: ${completedFiles.size}/${totalFiles} files`
+        ));
+        throw error;
+      });
+  
+    } else {
+      // 工作进程逻辑
+      process.on('message', async (message: {
+        type: 'compile';
+        filePath: string;
+        abcFilePath: string;
+        arktsConfigFile: string;
+        buildSdkPath: string;
+        isDebug: boolean;
+      }) => {
+        if (!process.send || message.type !== 'compile') return;
+  
+        try {
+          ensurePathExists(message.abcFilePath);
+          const koalaWrapperPath = path.resolve(message.buildSdkPath, KOALA_WRAPPER_PATH_FROM_SDK);
+          const { arkts, arktsGlobal } = require(koalaWrapperPath);
+  
+          const source = fs.readFileSync(message.filePath).toString();
+          
+          let ets2pandaCmd = [
+            '_',
+            '--extension',
+            'ets',
+            '--arktsconfig',
+            message.arktsConfigFile,
+            '--output',
+            message.abcFilePath,
+          ];
+  
+          if (message.isDebug) {
+            ets2pandaCmd.push('--debug-info');
+          }
+          ets2pandaCmd.push(message.filePath);
+  
+          arktsGlobal.filePath = message.filePath;
+          arktsGlobal.config = arkts.Config.create(ets2pandaCmd).peer;
+          arktsGlobal.compilerContext = arkts.Context.createFromString(source);
+          PluginDriver.getInstance().getPluginContext().setArkTSProgram(arktsGlobal.compilerContext.program);
+  
+          arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_PARSED);
+          let ast = arkts.EtsScript.fromContext();
+          PluginDriver.getInstance().getPluginContext().setArkTSAst(ast);
+          PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
+  
+          arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_CHECKED);
+          ast = arkts.EtsScript.fromContext();
+          PluginDriver.getInstance().getPluginContext().setArkTSAst(ast);
+          PluginDriver.getInstance().runPluginHook(PluginHook.CHECKED);
+  
+          arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_BIN_GENERATED);
+  
+          PluginDriver.getInstance().runPluginHook(PluginHook.CLEAN);
+          arkts.destroyConfig(arktsGlobal.config);
+  
+          process.send({ type: 'complete', filePath: message.filePath });
+        } catch (error) {
+          process.send({
+            type: 'error',
+            filePath: message.filePath,
+            errorMessage: error instanceof Error ? error.message : String(error)
+          });
+        }
+      });
+    }
   }
 }
