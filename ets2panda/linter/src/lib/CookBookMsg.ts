@@ -16,7 +16,7 @@
 export const cookBookMsg: string[] = [];
 export const cookBookTag: string[] = [];
 
-for (let i = 0; i <= 300; i++) {
+for (let i = 0; i <= 305; i++) {
   cookBookMsg[i] = '';
 }
 
@@ -273,3 +273,4 @@ cookBookTag[303] =
   'Reflect API usage is not allowed in interop calls when an "Object" parameter receives a class instance (arkts-interop-call-reflect)';
 cookBookTag[304] = 'Duplicate function name in namespace are not allowed (arkts-no-duplicate-function-name)';
 cookBookTag[305] = 'Typescript class decorators are not allowed (arkts-interop-no-decorators)';
+cookBookTag[306] = 'Type "void" has no instances.(arkts-sdk-limited-void-type)';

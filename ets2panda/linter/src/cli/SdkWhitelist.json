@@ -1,0 +1,26 @@
+{
+    "api_list": [
+        {
+            "import_path": ["@ohos.arkui.Prefetcher"],
+            "file_path": [],
+            "api_info": {
+                "api_name": "prefetch",
+                "api_type": "method",
+                "api_optional": false,
+                "api_auto_fix": false,
+                "api_auto_fix_context": "",
+                "api_func_args": [
+                    {"name": "index", "type": "number"}
+                ],
+                "api_property_type": "void | Promise<void>",
+                "api_change_type": "void | Promise<void>",
+                "parent_api": {
+                    "api_name": "IDataSourcePrefetching",
+                    "api_type": "interface",
+                    "api_property_type": "",
+                    "parent_api": null
+                }
+            }
+        }
+    ]
+}
