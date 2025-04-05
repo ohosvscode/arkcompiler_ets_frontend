@@ -237,7 +237,8 @@ export class TypeScriptLinter {
     [ts.SyntaxKind.LiteralType, this.handleLimitedLiteralType],
     [ts.SyntaxKind.NonNullExpression, this.handleNonNullExpression],
     [ts.SyntaxKind.HeritageClause, this.checkExtendsExpression],
-    [ts.SyntaxKind.TaggedTemplateExpression, this.handleTaggedTemplatesExpression]
+    [ts.SyntaxKind.TaggedTemplateExpression, this.handleTaggedTemplatesExpression],
+    [ts.SyntaxKind.StructDeclaration, this.handleStructDeclaration]
   ]);
 
   private getLineAndCharacterOfNode(node: ts.Node | ts.CommentRange): ts.LineAndCharacter {
@@ -4494,9 +4495,17 @@ export class TypeScriptLinter {
     }
   }
 
+  private handleStructDeclaration(node: ts.StructDeclaration): void {
+    if (!this.options.arkts2) {
+        return;
+    }
+    this.handleInvalidIdentifier(node);
+  }
+
   private handleInvalidIdentifier(
     decl:
       | ts.TypeAliasDeclaration
+      | ts.StructDeclaration
       | ts.VariableDeclaration
       | ts.FunctionDeclaration
       | ts.MethodSignature
@@ -4511,22 +4520,25 @@ export class TypeScriptLinter {
       return;
     }
 
-    const checkIdentifier = (identifier: ts.Identifier | undefined): void => {
-      if (identifier && INVALID_IDENTIFIER_KEYWORDS.includes(identifier.text)) {
-        this.incrementCounters(decl, FaultID.InvalidIdentifier);
-      }
+    const checkNode = (node: ts.Identifier | undefined): void => {
+      const text = node && ts.isIdentifier(node) ? node.text : '';
+      if (node && text && INVALID_IDENTIFIER_KEYWORDS.includes(text)) {       
+        this.incrementCounters(node, FaultID.InvalidIdentifier);      
+      }     
     };
 
     if (ts.isImportDeclaration(decl)) {
       const importClause = decl.importClause;
       if (importClause?.namedBindings && ts.isNamedImports(importClause?.namedBindings)) {
         importClause.namedBindings.elements.forEach((importSpecifier) => {
-          checkIdentifier(importSpecifier.name);
+          checkNode(importSpecifier.name);
         });
       }
-      checkIdentifier(importClause?.name);
+      checkNode(importClause?.name);
+    } else if (isStructDeclaration(decl)) {
+      checkNode((decl as ts.StructDeclaration).name);      
     } else {
-      checkIdentifier(decl.name as ts.Identifier);
+      checkNode(decl.name as ts.Identifier);
     }
   }
 
