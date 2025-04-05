@@ -2154,8 +2154,31 @@ void ETSChecker::CheckValidInheritance(ETSObjectType *classType, ir::ClassDefini
     }
 }
 
-void ETSChecker::CheckProperties(ETSObjectType *classType, ir::ClassDefinition *classDef, varbinder::LocalVariable *it,
-                                 varbinder::LocalVariable *found, ETSObjectType *interfaceFound)
+static std::string DecideTargetType(varbinder::LocalVariable *it) {
+    std::string targetType {};
+    if (it->HasFlag(varbinder::VariableFlags::PROPERTY)) {
+        targetType = "field";
+    } else if (it->HasFlag(varbinder::VariableFlags::METHOD)) {
+        targetType = "method";
+    } else if (it->HasFlag(varbinder::VariableFlags::CLASS)) {
+        targetType = "class";
+    } else if (it->HasFlag(varbinder::VariableFlags::INTERFACE)) {
+        targetType = "interface";
+    } else if (it->HasFlag(varbinder::VariableFlags::NAMESPACE)) {
+        targetType = "namespace";
+    } else if (it->HasFlag(varbinder::VariableFlags::ENUM_LITERAL)) {
+        targetType = "enum";
+    } else {
+        ES2PANDA_UNREACHABLE();
+    }
+    
+    return targetType;
+}
+
+void ETSChecker::CheckProperties(ETSObjectType *classType, ir::ClassDefinition *classDef,
+                                varbinder::LocalVariable *it,
+                                varbinder::LocalVariable *found,
+                                ETSObjectType *interfaceFound)
 {
     if (found->TsType() == nullptr) {
         GetTypeOfVariable(found);
@@ -2165,7 +2188,6 @@ void ETSChecker::CheckProperties(ETSObjectType *classType, ir::ClassDefinition *
         if (IsVariableStatic(it) != IsVariableStatic(found)) {
             return;
         }
-
         if (it->Declaration()->Type() == varbinder::DeclType::LET &&
             found->Declaration()->Type() == varbinder::DeclType::READONLY) {
             return;
@@ -2182,31 +2204,31 @@ void ETSChecker::CheckProperties(ETSObjectType *classType, ir::ClassDefinition *
             }
         }
 
-        const char *targetType {};
-
-        if (it->HasFlag(varbinder::VariableFlags::PROPERTY)) {
-            targetType = "field";
-        } else if (it->HasFlag(varbinder::VariableFlags::METHOD)) {
-            targetType = "method";
-        } else if (it->HasFlag(varbinder::VariableFlags::CLASS)) {
-            targetType = "class";
-        } else if (it->HasFlag(varbinder::VariableFlags::INTERFACE)) {
-            targetType = "interface";
-        } else if (it->HasFlag(varbinder::VariableFlags::NAMESPACE)) {
-            targetType = "namespace";
-        } else if (it->HasFlag(varbinder::VariableFlags::ENUM_LITERAL)) {
-            targetType = "enum";
-        } else {
-            ES2PANDA_UNREACHABLE();
-        }
-
+        std::string targetType = DecideTargetType(it);
         if (interfaceFound != nullptr) {
-            LogError(diagnostic::INHERITED_INTERFACE_TYPE_MISMATCH, {interfaceFound->Name(), targetType, it->Name()},
-                     interfaceFound->GetDeclNode()->Start());
+            LogError(diagnostic::INHERITED_INTERFACE_TYPE_MISMATCH,
+                    {interfaceFound->Name(), targetType, it->Name()}, interfaceFound->GetDeclNode()->Start());
             return;
         }
-        LogError(diagnostic::INHERITED_CLASS_TYPE_MISMATCH, {classType->SuperType()->Name(), targetType, it->Name()},
+        LogError(diagnostic::INHERITED_CLASS_TYPE_MISMATCH, 
+                {classType->SuperType()->Name(), targetType, it->Name()},
                  classDef->Super()->Start());
+    } else {
+        if (it->HasFlag(varbinder::VariableFlags::PROPERTY)) {
+            if (!Relation()->IsIdenticalTo(it->TsType(), found->TsType())) {
+                if (!Relation()->IsAssignableTo(it->TsType(), found->TsType())) {
+                    LogError(diagnostic::INVALID_OVERRIDE_FIELDTYPE, 
+                        {it->TsType()->ToString(), found->TsType()->ToString()},
+                        it->Declaration()->Node()->Start());
+                    return;
+                }
+            }
+            if ((IsVariableStatic(it) != IsVariableStatic(found))) {
+                LogError(diagnostic::INVALID_OVERRIDE_STATIC_FIELD, {it->Name()}, 
+                    it->Declaration()->Node()->Start()); 
+                return;
+            }
+        }
     }
 }
 
