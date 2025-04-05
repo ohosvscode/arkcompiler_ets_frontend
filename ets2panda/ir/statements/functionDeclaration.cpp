@@ -105,4 +105,21 @@ checker::VerifiedType FunctionDeclaration::Check(checker::ETSChecker *checker)
 {
     return {this, checker->GetAnalyzer()->Check(this)};
 }
+
+FunctionDeclaration *FunctionDeclaration::Construct(ArenaAllocator *allocator)
+{
+    return allocator->New<FunctionDeclaration>(allocator, nullptr);
+}
+
+void FunctionDeclaration::CopyTo(AstNode *other) const
+{
+    auto otherImpl = other->AsFunctionDeclaration();
+
+    otherImpl->decorators_ = decorators_;
+    otherImpl->func_ = func_;
+    otherImpl->isAnonymous_ = isAnonymous_;
+
+    AnnotationAllowed<Statement>::CopyTo(other);
+};
+
 }  // namespace ark::es2panda::ir

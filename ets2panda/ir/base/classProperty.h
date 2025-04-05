@@ -85,6 +85,10 @@ public:
         v->Accept(this);
     }
 
+protected:
+    ClassProperty *Construct(ArenaAllocator *allocator) override;
+    void CopyTo(AstNode *other) const override;
+
 private:
     TypeNode *typeAnnotation_;
     bool isDefault_ = false;
