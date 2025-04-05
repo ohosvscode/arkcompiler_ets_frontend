@@ -71,7 +71,7 @@ static ir::ClassDefinition *GetUnionAccessClass(checker::ETSChecker *checker, va
 
     auto globalBlock = varbinder->Program()->Ast();
     classDecl->SetParent(globalBlock);
-    globalBlock->Statements().push_back(classDecl);
+    globalBlock->AddStatement(classDecl);
     classDecl->Check(checker);
     return classDef;
 }

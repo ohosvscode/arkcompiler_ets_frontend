@@ -36,7 +36,10 @@ public:
           func_(func),
           isAnonymous_(isAnonymous)
     {
-        flags_ = func->Modifiers();
+        if (func != nullptr) {
+            flags_ = func->Modifiers();
+        }
+        EnableHistory();
     }
 
     explicit FunctionDeclaration(ArenaAllocator *allocator, ScriptFunction *func, bool isAnonymous = false)
@@ -45,27 +48,49 @@ public:
           func_(func),
           isAnonymous_(isAnonymous)
     {
-        flags_ = func->Modifiers();
+        if (func != nullptr) {
+            flags_ = func->Modifiers();
+        }
+        EnableHistory();
+    }
+
+    explicit FunctionDeclaration(ArenaAllocator *allocator, ScriptFunction *func, bool isAnonymous,
+                                 AstNodeHistory *history)
+        : JsDocAllowed<AnnotationAllowed<Statement>>(AstNodeType::FUNCTION_DECLARATION, allocator),
+          decorators_(allocator->Adapter()),
+          func_(func),
+          isAnonymous_(isAnonymous)
+    {
+        if (func != nullptr) {
+            flags_ = func->Modifiers();
+        }
+        if (history != nullptr) {
+            history_ = history;
+        } else {
+            EnableHistory();
+        }
     }
 
     ScriptFunction *Function()
     {
-        return func_;
+        RETURN_GET(FunctionDeclaration, func_);
     }
 
     bool IsAnonymous() const
     {
-        return isAnonymous_;
+        RETURN_GET(FunctionDeclaration, isAnonymous_);
     }
 
     const ScriptFunction *Function() const
     {
-        return func_;
+        RETURN_GET(FunctionDeclaration, func_);
     }
 
     void AddDecorators([[maybe_unused]] ArenaVector<ir::Decorator *> &&decorators) override
     {
-        decorators_ = std::move(decorators);
+        auto newNode = this->GetOrCreateHistoryNode()->AsFunctionDeclaration();
+        CHANGEABLE_SET_CHILD(newNode);
+        newNode->decorators_ = std::move(decorators);
     }
 
     bool CanHaveDecorator([[maybe_unused]] bool inTs) const override
@@ -90,7 +115,18 @@ public:
     FunctionDeclaration *Construct(ArenaAllocator *allocator) override;
     void CopyTo(AstNode *other) const override;
 
+    [[nodiscard]] const ArenaVector<Decorator *> &Decorators() const
+    {
+        RETURN_GET(FunctionDeclaration, decorators_);
+    };
+
 private:
+    void SetFunction(ScriptFunction *source);
+    void EmplaceDecorators(Decorator *source);
+    void ClearDecorators();
+    void SetValueDecorators(Decorator *source, size_t index);
+    [[nodiscard]] ArenaVector<Decorator *> &Decorators();
+
     ArenaVector<Decorator *> decorators_;
     ScriptFunction *func_;
     bool isAnonymous_;

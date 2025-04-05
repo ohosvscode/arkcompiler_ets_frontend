@@ -34,7 +34,7 @@ void ETSModule::Dump(ir::SrcDumper *dumper) const
         }
 
         dumper->Add("namespace ");
-        ident_->Dump(dumper);
+        Ident()->Dump(dumper);
         dumper->Add(" {");
         dumper->IncrIndent();
     }

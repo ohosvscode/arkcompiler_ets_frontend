@@ -38,6 +38,23 @@ public:
           decorators_(allocator->Adapter()),
           isComputed_(isComputed)
     {
+        EnableHistory();
+    }
+
+    explicit ClassElement(AstNodeType const elementType, Expression *const key, Expression *const value,
+                          ModifierFlags const modifiers, ArenaAllocator *const allocator, bool const isComputed,
+                          AstNodeHistory *history)
+        : TypedStatement(elementType, modifiers),
+          key_(key),
+          value_(value),
+          decorators_(allocator->Adapter()),
+          isComputed_(isComputed)
+    {
+        if (history != nullptr) {
+            history_ = history;
+        } else {
+            EnableHistory();
+        }
     }
 
     [[nodiscard]] Identifier *Id() noexcept;
@@ -46,62 +63,58 @@ public:
 
     [[nodiscard]] Expression *Key() noexcept
     {
-        return key_;
+        RETURN_GET(ClassElement, key_);
     }
 
     [[nodiscard]] const Expression *Key() const noexcept
     {
-        return key_;
+        RETURN_GET(ClassElement, key_);
     }
 
     [[nodiscard]] Expression *Value() noexcept
     {
-        return value_;
+        RETURN_GET(ClassElement, value_);
     }
 
     void SetValue(Expression *value) noexcept;
 
     [[nodiscard]] const Expression *Value() const noexcept
     {
-        return value_;
+        RETURN_GET(ClassElement, value_);
     }
 
     [[nodiscard]] const TSEnumMember *OriginEnumMember() const noexcept
     {
-        return enumMember_;
+        RETURN_GET(ClassElement, enumMember_);
     }
 
-    void SetOrigEnumMember(ir::TSEnumMember *enumMember)
-    {
-        enumMember_ = enumMember;
-    }
+    void SetOrigEnumMember(ir::TSEnumMember *enumMember);
 
     [[nodiscard]] bool IsPrivateElement() const noexcept;
 
     [[nodiscard]] const ArenaVector<Decorator *> &Decorators() const noexcept
     {
-        return decorators_;
-    }
-
-    const ArenaVector<Decorator *> *DecoratorsPtr() const override
-    {
-        return &Decorators();
+        RETURN_GET(ClassElement, decorators_);
     }
 
     [[nodiscard]] bool IsComputed() const noexcept
     {
-        return isComputed_;
+        RETURN_GET(ClassElement, isComputed_);
     }
 
     void AddDecorators([[maybe_unused]] ArenaVector<ir::Decorator *> &&decorators) override
     {
-        decorators_ = std::move(decorators);
+        auto newNode = reinterpret_cast<ClassElement *>(GetOrCreateHistoryNode());
+        CHANGEABLE_SET_CHILD(newNode);
+        newNode->decorators_ = std::move(decorators);
     }
 
     void AddDecorator(ir::Decorator *const decorator)
     {
         if (decorator != nullptr) {
-            decorators_.emplace_back(decorator);
+            auto newNode = reinterpret_cast<ClassElement *>(GetOrCreateHistoryNode());
+            CHANGEABLE_SET_CHILD(newNode);
+            newNode->decorators_.emplace_back(decorator);
         }
     }
 
@@ -114,7 +127,14 @@ public:
 
     void CopyTo(AstNode *other) const override;
 
+    void EmplaceDecorators(Decorator *source);
+    void ClearDecorators();
+    void SetValueDecorators(Decorator *source, size_t index);
+    ArenaVector<Decorator *> &Decorators();
+
 protected:
+    void SetKey(Expression *source);
+
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
     Expression *key_;
     Expression *value_;
