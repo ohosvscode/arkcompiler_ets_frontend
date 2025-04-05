@@ -85,6 +85,10 @@ public:
         v->Accept(this);
     }
 
+protected:
+    ClassProperty *Construct(ArenaAllocator *allocator) override;
+    void CopyTo(AstNode *other) const override;
+
 private:
     void DumpPrefix(ir::SrcDumper *dumper) const;
     TypeNode *typeAnnotation_;
