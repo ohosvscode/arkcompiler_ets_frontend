@@ -17,6 +17,8 @@ export const ARKTSCONFIG_JSON_FILE: string = 'arktsconfig.json';
 export const MERGED_ABC_FILE: string = 'modules_static.abc';
 export const LINKER_INPUT_FILE: string = 'fileInfo.txt';
 
+export const FILE_TIMESTAMPS_JSON: string = 'fileTimestamps.json';
+
 export const DECL_ETS_SUFFIX: string = '.d.ets';
 export const ETS_SUFFIX: string = '.ets';
 export const TS_SUFFIX: string = '.ts';
