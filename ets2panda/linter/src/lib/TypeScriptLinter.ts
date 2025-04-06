@@ -4826,3 +4826,6 @@ export class TypeScriptLinter {
     return ts.isFunctionDeclaration(node) || ts.isMethodDeclaration(node) || ts.isFunctionExpression(node);
   }
 }
+
+
+//123
