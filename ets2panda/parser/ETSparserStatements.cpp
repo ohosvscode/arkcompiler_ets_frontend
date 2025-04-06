@@ -194,7 +194,7 @@ ir::Statement *ETSParser::ParseTopLevelDeclStatement(StatementParsingFlags flags
 
     if (Lexer()->GetToken().KeywordType() == lexer::TokenType::KEYW_GET ||
         Lexer()->GetToken().KeywordType() == lexer::TokenType::KEYW_SET) {
-        return ParseAccessorWithReceiver(memberModifiers);
+        return TryParseAccessorWithReceiver(memberModifiers);
     }
 
     ir::Statement *result = nullptr;

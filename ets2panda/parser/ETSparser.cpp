@@ -1905,6 +1905,20 @@ ir::FunctionDeclaration *ETSParser::ParseFunctionDeclaration(bool canBeAnonymous
     return funcDecl;
 }
 
+ir::FunctionDeclaration *ETSParser::TryParseAccessorWithReceiver(ir::ModifierFlags modifiers)
+{
+    ES2PANDA_ASSERT(Lexer()->GetToken().KeywordType() == lexer::TokenType::KEYW_GET ||
+                    Lexer()->GetToken().KeywordType() == lexer::TokenType::KEYW_SET);
+    auto pos = Lexer()->Save();
+    Lexer()->NextToken();
+    if (Lexer()->TryEatTokenType(lexer::TokenType::LITERAL_IDENT)) {
+        Lexer()->Rewind(pos);
+        return ParseAccessorWithReceiver(modifiers);
+    }
+    Lexer()->Rewind(pos);
+    return nullptr;
+}
+
 ir::FunctionDeclaration *ETSParser::ParseAccessorWithReceiver(ir::ModifierFlags modifiers)
 {
     ES2PANDA_ASSERT(Lexer()->GetToken().KeywordType() == lexer::TokenType::KEYW_GET ||
