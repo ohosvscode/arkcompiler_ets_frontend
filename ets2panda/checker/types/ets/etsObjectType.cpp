@@ -461,9 +461,9 @@ void ETSObjectType::Identical(TypeRelation *relation, Type *other)
 
 bool ETSObjectType::CheckIdenticalFlags(ETSObjectType *other) const
 {
-    constexpr auto FLAGS_TO_REMOVE = ETSObjectFlags::INCOMPLETE_INSTANTIATION |
-                                     ETSObjectFlags::CHECKED_COMPATIBLE_ABSTRACTS |
-                                     ETSObjectFlags::CHECKED_INVOKE_LEGITIMACY | ETSObjectFlags::EXTENSION_FUNCTION;
+    constexpr auto FLAGS_TO_REMOVE =
+        ETSObjectFlags::INCOMPLETE_INSTANTIATION | ETSObjectFlags::CHECKED_COMPATIBLE_ABSTRACTS |
+        ETSObjectFlags::CHECKED_INVOKE_LEGITIMACY | ETSObjectFlags::EXTENSION_FUNCTION | ETSObjectFlags::REQUIRED;
 
     auto cleanedTargetFlags = other->ObjectFlags();
     cleanedTargetFlags &= ~FLAGS_TO_REMOVE;
