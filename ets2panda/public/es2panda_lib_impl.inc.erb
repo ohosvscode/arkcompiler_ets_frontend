@@ -190,6 +190,9 @@ char const *AstNodeName(es2panda_AstNode *ast)
 % Es2pandaLibApi::classes&.each do |namespaceName, namespaceClasses|
 % namespaceClasses&.each do |className, classData|
 
+% unless classData.provides_for_win_target
+#ifndef PANDA_TARGET_WINDOWS    // Class <%= className %> is not provided for Windows target
+% end
 % classData.class_constructors&.each_with_index do |constructor, index|
 /* <%= constructor["raw_decl"] %> */
 extern "C" <%= classData.constructor_type().lib_type_to_str()
@@ -283,6 +286,9 @@ method_info["args"]&.map { |arg| if arg.lib_args_to_str.strip() != "" then
 }
 
 % end   # methods end
+% unless classData.provides_for_win_target
+#endif  // #ifndef PANDA_TARGET_WINDOWS for class <%= className %>
+% end
 
 % end
 % end   # classes end

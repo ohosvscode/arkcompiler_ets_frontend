@@ -70,7 +70,6 @@ set(BINDINGS_NAPI_SRC
   ./src/common-interop.cpp
   ./src/convertors-napi.cpp
   ./src/callback-resource.cpp
-  ./src/generated/bridges.cpp
   ./src/lsp.cpp
 )
 

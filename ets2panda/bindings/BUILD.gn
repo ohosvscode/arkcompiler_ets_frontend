@@ -27,7 +27,6 @@ shared_library("ts_bindings") {
     "./native/src/common-interop.cpp",
     "./native/src/common.cpp",
     "./native/src/convertors-napi.cpp",
-    "./native/src/generated/bridges.cpp",
     "./native/src/lsp.cpp",
   ]
   configs += [

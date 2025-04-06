@@ -16,6 +16,11 @@ if (PANDA_ENABLE_ADDRESS_SANITIZER OR PANDA_ENABLE_THREAD_SANITIZER)
     return()
 endif()
 
+# Most of the API has been removed for Windows build. For more info see issue #24797
+if(PANDA_TARGET_WINDOWS)
+    return()
+endif()
+
 # how_to_test_mode
 set(COMPILE_MODE "COMPILE")
 set(RUNTIME_MODE "RUNTIME")
