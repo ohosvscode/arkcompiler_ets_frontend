@@ -613,37 +613,10 @@ bool ETSChecker::CheckValidEqualReferenceType(checker::Type *const leftType, che
     // Equality expression is always allowed for Object, undefined and null
     if (isGlobalObjectType(leftType) || isGlobalObjectType(rightType) || leftType->IsETSUndefinedType() ||
         rightType->IsETSUndefinedType() || leftType->IsETSNullType() || rightType->IsETSNullType()) {
-        return true;
+            return true;
     }
 
-    // NOTE (mxlgv): Skip for unions. Required implementation of the specification section:
-    // 7.25.6 Reference Equality Based on Actual Type (Union Equality Operators)
-    if (leftType->IsETSUnionType()) {
-        return leftType->AsETSUnionType()->IsOverlapWith(Relation(), rightType);
-    }
-    if (rightType->IsETSUnionType()) {
-        return rightType->AsETSUnionType()->IsOverlapWith(Relation(), leftType);
-    }
-
-    // NOTE (mxlgv): Skip for generic. Required implementation of the specification section:
-    // 7.25.6 Reference Equality Based on Actual Type (Type Parameter Equality Operators)
-    if (leftType->HasTypeFlag(TypeFlag::GENERIC) || rightType->HasTypeFlag(TypeFlag::GENERIC)) {
-        return true;
-    }
-
-    // Equality expression can only be applied to String and String, and BigInt and BigInt
-    if (leftType->IsETSStringType() || rightType->IsETSStringType() || leftType->IsETSBigIntType() ||
-        rightType->IsETSBigIntType()) {
-        auto *const nonConstLhs = GetNonConstantType(leftType);
-        auto *const nonConstRhs = GetNonConstantType(rightType);
-        if (!Relation()->IsIdenticalTo(nonConstLhs, nonConstRhs) &&
-            !Relation()->IsIdenticalTo(nonConstRhs, nonConstLhs)) {
-            return false;
-        }
-    }
-
-    // 7.24.5 Enumeration Relational Operators
-    return leftType->IsETSEnumType() == rightType->IsETSEnumType();
+    return CheckValidEquality(Relation(), leftType, rightType);
 }
 
 std::tuple<Type *, Type *> ETSChecker::CheckBinaryOperatorStrictEqual(ir::Expression *left,

@@ -108,7 +108,7 @@ public:
     bool PossiblyETSString() const;
     bool PossiblyETSValueTyped() const;
     bool PossiblyETSValueTypedExceptNullish() const;
-
+    virtual bool IsOverlapWith(ETSChecker *checker, TypeRelation *relation, Type *type);
     ETSStringType *AsETSStringType()
     {
         ES2PANDA_ASSERT(IsETSObjectType());
