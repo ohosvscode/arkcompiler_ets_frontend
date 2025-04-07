@@ -23,6 +23,7 @@ import {
   ARKTSCONFIG_JSON_FILE,
   BUILD_MODE,
   DECL_ETS_SUFFIX,
+  FILE_TIMESTAMPS_JSON,
   LANGUAGE_VERSION,
   LINKER_INPUT_FILE,
   MERGED_ABC_FILE,
@@ -30,7 +31,8 @@ import {
 } from '../pre_define';
 import {
   changeFileExtension,
-  ensurePathExists
+  ensurePathExists,
+  isFileExistSync
 } from '../utils';
 import {
   PluginDriver,
@@ -72,6 +74,9 @@ export abstract class BaseMode {
   declgenV1OutPath: string | undefined;
   declgenBridgeCodePath: string | undefined;
   hasMainModule: boolean;
+  abcFiles: Set<string>;
+  timestampsFile: string;
+  fileTimestamps: Map<string, number>;
 
   constructor(buildConfig: BuildConfig) {
     this.buildConfig = buildConfig;
@@ -87,6 +92,10 @@ export abstract class BaseMode {
     this.dependentModuleList = buildConfig.dependentModuleList;
     this.isDebug = buildConfig.buildMode as string === BUILD_MODE.DEBUG;
     this.hasMainModule = buildConfig.hasMainModule;
+    this.abcFiles = new Set<string>();
+
+    this.timestampsFile = this.getTimestampsFile();
+    this.fileTimestamps = this.loadTimestamps();
 
     this.enableDeclgenEts2Ts = buildConfig.enableDeclgenEts2Ts as boolean;
     this.declgenV1OutPath = buildConfig.declgenV1OutPath as string | undefined;
@@ -223,11 +232,9 @@ export abstract class BaseMode {
   public mergeAbcFiles(): void {
     let linkerInputFile: string = path.join(this.cacheDir, LINKER_INPUT_FILE);
     let linkerInputContent: string = '';
-    this.moduleInfos.forEach((moduleInfo) => {
-      moduleInfo.compileFileInfos.forEach((fileInfo) => {
-        linkerInputContent += fileInfo.abcFilePath + os.EOL;
-      });
-    });
+    this.abcFiles.forEach((abcFile) => {
+      linkerInputContent += abcFile + os.EOL;
+    })
     fs.writeFileSync(linkerInputFile, linkerInputContent);
 
     this.abcLinkerCmd.push('--output');
@@ -251,6 +258,31 @@ export abstract class BaseMode {
         this.logger.printError(logData);
       }
     }
+  }
+  
+  private getTimestampsFile(): string {
+    const timestampsFile: string = path.join(this.cacheDir, FILE_TIMESTAMPS_JSON);
+    ensurePathExists(timestampsFile);
+    return timestampsFile;
+  }
+
+  private loadTimestamps(): Map<string, number> {
+    try {
+      if (fs.existsSync(this.timestampsFile)) {
+        const data = fs.readFileSync(this.timestampsFile, 'utf8');
+        return new Map(JSON.parse(data));
+      }
+    } catch (error) {
+      if (error instanceof Error) {
+        const logData: LogData = LogDataFactory.newInstance(
+          ErrorCode.BUILDSYSTEM_LOADTIMESTAMPS_FAIL,
+          'Load timestamps failed.',
+          error.message
+        );
+        this.logger.printError(logData);
+      }
+    }
+    return new Map();
   }
 
   private getDependentModules(moduleInfo: ModuleInfo): Map<string, ModuleInfo>[] {
@@ -353,6 +385,29 @@ export abstract class BaseMode {
     this.collectDepModuleInfos();
   }
 
+  private isFileChanged(filePath: string): boolean {
+    const lastModified: number = fs.statSync(filePath).mtimeMs;
+    const cachedTimestamp: number | undefined = this.fileTimestamps.get(filePath);
+    if (cachedTimestamp === undefined || lastModified > cachedTimestamp) {
+      this.fileTimestamps.set(filePath, lastModified);
+      return true;
+    }
+    return false;
+  }
+
+  private saveTimestamps(): void {
+    // Clean up timestamps for deleted files
+    const currentFiles = new Set(this.entryFiles);
+    this.fileTimestamps.forEach((_, filePath) => {
+      if (!currentFiles.has(filePath)) {
+        this.fileTimestamps.delete(filePath);
+      }
+    });
+
+    const data = JSON.stringify(Array.from(this.fileTimestamps.entries()));
+    fs.writeFileSync(this.timestampsFile, data, 'utf8');
+  }
+
   private collectCompileFiles(): void {
     this.entryFiles.forEach((file: string) => {
       for (const [packageName, moduleInfo] of this.moduleInfos) {
@@ -362,6 +417,10 @@ export abstract class BaseMode {
         let filePathFromModuleRoot: string = path.relative(moduleInfo.moduleRootPath, file);
         let filePathInCache: string = path.join(this.cacheDir, moduleInfo.packageName, filePathFromModuleRoot);
         let abcFilePath: string = path.resolve(changeFileExtension(filePathInCache, ABC_SUFFIX));
+        this.abcFiles.add(abcFilePath);
+        if (!this.isFileChanged(file) && isFileExistSync(abcFilePath)) {
+          return;
+        }
 
         let fileInfo: CompileFileInfo = {
           filePath: file,
@@ -387,6 +446,7 @@ export abstract class BaseMode {
   private generateModuleInfos(): void {
     this.collectModuleInfos();
     this.collectCompileFiles();
+    this.saveTimestamps();
     console.log(this.moduleInfos);
   }
 
