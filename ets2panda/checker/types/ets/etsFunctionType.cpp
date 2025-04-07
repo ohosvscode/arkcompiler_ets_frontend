@@ -399,4 +399,63 @@ void ETSFunctionType::CheckVarianceRecursively(TypeRelation *relation, VarianceF
     }
 }
 
+std::vector<varbinder::LocalVariable *> ETSFunctionType::GetNonOptionalParam(size_t signatureIndex) {
+    std::vector<varbinder::LocalVariable *> nonOptionalParamsVector;
+    auto signatures = CallSignaturesOfMethodOrArrow();
+    if (signatures.size() <= signatureIndex) {
+        return nonOptionalParamsVector;
+    }
+    auto signature = signatures[signatureIndex];
+    auto minArgCount = signature->MinArgCount();
+    auto nonOptionalParamBegin =  signature->Params().begin();
+    auto nonOptionalParamEnd =  nonOptionalParamBegin + minArgCount;
+
+    std::copy(nonOptionalParamBegin, nonOptionalParamEnd, std::back_inserter(nonOptionalParamsVector));
+    return nonOptionalParamsVector;
+}
+
+bool ETSFunctionType::IsOverlapWith(ETSChecker *checker, TypeRelation *relation, Type *type) {
+    if (!type->IsETSFunctionType()) {
+        return checker->CheckValidEquality(relation, type, this);
+    }
+    auto ownSignatures = CallSignaturesOfMethodOrArrow();
+    auto func = type->AsETSFunctionType();
+    auto funcSignatures = func->CallSignaturesOfMethodOrArrow();
+
+    bool returnParamCheckResult = false;
+    for (auto ownSignature : ownSignatures) {
+        for (auto funcSignature : funcSignatures) {
+            returnParamCheckResult = checker->CheckValidEqualReferenceType(ownSignature->ReturnType(), funcSignature->ReturnType());
+        }
+        if (!returnParamCheckResult) {
+            return false;
+        }
+    }
+
+    bool typeParamCheckResult = false;
+    for (size_t ownSigdx = 0 ; ownSigdx < ownSignatures.size(); ++ownSigdx) {
+        auto ownNonOptionalParam = GetNonOptionalParam(ownSigdx);
+        for (size_t funcSigdx = 0 ; funcSigdx < funcSignatures.size(); ++funcSigdx) {
+            auto funcNonOptionalParam = func->GetNonOptionalParam(funcSigdx);
+
+            if (ownNonOptionalParam.size() != funcNonOptionalParam.size()) {
+                return false;
+            }
+            for (size_t paramIdx = 0 ; paramIdx < ownNonOptionalParam.size() ; ++paramIdx) {
+                typeParamCheckResult = checker->CheckValidEqualReferenceType(ownNonOptionalParam[paramIdx]->TsType(), funcNonOptionalParam[paramIdx]->TsType());
+            }
+            auto theyHaveEmptyparam = ownNonOptionalParam.empty() && funcNonOptionalParam.empty();
+
+            if (typeParamCheckResult || theyHaveEmptyparam) {
+                typeParamCheckResult = true;
+                break;
+            }
+        }
+        if (typeParamCheckResult) {
+            break;
+        }
+    }
+
+    return typeParamCheckResult && returnParamCheckResult;
+}
 }  // namespace ark::es2panda::checker

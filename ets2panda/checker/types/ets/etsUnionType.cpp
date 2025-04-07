@@ -719,18 +719,34 @@ bool ETSUnionType::HasType(Type *type) const
     return false;
 }
 
-bool ETSUnionType::IsOverlapWith(TypeRelation *relation, Type *type)
+bool ETSUnionType::IsOverlapWith(ETSChecker *checker, TypeRelation *relation, Type *type)
 {
-    // NOTE(aakmaev): replace this func with intersection type when it will be implemented
-    for (auto const &ct : ConstituentTypes()) {
-        if (type->IsETSUnionType() && type->AsETSUnionType()->IsOverlapWith(relation, ct)) {
-            return true;
+    (void)relation;
+    bool result = false;
+    if (type->IsETSUnionType()) {
+        auto ownTypes = this->ConstituentTypes();
+        auto targetTypes = type->AsETSUnionType()->ConstituentTypes();
+        for (auto ownType :ownTypes) {
+            for (auto targetType : targetTypes) {
+                result =  checker->CheckValidEqualReferenceType(ownType, targetType);
+                if (result) {
+                    break;
+                }
+            }
+            if (result) {
+                break;
+            }
         }
-        if (relation->IsSupertypeOf(ct, type) || relation->IsSupertypeOf(type, ct)) {
-            return true;
+    } else {
+        auto ownTypes = this->ConstituentTypes();
+        for (auto ownType :ownTypes) {
+            result =  checker->CheckValidEqualReferenceType(ownType, type);
+            if (result) {
+                break;
+            }
         }
     }
-    return false;
+    return result;
 }
 
 ArenaVector<Type *> ETSUnionType::GetNonConstantTypes(ETSChecker *checker, const ArenaVector<Type *> &types)

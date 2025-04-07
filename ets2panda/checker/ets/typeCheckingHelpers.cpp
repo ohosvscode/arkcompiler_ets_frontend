@@ -46,6 +46,23 @@
 #include "generated/diagnostic.h"
 
 namespace ark::es2panda::checker {
+
+
+bool ETSChecker::CheckValidEquality(TypeRelation *relation, checker::Type *lType, checker::Type *rType) {
+
+    auto isGlobalObjectType {[](checker::Type *type) -> bool {
+        return type->IsETSObjectType() && type->AsETSObjectType()->IsGlobalETSObjectType();
+    }};
+    bool oneOfThemGlobal = isGlobalObjectType(lType) || isGlobalObjectType(rType);
+    if (oneOfThemGlobal) {
+        return true;
+    }
+    if (lType->IsETSEnumType() || rType->IsETSEnumType()) {
+        return lType->IsETSEnumType() == rType->IsETSEnumType();
+    }
+    return  lType->IsOverlapWith(this, relation, rType) || rType->IsOverlapWith(this, relation, lType);
+
+}
 void ETSChecker::CheckTruthinessOfType(ir::Expression *expr)
 {
     auto const testType = expr->Check(this);
@@ -316,6 +333,16 @@ bool Type::IsETSArrowType() const
 bool Type::IsETSMethodType() const
 {
     return HasTypeFlag(TypeFlag::ETS_METHOD);
+}
+
+bool Type::IsOverlapWith(ETSChecker* checker, TypeRelation *relation, Type *type)
+{
+    (void)checker;
+    bool oneOfThemGeneric = this->HasTypeFlag(TypeFlag::GENERIC) || type->HasTypeFlag(TypeFlag::GENERIC);
+    bool oneOfThemUndefined = this->IsETSUndefinedType() || type->IsETSUndefinedType();
+    bool oneOfThemNull = this->IsNullType() || type->IsNullType();
+    return  relation->IsComparableTo(this, type) || relation->IsCastableTo(this, type) || relation->IsAssignableTo(this, type)
+    || oneOfThemNull || oneOfThemUndefined || oneOfThemGeneric;
 }
 
 [[maybe_unused]] static bool IsSaneETSReferenceType(Type const *type)

@@ -52,7 +52,7 @@ public:
     bool HasObjectType(ETSObjectFlags flag) const;
     bool HasType(Type *type) const;
 
-    bool IsOverlapWith(TypeRelation *relation, Type *type);
+    bool IsOverlapWith(ETSChecker *checker, TypeRelation *relation, Type *type) override;
 
     Type *FindExactOrBoxedType(ETSChecker *checker, Type *type) const;
 

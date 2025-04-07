@@ -670,6 +670,7 @@ public:
     void ImportNamespaceObjectTypeAddReExportType(ir::ETSImportDeclaration *importDecl,
                                                   checker::ETSObjectType *lastObjectType, ir::Identifier *ident);
     bool CheckValidEqualReferenceType(checker::Type *const leftType, checker::Type *const rightType);
+    bool CheckValidEquality(TypeRelation *relation, Type* lType, Type* rType);    
     bool CheckVoidAnnotation(const ir::ETSPrimitiveType *typeAnnotation);
     void ETSObjectTypeDeclNode(ETSChecker *checker, ETSObjectType *const objectType);
     ir::CallExpression *CreateExtensionAccessorCall(ETSChecker *checker, ir::MemberExpression *expr,
