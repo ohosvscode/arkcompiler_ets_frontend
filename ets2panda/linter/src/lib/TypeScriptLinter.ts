@@ -91,7 +91,7 @@ import {
 } from './utils/consts/ArkuiConstants';
 import { arkuiImportList } from './utils/consts/ArkuiImportList';
 import { REFLECT_PROPERTIES, USE_STATIC } from './utils/consts/InteropAPI';
-import { EXTNAME_TS, EXTNAME_D_TS } from './utils/consts/ExtensionName';
+import { EXTNAME_TS, EXTNAME_D_TS, EXTNAME_JS } from './utils/consts/ExtensionName';
 import { ARKTS_IGNORE_DIRS_OH_MODULES } from './utils/consts/ArktsIgnorePaths';
 import type { ApiInfo, ApiListItem } from './utils/consts/SdkWhitelist';
 import { ApiList } from './utils/consts/SdkWhitelist';
@@ -129,6 +129,7 @@ export class TypeScriptLinter {
   private fileExportDeclCaches: Set<ts.Node> | undefined;
 
   private sourceFile?: ts.SourceFile;
+  private useStatic?: boolean;
   private readonly compatibleSdkVersion: number;
   private readonly compatibleSdkVersionStage: string;
   private static sharedModulesCache: Map<string, boolean>;
@@ -937,7 +938,7 @@ export class TypeScriptLinter {
     this.handleTsInterop(propertyAccessNode, () => {
       this.checkInteropForPropertyAccess(propertyAccessNode);
     });
-
+    this.propertyAccessExpressionForInterop(exprSym, propertyAccessNode);
     if (this.isPrototypePropertyAccess(propertyAccessNode, exprSym, baseExprSym, baseExprType)) {
       this.incrementCounters(propertyAccessNode.name, FaultID.Prototype);
     }
@@ -964,6 +965,27 @@ export class TypeScriptLinter {
     }
     this.checkFunctionProperty(propertyAccessNode, baseExprSym, baseExprType);
     this.handleSdkForConstructorFuncs(propertyAccessNode);
+  }
+
+  propertyAccessExpressionForInterop(
+    exprSym: ts.Symbol | undefined,
+    propertyAccessNode: ts.PropertyAccessExpression
+  ): void {
+    if (this.useStatic && this.options.arkts2) {
+      const declaration = exprSym?.declarations?.[0];
+      if (declaration?.getSourceFile().fileName.endsWith(EXTNAME_JS)) {
+        if (
+          ts.isBinaryExpression(propertyAccessNode.parent) &&
+          propertyAccessNode.parent.operatorToken.kind === ts.SyntaxKind.EqualsToken
+        ) {
+          const autofix = this.autofixer?.fixInteropBinaryExpression(propertyAccessNode.parent);
+          this.incrementCounters(propertyAccessNode.parent, FaultID.InteropObjectProperty, autofix);
+        } else {
+          const autofix = this.autofixer?.fixInteropPropertyAccessExpression(propertyAccessNode);
+          this.incrementCounters(propertyAccessNode, FaultID.InteropObjectProperty, autofix);
+        }
+      }
+    }
   }
 
   checkFunctionProperty(
@@ -4314,6 +4336,7 @@ export class TypeScriptLinter {
     }
 
     this.sourceFile = sourceFile;
+    this.useStatic = TsUtils.isArkts12File(sourceFile);
     this.fileExportDeclCaches = undefined;
     this.extractImportedNames(this.sourceFile);
     this.visitSourceFile(this.sourceFile);

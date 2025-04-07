@@ -48,5 +48,6 @@ export const cookBookRefToFixTitle: Map<number, string> = new Map([
   [258, 'Add "@Observed" decorator'],
   [259, 'Add UI Interface Import'],
   [260, '"@Entry" annotaion fixed'],
-  [263, '"@Provide" annotation fixed']
+  [263, '"@Provide" annotation fixed'],
+  [332, 'Using the ESObject interface to access properties']
 ]);
