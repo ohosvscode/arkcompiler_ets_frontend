@@ -165,7 +165,7 @@ function long(string: string): string {
     return string;
 }
 
-interface Test3 {
+interface Short {
     string: string;
 }
 

@@ -429,10 +429,20 @@
       "column": 7,
       "endLine": 128,
       "endColumn": 12,
-      "problem": "InvalidIdentifier",
+      "problem": "DeclWithDuplicateName",
       "suggest": "",
-      "rule": "This keyword cannot be used as identifiers (arkts-invalid-identifier)",
+      "rule": "Use unique names for types and namespaces. (arkts-unique-names)",
       "severity": "ERROR"
+    },
+    {
+        "line": 128,
+        "column": 7,
+        "endLine": 128,
+        "endColumn": 12,
+        "problem": "InvalidIdentifier",
+        "suggest": "",
+        "rule": "This keyword cannot be used as identifiers (arkts-invalid-identifier)",
+        "severity": "ERROR"
     },
     {
       "line": 130,
@@ -583,6 +593,26 @@
       "suggest": "",
       "rule": "This keyword cannot be used as identifiers (arkts-invalid-identifier)",
       "severity": "ERROR"
+    },
+    {
+      "line": 168,
+      "column": 11,
+      "endLine": 168,
+      "endColumn": 16,
+      "problem": "DeclWithDuplicateName",
+      "suggest": "",
+      "rule": "Use unique names for types and namespaces. (arkts-unique-names)",
+      "severity": "ERROR"
+    },
+    {
+        "line": 168,
+        "column": 11,
+        "endLine": 168,
+        "endColumn": 16,
+        "problem": "InvalidIdentifier",
+        "suggest": "",
+        "rule": "This keyword cannot be used as identifiers (arkts-invalid-identifier)",
+        "severity": "ERROR"
     },
     {
       "line": 169,
