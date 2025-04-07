@@ -14,9 +14,9 @@
  */
   function main(){
    let a = 1;
-   a/* @@ label */~!/* @@ label1 */;
+   a/* @@ label */~/* @@ label1 */!/* @@ label2 */;
   }
-/* @@? 17:19 Error SyntaxError: Unexpected token '~'. */
-/* @@? 17:20 Error TypeError: Bad operand type, the type of the operand must be numeric type. */
-/* @@? 17:36 Error SyntaxError: Unexpected token ';'. */
-/* @@? 17:36 Error TypeError: Bad operand type, the type of the operand must be boolean type. */
+/* @@@ label Error SyntaxError: Unexpected token '~'. */
+/* @@@ label1 Error TypeError: Bad operand type, the type of the operand must be numeric type. */
+/* @@@ label2 Error SyntaxError: Unexpected token ';'. */
+/* @@@ label2 Error TypeError: Bad operand type, the type of the operand must be boolean type. */
