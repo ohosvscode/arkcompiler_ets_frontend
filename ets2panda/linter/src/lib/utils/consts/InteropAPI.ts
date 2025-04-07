@@ -30,3 +30,5 @@ export const REFLECT_PROPERTIES = [
   'isExtensible',
   'preventExtensions'
 ];
+export const LOAD = 'load';
+export const GET_PROPERTY_BY_NAME = 'getPropertyByName';
