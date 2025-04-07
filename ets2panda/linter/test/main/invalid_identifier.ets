@@ -199,3 +199,7 @@ struct Long {
     }
   }
 }
+
+enum  String {
+  Long = 0
+}

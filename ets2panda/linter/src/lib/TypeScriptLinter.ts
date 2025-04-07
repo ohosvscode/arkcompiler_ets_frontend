@@ -629,6 +629,7 @@ export class TypeScriptLinter {
   private handleEnumDeclaration(node: ts.Node): void {
     const enumNode = node as ts.EnumDeclaration;
     this.countDeclarationsWithDuplicateName(enumNode.name, enumNode);
+    this.handleInvalidIdentifier(enumNode);
     const enumSymbol = this.tsUtils.trueSymbolAtLocation(enumNode.name);
     if (!enumSymbol) {
       return;
@@ -4439,7 +4440,7 @@ export class TypeScriptLinter {
   }
 
   private handleInvalidIdentifier(
-    decl:
+    decl: ts.EnumDeclaration
       | ts.TypeAliasDeclaration
       | ts.StructDeclaration
       | ts.VariableDeclaration
@@ -4473,6 +4474,13 @@ export class TypeScriptLinter {
       checkNode(importClause?.name);
     } else if (isStructDeclaration(decl)) {
       checkNode((decl as ts.StructDeclaration).name);      
+    } else if (ts.isEnumDeclaration(decl)) {
+      decl.members.forEach((member) => {
+        if (ts.isEnumMember(member)) {
+          checkNode(member.name as ts.Identifier);
+        }
+      });
+      checkNode(decl.name);
     } else {
       checkNode(decl.name as ts.Identifier);
     }
