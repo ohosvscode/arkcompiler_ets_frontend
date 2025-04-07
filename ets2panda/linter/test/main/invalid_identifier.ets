@@ -199,3 +199,14 @@ struct Long {
     }
   }
 }
+
+
+namespace quarantine {
+  interface int {
+      test: short
+  }
+
+  interface test {
+      int: int
+  }
+}

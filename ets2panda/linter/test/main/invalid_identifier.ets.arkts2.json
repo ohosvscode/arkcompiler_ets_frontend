@@ -655,6 +655,26 @@
       "severity": "ERROR"
     },
     {
+      "line": 205,
+      "column": 13,
+      "endLine": 205,
+      "endColumn": 16,
+      "problem": "InvalidIdentifier",
+      "suggest": "",
+      "rule": "This keyword cannot be used as identifiers (arkts-invalid-identifier)",
+      "severity": "ERROR"
+    },
+    {
+      "line": 210,
+      "column": 7,
+      "endLine": 210,
+      "endColumn": 10,
+      "problem": "InvalidIdentifier",
+      "suggest": "",
+      "rule": "This keyword cannot be used as identifiers (arkts-invalid-identifier)",
+      "severity": "ERROR"
+    },
+    {
       "line": 172,
       "column": 2,
       "endLine": 172,
