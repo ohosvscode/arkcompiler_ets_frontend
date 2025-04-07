@@ -1,7 +1,6 @@
 {
   "scripts": {
     "installArkAnalyzer": "bash ./scripts/install_arkanalyzer.sh",
-    "prepack": "tsc -p ./tsconfig.prod.json",
     "compile": "tsc -p ./tsconfig.prod.json",
     "test": "vitest --no-color run",
     "coverage": "vitest run --coverage",

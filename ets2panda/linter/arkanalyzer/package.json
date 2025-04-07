@@ -9,7 +9,6 @@
   "main": "lib/index.js",
   "scripts": {
     "build": "tsc",
-    "prepack": "tsc -p ./tsconfig.prod.json",
     "compile": "tsc -p ./tsconfig.prod.json",
     "test": "npm run copyCollectionDefintion && vitest",
     "testonce": "npm run copyCollectionDefintion && vitest --no-color run",
@@ -22,7 +21,7 @@
     "commander": "11.0.0",
     "log4js": "6.7.1"
   },
-  "bundledDependencies": [
+  "bundleDependencies": [
     "ohos-typescript"
   ],
   "devDependencies": {
