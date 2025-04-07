@@ -354,6 +354,12 @@ bool ETSChecker::ValidateSignatureInvocationContext(Signature *substitutedSig, i
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     Type *argumentType = argument->Check(this);
 
+    if ((flags & TypeRelationFlag::NO_OBJECT_BASE) != 0 && targetType->IsETSObjectType() &&
+        !targetType->AsETSObjectType()->HasObjectFlag(ETSObjectFlags::UNBOXABLE_TYPE) &&
+        !argumentType->IsETSObjectType()) {
+        return false;
+    }
+
     flags |= TypeRelationFlag::ONLY_CHECK_WIDENING;
 
     auto const invocationCtx = checker::InvocationContext(
@@ -461,6 +467,10 @@ Signature *ETSChecker::ValidateSignature(
         return nullptr;
     }
 
+    if (argCount < signature->ArgCount() && (flags & TypeRelationFlag::NO_OPTIONAL_PARAMETERS) != 0) {
+        return nullptr;
+    }
+
     if (argCount > signature->ArgCount() && hasRestParameter && (flags & TypeRelationFlag::IGNORE_REST_PARAM) != 0) {
         return nullptr;
     }
@@ -518,8 +528,33 @@ bool IsSignatureAccessible(Signature *sig, ETSObjectType *containingClass, TypeR
     return false;
 }
 
+std::vector<TypeRelationFlag> GetClassFuncFlagVariants()
+{
+    // NOTE(boglarkahaag): Not in sync with specification, but solves the issues with rest params for now (#17483)
+    return {
+        TypeRelationFlag::NO_THROW | TypeRelationFlag::NO_UNBOXING | TypeRelationFlag::NO_BOXING |
+            TypeRelationFlag::IGNORE_REST_PARAM | TypeRelationFlag::NO_OPTIONAL_PARAMETERS,
+        TypeRelationFlag::NO_THROW | TypeRelationFlag::IGNORE_REST_PARAM | TypeRelationFlag::NO_OPTIONAL_PARAMETERS |
+            TypeRelationFlag::NO_OBJECT_BASE,
+        TypeRelationFlag::NO_THROW | TypeRelationFlag::NO_UNBOXING | TypeRelationFlag::NO_BOXING |
+            TypeRelationFlag::IGNORE_REST_PARAM,
+        TypeRelationFlag::NO_THROW | TypeRelationFlag::NO_UNBOXING | TypeRelationFlag::NO_BOXING |
+            TypeRelationFlag::NO_OPTIONAL_PARAMETERS,
+        TypeRelationFlag::NO_THROW | TypeRelationFlag::NO_UNBOXING | TypeRelationFlag::NO_BOXING,
+        TypeRelationFlag::NO_THROW | TypeRelationFlag::IGNORE_REST_PARAM,
+        TypeRelationFlag::NO_THROW,
+        TypeRelationFlag::NO_THROW | TypeRelationFlag::WIDENING | TypeRelationFlag::NO_UNBOXING |
+            TypeRelationFlag::NO_BOXING | TypeRelationFlag::IGNORE_REST_PARAM,
+        TypeRelationFlag::NO_THROW | TypeRelationFlag::WIDENING | TypeRelationFlag::NO_UNBOXING |
+            TypeRelationFlag::NO_BOXING,
+        TypeRelationFlag::NO_THROW | TypeRelationFlag::WIDENING | TypeRelationFlag::IGNORE_REST_PARAM,
+        TypeRelationFlag::NO_THROW | TypeRelationFlag::WIDENING,
+        TypeRelationFlag::NO_THROW | TypeRelationFlag::STRING_TO_CHAR,
+    };
+}
+
 // NOLINTNEXTLINE(readability-magic-numbers)
-std::array<TypeRelationFlag, 9U> GetFlagVariants()
+std::vector<TypeRelationFlag> GetFlagVariants()
 {
     // NOTE(boglarkahaag): Not in sync with specification, but solves the issues with rest params for now (#17483)
     return {
@@ -536,6 +571,18 @@ std::array<TypeRelationFlag, 9U> GetFlagVariants()
         TypeRelationFlag::NO_THROW | TypeRelationFlag::WIDENING,
         TypeRelationFlag::NO_THROW | TypeRelationFlag::STRING_TO_CHAR,
     };
+}
+
+static bool CheckSignatureFuncGlobal(ArenaVector<Signature *> &signatures)
+{
+    if (signatures.empty()) {
+        return false;
+    }
+
+    // The first signal can identify whether all signals are global
+    auto signature = signatures[0];
+    return signature != nullptr && signature->Owner() != nullptr &&
+           signature->Owner()->HasObjectFlag(checker::ETSObjectFlags::GLOBAL);
 }
 
 ArenaVector<Signature *> ETSChecker::CollectSignatures(ArenaVector<Signature *> &signatures,
@@ -574,7 +621,7 @@ ArenaVector<Signature *> ETSChecker::CollectSignatures(ArenaVector<Signature *> 
         TypeRelationFlag flags = TypeRelationFlag::WIDENING | TypeRelationFlag::STRING_TO_CHAR | resolveFlags;
         collectSignatures(flags);
     } else {
-        for (auto flags : GetFlagVariants()) {
+        for (auto flags : CheckSignatureFuncGlobal(signatures) ? GetFlagVariants() : GetClassFuncFlagVariants()) {
             // CollectSignatures gathers the possible signatures, but in doing so, it also sets the boxing/unboxing
             // flags where necessary. Since these might not be the actually used functions in every cases,
             // this setting needs to be delayed for compatibleSignatures. In case of only one signature,
