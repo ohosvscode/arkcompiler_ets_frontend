@@ -13,15 +13,16 @@
  * limitations under the License.
  */
 
-interface A {
+/* @@ label */interface A {
     length(): number;
 }
 
-class C implements A /* @@ label */{
-    override get length/* @@ label1 */(): number {
+class C implements A /* @@ label1 */{
+    override get length/* @@ label2 */(): number {
         return 0;
     }
 }
 
-/* @@@ label Error TypeError: C is not abstract and does not override abstract method length(): double in A  */
-/* @@@ label1 Error TypeError: Method length(): double in C not overriding any method  */
+/* @@@ label Error TypeError: Cannot inherit from interface A because method length is inherited with a different declaration type  */
+/* @@@ label1 Error TypeError: C is not abstract and does not override abstract method length(): double in A  */
+/* @@@ label2 Error TypeError: Method length(): double in C not overriding any method  */
