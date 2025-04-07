@@ -171,11 +171,6 @@ checker::VerifiedType Identifier::Check(checker::ETSChecker *checker)
 
 bool Identifier::IsDeclaration(ScriptExtension ext) const
 {
-    // GLOBAL class is not a reference
-    if (Name() == compiler::Signatures::ETS_GLOBAL) {
-        return true;
-    }
-
     // We can determine reference status from parent node
     if (Parent() == nullptr) {
         return false;
@@ -183,6 +178,12 @@ bool Identifier::IsDeclaration(ScriptExtension ext) const
 
     auto const *const parent = Parent();
 
+    if (Parent()->IsClassDefinition() && Parent()->AsClassDefinition()->IsGlobal()) {
+        // MemberExpression->CallExpression->ExpressionStatement->
+        // BlockStatement->ScriptFunction->FunctionExpression->MethodDefinition
+        // can't handle MemberExpression
+        return true;
+    }
     // We need two Parts because check is too long to fit in one function
     if (CheckDeclarationsPart1(parent, ext) || CheckDeclarationsPart2(parent, ext)) {
         return true;
