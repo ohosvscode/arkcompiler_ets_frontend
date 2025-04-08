@@ -87,6 +87,7 @@ import { ARKTS_IGNORE_DIRS_OH_MODULES } from './utils/consts/ArktsIgnorePaths';
 import type { ApiInfo } from './utils/consts/SdkWhitelist';
 import { ApiList } from './utils/consts/SdkWhitelist';
 import * as apiWhiteList from './data/SdkWhitelist.json';
+import { ARKTS_WHITE_API_PATH_TEXTSTYLE } from './utils/consts/ArktsWhiteApiPaths';
 
 export class TypeScriptLinter {
   totalVisitedNodes: number = 0;
@@ -156,7 +157,7 @@ export class TypeScriptLinter {
         item.file_path.forEach((path) => {
           TypeScriptLinter.addOrUpdateData(TypeScriptLinter.pathMap, `'${path}'`, item.api_info);
         });
-        item.import_path.forEach((path) => {
+        item.import_path?.forEach((path) => {
           TypeScriptLinter.addOrUpdateData(TypeScriptLinter.pathMap, `'${path}'`, item.api_info);
         });
       }
@@ -1046,6 +1047,7 @@ export class TypeScriptLinter {
     this.checkAssignmentNumericSemanticslyPro(node);
     this.handleInvalidIdentifier(node);
     this.handleStructPropertyDecl(node);
+    this.handleApipathChanged(node);
   }
 
   private handleSendableClassProperty(node: ts.PropertyDeclaration): void {
@@ -2087,7 +2089,7 @@ export class TypeScriptLinter {
       }
 
       const memberName = member.name?.getText();
-      if (sdkInfo.api_name === memberName && sdkInfo.api_func_args.length === member.parameters.length) {
+      if (sdkInfo.api_name === memberName && sdkInfo.api_func_args?.length === member.parameters.length) {
         if (TypeScriptLinter.areParametersEqual(sdkInfo.api_func_args, member.parameters)) {
           this.incrementCounters(member, FaultID.LimitedVoidTypeFromSdk);
         }
@@ -5099,5 +5101,35 @@ export class TypeScriptLinter {
     node: ts.Node
   ): node is ts.FunctionDeclaration | ts.MethodDeclaration | ts.FunctionExpression {
     return ts.isFunctionDeclaration(node) || ts.isMethodDeclaration(node) || ts.isFunctionExpression(node);
+  }
+
+  private handleApipathChanged(node: ts.PropertyDeclaration): void {
+    if (!this.options.arkts2 || !ts.isPropertyDeclaration(node)) {
+      return;
+    }
+    const processApiNode = (apiName: string, errorNode: ts.Node): void => {
+      const sdkInfos = TypeScriptLinter.pathMap.get(`'${ARKTS_WHITE_API_PATH_TEXTSTYLE}'`);
+      if (!sdkInfos) {
+        return;
+      }
+      const matchedApi = [...sdkInfos].find((sdkInfo) => {
+        return sdkInfo.api_name === apiName;
+      });
+      if (matchedApi) {
+        this.incrementCounters(errorNode, FaultID.ApiPathChanged);
+      }
+    };
+    if (node.type && ts.isTypeReferenceNode(node.type)) {
+      const typeName = node.type.typeName;
+      if (ts.isIdentifier(typeName)) {
+        processApiNode(typeName.text, node.type);
+      }
+    }
+    if (node.initializer && ts.isNewExpression(node.initializer)) {
+      const expression = node.initializer.expression;
+      if (ts.isIdentifier(expression)) {
+        processApiNode(expression.text, expression);
+      }
+    }
   }
 }
