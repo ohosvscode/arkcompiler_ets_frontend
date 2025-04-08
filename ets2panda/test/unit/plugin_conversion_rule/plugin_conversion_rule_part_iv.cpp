@@ -46,6 +46,8 @@ TEST_F(PluginConversionRuleUnitTest, SignaturerInfoPtrReturnValue)
     extern "C" const es2panda_SignatureInfo *SignatureGetSignatureInfoConst([[maybe_unused]] es2panda_Context *context,
     es2panda_Signature *classInstance/*return_args:*/)
     {
+        ES2PANDA_ASSERT(context != nullptr);
+        ES2PANDA_ASSERT(classInstance != nullptr);
         auto apiRes = reinterpret_cast<const es2panda_SignatureInfo *>((reinterpret_cast<
                    const checker::Signature *>(classInstance))->GetSignatureInfo());
     	return apiRes;
@@ -81,6 +83,8 @@ TEST_F(PluginConversionRuleUnitTest, CheckerContextPtrCall)
     extern "C" Es2pandaCheckerStatus CheckerContextStatusConst([[maybe_unused]] es2panda_Context *context,
     es2panda_CheckerContext *classInstance/*return_args:*/)
     {
+        ES2PANDA_ASSERT(context != nullptr);
+        ES2PANDA_ASSERT(classInstance != nullptr);
         auto apiRes = IrToE2pCheckerStatus((reinterpret_cast<const checker::CheckerContext *>
                    (classInstance))->Status());
     	return apiRes;
@@ -152,6 +156,9 @@ TEST_F(PluginConversionRuleUnitTest, UtilStringViewInputParameter)
     extern "C" void FunctionScopeBindName([[maybe_unused]] es2panda_Context *context, es2panda_Scope *classInstance,
     [[maybe_unused]] char *name/*return_args:*/)
     {
+        ES2PANDA_ASSERT(context != nullptr);
+        ES2PANDA_ASSERT(classInstance != nullptr);
+        CHECK_NULLPTR(name);
         util::StringView nameE2p {name};
         ((reinterpret_cast< varbinder::FunctionScope *>(classInstance))->BindName(nameE2p));
     })"};
@@ -167,6 +174,8 @@ TEST_F(PluginConversionRuleUnitTest, UtilStringViewReturnValue)
     extern "C" const char *FunctionScopeNameConst([[maybe_unused]] es2panda_Context *context,
     es2panda_Scope *classInstance/*return_args:*/)
     {
+        ES2PANDA_ASSERT(context != nullptr);
+        ES2PANDA_ASSERT(classInstance != nullptr);
         auto apiRes = StringViewToCString(reinterpret_cast<Context *>(context)->allocator,
                    ((reinterpret_cast<const varbinder::FunctionScope *>(classInstance))->Name()));
     	return apiRes;
@@ -183,6 +192,8 @@ TEST_F(PluginConversionRuleUnitTest, StringViewInputParameter)
     extern "C"  es2panda_AstNode *ETSParserCreateExpression([[maybe_unused]] es2panda_Context *context,
     [[maybe_unused]] char *sourceCode, [[maybe_unused]] Es2pandaExpressionParseFlags flags/*return_args:*/)
     {
+        ES2PANDA_ASSERT(context != nullptr);
+        CHECK_NULLPTR(sourceCode);
         std::string_view sourceCodeE2p {sourceCode};
         auto flagsE2p = E2pToIrExpressionParseFlags(flags);
         auto apiRes = reinterpret_cast< es2panda_AstNode *>((reinterpret_cast<Context *>(context)->parser->
@@ -201,6 +212,8 @@ TEST_F(PluginConversionRuleUnitTest, StringViewReturnValue)
     extern "C" const char *IdentifierNameConst([[maybe_unused]] es2panda_Context *context,
     es2panda_AstNode *classInstance/*return_args:*/)
     {
+        ES2PANDA_ASSERT(context != nullptr);
+        ES2PANDA_ASSERT(classInstance != nullptr);
         auto apiRes = StringViewToCString(reinterpret_cast<Context *>(context)->allocator,
                    ((reinterpret_cast<const ir::Identifier *>(classInstance))->Name()));
     	return apiRes;
@@ -217,6 +230,9 @@ TEST_F(PluginConversionRuleUnitTest, StringInputParameter)
     extern "C" void SrcDumperAdd([[maybe_unused]] es2panda_Context *context, es2panda_SrcDumper *classInstance,
     [[maybe_unused]] char *str/*return_args:*/)
     {
+        ES2PANDA_ASSERT(context != nullptr);
+        ES2PANDA_ASSERT(classInstance != nullptr);
+        CHECK_NULLPTR(str);
         std::string strE2p {str};
         ((reinterpret_cast< ir::SrcDumper *>(classInstance))->Add(strE2p));
     })"};
@@ -232,6 +248,8 @@ TEST_F(PluginConversionRuleUnitTest, StringReturnValue)
     extern "C"  char *SrcDumperStrConst([[maybe_unused]] es2panda_Context *context,
     es2panda_SrcDumper *classInstance/*return_args:*/)
     {
+        ES2PANDA_ASSERT(context != nullptr);
+        ES2PANDA_ASSERT(classInstance != nullptr);
      auto apiRes = StdStringToCString(reinterpret_cast<Context *>(context)->allocator,
                 ((reinterpret_cast<const ir::SrcDumper *>(classInstance))->Str()));
 	 return apiRes;
@@ -248,6 +266,8 @@ TEST_F(PluginConversionRuleUnitTest, VarbinderEnumMemberResultInputParameter)
     extern "C" void EnumVariableSetValue([[maybe_unused]] es2panda_Context *context, es2panda_Variable *classInstance,
     [[maybe_unused]] es2panda_variantDoubleCharArrayBool value/*return_args:*/)
     {
+        ES2PANDA_ASSERT(context != nullptr);
+        ES2PANDA_ASSERT(classInstance != nullptr);
         varbinder::EnumMemberResult valueE2p;
         // NOLINTBEGIN(cppcoreguidelines-pro-type-union-access)
         switch  (value.index) {
@@ -282,6 +302,8 @@ TEST_F(PluginConversionRuleUnitTest, VarbinderEnumMemberResultReturnValue)
     extern "C" es2panda_variantDoubleCharArrayBool EnumVariableValueConst([[maybe_unused]] es2panda_Context *context,
     es2panda_Variable *classInstance/*return_args:*/)
     {
+        ES2PANDA_ASSERT(context != nullptr);
+        ES2PANDA_ASSERT(classInstance != nullptr);
         auto apiRes = EnumMemberResultToEs2pandaVariant(reinterpret_cast<Context *>(context)->allocator,
                    ((reinterpret_cast<const varbinder::EnumVariable *>(classInstance))->Value()));
     	return apiRes;
@@ -298,6 +320,8 @@ TEST_F(PluginConversionRuleUnitTest, NodeTraverserInputParameter)
     extern "C" void AstNodeIterateConst([[maybe_unused]] es2panda_Context *context, es2panda_AstNode *classInstance,
     [[maybe_unused]] NodeTraverser cb/*return_args:*/)
     {
+        ES2PANDA_ASSERT(context != nullptr);
+        ES2PANDA_ASSERT(classInstance != nullptr);
         std::function<void(ir::AstNode *)> cbE2p = [cb](ir::AstNode *traverserLambdaNode)
                                                    {cb(reinterpret_cast<es2panda_AstNode *>(traverserLambdaNode));};
         ((reinterpret_cast<const ir::AstNode *>(classInstance))->Iterate(cbE2p));
@@ -315,6 +339,9 @@ TEST_F(PluginConversionRuleUnitTest, NodeTransformerInputParameter)
     es2panda_AstNode *classInstance, [[maybe_unused]] NodeTransformer cb,
     [[maybe_unused]] char *transformationName/*return_args:*/)
     {
+        ES2PANDA_ASSERT(context != nullptr);
+        ES2PANDA_ASSERT(classInstance != nullptr);
+        CHECK_NULLPTR(transformationName);
         std::function<ir::AstNode *(ir::AstNode *)> cbE2p = [cb](ir::AstNode *traverserLambdaNode)
         {return reinterpret_cast<ir::AstNode *>(cb(reinterpret_cast<es2panda_AstNode *>(traverserLambdaNode)));};
         std::string_view transformationNameE2p {transformationName};
@@ -332,6 +359,8 @@ TEST_F(PluginConversionRuleUnitTest, NodePredicateInputParameter)
     extern "C"  es2panda_AstNode *AstNodeFindChildConst([[maybe_unused]] es2panda_Context *context,
     es2panda_AstNode *classInstance, [[maybe_unused]] NodePredicate cb/*return_args:*/)
     {
+        ES2PANDA_ASSERT(context != nullptr);
+        ES2PANDA_ASSERT(classInstance != nullptr);
         std::function<bool(ir::AstNode *)> cbE2p = [cb](ir::AstNode *traverserLambdaNode)
         {return cb(reinterpret_cast<es2panda_AstNode *>(traverserLambdaNode));};
         auto apiRes = reinterpret_cast< es2panda_AstNode *>
@@ -352,6 +381,8 @@ TEST_F(PluginConversionRuleUnitTest, PropertyProcessorInputParameter)
     extern "C" void ETSObjectTypeUpdateTypeProperties([[maybe_unused]] es2panda_Context *context,
     es2panda_Type *classInstance, [[maybe_unused]] PropertyProcessor func/*return_args:*/)
     {
+        ES2PANDA_ASSERT(context != nullptr);
+        ES2PANDA_ASSERT(classInstance != nullptr);
         auto *checkerE2p = reinterpret_cast<Context *>(context)->checker->AsETSChecker();
         std::function<varbinder::LocalVariable *(varbinder::LocalVariable *, checker::Type *)> funcE2p =
         [func](varbinder::LocalVariable *propertyProcessorLambdaVariable, checker::Type *propertyProcessorLambdaType) {
@@ -371,6 +402,8 @@ TEST_F(PluginConversionRuleUnitTest, PropertyTraverserInputParameter)
     extern "C" void ETSObjectTypeIterateConst([[maybe_unused]] es2panda_Context *context,
     es2panda_Type *classInstance, [[maybe_unused]] PropertyTraverser cb/*return_args:*/)
     {
+        ES2PANDA_ASSERT(context != nullptr);
+        ES2PANDA_ASSERT(classInstance != nullptr);
         std::function<void(const varbinder::LocalVariable *)> cbE2p =
         [cb](const varbinder::LocalVariable *propertyTraverserLambdaVariable)
         {cb(reinterpret_cast<const es2panda_Variable *>(propertyTraverserLambdaVariable));};

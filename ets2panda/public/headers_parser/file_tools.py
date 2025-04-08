@@ -17,9 +17,29 @@
 
 import os
 import yaml
+from typing import Dict
 
 
-def print_to_yaml(yaml_path: str, data_yaml: dict) -> None:
+def print_to_yaml(yaml_path: str, data_yaml: Dict) -> None:
 
     with os.fdopen(os.open(yaml_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, mode=511), 'w', encoding="utf-8") as file:
         yaml.dump(data_yaml, file)
+
+
+def read_custom_nullish(yaml_path: str) -> Dict:
+    """Read data (List) from yaml_path. Convert to Dict and return it."""
+    raw_data = None
+    with os.fdopen(os.open(yaml_path, os.O_RDONLY), 'r', encoding="utf-8") as file:
+        raw_data = yaml.safe_load(file)
+
+    if not raw_data:
+        return {}
+
+    res = {}
+    for elem in raw_data:
+        if elem['method'] not in raw_data:
+            res[elem['method']] = [elem['nullish']]
+        else:
+            res[elem['method']].append(elem['nullish'])
+    return res
+

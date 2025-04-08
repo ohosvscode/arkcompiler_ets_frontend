@@ -276,7 +276,7 @@ namespace <%= namespaceName %> {
     Es2pandaLibApi::Arg.type_to_idl(method_info['return_type'].idl_type)
 %> <%=method_info['idl_name']%>(es2panda_Context context<%=
     method_info['args']&.map { |arg| if arg.lib_args_to_str.strip != '' && arg.lib_args_to_str.strip != 'const'
-    then ', ' + arg.lib_args_to_idl end}&.join('')
+    then ', ' + arg.lib_args_to_idl(true) end}&.join('')
 %><%=
     method_info['return_type'].return_args_to_idl
 %>);

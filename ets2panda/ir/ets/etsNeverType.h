@@ -34,6 +34,7 @@ public:
 
     void Accept(ASTVisitorT *v) override
     {
+        ES2PANDA_ASSERT(v != nullptr);
         v->Accept(this);
     }
     [[nodiscard]] ETSNeverType *Clone(ArenaAllocator *allocator, AstNode *parent) override;

@@ -197,6 +197,7 @@ public:
     ir::AstNode *CreateFormattedClassElement(std::string_view sourceCode, ir::ClassDefinition *classDefinition,
                                              Args &&...args)
     {
+        ES2PANDA_ASSERT(classDefinition != nullptr);
         return CreateFormattedClassElement(sourceCode, classDefinition->Body(), classDefinition->Modifiers(),
                                            std::forward<Args...>(args...));
     }

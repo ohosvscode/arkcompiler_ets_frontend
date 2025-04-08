@@ -515,9 +515,11 @@ module Es2pandaLibApi
       end&.join(', ')
     end
 
-    def lib_args_to_idl
+    def lib_args_to_idl(with_nullable_attr = false)
+      apply_nullish = with_nullable_attr && @es2panda_arg['type']['nullability'] == 'nullish'
       @idl_args.map do |idl_arg|
-        Arg.arg_to_idl(idl_arg)
+        ptr_depth = idl_arg['type']['ptr_depth'] || 0
+        Arg.arg_to_idl(idl_arg, apply_nullish && ptr_depth > 0)
       end.join(', ')
     end
 
@@ -538,9 +540,10 @@ module Es2pandaLibApi
       "#{res} #{'*' * ptr_depth}#{'&' * ref_depth}"
     end
 
-    def self.arg_to_idl(arg)
+    def self.arg_to_idl(arg, is_nullish=false)
       name = arg['name']
       name += '_arg' if %w[optional object readonly sequence].include?(name)
+      return "(#{type_to_idl(arg['type'])} or undefined) #{name}" if is_nullish
       "#{type_to_idl(arg['type'])} #{name}"
     end
 

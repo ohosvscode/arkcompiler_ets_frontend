@@ -97,7 +97,7 @@ class CppParser:
                 self.res_append_class_definition()
 
             elif self.it.is_method_or_constructor():
-                self.it.end, self.parsed = parse_method_or_constructor(self.it.data, self.it.start)
+                self.it.end, self.parsed = parse_method_or_constructor(self.it.data, self.it.start, self.parent_class_name, self.namespace)
                 self.res_append_method_or_constructor()
 
             elif self.it.is_field():

@@ -45,7 +45,7 @@ def parse_class(data: str, start: int = 0, namespace: str = "", parent_class_nam
     from cpp_parser import CppParser  # pylint: disable=C0415
 
     if parent_class_name != "":
-        parsed_class = CppParser(class_body, namespace, parent_class_name + "::" + class_name).parse()
+        parsed_class = CppParser(class_body, namespace, f"{parent_class_name}::{class_name}").parse()
     else:
         parsed_class = CppParser(class_body, namespace, class_name).parse()
 

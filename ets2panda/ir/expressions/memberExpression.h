@@ -96,12 +96,14 @@ public:
 
     void SetObject(Expression *object) noexcept
     {
+        ES2PANDA_ASSERT(object != nullptr);
         object_ = object;
         object_->SetParent(this);
     }
 
     void SetProperty(Expression *prop) noexcept
     {
+        ES2PANDA_ASSERT(prop != nullptr);
         property_ = prop;
         property_->SetParent(this);
     }
@@ -220,6 +222,7 @@ public:
 
     void Accept(ASTVisitorT *v) override
     {
+        ES2PANDA_ASSERT(v != nullptr);
         v->Accept(this);
     }
 

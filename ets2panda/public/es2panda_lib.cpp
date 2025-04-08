@@ -58,6 +58,11 @@
 #include "generated/es2panda_lib/es2panda_lib_include.inc"
 #include "declgen_ets2ts/declgenEts2Ts.h"
 
+#define CHECK_NULLPTR(arg_name)                                                                                     \
+    if (arg_name == nullptr) {                                                                                      \
+        std::cout << "[WARNING][es2panda API]: argument '" << #arg_name << "' should not be nullptr!" << std::endl; \
+    }
+
 // NOLINTBEGIN
 
 namespace ark::es2panda::public_lib {

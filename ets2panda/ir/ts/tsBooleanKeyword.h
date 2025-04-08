@@ -34,6 +34,7 @@ public:
     checker::VerifiedType Check(checker::ETSChecker *checker) override;
     void Accept(ASTVisitorT *v) override
     {
+        ES2PANDA_ASSERT(v != nullptr);
         v->Accept(this);
     }
 };

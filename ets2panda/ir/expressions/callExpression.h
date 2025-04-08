@@ -72,6 +72,7 @@ public:
 
     void SetCallee(Expression *callee) noexcept
     {
+        ES2PANDA_ASSERT(callee);
         callee_ = callee;
         callee_->SetParent(this);
     }
@@ -166,6 +167,7 @@ public:
 
     void Accept(ASTVisitorT *v) override
     {
+        ES2PANDA_ASSERT(v != nullptr);
         v->Accept(this);
     }
 

@@ -48,6 +48,7 @@ public:
 
     void SetIdent(Identifier *ident) noexcept
     {
+        ES2PANDA_ASSERT(ident != nullptr);
         ident_ = ident;
         ident_->SetParent(this);
     }
@@ -82,8 +83,8 @@ public:
 
     void SetInitializer(Expression *initExpr) noexcept
     {
+        ES2PANDA_ASSERT(isOptional_ || initExpr == nullptr);
         initializer_ = initExpr;
-        ES2PANDA_ASSERT(isOptional_ || initializer_ == nullptr);
     }
 
     [[nodiscard]] bool IsRestParameter() const noexcept
@@ -114,6 +115,7 @@ public:
 
     void Accept(ASTVisitorT *v) override
     {
+        ES2PANDA_ASSERT(v != nullptr);
         v->Accept(this);
     }
 
