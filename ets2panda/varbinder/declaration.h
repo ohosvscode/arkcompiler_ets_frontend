@@ -98,7 +98,7 @@ public:
 
     bool PossibleTDZ() const
     {
-        return IsLetOrConstDecl() || IsParameterDecl();
+        return IsLetOrConstDecl() || IsParameterDecl() || IsFunctionDecl();
     }
 
 protected:
