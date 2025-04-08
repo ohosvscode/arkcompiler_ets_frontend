@@ -49,6 +49,30 @@
         "methd_return_type": "void | Promise<void>",
         "codeKind": 115
       }
+    },
+    {
+      "import_path": [
+        "@hms.core.deviceCloudGateway.cloudDatabase",
+        "@Kit.CloudFoundationKit"
+      ],
+      "file_path": ["api/@ms.collaboration.rcp.d.ts"],
+      "is_global": false,
+      "api_func_args": [
+        { "name": "entityClass", "type": "new () => T", "is_optional": false, "hasDefault": false }
+      ],
+      "api_info": {
+        "problem": "ConstructorFuncs",
+        "api_name": "DatabaseQuery",
+        "api_type": "ClassDeclaration",
+        "api_optional": true,
+        "parent_api": [
+          {
+            "api_name": "cloudDatabase",
+            "api_type": "ModuleDeclaration"
+          }
+        ]
+      },
+      "api_property_type": "DatabaseQuery<T>"
     }
   ]
 }
