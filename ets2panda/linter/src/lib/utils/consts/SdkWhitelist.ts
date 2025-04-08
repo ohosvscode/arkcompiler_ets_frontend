@@ -17,7 +17,7 @@
 export class ApiFuncArg {
   name: string;
   type: string;
-  is_optional: boolean;
+  is_optional?: boolean;
 
   constructor(data: Partial<ApiFuncArg>) {
     this.name = data.name || '';
@@ -43,13 +43,13 @@ export class ApiInfo {
   api_name: string;
   api_type: string;
   api_optional: boolean;
-  api_auto_fix: boolean;
-  api_auto_fix_context: string;
-  target_type: string;
-  api_func_args: ApiFuncArg[];
+  api_auto_fix?: boolean;
+  api_auto_fix_context?: string;
+  target_type?: string;
+  api_func_args?: ApiFuncArg[];
   parent_api: ParentApi[];
-  methd_return_type: string;
-  codeKind: number;
+  methd_return_type?: string;
+  codeKind?: number;
 
   constructor(data: Partial<ApiInfo>) {
     this.problem = data.problem || '';
@@ -75,13 +75,15 @@ export class ApiListItem {
   import_path: string[];
   file_path: string[];
   api_info: ApiInfo;
-  is_global: boolean;
+  is_global?: boolean;
+  api_property_type?: string;
 
   constructor(data: Partial<ApiListItem>) {
     this.import_path = data.import_path || [];
     this.file_path = data.file_path || [];
     this.api_info = new ApiInfo(data.api_info || {});
     this.is_global = data.is_global || false;
+    this.api_property_type = data.api_property_type || '';
   }
 }
 

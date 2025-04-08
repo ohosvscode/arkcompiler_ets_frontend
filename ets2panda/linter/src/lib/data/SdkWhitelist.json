@@ -49,6 +49,126 @@
         "methd_return_type": "void | Promise<void>",
         "codeKind": 115
       }
+    },
+    {
+      "file_path": ["api/@ms.collaboration.rcp.d.ts"],
+      "api_info": {
+        "problem": "LiteralAsPropertyName",
+        "api_name": "'authorization'",
+        "api_type": "PropertySignature",
+        "api_optional": true,
+        "parent_api": [
+          {
+            "api_name": "RequestHeaders",
+            "api_type": "TypeAliasDeclaration"
+          },
+          {
+            "api_name": "rcp",
+            "api_type": "ModuleDeclaration"
+          }
+        ]
+      },
+      "api_property_type": "string",
+      "import_path": [
+        "@hms.collaboration.rcp.d.ts",
+        "@Kit.RemoteCommunicationKit"
+      ]
+    },
+    {
+      "file_path": ["api/@ms.collaboration.rcp.d.ts"],
+      "api_info": {
+        "problem": "LiteralAsPropertyName",
+        "api_name": "'content-type'",
+        "api_type": "PropertySignature",
+        "api_optional": true,
+        "parent_api": [
+          {
+            "api_name": "RequestHeaders",
+            "api_type": "TypeAliasDeclaration"
+          },
+          {
+            "api_name": "rcp",
+            "api_type": "ModuleDeclaration"
+          }
+        ]
+      },
+      "api_property_type": "string",
+      "import_path": [
+        "@hms.collaboration.rcp.d.ts",
+        "@Kit.RemoteCommunicationKit"
+      ]
+    },
+    {
+      "file_path": ["api/@ms.collaboration.rcp.d.ts"],
+      "api_info": {
+        "problem": "LiteralAsPropertyName",
+        "api_name": "'accept'",
+        "api_type": "PropertySignature",
+        "api_optional": true,
+        "parent_api": [
+          {
+            "api_name": "RequestHeaders",
+            "api_type": "TypeAliasDeclaration"
+          },
+          {
+            "api_name": "rcp",
+            "api_type": "ModuleDeclaration"
+          }
+        ]
+      },
+      "api_property_type": "string",
+      "import_path": [
+        "@hms.collaboration.rcp.d.ts",
+        "@Kit.RemoteCommunicationKit"
+      ]
+    },
+    {
+      "file_path": ["api/@ms.collaboration.rcp.d.ts"],
+      "api_info": {
+        "problem": "LiteralAsPropertyName",
+        "api_name": "'cache-control'",
+        "api_type": "PropertySignature",
+        "api_optional": true,
+        "parent_api": [
+          {
+            "api_name": "RequestHeaders",
+            "api_type": "TypeAliasDeclaration"
+          },
+          {
+            "api_name": "rcp",
+            "api_type": "ModuleDeclaration"
+          }
+        ]
+      },
+      "api_property_type": "string",
+      "import_path": [
+        "@hms.collaboration.rcp.d.ts",
+        "@Kit.RemoteCommunicationKit"
+      ]
+    },
+    {
+      "file_path": ["api/@ms.collaboration.rcp.d.ts"],
+      "api_info": {
+        "problem": "LiteralAsPropertyName",
+        "api_name": "'user-agent'",
+        "api_type": "PropertySignature",
+        "api_optional": true,
+        "parent_api": [
+          {
+            "api_name": "RequestHeaders",
+            "api_type": "TypeAliasDeclaration"
+          },
+          {
+            "api_name": "rcp",
+            "api_type": "ModuleDeclaration"
+          }
+        ]
+      },
+      "api_property_type": "string",
+      "import_path": [
+        "@hms.collaboration.rcp.d.ts",
+        "@Kit.RemoteCommunicationKit"
+      ]
     }
   ]
 }
