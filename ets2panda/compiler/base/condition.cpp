@@ -118,6 +118,12 @@ Condition::Result Condition::CheckConstantExpr(ETSGen *etsg, const ir::Expressio
         return Result::CONST_FALSE;
     }
 
+    if (resultingExpression->IsBinaryExpression()) {
+        auto exprRes = resultingExpression->AsBinaryExpression()->OperationType()->ResolveConditionExpr();
+        if (std::get<0>(exprRes)) {
+            return std::get<1>(exprRes) ? Result::CONST_TRUE : Result::CONST_FALSE;
+        }
+    }
     auto exprRes = resultingExpression->TsType()->ResolveConditionExpr();
     if (std::get<0>(exprRes)) {
         return std::get<1>(exprRes) ? Result::CONST_TRUE : Result::CONST_FALSE;

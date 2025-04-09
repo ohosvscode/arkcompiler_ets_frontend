@@ -261,7 +261,7 @@ public:
 
     virtual std::tuple<bool, bool> ResolveConditionExpr() const
     {
-        ES2PANDA_UNREACHABLE();
+        return {false, false};
     };
 
     virtual void Identical(TypeRelation *relation, Type *other);
