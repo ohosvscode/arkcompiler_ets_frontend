@@ -49,6 +49,34 @@
         "methd_return_type": "void | Promise<void>",
         "codeKind": 115
       }
+    },
+    {
+      "file_path": ["api/@ohos.worker.d.ts"],
+      "api_info": {
+        "problem": "TypeQuery",
+        "api_name": "self",
+        "api_type": "PropertySignature",
+        "api_optional": false,
+        "api_global": true,
+        "parent_api": [
+          {
+            "api_name": "DedicatedWorkerGlobalScope",
+            "api_type": "InterfaceDeclaration"
+          },
+          {
+            "api_name": "parentPort",
+            "api_type": "VariableDeclaration"
+          },
+          {
+            "api_name": "worker",
+            "api_type": "VariableDeclaration"
+          }
+        ],
+        "codeKind": 170,
+        "api_property_type": "WorkerGlobalScope & typeof globalThis"
+      },
+      "import_path": ["@ohos.worker", "@Kit.ArkTS"]
     }
   ]
 }
+
