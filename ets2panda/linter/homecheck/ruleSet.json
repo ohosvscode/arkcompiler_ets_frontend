@@ -196,12 +196,12 @@
     "@correctness/image-pixel-format-check": 1
   },
   "plugin:@migration/all": {
-    "@migration/observed-decorator-check": 1,
-    "@migration/this-bind-check": 1,
-    "@migration/object-literal-check": 1,
-    "@migration/appstorage-get-check": 1,
-    "@migration/modify-state-var-check": 1,
-    "@migration/no-method-overriding-field-check": 1,
-    "@migration/custom-builder-check": 1
+    "@migration/arkts-obj-literal-generate-class-instance": 1,
+    "@migration/arkts-instance-method-bind-this": 1,
+    "@migration/arkui-data-observation-2": 1,
+    "@migration/arkui-stateful-appstorage": 1,
+    "@migration/arkui-no-update-in-rending": 1,
+    "@migration/arkui-custombuiler": 1,
+    "@migration/no-method-overriding-field-check": 1
   }
 }

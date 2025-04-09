@@ -25,16 +25,16 @@ import { CustomBuilderCheck } from '../../checker/migration/CustomBuilderCheck';
 const logger = Logger.getLogger(LOG_MODULE_TYPE.HOMECHECK, 'CheckerIndex');
 
 export const fileRules = {
-    "@migration/observed-decorator-check": ObservedDecoratorCheck,
-    "@migration/this-bind-check": ThisBindCheck,
-    "@migration/appstorage-get-check": AppStorageGetCheck,
-    "@migration/modify-state-var-check": ModifyStateVarCheck,
+    "@migration/arkts-instance-method-bind-this": ThisBindCheck,
+    "@migration/arkui-data-observation-2": ObservedDecoratorCheck,
+    "@migration/arkui-stateful-appstorage": AppStorageGetCheck,
+    "@migration/arkui-no-update-in-rending": ModifyStateVarCheck,
+    "@migration/arkui-custombuiler": CustomBuilderCheck,
     "@migration/no-method-overriding-field-check": NoMethodOverridingFieldCheck,
-    "@migration/custom-builder-check": CustomBuilderCheck,
 };
 
 export const projectRules = {
-    "@migration/object-literal-check": ObjectLiteralCheck,
+    "@migration/arkts-obj-literal-generate-class-instance": ObjectLiteralCheck,
 };
 
 // 新增文件级的checker，需要在此处注册
