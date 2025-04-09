@@ -17,12 +17,14 @@ import * as os from 'os';
 import * as path from 'path';
 import * as fs from 'fs';
 import * as child_process from 'child_process';
-
+import  cluster from 'node:cluster';
+import type { Cluster, Worker } from 'node:cluster';
 import {
   ABC_SUFFIX,
   ARKTSCONFIG_JSON_FILE,
   BUILD_MODE,
   DECL_ETS_SUFFIX,
+  KOALA_WRAPPER_PATH_FROM_SDK,
   LANGUAGE_VERSION,
   LINKER_INPUT_FILE,
   MERGED_ABC_FILE,
@@ -423,16 +425,83 @@ export abstract class BaseMode {
   public async run(): Promise<void> {
     this.generateModuleInfos();
     this.generateArkTSConfigForModules();
+    if (cluster.isMaster) {
+      const terminateAllWorkers = () => {
+        Object.values(cluster.workers || {}).forEach(worker => {
+          worker?.kill();
+        });
+      };
+        this.setupCluster(cluster);
+        const numCPUs=os.cpus().length;
+        const workerExitPromises: Promise<void>[] = [];
+        const workers=[];
+        const taskQueue=Array.from(this.compileFiles.values());
+        const maxWorkers=Math.min(taskQueue.length,numCPUs-1);
+        let totalWork=taskQueue.length;
+        for(let i=0;i<maxWorkers;i++){
+          const work=cluster.fork();
+          const exitPromise = new Promise<void>((res) => {
+            work.on('exit', () => {
+              res();
+            });
+          });
+          workerExitPromises.push(exitPromise);
+          workers.push(work);
+        }
 
-    const compilePromises: Promise<void>[] = [];
-    this.compileFiles.forEach((fileInfo: CompileFileInfo, file: string) => {
-      compilePromises.push(new Promise<void>((resolve) => {
-        this.compile(fileInfo);
-        resolve();
-      }));
+        workers.forEach(work => {
+          const task=this.getWork(taskQueue)
+          if (task) {
+            work.send(task);
+          }
+
+          work.on('message',(message)=>{
+            //asign new work or kill the worker
+            if(message.success){
+              totalWork--;
+              const task=this.getWork(taskQueue)
+              if (task) {
+                work.send(task);
+              }else{
+                //no work to do, kill the worker
+                work.kill();
+              }
+            }else if(!message.success){
+              
+            }
+          });
+        })
+
+        await Promise.all(workerExitPromises).then(() => {
+          this.logger.printInfo('All tasks complete, merging...');
+          this.mergeAbcFiles();
+        });
+    }
+  }
+
+  setupCluster(cluster: Cluster):void{
+    cluster.removeAllListeners('exit');
+    cluster.setupPrimary({
+        exec: path.resolve(__dirname, 'compile_process.js'),
     });
-    await Promise.all(compilePromises);
+  }
 
-    this.mergeAbcFiles();
+  getWork(taskQueue:CompileFileInfo[]){
+    if (taskQueue.length > 0) {
+      const task = taskQueue.shift();
+
+      const jsonStr=JSON.stringify(this.buildConfig,(key,value)=>{
+        if(typeof value === 'bigint'){
+          return undefined;
+        }
+        return value;
+      })
+      const serializableConfig=JSON.parse(jsonStr);
+      return {
+        "fileInfo":task,
+        "buildConfig":serializableConfig
+      };
+    }
+    return undefined;
   }
 }
