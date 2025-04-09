@@ -173,6 +173,7 @@ export enum FaultID {
   InteropCallReflect,
   InteropCallObjectParam,
   InteropNoDecorators,
+  LimitedVoidTypeFromSdk,
   // this should always be last enum
   LAST_ID
 }
