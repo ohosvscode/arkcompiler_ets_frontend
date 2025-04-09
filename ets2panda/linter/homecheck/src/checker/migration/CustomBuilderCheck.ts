@@ -33,8 +33,7 @@ export class CustomBuilderCheck implements BaseChecker {
     public issues: IssueReport[] = [];
 
     private buildMatcher: MethodMatcher = {
-        matcherType: MatcherTypes.METHOD,
-        includeGenerated: true,
+        matcherType: MatcherTypes.METHOD
     };
 
     public registerMatchers(): MatcherCallback[] {

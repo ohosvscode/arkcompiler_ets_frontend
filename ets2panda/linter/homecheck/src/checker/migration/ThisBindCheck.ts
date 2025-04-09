@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-import { ArkAssignStmt, ArkFile, ArkIfStmt, ArkInstanceFieldRef, ArkInstanceInvokeExpr, ArkMethod, ClassType, FunctionType, Local, Stmt, Value } from "arkanalyzer";
+import { ArkAssignStmt, ArkIfStmt, ArkInstanceFieldRef, ArkInstanceInvokeExpr, ArkMethod, ClassType, FunctionType, Local, Stmt, Value } from "arkanalyzer";
 import Logger, { LOG_MODULE_TYPE } from 'arkanalyzer/lib/utils/logger';
 import { BaseChecker, BaseMetaData } from "../BaseChecker";
 import { Rule, Defects, MatcherTypes, MethodMatcher, MatcherCallback } from "../../Index";
@@ -33,8 +33,7 @@ export class ThisBindCheck implements BaseChecker {
     public issues: IssueReport[] = [];
 
     private methodMatcher: MethodMatcher = {
-        matcherType: MatcherTypes.METHOD,
-        includeGenerated: true
+        matcherType: MatcherTypes.METHOD
     };
 
     public registerMatchers(): MatcherCallback[] {

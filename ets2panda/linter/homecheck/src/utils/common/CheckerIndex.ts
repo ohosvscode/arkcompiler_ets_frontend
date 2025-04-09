@@ -27,7 +27,6 @@ const logger = Logger.getLogger(LOG_MODULE_TYPE.HOMECHECK, 'CheckerIndex');
 export const fileRules = {
     "@migration/observed-decorator-check": ObservedDecoratorCheck,
     "@migration/this-bind-check": ThisBindCheck,
-    "@migration/object-literal-check": ObjectLiteralCheck,
     "@migration/appstorage-get-check": AppStorageGetCheck,
     "@migration/modify-state-var-check": ModifyStateVarCheck,
     "@migration/no-method-overriding-field-check": NoMethodOverridingFieldCheck,
@@ -35,6 +34,7 @@ export const fileRules = {
 };
 
 export const projectRules = {
+    "@migration/object-literal-check": ObjectLiteralCheck,
 };
 
 // 新增文件级的checker，需要在此处注册

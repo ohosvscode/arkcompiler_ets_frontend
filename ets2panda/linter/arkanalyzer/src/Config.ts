@@ -240,32 +240,14 @@ export class SceneConfig {
         return this.sdksObj;
     }
 
-    private getDefaultConfigPath(): string {
-        try {
-            const moduleRoot = path.dirname(path.dirname(require.resolve('arkanalyzer')));
-            return path.join(moduleRoot, 'config', CONFIG_FILENAME);
-        } catch (e) {
-            logger.info(`Failed to resolve default config file from dependency path with error: ${e}`);
-            let configFile = DEFAULT_CONFIG_FILE;
-            if (!fs.existsSync(configFile)) {
-                logger.debug(`default config file '${DEFAULT_CONFIG_FILE}' not found.`);
-                configFile = path.join(__dirname, 'config', CONFIG_FILENAME);
-                logger.debug(`use new config file '${configFile}'.`);
-            } else {
-                logger.debug(`default config file '${DEFAULT_CONFIG_FILE}' found, use it.`);
-            }
-            return configFile;
-        }
-    }
-
     private loadDefaultConfig(options?: SceneOptions): void {
-        const configFile = this.getDefaultConfigPath();
-        logger.debug(`try to parse config file ${configFile}`);
+        let configFile = DEFAULT_CONFIG_FILE;
+        if (!fs.existsSync(configFile)) {
+            configFile = path.join(__dirname, 'config', CONFIG_FILENAME);
+        }
         try {
             this.options = { ...this.options, ...JSON.parse(fs.readFileSync(configFile, 'utf-8')) };
-        } catch (error) {
-            logger.error(`Failed to parse config file with error: ${error}`);
-        }
+        } catch (error) { }
         if (options) {
             this.options = { ...this.options, ...options };
         }

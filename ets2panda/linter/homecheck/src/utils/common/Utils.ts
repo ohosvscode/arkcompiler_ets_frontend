@@ -49,7 +49,7 @@ export class Utils {
      * @param logPath 日志路径
      */
     static setLogPath(logPath: string) {
-        Logger.configure(logPath, LOG_LEVEL.INFO, LOG_LEVEL.INFO);
+        Logger.configure(logPath, LOG_LEVEL.ERROR, LOG_LEVEL.INFO);
     }
 
     /**

@@ -79,7 +79,6 @@ export interface MethodMatcher extends BaseMatcher {
     isAbstract?: boolean;
     hasViewTree?: boolean;
     isAnonymous?: boolean;
-    includeGenerated?: boolean;
 }
 
 export interface FieldMatcher extends BaseMatcher {
@@ -192,9 +191,6 @@ export function isMatchedMethod(arkMethod: ArkMethod | null | undefined, matcher
                 mtdMatcher.isProtected !== undefined && mtdMatcher.isProtected !== arkMethod.isProtected() ||
                 mtdMatcher.hasViewTree !== undefined && mtdMatcher.hasViewTree !== arkMethod.hasViewTree() ||
                 mtdMatcher.isAbstract !== undefined && mtdMatcher.isAbstract !== arkMethod.isAbstract()) {
-                continue;
-            }
-            if ((mtdMatcher.includeGenerated === undefined || mtdMatcher.includeGenerated === false) && arkMethod.isGenerated()) {
                 continue;
             }
             return true;

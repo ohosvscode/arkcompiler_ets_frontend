@@ -83,7 +83,10 @@ export class AppStorageGetCheck implements BaseChecker {
         this.checkMethod(targetMtd, callGraph);
     }
 
-    private checkMethod(targetMtd: ArkMethod, cg: CallGraph) {
+    private checkMethod(targetMtd: ArkMethod, cg: CallGraph, depth: number = 0) {
+        if (depth > 2) {
+            return;
+        }
         const stmts = targetMtd.getBody()?.getCfg().getStmts() ?? [];
         for (const stmt of stmts) {
             this.checkAppStorageGet(stmt)
@@ -97,7 +100,7 @@ export class AppStorageGetCheck implements BaseChecker {
             if (callsite) {
                 let callee = cg.getArkMethodByFuncID(callsite.calleeFuncID);
                 if (callee) {
-                    this.checkMethod(callee, cg);
+                    this.checkMethod(callee, cg, depth + 1);
                 }
             }
         }
