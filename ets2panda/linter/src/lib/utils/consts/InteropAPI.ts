@@ -14,6 +14,8 @@
  */
 
 export const USE_STATIC = '\'use static\'';
+export const WRAP = 'wrap';
+export const INSTANTIATE = 'instantiate';
 
 export const REFLECT_PROPERTIES = [
   'get',
