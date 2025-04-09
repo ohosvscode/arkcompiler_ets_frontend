@@ -683,6 +683,7 @@ export class TypeScriptLinter {
       this.interfaceInheritanceLint(node, interfaceNode.heritageClauses);
     }
     this.countDeclarationsWithDuplicateName(interfaceNode.name, interfaceNode);
+    this.handleInvalidIdentifier(interfaceNode);
   }
 
   private handleThrowStatement(node: ts.Node): void {
@@ -4403,7 +4404,8 @@ export class TypeScriptLinter {
   }
 
   private handleInvalidIdentifier(
-    decl:
+    decl: 
+      | ts.InterfaceDeclaration
       | ts.TypeAliasDeclaration
       | ts.StructDeclaration
       | ts.VariableDeclaration
