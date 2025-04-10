@@ -1,28 +1,43 @@
+/*
+ * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 const decoder = new TextDecoder();
 export const toUTF8String = (
-    input: Uint8Array, 
-    start = 0, 
+    input: Uint8Array,
+    start = 0,
     end = input.length
 ) => decoder.decode(input.slice(start, end));
 
 export const toHexString = (
-    input: Uint8Array, 
-    start = 0, 
+    input: Uint8Array,
+    start = 0,
     end = input.length
 ) => input.slice(start, end).reduce((memo, i) => memo + `0${i.toString(16)}`.slice(-2), '');
 
 const getView = (
-    input: Uint8Array, 
+    input: Uint8Array,
     offset: number
 ) => new DataView(input.buffer, input.byteOffset + offset);
 
-export const readInt16LE = (input: Uint8Array, offset = 0) => 
+export const readInt16LE = (input: Uint8Array, offset = 0) =>
     getView(input, offset).getInt16(0, true);
 
-export const readUInt16BE = (input: Uint8Array, offset = 0) => 
+export const readUInt16BE = (input: Uint8Array, offset = 0) =>
     getView(input, offset).getUint16(0, false);
 
-export const readUInt16LE = (input: Uint8Array, offset = 0) => 
+export const readUInt16LE = (input: Uint8Array, offset = 0) =>
     getView(input, offset).getUint16(0, true);
 
 export const readUInt24LE = (input: Uint8Array, offset = 0) => {
@@ -30,17 +45,17 @@ export const readUInt24LE = (input: Uint8Array, offset = 0) => {
     return view.getUint16(0, true) + (view.getUint8(2) << 16);
 };
 
-export const readInt32LE = (input: Uint8Array, offset = 0) => 
+export const readInt32LE = (input: Uint8Array, offset = 0) =>
     getView(input, offset).getInt32(0, true);
 
-export const readUInt32BE = (input: Uint8Array, offset = 0) => 
+export const readUInt32BE = (input: Uint8Array, offset = 0) =>
     getView(input, offset).getUint32(0, false);
 
-export const readUInt32LE = (input: Uint8Array, offset = 0) => 
+export const readUInt32LE = (input: Uint8Array, offset = 0) =>
     getView(input, offset).getUint32(0, true);
 
 export const readUInt64 = (
-    input: Uint8Array, 
+    input: Uint8Array,
     offset: number,
     isBigEndian: boolean
 ): bigint => getView(input, offset).getBigUint64(0, !isBigEndian);
