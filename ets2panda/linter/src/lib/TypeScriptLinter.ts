@@ -113,6 +113,7 @@ export class TypeScriptLinter {
   private fileExportSendableDeclCaches: Set<ts.Node> | undefined;
 
   private sourceFile?: ts.SourceFile;
+  private useStatic?: boolean;
   private readonly compatibleSdkVersion: number;
   private readonly compatibleSdkVersionStage: string;
   private static sharedModulesCache: Map<string, boolean>;
@@ -1473,6 +1474,7 @@ export class TypeScriptLinter {
         break;
       case ts.SyntaxKind.InstanceOfKeyword:
         this.processBinaryInstanceOf(node, tsLhsExpr, leftOperandType);
+        this.handleInstanceOfExpression(tsBinaryExpr);
         break;
       case ts.SyntaxKind.InKeyword:
         this.incrementCounters(tsBinaryExpr.operatorToken, FaultID.InOperator);
@@ -3838,6 +3840,7 @@ export class TypeScriptLinter {
     }
 
     this.sourceFile = sourceFile;
+    this.useStatic = TsUtils.isArkts12File(sourceFile);
     this.fileExportSendableDeclCaches = undefined;
     this.extractImportedNames(this.sourceFile);
     this.visitSourceFile(this.sourceFile);
@@ -4922,5 +4925,31 @@ export class TypeScriptLinter {
     node: ts.Node
   ): node is ts.FunctionDeclaration | ts.MethodDeclaration | ts.FunctionExpression {
     return ts.isFunctionDeclaration(node) || ts.isMethodDeclaration(node) || ts.isFunctionExpression(node);
+  }
+
+  handleInstanceOfExpression(node: ts.BinaryExpression): void {
+    if (!this.options.arkts2 || !this.useStatic) return;
+    const left = node.left;
+    const right = node.right;
+    const getNode = (expr: ts.Expression): ts.Node => {
+      return ts.isPropertyAccessExpression(expr) || ts.isCallExpression(expr) || ts.isCallExpression(expr) ? expr.expression : expr
+    };
+    const isJsImport = (node: ts.Node): boolean => {
+      const symbol = this.tsUtils.trueSymbolAtLocation(node);
+      if (symbol) {
+        const declaration = symbol.declarations && symbol.declarations[0];  
+        if (declaration) {
+          const sourceFile = declaration.getSourceFile();
+          const isFromJs = sourceFile.fileName.endsWith('.js');
+          return isFromJs;
+        }
+      } 
+      return false;
+    }
+    const leftExpr = getNode(left);
+    const rightExpr = getNode(right);
+    if(isJsImport(leftExpr) || isJsImport(rightExpr)) {
+      this.incrementCounters(node, FaultID.InstanceOfImportJsFile); 
+    }     
   }
 }
