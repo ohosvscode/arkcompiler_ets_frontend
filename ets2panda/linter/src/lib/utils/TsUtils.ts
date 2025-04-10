@@ -51,6 +51,7 @@ import {
 export const SYMBOL = 'Symbol';
 export const SYMBOL_CONSTRUCTOR = 'SymbolConstructor';
 const ITERATOR = 'iterator';
+const USE_STATIC = 'use static';
 
 export type CheckType = (this: TsUtils, t: ts.Type) => boolean;
 export class TsUtils {
@@ -3356,7 +3357,31 @@ export class TsUtils {
     if (path.includes(VALID_OHM_PAGES_MODULE_PATH)) {
       return true;
     }
+    return false;
+  }
 
+  static isArkts12File(sourceFile: ts.SourceFile): boolean {
+    if (!sourceFile) {
+      return false;
+    }
+    const statements = sourceFile.statements;
+    return (
+      ts.isExpressionStatement(statements[0]) &&
+      ts.isStringLiteral(statements[0].expression) &&
+      statements[0].expression.getText() === USE_STATIC
+    );
+  }
+
+  isJsImport(node: ts.Node): boolean {
+    const symbol = this.trueSymbolAtLocation(node);
+    if (symbol) {
+      const declaration = symbol.declarations?.[0];
+      if (declaration) {
+        const sourceFile = declaration.getSourceFile();
+        const isFromJs = sourceFile.fileName.endsWith('.js');
+        return isFromJs;
+      }
+    }
     return false;
   }
 }

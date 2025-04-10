@@ -273,3 +273,4 @@ cookBookTag[303] =
   'Reflect API usage is not allowed in interop calls when an "Object" parameter receives a class instance (arkts-interop-call-reflect)';
 cookBookTag[304] = 'Duplicate function name in namespace are not allowed (arkts-no-duplicate-function-name)';
 cookBookTag[305] = 'Typescript class decorators are not allowed (arkts-interop-no-decorators)';
+cookBookTag[319] = 'ArkTS1.2 cannot import js files directly object is not Promise (arkts-no-import-await)';
