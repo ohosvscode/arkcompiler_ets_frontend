@@ -788,7 +788,7 @@ ir::MethodDefinition *ETSParser::ParseInterfaceGetterSetterMethod(const ir::Modi
         return nullptr;
     }
     method->AddModifier(ir::ModifierFlags::PUBLIC);
-    method->SetRange({Lexer()->GetToken().Start(), method->Id()->End()});
+    method->SetRange({method->Id()->End(), Lexer()->GetToken().Start()});
     if (methodKind == ir::MethodDefinitionKind::GET) {
         method->Id()->SetAccessor();
         method->Function()->AddFlag(ir::ScriptFunctionFlags::GETTER);

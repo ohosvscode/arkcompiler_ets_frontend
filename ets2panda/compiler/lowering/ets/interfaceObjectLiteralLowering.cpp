@@ -65,18 +65,25 @@ static ir::AstNode *CreateAnonClassImplCtor(public_lib::Context *ctx, ArenaVecto
     return checker->CreateClassInstanceInitializer(initBuilder);
 }
 
+static checker::Type *GetAnonClassFieldType(ir::MethodDefinition *ifaceMethod)
+{
+    return ifaceMethod->Function()->IsGetter()
+               ? ifaceMethod->Function()->Signature()->ReturnType()
+               : ifaceMethod->Function()->Params()[0]->AsETSParameterExpression()->Ident()->TsType();
+}
+
 static ir::ClassProperty *CreateAnonClassField(public_lib::Context *ctx, ir::MethodDefinition *ifaceMethod,
                                                util::UString anonClassFieldName)
 {
     auto *const parser = ctx->parser->AsETSParser();
     // Field type annotation
-    auto *fieldType = ifaceMethod->Function()->Signature()->ReturnType();
+    auto *fieldType = GetAnonClassFieldType(ifaceMethod);
 
     std::stringstream sourceCode;
     // Field modifiers flags
     sourceCode << "private ";
     // No overloads means no setter function with the same name, so the field is readonly
-    if (ifaceMethod->Overloads().empty()) {
+    if (ifaceMethod->Function()->IsGetter() && ifaceMethod->Overloads().empty()) {
         sourceCode << "readonly ";
     }
     sourceCode << "@@I1 : @@T2;" << std::endl;
@@ -93,7 +100,7 @@ static ir::MethodDefinition *CreateAnonClassFieldGetterSetter(public_lib::Contex
 {
     auto *const parser = ctx->parser->AsETSParser();
     // Field type annotation
-    auto *fieldType = ifaceMethod->Function()->Signature()->ReturnType();
+    auto *fieldType = GetAnonClassFieldType(ifaceMethod);
     ES2PANDA_ASSERT(fieldType != nullptr);
 
     std::stringstream sourceCode;
@@ -138,10 +145,6 @@ static void FillClassBody(public_lib::Context *ctx, ArenaVector<ir::AstNode *> *
             return;
         }
 
-        if (!ifaceMethod->Function()->IsGetter()) {
-            continue;
-        }
-
         auto copyIfaceMethod = ifaceMethod->Clone(checker->Allocator(), nullptr);
         copyIfaceMethod->SetRange(ifaceMethod->Range());
         copyIfaceMethod->Function()->SetSignature(ifaceMethod->Function()->Signature());
@@ -167,14 +170,14 @@ static void FillClassBody(public_lib::Context *ctx, ArenaVector<ir::AstNode *> *
         classBody->push_back(field);
         SetSourceRangesRecursively(field, ifaceMethod->Range());
 
-        auto *getter = CreateAnonClassFieldGetterSetter(ctx, copyIfaceMethod, false, anonClassFieldName);
-        classBody->push_back(getter);
-        SetSourceRangesRecursively(getter, ifaceMethod->Range());
-
-        if (copyIfaceMethod->Overloads().size() == 1 && copyIfaceMethod->Overloads()[0]->Function()->IsSetter()) {
-            auto *setter = CreateAnonClassFieldGetterSetter(ctx, copyIfaceMethod, true, anonClassFieldName);
-            classBody->push_back(setter);
-            SetSourceRangesRecursively(setter, ifaceMethod->Range());
+        auto isSetter = ifaceMethod->Function()->IsSetter();
+        auto *method = CreateAnonClassFieldGetterSetter(ctx, copyIfaceMethod, isSetter, anonClassFieldName);
+        classBody->push_back(method);
+        SetSourceRangesRecursively(method, ifaceMethod->Range());
+        if (!copyIfaceMethod->Overloads().empty()) {
+            auto *overload = CreateAnonClassFieldGetterSetter(ctx, copyIfaceMethod, !isSetter, anonClassFieldName);
+            classBody->push_back(overload);
+            SetSourceRangesRecursively(overload, ifaceMethod->Range());
         }
     }
 }
