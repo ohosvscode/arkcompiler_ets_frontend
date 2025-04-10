@@ -1669,7 +1669,7 @@ static bool ValidatePreferredType(ir::ObjectExpression *expr, ETSChecker *checke
         return false;
     }
 
-    if (!preferredType->IsETSObjectType()) {
+    if (!preferredType->IsETSObjectType() && !preferredType->IsETSUnionedObjectType()) {
         checker->LogError(diagnostic::CKASS_COMPOSITE_INVALID_TARGET, {preferredType}, expr->Start());
         return false;
     }
@@ -1705,6 +1705,14 @@ checker::Type *ETSAnalyzer::Check(ir::ObjectExpression *expr) const
 
     if (expr->PreferredType()->IsETSDynamicType()) {
         return CheckDynamic(expr);
+    }
+
+    if (expr->PreferredType()->IsETSUnionedObjectType()) {
+        if (!CheckUnionObjectExprProps(expr, checker::PropertySearchFlags::SEARCH_INSTANCE_FIELD |
+                                                 checker::PropertySearchFlags::SEARCH_IN_BASE |
+                                                 checker::PropertySearchFlags::SEARCH_INSTANCE_METHOD)) {
+            return checker->GlobalTypeError();
+        }
     }
 
     checker::ETSObjectType *objType = expr->PreferredType()->AsETSObjectType();
@@ -1748,6 +1756,96 @@ checker::Type *ETSAnalyzer::Check(ir::ObjectExpression *expr) const
 
     expr->SetTsType(objType);
     return objType;
+}
+
+std::string RemoveStrPropertyPrefix(const util::StringView pname)
+{
+    const std::string prefix = std::string(compiler::Signatures::PROPERTY);
+    if (pname.Mutf8().substr(0, prefix.size()) == prefix) {
+        return pname.Mutf8().substr(prefix.size());
+    }
+
+    return pname.Mutf8();
+}
+
+bool ETSAnalyzer::CheckUnionConstituentType(ir::ObjectExpression *expr, checker::ETSObjectType *objType,
+                                            checker::PropertySearchFlags searchFlags) const
+{
+    std::set<std::string> objTypeKeySet;
+    for (const auto &prop : objType->InstanceFields()) {
+        objTypeKeySet.insert(RemoveStrPropertyPrefix(prop.first));
+    }
+
+    std::set<std::string> propertiesSet;
+    for (ir::Expression *propExpr : expr->Properties()) {
+        if (!propExpr->IsProperty()) {
+            return false;
+        }
+        ir::Expression *key = propExpr->AsProperty()->Key();
+        util::StringView pname;
+        if (key->IsStringLiteral()) {
+            pname = key->AsStringLiteral()->Str();
+        } else if (key->IsIdentifier()) {
+            pname = key->AsIdentifier()->Name();
+        } else {
+            return false;
+        }
+        if (objType->GetProperty(pname, searchFlags) == nullptr) {
+            return false;
+        }
+        propertiesSet.insert(pname.Mutf8());
+    }
+
+    if (objType->IsPartial()) {
+        return true;
+    }
+
+    if (objTypeKeySet.size() != objType->InstanceFields().size()) {
+        return false;
+    }
+
+    for (const auto &str : objTypeKeySet) {
+        if (propertiesSet.find(str) == propertiesSet.end()) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+bool ETSAnalyzer::CheckUnionObjectExprProps(ir::ObjectExpression *expr, checker::PropertySearchFlags searchFlags) const
+{
+    ETSChecker *checker = GetETSChecker();
+    checker::ETSUnionType *unionType = expr->PreferredType()->AsETSUnionType();
+    std::vector<checker::Type *> confirmedType;
+    for (auto const &type : unionType->ConstituentTypes()) {
+        if (!type->IsETSObjectType()) {
+            continue;
+        }
+        checker::ETSObjectType *objType = type->AsETSObjectType();
+        if (CheckUnionConstituentType(expr, objType, searchFlags)) {
+            confirmedType.push_back(type);
+        }
+    }
+
+    if (confirmedType.empty()) {
+        checker->LogError(diagnostic::CLASS_COMPOSITE_INVALID_KEY, {}, expr->Start());
+        return false;
+    }
+
+    std::vector<checker::Type *> unpartialTypes;
+    for (auto *type : confirmedType) {
+        if (!type->AsETSObjectType()->IsPartial()) {
+            unpartialTypes.push_back(type);
+        }
+    }
+    if (unpartialTypes.empty()) {
+        expr->SetPreferredType(confirmedType[0]);
+    } else {
+        expr->SetPreferredType(unpartialTypes[0]);
+    }
+
+    return true;
 }
 
 void ETSAnalyzer::CheckObjectExprProps(const ir::ObjectExpression *expr, checker::PropertySearchFlags searchFlags) const

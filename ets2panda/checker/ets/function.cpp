@@ -301,7 +301,7 @@ bool ETSChecker::ValidateSignatureRequiredParams(Signature *substitutedSig,
         // #22952: infer optional parameter heuristics
         auto const paramType = GetNonNullishType(substitutedSig->Params()[index]->TsType());
         if (argument->IsObjectExpression()) {
-            if (paramType->IsETSObjectType()) {
+            if (paramType->IsETSObjectType() || paramType->IsETSUnionedObjectType()) {
                 // No chance to check the argument at this point
                 continue;
             }
