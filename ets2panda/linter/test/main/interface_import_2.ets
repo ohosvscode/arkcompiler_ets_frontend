@@ -19,7 +19,7 @@ import { Row, Slider, Entry, Component, State, Column, Button, Text, TextAttribu
 @Component
 struct Test {
 
-  @State col: number = 0;
+  @State num: number = 0;
 
   build() {
     Column() {

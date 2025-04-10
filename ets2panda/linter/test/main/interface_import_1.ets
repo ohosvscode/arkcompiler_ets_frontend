@@ -21,8 +21,6 @@ struct Test {
 
   @State num: number = 0;
 
-  @State a: MyClassA = new MyClassA();
-
   build() {
     Column() {
       Button('按钮')
