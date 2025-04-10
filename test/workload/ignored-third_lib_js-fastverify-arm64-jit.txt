@@ -10,8 +10,5 @@ validator_test
 #23990
 hamcrest_test
 
-#24760
-dayjs_test
-
 #19247
 jsDiff_test
