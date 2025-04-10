@@ -86,6 +86,9 @@ public:
     }
 
 private:
+    void DumpPrefix(ir::SrcDumper *dumper) const;
+    void DumpAccessModifierPrefix(ir::SrcDumper *dumper) const;
+
     TypeNode *typeAnnotation_;
     bool isDefault_ = false;
 };

@@ -158,40 +158,26 @@ void MethodDefinition::Dump(ir::AstDumper *dumper) const
                  {"decorators", decorators_}});
 }
 
-void MethodDefinition::DumpPrefix(ir::SrcDumper *dumper) const
+void MethodDefinition::DumpModifierPrefix(ir::SrcDumper *dumper) const
 {
-    if (Parent() != nullptr && Parent()->IsClassDefinition() && !Parent()->AsClassDefinition()->IsLocal()) {
-        if (IsPrivate()) {
-            dumper->Add("private ");
-        } else if (IsProtected()) {
-            dumper->Add("protected ");
-        } else if (IsInternal()) {
-            dumper->Add("internal ");
-        } else {
-            dumper->Add("public ");
-        }
+    if (dumper->IsGlobal()) {
+        return;
     }
-
     if (IsStatic()) {
         dumper->Add("static ");
     }
-
     if (IsAbstract()) {
         dumper->Add("abstract ");
     }
-
     if (IsFinal()) {
         dumper->Add("final ");
     }
-
     if (IsNative()) {
         dumper->Add("native ");
     }
-
     if (IsAsync()) {
         dumper->Add("async ");
     }
-
     if (IsOverride()) {
         dumper->Add("override ");
     }
@@ -203,8 +189,44 @@ void MethodDefinition::DumpPrefix(ir::SrcDumper *dumper) const
     }
 }
 
+void MethodDefinition::DumpPrefix(ir::SrcDumper *dumper) const
+{
+    auto *parent = Parent();
+    auto *classDef = (parent != nullptr && parent->IsClassDefinition()) ? parent->AsClassDefinition() : nullptr;
+    if (classDef != nullptr && classDef->IsNamespaceTransformed()) {
+        dumper->Add("function ");
+        return;
+    }
+    if (key_->Parent()->IsExported() && dumper->IsDeclgen()) {
+        dumper->Add("export declare function ");
+    } else if (key_->Parent()->IsDefaultExported() && dumper->IsDeclgen()) {
+        dumper->Add("export default declare function ");
+    }
+    if (classDef != nullptr && !classDef->IsLocal() && !dumper->IsGlobal()) {
+        if (IsPrivate()) {
+            dumper->Add("private ");
+        } else if (IsProtected()) {
+            dumper->Add("protected ");
+        } else if (IsInternal()) {
+            dumper->Add("internal ");
+        } else {
+            dumper->Add("public ");
+        }
+    }
+    DumpModifierPrefix(dumper);
+}
+
 void MethodDefinition::Dump(ir::SrcDumper *dumper) const
 {
+    if (!key_->Parent()->IsDefaultExported() && !key_->Parent()->IsExported() && dumper->IsDeclgen() &&
+        dumper->IsGlobal() && !dumper->IsIndirectDepPhase()) {
+        return;
+    }
+    auto name = key_->AsIdentifier()->Name().Mutf8();
+    if (name == compiler::Signatures::INIT_METHOD || name.find("$asyncimpl") != std::string::npos ||
+        name.find('#') != std::string::npos) {
+        return;
+    }
     for (auto method : overloads_) {
         method->Dump(dumper);
         dumper->Endl();

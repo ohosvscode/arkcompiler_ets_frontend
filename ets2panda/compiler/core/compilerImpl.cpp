@@ -46,6 +46,7 @@
 #include "checker/ASchecker.h"
 #include "checker/JSchecker.h"
 #include "public/public.h"
+#include "util/diagnosticEngine.h"
 
 namespace ark::es2panda::compiler {
 
@@ -105,18 +106,52 @@ static bool CheckOptionsBeforePhase(const util::Options &options, const parser::
     return options.GetExitBeforePhase() == name;
 }
 
-static bool CheckOptionsAfterPhase(const util::Options &options, const parser::Program &program,
-                                   const std::string &name)
+static void LogFatal(public_lib::Context &context, const diagnostic::DiagnosticKind &kind,
+                     const util::DiagnosticMessageParams &params = {},
+                     const lexer::SourcePosition &pos = lexer::SourcePosition())
+{
+    context.diagnosticEngine->LogFatalError(kind, params, pos);
+}
+
+static void HandleGenerateDecl(const util::Options &options, const std::string &name, public_lib::Context &context)
+{
+    if (!(options.IsGenerateDecl() && name == compiler::CheckerPhase::NAME)) {
+        return;
+    }
+
+    if (!options.WasSetOutputDecl()) {
+        LogFatal(context, diagnostic::MISSING_OUTPUT_DECL);
+        return;
+    }
+
+    std::string result = context.parserProgram->Ast()->TransformDecl(options.IsGenerateDecl());
+    result.erase(0, result.find_first_not_of('\n'));
+    result = "'use static'\n" + result;
+
+    auto path = options.GetOutputDecl();
+    std::ofstream outFile(path);
+    if (!outFile.is_open()) {
+        LogFatal(context, diagnostic::FAILED_TO_OPEN_FILE, {path});
+        return;
+    }
+
+    outFile << result;
+    outFile.close();
+}
+
+static bool CheckOptionsAfterPhase(const util::Options &options, const std::string &name, public_lib::Context &context)
 {
     if (options.GetDumpAfterPhases().count(name) > 0U) {
         std::cout << "After phase " << name << ":\n";
-        std::cout << program.Dump() << std::endl;
+        std::cout << context.parserProgram->Dump() << std::endl;
     }
 
     if (options.GetDumpEtsSrcAfterPhases().count(name) > 0U) {
         std::cout << "After phase " << name << " ets source:\n";
-        std::cout << program.Ast()->DumpEtsSrc() << std::endl;
+        std::cout << context.parserProgram->Ast()->DumpEtsSrc() << std::endl;
     }
+
+    HandleGenerateDecl(options, name, context);
 
     return options.GetExitAfterPhase() == name;
 }
@@ -149,7 +184,7 @@ static bool RunVerifierAndPhases(public_lib::Context &context, parser::Program &
         }
         verifier.IntroduceNewInvariants(name);
 
-        if (CheckOptionsAfterPhase(options, program, name)) {
+        if (CheckOptionsAfterPhase(options, name, context)) {
             return false;
         }
 
@@ -180,7 +215,7 @@ static bool RunPhases(public_lib::Context &context, parser::Program &program)
             return false;
         }
 
-        if (CheckOptionsAfterPhase(options, program, name)) {
+        if (CheckOptionsAfterPhase(options, name, context)) {
             return false;
         }
     }

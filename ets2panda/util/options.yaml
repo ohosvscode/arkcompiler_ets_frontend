@@ -69,6 +69,16 @@ options:
   default: false
   description: Dump parsed AST with all dumpers available but don't print to stdout
 
+- name: generate-decl
+  type: bool
+  default: false
+  description: Input static file and generate static declaration files
+
+- name: output-decl
+  type: std::string
+  default: ""
+  description: Output path for generated static declaration files
+
 - name: list-files
   type: bool
   default: false

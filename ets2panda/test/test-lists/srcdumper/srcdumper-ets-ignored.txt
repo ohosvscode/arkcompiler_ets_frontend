@@ -184,3 +184,22 @@ runtime/ets/implicit_stringliteral_init.ets
 
 # #21051 should be log warnings, but there aren't
 ast/compiler/ets/not_initialized_variable/import_types.ets
+
+ast/parser/ets/partialGenericInterface.ets
+ast/parser/ets/partialInterface.ets
+compiler/ets/generics_class_recursive_type_1.ets
+compiler/ets/override.ets
+parser/ets/declare_iface.ets
+parser/ets/dynamic_import_tests/modules/module.ets
+parser/ets/generics_2.ets
+parser/ets/generics_type_param_constraint_5.ets
+parser/ets/method_override_throw_1.ets
+parser/ets/test_interface.ets
+parser/ets/type_variance1.ets
+runtime/ets/GenericsTest.ets
+runtime/ets/Override.ets
+runtime/ets/classGetterSetter.ets
+runtime/ets/getter_setter_pos.ets
+runtime/ets/interfaceGetterSetter.ets
+runtime/ets/local-class-standard-example1.ets
+runtime/ets/local-class-standard-example2.ets

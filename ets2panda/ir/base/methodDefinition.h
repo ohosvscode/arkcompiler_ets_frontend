@@ -206,6 +206,7 @@ public:
 private:
     void DumpPrefix(ir::SrcDumper *dumper) const;
     void ResetOverloads();
+    void DumpModifierPrefix(ir::SrcDumper *dumper) const;
 
     bool isDefault_ = false;
     MethodDefinitionKind kind_;
