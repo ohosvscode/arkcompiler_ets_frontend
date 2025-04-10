@@ -26,7 +26,7 @@
 #include "util/plugin.h"
 #include "libpandabase/os/stacktrace.h"
 #include "generated/diagnostic.h"
-
+#include <chrono>
 #include <iostream>
 #include <memory>
 #include <optional>
@@ -54,7 +54,11 @@ public:
 static int CompileFromSource(es2panda::Compiler &compiler, es2panda::SourceFile &input, const util::Options &options,
                              util::DiagnosticEngine &diagnosticEngine)
 {
+    auto start1 = std::chrono::high_resolution_clock::now();
     auto program = std::unique_ptr<pandasm::Program> {compiler.Compile(input, options, diagnosticEngine)};
+    auto end1 = std::chrono::high_resolution_clock::now();
+    auto time1 = std::chrono::duration_cast<std::chrono::milliseconds>(end1 - start1);
+    std::cout<< "》》》》Compile阶段耗时: " << time1.count() << "毫秒" << std::endl;
     if (program == nullptr) {
         const auto &err = compiler.GetError();
 
@@ -69,11 +73,16 @@ static int CompileFromSource(es2panda::Compiler &compiler, es2panda::SourceFile 
         return 1;
     }
 
-    return util::GenerateProgram(
+    auto start = std::chrono::high_resolution_clock::now();
+    int res = util::GenerateProgram(
         program.get(), options,
         [&diagnosticEngine](const diagnostic::DiagnosticKind &kind, const util::DiagnosticMessageParams &params) {
             diagnosticEngine.LogDiagnostic(kind, params);
         });
+    auto end = std::chrono::high_resolution_clock::now();
+    auto time = std::chrono::duration_cast<std::chrono::milliseconds>(end - start);
+    std::cout<< "》》》》GenerateProgram阶段耗时: " << time.count() << "毫秒" << std::endl;
+    return res;
 }
 
 static int CompileFromConfig(es2panda::Compiler &compiler, util::Options *options,
@@ -169,7 +178,16 @@ static int Run(Span<const char *const> args)
         parserInput = std::string_view(buf, size);
     }
     es2panda::SourceFile input(sourceFile, parserInput, options->IsModule());
-    return CompileFromSource(compiler, input, *options.get(), diagnosticEngine);
+
+    auto start1 = std::chrono::high_resolution_clock::now();
+    std::cout << "================================================= " << std::endl;
+    int res = CompileFromSource(compiler, input, *options.get(), diagnosticEngine);
+    auto end1 = std::chrono::high_resolution_clock::now();
+    auto time1 = std::chrono::duration_cast<std::chrono::milliseconds>(end1 - start1);
+    std::cout << "================================================= " << std::endl;
+    std::cout<< "》》》编译总耗时Total: " << time1.count() << "毫秒" << std::endl;
+
+    return res;
 }
 }  // namespace ark::es2panda::aot
 

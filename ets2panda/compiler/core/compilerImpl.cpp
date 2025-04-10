@@ -46,6 +46,7 @@
 #include "checker/ASchecker.h"
 #include "checker/JSchecker.h"
 #include "public/public.h"
+#include <chrono>
 
 namespace ark::es2panda::compiler {
 
@@ -138,12 +139,16 @@ static bool RunVerifierAndPhases(public_lib::Context &context, const std::vector
         if (CheckOptionsBeforePhase(options, program, name)) {
             return false;
         }
-
+        auto start = std::chrono::high_resolution_clock::now();
         if (!phase->Apply(&context, &program)) {
             //  Seems that some critical error happened inside lowering and code refactoring required.
             //  For normal processing this call shouldn't return false!
             return false;
         }
+        auto end = std::chrono::high_resolution_clock::now();
+        auto time = std::chrono::duration_cast<std::chrono::milliseconds>(end - start);
+        std::cout << name << " 阶段耗时: " << time.count() << "毫秒" << std::endl;
+        std::cout << "------------------------------------------------" << std::endl;
 
         if (verifierEachPhase || options.HasVerifierPhase(name)) {
             verifier.Verify(phase->Name());
@@ -245,11 +250,15 @@ static pandasm::Program *Compile(const CompilationUnit &unit, const PhaseListGet
     varbinder->SetContext(&context);
     context.checker->Initialize(varbinder);
 
+    auto start0 = std::chrono::high_resolution_clock::now();
     parser.ParseScript(unit.input, unit.options.GetCompilationMode() == CompilationMode::GEN_STD_LIB);
-
+    auto end0 = std::chrono::high_resolution_clock::now();
+    auto time0 = std::chrono::duration_cast<std::chrono::milliseconds>(end0 - start0);
+    std::cout << "》》》Parser阶段耗时: " << time0.count() << "毫秒" << std::endl;
     //  We have to check the return status of 'RunVerifierAndPhase` and 'RunPhases` separately because there can be
     //  some internal errors (say, in Post-Conditional check) or terminate options (say in 'CheckOptionsAfterPhase')
     //  that were not reported to the log.
+    auto start1 = std::chrono::high_resolution_clock::now();
     if (unit.ext == ScriptExtension::ETS) {
         if (!RunVerifierAndPhases(context, getPhases(unit.ext), program)) {
             return nullptr;
@@ -261,13 +270,21 @@ static pandasm::Program *Compile(const CompilationUnit &unit, const PhaseListGet
     } else if (!RunPhases(context, getPhases(unit.ext), program)) {
         return nullptr;
     }
+    auto end1 = std::chrono::high_resolution_clock::now();
+    auto time1 = std::chrono::duration_cast<std::chrono::milliseconds>(end1 - start1);
+    std::cout << "》》》Phase阶段总耗时: " << time1.count() << "毫秒" << std::endl;
 
     if (context.diagnosticEngine->IsAnyError()) {
         return nullptr;
     }
 
     emitter.GenAnnotation();
-    return compilerImpl->Emit(&context);
+    auto start2 = std::chrono::high_resolution_clock::now();
+    auto *res = compilerImpl->Emit(&context);
+    auto end2 = std::chrono::high_resolution_clock::now();
+    auto time2 = std::chrono::duration_cast<std::chrono::milliseconds>(end2 - start2);
+    std::cout << "》》》Emitter阶段耗时: " << time2.count() << "毫秒" << std::endl;
+    return res;
 }
 
 pandasm::Program *CompilerImpl::Compile(const CompilationUnit &unit)
