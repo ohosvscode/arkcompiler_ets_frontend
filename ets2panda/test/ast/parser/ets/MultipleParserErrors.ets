@@ -203,6 +203,7 @@ function main(): void {
 /* @@? 52:12 Error TypeError: Unresolved reference q */
 /* @@? 52:12 Error TypeError: All return statements in the function should be empty or have a value. */
 /* @@? 52:23 Error TypeError: Unresolved reference p */
+/* @@? 55:1 Error TypeError: Function foo with this assembly signature already declared. */
 /* @@? 55:26 Error SyntaxError: Rest parameter should be of an array type. */
 /* @@? 59:23 Error SyntaxError: Rest parameter should be of an array type. */
 /* @@? 63:26 Error SyntaxError: Parameter declaration should have an explicit type annotation. */
@@ -282,4 +283,4 @@ function main(): void {
 /* @@? 165:5 Error TypeError: This expression is not callable. */
 /* @@? 166:5 Error TypeError: Expected 1 arguments, got 0. */
 /* @@? 166:5 Error TypeError: No matching call signature */
-/* @@? 286:1 Error SyntaxError: Expected '}', got 'eos'. */
+/* @@? 287:1 Error SyntaxError: Expected '}', got 'eos'. */
