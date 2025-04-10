@@ -13,14 +13,32 @@
  * limitations under the License.
  */
 
+export enum BUILD_MODE {
+  DEBUG = 'Debug',
+  RELEASE = 'Release'
+};
+
+export enum BUILD_TYPE {
+  BUILD = 'build',
+  PREVIEW = 'preview'
+}
+
+export enum MODULE_TYPE {
+  HAP = 'hap',
+  FEATURE = 'feature',
+  SHARED = 'shared',
+  HAR = 'har',
+  BCHAR = 'bcHar',
+}
+
 // ProjectConfig begins
 export interface PluginsConfig {
   [pluginName: string]: string;
 }
 
 export interface BuildBaseConfig {
-  buildType: 'build' | 'preview' | 'hotreload' | 'coldreload';
-  buildMode: 'Debug' | 'Release';
+  buildType: BUILD_TYPE;
+  buildMode: BUILD_MODE;
   hasMainModule: boolean;
   arkts: object;
   arktsGlobal: object;
@@ -29,7 +47,7 @@ export interface BuildBaseConfig {
 
 export interface ModuleConfig {
   packageName: string;
-  moduleType: string;
+  moduleType: MODULE_TYPE;
   moduleRootPath: string;
   sourceRoots: string[];
 }
@@ -60,9 +78,10 @@ export interface DependentModuleConfig {
   modulePath: string;
   sourceRoots: string[];
   entryFile: string;
-  language: string,
-  declFilesPath?: string,
-  dependencies?: string[]
+  language: string;
+  declFilesPath?: string;
+  dependencies?: string[];
+  abcPath?: string;
 }
 
 export interface BuildConfig extends BuildBaseConfig, DeclgenConfig, LoggerConfig, ModuleConfig, PathConfig {
@@ -73,29 +92,30 @@ export interface BuildConfig extends BuildBaseConfig, DeclgenConfig, LoggerConfi
 // ProjectConfig ends
 
 export interface CompileFileInfo {
-  filePath: string,
-  dependentFiles: string[],
-  abcFilePath: string,
-  arktsConfigFile: string,
-  packageName: string,
+  filePath: string;
+  dependentFiles: string[];
+  abcFilePath: string;
+  arktsConfigFile: string;
+  packageName: string;
 };
 
 export interface ModuleInfo {
-  isMainModule: boolean,
-  packageName: string,
-  moduleRootPath: string,
-  moduleType: string,
-  sourceRoots: string[],
-  entryFile: string,
-  arktsConfigFile: string,
-  compileFileInfos: CompileFileInfo[],
-  declgenV1OutPath: string | undefined,
-  declgenBridgeCodePath: string | undefined,
-  dependencies?: string[]
+  isMainModule: boolean;
+  packageName: string;
+  moduleRootPath: string;
+  moduleType: string;
+  sourceRoots: string[];
+  entryFile: string;
+  arktsConfigFile: string;
+  compileFileInfos: CompileFileInfo[];
+  declgenV1OutPath: string | undefined;
+  declgenBridgeCodePath: string | undefined;
+  dependencies?: string[];
   staticDepModuleInfos: Map<string, ModuleInfo>;
   dynamicDepModuleInfos: Map<string, ModuleInfo>;
   language?: string;
   declFilesPath?: string;
+  abcPath?: string;
 }
 
 export type SetupClusterOptions = {

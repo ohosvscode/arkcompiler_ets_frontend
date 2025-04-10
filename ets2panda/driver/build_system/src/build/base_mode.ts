@@ -24,7 +24,6 @@ import cluster, {
 import {
   ABC_SUFFIX,
   ARKTSCONFIG_JSON_FILE,
-  BUILD_MODE,
   DEFAULT_WOKER_NUMS,
   DECL_ETS_SUFFIX,
   LANGUAGE_VERSION,
@@ -49,8 +48,10 @@ import {
 import { ErrorCode } from '../error_code'
 import {
   BuildConfig,
+  BUILD_MODE,
   DependentModuleConfig,
   ModuleInfo,
+  MODULE_TYPE,
   CompileFileInfo
 } from '../types';
 import { ArkTSConfigGenerator } from './generate_arktsconfig';
@@ -209,6 +210,10 @@ export abstract class BaseMode {
       PluginDriver.getInstance().getPluginContext().setArkTSAst(ast);
       PluginDriver.getInstance().runPluginHook(PluginHook.CHECKED);
       this.logger.printInfo('plugin checked finished');
+
+      if (this.hasMainModule && (this.moduleType === 'bcHar' || this.moduleType === 'hsp')) {
+        // arkts.generateStaticDeclFiles()
+      }
 
       arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_BIN_GENERATED);
       this.logger.printInfo('es2panda bin generated');
@@ -402,6 +407,21 @@ export abstract class BaseMode {
       );
       this.logger.printError(logData);
     });
+
+    for (const [packageName, moduleInfo] of this.moduleInfos) {
+      if (moduleInfo.moduleType !== MODULE_TYPE.BCHAR) {
+        continue;
+      }
+      if (!moduleInfo.abcPath) {
+        const logData: LogData = LogDataFactory.newInstance(
+          ErrorCode.BUILDSYSTEM_ABC_FILE_MISSING_IN_BCHAR,
+          `abc file not found in bytecode har ${packageName}. `
+        );
+        this.logger.printError(logData);
+        continue;
+      }
+      this.abcFiles.add(moduleInfo.abcPath);
+    }
   }
 
   private generateModuleInfos(): void {
