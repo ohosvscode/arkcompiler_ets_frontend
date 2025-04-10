@@ -26,13 +26,19 @@
 #include "ast_verifier/sequenceExpressionHasLastType.h"
 #include "ast_verifier/checkAbstractMethod.h"
 #include "ast_verifier/checkInfiniteLoop.h"
+#include "ast_verifier/checkObjectIndexAccess.h"
+#include "ast_verifier/checkParametersDefaultValue.h"
+#include "ast_verifier/checkInterfaceObjectType.h"
 #include "ast_verifier/everyChildHasValidParent.h"
 #include "ast_verifier/everyChildInParentRange.h"
 #include "ast_verifier/getterSetterValidation.h"
 #include "ast_verifier/identifierHasVariable.h"
+#include "ast_verifier/lambdaCheckArrowFunction.h"
 #include "ast_verifier/nodeHasParent.h"
 #include "ast_verifier/nodeHasSourceRange.h"
 #include "ast_verifier/nodeHasType.h"
+#include "ast_verifier/noHaveChainExpression.h"
+#include "ast_verifier/onlyHaveGettersAndSetters.h"
 #include "ast_verifier/referenceTypeAnnotationIsNull.h"
 #include "ast_verifier/variableHasScope.h"
 #include "ast_verifier/variableHasEnclosingScope.h"
@@ -100,13 +106,14 @@ protected:
 };
 
 // NOTE(dkofanov) Fix and enable ImportExportAccessValid:
-using InvariantsRegistry =
-    InvariantsRegistryImpl<NodeHasParent, NodeHasSourceRange, EveryChildHasValidParent, EveryChildInParentRange,
-                           CheckStructDeclaration, VariableHasScope, NodeHasType, NoPrimitiveTypes,
-                           IdentifierHasVariable, ReferenceTypeAnnotationIsNull, ArithmeticOperationValid,
-                           SequenceExpressionHasLastType, CheckInfiniteLoop, ForLoopCorrectlyInitialized,
-                           VariableHasEnclosingScope, ModifierAccessValid, VariableNameIdentifierNameSame,
-                           CheckAbstractMethod, GetterSetterValidation, CheckScopeDeclaration, CheckConstProperties>;
+using InvariantsRegistry = InvariantsRegistryImpl<
+    NodeHasParent, NodeHasSourceRange, EveryChildHasValidParent, EveryChildInParentRange, CheckStructDeclaration,
+    VariableHasScope, CheckParametersDefaultValue, LambdaCheckArrowFunction, NoHaveChainExpression,
+    OnlyHaveGettersAndSetters, NodeHasType, NoPrimitiveTypes, IdentifierHasVariable, ReferenceTypeAnnotationIsNull,
+    ArithmeticOperationValid, SequenceExpressionHasLastType, CheckInfiniteLoop, ForLoopCorrectlyInitialized,
+    VariableHasEnclosingScope, ModifierAccessValid, VariableNameIdentifierNameSame, CheckAbstractMethod,
+    GetterSetterValidation, CheckScopeDeclaration, CheckConstProperties, CheckInterfaceObjectType,
+    CheckObjectIndexAccess>;
 
 /*
  * ASTVerifier checks whether various conditions are invariant (across AST transformations).
@@ -158,6 +165,12 @@ public:
                 allowed_[i] = true;
             }
         }
+        if (occurredPhaseName == "ResolveIdentifiers") {
+            for (size_t i = VerifierInvariants::AFTER_RESOLVE_IDENTIFIERS_PHASE_FIRST;
+                 i <= VerifierInvariants::AFTER_RESOLVE_IDENTIFIERS_PHASE_LAST; i++) {
+                allowed_[i] = true;
+            }
+        }
         if (occurredPhaseName == "CheckerPhase") {
             for (size_t i = VerifierInvariants::AFTER_CHECKER_PHASE_FIRST;
                  i <= VerifierInvariants::AFTER_CHECKER_PHASE_LAST; i++) {
@@ -168,6 +181,12 @@ public:
         }
         if (occurredPhaseName == "UnionLowering") {
             std::get<IdentifierHasVariable>(invariants_).SetUnionLoweringOccurred();
+        }
+        if (occurredPhaseName == "GenericBridgesLowering") {
+            for (size_t i = VerifierInvariants::AFTER_GENERIC_BRIDGES_LOWERING_PHASE_FIRST;
+                 i <= VerifierInvariants::AFTER_GENERIC_BRIDGES_LOWERING_PHASE_LAST; i++) {
+                allowed_[i] = true;
+            }
         }
     }
 
