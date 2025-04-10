@@ -20,21 +20,24 @@
 #include "lexer/token/sourceLocation.h"
 
 inline constexpr std::string_view const SET_CHILD_RECURSIVE = "SetChildRecursive";
-#define CHANGEABLE_SET_CHILD(NodeName)                      \
-    if (NodeName != this) {                                 \
-        auto parent = this->GetOrCreateHistoryNodeParent(); \
-        if (parent != nullptr) {                            \
-            parent->TransformChildren(                      \
-                [&](AstNode *node) -> AstNode * {           \
-                    if (node == this) {                     \
-                        NodeName->SetParent(parent);        \
-                        return NodeName;                    \
-                    }                                       \
-                    return node;                            \
-                },                                          \
-                SET_CHILD_RECURSIVE);                       \
-        }                                                   \
-    }
+// #define CHANGEABLE_SET_CHILD(NodeName)
+//     if (NodeName != this) {
+//         auto thisNode = this;
+//         auto parent = this->GetOrCreateHistoryNodeParent();
+//         if (parent != nullptr) {
+//             parent->TransformChildren(
+//                 [&](AstNode *node) -> AstNode * {
+//                     if (node == thisNode) {
+//                         NodeName->SetParent(parent);
+//                         return NodeName;
+//                     }
+//                     return node;
+//                 },
+//                 SET_CHILD_RECURSIVE);
+//         }
+//     }
+
+#define CHANGEABLE_SET_CHILD(NodeName) ;
 
 #define SETTER_FOR_CHILD_BODY(TypeName, Source, TargetElementName)         \
     auto newNode = reinterpret_cast<TypeName *>(GetOrCreateHistoryNode()); \

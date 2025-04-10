@@ -20,6 +20,11 @@
 
 namespace ark::es2panda::ir {
 
+SETTER_FOR_CHILD(ClassElement, OrigEnumMember, enumMember_, TSEnumMember *);
+SETTER_FOR_CHILD(ClassElement, Key, key_, Expression *);
+
+SETTER_FOR_ARENAVECTOR_CHILD(ClassElement, Decorators, decorators_, Decorator *);
+
 void ClassElement::SetValue(Expression *value) noexcept
 {
     if (Value() == value) {
@@ -29,18 +34,18 @@ void ClassElement::SetValue(Expression *value) noexcept
     if (value != nullptr) {
         value->SetParent(this);
     }
-    AstNode::GetOrCreateHistoryNodeAs<ClassElement>()->value_ = value;
+    SETTER_FOR_CHILD_BODY(ClassElement, value, value_);
 }
 
 Identifier *ClassElement::Id() noexcept
 {
-    auto key = Key();
+    auto const key = GetHistoryNode()->AsClassElement()->key_;
     return key != nullptr && key->IsIdentifier() ? key->AsIdentifier() : nullptr;
 }
 
 const Identifier *ClassElement::Id() const noexcept
 {
-    auto key = Key();
+    auto const key = GetHistoryNode()->AsClassElement()->key_;
     return key != nullptr && key->IsIdentifier() ? key->AsIdentifier() : nullptr;
 }
 
@@ -50,7 +55,7 @@ bool ClassElement::IsPrivateElement() const noexcept
         return false;
     }
 
-    auto key = Key();
+    auto const key = GetHistoryNode()->AsClassElement()->key_;
     return key->IsIdentifier() && key->AsIdentifier()->IsPrivateIdent();
 }
 

@@ -19,6 +19,7 @@
 #include "ir/astNode.h"
 #include "ir/statement.h"
 #include "ir/statements/annotationUsage.h"
+#include "util/es2pandaMacros.h"
 
 namespace ark::es2panda::ir {
 
@@ -31,17 +32,37 @@ public:
     NO_COPY_OPERATOR(AnnotationAllowed);
     NO_MOVE_SEMANTIC(AnnotationAllowed);
 
+    void EmplaceAnnotations(AnnotationUsage *source) {
+        auto newNode = reinterpret_cast<AnnotationAllowed<T> *>(this->GetOrCreateHistoryNode());
+        CHANGEABLE_SET_CHILD(newNode);
+        newNode->annotations_.emplace_back(source);
+    }
+
+    void ClearAnnotations() {
+        auto newNode = reinterpret_cast<AnnotationAllowed<T> *>(this->GetOrCreateHistoryNode());
+        CHANGEABLE_SET_CHILD(newNode);
+        newNode->annotations_.clear();
+    }
+
+    void SetValueAnnotations(AnnotationUsage *source, size_t index) {
+        auto newNode = reinterpret_cast<AnnotationAllowed<T> *>(this->GetOrCreateHistoryNode());
+        CHANGEABLE_SET_CHILD(newNode);
+        auto &arenaVector = newNode->annotations_;
+        ES2PANDA_ASSERT(arenaVector.size() > index);
+        arenaVector[index] = source;
+    };
+
+
     void TransformAnnotations(const NodeTransformer &cb, std::string_view const transformationName)
     {
-        const auto &constAnnotations = Annotations();
-        for (size_t index = 0; index < constAnnotations.size(); ++index) {
-            auto annotation = constAnnotations[index];
-            if (auto transformedNode = cb(annotation); annotation != transformedNode) {
-                annotation->SetTransformedNode(transformationName, transformedNode);
-                auto &annotations = AstNode::GetOrCreateHistoryNodeAs<AnnotationAllowed<T>>()->annotations_;
-                annotations[index] = transformedNode->AsAnnotationUsage();
-            }
+    auto const &annotations = Annotations();
+    for (size_t ix = 0; ix < annotations.size(); ix++) {
+        if (auto *transformedNode = cb(annotations[ix]); annotations[ix] != transformedNode) {
+            annotations[ix]->SetTransformedNode(transformationName, transformedNode);
+            SetValueAnnotations(transformedNode->AsAnnotationUsage(), ix);
         }
+    }
+
     }
 
     ArenaVector<ir::AnnotationUsage *> &Annotations()

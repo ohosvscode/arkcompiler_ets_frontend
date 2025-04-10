@@ -45,23 +45,17 @@ public:
 
     [[nodiscard]] bool IsDefaultAccessModifier() const noexcept
     {
-        return isDefault_;
+        RETURN_GET(ClassProperty, isDefault_);
     }
 
-    void SetDefaultAccessModifier(bool isDefault)
-    {
-        isDefault_ = isDefault;
-    }
+    void SetDefaultAccessModifier(bool isDefault);
 
     [[nodiscard]] TypeNode *TypeAnnotation() const noexcept
     {
-        return typeAnnotation_;
+        RETURN_GET(ClassProperty, typeAnnotation_);
     }
 
-    void SetTypeAnnotation(TypeNode *typeAnnotation) noexcept
-    {
-        typeAnnotation_ = typeAnnotation;
-    }
+    void SetTypeAnnotation(TypeNode *typeAnnotation);
 
     [[nodiscard]] PrivateFieldKind ToPrivateFieldKind(bool const isStatic) const override
     {

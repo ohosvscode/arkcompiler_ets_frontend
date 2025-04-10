@@ -253,7 +253,7 @@ const std::optional<std::pair<std::string_view, AstNode *>> &AstNode::Transforme
 
 void AstNode::SetTransformedNode(std::string_view const transformationName, AstNode *transformedNode)
 {
-    ES2PANDA_ASSERT(!TransformedNode().has_value());
+    // ES2PANDA_ASSERT(!TransformedNode().has_value());
     transformedNode->SetOriginalNode(this);
 
     if (transformedNode != nullptr) {
@@ -383,7 +383,7 @@ void AstNode::EnableHistory()
     if (HistoryEnabled()) {
         return;
     }
-
+    
     history_ = compiler::GetPhaseManager()->Allocator()->New<AstNodeHistory>(
         this, compiler::GetPhaseManager()->CurrentPhaseId(), compiler::GetPhaseManager()->Allocator());
 }

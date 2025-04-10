@@ -555,6 +555,15 @@ public:
 
     AstNode *ShallowClone(ArenaAllocator *allocator);
 
+    AstNode *GetOrCreateHistoryNodeParent()
+    {
+        auto parent = Parent();
+        if (parent == nullptr) {
+            return nullptr;
+        }
+        return parent->GetOrCreateHistoryNode();
+    }
+
 protected:
     AstNode(AstNode const &other);
 
