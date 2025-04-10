@@ -299,6 +299,11 @@ public:
         return listPhases_;
     }
 
+    bool ExportAll() const
+    {
+        return exportAll_;
+    }
+
 private:
     es2panda::ScriptExtension extension_ {es2panda::ScriptExtension::JS};
     OptionFlags options_ {OptionFlags::DEFAULT};
@@ -314,6 +319,7 @@ private:
     bool listFiles_ {false};
     bool listPhases_ {false};
     util::LogLevel logLevel_ {util::LogLevel::ERROR};
+    bool exportAll_ {false};
 };
 }  // namespace ark::es2panda::util
 

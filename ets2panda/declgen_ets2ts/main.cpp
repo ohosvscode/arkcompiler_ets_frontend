@@ -37,7 +37,7 @@ static int Run(int argc, const char **argv)
     impl->ProceedToState(ctx, ES2PANDA_STATE_CHECKED);
 
     int res = 0;
-    if (!GenerateTsDeclarations(checker, ctxImpl->parserProgram, cfgImpl->options->CompilerOutput())) {
+    if (!GenerateTsDeclarations(checker, ctxImpl->parserProgram, cfgImpl->options->CompilerOutput(), cfgImpl->options->ExportAll())) {
         res = 1;
     }
 

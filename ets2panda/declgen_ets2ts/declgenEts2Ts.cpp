@@ -393,8 +393,29 @@ void TSDeclGen::GenDefaultExport(const ir::Identifier *symbol)
     OutEndl();
 }
 
+bool TSDeclGen::PrecheckExport(const ir::Identifier *symbol)
+{
+    if (exportAll_) {
+        return true;
+    }
+    // init func should be always present in declaration
+    if (symbol->Name().Mutf8() == INIT_FUNC) {
+        return true;
+    }
+    if (symbol->Parent()->IsExported() || symbol->Parent()->IsExportedType()
+        || symbol->Parent()->IsDefaultExported()) {
+        return true;
+    }
+
+    return false;
+}
+
 void TSDeclGen::ExportIfNeeded(const ir::Identifier *symbol)
 {
+    if (exportAll_) {
+        GenExport(symbol);
+        return;
+    }
     if (symbol->Parent()->IsExported()) {
         GenExport(symbol);
     }
@@ -461,6 +482,9 @@ void TSDeclGen::GenTypeAliasDeclaration(const ir::TSTypeAliasDeclaration *typeAl
 {
     const auto name = typeAlias->Id()->Name().Mutf8();
     DebugPrint("GenTypeAliasDeclaration: " + name);
+    if (!PrecheckExport(typeAlias->Id())) {
+        return;
+    }
     const auto *aliasedType = typeAlias->TypeAnnotation()->GetType(checker_);
     Out("type ", name, " = ");
     GenType(aliasedType);
@@ -476,6 +500,9 @@ void TSDeclGen::GenEnumDeclaration(const ir::TSEnumDeclaration *enumDecl)
     const auto enumIdent = GetKeyIdent(enumDecl->Key());
     const auto enumName = enumIdent->Name().Mutf8();
     DebugPrint("GenEnumDeclaration: " + enumName);
+    if (!PrecheckExport(enumIdent)) {
+        return;
+    }
     Out("enum ", enumName, " {");
     OutEndl();
 
@@ -495,6 +522,9 @@ void TSDeclGen::GenInterfaceDeclaration(const ir::TSInterfaceDeclaration *interf
     const auto interfaceName = interfaceDecl->Id()->Name().Mutf8();
     DebugPrint("GenInterfaceDeclaration: " + interfaceName);
     if (interfaceName.find("$partial") != std::string::npos) {
+        return;
+    }
+    if (!PrecheckExport(interfaceDecl->Id())) {
         return;
     }
     Out("interface ", interfaceName);
@@ -540,6 +570,9 @@ void TSDeclGen::GenClassDeclaration(const ir::ClassDeclaration *classDecl)
     }
 
     if (!state_.inGlobalClass) {
+        if (!PrecheckExport(classDef->Ident())) {
+            return;
+        }
         Out("class ", className);
         GenTypeParameters(classDef->TypeParams());
 
@@ -573,6 +606,9 @@ void TSDeclGen::GenClassDeclaration(const ir::ClassDeclaration *classDecl)
     }
 
     if (!state_.inGlobalClass) {
+        if (!PrecheckExport(classDef->Ident())) {
+            return;
+        }
         Out("};");
         OutEndl();
         Out("(", className, " as any) = (globalThis as any).Panda.getClass('", state_.currentClassDescriptor, "');");
@@ -589,7 +625,9 @@ void TSDeclGen::GenMethodDeclaration(const ir::MethodDefinition *methodDef)
     if (methodName.find('#') != std::string::npos) {
         return;
     }
-
+    if (!PrecheckExport(methodIdent)) {
+        return;
+    }
     if (state_.inGlobalClass) {
         Out("function ");
     } else {
@@ -675,9 +713,9 @@ void TSDeclGen::GenGlobalVarDeclaration(const ir::ClassProperty *globalVar)
 }
 
 bool GenerateTsDeclarations(checker::ETSChecker *checker, const ark::es2panda::parser::Program *program,
-                            const std::string &outPath)
+                            const std::string &outPath, bool exportAll)
 {
-    TSDeclGen declBuilder(checker, program);
+    TSDeclGen declBuilder(checker, program, exportAll);
     declBuilder.Generate();
 
     std::ofstream outStream(outPath);
