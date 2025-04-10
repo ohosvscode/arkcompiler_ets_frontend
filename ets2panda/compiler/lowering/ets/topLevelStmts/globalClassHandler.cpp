@@ -43,7 +43,7 @@ void GlobalClassHandler::AddStaticBlockToClass(ir::AstNode *node)
     if (node->IsClassDefinition() && !node->AsClassDefinition()->IsDeclare()) {
         auto classDef = node->AsClassDefinition();
         if (auto staticBlock = CreateStaticBlock(classDef); staticBlock != nullptr) {
-            classDef->Body().emplace_back(staticBlock);  // NOTE(vpukhov): inserted to end for some reason
+            classDef->EmplaceBody(staticBlock);  // NOTE(vpukhov): inserted to end for some reason
             staticBlock->SetParent(classDef);
         }
     }

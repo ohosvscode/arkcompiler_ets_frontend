@@ -315,7 +315,8 @@ void MethodDefinition::ResetOverloads()
         }
     }
 
-    body.emplace_back(this);
+    parent->IsClassDefinition() ? parent->AsClassDefinition()->EmplaceBody(this)
+                                : parent->AsTSInterfaceBody()->Body().push_back(this);
 }
 
 void MethodDefinition::CleanUp()

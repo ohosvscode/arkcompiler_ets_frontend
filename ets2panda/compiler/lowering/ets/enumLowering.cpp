@@ -64,7 +64,7 @@ ir::MethodDefinition *MakeMethodDef(checker::ETSChecker *const checker, ir::Clas
     auto *const methodDef = checker->AllocNode<ir::MethodDefinition>(
         ir::MethodDefinitionKind::METHOD, identClone, functionExpr, function->Modifiers(), checker->Allocator(), false);
     methodDef->SetParent(enumClass);
-    enumClass->Body().push_back(methodDef);
+    enumClass->EmplaceBody(methodDef);
 
     return methodDef;
 }

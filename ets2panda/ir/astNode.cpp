@@ -368,12 +368,13 @@ void AstNode::ClearModifier(ModifierFlags const flags) noexcept
 
 void AstNode::EnableHistory()
 {
-    if (HistoryEnabled()) {
-        return;
-    }
-
-    history_ = compiler::GetPhaseManager()->Allocator()->New<AstNodeHistory>(
-        this, compiler::GetPhaseManager()->CurrentPhaseId(), compiler::GetPhaseManager()->Allocator());
+    return;
+    // if (HistoryEnabled()) {
+    //     return;
+    // }
+    //
+    // history_ = compiler::GetPhaseManager()->Allocator()->New<AstNodeHistory>(
+    //     this, compiler::GetPhaseManager()->CurrentPhaseId(), compiler::GetPhaseManager()->Allocator());
 }
 
 bool AstNode::HistoryEnabled() const

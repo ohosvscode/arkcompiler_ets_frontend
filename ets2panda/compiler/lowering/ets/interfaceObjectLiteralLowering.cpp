@@ -234,7 +234,7 @@ static checker::Type *GenerateAnonClassTypeFromInterface(public_lib::Context *ct
     auto *classImplements = checker->AllocNode<ir::TSClassImplements>(
         checker->AllocNode<ir::OpaqueTypeNode>(ifaceNode->TsType(), checker->Allocator()));
     classImplements->SetParent(classDef);
-    classDef->Implements().emplace_back(classImplements);
+    classDef->EmplaceImplements(classImplements);
     classType->RemoveObjectFlag(checker::ETSObjectFlags::RESOLVED_INTERFACES);
     checker->GetInterfacesOfClass(classType);
 
