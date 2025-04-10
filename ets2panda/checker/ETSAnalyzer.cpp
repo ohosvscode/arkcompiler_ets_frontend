@@ -999,6 +999,13 @@ checker::Type *ETSAnalyzer::Check(ir::AssignmentExpression *const expr) const
     if (expr->Left()->IsIdentifier()) {
         expr->target_ = expr->Left()->AsIdentifier()->Variable();
     } else if (expr->Left()->IsMemberExpression()) {
+        if (expr->Left()->AsMemberExpression()->ObjType() != nullptr) {
+            if (expr->Left()->AsMemberExpression()->ObjType()->HasTypeFlag(TypeFlag::READONLY)) {
+                checker->LogError(diagnostic::INVALID_READONLY_REASSIGNMENT, {}, expr->Left()->Start());
+                expr->SetTsType(checker->GlobalTypeError());
+                return expr->TsType();
+            }
+        }
         expr->target_ = expr->Left()->AsMemberExpression()->PropVar();
     } else {
         checker->LogError(diagnostic::ASSIGNMENT_INVALID_LHS, {}, expr->Left()->Start());
