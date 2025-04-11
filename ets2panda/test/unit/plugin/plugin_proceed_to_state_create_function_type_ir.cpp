@@ -25,7 +25,7 @@ function main() {}
 
 es2panda_AstNode *CreateFunctionTypeIr(es2panda_Context *context, es2panda_AstNode *program)
 {
-    auto impl = GetImpl();
+    auto impl = ark::es2panda::testing::GetImpl();
     size_t sizeOfStatements = 0;
     auto *statements = impl->BlockStatementStatements(context, program, &sizeOfStatements);
     es2panda_AstNode **newStatements =
@@ -50,7 +50,7 @@ es2panda_AstNode *CreateFunctionTypeIr(es2panda_Context *context, es2panda_AstNo
 
 bool UpdateFunctionTypeIr(es2panda_Context *context, es2panda_AstNode *original)
 {
-    auto impl = GetImpl();
+    auto impl = ark::es2panda::testing::GetImpl();
     auto signature = impl->CreateFunctionSignature(context, nullptr, nullptr, 0,
                                                    impl->CreateETSPrimitiveType(context, PRIMITIVE_TYPE_DOUBLE), false);
     auto node = impl->UpdateETSFunctionTypeIr(context, original, signature, SCRIPT_FUNCTION_FLAGS_NONE);
@@ -65,10 +65,10 @@ int main(int argc, char **argv)
         return 1;
     }
 
-    if (GetImpl() == nullptr) {
+    if (ark::es2panda::testing::GetImpl() == nullptr) {
         return NULLPTR_IMPL_ERROR_CODE;
     }
-    auto impl = GetImpl();
+    auto impl = ark::es2panda::testing::GetImpl();
     const char **args = const_cast<const char **>(&(argv[1]));
     auto config = impl->CreateConfig(argc - 1, args);
     auto context = impl->CreateContextFromString(config, g_source.data(), argv[argc - 1]);

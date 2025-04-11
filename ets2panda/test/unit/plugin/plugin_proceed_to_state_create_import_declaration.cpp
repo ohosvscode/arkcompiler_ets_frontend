@@ -104,16 +104,16 @@ int main(int argc, char **argv)
         return INVALID_ARGC_ERROR_CODE;
     }
 
-    if (GetImpl() == nullptr) {
+    if (ark::es2panda::testing::GetImpl() == nullptr) {
         return NULLPTR_IMPL_ERROR_CODE;
     }
-    impl = GetImpl();
+    impl = ark::es2panda::testing::GetImpl();
 
     auto config = impl->CreateConfig(argc - 1, argv + 1);
     auto context = impl->CreateContextFromString(config, originalSourceCode.c_str(), argv[argc - 1]);
 
     impl->ProceedToState(context, ES2PANDA_STATE_CHECKED);
-    CheckForErrors("CHECKED", context);
+    ark::es2panda::testing::CheckForErrors("CHECKED", context);
 
     program = impl->ProgramAst(context, impl->ContextProgram(context));
 
@@ -127,7 +127,7 @@ int main(int argc, char **argv)
 
     // Note: This testcase uses wrong C-api interface, thus recheck doesn't work. Need to be fixed
     impl->ProceedToState(context, ES2PANDA_STATE_BIN_GENERATED);
-    CheckForErrors("BIN", context);
+    ark::es2panda::testing::CheckForErrors("BIN", context);
     if (impl->ContextState(context) == ES2PANDA_STATE_ERROR) {
         return PROCEED_ERROR_CODE;
     }

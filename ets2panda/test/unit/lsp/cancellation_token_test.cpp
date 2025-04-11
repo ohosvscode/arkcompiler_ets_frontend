@@ -17,6 +17,8 @@
 #include <gtest/gtest.h>
 #include "lsp_api_test.h"
 
+namespace {
+
 const int DEFAULT_THROTTLE = 20;
 const int NO_THROTTLE = 0;
 
@@ -77,3 +79,5 @@ TEST_F(LspCancellationTokenTests, CancellationTokenThrottledCancellationCheck2)
     ASSERT_EQ(true, cancellationToken.IsCancellationRequested());
     ASSERT_EQ(true, cancellationToken.ThrottledCancellationCheck());
 }
+
+}  // namespace

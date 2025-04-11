@@ -20,6 +20,8 @@
 #include <ostream>
 #include <string>
 
+namespace ark::es2panda::testing {
+
 static es2panda_Impl *g_implPtr = nullptr;
 
 es2panda_Impl *GetImpl()
@@ -248,3 +250,5 @@ int Test(es2panda_Context *context, es2panda_Impl *impl, int stage,
     impl->DestroyContext(context);
     return 0;
 }
+
+}  // namespace ark::es2panda::testing

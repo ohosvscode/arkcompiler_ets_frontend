@@ -50,10 +50,10 @@ int main(int argc, char **argv)
         return 1;
     }
 
-    if (GetImpl() == nullptr) {
+    if (ark::es2panda::testing::GetImpl() == nullptr) {
         return NULLPTR_IMPL_ERROR_CODE;
     }
-    g_impl = GetImpl();
+    g_impl = ark::es2panda::testing::GetImpl();
 
     const char **args = const_cast<const char **>(&(argv[1]));
     auto config = g_impl->CreateConfig(argc - 1, args);

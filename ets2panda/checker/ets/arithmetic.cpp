@@ -509,10 +509,12 @@ checker::Type *ETSChecker::CheckBinaryOperatorBitwise(
     return SelectGlobalIntegerTypeForNumeric(promotedType);
 }
 
-checker::Type *ETSChecker::CheckBinaryOperatorLogical(ir::Expression *left, ir::Expression *right,
-                                                      ir::BinaryExpression *expr, checker::Type *leftType,
-                                                      checker::Type *rightType, Type *unboxedL, Type *unboxedR)
+checker::Type *ETSChecker::CheckBinaryOperatorLogical(
+    std::tuple<ark::es2panda::ir::Expression *, ark::es2panda::ir::Expression *, ark::es2panda::ir::BinaryExpression *>
+        expr,
+    checker::Type *leftType, checker::Type *rightType, Type *unboxedL, Type *unboxedR)
 {
+    auto [left, right, binExpr] = expr;
     RepairTypeErrorsInOperands(&leftType, &rightType);
     RepairTypeErrorsInOperands(&unboxedL, &unboxedR);
     if (leftType->IsTypeError()) {  // both are errors
@@ -531,9 +533,9 @@ checker::Type *ETSChecker::CheckBinaryOperatorLogical(ir::Expression *left, ir::
         return rightType;
     }
 
-    if (HandleLogicalPotentialResult(left, right, expr, leftType)) {
-        ES2PANDA_ASSERT(expr->Result()->TsType() != nullptr);
-        return expr->Result()->TsType();
+    if (HandleLogicalPotentialResult(left, right, binExpr, leftType)) {
+        ES2PANDA_ASSERT(binExpr->Result()->TsType() != nullptr);
+        return binExpr->Result()->TsType();
     }
 
     if (IsTypeIdenticalTo(leftType, rightType)) {
@@ -916,8 +918,9 @@ static std::tuple<Type *, Type *> CheckBinaryOperatorHelper(ETSChecker *checker,
     switch (binaryParams.operationType) {
         case lexer::TokenType::PUNCTUATOR_LOGICAL_AND:
         case lexer::TokenType::PUNCTUATOR_LOGICAL_OR: {
-            tsType = checker->CheckBinaryOperatorLogical(left, right, binaryParams.expr->AsBinaryExpression(), leftType,
-                                                         rightType, typeParams.unboxedL, typeParams.unboxedR);
+            tsType = checker->CheckBinaryOperatorLogical(
+                std::make_tuple(left, right, binaryParams.expr->AsBinaryExpression()), leftType, rightType,
+                typeParams.unboxedL, typeParams.unboxedR);
             break;
         }
         case lexer::TokenType::PUNCTUATOR_STRICT_EQUAL:

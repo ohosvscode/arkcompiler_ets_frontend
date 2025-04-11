@@ -25,6 +25,8 @@
 
 using ark::es2panda::lsp::Initializer;
 
+namespace {
+
 class LspGILAPTests : public LSPAPITests {};
 
 TEST_F(LspGILAPTests, GILAPIsInitializer_Test)
@@ -172,3 +174,5 @@ TEST_F(LspGILAPTests, GILAPGetImplementationAtPosition_Test)
 
     ASSERT_EQ(result[0].uri_.compare("implementation-at-position.ets"), 0);
 }
+
+}  // namespace

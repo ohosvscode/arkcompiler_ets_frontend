@@ -24,6 +24,8 @@
 
 using ark::es2panda::lsp::Initializer;
 
+namespace {
+
 class LSPAICTests : public LSPAPITests {};
 
 TEST_F(LSPAICTests, GetAutoImportCompletionEntryUnresolved1)
@@ -155,3 +157,5 @@ TEST_F(LSPAICTests, GetAutoImportCompletionEntryEmptyImportDeclaration)
     auto result = ark::es2panda::lsp::GetAutoImportCompletionEntry(&data, config, "");
     ASSERT_EQ(std::nullopt, result);
 }
+
+}  // namespace

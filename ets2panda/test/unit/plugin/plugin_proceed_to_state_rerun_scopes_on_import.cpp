@@ -103,8 +103,8 @@ int main(int argc, char **argv)
 
     std::map<es2panda_ContextState, std::vector<std::function<bool(es2panda_Context *)>>> testFunctions;
     testFunctions[ES2PANDA_STATE_CHECKED] = {recheckTest};
-    ProccedToStatePluginTestData data = {argc, argv, &impl, testFunctions, false, ""};
-    return RunAllStagesWithTestFunction(data);
+    ark::es2panda::testing::ProccedToStatePluginTestData data = {argc, argv, &impl, testFunctions, false, ""};
+    return ark::es2panda::testing::RunAllStagesWithTestFunction(data);
 }
 
 // NOLINTEND
