@@ -60,7 +60,18 @@ void ETSObjectType::CacheSupertypeTransitive(ETSObjectType *type)
     }
 }
 
-varbinder::LocalVariable *ETSObjectType::SearchFieldsDecls(util::StringView name, PropertySearchFlags flags) const
+void ETSObjectType::IterateSuperOnly(const PropertyTraverser &cb) const
+{
+    for (auto *prop : GetInstanceProperties()) {
+        cb(prop);
+    }
+
+    if (superType_ != nullptr) {
+        superType_->IterateSuperOnly(cb);
+    }
+}
+
+varbinder::LocalVariable *ETSObjectType::SearchFieldsDecls(const util::StringView name, PropertySearchFlags flags) const
 {
     varbinder::LocalVariable *res {};
     if ((flags & PropertySearchFlags::SEARCH_INSTANCE_FIELD) != 0) {
@@ -464,6 +475,27 @@ std::vector<varbinder::LocalVariable *> ETSObjectType::Overloads() const
     return methods;
 }
 
+std::vector<varbinder::LocalVariable *> ETSObjectType::GetInstanceProperties() const
+{
+    std::vector<varbinder::LocalVariable *> instanceProperties;
+    for (const auto &[_, prop] : InstanceFields()) {
+        (void)_;
+        instanceProperties.push_back(prop);
+    }
+
+    for (const auto &[_, prop] : InstanceMethods()) {
+        (void)_;
+        instanceProperties.push_back(prop);
+    }
+
+    for (const auto &[_, prop] : InstanceDecls()) {
+        (void)_;
+        instanceProperties.push_back(prop);
+    }
+
+    return instanceProperties;
+}
+
 std::vector<varbinder::LocalVariable *> ETSObjectType::Methods() const
 {
     std::vector<varbinder::LocalVariable *> methods;
@@ -534,6 +566,32 @@ std::vector<const varbinder::LocalVariable *> ETSObjectType::ForeignProperties()
     });
 
     return foreignProps;
+}
+
+std::vector<varbinder::LocalVariable *> ETSObjectType::InheritedProperties() const
+{
+    std::vector<varbinder::LocalVariable *> inheritedProps;
+    std::unordered_set<const varbinder::LocalVariable *> ownProps;
+
+    EnsurePropertiesInstantiated();
+    ownProps.reserve(properties_.size());
+
+    for (const auto *prop : GetInstanceProperties()) {
+        ownProps.insert(prop);
+    }
+
+    std::unordered_set<varbinder::LocalVariable *> allProps {};
+    IterateSuperOnly([&allProps](const varbinder::LocalVariable *var) {
+        allProps.emplace(const_cast<varbinder::LocalVariable *>(var));
+    });
+
+    for (const auto &var : allProps) {
+        if (ownProps.find(var) == ownProps.end()) {
+            inheritedProps.push_back(var);
+        }
+    }
+
+    return inheritedProps;
 }
 
 void ETSObjectType::ToString(std::stringstream &ss, bool precise) const

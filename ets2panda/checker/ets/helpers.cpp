@@ -2711,36 +2711,43 @@ ir::ClassProperty *ETSChecker::ClassPropToImplementationProp(ir::ClassProperty *
     return classProp;
 }
 
-// CC-OFFNXT(huge_method[C++], G.FUN.01-CPP) solid logic
-void ETSChecker::GenerateGetterSetterBody(ArenaVector<ir::Statement *> &stmts, ArenaVector<ir::Expression *> &params,
-                                          ir::ClassProperty *const field, varbinder::FunctionParamScope *paramScope,
-                                          bool isSetter)
+ir::MemberExpression *ETSChecker::GenerateGetterSetterMemberExpression(const ClassPropTypeInfo &info)
 {
+    const auto [field, instantiatedType] = info;
     auto *classDef = field->Parent()->AsClassDefinition();
 
     ir::Expression *baseExpression;
     if ((field->Modifiers() & ir::ModifierFlags::SUPER_OWNER) != 0U) {
         // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-        baseExpression = ProgramAllocator()->New<ir::SuperExpression>();
+        baseExpression = Allocator()->New<ir::SuperExpression>();
+        baseExpression->SetTsType(Context().ContainingClass()->AsETSObjectType()->SuperType());
     } else {
         // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-        baseExpression = ProgramAllocator()->New<ir::ThisExpression>();
+        baseExpression = Allocator()->New<ir::ThisExpression>();
+        baseExpression->SetTsType(classDef->TsType());
     }
-    baseExpression->SetParent(classDef);
-    baseExpression->SetTsType(classDef->TsType());
 
     auto *memberExpression =
         // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-        ProgramAllocNode<ir::MemberExpression>(baseExpression,
-                                               // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-                                               field->Key()->AsIdentifier()->Clone(ProgramAllocator(), nullptr),
-                                               ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
-    memberExpression->SetTsType(field->TsType());
+        AllocNode<ir::MemberExpression>(baseExpression, field->Key()->AsIdentifier()->Clone(Allocator(), nullptr),
+                                        ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
+
+    memberExpression->SetTsType(instantiatedType != nullptr ? instantiatedType : field->TsType());
     memberExpression->SetPropVar(field->Key()->Variable()->AsLocalVariable());
     memberExpression->SetRange(classDef->Range());
     if (memberExpression->ObjType() == nullptr && classDef->TsType() != nullptr) {
         memberExpression->SetObjectType(classDef->TsType()->AsETSObjectType());
     }
+    return memberExpression;
+}
+
+void ETSChecker::GenerateGetterSetterBody(ArenaVector<ir::Statement *> &stmts, ArenaVector<ir::Expression *> &params,
+                                          const ClassPropTypeInfo &info, varbinder::FunctionParamScope *paramScope,
+                                          bool isSetter)
+{
+    const auto [field, instantiatedType] = info;
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    auto memberExpression = GenerateGetterSetterMemberExpression(info);
 
     if (!isSetter) {
         // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
@@ -2749,8 +2756,10 @@ void ETSChecker::GenerateGetterSetterBody(ArenaVector<ir::Statement *> &stmts, A
     }
 
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-    auto *paramIdent = field->Key()->AsIdentifier()->Clone(ProgramAllocator(), nullptr);
-    if (field->TypeAnnotation() != nullptr) {
+    auto *paramIdent = field->Key()->AsIdentifier()->Clone(Allocator(), nullptr);
+    if (instantiatedType != nullptr) {
+        paramIdent->SetTsType(instantiatedType);
+    } else if (field->TypeAnnotation() != nullptr) {
         // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         auto *const typeAnnotation = field->TypeAnnotation()->Clone(ProgramAllocator(), paramIdent);
         paramIdent->SetTsTypeAnnotation(typeAnnotation);
@@ -2803,9 +2812,10 @@ static ir::BlockStatement *GenGetterSetterBodyHelper(ETSChecker *checker, ArenaV
 
 // Need to avoid codecheck
 static std::tuple<ir::ScriptFunction *, varbinder::FunctionScope *, ir::ModifierFlags> GenGetterSetterScriptFunc(
-    ir::ClassProperty *const property, ir::ClassProperty *const field, varbinder::ClassScope *classScope, bool isSetter,
+    ir::ClassProperty *const property, const ClassPropTypeInfo &info, varbinder::ClassScope *classScope, bool isSetter,
     ETSChecker *checker)
 {
+    const auto [field, instantiatedType] = info;
     auto *paramScope =
         checker->ProgramAllocator()->New<varbinder::FunctionParamScope>(checker->ProgramAllocator(), classScope);
     auto *functionScope =
@@ -2818,14 +2828,15 @@ static std::tuple<ir::ScriptFunction *, varbinder::FunctionScope *, ir::Modifier
     ArenaVector<ir::Expression *> params(checker->ProgramAllocator()->Adapter());
     ArenaVector<ir::Statement *> stmts(checker->ProgramAllocator()->Adapter());
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-    checker->GenerateGetterSetterBody(stmts, params, field, paramScope, isSetter);
+    checker->GenerateGetterSetterBody(stmts, params, info, paramScope, isSetter);
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto funcFlags = isSetter ? ir::ScriptFunctionFlags::SETTER
                               : ir::ScriptFunctionFlags::GETTER | ir::ScriptFunctionFlags::HAS_RETURN;
-    auto *returnTypeAnn = isSetter || field->TypeAnnotation() == nullptr
+    auto *returnTypeAnn = isSetter || field->TypeAnnotation() == nullptr || instantiatedType != nullptr
                               ? nullptr
                               // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-                              : field->TypeAnnotation()->Clone(checker->ProgramAllocator(), nullptr);
+                              : field->TypeAnnotation()->Clone(checker->Allocator(), nullptr);
+
     ReInitScopesForTypeAnnotation(checker, returnTypeAnn, paramScope);
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     ir::ModifierFlags modifierFlag =
@@ -2844,13 +2855,14 @@ static std::tuple<ir::ScriptFunction *, varbinder::FunctionScope *, ir::Modifier
 }
 
 ir::MethodDefinition *ETSChecker::GenerateDefaultGetterSetter(ir::ClassProperty *const property,
-                                                              ir::ClassProperty *const field,
+                                                              const ClassPropTypeInfo &info,
                                                               varbinder::ClassScope *classScope, bool isSetter,
                                                               ETSChecker *checker)
 {
+    const auto [field, _] = info;
     auto [func, functionScope, modifierFlag] =
         // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-        GenGetterSetterScriptFunc(property, field, classScope, isSetter, checker);
+        GenGetterSetterScriptFunc(property, info, classScope, isSetter, checker);
     func->SetRange(field->Range());
     func->SetScope(functionScope);
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
@@ -2860,12 +2872,12 @@ ir::MethodDefinition *ETSChecker::GenerateDefaultGetterSetter(ir::ClassProperty 
     funcExpr->SetRange(func->Range());
     func->AddFlag(ir::ScriptFunctionFlags::METHOD);
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-    auto *method = checker->ProgramAllocNode<ir::MethodDefinition>(
+    auto *method = checker->AllocNode<ir::MethodDefinition>(
         isSetter ? ir::MethodDefinitionKind::SET : ir::MethodDefinitionKind::GET, methodIdent, funcExpr, modifierFlag,
-        checker->ProgramAllocator(), false);
-    auto *decl = checker->ProgramAllocator()->New<varbinder::FunctionDecl>(
-        checker->ProgramAllocator(), property->Key()->AsIdentifier()->Name(), method);
-    auto *var = checker->ProgramAllocator()->New<varbinder::LocalVariable>(decl, varbinder::VariableFlags::VAR);
+        checker->Allocator(), false);
+    auto *decl = checker->Allocator()->New<varbinder::FunctionDecl>(checker->Allocator(),
+                                                                    property->Key()->AsIdentifier()->Name(), method);
+    auto *var = checker->Allocator()->New<varbinder::LocalVariable>(decl, varbinder::VariableFlags::VAR);
     var->AddFlag(varbinder::VariableFlags::METHOD);
 
     methodIdent->SetVariable(var);
@@ -2889,9 +2901,10 @@ ir::MethodDefinition *ETSChecker::GenerateDefaultGetterSetter(ir::ClassProperty 
     return method;
 }
 
-ir::ClassProperty *GetImplementationClassProp(ETSChecker *checker, ir::ClassProperty *interfaceProp,
-                                              ir::ClassProperty *originalProp, ETSObjectType *classType)
+ClassPropTypeInfo GetImplementationClassProp(ETSChecker *checker, ir::ClassProperty *interfaceProp,
+                                             ir::ClassProperty *originalProp, ETSObjectType *classType)
 {
+    Type *instantiatedType = nullptr;
     bool isSuperOwner = ((originalProp->Modifiers() & ir::ModifierFlags::SUPER_OWNER) != 0U);
     if (!isSuperOwner) {
         auto *const classDef = classType->GetDeclNode()->AsClassDefinition();
@@ -2901,7 +2914,7 @@ ir::ClassProperty *GetImplementationClassProp(ETSChecker *checker, ir::ClassProp
             interfaceProp->Clone(checker->ProgramAllocator(), originalProp->Parent()), scope);
         classType->AddProperty<PropertyType::INSTANCE_FIELD>(classProp->Key()->Variable()->AsLocalVariable());
         classDef->EmplaceBody(classProp);
-        return classProp;
+        return {classProp, instantiatedType};
     }
 
     auto *const classProp = classType
@@ -2911,7 +2924,13 @@ ir::ClassProperty *GetImplementationClassProp(ETSChecker *checker, ir::ClassProp
                                 ->Node()
                                 ->AsClassProperty();
     classProp->AddModifier(ir::ModifierFlags::SUPER_OWNER);
-    return classProp;
+    if (classProp->TsType()->IsETSTypeParameter()) {
+        instantiatedType = classType
+                               ->GetProperty(interfaceProp->Key()->AsIdentifier()->Name(),
+                                             PropertySearchFlags::SEARCH_ALL | PropertySearchFlags::SEARCH_IN_BASE)
+                               ->TsType();
+    }
+    return {classProp, instantiatedType};
 }
 
 void ETSChecker::SetupGetterSetterFlags(ir::ClassProperty *originalProp, ETSObjectType *classType,
@@ -2965,19 +2984,20 @@ void ETSChecker::GenerateGetterSetterPropertyAndMethod(ir::ClassProperty *origin
     compiler::InitScopesPhaseETS::RunExternalNode(interfaceProp->Value(), VarBinder());
 
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-    auto *const classProp = GetImplementationClassProp(this, interfaceProp, originalProp, classType);
+    auto [classProp, instantiatedType] = GetImplementationClassProp(this, interfaceProp, originalProp, classType);
 
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-    ir::MethodDefinition *getter = GenerateDefaultGetterSetter(interfaceProp, classProp, scope, false, this);
+    ir::MethodDefinition *getter =
+        GenerateDefaultGetterSetter(interfaceProp, {classProp, instantiatedType}, scope, false, this);
     classDef->EmplaceBody(getter);
 
     const auto &name = getter->Key()->AsIdentifier()->Name();
 
-    ir::MethodDefinition *setter =
-        !classProp->IsConst()
-            // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-            ? GenerateDefaultGetterSetter(interfaceProp, classProp, Scope()->AsClassScope(), true, this)
-            : nullptr;
+    ir::MethodDefinition *setter = !classProp->IsConst()
+                                       // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+                                       ? GenerateDefaultGetterSetter(interfaceProp, {classProp, instantiatedType},
+                                                                     Scope()->AsClassScope(), true, this)
+                                       : nullptr;
 
     auto *const methodScope = scope->InstanceMethodScope();
     auto *const decl = ProgramAllocator()->New<varbinder::FunctionDecl>(ProgramAllocator(), name, getter);

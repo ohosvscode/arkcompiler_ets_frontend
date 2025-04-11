@@ -1567,3 +1567,15 @@ semantic:
 - name: INVALID_LAMBDA_PARAMETER
   id: 395
   message: "Invalid lambda parameter. Expected: 'identifier(: type)?', 'identifier?(: type)?' or '...identifier(: type)?'."
+
+- name: FIELD_OVERRIDING_MISMATCHED_TYPE
+  id: 396
+  message: "Field '{}' in derived class '{}' cannot override that in base class '{}' with different types."
+
+- name: PRIVATE_FIELD_OVERRIDING
+  id: 397
+  message: "Derived class '{}' and base class '{}' have separate declarations of a private property '{}'."
+
+- name: FIELD_OVERRIDING_MISMATCHED_ACCESS
+  id: 398
+  message: "Field '{}' is {} in derived class '{}' but {} in base class '{}'."

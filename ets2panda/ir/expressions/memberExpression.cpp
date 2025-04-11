@@ -150,6 +150,15 @@ checker::Type *MemberExpression::Check(checker::TSChecker *checker)
     return checker->GetAnalyzer()->Check(this);
 }
 
+varbinder::LocalVariable *MemberExpression::PropVarOfPotentialOverridingField()
+{
+    if (objType_->OverridingFields().find(property_->AsIdentifier()->Name()) != objType_->OverridingFields().end()) {
+        return objType_->OverridingFields().at(property_->AsIdentifier()->Name());
+    }
+
+    return PropVar();
+}
+
 std::pair<checker::Type *, varbinder::LocalVariable *> MemberExpression::ResolveObjectMember(
     checker::ETSChecker *checker) const
 {

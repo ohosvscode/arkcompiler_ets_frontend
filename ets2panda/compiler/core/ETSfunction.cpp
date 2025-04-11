@@ -65,13 +65,14 @@ void ETSFunction::CallImplicitCtor(ETSGen *etsg)
 void ETSFunction::CompileSourceBlock(ETSGen *etsg, const ir::BlockStatement *block)
 {
     auto *scriptFunc = etsg->RootNode()->AsScriptFunction();
+    bool isSuperCallEmitted = false;
 
     if (scriptFunc->IsEnum()) {
         // NOTE: add enum methods
     } else if (scriptFunc->IsStaticBlock()) {
         CompileAsStaticBlock(etsg);
     } else if (scriptFunc->IsConstructor()) {
-        CompileAsConstructor(etsg, scriptFunc);
+        CompileAsConstructor(etsg, scriptFunc, isSuperCallEmitted);
     }
 
     const auto &statements = block->Statements();
@@ -84,7 +85,13 @@ void ETSFunction::CompileSourceBlock(ETSGen *etsg, const ir::BlockStatement *blo
 
     etsg->SetFirstStmt(statements.front());
 
-    etsg->CompileStatements(statements);
+    if (isSuperCallEmitted) {
+        for (size_t i = 1; i < statements.size(); i++) {
+            statements[i]->Compile(etsg);
+        }
+    } else {
+        etsg->CompileStatements(statements);
+    }
 
     if (!statements.back()->IsReturnStatement()) {
         ExtendWithDefaultReturn(etsg, statements.back(), scriptFunc);
@@ -138,10 +145,33 @@ void ETSFunction::CompileAsStaticBlock(ETSGen *etsg)
     }
 }
 
-void ETSFunction::CompileAsConstructor(ETSGen *etsg, const ir::ScriptFunction *scriptFunc)
+void ETSFunction::CompileAsConstructor(ETSGen *etsg, const ir::ScriptFunction *scriptFunc, bool &isSuperCallEmitted)
 {
+    // CC-OFFNXT(G.FMT.14-CPP) project code style
+    const auto getSuperCall = [](const ir::BlockStatement *blockStmt) -> ir::AstNode * {
+        if (blockStmt->Statements().empty()) {
+            return nullptr;
+        }
+
+        // super call must be first statement in constructor
+        auto firstStmt = blockStmt->Statements()[0];
+        if (!firstStmt->IsExpressionStatement()) {
+            return nullptr;
+        }
+
+        auto expr = firstStmt->AsExpressionStatement()->GetExpression();
+        if (expr->IsCallExpression() && expr->AsCallExpression()->Callee()->IsSuperExpression()) {
+            return expr;
+        }
+
+        return nullptr;
+    };
+
     if (scriptFunc->IsImplicitSuperCallNeeded()) {
         CallImplicitCtor(etsg);
+    } else if (auto superCall = getSuperCall(scriptFunc->Body()->AsBlockStatement()); superCall != nullptr) {
+        superCall->Compile(etsg);
+        isSuperCallEmitted = true;
     }
 
     const auto *classDef = etsg->ContainingObjectType()->GetDeclNode()->AsClassDefinition();

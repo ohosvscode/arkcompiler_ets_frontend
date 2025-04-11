@@ -14,8 +14,8 @@
  */
 
 class Core {
-    private _size: int;
-    private _width: int;
+    protected _size: int;
+    protected _width: int;
 
     final get size(): int {
         return this._size;
@@ -27,8 +27,8 @@ class Core {
 }
 
 class Hex extends Core {
-    private _size: int;
-    private _width: int;
+    protected _size: int;
+    protected _width: int;
 
     override set size(s: int) {
         this._size = s;

@@ -81,6 +81,8 @@ using MaybeDiagnosticInfo =
     std::optional<std::pair<const diagnostic::DiagnosticKind, const util::DiagnosticMessageParams>>;
 using AstNodePtr = ir::AstNode *;
 using TypePtr = Type *;
+using PropMap = ArenaUnorderedMap<util::StringView, varbinder::LocalVariable *>;
+using ClassPropTypeInfo = std::pair<ir::ClassProperty *, Type *>;
 
 class ETSChecker final : public Checker {
 public:
@@ -103,7 +105,8 @@ public:
           dynamicCallNames_ {
               {DynamicCallNamesMap(Allocator()->Adapter()), DynamicCallNamesMap(Allocator()->Adapter())}},
           overloadSigContainer_(Allocator()->Adapter()),
-          readdedChecker_(Allocator()->Adapter())
+          readdedChecker_(Allocator()->Adapter()),
+          classOwnedFields_(Allocator()->Adapter())
     {
     }
 
@@ -244,6 +247,8 @@ public:
                                                   ETSObjectType *classType, const lexer::SourcePosition &pos,
                                                   bool reportError);
     void ValidateOverriding(ETSObjectType *classType, const lexer::SourcePosition &pos);
+    void HandleFieldsOverriding(ETSObjectType *classType);
+    bool ValidateFieldsOverriding(varbinder::LocalVariable *baseVar, varbinder::LocalVariable *overridingVar);
     void CheckInterfaceFunctions(ETSObjectType *classType);
     void CollectImplementedMethodsFromInterfaces(ETSObjectType *classType,
                                                  std::vector<Signature *> *implementedSignatures,
@@ -728,9 +733,11 @@ public:
 
     ir::ClassProperty *ClassPropToImplementationProp(ir::ClassProperty *classProp, varbinder::ClassScope *scope);
     ir::Expression *GenerateImplicitInstantiateArg(const std::string &className);
+    ir::MemberExpression *GenerateGetterSetterMemberExpression(const ClassPropTypeInfo &info);
     void GenerateGetterSetterBody(ArenaVector<ir::Statement *> &stmts, ArenaVector<ir::Expression *> &params,
-                                  ir::ClassProperty *field, varbinder::FunctionParamScope *paramScope, bool isSetter);
-    static ir::MethodDefinition *GenerateDefaultGetterSetter(ir::ClassProperty *property, ir::ClassProperty *field,
+                                  const ClassPropTypeInfo &info, varbinder::FunctionParamScope *paramScope,
+                                  bool isSetter);
+    static ir::MethodDefinition *GenerateDefaultGetterSetter(ir::ClassProperty *property, const ClassPropTypeInfo &info,
                                                              varbinder::ClassScope *scope, bool isSetter,
                                                              ETSChecker *checker);
     void GenerateGetterSetterPropertyAndMethod(ir::ClassProperty *originalProp, ETSObjectType *classType);
@@ -956,6 +963,7 @@ public:
         }
         elementStack_.clear();
         overloadSigContainer_.clear();
+        classOwnedFields_.clear();
     }
 
     // This helper finds the intersection of two callSignatures sets
@@ -1112,6 +1120,7 @@ private:
     std::unordered_set<ir::TSTypeAliasDeclaration *> elementStack_;
     ArenaVector<Signature *> overloadSigContainer_;
     ArenaSet<ETSChecker *> readdedChecker_;
+    ArenaUnorderedMap<ETSObjectType *, PropMap> classOwnedFields_;
 };
 
 }  // namespace ark::es2panda::checker

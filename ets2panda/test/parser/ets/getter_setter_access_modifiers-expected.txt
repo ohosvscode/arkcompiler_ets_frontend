@@ -33,17 +33,17 @@
               "loc": {
                 "start": {
                   "line": 17,
-                  "column": 13,
+                  "column": 15,
                   "program": "getter_setter_access_modifiers.ets"
                 },
                 "end": {
                   "line": 17,
-                  "column": 17,
+                  "column": 19,
                   "program": "getter_setter_access_modifiers.ets"
                 }
               }
             },
-            "accessibility": "private",
+            "accessibility": "protected",
             "static": false,
             "readonly": false,
             "declare": false,
@@ -54,12 +54,12 @@
               "loc": {
                 "start": {
                   "line": 17,
-                  "column": 19,
+                  "column": 21,
                   "program": "getter_setter_access_modifiers.ets"
                 },
                 "end": {
                   "line": 17,
-                  "column": 22,
+                  "column": 24,
                   "program": "getter_setter_access_modifiers.ets"
                 }
               }
@@ -69,12 +69,12 @@
             "loc": {
               "start": {
                 "line": 17,
-                "column": 13,
+                "column": 15,
                 "program": "getter_setter_access_modifiers.ets"
               },
               "end": {
                 "line": 17,
-                "column": 22,
+                "column": 24,
                 "program": "getter_setter_access_modifiers.ets"
               }
             }
@@ -88,17 +88,17 @@
               "loc": {
                 "start": {
                   "line": 18,
-                  "column": 13,
+                  "column": 15,
                   "program": "getter_setter_access_modifiers.ets"
                 },
                 "end": {
                   "line": 18,
-                  "column": 19,
+                  "column": 21,
                   "program": "getter_setter_access_modifiers.ets"
                 }
               }
             },
-            "accessibility": "private",
+            "accessibility": "protected",
             "static": false,
             "readonly": false,
             "declare": false,
@@ -109,12 +109,12 @@
               "loc": {
                 "start": {
                   "line": 18,
-                  "column": 21,
+                  "column": 23,
                   "program": "getter_setter_access_modifiers.ets"
                 },
                 "end": {
                   "line": 18,
-                  "column": 24,
+                  "column": 26,
                   "program": "getter_setter_access_modifiers.ets"
                 }
               }
@@ -124,12 +124,12 @@
             "loc": {
               "start": {
                 "line": 18,
-                "column": 13,
+                "column": 15,
                 "program": "getter_setter_access_modifiers.ets"
               },
               "end": {
                 "line": 18,
-                "column": 24,
+                "column": 26,
                 "program": "getter_setter_access_modifiers.ets"
               }
             }
@@ -832,17 +832,17 @@
               "loc": {
                 "start": {
                   "line": 27,
-                  "column": 13,
+                  "column": 15,
                   "program": "getter_setter_access_modifiers.ets"
                 },
                 "end": {
                   "line": 27,
-                  "column": 17,
+                  "column": 19,
                   "program": "getter_setter_access_modifiers.ets"
                 }
               }
             },
-            "accessibility": "private",
+            "accessibility": "protected",
             "static": false,
             "readonly": false,
             "declare": false,
@@ -853,12 +853,12 @@
               "loc": {
                 "start": {
                   "line": 27,
-                  "column": 19,
+                  "column": 21,
                   "program": "getter_setter_access_modifiers.ets"
                 },
                 "end": {
                   "line": 27,
-                  "column": 22,
+                  "column": 24,
                   "program": "getter_setter_access_modifiers.ets"
                 }
               }
@@ -868,12 +868,12 @@
             "loc": {
               "start": {
                 "line": 27,
-                "column": 13,
+                "column": 15,
                 "program": "getter_setter_access_modifiers.ets"
               },
               "end": {
                 "line": 27,
-                "column": 22,
+                "column": 24,
                 "program": "getter_setter_access_modifiers.ets"
               }
             }
@@ -887,17 +887,17 @@
               "loc": {
                 "start": {
                   "line": 28,
-                  "column": 13,
+                  "column": 15,
                   "program": "getter_setter_access_modifiers.ets"
                 },
                 "end": {
                   "line": 28,
-                  "column": 19,
+                  "column": 21,
                   "program": "getter_setter_access_modifiers.ets"
                 }
               }
             },
-            "accessibility": "private",
+            "accessibility": "protected",
             "static": false,
             "readonly": false,
             "declare": false,
@@ -908,12 +908,12 @@
               "loc": {
                 "start": {
                   "line": 28,
-                  "column": 21,
+                  "column": 23,
                   "program": "getter_setter_access_modifiers.ets"
                 },
                 "end": {
                   "line": 28,
-                  "column": 24,
+                  "column": 26,
                   "program": "getter_setter_access_modifiers.ets"
                 }
               }
@@ -923,12 +923,12 @@
             "loc": {
               "start": {
                 "line": 28,
-                "column": 13,
+                "column": 15,
                 "program": "getter_setter_access_modifiers.ets"
               },
               "end": {
                 "line": 28,
-                "column": 24,
+                "column": 26,
                 "program": "getter_setter_access_modifiers.ets"
               }
             }

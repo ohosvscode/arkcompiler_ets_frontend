@@ -335,8 +335,30 @@ public:
         return name_.EndsWith(PARTIAL_CLASS_SUFFIX);
     }
 
+    const PropertyMap &OverridingFields() const
+    {
+        return overridingFields_;
+    }
+
+    void AddOverridingField(util::StringView propName, varbinder::LocalVariable *propVar)
+    {
+        overridingFields_.emplace(propName, propVar);
+    }
+
+    bool FieldsOverridingChecked()
+    {
+        return fieldsOverridingChecked_;
+    }
+
+    void SetFieldsOverridingChecked()
+    {
+        fieldsOverridingChecked_ = true;
+    }
+
     std::vector<const varbinder::LocalVariable *> ForeignProperties() const;
-    varbinder::LocalVariable *GetProperty(util::StringView name, PropertySearchFlags flags) const;
+    std::vector<varbinder::LocalVariable *> InheritedProperties() const;
+    varbinder::LocalVariable *GetProperty(const util::StringView name, PropertySearchFlags flags) const;
+    std::vector<varbinder::LocalVariable *> GetInstanceProperties() const;
     std::vector<varbinder::LocalVariable *> GetAllProperties() const;
     void ForEachAllOwnProperties(const PropertyTraverser &cb) const;
     void ForEachAllNonOwnProperties(const PropertyTraverser &cb) const;
@@ -362,6 +384,7 @@ public:
     bool CheckIdenticalFlags(ETSObjectType *other) const;
     ETSObjectType *CreateETSObjectType(ir::AstNode *declNode, ETSObjectFlags flags);
     void Iterate(const PropertyTraverser &cb) const;
+    void IterateSuperOnly(const PropertyTraverser &cb) const;
     void ToString(std::stringstream &ss, bool precise) const override;
     void Identical(TypeRelation *relation, Type *other) override;
     bool AssignmentSource(TypeRelation *relation, Type *target) override;
@@ -424,7 +447,8 @@ private:
           transitiveSupertypes_(allocator->Adapter()),
           relation_(std::get<TypeRelation *>(info)),
           constructSignatures_(allocator->Adapter()),
-          properties_ {(void(IS), PropertyMap {allocator->Adapter()})...}
+          properties_ {(void(IS), PropertyMap {allocator->Adapter()})...},
+          overridingFields_(allocator_->Adapter())
     {
     }
 
@@ -481,6 +505,8 @@ private:
     mutable bool propertiesInstantiated_ = false;
     mutable ArenaVector<Signature *> constructSignatures_;
     mutable PropertyHolder properties_;
+    PropertyMap overridingFields_;
+    bool fieldsOverridingChecked_ {false};
 };
 }  // namespace ark::es2panda::checker
 

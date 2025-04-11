@@ -14,8 +14,8 @@
  */
 
 abstract class AbstractClass {
-    private _age: int;
-    private _value: int;
+    protected _age: int;
+    protected _value: int;
 
     abstract get age(): int;
     abstract set age(a: int);
@@ -24,8 +24,8 @@ abstract class AbstractClass {
 }
 
 class ChildClass extends AbstractClass {
-    private _age: int;
-    private _value: int;
+    protected _age: int;
+    protected _value: int;
 
 
     override get age(): int {

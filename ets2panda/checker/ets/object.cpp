@@ -21,6 +21,7 @@
 #include "checker/types/ets/etsPartialTypeParameter.h"
 #include "checker/types/gradualType.h"
 #include "compiler/lowering/phase.h"
+#include "ir/astDump.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classElement.h"
 #include "ir/base/classProperty.h"
@@ -1283,6 +1284,7 @@ void ETSChecker::CheckClassDefinition(ir::ClassDefinition *classDef)
         AddStatus(checker::CheckerStatus::IN_STATIC_CONTEXT);
     }
 
+    HandleFieldsOverriding(classType);
     // NOTE(gogabr): temporary, until we have proper bridges, see #16485
     // Don't check overriding for synthetic functional classes.
     if ((static_cast<ir::AstNode *>(classDef)->Modifiers() & ir::ModifierFlags::FUNCTIONAL) == 0) {
@@ -1309,6 +1311,77 @@ void ETSChecker::CheckClassDefinition(ir::ClassDefinition *classDef)
     CheckGetterSetterProperties(classType);
     CheckInvokeMethodsLegitimacy(classType);
     CheckTypeParameterVariance(classDef);
+}
+
+void ETSChecker::HandleFieldsOverriding(ETSObjectType *classType)
+{
+    if (classType->FieldsOverridingChecked()) {
+        return;
+    }
+
+    PropMap ownedFields(Allocator()->Adapter());
+    if (classType->SuperType() != nullptr) {
+        HandleFieldsOverriding(classType->SuperType());
+        ownedFields = classOwnedFields_.at(classType->SuperType());
+    }
+
+    for (auto [fieldName, variable] : classType->InstanceFields()) {
+        if (ownedFields.find(fieldName) == ownedFields.end()) {
+            ownedFields.insert({fieldName, variable});
+        } else {
+            ES2PANDA_ASSERT((variable->Declaration()->Node()->IsClassProperty()));
+            ES2PANDA_ASSERT(ownedFields.at(fieldName)->Declaration()->Node()->IsClassProperty());
+            if (ValidateFieldsOverriding(ownedFields.at(fieldName), variable)) {
+                classType->RemoveProperty<checker::PropertyType::INSTANCE_FIELD>(variable);
+                classType->GetDeclNode()->Scope()->AsClassScope()->InstanceFieldScope()->EraseBinding(fieldName);
+                classType->AddOverridingField(fieldName, variable);
+            }
+        }
+    }
+
+    classOwnedFields_.emplace(classType, std::move(ownedFields));
+    classType->SetFieldsOverridingChecked();
+}
+
+bool ETSChecker::ValidateFieldsOverriding(varbinder::LocalVariable *baseVar, varbinder::LocalVariable *overridingVar)
+{
+    bool hasError = false;
+    GetTypeOfVariable(baseVar);
+    GetTypeOfVariable(overridingVar);
+    auto baseFieldType = baseVar->TsType();
+    auto fieldType = overridingVar->TsType();
+    ES2PANDA_ASSERT(baseFieldType != nullptr);
+    ES2PANDA_ASSERT(fieldType != nullptr);
+    auto fieldName = overridingVar->Name();
+    auto baseClassDefName = baseVar->Declaration()->Node()->Parent()->AsClassDefinition()->Ident()->Name();
+    auto classDef = overridingVar->Declaration()->Node()->Parent()->AsClassDefinition();
+    auto classDefName = classDef->Ident()->Name();
+    auto superType = classDef->TsType()->AsETSObjectType()->SuperType();
+    auto pos = overridingVar->Declaration()->Node()->Start();
+    if (!Relation()->IsIdenticalTo(baseFieldType, fieldType)) {
+        LogError(diagnostic::FIELD_OVERRIDING_MISMATCHED_TYPE, {fieldName, classDefName, baseClassDefName}, pos);
+        hasError = true;
+    }
+
+    if (!baseVar->Declaration()->IsReadonlyDecl() && overridingVar->Declaration()->IsReadonlyDecl()) {
+        LogError(diagnostic::INHERITED_CLASS_TYPE_MISMATCH, {superType->Name(), "field", fieldName},
+                 classDef->Super()->Start());
+        hasError = true;
+    }
+
+    auto baseFieldAccess = baseVar->Declaration()->Node()->Modifiers();
+    auto fieldAccess = overridingVar->Declaration()->Node()->Modifiers();
+    auto dumpFlag = ir::AstDumper::ModifierToString;
+    if (((baseFieldAccess & ir::ModifierFlags::PRIVATE) != 0) && ((fieldAccess & ir::ModifierFlags::PRIVATE) != 0)) {
+        LogError(diagnostic::PRIVATE_FIELD_OVERRIDING, {classDefName, baseClassDefName, fieldName}, pos);
+    } else if (((baseFieldAccess & fieldAccess)) == 0 && !(((baseFieldAccess & ir::ModifierFlags::PROTECTED) != 0) &&
+                                                           ((fieldAccess & ir::ModifierFlags::PUBLIC) != 0))) {
+        LogError(diagnostic::FIELD_OVERRIDING_MISMATCHED_ACCESS,
+                 {fieldName, dumpFlag(fieldAccess), classDefName, dumpFlag(baseFieldAccess), baseClassDefName}, pos);
+        hasError = true;
+    }
+
+    return !hasError;
 }
 
 void ETSChecker::CheckClassElement(ir::ClassDefinition *classDef)
@@ -2338,7 +2411,11 @@ void ETSChecker::CheckValidInheritance(ETSObjectType *classType, ir::ClassDefini
         return;
     }
 
-    const auto &allProps = classType->GetAllProperties();
+    const auto &props = classType->GetAllProperties();
+    const auto &inheritedProps = classType->InheritedProperties();
+    std::vector<varbinder::LocalVariable *> allProps(props.size() + inheritedProps.size());
+    std::copy(props.begin(), props.end(), allProps.begin());
+    std::copy(inheritedProps.begin(), inheritedProps.end(), allProps.begin() + props.size());
 
     for (auto *it : allProps) {
         const auto searchFlag = PropertySearchFlags::SEARCH_ALL | PropertySearchFlags::SEARCH_IN_BASE |
@@ -2373,6 +2450,10 @@ void ETSChecker::CheckValidInheritance(ETSObjectType *classType, ir::ClassDefini
 void ETSChecker::CheckProperties(ETSObjectType *classType, ir::ClassDefinition *classDef, varbinder::LocalVariable *it,
                                  varbinder::LocalVariable *found, ETSObjectType *interfaceFound)
 {
+    if (it == found) {
+        return;
+    }
+
     if (found->TsType() == nullptr) {
         GetTypeOfVariable(found);
     }

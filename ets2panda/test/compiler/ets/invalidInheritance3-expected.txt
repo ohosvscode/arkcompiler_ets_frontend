@@ -1033,3 +1033,4 @@
     }
   }
 }
+TypeError: Field 'a' in derived class 'B' cannot override that in base class 'A' with different types. [invalidInheritance3.ets:21:5]

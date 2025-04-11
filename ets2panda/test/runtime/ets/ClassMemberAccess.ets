@@ -80,15 +80,15 @@ function main() : void {
     arktest.assertEQ(B.get_static_name(), c'B')
     arktest.assertEQ(b.name, c'B')
     arktest.assertEQ(b.get_name(), c'B')
-    arktest.assertEQ(b.super_name(), c'A')
-    arktest.assertEQ(b.get_name_a(), c'A')
+    arktest.assertEQ(b.super_name(), c'B')
+    arktest.assertEQ(b.get_name_a(), c'B')
   }
 
   {
     let b_as_a: A = new B();
     arktest.assertEQ(b_as_a.name, c'B')
     arktest.assertEQ(b_as_a.get_name(), c'B')
-    arktest.assertEQ(b_as_a.get_name_a(), c'A')
+    arktest.assertEQ(b_as_a.get_name_a(), c'B')
   }
 
   {
@@ -97,36 +97,36 @@ function main() : void {
     arktest.assertEQ(C.get_static_name(), c'C')
     arktest.assertEQ(c.name, c'C')
     arktest.assertEQ(c.get_name(), c'C')
-    arktest.assertEQ(c.super_name(), c'B')
-    arktest.assertEQ(c.get_name_a(), c'A')
+    arktest.assertEQ(c.super_name(), c'C')
+    arktest.assertEQ(c.get_name_a(), c'C')
   }
 
   {
     let c_as_a: A = new C();
     arktest.assertEQ(c_as_a.name, c'C')
     arktest.assertEQ(c_as_a.get_name(), c'C')
-    arktest.assertEQ(c_as_a.get_name_a(), c'A')
+    arktest.assertEQ(c_as_a.get_name_a(), c'C')
   }
 
   {
     let c_as_b: B = new C();
     arktest.assertEQ(c_as_b.name, c'C')
     arktest.assertEQ(c_as_b.get_name(), c'C')
-    arktest.assertEQ(c_as_b.super_name(), c'B')
-    arktest.assertEQ(c_as_b.get_name_a(), c'A')
+    arktest.assertEQ(c_as_b.super_name(), c'C')
+    arktest.assertEQ(c_as_b.get_name_a(), c'C')
   }
 
   {
     let c = new C();
-    arktest.assertEQ((c as A).name, c'A')
+    arktest.assertEQ((c as A).name, c'C')
     arktest.assertEQ((c as A).get_name(), c'C')
-    arktest.assertEQ((c as A).get_name_a(), c'A')
+    arktest.assertEQ((c as A).get_name_a(), c'C')
   }
 
   {
-    arktest.assertEQ((new C() as B).name, c'B')
-    arktest.assertTrue((new C() as B).get_name() ==c'C')
-    arktest.assertEQ((new C() as B).super_name(), c'B')
-    arktest.assertEQ((new C() as B).get_name_a(), c'A')
+    arktest.assertEQ((new C() as B).name, c'C')
+    arktest.assertTrue((new C() as B).get_name() == c'C')
+    arktest.assertEQ((new C() as B).super_name(), c'C')
+    arktest.assertEQ((new C() as B).get_name_a(), c'C')
   }
 }
