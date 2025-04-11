@@ -2890,15 +2890,16 @@ export class Autofixer {
     return newProperties;
   }
 
-  fixDataObservation(classDecl: ts.ClassDeclaration | undefined): Autofix[] | undefined {
-    if (!classDecl) {
-      return undefined;
-    }
-
-    const observedDecorator = ts.factory.createDecorator(ts.factory.createIdentifier(CustomDecoratorName.Observed));
-    const sourceFile = classDecl.getSourceFile();
-    const text = this.printer.printNode(ts.EmitHint.Unspecified, observedDecorator, sourceFile) + '\n';
-    return [{ start: classDecl.getStart(), end: classDecl.getStart(), replacementText: text }];
+  fixDataObservation(classDecls: ts.ClassDeclaration[]): Autofix[] | undefined {
+    const autofixes: Autofix[] = [];
+    classDecls.forEach((classDecl) => {
+      const observedDecorator = ts.factory.createDecorator(ts.factory.createIdentifier(CustomDecoratorName.Observed));
+      const sourceFile = classDecl.getSourceFile();
+      const text = this.printer.printNode(ts.EmitHint.Unspecified, observedDecorator, sourceFile) + '\n';
+      const autofix = { start: classDecl.getStart(), end: classDecl.getStart(), replacementText: text };
+      autofixes.push(autofix);
+    });
+    return autofixes.length !== 0 ? autofixes : undefined;
   }
 
   static fixInteropTsType(

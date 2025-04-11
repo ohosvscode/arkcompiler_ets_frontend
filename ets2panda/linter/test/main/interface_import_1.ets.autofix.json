@@ -15,32 +15,15 @@
     ],
     "result": [
         {
-            "line": 24,
-            "column": 13,
-            "endLine": 24,
-            "endColumn": 21,
-            "problem": "DataObservation",
-            "autofix": [
-                {
-                    "start": 1469,
-                    "end": 1469,
-                    "replacementText": "@Observed\n"
-                }
-            ],
-            "suggest": "",
-            "rule": "Data observation needs to add \"@Observed\" (arkui-data-observation)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 61,
+            "line": 59,
             "column": 1,
-            "endLine": 65,
+            "endLine": 63,
             "endColumn": 2,
             "problem": "ExtendDecoratorNotSupported",
             "autofix": [
                 {
-                    "start": 1106,
-                    "end": 1176,
+                    "start": 1066,
+                    "end": 1136,
                     "replacementText": "function cardStyle(this: TextAttribute): this {\n    this.backgroundColor(Color.Green);\n    return this;\n}"
                 }
             ],
@@ -49,15 +32,15 @@
             "severity": "ERROR"
         },
         {
-            "line": 67,
+            "line": 65,
             "column": 1,
-            "endLine": 70,
+            "endLine": 68,
             "endColumn": 2,
             "problem": "AnimatableExtendDecoratorTransform",
             "autofix": [
                 {
-                    "start": 1178,
-                    "end": 1263,
+                    "start": 1138,
+                    "end": 1223,
                     "replacementText": "@AnimatableExtend\nfunction animatableWidth(this: ColumnAttribute, width: number): this {\n    this.width(width);\n    return this;\n}"
                 }
             ],
@@ -66,15 +49,15 @@
             "severity": "ERROR"
         },
         {
-            "line": 78,
+            "line": 76,
             "column": 16,
-            "endLine": 78,
+            "endLine": 76,
             "endColumn": 28,
             "problem": "DoubleDollarBindingNotSupported",
             "autofix": [
                 {
-                    "start": 1378,
-                    "end": 1390,
+                    "start": 1338,
+                    "end": 1350,
                     "replacementText": "$$(this.value)"
                 }
             ],
@@ -113,9 +96,9 @@
             "severity": "ERROR"
         },
         {
-            "line": 27,
+            "line": 25,
             "column": 5,
-            "endLine": 27,
+            "endLine": 25,
             "endColumn": 11,
             "problem": "UIInterfaceImport",
             "suggest": "",
@@ -123,9 +106,9 @@
             "severity": "ERROR"
         },
         {
-            "line": 28,
+            "line": 26,
             "column": 7,
-            "endLine": 28,
+            "endLine": 26,
             "endColumn": 13,
             "problem": "UIInterfaceImport",
             "suggest": "",
@@ -133,9 +116,9 @@
             "severity": "ERROR"
         },
         {
-            "line": 38,
+            "line": 36,
             "column": 7,
-            "endLine": 38,
+            "endLine": 36,
             "endColumn": 11,
             "problem": "UIInterfaceImport",
             "suggest": "",
@@ -143,9 +126,9 @@
             "severity": "ERROR"
         },
         {
-            "line": 67,
+            "line": 65,
             "column": 2,
-            "endLine": 67,
+            "endLine": 65,
             "endColumn": 18,
             "problem": "UIInterfaceImport",
             "suggest": "",
@@ -153,9 +136,9 @@
             "severity": "ERROR"
         },
         {
-            "line": 84,
+            "line": 82,
             "column": 36,
-            "endLine": 84,
+            "endLine": 82,
             "endColumn": 44,
             "problem": "UIInterfaceImport",
             "autofix": [
