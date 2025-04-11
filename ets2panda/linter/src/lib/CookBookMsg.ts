@@ -16,7 +16,7 @@
 export const cookBookMsg: string[] = [];
 export const cookBookTag: string[] = [];
 
-for (let i = 0; i <= 300; i++) {
+for (let i = 0; i <= 323; i++) {
   cookBookMsg[i] = '';
 }
 
@@ -274,3 +274,6 @@ cookBookTag[304] = 'Duplicate function name in namespace are not allowed (arkts-
 cookBookTag[305] = 'Typescript class decorators are not allowed (arkts-interop-no-decorators)';
 cookBookTag[306] = 'Cannot access typescript types directly (arkts-interop-access-ts-types)';
 cookBookTag[307] = 'Cannot invoke functions implemented in TypeScript (arkts-interop-ts-function)';
+cookBookTag[308] = 'Type "void" has no instances.(arkts-sdk-limited-void-type)';
+cookBookTag[324] =
+  'Object property names must be valid identifiers.Single-quoted and hyphenated properties are not supported. (sdk-no-literal-as-property-name)';
