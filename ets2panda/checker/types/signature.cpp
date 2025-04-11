@@ -223,7 +223,17 @@ static bool MethodSignaturesAreCompatible(TypeRelation *relation, bool checkIden
         return false;
     }
     for (size_t idx = 0; idx < sub->ArgCount(); ++idx) {
-        if (!areCompatible(sub->Params()[idx]->TsType(), super->Params()[idx]->TsType())) {
+        Type *subType = sub->Params()[idx]->TsType();
+        if (subType->HasTypeFlag(TypeFlag::GENERIC)) {
+            // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+            subType = relation->GetChecker()->AsETSChecker()->GetApparentType(subType);
+        }
+        Type *superType = super->Params()[idx]->TsType();
+        if (superType->HasTypeFlag(TypeFlag::GENERIC)) {
+            // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+            superType = relation->GetChecker()->AsETSChecker()->GetApparentType(superType);
+        }
+        if (!areCompatible(subType, superType)) {
             return false;
         }
     }

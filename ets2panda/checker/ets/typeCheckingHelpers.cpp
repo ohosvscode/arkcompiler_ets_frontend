@@ -451,6 +451,7 @@ void ETSChecker::IterateInVariableContext(varbinder::Variable *const var)
 
             if (classDef->TsType() == nullptr) {
                 containingClass = BuildBasicClassProperties(classDef);
+                // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
                 ResolveDeclaredMembersOfObject(containingClass->AsETSObjectType());
             } else {
                 containingClass = classDef->TsType()->AsETSObjectType();
@@ -522,6 +523,7 @@ Type *ETSChecker::GetTypeFromVariableDeclaration(varbinder::Variable *const var)
             break;
 
         case varbinder::DeclType::INTERFACE:
+            // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
             variableType = BuildBasicInterfaceProperties(var->Declaration()->Node()->AsTSInterfaceDeclaration());
             break;
 
@@ -562,8 +564,10 @@ Type *ETSChecker::GetTypeOfVariable(varbinder::Variable *const var)
 
     checker::SavedCheckerContext savedContext(this, CheckerStatus::NO_OPTS);
     checker::ScopeContext scopeCtx(this, var->GetScope());
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     IterateInVariableContext(var);
 
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     return GetTypeFromVariableDeclaration(var);
 }
 
@@ -616,6 +620,7 @@ Type *ETSChecker::GuaranteedTypeForUncheckedPropertyAccess(varbinder::Variable *
         }
         case ir::AstNodeType::METHOD_DEFINITION:
         case ir::AstNodeType::CLASS_DEFINITION:
+            // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
             return GetTypeOfVariable(prop);
         case ir::AstNodeType::TS_ENUM_DECLARATION:
             return nullptr;
@@ -770,6 +775,7 @@ Type *ETSChecker::GetTypeFromInterfaceReference(varbinder::Variable *var)
         return var->TsType();
     }
 
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto *interfaceType = BuildBasicInterfaceProperties(var->Declaration()->Node()->AsTSInterfaceDeclaration());
     var->SetTsType(interfaceType);
     return interfaceType;

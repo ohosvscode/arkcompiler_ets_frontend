@@ -39,9 +39,11 @@ std::pair<varbinder::Variable *, const ETSObjectType *> ETSChecker::FindVariable
     }
     const auto searchFlags = PropertySearchFlags::SEARCH_ALL | PropertySearchFlags::SEARCH_IN_BASE |
                              PropertySearchFlags::SEARCH_IN_INTERFACES;
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto *resolved = classType->GetProperty(name, searchFlags);
     while (classType->EnclosingType() != nullptr && resolved == nullptr) {
         classType = classType->EnclosingType();
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         resolved = classType->GetProperty(name, searchFlags);
     }
 
@@ -162,6 +164,7 @@ std::pair<const ir::Identifier *, ir::TypeNode *> ETSChecker::GetTargetIdentifie
 
 varbinder::Variable *ETSChecker::ExtraCheckForResolvedError(ir::Identifier *const ident)
 {
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     const auto [class_var, class_type] = FindVariableInClassOrEnclosing(ident->Name(), Context().ContainingClass());
     auto *parentClass = FindAncestorGivenByType(ident, ir::AstNodeType::CLASS_DEFINITION);
     if (parentClass != nullptr && parentClass->AsClassDefinition()->IsLocal()) {
@@ -269,6 +272,7 @@ Type *ETSChecker::ResolveIdentifier(ir::Identifier *ident)
     if (ident->Variable() != nullptr) {
         auto *const resolved = ident->Variable();
         SaveCapturedVariable(resolved, ident);
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         return GetTypeOfVariable(resolved);
     }
 
@@ -284,6 +288,7 @@ Type *ETSChecker::ResolveIdentifier(ir::Identifier *ident)
     }
 
     if (resolved == nullptr) {
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         resolved = ExtraCheckForResolvedError(ident);
         if (resolved == nullptr) {
             auto [decl, var] = VarBinder()->NewVarDecl<varbinder::LetDecl>(
@@ -301,9 +306,11 @@ Type *ETSChecker::ResolveIdentifier(ir::Identifier *ident)
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     ValidateResolvedIdentifier(ident);
 
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     ValidatePropertyAccess(resolved, Context().ContainingClass(), ident->Start());
     SaveCapturedVariable(resolved, ident);
 
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     return GetTypeOfVariable(resolved);
 }
 
@@ -1753,6 +1760,7 @@ Type *ETSChecker::GetReferencedTypeBase(ir::Expression *name)
         return name->SetTsType(GlobalBuiltinDynamicType(importData->import->Language()));
     }
 
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     return name->SetTsType(ResolveReferencedType(var->AsLocalVariable(), name));
 }
 
@@ -1760,6 +1768,7 @@ Type *ETSChecker::ResolveReferencedType(varbinder::LocalVariable *refVar, const 
 {
     switch (refVar->Declaration()->Node()->Type()) {
         case ir::AstNodeType::TS_INTERFACE_DECLARATION:
+            // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
             return GetTypeFromInterfaceReference(refVar);
         case ir::AstNodeType::TS_ENUM_DECLARATION:
             return GlobalTypeError();
@@ -1885,6 +1894,7 @@ checker::ETSFunctionType *ETSChecker::FindFunctionInVectorGivenByName(util::Stri
 bool ETSChecker::IsFunctionContainsSignature(checker::ETSFunctionType *funcType, Signature *signature)
 {
     for (auto *it : funcType->CallSignatures()) {
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         Relation()->SignatureIsSupertypeOf(it, signature);
         if (Relation()->IsTrue()) {
             return true;
@@ -1919,10 +1929,12 @@ bool ETSChecker::CheckFunctionContainsClashingSignature(const checker::ETSFuncti
 void ETSChecker::MergeSignatures(checker::ETSFunctionType *target, checker::ETSFunctionType *source)
 {
     for (auto *s : source->CallSignatures()) {
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         if (IsFunctionContainsSignature(target, s)) {
             continue;
         }
 
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         if (!CheckFunctionContainsClashingSignature(target, s)) {
             continue;
         }
@@ -1937,6 +1949,7 @@ void ETSChecker::MergeComputedAbstracts(ArenaVector<checker::ETSFunctionType *> 
         auto name = curr->Name();
         auto *found = FindFunctionInVectorGivenByName(name, merged);
         if (found != nullptr) {
+            // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
             MergeSignatures(found, curr);
             continue;
         }
@@ -2925,8 +2938,10 @@ bool ETSChecker::TryTransformingToStaticInvoke(ir::Identifier *const ident, cons
     PropertySearchFlags searchFlag = PropertySearchFlags::SEARCH_IN_INTERFACES | PropertySearchFlags::SEARCH_IN_BASE |
                                      PropertySearchFlags::SEARCH_STATIC_METHOD;
     auto *instantiateMethod =
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         resolvedType->AsETSObjectType()->GetProperty(compiler::Signatures::STATIC_INSTANTIATE_METHOD, searchFlag);
     auto *invokeMethod =
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         resolvedType->AsETSObjectType()->GetProperty(compiler::Signatures::STATIC_INVOKE_METHOD, searchFlag);
     if (instantiateMethod != nullptr) {
         propertyName = compiler::Signatures::STATIC_INSTANTIATE_METHOD;
@@ -3128,6 +3143,7 @@ checker::ETSFunctionType *ETSChecker::IntersectSignatureSets(const checker::ETSF
         if (leftSig->Flags() != rightSig->Flags()) {
             return false;
         }
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         return relation->SignatureIsIdenticalTo(rightSig, leftSig);
     };
 

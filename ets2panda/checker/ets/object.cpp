@@ -453,6 +453,7 @@ Type *ETSChecker::BuildBasicInterfaceProperties(ir::TSInterfaceDeclaration *inte
     // They will be initialized in different order,
     // and it is possible that the FunctionType interface is not yet created.
     if (HasStatus(CheckerStatus::BUILTINS_INITIALIZED)) {
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         CheckInterfaceFunctions(interfaceType);
     }
 
@@ -632,6 +633,7 @@ void ETSChecker::ResolveDeclaredMembersOfObject(const Type *type)
                                                                   : baseDeclNode->AsClassDefinition()->Scope();
         auto savedContext = checker::SavedCheckerContext(this, baseStatus, baseType);
         checker::ScopeContext scopeCtx(this, baseScope);
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         ResolveDeclaredMembersOfObject(baseType);
         return;
     }
@@ -645,6 +647,7 @@ void ETSChecker::ResolveDeclaredMembersOfObject(const Type *type)
 
     ResolveDeclaredDeclsOfObject(this, objectType, scope->AsClassScope());
     ResolveDeclaredFieldsOfObject(this, objectType, scope->AsClassScope());
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     ResolveDeclaredMethodsOfObject(this, objectType, scope->AsClassScope());
 }
 
@@ -688,7 +691,9 @@ bool ETSChecker::HasETSFunctionType(ir::TypeNode *typeAnnotation)
 std::vector<Signature *> ETSChecker::CollectAbstractSignaturesFromObject(const ETSObjectType *objType)
 {
     std::vector<Signature *> abstracts;
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     for (const auto &prop : objType->Methods()) {
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         GetTypeOfVariable(prop);
 
         if (!prop->TsType()->IsETSFunctionType()) {
@@ -727,10 +732,12 @@ void ETSChecker::ComputeAbstractsFromInterface(ETSObjectType *interfaceType)
     }
 
     for (auto *it : interfaceType->Interfaces()) {
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         ComputeAbstractsFromInterface(it);
     }
 
     ArenaVector<ETSFunctionType *> merged(Allocator()->Adapter());
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     CreateFunctionTypesFromAbstracts(CollectAbstractSignaturesFromObject(interfaceType), &merged);
     ArenaUnorderedSet<ETSObjectType *> abstractInheritanceTarget(Allocator()->Adapter());
 
@@ -742,6 +749,7 @@ void ETSChecker::ComputeAbstractsFromInterface(ETSObjectType *interfaceType)
             continue;
         }
 
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         MergeComputedAbstracts(merged, found->second.first);
 
         for (auto *base : found->second.second) {
@@ -755,12 +763,14 @@ void ETSChecker::ComputeAbstractsFromInterface(ETSObjectType *interfaceType)
 ArenaVector<ETSFunctionType *> &ETSChecker::GetAbstractsForClass(ETSObjectType *classType)
 {
     ArenaVector<ETSFunctionType *> merged(Allocator()->Adapter());
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     CreateFunctionTypesFromAbstracts(CollectAbstractSignaturesFromObject(classType), &merged);
 
     ArenaUnorderedSet<ETSObjectType *> abstractInheritanceTarget(Allocator()->Adapter());
     if (classType->SuperType() != nullptr) {
         auto base = cachedComputedAbstracts_.find(classType->SuperType());
         ES2PANDA_ASSERT(base != cachedComputedAbstracts_.end());
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         MergeComputedAbstracts(merged, base->second.first);
 
         abstractInheritanceTarget.insert(base->first);
@@ -813,6 +823,7 @@ static void GetInterfacesOfClass(ETSObjectType *type, ArenaVector<ETSObjectType 
 
 void ETSChecker::CheckIfOverrideIsValidInInterface(ETSObjectType *classType, Signature *sig, ir::ScriptFunction *func)
 {
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     if (AreOverrideEquivalent(func->Signature(), sig) && func->IsStatic() == sig->Function()->IsStatic()) {
         if (CheckIfInterfaceCanBeFoundOnDifferentPaths(classType, func->Signature()->Owner()) &&
             (Relation()->IsSupertypeOf(func->Signature()->Owner(), sig->Owner()) ||
@@ -835,7 +846,7 @@ void ETSChecker::CheckFunctionRedeclarationInInterface(ETSObjectType *classType,
             if (classType == sig->Owner()) {
                 return;
             }
-
+            // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
             CheckIfOverrideIsValidInInterface(classType, sig, func);
         }
     }
@@ -851,10 +862,12 @@ void ETSChecker::CheckInterfaceFunctions(ETSObjectType *classType)
     checker::GetInterfacesOfClass(classType, interfaces);
 
     for (auto *const &interface : interfaces) {
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         for (auto *const &prop : interface->Methods()) {
             ir::AstNode *node = prop->Declaration()->Node();
             ir::ScriptFunction *func = node->AsMethodDefinition()->Function();
             if (func->Body() != nullptr) {
+                // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
                 CheckFunctionRedeclarationInInterface(classType, similarSignatures, func);
             }
         }
@@ -876,7 +889,9 @@ void ETSChecker::CollectImplementedMethodsFromInterfaces(ETSObjectType *classTyp
 
     while (index < collectedInterfaces.size()) {
         for (auto &it : abstractsToBeImplemented) {
+            // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
             for (const auto &prop : collectedInterfaces[index]->Methods()) {
+                // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
                 GetTypeOfVariable(prop);
                 AddImplementedSignature(implementedSignatures, prop, it);
             }
@@ -911,6 +926,7 @@ void ETSChecker::ValidateAbstractSignature(ArenaVector<ETSFunctionType *>::itera
                 continue;
             }
 
+            // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
             if (!AreOverrideEquivalent(*abstractSignature, substImplemented) ||
                 !IsReturnTypeSubstitutable(substImplemented, *abstractSignature)) {
                 continue;
@@ -943,6 +959,7 @@ void ETSChecker::ValidateNonOverriddenFunction(ETSObjectType *classType, ArenaVe
 {
     auto superClassType = classType->SuperType();
     while (!functionOverridden && superClassType != nullptr) {
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         for (auto *field : superClassType->Fields()) {
             if (field->Name() == (*it)->Name()) {
                 auto *newProp =
@@ -978,6 +995,7 @@ void ETSChecker::ApplyModifiersAndRemoveImplementedAbstracts(ArenaVector<ETSFunc
                                                              ETSObjectType *classType, bool &functionOverridden,
                                                              const Accessor &isGetSetExternal)
 {
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     for (auto *field : classType->Fields()) {
         if (field->Name() == (*it)->Name()) {
             field->Declaration()->Node()->AddModifier(isGetSetExternal.isGetter && isGetSetExternal.isSetter
@@ -1000,6 +1018,7 @@ void ETSChecker::ValidateAbstractMethodsToBeImplemented(ArenaVector<ETSFunctionT
         bool functionOverridden = false;
         Accessor isGetSetExternal;
 
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         ValidateAbstractSignature(it, abstractsToBeImplemented, implementedSignatures, functionOverridden,
                                   isGetSetExternal);
 
@@ -1012,6 +1031,7 @@ void ETSChecker::ValidateAbstractMethodsToBeImplemented(ArenaVector<ETSFunctionT
             continue;
         }
 
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         ApplyModifiersAndRemoveImplementedAbstracts(it, abstractsToBeImplemented, classType, functionOverridden,
                                                     isGetSetExternal);
 
@@ -1019,6 +1039,7 @@ void ETSChecker::ValidateAbstractMethodsToBeImplemented(ArenaVector<ETSFunctionT
             continue;
         }
 
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         ValidateNonOverriddenFunction(classType, it, abstractsToBeImplemented, functionOverridden, isGetSetExternal);
 
         if (!functionOverridden) {
@@ -1063,19 +1084,24 @@ void ETSChecker::ValidateOverriding(ETSObjectType *classType, const lexer::Sourc
     }
 
     if (classType->SuperType() != nullptr) {
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         ValidateOverriding(classType->SuperType(), classType->SuperType()->GetDeclNode()->Start());
     }
 
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto &abstractsToBeImplemented = GetAbstractsForClass(classType);
     std::vector<Signature *> implementedSignatures;
 
     // Since interfaces can define function bodies we have to collect the implemented ones first
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     CollectImplementedMethodsFromInterfaces(classType, &implementedSignatures, abstractsToBeImplemented);
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     CheckInterfaceFunctions(classType);
 
     auto *superIter = classType;
     do {
         for (auto &it : abstractsToBeImplemented) {
+            // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
             for (const auto &prop : superIter->Methods()) {
                 GetTypeOfVariable(prop);
                 AddImplementedSignature(&implementedSignatures, prop, it);
@@ -1083,6 +1109,7 @@ void ETSChecker::ValidateOverriding(ETSObjectType *classType, const lexer::Sourc
         }
         superIter = superIter->SuperType();
     } while (superIter != nullptr);
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     ValidateAbstractMethodsToBeImplemented(abstractsToBeImplemented, classType, implementedSignatures);
     MaybeReportErrorsForOverridingValidation(abstractsToBeImplemented, classType, pos, throwError);
 
@@ -1160,6 +1187,7 @@ void ETSChecker::CheckClassDefinition(ir::ClassDefinition *classDef)
     checker::ScopeContext scopeCtx(this, classDef->Scope());
     auto savedContext = SavedCheckerContext(this, newStatus, classType);
 
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     ResolveDeclaredMembersOfObject(classType);
 
     if (classDef->IsAbstract()) {
@@ -1174,6 +1202,7 @@ void ETSChecker::CheckClassDefinition(ir::ClassDefinition *classDef)
     // NOTE(gogabr): temporary, until we have proper bridges, see #16485
     // Don't check overriding for synthetic functional classes.
     if ((static_cast<ir::AstNode *>(classDef)->Modifiers() & ir::ModifierFlags::FUNCTIONAL) == 0) {
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         ValidateOverriding(classType, classDef->Start());
     }
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
@@ -1190,10 +1219,15 @@ void ETSChecker::CheckClassDefinition(ir::ClassDefinition *classDef)
         return;
     }
 
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     CheckConstructors(classDef, classType);
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     CheckValidInheritance(classType, classDef);
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     CheckConstFields(classType);
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     CheckGetterSetterProperties(classType);
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     CheckInvokeMethodsLegitimacy(classType);
     CheckTypeParameterVariance(classDef);
 }
@@ -1234,11 +1268,13 @@ void ETSChecker::CheckInterfaceAnnotations(ir::TSInterfaceDeclaration *interface
 void ETSChecker::CheckConstructors(ir::ClassDefinition *classDef, ETSObjectType *classType)
 {
     if (!classDef->IsDeclare()) {
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         for (auto *it : classType->ConstructSignatures()) {
             if (it->Function()->Body() == nullptr) {
                 continue;
             }
             CheckCyclicConstructorCall(it);
+            // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
             CheckImplicitSuper(classType, it);
             CheckThisOrSuperCallInConstructor(classType, it);
         }
@@ -1271,6 +1307,7 @@ void ETSChecker::CheckImplicitSuper(ETSObjectType *classType, Signature *ctorSig
     });
     // There is no super expression
     if (superExpr == stmts.end()) {
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         const auto superTypeCtorSigs = classType->SuperType()->ConstructSignatures();
         const auto superTypeCtorSig = std::find_if(superTypeCtorSigs.begin(), superTypeCtorSigs.end(),
                                                    [](const Signature *sig) { return sig->MinArgCount() == 0; });
@@ -1383,11 +1420,13 @@ ArenaVector<const ir::Expression *> ETSChecker::CheckMemberOrCallOrObjectExpress
 
 void ETSChecker::CheckConstFields(const ETSObjectType *classType)
 {
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     for (const auto &prop : classType->Fields()) {
         if (!(prop->Declaration()->IsConstDecl() || prop->Declaration()->IsReadonlyDecl()) ||
             !prop->HasFlag(varbinder::VariableFlags::EXPLICIT_INIT_REQUIRED)) {
             continue;
         }
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         CheckConstFieldInitialized(classType, prop);
     }
 }
@@ -1395,6 +1434,7 @@ void ETSChecker::CheckConstFields(const ETSObjectType *classType)
 void ETSChecker::CheckConstFieldInitialized(const ETSObjectType *classType, varbinder::LocalVariable *classVar)
 {
     const bool classVarStatic = classVar->Declaration()->Node()->AsClassProperty()->IsStatic();
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     for (const auto &prop : classType->Methods()) {
         if (!prop->TsType()->IsETSFunctionType()) {
             continue;
@@ -1454,11 +1494,13 @@ void ETSChecker::CheckConstFieldInitialized(const Signature *signature, varbinde
 
 void ETSChecker::CheckInnerClassMembers(const ETSObjectType *classType)
 {
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     for (const auto &[_, it] : classType->StaticMethods()) {
         (void)_;
         LogError(diagnostic::INNER_CLASS_WITH_STATIC_METH, {}, it->Declaration()->Node()->Start());
     }
 
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     for (const auto &[_, it] : classType->StaticFields()) {
         (void)_;
         if (!it->Declaration()->IsReadonlyDecl()) {
@@ -1796,6 +1838,7 @@ void ETSChecker::ValidateResolvedProperty(varbinder::LocalVariable **property, c
     const Utype x = (flagsNum ^ (flagsNum >> 3U)) & 7U;
     const auto newFlags = PropertySearchFlags {flagsNum ^ (x | (x << 3U))};
 
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto *newProp = target->GetProperty(ident->Name(), newFlags);
     if (newProp == nullptr) {
         LogError(diagnostic::PROPERTY_NONEXISTENT, {ident->Name(), target->Name()}, ident->Start());
@@ -2146,10 +2189,12 @@ std::vector<ResolveResult *> ETSChecker::ResolveMemberReference(const ir::Member
     const auto *const targetRef = GetTargetRef(memberExpr);
     auto searchFlag = GetSearchFlags(memberExpr, targetRef);
     auto searchName = target->GetReExportAliasValue(memberExpr->Property()->AsIdentifier()->Name());
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto *prop = target->GetProperty(searchName, searchFlag);
     varbinder::Variable *const globalFunctionVar = ResolveInstanceExtension(memberExpr);
     if (targetRef != nullptr && targetRef->HasFlag(varbinder::VariableFlags::CLASS_OR_INTERFACE)) {
         // Note: extension function only for instance.
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         ValidateResolvedProperty(&prop, target, memberExpr->Property()->AsIdentifier(), searchFlag);
         if (prop != nullptr) {
             resolveRes.emplace_back(Allocator()->New<ResolveResult>(prop, ResolvedKind::PROPERTY));
@@ -2215,22 +2260,26 @@ void ETSChecker::CheckValidInheritance(ETSObjectType *classType, ir::ClassDefini
         return;
     }
 
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     const auto &allProps = classType->GetAllProperties();
 
     for (auto *it : allProps) {
         const auto searchFlag = PropertySearchFlags::SEARCH_ALL | PropertySearchFlags::SEARCH_IN_BASE |
                                 PropertySearchFlags::SEARCH_IN_INTERFACES |
                                 PropertySearchFlags::DISALLOW_SYNTHETIC_METHOD_CREATION;
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         auto *foundInSuper = classType->SuperType()->GetProperty(it->Name(), searchFlag);
 
         ETSObjectType *interfaceFound = nullptr;
         if (foundInSuper != nullptr) {
+            // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
             CheckProperties(classType, classDef, it, foundInSuper, interfaceFound);
         }
 
         auto interfaceList = GetInterfaces(classType);
         varbinder::LocalVariable *foundInInterface = nullptr;
         for (auto *interface : interfaceList) {
+            // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
             auto *propertyFound = interface->GetProperty(it->Name(), searchFlag);
             if (propertyFound == nullptr) {
                 continue;
@@ -2243,6 +2292,7 @@ void ETSChecker::CheckValidInheritance(ETSObjectType *classType, ir::ClassDefini
             continue;
         }
 
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         CheckProperties(classType, classDef, it, foundInInterface, interfaceFound);
     }
 }
@@ -2251,6 +2301,7 @@ void ETSChecker::CheckProperties(ETSObjectType *classType, ir::ClassDefinition *
                                  varbinder::LocalVariable *found, ETSObjectType *interfaceFound)
 {
     if (found->TsType() == nullptr) {
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         GetTypeOfVariable(found);
     }
 
@@ -2333,6 +2384,7 @@ void ETSChecker::CheckReadonlyClassPropertyInImplementedInterface(ETSObjectType 
 
 void ETSChecker::TransformProperties(ETSObjectType *classType)
 {
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto propertyList = classType->Fields();
     auto *const classDef = classType->GetDeclNode()->AsClassDefinition();
 
@@ -2387,12 +2439,14 @@ void ETSChecker::CheckGetterSetterProperties(ETSObjectType *classType)
         }
     };
 
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     for (const auto &[name, var] : classType->InstanceMethods()) {
         if (IsVariableGetterSetter(var)) {
             checkGetterSetter(var, name);
         }
     }
 
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     for (const auto &[name, var] : classType->StaticMethods()) {
         if (IsVariableGetterSetter(var)) {
             checkGetterSetter(var, name);
@@ -2515,12 +2569,14 @@ void ETSChecker::CheckInvokeMethodsLegitimacy(ETSObjectType *const classType)
     auto searchFlag = PropertySearchFlags::SEARCH_IN_INTERFACES | PropertySearchFlags::SEARCH_IN_BASE |
                       PropertySearchFlags::SEARCH_STATIC_METHOD;
 
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto *const invokeMethod = classType->GetProperty(compiler::Signatures::STATIC_INVOKE_METHOD, searchFlag);
     if (invokeMethod == nullptr) {
         classType->AddObjectFlag(ETSObjectFlags::CHECKED_INVOKE_LEGITIMACY);
         return;
     }
 
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto *const instantiateMethod = classType->GetProperty(compiler::Signatures::STATIC_INSTANTIATE_METHOD, searchFlag);
     if (instantiateMethod != nullptr) {
         LogError(diagnostic::STATIC_METH_IN_CLASS_AND_INTERFACE,
