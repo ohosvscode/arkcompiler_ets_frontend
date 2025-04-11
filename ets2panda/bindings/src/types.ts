@@ -76,7 +76,7 @@ export class Config extends ArktsObject {
       return new Config(cfg, fpath);
     }
     if (!global.configIsInitialized()) {
-      let cfg = global.es2panda._CreateConfig(input.length, passStringArray(input), pandaLibPath);
+      let cfg = global.es2pandaPublic._CreateConfig(input.length, passStringArray(input), pandaLibPath);
       global.config = cfg;
       return new Config(cfg, fpath);
     } else {
@@ -99,7 +99,7 @@ export class Context extends ArktsObject {
       throwError(`Config not initialized`);
     }
     return new Context(
-      global.es2panda._CreateContextFromString(global.config, passString(source), passString(global.filePath))
+      global.es2pandaPublic._CreateContextFromString(global.config, passString(source), passString(global.filePath))
     );
   }
 

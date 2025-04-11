@@ -65,16 +65,12 @@ type RawPlugins = {
   init: PluginInitFunction | undefined
 };
 
+type KNativePointer = Uint8Array | number | bigint
+
 class PluginContext {
   private ast: object | undefined;
-  private program: object | undefined;
   private projectConfig: object | undefined;
-
-  constructor() {
-    this.ast = undefined;
-    this.program = undefined;
-    this.projectConfig = undefined;
-  }
+  private es2pandaContextPtr: KNativePointer | undefined;
 
   public setArkTSAst(ast: object): void {
     this.ast = ast;
@@ -82,14 +78,6 @@ class PluginContext {
 
   public getArkTSAst(): object | undefined {
     return this.ast;
-  }
-
-  public setArkTSProgram(program: object): void {
-    this.program = program;
-  }
-
-  public getArkTSProgram(): object | undefined {
-    return this.program;
   }
 
   public setProjectConfig(projectConfig: object): void {
@@ -107,6 +95,14 @@ class PluginContext {
 
   public getProjectConfig(): object | undefined {
     return this.projectConfig;
+  }
+
+  public setContextPtr(contextPtr: KNativePointer | undefined): void {
+    this.es2pandaContextPtr = contextPtr;
+  }
+
+  public getContextPtr(): KNativePointer | undefined {
+    return this.es2pandaContextPtr;
   }
 }
 
@@ -139,6 +135,7 @@ export class PluginDriver {
       return;
     }
 
+    this.context.setProjectConfig(projectConfig);
     const pluginResults: RawPlugins[] = Object.entries(projectConfig.plugins).map(([key, value]) => {
       try {
         let pluginObject = require(value as string);
@@ -147,7 +144,6 @@ export class PluginDriver {
           throw ('Failed to load plugin: plugin in wrong format');
         }
         this.logger.printInfo(`Loaded plugin: ', ${key}, ${pluginObject}`);
-
         return {
           name: key,
           init: initFunction
@@ -171,11 +167,9 @@ export class PluginDriver {
         this.allPlugins.set(plugin.name, plugin.init());
       }
     });
-
-    this.context.setProjectConfig(projectConfig);
   }
 
-  private getPlugins(hook: PluginHook) : PluginExecutor[] | undefined {
+  private getPlugins(hook: PluginHook): PluginExecutor[] | undefined {
     if (!this.sortedPlugins.has(hook)) {
       const sortedPlugins: PluginExecutor[] = this.getSortedPlugins(hook);
       if (sortedPlugins.length === 0) {
@@ -226,7 +220,7 @@ export class PluginDriver {
     }
     plugins.forEach((executor: PluginExecutor) => {
       this.logger.printInfo(`executing plugin: ${executor.name}`);
-      return (executor.handler as Function).apply(this.context);
+      return (executor.handler as Function).apply(this.getPluginContext());
     });
   }
 

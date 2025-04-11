@@ -39,18 +39,19 @@ export class DriverHelper {
     return `DriverHelper (filepath = ${this._filePath}, config = ${this._cfg}, context = ${this._ctx})`;
   }
 
-  public proceedToState(state: Es2pandaContextState): void {
+  public proceedToState(state: Es2pandaContextState, forceDtsEmit = false): void {
     if (this._ctx === undefined) {
-      throwError('Trying to proceed to state while cts is undefined');
+      throwError('Trying to proceed to state while ctx is undefined');
     }
-    if (state <= global.es2panda._ContextState(this._ctx.peer)) {
+    if (state <= global.es2pandaPublic._ContextState(this._ctx.peer)) {
       return;
     }
 
     try {
-      global.es2panda._ProceedToState(this._ctx.peer, state);
-      if (global.es2panda._ContextState(this._ctx.peer) === Es2pandaContextState.ES2PANDA_STATE_ERROR) {
-        const errMsg = withStringResult(global.es2panda._ContextErrorMessage(this._ctx.peer));
+      global.es2pandaPublic._ProceedToState(this._ctx.peer, state)
+      if (global.es2pandaPublic._ContextState(this._ctx.peer) === Es2pandaContextState.ES2PANDA_STATE_ERROR &&
+          !forceDtsEmit) {
+        const errMsg = withStringResult(global.es2pandaPublic._ContextErrorMessage(this._ctx.peer));
         if (errMsg === undefined) {
           throwError(`Couldn't get context error msg`);
         } else {
@@ -58,7 +59,6 @@ export class DriverHelper {
         }
       }
     } catch (e) {
-      global.es2panda._DestroyContext(this._ctx.peer);
       throw e;
     }
   }
@@ -70,15 +70,19 @@ export class DriverHelper {
     if (this._ctx === undefined) {
       throwError('Call finalize before initialized context');
     }
-    global.es2panda._DestroyContext(this._ctx.peer);
-    global.es2panda._DestroyConfig(this._cfg.peer);
+    global.es2pandaPublic._DestroyContext(this._ctx.peer);
+    global.es2pandaPublic._DestroyConfig(this._cfg.peer);
     this._ctx = undefined;
     global.destroyCfg();
   }
 
   public generateTsDecl(declOutPath: string, etsOutPath: string, exportAll: boolean): void {
+    if (this._ctx === undefined) {
+      throwError('Trying to generateTsDecl while ctx is undefined');
+    }
+
     let exportAll_: KBoolean = exportAll ? 1 : 0;
-    global.es2panda._GenerateTsDeclarationsFromContext(this._cfg.peer, declOutPath, etsOutPath, exportAll_);
+    global.es2pandaPublic._GenerateTsDeclarationsFromContext(this._ctx.peer, declOutPath, etsOutPath, exportAll_);
   }
 }
 

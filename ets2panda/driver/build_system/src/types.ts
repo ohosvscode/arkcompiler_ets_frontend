@@ -22,37 +22,7 @@ export interface BuildBaseConfig {
   buildType: 'build' | 'preview' | 'hotreload' | 'coldreload';
   buildMode: 'Debug' | 'Release';
   hasMainModule: boolean;
-  arkts: ArkTS;
-  arktsGlobal: ArkTSGlobal;
   maxWorkers?: number;
-}
-
-export interface ArkTSGlobal {
-  filePath: string;
-  config: object;
-  compilerContext: {
-    program: object;
-    peer: object
-  };
-  es2panda: {
-    _DestroyContext: Function;
-  }
-}
-
-export interface ArkTS {
-  Config: {
-    create: Function;
-  };
-  Context: {
-    createFromString: Function;
-  };
-  EtsScript: {
-    fromContext: Function;
-  };
-  proceedToState: Function;
-  generateTsDeclarationsFromContext: Function;
-  destroyConfig: Function;
-  Es2pandaContextState: typeof Es2pandaContextState;
 }
 
 export enum Es2pandaContextState {
