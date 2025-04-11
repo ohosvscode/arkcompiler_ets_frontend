@@ -174,3 +174,5 @@ faultDesc[FaultID.InteropCallObjectParam] = 'Interop call with "Object" paramete
 faultDesc[FaultID.InteropNoDecorators] = 'Interop decorators not supported';
 faultDesc[FaultID.InteropDirectAccessToTSTypes] = 'TS Types Access';
 faultDesc[FaultID.InteropTSFunctionInvoke] = 'TS Function Invoke';
+faultDesc[FaultID.EntryAnnotation] = '"@Entry" decorator parameter';
+faultDesc[FaultID.ProvideAnnotation] = '"@Provide" decorator parameter';
