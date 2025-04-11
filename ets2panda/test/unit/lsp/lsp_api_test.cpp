@@ -25,6 +25,8 @@
 
 using ark::es2panda::lsp::Initializer;
 
+namespace {
+
 TEST_F(LSPAPITests, GetTouchingToken1)
 {
     Initializer initializer = Initializer();
@@ -668,3 +670,5 @@ TEST_F(LSPAPITests, GetTokenPosOfNode3)
 
     initializer.DestroyContext(ctx);
 }
+
+}  // namespace

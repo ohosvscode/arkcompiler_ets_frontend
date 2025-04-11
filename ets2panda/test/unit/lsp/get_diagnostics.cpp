@@ -20,6 +20,8 @@
 
 using ark::es2panda::lsp::Initializer;
 
+namespace {
+
 class LspDiagnosticsTests : public LSPAPITests {};
 
 TEST_F(LspDiagnosticsTests, GetSemanticDiagnostics1)
@@ -220,3 +222,5 @@ let res = add(n, n);)");
     ASSERT_EQ(result.diagnostic[sevenIndex].message_, R"(return keyword should be used in function body.)");
     ASSERT_EQ(result.diagnostic[sevenIndex].codeDescription_.href_, "test code description");
 }
+
+}  // namespace

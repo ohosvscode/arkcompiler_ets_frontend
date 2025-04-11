@@ -22,6 +22,8 @@
 
 using ark::es2panda::lsp::Initializer;
 
+namespace {
+
 class LspSuggestionTests : public LSPAPITests {};
 
 TEST_F(LspSuggestionTests, canBeConvertedToAsync)
@@ -395,3 +397,5 @@ TEST_F(LspSuggestionTests, isFixablePromiseArgument2)
     EXPECT_TRUE(ark::es2panda::lsp::IsFixablePromiseArgument(node, visitedNestedConvertibleFunctions));
     initializer.DestroyContext(ctx);
 }
+
+}  // namespace

@@ -258,10 +258,10 @@ int main(int argc, char **argv)
         return INVALID_ARGC_ERROR_CODE;
     }
 
-    if (GetImpl() == nullptr) {
+    if (ark::es2panda::testing::GetImpl() == nullptr) {
         return NULLPTR_IMPL_ERROR_CODE;
     }
-    impl = GetImpl();
+    impl = ark::es2panda::testing::GetImpl();
     std::cout << "LOAD SUCCESS" << std::endl;
 
     const char **args = const_cast<const char **>(&(argv[1]));
@@ -289,21 +289,21 @@ int main(int argc, char **argv)
     }
 
     impl->ProceedToState(newCtx, ES2PANDA_STATE_PARSED);
-    CheckForErrors("PARSE", newCtx);
+    ark::es2panda::testing::CheckForErrors("PARSE", newCtx);
 
     impl->ProceedToState(newCtx, ES2PANDA_STATE_CHECKED);
-    CheckForErrors("CHECKED", newCtx);
+    ark::es2panda::testing::CheckForErrors("CHECKED", newCtx);
 
     impl->AstNodeRecheck(newCtx, impl->ProgramAst(newCtx, impl->ContextProgram(newCtx)));
 
     impl->ProceedToState(newCtx, ES2PANDA_STATE_LOWERED);
-    CheckForErrors("LOWERED", newCtx);
+    ark::es2panda::testing::CheckForErrors("LOWERED", newCtx);
 
     impl->ProceedToState(newCtx, ES2PANDA_STATE_ASM_GENERATED);
-    CheckForErrors("ASM", newCtx);
+    ark::es2panda::testing::CheckForErrors("ASM", newCtx);
 
     impl->ProceedToState(newCtx, ES2PANDA_STATE_BIN_GENERATED);
-    CheckForErrors("BIN", newCtx);
+    ark::es2panda::testing::CheckForErrors("BIN", newCtx);
 
     impl->DestroyContext(ctx);
     impl->DestroyContext(newCtx);

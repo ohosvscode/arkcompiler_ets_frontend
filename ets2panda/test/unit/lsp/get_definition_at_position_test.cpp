@@ -21,6 +21,8 @@
 
 using ark::es2panda::lsp::Initializer;
 
+namespace {
+
 class LspGetDefTests : public LSPAPITests {};
 
 TEST_F(LspGetDefTests, GetDefinitionAtPosition1)
@@ -294,3 +296,5 @@ a.Foo(1, 2);)"};
     ASSERT_EQ(result1.start, expectedStart1);
     ASSERT_EQ(result1.length, expectedLength1);
 }
+
+}  // namespace
