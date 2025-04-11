@@ -88,7 +88,7 @@
                 {
                     "start": 603,
                     "end": 603,
-                    "replacementText": "\n\nimport { Component, Column, Text, ColumnAttribute, Color } from '@kits.ArkUI';"
+                    "replacementText": "\n\nimport { Component, Column, Text, ColumnAttribute, Color } from '@kit.ArkUI';"
                 }
             ],
             "suggest": "",
