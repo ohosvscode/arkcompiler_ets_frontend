@@ -23,4 +23,5 @@ class B extends A {
     }
 }
 
+/* @@@ label Error TypeError: foo(): void in B cannot override foo(): void in A because overridden private method.  */
 /* @@@ label Error TypeError: Method foo(): void in B not overriding any method  */
