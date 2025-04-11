@@ -29,8 +29,9 @@ SETTER_FOR_ARENAVECTOR_CHILD(ImportDeclaration, Specifiers, specifiers_, AstNode
 
 void ImportDeclaration::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
 {
-    if (auto *transformedNode = cb(Source()); Source() != transformedNode) {
-        Source()->SetTransformedNode(transformationName, transformedNode);
+    auto const source = Source();
+    if (auto *transformedNode = cb(source); source != transformedNode) {
+        source->SetTransformedNode(transformationName, transformedNode);
         SetSource(transformedNode->AsStringLiteral());
     }
 

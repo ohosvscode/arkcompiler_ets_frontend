@@ -24,31 +24,46 @@ public:
     explicit ClassDeclaration(ClassDefinition *def, ArenaAllocator *allocator)
         : Statement(AstNodeType::CLASS_DECLARATION), def_(def), decorators_(allocator->Adapter())
     {
+        EnableHistory();
+    }
+
+    explicit ClassDeclaration(ClassDefinition *def, ArenaAllocator *allocator,AstNodeHistory* history)
+        : Statement(AstNodeType::CLASS_DECLARATION), def_(def), decorators_(allocator->Adapter())
+    {
+        if (history != nullptr) {
+            history_ = history;
+        } else {
+            EnableHistory();
+        }
     }
 
     ClassDefinition *Definition()
     {
-        return def_;
+        auto newNode = GetOrCreateHistoryNode()->AsClassDeclaration();
+        CHANGEABLE_SET_CHILD(newNode);
+        return newNode->def_;
     }
 
     const ClassDefinition *Definition() const
     {
-        return def_;
+        RETURN_GET(ClassDeclaration, def_);
     }
 
     const ArenaVector<Decorator *> &Decorators() const
     {
-        return decorators_;
+        RETURN_GET(ClassDeclaration, decorators_);
     }
 
     const ArenaVector<Decorator *> *DecoratorsPtr() const override
     {
-        return &Decorators();
+        return &GetHistoryNode()->AsClassDeclaration()->Decorators();
     }
 
     void AddDecorators(ArenaVector<Decorator *> &&decorators) override
     {
-        decorators_ = std::move(decorators);
+        auto newNode = this->GetOrCreateHistoryNode()->AsClassDeclaration();
+        CHANGEABLE_SET_CHILD(newNode);
+        newNode->decorators_ = std::move(decorators);
     }
 
     bool CanHaveDecorator([[maybe_unused]] bool inTs) const override
@@ -71,10 +86,19 @@ public:
         v->Accept(this);
     }
 
+
+    void EmplaceDecorators(Decorator *source);
+    void ClearDecorators();
+    void SetValueDecorators(Decorator *source, size_t index);
+    ArenaVector<Decorator *> &Decorators();
+
+    void SetDefinition(ClassDefinition *source);
+
 protected:
     explicit ClassDeclaration(AstNodeType type, ClassDefinition *const def, ArenaAllocator *const allocator)
         : Statement(type), def_(def), decorators_(allocator->Adapter())
     {
+        EnableHistory();
     }
 
     ClassDeclaration *Construct(ArenaAllocator *allocator) override;
@@ -82,6 +106,7 @@ protected:
     void CopyTo(AstNode *other) const override;
 
 private:
+
     ClassDefinition *def_;
     ArenaVector<Decorator *> decorators_;
 };

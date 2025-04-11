@@ -153,26 +153,6 @@ public:
         }
     }
 
-    void SetScope(varbinder::LocalScope *source);
-    void SetModifiers(ClassDefinitionModifiers source);
-
-    void EmplaceBody(AstNode *source);
-    void ClearBody();
-    void SetValueBody(AstNode *source, size_t index);
-    ArenaVector<AstNode *> &Body();
-
-    void EmplaceImplements(TSClassImplements *source);
-    void ClearImplements();
-    void SetValueImplements(TSClassImplements *source, size_t index);
-    ArenaVector<TSClassImplements *> &Implements();
-
-    void SetCtor(MethodDefinition *source);
-    void SetTypeParams(TSTypeParameterDeclaration *source);
-    void SetOrigEnumDecl(TSEnumDeclaration *source);
-    void SetAnonClass(ClassDeclaration *source);
-    void SetInternalName(util::StringView source);
-
-
     [[nodiscard]] bool IsScopeBearer() const noexcept override
     {
         return true;
@@ -475,6 +455,25 @@ public:
         AstNode::CleanUp();
         ClearClassModifiers(ClassDefinitionModifiers::CLASSDEFINITION_CHECKED);
     }
+
+    void SetScope(varbinder::LocalScope *source);
+    void SetModifiers(ClassDefinitionModifiers source);
+
+    void EmplaceBody(AstNode *source);
+    void ClearBody();
+    void SetValueBody(AstNode *source, size_t index);
+    ArenaVector<AstNode *> &Body();
+
+    void EmplaceImplements(TSClassImplements *source);
+    void ClearImplements();
+    void SetValueImplements(TSClassImplements *source, size_t index);
+    ArenaVector<TSClassImplements *> &Implements();
+
+    void SetCtor(MethodDefinition *source);
+    void SetTypeParams(TSTypeParameterDeclaration *source);
+    void SetOrigEnumDecl(TSEnumDeclaration *source);
+    void SetAnonClass(ClassDeclaration *source);
+    void SetInternalName(util::StringView source);
 
 protected:
     ClassDefinition *Construct(ArenaAllocator *allocator) override;

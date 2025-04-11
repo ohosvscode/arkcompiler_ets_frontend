@@ -58,17 +58,17 @@ public:
 
     const StringLiteral *Source() const
     {
-        return GetHistoryNode()->AsImportDeclaration()->source_;
+        RETURN_GET(ImportDeclaration, source_);
     }
 
     StringLiteral *Source()
     {
-        return GetHistoryNode()->AsImportDeclaration()->source_;
+        RETURN_GET(ImportDeclaration, source_);
     }
 
     const ArenaVector<AstNode *> &Specifiers() const
     {
-        return GetHistoryNode()->AsImportDeclaration()->specifiers_;
+        RETURN_GET(ImportDeclaration, specifiers_);
     }
 
     void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
@@ -94,6 +94,7 @@ public:
     void CopyTo(AstNode *other) const override;
 
 private:
+
     void SetSource(StringLiteral *source);
 
     StringLiteral *source_;

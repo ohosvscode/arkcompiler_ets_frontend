@@ -46,7 +46,7 @@ SETTER_FOR_ARENAVECTOR_CHILD(ClassDefinition, Implements, implements_, TSClassIm
 
 const FunctionExpression *ClassDefinition::Ctor() const
 {
-    auto newNode = GetHistoryNode()->AsClassDefinition();
+    auto const newNode = GetHistoryNode()->AsClassDefinition();
     return newNode->ctor_ != nullptr ? newNode->ctor_->Value()->AsFunctionExpression() : nullptr;
 }
 
@@ -85,7 +85,7 @@ bool ClassDefinition::HasMatchingPrivateKey(const util::StringView &name) const
 
 void ClassDefinition::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
 {
-    auto ident = Ident();
+    auto const ident = Ident();
     if (ident != nullptr) {
         if (auto *transformedNode = cb(ident); ident != transformedNode) {
             ident->SetTransformedNode(transformationName, transformedNode);
@@ -93,7 +93,7 @@ void ClassDefinition::TransformChildren(const NodeTransformer &cb, std::string_v
         }
     }
 
-    auto typeParam = TypeParams();
+    auto const typeParam = TypeParams();
     if (typeParam != nullptr) {
         if (auto *transformedNode = cb(typeParam); typeParam != transformedNode) {
             typeParam->SetTransformedNode(transformationName, transformedNode);
@@ -101,7 +101,7 @@ void ClassDefinition::TransformChildren(const NodeTransformer &cb, std::string_v
         }
     }
 
-    auto superClass = SuperClass();
+    auto const superClass = SuperClass();
     if (superClass != nullptr) {
         if (auto *transformedNode = cb(superClass); superClass != transformedNode) {
             superClass->SetTransformedNode(transformationName, transformedNode);
@@ -109,7 +109,7 @@ void ClassDefinition::TransformChildren(const NodeTransformer &cb, std::string_v
         }
     }
 
-    auto superTypeParam = SuperTypeParams();
+    auto const superTypeParam = SuperTypeParams();
     if (superTypeParam != nullptr) {
         if (auto *transformedNode = cb(superTypeParam); superTypeParam != transformedNode) {
             superTypeParam->SetTransformedNode(transformationName, transformedNode);
@@ -117,7 +117,7 @@ void ClassDefinition::TransformChildren(const NodeTransformer &cb, std::string_v
         }
     }
 
-    auto implement = Implements();
+    auto const implement = Implements();
     for (size_t ix = 0; ix < implement.size(); ix++) {
         if (auto *transformedNode = cb(implement[ix]); implement[ix] != transformedNode) {
             implement[ix]->SetTransformedNode(transformationName, transformedNode);
@@ -125,7 +125,7 @@ void ClassDefinition::TransformChildren(const NodeTransformer &cb, std::string_v
         }
     }
 
-    auto annotations = Annotations();
+    auto const annotations = Annotations();
     for (size_t ix = 0; ix < annotations.size(); ix++) {
         if (auto *transformedNode = cb(annotations[ix]); annotations[ix] != transformedNode) {
             annotations[ix]->SetTransformedNode(transformationName, transformedNode);
@@ -133,7 +133,7 @@ void ClassDefinition::TransformChildren(const NodeTransformer &cb, std::string_v
         }
     }
 
-    auto ctor = Ctor();
+    auto const ctor = Ctor();
     if (ctor != nullptr) {
         if (auto *transformedNode = cb(ctor); ctor != transformedNode) {
             ctor->SetTransformedNode(transformationName, transformedNode);
@@ -143,7 +143,7 @@ void ClassDefinition::TransformChildren(const NodeTransformer &cb, std::string_v
 
     // Survives adding new elements to the end
     // NOLINTNEXTLINE(modernize-loop-convert)
-    auto body = Body();
+    auto const body = Body();
     for (size_t ix = 0; ix < body.size(); ix++) {
         if (auto *transformedNode = cb(body[ix]); body[ix] != transformedNode) {
             body[ix]->SetTransformedNode(transformationName, transformedNode);
@@ -154,29 +154,29 @@ void ClassDefinition::TransformChildren(const NodeTransformer &cb, std::string_v
 
 void ClassDefinition::Iterate(const NodeTraverser &cb) const
 {
-    auto ident = GetHistoryNode()->AsClassDefinition()->ident_;
+    auto const ident = GetHistoryNode()->AsClassDefinition()->ident_;
     if (ident != nullptr) {
         cb(ident);
     }
 
-    auto typeParams = GetHistoryNode()->AsClassDefinition()->typeParams_;
+    auto const typeParams = GetHistoryNode()->AsClassDefinition()->typeParams_;
     if (typeParams != nullptr) {
         cb(typeParams);
     }
 
-    auto superClass = GetHistoryNode()->AsClassDefinition()->superClass_;
+    auto const superClass = GetHistoryNode()->AsClassDefinition()->superClass_;
     if (superClass != nullptr) {
         cb(superClass);
     }
 
-    auto superTypeParams = GetHistoryNode()->AsClassDefinition()->superTypeParams_;
+    auto const superTypeParams = GetHistoryNode()->AsClassDefinition()->superTypeParams_;
     if (superTypeParams != nullptr) {
         cb(superTypeParams);
     }
 
     // Survives adding new elements to the end
     // NOLINTNEXTLINE(modernize-loop-convert)
-    auto implements = GetHistoryNode()->AsClassDefinition()->implements_;
+    auto const implements = GetHistoryNode()->AsClassDefinition()->implements_;
     for (size_t ix = 0; ix < implements.size(); ix++) {
         cb(implements[ix]);
     }
@@ -185,13 +185,13 @@ void ClassDefinition::Iterate(const NodeTraverser &cb) const
         cb(it);
     }
 
-    auto ctor = GetHistoryNode()->AsClassDefinition()->ctor_;
+    auto const ctor = GetHistoryNode()->AsClassDefinition()->ctor_;
     if (ctor != nullptr) {
         cb(ctor);
     }
 
     // NOLINTNEXTLINE(modernize-loop-convert)
-    auto body = GetHistoryNode()->AsClassDefinition()->body_;
+    auto const body = GetHistoryNode()->AsClassDefinition()->body_;
     for (size_t ix = 0; ix < body.size(); ix++) {
         cb(body[ix]);
     }
@@ -223,7 +223,7 @@ void ClassDefinition::Dump(ir::AstDumper *dumper) const
 // This method is needed by OHOS CI code checker
 void ClassDefinition::DumpBody(ir::SrcDumper *dumper) const
 {
-    auto body = Body();
+    auto const body = Body();
     dumper->Add(" {");
     if (!body.empty()) {
         dumper->IncrIndent();
@@ -242,11 +242,11 @@ void ClassDefinition::DumpBody(ir::SrcDumper *dumper) const
 void ClassDefinition::Dump(ir::SrcDumper *dumper) const
 {
     // NOTE: plugin API fails
-    auto ident = Ident();
+    auto const ident = Ident();
     if ((ident->Name().StartsWith("$dynmodule")) || (ident->Name().StartsWith("$jscall"))) {
         return;
     }
-    for (auto *anno : Annotations()) {
+    for (auto const *anno : Annotations()) {
         anno->Dump(dumper);
     }
     ES2PANDA_ASSERT(ident != nullptr);
