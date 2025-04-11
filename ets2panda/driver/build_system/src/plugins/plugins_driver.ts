@@ -65,16 +65,12 @@ type RawPlugins = {
   init: PluginInitFunction | undefined
 };
 
+type KNativePointer = Uint8Array | number | bigint
+
 class PluginContext {
   private ast: object | undefined;
-  private program: object | undefined;
   private projectConfig: object | undefined;
-
-  constructor() {
-    this.ast = undefined;
-    this.program = undefined;
-    this.projectConfig = undefined;
-  }
+  private es2pandaContextPtr: KNativePointer | undefined;
 
   public setArkTSAst(ast: object): void {
     this.ast = ast;
@@ -82,14 +78,6 @@ class PluginContext {
 
   public getArkTSAst(): object | undefined {
     return this.ast;
-  }
-
-  public setArkTSProgram(program: object): void {
-    this.program = program;
-  }
-
-  public getArkTSProgram(): object | undefined {
-    return this.program;
   }
 
   public setProjectConfig(projectConfig: object): void {
@@ -108,19 +96,35 @@ class PluginContext {
   public getProjectConfig(): object | undefined {
     return this.projectConfig;
   }
+
+  public setContextPtr(contextPtr: KNativePointer | undefined): void {
+    if (this.es2pandaContextPtr) {
+      const logData: LogData = LogDataFactory.newInstance(
+        ErrorCode.BUILDSYSTEM_PLUGIN_CONTEXT_RESET_ES2PANDA_CONTEXT_PTR,
+        'Trying to reset es2pandaContextPtr in PluginContext, abort compiling.',
+        'es2pandaContextPtr in PluginContext can only be set once.'
+      );
+      Logger.getInstance().printErrorAndExit(logData);
+      return;
+    }
+    this.es2pandaContextPtr = contextPtr;
+  }
+
+  public getContextPtr(): KNativePointer | undefined {
+    return this.es2pandaContextPtr;
+  }
 }
 
 export class PluginDriver {
   private static instance: PluginDriver | undefined;
   private sortedPlugins: Map<PluginHook, PluginExecutor[] | undefined>;
   private allPlugins: Map<string, Plugins>;
-  private context: PluginContext;
+  private context: PluginContext | undefined;
   private logger: Logger = Logger.getInstance();
 
   constructor() {
     this.sortedPlugins = new Map<PluginHook, PluginExecutor[] | undefined>();
     this.allPlugins = new Map<string, Plugins>();
-    this.context = new PluginContext();
   }
 
   public static getInstance(): PluginDriver {
@@ -139,15 +143,17 @@ export class PluginDriver {
       return;
     }
 
+    this.context = new PluginContext();
+    this.context.setProjectConfig(projectConfig);
+
     const pluginResults: RawPlugins[] = Object.entries(projectConfig.plugins).map(([key, value]) => {
       try {
         let pluginObject = require(value as string);
         let initFunction = Object.values(pluginObject)[0] as PluginInitFunction;
         if (typeof initFunction !== 'function') {
-          throw('Failed to load plugin: plugin in wrong format');
+          throw ('Failed to load plugin: plugin in wrong format');
         }
         this.logger.printInfo(`Loaded plugin: ', ${key}, ${pluginObject}`);
-
         return {
           name: key,
           init: initFunction
@@ -171,11 +177,9 @@ export class PluginDriver {
         this.allPlugins.set(plugin.name, plugin.init());
       }
     });
-
-    this.context.setProjectConfig(projectConfig);
   }
 
-  private getPlugins(hook: PluginHook) : PluginExecutor[] | undefined {
+  private getPlugins(hook: PluginHook): PluginExecutor[] | undefined {
     if (!this.sortedPlugins.has(hook)) {
       const sortedPlugins: PluginExecutor[] = this.getSortedPlugins(hook);
       if (sortedPlugins.length === 0) {
@@ -226,11 +230,14 @@ export class PluginDriver {
     }
     plugins.forEach((executor: PluginExecutor) => {
       this.logger.printInfo(`executing plugin: ${executor.name}`);
-      return (executor.handler as Function).apply(this.context);
+      return (executor.handler as Function).apply(this.getPluginContext());
     });
   }
 
   public getPluginContext(): PluginContext {
+    if (this.context == undefined) {
+      throw new Error("Plugin context not initialized, pls call setPluginContext before");
+    }
     return this.context;
   }
 }

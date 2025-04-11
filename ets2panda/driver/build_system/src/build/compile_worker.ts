@@ -13,23 +13,24 @@
  * limitations under the License.
  */
 
-import { CompileFileInfo } from '../types';
 import * as fs from 'fs';
 import * as path from 'path';
 import { ensurePathExists } from '../utils';
-import { KOALA_WRAPPER_PATH_FROM_SDK } from '../pre_define';
 import { PluginDriver, PluginHook } from '../plugins/plugins_driver';
 import {
   BuildConfig,
-  BUILD_MODE
+  BUILD_MODE,
+  CompileFileInfo
 } from '../types';
+import {
+  TS_BINDING_PATH_FROM_SDK
+} from '../pre_define';
 import {
   LogData,
   LogDataFactory,
   Logger
 } from '../logger';
 import { ErrorCode } from '../error_code';
-
 
 process.on('message', (message: {
   taskList: CompileFileInfo[];
@@ -43,35 +44,42 @@ process.on('message', (message: {
 
   Logger.getInstance(buildConfig);
   PluginDriver.getInstance().initPlugins(buildConfig);
-  const koalaWrapperPath = path.resolve(buildConfig.buildSdkPath, KOALA_WRAPPER_PATH_FROM_SDK);
-  let { arkts, arktsGlobal } = require(koalaWrapperPath);
+
+  const tsBindingPath = path.resolve(buildConfig.buildSdkPath, TS_BINDING_PATH_FROM_SDK);
+  const tsBinding = require(tsBindingPath);
 
   for (const fileInfo of taskList) {
+    const ets2pandaCmd = [
+      '_', '--extension', 'ets',
+      '--arktsconfig', fileInfo.arktsConfigFile,
+      '--output', fileInfo.abcFilePath,
+    ];
+    if (isDebug) ets2pandaCmd.push('--debug-info');
+    ets2pandaCmd.push(fileInfo.filePath);
+    let helper = new tsBinding.DriverHelper(fileInfo.filePath, ets2pandaCmd);
+
     try {
       ensurePathExists(fileInfo.abcFilePath);
       const source = fs.readFileSync(fileInfo.filePath).toString();
 
-      const ets2pandaCmd = [
-        '_', '--extension', 'ets',
-        '--arktsconfig', fileInfo.arktsConfigFile,
-        '--output', fileInfo.abcFilePath,
-      ];
-      if (isDebug) ets2pandaCmd.push('--debug-info');
-      ets2pandaCmd.push(fileInfo.filePath);
-
-      arktsGlobal.filePath = fileInfo.filePath;
-      arktsGlobal.config = arkts.Config.create(ets2pandaCmd).peer;
-      arktsGlobal.compilerContext = arkts.Context.createFromString(source);
-
-      PluginDriver.getInstance().getPluginContext().setArkTSProgram(arktsGlobal.compilerContext.program);
-
-      arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_PARSED);
+      let ctx = helper.createCtx(source);
+      PluginDriver.getInstance().getPluginContext().setContextPtr(ctx);
+      helper.proceedToState(tsBinding.Es2pandaContextState.ES2PANDA_STATE_PARSED);
+      Logger.getInstance().printInfo('es2panda proceedToState parsed');
       PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
+      Logger.getInstance().printInfo('plugin parsed finished');
 
-      arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_CHECKED);
+      helper.proceedToState(tsBinding.Es2pandaContextState.ES2PANDA_STATE_CHECKED);
+      Logger.getInstance().printInfo('es2panda proceedToState checked');
       PluginDriver.getInstance().runPluginHook(PluginHook.CHECKED);
+      Logger.getInstance().printInfo('plugin checked finished');
 
-      arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_BIN_GENERATED);
+      if (buildConfig.hasMainModule && (buildConfig.moduleType === 'bcHar' || buildConfig.moduleType === 'shared')) {
+        // arkts.generateStaticDeclFiles()
+      }
+
+      helper.proceedToState(tsBinding.Es2pandaContextState.ES2PANDA_STATE_BIN_GENERATED);
+      Logger.getInstance().printInfo('es2panda bin generated');
     } catch (error) {
       if (error instanceof Error) {
         const logData: LogData = LogDataFactory.newInstance(
@@ -88,7 +96,7 @@ process.on('message', (message: {
       });
     } finally {
       PluginDriver.getInstance().runPluginHook(PluginHook.CLEAN);
-      arkts.destroyConfig(arktsGlobal.config);
+      helper.finalize();
     }
   }
 

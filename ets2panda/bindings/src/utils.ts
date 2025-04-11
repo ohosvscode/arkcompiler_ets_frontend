@@ -17,6 +17,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 
 export function throwError(error: string): never {
+  console.log("here")
   throw new Error(error)
 }
 

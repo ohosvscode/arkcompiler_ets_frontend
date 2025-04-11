@@ -39,7 +39,7 @@ export class DriverHelper {
     return `DriverHelper (filepath = ${this._filePath}, config = ${this._cfg}, context = ${this._ctx})`
   }
 
-  public proceedToState(state: Es2pandaContextState) {
+  public proceedToState(state: Es2pandaContextState, forceDtsEmit = false) {
     if (this._ctx === undefined) {
       throwError("Trying to proceed to state while cts is undefined")
     }
@@ -49,7 +49,8 @@ export class DriverHelper {
 
     try {
       global.es2panda._ProceedToState(this._ctx.peer, state)
-      if (global.es2panda._ContextState(this._ctx.peer) === Es2pandaContextState.ES2PANDA_STATE_ERROR) {
+      if (global.es2panda._ContextState(this._ctx.peer) === Es2pandaContextState.ES2PANDA_STATE_ERROR &&
+          !forceDtsEmit) {
         const errMsg = withStringResult(global.es2panda._ContextErrorMessage(this._ctx.peer))
         if (errMsg === undefined) {
           throwError(`Couldn't get context error msg`)
