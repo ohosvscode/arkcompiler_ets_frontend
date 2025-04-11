@@ -20,6 +20,8 @@
 
 using ark::es2panda::lsp::Initializer;
 
+namespace {
+
 class LspClassificationTests : public LSPAPITests {};
 
 TEST_F(LspClassificationTests, GetSyntacticClassifications1)
@@ -424,3 +426,5 @@ TEST_F(LspClassificationTests, GetSemanticClassifications5)
     ASSERT_EQ(result.at(0)->name, expectedName);
     initializer.DestroyContext(ctx);
 }
+
+}  // namespace

@@ -17,6 +17,8 @@
 #include <gtest/gtest.h>
 #include "lsp_api_test.h"
 
+namespace {
+
 class LspKeywordCompletionTests : public LSPAPITests {};
 
 TEST_F(LspKeywordCompletionTests, GetKeywordCompletionsStartWithA)
@@ -153,3 +155,5 @@ TEST_F(LspKeywordCompletionTests, GetKeywordCompletionsInvalid)
 
     ASSERT_TRUE(completions.empty());
 }
+
+}  // namespace

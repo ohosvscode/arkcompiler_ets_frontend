@@ -216,11 +216,11 @@ int main(int argc, char **argv)
         return INVALID_ARGC_ERROR_CODE;
     }
 
-    if (GetImpl() == nullptr) {
+    if (ark::es2panda::testing::GetImpl() == nullptr) {
         return NULLPTR_IMPL_ERROR_CODE;
     }
 
-    g_impl = GetImpl();
+    g_impl = ark::es2panda::testing::GetImpl();
 
     const char **args = const_cast<const char **>(&(argv[1]));
     auto config = g_impl->CreateConfig(argc - 1, args);
@@ -231,7 +231,7 @@ int main(int argc, char **argv)
         return NULLPTR_CONTEXT_ERROR_CODE;
     }
 
-    int retCode = Test(g_ctx, g_impl, ES2PANDA_STATE_PARSED, ETSArrayExpressionHandle);
+    int retCode = ark::es2panda::testing::Test(g_ctx, g_impl, ES2PANDA_STATE_PARSED, ETSArrayExpressionHandle);
     if (retCode != 0) {
         g_impl->DestroyConfig(config);
         return retCode;

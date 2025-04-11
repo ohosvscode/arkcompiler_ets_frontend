@@ -17,6 +17,8 @@
 #include <string>
 #include <vector>
 
+namespace {
+
 class LspGetSpanTests : public LSPAPITests {};
 
 TEST_F(LspGetSpanTests, getSpanOfEnclosingComment1)
@@ -71,3 +73,5 @@ TEST_F(LspGetSpanTests, getSpanOfEnclosingComment3)
     ASSERT_EQ(result1.start, startPostion);
     ASSERT_EQ(result1.length, length);
 }
+
+}  // namespace

@@ -44,10 +44,10 @@ int main(int argc, char **argv)
         return INVALID_ARGC_ERROR_CODE;
     }
 
-    if (GetImpl() == nullptr) {
+    if (ark::es2panda::testing::GetImpl() == nullptr) {
         return NULLPTR_IMPL_ERROR_CODE;
     }
-    impl = GetImpl();
+    impl = ark::es2panda::testing::GetImpl();
     std::cout << "LOAD SUCCESS" << std::endl;
     const char **args = const_cast<const char **>(&(argv[1]));
     auto config = impl->CreateConfig(argc - 1, args);
@@ -58,7 +58,7 @@ int main(int argc, char **argv)
     }
 
     impl->ProceedToState(context, ES2PANDA_STATE_PARSED);
-    CheckForErrors("PARSE", context);
+    ark::es2panda::testing::CheckForErrors("PARSE", context);
 
     auto Ast = impl->ProgramAst(context, impl->ContextProgram(context));
     ctx = context;
@@ -66,7 +66,7 @@ int main(int argc, char **argv)
     if (assertStatement == nullptr) {
         return TEST_ERROR_CODE;
     }
-    auto binExpr = AssertStatementTest(context, assertStatement);
+    auto binExpr = ark::es2panda::testing::AssertStatementTest(context, assertStatement);
     auto newNumLiteral = impl->CreateNumberLiteral(context, 10);
     impl->BinaryExpressionSetLeft(context, binExpr, newNumLiteral);
     impl->AstNodeSetParent(context, newNumLiteral, binExpr);
@@ -74,21 +74,21 @@ int main(int argc, char **argv)
     std::cout << impl->AstNodeDumpEtsSrcConst(context, Ast) << std::endl;
 
     impl->ProceedToState(context, ES2PANDA_STATE_BOUND);
-    CheckForErrors("BOUND", context);
+    ark::es2panda::testing::CheckForErrors("BOUND", context);
 
     impl->ProceedToState(context, ES2PANDA_STATE_CHECKED);
-    CheckForErrors("CHECKED", context);
+    ark::es2panda::testing::CheckForErrors("CHECKED", context);
 
     impl->AstNodeRecheck(context, Ast);
 
     impl->ProceedToState(context, ES2PANDA_STATE_LOWERED);
-    CheckForErrors("LOWERED", context);
+    ark::es2panda::testing::CheckForErrors("LOWERED", context);
 
     impl->ProceedToState(context, ES2PANDA_STATE_ASM_GENERATED);
-    CheckForErrors("ASM", context);
+    ark::es2panda::testing::CheckForErrors("ASM", context);
 
     impl->ProceedToState(context, ES2PANDA_STATE_BIN_GENERATED);
-    CheckForErrors("BIN", context);
+    ark::es2panda::testing::CheckForErrors("BIN", context);
     if (impl->ContextState(context) == ES2PANDA_STATE_ERROR) {
         return PROCEED_ERROR_CODE;
     }

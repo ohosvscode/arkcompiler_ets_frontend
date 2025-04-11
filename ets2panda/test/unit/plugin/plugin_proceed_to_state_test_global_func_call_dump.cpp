@@ -48,10 +48,10 @@ int main(int argc, char **argv)
         return 1;
     }
 
-    if (GetImpl() == nullptr) {
+    if (ark::es2panda::testing::GetImpl() == nullptr) {
         return NULLPTR_IMPL_ERROR_CODE;
     }
-    impl = GetImpl();
+    impl = ark::es2panda::testing::GetImpl();
     const char **args = const_cast<const char **>(&(argv[1]));
     es2panda_Config *config;
     es2panda_Context *context;
@@ -64,7 +64,7 @@ int main(int argc, char **argv)
         }
 
         impl->ProceedToState(context, ES2PANDA_STATE_CHECKED);
-        CheckForErrors("CHECKED", context);
+        ark::es2panda::testing::CheckForErrors("CHECKED", context);
 
         // Run es2panda on new source(src dump)
         source = std::string(

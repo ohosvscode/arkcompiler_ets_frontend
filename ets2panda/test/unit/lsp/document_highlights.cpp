@@ -17,6 +17,7 @@
 #include "lsp/include/internal_api.h"
 
 using ark::es2panda::lsp::Initializer;
+namespace {
 
 class LspDocumentHighlights : public LSPAPITests {};
 
@@ -328,3 +329,5 @@ function fib(n: number) {
     ASSERT_EQ(result.documentHighlights_[0].highlightSpans_[1].kind_, HighlightSpanKind::REFERENCE);
     ASSERT_EQ(result.documentHighlights_[0].highlightSpans_[secondIndex].kind_, HighlightSpanKind::REFERENCE);
 }
+
+}  // namespace

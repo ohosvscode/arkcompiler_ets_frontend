@@ -25,6 +25,8 @@
 
 using ark::es2panda::lsp::Initializer;
 
+namespace {
+
 class LspRenameInfoTests : public LSPAPITests {};
 
 TEST_F(LspRenameInfoTests, RenameInfoCreateTriggerSpanForNodeNumberLiteral)
@@ -488,3 +490,5 @@ TEST_F(LspRenameInfoTests, RenameInfoNodeIsEligibleForRenameNumberLiteralEnumMem
     ASSERT_FALSE(ark::es2panda::lsp::NodeIsEligibleForRename(targetNode));
     initializer.DestroyContext(ctx);
 }
+
+}  // namespace

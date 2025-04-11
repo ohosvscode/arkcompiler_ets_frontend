@@ -85,7 +85,7 @@ int main(int argc, char **argv)
 {
     std::map<es2panda_ContextState, std::vector<std::function<bool(es2panda_Context *)>>> testFunctions;
     testFunctions[ES2PANDA_STATE_CHECKED] = {ChangeAst};
-    ProccedToStatePluginTestData data = {argc, argv, &impl, testFunctions, true, source};
+    ark::es2panda::testing::ProccedToStatePluginTestData data = {argc, argv, &impl, testFunctions, true, source};
     return RunAllStagesWithTestFunction(data);
 }
 
