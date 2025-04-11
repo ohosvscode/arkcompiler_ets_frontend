@@ -175,6 +175,8 @@ export enum FaultID {
   InteropNoDecorators,
   InteropDirectAccessToTSTypes,
   InteropTSFunctionInvoke,
+  LimitedVoidTypeFromSdk,
+  ConstructorTypesDeprecated,
   // this should always be last enum
   LAST_ID
 }
