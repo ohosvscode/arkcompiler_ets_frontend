@@ -23,6 +23,8 @@
 #include "lsp/include/inlay_hints.h"
 #include "public/es2panda_lib.h"
 
+namespace {
+
 class LSPInlayHintsTests : public LSPAPITests {};
 
 TEST_F(LSPInlayHintsTests, VisitCallOrNewExpressionTest)
@@ -336,3 +338,5 @@ TEST_F(LSPInlayHintsTests, VisitVariableLikeDeclarationTest)
     ASSERT_EQ(result.hints[i2].number, index3);
     initializer.DestroyContext(ctx);
 }
+
+}  // namespace

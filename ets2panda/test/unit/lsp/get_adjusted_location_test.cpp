@@ -39,7 +39,6 @@ constexpr size_t HERITAGE_POS = 45;
 constexpr size_t EXPRESSION_POS = 9;
 constexpr size_t IMPORT_POS = 7;
 constexpr size_t EXPORT_POS = 7;
-}  // namespace
 
 class LspGetAdjustedLocation : public LSPAPITests {};
 
@@ -449,3 +448,5 @@ class Container<T> {
     }
     initializer.DestroyContext(ctx);
 }
+
+}  // namespace

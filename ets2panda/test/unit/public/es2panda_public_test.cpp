@@ -22,6 +22,8 @@
 
 using Es2PandaLibTest = test::utils::AstVerifierTest;
 
+namespace {
+
 TEST_F(Es2PandaLibTest, NoError)
 {
     CONTEXT(ES2PANDA_STATE_ASM_GENERATED, "function main() {}", "no-error.ets") {}
@@ -93,3 +95,5 @@ TEST_F(Es2PandaLibTest, LogDiagnostic)
         ASSERT_EQ((*diagnosticStorage)[0]->Message(), "Test 1");
     }
 }
+
+}  // namespace

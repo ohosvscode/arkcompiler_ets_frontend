@@ -259,11 +259,11 @@ int main(int argc, char **argv)
         return INVALID_ARGC_ERROR_CODE;
     }
 
-    if (GetImpl() == nullptr) {
+    if (ark::es2panda::testing::GetImpl() == nullptr) {
         return NULLPTR_IMPL_ERROR_CODE;
     }
 
-    g_impl = GetImpl();
+    g_impl = ark::es2panda::testing::GetImpl();
     const char **args = const_cast<const char **>(&(argv[1]));
     auto config = g_impl->CreateConfig(argc - 1, args);
     g_ctx = g_impl->CreateContextFromString(config, source.data(), argv[argc - 1]);
@@ -271,7 +271,7 @@ int main(int argc, char **argv)
         std::cerr << "Fail to create context." << std::endl;
         return NULLPTR_CONTEXT_ERROR_CODE;
     }
-    int retCode = Test(g_ctx, g_impl, ES2PANDA_STATE_PARSED, Handle);
+    int retCode = ark::es2panda::testing::Test(g_ctx, g_impl, ES2PANDA_STATE_PARSED, Handle);
     if (retCode != 0) {
         std::cerr << "Fail to execute on AfterParse phase" << std::endl;
         g_impl->DestroyConfig(config);

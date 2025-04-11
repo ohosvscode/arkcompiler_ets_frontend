@@ -29,7 +29,7 @@ static es2panda_Impl *impl = nullptr;
 
 void createClassDeclaration(es2panda_Context *context, char *className, es2panda_AstNode *program)
 {
-    impl = GetImpl();
+    impl = ark::es2panda::testing::GetImpl();
     size_t sizeOfStatements = 0;
     auto *statements = impl->BlockStatementStatements(context, program, &sizeOfStatements);
     es2panda_AstNode **newStatements =
@@ -55,10 +55,10 @@ int main(int argc, char **argv)
         return INVALID_ARGC_ERROR_CODE;
     }
 
-    if (GetImpl() == nullptr) {
+    if (ark::es2panda::testing::GetImpl() == nullptr) {
         return NULLPTR_IMPL_ERROR_CODE;
     }
-    impl = GetImpl();
+    impl = ark::es2panda::testing::GetImpl();
     std::cout << "LOAD SUCCESS" << std::endl;
 
     const char **args = const_cast<const char **>(&(argv[1]));
@@ -70,7 +70,7 @@ int main(int argc, char **argv)
     }
 
     impl->ProceedToState(context, ES2PANDA_STATE_PARSED);
-    CheckForErrors("PARSE", context);
+    ark::es2panda::testing::CheckForErrors("PARSE", context);
 
     auto *programNode = impl->ProgramAst(context, impl->ContextProgram(context));
 
@@ -84,25 +84,25 @@ int main(int argc, char **argv)
     std::cout << impl->AstNodeDumpJSONConst(context, programNode) << std::endl;
 
     impl->ProceedToState(context, ES2PANDA_STATE_BOUND);
-    CheckForErrors("BOUND", context);
+    ark::es2panda::testing::CheckForErrors("BOUND", context);
 
     impl->ProceedToState(context, ES2PANDA_STATE_CHECKED);
-    CheckForErrors("CHECKED", context);
+    ark::es2panda::testing::CheckForErrors("CHECKED", context);
 
     std::cout << impl->AstNodeDumpJSONConst(context, programNode) << std::endl;
 
     impl->AstNodeRecheck(context, programNode);
 
     impl->ProceedToState(context, ES2PANDA_STATE_LOWERED);
-    CheckForErrors("LOWERED", context);
+    ark::es2panda::testing::CheckForErrors("LOWERED", context);
 
     std::cout << impl->AstNodeDumpJSONConst(context, programNode) << std::endl;
 
     impl->ProceedToState(context, ES2PANDA_STATE_ASM_GENERATED);
-    CheckForErrors("ASM", context);
+    ark::es2panda::testing::CheckForErrors("ASM", context);
 
     impl->ProceedToState(context, ES2PANDA_STATE_BIN_GENERATED);
-    CheckForErrors("BIN", context);
+    ark::es2panda::testing::CheckForErrors("BIN", context);
     impl->DestroyConfig(config);
 
     return 0;

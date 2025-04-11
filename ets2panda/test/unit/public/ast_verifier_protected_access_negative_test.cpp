@@ -18,6 +18,8 @@
 
 using ark::es2panda::compiler::ast_verifier::ModifierAccessValid;
 
+namespace {
+
 TEST_F(ASTVerifierTest, ProtectedAccessTestNegative1)
 {
     char const *text = R"(
@@ -227,3 +229,5 @@ TEST_F(ASTVerifierTest, ProtectedAccessTestNegative6)
         EXPECT_TRUE(Verify<ModifierAccessValid>(ExpectVerifierMessage {"PROPERTY_NOT_VISIBLE_HERE"}));
     }
 }
+
+}  // namespace
