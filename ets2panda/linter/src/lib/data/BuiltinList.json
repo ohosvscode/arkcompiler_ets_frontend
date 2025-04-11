@@ -1,0 +1,26 @@
+{
+    "api_list": [
+      {
+        "import_path": [""],
+        "file_path": ["lib.es2021.promise.d.ts"],
+        "is_global": true,
+        "api_info": {
+          "problem": "AggregateErrorParam",
+          "api_name": "AggregateError",
+          "api_type": "AggregateErrorConstructor",
+          "api_optional": false,
+          "api_auto_fix": false,
+          "api_auto_fix_context": "",
+          "target_type": "",
+          "api_func_args": [
+            { "name": "errors", "type": "Iterable<any>", "is_optional": false, "hasDefault": false },
+            { "name": "message", "type": "string", "is_optional": true, "hasDefault": false }
+          ],
+          "parent_api": [
+          ],
+          "methd_return_type": "",
+          "codeKind": 173
+        }
+      }
+    ]
+}

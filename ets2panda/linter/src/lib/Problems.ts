@@ -176,6 +176,7 @@ export enum FaultID {
   InteropDirectAccessToTSTypes,
   InteropTSFunctionInvoke,
   LimitedVoidTypeFromSdk,
+  AggregateErrorMustError,
   // this should always be last enum
   LAST_ID
 }
