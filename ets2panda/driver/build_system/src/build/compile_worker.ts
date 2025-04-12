@@ -21,10 +21,8 @@ import { KOALA_WRAPPER_PATH_FROM_SDK } from '../pre_define';
 import { PluginDriver, PluginHook } from '../plugins/plugins_driver';
 import {
   BuildConfig,
-} from '../types';
-import {
   BUILD_MODE
-} from '../pre_define';
+} from '../types';
 import {
   LogData,
   LogDataFactory,
