@@ -187,6 +187,7 @@ export enum FaultID {
   ApiPathChanged,
   SdkTypeQuery,
   LimitedStdLibNoImportConcurrency,
+  InterOpConvertImport,
   // this should always be last enum
   LAST_ID
 }

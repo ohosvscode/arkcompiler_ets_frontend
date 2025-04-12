@@ -91,7 +91,7 @@ import {
 } from './utils/consts/ArkuiConstants';
 import { arkuiImportList } from './utils/consts/ArkuiImportList';
 import { REFLECT_PROPERTIES, USE_STATIC } from './utils/consts/InteropAPI';
-import { EXTNAME_TS, EXTNAME_D_TS } from './utils/consts/ExtensionName';
+import { EXTNAME_TS, EXTNAME_D_TS, EXTNAME_JS} from './utils/consts/ExtensionName';
 import { ARKTS_IGNORE_DIRS_OH_MODULES } from './utils/consts/ArktsIgnorePaths';
 import type { ApiInfo, ApiListItem } from './utils/consts/SdkWhitelist';
 import { ApiList } from './utils/consts/SdkWhitelist';
@@ -129,6 +129,7 @@ export class TypeScriptLinter {
   private fileExportDeclCaches: Set<ts.Node> | undefined;
 
   private sourceFile?: ts.SourceFile;
+  private useStatic?: boolean;
   private readonly compatibleSdkVersion: number;
   private readonly compatibleSdkVersionStage: string;
   private static sharedModulesCache: Map<string, boolean>;
@@ -3740,6 +3741,30 @@ export class TypeScriptLinter {
         this.incrementCounters(node, FaultID.StructuralIdentity);
       }
     }
+    this.handleAsExpressionNumber(tsAsExpr);
+  }
+
+  private handleAsExpressionNumber(tsAsExpr): void {
+    const type = tsAsExpr.type;
+
+    if (
+      this.useStatic &&
+      this.options.arkts2 &&
+      ts.isAsExpression(tsAsExpr) &&
+      type.kind === ts.SyntaxKind.NumberKeyword
+    ) {
+      const expr = ts.isPropertyAccessExpression(tsAsExpr.expression)
+        ? tsAsExpr.expression.expression
+        : tsAsExpr.expression;
+
+      if (ts.isIdentifier(expr)) {
+        const sym = this.tsUtils.trueSymbolAtLocation(expr);
+        const decl = TsUtils.getDeclaration(sym);
+        if (decl?.getSourceFile().fileName.endsWith(EXTNAME_JS)) {
+          this.incrementCounters(tsAsExpr, FaultID.InterOpConvertImport);
+        }
+      }
+    }
   }
 
   private handleSdkConstructorIface(typeRef: ts.TypeReferenceNode): void {
@@ -4314,6 +4339,7 @@ export class TypeScriptLinter {
     }
 
     this.sourceFile = sourceFile;
+    this.useStatic = TsUtils.isStaticModule(sourceFile);
     this.fileExportDeclCaches = undefined;
     this.extractImportedNames(this.sourceFile);
     this.visitSourceFile(this.sourceFile);
