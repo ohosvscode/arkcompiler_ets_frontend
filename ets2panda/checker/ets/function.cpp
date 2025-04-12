@@ -2043,6 +2043,21 @@ bool ETSChecker::CmpAssemblerTypesWithRank(Signature const *const sig1, Signatur
     return true;
 }
 
+bool ETSChecker::CmpAssemblerTypesWithRankForRestParam(Signature const *const s1, Signature const *const s2) noexcept
+{
+    auto size = s1->Params().size() > s2->Params().size() ? s2->Params().size() : s1->Params().size();
+    for (size_t ix = 0U; ix < size; ++ix) {
+        std::stringstream type1;
+        std::stringstream type2;
+        s1->Params()[ix]->TsType()->ToAssemblerTypeWithRank(type1);
+        s2->Params()[ix]->TsType()->ToAssemblerTypeWithRank(type2);
+        if (type1.str() != type2.str()) {
+            return false;
+        }
+    }
+    return true;
+}
+
 bool ETSChecker::HasSameAssemblySignature(Signature const *const sig1, Signature const *const sig2) noexcept
 {
     if (sig1->ArgCount() != sig2->ArgCount()) {
@@ -2067,12 +2082,47 @@ bool ETSChecker::HasSameAssemblySignature(Signature const *const sig1, Signature
     return s1.str() == s2.str();
 }
 
+bool ETSChecker::HasSameAssemblySignatureForRestParam(Signature const *const s1, Signature const *const s2) noexcept
+{
+    auto *rv1 = s1->RestVar();
+    auto *rv2 = s2->RestVar();
+
+    if ((rv1 == nullptr) == (rv2 == nullptr)) {
+        return false;
+    }
+
+    if (rv1 == nullptr && (s1->Params().size() != s2->Params().size() + 1)) {
+        return false;
+    }
+
+    if (rv2 == nullptr && (s2->Params().size() != s1->Params().size() + 1)) {
+        return false;
+    }
+
+    if (!CmpAssemblerTypesWithRankForRestParam(s1, s2)) {
+        return false;
+    }
+    std::stringstream type1;
+    std::stringstream type2;
+    if (rv1 == nullptr) {
+        s1->Params()[s1->Params().size() - 1]->TsType()->ToAssemblerTypeWithRank(type1);
+        rv2->TsType()->ToAssemblerTypeWithRank(type2);
+    } else {
+        rv1->TsType()->ToAssemblerTypeWithRank(type1);
+        s2->Params()[s2->Params().size() - 1]->TsType()->ToAssemblerTypeWithRank(type2);
+    }
+    return type1.str() == type2.str();
+}
+
 bool ETSChecker::HasSameAssemblySignatures(ETSFunctionType const *const func1,
                                            ETSFunctionType const *const func2) noexcept
 {
     for (auto const *sig1 : func1->CallSignatures()) {
         for (auto const *sig2 : func2->CallSignatures()) {
             if (HasSameAssemblySignature(sig1, sig2)) {
+                return true;
+            }
+            if (HasSameAssemblySignatureForRestParam(sig1, sig2)) {
                 return true;
             }
         }

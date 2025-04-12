@@ -483,6 +483,8 @@ public:
     static bool HasSameAssemblySignature(Signature const *const sig1, Signature const *const sig2) noexcept;
     static bool HasSameAssemblySignatures(ETSFunctionType const *const func1,
                                           ETSFunctionType const *const func2) noexcept;
+    static bool CmpAssemblerTypesWithRankForRestParam(Signature const *const s1, Signature const *const s2) noexcept;
+    static bool HasSameAssemblySignatureForRestParam(Signature const *const s1, Signature const *const s2) noexcept;
 
     Signature *AdjustForTypeParameters(Signature *source, Signature *target);
     void ReportOverrideError(Signature *signature, Signature *overriddenSignature, const OverrideErrorCode &errorCode);
