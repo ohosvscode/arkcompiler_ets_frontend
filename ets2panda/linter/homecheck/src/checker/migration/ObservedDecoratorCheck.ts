@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-import { ArkAssignStmt, ArkClass, ArkField, ArkNewExpr, ClassType, Local } from "arkanalyzer";
+import { ArkAssignStmt, ArkClass, ArkField, ArkNewExpr, ClassType, Local, Scene } from "arkanalyzer";
 import { ClassCategory } from 'arkanalyzer/lib/core/model/ArkClass';
 import Logger, { LOG_MODULE_TYPE } from 'arkanalyzer/lib/utils/logger';
 import { BaseChecker, BaseMetaData } from "../BaseChecker";
@@ -66,36 +66,24 @@ export class ObservedDecoratorCheck implements BaseChecker {
             let start = (initializers[initializers.length - 1] as ArkAssignStmt).getRightOp() as Local;
             locals.add(start);
             for (const stmt of initializers.slice(0, -1).reverse()) {
-                if (stmt instanceof ArkAssignStmt) {
-                    const leftOp = stmt.getLeftOp();
-                    const rightOp = stmt.getRightOp();
-                    if (!(leftOp instanceof Local)) {
-                        continue;
-                    }
-                    if (!locals.has(leftOp)) {
-                        continue;
-                    }
-                    if (rightOp instanceof Local) {
-                        locals.add(rightOp);
-                    } else if (rightOp instanceof ArkNewExpr) {
-                        const target = scene.getClass(rightOp.getClassType().getClassSignature());
-                        if (target) {
-                            if (!target.isAnonymousClass()) {
-                                targets.add(target);
-                                const superClasses = target.getAllHeritageClasses();
-                                for (const superCls of superClasses) {
-                                    if (superCls.getCategory() === ClassCategory.CLASS) {
-                                        targets.add(superCls);
-                                    }
-                                }
-                            }
-                        } else {
-                            canfindAllTargets = false;
-                        }
-                    } else {
-                        canfindAllTargets = false;
-                    }
+                if (!(stmt instanceof ArkAssignStmt)) {
+                    continue;
+                }
 
+                const leftOp = stmt.getLeftOp();
+                const rightOp = stmt.getRightOp();
+                if (!(leftOp instanceof Local)) {
+                    continue;
+                }
+                if (!locals.has(leftOp)) {
+                    continue;
+                }
+                if (rightOp instanceof Local) {
+                    locals.add(rightOp);
+                } else if (rightOp instanceof ArkNewExpr) {
+                    canfindAllTargets = this.handleNewExpr(scene, rightOp, targets);
+                } else {
+                    canfindAllTargets = false;
                 }
             }
 
@@ -110,6 +98,24 @@ export class ObservedDecoratorCheck implements BaseChecker {
             }
         }
     };
+
+    private handleNewExpr(scene: Scene, rightOp: ArkNewExpr, targets: Set<ArkClass>): boolean {
+        let canfindAllTargets = true;
+
+        const target = scene.getClass(rightOp.getClassType().getClassSignature());
+        if (target && !target.isAnonymousClass()) {
+            targets.add(target);
+            const superClasses = target.getAllHeritageClasses();
+            for (const superCls of superClasses) {
+                if (superCls.getCategory() === ClassCategory.CLASS) {
+                    targets.add(superCls);
+                }
+            }
+        } else {
+            canfindAllTargets = false;
+        }
+        return canfindAllTargets;
+    }
 
     private getClassPos(cls: ArkClass): { line: number; startCol: number; endCol: number; filePath: string; } {
         const arkFile = cls.getDeclaringArkFile();

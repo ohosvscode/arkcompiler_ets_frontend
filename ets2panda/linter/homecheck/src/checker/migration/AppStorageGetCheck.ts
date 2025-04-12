@@ -97,12 +97,12 @@ export class AppStorageGetCheck implements BaseChecker {
                 }
             }
             let callsite = cg.getCallSiteByStmt(stmt);
-            if (callsite) {
-                let callee = cg.getArkMethodByFuncID(callsite.calleeFuncID);
+            callsite.forEach(cs => {
+                let callee = cg.getArkMethodByFuncID(cs.calleeFuncID);
                 if (callee) {
                     this.checkMethod(callee, cg, depth + 1);
                 }
-            }
+            })
         }
     }
 

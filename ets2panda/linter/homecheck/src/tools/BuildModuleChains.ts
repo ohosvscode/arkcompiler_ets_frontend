@@ -63,7 +63,6 @@ export function buildModuleChains(scene: Scene, arkFiles: ArkFile[], outputDirPa
   for (const arkFile of arkFiles) {
     const busyArray = new Array<ModuleSignature>();
     fileProcess(arkFile, busyArray);
-    // isOutput = genResultForChains(arkFile);
   }
   logger.debug('Scan completed, start to write file...');
   isOutput = genResultForJson(scene, fileNameFlag);
@@ -264,8 +263,6 @@ function fileProcess(arkFile: ArkFile, busyArray: Array<ModuleSignature>) {
       addLastNodeToMap(busyArray);
     }
     // 查找全局调用
-    // const currentFileName = busyArray[busyArray.length - 1].toString().replace('@' + arkFile.getProjectName(), '');
-    // const fileSignature = new FileSignature(arkFile.getProjectName(), currentFileName);
     findGlobalDef(arkFile.getDefaultClass().getDefaultArkMethod(), busyArray);
     busyArray.pop();
   }
@@ -553,13 +550,6 @@ function addLastNodeToMap(busyArray: Array<ModuleSignature>) {
 
 function outputNodeList(fileName: string): boolean {
   // 文件和节点编号映射落盘
-  // try {
-  //   const fileIdMap = new Map([...gModuleIdMap].filter(([key]) => typeof(key) === 'string')) as Map<string, string>;
-  //   FileUtils.writeToFile(path.join(gOutPutDirPath, FILE_NAME_FILE_ID_MAP), JSON.stringify(mapToJson(fileIdMap)));
-  // } catch (error) {
-  //   logger.error((error as Error).message);
-  //   return false;
-  // }
 
   // import链落盘
   try {

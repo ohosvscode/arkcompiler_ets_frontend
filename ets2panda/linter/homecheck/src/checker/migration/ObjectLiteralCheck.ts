@@ -82,8 +82,7 @@ export class ObjectLiteralCheck implements BaseChecker {
             }
             let result: Stmt[] = [];
             let checkAll = { value: true };
-            let visited: Set<Stmt> = new Set();
-            this.checkFromStmt(stmt, scene, result, checkAll, visited);
+            this.checkFromStmt(stmt, scene, result, checkAll);
             result.forEach(s => this.addIssueReport(s, (s as ArkAssignStmt).getRightOp()));
             if (!checkAll.value) {
                 this.addIssueReport(stmt, rightOp);
@@ -92,7 +91,7 @@ export class ObjectLiteralCheck implements BaseChecker {
 
     }
 
-    private checkFromStmt(stmt: Stmt, scene: Scene, res: Stmt[], checkAll: { value: boolean }, visited: Set<Stmt>, depth: number = 0) {
+    private checkFromStmt(stmt: Stmt, scene: Scene, res: Stmt[], checkAll: { value: boolean }, depth: number = 0) {
         if (depth > 2) {
             checkAll.value = false;
             return;
@@ -102,24 +101,20 @@ export class ObjectLiteralCheck implements BaseChecker {
         while (worklist.length > 0) {
             const current = worklist.shift()!;
             const currentStmt = current.getStmt();
-            if (visited.has(currentStmt)) {
-                continue;
-            }
-            visited.add(currentStmt);
             if (this.isObjectLiteral(currentStmt, scene)) {
                 res.push(currentStmt);
                 continue;
             }
             const callsite = this.cg.getCallSiteByStmt(currentStmt);
-            if (callsite) {
-                let returnStmts = this.cg.getArkMethodByFuncID(callsite.calleeFuncID)?.getReturnStmt();
-                returnStmts?.forEach(r => this.checkFromStmt(r, scene, res, checkAll, visited, depth + 1));
-            }
+            callsite.forEach(cs => {
+                let returnStmts = this.cg.getArkMethodByFuncID(cs.calleeFuncID)?.getReturnStmt();
+                returnStmts?.forEach(r => this.checkFromStmt(r, scene, res, checkAll, depth + 1));
+            })
             const paramRef = this.isFromParameter(currentStmt);
             if (paramRef) {
                 const paramIdx = paramRef.getIndex();
                 const callsites = this.cg.getInvokeStmtByMethod(currentStmt.getCfg().getDeclaringMethod().getSignature());
-                this.collectArgDefs(paramIdx, callsites).forEach(d => this.checkFromStmt(d, scene, res, checkAll, visited, depth + 1));
+                this.collectArgDefs(paramIdx, callsites).forEach(d => this.checkFromStmt(d, scene, res, checkAll, depth + 1));
             }
             current.getIncomingEdge().forEach(e => worklist.push(e.getSrcNode() as DVFGNode));
         }

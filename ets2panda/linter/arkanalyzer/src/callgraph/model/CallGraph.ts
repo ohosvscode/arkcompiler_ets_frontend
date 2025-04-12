@@ -161,14 +161,12 @@ export class CallGraph extends BaseExplicitGraph {
     private scene: Scene;
     private idToCallSiteMap: Map<CallSiteID, CallSite> = new Map();
     private callSiteToIdMap: Map<CallSite, CallSiteID> = new Map();
-    private stmtToCallSitemap: Map<Stmt, CallSite> = new Map();
+    private stmtToCallSitemap: Map<Stmt, CallSite[]> = new Map();
     private stmtToDynCallSitemap: Map<Stmt, DynCallSite> = new Map();
     private methodToCGNodeMap: Map<string, NodeID> = new Map();
     private callPairToEdgeMap: Map<string, CallGraphEdge> = new Map();
     private methodToCallSiteMap: Map<FuncID, Set<CallSite>> = new Map();
     private callSiteNum: number = 0;
-    // private directCallEdgeNum: number;
-    // private inDirectCallEdgeNum: number;
     private entries!: NodeID[];
     private cgStat: CGStat;
     private dummyMainMethodID: FuncID | undefined;
@@ -225,7 +223,7 @@ export class CallGraph extends BaseExplicitGraph {
             // The method can't be found
             // means the method has no implementation, or base type is unclear to find it
             // Create a virtual CG Node
-            // TODO: this virtual CG Node need be remove once the base type is clear 
+            // TODO: this virtual CG Node need be remove once the base type is clear
             return this.addCallGraphNode(method, CallGraphNodeKind.vitual);
         }
 
@@ -251,7 +249,7 @@ export class CallGraph extends BaseExplicitGraph {
             // TODO: check stmt exists
         }
 
-        // TODO: check if edge exists 
+        // TODO: check if edge exists
         let callEdge = this.getCallEdgeByPair(callerNode.getID(), calleeNode.getID());
         if (callEdge === undefined) {
             callEdge = new CallGraphEdge(callerNode, calleeNode);
@@ -310,14 +308,16 @@ export class CallGraph extends BaseExplicitGraph {
 
     public addStmtToCallSiteMap(stmt: Stmt, cs: CallSite): boolean {
         if (this.stmtToCallSitemap.has(stmt)) {
+            let callSites = this.stmtToCallSitemap.get(stmt) ?? [];
+            this.stmtToCallSitemap.set(stmt, [...callSites, cs]);
             return false;
         }
-        this.stmtToCallSitemap.set(stmt, cs);
+        this.stmtToCallSitemap.set(stmt, [cs]);
         return true;
     }
 
-    public getCallSiteByStmt(stmt: Stmt): CallSite | undefined {
-        return this.stmtToCallSitemap.get(stmt);
+    public getCallSiteByStmt(stmt: Stmt): CallSite[] {
+        return this.stmtToCallSitemap.get(stmt) ?? [];
     }
 
     public addMethodToCallSiteMap(funcID: FuncID, cs: CallSite): void {

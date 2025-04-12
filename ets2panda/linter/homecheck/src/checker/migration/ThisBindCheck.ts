@@ -92,24 +92,25 @@ export class ThisBindCheck implements BaseChecker {
     }
 
     private isSafeUse(v: Value): boolean {
-        if (v instanceof Local) {
-            const users = v.getUsedStmts();
-            if (users.length === 0) {
-                return false;
-            }
-            for (const user of users) {
-                if (user instanceof ArkIfStmt) {
-                    const cond = user.getConditionExpr();
-                    if (v !== cond.getOp1() && v !== cond.getOp2()) {
-                        return false;
-                    }
-                } else {
+        if (!(v instanceof Local)) {
+            return false;
+        }
+
+        const users = v.getUsedStmts();
+        if (users.length === 0) {
+            return false;
+        }
+        for (const user of users) {
+            if (user instanceof ArkIfStmt) {
+                const cond = user.getConditionExpr();
+                if (v !== cond.getOp1() && v !== cond.getOp2()) {
                     return false;
                 }
+            } else {
+                return false;
             }
-            return true;
         }
-        return false;
+        return true;
     }
 
     private hasBindThis(base: Value, next: Stmt): boolean {
