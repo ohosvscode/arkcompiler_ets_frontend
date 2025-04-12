@@ -19,13 +19,16 @@ import os
 import shutil
 import subprocess
 import sys
+import threading
 import time
 import traceback
 import zipfile
 
 import json5
+from fontTools.misc.psOperators import ps_string
 
 import performance_config
+import performance_monitor
 
 
 class PerformanceBuild():
@@ -34,6 +37,8 @@ class PerformanceBuild():
         self.first_line_in_avg_excel = ""
         self.preview_all_time_dic = {}
         self.preview_avg_time_dic = {}
+        self.memory_all_usage_dic = {}
+        self.memory_avg_usage_dic = {}
         self.time_avg_dic = {}
         self.all_time_dic = {}
         self.size_avg_dic = {}
@@ -75,6 +80,17 @@ class PerformanceBuild():
             modified_file.seek(0)
             modified_file.write(content)
             modified_file.truncate()
+
+    @staticmethod
+    def get_process_pid():
+        report_dir = '.hvigor/report'
+        report_files = [os.path.join(report_dir, f) for f in os.listdir(report_dir)]
+        latest_report = max(report_files, key=os.path.getmtime)
+        with open(latest_report, 'r+', encoding='utf-8') as report:
+            event_obj = json5.load(report)['events']
+        pid = event_obj[0]['body']['pid']
+
+        return pid
 
     @staticmethod
     def add_row(context):
@@ -135,6 +151,8 @@ class PerformanceBuild():
         self.first_line_in_avg_excel = ""
         self.preview_all_time_dic = {}
         self.preview_avg_time_dic = {}
+        self.memory_all_usage_dic = {}
+        self.memory_avg_usage_dic = {}
         self.time_avg_dic = {}
         self.all_time_dic = {}
         self.size_avg_dic = {}
@@ -209,6 +227,7 @@ class PerformanceBuild():
         report_dir = '.hvigor/report'
         if os.path.exists(report_dir):
             reports_before = os.listdir(report_dir)
+        # if cmd_suffix is not None:
         cmd = [self.config.node_js_path, self.config.cmd_prefix, *cmd_suffix]
         print(f'cmd: {cmd}')
         subprocess.Popen(cmd, stderr=sys.stderr,
@@ -343,11 +362,23 @@ class PerformanceBuild():
                     break
             PerformanceBuild.append_into_dic(key, incremental_first_size, self.size_avg_dic)
 
+    def cal_avg_memory_usage(self):
+        peak_memory = 0
+        idle_memory = 0
+        for i in range(0, self.config.build_times, 2):
+            peak_memory += self.memory_all_usage_dic["memory_usage"][i]
+            idle_memory += self.memory_all_usage_dic["memory_usage"][i+1]
+        if "memory_usage" not in self.memory_avg_usage_dic:
+            self.memory_avg_usage_dic["memory_usage"] = []
+        self.memory_avg_usage_dic["memory_usage"].append(round(peak_memory / self.config.build_times, 2))
+        self.memory_avg_usage_dic["memory_usage"].append(round(idle_memory / self.config.build_times, 2))
+
     def cal_incremental_avg(self):
         if self.config.preview_build:
             self.cal_incremental_avg_time(self.preview_all_time_dic, self.preview_avg_time_dic)
         self.cal_incremental_avg_time(self.all_time_dic, self.time_avg_dic)
         self.cal_incremental_avg_size()
+        self.cal_avg_memory_usage()
 
     def add_preview_build_time_pic_data(self, dic, is_debug):
         for key in dic:
@@ -368,6 +399,12 @@ class PerformanceBuild():
         for key in dic:
             full_size = dic[key][0]
         self.mail_helper.add_pic_data(self.config.name, is_debug, [full_size], 3)
+
+    def add_memory_usage_data(self, dic, is_debug):
+        for key in dic:
+            peak_memory = dic[key][0]
+            idle_memory = dic[key][1]
+        self.mail_helper.add_pic_data(self.config.name, is_debug, [peak_memory, idle_memory], 4)
 
     def write_mail_files(self, dic):
         if not hasattr(self.config, 'show_time_detail_filter'):
@@ -433,6 +470,9 @@ class PerformanceBuild():
         # write avg abc size, html msg and picture data
         self.write_logs_from_dic(path_prefix, self.config.log_filename[1], self.size_avg_dic, True)
         self.add_size_pic_data(self.size_avg_dic, is_debug)
+        self.add_memory_usage_data(self.memory_avg_usage_dic, is_debug)
+        # TODO
+        # self.add_memory_usage_data(self.memory_all_usage_dic, is_debug)
 
         # write html message
         if self.config.send_mail and hasattr(self.config, 'show_time_detail_filter'):
@@ -458,15 +498,19 @@ class PerformanceBuild():
             self.first_line_in_avg_excel = self.first_line_in_avg_excel + ",first build,incremental build"
             for i in range(self.config.build_times):
                 self.clean_project()
+                pid = self.get_process_pid()
+                # monitor_process_memory(func, pid)
                 print(f"fullbuild: {'Debug' if is_debug else 'Release'}, {i + 1}/{self.config.build_times}")
                 log_type = performance_config.LogType.FULL
                 if self.config.preview_build:
                     self.preview_build(is_debug)
-                self.start_build(is_debug)
+                # self.start_build(is_debug)
+                self.monitor_process_memory(lambda: self.start_build(is_debug), pid)
                 self.add_incremental_code(1)
                 print(f"incremental: {'Debug' if is_debug else 'Release'}, {i + 1}/{self.config.build_times}")
                 log_type = performance_config.LogType.INCREMENTAL
                 self.start_build(is_debug)
+                # self.monitor_process_memory(lambda: self.start_build(is_debug), pid)
                 self.revert_incremental_code()
             self.cal_incremental_avg()
             self.generate_full_and_incremental_results(is_debug)
@@ -483,6 +527,19 @@ class PerformanceBuild():
     def write_mail_msg(self):
         if self.config.send_mail:
             self.mail_helper.add_msg(self.mail_msg)
+
+
+    def monitor_process_memory(self, func, pid, interval=1.0):
+        monitor = performance_monitor.MemoryMonitor(pid, interval)
+        monitor_thread = threading.Thread(target=monitor.get_peak_memory)
+        monitor_thread.start()
+        func()
+        monitor.stop_monitor()
+        monitor_thread.join()
+        monitor.get_idle_memory()
+
+        PerformanceBuild.append_into_dic("memory_usage", monitor.peak_memory, self.memory_all_usage_dic)
+        PerformanceBuild.append_into_dic("memory_usage", monitor.idle_memory, self.memory_all_usage_dic)
 
 
 def run(config_input, mail_obj):
