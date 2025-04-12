@@ -18,7 +18,7 @@ import path from 'path';
 import Logger, { LOG_MODULE_TYPE } from './utils/logger';
 import { getAllFiles } from './utils/getAllFiles';
 import { Language } from './core/model/ArkFile';
-import {getArkAnalyzerModulePath} from "./utils/pathTransfer";
+import { getArkAnalyzerModulePath } from './utils/pathTransfer';
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.ARKANALYZER, 'Config');
 
