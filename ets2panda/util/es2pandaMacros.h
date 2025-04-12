@@ -54,7 +54,7 @@ inline constexpr std::string_view const SET_CHILD_RECURSIVE = "SetChildRecursive
     }
 
 #define SETTER_FOR_CHILD_REF(TypeName, SourceElementName, TargetElementName, ElementType) \
-    ElementType &TypeName::SourceElementName()                                            \
+    [[nodiscard]] ElementType &TypeName::SourceElementName()                                            \
     {                                                                                     \
         auto newNode = reinterpret_cast<TypeName *>(this->GetOrCreateHistoryNode());      \
         CHANGEABLE_SET_CHILD(newNode);                                                    \

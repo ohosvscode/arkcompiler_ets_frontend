@@ -25,6 +25,15 @@
 
 namespace ark::es2panda::ir {
 
+SETTER_FOR_CHILD(ScriptFunction, Body, body_, AstNode *);
+
+SETTER_FOR_FIELD(ScriptFunction, Signature, signature_, checker::Signature *);
+SETTER_FOR_FIELD(ScriptFunction, Scope, scope_, varbinder::FunctionScope *);
+SETTER_FOR_FIELD(ScriptFunction, PreferredReturnType, preferredReturnType_, checker::Type *);
+
+SETTER_FOR_ARENAVECTOR_CHILD(ScriptFunction, Params, irSignature_.Params(), Expression *);
+SETTER_FOR_ARENAVECTOR_CHILD(ScriptFunction, ReturnStatements, returnStatements_, ReturnStatement *);
+
 ScriptFunction::ScriptFunction(ArenaAllocator *allocator, ScriptFunctionData &&data)
     : AnnotationAllowed<AstNode>(AstNodeType::SCRIPT_FUNCTION, data.flags, allocator),
       irSignature_(std::move(data.signature)),
@@ -43,6 +52,33 @@ ScriptFunction::ScriptFunction(ArenaAllocator *allocator, ScriptFunctionData &&d
 
     if (auto *typeParams = irSignature_.TypeParams(); typeParams != nullptr) {
         typeParams->SetParent(this);
+    }
+    EnableHistory();
+}
+
+ScriptFunction::ScriptFunction(ArenaAllocator *allocator, ScriptFunctionData &&data, AstNodeHistory* history)
+    : AnnotationAllowed<AstNode>(AstNodeType::SCRIPT_FUNCTION, data.flags, allocator),
+      irSignature_(std::move(data.signature)),
+      body_(data.body),
+      funcFlags_(data.funcFlags),
+      lang_(data.lang),
+      returnStatements_(allocator->Adapter())
+{
+    for (auto *param : irSignature_.Params()) {
+        param->SetParent(this);
+    }
+
+    if (auto *returnType = irSignature_.ReturnType(); returnType != nullptr) {
+        returnType->SetParent(this);
+    }
+
+    if (auto *typeParams = irSignature_.TypeParams(); typeParams != nullptr) {
+        typeParams->SetParent(this);
+    }
+    if (history != nullptr) {
+        history_ = history;
+    }else {
+        EnableHistory();
     }
 }
 
@@ -63,8 +99,8 @@ std::size_t ScriptFunction::FormalParamsLength() const noexcept
 
 void ScriptFunction::SetIdent(Identifier *id) noexcept
 {
-    id_ = id;
-    id_->SetParent(this);
+    SETTER_FOR_CHILD_BODY(ScriptFunction, id, id_);
+    newNode->id_->SetParent(newNode);
 }
 
 ScriptFunction *ScriptFunction::Clone(ArenaAllocator *allocator, AstNode *parent)
@@ -80,7 +116,7 @@ ScriptFunction *ScriptFunction::Clone(ArenaAllocator *allocator, AstNode *parent
     auto *res = util::NodeAllocator::ForceSetParent<ScriptFunction>(
         allocator, allocator,
         ScriptFunctionData {
-            body_ != nullptr ? body_->Clone(allocator, nullptr) : nullptr,
+            Body() != nullptr ? Body()->Clone(allocator, nullptr) : nullptr,
             FunctionSignature {
                 TypeParams() != nullptr ? TypeParams()->Clone(allocator, nullptr)->AsTSTypeParameterDeclaration()
                                         : nullptr,
@@ -88,7 +124,7 @@ ScriptFunction *ScriptFunction::Clone(ArenaAllocator *allocator, AstNode *parent
                 ReturnTypeAnnotation() != nullptr ? ReturnTypeAnnotation()->Clone(allocator, nullptr)->AsTypeNode()
                                                   : nullptr,
                 HasReceiver()},
-            funcFlags_, flags_, lang_});
+            Flags(), Modifiers(), Language()});
     res->SetParent(parent);
     res->SetAnnotations(std::move(annotationUsages));
     return res;
@@ -96,38 +132,45 @@ ScriptFunction *ScriptFunction::Clone(ArenaAllocator *allocator, AstNode *parent
 
 void ScriptFunction::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
 {
-    if (id_ != nullptr) {
-        if (auto *transformedNode = cb(id_); id_ != transformedNode) {
-            id_->SetTransformedNode(transformationName, transformedNode);
-            id_ = transformedNode->AsIdentifier();
+    auto const id = Id();
+    if (id != nullptr) {
+        if (auto *transformedNode = cb(id); id != transformedNode) {
+            id->SetTransformedNode(transformationName, transformedNode);
+            SetIdent(transformedNode->AsIdentifier());
         }
     }
 
-    irSignature_.TransformChildren(cb, transformationName);
+    GetOrCreateHistoryNode()->AsScriptFunction()->irSignature_.TransformChildren(cb, transformationName);
 
-    if (body_ != nullptr) {
-        if (auto *transformedNode = cb(body_); body_ != transformedNode) {
-            body_->SetTransformedNode(transformationName, transformedNode);
-            body_ = transformedNode;
+    auto const body = Body();
+    if (body != nullptr) {
+        if (auto *transformedNode = cb(body); body != transformedNode) {
+            body->SetTransformedNode(transformationName, transformedNode);
+            SetBody(transformedNode);
         }
     }
 
-    for (auto *&it : VectorIterationGuard(Annotations())) {
-        if (auto *transformedNode = cb(it); it != transformedNode) {
-            it->SetTransformedNode(transformationName, transformedNode);
-            it = transformedNode->AsAnnotationUsage();
+    auto const annotations = Annotations();
+    for (size_t ix = 0; ix < annotations.size(); ix++) {
+        if (auto *transformedNode = cb(annotations[ix]); annotations[ix] != transformedNode) {
+            annotations[ix]->SetTransformedNode(transformationName, transformedNode);
+            SetValueAnnotations(transformedNode->AsAnnotationUsage(), ix);
         }
     }
+
 }
 
 void ScriptFunction::Iterate(const NodeTraverser &cb) const
 {
-    if (id_ != nullptr) {
-        cb(id_);
+    auto id = GetHistoryNode()->AsScriptFunction()->id_;
+    if (id != nullptr) {
+        cb(id);
     }
-    irSignature_.Iterate(cb);
-    if (body_ != nullptr) {
-        cb(body_);
+    GetHistoryNode()->AsScriptFunction()->irSignature_.Iterate(cb);
+
+    auto body = GetHistoryNode()->AsScriptFunction()->body_;
+    if (body != nullptr) {
+        cb(body);
     }
     for (auto *it : VectorIterationGuard(Annotations())) {
         cb(it);
@@ -136,9 +179,10 @@ void ScriptFunction::Iterate(const NodeTraverser &cb) const
 
 void ScriptFunction::SetReturnTypeAnnotation(TypeNode *node) noexcept
 {
-    irSignature_.SetReturnType(node);
+    auto newNode = GetOrCreateHistoryNode()->AsScriptFunction();
+    newNode->irSignature_.SetReturnType(node);
     if (node != nullptr) {
-        node->SetParent(this);
+        node->SetParent(newNode);
     }
 }
 
@@ -151,15 +195,15 @@ void ScriptFunction::Dump(ir::AstDumper *dumper) const
         throwMarker = "rethrows";
     }
     dumper->Add({{"type", "ScriptFunction"},
-                 {"id", AstDumper::Nullish(id_)},
+                 {"id", AstDumper::Nullish(Id())},
                  {"generator", IsGenerator()},
                  {"async", IsAsyncFunc()},
-                 {"expression", ((funcFlags_ & ir::ScriptFunctionFlags::EXPRESSION) != 0)},
-                 {"params", irSignature_.Params()},
-                 {"returnType", AstDumper::Optional(irSignature_.ReturnType())},
-                 {"typeParameters", AstDumper::Optional(irSignature_.TypeParams())},
+                 {"expression", ((Flags() & ir::ScriptFunctionFlags::EXPRESSION) != 0)},
+                 {"params", Params()},
+                 {"returnType", AstDumper::Optional(ReturnTypeAnnotation())},
+                 {"typeParameters", AstDumper::Optional(TypeParams())},
                  {"declare", AstDumper::Optional(IsDeclare())},
-                 {"body", AstDumper::Optional(body_)},
+                 {"body", AstDumper::Optional(Body())},
                  {"annotations", AstDumper::Optional(Annotations())},
                  {"throwMarker", AstDumper::Optional(throwMarker)}});
 }
@@ -194,19 +238,20 @@ void ScriptFunction::Dump(ir::SrcDumper *dumper) const
         if (IsArrow()) {
             dumper->Add(" =>");
         }
-        if (body_->IsBlockStatement()) {
+        auto const body = Body();
+        if (body->IsBlockStatement()) {
             dumper->Add(" {");
-            if (!body_->AsBlockStatement()->Statements().empty()) {
+            if (!body->AsBlockStatement()->Statements().empty()) {
                 dumper->IncrIndent();
                 dumper->Endl();
-                body_->Dump(dumper);
+                body->Dump(dumper);
                 dumper->DecrIndent();
                 dumper->Endl();
             }
             dumper->Add("}");
         } else {
             dumper->Add(" ");
-            body_->Dump(dumper);
+            body->Dump(dumper);
         }
     }
     if (!IsArrow()) {
