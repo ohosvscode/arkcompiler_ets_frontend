@@ -10,6 +10,7 @@
   "scripts": {
     "build": "tsc",
     "prepack": "tsc -p ./tsconfig.prod.json",
+    "compile": "tsc -p ./tsconfig.prod.json",
     "test": "npm run copyCollectionDefintion && vitest",
     "testonce": "npm run copyCollectionDefintion && vitest --no-color run",
     "coverage": "npm run copyCollectionDefintion && vitest run --coverage",

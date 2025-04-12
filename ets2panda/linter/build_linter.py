@@ -39,7 +39,7 @@ def run_cmd(cmd, execution_path=None):
                            stdin=subprocess.PIPE,
                            stderr=subprocess.PIPE,
                            cwd=execution_path)
-    stdout, stderr = proc.communicate(timeout=300)
+    stdout, stderr = proc.communicate(timeout=600)
     if proc.returncode != 0:
         raise Exception(stderr.decode())
 
@@ -101,8 +101,10 @@ def pack_arkanalyzer(options):
     clean_old_packages(aa_path, pack_prefix, pack_suffix)
 
     ts_install_cmd = [options.npm, 'install', options.typescript]
-    run_cmd(ts_install_cmd, aa_path)
+    compile_cmd = [options.npm, 'run', 'compile']
     pack_cmd = [options.npm, 'pack']
+    run_cmd(ts_install_cmd, aa_path)
+    run_cmd(compile_cmd, aa_path)
     run_cmd(pack_cmd, aa_path)
 
 
@@ -121,7 +123,11 @@ def install_homecheck(options):
         raise Exception('Failed to find arkanalyzer npm package')
 
     clean_old_packages(hc_path, hc_pack_prefix, pack_suffix)
+    ts_install_cmd = [options.npm, 'install', '--no-save', options.typescript]
     pack_cmd = [options.npm, 'pack']
+    compile_cmd = [options.npm, 'run', 'compile']
+    run_cmd(ts_install_cmd, hc_path)
+    run_cmd(compile_cmd, hc_path)
     run_cmd(pack_cmd, hc_path)
     exist_hc_packs = find_files_by_prefix_suffix(hc_path, hc_pack_prefix, pack_suffix)
     if (exist_hc_packs):
