@@ -383,7 +383,9 @@ static bool CheckArrayElementType(ETSChecker *checker, T *newArrayInstanceExpr)
     if (elementType->IsETSPrimitiveType()) {
         return true;
     }
-
+    if (elementType->IsETSArrayType()) {
+        return true;
+    }
     if (elementType->IsETSObjectType()) {
         auto *calleeObj = elementType->AsETSObjectType();
         const auto flags = checker::ETSObjectFlags::ABSTRACT | checker::ETSObjectFlags::INTERFACE;
