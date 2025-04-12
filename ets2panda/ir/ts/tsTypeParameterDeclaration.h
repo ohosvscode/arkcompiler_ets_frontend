@@ -83,6 +83,9 @@ public:
         v->Accept(this);
     }
 
+    TSTypeParameterDeclaration *Construct(ArenaAllocator *allocator) override;
+    void CopyTo(AstNode *other) const override;
+
 private:
     ArenaVector<TSTypeParameter *> params_;
     varbinder::LocalScope *scope_ {nullptr};

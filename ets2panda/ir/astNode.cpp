@@ -15,8 +15,10 @@
 
 #include "astNode.h"
 #include "ir/astDump.h"
+#include "ir/astNodeHistory.h"
 #include "ir/srcDump.h"
 #include "ir/typed.h"
+#include "compiler/lowering/phase.h"
 
 namespace ark::es2panda::ir {
 
@@ -38,7 +40,7 @@ AstNode::AstNode(AstNode const &other)
         return parent_->IsExported();
     }
 
-    return (flags_ & ModifierFlags::EXPORT) != 0;
+    return (Modifiers() & ModifierFlags::EXPORT) != 0;
 }
 
 [[nodiscard]] bool AstNode::IsDefaultExported() const noexcept
@@ -47,7 +49,7 @@ AstNode::AstNode(AstNode const &other)
         return parent_->IsDefaultExported();
     }
 
-    return (flags_ & ModifierFlags::DEFAULT_EXPORT) != 0;
+    return (Modifiers() & ModifierFlags::DEFAULT_EXPORT) != 0;
 }
 
 [[nodiscard]] bool AstNode::IsExportedType() const noexcept
@@ -56,7 +58,7 @@ AstNode::AstNode(AstNode const &other)
         return this->parent_->IsExportedType();
     }
 
-    return (flags_ & ModifierFlags::EXPORT_TYPE) != 0;
+    return (Modifiers() & ModifierFlags::EXPORT_TYPE) != 0;
 }
 
 [[nodiscard]] bool AstNode::HasExportAlias() const noexcept
@@ -258,4 +260,126 @@ void AstNode::CleanUp()
         this->AsTyped()->SetTsType(nullptr);
     }
 }
+
+bool AstNode::IsReadonly() const noexcept
+{
+    return (Modifiers() & ModifierFlags::READONLY) != 0;
+}
+
+// NOTE: For readonly parameter type
+bool AstNode::IsReadonlyType() const noexcept
+{
+    return (Modifiers() & ModifierFlags::READONLY_PARAMETER) != 0;
+}
+
+bool AstNode::IsOptionalDeclaration() const noexcept
+{
+    return (Modifiers() & ModifierFlags::OPTIONAL) != 0;
+}
+
+bool AstNode::IsDefinite() const noexcept
+{
+    return (Modifiers() & ModifierFlags::DEFINITE) != 0;
+}
+
+bool AstNode::IsConstructor() const noexcept
+{
+    return (Modifiers() & ModifierFlags::CONSTRUCTOR) != 0;
+}
+
+bool AstNode::IsOverride() const noexcept
+{
+    return (Modifiers() & ModifierFlags::OVERRIDE) != 0;
+}
+
+AstNode *AstNode::ShallowClone(ArenaAllocator *allocator)
+{
+    auto clone = Construct(allocator);
+    CopyTo(clone);
+    return clone;
+}
+
+void AstNode::CopyTo(AstNode *other) const
+{
+    ES2PANDA_ASSERT(other->type_ == type_);
+
+    other->parent_ = parent_;
+    other->range_ = range_;
+    other->flags_ = flags_;
+    other->astNodeFlags_ = astNodeFlags_;
+    other->boxingUnboxingFlags_ = boxingUnboxingFlags_;
+    other->history_ = history_;
+    other->variable_ = variable_;
+    other->originalNode_ = originalNode_;
+    other->transformedNode_ = transformedNode_;
+}
+
+AstNode *AstNode::Construct([[maybe_unused]] ArenaAllocator *allocator)
+{
+    ES2PANDA_UNREACHABLE();
+}
+
+const AstNode *AstNode::GetHistoryNode() const
+{
+    const AstNode *node = nullptr;
+
+    if (HistoryEnabled()) {
+        node = history_->Get(compiler::GetPhaseManager()->CurrentPhaseId());
+    } else {
+        node = this;
+    }
+
+    ES2PANDA_ASSERT(node != nullptr);
+    return node;
+}
+
+AstNode *AstNode::GetOrCreateHistoryNode()
+{
+    AstNode *node = nullptr;
+
+    if (HistoryEnabled()) {
+        node = history_->At(compiler::GetPhaseManager()->CurrentPhaseId());
+        if (node == nullptr) {
+            node = history_->Get(compiler::GetPhaseManager()->PreviousPhaseId());
+            ES2PANDA_ASSERT(node != nullptr);
+            node = node->ShallowClone(compiler::GetPhaseManager()->Allocator());
+            history_->Set(node, compiler::GetPhaseManager()->CurrentPhaseId());
+        }
+    } else {
+        node = this;
+    }
+
+    return node;
+}
+
+void AstNode::AddModifier(ModifierFlags const flags) noexcept
+{
+    if (!All(Modifiers(), flags)) {
+        GetOrCreateHistoryNode()->flags_ |= flags;
+    }
+}
+
+void AstNode::ClearModifier(ModifierFlags const flags) noexcept
+{
+    if (Any(Modifiers(), flags)) {
+        GetOrCreateHistoryNode()->flags_ &= ~flags;
+    }
+}
+
+void AstNode::EnableHistory()
+{
+    return;
+    // if (HistoryEnabled()) {
+    //     return;
+    // }
+    //
+    // history_ = compiler::GetPhaseManager()->Allocator()->New<AstNodeHistory>(
+    //     this, compiler::GetPhaseManager()->CurrentPhaseId(), compiler::GetPhaseManager()->Allocator());
+}
+
+bool AstNode::HistoryEnabled() const
+{
+    return history_ != nullptr;
+}
+
 }  // namespace ark::es2panda::ir

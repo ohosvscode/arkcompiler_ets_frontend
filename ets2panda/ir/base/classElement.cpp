@@ -20,22 +20,29 @@
 
 namespace ark::es2panda::ir {
 
+SETTER_FOR_CHILD(ClassElement, OrigEnumMember, enumMember_, TSEnumMember *);
+SETTER_FOR_CHILD(ClassElement, Key, key_, Expression *);
+
+SETTER_FOR_ARENAVECTOR_CHILD(ClassElement, Decorators, decorators_, Decorator *);
+
 void ClassElement::SetValue(Expression *value) noexcept
 {
     if (value != nullptr) {
         value->SetParent(this);
     }
-    value_ = value;
+    SETTER_FOR_CHILD_BODY(ClassElement, value, value_);
 }
 
 Identifier *ClassElement::Id() noexcept
 {
-    return key_ != nullptr && key_->IsIdentifier() ? key_->AsIdentifier() : nullptr;
+    auto const key = GetHistoryNode()->AsClassElement()->key_;
+    return key != nullptr && key->IsIdentifier() ? key->AsIdentifier() : nullptr;
 }
 
 const Identifier *ClassElement::Id() const noexcept
 {
-    return key_ != nullptr && key_->IsIdentifier() ? key_->AsIdentifier() : nullptr;
+    auto const key = GetHistoryNode()->AsClassElement()->key_;
+    return key != nullptr && key->IsIdentifier() ? key->AsIdentifier() : nullptr;
 }
 
 bool ClassElement::IsPrivateElement() const noexcept
@@ -44,6 +51,21 @@ bool ClassElement::IsPrivateElement() const noexcept
         return false;
     }
 
-    return key_->IsIdentifier() && key_->AsIdentifier()->IsPrivateIdent();
+    auto const key = GetHistoryNode()->AsClassElement()->key_;
+    return key->IsIdentifier() && key->AsIdentifier()->IsPrivateIdent();
 }
+
+void ClassElement::CopyTo(AstNode *other) const
+{
+    auto otherImpl = other->AsClassElement();
+
+    otherImpl->key_ = key_;
+    otherImpl->value_ = value_;
+    otherImpl->decorators_ = decorators_;
+    otherImpl->isComputed_ = isComputed_;
+    otherImpl->enumMember_ = enumMember_;
+
+    TypedStatement::CopyTo(other);
+};
+
 }  // namespace ark::es2panda::ir

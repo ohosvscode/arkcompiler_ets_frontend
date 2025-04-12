@@ -28,28 +28,48 @@
 #include "ir/ts/tsClassImplements.h"
 
 namespace ark::es2panda::ir {
+
+SETTER_FOR_CHILD(ClassDefinition, Ctor, ctor_, MethodDefinition *);
+SETTER_FOR_CHILD(ClassDefinition, TypeParams, typeParams_, TSTypeParameterDeclaration *);
+SETTER_FOR_CHILD(ClassDefinition, OrigEnumDecl, origEnumDecl_, TSEnumDeclaration *);
+SETTER_FOR_CHILD(ClassDefinition, AnonClass, anonClass_, ClassDeclaration *);
+SETTER_FOR_CHILD(ClassDefinition, SuperClass, superClass_, Expression *);
+SETTER_FOR_CHILD(ClassDefinition, SuperTypeParams, superTypeParams_, TSTypeParameterInstantiation *);
+
+SETTER_FOR_FIELD(ClassDefinition, Scope, scope_, varbinder::LocalScope *);
+SETTER_FOR_FIELD(ClassDefinition, Modifiers, modifiers_, ClassDefinitionModifiers);
+SETTER_FOR_FIELD(ClassDefinition, InternalName, internalName_, util::StringView);
+
+SETTER_FOR_ARENAVECTOR_CHILD(ClassDefinition, Body, body_, AstNode *);
+SETTER_FOR_ARENAVECTOR_CHILD(ClassDefinition, Implements, implements_, TSClassImplements *);
+
+
 const FunctionExpression *ClassDefinition::Ctor() const
 {
-    return ctor_ != nullptr ? ctor_->Value()->AsFunctionExpression() : nullptr;
+    auto const newNode = GetHistoryNode()->AsClassDefinition();
+    return newNode->ctor_ != nullptr ? newNode->ctor_->Value()->AsFunctionExpression() : nullptr;
 }
 
 bool ClassDefinition::HasPrivateMethod() const
 {
-    return std::any_of(body_.cbegin(), body_.cend(), [](auto *element) {
+    auto const body = Body();
+    return std::any_of(body.cbegin(), body.cend(), [](auto const *element) {
         return element->IsMethodDefinition() && element->AsClassElement()->IsPrivateElement();
     });
 }
 
 bool ClassDefinition::HasNativeMethod() const
 {
-    return std::any_of(body_.cbegin(), body_.cend(), [](auto *element) {
+    auto const body = Body();
+    return std::any_of(body.cbegin(), body.cend(), [](auto const *element) {
         return element->IsMethodDefinition() && element->AsMethodDefinition()->IsNative();
     });
 }
 
 bool ClassDefinition::HasComputedInstanceField() const
 {
-    return std::any_of(body_.cbegin(), body_.cend(), [](auto *element) {
+    auto const body = Body();
+    return std::any_of(body.cbegin(), body.cend(), [](auto *element) {
         return element->IsClassProperty() && element->AsClassElement()->IsComputed() &&
                !(element->AsClassElement()->Modifiers() & ir::ModifierFlags::STATIC);
     });
@@ -57,113 +77,129 @@ bool ClassDefinition::HasComputedInstanceField() const
 
 bool ClassDefinition::HasMatchingPrivateKey(const util::StringView &name) const
 {
-    return std::any_of(body_.cbegin(), body_.cend(), [&name](auto *element) {
+    auto const body = Body();
+    return std::any_of(body.cbegin(), body.cend(), [&name](auto *element) {
         return element->AsClassElement()->IsPrivateElement() && element->AsClassElement()->Id()->Name() == name;
     });
 }
 
 void ClassDefinition::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
 {
-    if (ident_ != nullptr) {
-        if (auto *transformedNode = cb(ident_); ident_ != transformedNode) {
-            ident_->SetTransformedNode(transformationName, transformedNode);
-            ident_ = transformedNode->AsIdentifier();
+    auto const ident = Ident();
+    if (ident != nullptr) {
+        if (auto *transformedNode = cb(ident); ident != transformedNode) {
+            ident->SetTransformedNode(transformationName, transformedNode);
+            SetIdent(transformedNode->AsIdentifier());
         }
     }
 
-    if (typeParams_ != nullptr) {
-        if (auto *transformedNode = cb(typeParams_); typeParams_ != transformedNode) {
-            typeParams_->SetTransformedNode(transformationName, transformedNode);
-            typeParams_ = transformedNode->AsTSTypeParameterDeclaration();
+    auto const typeParam = TypeParams();
+    if (typeParam != nullptr) {
+        if (auto *transformedNode = cb(typeParam); typeParam != transformedNode) {
+            typeParam->SetTransformedNode(transformationName, transformedNode);
+            SetTypeParams(transformedNode->AsTSTypeParameterDeclaration());
         }
     }
 
-    if (superClass_ != nullptr) {
-        if (auto *transformedNode = cb(superClass_); superClass_ != transformedNode) {
-            superClass_->SetTransformedNode(transformationName, transformedNode);
-            superClass_ = transformedNode->AsExpression();
+    auto const superClass = SuperClass();
+    if (superClass != nullptr) {
+        if (auto *transformedNode = cb(superClass); superClass != transformedNode) {
+            superClass->SetTransformedNode(transformationName, transformedNode);
+            SetSuperClass(transformedNode->AsExpression());
         }
     }
 
-    if (superTypeParams_ != nullptr) {
-        if (auto *transformedNode = cb(superTypeParams_); superTypeParams_ != transformedNode) {
-            superTypeParams_->SetTransformedNode(transformationName, transformedNode);
-            superTypeParams_ = transformedNode->AsTSTypeParameterInstantiation();
+    auto const superTypeParam = SuperTypeParams();
+    if (superTypeParam != nullptr) {
+        if (auto *transformedNode = cb(superTypeParam); superTypeParam != transformedNode) {
+            superTypeParam->SetTransformedNode(transformationName, transformedNode);
+            SetSuperTypeParams(transformedNode->AsTSTypeParameterInstantiation());
         }
     }
 
-    for (auto *&it : VectorIterationGuard(implements_)) {
-        if (auto *transformedNode = cb(it); it != transformedNode) {
-            it->SetTransformedNode(transformationName, transformedNode);
-            it = transformedNode->AsTSClassImplements();
+    auto const implement = Implements();
+    for (size_t ix = 0; ix < implement.size(); ix++) {
+        if (auto *transformedNode = cb(implement[ix]); implement[ix] != transformedNode) {
+            implement[ix]->SetTransformedNode(transformationName, transformedNode);
+            SetValueImplements(transformedNode->AsTSClassImplements(), ix);
         }
     }
 
-    for (auto *&it : VectorIterationGuard(Annotations())) {
-        if (auto *transformedNode = cb(it); it != transformedNode) {
-            it->SetTransformedNode(transformationName, transformedNode);
-            it = transformedNode->AsAnnotationUsage();
+    auto const annotations = Annotations();
+    for (size_t ix = 0; ix < annotations.size(); ix++) {
+        if (auto *transformedNode = cb(annotations[ix]); annotations[ix] != transformedNode) {
+            annotations[ix]->SetTransformedNode(transformationName, transformedNode);
+            SetValueAnnotations(transformedNode->AsAnnotationUsage(), ix);
         }
     }
 
-    if (ctor_ != nullptr) {
-        if (auto *transformedNode = cb(ctor_); ctor_ != transformedNode) {
-            ctor_->SetTransformedNode(transformationName, transformedNode);
-            ctor_ = transformedNode->AsMethodDefinition();
+    auto const ctor = Ctor();
+    if (ctor != nullptr) {
+        if (auto *transformedNode = cb(ctor); ctor != transformedNode) {
+            ctor->SetTransformedNode(transformationName, transformedNode);
+            SetCtor(transformedNode->AsMethodDefinition());
         }
     }
 
     // Survives adding new elements to the end
     // NOLINTNEXTLINE(modernize-loop-convert)
-    for (size_t ix = 0; ix < body_.size(); ix++) {
-        if (auto *transformedNode = cb(body_[ix]); body_[ix] != transformedNode) {
-            body_[ix]->SetTransformedNode(transformationName, transformedNode);
-            body_[ix] = transformedNode;
+    auto const body = Body();
+    for (size_t ix = 0; ix < body.size(); ix++) {
+        if (auto *transformedNode = cb(body[ix]); body[ix] != transformedNode) {
+            body[ix]->SetTransformedNode(transformationName, transformedNode);
+            SetValueBody(transformedNode, ix);
         }
     }
 }
 
 void ClassDefinition::Iterate(const NodeTraverser &cb) const
 {
-    if (ident_ != nullptr) {
-        cb(ident_);
+    auto const ident = GetHistoryNode()->AsClassDefinition()->ident_;
+    if (ident != nullptr) {
+        cb(ident);
     }
 
-    if (typeParams_ != nullptr) {
-        cb(typeParams_);
+    auto const typeParams = GetHistoryNode()->AsClassDefinition()->typeParams_;
+    if (typeParams != nullptr) {
+        cb(typeParams);
     }
 
-    if (superClass_ != nullptr) {
-        cb(superClass_);
+    auto const superClass = GetHistoryNode()->AsClassDefinition()->superClass_;
+    if (superClass != nullptr) {
+        cb(superClass);
     }
 
-    if (superTypeParams_ != nullptr) {
-        cb(superTypeParams_);
+    auto const superTypeParams = GetHistoryNode()->AsClassDefinition()->superTypeParams_;
+    if (superTypeParams != nullptr) {
+        cb(superTypeParams);
     }
 
     // Survives adding new elements to the end
     // NOLINTNEXTLINE(modernize-loop-convert)
-    for (size_t ix = 0; ix < implements_.size(); ix++) {
-        cb(implements_[ix]);
+    auto const implements = GetHistoryNode()->AsClassDefinition()->implements_;
+    for (size_t ix = 0; ix < implements.size(); ix++) {
+        cb(implements[ix]);
     }
 
     for (auto *it : VectorIterationGuard(Annotations())) {
         cb(it);
     }
 
-    if (ctor_ != nullptr) {
-        cb(ctor_);
+    auto const ctor = GetHistoryNode()->AsClassDefinition()->ctor_;
+    if (ctor != nullptr) {
+        cb(ctor);
     }
 
     // NOLINTNEXTLINE(modernize-loop-convert)
-    for (size_t ix = 0; ix < body_.size(); ix++) {
-        cb(body_[ix]);
+    auto const body = GetHistoryNode()->AsClassDefinition()->body_;
+    for (size_t ix = 0; ix < body.size(); ix++) {
+        cb(body[ix]);
     }
 }
 
 void ClassDefinition::SetIdent(ir::Identifier *ident) noexcept
 {
-    ident_ = ident;
+    SETTER_FOR_CHILD_BODY(ClassDefinition, ident ,ident_);
     if (ident_ != nullptr) {
         ident_->SetParent(this);
     }
@@ -187,13 +223,14 @@ void ClassDefinition::Dump(ir::AstDumper *dumper) const
 // This method is needed by OHOS CI code checker
 void ClassDefinition::DumpBody(ir::SrcDumper *dumper) const
 {
+    auto const body = Body();
     dumper->Add(" {");
-    if (!body_.empty()) {
+    if (!body.empty()) {
         dumper->IncrIndent();
         dumper->Endl();
-        for (auto elem : body_) {
+        for (auto elem : body) {
             elem->Dump(dumper);
-            if (elem == body_.back()) {
+            if (elem == body.back()) {
                 dumper->DecrIndent();
             }
             dumper->Endl();
@@ -205,13 +242,14 @@ void ClassDefinition::DumpBody(ir::SrcDumper *dumper) const
 void ClassDefinition::Dump(ir::SrcDumper *dumper) const
 {
     // NOTE: plugin API fails
-    if ((ident_->Name().StartsWith("$dynmodule")) || (ident_->Name().StartsWith("$jscall"))) {
+    auto const ident = Ident();
+    if ((ident->Name().StartsWith("$dynmodule")) || (ident->Name().StartsWith("$jscall"))) {
         return;
     }
-    for (auto *anno : Annotations()) {
+    for (auto const *anno : Annotations()) {
         anno->Dump(dumper);
     }
-    ES2PANDA_ASSERT(ident_ != nullptr);
+    ES2PANDA_ASSERT(ident != nullptr);
 
     if (IsExtern()) {
         dumper->Add("extern ");
@@ -233,23 +271,23 @@ void ClassDefinition::Dump(ir::SrcDumper *dumper) const
         dumper->Add("abstract ");
     }
 
-    dumper->Add(parent_->IsETSStructDeclaration() ? "struct " : "class ");
-    ident_->Dump(dumper);
+    dumper->Add(Parent()->IsETSStructDeclaration() ? "struct " : "class ");
+    ident->Dump(dumper);
 
-    if (typeParams_ != nullptr) {
+    if (TypeParams() != nullptr) {
         dumper->Add("<");
-        typeParams_->Dump(dumper);
+        TypeParams()->Dump(dumper);
         dumper->Add("> ");
     }
 
-    if (superClass_ != nullptr) {
+    if (SuperClass()!= nullptr) {
         dumper->Add(" extends ");
-        superClass_->Dump(dumper);
+        SuperClass()->Dump(dumper);
     }
 
-    DumpItems(dumper, " implements ", implements_);
+    DumpItems(dumper, " implements ", Implements());
 
-    if (!IsDeclare() || !body_.empty()) {
+    if (!IsDeclare() || !Body().empty()) {
         DumpBody(dumper);
     }
     if (IsLocal()) {
@@ -276,6 +314,38 @@ checker::Type *ClassDefinition::Check(checker::TSChecker *checker)
 checker::VerifiedType ClassDefinition::Check(checker::ETSChecker *checker)
 {
     return {this, checker->GetAnalyzer()->Check(this)};
+}
+
+ClassDefinition *ClassDefinition::Construct(ArenaAllocator *allocator)
+{
+    ArenaVector<AstNode *> body {allocator->Adapter()};
+    return allocator->New<ClassDefinition>(allocator, nullptr, std::move(body), ClassDefinitionModifiers::NONE,
+                                           ModifierFlags::NONE, Language::Id::COUNT, history_);
+}
+
+void ClassDefinition::CopyTo(AstNode *other) const
+{
+    auto otherImpl = other->AsClassDefinition();
+
+    otherImpl->scope_ = scope_;
+    otherImpl->internalName_ = internalName_;
+    otherImpl->ident_ = ident_;
+    otherImpl->typeParams_ = typeParams_;
+    otherImpl->superTypeParams_ = superTypeParams_;
+    otherImpl->implements_ = implements_;
+    otherImpl->ctor_ = ctor_;
+    otherImpl->superClass_ = superClass_;
+    otherImpl->body_ = body_;
+    otherImpl->modifiers_ = modifiers_;
+    otherImpl->lang_ = lang_;
+    otherImpl->capturedVars_ = capturedVars_;
+    otherImpl->localVariableIsNeeded_ = localVariableIsNeeded_;
+    otherImpl->origEnumDecl_ = origEnumDecl_;
+    otherImpl->anonClass_ = anonClass_;
+    otherImpl->localIndex_ = localIndex_;
+    otherImpl->localPrefix_ = localPrefix_;
+
+    AnnotationAllowed<TypedAstNode>::CopyTo(other);
 }
 
 int ClassDefinition::classCounter_ = 0;

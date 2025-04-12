@@ -19,6 +19,7 @@
 #include "ir/astNode.h"
 #include "ir/statement.h"
 #include "ir/statements/annotationUsage.h"
+#include "util/es2pandaMacros.h"
 
 namespace ark::es2panda::ir {
 
@@ -30,6 +31,27 @@ public:
 
     NO_COPY_OPERATOR(AnnotationAllowed);
     NO_MOVE_SEMANTIC(AnnotationAllowed);
+
+    void EmplaceAnnotations(AnnotationUsage *source) {
+        auto newNode = reinterpret_cast<AnnotationAllowed<T> *>(this->GetOrCreateHistoryNode());
+        CHANGEABLE_SET_CHILD(newNode);
+        newNode->annotations_.emplace_back(source);
+    }
+
+    void ClearAnnotations() {
+        auto newNode = reinterpret_cast<AnnotationAllowed<T> *>(this->GetOrCreateHistoryNode());
+        CHANGEABLE_SET_CHILD(newNode);
+        newNode->annotations_.clear();
+    }
+
+    void SetValueAnnotations(AnnotationUsage *source, size_t index) {
+        auto newNode = reinterpret_cast<AnnotationAllowed<T> *>(this->GetOrCreateHistoryNode());
+        CHANGEABLE_SET_CHILD(newNode);
+        auto &arenaVector = newNode->annotations_;
+        ES2PANDA_ASSERT(arenaVector.size() > index);
+        arenaVector[index] = source;
+    };
+
 
     [[nodiscard]] ArenaVector<ir::AnnotationUsage *> &Annotations() noexcept
     {
@@ -90,6 +112,13 @@ protected:
     AnnotationAllowed(AnnotationAllowed const &other)
         : T(static_cast<T const &>(other)), annotations_(other.annotations_.get_allocator())
     {
+    }
+
+    void CopyTo(AstNode *other) const override
+    {
+        auto otherImpl = static_cast<AnnotationAllowed<T> *>(other);
+        otherImpl->annotations_ = annotations_;
+        T::CopyTo(other);
     }
 
 private:

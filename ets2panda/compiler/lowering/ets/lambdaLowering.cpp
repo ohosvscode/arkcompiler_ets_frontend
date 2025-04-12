@@ -275,7 +275,7 @@ static ir::MethodDefinition *SetUpCalleeMethod(public_lib::Context *ctx, LambdaI
     auto *funcExpr = util::NodeAllocator::ForceSetParent<ir::FunctionExpression>(allocator, func);
     auto *method = util::NodeAllocator::ForceSetParent<ir::MethodDefinition>(
         allocator, ir::MethodDefinitionKind::METHOD, calleeNameClone, funcExpr, modifierFlags, allocator, false);
-    calleeClass->Definition()->Body().push_back(method);
+    calleeClass->Definition()->EmplaceBody(method);
     method->SetParent(calleeClass->Definition());
 
     auto *var =
@@ -489,7 +489,7 @@ static void CreateLambdaClassConstructor(public_lib::Context *ctx, ir::ClassDefi
         allocator, ir::MethodDefinitionKind::CONSTRUCTOR, constructorIdClone, funcExpr, ir::ModifierFlags::NONE,
         allocator, false);
 
-    classDefinition->Body().push_back(ctor);
+    classDefinition->EmplaceBody(ctor);
     ctor->SetParent(classDefinition);
 }
 
@@ -701,7 +701,7 @@ static void CreateLambdaClassInvokeMethod(public_lib::Context *ctx, LambdaInfo c
         false);
     ES2PANDA_ASSERT(!invokeMethod->IsStatic());
 
-    lciInfo->classDefinition->Body().push_back(invokeMethod);
+    lciInfo->classDefinition->EmplaceBody(invokeMethod);
     invokeMethod->SetParent(lciInfo->classDefinition);
 }
 

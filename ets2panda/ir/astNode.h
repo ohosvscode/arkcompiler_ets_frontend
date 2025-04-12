@@ -96,6 +96,7 @@ inline std::string_view ToString(AstNodeType nodeType)
 #undef STRING_FROM_NODE_TYPE
 
 // Forward declarations
+class AstNodeHistory;
 class AstDumper;
 class Expression;
 class SrcDumper;
@@ -339,95 +340,77 @@ public:
         return false;
     }
 
-    [[nodiscard]] bool IsReadonly() const noexcept
-    {
-        return (flags_ & ModifierFlags::READONLY) != 0;
-    }
+    [[nodiscard]] bool IsReadonly() const noexcept;
 
     // NOTE: For readonly parameter type
-    [[nodiscard]] bool IsReadonlyType() const noexcept
-    {
-        return (flags_ & ModifierFlags::READONLY_PARAMETER) != 0;
-    }
+    [[nodiscard]] bool IsReadonlyType() const noexcept;
 
-    [[nodiscard]] bool IsOptionalDeclaration() const noexcept
-    {
-        return (flags_ & ModifierFlags::OPTIONAL) != 0;
-    }
+    [[nodiscard]] bool IsOptionalDeclaration() const noexcept;
 
-    [[nodiscard]] bool IsDefinite() const noexcept
-    {
-        return (flags_ & ModifierFlags::DEFINITE) != 0;
-    }
+    [[nodiscard]] bool IsDefinite() const noexcept;
 
-    [[nodiscard]] bool IsConstructor() const noexcept
-    {
-        return (flags_ & ModifierFlags::CONSTRUCTOR) != 0;
-    }
+    [[nodiscard]] bool IsConstructor() const noexcept;
 
-    [[nodiscard]] bool IsOverride() const noexcept
-    {
-        return (flags_ & ModifierFlags::OVERRIDE) != 0;
-    }
+    [[nodiscard]] bool IsOverride() const noexcept;
 
     void SetOverride() noexcept
     {
-        flags_ |= ModifierFlags::OVERRIDE;
+        AddModifier(ModifierFlags::OVERRIDE);
     }
 
     [[nodiscard]] bool IsAsync() const noexcept
     {
-        return (flags_ & ModifierFlags::ASYNC) != 0;
+        return (Modifiers() & ModifierFlags::ASYNC) != 0;
     }
 
     [[nodiscard]] bool IsSynchronized() const noexcept
     {
-        return (flags_ & ModifierFlags::SYNCHRONIZED) != 0;
+        return (Modifiers() & ModifierFlags::SYNCHRONIZED) != 0;
     }
 
     [[nodiscard]] bool IsNative() const noexcept
     {
-        return (flags_ & ModifierFlags::NATIVE) != 0;
+        return (Modifiers() & ModifierFlags::NATIVE) != 0;
     }
 
     [[nodiscard]] bool IsConst() const noexcept
     {
-        return (flags_ & ModifierFlags::CONST) != 0;
+        return (Modifiers() & ModifierFlags::CONST) != 0;
     }
 
     [[nodiscard]] bool IsStatic() const noexcept
     {
-        return (flags_ & ModifierFlags::STATIC) != 0;
+        return (Modifiers() & ModifierFlags::STATIC) != 0;
     }
 
     [[nodiscard]] bool IsFinal() const noexcept
     {
-        return (flags_ & ModifierFlags::FINAL) != 0U;
+        return (Modifiers() & ModifierFlags::FINAL) != 0U;
     }
 
     [[nodiscard]] bool IsAbstract() const noexcept
     {
-        return (flags_ & ModifierFlags::ABSTRACT) != 0;
+        return (Modifiers() & ModifierFlags::ABSTRACT) != 0;
     }
 
     [[nodiscard]] bool IsPublic() const noexcept
     {
-        return (flags_ & ModifierFlags::PUBLIC) != 0;
+        return (Modifiers() & ModifierFlags::PUBLIC) != 0;
     }
 
     [[nodiscard]] bool IsProtected() const noexcept
     {
-        return (flags_ & ModifierFlags::PROTECTED) != 0;
+        return (Modifiers() & ModifierFlags::PROTECTED) != 0;
     }
 
     [[nodiscard]] bool IsPrivate() const noexcept
     {
-        return (flags_ & ModifierFlags::PRIVATE) != 0;
+        return (Modifiers() & ModifierFlags::PRIVATE) != 0;
     }
 
     [[nodiscard]] bool IsInternal() const noexcept
     {
-        return (flags_ & ModifierFlags::INTERNAL) != 0;
+        return (Modifiers() & ModifierFlags::INTERNAL) != 0;
     }
 
     [[nodiscard]] bool IsExported() const noexcept;
@@ -438,42 +421,36 @@ public:
 
     [[nodiscard]] bool IsDeclare() const noexcept
     {
-        return (flags_ & ModifierFlags::DECLARE) != 0;
+        return (Modifiers() & ModifierFlags::DECLARE) != 0;
     }
 
     [[nodiscard]] bool IsIn() const noexcept
     {
-        return (flags_ & ModifierFlags::IN) != 0;
+        return (Modifiers() & ModifierFlags::IN) != 0;
     }
 
     [[nodiscard]] bool IsOut() const noexcept
     {
-        return (flags_ & ModifierFlags::OUT) != 0;
+        return (Modifiers() & ModifierFlags::OUT) != 0;
     }
 
     [[nodiscard]] bool IsSetter() const noexcept
     {
-        return (flags_ & ModifierFlags::SETTER) != 0;
+        return (Modifiers() & ModifierFlags::SETTER) != 0;
     }
 
-    void AddModifier(ModifierFlags const flags) noexcept
-    {
-        flags_ |= flags;
-    }
+    void AddModifier(ModifierFlags const flags) noexcept;
 
-    void ClearModifier(ModifierFlags const flags) noexcept
-    {
-        flags_ &= ~flags;
-    }
+    void ClearModifier(ModifierFlags const flags) noexcept;
 
     [[nodiscard]] ModifierFlags Modifiers() noexcept
     {
-        return flags_;
+        return GetHistoryNode()->flags_;
     }
 
     [[nodiscard]] ModifierFlags Modifiers() const noexcept
     {
-        return flags_;
+        return GetHistoryNode()->flags_;
     }
 
     [[nodiscard]] bool HasExportAlias() const noexcept;
@@ -566,13 +543,24 @@ public:
 
     virtual void CleanUp();
 
+    AstNode *ShallowClone(ArenaAllocator *allocator);
+
 protected:
     AstNode(AstNode const &other);
+
+    virtual AstNode *Construct([[maybe_unused]] ArenaAllocator *allocator);
+
+    virtual void CopyTo(AstNode *other) const;
 
     void SetType(AstNodeType const type) noexcept
     {
         type_ = type;
     }
+
+    void EnableHistory();
+    bool HistoryEnabled() const;
+    const AstNode *GetHistoryNode() const;
+    AstNode *GetOrCreateHistoryNode();
 
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
     AstNode *parent_ {};
@@ -581,6 +569,7 @@ protected:
     ModifierFlags flags_ {};
     mutable AstNodeFlags astNodeFlags_ {};
     mutable BoxingUnboxingFlags boxingUnboxingFlags_ {};
+    AstNodeHistory *history_ {nullptr};
     // NOLINTEND(misc-non-private-member-variables-in-classes)
 
 private:
@@ -609,6 +598,15 @@ public:
     void SetTsTypeAnnotation(TypeNode *const typeAnnotation) noexcept
     {
         typeAnnotation_ = typeAnnotation;
+    }
+
+    void CopyTo(AstNode *other) const override
+    {
+        auto otherImpl = reinterpret_cast<Annotated<T> *>(other);
+
+        otherImpl->typeAnnotation_ = typeAnnotation_;
+
+        T::CopyTo(other);
     }
 
 protected:

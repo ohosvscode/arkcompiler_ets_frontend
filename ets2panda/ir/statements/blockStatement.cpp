@@ -22,6 +22,7 @@
 #include "checker/ETSchecker.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
+#include "utils/arena_containers.h"
 
 namespace ark::es2panda::ir {
 void BlockStatement::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
@@ -108,4 +109,22 @@ checker::VerifiedType BlockStatement::Check([[maybe_unused]] checker::ETSChecker
 {
     return {this, checker->GetAnalyzer()->Check(this)};
 }
+
+BlockStatement *BlockStatement::Construct(ArenaAllocator *allocator)
+{
+    ArenaVector<Statement *> statementList(allocator->Adapter());
+    return allocator->New<BlockStatement>(allocator, std::move(statementList));
+}
+
+void BlockStatement::CopyTo(AstNode *other) const
+{
+    auto otherImpl = other->AsBlockStatement();
+
+    otherImpl->scope_ = scope_;
+    otherImpl->statements_ = statements_;
+    otherImpl->trailingBlocks_ = trailingBlocks_;
+
+    Statement::CopyTo(other);
+};
+
 }  // namespace ark::es2panda::ir
