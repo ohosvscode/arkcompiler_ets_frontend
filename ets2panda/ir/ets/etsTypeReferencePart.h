@@ -17,6 +17,7 @@
 #define ES2PANDA_IR_ETS_TYPE_REFERENCE_PART_H
 
 #include "ir/typeNode.h"
+#include "util/es2pandaMacros.h"
 
 namespace ark::es2panda::ir {
 
