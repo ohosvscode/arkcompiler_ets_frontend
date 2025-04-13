@@ -49,6 +49,18 @@
         "methd_return_type": "void | Promise<void>",
         "codeKind": 115
       }
+    },
+    {
+        "file_path": ["component/styled_string.d.ts"],
+        "api_info": {
+          "problem": "DeclWithDuplicateName",
+          "api_name": "TextStyle",
+          "api_type": "ClassDeclaration",
+          "api_optional": false,
+          "api_global": true,
+          "parent_api": []
+        },
+        "import_path": []
     }
   ]
 }

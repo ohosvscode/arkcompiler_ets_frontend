@@ -18,11 +18,13 @@ export class ApiFuncArg {
   name: string;
   type: string;
   is_optional: boolean;
+  hasDefault?: boolean;
 
   constructor(data: Partial<ApiFuncArg>) {
     this.name = data.name || '';
     this.type = data.type || '';
     this.is_optional = data.is_optional || false;
+    this.hasDefault = data.hasDefault || false;
   }
 }
 
@@ -43,19 +45,21 @@ export class ApiInfo {
   api_name: string;
   api_type: string;
   api_optional: boolean;
-  api_auto_fix: boolean;
-  api_auto_fix_context: string;
-  target_type: string;
-  api_func_args: ApiFuncArg[];
-  parent_api: ParentApi[];
-  methd_return_type: string;
-  codeKind: number;
+  api_global?: boolean;
+  api_auto_fix?: boolean;
+  api_auto_fix_context?: string;
+  target_type?: string;
+  api_func_args?: ApiFuncArg[];
+  parent_api?: ParentApi[];
+  methd_return_type?: string;
+  codeKind?: number;
 
   constructor(data: Partial<ApiInfo>) {
     this.problem = data.problem || '';
     this.api_name = data.api_name || '';
     this.api_type = data.api_type || '';
     this.api_optional = data.api_optional || false;
+    this.api_global = data.api_global || false;
     this.api_auto_fix = data.api_auto_fix || false;
     this.api_auto_fix_context = data.api_auto_fix_context || '';
     this.target_type = data.target_type || '';
@@ -72,10 +76,10 @@ export class ApiInfo {
 
 // Define the API list item class
 export class ApiListItem {
-  import_path: string[];
+  import_path?: string[];
   file_path: string[];
   api_info: ApiInfo;
-  is_global: boolean;
+  is_global?: boolean;
 
   constructor(data: Partial<ApiListItem>) {
     this.import_path = data.import_path || [];
