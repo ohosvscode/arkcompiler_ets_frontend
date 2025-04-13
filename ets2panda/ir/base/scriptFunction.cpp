@@ -142,7 +142,7 @@ void ScriptFunction::TransformChildren(const NodeTransformer &cb, std::string_vi
 
     GetOrCreateHistoryNode()->AsScriptFunction()->irSignature_.TransformChildren(cb, transformationName);
 
-    auto const body = Body();
+    auto const &body = Body();
     if (body != nullptr) {
         if (auto *transformedNode = cb(body); body != transformedNode) {
             body->SetTransformedNode(transformationName, transformedNode);
@@ -150,7 +150,7 @@ void ScriptFunction::TransformChildren(const NodeTransformer &cb, std::string_vi
         }
     }
 
-    auto const annotations = Annotations();
+    auto const &annotations = Annotations();
     for (size_t ix = 0; ix < annotations.size(); ix++) {
         if (auto *transformedNode = cb(annotations[ix]); annotations[ix] != transformedNode) {
             annotations[ix]->SetTransformedNode(transformationName, transformedNode);

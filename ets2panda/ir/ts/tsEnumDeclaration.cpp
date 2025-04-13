@@ -36,7 +36,7 @@ SETTER_FOR_ARENAVECTOR_CHILD(TSEnumDeclaration, Members, members_, AstNode *);
 
 void TSEnumDeclaration::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
 {
-    auto const decorators = Decorators();
+    auto const &decorators = Decorators();
     for (size_t ix = 0; ix < decorators.size(); ix++) {
         if (auto *transformedNode = cb(decorators[ix]); decorators[ix] != transformedNode) {
             decorators[ix]->SetTransformedNode(transformationName, transformedNode);
@@ -50,7 +50,7 @@ void TSEnumDeclaration::TransformChildren(const NodeTransformer &cb, std::string
         SetKey(transformedNode->AsIdentifier());
     }
 
-    auto const members = Members();
+    auto const &members = Members();
     for (size_t ix = 0; ix < members.size(); ix++) {
         if (auto *transformedNode = cb(members[ix]); members[ix] != transformedNode) {
             members[ix]->SetTransformedNode(transformationName, transformedNode);

@@ -39,7 +39,7 @@ inline constexpr std::string_view const SET_CHILD_RECURSIVE = "SetChildRecursive
 #define SETTER_FOR_CHILD_BODY(TypeName, Source, TargetElementName)         \
     auto newNode = reinterpret_cast<TypeName *>(GetOrCreateHistoryNode()); \
     CHANGEABLE_SET_CHILD(newNode);                                         \
-    newNode->TargetElementName = Source;
+    newNode->TargetElementName = Source
 
 #define SETTER_FOR_CHILD(TypeName, SourceElementName, TargetElementName, ElementType) \
     void TypeName::Set##SourceElementName(ElementType source)                         \

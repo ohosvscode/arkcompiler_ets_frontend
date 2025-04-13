@@ -45,7 +45,7 @@ void ClassDeclaration::CopyTo(AstNode *other) const
 
 void ClassDeclaration::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
 {
-    auto const decorators = Decorators();
+    auto const &decorators = Decorators();
     for (size_t ix = 0; ix < decorators.size(); ix++) {
         if (auto *transformedNode = cb(decorators[ix]); decorators[ix] != transformedNode) {
             decorators[ix]->SetTransformedNode(transformationName, transformedNode);

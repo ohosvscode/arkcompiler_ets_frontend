@@ -107,7 +107,7 @@ void MethodDefinition::TransformChildren(const NodeTransformer &cb, std::string_
         SetValue(transformedNode->AsExpression());
     }
 
-    auto const overloads = Overloads();
+    auto const &overloads = Overloads();
     for (size_t ix = 0; ix < overloads.size(); ix++) {
         if (auto *transformedNode = cb(overloads[ix]); overloads[ix] != transformedNode) {
             overloads[ix]->SetTransformedNode(transformationName, transformedNode);
@@ -115,7 +115,7 @@ void MethodDefinition::TransformChildren(const NodeTransformer &cb, std::string_
         }
     }
 
-    auto const decorators = Decorators();
+    auto const &decorators = Decorators();
     for (size_t ix = 0; ix < decorators.size(); ix++) {
         if (auto *transformedNode = cb(decorators[ix]); decorators[ix] != transformedNode) {
             decorators[ix]->SetTransformedNode(transformationName, transformedNode);

@@ -51,7 +51,7 @@ void ClassProperty::TransformChildren(const NodeTransformer &cb, std::string_vie
         }
     }
 
-    auto const decorators = Decorators();
+    auto const &decorators = Decorators();
     for (size_t ix = 0; ix < decorators.size(); ix++) {
         if (auto *transformedNode = cb(decorators[ix]); decorators[ix] != transformedNode) {
             decorators[ix]->SetTransformedNode(transformationName, transformedNode);
@@ -59,7 +59,7 @@ void ClassProperty::TransformChildren(const NodeTransformer &cb, std::string_vie
         }
     }
 
-    auto const annotations = Annotations();
+    auto const &annotations = Annotations();
     for (size_t ix = 0; ix < annotations.size(); ix++) {
         if (auto *transformedNode = cb(annotations[ix]); annotations[ix] != transformedNode) {
             annotations[ix]->SetTransformedNode(transformationName, transformedNode);

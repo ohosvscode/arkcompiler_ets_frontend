@@ -117,7 +117,7 @@ void ClassDefinition::TransformChildren(const NodeTransformer &cb, std::string_v
         }
     }
 
-    auto const implement = Implements();
+    auto const &implement = Implements();
     for (size_t ix = 0; ix < implement.size(); ix++) {
         if (auto *transformedNode = cb(implement[ix]); implement[ix] != transformedNode) {
             implement[ix]->SetTransformedNode(transformationName, transformedNode);
@@ -125,7 +125,7 @@ void ClassDefinition::TransformChildren(const NodeTransformer &cb, std::string_v
         }
     }
 
-    auto const annotations = Annotations();
+    auto const &annotations = Annotations();
     for (size_t ix = 0; ix < annotations.size(); ix++) {
         if (auto *transformedNode = cb(annotations[ix]); annotations[ix] != transformedNode) {
             annotations[ix]->SetTransformedNode(transformationName, transformedNode);
@@ -133,7 +133,7 @@ void ClassDefinition::TransformChildren(const NodeTransformer &cb, std::string_v
         }
     }
 
-    auto const ctor = Ctor();
+    auto const &ctor = Ctor();
     if (ctor != nullptr) {
         if (auto *transformedNode = cb(ctor); ctor != transformedNode) {
             ctor->SetTransformedNode(transformationName, transformedNode);
@@ -143,7 +143,7 @@ void ClassDefinition::TransformChildren(const NodeTransformer &cb, std::string_v
 
     // Survives adding new elements to the end
     // NOLINTNEXTLINE(modernize-loop-convert)
-    auto const body = Body();
+    auto const &body = Body();
     for (size_t ix = 0; ix < body.size(); ix++) {
         if (auto *transformedNode = cb(body[ix]); body[ix] != transformedNode) {
             body[ix]->SetTransformedNode(transformationName, transformedNode);
@@ -176,7 +176,7 @@ void ClassDefinition::Iterate(const NodeTraverser &cb) const
 
     // Survives adding new elements to the end
     // NOLINTNEXTLINE(modernize-loop-convert)
-    auto const implements = GetHistoryNode()->AsClassDefinition()->implements_;
+    auto const &implements = GetHistoryNode()->AsClassDefinition()->implements_;
     for (size_t ix = 0; ix < implements.size(); ix++) {
         cb(implements[ix]);
     }
@@ -191,7 +191,7 @@ void ClassDefinition::Iterate(const NodeTraverser &cb) const
     }
 
     // NOLINTNEXTLINE(modernize-loop-convert)
-    auto const body = GetHistoryNode()->AsClassDefinition()->body_;
+    auto const &body = GetHistoryNode()->AsClassDefinition()->body_;
     for (size_t ix = 0; ix < body.size(); ix++) {
         cb(body[ix]);
     }

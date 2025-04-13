@@ -47,7 +47,7 @@ SETTER_FOR_ARENAVECTOR_CHILD(TSInterfaceDeclaration, Decorators, decorators_, De
 
 void TSInterfaceDeclaration::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
 {
-    auto const decorators = Decorators();
+    auto const &decorators = Decorators();
     for (size_t ix = 0; ix < decorators.size(); ix++) {
         if (auto *transformedNode = cb(decorators[ix]); decorators[ix] != transformedNode) {
             decorators[ix]->SetTransformedNode(transformationName, transformedNode);
@@ -55,7 +55,7 @@ void TSInterfaceDeclaration::TransformChildren(const NodeTransformer &cb, std::s
         }
     }
 
-    auto const annotations = Annotations();
+    auto const &annotations = Annotations();
     for (size_t ix = 0; ix < annotations.size(); ix++) {
         if (auto *transformedNode = cb(annotations[ix]); annotations[ix] != transformedNode) {
             annotations[ix]->SetTransformedNode(transformationName, transformedNode);
@@ -77,7 +77,7 @@ void TSInterfaceDeclaration::TransformChildren(const NodeTransformer &cb, std::s
         }
     }
 
-    auto const extends = Extends();
+    auto const &extends = Extends();
     for (size_t ix = 0; ix < extends.size(); ix++) {
         if (auto *transformedNode = cb(extends[ix]); extends[ix] != transformedNode) {
             extends[ix]->SetTransformedNode(transformationName, transformedNode);
@@ -85,7 +85,7 @@ void TSInterfaceDeclaration::TransformChildren(const NodeTransformer &cb, std::s
         }
     }
 
-    auto const body = Body();
+    auto const &body = Body();
     if (auto *transformedNode = cb(body); body != transformedNode) {
         body->SetTransformedNode(transformationName, transformedNode);
         SetBody(transformedNode->AsTSInterfaceBody());
