@@ -25,16 +25,27 @@ public:
     explicit ETSTypeReference(ir::ETSTypeReferencePart *part, ArenaAllocator *const allocator)
         : TypeNode(AstNodeType::ETS_TYPE_REFERENCE, allocator), part_(part)
     {
+        EnableHistory();
+    }
+
+    explicit ETSTypeReference(ir::ETSTypeReferencePart *part, ArenaAllocator *const allocator, AstNodeHistory *history)
+    : TypeNode(AstNodeType::ETS_TYPE_REFERENCE, allocator), part_(part)
+    {
+        if (history != nullptr) {
+            history_ = history;
+        } else {
+            EnableHistory();
+        }
     }
 
     ir::ETSTypeReferencePart *Part()
     {
-        return part_;
+        RETURN_GET(ETSTypeReference, part_);
     }
 
     ir::ETSTypeReferencePart *Part() const
     {
-        return part_;
+        RETURN_GET(ETSTypeReference, part_);
     }
 
     ir::Identifier *BaseName() const;
@@ -58,6 +69,8 @@ public:
 
     ETSTypeReference *Construct(ArenaAllocator *allocator) override;
     void CopyTo(AstNode *other) const override;
+
+    void SetPart(ETSTypeReferencePart *part);
 
 private:
     ir::ETSTypeReferencePart *part_;

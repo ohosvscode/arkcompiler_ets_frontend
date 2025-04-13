@@ -17,7 +17,6 @@
 #define ES2PANDA_IR_ETS_TYPE_REFERENCE_PART_H
 
 #include "ir/typeNode.h"
-#include "util/es2pandaMacros.h"
 
 namespace ark::es2panda::ir {
 
@@ -114,9 +113,9 @@ private:
     checker::Type *HandleInternalTypes(checker::ETSChecker *checker);
     checker::Type *HandleFixedArrayType(checker::ETSChecker *const checker);
 
-    void SetName(ir::Expression *);
-    void SetTypeParams(ir::TSTypeParameterInstantiation *);
-    void SetPrevious(ir::ETSTypeReferencePart *);
+    void SetName(ir::Expression *name);
+    void SetTypeParams(ir::TSTypeParameterInstantiation *typeParams);
+    void SetPrevious(ir::ETSTypeReferencePart *prev);
 
     ir::Expression *name_;
     ir::TSTypeParameterInstantiation *typeParams_ {};
