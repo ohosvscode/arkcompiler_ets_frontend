@@ -876,7 +876,7 @@ export class TypeScriptLinter {
 
   private handlePropertyAccessExpression(node: ts.Node): void {
     this.handleDoubleDollar(node);
-
+    this.handleSdkTypeQuery(node as ts.PropertyAccessExpression);
     this.checkUnionTypes(node as ts.PropertyAccessExpression);
     if (ts.isCallExpression(node.parent) && node === node.parent.expression) {
       return;
@@ -2093,7 +2093,7 @@ export class TypeScriptLinter {
       }
 
       const memberName = member.name?.getText();
-      if (sdkInfo.api_name === memberName && sdkInfo.api_func_args.length === member.parameters.length) {
+      if (sdkInfo.api_name === memberName && sdkInfo.api_func_args && sdkInfo.api_func_args.length === member.parameters.length) {
         if (TypeScriptLinter.areParametersEqual(sdkInfo.api_func_args, member.parameters)) {
           this.incrementCounters(member, FaultID.LimitedVoidTypeFromSdk);
         }
@@ -5162,5 +5162,25 @@ export class TypeScriptLinter {
     node: ts.Node
   ): node is ts.FunctionDeclaration | ts.MethodDeclaration | ts.FunctionExpression {
     return ts.isFunctionDeclaration(node) || ts.isMethodDeclaration(node) || ts.isFunctionExpression(node);
+  }
+
+  private handleSdkTypeQuery(decl: ts.PropertyAccessExpression):void {
+    if (!this.options.arkts2 || !ts.isPropertyAccessExpression(decl)) {
+      return;
+    }    
+    if (ts.isPropertyAccessExpression(decl.expression)) {
+      const importApiName = ts.isIdentifier(decl.expression.expression) && decl.expression.expression.text || '';
+      const sdkInfos = importApiName && this.interfaceMap.get(importApiName);
+      if (!sdkInfos) {
+        return;
+      }
+      const apiName = ts.isIdentifier(decl.name) && decl.name.text || '';
+      const matchedApi = [...sdkInfos].find((sdkInfo) => {
+        return sdkInfo.api_name === apiName;
+      });
+      if (matchedApi) {
+        this.incrementCounters(decl.name, FaultID.SdkTypeQuery);
+      }      
+    }   
   }
 }
