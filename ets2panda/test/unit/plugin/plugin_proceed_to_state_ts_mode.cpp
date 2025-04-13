@@ -33,10 +33,10 @@ int main(int argc, char **argv)
 
     const char *args[] = {argv[1], "--extension=ts", argv[argc - 1]};  // es2panda path, --extension=ts, file path
 
-    if (GetImpl() == nullptr) {
+    if (ark::es2panda::testing::GetImpl() == nullptr) {
         return NULLPTR_IMPL_ERROR_CODE;
     }
-    impl = GetImpl();
+    impl = ark::es2panda::testing::GetImpl();
 
     auto config = impl->CreateConfig(3, args);
     auto context = impl->CreateContextFromString(config, source, args[2]);

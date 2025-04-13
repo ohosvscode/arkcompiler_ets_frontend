@@ -19,6 +19,8 @@
 
 class LSPCompletionsTests : public LSPAPITests {};
 
+namespace {
+
 using ark::es2panda::lsp::CompletionEntry;
 using ark::es2panda::lsp::CompletionEntryKind;
 using ark::es2panda::lsp::Initializer;
@@ -518,3 +520,5 @@ let myColor: Color = Color.R)delimiter"};
     initializer.DestroyContext(ctx);
     ASSERT_EQ(entry1, entries[0]);
 }
+
+}  // namespace

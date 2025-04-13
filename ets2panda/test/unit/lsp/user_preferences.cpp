@@ -17,6 +17,8 @@
 #include "lsp/include/user_preferences.h"
 #include "lsp_api_test.h"
 
+namespace {
+
 class LspUserPrefTests : public LSPAPITests {};
 
 TEST_F(LspUserPrefTests, UserPreferencesDefaultConstructor)
@@ -333,3 +335,5 @@ TEST_F(LspUserPrefTests, UserPreferencesGetUserPreferences)
     ASSERT_EQ(modifiedPrefs->GetIncludePackageJsonAutoImports(), UserPreferences::IncludePackageJsonAutoImports::ON);
     ASSERT_TRUE(modifiedPrefs->GetDisableSuggestions());
 }
+
+}  // namespace

@@ -86,10 +86,10 @@ export class Logger {
   }
 
   private getLoggerFromSubsystemCode(subsystemCode: SubsystemCode): Object {
-    if(!this.loggerMap[subsystemCode]) {
+    if (!this.loggerMap[subsystemCode]) {
       throw new Error('Invalid subsystemCode.');
     }
-    return this.loggerMap[subsystemCode]
+    return this.loggerMap[subsystemCode];
   }
 }
 

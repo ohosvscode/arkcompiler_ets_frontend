@@ -22,6 +22,8 @@
 
 using ark::es2panda::lsp::Initializer;
 
+namespace {
+
 class LSPGetFileReferencesTests : public LSPAPITests {
 public:
     LSPGetFileReferencesTests() = default;
@@ -108,3 +110,5 @@ B(1, 2);)"};
         ASSERT_EQ(result.referenceInfos[i].length, expectedResult[i].length);
     }
 }
+
+}  // namespace

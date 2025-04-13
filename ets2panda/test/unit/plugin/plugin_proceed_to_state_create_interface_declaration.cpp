@@ -87,7 +87,7 @@ static bool CreateInterfaceAndModifyAST(es2panda_Context *context, es2panda_AstN
         return false;
 
     es2panda_AstNode *interfaceDecl = CreateInterfaceNode(context, "MyInterface", method);
-    AppendStatementToProgram(context, ast, interfaceDecl);
+    ark::es2panda::testing::AppendStatementToProgram(context, ast, interfaceDecl);
 
     std::cout << "========================= Conversion Result =========================" << std::endl;
     std::cout << impl->AstNodeDumpEtsSrcConst(context, ast) << std::endl;
@@ -100,10 +100,10 @@ int main(int argc, char **argv)
         return INVALID_ARGC_ERROR_CODE;
     }
 
-    if (GetImpl() == nullptr) {
+    if (ark::es2panda::testing::GetImpl() == nullptr) {
         return NULLPTR_IMPL_ERROR_CODE;
     }
-    impl = GetImpl();
+    impl = ark::es2panda::testing::GetImpl();
 
     const char **args = const_cast<const char **>(&(argv[1]));
     auto config = impl->CreateConfig(argc - 1, args);
@@ -112,7 +112,7 @@ int main(int argc, char **argv)
     ctx = context;
 
     impl->ProceedToState(ctx, ES2PANDA_STATE_PARSED);
-    CheckForErrors("PARSE", ctx);
+    ark::es2panda::testing::CheckForErrors("PARSE", ctx);
 
     auto program = impl->ContextProgram(context);
     auto ast = impl->ProgramAst(context, program);
@@ -124,21 +124,21 @@ int main(int argc, char **argv)
     }
 
     impl->ProceedToState(ctx, ES2PANDA_STATE_BOUND);
-    CheckForErrors("BOUND", ctx);
+    ark::es2panda::testing::CheckForErrors("BOUND", ctx);
 
     impl->ProceedToState(ctx, ES2PANDA_STATE_CHECKED);
-    CheckForErrors("CHECKED", ctx);
+    ark::es2panda::testing::CheckForErrors("CHECKED", ctx);
 
     impl->AstNodeRecheck(context, ast);
 
     impl->ProceedToState(ctx, ES2PANDA_STATE_LOWERED);
-    CheckForErrors("LOWERED", ctx);
+    ark::es2panda::testing::CheckForErrors("LOWERED", ctx);
 
     impl->ProceedToState(ctx, ES2PANDA_STATE_ASM_GENERATED);
-    CheckForErrors("ASM", ctx);
+    ark::es2panda::testing::CheckForErrors("ASM", ctx);
 
     impl->ProceedToState(ctx, ES2PANDA_STATE_BIN_GENERATED);
-    CheckForErrors("BIN", ctx);
+    ark::es2panda::testing::CheckForErrors("BIN", ctx);
 
     impl->DestroyContext(ctx);
     impl->DestroyConfig(config);
