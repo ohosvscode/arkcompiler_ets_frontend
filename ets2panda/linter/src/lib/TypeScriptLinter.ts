@@ -84,6 +84,7 @@ import { arkuiImportList } from './utils/consts/ArkuiImportList';
 import { REFLECT_PROPERTIES, USE_STATIC } from './utils/consts/InteropAPI';
 import { EXTNAME_TS, EXTNAME_D_TS } from './utils/consts/ExtensionName';
 import { ARKTS_IGNORE_DIRS_OH_MODULES } from './utils/consts/ArktsIgnorePaths';
+import { BuiltinApiName } from './utils/consts/Builtin';
 import type { ApiInfo } from './utils/consts/SdkWhitelist';
 import { ApiList } from './utils/consts/SdkWhitelist';
 import * as apiWhiteList from './data/SdkWhitelist.json';
@@ -3323,9 +3324,31 @@ export class TypeScriptLinter {
     );
   }
 
+  private handleAggregateErrorParam(node: ts.Node): void {
+    if (ts.isNewExpression(node) && node?.expression.getText() === BuiltinApiName.AggregateError) {
+      const newExpr = node;
+      if (newExpr.arguments === undefined || newExpr.arguments.length === 0) {
+        return;
+      }
+      // wait for support Error extends
+      const firstArg = newExpr.arguments[0];
+      const argType = this.tsTypeChecker.getTypeAtLocation(firstArg);
+      const argTypeNode = this.tsTypeChecker.typeToTypeNode(argType, firstArg, ts.NodeBuilderFlags.IgnoreErrors)!;
+      if (argTypeNode !== undefined && ts.isArrayTypeNode(firstArg)) {
+        return;
+      }
+      const elementTypeName = this.tsTypeChecker.getTypeArguments(argType as ts.TypeReference)[0]?.symbol?.name;
+      if (elementTypeName !== 'Error') {
+        this.incrementCounters(firstArg, FaultID.AggregateErrorMustError);
+      }
+    }
+  }
+
   private handleNewExpression(node: ts.Node): void {
     const tsNewExpr = node as ts.NewExpression;
-
+    if (this.options.arkts2) {
+      this.handleAggregateErrorParam(node);
+    }
     if (this.options.advancedClassChecks || this.options.arkts2) {
       const calleeExpr = tsNewExpr.expression;
       const calleeType = this.tsTypeChecker.getTypeAtLocation(calleeExpr);
