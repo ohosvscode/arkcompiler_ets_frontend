@@ -175,4 +175,4 @@ faultDesc[FaultID.InteropNoDecorators] = 'Interop decorators not supported';
 faultDesc[FaultID.InteropDirectAccessToTSTypes] = 'TS Types Access';
 faultDesc[FaultID.InteropTSFunctionInvoke] = 'TS Function Invoke';
 faultDesc[FaultID.LimitedVoidTypeFromSdk] = 'Limited void type from sdk';
-
+faultDesc[FaultID.PropertyAccessByIndexFromSdk] = 'property access by index from sdk';
