@@ -108,9 +108,6 @@ public:
         RETURN_GET(FunctionDeclaration, decorators_);
     };
 
-
-
-
 private:
     void SetFunction(ScriptFunction *source);
     void EmplaceDecorators(Decorator *source);

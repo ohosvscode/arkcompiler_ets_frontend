@@ -16,6 +16,7 @@
 #ifndef ES2PANDA_IR_TS_ENUM_DECLARATION_H
 #define ES2PANDA_IR_TS_ENUM_DECLARATION_H
 
+#include <cstddef>
 #include "ir/statement.h"
 #include "ir/statements/annotationUsage.h"
 #include "varbinder/scope.h"
@@ -52,6 +53,28 @@ public:
         if (flags.isDeclare) {
             AddModifier(ModifierFlags::DECLARE);
         }
+        EnableHistory();
+    }
+
+    explicit TSEnumDeclaration(ArenaAllocator *allocator, Identifier *key, ArenaVector<AstNode *> &&members,
+                               ConstructorFlags &&flags, AstNodeHistory *history)
+        : TypedStatement(AstNodeType::TS_ENUM_DECLARATION),
+          decorators_(allocator->Adapter()),
+          key_(key),
+          members_(std::move(members)),
+          isConst_(flags.isConst)
+    {
+        if (flags.isStatic) {
+            AddModifier(ModifierFlags::STATIC);
+        }
+        if (flags.isDeclare) {
+            AddModifier(ModifierFlags::DECLARE);
+        }
+        if (history != nullptr) {
+            history_ = history;
+        } else {
+            EnableHistory();
+        }
     }
 
     [[nodiscard]] bool IsScopeBearer() const noexcept override
@@ -61,72 +84,68 @@ public:
 
     [[nodiscard]] varbinder::LocalScope *Scope() const noexcept override
     {
-        return scope_;
+        RETURN_GET(TSEnumDeclaration, scope_);
     }
 
     void SetScope(varbinder::LocalScope *scope)
     {
-        ES2PANDA_ASSERT(scope_ == nullptr);
-        scope_ = scope;
+        ES2PANDA_ASSERT(Scope() == nullptr);
+        GetOrCreateHistoryNode()->AsTSEnumDeclaration()->scope_ = scope;
     }
 
     void ClearScope() noexcept override
     {
-        scope_ = nullptr;
+        SetScope(nullptr);
     }
 
     const Identifier *Key() const
     {
-        return key_;
+        RETURN_GET(TSEnumDeclaration, key_);
     }
 
     Identifier *Key()
     {
-        return key_;
+        RETURN_GET(TSEnumDeclaration, key_);
     }
 
     const ArenaVector<AstNode *> &Members() const
     {
-        return members_;
+        RETURN_GET(TSEnumDeclaration, members_);
     }
 
     const util::StringView &InternalName() const
     {
-        return internalName_;
+        RETURN_GET(TSEnumDeclaration, internalName_);
     }
 
-    void SetInternalName(util::StringView internalName)
-    {
-        internalName_ = internalName;
-    }
+    void SetInternalName(util::StringView internalName);
 
     ir::ClassDefinition *BoxedClass() const
     {
-        return boxedClass_;
+        RETURN_GET(TSEnumDeclaration, boxedClass_);
     }
 
-    void SetBoxedClass(ir::ClassDefinition *const wrapperClass)
-    {
-        boxedClass_ = wrapperClass;
-    }
+    void SetBoxedClass(ir::ClassDefinition *wrapperClass);
 
     bool IsConst() const
     {
-        return isConst_;
+        RETURN_GET(TSEnumDeclaration, isConst_);
     }
 
     const ArenaVector<Decorator *> &Decorators() const
     {
-        return decorators_;
+        RETURN_GET(TSEnumDeclaration, decorators_);
     }
 
     const ArenaVector<Decorator *> *DecoratorsPtr() const override
     {
-        return &Decorators();
+        return &GetHistoryNode()->AsTSEnumDeclaration()->Decorators();
     }
 
     void AddDecorators([[maybe_unused]] ArenaVector<ir::Decorator *> &&decorators) override
     {
+        auto newNode = reinterpret_cast<TSEnumDeclaration *>(this->GetOrCreateHistoryNode());
+        CHANGEABLE_SET_CHILD(newNode);
         decorators_ = std::move(decorators);
     }
 
@@ -154,7 +173,19 @@ public:
     TSEnumDeclaration *Construct(ArenaAllocator *allocator) override;
     void CopyTo(AstNode *other) const override;
 
+    void EmplaceDecorators(Decorator *source);
+    void ClearDecorators();
+    void SetValueDecorators(Decorator *source, size_t index);
+    [[nodiscard]] ArenaVector<Decorator *> &Decorators();
+
+    void EmplaceMembers(AstNode *source);
+    void ClearMembers();
+    void SetValueMembers(AstNode *source, size_t index);
+    [[nodiscard]] ArenaVector<AstNode *> &Members();
+
 private:
+    void SetKey(Identifier *source);
+
     varbinder::LocalScope *scope_ {nullptr};
     ArenaVector<ir::Decorator *> decorators_;
     Identifier *key_;
