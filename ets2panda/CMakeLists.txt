@@ -169,7 +169,14 @@ set(ES2PANDA_LIB_SRC
   ast_verifier/helpers.cpp
   ast_verifier/invariants/arithmeticOperationValid.cpp
   ast_verifier/invariants/checkAbstractMethod.cpp
+  ast_verifier/invariants/checkBigInt.cpp
+  ast_verifier/invariants/checkCompoundAssignment.cpp
   ast_verifier/invariants/checkConstProperties.cpp
+  ast_verifier/invariants/checkForOfStatement.cpp
+  ast_verifier/invariants/checkInterfaceObjectType.cpp
+  ast_verifier/invariants/checkLambdas.cpp
+  ast_verifier/invariants/checkObjectIndexAccess.cpp
+  ast_verifier/invariants/checkParametersDefaultValue.cpp
   ast_verifier/invariants/checkScopeDeclaration.cpp
   ast_verifier/invariants/checkStructDeclaration.cpp
   ast_verifier/invariants/everyChildHasValidParent.cpp
@@ -177,9 +184,12 @@ set(ES2PANDA_LIB_SRC
   ast_verifier/invariants/getterSetterValidation.cpp
   ast_verifier/invariants/identifierHasVariable.cpp
   ast_verifier/invariants/importExportAccessValid.cpp
+  ast_verifier/invariants/lambdaCheckArrowFunction.cpp
   ast_verifier/invariants/nodeHasParent.cpp
   ast_verifier/invariants/nodeHasSourceRange.cpp
   ast_verifier/invariants/nodeHasType.cpp
+  ast_verifier/invariants/noHaveChainExpression.cpp
+  ast_verifier/invariants/onlyHaveGettersAndSetters.cpp
   ast_verifier/invariants/referenceTypeAnnotationIsNull.cpp
   ast_verifier/invariants/forLoopCorrectlyInitialized.cpp
   ast_verifier/invariants/modifierAccessValid.cpp
