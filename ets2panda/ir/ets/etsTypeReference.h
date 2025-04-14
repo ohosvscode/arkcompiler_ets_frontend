@@ -70,9 +70,9 @@ public:
     ETSTypeReference *Construct(ArenaAllocator *allocator) override;
     void CopyTo(AstNode *other) const override;
 
+private:
     void SetPart(ETSTypeReferencePart *part);
 
-private:
     ir::ETSTypeReferencePart *part_;
 };
 }  // namespace ark::es2panda::ir
