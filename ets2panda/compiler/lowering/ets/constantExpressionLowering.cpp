@@ -326,6 +326,14 @@ ir::AstNode *ConstantExpressionLowering::FoldBinaryBooleanConstant(ir::BinaryExp
                 result = HandleRelationOperator(left, right, expr->OperatorType());
                 break;
             }
+
+            if (left->IsCharLiteral() && left->AsCharLiteral()->Char() == 1 && right->IsStringLiteral()) {
+                auto rightStr = right->ToString();
+                bool equal = std::string(1, left->AsCharLiteral()->Char()) == rightStr;
+                result = !equal;
+                break;
+            }
+            
             return expr;
         }
         case lexer::TokenType::PUNCTUATOR_BITWISE_XOR:
