@@ -318,6 +318,11 @@ parser::Program *ETSParser::ParseSource(const SourceFile &sourceFile)
     lexer::SourcePosition startLoc = Lexer()->GetToken().Start();
     Lexer()->NextToken();
 
+    if (std::string(sourceFile.filePath) ==
+        "/home/huawei/projects/arkcompiler/runtime_core/static_core/plugins/ets/stdlib/std/concurrency/AsyncLock.ets") {
+        std::cout << sourceFile.filePath << std::endl;
+    }
+
     ArenaVector<ir::Statement *> statements(Allocator()->Adapter());
     auto decl = ParsePackageDeclaration();
     if (decl != nullptr) {

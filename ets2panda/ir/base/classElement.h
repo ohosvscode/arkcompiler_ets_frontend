@@ -46,62 +46,59 @@ public:
 
     [[nodiscard]] Expression *Key() noexcept
     {
-        return key_;
+        return AstNode::GetHistoryNodeAs<ClassElement>()->key_;
     }
 
     [[nodiscard]] const Expression *Key() const noexcept
     {
-        return key_;
+        return AstNode::GetHistoryNodeAs<ClassElement>()->key_;
     }
 
     [[nodiscard]] Expression *Value() noexcept
     {
-        return value_;
+        return AstNode::GetHistoryNodeAs<ClassElement>()->value_;
     }
 
     void SetValue(Expression *value) noexcept;
 
     [[nodiscard]] const Expression *Value() const noexcept
     {
-        return value_;
+        return AstNode::GetHistoryNodeAs<ClassElement>()->value_;
     }
 
     [[nodiscard]] const TSEnumMember *OriginEnumMember() const noexcept
     {
-        return enumMember_;
+        return AstNode::GetHistoryNodeAs<ClassElement>()->enumMember_;
     }
 
     void SetOrigEnumMember(ir::TSEnumMember *enumMember)
     {
-        enumMember_ = enumMember;
+        if (OriginEnumMember() != enumMember) {
+            AstNode::GetOrCreateHistoryNodeAs<ClassElement>()->enumMember_ = enumMember;
+        }
     }
 
     [[nodiscard]] bool IsPrivateElement() const noexcept;
 
     [[nodiscard]] const ArenaVector<Decorator *> &Decorators() const noexcept
     {
-        return decorators_;
-    }
-
-    const ArenaVector<Decorator *> *DecoratorsPtr() const override
-    {
-        return &Decorators();
+        return AstNode::GetHistoryNodeAs<ClassElement>()->decorators_;
     }
 
     [[nodiscard]] bool IsComputed() const noexcept
     {
-        return isComputed_;
+        return AstNode::GetHistoryNodeAs<ClassElement>()->isComputed_;
     }
 
     void AddDecorators([[maybe_unused]] ArenaVector<ir::Decorator *> &&decorators) override
     {
-        decorators_ = std::move(decorators);
+        AstNode::GetHistoryNodeAs<ClassElement>()->decorators_ = std::move(decorators);
     }
 
     void AddDecorator(ir::Decorator *const decorator)
     {
         if (decorator != nullptr) {
-            decorators_.emplace_back(decorator);
+            AstNode::GetOrCreateHistoryNodeAs<ClassElement>()->decorators_.emplace_back(decorator);
         }
     }
 

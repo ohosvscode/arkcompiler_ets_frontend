@@ -144,12 +144,7 @@ void ETSParameterExpression::TransformChildren(const NodeTransformer &cb, std::s
         }
     }
 
-    for (auto *&it : Annotations()) {
-        if (auto *transformedNode = cb(it); it != transformedNode) {
-            it->SetTransformedNode(transformationName, transformedNode);
-            it = transformedNode->AsAnnotationUsage();
-        }
-    }
+    TransformAnnotations(cb, transformationName);
 }
 
 void ETSParameterExpression::Iterate(const NodeTraverser &cb) const

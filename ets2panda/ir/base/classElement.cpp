@@ -22,20 +22,26 @@ namespace ark::es2panda::ir {
 
 void ClassElement::SetValue(Expression *value) noexcept
 {
+    if (Value() == value) {
+        return;
+    }
+
     if (value != nullptr) {
         value->SetParent(this);
     }
-    value_ = value;
+    AstNode::GetOrCreateHistoryNodeAs<ClassElement>()->value_ = value;
 }
 
 Identifier *ClassElement::Id() noexcept
 {
-    return key_ != nullptr && key_->IsIdentifier() ? key_->AsIdentifier() : nullptr;
+    auto key = Key();
+    return key != nullptr && key->IsIdentifier() ? key->AsIdentifier() : nullptr;
 }
 
 const Identifier *ClassElement::Id() const noexcept
 {
-    return key_ != nullptr && key_->IsIdentifier() ? key_->AsIdentifier() : nullptr;
+    auto key = Key();
+    return key != nullptr && key->IsIdentifier() ? key->AsIdentifier() : nullptr;
 }
 
 bool ClassElement::IsPrivateElement() const noexcept
@@ -44,7 +50,8 @@ bool ClassElement::IsPrivateElement() const noexcept
         return false;
     }
 
-    return key_->IsIdentifier() && key_->AsIdentifier()->IsPrivateIdent();
+    auto key = Key();
+    return key->IsIdentifier() && key->AsIdentifier()->IsPrivateIdent();
 }
 
 void ClassElement::CopyTo(AstNode *other) const

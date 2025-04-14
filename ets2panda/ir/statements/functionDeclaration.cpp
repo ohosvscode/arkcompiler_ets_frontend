@@ -32,12 +32,7 @@ void FunctionDeclaration::TransformChildren(const NodeTransformer &cb, std::stri
         }
     }
 
-    for (auto *&it : VectorIterationGuard(Annotations())) {
-        if (auto *transformedNode = cb(it); it != transformedNode) {
-            it->SetTransformedNode(transformationName, transformedNode);
-            it = transformedNode->AsAnnotationUsage();
-        }
-    }
+    TransformAnnotations(cb, transformationName);
 
     if (auto *transformedNode = cb(func_); func_ != transformedNode) {
         func_->SetTransformedNode(transformationName, transformedNode);

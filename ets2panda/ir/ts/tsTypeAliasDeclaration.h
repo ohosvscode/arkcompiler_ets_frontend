@@ -71,11 +71,6 @@ public:
         return decorators_;
     }
 
-    const ArenaVector<Decorator *> *DecoratorsPtr() const override
-    {
-        return &Decorators();
-    }
-
     void SetTypeParameters(ir::TSTypeParameterDeclaration *typeParams)
     {
         typeParams_ = typeParams;

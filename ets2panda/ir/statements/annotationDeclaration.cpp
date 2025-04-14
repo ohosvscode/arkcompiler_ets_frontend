@@ -37,12 +37,7 @@ void AnnotationDeclaration::TransformChildren(const NodeTransformer &cb, std::st
         }
     }
 
-    for (auto *&it : VectorIterationGuard(Annotations())) {
-        if (auto *transformedNode = cb(it); it != transformedNode) {
-            it->SetTransformedNode(transformationName, transformedNode);
-            it = transformedNode->AsAnnotationUsage();
-        }
-    }
+    TransformAnnotations(cb, transformationName);
 }
 void AnnotationDeclaration::Iterate(const NodeTraverser &cb) const
 {

@@ -170,8 +170,9 @@ void LocalClassConstructionPhase::ModifyConstructorParameters(
             initStatements.push_back(initStatement);
         }
         if (body != nullptr && body->IsBlockStatement()) {
-            auto &statements = body->AsBlockStatement()->Statements();
+            auto statements = body->AsBlockStatement()->StealStatements();
             statements.insert(statements.begin(), initStatements.begin(), initStatements.end());
+            body->AsBlockStatement()->SetStatements(std::move(statements));
         }
     }
 }

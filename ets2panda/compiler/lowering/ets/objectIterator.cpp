@@ -52,7 +52,7 @@ void ObjectIteratorLowering::TransferForOfLoopBody(ir::Statement *const forBody,
                                                    bool const needCleaning) const noexcept
 {
     ES2PANDA_ASSERT(forBody != nullptr && whileBody != nullptr);
-    auto &whileStatements = whileBody->Statements();
+    auto whileStatements = whileBody->StealStatements();
 
     //  Currently while loop body consists of 2 statements: 'x = it.value!' and 'it = ci.next()'
     //  We need to insert the body of original for-of-loop between them, change their parent and
@@ -83,6 +83,7 @@ void ObjectIteratorLowering::TransferForOfLoopBody(ir::Statement *const forBody,
         }
         whileStatements[WHILE_LOOP_SIZE - 1U] = forBody;
     }
+    whileBody->SetStatements(std::move(whileStatements));
 }
 
 ir::Statement *ObjectIteratorLowering::ProcessObjectIterator(parser::ETSParser *parser, checker::ETSChecker *checker,

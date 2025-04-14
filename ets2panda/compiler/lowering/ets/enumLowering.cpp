@@ -318,7 +318,7 @@ ir::ScriptFunction *EnumLoweringPhase::CreateFunctionForCtorOfEnumClass(ir::Clas
                                                                       lexer::TokenType::PUNCTUATOR_SUBSTITUTION);
     auto initStatement = checker_->AllocNode<ir::ExpressionStatement>(initializer);
     initStatement->SetParent(body);
-    body->Statements().push_back(initStatement);
+    body->AddStatement(initStatement);
 
     return func;
 }

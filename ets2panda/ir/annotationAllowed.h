@@ -31,22 +31,42 @@ public:
     NO_COPY_OPERATOR(AnnotationAllowed);
     NO_MOVE_SEMANTIC(AnnotationAllowed);
 
-    [[nodiscard]] ArenaVector<ir::AnnotationUsage *> &Annotations() noexcept
+    void TransformAnnotations(const NodeTransformer &cb, std::string_view const transformationName)
     {
-        return annotations_;
+        const auto &constAnnotations = Annotations();
+        for (size_t index = 0; index < constAnnotations.size(); ++index) {
+            auto annotation = constAnnotations[index];
+            if (auto transformedNode = cb(annotation); annotation != transformedNode) {
+                annotation->SetTransformedNode(transformationName, transformedNode);
+                auto &annotations = AstNode::GetOrCreateHistoryNodeAs<AnnotationAllowed<T>>()->annotations_;
+                annotations[index] = transformedNode->AsAnnotationUsage();
+            }
+        }
+    }
+
+    ArenaVector<ir::AnnotationUsage *> &&StealAnnotations()
+    {
+        return std::move(AstNode::GetOrCreateHistoryNodeAs<AnnotationAllowed<T>>()->annotations_);
     }
 
     [[nodiscard]] const ArenaVector<ir::AnnotationUsage *> &Annotations() const noexcept
     {
-        return annotations_;
+        return AstNode::GetHistoryNodeAs<AnnotationAllowed<T>>()->annotations_;
     }
 
-    void SetAnnotations(ArenaVector<ir::AnnotationUsage *> &&annotations)
+    void SetAnnotations(ArenaVector<ir::AnnotationUsage *> &&annotationList)
     {
-        annotations_ = std::move(annotations);
-        for (ir::AnnotationUsage *anno : annotations_) {
-            anno->SetParent(this);
+        auto &annotations = AstNode::GetOrCreateHistoryNodeAs<AnnotationAllowed<T>>()->annotations_;
+        annotations = ArenaVector<AnnotationUsage *> {std::move(annotationList)};
+
+        for (auto annotation : Annotations()) {
+            annotation->SetParent(this);
         }
+    }
+
+    void AddAnnotations(AnnotationUsage *annotations)
+    {
+        AstNode::GetOrCreateHistoryNodeAs<AnnotationAllowed<T>>()->annotations_.emplace_back(annotations);
     }
 
 protected:
@@ -80,11 +100,6 @@ protected:
     explicit AnnotationAllowed(ArenaAllocator *const allocator, ArenaVector<Statement *> &&statementList)
         : T(allocator, std::move(statementList)), annotations_(allocator->Adapter())
     {
-    }
-
-    void AddAnnotations(AnnotationUsage *const annotations)
-    {
-        annotations_.emplace_back(annotations);
     }
 
     AnnotationAllowed(AnnotationAllowed const &other)

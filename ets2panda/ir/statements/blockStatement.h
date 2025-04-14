@@ -42,41 +42,85 @@ public:
 
     [[nodiscard]] varbinder::Scope *Scope() const noexcept override
     {
-        return scope_;
+        return AstNode::GetHistoryNodeAs<BlockStatement>()->scope_;
     }
 
     void SetScope(varbinder::Scope *scope) noexcept
     {
-        scope_ = scope;
+        if (Scope() != scope) {
+            AstNode::GetOrCreateHistoryNodeAs<BlockStatement>()->scope_ = scope;
+        }
     }
 
     void ClearScope() noexcept override
     {
-        scope_ = nullptr;
+        SetScope(nullptr);
+    }
+
+    template <typename TCollection>
+    class ConstructCollectionGuard {
+    public:
+        ConstructCollectionGuard(TCollection *collection, typename TCollection::allocator_type allocator)
+            : collection_ {collection}, allocator_ {allocator}
+        {
+        }
+        ~ConstructCollectionGuard()
+        {
+            allocator_.construct(collection_, allocator_);
+        }
+
+    private:
+        TCollection *collection_;
+        typename TCollection::allocator_type allocator_;
+    };
+
+    ArenaVector<Statement *> &&StealStatements()
+    {
+        auto &statements = AstNode::GetOrCreateHistoryNodeAs<BlockStatement>()->statements_;
+        ConstructCollectionGuard<ArenaVector<Statement *>> _ {&statements, statements.get_allocator()};
+        return std::move(statements);
     }
 
     const ArenaVector<Statement *> &Statements() const
     {
-        return statements_;
-    }
-
-    ArenaVector<Statement *> &Statements()
-    {
-        return statements_;
+        return AstNode::GetHistoryNodeAs<BlockStatement>()->statements_;
     }
 
     void SetStatements(ArenaVector<Statement *> &&statementList)
     {
-        statements_ = std::move(statementList);
+        auto &statements = AstNode::GetOrCreateHistoryNodeAs<BlockStatement>()->statements_;
+        statements = std::move(statementList);
 
-        for (auto *statement : statements_) {
+        for (auto *statement : Statements()) {
+            /// NOTE(mivanov): Do we need to rewind this to current phase?
             statement->SetParent(this);
         }
     }
 
+    void AddStatements(const ArenaVector<Statement *> &statementList)
+    {
+        auto &statements = AstNode::GetOrCreateHistoryNodeAs<BlockStatement>()->statements_;
+
+        for (auto statement : statementList) {
+            statements.emplace_back(statement);
+        }
+    }
+
+    void ClearStatements()
+    {
+        auto &statements = AstNode::GetOrCreateHistoryNodeAs<BlockStatement>()->statements_;
+        statements.clear();
+    }
+
+    void AddStatement(Statement *statement)
+    {
+        auto &statements = AstNode::GetOrCreateHistoryNodeAs<BlockStatement>()->statements_;
+        statements.emplace_back(statement);
+    }
+
     void AddTrailingBlock(AstNode *stmt, BlockStatement *trailingBlock)
     {
-        trailingBlocks_.emplace(stmt, trailingBlock);
+        AstNode::GetOrCreateHistoryNodeAs<BlockStatement>()->trailingBlocks_.emplace(stmt, trailingBlock);
     }
 
     void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;

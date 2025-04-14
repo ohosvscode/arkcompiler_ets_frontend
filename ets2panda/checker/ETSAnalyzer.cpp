@@ -2198,18 +2198,20 @@ checker::Type *ETSAnalyzer::Check(ir::BlockStatement *st) const
     // Iterator type checking of statements is modified to index type, to allow modifying the statement list during
     // checking without invalidating the iterator
     //---- Don't modify this to iterator, as it may break things during checking
-    for (std::size_t idx = 0; idx < st->Statements().size(); ++idx) {
-        auto *stmt = st->Statements()[idx];
+    auto statements = st->StealStatements();
+    for (std::size_t idx = 0; idx < statements.size(); ++idx) {
+        auto *stmt = statements[idx];
         stmt->Check(checker);
 
         //  NOTE! Processing of trailing blocks was moved here so that smart casts could be applied correctly
         if (auto const tb = st->trailingBlocks_.find(stmt); tb != st->trailingBlocks_.end()) {
             auto *const trailingBlock = tb->second;
             trailingBlock->Check(checker);
-            st->Statements().emplace(std::next(st->Statements().begin() + idx), trailingBlock);
+            statements.emplace(std::next(statements.begin() + idx), trailingBlock);
             ++idx;
         }
     }
+    st->SetStatements(std::move(statements));
     if (UNLIKELY(checker->GetDebugInfoPlugin() != nullptr)) {
         // Compilation in eval-mode might require to create additional statements.
         // In this case, they must be created after iteration through statements ends.

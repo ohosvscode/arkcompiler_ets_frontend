@@ -69,14 +69,17 @@ static void TransformFunction(public_lib::Context *ctx, ir::ScriptFunction *func
     auto const allocator = ctx->allocator;
     auto const parser = ctx->parser->AsETSParser();
 
-    body->Statements().insert(body->Statements().begin(), defaultParams.size(), nullptr);
+    auto statements = body->StealStatements();
+    statements.insert(statements.begin(), defaultParams.size(), nullptr);
 
     for (size_t dfltIdx = 0; dfltIdx < defaultParams.size(); ++dfltIdx) {
         auto const param = defaultParams.at(dfltIdx);
         auto stmt = TransformInitializer(allocator, parser, param);
-        body->Statements()[dfltIdx] = stmt;
+        statements[dfltIdx] = stmt;
         stmt->SetParent(body);
     }
+
+    body->SetStatements(std::move(statements));
 }
 
 bool DefaultParametersLowering::PerformForModule(public_lib::Context *ctx, parser::Program *program)

@@ -41,11 +41,6 @@ public:
         return decorators_;
     }
 
-    const ArenaVector<Decorator *> *DecoratorsPtr() const override
-    {
-        return &Decorators();
-    }
-
     void AddDecorators(ArenaVector<Decorator *> &&decorators) override
     {
         decorators_ = std::move(decorators);

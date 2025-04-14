@@ -24,20 +24,21 @@ namespace ark::es2panda::ir {
 
 AstNode::AstNode(AstNode const &other)
 {
-    range_ = other.range_;
-    type_ = other.type_;
-    if (other.variable_ != nullptr) {
-        variable_ = other.variable_;
+    auto otherHistoryNode = other.GetHistoryNode();
+    range_ = otherHistoryNode->range_;
+    type_ = otherHistoryNode->type_;
+    if (otherHistoryNode->variable_ != nullptr) {
+        variable_ = otherHistoryNode->variable_;
     }
-    flags_ = other.flags_;
-    astNodeFlags_ = other.astNodeFlags_;
+    flags_ = otherHistoryNode->flags_;
+    astNodeFlags_ = otherHistoryNode->astNodeFlags_;
     // boxing_unboxing_flags_ {};  leave default value!
 }
 
 [[nodiscard]] bool AstNode::IsExported() const noexcept
 {
     if (UNLIKELY(IsClassDefinition())) {
-        return parent_->IsExported();
+        return GetHistoryNode()->parent_->IsExported();
     }
 
     return (Modifiers() & ModifierFlags::EXPORT) != 0;
@@ -46,7 +47,7 @@ AstNode::AstNode(AstNode const &other)
 [[nodiscard]] bool AstNode::IsDefaultExported() const noexcept
 {
     if (UNLIKELY(IsClassDefinition())) {
-        return parent_->IsDefaultExported();
+        return GetHistoryNode()->parent_->IsDefaultExported();
     }
 
     return (Modifiers() & ModifierFlags::DEFAULT_EXPORT) != 0;
@@ -55,7 +56,7 @@ AstNode::AstNode(AstNode const &other)
 [[nodiscard]] bool AstNode::IsExportedType() const noexcept
 {
     if (UNLIKELY(IsClassDefinition())) {
-        return this->parent_->IsExportedType();
+        return GetHistoryNode()->parent_->IsExportedType();
     }
 
     return (Modifiers() & ModifierFlags::EXPORT_TYPE) != 0;
@@ -64,10 +65,10 @@ AstNode::AstNode(AstNode const &other)
 [[nodiscard]] bool AstNode::HasExportAlias() const noexcept
 {
     if (UNLIKELY(IsClassDefinition())) {
-        return parent_->HasExportAlias();
+        return GetHistoryNode()->parent_->HasExportAlias();
     }
 
-    return (astNodeFlags_ & AstNodeFlags::HAS_EXPORT_ALIAS) != 0;
+    return (GetHistoryNode()->astNodeFlags_ & AstNodeFlags::HAS_EXPORT_ALIAS) != 0;
 }
 
 bool AstNode::IsScopeBearer() const noexcept
@@ -235,19 +236,30 @@ std::string AstNode::DumpEtsSrc() const
 
 void AstNode::SetOriginalNode(AstNode *originalNode) noexcept
 {
-    originalNode_ = originalNode;
+    if (OriginalNode() != originalNode) {
+        GetOrCreateHistoryNode()->originalNode_ = originalNode;
+    }
 }
 
 AstNode *AstNode::OriginalNode() const noexcept
 {
-    return originalNode_;
+    return GetHistoryNode()->originalNode_;
+}
+
+const std::optional<std::pair<std::string_view, AstNode *>> &AstNode::TransformedNode() const noexcept
+{
+    return GetHistoryNode()->transformedNode_;
 }
 
 void AstNode::SetTransformedNode(std::string_view const transformationName, AstNode *transformedNode)
 {
-    ES2PANDA_ASSERT(!transformedNode_.has_value());
+    ES2PANDA_ASSERT(!TransformedNode().has_value());
     transformedNode->SetOriginalNode(this);
-    transformedNode_ = std::make_optional(std::make_pair(transformationName, transformedNode));
+
+    if (transformedNode != nullptr) {
+        GetOrCreateHistoryNode()->transformedNode_ =
+            std::make_optional(std::make_pair(transformationName, transformedNode));
+    }
 }
 
 void AstNode::CleanUp()
@@ -319,21 +331,21 @@ AstNode *AstNode::Construct([[maybe_unused]] ArenaAllocator *allocator)
     ES2PANDA_UNREACHABLE();
 }
 
-const AstNode *AstNode::GetHistoryNode() const
+AstNode *AstNode::GetHistoryNode() const
 {
-    const AstNode *node = nullptr;
+    AstNode *node = nullptr;
 
     if (HistoryEnabled()) {
         node = history_->Get(compiler::GetPhaseManager()->CurrentPhaseId());
     } else {
-        node = this;
+        node = const_cast<AstNode *>(this);
     }
 
     ES2PANDA_ASSERT(node != nullptr);
     return node;
 }
 
-AstNode *AstNode::GetOrCreateHistoryNode()
+AstNode *AstNode::GetOrCreateHistoryNode() const
 {
     AstNode *node = nullptr;
 
@@ -346,7 +358,7 @@ AstNode *AstNode::GetOrCreateHistoryNode()
             history_->Set(node, compiler::GetPhaseManager()->CurrentPhaseId());
         }
     } else {
-        node = this;
+        node = const_cast<AstNode *>(this);
     }
 
     return node;
@@ -372,8 +384,8 @@ void AstNode::EnableHistory()
         return;
     }
 
-    history_ = compiler::GetPhaseManager()->Allocator()->New<AstNodeHistory>(
-        this, compiler::GetPhaseManager()->CurrentPhaseId(), compiler::GetPhaseManager()->Allocator());
+    // history_ = compiler::GetPhaseManager()->Allocator()->New<AstNodeHistory>(
+    //     this, compiler::GetPhaseManager()->CurrentPhaseId(), compiler::GetPhaseManager()->Allocator());
 }
 
 bool AstNode::HistoryEnabled() const

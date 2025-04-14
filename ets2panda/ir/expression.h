@@ -33,12 +33,14 @@ public:
 
     [[nodiscard]] bool IsGrouped() const noexcept
     {
-        return grouped_;
+        return AstNode::GetHistoryNodeAs<Expression>()->grouped_;
     }
 
     void SetGrouped() noexcept
     {
-        grouped_ = true;
+        if (!IsGrouped()) {
+            AstNode::GetOrCreateHistoryNodeAs<Expression>()->grouped_ = true;
+        }
     }
 
     [[nodiscard]] const Literal *AsLiteral() const
@@ -109,7 +111,7 @@ protected:
 
     Expression(Expression const &other) : TypedAstNode(static_cast<TypedAstNode const &>(other))
     {
-        grouped_ = other.grouped_;
+        grouped_ = other.IsGrouped();
     }
 
 private:

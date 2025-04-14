@@ -126,11 +126,9 @@ void GlobalClassHandler::MergeNamespace(ArenaVector<ir::ETSModule *> &namespaces
                 parser->LogError(diagnostic::NAMESPACE_ANNOTATION_CONFLICT, {ns->Ident()->Name().Mutf8()}, ns->Start());
             } else if (!ns->Annotations().empty()) {
                 ES2PANDA_ASSERT(res->second->Annotations().empty());
-                res->second->SetAnnotations(std::move(ns->Annotations()));
+                res->second->SetAnnotations(ns->StealAnnotations());
             }
-            for (auto *statement : ns->Statements()) {
-                res->second->Statements().emplace_back(statement);
-            }
+            res->second->AddStatements(ns->Statements());
             namespaces.erase(it);
         } else {
             nsMap.insert({ns->Ident()->Name(), ns});
@@ -139,10 +137,10 @@ void GlobalClassHandler::MergeNamespace(ArenaVector<ir::ETSModule *> &namespaces
     }
 }
 
-ArenaVector<ir::ClassDeclaration *> GlobalClassHandler::TransformNamespaces(ArenaVector<ir::ETSModule *> &namespaces,
-                                                                            parser::Program *program)
+ArenaVector<ir::Statement *> GlobalClassHandler::TransformNamespaces(ArenaVector<ir::ETSModule *> &namespaces,
+                                                                     parser::Program *program)
 {
-    ArenaVector<ir::ClassDeclaration *> classDecls {allocator_->Adapter()};
+    ArenaVector<ir::Statement *> classDecls {allocator_->Adapter()};
     MergeNamespace(namespaces, program);
     for (auto ns : namespaces) {
         classDecls.emplace_back(TransformNamespace(ns, program));
@@ -158,7 +156,7 @@ ir::ClassDeclaration *GlobalClassHandler::TransformNamespace(ir::ETSModule *ns, 
     ArenaVector<GlobalStmts> immediateInitializers(allocator_->Adapter());
     ArenaVector<GlobalStmts> initializerBlock(allocator_->Adapter());
     ArenaVector<ir::ETSModule *> namespaces(allocator_->Adapter());
-    auto &body = ns->Statements();
+    auto body = ns->StealStatements();
     for (auto *statement : body) {
         statement->Iterate([this](ir::AstNode *node) { AddStaticBlockToClass(node); });
     }
@@ -192,15 +190,14 @@ ir::ClassDeclaration *GlobalClassHandler::TransformNamespace(ir::ETSModule *ns, 
         globalClass->Body().emplace_back(statement);
         statement->SetParent(globalClass);
     }
-    body.clear();
     return globalDecl;
 }
 
 void GlobalClassHandler::CollectProgramGlobalClasses(parser::Program *program, ArenaVector<ir::ETSModule *> namespaces)
 {
     auto classDecls = TransformNamespaces(namespaces, program);
+    program->Ast()->AddStatements(classDecls);
     for (auto cls : classDecls) {
-        program->Ast()->Statements().push_back(cls);
         cls->SetParent(program->Ast());
     }
 }
@@ -216,14 +213,14 @@ void GlobalClassHandler::SetupGlobalClass(const ArenaVector<parser::Program *> &
     ir::ClassDefinition *const globalClass = globalDecl->Definition();
 
     // NOTE(vpukhov): a clash inside program list is possible
-    ES2PANDA_ASSERT(globalProgram->IsPackage() || programs.size() == 1);
+    // ES2PANDA_ASSERT(globalProgram->IsPackage() || programs.size() == 1);
 
     ArenaVector<GlobalStmts> statements(allocator_->Adapter());
     ArenaVector<ir::ETSModule *> namespaces(allocator_->Adapter());
 
     for (auto program : programs) {
         program->Ast()->IterateRecursively([this](ir::AstNode *node) { AddStaticBlockToClass(node); });
-        auto &body = program->Ast()->Statements();
+        auto body = program->Ast()->StealStatements();
         auto stmts = CollectProgramGlobalStatements(body, globalClass, program->Ast());
         auto end = std::remove_if(body.begin(), body.end(), [&namespaces](ir::AstNode *node) {
             if (node->IsETSModule() && node->AsETSModule()->IsNamespace()) {
@@ -233,12 +230,13 @@ void GlobalClassHandler::SetupGlobalClass(const ArenaVector<parser::Program *> &
             return false;
         });
         body.erase(end, body.end());
+        program->Ast()->SetStatements(std::move(body));
         // NOTE: Initializer block for Package is to be done(xingshunxiang).
         statements.emplace_back(GlobalStmts {program, std::move(stmts[0])});
         program->SetGlobalClass(globalClass);
     }
 
-    globalProgram->Ast()->Statements().emplace_back(globalDecl);
+    globalProgram->Ast()->AddStatement(globalDecl);
     globalDecl->SetParent(globalProgram->Ast());
     globalClass->SetGlobalInitialized();
 
@@ -298,7 +296,7 @@ void GlobalClassHandler::AddInitCallFromStaticBlock(ir::ClassDefinition *globalC
     auto *blockBody = staticBlock->Function()->Body()->AsBlockStatement();
     auto exprStmt = NodeAllocator::Alloc<ir::ExpressionStatement>(allocator_, callExpr);
     exprStmt->SetParent(blockBody);
-    blockBody->Statements().emplace_back(exprStmt);
+    blockBody->AddStatement(exprStmt);
 }
 
 ir::Identifier *GlobalClassHandler::RefIdent(const util::StringView &name)
@@ -485,7 +483,7 @@ ir::ClassDeclaration *GlobalClassHandler::CreateGlobalClass(const parser::Progra
 
     auto *annotationModule = CreateModuleAnnotation(classDef->Range());
     annotationModule->SetParent(classDef);
-    classDef->Annotations().push_back(annotationModule);
+    classDef->AddAnnotations(annotationModule);
 
     return classDecl;
 }

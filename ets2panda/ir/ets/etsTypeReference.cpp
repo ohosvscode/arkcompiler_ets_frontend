@@ -27,12 +27,8 @@ void ETSTypeReference::TransformChildren(const NodeTransformer &cb, std::string_
         part_->SetTransformedNode(transformationName, transformedNode);
         part_ = transformedNode->AsETSTypeReferencePart();
     }
-    for (auto *&it : VectorIterationGuard(Annotations())) {
-        if (auto *transformedNode = cb(it); it != transformedNode) {
-            it->SetTransformedNode(transformationName, transformedNode);
-            it = transformedNode->AsAnnotationUsage();
-        }
-    }
+
+    TransformAnnotations(cb, transformationName);
 }
 
 void ETSTypeReference::Iterate(const NodeTraverser &cb) const

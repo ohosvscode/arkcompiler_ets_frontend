@@ -149,7 +149,7 @@ bool ScopedDebugInfoPlugin::InsertReturnStatement()
     // which will also modify method signature's return type.
 
     auto *evalMethodStatements = context_.methodStatements;
-    auto &statementsList = evalMethodStatements->Statements();
+    auto statementsList = evalMethodStatements->StealStatements();
     // Omit the emplaced `DebuggerAPI.setLocal<>` calls and find the original last statement.
     auto lastStatementIter = std::find(statementsList.rbegin(), statementsList.rend(), lastStatement);
     ES2PANDA_ASSERT(lastStatementIter != statementsList.rend());
@@ -165,6 +165,7 @@ bool ScopedDebugInfoPlugin::InsertReturnStatement()
     *lastStatementIter = variableDeclaration;
     returnStatement->SetParent(evalMethodStatements);
     statementsList.emplace_back(returnStatement);
+    evalMethodStatements->SetStatements(std::move(statementsList));
 
     scriptFunction->AddFlag(ir::ScriptFunctionFlags::HAS_RETURN);
     auto *signature = scriptFunction->Signature();
@@ -195,7 +196,7 @@ void ScopedDebugInfoPlugin::AddPrologueEpilogue(ir::BlockStatement *block)
     }
 
     // Prepend prologue.
-    auto &statements = block->Statements();
+    auto statements = block->StealStatements();
     for (auto *stmt : iter->second.first) {
         statements.insert(statements.begin(), stmt);
     }
@@ -204,6 +205,8 @@ void ScopedDebugInfoPlugin::AddPrologueEpilogue(ir::BlockStatement *block)
     for (auto *stmt : iter->second.second) {
         statements.emplace_back(stmt);
     }
+
+    block->SetStatements(std::move(statements));
 
     prologueEpilogueMap_.erase(iter);
 }
