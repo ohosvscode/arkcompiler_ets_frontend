@@ -834,6 +834,8 @@ def get_host_args(args, host_type):
 
 
 def run_test262_test(args):
+    if os.path.exists(f"{CODE_ROOT}/out/x64.release/thirdparty/icu/out/icudt72l.dat"):
+        shutil.copy(f"{CODE_ROOT}/out/x64.release/thirdparty/icu/out/icudt72l.dat", f"{CODE_ROOT}/third_party/icu/ohos_icu4j/data")
     execute_args = get_execute_arg(args)
     host_path, host_type = get_host_path_type(args)
     host_args = get_host_args(args, host_type)
