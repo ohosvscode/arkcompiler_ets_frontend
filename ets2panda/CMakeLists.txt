@@ -400,7 +400,9 @@ set(ES2PANDA_LIB_SRC
   ir/ets/etsPackageDeclaration.cpp
   ir/ets/etsParameterExpression.cpp
   ir/ets/etsPrimitiveType.cpp
+  ir/ets/etsNonNullishType.cpp
   ir/ets/etsNullishTypes.cpp
+  ir/ets/etsNonNullishType.cpp
   ir/ets/etsNeverType.cpp
   ir/ets/etsModule.cpp
   ir/ets/etsStringLiteralType.cpp

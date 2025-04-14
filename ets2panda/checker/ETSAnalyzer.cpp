@@ -576,6 +576,16 @@ checker::Type *ETSAnalyzer::Check(ir::ETSTypeReferencePart *node) const
     return node->GetType(checker);
 }
 
+checker::Type *ETSAnalyzer::Check(ir::ETSNonNullishType *node) const
+{
+    ETSChecker *checker = GetETSChecker();
+    node->GetTypeNode()->Check(checker);
+    if (!node->GetTypeNode()->TsType()->IsETSTypeParameter()) {
+        checker->LogError(diagnostic::ILLEGAL_NON_NULLISH_TYPE, {}, node->GetTypeNode()->Start());
+    }
+    return node->SetTsType(checker->GetNonNullishType(node->GetTypeNode()->GetType(checker)));
+}
+
 checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::ETSNullType *node) const
 {
     ETSChecker *checker = GetETSChecker();
