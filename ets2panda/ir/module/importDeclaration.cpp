@@ -25,6 +25,7 @@
 namespace ark::es2panda::ir {
 
 SETTER_FOR_CHILD(ImportDeclaration, Source, source_, StringLiteral *);
+
 SETTER_FOR_ARENAVECTOR_CHILD(ImportDeclaration, Specifiers, specifiers_, AstNode *);
 
 void ImportDeclaration::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)

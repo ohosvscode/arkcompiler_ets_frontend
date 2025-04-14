@@ -24,7 +24,7 @@
 
 namespace ark::es2panda::ir {
 
-SETTER_FOR_FIELD(FunctionDeclaration, Function, func_, ScriptFunction *);
+SETTER_FOR_CHILD(FunctionDeclaration, Function, func_, ScriptFunction *);
 
 SETTER_FOR_ARENAVECTOR_CHILD(FunctionDeclaration, Decorators, decorators_, Decorator *);
 

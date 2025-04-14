@@ -32,8 +32,9 @@ SETTER_FOR_CHILD(TSTypeAliasDeclaration, TypeParameters, typeParams_, TSTypePara
 SETTER_FOR_CHILD(TSTypeAliasDeclaration, Id, id_, Identifier *);
 
 SETTER_FOR_ARENAVECTOR_CHILD(TSTypeAliasDeclaration, Annotations, annotations_, AnnotationUsage *);
-SETTER_FOR_ARENAVECTOR_CHILD(TSTypeAliasDeclaration, TypeParamterTypes, typeParamTypes_, checker::Type *);
 SETTER_FOR_ARENAVECTOR_CHILD(TSTypeAliasDeclaration, Decorators, decorators_, Decorator *);
+
+SETTER_FOR_ARENAVECTOR_FIELD(TSTypeAliasDeclaration, TypeParamterTypes, typeParamTypes_, checker::Type *);
 
 void TSTypeAliasDeclaration::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
 {

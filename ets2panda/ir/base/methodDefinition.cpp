@@ -23,7 +23,8 @@
 
 namespace ark::es2panda::ir {
 
-SETTER_FOR_CHILD(MethodDefinition, DefaultAccessModifier, isDefault_, bool);
+SETTER_FOR_FIELD(MethodDefinition, DefaultAccessModifier, isDefault_, bool);
+
 SETTER_FOR_CHILD(MethodDefinition, BaseOverloadMethod, baseOverloadMethod_, MethodDefinition *);
 SETTER_FOR_CHILD(MethodDefinition, AsyncPairMethod, asyncPairMethod_, MethodDefinition *);
 

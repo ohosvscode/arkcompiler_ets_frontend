@@ -54,7 +54,7 @@ inline constexpr std::string_view const SET_CHILD_RECURSIVE = "SetChildRecursive
     }
 
 #define SETTER_FOR_CHILD_REF(TypeName, SourceElementName, TargetElementName, ElementType) \
-    [[nodiscard]] ElementType &TypeName::SourceElementName()                                            \
+    [[nodiscard]] ElementType &TypeName::SourceElementName()                              \
     {                                                                                     \
         auto newNode = reinterpret_cast<TypeName *>(this->GetOrCreateHistoryNode());      \
         CHANGEABLE_SET_CHILD(newNode);                                                    \
@@ -74,7 +74,6 @@ inline constexpr std::string_view const SET_CHILD_RECURSIVE = "SetChildRecursive
     void TypeName::Clear##SourceElementName()                                                           \
     {                                                                                                   \
         auto newNode = reinterpret_cast<TypeName *>(this->GetOrCreateHistoryNode());                    \
-        ;                                                                                               \
         CHANGEABLE_SET_CHILD(newNode);                                                                  \
         newNode->TargetElementName.clear();                                                             \
     }                                                                                                   \
@@ -87,6 +86,47 @@ inline constexpr std::string_view const SET_CHILD_RECURSIVE = "SetChildRecursive
         arenaVector[index] = source;                                                                    \
     }                                                                                                   \
     SETTER_FOR_CHILD_REF(TypeName, SourceElementName, TargetElementName, ArenaVector<VectorElementType>)
+
+#define SETTER_FOR_ARENASET_FIELD(TypeName, SourceElementName, TargetElementName, VectorElementType) \
+    bool TypeName::Insert##SourceElementName(VectorElementType source)                               \
+    {                                                                                                \
+        auto newNode = reinterpret_cast<TypeName *>(this->GetOrCreateHistoryNode());                 \
+        return newNode->TargetElementName.insert(source).second;                                     \
+    }
+
+#define SETTER_FOR_ARENASET_CHILD(TypeName, SourceElementName, TargetElementName, VectorElementType) \
+    bool TypeName::Insert##SourceElementName(VectorElementType source)                               \
+    {                                                                                                \
+        auto newNode = reinterpret_cast<TypeName *>(this->GetOrCreateHistoryNode());                 \
+        CHANGEABLE_SET_CHILD(newNode);                                                               \
+        return newNode->TargetElementName.insert(source).second;                                     \
+    }
+
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
+#define SETTER_FOR_ARENAVECTOR_FIELD(TypeName, SourceElementName, TargetElementName, VectorElementType) \
+    void TypeName::Emplace##SourceElementName(VectorElementType source)                                 \
+    {                                                                                                   \
+        auto newNode = reinterpret_cast<TypeName *>(this->GetOrCreateHistoryNode());                    \
+        newNode->TargetElementName.emplace_back(source);                                                \
+    }                                                                                                   \
+    void TypeName::Clear##SourceElementName()                                                           \
+    {                                                                                                   \
+        auto newNode = reinterpret_cast<TypeName *>(this->GetOrCreateHistoryNode());                    \
+        newNode->TargetElementName.clear();                                                             \
+    }                                                                                                   \
+    void TypeName::SetValue##SourceElementName(VectorElementType source, size_t index)                  \
+    {                                                                                                   \
+        auto newNode = reinterpret_cast<TypeName *>(this->GetOrCreateHistoryNode());                    \
+        auto &arenaVector = newNode->TargetElementName;                                                 \
+        ES2PANDA_ASSERT(arenaVector.size() > index);                                                    \
+        arenaVector[index] = source;                                                                    \
+    }                                                                                                   \
+    [[nodiscard]] ArenaVector<VectorElementType> &TypeName::SourceElementName()                         \
+    {                                                                                                   \
+        auto newNode = reinterpret_cast<TypeName *>(this->GetOrCreateHistoryNode());                    \
+        CHANGEABLE_SET_CHILD(newNode);                                                                  \
+        return newNode->TargetElementName;                                                              \
+    }
 
 #define SETTER_FOR_ARENASET_FIELD(TypeName, SourceElementName, TargetElementName, VectorElementType) \
     bool TypeName::Insert##SourceElementName(VectorElementType source)                               \
