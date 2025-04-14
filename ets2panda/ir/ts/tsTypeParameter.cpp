@@ -24,6 +24,29 @@
 #include "ir/expressions/identifier.h"
 
 namespace ark::es2panda::ir {
+TSTypeParameter *TSTypeParameter::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    auto *const clone = allocator->New<TSTypeParameter>(
+        name_ != nullptr ? name_->Clone(allocator, nullptr)->AsIdentifier() : nullptr,
+        constraint_ != nullptr ? constraint_->Clone(allocator, nullptr)->AsTypeNode(): nullptr,
+        defaultType_ != nullptr ? defaultType_->Clone(allocator, nullptr)->AsTypeNode(): nullptr, allocator);
+    if (parent != nullptr) {
+        clone->SetParent(parent);
+    }
+    clone->SetRange(range_);
+    if (clone->Name() != nullptr) {
+        clone->Name()->SetParent(clone);
+    }
+    if (clone->Constraint() != nullptr) {
+        clone->Constraint()->SetParent(clone);
+    }
+    if (clone->DefaultType() != nullptr) {
+        clone->DefaultType()->SetParent(clone);
+    }
+
+    return clone;
+}
+
 void TSTypeParameter::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
 {
     if (auto *transformedNode = cb(name_); name_ != transformedNode) {

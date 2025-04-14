@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -23,6 +23,24 @@
 #include "ir/ts/tsTypeParameter.h"
 
 namespace ark::es2panda::ir {
+TSTypeParameterDeclaration *TSTypeParameterDeclaration::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    ArenaVector<TSTypeParameter *> params {allocator->Adapter()};
+    for (auto *param : params_) {
+        params.push_back(param->Clone(allocator, nullptr)->AsTSTypeParameter());
+    }
+    auto *const clone = allocator->New<TSTypeParameterDeclaration>(std::move(params), requiredParams_);
+    if (parent != nullptr) {
+        clone->SetParent(parent);
+    }
+    clone->SetRange(range_);
+    clone->SetScope(scope_);
+    for (auto *param : clone->Params()) {
+        param->SetParent(clone);
+    }
+    return clone;
+}
+
 void TSTypeParameterDeclaration::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
 {
     for (auto *&it : VectorIterationGuard(params_)) {
