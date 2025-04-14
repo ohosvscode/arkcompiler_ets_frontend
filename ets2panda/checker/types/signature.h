@@ -166,6 +166,21 @@ public:
         return signatureInfo_->params.size();
     }
 
+    [[nodiscard]] size_t FullParamCount() const
+    {
+        return signatureInfo_->restVar == nullptr ? signatureInfo_->params.size() : signatureInfo_->params.size() + 1;
+    }
+
+    [[nodiscard]] std::vector<varbinder::LocalVariable *> FullParams() const
+    {
+        std::vector<varbinder::LocalVariable *> allParamVector(signatureInfo_->params.begin(),
+                                                               signatureInfo_->params.end());
+        if (signatureInfo_->restVar != nullptr) {
+            allParamVector.push_back(signatureInfo_->restVar);
+        }
+        return allParamVector;
+    }
+
     void SetReturnType(Type *type) noexcept
     {
         returnType_ = type;
