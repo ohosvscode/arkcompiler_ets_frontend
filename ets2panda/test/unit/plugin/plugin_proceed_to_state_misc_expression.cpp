@@ -59,7 +59,7 @@ static es2panda_Context *context = nullptr;
 
 static void CheckFuncCall(es2panda_AstNode *programNode)
 {
-    es2panda_AstNode *callee = CreateIdentifierFromString(context, "add");
+    es2panda_AstNode *callee = ark::es2panda::testing::CreateIdentifierFromString(context, "add");
     es2panda_AstNode *arg1 = impl->CreateNumberLiteral(context, 1);
     es2panda_AstNode *arg2 = impl->CreateNumberLiteral(context, 2);
     es2panda_AstNode **callArgs =
@@ -73,12 +73,12 @@ static void CheckFuncCall(es2panda_AstNode *programNode)
     impl->AstNodeSetParent(context, arg2, callExpr);
     impl->AstNodeSetParent(context, callExpr, callStat);
 
-    AppendStatementToProgram(context, programNode, callStat);
+    ark::es2panda::testing::AppendStatementToProgram(context, programNode, callStat);
 }
 
 static int CheckAssignmentExpression(es2panda_AstNode *programNode)
 {
-    es2panda_AstNode *identifier = CreateIdentifierFromString(context, "x");
+    es2panda_AstNode *identifier = ark::es2panda::testing::CreateIdentifierFromString(context, "x");
     es2panda_AstNode *numberLiteral = impl->CreateNumberLiteral(context, 2);
 
     es2panda_AstNode *assignmentExpr =
@@ -92,13 +92,13 @@ static int CheckAssignmentExpression(es2panda_AstNode *programNode)
     impl->AstNodeSetParent(context, numberLiteral, assignmentExpr);
     impl->AstNodeSetParent(context, assignmentExpr, assignmentStat);
 
-    AppendStatementToProgram(context, programNode, assignmentStat);
+    ark::es2panda::testing::AppendStatementToProgram(context, programNode, assignmentStat);
     return 0;
 }
 
 static int CheckCreateBinaryExpression(es2panda_AstNode *programNode)
 {
-    es2panda_AstNode *identifier = CreateIdentifierFromString(context, "x");
+    es2panda_AstNode *identifier = ark::es2panda::testing::CreateIdentifierFromString(context, "x");
     es2panda_AstNode *numberLiteral = impl->CreateNumberLiteral(context, 10);
 
     es2panda_AstNode *assignmentExpr =
@@ -111,20 +111,20 @@ static int CheckCreateBinaryExpression(es2panda_AstNode *programNode)
     impl->AstNodeSetParent(context, numberLiteral, assignmentExpr);
     impl->AstNodeSetParent(context, assignmentExpr, assignmentStat);
 
-    AppendStatementToProgram(context, programNode, assignmentStat);
+    ark::es2panda::testing::AppendStatementToProgram(context, programNode, assignmentStat);
     return 0;
 }
 
 static void CheckCreateUnaryExpression(es2panda_AstNode *programNode)
 {
-    es2panda_AstNode *identifier = CreateIdentifierFromString(context, "x");
+    es2panda_AstNode *identifier = ark::es2panda::testing::CreateIdentifierFromString(context, "x");
     es2panda_AstNode *unaryExpr = impl->CreateUnaryExpression(context, identifier, TOKEN_TYPE_PUNCTUATOR_MINUS);
     es2panda_AstNode *unaryStat = impl->CreateExpressionStatement(context, unaryExpr);
 
     impl->AstNodeSetParent(context, identifier, unaryExpr);
     impl->AstNodeSetParent(context, unaryExpr, unaryStat);
 
-    AppendStatementToProgram(context, programNode, unaryStat);
+    ark::es2panda::testing::AppendStatementToProgram(context, programNode, unaryStat);
 }
 
 int main(int argc, char **argv)
@@ -133,10 +133,10 @@ int main(int argc, char **argv)
         return INVALID_ARGC_ERROR_CODE;
     }
 
-    if (GetImpl() == nullptr) {
+    if (ark::es2panda::testing::GetImpl() == nullptr) {
         return NULLPTR_IMPL_ERROR_CODE;
     }
-    impl = GetImpl();
+    impl = ark::es2panda::testing::GetImpl();
     std::cout << "LOAD SUCCESS" << std::endl;
 
     const char **args = const_cast<const char **>(&(argv[1]));
@@ -148,7 +148,7 @@ int main(int argc, char **argv)
     }
 
     impl->ProceedToState(context, ES2PANDA_STATE_PARSED);
-    CheckForErrors("PARSE", context);
+    ark::es2panda::testing::CheckForErrors("PARSE", context);
 
     es2panda_AstNode *programNode = impl->ProgramAst(context, impl->ContextProgram(context));
 
@@ -168,21 +168,21 @@ int main(int argc, char **argv)
     std::cout << "PROGRAM NODE: \n" << impl->AstNodeDumpEtsSrcConst(context, programNode) << std::endl;
 
     impl->ProceedToState(context, ES2PANDA_STATE_BOUND);
-    CheckForErrors("BOUND", context);
+    ark::es2panda::testing::CheckForErrors("BOUND", context);
 
     impl->ProceedToState(context, ES2PANDA_STATE_CHECKED);
-    CheckForErrors("CHECKED", context);
+    ark::es2panda::testing::CheckForErrors("CHECKED", context);
 
     impl->AstNodeRecheck(context, programNode);
 
     impl->ProceedToState(context, ES2PANDA_STATE_LOWERED);
-    CheckForErrors("LOWERED", context);
+    ark::es2panda::testing::CheckForErrors("LOWERED", context);
 
     impl->ProceedToState(context, ES2PANDA_STATE_ASM_GENERATED);
-    CheckForErrors("ASM", context);
+    ark::es2panda::testing::CheckForErrors("ASM", context);
 
     impl->ProceedToState(context, ES2PANDA_STATE_BIN_GENERATED);
-    CheckForErrors("BIN", context);
+    ark::es2panda::testing::CheckForErrors("BIN", context);
     impl->DestroyConfig(config);
 
     return 0;

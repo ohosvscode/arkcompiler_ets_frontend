@@ -22,6 +22,8 @@
 
 using ark::es2panda::lsp::Initializer;
 
+namespace {
+
 class LSPGetCompilerOptionsDiagnosticsTests : public LSPAPITests {
 public:
     LSPGetCompilerOptionsDiagnosticsTests() = default;
@@ -339,3 +341,5 @@ function A(a:number, b:number) {
 
     ASSERT_TRUE(found);
 }
+
+}  // namespace
