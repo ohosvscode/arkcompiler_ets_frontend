@@ -38,8 +38,14 @@ public:
     explicit ETSParameterExpression(AnnotatedExpression *identOrSpread, bool isOptional,
                                     ArenaAllocator *const allocator);
 
+    explicit ETSParameterExpression(AnnotatedExpression *identOrSpread, bool isOptional,
+                                    ArenaAllocator *const allocator, AstNodeHistory *history);
+
     explicit ETSParameterExpression(AnnotatedExpression *identOrSpread, ir::Expression *initializer,
                                     ArenaAllocator *const allocator);
+
+    explicit ETSParameterExpression(AnnotatedExpression *identOrSpread, ir::Expression *initializer,
+                                    ArenaAllocator *const allocator, AstNodeHistory *history);
 
     [[nodiscard]] const util::StringView &Name() const noexcept;
 
@@ -48,8 +54,8 @@ public:
 
     void SetIdent(Identifier *ident) noexcept
     {
-        ident_ = ident;
-        ident_->SetParent(this);
+        SETTER_FOR_CHILD_BODY(ETSParameterExpression, ident, ident_);
+        newNode->ident_->SetParent(newNode);
     }
 
     [[nodiscard]] const SpreadElement *RestParameter() const noexcept;
@@ -58,7 +64,7 @@ public:
     [[nodiscard]] const Expression *Initializer() const noexcept;
     [[nodiscard]] Expression *Initializer() noexcept;
 
-    void SetLexerSaved(util::StringView s) noexcept;
+    void SetLexerSaved(util::StringView s);
     [[nodiscard]] util::StringView LexerSaved() const noexcept;
 
     [[nodiscard]] varbinder::Variable *Variable() const noexcept;
@@ -71,35 +77,32 @@ public:
 
     [[nodiscard]] bool IsOptional() const noexcept
     {
-        return isOptional_;
+        RETURN_GET(ETSParameterExpression, isOptional_);
     }
 
     void SetOptional(bool value) noexcept
     {
-        isOptional_ = value;
-        ES2PANDA_ASSERT(isOptional_ || initializer_ == nullptr);
+        SETTER_FOR_CHILD_BODY(ETSParameterExpression, value, isOptional_);
+        ES2PANDA_ASSERT(IsOptional() || Initializer() == nullptr);
     }
 
     void SetInitializer(Expression *initExpr) noexcept
     {
-        initializer_ = initExpr;
-        ES2PANDA_ASSERT(isOptional_ || initializer_ == nullptr);
+        SETTER_FOR_CHILD_BODY(ETSParameterExpression, initExpr, initializer_);
+        ES2PANDA_ASSERT(IsOptional() || Initializer() == nullptr);
     }
 
     [[nodiscard]] bool IsRestParameter() const noexcept
     {
-        return spread_ != nullptr;
+        return Spread() != nullptr;
     }
 
     [[nodiscard]] std::size_t GetRequiredParams() const noexcept
     {
-        return extraValue_;
+        RETURN_GET(ETSParameterExpression, extraValue_);
     }
 
-    void SetRequiredParams(std::size_t const value) noexcept
-    {
-        extraValue_ = value;
-    }
+    void SetRequiredParams(std::size_t const value);
 
     [[nodiscard]] ETSParameterExpression *Clone(ArenaAllocator *allocator, AstNode *parent) override;
 
@@ -121,6 +124,16 @@ public:
     void CopyTo(AstNode *other) const override;
 
 private:
+    SpreadElement *Spread() noexcept {
+        RETURN_GET(ETSParameterExpression, spread_);
+    }
+
+    const SpreadElement *Spread() const noexcept {
+        RETURN_GET(ETSParameterExpression, spread_);
+    }
+
+    void SetSpread(SpreadElement *source);
+
     Identifier *ident_;
     Expression *initializer_ = nullptr;
     SpreadElement *spread_ = nullptr;
