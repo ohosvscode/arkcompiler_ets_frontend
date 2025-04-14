@@ -308,7 +308,8 @@ ir::AstNode *ConstantExpressionLowering::HandleLogicalOperator(ir::BinaryExpress
     return resultValueNode;
 }
 
-ir::AstNode *ConstantExpressionLowering::FoldBinaryBooleanConstant(ir::BinaryExpression *expr)
+ir::AstNode *ConstantExpressionLowering::FoldBinaryBooleanConstant(
+    ir::BinaryExpression *expr)
 {
     auto left = expr->Left()->AsLiteral();
     auto right = expr->Right()->AsLiteral();
@@ -324,6 +325,18 @@ ir::AstNode *ConstantExpressionLowering::FoldBinaryBooleanConstant(ir::BinaryExp
             if ((left->IsBooleanLiteral() && right->IsBooleanLiteral()) || CheckIsNumericConstant(left, right) ||
                 (left->IsStringLiteral() && right->IsStringLiteral())) {
                 result = HandleRelationOperator(left, right, expr->OperatorType());
+                break;
+            }
+            if (left->IsCharLiteral() && right->IsStringLiteral() && right->AsStringLiteral()->Str().Length() == 1) {
+                auto rightStr = right->ToString();
+                bool equal = std::string(1, left->AsCharLiteral()->Char()) == rightStr;
+                result = !equal;
+                break;
+            }
+            if (left->IsStringLiteral() && left->AsStringLiteral()->Str().Length() == 1 && right->IsCharLiteral()) {
+                auto leftStr = left->ToString();
+                bool equal = leftStr == std::string(1, right->AsCharLiteral()->Char());
+                result = !equal;
                 break;
             }
             return expr;
