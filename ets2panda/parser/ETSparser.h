@@ -367,6 +367,7 @@ private:
     std::string GetNameForETSUnionType(const ir::TypeNode *typeAnnotation) const;
     ir::TSInterfaceDeclaration *ParseInterfaceBody(ir::Identifier *name, bool isStatic);
     bool IsArrowFunctionExpressionStart();
+    bool EatArrowFunctionParams(lexer::Lexer *lexer);
     ir::ArrowFunctionExpression *ParseArrowFunctionExpression();
 
     void ReportIfVarDeclaration(VariableParsingFlags flags) override;
@@ -389,6 +390,7 @@ private:
     // NOLINTNEXTLINE(google-default-arguments)
     ir::Expression *ParseCoverParenthesizedExpressionAndArrowParameterList(
         ExpressionParseFlags flags = ExpressionParseFlags::NO_OPTS) override;
+    ir::Expression *ParseArrowTypeParameters();
     ir::Statement *ParseTryStatement() override;
     ir::Statement *ParseDebuggerStatement() override;
     ir::Statement *ParseExport(lexer::SourcePosition startLoc, ir::ModifierFlags modifiers);
