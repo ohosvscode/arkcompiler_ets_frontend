@@ -230,7 +230,7 @@ ir::Expression *ETSParser::ParseDefaultPrimaryExpression(ExpressionParseFlags fl
     TypeAnnotationParsingOptions options = TypeAnnotationParsingOptions::POTENTIAL_CLASS_LITERAL |
                                            TypeAnnotationParsingOptions::IGNORE_FUNCTION_TYPE |
                                            TypeAnnotationParsingOptions::DISALLOW_UNION;
-    ir::TypeNode *potentialType = ParseTypeAnnotation(&options);
+    ir::TypeNode *potentialType = ParseTypeAnnotation(&options); // 尝试解析类型注解(可能是类字面量的前缀)
 
     if (potentialType != nullptr) {
         if (potentialType->IsTSArrayType()) {
@@ -255,7 +255,7 @@ ir::Expression *ETSParser::ParseDefaultPrimaryExpression(ExpressionParseFlags fl
     bool pretendArrow = Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_ARROW;
     Lexer()->Rewind(savedPos);
 
-    if (Lexer()->GetToken().Type() == lexer::TokenType::LITERAL_IDENT) {
+    if (Lexer()->GetToken().Type() == lexer::TokenType::LITERAL_IDENT) { // 标识符（变量名、函数名等） let func = a => {}
         if (pretendArrow) {
             return ParseArrowFunctionExpression();
         }
@@ -299,44 +299,48 @@ ir::Expression *ETSParser::ParsePrimaryExpressionWithLiterals(ExpressionParseFla
 ir::Expression *ETSParser::ParsePrimaryExpression(ExpressionParseFlags flags)
 {
     switch (Lexer()->GetToken().Type()) {
-        case lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS: {
+        case lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS: { // 左括号
             return ParseCoverParenthesizedExpressionAndArrowParameterList(flags);
         }
-        case lexer::TokenType::KEYW_THIS: {
+        case lexer::TokenType::KEYW_THIS: { // this
             return ParseThisExpression();
         }
-        case lexer::TokenType::KEYW_SUPER: {
+        case lexer::TokenType::KEYW_SUPER: { // super
             return ParseSuperExpression();
         }
-        case lexer::TokenType::KEYW_NEW: {
+        case lexer::TokenType::KEYW_NEW: { // new
             return ParseNewExpression();
         }
-        case lexer::TokenType::KEYW_ASYNC: {
+        case lexer::TokenType::KEYW_ASYNC: { // async
             return ParseAsyncExpression();
         }
-        case lexer::TokenType::KEYW_AWAIT: {
+        case lexer::TokenType::KEYW_AWAIT: { // await
             return ParseAwaitExpression();
         }
-        case lexer::TokenType::PUNCTUATOR_LEFT_SQUARE_BRACKET: {
+        case lexer::TokenType::PUNCTUATOR_LEFT_SQUARE_BRACKET: { // 左方括号
             return ParseArrayExpression(CarryPatternFlags(flags));
         }
-        case lexer::TokenType::PUNCTUATOR_LEFT_BRACE: {
+        case lexer::TokenType::PUNCTUATOR_LEFT_BRACE: { // 左花括号
             return ParseObjectExpression(CarryPatternFlags(flags));
         }
-        case lexer::TokenType::PUNCTUATOR_BACK_TICK: {
+        case lexer::TokenType::PUNCTUATOR_BACK_TICK: { // ` 模板字符串
             return ParseTemplateLiteral();
         }
-        case lexer::TokenType::KEYW_TYPE: {
+        case lexer::TokenType::KEYW_TYPE: { // type（类型别名）
             LogError(diagnostic::TYPE_ALIAS_ONLY_TOP_LEVEL);
             const auto &rangeToken = Lexer()->GetToken().Loc();
             ParseTypeAliasDeclaration();  // Try to parse type alias and drop the result.
             return AllocBrokenExpression(rangeToken);
         }
-        case lexer::TokenType::PUNCTUATOR_FORMAT: {
+        case lexer::TokenType::PUNCTUATOR_FORMAT: { // 格式化标记（如 %s）
             return ParseExpressionFormatPlaceholder();
         }
-        case lexer::TokenType::KEYW_TYPEOF: {
+        case lexer::TokenType::KEYW_TYPEOF: { // typeof
             return ParseUnaryOrPrefixUpdateExpression();
+        }
+        case lexer::TokenType::PUNCTUATOR_LESS_THAN: { // 小于号
+            // return ParseGenericArrowFunction();
+            return ParseArrowTypeParameters();            
         }
         default: {
             return ParsePrimaryExpressionWithLiterals(flags);
@@ -369,9 +373,12 @@ static bool IsValidTokenTypeOfArrowFunctionStart(lexer::TokenType tokenType)
             tokenType == lexer::TokenType::PUNCTUATOR_PERIOD_PERIOD_PERIOD || tokenType == lexer::TokenType::KEYW_THIS);
 }
 
-static bool EatArrowFunctionParams(lexer::Lexer *lexer)
+bool ETSParser::EatArrowFunctionParams(lexer::Lexer *lexer)
 {
-    ES2PANDA_ASSERT(lexer->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS);
+    // ES2PANDA_ASSERT(lexer->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS);
+    if (lexer->GetToken().Type() != lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS) {
+        LogExpectedToken(lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS);
+    }
     lexer->NextToken();
     auto tokenType = lexer->GetToken().Type();
 
@@ -380,7 +387,7 @@ static bool EatArrowFunctionParams(lexer::Lexer *lexer)
     while (tokenType != lexer::TokenType::EOS && openBrackets > 0) {
         lexer::NextTokenFlags flag = lexer::NextTokenFlags::NONE;
         switch (tokenType) {
-            case lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS:
+            case lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS: // 右括号
                 --openBrackets;
                 break;
             case lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS:
@@ -411,15 +418,48 @@ static bool EatArrowFunctionParams(lexer::Lexer *lexer)
     return true;
 }
 
+static bool EatArrowFunctionTypeParameters(lexer::Lexer *lexer)
+{
+    ES2PANDA_ASSERT(lexer->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LESS_THAN);
+    lexer->NextToken();
+    auto tokenType = lexer->GetToken().Type();
+
+    size_t openBrackets = 1;
+    while (tokenType != lexer::TokenType::EOS && openBrackets > 0) {
+        lexer::NextTokenFlags flag = lexer::NextTokenFlags::NONE;
+        switch (tokenType) {
+            case lexer::TokenType::PUNCTUATOR_GREATER_THAN: // 大于号
+                --openBrackets;
+                break;
+            case lexer::TokenType::PUNCTUATOR_LESS_THAN: // 小于号
+                ++openBrackets;
+                break;
+            default:
+                break;
+        }
+        lexer->NextToken(flag);
+        tokenType = lexer->GetToken().Type();
+    }
+    if (openBrackets > 0) {
+        return false;
+    }
+    return true;
+}
+
 bool ETSParser::IsArrowFunctionExpressionStart()
 {
     auto finalizer = [this, savedPos = Lexer()->Save()]([[maybe_unused]] void *ptr) { Lexer()->Rewind(savedPos); };
     std::unique_ptr<void, decltype(finalizer)> defer(&finalizer, finalizer);
-    if (!EatArrowFunctionParams(Lexer())) {
+    if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LESS_THAN) {
+        if (!EatArrowFunctionTypeParameters(Lexer())) {
+            return false;
+        }
+    }
+    if (!EatArrowFunctionParams(Lexer())) { // 吃掉参数列表
         return false;
     }
 
-    if (Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_COLON)) {
+    if (Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_COLON)) { // 吃掉冒号
         TypeAnnotationParsingOptions options = TypeAnnotationParsingOptions::RETURN_TYPE;
         if (ParseTypeAnnotation(&options) == nullptr) {
             return false;
@@ -427,8 +467,8 @@ bool ETSParser::IsArrowFunctionExpressionStart()
     }
 
     auto tokenType = Lexer()->GetToken().Type();
-    while (tokenType != lexer::TokenType::EOS && tokenType != lexer::TokenType::PUNCTUATOR_ARROW) {
-        if (lexer::Token::IsPunctuatorToken(tokenType) && !IsPunctuartorSpecialCharacter(tokenType)) {
+    while (tokenType != lexer::TokenType::EOS && tokenType != lexer::TokenType::PUNCTUATOR_ARROW) { // 如果读到最后，也没有读到=>符号，说明不是箭头函数
+        if (lexer::Token::IsPunctuatorToken(tokenType) && !IsPunctuartorSpecialCharacter(tokenType)) { // 如果是标点符号但不是特殊符号，就break
             break;
         }
         Lexer()->NextToken();
@@ -446,8 +486,18 @@ ir::ArrowFunctionExpression *ETSParser::ParseArrowFunctionExpression()
     return arrowFuncNode;
 }
 
+ir::Expression *ETSParser::ParseArrowTypeParameters()
+{
+    ES2PANDA_ASSERT(Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LESS_THAN);
+    if (IsArrowFunctionExpressionStart()) {
+        // return ParseArrowFunctionExpression();
+        return ParseGenericArrowFunction();
+    }
+    return nullptr;
+}
+
 // NOLINTNEXTLINE(google-default-arguments)
-ir::Expression *ETSParser::ParseCoverParenthesizedExpressionAndArrowParameterList(ExpressionParseFlags flags)
+ir::Expression *ETSParser::ParseCoverParenthesizedExpressionAndArrowParameterList(ExpressionParseFlags flags) // 括号包裹的表达式‌和‌箭头函数的参数列表
 {
     ES2PANDA_ASSERT(Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS);
     if (IsArrowFunctionExpressionStart()) {
