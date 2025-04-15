@@ -4668,19 +4668,26 @@ export class TypeScriptLinter {
     if (!expressionType) {
       return false;
     }
-    if (this.isSwitchAllowedType(expressionType, switchStatement.expression)) {
+    if (this.isSwitchAllowedType(expressionType, switchStatement)) {
       return true;
     }
     if (expressionType.isUnion()) {
       const unionTypes = expressionType.types;
       return unionTypes.every((t) => {
-        return this.isSwitchAllowedType(t, switchStatement.expression);
+        return this.isSwitchAllowedType(t, switchStatement);
       });
     }
     return false;
   }
 
-  private isSwitchAllowedType(type: ts.Type, node: ts.Node): boolean {
+  private isSwitchAllowedType(type: ts.Type, switchStatement: ts.SwitchStatement): boolean {
+    const node  = switchStatement.expression;
+    // 如果是联合类型 `string | number`，直接返回 false\
+    if (this.checkSwitchUnionType(switchStatement)) {
+      console.log('yxc===============1111');
+      return false;
+    }
+
     if (type.flags & (ts.TypeFlags.StringLike | ts.TypeFlags.EnumLike)) {
       return true;
     }
@@ -4701,6 +4708,60 @@ export class TypeScriptLinter {
 
     const typeString = this.tsTypeChecker.typeToString(type);
     return typeString === 'String' || typeString === 'int';
+  }
+
+  private checkSwitchUnionType(switchStmt: ts.SwitchStatement): boolean {
+    const { expression } = switchStmt;
+    
+    // 如果不是标识符，直接返回true
+    if (!ts.isIdentifier(expression)) {
+        return false;
+    }
+
+    const symbol = this.tsTypeChecker.getSymbolAtLocation(expression);
+    if (!symbol) {
+        return false;
+    }
+
+    const declaration = symbol.getDeclarations()?.[0];
+    if (!declaration || !ts.isVariableDeclaration(declaration)) {
+        return false;
+    }
+
+    // 检查初始值（如果有）
+    const initializer = declaration.initializer;
+    if (initializer) {
+        const initializerType = this.tsTypeChecker.getTypeAtLocation(initializer);
+        
+        // 检查初始值是否是 undefined 或 null
+        if (initializerType.flags & (ts.TypeFlags.Undefined | ts.TypeFlags.Null)) {
+            return false;
+        }
+        
+        // 检查初始值是否是 string 或 number 类型
+        if (!(initializerType.flags & (ts.TypeFlags.String | ts.TypeFlags.Number | 
+              ts.TypeFlags.StringLiteral | ts.TypeFlags.NumberLiteral))) {
+            return false;
+        }
+    }
+
+    const typeNode = declaration.type;
+    if (!typeNode || !ts.isUnionTypeNode(typeNode)) {
+        return false;
+    }
+
+    // 检查联合类型是否同时包含string和number
+    const typeKinds = new Set<ts.SyntaxKind>();
+    for (const type of typeNode.types) {
+        typeKinds.add(type.kind);
+        // 如果已经收集到两种类型，提前退出循环
+        if (typeKinds.has(ts.SyntaxKind.StringKeyword) && 
+            typeKinds.has(ts.SyntaxKind.NumberKeyword)) {
+            return true;
+        }
+    }
+
+    return false;
   }
 
   private static isValidNumber(value: number): boolean {
