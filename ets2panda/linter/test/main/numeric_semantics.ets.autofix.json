@@ -752,7 +752,7 @@
                 {
                     "start": 738,
                     "end": 738,
-                    "replacementText": "\n\nimport { Entry, Component, State, RelativeContainer, Text } from '@kits.ArkUI';\n"
+                    "replacementText": "\n\nimport { Entry, Component, State, RelativeContainer, Text } from '@kit.ArkUI';\n"
                 }
             ],
             "suggest": "",
