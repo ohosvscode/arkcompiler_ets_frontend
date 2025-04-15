@@ -140,7 +140,6 @@ function getTypescript(detectedOS) {
     shell.exec('npm run compile')
     const npm_arkanalyzer_package = shell.exec('npm pack').stdout.trim()
     restorePackageJson(arkanalyzer, arkanalyzerBackFile)
-    shell.rm('-rf', 'lib')
     
     shell.cd(homecheck)
     const homecheckBackFile = backupPackageJson(homecheck)
@@ -150,7 +149,6 @@ function getTypescript(detectedOS) {
     shell.exec('npm run compile')
     const npm_homecheck_package = shell.exec('npm pack').stdout.trim()
     restorePackageJson(homecheck, homecheckBackFile)
-    shell.rm('-rf', 'lib')
 
     shell.cd(linter)
     shell.exec(`npm install --no-save ${typescript_dir}/${npm_typescript_package}  ${homecheck}/${npm_homecheck_package}`)
@@ -158,7 +156,8 @@ function getTypescript(detectedOS) {
     const node_modules = linter + '/node_modules'
     
     fs.rmSync(node_modules + '/typescript', {recursive: true, force: true})
-    shell.exec(`tar -xzf "${typescript_dir}/${npm_typescript_package}" -C node_modules --strip-components 1 --one-top-level=typescript`)
+    shell.exec(`tar -xzf "${typescript_dir}/${npm_typescript_package}" -C node_modules`)
+    fs.renameSync(node_modules + '/package', node_modules + '/typescript', {recursive: true})
     shell.rm(`${typescript_dir}/${npm_typescript_package}`)
     shell.rm(`${arkanalyzer}/${npm_arkanalyzer_package}`)
     shell.rm(`${homecheck}/${npm_homecheck_package}`)
