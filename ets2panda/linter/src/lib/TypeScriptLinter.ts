@@ -5257,7 +5257,7 @@ export class TypeScriptLinter {
         );
         this.incrementCounters(identifier, FaultID.UIInterfaceImport, autofix);
       } else {
-        this.incrementCounters(identifier, FaultID.UIInterfaceImport);
+        this.incrementCounters(identifier, FaultID.UIInterfaceImport, []);
       }
     });
 
