@@ -34,4 +34,5 @@ bool ASChecker::StartChecker([[maybe_unused]] varbinder::VarBinder *varbinder, c
     return false;
 }
 
+
 }  // namespace ark::es2panda::checker
