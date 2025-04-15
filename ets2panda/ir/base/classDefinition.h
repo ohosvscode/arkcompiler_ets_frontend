@@ -101,8 +101,7 @@ public:
     }
     // CC-OFFNXT(G.FUN.01-CPP) solid logic
     explicit ClassDefinition(ArenaAllocator *allocator, Identifier *ident, ArenaVector<AstNode *> &&body,
-                             ClassDefinitionModifiers modifiers, ModifierFlags flags, Language lang,
-                             AstNodeHistory *history = nullptr)
+                             ClassDefinitionModifiers modifiers, ModifierFlags flags, Language lang)
         : AnnotationAllowed<TypedAstNode>(AstNodeType::CLASS_DEFINITION, flags, allocator),
           ident_(ident),
           implements_(allocator->Adapter()),
@@ -114,11 +113,7 @@ public:
           localIndex_(classCounter_++),
           localPrefix_("$" + std::to_string(localIndex_))
     {
-        if (history != nullptr) {
-            history_ = history;
-        } else {
-            EnableHistory();
-        }
+        EnableHistory();
     }
 
     explicit ClassDefinition(ArenaAllocator *allocator, Identifier *ident, ClassDefinitionModifiers modifiers,
@@ -135,6 +130,27 @@ public:
           localPrefix_("$" + std::to_string(localIndex_))
     {
         EnableHistory();
+    }
+
+    explicit ClassDefinition(ArenaAllocator *allocator, Identifier *ident, ArenaVector<AstNode *> &&body,
+                             ClassDefinitionModifiers modifiers, ModifierFlags flags, Language lang,
+                             AstNodeHistory *history)
+        : AnnotationAllowed<TypedAstNode>(AstNodeType::CLASS_DEFINITION, flags, allocator),
+          ident_(ident),
+          implements_(allocator->Adapter()),
+          body_(std::move(body)),
+          modifiers_(modifiers),
+          lang_(lang),
+          capturedVars_(allocator->Adapter()),
+          localVariableIsNeeded_(allocator->Adapter()),
+          localIndex_(classCounter_++),
+          localPrefix_("$" + std::to_string(localIndex_))
+    {
+        if (history != nullptr) {
+            history_ = history;
+        } else {
+            EnableHistory();
+        }
     }
 
     [[nodiscard]] bool IsScopeBearer() const noexcept override
