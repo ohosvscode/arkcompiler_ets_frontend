@@ -1198,7 +1198,7 @@ void ETSBinder::BuildProgram()
 
     ValidateReexports();
 
-    auto stmts = Program()->Ast()->StealStatements();
+    auto &stmts = Program()->Ast()->Statements();
     const auto etsGlobal = std::find_if(stmts.begin(), stmts.end(), [](const ir::Statement *stmt) {
         if (stmt->IsClassDeclaration() &&
             !stmt->AsClassDeclaration()->Definition()->Ident()->Name().Is(compiler::Signatures::ETS_GLOBAL)) {
@@ -1221,8 +1221,6 @@ void ETSBinder::BuildProgram()
     for (auto *stmt : stmts) {
         ResolveReference(stmt);
     }
-
-    Program()->Ast()->SetStatements(std::move(stmts));
 }
 
 void ETSBinder::BuildExternalProgram(parser::Program *extProgram)

@@ -361,7 +361,7 @@ void ImportExportDecls::PreMergeNamespaces(parser::Program *program)
         }
 
         ArenaVector<ir::ETSModule *> namespaces(program->Allocator()->Adapter());
-        auto body = ast->AsETSModule()->StealStatements();
+        auto &body = ast->AsETSModule()->Statements();
         auto originalSize = body.size();
         auto end = std::remove_if(body.begin(), body.end(), [&namespaces](ir::AstNode *node) {
             if (node->IsETSModule() && node->AsETSModule()->IsNamespace()) {
@@ -379,7 +379,6 @@ void ImportExportDecls::PreMergeNamespaces(parser::Program *program)
         }
 
         isChanged |= (originalSize != body.size());
-        ast->AsETSModule()->SetStatements(std::move(body));
     };
 
     do {

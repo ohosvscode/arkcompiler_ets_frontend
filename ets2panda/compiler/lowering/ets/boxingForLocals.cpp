@@ -128,7 +128,7 @@ static void HandleFunctionParam(public_lib::Context *ctx, ir::ETSParameterExpres
     auto *func = param->Parent()->AsScriptFunction();
     ES2PANDA_ASSERT(func->Body()->IsBlockStatement());  // guaranteed after expressionLambdaLowering
     auto *body = func->Body()->AsBlockStatement();
-    auto bodyStmts = body->StealStatements();
+    auto &bodyStmts = body->Statements();
     auto *scope = body->Scope();
 
     auto *initId = allocator->New<ir::Identifier>(id->Name(), allocator);
@@ -163,7 +163,6 @@ static void HandleFunctionParam(public_lib::Context *ctx, ir::ETSParameterExpres
         allocator, ir::VariableDeclaration::VariableDeclarationKind::CONST, allocator, std::move(declVec));
     newDeclaration->SetParent(body);
     bodyStmts.insert(bodyStmts.begin(), newDeclaration);
-    body->SetStatements(std::move(bodyStmts));
 
     auto lexScope = varbinder::LexicalScope<varbinder::Scope>::Enter(varBinder, scope);
     auto savedContext = checker::SavedCheckerContext(checker, checker::CheckerStatus::NO_OPTS);

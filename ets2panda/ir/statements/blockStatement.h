@@ -57,28 +57,9 @@ public:
         SetScope(nullptr);
     }
 
-    template <typename TCollection>
-    class ConstructCollectionGuard {
-    public:
-        ConstructCollectionGuard(TCollection *collection, typename TCollection::allocator_type allocator)
-            : collection_ {collection}, allocator_ {allocator}
-        {
-        }
-        ~ConstructCollectionGuard()
-        {
-            allocator_.construct(collection_, allocator_);
-        }
-
-    private:
-        TCollection *collection_;
-        typename TCollection::allocator_type allocator_;
-    };
-
-    ArenaVector<Statement *> &&StealStatements()
+    ArenaVector<Statement *> &Statements()
     {
-        auto &statements = AstNode::GetOrCreateHistoryNodeAs<BlockStatement>()->statements_;
-        ConstructCollectionGuard<ArenaVector<Statement *>> _ {&statements, statements.get_allocator()};
-        return std::move(statements);
+        return AstNode::GetOrCreateHistoryNodeAs<BlockStatement>()->statements_;
     }
 
     const ArenaVector<Statement *> &Statements() const
@@ -92,7 +73,6 @@ public:
         statements = std::move(statementList);
 
         for (auto *statement : Statements()) {
-            /// NOTE(mivanov): Do we need to rewind this to current phase?
             statement->SetParent(this);
         }
     }

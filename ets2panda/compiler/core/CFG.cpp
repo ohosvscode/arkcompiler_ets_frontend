@@ -324,8 +324,6 @@ CFG::BasicBlock *CFG::BuildETSExpressions(ir::AstNode *node, CFG::BasicBlock *bb
 
 CFG::BasicBlock *CFG::BuildStatements(ir::AstNode *node, CFG::BasicBlock *bb)
 {
-    // std::cout << "node=" << node << std::endl;
-    // std::cout << "type=" << (int)node->Type() << std::endl;
     switch (node->Type()) {
         case ir::AstNodeType::BLOCK_STATEMENT:
             return Build(node->AsBlockStatement(), bb);

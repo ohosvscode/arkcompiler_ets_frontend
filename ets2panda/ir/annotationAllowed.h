@@ -44,9 +44,9 @@ public:
         }
     }
 
-    ArenaVector<ir::AnnotationUsage *> &&StealAnnotations()
+    ArenaVector<ir::AnnotationUsage *> &Annotations()
     {
-        return std::move(AstNode::GetOrCreateHistoryNodeAs<AnnotationAllowed<T>>()->annotations_);
+        return AstNode::GetOrCreateHistoryNodeAs<AnnotationAllowed<T>>()->annotations_;
     }
 
     [[nodiscard]] const ArenaVector<ir::AnnotationUsage *> &Annotations() const noexcept

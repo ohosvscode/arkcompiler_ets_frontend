@@ -384,8 +384,8 @@ void AstNode::EnableHistory()
         return;
     }
 
-    // history_ = compiler::GetPhaseManager()->Allocator()->New<AstNodeHistory>(
-    //     this, compiler::GetPhaseManager()->CurrentPhaseId(), compiler::GetPhaseManager()->Allocator());
+    history_ = compiler::GetPhaseManager()->Allocator()->New<AstNodeHistory>(
+        this, compiler::GetPhaseManager()->CurrentPhaseId(), compiler::GetPhaseManager()->Allocator());
 }
 
 bool AstNode::HistoryEnabled() const
