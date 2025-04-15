@@ -171,12 +171,14 @@ void ETSParameterExpression::TransformChildren(const NodeTransformer &cb, std::s
 {
     auto const spread = Spread();
     auto const ident = Ident();
+    auto newNode = reinterpret_cast<ETSParameterExpression *>(GetOrCreateHistoryNode());
     if (IsRestParameter()) {
         if (auto *transformedNode = cb(spread); spread != transformedNode) {
             spread->SetTransformedNode(transformationName, transformedNode);
             SetSpread(transformedNode->AsRestElement());
         }
-        SetIdent(spread->Argument()->AsIdentifier());
+        CHANGEABLE_SET_CHILD(newNode);
+        newNode->ident_ = Spread()->Argument()->AsIdentifier();
     } else {
         if (auto *transformedNode = cb(ident); ident != transformedNode) {
             ident->SetTransformedNode(transformationName, transformedNode);

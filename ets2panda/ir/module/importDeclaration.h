@@ -87,7 +87,7 @@ public:
 
     bool IsTypeKind() const
     {
-        return GetHistoryNode()->AsImportDeclaration()->importKinds_ == ImportKinds::TYPES;
+        return reinterpret_cast<const ImportDeclaration *>(GetHistoryNode())->importKinds_ == ImportKinds::TYPES;
     }
 
     ImportDeclaration *Construct(ArenaAllocator *allocator) override;

@@ -285,7 +285,7 @@ public:
 
     void ClearFlag(ir::ScriptFunctionFlags flags) noexcept
     {
-        if (!All(Flags(), flags)) {
+        if (Any(Flags(), flags)) {
             GetOrCreateHistoryNode()->AsScriptFunction()->funcFlags_ &= ~flags;
         }
     }
