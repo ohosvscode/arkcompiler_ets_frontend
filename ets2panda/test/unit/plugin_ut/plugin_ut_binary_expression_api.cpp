@@ -1,4 +1,4 @@
-/**
+/* *
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -26,51 +26,51 @@
 
 /*
  * Covered C API List:
- *   AstNodeDumpEtsSrcConst
- *   AstNodeDumpJSONConst
- *   AstNodeForEach
- *   AstNodeIterateConst
- *   AstNodeRebind
- *   AstNodeRecheck
- *   AstNodeSetParent
- *   BinaryExpressionIsArithmeticConst
- *   BinaryExpressionIsBitwiseConst
- *   BinaryExpressionIsLogicalConst
- *   BinaryExpressionIsLogicalExtendedConst
- *   BinaryExpressionLeft
- *   BinaryExpressionLeftConst
- *   BinaryExpressionOperationType
- *   BinaryExpressionOperationTypeConst
- *   BinaryExpressionOperatorTypeConst
- *   BinaryExpressionResult
- *   BinaryExpressionResultConst
- *   BinaryExpressionRight
- *   BinaryExpressionRightConst
- *   BinaryExpressionSetLeft
- *   BinaryExpressionSetOperationType
- *   BinaryExpressionSetOperator
- *   BinaryExpressionSetResult
- *   BinaryExpressionSetRight
- *   BlockStatementSetStatements
- *   ContextProgram
- *   ContextState
- *   CreateBinaryExpression
- *   CreateConfig
- *   CreateContextFromString
- *   CreateDoubleType
- *   CreateExpressionStatement
- *   CreateNumberLiteral
- *   DestroyConfig
- *   DestroyContext
- *   FunctionDeclarationFunction
- *   IdentifierName
- *   IsBinaryExpression
- *   IsFunctionDeclaration
- *   ProceedToState
- *   ProgramAst
- *   ScriptFunctionBody
- *   ScriptFunctionId
- *   UpdateBinaryExpression
+ * AstNodeDumpEtsSrcConst
+ * AstNodeDumpJSONConst
+ * AstNodeForEach
+ * AstNodeIterateConst
+ * AstNodeRebind
+ * AstNodeRecheck
+ * AstNodeSetParent
+ * BinaryExpressionIsArithmeticConst
+ * BinaryExpressionIsBitwiseConst
+ * BinaryExpressionIsLogicalConst
+ * BinaryExpressionIsLogicalExtendedConst
+ * BinaryExpressionLeft
+ * BinaryExpressionLeftConst
+ * BinaryExpressionOperationType
+ * BinaryExpressionOperationTypeConst
+ * BinaryExpressionOperatorTypeConst
+ * BinaryExpressionResult
+ * BinaryExpressionResultConst
+ * BinaryExpressionRight
+ * BinaryExpressionRightConst
+ * BinaryExpressionSetLeft
+ * BinaryExpressionSetOperationType
+ * BinaryExpressionSetOperator
+ * BinaryExpressionSetResult
+ * BinaryExpressionSetRight
+ * BlockStatementSetStatements
+ * ContextProgram
+ * ContextState
+ * CreateBinaryExpression
+ * CreateConfig
+ * CreateContextFromString
+ * CreateDoubleType
+ * CreateExpressionStatement
+ * CreateNumberLiteral
+ * DestroyConfig
+ * DestroyContext
+ * FunctionDeclarationFunction
+ * IdentifierName
+ * IsBinaryExpression
+ * IsFunctionDeclaration
+ * ProceedToState
+ * ProgramAst
+ * ScriptFunctionBody
+ * ScriptFunctionId
+ * UpdateBinaryExpression
  */
 
 static std::string source = R"(
@@ -175,9 +175,9 @@ static bool SetAndGetBinaryExpressionValue(es2panda_Context *context)
 }
 
 /*
- *  1 + 2
- *  is changed to
- *  12 > 10
+ * 1 + 2
+ * is changed to
+ * 12 > 10
  */
 static bool BinaryExpressionHandle(es2panda_Context *context, es2panda_AstNode *ast)
 {

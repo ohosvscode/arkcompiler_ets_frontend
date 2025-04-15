@@ -1,4 +1,4 @@
-/**
+/* *
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -26,36 +26,36 @@
 // NOLINTBEGIN
 /*
  * Covered C API List:
- *   AstNodeDumpEtsSrcConst
- *   AstNodeDumpJSONConst
- *   AstNodeForEach
- *   AstNodeIterateConst
- *   AstNodeRebind
- *   AstNodeSetParent
- *   BlockStatementSetStatements
- *   ContextErrorMessage
- *   ContextProgram
- *   ContextState
- *   CreateConfig
- *   CreateContextFromString
- *   CreateIdentifier1
- *   CreateVariableDeclarator1
- *   DestroyConfig
- *   DestroyContext
- *   FunctionDeclarationFunction
- *   IdentifierName
- *   IsFunctionDeclaration
- *   IsVariableDeclaration
- *   IsVariableDeclarator
- *   ProceedToState
- *   ProgramAst
- *   ScriptFunctionBody
- *   ScriptFunctionId
- *   UpdateVariableDeclaration
- *   VariableDeclarationDeclaratorsConst
- *   VariableDeclaratorId
- *   VariableDeclaratorIdConst
- *   VariableDeclaratorInit
+ * AstNodeDumpEtsSrcConst
+ * AstNodeDumpJSONConst
+ * AstNodeForEach
+ * AstNodeIterateConst
+ * AstNodeRebind
+ * AstNodeSetParent
+ * BlockStatementSetStatements
+ * ContextErrorMessage
+ * ContextProgram
+ * ContextState
+ * CreateConfig
+ * CreateContextFromString
+ * CreateIdentifier1
+ * CreateVariableDeclarator1
+ * DestroyConfig
+ * DestroyContext
+ * FunctionDeclarationFunction
+ * IdentifierName
+ * IsFunctionDeclaration
+ * IsVariableDeclaration
+ * IsVariableDeclarator
+ * ProceedToState
+ * ProgramAst
+ * ScriptFunctionBody
+ * ScriptFunctionId
+ * UpdateVariableDeclaration
+ * VariableDeclarationDeclaratorsConst
+ * VariableDeclaratorId
+ * VariableDeclaratorIdConst
+ * VariableDeclaratorInit
  */
 
 static std::string expectResStr(R"(
@@ -150,20 +150,20 @@ static void SetRightParent(es2panda_AstNode *node, void *arg)
 }
 
 /*
- *   update variableDeclaration name
+ * update variableDeclaration name
  */
 static bool UpdateAst(es2panda_Context *context, es2panda_AstNode *ast)
 {
     auto mainFuncBody = g_impl->ScriptFunctionBody(context, mainScriptFunc);
     size_t n = 0;
     es2panda_AstNode *varIdent = g_impl->CreateIdentifier1(context, const_cast<char *>("newVar"));
-    auto declarator = g_impl->CreateVariableDeclarator1(
-        context, Es2pandaVariableDeclaratorFlag::VARIABLE_DECLARATOR_FLAG_LET, varIdent,
+    auto declarator = g_impl->CreateVariableDeclarator1(context,
+        Es2pandaVariableDeclaratorFlag::VARIABLE_DECLARATOR_FLAG_LET, varIdent,
         g_impl->VariableDeclaratorInit(context,
-                                       g_impl->VariableDeclarationDeclaratorsConst(context, letStatement, &n)[0]));
+        g_impl->VariableDeclarationDeclaratorsConst(context, letStatement, &n)[0]));
 
-    auto updateDeclaration = g_impl->UpdateVariableDeclaration(
-        context, letStatement, Es2pandaVariableDeclarationKind::VARIABLE_DECLARATION_KIND_LET, &declarator, 1);
+    auto updateDeclaration = g_impl->UpdateVariableDeclaration(context, letStatement,
+        Es2pandaVariableDeclarationKind::VARIABLE_DECLARATION_KIND_LET, &declarator, 1);
     es2panda_AstNode *newMainStatements[1] = {updateDeclaration};
     g_impl->BlockStatementSetStatements(context, mainFuncBody, newMainStatements, 1U);
     g_impl->AstNodeForEach(ast, SetRightParent, context);
@@ -204,9 +204,9 @@ static bool UpdateAst(es2panda_Context *context, es2panda_AstNode *ast)
 }
 
 /*
- *   "function main() { \nlet a = 5;\n }"
- *   is changed to
- *   "function main() { \nlet newVar = 5;\n }"
+ * "function main() { \nlet a = 5;\n }"
+ * is changed to
+ * "function main() { \nlet newVar = 5;\n }"
  */
 static bool Handle(es2panda_Context *context, [[maybe_unused]] es2panda_AstNode *ast)
 {
