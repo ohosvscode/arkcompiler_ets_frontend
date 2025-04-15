@@ -722,11 +722,21 @@ static bool NonNumericTypesAreAppropriateForComparison(ETSChecker *checker, Type
 {
     leftType = checker->MaybeUnboxType(leftType);
     rightType = checker->MaybeUnboxType(rightType);
+
+    // Allow char == string comparison only for constant literals
+    if (leftType->HasTypeFlag(TypeFlag::CONSTANT) && rightType->HasTypeFlag(TypeFlag::CONSTANT)) {
+        if ((leftType->IsCharType() && rightType->IsETSStringType()) ||
+            (leftType->IsETSStringType() && rightType->IsCharType())) {
+            return true;
+        }
+    }
+
     if (rightType->IsETSStringType() && leftType->IsETSStringType()) {
         return true;
     }
     if (leftType->IsETSEnumType() && rightType->IsETSEnumType()) {
-        return checker->Relation()->IsIdenticalTo(leftType, rightType);
+        bool result = checker->Relation()->IsIdenticalTo(leftType, rightType);
+        return result;
     }
     if ((leftType->IsETSStringEnumType() && rightType->IsETSStringType()) ||
         (leftType->IsETSStringType() && rightType->IsETSStringEnumType())) {
