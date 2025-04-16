@@ -129,6 +129,7 @@ export class TypeScriptLinter {
   private fileExportDeclCaches: Set<ts.Node> | undefined;
 
   private sourceFile?: ts.SourceFile;
+  private useStatic?: boolean;
   private readonly compatibleSdkVersion: number;
   private readonly compatibleSdkVersionStage: string;
   private static sharedModulesCache: Map<string, boolean>;
@@ -1547,6 +1548,7 @@ export class TypeScriptLinter {
         break;
       case ts.SyntaxKind.InstanceOfKeyword:
         this.processBinaryInstanceOf(node, tsLhsExpr, leftOperandType);
+        this.handleInstanceOfExpression(tsBinaryExpr);
         break;
       case ts.SyntaxKind.InKeyword:
         this.incrementCounters(tsBinaryExpr.operatorToken, FaultID.InOperator);
@@ -4315,6 +4317,7 @@ export class TypeScriptLinter {
 
     this.sourceFile = sourceFile;
     this.fileExportDeclCaches = undefined;
+    this.useStatic = TsUtils.isArkts12File(sourceFile);
     this.extractImportedNames(this.sourceFile);
     this.visitSourceFile(this.sourceFile);
     this.handleCommentDirectives(this.sourceFile);
@@ -5827,4 +5830,20 @@ export class TypeScriptLinter {
       }
     }
   }
+  
+  handleInstanceOfExpression(node: ts.BinaryExpression): void {
+    if (!this.options.arkts2 || !this.useStatic) {
+      return
+    };
+    const left = node.left;
+    const right = node.right;
+    const getNode = (expr: ts.Expression): ts.Node => {
+      return ts.isPropertyAccessExpression(expr) || ts.isCallExpression(expr) ? expr.expression : expr
+    };
+    const leftExpr = getNode(left);
+    const rightExpr = getNode(right);
+    if(this.tsUtils.isJsImport(leftExpr) || this.tsUtils.isJsImport(rightExpr)) {
+      this.incrementCounters(node, FaultID.InteropJsInstanceof); 
+    }     
+  } 
 }
