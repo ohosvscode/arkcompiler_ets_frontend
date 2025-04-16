@@ -600,7 +600,7 @@ void ETSChecker::BuildClassBodyFromDynamicImports(const ArenaVector<ir::ETSImpor
             assemblyName.begin(), assemblyName.end(), [](char c) { return std::isalnum(c) == 0; }, '_');
         assemblyName.append(std::to_string(fields.size()));
 
-        import->AssemblerName() = util::UString(assemblyName, Allocator()).View();
+        import->SetAssemblerName(util::UString(assemblyName, Allocator()).View());
         fields.insert(import->AssemblerName());
         imports.push_back(import);
 
