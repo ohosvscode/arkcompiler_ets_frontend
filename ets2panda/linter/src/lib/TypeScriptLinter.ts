@@ -91,7 +91,7 @@ import {
 } from './utils/consts/ArkuiConstants';
 import { arkuiImportList } from './utils/consts/ArkuiImportList';
 import { REFLECT_PROPERTIES, USE_STATIC } from './utils/consts/InteropAPI';
-import { EXTNAME_TS, EXTNAME_D_TS } from './utils/consts/ExtensionName';
+import { EXTNAME_TS, EXTNAME_D_TS, EXTNAME_JS } from './utils/consts/ExtensionName';
 import { ARKTS_IGNORE_DIRS_OH_MODULES } from './utils/consts/ArktsIgnorePaths';
 import type { ApiInfo, ApiListItem } from './utils/consts/SdkWhitelist';
 import { ApiList } from './utils/consts/SdkWhitelist';
@@ -129,6 +129,7 @@ export class TypeScriptLinter {
   private fileExportDeclCaches: Set<ts.Node> | undefined;
 
   private sourceFile?: ts.SourceFile;
+  private useStatic?: boolean;
   private readonly compatibleSdkVersion: number;
   private readonly compatibleSdkVersionStage: string;
   private static sharedModulesCache: Map<string, boolean>;
@@ -1512,8 +1513,39 @@ export class TypeScriptLinter {
     return isNumberLike || isAllowedNumericType;
   }
 
+  private handleInteropOperand(tsUnaryArithm: ts.PrefixUnaryExpression): void {
+    if (ts.isPropertyAccessExpression(tsUnaryArithm.operand)) {
+      const exprSym = this.tsUtils.trueSymbolAtLocation(tsUnaryArithm.operand);
+      const declaration = exprSym?.declarations?.[0];
+      this.checkAndProcessDeclaration(declaration, tsUnaryArithm);
+    }
+  }
+
+  private checkAndProcessDeclaration(
+    declaration: ts.Declaration | undefined,
+    tsUnaryArithm: ts.PrefixUnaryExpression
+  ): void {
+    if (declaration?.getSourceFile().fileName.endsWith(EXTNAME_JS)) {
+      if (
+        [
+          ts.SyntaxKind.PlusToken,
+          ts.SyntaxKind.ExclamationToken,
+          ts.SyntaxKind.TildeToken,
+          ts.SyntaxKind.MinusToken
+        ].includes(tsUnaryArithm.operator)
+      ) {
+        const autofix = this.autofixer?.fixInteropInterfaceConvertNum(tsUnaryArithm);
+        this.incrementCounters(tsUnaryArithm, FaultID.InteropNoHaveNum, autofix);
+      }
+    }
+  }
+
   private handlePrefixUnaryExpression(node: ts.Node): void {
     const tsUnaryArithm = node as ts.PrefixUnaryExpression;
+    if (this.useStatic && this.options.arkts2) {
+      const tsUnaryArithm = node as ts.PrefixUnaryExpression;
+      this.handleInteropOperand(tsUnaryArithm);
+    }
     const tsUnaryOp = tsUnaryArithm.operator;
     const tsUnaryOperand = tsUnaryArithm.operand;
     if (
@@ -4314,6 +4346,7 @@ export class TypeScriptLinter {
     }
 
     this.sourceFile = sourceFile;
+    this.useStatic = TsUtils.isArkts12File(sourceFile);
     this.fileExportDeclCaches = undefined;
     this.extractImportedNames(this.sourceFile);
     this.visitSourceFile(this.sourceFile);
