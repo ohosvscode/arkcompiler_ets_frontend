@@ -16,7 +16,7 @@
 export const cookBookMsg: string[] = [];
 export const cookBookTag: string[] = [];
 
-for (let i = 0; i <= 316; i++) {
+for (let i = 0; i <= 319; i++) {
   cookBookMsg[i] = '';
 }
 
@@ -288,4 +288,7 @@ cookBookTag[314] =
 cookBookTag[315] =
   'API path have changed - please update your imports accordingly (arkts-sdk-no-decl-with-duplicate-name)';
 cookBookTag[316] = 'Using typeof as a type is not allowed in this API (arkts-sdk-Type-Query)';
+cookBookTag[317] =
+  'Importing data directly from the "JS" module for comparison is not supported (arkts-js-data-compare)';
+cookBookTag[320] = 'Importing directly from "JS" module is not supported (arkts-no-js-import)';
 cookBookTag[321] = 'Import Concurrency is not required (arkts-limited-stdlib-no-import-concurrency)';

@@ -78,5 +78,7 @@ export const arkts2Rules: number[] = [
   314,
   315,
   316,
+  317,
+  320,
   321
 ];
