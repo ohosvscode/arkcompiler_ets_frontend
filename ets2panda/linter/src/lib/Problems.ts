@@ -175,6 +175,18 @@ export enum FaultID {
   InteropNoDecorators,
   InteropDirectAccessToTSTypes,
   InteropTSFunctionInvoke,
+  LimitedVoidTypeFromSdk,
+  EntryAnnotation,
+  ProvideAnnotation,
+  OptionalMethodFromSdk,
+  SendablePropTypeFromSdk,
+  ConstructorIfaceFromSdk,
+  PropertyAccessByIndexFromSdk,
+  ConstructorTypesDeprecated,
+  QuotedHyphenPropsDeprecated,
+  ApiPathChanged,
+  SdkTypeQuery,
+  LimitedStdLibNoImportConcurrency,
   // this should always be last enum
   LAST_ID
 }

@@ -234,8 +234,10 @@ public:
     void LoadArrayElement(const ir::AstNode *node, VReg objectReg);
     void StoreArrayElement(const ir::AstNode *node, VReg objectReg, VReg index, const checker::Type *elementType);
 
-    void LoadTupleElement(const ir::AstNode *node, VReg objectReg);
-    void StoreTupleElement(const ir::AstNode *node, VReg objectReg, VReg index, const checker::Type *elementType);
+    util::StringView GetTupleMemberNameForIndex(std::size_t index) const;
+    void LoadTupleElement(const ir::AstNode *node, VReg objectReg, const checker::Type *elementType, std::size_t index);
+    void StoreTupleElement(const ir::AstNode *node, VReg objectReg, const checker::Type *elementType,
+                           std::size_t index);
 
     template <typename T>
     void MoveImmediateToRegister(const ir::AstNode *node, VReg reg, const checker::TypeFlag valueType, T const value);
@@ -348,6 +350,17 @@ public:
                    const VReg arg2)
     {
         Ra().Emit<Call, 3U>(node, name, arg0, arg1, arg2, dummyReg_);
+    }
+
+    void CallByName([[maybe_unused]] const ir::AstNode *const node,
+                    [[maybe_unused]] const checker::Signature *signature, [[maybe_unused]] const VReg arg0,
+                    [[maybe_unused]] const ArenaVector<ir::Expression *> &arguments)
+    {
+#ifdef PANDA_WITH_ETS
+        CallArgStart<EtsCallNameShort, EtsCallName, EtsCallNameRange>(node, signature, arg0, arguments);
+#else
+        ES2PANDA_UNREACHABLE();
+#endif
     }
 
     void CallVirtual(const ir::AstNode *const node, const checker::Signature *signature, const VReg athis,

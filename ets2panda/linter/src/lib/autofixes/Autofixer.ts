@@ -15,7 +15,6 @@
 
 import * as ts from 'typescript';
 import { TsUtils } from '../utils/TsUtils';
-import { FaultID } from '../Problems';
 import { scopeContainsThis } from '../utils/functions/ContainsThis';
 import { forEachNodeInSubtree } from '../utils/functions/ForEachNodeInSubtree';
 import { NameGenerator } from '../utils/functions/NameGenerator';
@@ -34,7 +33,14 @@ import {
   CustomDecoratorName,
   ARKUI_PACKAGE_NAME,
   VALUE_IDENTIFIER,
-  INDENT_STEP
+  INDENT_STEP,
+  ENTRY_DECORATOR_NAME,
+  ENTRY_STORAGE_PROPERITY,
+  LOCAL_STORAGE_TYPE_NAME,
+  GET_LOCAL_STORAGE_FUNC_NAME,
+  PROVIDE_DECORATOR_NAME,
+  PROVIDE_ALIAS_PROPERTY_NAME,
+  PROVIDE_ALLOW_OVERRIDE_PROPERTY_NAME
 } from '../utils/consts/ArkuiConstants';
 
 const UNDEFINED_NAME = 'undefined';
@@ -159,13 +165,13 @@ export class Autofixer {
 
   /**
    * Creates autofix suggestions for destructuring assignment.
-   * @param variableDeclaration - The variable or parameter declaration to fix.
+   * @param variableDeclaration - The variable declaration to fix.
    * @param newObjectName - Name of the new object to use for destructuring.
    * @param destructElementText - Generated text for destructuring elements.
    * @returns Array of autofix suggestions or undefined.
    */
   private static genAutofixForObjDecls(
-    variableDeclaration: ts.VariableDeclaration | ts.ParameterDeclaration,
+    variableDeclaration: ts.VariableDeclaration,
     newObjectName: string | undefined,
     destructElementText: string,
     isIdentifier: boolean
@@ -207,13 +213,9 @@ export class Autofixer {
    * @param variableDeclaration - The variable or parameter declaration to check for boundary conditions.
    * @returns A boolean indicating if the declaration passes the boundary checks.
    */
-  private static passBoundaryCheckForObjDecls(
-    faultId: number,
-    variableDeclaration: ts.VariableDeclaration | ts.ParameterDeclaration
-  ): boolean {
+  private static passBoundaryCheckForObjDecls(variableDeclaration: ts.VariableDeclaration): boolean {
     // Check if the fault ID is for a destructuring parameter or if the declaration has a spread operator
     if (
-      faultId === FaultID.DestructuringParameter ||
       TsUtils.destructuringDeclarationHasSpreadOperator(variableDeclaration.name as ts.BindingPattern) ||
       TsUtils.destructuringDeclarationHasDefaultValue(variableDeclaration.name as ts.BindingPattern)
     ) {
@@ -235,15 +237,12 @@ export class Autofixer {
 
   /**
    ** Fixes object binding pattern declarations by generating appropriate autofix suggestions.
-   * @param variableDeclaration - The variable or parameter declaration to fix.
+   * @param variableDeclaration - The variable declaration to fix.
    * @param faultId - The fault ID indicating the type of check to perform.
    * @returns Array of autofix suggestions or undefined.
    */
-  fixObjectBindingPatternDeclarations(
-    variableDeclaration: ts.VariableDeclaration | ts.ParameterDeclaration,
-    faultId: number
-  ): Autofix[] | undefined {
-    if (!Autofixer.passBoundaryCheckForObjDecls(faultId, variableDeclaration)) {
+  fixObjectBindingPatternDeclarations(variableDeclaration: ts.VariableDeclaration): Autofix[] | undefined {
+    if (!Autofixer.passBoundaryCheckForObjDecls(variableDeclaration)) {
       return undefined;
     }
     // Map to hold variable names and their corresponding property names
@@ -336,13 +335,13 @@ export class Autofixer {
 
   /**
    * Creates autofix suggestions for array destructuring assignment.
-   * @param variableDeclaration - The variable or parameter declaration to fix.
+   * @param variableDeclaration - The variable declaration to fix.
    * @param newArrayName - Name of the new array to use for destructuring.
    * @param destructElementText - Generated text for destructuring elements.
    * @returns Array of autofix suggestions.
    */
   private static genAutofixForArrayDecls(
-    variableDeclaration: ts.VariableDeclaration | ts.ParameterDeclaration,
+    variableDeclaration: ts.VariableDeclaration,
     newArrayName: string | undefined,
     destructElementText: string,
     isIdentifierOrElementAccess: boolean
@@ -385,7 +384,7 @@ export class Autofixer {
    * @returns A boolean indicating if the declaration passes the boundary checks.
    */
   private static passBoundaryCheckForArrayDecls(
-    variableDeclaration: ts.VariableDeclaration | ts.ParameterDeclaration,
+    variableDeclaration: ts.VariableDeclaration,
     isArrayOrTuple: boolean
   ): boolean {
     // If it's not an array/tuple or the declaration has a spread operator in destructuring
@@ -416,12 +415,12 @@ export class Autofixer {
   /**
    * Fixes array binding pattern declarations by generating appropriate autofix suggestions.
    *
-   * @param variableDeclaration - The variable or parameter declaration to fix.
+   * @param variableDeclaration - The variable declaration to fix.
    * @param isArrayOrTuple - Flag indicating if the declaration is for an array or tuple.
    * @returns Array of autofix suggestions or undefined.
    */
   fixArrayBindingPatternDeclarations(
-    variableDeclaration: ts.VariableDeclaration | ts.ParameterDeclaration,
+    variableDeclaration: ts.VariableDeclaration,
     isArrayOrTuple: boolean
   ): Autofix[] | undefined {
     if (!Autofixer.passBoundaryCheckForArrayDecls(variableDeclaration, isArrayOrTuple)) {
@@ -872,13 +871,13 @@ export class Autofixer {
     return this.renameSymbolAsIdentifier(symbol);
   }
 
-  fixLiteralAsPropertyNamePropertyName(node: ts.PropertyName): Autofix[] | undefined {
+  fixLiteralAsPropertyNamePropertyName(node: ts.PropertyName, enumMember?: ts.EnumMember): Autofix[] | undefined {
     const symbol = this.typeChecker.getSymbolAtLocation(node);
     if (symbol === undefined) {
       return undefined;
     }
 
-    return this.renameSymbolAsIdentifier(symbol);
+    return this.renameSymbolAsIdentifier(symbol, enumMember);
   }
 
   fixPropertyAccessByIndex(node: ts.ElementAccessExpression): Autofix[] | undefined {
@@ -890,7 +889,7 @@ export class Autofixer {
     return this.renameSymbolAsIdentifier(symbol);
   }
 
-  private renameSymbolAsIdentifier(symbol: ts.Symbol): Autofix[] | undefined {
+  private renameSymbolAsIdentifier(symbol: ts.Symbol, enumMember?: ts.EnumMember): Autofix[] | undefined {
     if (this.renameSymbolAsIdentifierCache.has(symbol)) {
       return this.renameSymbolAsIdentifierCache.get(symbol);
     }
@@ -900,7 +899,7 @@ export class Autofixer {
       return undefined;
     }
 
-    const newName = this.utils.findIdentifierNameForSymbol(symbol);
+    const newName = this.utils.findIdentifierNameForSymbol(symbol, enumMember);
     if (newName === undefined) {
       this.renameSymbolAsIdentifierCache.set(symbol, undefined);
       return undefined;
@@ -2005,9 +2004,9 @@ export class Autofixer {
     return found;
   }
 
-  removeDecorator(decorator: ts.Decorator): Autofix[] {
+  removeNode(node: ts.Node): Autofix[] {
     void this;
-    return [{ start: decorator.getStart(), end: decorator.getEnd(), replacementText: '' }];
+    return [{ start: node.getStart(), end: node.getEnd(), replacementText: '' }];
   }
 
   fixSendableExplicitFieldType(node: ts.PropertyDeclaration): Autofix[] | undefined {
@@ -2367,6 +2366,143 @@ export class Autofixer {
     return [{ start: funcDecl.getStart(), end: funcDecl.getEnd(), replacementText: text }];
   }
 
+  fixEntryDecorator(entryDecorator: ts.Decorator): Autofix[] | undefined {
+    if (!ts.isCallExpression(entryDecorator.expression)) {
+      return undefined;
+    }
+
+    const args = entryDecorator.expression.arguments;
+    if (args.length !== 1) {
+      return undefined;
+    }
+
+    const parentNode = entryDecorator.parent;
+    const arg = args[0];
+    let getLocalStorageStatement: ts.VariableStatement | undefined;
+
+    if (ts.isIdentifier(arg) || ts.isNewExpression(arg) || ts.isCallExpression(arg)) {
+      getLocalStorageStatement = Autofixer.createGetLocalStorageLambdaStatement(arg);
+    } else if (ts.isObjectLiteralExpression(arg)) {
+      getLocalStorageStatement = Autofixer.processEntryAnnotationObjectLiteralExpression(arg);
+    }
+
+    if (getLocalStorageStatement !== undefined) {
+      let text = this.printer.printNode(ts.EmitHint.Unspecified, getLocalStorageStatement, parentNode.getSourceFile());
+      const fixedEntryDecorator = Autofixer.createFixedEntryDecorator();
+      const fixedEntryDecoratorText = this.printer.printNode(
+        ts.EmitHint.Unspecified,
+        fixedEntryDecorator,
+        parentNode.getSourceFile()
+      );
+      text = text + '\n' + fixedEntryDecoratorText;
+      return [{ start: entryDecorator.getStart(), end: entryDecorator.getEnd(), replacementText: text }];
+    }
+    return undefined;
+  }
+
+  private static createFixedEntryDecorator(): ts.Decorator {
+    const storageProperty = ts.factory.createPropertyAssignment(
+      ts.factory.createIdentifier(ENTRY_STORAGE_PROPERITY),
+      ts.factory.createStringLiteral(GET_LOCAL_STORAGE_FUNC_NAME)
+    );
+    const objectLiteralExpr = ts.factory.createObjectLiteralExpression([storageProperty], false);
+    const callExpr = ts.factory.createCallExpression(ts.factory.createIdentifier(ENTRY_DECORATOR_NAME), undefined, [
+      objectLiteralExpr
+    ]);
+    return ts.factory.createDecorator(callExpr);
+  }
+
+  private static processEntryAnnotationObjectLiteralExpression(
+    expression: ts.ObjectLiteralExpression
+  ): ts.VariableStatement | undefined {
+    const objectProperties = expression.properties;
+    if (objectProperties.length !== 1) {
+      return undefined;
+    }
+    const objectProperty = objectProperties[0];
+    if (!ts.isPropertyAssignment(objectProperty)) {
+      return undefined;
+    }
+    if (ts.isIdentifier(objectProperty.name)) {
+      if (objectProperty.name.escapedText !== ENTRY_STORAGE_PROPERITY) {
+        return undefined;
+      }
+      const properityInitializer = objectProperty.initializer;
+      if (
+        ts.isIdentifier(properityInitializer) ||
+        ts.isNewExpression(properityInitializer) ||
+        ts.isCallExpression(properityInitializer) ||
+        ts.isPropertyAccessExpression(properityInitializer)
+      ) {
+        return Autofixer.createGetLocalStorageLambdaStatement(properityInitializer);
+      }
+    }
+    return undefined;
+  }
+
+  private static createGetLocalStorageLambdaStatement(expression: ts.Expression): ts.VariableStatement {
+    const variable = ts.factory.createVariableDeclaration(
+      ts.factory.createIdentifier(GET_LOCAL_STORAGE_FUNC_NAME),
+      undefined,
+      undefined,
+      ts.factory.createArrowFunction(
+        undefined,
+        undefined,
+        [],
+        ts.factory.createTypeReferenceNode(ts.factory.createIdentifier(LOCAL_STORAGE_TYPE_NAME), undefined),
+        ts.factory.createToken(ts.SyntaxKind.EqualsGreaterThanToken),
+        expression
+      )
+    );
+    const declarationList = ts.factory.createVariableDeclarationList([variable], ts.NodeFlags.Const);
+    return ts.factory.createVariableStatement(undefined, declarationList);
+  }
+
+  fixProvideDecorator(provideDecorator: ts.Decorator): Autofix[] | undefined {
+    const callExpr = provideDecorator.expression as ts.CallExpression;
+    const args = callExpr.arguments;
+    const parentNode = provideDecorator.parent;
+    const arg = args[0];
+    let provideAnnotationFixed: ts.Decorator | undefined;
+    if (ts.isStringLiteral(arg)) {
+      provideAnnotationFixed = Autofixer.createProvideDecorator(arg);
+    }
+    if (ts.isObjectLiteralExpression(arg)) {
+      const properties = arg.properties;
+      const property = properties[0] as ts.PropertyAssignment;
+      const propertyInitializer = property.initializer as ts.StringLiteral;
+      provideAnnotationFixed = Autofixer.createProvideDecorator(propertyInitializer, true);
+    }
+    if (provideAnnotationFixed !== undefined) {
+      const text = this.printer.printNode(ts.EmitHint.Unspecified, provideAnnotationFixed, parentNode.getSourceFile());
+      return [{ start: provideDecorator.getStart(), end: provideDecorator.getEnd(), replacementText: text }];
+    }
+    return undefined;
+  }
+
+  private static createProvideDecorator(
+    alias: ts.StringLiteral,
+    allowOverride: boolean | undefined = undefined
+  ): ts.Decorator {
+    const properties: ts.PropertyAssignment[] = [];
+    properties.push(
+      ts.factory.createPropertyAssignment(ts.factory.createIdentifier(PROVIDE_ALIAS_PROPERTY_NAME), alias)
+    );
+    if (allowOverride !== undefined && allowOverride) {
+      properties.push(
+        ts.factory.createPropertyAssignment(
+          ts.factory.createIdentifier(PROVIDE_ALLOW_OVERRIDE_PROPERTY_NAME),
+          ts.factory.createTrue()
+        )
+      );
+    }
+    const objectLiteralExpr = ts.factory.createObjectLiteralExpression(properties, false);
+    const callExpr = ts.factory.createCallExpression(ts.factory.createIdentifier(PROVIDE_DECORATOR_NAME), undefined, [
+      objectLiteralExpr
+    ]);
+    return ts.factory.createDecorator(callExpr);
+  }
+
   private static createFunctionDeclaration(
     funcDecl: ts.FunctionDeclaration,
     typeParameters: ts.TypeParameterDeclaration[] | undefined,
@@ -2604,63 +2740,6 @@ export class Autofixer {
         replacementText: text
       }
     ];
-  }
-
-  checkEnumMemberNameConflict(tsEnumMember: ts.EnumMember, autofix: Autofix[] | undefined): void {
-    if (!autofix?.length) {
-      return;
-    }
-
-    const parentEnum = tsEnumMember.parent;
-    if (!this.hasNameConflict(parentEnum, tsEnumMember, autofix)) {
-      return;
-    }
-
-    const existingNames = this.collectExistingNames(parentEnum, tsEnumMember);
-    this.adjustAutofixNames(autofix, existingNames);
-  }
-
-  hasNameConflict(parentEnum: ts.EnumDeclaration, tsEnumMember: ts.EnumMember, autofix: Autofix[]): boolean {
-    void this;
-    return parentEnum.members.some((member) => {
-      return (
-        member !== tsEnumMember &&
-        (ts.isStringLiteral(member.name) || member.name.getText() === autofix[0].replacementText)
-      );
-    });
-  }
-
-  collectExistingNames(parentEnum: ts.EnumDeclaration, tsEnumMember: ts.EnumMember): Set<string> {
-    void this;
-    return new Set(
-      parentEnum.members.
-        filter((m) => {
-          return m !== tsEnumMember;
-        }).
-        map((m) => {
-          const nameNode = m.name;
-          if (ts.isStringLiteral(nameNode)) {
-            const fix = this.fixLiteralAsPropertyNamePropertyName(nameNode);
-            return fix?.[0]?.replacementText || nameNode.text;
-          }
-          return nameNode.getText();
-        })
-    );
-  }
-
-  adjustAutofixNames(autofix: Autofix[], existingNames: Set<string>): void {
-    void this;
-    const baseName = autofix[0].replacementText;
-    let newName = baseName;
-    let counter = 1;
-
-    while (existingNames.has(newName)) {
-      newName = `${baseName}_${counter++}`;
-    }
-
-    autofix.forEach((fix) => {
-      fix.replacementText = newName;
-    });
   }
 
   fixSingleImport(
@@ -2911,5 +2990,40 @@ export class Autofixer {
     const replacementText = `${base}.setPropertyByName('${prop}',ESObject.wrap(${rhs.getText()}))`;
 
     return [{ start: binaryExpr.getStart(), end: binaryExpr.getEnd(), replacementText }];
+  }
+
+  fixAppStorageCallExpression(callExpr: ts.CallExpression): Autofix[] | undefined {
+    const varDecl = Autofixer.findParentVariableDeclaration(callExpr);
+    if (!varDecl || varDecl.type) {
+      return undefined;
+    }
+
+    const updatedVarDecl = ts.factory.updateVariableDeclaration(
+      varDecl,
+      varDecl.name,
+      undefined,
+      ts.factory.createKeywordTypeNode(ts.SyntaxKind.NumberKeyword),
+      varDecl.initializer
+    );
+
+    const replacementText = this.printer.printNode(ts.EmitHint.Unspecified, updatedVarDecl, varDecl.getSourceFile());
+
+    return [
+      {
+        replacementText,
+        start: varDecl.getStart(),
+        end: varDecl.getEnd()
+      }
+    ];
+  }
+
+  private static findParentVariableDeclaration(node: ts.Node): ts.VariableDeclaration | undefined {
+    while (node) {
+      if (ts.isVariableDeclaration(node)) {
+        return node;
+      }
+      node = node.parent;
+    }
+    return undefined;
   }
 }

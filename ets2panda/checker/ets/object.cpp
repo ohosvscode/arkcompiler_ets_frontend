@@ -1463,6 +1463,37 @@ void ETSChecker::CheckInnerClassMembers(const ETSObjectType *classType)
     }
 }
 
+lexer::Number ETSChecker::ExtractNumericValue(Type const *const indexType)
+{
+    TypeFlag typeKind = ETSType(indexType);
+    lexer::Number resNum;
+    switch (typeKind) {
+        case TypeFlag::BYTE: {
+            resNum = lexer::Number(indexType->AsByteType()->GetValue());
+            break;
+        }
+        case TypeFlag::SHORT: {
+            resNum = lexer::Number(indexType->AsShortType()->GetValue());
+            break;
+        }
+        case TypeFlag::INT: {
+            resNum = lexer::Number(indexType->AsIntType()->GetValue());
+            break;
+        }
+        case TypeFlag::FLOAT: {
+            resNum = lexer::Number(indexType->AsFloatType()->GetValue());
+            break;
+        }
+        case TypeFlag::DOUBLE: {
+            resNum = lexer::Number(indexType->AsDoubleType()->GetValue());
+            break;
+        }
+        default:
+            break;
+    }
+    return resNum;
+}
+
 bool ETSChecker::ValidateArrayIndex(ir::Expression *const expr, bool relaxed)
 {
     auto const expressionType = expr->Check(this);
@@ -1476,23 +1507,29 @@ bool ETSChecker::ValidateArrayIndex(ir::Expression *const expr, bool relaxed)
     }
 
     Type const *const indexType = ApplyUnaryOperatorPromotion(expressionType);
-    if (relaxed && indexType != nullptr && indexType->HasTypeFlag(TypeFlag::ETS_FLOATING_POINT)) {
-        if (!expr->IsNumberLiteral()) {
-            return true;
-        }
 
-        auto num = expr->AsNumberLiteral()->Number();
-        ES2PANDA_ASSERT(num.IsReal());
-        double value = num.GetDouble();
+    if (relaxed && indexType != nullptr) {
+        lexer::Number resNum = ExtractNumericValue(indexType);
+        double value = resNum.GetDouble();
         double intpart;
         if (std::modf(value, &intpart) != 0.0) {
             LogError(diagnostic::INDEX_NONINTEGRAL_FLOAT, {}, expr->Start());
             return false;
         }
-        return true;
+        bool tildeFlag = false;
+        if (expr->IsUnaryExpression() &&
+            expr->AsUnaryExpression()->OperatorType() == lexer::TokenType::PUNCTUATOR_TILDE) {
+            tildeFlag = true;
+        }
+        if ((tildeFlag && value > 0) || (!tildeFlag && value < 0)) {
+            LogError(diagnostic::NEGATIVE_INDEX, {}, expr->Start());
+            return false;
+        }
     }
 
-    if (indexType == nullptr || !indexType->HasTypeFlag(TypeFlag::ETS_ARRAY_INDEX)) {
+    if (indexType == nullptr ||
+        (!indexType->HasTypeFlag(relaxed ? (TypeFlag::ETS_ARRAY_INDEX | TypeFlag::ETS_FLOATING_POINT)
+                                         : TypeFlag::ETS_ARRAY_INDEX))) {
         std::stringstream message("");
         expressionType->ToString(message);
 
@@ -1530,7 +1567,8 @@ std::optional<std::size_t> ETSChecker::GetTupleElementAccessValue(const Type *co
     }
 }
 
-bool ETSChecker::ValidateTupleIndex(const ETSTupleType *const tuple, ir::MemberExpression *const expr)
+bool ETSChecker::ValidateTupleIndex(const ETSTupleType *const tuple, ir::MemberExpression *const expr,
+                                    const bool reportError)
 {
     auto const expressionType = expr->Property()->Check(this);
     auto const *const unboxedExpressionType = MaybeUnboxInRelation(expressionType);
@@ -1546,18 +1584,24 @@ bool ETSChecker::ValidateTupleIndex(const ETSTupleType *const tuple, ir::MemberE
         if (exprType->IsETSObjectType() && (unboxedExpressionType != nullptr)) {
             return ValidateTupleIndexFromEtsObject(tuple, expr);
         }
-        LogError(diagnostic::TUPLE_INDEX_NONCONST, {}, expr->Property()->Start());
+        if (reportError) {
+            LogError(diagnostic::TUPLE_INDEX_NONCONST, {}, expr->Property()->Start());
+        }
         return false;
     }
 
     if (!exprType->HasTypeFlag(TypeFlag::ETS_ARRAY_INDEX | TypeFlag::LONG)) {
-        LogError(diagnostic::TUPLE_INDEX_NOT_INT, {}, expr->Property()->Start());
+        if (reportError) {
+            LogError(diagnostic::TUPLE_INDEX_NOT_INT, {}, expr->Property()->Start());
+        }
         return false;
     }
 
     auto exprValue = GetTupleElementAccessValue(exprType);
     if (!exprValue.has_value() || (*exprValue >= tuple->GetTupleSize())) {
-        LogError(diagnostic::TUPLE_INDEX_OOB, {}, expr->Property()->Start());
+        if (reportError) {
+            LogError(diagnostic::TUPLE_INDEX_OOB, {}, expr->Property()->Start());
+        }
         return false;
     }
 
@@ -2250,6 +2294,47 @@ void ETSChecker::CheckProperties(ETSObjectType *classType, ir::ClassDefinition *
              classDef->Super()->Start());
 }
 
+void ETSChecker::CheckReadonlyClassPropertyInImplementedInterface(ETSObjectType *classType,
+                                                                  varbinder::LocalVariable *field)
+{
+    const auto searchFlag = PropertySearchFlags::SEARCH_ALL | PropertySearchFlags::SEARCH_IN_BASE |
+                            PropertySearchFlags::SEARCH_IN_INTERFACES |
+                            PropertySearchFlags::DISALLOW_SYNTHETIC_METHOD_CREATION;
+    auto interfaceList = GetInterfaces(classType);
+    if (field == nullptr || field->Declaration() == nullptr || field->Declaration()->Node() == nullptr) {
+        return;
+    }
+
+    if (!field->Declaration()->Node()->IsClassProperty()) {
+        return;
+    }
+
+    if (!field->Declaration()->Node()->AsClassProperty()->IsReadonly()) {
+        return;
+    }
+
+    for (auto *interface : interfaceList) {
+        if (interface == nullptr) {
+            continue;
+        }
+
+        auto *propertyFound = interface->GetProperty(field->Name(), searchFlag);
+        if (propertyFound == nullptr) {
+            continue;
+        }
+
+        if (propertyFound->TsType() == nullptr || !propertyFound->TsType()->IsETSFunctionType()) {
+            continue;
+        }
+
+        auto setter = propertyFound->TsType()->AsETSFunctionType()->FindSetter();
+        if (setter != nullptr) {
+            LogError(diagnostic::INTERFACE_PROPERTY_REQUIRES_SETTER, {interface->Name(), field->Name()},
+                     field->Declaration()->Node()->Start());
+        }
+    }
+}
+
 void ETSChecker::TransformProperties(ETSObjectType *classType)
 {
     auto propertyList = classType->Fields();
@@ -2266,6 +2351,7 @@ void ETSChecker::TransformProperties(ETSObjectType *classType)
         if (!field->HasFlag(varbinder::VariableFlags::PUBLIC)) {
             LogError(diagnostic::INTERFACE_PROP_NOT_PUBLIC, {}, field->Declaration()->Node()->Start());
         }
+        CheckReadonlyClassPropertyInImplementedInterface(classType, field);
         classType->RemoveProperty<checker::PropertyType::INSTANCE_FIELD>(field);
         // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         GenerateGetterSetterPropertyAndMethod(originalProp, classType);

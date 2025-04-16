@@ -13,7 +13,9 @@
  * limitations under the License.
  */
 
-import {A, foo} from "./export.ets"
+import {A, B, foo} from "./export.ets"
+
+function goo() : int { return 2}
 
 function main() {
     let a: A = new A();

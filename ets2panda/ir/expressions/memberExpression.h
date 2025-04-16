@@ -202,6 +202,8 @@ public:
     [[nodiscard]] bool IsPrivateReference() const noexcept;
 
     [[nodiscard]] MemberExpression *Clone(ArenaAllocator *allocator, AstNode *parent) override;
+    std::optional<std::size_t> GetTupleIndexValue() const;
+    checker::Type *GetTypeOfTupleElement(checker::ETSChecker *checker, checker::Type *baseType);
 
     void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
     void Iterate(const NodeTraverser &cb) const override;
@@ -246,12 +248,10 @@ private:
     checker::Type *SetAndAdjustType(checker::ETSChecker *checker, checker::ETSObjectType *objectType);
     checker::Type *CheckComputed(checker::ETSChecker *checker, checker::Type *baseType);
     checker::Type *CheckUnionMember(checker::ETSChecker *checker, checker::Type *baseType);
-    checker::Type *TraverseUnionMember(checker::ETSChecker *checker, checker::ETSUnionType *unionType,
-                                       checker::Type *commonPropType);
+    checker::Type *TraverseUnionMember(checker::ETSChecker *checker, checker::ETSUnionType *unionType);
 
     bool CheckArrayIndexValue(checker::ETSChecker *checker) const;
     checker::Type *CheckIndexAccessMethod(checker::ETSChecker *checker);
-    checker::Type *CheckTupleAccessMethod(checker::ETSChecker *checker, checker::Type *baseType);
 
     void LoadRhs(compiler::PandaGen *pg) const;
 

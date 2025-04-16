@@ -32,6 +32,7 @@
 #include "ir/ts/tsTypeAliasDeclaration.h"
 #include "ir/ts/tsTypeParameter.h"
 
+/* CC-OFFNXT(G.PRE.01) Disabled check still occasionally triggered in CI */
 #define DEBUG_PRINT 0
 
 namespace ark::es2panda::declgen_ets2ts {
@@ -900,9 +901,6 @@ void TSDeclGen::GenAnnotations(const T *node)
     GenSeparated(
         node->Annotations(),
         [this](ir::AnnotationUsage *anno) {
-            if (anno->GetBaseName()->Name() == compiler::Signatures::MODULE_ANNOTATION) {
-                return;
-            }
             OutDts("@", anno->GetBaseName()->Name());
             GenAnnotationProperties(anno);
             OutEndlDts();
@@ -1014,6 +1012,9 @@ std::vector<ir::AstNode *> TSDeclGen::FilterValidImportSpecifiers(const ArenaVec
     std::vector<ir::AstNode *> importSpecifiers;
     for (std::size_t i = 0; i < specifiers.size(); i++) {
         const auto local = specifiers[i]->AsImportSpecifier()->Local()->Name().Mutf8();
+        if (specifiers[i]->AsImportSpecifier()->IsRemovable()) {
+            continue;
+        }
         if (importSet_.find(local) != importSet_.end()) {
             importSpecifiers.push_back(specifiers[i]);
         }

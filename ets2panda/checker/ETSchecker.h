@@ -144,6 +144,8 @@ public:
     ETSObjectType *GlobalBuiltinLambdaType(size_t nargs, bool hasRest) const;
     size_t GlobalBuiltinFunctionTypeVariadicThreshold() const;
 
+    ETSObjectType *GlobalBuiltinTupleType(size_t nargs) const;
+
     ETSObjectType *GlobalBuiltinDynamicType(Language lang) const;
 
     GlobalArraySignatureMap &GlobalArrayTypes();
@@ -187,9 +189,10 @@ public:
     void ValidateImplementedInterface(ETSObjectType *type, Type *interface, std::unordered_set<Type *> *extendsSet,
                                       const lexer::SourcePosition &pos);
     void ResolveDeclaredMembersOfObject(const Type *type);
+    lexer::Number ExtractNumericValue(Type const *const indexType);
     std::optional<std::size_t> GetTupleElementAccessValue(const Type *type);
     bool ValidateArrayIndex(ir::Expression *expr, bool relaxed = false);
-    bool ValidateTupleIndex(const ETSTupleType *tuple, ir::MemberExpression *expr);
+    bool ValidateTupleIndex(const ETSTupleType *tuple, ir::MemberExpression *expr, bool reportError = true);
     bool ValidateTupleIndexFromEtsObject(const ETSTupleType *const tuple, ir::MemberExpression *expr);
     ETSObjectType *CheckThisOrSuperAccess(ir::Expression *node, ETSObjectType *classType, std::string_view msg);
     void CreateTypeForClassOrInterfaceTypeParameters(ETSObjectType *type);
@@ -254,6 +257,7 @@ public:
     void CheckProperties(ETSObjectType *classType, ir::ClassDefinition *classDef, varbinder::LocalVariable *it,
                          varbinder::LocalVariable *found, ETSObjectType *interfaceFound);
     void TransformProperties(ETSObjectType *classType);
+    void CheckReadonlyClassPropertyInImplementedInterface(ETSObjectType *classType, varbinder::LocalVariable *field);
     void CheckGetterSetterProperties(ETSObjectType *classType);
     void AddElementsToModuleObject(ETSObjectType *moduleObj, const util::StringView &str);
     void ComputeApparentType(Type *type)
@@ -550,6 +554,8 @@ public:
     void CheckFunctionSignatureAnnotations(const ArenaVector<ir::Expression *> &params,
                                            ir::TSTypeParameterDeclaration *typeParams,
                                            ir::TypeNode *returnTypeAnnotation);
+    bool CheckAndLogInvalidThisUsage(const ir::TypeNode *type, const diagnostic::DiagnosticKind &diagnostic);
+    void ValidateThisUsage(const ir::TypeNode *returnTypeAnnotation);
     void CheckAnnotations(const ArenaVector<ir::AnnotationUsage *> &annotations);
     void CheckAmbientAnnotation(ir::AnnotationDeclaration *annoImpl, ir::AnnotationDeclaration *annoDecl);
     bool CheckAmbientAnnotationFieldInitializerValue(ir::Expression *init, ir::Expression *expected);
@@ -869,6 +875,11 @@ public:
         elementStack_.clear();
         overloadSigContainer_.clear();
     }
+
+    // This helper finds the intersection of two callSignatures sets
+    // The result is stored in callSignatures of newly created ETSFunctionType
+    checker::ETSFunctionType *IntersectSignatureSets(const checker::ETSFunctionType *left,
+                                                     const checker::ETSFunctionType *right);
 
 private:
     std::pair<const ir::Identifier *, ir::TypeNode *> GetTargetIdentifierAndType(ir::Identifier *ident);

@@ -30,7 +30,12 @@ import { SYMBOL, SYMBOL_CONSTRUCTOR, TsUtils } from './utils/TsUtils';
 import { FUNCTION_HAS_NO_RETURN_ERROR_CODE } from './utils/consts/FunctionHasNoReturnErrorCode';
 import { LIMITED_STANDARD_UTILITY_TYPES } from './utils/consts/LimitedStandardUtilityTypes';
 import { LIKE_FUNCTION } from './utils/consts/LikeFunction';
-import { STRINGLITERAL_NUMBER, STRINGLITERAL_STRING, STRINGLITERAL_INT } from './utils/consts/StringLiteral';
+import {
+  STRINGLITERAL_NUMBER,
+  STRINGLITERAL_STRING,
+  STRINGLITERAL_INT,
+  STRINGLITERAL_ANY
+} from './utils/consts/StringLiteral';
 import {
   NON_INITIALIZABLE_PROPERTY_CLASS_DECORATORS,
   NON_INITIALIZABLE_PROPERTY_DECORATORS,
@@ -60,7 +65,8 @@ import {
   LIMITED_STD_GLOBAL_API,
   LIMITED_STD_OBJECT_API,
   LIMITED_STD_PROXYHANDLER_API,
-  LIMITED_STD_REFLECT_API
+  LIMITED_STD_REFLECT_API,
+  MODULE_IMPORTS
 } from './utils/consts/LimitedStdAPI';
 import { SupportedStdCallApiChecker } from './utils/functions/SupportedStdCallAPI';
 import { identiferUseInValueContext } from './utils/functions/identiferUseInValueContext';
@@ -78,13 +84,29 @@ import {
   STATE_STYLES,
   CustomDecoratorName,
   observedDecoratorName,
-  skipImportDecoratorName
+  skipImportDecoratorName,
+  ENTRY_DECORATOR_NAME,
+  PROVIDE_DECORATOR_NAME,
+  PROVIDE_ALLOW_OVERRIDE_PROPERTY_NAME
 } from './utils/consts/ArkuiConstants';
 import { arkuiImportList } from './utils/consts/ArkuiImportList';
 import { REFLECT_PROPERTIES, USE_STATIC } from './utils/consts/InteropAPI';
 import { EXTNAME_TS, EXTNAME_D_TS } from './utils/consts/ExtensionName';
 import { ARKTS_IGNORE_DIRS_OH_MODULES } from './utils/consts/ArktsIgnorePaths';
+import type { ApiInfo, ApiListItem } from './utils/consts/SdkWhitelist';
+import { ApiList } from './utils/consts/SdkWhitelist';
+import * as apiWhiteList from './data/SdkWhitelist.json';
+import { SdkProblem, ARKTS_WHITE_API_PATH_TEXTSTYLE } from './utils/consts/WhiteListProblemType';
 
+interface InterfaceSymbolTypeResult {
+  propNames: string[];
+  typeNames: string[];
+  allProps: Map<string, string>;
+}
+interface InterfaceSymbolTypePropertyNames {
+  propertyNames: string[];
+  typeNames: string[];
+}
 export class TypeScriptLinter {
   totalVisitedNodes: number = 0;
   nodeCounters: number[] = [];
@@ -112,10 +134,20 @@ export class TypeScriptLinter {
   private static sharedModulesCache: Map<string, boolean>;
   static nameSpaceFunctionCache: Map<string, Set<string>>;
   private readonly constVariableInitCache: Map<ts.Symbol, number | null> = new Map();
+  private funcMap: Map<string, Set<ApiInfo>> = new Map<string, Set<ApiInfo>>();
+  private interfaceMap: Map<string, Set<ApiInfo>> = new Map<string, Set<ApiInfo>>();
+  static pathMap: Map<string, Set<ApiInfo>>;
+  static indexedTypeSet: Set<ApiListItem>;
 
   static initGlobals(): void {
     TypeScriptLinter.sharedModulesCache = new Map<string, boolean>();
     TypeScriptLinter.nameSpaceFunctionCache = new Map<string, Set<string>>();
+    TypeScriptLinter.pathMap = new Map<string, Set<ApiInfo>>();
+  }
+
+  initSdkInfo(): void {
+    this.funcMap = new Map<string, Set<ApiInfo>>();
+    this.interfaceMap = new Map<string, Set<ApiInfo>>();
   }
 
   private initEtsHandlers(): void {
@@ -137,6 +169,37 @@ export class TypeScriptLinter {
     }
   }
 
+  private static addSdkIndexedTypeSetData(item: ApiListItem): void {
+    if (item.api_info.problem === SdkProblem.IndexedAccessType) {
+      TypeScriptLinter.indexedTypeSet.add(item);
+    }
+  }
+
+  private static initSdkWhitelist(): void {
+    TypeScriptLinter.indexedTypeSet = new Set<ApiListItem>();
+    const list: ApiList = new ApiList(apiWhiteList);
+    if (list?.api_list?.length > 0) {
+      for (const item of list.api_list) {
+        item.file_path.forEach((path) => {
+          TypeScriptLinter.addOrUpdateData(TypeScriptLinter.pathMap, `'${path}'`, item.api_info);
+        });
+        item.import_path.forEach((path) => {
+          TypeScriptLinter.addOrUpdateData(TypeScriptLinter.pathMap, `'${path}'`, item.api_info);
+        });
+        TypeScriptLinter.addSdkIndexedTypeSetData(item);
+      }
+    }
+  }
+
+  private static addOrUpdateData(map: Map<string, Set<ApiInfo>>, path: string, data: ApiInfo): void {
+    let apiInfos = map.get(path);
+    if (!apiInfos) {
+      apiInfos = new Set<ApiInfo>();
+      map.set(path, apiInfos);
+    }
+    apiInfos.add(data);
+  }
+
   constructor(
     private readonly tsTypeChecker: ts.TypeChecker,
     readonly options: LinterOptions,
@@ -150,6 +213,7 @@ export class TypeScriptLinter {
     this.compatibleSdkVersionStage = options.compatibleSdkVersionStage || DEFAULT_COMPATIBLE_SDK_VERSION_STAGE;
     this.initEtsHandlers();
     this.initCounters();
+    TypeScriptLinter.initSdkWhitelist();
   }
 
   readonly handlersMap = new Map([
@@ -660,6 +724,11 @@ export class TypeScriptLinter {
     this.options.cancellationToken?.throwIfCancellationRequested();
 
     const interfaceNode = node as ts.InterfaceDeclaration;
+
+    if (this.options.arkts2) {
+      this.handleInvalidIdentifier(interfaceNode);
+    }
+
     const iSymbol = this.tsUtils.trueSymbolAtLocation(interfaceNode.name);
     const iDecls = iSymbol ? iSymbol.getDeclarations() : null;
     if (iDecls) {
@@ -733,6 +802,19 @@ export class TypeScriptLinter {
     this.checkForLoopDestructuring(tsForOfInit);
   }
 
+  private updateDataSdkJsonInfo(importDeclNode: ts.ImportDeclaration, importClause: ts.ImportClause): void {
+    const sdkInfo = TypeScriptLinter.pathMap.get(importDeclNode.moduleSpecifier.getText());
+    if (sdkInfo && importClause.namedBindings) {
+      const namedImports = importClause.namedBindings as ts.NamedImports;
+      namedImports.elements.forEach((element) => {
+        const elementName = element.name.getText();
+        sdkInfo.forEach((info) => {
+          TypeScriptLinter.addOrUpdateData(this.interfaceMap, elementName, info);
+        });
+      });
+    }
+  }
+
   private handleImportDeclaration(node: ts.Node): void {
     // early exit via exception if cancellation was requested
     this.options.cancellationToken?.throwIfCancellationRequested();
@@ -742,6 +824,8 @@ export class TypeScriptLinter {
       const importClause = importDeclNode.importClause;
       if (!importClause || !importClause.name && !importClause.namedBindings) {
         this.incrementCounters(node, FaultID.NoSideEffectImport);
+      } else {
+        this.updateDataSdkJsonInfo(importDeclNode, importClause);
       }
     }
     for (const stmt of importDeclNode.parent.statements) {
@@ -759,11 +843,31 @@ export class TypeScriptLinter {
       if (importDeclNode.assertClause) {
         this.incrementCounters(importDeclNode.assertClause, FaultID.ImportAssertion);
       }
+      const stringLiteral = expr as ts.StringLiteral;
+      this.handleSdkSendable(stringLiteral);
     }
 
     // handle no side effect import in sendable module
     this.handleSharedModuleNoSideEffectImport(importDeclNode);
     this.handleInvalidIdentifier(importDeclNode);
+    this.checkWorkerImport(importDeclNode);
+    this.checkStdLibConcurrencyImport(importDeclNode);
+  }
+
+  private handleSdkSendable(tsStringLiteral: ts.StringLiteral): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+
+    const moduleSpecifierValue = tsStringLiteral.getText();
+    const sdkInfos = TypeScriptLinter.pathMap.get(moduleSpecifierValue);
+
+    if (!sdkInfos || sdkInfos.size === 0) {
+      return;
+    }
+    if (moduleSpecifierValue.includes('sendable')) {
+      this.incrementCounters(tsStringLiteral, FaultID.SendablePropTypeFromSdk);
+    }
   }
 
   private handleImportModule(importDeclNode: ts.ImportDeclaration): void {
@@ -820,7 +924,7 @@ export class TypeScriptLinter {
 
   private handlePropertyAccessExpression(node: ts.Node): void {
     this.handleDoubleDollar(node);
-
+    this.handleSdkTypeQuery(node as ts.PropertyAccessExpression);
     this.checkUnionTypes(node as ts.PropertyAccessExpression);
     if (ts.isCallExpression(node.parent) && node === node.parent.expression) {
       return;
@@ -859,6 +963,7 @@ export class TypeScriptLinter {
       this.incrementCounters(propertyAccessNode, FaultID.SendableFunctionProperty);
     }
     this.checkFunctionProperty(propertyAccessNode, baseExprSym, baseExprType);
+    this.handleSdkForConstructorFuncs(propertyAccessNode);
   }
 
   checkFunctionProperty(
@@ -951,7 +1056,7 @@ export class TypeScriptLinter {
     }
   }
 
-  private handleLiteralAsPropertyName(node: ts.PropertyDeclaration): void {
+  private handleLiteralAsPropertyName(node: ts.PropertyDeclaration | ts.PropertySignature): void {
     const propName = node.name;
     if (!!propName && (ts.isNumericLiteral(propName) || this.options.arkts2 && ts.isStringLiteral(propName))) {
       const autofix = this.autofixer?.fixLiteralAsPropertyNamePropertyName(propName);
@@ -962,10 +1067,6 @@ export class TypeScriptLinter {
   private handlePropertyDeclaration(node: ts.PropertyDeclaration): void {
     this.handleDataObservation(node);
     const propName = node.name;
-    if (!!propName && (ts.isNumericLiteral(propName) || this.options.arkts2 && ts.isStringLiteral(propName))) {
-      const autofix = this.autofixer?.fixLiteralAsPropertyNamePropertyName(propName);
-      this.incrementCounters(node.name, FaultID.LiteralAsPropertyName, autofix);
-    }
     this.handleLiteralAsPropertyName(node);
     const decorators = ts.getDecorators(node);
     this.filterOutDecoratorsDiagnostics(
@@ -996,6 +1097,7 @@ export class TypeScriptLinter {
     this.checkAssignmentNumericSemanticslyPro(node);
     this.handleInvalidIdentifier(node);
     this.handleStructPropertyDecl(node);
+    this.handleApipathChanged(node);
   }
 
   private handleSendableClassProperty(node: ts.PropertyDeclaration): void {
@@ -1071,16 +1173,8 @@ export class TypeScriptLinter {
   }
 
   private handlePropertySignature(node: ts.PropertySignature): void {
-    const propName = node.name;
     this.handleInterfaceProperty(node);
-    if (!!propName && (ts.isNumericLiteral(propName) || this.options.arkts2 && ts.isStringLiteral(propName))) {
-      const autofix = this.autofixer?.fixLiteralAsPropertyNamePropertyName(propName);
-      this.incrementCounters(node.name, FaultID.LiteralAsPropertyName, autofix);
-    }
-    if (!!propName && (ts.isNumericLiteral(propName) || this.options.arkts2 && ts.isStringLiteral(propName))) {
-      const autofix = this.autofixer?.fixLiteralAsPropertyNamePropertyName(propName);
-      this.incrementCounters(node.name, FaultID.LiteralAsPropertyName, autofix);
-    }
+    this.handleLiteralAsPropertyName(node);
     this.handleSendableInterfaceProperty(node);
     this.handleInvalidIdentifier(node);
   }
@@ -1811,12 +1905,224 @@ export class TypeScriptLinter {
     this.handleLimitedVoidType(tsVarDecl);
     this.handleInvalidIdentifier(tsVarDecl);
     this.checkAssignmentNumericSemanticsly(tsVarDecl);
+    this.checkTypeFromSdk(tsVarDecl.type);
+    this.handleNoStructuralTyping(tsVarDecl);
+  }
+
+  private checkTypeFromSdk(type: ts.TypeNode | undefined): void {
+    if (!this.options.arkts2 || !type) {
+      return;
+    }
+
+    const fullTypeName = type.getText();
+    const nameArr = fullTypeName.split('.');
+    const sdkInfos = this.interfaceMap.get(nameArr[0]);
+    if (!sdkInfos || sdkInfos.size === 0) {
+      return;
+    }
+
+    for (const sdkInfo of sdkInfos) {
+      if (nameArr.includes(sdkInfo.api_name)) {
+        this.incrementCounters(type, FaultID.LimitedVoidTypeFromSdk);
+        return;
+      }
+    }
+  }
+
+  private static extractUsedObjectType(tsVarDecl: ts.VariableDeclaration): InterfaceSymbolTypePropertyNames | null {
+    const result = {
+      propertyNames: [] as string[],
+      typeNames: [] as string[]
+    };
+
+    if (!this.isObjectLiteralWithProperties(tsVarDecl)) {
+      return null;
+    }
+
+    this.processObjectLiteralProperties(tsVarDecl.initializer as ts.ObjectLiteralExpression, result);
+    return result.propertyNames.length > 0 ? result : null;
+  }
+
+  private static isObjectLiteralWithProperties(tsVarDecl: ts.VariableDeclaration): boolean {
+    return (
+      tsVarDecl.initializer !== undefined &&
+      ts.isObjectLiteralExpression(tsVarDecl.initializer) &&
+      tsVarDecl.initializer.properties.length > 0
+    );
+  }
+
+  private static processObjectLiteralProperties(
+    objectLiteral: ts.ObjectLiteralExpression,
+    result: { propertyNames: string[]; typeNames: string[] }
+  ): void {
+    objectLiteral.properties.forEach((property) => {
+      if (!ts.isPropertyAssignment(property)) {
+        return;
+      }
+
+      const propertyName = property.name.getText();
+      result.propertyNames.push(propertyName);
+
+      if (ts.isNewExpression(property.initializer)) {
+        const typeName = property.initializer.expression.getText();
+        result.typeNames.push(typeName);
+      }
+    });
+  }
+
+  private interfaceSymbolType(tsVarDecl: ts.VariableDeclaration): InterfaceSymbolTypeResult | null {
+    if (!tsVarDecl.type) {
+      return null;
+    }
+
+    const typeSymbol = this.getTypeSymbol(tsVarDecl);
+    if (!typeSymbol) {
+      return null;
+    }
+
+    const interfaceType = this.getInterfaceType(tsVarDecl);
+    if (!interfaceType) {
+      return null;
+    }
+
+    return this.collectInterfaceProperties(interfaceType, tsVarDecl);
+  }
+
+  private getTypeSymbol(tsVarDecl: ts.VariableDeclaration): ts.Symbol | null {
+    const typeNode = ts.isTypeReferenceNode(tsVarDecl.type!) ? tsVarDecl.type.typeName : tsVarDecl.type;
+    return this.tsTypeChecker.getSymbolAtLocation(typeNode!) ?? null;
+  }
+
+  private getInterfaceType(tsVarDecl: ts.VariableDeclaration): ts.InterfaceType | null {
+    const type = this.tsTypeChecker.getTypeAtLocation(tsVarDecl.type!);
+    return type && (type as ts.ObjectType).objectFlags & ts.ObjectFlags.Interface ? (type as ts.InterfaceType) : null;
+  }
+
+  private collectInterfaceProperties(
+    interfaceType: ts.InterfaceType,
+    tsVarDecl: ts.VariableDeclaration
+  ): InterfaceSymbolTypeResult {
+    const result = {
+      propNames: [] as string[],
+      typeNames: [] as string[],
+      allProps: new Map<string, string>()
+    };
+
+    this.collectPropertiesRecursive(interfaceType, result, tsVarDecl);
+    return result;
+  }
+
+  private collectPropertiesRecursive(
+    type: ts.Type,
+    result: {
+      propNames: string[];
+      typeNames: string[];
+      allProps: Map<string, string>;
+    },
+    tsVarDecl: ts.VariableDeclaration
+  ): void {
+    type.getProperties().forEach((property) => {
+      this.collectProperty(property, result, tsVarDecl);
+    });
+
+    if ('getBaseTypes' in type) {
+      type.getBaseTypes()?.forEach((baseType) => {
+        this.collectPropertiesRecursive(baseType, result, tsVarDecl);
+      });
+    }
+  }
+
+  private collectProperty(
+    property: ts.Symbol,
+    result: {
+      propNames: string[];
+      typeNames: string[];
+      allProps: Map<string, string>;
+    },
+    tsVarDecl: ts.VariableDeclaration
+  ): void {
+    const propName = property.getName();
+    const propType = this.tsTypeChecker.getTypeOfSymbolAtLocation(
+      property,
+      property.valueDeclaration || tsVarDecl.type!
+    );
+    const typeString = this.tsTypeChecker.typeToString(propType);
+
+    if (!result.allProps.has(propName)) {
+      result.propNames.push(propName);
+      result.typeNames.push(typeString);
+      result.allProps.set(propName, typeString);
+    }
+  }
+
+  handleNoStructuralTyping(tsVarDecl: ts.VariableDeclaration): void {
+    const { interfaceInfo, actualUsage } = this.getTypeComparisonData(tsVarDecl);
+    if (!interfaceInfo || !actualUsage) {
+      return;
+    }
+    if (!this.options.arkts2) {
+      return;
+    }
+    const actualMap = TypeScriptLinter.createActualTypeMap(actualUsage);
+    const hasMismatch = TypeScriptLinter.checkTypeMismatches(interfaceInfo, actualMap);
+
+    if (hasMismatch) {
+      this.incrementCounters(tsVarDecl, FaultID.StructuralIdentity);
+    }
+  }
+
+  private getTypeComparisonData(tsVarDecl: ts.VariableDeclaration): {
+    interfaceInfo: { propNames: string[]; typeNames: string[]; allProps: Map<string, string> } | null;
+    actualUsage: {
+      propertyNames: string[];
+      typeNames: string[];
+    } | null;
+  } {
+    return {
+      interfaceInfo: this.interfaceSymbolType(tsVarDecl),
+      actualUsage: TypeScriptLinter.extractUsedObjectType(tsVarDecl)
+    };
+  }
+
+  private static createActualTypeMap(actualUsage: {
+    propertyNames: string[];
+    typeNames: string[];
+  }): Map<string, string> {
+    const actualMap = new Map<string, string>();
+    actualUsage.propertyNames.forEach((prop, index) => {
+      if (actualUsage.typeNames[index]) {
+        actualMap.set(prop, actualUsage.typeNames[index]);
+      }
+    });
+    return actualMap;
+  }
+
+  private static checkTypeMismatches(
+    interfaceInfo: { allProps: Map<string, string> },
+    actualMap: Map<string, string>
+  ): boolean {
+    let hasMismatch = false;
+
+    interfaceInfo.allProps.forEach((expectedType, prop) => {
+      if (!actualMap.has(prop)) {
+        return;
+      }
+
+      const actualType = actualMap.get(prop)!;
+      if (expectedType !== actualType) {
+        hasMismatch = true;
+      }
+    });
+
+    return hasMismatch;
   }
 
   private handleDeclarationDestructuring(decl: ts.VariableDeclaration | ts.ParameterDeclaration): void {
     const faultId = ts.isVariableDeclaration(decl) ? FaultID.DestructuringDeclaration : FaultID.DestructuringParameter;
     if (ts.isObjectBindingPattern(decl.name)) {
-      const autofix = this.autofixer?.fixObjectBindingPatternDeclarations(decl, faultId);
+      const autofix = ts.isVariableDeclaration(decl) ?
+        this.autofixer?.fixObjectBindingPatternDeclarations(decl) :
+        undefined;
       this.incrementCounters(decl, faultId, autofix);
     } else if (ts.isArrayBindingPattern(decl.name)) {
       // Array destructuring is allowed only for Arrays/Tuples and without spread operator.
@@ -1833,7 +2139,9 @@ export class TypeScriptLinter {
         hasNestedObjectDestructuring ||
         TsUtils.destructuringDeclarationHasSpreadOperator(decl.name)
       ) {
-        const autofix = this.autofixer?.fixArrayBindingPatternDeclarations(decl, isArrayOrTuple);
+        const autofix = ts.isVariableDeclaration(decl) ?
+          this.autofixer?.fixArrayBindingPatternDeclarations(decl, isArrayOrTuple) :
+          undefined;
         this.incrementCounters(decl, faultId, autofix);
       }
     }
@@ -1983,6 +2291,88 @@ export class TypeScriptLinter {
 
     this.processClassStaticBlocks(tsClassDecl);
     this.handleInvalidIdentifier(tsClassDecl);
+    this.handleSdkMethod(tsClassDecl);
+  }
+
+  private static findFinalExpression(typeNode: ts.TypeNode): ts.Node {
+    let currentNode = typeNode;
+    while ((currentNode as any).expression) {
+      currentNode = (currentNode as any).expression;
+    }
+    return currentNode;
+  }
+
+  private processSdkMethodClauseTypes(tsClassDecl: ts.ClassDeclaration, heritageClause: ts.HeritageClause): void {
+    for (const type of heritageClause.types) {
+      const fullTypeName = TypeScriptLinter.findFinalExpression(type).getText();
+      const sdkInfos = this.interfaceMap.get(fullTypeName);
+      if (!sdkInfos || sdkInfos.size === 0) {
+        continue;
+      }
+
+      for (const sdkInfo of sdkInfos) {
+        if (sdkInfo.api_type !== 'MethodSignature') {
+          continue;
+        }
+        this.processSdkInfoWithMembers(sdkInfo, tsClassDecl.members);
+      }
+    }
+  }
+
+  private handleSdkMethod(tsClassDecl: ts.ClassDeclaration): void {
+    if (
+      !this.options.arkts2 ||
+      !tsClassDecl.heritageClauses ||
+      tsClassDecl.heritageClauses.length === 0 ||
+      !tsClassDecl.members ||
+      tsClassDecl.members.length === 0
+    ) {
+      return;
+    }
+
+    for (const heritageClause of tsClassDecl.heritageClauses) {
+      if (!heritageClause.types || heritageClause.types.length === 0) {
+        continue;
+      }
+      this.processSdkMethodClauseTypes(tsClassDecl, heritageClause);
+    }
+  }
+
+  private processSdkInfoWithMembers(sdkInfo: ApiInfo, members: ts.NodeArray<ts.ClassElement>): void {
+    for (const member of members) {
+      if (!ts.isMethodDeclaration(member)) {
+        continue;
+      }
+
+      const memberName = member.name?.getText();
+      if (sdkInfo.api_name === memberName) {
+        if (TypeScriptLinter.areParametersEqual(sdkInfo.api_func_args, member.parameters)) {
+          this.incrementCounters(
+            member,
+            sdkInfo.problem === 'OptionalMethod' ? FaultID.OptionalMethodFromSdk : FaultID.LimitedVoidTypeFromSdk
+          );
+        }
+      }
+    }
+  }
+
+  private static areParametersEqual(
+    sdkFuncArgs: { name: string; type: string }[],
+    memberParams: ts.NodeArray<ts.ParameterDeclaration>
+  ): boolean {
+    const apiParamCout = sdkFuncArgs.length;
+    const memberParamCout = memberParams.length;
+    if (apiParamCout > memberParamCout && sdkFuncArgs[memberParamCout + 1]) {
+      return false;
+    }
+
+    for (let i = 0; i < apiParamCout; i++) {
+      const typeName = memberParams[i].type?.getText();
+      if (!typeName?.match(sdkFuncArgs[i].type)) {
+        return false;
+      }
+    }
+    return true;
   }
 
   private handleNotSupportCustomDecorators(decorator: ts.Decorator): void {
@@ -2394,10 +2784,6 @@ export class TypeScriptLinter {
     if (isArkTs2 && this.tsTypeChecker.isArgumentsSymbol(tsIdentSym)) {
       this.incrementCounters(node, FaultID.ArgumentsObject);
     }
-
-    if (isArkTs2) {
-      this.checkWorkerSymbol(tsIdentSym, node);
-    }
     if (isArkTs2 && tsIdentifier.text === LIKE_FUNCTION && isStdLibrarySymbol(tsIdentSym)) {
       this.incrementCounters(node, FaultID.ExplicitFunctionType);
     }
@@ -2508,8 +2894,7 @@ export class TypeScriptLinter {
     }
 
     if (
-      (tsIdentSym.flags & illegalValues) === 0 &&
-        !(this.options.arkts2 && this.isStdlibClassVarDecl(tsIdentifier, tsIdentSym)) ||
+      (tsIdentSym.flags & illegalValues) === 0 && !this.isStdlibClassVarDecl(tsIdentifier, tsIdentSym) ||
       isStruct(tsIdentSym) ||
       !identiferUseInValueContext(tsIdentifier, tsIdentSym)
     ) {
@@ -2717,8 +3102,7 @@ export class TypeScriptLinter {
     tsEnumMemberName: ts.StringLiteral,
     node: ts.Node
   ): void {
-    const autofix = this.autofixer?.fixLiteralAsPropertyNamePropertyName(tsEnumMemberName);
-    this.autofixer?.checkEnumMemberNameConflict(tsEnumMember, autofix);
+    const autofix = this.autofixer?.fixLiteralAsPropertyNamePropertyName(tsEnumMemberName, tsEnumMember);
     this.incrementCounters(node, FaultID.LiteralAsPropertyName, autofix);
   }
 
@@ -2784,9 +3168,47 @@ export class TypeScriptLinter {
     }
   }
 
+  private handleSdkPropertyAccessByIndex(tsCallExpr: ts.CallExpression): void {
+    const propertyAccessNode = tsCallExpr.expression as ts.PropertyAccessExpression;
+    if (!ts.isPropertyAccessExpression(propertyAccessNode)) {
+      return;
+    }
+
+    const funcName = propertyAccessNode.name;
+    const indexedTypeSdkInfos = Array.from(TypeScriptLinter.indexedTypeSet);
+    const isCallInDeprecatedApi = indexedTypeSdkInfos.some((indexedTypeSdkInfo) => {
+      const isApiNameMismatch = funcName?.getText() !== indexedTypeSdkInfo.api_info.api_name;
+      if (isApiNameMismatch) {
+        return false;
+      }
+
+      const funcDecls = this.tsTypeChecker.getTypeAtLocation(funcName).symbol?.declarations;
+      return funcDecls?.some((declaration) => {
+        const interfaceDecl = declaration.parent as ts.InterfaceDeclaration;
+        if (!(ts.isMethodSignature(declaration) && ts.isInterfaceDeclaration(interfaceDecl))) {
+          return false;
+        }
+        const declFileFromJson = path.normalize(interfaceDecl.getSourceFile().fileName);
+        const declFileFromSdk =
+          indexedTypeSdkInfo.file_path.length > 0 ? path.normalize(indexedTypeSdkInfo.file_path[0]) : '';
+        const isSameSdkFilePath = declFileFromJson.endsWith(declFileFromSdk);
+        const interfaceNameData = indexedTypeSdkInfo.api_info.parent_api[0].api_name;
+        const isSameInterfaceName = interfaceDecl.name.getText() === interfaceNameData;
+        return isSameSdkFilePath && isSameInterfaceName;
+      });
+    });
+    if (isCallInDeprecatedApi) {
+      this.incrementCounters(tsCallExpr.expression, FaultID.PropertyAccessByIndexFromSdk);
+    }
+  }
+
   private handleCallExpression(node: ts.Node): void {
     const tsCallExpr = node as ts.CallExpression;
     this.handleStateStyles(tsCallExpr);
+
+    if (this.options.arkts2 && tsCallExpr.typeArguments !== undefined) {
+      this.handleSdkPropertyAccessByIndex(tsCallExpr);
+    }
 
     this.handleTsInterop(tsCallExpr.expression, () => {
       this.checkInteropFunctionCall(tsCallExpr);
@@ -2822,6 +3244,52 @@ export class TypeScriptLinter {
     }
 
     this.checkArkTSObjectInterop(tsCallExpr);
+    this.handleAppStorageCallExpression(tsCallExpr);
+  }
+
+  private handleAppStorageCallExpression(tsCallExpr: ts.CallExpression): void {
+    if (!this.options.arkts2 || !tsCallExpr) {
+      return;
+    }
+    if (
+      !ts.isBinaryExpression(tsCallExpr.parent) ||
+      tsCallExpr.parent.operatorToken.kind !== ts.SyntaxKind.QuestionQuestionToken
+    ) {
+      return;
+    }
+
+    const varDecl = tsCallExpr.parent.parent;
+    if (!ts.isVariableDeclaration(varDecl)) {
+      return;
+    }
+
+    if (varDecl.type && ts.isTypeReferenceNode(varDecl.type)) {
+      if (varDecl.type.typeName.getText() === STRINGLITERAL_ANY) {
+        return;
+      }
+    }
+
+    const callReturnType = this.tsTypeChecker.getTypeAtLocation(tsCallExpr);
+    const isNumberReturnType = callReturnType.flags & ts.TypeFlags.Number;
+    const isNumberGeneric = ((): boolean => {
+      if (tsCallExpr.typeArguments?.length !== 1) {
+        return false;
+      }
+      const typeArg = tsCallExpr.typeArguments[0];
+      if (typeArg.kind === ts.SyntaxKind.NumberKeyword) {
+        return true;
+      }
+
+      if (ts.isTypeReferenceNode(typeArg)) {
+        return ts.isIdentifier(typeArg.typeName) && typeArg.typeName.text === STRINGLITERAL_NUMBER;
+      }
+      return typeArg.getText().trim() === STRINGLITERAL_NUMBER;
+    })();
+
+    if (isNumberGeneric && !isNumberReturnType) {
+      const autofix = this.autofixer?.fixAppStorageCallExpression(tsCallExpr);
+      this.incrementCounters(tsCallExpr, FaultID.NumericSemantics, autofix);
+    }
   }
 
   private handleInteropForCallExpression(tsCallExpr: ts.CallExpression): void {
@@ -3274,8 +3742,33 @@ export class TypeScriptLinter {
     }
   }
 
+  private handleSdkConstructorIface(typeRef: ts.TypeReferenceNode): void {
+    if (!this.options.arkts2 && typeRef?.typeName === undefined && !ts.isQualifiedName(typeRef.typeName)) {
+      return;
+    }
+    const qualifiedName = typeRef.typeName as ts.QualifiedName;
+    // tsc version diff
+    const topName = qualifiedName.left?.getText();
+    const sdkInfos = this.interfaceMap.get(topName);
+    if (!sdkInfos) {
+      return;
+    }
+    for (const sdkInfo of sdkInfos) {
+      if (sdkInfo.api_type !== 'ConstructSignature') {
+        continue;
+      }
+      // sdk api from json has 3 overload. need consider these case.
+      if (sdkInfo.parent_api[0].api_name === qualifiedName.right.getText()) {
+        this.incrementCounters(typeRef, FaultID.ConstructorIfaceFromSdk);
+        break;
+      }
+    }
+  }
+
   private handleTypeReference(node: ts.Node): void {
     const typeRef = node as ts.TypeReferenceNode;
+
+    this.handleSdkConstructorIface(typeRef);
 
     const isESObject = TsUtils.isEsObjectType(typeRef);
     const isPossiblyValidContext = TsUtils.isEsObjectPossiblyAllowed(typeRef);
@@ -3301,6 +3794,7 @@ export class TypeScriptLinter {
     if (this.tsUtils.isSendableClassOrInterface(typeNameType)) {
       this.checkSendableTypeArguments(typeRef);
     }
+    this.handleQuotedHyphenPropsDeprecated(typeRef);
   }
 
   private checkPartialType(node: ts.Node): void {
@@ -3927,20 +4421,56 @@ export class TypeScriptLinter {
 
   private handleDecorator(node: ts.Node): void {
     this.handleExtendDecorator(node);
+    this.handleEntryDecorator(node);
+    this.handleProvideDecorator(node);
 
     const decorator: ts.Decorator = node as ts.Decorator;
-    this.handleSendableDecorator(decorator);
-    this.handleConcurrentDecorator(decorator);
+    this.checkSendableAndConcurrentDecorator(decorator);
     this.handleStylesDecorator(decorator);
     this.handleTypescriptDecorators(decorator);
     if (TsUtils.getDecoratorName(decorator) === SENDABLE_DECORATOR) {
       const parent: ts.Node = decorator.parent;
       if (!parent || !SENDABLE_DECORATOR_NODES.includes(parent.kind)) {
-        const autofix = this.autofixer?.removeDecorator(decorator);
+        const autofix = this.autofixer?.removeNode(decorator);
         this.incrementCounters(decorator, FaultID.SendableDecoratorLimited, autofix);
       }
     }
     this.handleNotSupportCustomDecorators(decorator);
+  }
+
+  private handleProvideDecorator(node: ts.Node): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+
+    if (!ts.isDecorator(node)) {
+      return;
+    }
+
+    if (ts.isCallExpression(node.expression) && ts.isIdentifier(node.expression.expression)) {
+      if (node.expression.expression.text !== PROVIDE_DECORATOR_NAME || node.expression.arguments.length !== 1) {
+        return;
+      }
+      const arg = node.expression.arguments[0];
+      if (!ts.isStringLiteral(arg) && !ts.isObjectLiteralExpression(arg)) {
+        return;
+      }
+      if (ts.isObjectLiteralExpression(arg)) {
+        const properties = arg.properties;
+        if (properties.length !== 1) {
+          return;
+        }
+        const property = properties[0] as ts.PropertyAssignment;
+        if (!ts.isIdentifier(property.name) || !ts.isStringLiteral(property.initializer)) {
+          return;
+        }
+        if (property.name.escapedText !== PROVIDE_ALLOW_OVERRIDE_PROPERTY_NAME) {
+          return;
+        }
+      }
+      const autofix = this.autofixer?.fixProvideDecorator(node);
+      this.incrementCounters(node.parent, FaultID.ProvideAnnotation, autofix);
+    }
   }
 
   private isSendableDecoratorValid(decl: ts.FunctionDeclaration | ts.TypeAliasDeclaration): boolean {
@@ -4056,11 +4586,18 @@ export class TypeScriptLinter {
     }
     if (decl.name) {
       const symbol = this.tsTypeChecker.getSymbolAtLocation(decl.name);
-      if (symbol) {
-        const declarations = symbol.getDeclarations();
-        if (declarations && declarations.length > 1) {
-          this.incrementCounters(decl, FaultID.TsOverload);
-        }
+      if (!symbol) {
+        return;
+      }
+      const declarations = symbol.getDeclarations();
+      if (!declarations) {
+        return;
+      }
+      const filterDecl = declarations.filter((name) => {
+        return ts.isFunctionDeclaration(name) || ts.isMethodDeclaration(name);
+      });
+      if (filterDecl.length > 1) {
+        this.incrementCounters(decl, FaultID.TsOverload);
       }
     } else if (ts.isConstructorDeclaration(decl)) {
       const parent = decl.parent;
@@ -4163,7 +4700,7 @@ export class TypeScriptLinter {
     }
 
     const typeString = this.tsTypeChecker.typeToString(type);
-    return (typeString === 'String' || typeString === 'int');
+    return typeString === 'String' || typeString === 'int';
   }
 
   private static isValidNumber(value: number): boolean {
@@ -4206,7 +4743,7 @@ export class TypeScriptLinter {
     }
     return null;
   }
-  
+
   private handleLimitedLiteralType(literalTypeNode: ts.LiteralTypeNode): void {
     if (!this.options.arkts2 || !literalTypeNode) {
       return;
@@ -4509,6 +5046,38 @@ export class TypeScriptLinter {
     }
   }
 
+  private handleEntryDecorator(node: ts.Node): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+
+    if (!ts.isDecorator(node)) {
+      return;
+    }
+
+    if (ts.isCallExpression(node.expression) && ts.isIdentifier(node.expression.expression)) {
+      if (node.expression.expression.escapedText !== ENTRY_DECORATOR_NAME || node.expression.arguments.length !== 1) {
+        return;
+      }
+      const arg = node.expression.arguments[0];
+      if (ts.isObjectLiteralExpression(arg)) {
+        const properties = arg.properties;
+        if (properties.length !== 1) {
+          return;
+        }
+        if (!ts.isPropertyAssignment(properties[0])) {
+          return;
+        }
+        const property = properties[0];
+        if (ts.isStringLiteral(property.initializer)) {
+          return;
+        }
+      }
+      const autofix = this.autofixer?.fixEntryDecorator(node);
+      this.incrementCounters(node, FaultID.EntryAnnotation, autofix);
+    }
+  }
+
   private handleStructPropertyDecl(propDecl: ts.PropertyDeclaration): void {
     if (!this.options.arkts2) {
       return;
@@ -4549,6 +5118,7 @@ export class TypeScriptLinter {
       | ts.EnumDeclaration
       | ts.EnumMember
       | ts.ModuleDeclaration
+      | ts.InterfaceDeclaration
   ): void {
     if (!this.options.arkts2) {
       return;
@@ -4580,9 +5150,13 @@ export class TypeScriptLinter {
     if (!this.options.arkts2) {
       return;
     }
-    if (node.token === ts.SyntaxKind.ExtendsKeyword) {
+    if (node.token === ts.SyntaxKind.ExtendsKeyword || node.token === ts.SyntaxKind.ImplementsKeyword) {
       node.types.forEach((type) => {
         const expr = type.expression;
+        if (ts.isCallExpression(expr)) {
+          this.incrementCounters(expr, FaultID.ExtendsExpression);
+          return;
+        }
         if (
           ts.isIdentifier(expr) &&
           this.isVariableReference(expr) &&
@@ -4599,30 +5173,13 @@ export class TypeScriptLinter {
     return !!symbol && (symbol.flags & ts.SymbolFlags.Variable) !== 0;
   }
 
-  private handleSendableDecorator(decorator: ts.Decorator): void {
+  private checkSendableAndConcurrentDecorator(decorator: ts.Decorator): void {
     if (!this.options.arkts2) {
       return;
     }
-    if (TsUtils.getDecoratorName(decorator) === SENDABLE_DECORATOR) {
-      const parent: ts.Node = decorator.parent;
-      if (parent && parent.kind !== ts.SyntaxKind.ClassDeclaration) {
-        return;
-      }
-      const autofix = this.autofixer?.removeDecorator(decorator);
-      this.incrementCounters(decorator, FaultID.LimitedStdLibApi, autofix);
-    }
-  }
-
-  private handleConcurrentDecorator(decorator: ts.Decorator): void {
-    if (!this.options.arkts2) {
-      return;
-    }
-    if (TsUtils.getDecoratorName(decorator) === CONCURRENT_DECORATOR) {
-      const parent: ts.Node = decorator.parent;
-      if (parent && parent.kind !== ts.SyntaxKind.FunctionDeclaration) {
-        return;
-      }
-      const autofix = this.autofixer?.removeDecorator(decorator);
+    const decoratorName = TsUtils.getDecoratorName(decorator);
+    if (decoratorName === SENDABLE_DECORATOR || decoratorName === CONCURRENT_DECORATOR) {
+      const autofix = this.autofixer?.removeNode(decorator);
       this.incrementCounters(decorator, FaultID.LimitedStdLibApi, autofix);
     }
   }
@@ -4652,21 +5209,25 @@ export class TypeScriptLinter {
     }
   }
 
-  private checkWorkerSymbol(symbol: ts.Symbol, node: ts.Node): void {
-    if (symbol.name === WORKER_TEXT) {
-      const decl = TsUtils.getDeclaration(symbol);
+  private checkWorkerImport(node: ts.ImportDeclaration): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+    const moduleSpecifier = (node.moduleSpecifier as ts.StringLiteral).text;
+    if (!WORKER_MODULES.includes(moduleSpecifier)) {
+      return;
+    }
 
-      if (!decl) {
-        return;
-      }
-      const sourceFile = decl.getSourceFile();
-      const fileName = path.basename(sourceFile.fileName);
-      if (
-        WORKER_MODULES.some((moduleName) => {
-          return fileName.startsWith(moduleName);
-        })
-      ) {
+    const namedBindings = node.importClause?.namedBindings;
+    if (!namedBindings || namedBindings.kind !== ts.SyntaxKind.NamedImports) {
+      return;
+    }
+    const elements = namedBindings.elements;
+    for (const el of elements) {
+      const importedName = el.propertyName?.text ?? el.name.text;
+      if (importedName === WORKER_TEXT) {
         this.incrementCounters(node, FaultID.LimitedStdLibApi);
+        return;
       }
     }
   }
@@ -5030,5 +5591,178 @@ export class TypeScriptLinter {
     node: ts.Node
   ): node is ts.FunctionDeclaration | ts.MethodDeclaration | ts.FunctionExpression {
     return ts.isFunctionDeclaration(node) || ts.isMethodDeclaration(node) || ts.isFunctionExpression(node);
+  }
+
+  private handleSdkForConstructorFuncs(node: ts.PropertyAccessExpression): void {
+    if (!this.options.arkts2 || !node) {
+      return;
+    }
+    const sdkInfos = this.interfaceMap.get(node.expression.getText());
+    if (!sdkInfos || sdkInfos.size === 0) {
+      return;
+    }
+
+    for (const sdkInfo of sdkInfos) {
+      const propertyName = node.name.getText();
+      if (propertyName === sdkInfo.api_name) {
+        this.incrementCounters(node.name, FaultID.ConstructorTypesDeprecated);
+      }
+    }
+  }
+
+  private handleQuotedHyphenPropsDeprecated(typeRef: ts.TypeReferenceNode): void {
+    if (!this.options.arkts2 || !ts.isQualifiedName(typeRef.typeName)) {
+      return;
+    }
+    const qualNode = typeRef.typeName;
+    const parent = typeRef.parent;
+    const sdkInfos = this.interfaceMap.get(qualNode.left.getText());
+    if (!sdkInfos || sdkInfos.size === 0) {
+      return;
+    }
+
+    for (const sdkInfo of sdkInfos) {
+      this.processQuotedHyphenPropsDeprecated(parent, sdkInfo.api_name);
+    }
+  }
+
+  private processQuotedHyphenPropsDeprecated(node: ts.Node, apiName: string): void {
+    if (ts.isVariableDeclaration(node)) {
+      this.handleQuotedHyphenPropsDeprecatedOnVarDecl(node, apiName);
+    } else if (ts.isFunctionDeclaration(node)) {
+      this.handleQuotedHyphenPropsDeprecatedOnFunDecl(node, apiName);
+    }
+  }
+
+  private handleQuotedHyphenPropsDeprecatedOnVarDecl(node: ts.VariableDeclaration, apiName: string): void {
+    const initializer = node.initializer;
+    if (!(initializer && ts.isObjectLiteralExpression(initializer))) {
+      return;
+    }
+    initializer.properties.forEach((property) => {
+      if (!ts.isPropertyAssignment(property)) {
+        return;
+      }
+      const propertyName = property.name.getText();
+      if (propertyName === apiName) {
+        this.incrementCounters(property.name, FaultID.QuotedHyphenPropsDeprecated);
+      }
+    });
+  }
+
+  private handleQuotedHyphenPropsDeprecatedOnFunDecl(node: ts.FunctionDeclaration, apiName: string): void {
+    const body = node.body;
+    if (!body || !ts.isBlock(body)) {
+      return;
+    }
+
+    body.statements.forEach(this.processStatement.bind(this, apiName));
+  }
+
+  private processStatement(apiName: string, statement: ts.Statement): void {
+    if (!ts.isReturnStatement(statement)) {
+      return;
+    }
+
+    const returnValue = statement.expression;
+    if (!returnValue || !ts.isObjectLiteralExpression(returnValue)) {
+      return;
+    }
+
+    returnValue.properties.forEach(this.processProperty.bind(this, apiName));
+  }
+
+  private processProperty(apiName: string, property: ts.ObjectLiteralElementLike): void {
+    if (!ts.isPropertyAssignment(property)) {
+      return;
+    }
+
+    const isMatch = property.name.getText() === apiName;
+    if (isMatch) {
+      this.incrementCounters(property.name, FaultID.QuotedHyphenPropsDeprecated);
+    }
+  }
+
+  private handleApipathChanged(node: ts.PropertyDeclaration): void {
+    if (!this.options.arkts2 || !ts.isPropertyDeclaration(node)) {
+      return;
+    }
+    const processApiNode = (apiName: string, errorNode: ts.Node): void => {
+      const sdkInfos = TypeScriptLinter.pathMap.get(`'${ARKTS_WHITE_API_PATH_TEXTSTYLE}'`);
+      if (!sdkInfos) {
+        return;
+      }
+      const matchedApi = [...sdkInfos].find((sdkInfo) => {
+        return sdkInfo.api_name === apiName;
+      });
+      if (matchedApi) {
+        this.incrementCounters(errorNode, FaultID.ApiPathChanged);
+      }
+    };
+    if (node.type && ts.isTypeReferenceNode(node.type)) {
+      const typeName = node.type.typeName;
+      if (ts.isIdentifier(typeName)) {
+        processApiNode(typeName.text, node.type);
+      }
+    }
+    if (node.initializer && ts.isNewExpression(node.initializer)) {
+      const expression = node.initializer.expression;
+      if (ts.isIdentifier(expression)) {
+        processApiNode(expression.text, expression);
+      }
+    }
+  }
+
+  private handleSdkTypeQuery(decl: ts.PropertyAccessExpression): void {
+    if (!this.options.arkts2 || !ts.isPropertyAccessExpression(decl)) {
+      return;
+    }
+    if (ts.isPropertyAccessExpression(decl.expression)) {
+      const importApiName = ts.isIdentifier(decl.expression.expression) && decl.expression.expression.text || '';
+      const sdkInfos = importApiName && this.interfaceMap.get(importApiName);
+      if (!sdkInfos) {
+        return;
+      }
+      const apiName = ts.isIdentifier(decl.name) && decl.name.text || '';
+      const matchedApi = [...sdkInfos].find((sdkInfo) => {
+        return sdkInfo.api_name === apiName;
+      });
+      if (matchedApi) {
+        this.incrementCounters(decl.name, FaultID.SdkTypeQuery);
+      }
+    }
+  }
+
+  private checkStdLibConcurrencyImport(importDeclaration: ts.ImportDeclaration): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+
+    const importClause = importDeclaration.importClause;
+    if (!importClause) {
+      return;
+    }
+
+    const moduleName = (importDeclaration.moduleSpecifier as ts.StringLiteral).text;
+    const expectedImports = MODULE_IMPORTS[moduleName];
+    if (!expectedImports) {
+      return;
+    }
+
+    const namedBindings = importClause.namedBindings;
+    const defaultImportName = importClause.name?.getText();
+
+    if (defaultImportName && expectedImports.includes(defaultImportName)) {
+      this.incrementCounters(importDeclaration, FaultID.LimitedStdLibNoImportConcurrency);
+    }
+
+    if (namedBindings && ts.isNamedImports(namedBindings)) {
+      for (const element of namedBindings.elements) {
+        const name = element.name.getText();
+        if (expectedImports.includes(name)) {
+          this.incrementCounters(importDeclaration, FaultID.LimitedStdLibNoImportConcurrency);
+        }
+      }
+    }
   }
 }
