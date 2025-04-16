@@ -37,7 +37,7 @@ void ETSTypeReference::TransformChildren(const NodeTransformer &cb, std::string_
 
 void ETSTypeReference::Iterate(const NodeTraverser &cb) const
 {
-    auto const part = GetHistoryNode()->AsETSTypeReference()->part_;
+    auto const part = GetHistoryNodeAs<ETSTypeReference>()->part_;
     cb(part);
     for (auto *it : VectorIterationGuard(Annotations())) {
         cb(it);

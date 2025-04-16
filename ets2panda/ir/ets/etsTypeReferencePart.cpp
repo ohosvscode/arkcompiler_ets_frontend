@@ -56,15 +56,15 @@ void ETSTypeReferencePart::TransformChildren(const NodeTransformer &cb, std::str
 
 void ETSTypeReferencePart::Iterate(const NodeTraverser &cb) const
 {
-    auto const name = GetHistoryNode()->AsETSTypeReferencePart()->name_;
+    auto const name = GetHistoryNodeAs<ETSTypeReferencePart>()->name_;
     cb(name);
 
-    auto const typeParams = GetHistoryNode()->AsETSTypeReferencePart()->typeParams_;
+    auto const typeParams = GetHistoryNodeAs<ETSTypeReferencePart>()->typeParams_;
     if (typeParams != nullptr) {
         cb(typeParams);
     }
 
-    auto const prev = GetHistoryNode()->AsETSTypeReferencePart()->prev_;
+    auto const prev = GetHistoryNodeAs<ETSTypeReferencePart>()->prev_;
     if (prev != nullptr) {
         cb(prev);
     }
