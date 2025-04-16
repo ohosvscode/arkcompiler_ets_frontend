@@ -669,6 +669,77 @@
             "type": "ClassProperty",
             "key": {
               "type": "Identifier",
+              "name": "#type",
+              "decorators": [],
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 9,
+                  "program": "declare_enum.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 9,
+                  "program": "declare_enum.ets"
+                }
+              }
+            },
+            "value": {
+              "type": "NumberLiteral",
+              "value": 0,
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 9,
+                  "program": "declare_enum.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 9,
+                  "program": "declare_enum.ets"
+                }
+              }
+            },
+            "accessibility": "private",
+            "static": true,
+            "readonly": true,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "typeAnnotation": {
+              "type": "ETSPrimitiveType",
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 9,
+                  "program": "declare_enum.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 9,
+                  "program": "declare_enum.ets"
+                }
+              }
+            },
+            "definite": false,
+            "decorators": [],
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 9,
+                "program": "declare_enum.ets"
+              },
+              "end": {
+                "line": 16,
+                "column": 9,
+                "program": "declare_enum.ets"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
               "name": "#NamesArray",
               "decorators": [],
               "loc": {

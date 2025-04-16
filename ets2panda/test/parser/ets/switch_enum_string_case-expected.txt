@@ -942,6 +942,77 @@
             "type": "ClassProperty",
             "key": {
               "type": "Identifier",
+              "name": "#type",
+              "decorators": [],
+              "loc": {
+                "start": {
+                  "line": 20,
+                  "column": 1,
+                  "program": "switch_enum_string_case.ets"
+                },
+                "end": {
+                  "line": 20,
+                  "column": 1,
+                  "program": "switch_enum_string_case.ets"
+                }
+              }
+            },
+            "value": {
+              "type": "NumberLiteral",
+              "value": 2,
+              "loc": {
+                "start": {
+                  "line": 20,
+                  "column": 1,
+                  "program": "switch_enum_string_case.ets"
+                },
+                "end": {
+                  "line": 20,
+                  "column": 1,
+                  "program": "switch_enum_string_case.ets"
+                }
+              }
+            },
+            "accessibility": "private",
+            "static": true,
+            "readonly": true,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "typeAnnotation": {
+              "type": "ETSPrimitiveType",
+              "loc": {
+                "start": {
+                  "line": 20,
+                  "column": 1,
+                  "program": "switch_enum_string_case.ets"
+                },
+                "end": {
+                  "line": 20,
+                  "column": 1,
+                  "program": "switch_enum_string_case.ets"
+                }
+              }
+            },
+            "definite": false,
+            "decorators": [],
+            "loc": {
+              "start": {
+                "line": 20,
+                "column": 1,
+                "program": "switch_enum_string_case.ets"
+              },
+              "end": {
+                "line": 20,
+                "column": 1,
+                "program": "switch_enum_string_case.ets"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
               "name": "#NamesArray",
               "decorators": [],
               "loc": {

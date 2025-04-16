@@ -502,6 +502,77 @@
             "type": "ClassProperty",
             "key": {
               "type": "Identifier",
+              "name": "#type",
+              "decorators": [],
+              "loc": {
+                "start": {
+                  "line": 20,
+                  "column": 9,
+                  "program": "enum_export.ets"
+                },
+                "end": {
+                  "line": 20,
+                  "column": 9,
+                  "program": "enum_export.ets"
+                }
+              }
+            },
+            "value": {
+              "type": "NumberLiteral",
+              "value": 0,
+              "loc": {
+                "start": {
+                  "line": 20,
+                  "column": 9,
+                  "program": "enum_export.ets"
+                },
+                "end": {
+                  "line": 20,
+                  "column": 9,
+                  "program": "enum_export.ets"
+                }
+              }
+            },
+            "accessibility": "private",
+            "static": true,
+            "readonly": true,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "typeAnnotation": {
+              "type": "ETSPrimitiveType",
+              "loc": {
+                "start": {
+                  "line": 20,
+                  "column": 9,
+                  "program": "enum_export.ets"
+                },
+                "end": {
+                  "line": 20,
+                  "column": 9,
+                  "program": "enum_export.ets"
+                }
+              }
+            },
+            "definite": false,
+            "decorators": [],
+            "loc": {
+              "start": {
+                "line": 20,
+                "column": 9,
+                "program": "enum_export.ets"
+              },
+              "end": {
+                "line": 20,
+                "column": 9,
+                "program": "enum_export.ets"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
               "name": "#NamesArray",
               "decorators": [],
               "loc": {
@@ -3269,6 +3340,77 @@
               "end": {
                 "line": 23,
                 "column": 26,
+                "program": "enum_export.ets"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "#type",
+              "decorators": [],
+              "loc": {
+                "start": {
+                  "line": 22,
+                  "column": 8,
+                  "program": "enum_export.ets"
+                },
+                "end": {
+                  "line": 22,
+                  "column": 8,
+                  "program": "enum_export.ets"
+                }
+              }
+            },
+            "value": {
+              "type": "NumberLiteral",
+              "value": 0,
+              "loc": {
+                "start": {
+                  "line": 22,
+                  "column": 8,
+                  "program": "enum_export.ets"
+                },
+                "end": {
+                  "line": 22,
+                  "column": 8,
+                  "program": "enum_export.ets"
+                }
+              }
+            },
+            "accessibility": "private",
+            "static": true,
+            "readonly": true,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "typeAnnotation": {
+              "type": "ETSPrimitiveType",
+              "loc": {
+                "start": {
+                  "line": 22,
+                  "column": 8,
+                  "program": "enum_export.ets"
+                },
+                "end": {
+                  "line": 22,
+                  "column": 8,
+                  "program": "enum_export.ets"
+                }
+              }
+            },
+            "definite": false,
+            "decorators": [],
+            "loc": {
+              "start": {
+                "line": 22,
+                "column": 8,
+                "program": "enum_export.ets"
+              },
+              "end": {
+                "line": 22,
+                "column": 8,
                 "program": "enum_export.ets"
               }
             }
@@ -8002,6 +8144,77 @@
               "end": {
                 "line": 28,
                 "column": 21,
+                "program": "enum_export.ets"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "#type",
+              "decorators": [],
+              "loc": {
+                "start": {
+                  "line": 26,
+                  "column": 8,
+                  "program": "enum_export.ets"
+                },
+                "end": {
+                  "line": 26,
+                  "column": 8,
+                  "program": "enum_export.ets"
+                }
+              }
+            },
+            "value": {
+              "type": "NumberLiteral",
+              "value": 2,
+              "loc": {
+                "start": {
+                  "line": 26,
+                  "column": 8,
+                  "program": "enum_export.ets"
+                },
+                "end": {
+                  "line": 26,
+                  "column": 8,
+                  "program": "enum_export.ets"
+                }
+              }
+            },
+            "accessibility": "private",
+            "static": true,
+            "readonly": true,
+            "declare": false,
+            "optional": false,
+            "computed": false,
+            "typeAnnotation": {
+              "type": "ETSPrimitiveType",
+              "loc": {
+                "start": {
+                  "line": 26,
+                  "column": 8,
+                  "program": "enum_export.ets"
+                },
+                "end": {
+                  "line": 26,
+                  "column": 8,
+                  "program": "enum_export.ets"
+                }
+              }
+            },
+            "definite": false,
+            "decorators": [],
+            "loc": {
+              "start": {
+                "line": 26,
+                "column": 8,
+                "program": "enum_export.ets"
+              },
+              "end": {
+                "line": 26,
+                "column": 8,
                 "program": "enum_export.ets"
               }
             }

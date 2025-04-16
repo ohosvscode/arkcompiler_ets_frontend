@@ -2640,7 +2640,11 @@ void ETSGen::RefEqualityLoose(const ir::AstNode *node, VReg lhs, VReg rhs, Label
         return;
     }
 
-    if (ltype->DefinitelyETSNullish() || rtype->DefinitelyETSNullish()) {
+    // TODO: handle more accurate
+    if (ltype->IsETSEnumType() && rtype->IsETSEnumType()) {
+        EmitEtsEquals<IS_STRICT>(node, lhs, rhs);
+        BranchIfFalse(node, ifFalse);
+    } else if (ltype->DefinitelyETSNullish() || rtype->DefinitelyETSNullish()) {
         HandleDefinitelyNullishEquality<IS_STRICT>(node, lhs, rhs, ifFalse);
     } else if (!ltype->PossiblyETSValueTypedExceptNullish() || !rtype->PossiblyETSValueTypedExceptNullish()) {
         auto ifTrue = AllocLabel();

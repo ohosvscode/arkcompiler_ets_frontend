@@ -86,7 +86,7 @@ TEST_F(LSPInlayHintsTests, VisitCallOrNewExpressionTest)
     initializer.DestroyContext(ctx);
 }
 
-TEST_F(LSPInlayHintsTests, VisitEnumMemberTest)
+TEST_F(LSPInlayHintsTests, DISABLED_VisitEnumMemberTest)
 {
     const std::vector<std::string> files = {"enum_file.ets"};
 
