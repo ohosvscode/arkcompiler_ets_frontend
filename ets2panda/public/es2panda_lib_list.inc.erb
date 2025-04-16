@@ -43,6 +43,9 @@
 
 % Es2pandaLibApi::classes&.each do |namespaceName, namespaceClasses|
 % namespaceClasses&.each do |className, classData|
+% unless classData.provides_for_win_target
+#ifndef PANDA_TARGET_WINDOWS    // Class <%= className %> is not provided for Windows target
+% end
 % classData.class_constructors&.each_with_index do |constructor, index|
     Create<%= className + constructor["overload"] %>,
 % if classData.updater_allowed()
@@ -52,6 +55,9 @@
 
 % classData.class_methods&.each_with_index do |method_info, index|
     <%= className + method_info["overload_name"] %>,
+% end
+% unless classData.provides_for_win_target
+#endif  // #ifndef PANDA_TARGET_WINDOWS for class <%= className %>
 % end
 % end
 % end

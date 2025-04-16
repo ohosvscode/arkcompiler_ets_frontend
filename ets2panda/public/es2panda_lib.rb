@@ -632,6 +632,10 @@ module Es2pandaLibApi
     attr_accessor :template_extends
     attr_accessor :ast_node_type_value
 
+    def provides_for_win_target
+      Es2pandaLibApi.classes_to_provide_win_target.include?(class_name)
+    end
+
     def class_name
       Es2pandaLibApi.classes&.each do |namespace_name, namespace_classes|
         if namespace_classes&.find { |_name, data| data == self }
@@ -1234,6 +1238,10 @@ module Es2pandaLibApi
     %w[Annotated Typed AnnotationAllowed]
   end
 
+  def classes_to_provide_win_target
+    %w[Program]
+  end
+
   def primitive_types
     %w[
       char
@@ -1472,7 +1480,7 @@ module Es2pandaLibApi
                   :additional_classes_to_generate, :ast_type_additional_children, :scopes, :ast_variables, :deep_to_h,
                   :no_usings_replace_info, :declarations, :check_template_type_presents, :structs,
                   :additional_containers, :stat_add_constructor_type, :stat_add_method_type, :check_class_type,
-                  :extends_to_idl, :template_extends, :template_extends_classes
+                  :extends_to_idl, :template_extends, :template_extends_classes, :classes_to_provide_win_target
 end
 
 def Gen.on_require(data)

@@ -44,6 +44,9 @@
 
 % Es2pandaLibApi::classes&.each do |namespaceName, namespaceClasses|
 % namespaceClasses&.each do |className, classData|
+% unless classData.provides_for_win_target
+#ifndef PANDA_TARGET_WINDOWS    // Class <%= className %> is not provided for Windows target
+% end
 % classData.class_constructors&.each_with_index do |constructor, index|
     <%= classData.constructor_type().lib_type_to_str() %>(*Create<%= className + constructor["overload"] %>)(es2panda_Context *context<%=
     constructor["args"]&.map { |arg| if arg.lib_args_to_str.strip() != ""
@@ -65,6 +68,9 @@ then ", " + classData.call_cast["call_var_str"] end %><%=
     then ", " + arg.lib_args_to_str end}&.join("")
     %><%= method_info["return_arg_to_str"] %>);
 
+% end
+% unless classData.provides_for_win_target
+#endif  // #ifndef PANDA_TARGET_WINDOWS for class <%= className %>
 % end
 
 % end
