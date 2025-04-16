@@ -1316,7 +1316,8 @@ checker::Type *ETSAnalyzer::GetCallExpressionReturnType(ir::CallExpression *expr
     checker::Type *returnType = nullptr;
     if (calleeType->IsETSDynamicType() && !calleeType->AsETSDynamicType()->HasDecl()) {
         // Trailing lambda for js function call is not supported, check the correctness of `foo() {}`
-        checker->EnsureValidCurlyBrace(expr);
+        bool isScriptFunction = expr->AsCallExpression()->IsLastArgumentScriptFunction();
+        checker->EnsureValidCurlyBrace(expr, isScriptFunction);
         auto lang = calleeType->AsETSDynamicType()->Language();
         expr->SetSignature(checker->ResolveDynamicCallExpression(expr->Callee(), expr->Arguments(), lang, false));
         returnType = expr->Signature()->ReturnType();

@@ -763,7 +763,7 @@ public:
     void BuildDynamicImportClass();
     void BuildLambdaObjectClass(ETSObjectType *functionalInterface, ir::TypeNode *retTypeAnnotation);
     // Trailing lambda
-    void EnsureValidCurlyBrace(ir::CallExpression *callExpr);
+    void EnsureValidCurlyBrace(ir::CallExpression *callExpr, bool isTrailingLambda);
 
     // Extension function
     void HandleUpdatedCallExpressionNode(ir::CallExpression *callExpr);

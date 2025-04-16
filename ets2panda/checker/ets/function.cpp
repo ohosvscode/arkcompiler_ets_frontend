@@ -983,7 +983,8 @@ Signature *ETSChecker::ResolveCallExpressionAndTrailingLambda(ArenaVector<Signat
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     sig = ValidateSignatures(signatures, callExpr->TypeParams(), callExpr->Arguments(), pos, "call", reportFlag);
     if (sig != nullptr) {
-        EnsureValidCurlyBrace(callExpr);
+        bool isScriptFunction = callExpr->IsLastArgumentScriptFunction();
+        EnsureValidCurlyBrace(callExpr, isScriptFunction);
     }
 
     UpdateDeclarationFromSignature(callExpr, sig);
@@ -1993,13 +1994,13 @@ ArenaVector<ir::Expression *> ETSChecker::ExtendArgumentsWithFakeLamda(ir::CallE
     return fakeArguments;
 }
 
-void ETSChecker::EnsureValidCurlyBrace(ir::CallExpression *callExpr)
+void ETSChecker::EnsureValidCurlyBrace(ir::CallExpression *callExpr, bool isTrailingLambda)
 {
     if (callExpr->TrailingBlock() == nullptr) {
         return;
     }
 
-    if (callExpr->IsTrailingBlockInNewLine()) {
+    if (!isTrailingLambda || callExpr->IsTrailingBlockInNewLine()) {
         MoveTrailingBlockToEnclosingBlockStatement(callExpr);
         return;
     }
