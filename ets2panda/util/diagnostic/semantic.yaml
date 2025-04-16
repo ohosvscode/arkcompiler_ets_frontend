@@ -1142,3 +1142,8 @@ semantic:
 - name: TYPE_FROM_STRING_LITERAL_TYPE_UNSUPPORTED
   id: 287
   message: "Acquiring types for string literal types is not supported."
+
+- name: INTERFACE_PROPERTY_REQUIRES_SETTER
+  id: 288
+  message: "Cannot implement interface {}: property '{}' must have a setter, but the implementation is readonly"
+  
