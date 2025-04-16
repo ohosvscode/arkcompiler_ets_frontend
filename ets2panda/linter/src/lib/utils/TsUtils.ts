@@ -44,6 +44,7 @@ import type { LinterOptions } from '../LinterOptions';
 import { ETS } from './consts/TsSuffix';
 import { STRINGLITERAL_NUMBER, STRINGLITERAL_NUMBER_ARRAY } from './consts/StringLiteral';
 import { ETS_MODULE, VALID_OHM_COMPONENTS_MODULE_PATH } from './consts/OhmUrl';
+import { USE_STATIC } from './consts/InteropAPI';
 
 export const SYMBOL = 'Symbol';
 export const SYMBOL_CONSTRUCTOR = 'SymbolConstructor';
@@ -3432,5 +3433,19 @@ export class TsUtils {
     }
 
     return undefined;
+  }
+
+  static isStaticModule(sourceFile: ts.SourceFile): boolean {
+    if (!sourceFile) {
+      return false;
+    }
+    const firstStatement = sourceFile.statements[0];
+    if (!firstStatement) {
+      return false;
+    }
+    if (ts.isExpressionStatement(firstStatement) && ts.isStringLiteral(firstStatement.expression)) {
+      return firstStatement.expression.getText() === USE_STATIC;
+    }
+    return false;
   }
 }
