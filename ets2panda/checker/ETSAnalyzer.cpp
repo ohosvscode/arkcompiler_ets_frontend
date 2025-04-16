@@ -422,7 +422,7 @@ checker::Type *ETSAnalyzer::Check(ir::ETSNewArrayInstanceExpression *expr) const
     ETSChecker *checker = GetETSChecker();
 
     auto *elementType = expr->TypeReference()->GetType(checker);
-    checker->ValidateArrayIndex(expr->Dimension(), true);
+    checker->ValidateArrayIndex(expr->Dimension());
 
     CheckArrayElementType(checker, expr);
     expr->SetTsType(checker->CreateETSArrayType(elementType));
@@ -515,7 +515,7 @@ checker::Type *ETSAnalyzer::Check(ir::ETSNewMultiDimArrayInstanceExpression *exp
     auto *elementType = expr->TypeReference()->GetType(checker);
 
     for (auto *dim : expr->Dimensions()) {
-        checker->ValidateArrayIndex(dim, true);
+        checker->ValidateArrayIndex(dim);
         elementType = checker->CreateETSArrayType(elementType);
     }
 

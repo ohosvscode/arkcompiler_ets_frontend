@@ -512,7 +512,7 @@ function foo(x: string|int) {
 ```
 It will return the value of `x` by virtual call if `x` is an instance of `Numeric` type and will throw RTE in the other cases.
 
-- `ExpandBracketsPhase`: support for floats used as dimensions for array constructors
+- `ExpandBracketsPhase`: support for floats used as dimensions for array constructors and as index for array element access
 ```
   let v = 4.0
   let a = new int[v]
