@@ -18,7 +18,8 @@ function gf(x: String, fn: (x?: String) => Int): Int {
 }
 
 function main(): void {
-   gf("abc" as String, /* @@ label */(x: String): Int => { return x=="TEST"?0:1})
+   /* @@ label */gf("abc" as String, /* @@ label1 */(x: String): Int => { return x=="TEST"?0:1})
 }
 
-/* @@@ label Error TypeError: Type '(x: String) => Int' is not compatible with type '(x: String|undefined) => Int' at index 2 */
+/* @@@ label Error TypeError: No matching call signature for gf(String, (x: String) => Int) */
+/* @@@ label1 Error TypeError: Type '(x: String) => Int' is not compatible with type '(x: String|undefined) => Int' at index 2 */

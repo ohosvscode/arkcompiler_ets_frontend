@@ -1499,7 +1499,7 @@
       "program": "lambda-type-inference-overloaded.ets"
     },
     "end": {
-      "line": 35,
+      "line": 38,
       "column": 1,
       "program": "lambda-type-inference-overloaded.ets"
     }
