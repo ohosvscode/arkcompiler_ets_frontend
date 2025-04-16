@@ -22,5 +22,4 @@ function main(): void {
     /* @@ label */b.toString();
 }
 
-/* @@? 22:19 Error TypeError: Member type must be the same for all union objects. */
 /* @@? 22:19 Error TypeError: Type String|int[] is illegal in union member expression. */
