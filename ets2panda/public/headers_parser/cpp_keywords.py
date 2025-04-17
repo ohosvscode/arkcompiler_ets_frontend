@@ -31,6 +31,9 @@ known_macroses = [
     "DEFAULT_COPY_SEMANTIC",
     "VARIABLE_TYPES",
     "DECLARATION_KINDS",
+    "SETTER_FOR_FIELD",
+    "SETTER_FOR_CHILD",
+    "SETTER_FOR_ARENAVECTOR_CHILD",
 ]
 
 modifiers_list = [

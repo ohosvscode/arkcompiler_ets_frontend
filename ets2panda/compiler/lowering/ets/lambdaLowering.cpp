@@ -790,7 +790,7 @@ static ir::ClassDeclaration *CreateEmptyLambdaClassDeclaration(public_lib::Conte
     }
 
     auto *program = varBinder->GetRecordTable()->Program();
-    program->Ast()->Statements().push_back(classDeclaration);
+    program->Ast()->AddStatement(classDeclaration);
     classDeclaration->SetParent(program->Ast());
 
     return classDeclaration;

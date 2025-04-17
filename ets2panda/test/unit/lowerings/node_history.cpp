@@ -288,7 +288,7 @@ ir::ClassDefinition *NewClassDefinition(ArenaAllocator *allocator)
 }
 
 /// NOTE(mivanov): To be enabled after #24153/#24424 implemented
-TEST_F(NodeHistoryTest, DISABLED_UpdateField)
+TEST_F(NodeHistoryTest, UpdateField)
 {
     ASSERT_EQ(PhaseManager()->CurrentPhaseId(), compiler::PARSER_PHASE_ID);
 

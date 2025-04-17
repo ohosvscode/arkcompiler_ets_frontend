@@ -360,7 +360,7 @@ ir::ClassDeclaration *ETSChecker::BuildClass(util::StringView name, const ClassB
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto *classDecl = AllocNode<ir::ClassDeclaration>(classDef, Allocator());
 
-    VarBinder()->Program()->Ast()->Statements().push_back(classDecl);
+    VarBinder()->Program()->Ast()->AddStatement(classDecl);
     classDecl->SetParent(VarBinder()->Program()->Ast());
 
     varbinder::BoundContext boundCtx(VarBinder()->AsETSBinder()->GetGlobalRecordTable(), classDef);
@@ -577,7 +577,7 @@ void ETSChecker::EmitDynamicModuleClassInitCall()
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto *const node = AllocNode<ir::ExpressionStatement>(initCall);
     node->SetParent(cctorBody);
-    cctorBody->Statements().push_back(node);
+    cctorBody->AddStatement(node);
 
     ProcessScopesNode(this, node);
     ProcessCheckerNode(this, node);
@@ -600,7 +600,7 @@ void ETSChecker::BuildClassBodyFromDynamicImports(const ArenaVector<ir::ETSImpor
             assemblyName.begin(), assemblyName.end(), [](char c) { return std::isalnum(c) == 0; }, '_');
         assemblyName.append(std::to_string(fields.size()));
 
-        import->AssemblerName() = util::UString(assemblyName, Allocator()).View();
+        import->SetAssemblerName(util::UString(assemblyName, Allocator()).View());
         fields.insert(import->AssemblerName());
         imports.push_back(import);
 
