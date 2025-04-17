@@ -1995,13 +1995,7 @@ void ETSChecker::EnsureValidCurlyBrace(ir::CallExpression *callExpr)
     if (callExpr->TrailingBlock() == nullptr) {
         return;
     }
-
-    if (callExpr->IsTrailingBlockInNewLine()) {
-        MoveTrailingBlockToEnclosingBlockStatement(callExpr);
-        return;
-    }
-
-    LogError(diagnostic::NO_SUCH_SIG_WITH_TRAILING_LAMBDA, {}, callExpr->Start());
+    MoveTrailingBlockToEnclosingBlockStatement(callExpr);
 }
 
 ETSObjectType *ETSChecker::GetCachedFunctionalInterface(ir::ETSFunctionType *type)
