@@ -882,7 +882,7 @@ checker::Type *ETSAnalyzer::Check(ir::ArrowFunctionExpression *expr) const
     checker::SavedCheckerContext savedContext(checker, checker->Context().Status(),
                                               checker->Context().ContainingClass());
 
-    if (expr->Parent()->IsCallExpression() && !expr->Function()->IsAsyncFunc()) {
+    if (!expr->Function()->IsAsyncFunc()) {
         checker->Context().RestoreSmartCasts(lambdaSavedSmartCasts);
     }
 
