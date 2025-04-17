@@ -57,6 +57,7 @@
 #include "compiler/lowering/util.h"
 #include "generated/es2panda_lib/es2panda_lib_include.inc"
 #include "declgen_ets2ts/declgenEts2Ts.h"
+#include "compiler/core/compilerImpl.h"
 
 // NOLINTBEGIN
 
@@ -337,6 +338,29 @@ extern "C" __attribute__((unused)) es2panda_Context *CreateContextFromString(es2
 {
     // NOTE: gogabr. avoid copying source.
     return CreateContext(config, std::string(source), fileName);
+}
+
+extern "C" __attribute__((unused)) es2panda_Context *CompileExternalSource(es2panda_Context *context)
+{
+    auto *ctx = reinterpret_cast<Context *>(context);
+    ES2PANDA_ASSERT(ctx->globalContext != nullptr);
+    auto &cachePrograms = ctx->globalContext->cachedExternalPrograms;
+    if (cachePrograms.find(ctx->sourceFileName) != cachePrograms.end() &&
+        cachePrograms[ctx->sourceFileName] != nullptr) {
+        return true;
+    }
+
+    ctx->parser->ParseScript(*ctx->sourceFile,
+                             ctx->config->options->GetCompilationMode() == CompilationMode::GEN_STD_LIB);
+    while (auto phase = ctx->phaseManager->NextPhase()) {
+        phase->Apply(ctx, ctx->parserProgram);
+        if (ctx->diagnosticEngine->IsAnyError()) {
+            return false;
+        }
+    }
+
+    cachePrograms[ctx->sourceFileName] = ctx->parserProgram;
+    return reinterpret_cast<es2panda_Context *>(ctx);
 }
 
 __attribute__((unused)) static Context *Parse(Context *ctx)

@@ -71,6 +71,7 @@
 #include "ir/ts/tsThisType.h"
 #include "generated/signatures.h"
 #include "generated/diagnostic.h"
+#include "public/es2panda_lib.h"
 
 namespace ark::es2panda::parser {
 class FunctionContext;
@@ -131,7 +132,13 @@ void ETSParser::ParseProgram(ScriptKind kind)
         script = ParseImportsOnly(startLoc, statements);
     }
 
-    AddExternalSource(ParseSources(true));
+    auto &externalCache = GetExternalCache(GetProgram()->SourceFilePath());
+    auto moduleName = GetProgram()->ModuleName();
+    if (externalCache[moduleName] || externalCache[moduleName].empty()) {
+        AddExternalSource(ParseSources(true));
+    } else {
+        globalProgram_->ExternalSources() = externalCache[moduleName];
+    }
     GetProgram()->SetAst(script);
 }
 

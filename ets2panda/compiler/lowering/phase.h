@@ -46,6 +46,7 @@ public:
 private:
     friend class PhaseManager;
     int32_t id_ {INVALID_PHASE_ID};
+    int32_t externalId_ {INVALID_PHASE_ID};
 };
 
 /* Phase that modifies declarations. Need to process external dependencies */
@@ -92,9 +93,13 @@ class PhaseForBodies : public Phase {
 
 class PhaseManager {
 public:
-    PhaseManager(ScriptExtension ext, ArenaAllocator *allocator) : allocator_ {allocator}, ext_ {ext}
+    PhaseManager(ScriptExtension ext, ArenaAllocator *allocator, bool isExternal = false) : allocator_ {allocator}, ext_ {ext}
     {
-        InitializePhases();
+        if (isExternal) {
+            InitializeExternalPhases();
+        } else {
+            InitializePhases();
+        }
         Restart();
     }
 
@@ -146,6 +151,7 @@ public:
 
 private:
     void InitializePhases();
+    void InitializeExternalPhases();
     int32_t prev_ {INVALID_PHASE_ID};
     int32_t curr_ {INVALID_PHASE_ID};
     int32_t next_ {INVALID_PHASE_ID};
