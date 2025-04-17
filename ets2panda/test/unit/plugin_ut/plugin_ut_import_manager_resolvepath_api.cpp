@@ -1,4 +1,4 @@
-/**
+/* *
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -24,26 +24,26 @@
 
 /*
  * Covered C API List:
- *   AstNodeDumpEtsSrcConst
- *   AstNodeIterateConst
- *   AstNodeSetRange
- *   CreateConfig
- *   CreateContextFromString
- *   CreateIdentifier1
- *   CreateSourcePosition
- *   CreateSourceRange
- *   CreateStringLiteral1
- *   DestroyConfig
- *   ETSParserDecrementNamespaceNestedRank
- *   ETSParserGetImportPathManager
- *   ETSParserGetNamespaceNestedRank
- *   ETSParserIncrementNamespaceNestedRank
- *   ImportPathManagerMarkAsParsed
- *   ImportPathManagerResolvePathAPIConst
- *   IsObjectExpression
- *   ObjectExpressionConvertibleToObjectPattern
- *   ObjectExpressionSetTsTypeAnnotation
- *   ObjectExpressionTypeAnnotationConst
+ * AstNodeDumpEtsSrcConst
+ * AstNodeIterateConst
+ * AstNodeSetRange
+ * CreateConfig
+ * CreateContextFromString
+ * CreateIdentifier1
+ * CreateSourcePosition
+ * CreateSourceRange
+ * CreateStringLiteral1
+ * DestroyConfig
+ * ETSParserDecrementNamespaceNestedRank
+ * ETSParserGetImportPathManager
+ * ETSParserGetNamespaceNestedRank
+ * ETSParserIncrementNamespaceNestedRank
+ * ImportPathManagerMarkAsParsed
+ * ImportPathManagerResolvePathAPIConst
+ * IsObjectExpression
+ * ObjectExpressionConvertibleToObjectPattern
+ * ObjectExpressionSetTsTypeAnnotation
+ * ObjectExpressionTypeAnnotationConst
  */
 
 static es2panda_Impl *g_impl = nullptr;
@@ -69,7 +69,7 @@ static void FindObjectExpressionLet(es2panda_AstNode *ast)
 }
 
 /*
- *  Test the content of the StatsObjectExpression scene property
+ * Test the content of the StatsObjectExpression scene property
  */
 static bool StatsObjectExpression(es2panda_Context *context, [[maybe_unused]] es2panda_AstNode *ast)
 {
@@ -130,13 +130,13 @@ int main(int argc, char **argv)
     }
 
     g_impl->ImportPathManagerMarkAsParsed(g_ctx, g_impl->ETSParserGetImportPathManager(g_ctx),
-                                          const_cast<char *>("./export.ets"));
+        const_cast<char *>("./export.ets"));
     auto import_path_literal = g_impl->CreateStringLiteral1(g_ctx, const_cast<char *>("./export.ets"));
     g_impl->AstNodeSetRange(g_ctx, import_path_literal,
-                            g_impl->CreateSourceRange(g_ctx, g_impl->CreateSourcePosition(g_ctx, 0, 0),
-                                                      g_impl->CreateSourcePosition(g_ctx, 0, 0)));
-    auto resolved_path = g_impl->ImportPathManagerResolvePathAPIConst(
-        g_ctx, g_impl->ETSParserGetImportPathManager(g_ctx), argv[argc - 1], import_path_literal);
+        g_impl->CreateSourceRange(g_ctx, g_impl->CreateSourcePosition(g_ctx, 0, 0),
+        g_impl->CreateSourcePosition(g_ctx, 0, 0)));
+    auto resolved_path = g_impl->ImportPathManagerResolvePathAPIConst(g_ctx,
+        g_impl->ETSParserGetImportPathManager(g_ctx), argv[argc - 1], import_path_literal);
     if (strstr(resolved_path, "export.ets") == nullptr) {
         return TEST_ERROR_CODE;
     }
