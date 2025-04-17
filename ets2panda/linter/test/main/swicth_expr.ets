@@ -221,3 +221,49 @@ switch (str11) {
   case "world":
     console.log("Default Case")
 }
+
+let isnum1: string | number = 1;
+switch (isnum1) {
+  case 1.1:
+    console.log('It is num');
+    break;
+  default:
+    console.log('F');
+}
+
+type sw1 = number
+
+function FunSw4(): sw1 {
+  return 1
+}
+
+switch (FunSw4()) {
+  case 1:
+    console.log('A');
+    break;
+  default:
+    console.log('F');
+}
+
+type sw2 = number | string
+
+function FunSw5(): sw2 {
+  return 1.11
+}
+
+switch (FunSw5()) {
+  case 1.11:
+    console.log('A');
+    break;
+  default:
+    console.log('F');
+}
+
+const val: sw1 = 1.11;
+switch(val) { 
+   case 1:
+    console.log('A');
+    break;
+  default:
+    console.log('F');
+}
