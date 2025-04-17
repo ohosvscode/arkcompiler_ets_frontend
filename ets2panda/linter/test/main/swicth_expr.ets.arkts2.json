@@ -203,6 +203,66 @@
             "suggest": "",
             "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
             "severity": "ERROR"
+        },
+        {
+            "line": 226,
+            "column": 9,
+            "endLine": 226,
+            "endColumn": 15,
+            "problem": "SwitchExpression",
+            "suggest": "",
+            "rule": "The switch expression type must be of type number,string or enum (arkts-switch-expr)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 236,
+            "column": 1,
+            "endLine": 236,
+            "endColumn": 9,
+            "problem": "LocalFunction",
+            "suggest": "",
+            "rule": "Nested functions are not supported (arkts-no-nested-funcs)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 240,
+            "column": 9,
+            "endLine": 240,
+            "endColumn": 17,
+            "problem": "SwitchExpression",
+            "suggest": "",
+            "rule": "The switch expression type must be of type number,string or enum (arkts-switch-expr)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 251,
+            "column": 1,
+            "endLine": 251,
+            "endColumn": 9,
+            "problem": "LocalFunction",
+            "suggest": "",
+            "rule": "Nested functions are not supported (arkts-no-nested-funcs)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 255,
+            "column": 9,
+            "endLine": 255,
+            "endColumn": 17,
+            "problem": "SwitchExpression",
+            "suggest": "",
+            "rule": "The switch expression type must be of type number,string or enum (arkts-switch-expr)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 264,
+            "column": 8,
+            "endLine": 264,
+            "endColumn": 11,
+            "problem": "SwitchExpression",
+            "suggest": "",
+            "rule": "The switch expression type must be of type number,string or enum (arkts-switch-expr)",
+            "severity": "ERROR"
         }
     ]
 }
