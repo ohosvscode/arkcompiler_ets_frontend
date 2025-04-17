@@ -24,6 +24,7 @@ namespace ark::es2panda::compiler {
 
 struct LambdaInfo {
     ir::ClassDeclaration *calleeClass = nullptr;
+    ir::TSInterfaceDeclaration *interfaceCalleeClass = nullptr;
     ir::ScriptFunction *enclosingFunction = nullptr;
     util::StringView name = "";
     ArenaSet<varbinder::Variable *> *capturedVars = nullptr;
@@ -421,9 +422,12 @@ static void CreateLambdaClassFields(public_lib::Context *ctx, ir::ClassDefinitio
     auto props = ArenaVector<ir::AstNode *>(allocator->Adapter());
 
     if (info->callReceiver != nullptr) {
-        auto *outerThisDeclaration = parser->CreateFormattedClassFieldDefinition(
-            "@@I1: @@T2", "$this",
-            info->calleeClass->Definition()->TsType()->Substitute(checker->Relation(), substitution));
+        auto *calleeType =
+            (info->calleeClass != nullptr)
+                ? info->calleeClass->Definition()->TsType()->Substitute(checker->Relation(), substitution)
+                : info->interfaceCalleeClass->TsType()->Substitute(checker->Relation(), substitution);
+
+        auto *outerThisDeclaration = parser->CreateFormattedClassFieldDefinition("@@I1: @@T2", "$this", calleeType);
         props.push_back(outerThisDeclaration);
     }
 
@@ -454,7 +458,10 @@ static void CreateLambdaClassConstructor(public_lib::Context *ctx, ir::ClassDefi
     };
 
     if (info->callReceiver != nullptr) {
-        makeParam("$this", info->calleeClass->Definition()->TsType());
+        auto *calleeType = (info->calleeClass != nullptr) ? info->calleeClass->Definition()->TsType()
+                                                          : info->interfaceCalleeClass->TsType();
+        ES2PANDA_ASSERT(calleeType != nullptr);
+        makeParam("$this", calleeType);
     }
     for (auto *var : *info->capturedVars) {
         makeParam(AvoidMandatoryThis(var->Name()), var->TsType());
@@ -768,7 +775,10 @@ static ir::ClassDeclaration *CreateEmptyLambdaClassDeclaration(public_lib::Conte
     auto *varBinder = ctx->checker->VarBinder()->AsETSBinder();
 
     auto lambdaClassName = util::UString {std::string_view {"LambdaObject-"}, allocator};
-    lambdaClassName.Append(info->calleeClass->Definition()->Ident()->Name()).Append("$").Append(info->name);
+    util::StringView name = (info->calleeClass != nullptr) ? info->calleeClass->Definition()->Ident()->Name()
+                                                           : info->interfaceCalleeClass->Id()->Name();
+
+    lambdaClassName.Append(name).Append("$").Append(info->name);
 
     auto *providerTypeReference = checker->AllocNode<ir::ETSTypeReference>(
         checker->AllocNode<ir::ETSTypeReferencePart>(
@@ -877,9 +887,15 @@ static ir::ETSNewClassInstanceExpression *CreateConstructorCall(public_lib::Cont
     auto *nearestScope = NearestScope(lambdaOrFuncRef);
     auto lexScope = varbinder::LexicalScope<varbinder::Scope>::Enter(varBinder, nearestScope);
     varBinder->ResolveReferencesForScopeWithContext(newExpr, nearestScope);
-
-    auto checkerCtx = checker::SavedCheckerContext(ctx->checker, checker::CheckerStatus::IN_CLASS,
-                                                   info->calleeClass->Definition()->TsType()->AsETSObjectType());
+    const checker::ETSObjectType *type = nullptr;
+    if (info->calleeClass != nullptr) {
+        type = info->calleeClass->Definition()->TsType()->AsETSObjectType();
+    }
+    if (info->interfaceCalleeClass != nullptr) {
+        type = info->interfaceCalleeClass->TsType()->AsETSObjectType();
+    }
+    ES2PANDA_ASSERT(type != nullptr);
+    auto checkerCtx = checker::SavedCheckerContext(ctx->checker, checker::CheckerStatus::IN_CLASS, type);
     auto scopeCtx = checker::ScopeContext(ctx->checker, nearestScope);
     newExpr->Check(checker);
 
@@ -1014,7 +1030,12 @@ static ir::AstNode *ConvertFunctionReference(public_lib::Context *ctx, ir::Expre
     }
 
     LambdaInfo info;
-    info.calleeClass = method->Parent()->Parent()->AsClassDeclaration();
+    if (method->Parent()->Parent()->IsClassDeclaration()) {
+        info.calleeClass = method->Parent()->Parent()->AsClassDeclaration();
+    } else {
+        info.interfaceCalleeClass = method->Parent()->Parent()->AsTSInterfaceDeclaration();
+    }
+
     info.enclosingFunction = nullptr;
     info.name = CreateCalleeName(allocator);
     auto emptySet = ArenaSet<varbinder::Variable *>(allocator->Adapter());
