@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-import { TextStyle } from './sdk/component/'
+import { TextStyle } from './sdk/declarations/styled_string'
 
 @Entry
 @Component
