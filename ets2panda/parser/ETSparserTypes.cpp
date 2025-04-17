@@ -348,6 +348,11 @@ std::pair<ir::TypeNode *, bool> ETSParser::GetTypeAnnotationFromToken(TypeAnnota
             return std::make_pair(ParseETSTupleType(options), true);
         case lexer::TokenType::KEYW_THIS:
             return std::make_pair(ParseThisType(options), true);
+        case lexer::TokenType::LITERAL_NUMBER: {
+            auto typeAnnotation = ParseLiteralIdent(options);
+            Lexer()->NextToken();
+            return std::make_pair(ParseUnionType(typeAnnotation), true);
+        }
         default: {
             return {nullptr, true};
         }
