@@ -4681,19 +4681,25 @@ export class TypeScriptLinter {
     if (!expressionType) {
       return false;
     }
-    if (this.isSwitchAllowedType(expressionType, switchStatement.expression)) {
+    if (this.isSwitchAllowedType(expressionType, switchStatement)) {
       return true;
     }
     if (expressionType.isUnion()) {
       const unionTypes = expressionType.types;
       return unionTypes.every((t) => {
-        return this.isSwitchAllowedType(t, switchStatement.expression);
+        return this.isSwitchAllowedType(t, switchStatement);
       });
     }
     return false;
   }
 
-  private isSwitchAllowedType(type: ts.Type, node: ts.Node): boolean {
+  private isSwitchAllowedType(type: ts.Type, switchStatement: ts.SwitchStatement): boolean {
+    const node  = switchStatement.expression;
+
+    if (this.isSwitchUnionTypeAndTypeAlias(switchStatement)) {
+      return false;
+    }
+
     if (type.flags & (ts.TypeFlags.StringLike | ts.TypeFlags.EnumLike)) {
       return true;
     }
@@ -4714,6 +4720,108 @@ export class TypeScriptLinter {
 
     const typeString = this.tsTypeChecker.typeToString(type);
     return typeString === 'String' || typeString === 'int';
+  } 
+
+  private isSwitchUnionTypeAndTypeAlias(switchNode: ts.SwitchStatement): boolean {
+    const valid  = this.isSwitchExpressionTypeAlias(switchNode) || this.isSwitchUnionType(switchNode);
+    return valid;
+  }
+
+  private isSwitchExpressionTypeAlias(switchNode: ts.SwitchStatement): boolean {
+    const expression = switchNode.expression;
+
+    const isTypeAliasReference = (typeNode: ts.TypeNode | undefined): boolean => {
+      if (!typeNode || !ts.isTypeReferenceNode(typeNode)) {
+        return false;
+      }
+      const typeSymbol = this.tsTypeChecker.getSymbolAtLocation(typeNode.typeName);
+      return !!typeSymbol?.declarations?.some(ts.isTypeAliasDeclaration);
+    };
+
+    if (ts.isCallExpression(expression)) {
+      const signature = this.tsTypeChecker.getResolvedSignature(expression);
+      if (!signature) {
+        return false;
+      }
+
+      const declaration = signature.getDeclaration();
+      if (!declaration || !ts.isFunctionLike(declaration)) {
+        return false;
+      }
+
+      const returnTypeNode = (declaration as ts.FunctionLikeDeclaration).type;
+      if (isTypeAliasReference(returnTypeNode)) {
+        return true;
+      }
+    }
+
+    if (ts.isIdentifier(expression)) {
+      const symbol = this.tsTypeChecker.getSymbolAtLocation(expression);
+      if (!symbol) {
+        return false;
+      }
+
+      const declarations = symbol.getDeclarations();
+      if (!declarations) {
+        return false;
+      }
+
+      for (const decl of declarations) {
+        if (ts.isVariableDeclaration(decl) && isTypeAliasReference(decl.type)) {
+          return true;
+        }
+      }
+    }
+
+    return false;
+  }
+
+  private isSwitchUnionType(switchStmt: ts.SwitchStatement): boolean {
+    const { expression } = switchStmt;
+    
+    if (!ts.isIdentifier(expression)) {
+      return false;
+    }
+
+    const symbol = this.tsTypeChecker.getSymbolAtLocation(expression);
+    if (!symbol) {
+      return false;
+    }
+
+    const declaration = symbol.getDeclarations()?.[0];
+    if (!declaration || !ts.isVariableDeclaration(declaration)) {
+      return false;
+    }
+
+    const initializer = declaration.initializer;
+    if (initializer) {
+      const initializerType = this.tsTypeChecker.getTypeAtLocation(initializer);
+      
+      if (initializerType.flags & (ts.TypeFlags.Undefined | ts.TypeFlags.Null)) {
+        return false;
+      }
+      
+      if (!(initializerType.flags & (ts.TypeFlags.String | ts.TypeFlags.Number | 
+            ts.TypeFlags.StringLiteral | ts.TypeFlags.NumberLiteral))) {
+        return false;
+      }
+    }
+
+    const typeNode = declaration.type;
+    if (!typeNode || !ts.isUnionTypeNode(typeNode)) {
+      return false;
+    }
+
+    const typeKinds = new Set<ts.SyntaxKind>();
+    for (const type of typeNode.types) {
+        typeKinds.add(type.kind);
+        if (typeKinds.has(ts.SyntaxKind.StringKeyword) && 
+            typeKinds.has(ts.SyntaxKind.NumberKeyword)) {
+          return true;
+        }
+    }
+
+    return false;
   }
 
   private static isValidNumber(value: number): boolean {
