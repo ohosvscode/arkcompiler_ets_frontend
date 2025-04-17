@@ -4682,9 +4682,8 @@ export class TypeScriptLinter {
 
   private isSwitchAllowedType(type: ts.Type, switchStatement: ts.SwitchStatement): boolean {
     const node  = switchStatement.expression;
-    // 如果是联合类型 `string | number`，直接返回 false\
-    if (this.checkSwitchUnionType(switchStatement)) {
-      console.log('yxc===============1111');
+
+    if (this.isSwitchUnionTypeAndTypeAlias(switchStatement)) {
       return false;
     }
 
@@ -4710,54 +4709,93 @@ export class TypeScriptLinter {
     return typeString === 'String' || typeString === 'int';
   }
 
-  private checkSwitchUnionType(switchStmt: ts.SwitchStatement): boolean {
+  private isSwitchUnionTypeAndTypeAlias(switchNode: ts.SwitchStatement): boolean {
+    const valid  = this.isSwitchExpressionTypeAlias(switchNode) || this.isSwitchUnionType(switchNode);
+    return valid;
+  }
+
+  private isSwitchExpressionTypeAlias(switchNode: ts.SwitchStatement): boolean {
+    const expression = switchNode.expression;
+    const checker = this.tsTypeChecker;
+
+    if (ts.isCallExpression(expression)) {
+      const signature = checker.getResolvedSignature(expression);
+      if (signature) {
+        const declaration = signature.getDeclaration();
+        if (declaration && ts.isFunctionLike(declaration)) {
+          const returnTypeNode = (declaration as ts.FunctionLikeDeclaration).type;
+          if (returnTypeNode && ts.isTypeReferenceNode(returnTypeNode)) {
+            const typeSymbol = checker.getSymbolAtLocation(returnTypeNode.typeName);
+            if (typeSymbol && typeSymbol.declarations?.some(d => ts.isTypeAliasDeclaration(d))) {
+              return true;
+            }
+          }
+        }
+      }
+    }
+
+    if (ts.isIdentifier(expression)) {
+      const symbol = checker.getSymbolAtLocation(expression);
+      if (symbol) {
+        const declarations = symbol.getDeclarations();
+        if (declarations) {
+          for (const decl of declarations) {
+            if (ts.isVariableDeclaration(decl) && decl.type && ts.isTypeReferenceNode(decl.type)) {
+              const typeSymbol = checker.getSymbolAtLocation(decl.type.typeName);
+              if (typeSymbol && typeSymbol.declarations?.some(d => ts.isTypeAliasDeclaration(d))) {
+                return true;
+              }
+            }
+          }
+        }
+      }
+    }
+
+    return false;
+  }
+
+  private isSwitchUnionType(switchStmt: ts.SwitchStatement): boolean {
     const { expression } = switchStmt;
     
-    // 如果不是标识符，直接返回true
     if (!ts.isIdentifier(expression)) {
-        return false;
+      return false;
     }
 
     const symbol = this.tsTypeChecker.getSymbolAtLocation(expression);
     if (!symbol) {
-        return false;
+      return false;
     }
 
     const declaration = symbol.getDeclarations()?.[0];
     if (!declaration || !ts.isVariableDeclaration(declaration)) {
-        return false;
+      return false;
     }
 
-    // 检查初始值（如果有）
     const initializer = declaration.initializer;
     if (initializer) {
-        const initializerType = this.tsTypeChecker.getTypeAtLocation(initializer);
-        
-        // 检查初始值是否是 undefined 或 null
-        if (initializerType.flags & (ts.TypeFlags.Undefined | ts.TypeFlags.Null)) {
-            return false;
-        }
-        
-        // 检查初始值是否是 string 或 number 类型
-        if (!(initializerType.flags & (ts.TypeFlags.String | ts.TypeFlags.Number | 
-              ts.TypeFlags.StringLiteral | ts.TypeFlags.NumberLiteral))) {
-            return false;
-        }
+      const initializerType = this.tsTypeChecker.getTypeAtLocation(initializer);
+      
+      if (initializerType.flags & (ts.TypeFlags.Undefined | ts.TypeFlags.Null)) {
+        return false;
+      }
+      
+      if (!(initializerType.flags & (ts.TypeFlags.String | ts.TypeFlags.Number | 
+            ts.TypeFlags.StringLiteral | ts.TypeFlags.NumberLiteral))) {
+        return false;
+      }
     }
 
     const typeNode = declaration.type;
     if (!typeNode || !ts.isUnionTypeNode(typeNode)) {
-        return false;
+      return false;
     }
 
-    // 检查联合类型是否同时包含string和number
     const typeKinds = new Set<ts.SyntaxKind>();
     for (const type of typeNode.types) {
         typeKinds.add(type.kind);
-        // 如果已经收集到两种类型，提前退出循环
         if (typeKinds.has(ts.SyntaxKind.StringKeyword) && 
             typeKinds.has(ts.SyntaxKind.NumberKeyword)) {
-            return true;
+          return true;
         }
     }
 
