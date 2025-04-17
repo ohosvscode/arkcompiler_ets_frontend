@@ -927,7 +927,7 @@ semantic:
   id: 230
   message: "Annotation missing '@' symbol before annotation name."
 
-- name: TUPLE_TOO_FEW_ELEMS
+- name: TUPLE_WRONG_NUMBER_OF_ELEMS
   id: 231
   message: "Initializer has {} elements, but tuple requires {}"
 
@@ -1110,3 +1110,39 @@ semantic:
 - name: UNION_METHOD_SIGNATURE
   id: 279
   message: "Union constituent types should have only one common method signature."
+
+- name: TUPLEN_NOT_IMPLEMENTED
+  id: 280
+  message: "Tuple types with arity >16 are not yet implemented"
+
+- name: UNION_METHOD_SIGNATURE
+  id: 280
+  message: "Union constituent types should have only one common method signature."
+
+- name: NOT_ALLOWED_THIS_IN_UNION_TYPE
+  id: 281
+  message: "A 'this' cannot be used as a part of union type."
+
+- name: NOT_ALLOWED_THIS_IN_TUPLE_TYPE
+  id: 282
+  message: "A 'this' cannot be used as a part of tuple type."
+
+- name: NOT_ALLOWED_THIS_IN_ARRAY_TYPE
+  id: 283
+  message: "A 'this' cannot be used as type of array."
+
+- name: TYPE_FROM_UNION_TYPE_UNSUPPORTED
+  id: 284
+  message: "Acquiring types for union types is not supported."
+
+- name: TYPE_FROM_UNRESOLVABLE_TYPE
+  id: 285
+  message: "Unable to resolve type."
+
+- name: TYPE_FROM_TUPLE_TYPE_UNSUPPORTED
+  id: 286
+  message: "Acquiring types for tuple types is not supported."
+
+- name: TYPE_FROM_STRING_LITERAL_TYPE_UNSUPPORTED
+  id: 287
+  message: "Acquiring types for string literal types is not supported."
