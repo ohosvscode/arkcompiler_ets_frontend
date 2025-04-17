@@ -16,12 +16,32 @@
     "result": [
         {
             "line": 21,
+            "column": 19,
+            "endLine": 21,
+            "endColumn": 28,
+            "problem": "DuplicateDeclNameFromSdk",
+            "suggest": "",
+            "rule": "API path have changed - please update your imports accordingly (sdk-no-decl-with-duplicate-name)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 21,
             "column": 35,
             "endLine": 21,
             "endColumn": 44,
-            "problem": "DynamicCtorCall",
+            "problem": "DuplicateDeclNameFromSdk",
             "suggest": "",
-            "rule": "\"new\" expression with dynamic constructor type is not supported (arkts-no-dynamic-ctor-call)",
+            "rule": "API path have changed - please update your imports accordingly (sdk-no-decl-with-duplicate-name)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 22,
+            "column": 19,
+            "endLine": 22,
+            "endColumn": 28,
+            "problem": "DuplicateDeclNameFromSdk",
+            "suggest": "",
+            "rule": "API path have changed - please update your imports accordingly (sdk-no-decl-with-duplicate-name)",
             "severity": "ERROR"
         },
         {
@@ -62,6 +82,16 @@
             "problem": "UIInterfaceImport",
             "suggest": "",
             "rule": "ArkUI interface should be imported before using (arkui-modular-interface)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 22,
+            "column": 3,
+            "endLine": 22,
+            "endColumn": 17,
+            "problem": "StrictDiagnostic",
+            "suggest": "Property 'fontStyleAttr2' has no initializer and is not definitely assigned in the constructor.",
+            "rule": "Property 'fontStyleAttr2' has no initializer and is not definitely assigned in the constructor.",
             "severity": "ERROR"
         }
     ]

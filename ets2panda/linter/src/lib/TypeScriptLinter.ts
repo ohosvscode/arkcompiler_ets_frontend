@@ -5788,6 +5788,10 @@ export class TypeScriptLinter {
       if (!setApiListItem) {
         return;
       }
+      let apiNames = [...setApiListItem].map((apilistItem)=>{return apilistItem.api_info.api_name})
+      if(!apiNames.includes(errorNode.getText())){
+        return;
+      }
       if (ts.isTypeReferenceNode(errorNode)) {
         errorNode = errorNode.typeName;
       }

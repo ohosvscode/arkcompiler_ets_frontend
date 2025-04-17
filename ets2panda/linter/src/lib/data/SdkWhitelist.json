@@ -6821,7 +6821,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/alert_dialog.d.ts",
+      "file_path": "declarations/alert_dialog.d.ts",
       "api_info": {
         "line": 502,
         "problem": "DeclWithDuplicateName",
@@ -6834,7 +6834,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/canvas.d.ts",
+      "file_path": "declarations/canvas.d.ts",
       "api_info": {
         "line": 529,
         "problem": "DeclWithDuplicateName",
@@ -6849,7 +6849,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/canvas.d.ts",
+      "file_path": "declarations/canvas.d.ts",
       "api_info": {
         "line": 1215,
         "problem": "DeclWithDuplicateName",
@@ -6862,7 +6862,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/canvas.d.ts",
+      "file_path": "declarations/canvas.d.ts",
       "api_info": {
         "line": 1286,
         "problem": "DeclWithDuplicateName",
@@ -6875,7 +6875,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/circle.d.ts",
+      "file_path": "declarations/circle.d.ts",
       "api_info": {
         "line": 198,
         "problem": "ConstructorIface",
@@ -6902,7 +6902,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/common.d.ts",
+      "file_path": "declarations/common.d.ts",
       "api_info": {
         "line": 3882,
         "problem": "OptionalMethod",
@@ -6930,7 +6930,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/common.d.ts",
+      "file_path": "declarations/common.d.ts",
       "api_info": {
         "line": 3893,
         "problem": "OptionalMethod",
@@ -6958,7 +6958,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/common.d.ts",
+      "file_path": "declarations/common.d.ts",
       "api_info": {
         "line": 3903,
         "problem": "OptionalMethod",
@@ -6986,7 +6986,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/common.d.ts",
+      "file_path": "declarations/common.d.ts",
       "api_info": {
         "line": 3931,
         "problem": "IndexedAccessType",
@@ -7012,7 +7012,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/common.d.ts",
+      "file_path": "declarations/common.d.ts",
       "api_info": {
         "line": 3931,
         "problem": "IndexedAccessType",
@@ -7038,7 +7038,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/common.d.ts",
+      "file_path": "declarations/common.d.ts",
       "api_info": {
         "line": 5167,
         "problem": "DeclWithDuplicateName",
@@ -7051,7 +7051,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/common.d.ts",
+      "file_path": "declarations/common.d.ts",
       "api_info": {
         "line": 7610,
         "problem": "OptionalMethod",
@@ -7079,7 +7079,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/common.d.ts",
+      "file_path": "declarations/common.d.ts",
       "api_info": {
         "line": 8211,
         "problem": "DeclWithDuplicateName",
@@ -7092,7 +7092,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/common.d.ts",
+      "file_path": "declarations/common.d.ts",
       "api_info": {
         "line": 8866,
         "problem": "DeclWithDuplicateName",
@@ -7105,7 +7105,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/common.d.ts",
+      "file_path": "declarations/common.d.ts",
       "api_info": {
         "line": 9942,
         "problem": "DeclWithDuplicateName",
@@ -7118,7 +7118,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/common.d.ts",
+      "file_path": "declarations/common.d.ts",
       "api_info": {
         "line": 10303,
         "problem": "OptionalMethod",
@@ -7146,7 +7146,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/common.d.ts",
+      "file_path": "declarations/common.d.ts",
       "api_info": {
         "line": 10640,
         "problem": "OptionalMethod",
@@ -7174,7 +7174,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/common.d.ts",
+      "file_path": "declarations/common.d.ts",
       "api_info": {
         "line": 14270,
         "problem": "OptionalMethod",
@@ -7202,7 +7202,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/common.d.ts",
+      "file_path": "declarations/common.d.ts",
       "api_info": {
         "line": 14288,
         "problem": "OptionalMethod",
@@ -7230,7 +7230,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/common.d.ts",
+      "file_path": "declarations/common.d.ts",
       "api_info": {
         "line": 14306,
         "problem": "OptionalMethod",
@@ -7258,7 +7258,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/common.d.ts",
+      "file_path": "declarations/common.d.ts",
       "api_info": {
         "line": 14324,
         "problem": "OptionalMethod",
@@ -7286,7 +7286,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/common.d.ts",
+      "file_path": "declarations/common.d.ts",
       "api_info": {
         "line": 14342,
         "problem": "OptionalMethod",
@@ -7314,7 +7314,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/common.d.ts",
+      "file_path": "declarations/common.d.ts",
       "api_info": {
         "line": 20453,
         "problem": "LimitedVoidType",
@@ -7328,7 +7328,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/common.d.ts",
+      "file_path": "declarations/common.d.ts",
       "api_info": {
         "line": 21123,
         "problem": "DeclWithDuplicateName",
@@ -7341,7 +7341,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/common.d.ts",
+      "file_path": "declarations/common.d.ts",
       "api_info": {
         "line": 22047,
         "problem": "OptionalMethod",
@@ -7362,7 +7362,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/common.d.ts",
+      "file_path": "declarations/common.d.ts",
       "api_info": {
         "line": 22086,
         "problem": "OptionalMethod",
@@ -7383,7 +7383,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/common.d.ts",
+      "file_path": "declarations/common.d.ts",
       "api_info": {
         "line": 22104,
         "problem": "OptionalMethod",
@@ -7411,7 +7411,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/common.d.ts",
+      "file_path": "declarations/common.d.ts",
       "api_info": {
         "line": 22122,
         "problem": "OptionalMethod",
@@ -7432,7 +7432,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/common.d.ts",
+      "file_path": "declarations/common.d.ts",
       "api_info": {
         "line": 22132,
         "problem": "OptionalMethod",
@@ -7460,7 +7460,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/common.d.ts",
+      "file_path": "declarations/common.d.ts",
       "api_info": {
         "line": 22144,
         "problem": "OptionalMethod",
@@ -7494,7 +7494,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/common.d.ts",
+      "file_path": "declarations/common.d.ts",
       "api_info": {
         "line": 22166,
         "problem": "OptionalMethod",
@@ -7534,7 +7534,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/common.d.ts",
+      "file_path": "declarations/common.d.ts",
       "api_info": {
         "line": 22178,
         "problem": "OptionalMethod",
@@ -7568,7 +7568,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/common.d.ts",
+      "file_path": "declarations/common.d.ts",
       "api_info": {
         "line": 22200,
         "problem": "OptionalMethod",
@@ -7608,7 +7608,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/common.d.ts",
+      "file_path": "declarations/common.d.ts",
       "api_info": {
         "line": 22228,
         "problem": "OptionalMethod",
@@ -7629,7 +7629,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/common.d.ts",
+      "file_path": "declarations/common.d.ts",
       "api_info": {
         "line": 22256,
         "problem": "OptionalMethod",
@@ -7650,7 +7650,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/common.d.ts",
+      "file_path": "declarations/common.d.ts",
       "api_info": {
         "line": 22280,
         "problem": "OptionalMethod",
@@ -7671,7 +7671,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/common.d.ts",
+      "file_path": "declarations/common.d.ts",
       "api_info": {
         "line": 22300,
         "problem": "OptionalMethod",
@@ -7699,7 +7699,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/common.d.ts",
+      "file_path": "declarations/common.d.ts",
       "api_info": {
         "line": 22335,
         "problem": "OptionalMethod",
@@ -7720,7 +7720,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/common.d.ts",
+      "file_path": "declarations/common.d.ts",
       "api_info": {
         "line": 22335,
         "problem": "LimitedVoidType",
@@ -7741,7 +7741,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/common.d.ts",
+      "file_path": "declarations/common.d.ts",
       "api_info": {
         "line": 22360,
         "problem": "OptionalMethod",
@@ -7762,7 +7762,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/common.d.ts",
+      "file_path": "declarations/common.d.ts",
       "api_info": {
         "line": 22437,
         "problem": "OptionalMethod",
@@ -7783,7 +7783,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/common.d.ts",
+      "file_path": "declarations/common.d.ts",
       "api_info": {
         "line": 23015,
         "problem": "LimitedVoidType",
@@ -7814,7 +7814,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/data_panel.d.ts",
+      "file_path": "declarations/data_panel.d.ts",
       "api_info": {
         "line": 180,
         "problem": "DeclWithDuplicateName",
@@ -7835,7 +7835,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/ellipse.d.ts",
+      "file_path": "declarations/ellipse.d.ts",
       "api_info": {
         "line": 92,
         "problem": "ConstructorIface",
@@ -7862,7 +7862,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/grid.d.ts",
+      "file_path": "declarations/grid.d.ts",
       "api_info": {
         "line": 925,
         "problem": "LimitedVoidType",
@@ -7890,7 +7890,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/hyperlink.d.ts",
+      "file_path": "declarations/hyperlink.d.ts",
       "api_info": {
         "line": 34,
         "problem": "DeclWithDuplicateName",
@@ -7903,7 +7903,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/hyperlink.d.ts",
+      "file_path": "declarations/hyperlink.d.ts",
       "api_info": {
         "line": 122,
         "problem": "DeclWithDuplicateName",
@@ -7917,7 +7917,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/line.d.ts",
+      "file_path": "declarations/line.d.ts",
       "api_info": {
         "line": 100,
         "problem": "ConstructorIface",
@@ -7944,7 +7944,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/list.d.ts",
+      "file_path": "declarations/list.d.ts",
       "api_info": {
         "line": 1643,
         "problem": "LimitedVoidType",
@@ -7972,7 +7972,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/navigation.d.ts",
+      "file_path": "declarations/navigation.d.ts",
       "api_info": {
         "line": 2873,
         "problem": "OptionalMethod",
@@ -7993,7 +7993,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/navigation.d.ts",
+      "file_path": "declarations/navigation.d.ts",
       "api_info": {
         "line": 2883,
         "problem": "OptionalMethod",
@@ -8021,7 +8021,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/page_transition.d.ts",
+      "file_path": "declarations/page_transition.d.ts",
       "api_info": {
         "line": 554,
         "problem": "InterfaceExtendsClass",
@@ -8034,7 +8034,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/page_transition.d.ts",
+      "file_path": "declarations/page_transition.d.ts",
       "api_info": {
         "line": 638,
         "problem": "InterfaceExtendsClass",
@@ -8047,7 +8047,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/particle.d.ts",
+      "file_path": "declarations/particle.d.ts",
       "api_info": {
         "line": 438,
         "problem": "IndexedAccessType",
@@ -8067,7 +8067,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/particle.d.ts",
+      "file_path": "declarations/particle.d.ts",
       "api_info": {
         "line": 696,
         "problem": "IndexedAccessType",
@@ -8087,7 +8087,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/particle.d.ts",
+      "file_path": "declarations/particle.d.ts",
       "api_info": {
         "line": 849,
         "problem": "IndexedAccessType",
@@ -8107,7 +8107,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/path.d.ts",
+      "file_path": "declarations/path.d.ts",
       "api_info": {
         "line": 92,
         "problem": "ConstructorIface",
@@ -8134,7 +8134,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/polygon.d.ts",
+      "file_path": "declarations/polygon.d.ts",
       "api_info": {
         "line": 83,
         "problem": "ConstructorIface",
@@ -8161,7 +8161,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/polyline.d.ts",
+      "file_path": "declarations/polyline.d.ts",
       "api_info": {
         "line": 84,
         "problem": "ConstructorIface",
@@ -8188,7 +8188,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/progress.d.ts",
+      "file_path": "declarations/progress.d.ts",
       "api_info": {
         "line": 1176,
         "problem": "ComputedPropertyName",
@@ -8208,7 +8208,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/progress.d.ts",
+      "file_path": "declarations/progress.d.ts",
       "api_info": {
         "line": 1191,
         "problem": "ComputedPropertyName",
@@ -8228,7 +8228,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/progress.d.ts",
+      "file_path": "declarations/progress.d.ts",
       "api_info": {
         "line": 1206,
         "problem": "ComputedPropertyName",
@@ -8248,7 +8248,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/progress.d.ts",
+      "file_path": "declarations/progress.d.ts",
       "api_info": {
         "line": 1221,
         "problem": "ComputedPropertyName",
@@ -8268,7 +8268,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/progress.d.ts",
+      "file_path": "declarations/progress.d.ts",
       "api_info": {
         "line": 1236,
         "problem": "ComputedPropertyName",
@@ -8288,7 +8288,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/progress.d.ts",
+      "file_path": "declarations/progress.d.ts",
       "api_info": {
         "line": 1347,
         "problem": "IndexedAccessType",
@@ -8303,7 +8303,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/progress.d.ts",
+      "file_path": "declarations/progress.d.ts",
       "api_info": {
         "line": 1347,
         "problem": "IndexedAccessType",
@@ -8318,7 +8318,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/rect.d.ts",
+      "file_path": "declarations/rect.d.ts",
       "api_info": {
         "line": 92,
         "problem": "ConstructorIface",
@@ -8345,7 +8345,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/scroll.d.ts",
+      "file_path": "declarations/scroll.d.ts",
       "api_info": {
         "line": 1397,
         "problem": "LimitedVoidType",
@@ -8381,7 +8381,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/shape.d.ts",
+      "file_path": "declarations/shape.d.ts",
       "api_info": {
         "line": 75,
         "problem": "ConstructorIface",
@@ -8408,7 +8408,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/styled_string.d.ts",
+      "file_path": "declarations/styled_string.d.ts",
       "api_info": {
         "line": 244,
         "problem": "DeclWithDuplicateName",
@@ -8429,7 +8429,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/text_common.d.ts",
+      "file_path": "declarations/text_common.d.ts",
       "api_info": {
         "line": 468,
         "problem": "OptionalMethod",
@@ -8450,7 +8450,7 @@
       "is_global": true
     },
     {
-      "file_path": "component/text_input.d.ts",
+      "file_path": "declarations/text_input.d.ts",
       "api_info": {
         "line": 623,
         "problem": "DeclWithDuplicateName",
