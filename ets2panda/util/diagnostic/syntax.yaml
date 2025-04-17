@@ -780,9 +780,9 @@ syntax:
   id: 192
   message: "Rest parameter cannot have the default value."
 
-- name: ONLY_ARRAY_FOR_REST
+- name: ONLY_ARRAY_OR_TUPLE_FOR_REST
   id: 193
-  message: "Rest parameter should be of an array type."
+  message: "Rest parameter should be either array or tuple type."
 
 - name: EXPLICIT_PARAM_TYPE
   id: 194
@@ -1155,7 +1155,7 @@ syntax:
 - name: INVALID_SHORTHAND_PROPERTY_INITIALIZER
   id: 286
   message: "Invalid shorthand property initializer."
-  
+
 - name: RETURN_WITH_VALUE
   id: 287
   message: "Unexpected return value."
