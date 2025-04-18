@@ -93,7 +93,7 @@ import {
 } from './utils/consts/ArkuiConstants';
 import { arkuiImportList } from './utils/consts/ArkuiImportList';
 import { REFLECT_PROPERTIES, USE_STATIC } from './utils/consts/InteropAPI';
-import { EXTNAME_TS, EXTNAME_D_TS } from './utils/consts/ExtensionName';
+import { EXTNAME_TS, EXTNAME_D_TS, EXTNAME_JS } from './utils/consts/ExtensionName';
 import { ARKTS_IGNORE_DIRS_OH_MODULES } from './utils/consts/ArktsIgnorePaths';
 import type { ApiInfo, ApiListItem } from './utils/consts/SdkWhitelist';
 import { ApiList } from './utils/consts/SdkWhitelist';
@@ -3258,6 +3258,7 @@ export class TypeScriptLinter {
     this.checkArkTSObjectInterop(tsCallExpr);
     this.handleAppStorageCallExpression(tsCallExpr);
     this.fixJsImportCallExpression(tsCallExpr);
+    this.handleCallJSFunction(tsCallExpr, calleeSym, callSignature);
   }
 
   private handleAppStorageCallExpression(tsCallExpr: ts.CallExpression): void {
@@ -3302,6 +3303,17 @@ export class TypeScriptLinter {
     if (isNumberGeneric && !isNumberReturnType) {
       const autofix = this.autofixer?.fixAppStorageCallExpression(tsCallExpr);
       this.incrementCounters(tsCallExpr, FaultID.NumericSemantics, autofix);
+    }
+  }
+
+  handleCallJSFunction(tsCallExpr: ts.CallExpression, sym: ts.Symbol | undefined, callSignature: ts.Signature | undefined): void {
+    if (!callSignature) {
+      return;
+    }
+    if (TypeScriptLinter.isDeclaredInArkTs2(callSignature) && this.options.arkts2) {
+      if (sym?.declarations?.[0]?.getSourceFile().fileName.endsWith(EXTNAME_JS)) {
+        this.incrementCounters(tsCallExpr, FaultID.CallJSFunction);
+      }
     }
   }
 
