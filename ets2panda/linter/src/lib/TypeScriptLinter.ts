@@ -96,9 +96,8 @@ import { REFLECT_PROPERTIES, USE_STATIC } from './utils/consts/InteropAPI';
 import { EXTNAME_TS, EXTNAME_D_TS } from './utils/consts/ExtensionName';
 import { ARKTS_IGNORE_DIRS_OH_MODULES } from './utils/consts/ArktsIgnorePaths';
 import type { ApiInfo, ApiListItem } from './utils/consts/SdkWhitelist';
-import { ApiList } from './utils/consts/SdkWhitelist';
+import { ApiList, SdkProblem } from './utils/consts/SdkWhitelist';
 import * as apiWhiteList from './data/SdkWhitelist.json';
-import { SdkProblem, ARKTS_WHITE_API_PATH_TEXTSTYLE } from './utils/consts/WhiteListProblemType';
 
 interface InterfaceSymbolTypeResult {
   propNames: string[];
@@ -140,11 +139,13 @@ export class TypeScriptLinter {
   private interfaceMap: Map<string, Set<ApiInfo>> = new Map<string, Set<ApiInfo>>();
   static pathMap: Map<string, Set<ApiInfo>>;
   static indexedTypeSet: Set<ApiListItem>;
+  static globalApiInfo: Map<string, Set<ApiListItem>>;
 
   static initGlobals(): void {
     TypeScriptLinter.sharedModulesCache = new Map<string, boolean>();
     TypeScriptLinter.nameSpaceFunctionCache = new Map<string, Set<string>>();
     TypeScriptLinter.pathMap = new Map<string, Set<ApiInfo>>();
+    TypeScriptLinter.globalApiInfo = new Map<string, Set<ApiListItem>>();
   }
 
   initSdkInfo(): void {
@@ -177,18 +178,31 @@ export class TypeScriptLinter {
     }
   }
 
+  private static addGlobalApiInfosCollocetionData(item: ApiListItem): void {
+    const problemType = item.api_info.problem;
+    const isGlobal = item.is_global;
+    if (isGlobal) {
+      if (!TypeScriptLinter.globalApiInfo.has(problemType)) {
+        TypeScriptLinter.globalApiInfo.set(problemType, new Set<ApiListItem>());
+      }
+      const setApiListItem = TypeScriptLinter.globalApiInfo.get(problemType);
+      setApiListItem?.add(item);
+    }
+  }
+
   private static initSdkWhitelist(): void {
     TypeScriptLinter.indexedTypeSet = new Set<ApiListItem>();
     const list: ApiList = new ApiList(apiWhiteList);
     if (list?.api_list?.length > 0) {
       for (const item of list.api_list) {
-        item.file_path.forEach((path) => {
-          TypeScriptLinter.addOrUpdateData(TypeScriptLinter.pathMap, `'${path}'`, item.api_info);
-        });
+        if (item.file_path !== '') {
+          TypeScriptLinter.addOrUpdateData(TypeScriptLinter.pathMap, `'${item.file_path}'`, item.api_info);
+        }
         item.import_path.forEach((path) => {
           TypeScriptLinter.addOrUpdateData(TypeScriptLinter.pathMap, `'${path}'`, item.api_info);
         });
         TypeScriptLinter.addSdkIndexedTypeSetData(item);
+        TypeScriptLinter.addGlobalApiInfosCollocetionData(item);
       }
     }
   }
@@ -1100,7 +1114,6 @@ export class TypeScriptLinter {
     this.checkAssignmentNumericSemanticslyPro(node);
     this.handleInvalidIdentifier(node);
     this.handleStructPropertyDecl(node);
-    this.handleApipathChanged(node);
   }
 
   private handleSendableClassProperty(node: ts.PropertyDeclaration): void {
@@ -1930,7 +1943,7 @@ export class TypeScriptLinter {
     }
 
     for (const sdkInfo of sdkInfos) {
-      if (nameArr.includes(sdkInfo.api_name)) {
+      if (sdkInfo.api_name && nameArr.includes(sdkInfo.api_name)) {
         this.incrementCounters(type, FaultID.LimitedVoidTypeFromSdk);
         return;
       }
@@ -2310,7 +2323,11 @@ export class TypeScriptLinter {
     return currentNode;
   }
 
-  private processSdkMethodClauseTypes(tsClassDecl: ts.ClassDeclaration, heritageClause: ts.HeritageClause): void {
+  private processSdkMethodClauseTypes(
+    tsClassDecl: ts.ClassDeclaration,
+    heritageClause: ts.HeritageClause,
+    methodName?: string
+  ): boolean {
     for (const type of heritageClause.types) {
       const fullTypeName = TypeScriptLinter.findFinalExpression(type).getText();
       const sdkInfos = this.interfaceMap.get(fullTypeName);
@@ -2322,9 +2339,17 @@ export class TypeScriptLinter {
         if (sdkInfo.api_type !== 'MethodSignature') {
           continue;
         }
-        this.processSdkInfoWithMembers(sdkInfo, tsClassDecl.members);
+        if (methodName) {
+          const symbol = this.tsTypeChecker.getSymbolAtLocation(type.expression);
+          if (TypeScriptLinter.isHeritageClauseisThirdPartyBySymbol(symbol) && sdkInfo.api_name === methodName) {
+            return true;
+          }
+        } else {
+          this.processSdkInfoWithMembers(sdkInfo, tsClassDecl.members);
+        }
       }
     }
+    return false;
   }
 
   private handleSdkMethod(tsClassDecl: ts.ClassDeclaration): void {
@@ -2354,7 +2379,7 @@ export class TypeScriptLinter {
 
       const memberName = member.name?.getText();
       if (sdkInfo.api_name === memberName) {
-        if (TypeScriptLinter.areParametersEqual(sdkInfo.api_func_args, member.parameters)) {
+        if (TypeScriptLinter.areParametersEqual(sdkInfo.api_func_args ?? [], member.parameters)) {
           this.incrementCounters(
             member,
             sdkInfo.problem === 'OptionalMethod' ? FaultID.OptionalMethodFromSdk : FaultID.LimitedVoidTypeFromSdk
@@ -2381,6 +2406,94 @@ export class TypeScriptLinter {
       }
     }
     return true;
+  }
+
+  private findVariableDeclaration(identifier: ts.Identifier): ts.VariableDeclaration | undefined {
+    const sym = this.tsUtils.trueSymbolAtLocation(identifier);
+    const decl = TsUtils.getDeclaration(sym);
+    if (
+      decl &&
+      ts.isVariableDeclaration(decl) &&
+      decl.getSourceFile().fileName === identifier.getSourceFile().fileName
+    ) {
+      return decl;
+    }
+    return undefined;
+  }
+
+  private getOriginalSymbol(node: ts.Node): ts.Symbol | undefined {
+    if (ts.isIdentifier(node)) {
+      const variableDeclaration = this.findVariableDeclaration(node);
+      if (variableDeclaration?.initializer) {
+        return this.getOriginalSymbol(variableDeclaration.initializer);
+      }
+    } else if (ts.isNewExpression(node)) {
+      const constructor = node.expression;
+      if (ts.isIdentifier(constructor)) {
+        return this.tsUtils.trueSymbolAtLocation(constructor);
+      }
+    } else if (ts.isCallExpression(node)) {
+      const callee = node.expression;
+      if (ts.isIdentifier(callee)) {
+        return this.tsUtils.trueSymbolAtLocation(callee);
+      } else if (ts.isPropertyAccessExpression(callee)) {
+        return this.getOriginalSymbol(callee.expression);
+      }
+    } else if (ts.isPropertyAccessExpression(node)) {
+      return this.getOriginalSymbol(node.expression);
+    }
+    return this.tsUtils.trueSymbolAtLocation(node);
+  }
+
+  private processLimitedVoidTypeFromSdkOnClassDeclaration(
+    tsClassDecl: ts.ClassDeclaration,
+    methodName?: string
+  ): boolean {
+    if (
+      !this.options.arkts2 ||
+      !tsClassDecl.heritageClauses ||
+      tsClassDecl.heritageClauses.length === 0 ||
+      !tsClassDecl.members ||
+      tsClassDecl.members.length === 0
+    ) {
+      return false;
+    }
+    let res: boolean = false;
+    for (const heritageClause of tsClassDecl.heritageClauses) {
+      if (!heritageClause.types || heritageClause.types.length === 0) {
+        continue;
+      }
+      res = this.processSdkMethodClauseTypes(tsClassDecl, heritageClause, methodName);
+    }
+    return res;
+  }
+
+  private static isHeritageClauseisThirdPartyBySymbol(symbol: ts.Symbol | undefined): boolean {
+    if (!symbol) {
+      return false;
+    }
+    const declarations = symbol.getDeclarations();
+    if (declarations && declarations.length > 0) {
+      const firstDeclaration = declarations[0];
+      if (ts.isImportSpecifier(firstDeclaration)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private handleLimitedVoidTypeFromSdkOnPropertyAccessExpression(node: ts.PropertyAccessExpression): void {
+    const sym = this.getOriginalSymbol(node.name);
+    if (!sym) {
+      return;
+    }
+    const methodName = node.name.getText();
+    const declaration = sym.declarations?.[0];
+    if (declaration && ts.isClassDeclaration(declaration.parent)) {
+      if (this.processLimitedVoidTypeFromSdkOnClassDeclaration(declaration.parent, methodName)) {
+        this.incrementCounters(node, FaultID.LimitedVoidTypeFromSdk);
+      }
+    }
   }
 
   private handleNotSupportCustomDecorators(decorator: ts.Decorator): void {
@@ -3201,8 +3314,7 @@ export class TypeScriptLinter {
           return false;
         }
         const declFileFromJson = path.normalize(interfaceDecl.getSourceFile().fileName);
-        const declFileFromSdk =
-          indexedTypeSdkInfo.file_path.length > 0 ? path.normalize(indexedTypeSdkInfo.file_path[0]) : '';
+        const declFileFromSdk = path.normalize(indexedTypeSdkInfo.file_path);
         const isSameSdkFilePath = declFileFromJson.endsWith(declFileFromSdk);
         const interfaceNameData = indexedTypeSdkInfo.api_info.parent_api[0].api_name;
         const isSameInterfaceName = interfaceDecl.name.getText() === interfaceNameData;
@@ -3679,6 +3791,8 @@ export class TypeScriptLinter {
   private handleNewExpression(node: ts.Node): void {
     const tsNewExpr = node as ts.NewExpression;
 
+    this.handleApipathChanged(tsNewExpr);
+
     if (this.options.advancedClassChecks || this.options.arkts2) {
       const calleeExpr = tsNewExpr.expression;
       const calleeType = this.tsTypeChecker.getTypeAtLocation(calleeExpr);
@@ -3780,6 +3894,8 @@ export class TypeScriptLinter {
 
   private handleTypeReference(node: ts.Node): void {
     const typeRef = node as ts.TypeReferenceNode;
+
+    this.handleApipathChanged(typeRef);
 
     this.handleSdkConstructorIface(typeRef);
 
@@ -5699,6 +5815,9 @@ export class TypeScriptLinter {
     }
 
     for (const sdkInfo of sdkInfos) {
+      if (sdkInfo.api_name === undefined) {
+        continue;
+      }
       this.processQuotedHyphenPropsDeprecated(parent, sdkInfo.api_name);
     }
   }
@@ -5760,30 +5879,42 @@ export class TypeScriptLinter {
     }
   }
 
-  private handleApipathChanged(node: ts.PropertyDeclaration): void {
-    if (!this.options.arkts2 || !ts.isPropertyDeclaration(node)) {
+  private handleApipathChanged(node: ts.TypeReferenceNode | ts.NewExpression): void {
+    if (!this.options.arkts2 || !ts.isTypeReferenceNode(node) && !ts.isNewExpression(node)) {
       return;
     }
     const processApiNode = (apiName: string, errorNode: ts.Node): void => {
-      const sdkInfos = TypeScriptLinter.pathMap.get(`'${ARKTS_WHITE_API_PATH_TEXTSTYLE}'`);
-      if (!sdkInfos) {
+      const setApiListItem = TypeScriptLinter.globalApiInfo.get(SdkProblem.DeclWithDuplicateName);
+      if (!setApiListItem) {
         return;
       }
-      const matchedApi = [...sdkInfos].find((sdkInfo) => {
-        return sdkInfo.api_name === apiName;
+      let apiNames = [...setApiListItem].map((apilistItem)=>{return apilistItem.api_info.api_name})
+      if(!apiNames.includes(errorNode.getText())){
+        return;
+      }
+      if (ts.isTypeReferenceNode(errorNode)) {
+        errorNode = errorNode.typeName;
+      }
+      const matchedApi = [...setApiListItem].some((sdkInfo) => {
+        const isSameName = sdkInfo.api_info.api_name === apiName;
+        const decl = this.tsUtils.getDeclarationNode(errorNode);
+        const sourceFileName = path.normalize(decl?.getSourceFile().fileName || '');
+        const isSameFile = sourceFileName.endsWith(path.normalize(sdkInfo.file_path));
+        return isSameName && isSameFile;
       });
+
       if (matchedApi) {
-        this.incrementCounters(errorNode, FaultID.ApiPathChanged);
+        this.incrementCounters(errorNode, FaultID.DuplicateDeclNameFromSdk);
       }
     };
-    if (node.type && ts.isTypeReferenceNode(node.type)) {
-      const typeName = node.type.typeName;
+    if (ts.isTypeReferenceNode(node)) {
+      const typeName = node.typeName;
       if (ts.isIdentifier(typeName)) {
-        processApiNode(typeName.text, node.type);
+        processApiNode(typeName.text, node);
       }
     }
-    if (node.initializer && ts.isNewExpression(node.initializer)) {
-      const expression = node.initializer.expression;
+    if (ts.isNewExpression(node)) {
+      const expression = node.expression;
       if (ts.isIdentifier(expression)) {
         processApiNode(expression.text, expression);
       }
@@ -5794,6 +5925,7 @@ export class TypeScriptLinter {
     if (!this.options.arkts2 || !ts.isPropertyAccessExpression(decl)) {
       return;
     }
+    this.handleLimitedVoidTypeFromSdkOnPropertyAccessExpression(decl);
     if (ts.isPropertyAccessExpression(decl.expression)) {
       const importApiName = ts.isIdentifier(decl.expression.expression) && decl.expression.expression.text || '';
       const sdkInfos = importApiName && this.interfaceMap.get(importApiName);

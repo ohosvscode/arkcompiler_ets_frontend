@@ -13,16 +13,5 @@
         "See the License for the specific language governing permissions and",
         "limitations under the License."
     ],
-    "result": [
-        {
-            "line": 16,
-            "column": 34,
-            "endLine": 16,
-            "endColumn": 72,
-            "problem": "SendablePropTypeFromSdk",
-            "suggest": "",
-            "rule": "Properties in \"Sendable\" classes and interfaces must have a Sendable data type (sdk-no-sendable-prop-types)",
-            "severity": "ERROR"
-        }
-    ]
+    "result": []
 }
