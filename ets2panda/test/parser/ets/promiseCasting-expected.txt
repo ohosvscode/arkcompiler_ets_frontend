@@ -496,39 +496,6 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-<<<<<<< HEAD
-              "type": "TSArrayType",
-              "elementType": {
-                "type": "ETSTypeReference",
-                "part": {
-                  "type": "ETSTypeReferencePart",
-                  "name": {
-                    "type": "Identifier",
-                    "name": "Cb",
-                    "decorators": [],
-                    "loc": {
-                      "start": {
-                        "line": 21,
-                        "column": 9,
-                        "program": "promiseCasting.ets"
-                      },
-                      "end": {
-                        "line": 21,
-                        "column": 11,
-                        "program": "promiseCasting.ets"
-                      }
-                    }
-                  },
-                  "loc": {
-                    "start": {
-                      "line": 21,
-                      "column": 9,
-                      "program": "promiseCasting.ets"
-                    },
-                    "end": {
-                      "line": 21,
-                      "column": 12,
-=======
               "type": "ETSTypeReference",
               "part": {
                 "type": "ETSTypeReferencePart",
@@ -553,42 +520,13 @@
                   "type": "TSTypeParameterInstantiation",
                   "params": [
                     {
-                      "type": "ETSFunctionType",
-                      "params": [
-                        {
-                          "type": "ETSParameterExpression",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "p",
-                            "typeAnnotation": {
-                              "type": "ETSPrimitiveType",
-                              "loc": {
-                                "start": {
-                                  "line": 1,
-                                  "column": 3,
-                                  "program": "promiseCasting.ets"
-                                },
-                                "end": {
-                                  "line": 1,
-                                  "column": 3,
-                                  "program": "promiseCasting.ets"
-                                }
-                              }
-                            },
-                            "decorators": [],
-                            "loc": {
-                              "start": {
-                                "line": 1,
-                                "column": 3,
-                                "program": "promiseCasting.ets"
-                              },
-                              "end": {
-                                "line": 1,
-                                "column": 3,
-                                "program": "promiseCasting.ets"
-                              }
-                            }
-                          },
+                      "type": "ETSTypeReference",
+                      "part": {
+                        "type": "ETSTypeReferencePart",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "Cb",
+                          "decorators": [],
                           "loc": {
                             "start": {
                               "line": 1,
@@ -601,10 +539,7 @@
                               "program": "promiseCasting.ets"
                             }
                           }
-                        }
-                      ],
-                      "returnType": {
-                        "type": "ETSPrimitiveType",
+                        },
                         "loc": {
                           "start": {
                             "line": 1,
@@ -641,22 +576,12 @@
                     "end": {
                       "line": 1,
                       "column": 3,
->>>>>>> 96772ea33 (Implement resizable array t[])
                       "program": "promiseCasting.ets"
                     }
                   }
                 },
                 "loc": {
                   "start": {
-<<<<<<< HEAD
-                    "line": 21,
-                    "column": 9,
-                    "program": "promiseCasting.ets"
-                  },
-                  "end": {
-                    "line": 21,
-                    "column": 12,
-=======
                     "line": 1,
                     "column": 1,
                     "program": "promiseCasting.ets"
@@ -664,7 +589,6 @@
                   "end": {
                     "line": 1,
                     "column": 3,
->>>>>>> 96772ea33 (Implement resizable array t[])
                     "program": "promiseCasting.ets"
                   }
                 }
@@ -2881,39 +2805,6 @@
                             "type": "Identifier",
                             "name": "ps",
                             "typeAnnotation": {
-<<<<<<< HEAD
-                              "type": "TSArrayType",
-                              "elementType": {
-                                "type": "ETSTypeReference",
-                                "part": {
-                                  "type": "ETSTypeReferencePart",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "Object",
-                                    "decorators": [],
-                                    "loc": {
-                                      "start": {
-                                        "line": 42,
-                                        "column": 13,
-                                        "program": "promiseCasting.ets"
-                                      },
-                                      "end": {
-                                        "line": 42,
-                                        "column": 19,
-                                        "program": "promiseCasting.ets"
-                                      }
-                                    }
-                                  },
-                                  "loc": {
-                                    "start": {
-                                      "line": 42,
-                                      "column": 13,
-                                      "program": "promiseCasting.ets"
-                                    },
-                                    "end": {
-                                      "line": 42,
-                                      "column": 20,
-=======
                               "type": "ETSTypeReference",
                               "part": {
                                 "type": "ETSTypeReferencePart",
@@ -2994,22 +2885,12 @@
                                     "end": {
                                       "line": 1,
                                       "column": 3,
->>>>>>> 96772ea33 (Implement resizable array t[])
                                       "program": "promiseCasting.ets"
                                     }
                                   }
                                 },
                                 "loc": {
                                   "start": {
-<<<<<<< HEAD
-                                    "line": 42,
-                                    "column": 13,
-                                    "program": "promiseCasting.ets"
-                                  },
-                                  "end": {
-                                    "line": 42,
-                                    "column": 20,
-=======
                                     "line": 1,
                                     "column": 1,
                                     "program": "promiseCasting.ets"
@@ -3017,7 +2898,6 @@
                                   "end": {
                                     "line": 1,
                                     "column": 3,
->>>>>>> 96772ea33 (Implement resizable array t[])
                                     "program": "promiseCasting.ets"
                                   }
                                 }

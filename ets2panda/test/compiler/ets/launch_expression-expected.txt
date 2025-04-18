@@ -898,15 +898,6 @@
                 },
                 "loc": {
                   "start": {
-<<<<<<< HEAD
-                    "line": 20,
-                    "column": 8,
-                    "program": "launch_expression.ets"
-                  },
-                  "end": {
-                    "line": 20,
-                    "column": 11,
-=======
                     "line": 1,
                     "column": 1,
                     "program": "launch_expression.ets"
@@ -914,7 +905,6 @@
                   "end": {
                     "line": 1,
                     "column": 3,
->>>>>>> 96772ea33 (Implement resizable array t[])
                     "program": "launch_expression.ets"
                   }
                 }
@@ -1027,15 +1017,6 @@
                 },
                 "loc": {
                   "start": {
-<<<<<<< HEAD
-                    "line": 21,
-                    "column": 8,
-                    "program": "launch_expression.ets"
-                  },
-                  "end": {
-                    "line": 21,
-                    "column": 11,
-=======
                     "line": 1,
                     "column": 1,
                     "program": "launch_expression.ets"
@@ -1043,7 +1024,6 @@
                   "end": {
                     "line": 1,
                     "column": 3,
->>>>>>> 96772ea33 (Implement resizable array t[])
                     "program": "launch_expression.ets"
                   }
                 }
@@ -2038,39 +2018,6 @@
                             "type": "Identifier",
                             "name": "p",
                             "typeAnnotation": {
-<<<<<<< HEAD
-                              "type": "TSArrayType",
-                              "elementType": {
-                                "type": "ETSTypeReference",
-                                "part": {
-                                  "type": "ETSTypeReferencePart",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "P",
-                                    "decorators": [],
-                                    "loc": {
-                                      "start": {
-                                        "line": 34,
-                                        "column": 12,
-                                        "program": "launch_expression.ets"
-                                      },
-                                      "end": {
-                                        "line": 34,
-                                        "column": 13,
-                                        "program": "launch_expression.ets"
-                                      }
-                                    }
-                                  },
-                                  "loc": {
-                                    "start": {
-                                      "line": 34,
-                                      "column": 12,
-                                      "program": "launch_expression.ets"
-                                    },
-                                    "end": {
-                                      "line": 34,
-                                      "column": 14,
-=======
                               "type": "ETSTypeReference",
                               "part": {
                                 "type": "ETSTypeReferencePart",
@@ -2151,22 +2098,12 @@
                                     "end": {
                                       "line": 1,
                                       "column": 3,
->>>>>>> 96772ea33 (Implement resizable array t[])
                                       "program": "launch_expression.ets"
                                     }
                                   }
                                 },
                                 "loc": {
                                   "start": {
-<<<<<<< HEAD
-                                    "line": 34,
-                                    "column": 12,
-                                    "program": "launch_expression.ets"
-                                  },
-                                  "end": {
-                                    "line": 34,
-                                    "column": 14,
-=======
                                     "line": 1,
                                     "column": 1,
                                     "program": "launch_expression.ets"
@@ -2174,7 +2111,6 @@
                                   "end": {
                                     "line": 1,
                                     "column": 3,
->>>>>>> 96772ea33 (Implement resizable array t[])
                                     "program": "launch_expression.ets"
                                   }
                                 }
