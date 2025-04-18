@@ -163,7 +163,7 @@ def parse_args():
 
 def main():
     options = parse_args()
-    install_homecheck(options)
+   # install_homecheck(options)
     install_typescript(options)
     node_modules_path = os.path.join(options.source_path, "node_modules")
     extract(options.typescript, node_modules_path, "typescript")
