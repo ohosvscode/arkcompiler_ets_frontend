@@ -29,6 +29,7 @@ struct DeclgenOptions {
     bool exportAll = false;
     std::string outputDeclEts;
     std::string outputEts;
+    bool noAnnotations = false;
 };
 
 // Consume program after checker stage and generate out_path typescript file with declarations

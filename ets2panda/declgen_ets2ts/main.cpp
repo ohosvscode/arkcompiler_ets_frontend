@@ -23,6 +23,7 @@ static void PrintUsage()
 {
     std::cerr << "Usage: declgen_ets2ts [OPTIONS] [input]\n";
     std::cerr << "    --export-all         Treat all top level statements as exported\n";
+    std::cerr << "    --no-annotations     Disable generation of annotations\n";
     std::cerr << "    --output-dets=[FILE] Path to output .d.ets file\n";
     std::cerr << "    --output-ets=[FILE]  Path to output .ets file\n";
     std::cerr << "    --help               Print this message and exit. Default: false\n";
@@ -38,7 +39,8 @@ void FilterArgs(Span<const char *const> args, int &newArgc, const char **&newArg
     for (size_t i = 1; i < args.size(); ++i) {
         if (std::strcmp(args[i], "--export-all") == 0 ||
             std::strncmp(args[i], "--output-dets", std::strlen("--output-dets")) == 0 ||
-            std::strncmp(args[i], "--output-ets", std::strlen("--output-ets")) == 0) {
+            std::strncmp(args[i], "--output-ets", std::strlen("--output-ets")) == 0 ||
+            std::strcmp(args[i], "--no-annotations") == 0) {
             continue;
         }
         filteredArgs.push_back(args[i]);
@@ -66,6 +68,8 @@ static DeclgenOptions ParseOptions(Span<const char *const> args)
                    std::strchr(args[i], '=') != nullptr) {
             std::string arg = args[i];
             options.outputEts = arg.substr(std::strlen("--output-ets="));
+        } else if (std::strcmp(args[i], "--no-annotations") == 0) {
+            options.noAnnotations = true;
         }
     }
     return options;
