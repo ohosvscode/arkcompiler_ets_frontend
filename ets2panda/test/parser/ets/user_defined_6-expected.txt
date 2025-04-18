@@ -181,7 +181,56 @@
                 "params": [],
                 "body": {
                   "type": "BlockStatement",
-                  "statements": [],
+                  "statements": [
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "Identifier",
+                        "name": "*ERROR_LITERAL*",
+                        "decorators": [],
+                        "loc": {
+                          "start": {
+                            "line": 16,
+                            "column": 15,
+                            "program": "user_defined_6.ets"
+                          },
+                          "end": {
+                            "line": 16,
+                            "column": 17,
+                            "program": "user_defined_6.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 16,
+                          "column": 15,
+                          "program": "user_defined_6.ets"
+                        },
+                        "end": {
+                          "line": 16,
+                          "column": 17,
+                          "program": "user_defined_6.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "BlockStatement",
+                      "statements": [],
+                      "loc": {
+                        "start": {
+                          "line": 16,
+                          "column": 18,
+                          "program": "user_defined_6.ets"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 2,
+                          "program": "user_defined_6.ets"
+                        }
+                      }
+                    }
+                  ],
                   "loc": {
                     "start": {
                       "line": 1,
@@ -240,7 +289,7 @@
             "type": "MethodDefinition",
             "key": {
               "type": "Identifier",
-              "name": "float",
+              "name": "*ERROR_LITERAL*",
               "decorators": [],
               "loc": {
                 "start": {
@@ -266,7 +315,7 @@
                 "type": "ScriptFunction",
                 "id": {
                   "type": "Identifier",
-                  "name": "float",
+                  "name": "*ERROR_LITERAL*",
                   "decorators": [],
                   "loc": {
                     "start": {
@@ -284,23 +333,40 @@
                 "generator": false,
                 "async": false,
                 "expression": false,
-                "params": [],
-                "body": {
-                  "type": "BlockStatement",
-                  "statements": [],
-                  "loc": {
-                    "start": {
-                      "line": 16,
-                      "column": 18,
-                      "program": "user_defined_6.ets"
+                "params": [
+                  {
+                    "type": "ETSParameterExpression",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "*ERROR_LITERAL*",
+                      "decorators": [],
+                      "loc": {
+                        "start": {
+                          "line": 16,
+                          "column": 15,
+                          "program": "user_defined_6.ets"
+                        },
+                        "end": {
+                          "line": 16,
+                          "column": 16,
+                          "program": "user_defined_6.ets"
+                        }
+                      }
                     },
-                    "end": {
-                      "line": 17,
-                      "column": 2,
-                      "program": "user_defined_6.ets"
+                    "loc": {
+                      "start": {
+                        "line": 16,
+                        "column": 15,
+                        "program": "user_defined_6.ets"
+                      },
+                      "end": {
+                        "line": 16,
+                        "column": 16,
+                        "program": "user_defined_6.ets"
+                      }
                     }
                   }
-                },
+                ],
                 "loc": {
                   "start": {
                     "line": 16,
@@ -308,8 +374,8 @@
                     "program": "user_defined_6.ets"
                   },
                   "end": {
-                    "line": 17,
-                    "column": 2,
+                    "line": 16,
+                    "column": 10,
                     "program": "user_defined_6.ets"
                   }
                 }
@@ -321,8 +387,8 @@
                   "program": "user_defined_6.ets"
                 },
                 "end": {
-                  "line": 17,
-                  "column": 2,
+                  "line": 16,
+                  "column": 10,
                   "program": "user_defined_6.ets"
                 }
               }
@@ -336,8 +402,8 @@
                 "program": "user_defined_6.ets"
               },
               "end": {
-                "line": 17,
-                "column": 2,
+                "line": 16,
+                "column": 10,
                 "program": "user_defined_6.ets"
               }
             }
@@ -383,3 +449,11 @@
     }
   }
 }
+SyntaxError: Unexpected token, expected an identifier. [user_defined_6.ets:16:10]
+SyntaxError: Unexpected token, expected '('. [user_defined_6.ets:16:10]
+TypeError: Only abstract or native methods can't have body. [user_defined_6.ets:16:10]
+SyntaxError: Unexpected token, expected an identifier. [user_defined_6.ets:16:15]
+SyntaxError: Parameter declaration should have an explicit type annotation. [user_defined_6.ets:16:15]
+SyntaxError: Unexpected token, expected ',' or ')'. [user_defined_6.ets:16:15]
+SyntaxError: Unexpected token ')'. [user_defined_6.ets:16:16]
+SyntaxError: Unexpected token '{'. [user_defined_6.ets:16:18]
