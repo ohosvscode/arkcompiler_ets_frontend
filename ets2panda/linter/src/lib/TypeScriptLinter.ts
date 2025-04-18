@@ -2323,7 +2323,11 @@ export class TypeScriptLinter {
     return currentNode;
   }
 
-  private processSdkMethodClauseTypes(tsClassDecl: ts.ClassDeclaration, heritageClause: ts.HeritageClause): void {
+  private processSdkMethodClauseTypes(
+    tsClassDecl: ts.ClassDeclaration,
+    heritageClause: ts.HeritageClause,
+    methodName?: string
+  ): boolean {
     for (const type of heritageClause.types) {
       const fullTypeName = TypeScriptLinter.findFinalExpression(type).getText();
       const sdkInfos = this.interfaceMap.get(fullTypeName);
@@ -2335,9 +2339,17 @@ export class TypeScriptLinter {
         if (sdkInfo.api_type !== 'MethodSignature') {
           continue;
         }
-        this.processSdkInfoWithMembers(sdkInfo, tsClassDecl.members);
+        if (methodName) {
+          const symbol = this.tsTypeChecker.getSymbolAtLocation(type.expression);
+          if (TypeScriptLinter.isHeritageClauseisThirdPartyBySymbol(symbol) && sdkInfo.api_name === methodName) {
+            return true;
+          }
+        } else {
+          this.processSdkInfoWithMembers(sdkInfo, tsClassDecl.members);
+        }
       }
     }
+    return false;
   }
 
   private handleSdkMethod(tsClassDecl: ts.ClassDeclaration): void {
@@ -2394,6 +2406,94 @@ export class TypeScriptLinter {
       }
     }
     return true;
+  }
+
+  private findVariableDeclaration(identifier: ts.Identifier): ts.VariableDeclaration | undefined {
+    const sym = this.tsUtils.trueSymbolAtLocation(identifier);
+    const decl = TsUtils.getDeclaration(sym);
+    if (
+      decl &&
+      ts.isVariableDeclaration(decl) &&
+      decl.getSourceFile().fileName === identifier.getSourceFile().fileName
+    ) {
+      return decl;
+    }
+    return undefined;
+  }
+
+  private getOriginalSymbol(node: ts.Node): ts.Symbol | undefined {
+    if (ts.isIdentifier(node)) {
+      const variableDeclaration = this.findVariableDeclaration(node);
+      if (variableDeclaration?.initializer) {
+        return this.getOriginalSymbol(variableDeclaration.initializer);
+      }
+    } else if (ts.isNewExpression(node)) {
+      const constructor = node.expression;
+      if (ts.isIdentifier(constructor)) {
+        return this.tsUtils.trueSymbolAtLocation(constructor);
+      }
+    } else if (ts.isCallExpression(node)) {
+      const callee = node.expression;
+      if (ts.isIdentifier(callee)) {
+        return this.tsUtils.trueSymbolAtLocation(callee);
+      } else if (ts.isPropertyAccessExpression(callee)) {
+        return this.getOriginalSymbol(callee.expression);
+      }
+    } else if (ts.isPropertyAccessExpression(node)) {
+      return this.getOriginalSymbol(node.expression);
+    }
+    return this.tsUtils.trueSymbolAtLocation(node);
+  }
+
+  private processLimitedVoidTypeFromSdkOnClassDeclaration(
+    tsClassDecl: ts.ClassDeclaration,
+    methodName?: string
+  ): boolean {
+    if (
+      !this.options.arkts2 ||
+      !tsClassDecl.heritageClauses ||
+      tsClassDecl.heritageClauses.length === 0 ||
+      !tsClassDecl.members ||
+      tsClassDecl.members.length === 0
+    ) {
+      return false;
+    }
+    let res: boolean = false;
+    for (const heritageClause of tsClassDecl.heritageClauses) {
+      if (!heritageClause.types || heritageClause.types.length === 0) {
+        continue;
+      }
+      res = this.processSdkMethodClauseTypes(tsClassDecl, heritageClause, methodName);
+    }
+    return res;
+  }
+
+  private static isHeritageClauseisThirdPartyBySymbol(symbol: ts.Symbol | undefined): boolean {
+    if (!symbol) {
+      return false;
+    }
+    const declarations = symbol.getDeclarations();
+    if (declarations && declarations.length > 0) {
+      const firstDeclaration = declarations[0];
+      if (ts.isImportSpecifier(firstDeclaration)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private handleLimitedVoidTypeFromSdkOnPropertyAccessExpression(node: ts.PropertyAccessExpression): void {
+    const sym = this.getOriginalSymbol(node.name);
+    if (!sym) {
+      return;
+    }
+    const methodName = node.name.getText();
+    const declaration = sym.declarations?.[0];
+    if (declaration && ts.isClassDeclaration(declaration.parent)) {
+      if (this.processLimitedVoidTypeFromSdkOnClassDeclaration(declaration.parent, methodName)) {
+        this.incrementCounters(node, FaultID.LimitedVoidTypeFromSdk);
+      }
+    }
   }
 
   private handleNotSupportCustomDecorators(decorator: ts.Decorator): void {
@@ -5825,6 +5925,7 @@ export class TypeScriptLinter {
     if (!this.options.arkts2 || !ts.isPropertyAccessExpression(decl)) {
       return;
     }
+    this.handleLimitedVoidTypeFromSdkOnPropertyAccessExpression(decl);
     if (ts.isPropertyAccessExpression(decl.expression)) {
       const importApiName = ts.isIdentifier(decl.expression.expression) && decl.expression.expression.text || '';
       const sdkInfos = importApiName && this.interfaceMap.get(importApiName);

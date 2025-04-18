@@ -59,6 +59,7 @@ export class ParentApi {
 
 // Define the API information class
 export class ApiInfo {
+  line?: number;
   problem: string;
   api_name?: string;
   api_type: string;
@@ -88,6 +89,7 @@ export class ApiInfo {
     this.method_return_type = data.method_return_type || undefined;
     this.api_property_type = data.api_property_type || undefined;
     this.code_kind = data.code_kind || 0;
+    this.line = data.line || 0;
   }
 }
 
