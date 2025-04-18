@@ -1,4 +1,3 @@
-
 {
     "copyright": [
         "Copyright (c) 2025 Huawei Device Co., Ltd.",
@@ -33,13 +32,13 @@
             "problem": "InterOpImportJs",
             "autofix": [
                 {
-                    "start": 632,
-                    "end": 678,
+                    "start": 617,
+                    "end": 663,
                     "replacementText": ""
                 },
                 {
-                    "start": 678,
-                    "end": 678,
+                    "start": 663,
+                    "end": 663,
                     "replacementText": "let GeneratedImportVar_1 = ESObject.load('./call_object_methods_js');\nlet foo = GeneratedImportVar_1.getPropertyByName('foo');"
                 }
             ],
