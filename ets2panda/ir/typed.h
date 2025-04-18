@@ -38,17 +38,20 @@ public:
 
     [[nodiscard]] checker::Type const *TsType() const
     {
-        return tsType_;
+        return AstNode::GetHistoryNodeAs<Typed<T>>()->tsType_;
     }
 
     [[nodiscard]] checker::Type *TsType()
     {
-        return tsType_;
+        return AstNode::GetHistoryNodeAs<Typed<T>>()->tsType_;
     }
 
     checker::Type *SetTsType(checker::Type *tsType) noexcept
     {
-        return (tsType_ = tsType);
+        if (AstNode::GetHistoryNodeAs<Typed<T>>()->TsType() != tsType) {
+            AstNode::GetOrCreateHistoryNodeAs<Typed<T>>()->tsType_ = tsType;
+        }
+        return tsType;
     }
 
     bool IsTyped() const override
@@ -63,6 +66,13 @@ protected:
     // NOTE: when cloning node its type is not copied but removed empty so that it can be re-checked further.
     Typed(Typed const &other) : T(static_cast<T const &>(other)) {}
 
+    void CopyTo(AstNode *other) const override
+    {
+        auto otherImpl = static_cast<Typed<T> *>(other);
+        otherImpl->tsType_ = tsType_;
+        T::CopyTo(other);
+    }
+
 private:
     checker::Type *tsType_ {};
 };
@@ -74,6 +84,11 @@ public:
 
     NO_COPY_OPERATOR(TypedAstNode);
     NO_MOVE_SEMANTIC(TypedAstNode);
+
+    void CopyTo(AstNode *other) const override
+    {
+        Typed<AstNode>::CopyTo(other);
+    };
 
 protected:
     explicit TypedAstNode(AstNodeType const type) : Typed<AstNode>(type) {}
@@ -111,6 +126,11 @@ public:
     NO_COPY_OPERATOR(TypedStatement);
     NO_MOVE_SEMANTIC(TypedStatement);
 
+    void CopyTo(AstNode *other) const override
+    {
+        Typed<Statement>::CopyTo(other);
+    };
+
 protected:
     explicit TypedStatement(AstNodeType type) : Typed<Statement>(type) {};
     explicit TypedStatement(AstNodeType type, ModifierFlags flags) : Typed<Statement>(type, flags) {};
@@ -127,6 +147,11 @@ public:
 
     NO_COPY_OPERATOR(AnnotatedStatement);
     NO_MOVE_SEMANTIC(AnnotatedStatement);
+
+    void CopyTo(AstNode *other) const override
+    {
+        Annotated<Statement>::CopyTo(other);
+    }
 
 protected:
     explicit AnnotatedStatement(AstNodeType type, TypeNode *typeAnnotation) : Annotated<Statement>(type, typeAnnotation)

@@ -53,37 +53,31 @@ public:
 
     Identifier *Id()
     {
-        return id_;
+        RETURN_GET(TSTypeAliasDeclaration, id_);
     }
 
     const Identifier *Id() const
     {
-        return id_;
+        RETURN_GET(TSTypeAliasDeclaration, id_);
     }
 
     TSTypeParameterDeclaration *TypeParams() const
     {
-        return typeParams_;
+        RETURN_GET(TSTypeAliasDeclaration, typeParams_);
     }
 
     const ArenaVector<Decorator *> &Decorators() const
     {
-        return decorators_;
+        RETURN_GET(TSTypeAliasDeclaration, decorators_);
     }
 
-    const ArenaVector<Decorator *> *DecoratorsPtr() const override
-    {
-        return &Decorators();
-    }
-
-    void SetTypeParameters(ir::TSTypeParameterDeclaration *typeParams)
-    {
-        typeParams_ = typeParams;
-    }
+    void SetTypeParameters(ir::TSTypeParameterDeclaration *typeParams);
 
     void AddDecorators([[maybe_unused]] ArenaVector<ir::Decorator *> &&decorators) override
     {
-        decorators_ = std::move(decorators);
+        auto newNode = reinterpret_cast<TSTypeAliasDeclaration *>(this->GetOrCreateHistoryNode());
+        CHANGEABLE_SET_CHILD(newNode);
+        newNode->decorators_ = std::move(decorators);
     }
 
     bool CanHaveDecorator([[maybe_unused]] bool inTs) const override
@@ -93,28 +87,29 @@ public:
 
     void SetTypeParameterTypes(ArenaVector<checker::Type *> &&typeParamTypes)
     {
-        typeParamTypes_ = std::move(typeParamTypes);
+        auto newNode = reinterpret_cast<TSTypeAliasDeclaration *>(GetOrCreateHistoryNode());
+        CHANGEABLE_SET_CHILD(newNode);
+        newNode->typeParamTypes_ = std::move(typeParamTypes);
     }
 
     ArenaVector<checker::Type *> const &TypeParameterTypes() const
     {
-        return typeParamTypes_;
+        RETURN_GET(TSTypeAliasDeclaration, typeParamTypes_);
     }
 
-    [[nodiscard]] ArenaVector<ir::AnnotationUsage *> &Annotations() noexcept
-    {
-        return annotations_;
-    }
+    [[nodiscard]] ArenaVector<ir::AnnotationUsage *> &Annotations();
 
     [[nodiscard]] const ArenaVector<ir::AnnotationUsage *> &Annotations() const noexcept
     {
-        return annotations_;
+        RETURN_GET(TSTypeAliasDeclaration, annotations_);
     }
 
     void SetAnnotations(ArenaVector<ir::AnnotationUsage *> &&annotations)
     {
-        annotations_ = std::move(annotations);
-        for (AnnotationUsage *anno : annotations_) {
+        auto newNode = reinterpret_cast<TSTypeAliasDeclaration *>(GetOrCreateHistoryNode());
+        CHANGEABLE_SET_CHILD(newNode);
+        newNode->annotations_ = std::move(annotations);
+        for (AnnotationUsage *anno : newNode->annotations_) {
             anno->SetParent(this);
         }
     }
@@ -136,10 +131,29 @@ public:
     void CleanUp() override
     {
         AstNode::CleanUp();
-        typeParamTypes_.clear();
+        ClearTypeParamterTypes();
     }
 
+    TSTypeAliasDeclaration *Construct(ArenaAllocator *allocator) override;
+    void CopyTo(AstNode *other) const override;
+
+    void EmplaceAnnotations(AnnotationUsage *source);
+    void ClearAnnotations();
+    void SetValueAnnotations(AnnotationUsage *source, size_t index);
+
+    void EmplaceTypeParamterTypes(checker::Type *source);
+    void ClearTypeParamterTypes();
+    void SetValueTypeParamterTypes(checker::Type *source, size_t index);
+    [[nodiscard]] ArenaVector<checker::Type *> &TypeParamterTypes();
+
+    void EmplaceDecorators(Decorator *source);
+    void ClearDecorators();
+    void SetValueDecorators(Decorator *source, size_t index);
+    [[nodiscard]] ArenaVector<Decorator *> &Decorators();
+
 private:
+
+    void SetId(Identifier *source);
     ArenaVector<Decorator *> decorators_;
     ArenaVector<AnnotationUsage *> annotations_;
     Identifier *id_;

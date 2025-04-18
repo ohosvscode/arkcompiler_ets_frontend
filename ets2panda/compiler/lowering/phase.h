@@ -124,13 +124,7 @@ public:
         return allocator_ != nullptr && ext_ != ScriptExtension::INVALID;
     }
 
-    void Restart()
-    {
-        prev_ = INVALID_PHASE_ID;
-        curr_ = PARSER_PHASE_ID;
-        next_ = PARSER_PHASE_ID + 1;
-        ES2PANDA_ASSERT(next_ == 0);
-    }
+    void Restart();
 
     Phase *NextPhase()
     {

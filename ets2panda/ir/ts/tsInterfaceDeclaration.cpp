@@ -16,6 +16,7 @@
 #include "tsInterfaceDeclaration.h"
 
 #include "util/es2pandaMacros.h"
+#include "utils/arena_containers.h"
 #include "varbinder/declaration.h"
 #include "varbinder/variable.h"
 #include "checker/TSchecker.h"
@@ -30,52 +31,64 @@
 #include "ir/ts/tsInterfaceHeritage.h"
 #include "ir/ts/tsTypeParameter.h"
 #include "ir/ts/tsTypeParameterDeclaration.h"
+#include "util/language.h"
 
 namespace ark::es2panda::ir {
+
+SETTER_FOR_FIELD(TSInterfaceDeclaration, InternalName, internalName_, util::StringView);
+
+SETTER_FOR_CHILD(TSInterfaceDeclaration, AnonClass, anonClass_, ClassDeclaration *);
+SETTER_FOR_CHILD(TSInterfaceDeclaration, Id, id_, Identifier *);
+SETTER_FOR_CHILD(TSInterfaceDeclaration, TypeParams, typeParams_, TSTypeParameterDeclaration *);
+SETTER_FOR_CHILD(TSInterfaceDeclaration, Body, body_, TSInterfaceBody *);
+
+SETTER_FOR_ARENAVECTOR_CHILD(TSInterfaceDeclaration, Extends, extends_, TSInterfaceHeritage *);
+SETTER_FOR_ARENAVECTOR_CHILD(TSInterfaceDeclaration, Decorators, decorators_, Decorator *);
+
 void TSInterfaceDeclaration::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
 {
-    for (auto *&it : VectorIterationGuard(decorators_)) {
-        if (auto *transformedNode = cb(it); it != transformedNode) {
-            it->SetTransformedNode(transformationName, transformedNode);
-            it = transformedNode->AsDecorator();
+    auto const &decorators = Decorators();
+    for (size_t ix = 0; ix < decorators.size(); ix++) {
+        if (auto *transformedNode = cb(decorators[ix]); decorators[ix] != transformedNode) {
+            decorators[ix]->SetTransformedNode(transformationName, transformedNode);
+            SetValueDecorators(transformedNode->AsDecorator(), ix);
         }
     }
 
-    for (auto *&it : Annotations()) {
-        if (auto *transformedNode = cb(it); it != transformedNode) {
-            it->SetTransformedNode(transformationName, transformedNode);
-            it = transformedNode->AsAnnotationUsage();
+    TransformAnnotations(cb, transformationName);
+
+    auto const id = Id();
+    if (auto *transformedNode = cb(id); id != transformedNode) {
+        id->SetTransformedNode(transformationName, transformedNode);
+        SetId(transformedNode->AsIdentifier());
+    }
+
+    auto const typeParams = TypeParams();
+    if (typeParams != nullptr) {
+        if (auto *transformedNode = cb(typeParams); typeParams != transformedNode) {
+            typeParams->SetTransformedNode(transformationName, transformedNode);
+            SetTypeParams(transformedNode->AsTSTypeParameterDeclaration());
         }
     }
 
-    if (auto *transformedNode = cb(id_); id_ != transformedNode) {
-        id_->SetTransformedNode(transformationName, transformedNode);
-        id_ = transformedNode->AsIdentifier();
-    }
-
-    if (typeParams_ != nullptr) {
-        if (auto *transformedNode = cb(typeParams_); typeParams_ != transformedNode) {
-            typeParams_->SetTransformedNode(transformationName, transformedNode);
-            typeParams_ = transformedNode->AsTSTypeParameterDeclaration();
+    auto const &extends = Extends();
+    for (size_t ix = 0; ix < extends.size(); ix++) {
+        if (auto *transformedNode = cb(extends[ix]); extends[ix] != transformedNode) {
+            extends[ix]->SetTransformedNode(transformationName, transformedNode);
+            SetValueExtends(transformedNode->AsTSInterfaceHeritage(),ix);
         }
     }
 
-    for (auto *&it : VectorIterationGuard(extends_)) {
-        if (auto *transformedNode = cb(it); it != transformedNode) {
-            it->SetTransformedNode(transformationName, transformedNode);
-            it = transformedNode->AsTSInterfaceHeritage();
-        }
-    }
-
-    if (auto *transformedNode = cb(body_); body_ != transformedNode) {
-        body_->SetTransformedNode(transformationName, transformedNode);
-        body_ = transformedNode->AsTSInterfaceBody();
+    auto const &body = Body();
+    if (auto *transformedNode = cb(body); body != transformedNode) {
+        body->SetTransformedNode(transformationName, transformedNode);
+        SetBody(transformedNode->AsTSInterfaceBody());
     }
 }
 
 void TSInterfaceDeclaration::Iterate(const NodeTraverser &cb) const
 {
-    for (auto *it : VectorIterationGuard(decorators_)) {
+    for (auto *it : VectorIterationGuard(Decorators())) {
         cb(it);
     }
 
@@ -83,33 +96,36 @@ void TSInterfaceDeclaration::Iterate(const NodeTraverser &cb) const
         cb(it);
     }
 
-    cb(id_);
+    auto const id = GetHistoryNode()->AsTSInterfaceDeclaration()->id_;
+    cb(id);
 
-    if (typeParams_ != nullptr) {
-        cb(typeParams_);
+    auto const typeParams = GetHistoryNode()->AsTSInterfaceDeclaration()->typeParams_;
+    if (typeParams != nullptr) {
+        cb(typeParams);
     }
 
-    for (auto *it : VectorIterationGuard(extends_)) {
+    for (auto *it : VectorIterationGuard(Extends())) {
         cb(it);
     }
 
-    cb(body_);
+    auto const body = GetHistoryNode()->AsTSInterfaceDeclaration()->body_;
+    cb(body);
 }
 
 void TSInterfaceDeclaration::Dump(ir::AstDumper *dumper) const
 {
     dumper->Add({{"type", "TSInterfaceDeclaration"},
-                 {"decorators", AstDumper::Optional(decorators_)},
+                 {"decorators", AstDumper::Optional(Decorators())},
                  {"annotations", AstDumper::Optional(Annotations())},
-                 {"body", body_},
-                 {"id", id_},
-                 {"extends", extends_},
-                 {"typeParameters", AstDumper::Optional(typeParams_)}});
+                 {"body", Body()},
+                 {"id", Id()},
+                 {"extends", Extends()},
+                 {"typeParameters", AstDumper::Optional(TypeParams())}});
 }
 
 void TSInterfaceDeclaration::Dump(ir::SrcDumper *dumper) const
 {
-    ES2PANDA_ASSERT(id_);
+    ES2PANDA_ASSERT(Id());
 
     for (auto *anno : Annotations()) {
         anno->Dump(dumper);
@@ -119,28 +135,32 @@ void TSInterfaceDeclaration::Dump(ir::SrcDumper *dumper) const
         dumper->Add("declare ");
     }
     dumper->Add("interface ");
-    id_->Dump(dumper);
+    Id()->Dump(dumper);
 
-    if (typeParams_ != nullptr) {
+    auto const typeParams = TypeParams();
+    if (typeParams != nullptr) {
         dumper->Add("<");
-        typeParams_->Dump(dumper);
+        typeParams->Dump(dumper);
         dumper->Add(">");
     }
-    if (!extends_.empty()) {
+
+    auto const extends = Extends();
+    if (!extends.empty()) {
         dumper->Add(" extends ");
-        for (auto ext : extends_) {
+        for (auto ext : extends) {
             ext->Dump(dumper);
-            if (ext != extends_.back()) {
+            if (ext != extends.back()) {
                 dumper->Add(", ");
             }
         }
     }
 
+    auto body = Body();
     dumper->Add(" {");
-    if (body_ != nullptr) {
+    if (body != nullptr) {
         dumper->IncrIndent();
         dumper->Endl();
-        body_->Dump(dumper);
+        body->Dump(dumper);
         dumper->DecrIndent();
         dumper->Endl();
     }
@@ -167,4 +187,31 @@ checker::VerifiedType TSInterfaceDeclaration::Check(checker::ETSChecker *checker
 {
     return {this, checker->GetAnalyzer()->Check(this)};
 }
+
+TSInterfaceDeclaration *TSInterfaceDeclaration::Construct(ArenaAllocator *allocator)
+{
+    ConstructorData data {nullptr, nullptr, nullptr, false, false, Language::Id::COUNT};
+    ArenaVector<TSInterfaceHeritage *> extends(allocator->Adapter());
+    return allocator->New<TSInterfaceDeclaration>(allocator, std::move(extends), std::move(data));
+}
+
+void TSInterfaceDeclaration::CopyTo(AstNode *other) const
+{
+    auto otherImpl = other->AsTSInterfaceDeclaration();
+
+    otherImpl->decorators_ = decorators_;
+    otherImpl->scope_ = scope_;
+    otherImpl->id_ = id_;
+    otherImpl->typeParams_ = typeParams_;
+    otherImpl->body_ = body_;
+    otherImpl->extends_ = extends_;
+    otherImpl->internalName_ = internalName_;
+    otherImpl->isStatic_ = isStatic_;
+    otherImpl->isExternal_ = isExternal_;
+    otherImpl->lang_ = lang_;
+    otherImpl->anonClass_ = anonClass_;
+
+    AnnotationAllowed<TypedStatement>::CopyTo(other);
+};
+
 }  // namespace ark::es2panda::ir

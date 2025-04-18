@@ -19,6 +19,7 @@
 #include "ir/astNode.h"
 #include "ir/statement.h"
 #include "ir/statements/annotationUsage.h"
+#include "util/es2pandaMacros.h"
 
 namespace ark::es2panda::ir {
 
@@ -31,22 +32,62 @@ public:
     NO_COPY_OPERATOR(AnnotationAllowed);
     NO_MOVE_SEMANTIC(AnnotationAllowed);
 
-    [[nodiscard]] ArenaVector<ir::AnnotationUsage *> &Annotations() noexcept
+    void EmplaceAnnotations(AnnotationUsage *source) {
+        auto newNode = reinterpret_cast<AnnotationAllowed<T> *>(this->GetOrCreateHistoryNode());
+        CHANGEABLE_SET_CHILD(newNode);
+        newNode->annotations_.emplace_back(source);
+    }
+
+    void ClearAnnotations() {
+        auto newNode = reinterpret_cast<AnnotationAllowed<T> *>(this->GetOrCreateHistoryNode());
+        CHANGEABLE_SET_CHILD(newNode);
+        newNode->annotations_.clear();
+    }
+
+    void SetValueAnnotations(AnnotationUsage *source, size_t index) {
+        auto newNode = reinterpret_cast<AnnotationAllowed<T> *>(this->GetOrCreateHistoryNode());
+        CHANGEABLE_SET_CHILD(newNode);
+        auto &arenaVector = newNode->annotations_;
+        ES2PANDA_ASSERT(arenaVector.size() > index);
+        arenaVector[index] = source;
+    };
+
+
+    void TransformAnnotations(const NodeTransformer &cb, std::string_view const transformationName)
     {
-        return annotations_;
+    auto const &annotations = Annotations();
+    for (size_t ix = 0; ix < annotations.size(); ix++) {
+        if (auto *transformedNode = cb(annotations[ix]); annotations[ix] != transformedNode) {
+            annotations[ix]->SetTransformedNode(transformationName, transformedNode);
+            SetValueAnnotations(transformedNode->AsAnnotationUsage(), ix);
+        }
+    }
+
+    }
+
+    ArenaVector<ir::AnnotationUsage *> &Annotations()
+    {
+        return AstNode::GetOrCreateHistoryNodeAs<AnnotationAllowed<T>>()->annotations_;
     }
 
     [[nodiscard]] const ArenaVector<ir::AnnotationUsage *> &Annotations() const noexcept
     {
-        return annotations_;
+        return AstNode::GetHistoryNodeAs<AnnotationAllowed<T>>()->annotations_;
     }
 
-    void SetAnnotations(ArenaVector<ir::AnnotationUsage *> &&annotations)
+    void SetAnnotations(ArenaVector<ir::AnnotationUsage *> &&annotationList)
     {
-        annotations_ = std::move(annotations);
-        for (ir::AnnotationUsage *anno : annotations_) {
-            anno->SetParent(this);
+        auto &annotations = AstNode::GetOrCreateHistoryNodeAs<AnnotationAllowed<T>>()->annotations_;
+        annotations = ArenaVector<AnnotationUsage *> {std::move(annotationList)};
+
+        for (auto annotation : Annotations()) {
+            annotation->SetParent(this);
         }
+    }
+
+    void AddAnnotations(AnnotationUsage *annotations)
+    {
+        AstNode::GetOrCreateHistoryNodeAs<AnnotationAllowed<T>>()->annotations_.emplace_back(annotations);
     }
 
 protected:
@@ -82,14 +123,16 @@ protected:
     {
     }
 
-    void AddAnnotations(AnnotationUsage *const annotations)
-    {
-        annotations_.emplace_back(annotations);
-    }
-
     AnnotationAllowed(AnnotationAllowed const &other)
         : T(static_cast<T const &>(other)), annotations_(other.annotations_.get_allocator())
     {
+    }
+
+    void CopyTo(AstNode *other) const override
+    {
+        auto otherImpl = static_cast<AnnotationAllowed<T> *>(other);
+        otherImpl->annotations_ = annotations_;
+        T::CopyTo(other);
     }
 
 private:
