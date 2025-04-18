@@ -39,7 +39,7 @@ def run_cmd(cmd, execution_path=None):
                            stdin=subprocess.PIPE,
                            stderr=subprocess.PIPE,
                            cwd=execution_path)
-    stdout, stderr = proc.communicate(timeout=1)
+    stdout, stderr = proc.communicate(timeout=300)
     if proc.returncode != 0:
         raise Exception(stderr.decode())
 
