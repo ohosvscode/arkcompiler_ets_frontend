@@ -2064,26 +2064,23 @@ bool ETSChecker::CmpAssemblerTypesWithRank(Signature const *const sig1, Signatur
 
 bool ETSChecker::HasSameAssemblySignature(Signature const *const sig1, Signature const *const sig2) noexcept
 {
-    if (sig1->ArgCount() != sig2->ArgCount()) {
+    if (sig1->FullParamCount() != sig2->FullParamCount()) {
         return false;
     }
 
-    if (!CmpAssemblerTypesWithRank(sig1, sig2)) {
-        return false;
+    auto sig1AllParamVector = sig1->FullParams();
+    auto sig2AllParamVector = sig2->FullParams();
+
+    for (size_t ix = 0U; ix < sig1AllParamVector.size(); ++ix) {
+        std::stringstream s1;
+        std::stringstream s2;
+        sig1AllParamVector[ix]->TsType()->ToAssemblerTypeWithRank(s1);
+        sig2AllParamVector[ix]->TsType()->ToAssemblerTypeWithRank(s2);
+        if (s1.str() != s2.str()) {
+            return false;
+        }
     }
-    auto *rv1 = sig1->RestVar();
-    auto *rv2 = sig2->RestVar();
-    if (rv1 == nullptr && rv2 == nullptr) {
-        return true;
-    }
-    if (rv1 == nullptr || rv2 == nullptr) {  // exactly one of them is null
-        return false;
-    }
-    std::stringstream s1;
-    std::stringstream s2;
-    rv1->TsType()->ToAssemblerTypeWithRank(s1);
-    rv2->TsType()->ToAssemblerTypeWithRank(s2);
-    return s1.str() == s2.str();
+    return true;
 }
 
 bool ETSChecker::HasSameAssemblySignatures(ETSFunctionType const *const func1,
