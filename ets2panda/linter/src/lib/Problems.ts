@@ -188,6 +188,7 @@ export enum FaultID {
   SdkTypeQuery,
   InteropJsObjectUsage,
   LimitedStdLibNoImportConcurrency,
+  NoJsImportAwait,
   // this should always be last enum
   LAST_ID
 }

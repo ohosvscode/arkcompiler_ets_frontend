@@ -131,6 +131,7 @@ export class TypeScriptLinter {
   private fileExportDeclCaches: Set<ts.Node> | undefined;
 
   private sourceFile?: ts.SourceFile;
+  private useStatic?: boolean;
   private readonly compatibleSdkVersion: number;
   private readonly compatibleSdkVersionStage: string;
   private static sharedModulesCache: Map<string, boolean>;
@@ -289,7 +290,8 @@ export class TypeScriptLinter {
     [ts.SyntaxKind.NonNullExpression, this.handleNonNullExpression],
     [ts.SyntaxKind.HeritageClause, this.handleHeritageClause],
     [ts.SyntaxKind.TaggedTemplateExpression, this.handleTaggedTemplatesExpression],
-    [ts.SyntaxKind.StructDeclaration, this.handleStructDeclaration]
+    [ts.SyntaxKind.StructDeclaration, this.handleStructDeclaration],
+    [ts.SyntaxKind.AwaitExpression, this.handleAwaitExpression]
   ]);
 
   private getLineAndCharacterOfNode(node: ts.Node | ts.CommentRange): ts.LineAndCharacter {
@@ -4328,6 +4330,7 @@ export class TypeScriptLinter {
 
     this.sourceFile = sourceFile;
     this.fileExportDeclCaches = undefined;
+    this.useStatic = TsUtils.isArkts12File(sourceFile);
     this.extractImportedNames(this.sourceFile);
     this.visitSourceFile(this.sourceFile);
     this.handleCommentDirectives(this.sourceFile);
@@ -5936,6 +5939,25 @@ export class TypeScriptLinter {
           this.incrementCounters(importDeclaration, FaultID.LimitedStdLibNoImportConcurrency);
         }
       }
+    }
+  }
+  
+  private handleAwaitExpression(node: ts.Node): void {
+    if (!this.options.arkts2 || !this.useStatic) {
+      return
+    };
+    const awaitExpr = node as ts.AwaitExpression;
+    const checkAndReportJsImportAwait = (targetNode: ts.Node): boolean => {
+      if (ts.isIdentifier(targetNode) && this.tsUtils.isJsImport(targetNode)) {
+        this.incrementCounters(node, FaultID.NoJsImportAwait);
+        return true;
+      }
+      return false;
+    };
+    const expr = awaitExpr.expression;
+    checkAndReportJsImportAwait(expr);
+    if (ts.isCallExpression(expr)) {
+      checkAndReportJsImportAwait(expr.expression);
     }
   }
 }
