@@ -17,6 +17,18 @@ import * as ts from 'typescript';
 import type { CommandLineOptions } from '../../lib/CommandLineOptions';
 import { createCompilerHost } from './ResolveSdks';
 
+
+function getTargetESVersionLib(optionsTarget: ts.ScriptTarget): string[] {
+  switch(optionsTarget){
+    case ts.ScriptTarget.ES2017:
+      return ['lib.es2017.d.ts'];
+    case ts.ScriptTarget.ES2021:
+      return ['lib.es2021.d.ts']
+    default:
+      return ['lib.es2021.d.ts'];
+  }
+}
+
 export function formTscOptions(
   cmdOptions: CommandLineOptions,
   overrideCompilerOptions: ts.CompilerOptions
@@ -31,13 +43,16 @@ export function formTscOptions(
     options.options = Object.assign(options.options, overrideCompilerOptions);
     return options;
   }
+  const ESVersion = ts.ScriptTarget.ES2021;
+  const ESVersionLib = getTargetESVersionLib(ESVersion);
   const options: ts.CreateProgramOptions = {
     rootNames: cmdOptions.inputFiles,
     options: {
-      target: ts.ScriptTarget.Latest,
+      target: ESVersion,
       module: ts.ModuleKind.CommonJS,
       allowJs: true,
-      checkJs: true
+      checkJs: false,
+      lib: ESVersionLib,
     }
   };
   if (cmdOptions.sdkDefaultApiPath && cmdOptions.arktsWholeProjectPath && cmdOptions.sdkExternalApiPath) {
