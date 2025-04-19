@@ -385,12 +385,31 @@ bool ETSChecker::ValidateSignatureRequiredParams(Signature *substitutedSig,
     return true;
 }
 
+static bool checkRecordNarrowing(ir::Expression *argument, Type *targetType)
+{
+    auto targetTypeAssemblerName = targetType->ToAssemblerName().str();
+
+    if ((argument->Type() == ir::AstNodeType::NUMBER_LITERAL) &&
+        (targetTypeAssemblerName == compiler::Signatures::BUILTIN_BYTE ||
+         targetTypeAssemblerName == compiler::Signatures::PRIMITIVE_BYTE ||
+         targetTypeAssemblerName == compiler::Signatures::BUILTIN_SHORT ||
+         targetTypeAssemblerName == compiler::Signatures::PRIMITIVE_SHORT)) {
+        return true;
+    }
+
+    return false;
+}
+
 bool ETSChecker::ValidateSignatureInvocationContext(Signature *substitutedSig, ir::Expression *argument,
                                                     std::size_t index, TypeRelationFlag flags)
 {
     Type *targetType = substitutedSig->Params()[index]->TsType();
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     Type *argumentType = argument->Check(this);
+
+    if (checkRecordNarrowing(argument, targetType)) {
+        flags |= TypeRelationFlag::NARROWING;
+    }
 
     flags |= TypeRelationFlag::ONLY_CHECK_WIDENING;
 
