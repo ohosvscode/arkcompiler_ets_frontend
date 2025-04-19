@@ -877,6 +877,19 @@ checker::Type *ETSAnalyzer::Check(ir::ArrayExpression *expr) const
     return expr->TsType();
 }
 
+static void ArrowFunctionRecursiveHandel(const ir::ArrowFunctionExpression *expr, Signature *signature,
+                                         ETSChecker *checker)
+{
+    auto *parent = expr->Parent();
+    auto *variable = parent->IsVariableDeclarator() ? parent->AsVariableDeclarator()->Id()->AsIdentifier()->Variable()
+                     : parent->IsClassProperty()
+                         ? parent->AsClassProperty()->AsClassElement()->Key()->AsIdentifier()->Variable()
+                         : nullptr;
+    if (variable != nullptr && variable->TsType() == nullptr) {
+        variable->SetTsType(checker->CreateETSArrowType(signature));
+    }
+}
+
 checker::Type *ETSAnalyzer::Check(ir::ArrowFunctionExpression *expr) const
 {
     ETSChecker *checker = GetETSChecker();
@@ -928,6 +941,7 @@ checker::Type *ETSAnalyzer::Check(ir::ArrowFunctionExpression *expr) const
     auto *signature = expr->Function()->Signature();
 
     checker->Context().SetContainingSignature(signature);
+    ArrowFunctionRecursiveHandel(expr, signature, checker);
     expr->Function()->Body()->Check(checker);
 
     auto *funcType = checker->CreateETSArrowType(signature);
