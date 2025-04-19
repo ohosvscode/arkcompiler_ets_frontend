@@ -100,12 +100,20 @@ def pack_arkanalyzer(options):
     pack_suffix = '.tgz'
     clean_old_packages(aa_path, pack_prefix, pack_suffix)
 
-    ts_install_cmd = [options.npm, 'install', options.typescript]
-    compile_cmd = [options.npm, 'run', 'compile']
-    pack_cmd = [options.npm, 'pack']
-    run_cmd(ts_install_cmd, aa_path)
-    run_cmd(compile_cmd, aa_path)
-    run_cmd(pack_cmd, aa_path)
+    package_json = os.path.join(aa_path, 'package.json')
+    package_json_bak = os.path.join(aa_path, 'package.json.bak')
+    shutil.copy2(package_json, package_json_bak)
+
+    try:
+        ts_install_cmd = [options.npm, 'install', options.typescript]
+        compile_cmd = [options.npm, 'run', 'compile']
+        pack_cmd = [options.npm, 'pack']
+        
+        run_cmd(ts_install_cmd, aa_path)
+        run_cmd(compile_cmd, aa_path)
+        run_cmd(pack_cmd, aa_path)
+    finally:
+        shutil.move(package_json_bak, package_json)
 
 
 def install_homecheck(options):
@@ -116,25 +124,36 @@ def install_homecheck(options):
     hc_pack_prefix = 'homecheck-'
     pack_suffix = '.tgz'
     exist_aa_packs = find_files_by_prefix_suffix(aa_path, aa_pack_prefix, pack_suffix)
-    if (exist_aa_packs):
+    
+    if exist_aa_packs:
         aa_install_cmd = [options.npm, 'install', exist_aa_packs[0]]
         run_cmd(aa_install_cmd, hc_path)
     else:
         raise Exception('Failed to find arkanalyzer npm package')
 
     clean_old_packages(hc_path, hc_pack_prefix, pack_suffix)
-    ts_install_cmd = [options.npm, 'install', '--no-save', options.typescript]
-    pack_cmd = [options.npm, 'pack']
-    compile_cmd = [options.npm, 'run', 'compile']
-    run_cmd(ts_install_cmd, hc_path)
-    run_cmd(compile_cmd, hc_path)
-    run_cmd(pack_cmd, hc_path)
-    exist_hc_packs = find_files_by_prefix_suffix(hc_path, hc_pack_prefix, pack_suffix)
-    if (exist_hc_packs):
-        hc_install_cmd = [options.npm, 'install', exist_hc_packs[0]]
-        run_cmd(hc_install_cmd, options.source_path)
-    else:
-        raise Exception('Failed to find homecheck npm package')
+
+    package_json = os.path.join(hc_path, 'package.json')
+    package_json_bak = os.path.join(hc_path, 'package.json.bak')
+    shutil.copy2(package_json, package_json_bak)
+
+    try:
+        ts_install_cmd = [options.npm, 'install', '--no-save', options.typescript]
+        pack_cmd = [options.npm, 'pack']
+        compile_cmd = [options.npm, 'run', 'compile']
+        
+        run_cmd(ts_install_cmd, hc_path)
+        run_cmd(compile_cmd, hc_path)
+        run_cmd(pack_cmd, hc_path)
+        
+        exist_hc_packs = find_files_by_prefix_suffix(hc_path, hc_pack_prefix, pack_suffix)
+        if exist_hc_packs:
+            hc_install_cmd = [options.npm, 'install', exist_hc_packs[0]]
+            run_cmd(hc_install_cmd, options.source_path)
+        else:
+            raise Exception('Failed to find homecheck npm package')
+    finally:
+        shutil.move(package_json_bak, package_json)
 
 
 def extract(package_path, dest_path, package_name):
