@@ -214,10 +214,20 @@ __attribute__((unused)) char const *ArenaStrdup(ArenaAllocator *allocator, char 
     return res;
 }
 
-extern "C" es2panda_Config *CreateConfig(int args, char const *const *argv)
+extern "C" void MemInitialize()
 {
     mem::MemConfig::Initialize(0, 0, COMPILER_SIZE, 0, 0, 0);
     PoolManager::Initialize(PoolType::MMAP);
+}
+
+extern "C" void MemFinalize()
+{
+    PoolManager::Finalize();
+    mem::MemConfig::Finalize();
+}
+
+extern "C" es2panda_Config *CreateConfig(int args, char const *const *argv)
+{
     auto diagnosticEngine = new util::DiagnosticEngine();
     auto *options = new util::Options(argv[0], *diagnosticEngine);
     if (!options->Parse(Span(argv, args))) {
@@ -235,9 +245,6 @@ extern "C" es2panda_Config *CreateConfig(int args, char const *const *argv)
 
 extern "C" void DestroyConfig(es2panda_Config *config)
 {
-    PoolManager::Finalize();
-    mem::MemConfig::Finalize();
-
     auto *cfg = reinterpret_cast<ConfigImpl *>(config);
     if (cfg == nullptr) {
         return;
@@ -276,7 +283,6 @@ extern "C" __attribute__((unused)) es2panda_GlobalContext *CreateGlobalContext(c
         globalContext->externalProgramAllocators.emplace(fileName, globalAllocator);
     }
 
-    //GenerateStdLibCache();
     return reinterpret_cast<es2panda_GlobalContext *>(globalContext);
 }
 
@@ -997,6 +1003,8 @@ extern "C" void InsertETSImportDeclarationAndParse(es2panda_Context *context, es
 es2panda_Impl g_impl = {
     ES2PANDA_LIB_VERSION,
 
+    MemInitialize,
+    MemFinalize,
     CreateConfig,
     DestroyConfig,
     ConfigGetOptions,

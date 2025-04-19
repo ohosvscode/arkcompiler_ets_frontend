@@ -1,0 +1,403 @@
+diff --git a/ets2panda/bindings/BUILD.gn b/ets2panda/bindings/BUILD.gn
+index 5db6f1d96..38e460fe9 100644
+--- a/ets2panda/bindings/BUILD.gn
++++ b/ets2panda/bindings/BUILD.gn
+@@ -22,7 +22,6 @@ npm_path = "//prebuilts/build-tools/common/nodejs/current/bin/npm"
+ 
+ shared_library("ts_bindings") {
+   sources = [
+-    "./native/src/callback-resource.cpp",
+     "./native/src/common-interop.cpp",
+     "./native/src/convertors-napi.cpp",
+     "./native/src/lsp.cpp",
+@@ -183,8 +182,6 @@ shared_library("ts_bindings") {
+ shared_library("public") {
+   sources = [
+     "./native/src/bridges.cpp",
+-    "./native/src/callback-resource.cpp",
+-    "./native/src/common-interop.cpp",
+     "./native/src/common.cpp",
+     "./native/src/convertors-napi.cpp",
+   ]
+diff --git a/ets2panda/bindings/native/src/common.cpp b/ets2panda/bindings/native/src/common.cpp
+index 78f051246..aa3c05b88 100644
+--- a/ets2panda/bindings/native/src/common.cpp
++++ b/ets2panda/bindings/native/src/common.cpp
+@@ -131,4 +131,54 @@ KNativePointer impl_DestroyContext(KNativePointer contextPtr)
+ }
+ TS_INTEROP_1(DestroyContext, KNativePointer, KNativePointer)
+ 
++void impl_MemInitialize()
++{
++    GetPublicImpl()->MemInitialize();
++}
++TS_INTEROP_V0(MemInitialize)
++
++void impl_MemFinalize()
++{
++    GetPublicImpl()->MemFinalize();
++}
++TS_INTEROP_V0(MemFinalize)
++
++KNativePointer impl_CreateGlobalContext(KStringArray externalFileListPtr, KInt fileNum)
++{
++    const std::size_t headerLen = 4;
++
++    const char **externalFileList = new const char *[fileNum];
++    std::size_t position = headerLen;
++    std::size_t strLen;
++    for (std::size_t i = 0; i < static_cast<std::size_t>(fileNum); ++i) {
++        strLen = UnpackUInt(externalFileListPtr + position);
++        position += headerLen;
++        externalFileList[i] =
++            strdup(std::string(reinterpret_cast<const char *>(externalFileListPtr + position), strLen).c_str());
++        position += strLen;
++    }
++
++    return GetPublicImpl()->CreateGlobalContext(externalFileList, fileNum);
++}
++TS_INTEROP_2(CreateGlobalContext, KNativePointer, KStringArray, KInt)
++
++void impl_DestroyGlobalContext(KNativePointer globalContextPtr)
++{
++    auto context = reinterpret_cast<es2panda_GlobalContext *>(globalContextPtr);
++    GetPublicImpl()->DestroyGlobalContext(context);
++}
++TS_INTEROP_V1(DestroyGlobalContext, KNativePointer)
++
++KNativePointer impl_CreateCacheContextFromString(KNativePointer configPtr, KStringPtr &sourcePtr,
++                                                 KStringPtr &filenamePtr, KNativePointer globalContext,
++                                                 KBoolean isExternal)
++{
++    auto config = reinterpret_cast<es2panda_Config *>(configPtr);
++    auto context = reinterpret_cast<es2panda_GlobalContext *>(globalContext);
++    return GetPublicImpl()->CreateCacheContextFromString(config, sourcePtr.data(), filenamePtr.data(), context,
++                                                         isExternal);
++}
++TS_INTEROP_5(CreateCacheContextFromString, KNativePointer, KNativePointer, KStringPtr, KStringPtr, KNativePointer,
++             KBoolean)
++
+ // NOLINTEND
+diff --git a/ets2panda/bindings/src/Es2pandaNativeModule.ts b/ets2panda/bindings/src/Es2pandaNativeModule.ts
+index 89ed6a70f..b9f8aa045 100644
+--- a/ets2panda/bindings/src/Es2pandaNativeModule.ts
++++ b/ets2panda/bindings/src/Es2pandaNativeModule.ts
+@@ -423,6 +423,27 @@ export class Es2pandaNativeModule {
+   _toLineColumnOffset(context: KNativePointer, position: KInt): KPtr {
+     throw new Error('Not implemented');
+   }
++
++  _MemInitialize(): void {
++    throw new Error('Not implemented');
++  }
++
++  _MemFinalize(): void {
++    throw new Error('Not implemented');
++  }
++
++  _CreateGlobalContext(externalFileList: string[] | Uint8Array, fileNum: KInt): KPtr {
++    throw new Error('Not implemented');
++  }
++
++  _DestroyGlobalContext(contextPtr: KPtr): void {
++    throw new Error('Not implemented');
++  }
++
++  _CreateCacheContextFromString(config: KPtr, source: String, filename: String, globalContext: KPtr,
++    isExternal: boolean): KPtr {
++    throw new Error('Not implemented');
++  }
+ }
+ 
+ export function initEs2panda(): Es2pandaNativeModule {
+diff --git a/ets2panda/bindings/src/driver_helper.ts b/ets2panda/bindings/src/driver_helper.ts
+index 29f82f3d0..e2ee4b1df 100644
+--- a/ets2panda/bindings/src/driver_helper.ts
++++ b/ets2panda/bindings/src/driver_helper.ts
+@@ -87,8 +87,8 @@ export class LspDriverHelper {
+     return Config.create(cmd, filePath, pandaLibPath, true);
+   }
+ 
+-  public createCtx(source: string, filePath: string, cfg: Config): KNativePointer {
+-    return Context.lspCreateFromString(source, filePath, cfg);
++  public createCtx(source: string, filePath: string, cfg: Config, globalContextPtr: KNativePointer): KNativePointer {
++    return Context.lspCreateFromString(source, filePath, cfg, globalContextPtr);
+   }
+ 
+   public proceedToState(ctx: KNativePointer, state: Es2pandaContextState): void {
+diff --git a/ets2panda/bindings/src/lsp_helper.ts b/ets2panda/bindings/src/lsp_helper.ts
+index 544fbc2a4..977b92f2e 100644
+--- a/ets2panda/bindings/src/lsp_helper.ts
++++ b/ets2panda/bindings/src/lsp_helper.ts
+@@ -33,6 +33,7 @@ import { PluginDriver, PluginHook } from './ui_plugins_driver';
+ 
+ import * as fs from 'fs';
+ import * as path from 'path';
++import { KNativePointer } from './InteropTypes';
+ 
+ function initBuildEnv(): void {
+   const currentPath: string | undefined = process.env.PATH;
+@@ -45,6 +46,8 @@ export class Lsp {
+   private fileNameToArktsconfig: Record<string, string>; // Map<fileName, arktsconfig.json>
+   private moduleToBuildConfig: Record<string, BuildConfig>; // Map<moduleName, build_config.json>
+   private getFileContent: (filePath: string) => string;
++  private globalContextPtr: KNativePointer;
++  private files: string[];
+ 
+   constructor(projectPath: string, getContentCallback?: (filePath: string) => string) {
+     initBuildEnv();
+@@ -54,6 +57,28 @@ export class Lsp {
+     let buildConfigPath = path.join(projectPath, '.idea', '.deveco', 'lsp_build_config.json');
+     this.moduleToBuildConfig = JSON.parse(fs.readFileSync(buildConfigPath, 'utf-8'));
+     this.getFileContent = getContentCallback || ((path) => fs.readFileSync(path, 'utf8'));
++    this.files = Object.keys(this.fileNameToArktsconfig);
++    global.es2pandaPublic._MemInitialize();
++    this.globalContextPtr = global.es2pandaPublic._CreateGlobalContext(this.files, this.files.length);
++    for (let i = 0; i < this.files.length; i++) {
++      let lspDriverHelper = new LspDriverHelper();
++      let filePath = path.resolve(this.files[i].valueOf());
++      let arktsconfig = this.fileNameToArktsconfig[filePath];
++      let ets2pandaCmd = ['-', '--extension', 'ets', '--arktsconfig', arktsconfig];
++      let config = lspDriverHelper.createCfg(ets2pandaCmd, filePath, this.pandaLibPath);
++      let source = fs.readFileSync(filePath, 'utf8').toString().replace(/\r\n/g, '\n');
++      let context = lspDriverHelper.createCtx(source, filePath, config, this.globalContextPtr)
++      PluginDriver.getInstance().getPluginContext().setContextPtr(context);
++      lspDriverHelper.proceedToState(context, Es2pandaContextState.ES2PANDA_STATE_PARSED);
++      PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
++      lspDriverHelper.proceedToState(context, Es2pandaContextState.ES2PANDA_STATE_CHECKED);
++      lspDriverHelper.destroyConfig(config);
++    }
++  }
++
++  dispose() {
++    global.es2panda._DestroyGlobalContext(this.globalContextPtr);
++    global.es2panda._MemFinalize();
+   }
+ 
+   getDefinitionAtPosition(filename: String, offset: number): LspDefinitionData {
+@@ -63,7 +88,7 @@ export class Lsp {
+     let ets2pandaCmd = ['-', '--extension', 'ets', '--arktsconfig', arktsconfig];
+     let localCfg = lspDriverHelper.createCfg(ets2pandaCmd, filePath, this.pandaLibPath);
+     const source = this.getFileContent(filePath).replace(/\r\n/g, '\n');
+-    let localCtx = lspDriverHelper.createCtx(source, filePath, localCfg);
++    let localCtx = lspDriverHelper.createCtx(source, filePath, localCfg, this.globalContextPtr);
+     PluginDriver.getInstance().getPluginContext().setContextPtr(localCtx);
+     lspDriverHelper.proceedToState(localCtx, Es2pandaContextState.ES2PANDA_STATE_PARSED);
+     PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
+@@ -83,7 +108,7 @@ export class Lsp {
+     let pandaLibPath: string = path.resolve(__dirname, '../../ets2panda/lib');
+     let localCfg = lspDriverHelper.createCfg(ets2pandaCmd, filePath, pandaLibPath);
+     const source = this.getFileContent(filePath).replace(/\r\n/g, '\n');
+-    let localCtx = lspDriverHelper.createCtx(source, filePath, localCfg);
++    let localCtx = lspDriverHelper.createCtx(source, filePath, localCfg, this.globalContextPtr);
+     PluginDriver.getInstance().getPluginContext().setContextPtr(localCtx);
+     lspDriverHelper.proceedToState(localCtx, Es2pandaContextState.ES2PANDA_STATE_PARSED);
+     PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
+@@ -102,7 +127,7 @@ export class Lsp {
+     let ets2pandaCmd = ['-', '--extension', 'ets', '--arktsconfig', arktsconfig];
+     let localCfg = lspDriverHelper.createCfg(ets2pandaCmd, filePath, this.pandaLibPath);
+     const source = this.getFileContent(filePath).replace(/\r\n/g, '\n');
+-    let localCtx = lspDriverHelper.createCtx(source, filePath, localCfg);
++    let localCtx = lspDriverHelper.createCtx(source, filePath, localCfg, this.globalContextPtr);
+     PluginDriver.getInstance().getPluginContext().setContextPtr(localCtx);
+     lspDriverHelper.proceedToState(localCtx, Es2pandaContextState.ES2PANDA_STATE_PARSED);
+     PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
+@@ -121,7 +146,7 @@ export class Lsp {
+     let ets2pandaCmd = ['-', '--extension', 'ets', '--arktsconfig', arktsconfig];
+     let localCfg = lspDriverHelper.createCfg(ets2pandaCmd, filePath, this.pandaLibPath);
+     const source = this.getFileContent(filePath).replace(/\r\n/g, '\n');
+-    let localCtx = lspDriverHelper.createCtx(source, filePath, localCfg);
++    let localCtx = lspDriverHelper.createCtx(source, filePath, localCfg, this.globalContextPtr);
+     PluginDriver.getInstance().getPluginContext().setContextPtr(localCtx);
+     lspDriverHelper.proceedToState(localCtx, Es2pandaContextState.ES2PANDA_STATE_PARSED);
+     PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
+@@ -140,7 +165,7 @@ export class Lsp {
+     let ets2pandaCmd = ['-', '--extension', 'ets', '--arktsconfig', arktsconfig];
+     let localCfg = lspDriverHelper.createCfg(ets2pandaCmd, filePath, this.pandaLibPath);
+     const source = this.getFileContent(filePath).replace(/\r\n/g, '\n');
+-    let localCtx = lspDriverHelper.createCtx(source, filePath, localCfg);
++    let localCtx = lspDriverHelper.createCtx(source, filePath, localCfg, this.globalContextPtr);
+     PluginDriver.getInstance().getPluginContext().setContextPtr(localCtx);
+     lspDriverHelper.proceedToState(localCtx, Es2pandaContextState.ES2PANDA_STATE_PARSED);
+     PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
+@@ -158,7 +183,7 @@ export class Lsp {
+       let ets2pandaCmd = ['-', '--extension', 'ets', '--arktsconfig', arktsconfig];
+       let localCfg = lspDriverHelper.createCfg(ets2pandaCmd, filePath, this.pandaLibPath);
+       const source = fs.readFileSync(filePath, 'utf8').toString().replace(/\r\n/g, '\n');
+-      let localCtx = lspDriverHelper.createCtx(source, filePath, localCfg);
++      let localCtx = lspDriverHelper.createCtx(source, filePath, localCfg, this.globalContextPtr);
+       PluginDriver.getInstance().getPluginContext().setContextPtr(localCtx);
+       lspDriverHelper.proceedToState(localCtx, Es2pandaContextState.ES2PANDA_STATE_PARSED);
+       PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
+@@ -184,7 +209,7 @@ export class Lsp {
+     let ets2pandaCmd = ['-', '--extension', 'ets', '--arktsconfig', arktsconfig];
+     let localCfg = lspDriverHelper.createCfg(ets2pandaCmd, filePath, this.pandaLibPath);
+     const source = this.getFileContent(filePath).replace(/\r\n/g, '\n');
+-    let localCtx = lspDriverHelper.createCtx(source, filePath, localCfg);
++    let localCtx = lspDriverHelper.createCtx(source, filePath, localCfg, this.globalContextPtr);
+     PluginDriver.getInstance().getPluginContext().setContextPtr(localCtx);
+     lspDriverHelper.proceedToState(localCtx, Es2pandaContextState.ES2PANDA_STATE_PARSED);
+     PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
+@@ -202,7 +227,7 @@ export class Lsp {
+       let ets2pandaCmd = ['-', '--extension', 'ets', '--arktsconfig', arktsconfig];
+       let localCfg = lspDriverHelper.createCfg(ets2pandaCmd, filePath, this.pandaLibPath);
+       const source = fs.readFileSync(filePath, 'utf8').toString().replace(/\r\n/g, '\n');
+-      let localCtx = lspDriverHelper.createCtx(source, filePath, localCfg);
++      let localCtx = lspDriverHelper.createCtx(source, filePath, localCfg, this.globalContextPtr);
+       PluginDriver.getInstance().getPluginContext().setContextPtr(localCtx);
+       lspDriverHelper.proceedToState(localCtx, Es2pandaContextState.ES2PANDA_STATE_PARSED);
+       PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
+@@ -224,7 +249,7 @@ export class Lsp {
+     let ets2pandaCmd = ['-', '--extension', 'ets', '--arktsconfig', arktsconfig];
+     let localCfg = lspDriverHelper.createCfg(ets2pandaCmd, filePath, this.pandaLibPath);
+     const source = this.getFileContent(filePath).replace(/\r\n/g, '\n');
+-    let localCtx = lspDriverHelper.createCtx(source, filePath, localCfg);
++    let localCtx = lspDriverHelper.createCtx(source, filePath, localCfg, this.globalContextPtr);
+     PluginDriver.getInstance().getPluginContext().setContextPtr(localCtx);
+     lspDriverHelper.proceedToState(localCtx, Es2pandaContextState.ES2PANDA_STATE_PARSED);
+     PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
+@@ -243,7 +268,7 @@ export class Lsp {
+     let ets2pandaCmd = ['-', '--extension', 'ets', '--arktsconfig', arktsconfig];
+     let localCfg = lspDriverHelper.createCfg(ets2pandaCmd, filePath, this.pandaLibPath);
+     const source = this.getFileContent(filePath).replace(/\r\n/g, '\n');
+-    let localCtx = lspDriverHelper.createCtx(source, filePath, localCfg);
++    let localCtx = lspDriverHelper.createCtx(source, filePath, localCfg, this.globalContextPtr);
+     PluginDriver.getInstance().getPluginContext().setContextPtr(localCtx);
+     lspDriverHelper.proceedToState(localCtx, Es2pandaContextState.ES2PANDA_STATE_PARSED);
+     PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
+@@ -262,7 +287,7 @@ export class Lsp {
+     let ets2pandaCmd = ['-', '--extension', 'ets', '--arktsconfig', arktsconfig];
+     let localCfg = lspDriverHelper.createCfg(ets2pandaCmd, filePath, this.pandaLibPath);
+     const source = this.getFileContent(filePath).replace(/\r\n/g, '\n');
+-    let localCtx = lspDriverHelper.createCtx(source, filePath, localCfg);
++    let localCtx = lspDriverHelper.createCtx(source, filePath, localCfg, this.globalContextPtr);
+     PluginDriver.getInstance().getPluginContext().setContextPtr(localCtx);
+     lspDriverHelper.proceedToState(localCtx, Es2pandaContextState.ES2PANDA_STATE_PARSED);
+     PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
+@@ -281,7 +306,7 @@ export class Lsp {
+     let ets2pandaCmd = ['-', '--extension', 'ets', '--arktsconfig', arktsconfig];
+     let localCfg = lspDriverHelper.createCfg(ets2pandaCmd, filePath, this.pandaLibPath);
+     const source = this.getFileContent(filePath).replace(/\r\n/g, '\n');
+-    let localCtx = lspDriverHelper.createCtx(source, filePath, localCfg);
++    let localCtx = lspDriverHelper.createCtx(source, filePath, localCfg, this.globalContextPtr);
+     PluginDriver.getInstance().getPluginContext().setContextPtr(localCtx);
+     lspDriverHelper.proceedToState(localCtx, Es2pandaContextState.ES2PANDA_STATE_PARSED);
+     PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
+@@ -310,7 +335,7 @@ export class Lsp {
+       }
+       offset += wildcard.length;
+     }
+-    let localCtx = lspDriverHelper.createCtx(source, filePath, localCfg);
++    let localCtx = lspDriverHelper.createCtx(source, filePath, localCfg, this.globalContextPtr);
+     PluginDriver.getInstance().getPluginContext().setContextPtr(localCtx);
+     lspDriverHelper.proceedToState(localCtx, Es2pandaContextState.ES2PANDA_STATE_PARSED);
+     PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
+@@ -329,7 +354,7 @@ export class Lsp {
+     let ets2pandaCmd = ['-', '--extension', 'ets', '--arktsconfig', arktsconfig];
+     let localCfg = lspDriverHelper.createCfg(ets2pandaCmd, filePath, this.pandaLibPath);
+     const source = this.getFileContent(filePath).replace(/\r\n/g, '\n');
+-    let localCtx = lspDriverHelper.createCtx(source, filePath, localCfg);
++    let localCtx = lspDriverHelper.createCtx(source, filePath, localCfg, this.globalContextPtr);
+     PluginDriver.getInstance().getPluginContext().setContextPtr(localCtx);
+     lspDriverHelper.proceedToState(localCtx, Es2pandaContextState.ES2PANDA_STATE_PARSED);
+     PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
+diff --git a/ets2panda/bindings/src/types.ts b/ets2panda/bindings/src/types.ts
+index 2a34d968b..a7d8f50ca 100644
+--- a/ets2panda/bindings/src/types.ts
++++ b/ets2panda/bindings/src/types.ts
+@@ -13,7 +13,7 @@
+  * limitations under the License.
+  */
+ 
+-import { KNativePointer as KPtr } from './InteropTypes';
++import { KNativePointer, KNativePointer as KPtr } from './InteropTypes';
+ import { global } from './global';
+ import { throwError } from './utils';
+ import { passString, passStringArray, unpackString } from './private';
+@@ -103,11 +103,11 @@ export class Context extends ArktsObject {
+     );
+   }
+ 
+-  static lspCreateFromString(source: string, filePath: string, cfg: Config): KPtr {
++  static lspCreateFromString(source: string, filePath: string, cfg: Config, globalContextPtr: KNativePointer): KPtr {
+     if (cfg === undefined) {
+       throwError(`Config not initialized`);
+     }
+-    return global.es2pandaPublic._CreateContextFromString(cfg.peer, passString(source), passString(filePath));
++    return global.es2pandaPublic._CreateCacheContextFromString(cfg.peer, passString(source), passString(filePath), globalContextPtr, true);
+   }
+ }
+ 
+diff --git a/ets2panda/driver/build_system/package.json b/ets2panda/driver/build_system/package.json
+index 597e3abe9..1a2450714 100644
+--- a/ets2panda/driver/build_system/package.json
++++ b/ets2panda/driver/build_system/package.json
+@@ -8,11 +8,9 @@
+     "clean": "rimraf dist",
+     "build": "npm run clean && tsc",
+     "build_debug": "npm run clean && tsc --sourceMap",
+-
+     "mixed_hap:gen_decl": "npm run build && node ./dist/entry.js test/demo_mix_hap/build_config_decl.json",
+     "mixed_hap:gen_abc": "node ./dist/entry.js test/demo_mix_hap/build_config.json",
+     "mixed_hap:run": "npm run mixed_hap:gen_decl && npm run mixed_hap:gen_abc",
+-
+     "demo_hap:gen_abc": "npm run build && node ./dist/entry.js test/demo_hap/build_config.json"
+   },
+   "devDependencies": {
+@@ -21,7 +19,5 @@
+     "@tsconfig/recommended": "1.0.8",
+     "rimraf": "6.0.1"
+   },
+-  "dependencies": {
+-
+-  }
++  "dependencies": {}
+ }
+diff --git a/ets2panda/public/es2panda_lib.cpp b/ets2panda/public/es2panda_lib.cpp
+index b94d358c5..5aa28d9ef 100644
+--- a/ets2panda/public/es2panda_lib.cpp
++++ b/ets2panda/public/es2panda_lib.cpp
+@@ -383,6 +383,15 @@ extern "C" __attribute__((unused)) es2panda_Context *CreateContextFromFile(es2pa
+     return CreateContext(config, ss.str(), sourceFileName, nullptr, false);
+ }
+ 
++extern "C" __attribute__((unused)) es2panda_Context *CreateCacheContextFromString(es2panda_Config *config,
++                                                                                  const char *source,
++                                                                                  char const *fileName,
++                                                                                  es2panda_GlobalContext *globalContext,
++                                                                                  bool isExternal)
++{
++    return CreateContext(config, std::string(source), fileName, globalContext, isExternal);
++}
++
+ extern "C" __attribute__((unused)) es2panda_Context *CreateContextFromString(es2panda_Config *config,
+                                                                              const char *source, char const *fileName)
+ {
+@@ -1011,6 +1020,7 @@ es2panda_Impl g_impl = {
+     CreateContextFromFile,
+     CreateCacheContextFromFile,
+     CreateContextFromString,
++    CreateCacheContextFromString,
+     ProceedToState,
+     DestroyContext,
+     CreateGlobalContext,
+diff --git a/ets2panda/public/es2panda_lib.h b/ets2panda/public/es2panda_lib.h
+index 07f88ef68..4acffca18 100644
+--- a/ets2panda/public/es2panda_lib.h
++++ b/ets2panda/public/es2panda_lib.h
+@@ -163,10 +163,13 @@ struct CAPI_EXPORT es2panda_Impl {
+     es2panda_Context *(*CreateCacheContextFromFile)(es2panda_Config *config, char const *source_file_name,
+                                                     es2panda_GlobalContext *globalContext, bool isExternal);
+     es2panda_Context *(*CreateContextFromString)(es2panda_Config *config, const char *source, char const *file_name);
++    es2panda_Context *(*CreateCacheContextFromString)(es2panda_Config *config, const char *source,
++                                                      char const *file_name, es2panda_GlobalContext *globalContext,
++                                                      bool isExternal);
+     es2panda_Context *(*ProceedToState)(es2panda_Context *context, es2panda_ContextState state);  // context is consumed
+     void (*DestroyContext)(es2panda_Context *context);
+ 
+-    es2panda_GlobalContext *(*CreateGlobalContext)(const char ** externalFileList, size_t fileNum);
++    es2panda_GlobalContext *(*CreateGlobalContext)(const char **externalFileList, size_t fileNum);
+     void (*DestroyGlobalContext)(es2panda_GlobalContext *globalContext);
+ 
+     es2panda_ContextState (*ContextState)(es2panda_Context *context);
+

@@ -152,6 +152,9 @@ typedef enum es2panda_ContextState es2panda_ContextState;
 struct CAPI_EXPORT es2panda_Impl {
     int version;
 
+    void (*MemInitialize)();
+    void (*MemFinalize)();
+
     es2panda_Config *(*CreateConfig)(int argc, char const *const *argv);
     void (*DestroyConfig)(es2panda_Config *config);
     const es2panda_Options *(*ConfigGetOptions)(es2panda_Config *config);

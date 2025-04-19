@@ -41,9 +41,13 @@ struct ConfigImpl {
     std::vector<diagnostic::DiagnosticKind> diagnosticKindStorage;
 };
 
+using ExternalSource = ArenaUnorderedMap<util::StringView, ArenaVector<parser::Program *>>;
+
 struct GlobalContext {
     std::unordered_map<std::string, ArenaAllocator*> externalProgramAllocators;
-    std::unordered_map<std::string, parser::Program *> cachedExternalPrograms;
+    std::unordered_map<std::string, ExternalSource *> cachedExternalPrograms;
+    ArenaAllocator *stdLibAllocator;
+    ExternalSource *stdLibAstCache;
 };
 
 struct Context {
