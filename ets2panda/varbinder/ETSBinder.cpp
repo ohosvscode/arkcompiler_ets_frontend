@@ -1329,7 +1329,7 @@ void ETSBinder::ValidateReexportDeclaration(ir::ETSReExportDeclaration *decl)
 
     const auto *const import = decl->GetETSImportDeclarations();
     const auto &specifiers = import->Specifiers();
-    for (auto specifier : specifiers) {
+    for (auto const specifier : specifiers) {
         // Example: export {foo} from "./A"
         if (specifier->IsImportSpecifier()) {
             auto importSpecifier = specifier->AsImportSpecifier();

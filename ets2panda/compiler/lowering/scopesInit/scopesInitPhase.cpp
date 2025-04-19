@@ -834,6 +834,9 @@ void InitScopesPhaseETS::HandleProgram(parser::Program *program)
         (void)_;
         auto savedTopScope(program->VarBinder()->TopScope());
         auto mainProg = prog_list.front();
+        if (mainProg->IsASTLowered()) {
+            continue;
+        }
         mainProg->VarBinder()->InitTopScope();
         AddGlobalToBinder(mainProg);
         BindScopeNode(mainProg->VarBinder()->GetScope(), mainProg->Ast());

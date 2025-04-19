@@ -59,7 +59,9 @@ bool TopLevelStatements::Perform(public_lib::Context *ctx, parser::Program *prog
     GlobalClassHandler globalClass(ctx->parser->AsETSParser(), program->Allocator());
     for (auto &[package, extPrograms] : program->ExternalSources()) {
         auto moduleDependencies = imports.HandleGlobalStmts(extPrograms);
-        globalClass.SetupGlobalClass(extPrograms, &moduleDependencies);
+        if (!extPrograms.front()->IsASTLowered()){
+            globalClass.SetupGlobalClass(extPrograms, &moduleDependencies);
+        }
     }
 
     ArenaVector<parser::Program *> mainModule(program->Allocator()->Adapter());

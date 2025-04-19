@@ -21,8 +21,10 @@ bool CheckerPhase::Perform(public_lib::Context *ctx, [[maybe_unused]] parser::Pr
 {
     for (auto [_, programList] : program->ExternalSources()) {
         for (auto prog : programList) {
-            for (auto stmt : prog->Ast()->Statements()) {
-                stmt->AddAstNodeFlags(ir::AstNodeFlags::NOCLEANUP);
+            if (!prog->IsASTLowered()) {
+                for (auto stmt : prog->Ast()->Statements()) {
+                    stmt->AddAstNodeFlags(ir::AstNodeFlags::NOCLEANUP);
+                }
             }
         }
     }

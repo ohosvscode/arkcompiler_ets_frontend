@@ -238,7 +238,7 @@ void GlobalClassHandler::SetupGlobalClass(const ArenaVector<parser::Program *> &
     ArenaVector<GlobalStmts> statements(allocator_->Adapter());
     ArenaVector<ir::ETSModule *> namespaces(allocator_->Adapter());
 
-    for (auto program : programs) {
+    for (auto const program : programs) {
         program->Ast()->IterateRecursively([this](ir::AstNode *node) { AddStaticBlockToClass(node); });
         auto &body = program->Ast()->Statements();
         auto stmts = CollectProgramGlobalStatements(body, globalClass, program->Ast());

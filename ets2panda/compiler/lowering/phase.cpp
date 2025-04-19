@@ -277,7 +277,9 @@ bool PhaseForDeclarations::Perform(public_lib::Context *ctx, parser::Program *pr
     for (auto &[_, extPrograms] : program->ExternalSources()) {
         (void)_;
         for (auto *extProg : extPrograms) {
-            result &= Perform(ctx, extProg);
+            if (!extProg->IsASTLowered()){
+                result &= Perform(ctx, extProg);
+            }
         }
     }
 
@@ -329,7 +331,9 @@ bool PhaseForBodies::Perform(public_lib::Context *ctx, parser::Program *program)
         for (auto &[_, extPrograms] : program->ExternalSources()) {
             (void)_;
             for (auto *extProg : extPrograms) {
-                result &= Perform(ctx, extProg);
+                if (!extProg->IsASTLowered()) {
+                    result &= Perform(ctx, extProg);
+                }
             }
         }
     }

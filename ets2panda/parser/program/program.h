@@ -265,6 +265,16 @@ public:
         return isASTchecked_;
     }
 
+    void MarkASTAsLowered()
+    {
+        isASTlowered_ = true;
+    }
+
+    bool IsASTLowered() const
+    {
+        return isASTlowered_;
+    }
+
     bool IsStdLib() const
     {
         // NOTE (hurton): temporary solution, needs rework when std sources are renamed
@@ -331,6 +341,7 @@ public:
     ETSNolintsCollectionMap etsnolintCollection_;
     util::ModuleInfo moduleInfo_;
     bool isASTchecked_ {};
+    bool isASTlowered_ {};
     lexer::SourcePosition packageStartPosition_ {};
     compiler::CFG *cfg_;
     std::vector<std::pair<std::string, ir::AstNode *>> declGenExportNodes_;
