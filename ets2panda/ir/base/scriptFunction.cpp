@@ -273,9 +273,10 @@ checker::VerifiedType ScriptFunction::Check(checker::ETSChecker *checker)
 
 ScriptFunction *ScriptFunction::Construct(ArenaAllocator *allocator)
 {
-    ScriptFunctionData data {nullptr,
-                             FunctionSignature(nullptr, ArenaVector<Expression *>(allocator->Adapter()), nullptr)};
-    return allocator->New<ScriptFunction>(allocator, std::move(data));
+    auto adapter = allocator->Adapter();
+    return allocator->New<ScriptFunction>(
+        allocator,
+        ScriptFunctionData {nullptr, FunctionSignature(nullptr, ArenaVector<Expression *>(adapter), nullptr)});
 }
 
 void ScriptFunction::CopyTo(AstNode *other) const

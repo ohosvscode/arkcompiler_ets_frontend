@@ -73,7 +73,7 @@ void GlobalClassHandler::CollectExportedClasses(ir::ClassDefinition *classDef, c
             continue;
         }
         if (statement->IsClassDeclaration()) {
-            classDef->AddToExportedClasses( statement->AsClassDeclaration());
+            classDef->AddToExportedClasses(statement->AsClassDeclaration());
         }
     }
 }

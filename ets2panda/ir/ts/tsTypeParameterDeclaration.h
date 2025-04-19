@@ -70,7 +70,7 @@ public:
     void AddParam(TSTypeParameter *param)
     {
         if (RequiredParams() == Params().size() && param->DefaultType() == nullptr) {
-            SetRequiredParams(RequiredParams()+1);
+            SetRequiredParams(RequiredParams() + 1);
         }
         auto newNode = reinterpret_cast<TSTypeParameterDeclaration *>(this->GetOrCreateHistoryNode());
         CHANGEABLE_SET_CHILD(newNode);
@@ -109,7 +109,6 @@ public:
     void CopyTo(AstNode *other) const override;
 
 private:
-
     void SetRequiredParams(size_t source);
 
     ArenaVector<TSTypeParameter *> params_;

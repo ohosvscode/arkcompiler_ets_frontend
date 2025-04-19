@@ -92,7 +92,7 @@ class PhaseForBodies : public Phase {
 
 class PhaseManager {
 public:
-    PhaseManager(ScriptExtension ext, ArenaAllocator *allocator) : allocator_ {allocator}, ext_ {ext}
+    PhaseManager(ScriptExtension ext, ArenaAllocator *allocator) : allocator_ {allocator}, ext_ {ext}, readOnly_(false)
     {
         InitializePhases();
         Restart();
@@ -138,6 +138,16 @@ public:
     std::vector<Phase *> RebindPhases();
     std::vector<Phase *> RecheckPhases();
 
+    bool IsReadOnly()
+    {
+        return readOnly_;
+    }
+
+    void SetReadOnly()
+    {
+        readOnly_ = true;
+    }
+
 private:
     void InitializePhases();
     int32_t prev_ {INVALID_PHASE_ID};
@@ -147,6 +157,7 @@ private:
     ArenaAllocator *allocator_ {nullptr};
     ScriptExtension ext_ {ScriptExtension::INVALID};
     std::vector<Phase *> phases_;
+    bool readOnly_;
 };
 
 PhaseManager *GetPhaseManager();

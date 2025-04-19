@@ -48,14 +48,14 @@ public:
         RETURN_GET(ClassProperty, isDefault_);
     }
 
-    void SetDefaultAccessModifier(bool isDefault);
+    void SetDefaultAccessModifier(bool source);
 
     [[nodiscard]] TypeNode *TypeAnnotation() const noexcept
     {
         RETURN_GET(ClassProperty, typeAnnotation_);
     }
 
-    void SetTypeAnnotation(TypeNode *typeAnnotation);
+    void SetTypeAnnotation(TypeNode *source);
 
     [[nodiscard]] PrivateFieldKind ToPrivateFieldKind(bool const isStatic) const override
     {

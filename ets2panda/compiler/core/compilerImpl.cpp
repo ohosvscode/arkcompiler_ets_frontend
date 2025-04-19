@@ -196,6 +196,7 @@ template <typename Parser, typename VarBinder, typename Checker, typename Analyz
 static pandasm::Program *Compile(const CompilationUnit &unit, CompilerImpl *compilerImpl)
 {
     ArenaAllocator allocator(SpaceType::SPACE_TYPE_COMPILER, nullptr, true);
+
     auto program = parser::Program::NewProgram<VarBinder>(&allocator);
     auto parser =
         Parser(&program, unit.options, unit.diagnosticEngine, static_cast<parser::ParserStatus>(unit.rawParserStatus));
@@ -234,8 +235,48 @@ static pandasm::Program *Compile(const CompilationUnit &unit, CompilerImpl *comp
     varbinder->SetContext(&context);
     context.checker->Initialize(varbinder);
 
+    // new
+    auto program2 = parser::Program::NewProgram<VarBinder>(&allocator);
+    auto parser2 =
+        Parser(&program2, unit.options, unit.diagnosticEngine, static_cast<parser::ParserStatus>(unit.rawParserStatus));
+    auto checker2 = Checker(unit.diagnosticEngine);
+    auto analyzer2 = Analyzer(&checker2);
+    auto phaseManager2 = compiler::PhaseManager(unit.ext, &allocator);
+    checker2.SetAnalyzer(&analyzer2);
+
+    auto *varbinder2 = program2.VarBinder();
+    varbinder2->SetProgram(&program2);
+
+    if constexpr (std::is_same_v<Checker, checker::ETSChecker>) {
+        CreateDebuggerEvaluationPlugin(checker2, allocator, &program2, unit.options);
+    }
+
+    public_lib::Context context2;
+
+    auto config2 = public_lib::ConfigImpl {};
+    context2.config = &config2;
+    context2.config->options = &unit.options;
+    context2.sourceFile = &unit.input;
+    context2.allocator = &allocator;
+    context2.queue = compilerImpl->Queue();
+    context2.plugins = &compilerImpl->Plugins();
+    context2.parser = &parser2;
+    context2.checker = &checker2;
+    context2.analyzer = checker2.GetAnalyzer();
+    context2.parserProgram = &program2;
+    context2.codeGenCb = MakeCompileJob<CodeGen, RegSpiller, FunctionEmitter, Emitter, AstCompiler>();
+    context2.diagnosticEngine = &unit.diagnosticEngine;
+    context2.phaseManager = &phaseManager2;
+
+    auto emitter2 = Emitter(&context2);
+    context2.emitter = &emitter2;
+
+    varbinder2->SetContext(&context2);
+    context2.checker->Initialize(varbinder2);
+
     parser.ParseScript(unit.input, unit.options.GetCompilationMode() == CompilationMode::GEN_STD_LIB);
 
+    parser2.ParseScript(unit.input, unit.options.GetCompilationMode() == CompilationMode::GEN_STD_LIB);
     //  We have to check the return status of 'RunVerifierAndPhase` and 'RunPhases` separately because there can be
     //  some internal errors (say, in Post-Conditional check) or terminate options (say in 'CheckOptionsAfterPhase')
     //  that were not reported to the log.
@@ -252,6 +293,13 @@ static pandasm::Program *Compile(const CompilationUnit &unit, CompilerImpl *comp
     }
 
     if (context.diagnosticEngine->IsAnyError()) {
+        return nullptr;
+    }
+
+    phaseManager2.SetReadOnly();
+    program2.externalSources_ = program.externalSources_;
+
+    if (!RunVerifierAndPhases(context, program2)) {
         return nullptr;
     }
 

@@ -34,7 +34,7 @@ void FunctionDeclaration::TransformChildren(const NodeTransformer &cb, std::stri
     for (size_t ix = 0; ix < decorators.size(); ix++) {
         if (auto *transformedNode = cb(decorators[ix]); decorators[ix] != transformedNode) {
             decorators[ix]->SetTransformedNode(transformationName, transformedNode);
-            SetValueDecorators(transformedNode->AsDecorator(),ix);
+            SetValueDecorators(transformedNode->AsDecorator(), ix);
         }
     }
 
@@ -49,7 +49,6 @@ void FunctionDeclaration::TransformChildren(const NodeTransformer &cb, std::stri
 
 void FunctionDeclaration::Iterate(const NodeTraverser &cb) const
 {
-
     for (auto *it : VectorIterationGuard(Decorators())) {
         cb(it);
     }

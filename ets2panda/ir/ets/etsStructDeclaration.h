@@ -33,12 +33,12 @@ public:
         EnableHistory();
     }
 
-    explicit ETSStructDeclaration(ClassDefinition *const def, ArenaAllocator *const allocator,AstNodeHistory *history)
+    explicit ETSStructDeclaration(ClassDefinition *const def, ArenaAllocator *const allocator, AstNodeHistory *history)
         : ClassDeclaration(AstNodeType::STRUCT_DECLARATION, def, allocator)
     {
-        if(history != nullptr){
+        if (history != nullptr) {
             history_ = history;
-        }else{
+        } else {
             EnableHistory();
         }
     }

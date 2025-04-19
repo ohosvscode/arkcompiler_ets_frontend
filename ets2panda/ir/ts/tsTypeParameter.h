@@ -46,11 +46,11 @@ public:
     }
 
     explicit TSTypeParameter(Identifier *name, TypeNode *constraint, TypeNode *defaultType, ModifierFlags flags,
-                             ArenaAllocator *const allocator, AstNodeHistory* history)
+                             ArenaAllocator *const allocator, AstNodeHistory *history)
         : AnnotationAllowed<Expression>(AstNodeType::TS_TYPE_PARAMETER, flags, allocator),
-        name_(name),
-        constraint_(constraint),
-        defaultType_(defaultType)
+          name_(name),
+          constraint_(constraint),
+          defaultType_(defaultType)
     {
         ES2PANDA_ASSERT(flags == ModifierFlags::NONE || flags == ModifierFlags::IN || flags == ModifierFlags::OUT);
         if (history != nullptr) {
@@ -61,11 +61,11 @@ public:
     }
 
     explicit TSTypeParameter(Identifier *name, TypeNode *constraint, TypeNode *defaultType,
-                             ArenaAllocator *const allocator, AstNodeHistory* history)
-    : AnnotationAllowed<Expression>(AstNodeType::TS_TYPE_PARAMETER, allocator),
-      name_(name),
-      constraint_(constraint),
-      defaultType_(defaultType)
+                             ArenaAllocator *const allocator, AstNodeHistory *history)
+        : AnnotationAllowed<Expression>(AstNodeType::TS_TYPE_PARAMETER, allocator),
+          name_(name),
+          constraint_(constraint),
+          defaultType_(defaultType)
     {
         if (history != nullptr) {
             history_ = history;

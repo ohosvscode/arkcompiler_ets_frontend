@@ -75,7 +75,7 @@ void TSInterfaceDeclaration::TransformChildren(const NodeTransformer &cb, std::s
     for (size_t ix = 0; ix < extends.size(); ix++) {
         if (auto *transformedNode = cb(extends[ix]); extends[ix] != transformedNode) {
             extends[ix]->SetTransformedNode(transformationName, transformedNode);
-            SetValueExtends(transformedNode->AsTSInterfaceHeritage(),ix);
+            SetValueExtends(transformedNode->AsTSInterfaceHeritage(), ix);
         }
     }
 

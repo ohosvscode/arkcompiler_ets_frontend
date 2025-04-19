@@ -37,25 +37,30 @@ inline constexpr std::string_view const SET_CHILD_RECURSIVE = "SetChildRecursive
 //         }
 //     }
 
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
 #define CHANGEABLE_SET_CHILD(NodeName) ;
 
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
 #define SETTER_FOR_CHILD_BODY(TypeName, Source, TargetElementName)         \
     auto newNode = reinterpret_cast<TypeName *>(GetOrCreateHistoryNode()); \
     CHANGEABLE_SET_CHILD(newNode);                                         \
     newNode->TargetElementName = Source
 
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
 #define SETTER_FOR_CHILD(TypeName, SourceElementName, TargetElementName, ElementType) \
     void TypeName::Set##SourceElementName(ElementType source)                         \
     {                                                                                 \
         SETTER_FOR_CHILD_BODY(TypeName, source, TargetElementName);                   \
     }
 
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
 #define SETTER_FOR_FIELD(TypeName, SourceElementName, TargetElementName, ElementType)       \
     void TypeName::Set##SourceElementName(ElementType source)                               \
     {                                                                                       \
         reinterpret_cast<TypeName *>(GetOrCreateHistoryNode())->TargetElementName = source; \
     }
 
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
 #define SETTER_FOR_CHILD_REF(TypeName, SourceElementName, TargetElementName, ElementType) \
     [[nodiscard]] ElementType &TypeName::SourceElementName()                              \
     {                                                                                     \
@@ -64,6 +69,7 @@ inline constexpr std::string_view const SET_CHILD_RECURSIVE = "SetChildRecursive
         return newNode->TargetElementName;                                                \
     }
 
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
 #define RETURN_GET(TypeName, Property) return reinterpret_cast<const TypeName *>(GetHistoryNode())->Property;
 
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
@@ -90,6 +96,7 @@ inline constexpr std::string_view const SET_CHILD_RECURSIVE = "SetChildRecursive
     }                                                                                                   \
     SETTER_FOR_CHILD_REF(TypeName, SourceElementName, TargetElementName, ArenaVector<VectorElementType>)
 
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
 #define SETTER_FOR_ARENASET_FIELD(TypeName, SourceElementName, TargetElementName, VectorElementType) \
     bool TypeName::Insert##SourceElementName(VectorElementType source)                               \
     {                                                                                                \
@@ -97,6 +104,7 @@ inline constexpr std::string_view const SET_CHILD_RECURSIVE = "SetChildRecursive
         return newNode->TargetElementName.insert(source).second;                                     \
     }
 
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
 #define SETTER_FOR_ARENASET_CHILD(TypeName, SourceElementName, TargetElementName, VectorElementType) \
     bool TypeName::Insert##SourceElementName(VectorElementType source)                               \
     {                                                                                                \
@@ -131,6 +139,7 @@ inline constexpr std::string_view const SET_CHILD_RECURSIVE = "SetChildRecursive
         return newNode->TargetElementName;                                                              \
     }
 
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
 #define SETTER_FOR_ARENASET_FIELD(TypeName, SourceElementName, TargetElementName, VectorElementType) \
     bool TypeName::Insert##SourceElementName(VectorElementType source)                               \
     {                                                                                                \
@@ -138,6 +147,7 @@ inline constexpr std::string_view const SET_CHILD_RECURSIVE = "SetChildRecursive
         return newNode->TargetElementName.insert(source).second;                                     \
     }
 
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
 #define SETTER_FOR_ARENASET_CHILD(TypeName, SourceElementName, TargetElementName, VectorElementType) \
     bool TypeName::Insert##SourceElementName(VectorElementType source)                               \
     {                                                                                                \

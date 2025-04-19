@@ -159,18 +159,18 @@ VariableDeclaration::VariableDeclaration([[maybe_unused]] Tag const tag, Variabl
 VariableDeclaration::VariableDeclaration([[maybe_unused]] Tag const tag, VariableDeclaration const &other,
                                          ArenaAllocator *const allocator, AstNodeHistory *history)
     : AnnotationAllowed<Statement>(static_cast<AnnotationAllowed<Statement> const &>(other)),
-    kind_(other.kind_),
-    decorators_(allocator->Adapter()),
-    declarators_(allocator->Adapter())
+      kind_(other.kind_),
+      decorators_(allocator->Adapter()),
+      declarators_(allocator->Adapter())
 {
     for (auto const &d : other.decorators_) {
-    decorators_.emplace_back(d->Clone(allocator, nullptr));
-    decorators_.back()->SetParent(this);
+        decorators_.emplace_back(d->Clone(allocator, nullptr));
+        decorators_.back()->SetParent(this);
     }
 
     for (auto const &d : other.declarators_) {
-    declarators_.emplace_back(d->Clone(allocator, nullptr)->AsVariableDeclarator());
-    declarators_.back()->SetParent(this);
+        declarators_.emplace_back(d->Clone(allocator, nullptr)->AsVariableDeclarator());
+        declarators_.back()->SetParent(this);
     }
 
     if (history != nullptr) {

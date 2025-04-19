@@ -61,7 +61,6 @@ void TSTypeParameter::TransformChildren(const NodeTransformer &cb, std::string_v
             SetValueAnnotations(transformedNode->AsAnnotationUsage(), ix);
         }
     }
-
 }
 
 void TSTypeParameter::Iterate(const NodeTraverser &cb) const

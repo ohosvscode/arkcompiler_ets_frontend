@@ -32,19 +32,22 @@ public:
     NO_COPY_OPERATOR(AnnotationAllowed);
     NO_MOVE_SEMANTIC(AnnotationAllowed);
 
-    void EmplaceAnnotations(AnnotationUsage *source) {
+    void EmplaceAnnotations(AnnotationUsage *source)
+    {
         auto newNode = reinterpret_cast<AnnotationAllowed<T> *>(this->GetOrCreateHistoryNode());
         CHANGEABLE_SET_CHILD(newNode);
         newNode->annotations_.emplace_back(source);
     }
 
-    void ClearAnnotations() {
+    void ClearAnnotations()
+    {
         auto newNode = reinterpret_cast<AnnotationAllowed<T> *>(this->GetOrCreateHistoryNode());
         CHANGEABLE_SET_CHILD(newNode);
         newNode->annotations_.clear();
     }
 
-    void SetValueAnnotations(AnnotationUsage *source, size_t index) {
+    void SetValueAnnotations(AnnotationUsage *source, size_t index)
+    {
         auto newNode = reinterpret_cast<AnnotationAllowed<T> *>(this->GetOrCreateHistoryNode());
         CHANGEABLE_SET_CHILD(newNode);
         auto &arenaVector = newNode->annotations_;
@@ -52,17 +55,15 @@ public:
         arenaVector[index] = source;
     };
 
-
     void TransformAnnotations(const NodeTransformer &cb, std::string_view const transformationName)
     {
-    auto const &annotations = Annotations();
-    for (size_t ix = 0; ix < annotations.size(); ix++) {
-        if (auto *transformedNode = cb(annotations[ix]); annotations[ix] != transformedNode) {
-            annotations[ix]->SetTransformedNode(transformationName, transformedNode);
-            SetValueAnnotations(transformedNode->AsAnnotationUsage(), ix);
+        auto const &annotations = Annotations();
+        for (size_t ix = 0; ix < annotations.size(); ix++) {
+            if (auto *transformedNode = cb(annotations[ix]); annotations[ix] != transformedNode) {
+                annotations[ix]->SetTransformedNode(transformationName, transformedNode);
+                SetValueAnnotations(transformedNode->AsAnnotationUsage(), ix);
+            }
         }
-    }
-
     }
 
     ArenaVector<ir::AnnotationUsage *> &Annotations()

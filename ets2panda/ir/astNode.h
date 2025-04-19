@@ -430,6 +430,7 @@ public:
 
     [[nodiscard]] bool IsIn() const noexcept
     {
+    
         return (Modifiers() & ModifierFlags::IN) != 0;
     }
 

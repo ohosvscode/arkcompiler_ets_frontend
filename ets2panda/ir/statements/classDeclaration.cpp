@@ -72,7 +72,9 @@ void ClassDeclaration::Iterate(const NodeTraverser &cb) const
 
 void ClassDeclaration::Dump(ir::AstDumper *dumper) const
 {
-    dumper->Add({{"type", "ClassDeclaration"}, {"definition", Definition()}, {"decorators", AstDumper::Optional(Decorators())}});
+    dumper->Add({{"type", "ClassDeclaration"},
+                 {"definition", Definition()},
+                 {"decorators", AstDumper::Optional(Decorators())}});
 }
 
 void ClassDeclaration::Dump(ir::SrcDumper *dumper) const

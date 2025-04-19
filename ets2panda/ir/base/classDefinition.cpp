@@ -43,7 +43,6 @@ SETTER_FOR_FIELD(ClassDefinition, InternalName, internalName_, util::StringView)
 SETTER_FOR_ARENAVECTOR_CHILD(ClassDefinition, Body, body_, AstNode *);
 SETTER_FOR_ARENAVECTOR_CHILD(ClassDefinition, Implements, implements_, TSClassImplements *);
 
-
 const FunctionExpression *ClassDefinition::Ctor() const
 {
     auto const newNode = GetHistoryNode()->AsClassDefinition();
@@ -171,8 +170,8 @@ void ClassDefinition::Iterate(const NodeTraverser &cb) const
     // Survives adding new elements to the end
     // NOLINTNEXTLINE(modernize-loop-convert)
     auto const &implements = GetHistoryNodeAs<ClassDefinition>()->implements_;
-    for (size_t ix = 0; ix < implements.size(); ix++) {
-        cb(implements[ix]);
+    for (auto implement : implements) {
+        cb(implement);
     }
 
     for (auto *it : VectorIterationGuard(Annotations())) {
@@ -186,14 +185,14 @@ void ClassDefinition::Iterate(const NodeTraverser &cb) const
 
     // NOLINTNEXTLINE(modernize-loop-convert)
     auto const &body = GetHistoryNodeAs<ClassDefinition>()->body_;
-    for (size_t ix = 0; ix < body.size(); ix++) {
-        cb(body[ix]);
+    for (auto it : body) {
+        cb(it);
     }
 }
 
 void ClassDefinition::SetIdent(ir::Identifier *ident) noexcept
 {
-    SETTER_FOR_CHILD_BODY(ClassDefinition, ident ,ident_);
+    SETTER_FOR_CHILD_BODY(ClassDefinition, ident, ident_);
     if (ident != nullptr) {
         ident->SetParent(this);
     }
@@ -298,7 +297,7 @@ void ClassDefinition::Dump(ir::SrcDumper *dumper) const
         dumper->Add("> ");
     }
 
-    if (SuperClass()!= nullptr) {
+    if (SuperClass() != nullptr) {
         dumper->Add(" extends ");
         SuperClass()->Dump(dumper);
     }

@@ -56,7 +56,7 @@ public:
 
     explicit ScriptFunction(ArenaAllocator *allocator, ScriptFunctionData &&data);
 
-    explicit ScriptFunction(ArenaAllocator *allocator, ScriptFunctionData &&data,AstNodeHistory* history);
+    explicit ScriptFunction(ArenaAllocator *allocator, ScriptFunctionData &&data, AstNodeHistory *history);
 
     [[nodiscard]] const Identifier *Id() const noexcept
     {
@@ -117,7 +117,7 @@ public:
         EmplaceReturnStatements(returnStatement);
     }
 
-    void SetBody(AstNode *body);
+    void SetBody(AstNode *source);
 
     [[nodiscard]] const TypeNode *ReturnTypeAnnotation() const noexcept
     {
@@ -274,7 +274,7 @@ public:
 
     void SetIdent(Identifier *id) noexcept;
 
-    void SetSignature(checker::Signature *signature);
+    void SetSignature(checker::Signature *source);
 
     void AddFlag(ir::ScriptFunctionFlags flags) noexcept
     {
@@ -302,7 +302,7 @@ public:
         RETURN_GET(ScriptFunction, scope_);
     }
 
-    void SetScope(varbinder::FunctionScope *scope);
+    void SetScope(varbinder::FunctionScope *source);
 
     void ClearScope() noexcept override
     {
@@ -314,7 +314,7 @@ public:
         RETURN_GET(ScriptFunction, lang_);
     }
 
-    void SetPreferredReturnType(checker::Type *preferredReturnType);
+    void SetPreferredReturnType(checker::Type *source);
 
     [[nodiscard]] checker::Type *GetPreferredReturnType() noexcept
     {
@@ -362,7 +362,6 @@ protected:
     void CopyTo(AstNode *other) const override;
 
 private:
-
     Identifier *id_ {};
     FunctionSignature irSignature_;
     AstNode *body_;

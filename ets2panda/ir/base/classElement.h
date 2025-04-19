@@ -88,7 +88,7 @@ public:
         RETURN_GET(ClassElement, enumMember_);
     }
 
-    void SetOrigEnumMember(ir::TSEnumMember *enumMember);
+    void SetOrigEnumMember(ir::TSEnumMember *source);
 
     [[nodiscard]] bool IsPrivateElement() const noexcept;
 
@@ -131,8 +131,8 @@ public:
     void ClearDecorators();
     void SetValueDecorators(Decorator *source, size_t index);
     ArenaVector<Decorator *> &Decorators();
-protected:
 
+protected:
     void SetKey(Expression *source);
 
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)

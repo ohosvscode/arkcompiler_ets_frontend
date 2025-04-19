@@ -29,7 +29,7 @@ public:
     }
 
     explicit ETSTypeReference(ir::ETSTypeReferencePart *part, ArenaAllocator *const allocator, AstNodeHistory *history)
-    : TypeNode(AstNodeType::ETS_TYPE_REFERENCE, allocator), part_(part)
+        : TypeNode(AstNodeType::ETS_TYPE_REFERENCE, allocator), part_(part)
     {
         if (history != nullptr) {
             history_ = history;
@@ -71,7 +71,7 @@ public:
     void CopyTo(AstNode *other) const override;
 
 private:
-    void SetPart(ETSTypeReferencePart *part);
+    void SetPart(ETSTypeReferencePart *source);
 
     ir::ETSTypeReferencePart *part_;
 };

@@ -113,9 +113,9 @@ private:
     checker::Type *HandleInternalTypes(checker::ETSChecker *checker);
     checker::Type *HandleFixedArrayType(checker::ETSChecker *const checker);
 
-    void SetName(ir::Expression *name);
-    void SetTypeParams(ir::TSTypeParameterInstantiation *typeParams);
-    void SetPrevious(ir::ETSTypeReferencePart *prev);
+    void SetName(ir::Expression *source);
+    void SetTypeParams(ir::TSTypeParameterInstantiation *source);
+    void SetPrevious(ir::ETSTypeReferencePart *source);
 
     ir::Expression *name_;
     ir::TSTypeParameterInstantiation *typeParams_ {};

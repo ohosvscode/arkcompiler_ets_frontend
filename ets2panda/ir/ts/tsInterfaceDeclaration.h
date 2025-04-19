@@ -212,7 +212,6 @@ public:
     TSInterfaceDeclaration *Construct(ArenaAllocator *allocator) override;
     void CopyTo(AstNode *other) const override;
 
-
     void EmplaceExtends(TSInterfaceHeritage *source);
     void ClearExtends();
     void SetValueExtends(TSInterfaceHeritage *source, size_t index);

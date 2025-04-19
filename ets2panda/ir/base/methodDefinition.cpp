@@ -124,7 +124,6 @@ void MethodDefinition::TransformChildren(const NodeTransformer &cb, std::string_
             SetValueDecorators(transformedNode->AsDecorator(), ix);
         }
     }
-
 }
 
 void MethodDefinition::Dump(ir::AstDumper *dumper) const
@@ -305,11 +304,8 @@ void MethodDefinition::InitializeOverloadInfo()
 {
     ES2PANDA_ASSERT(this->Function() != nullptr);
 
-    SetOverloadInfo({this->Function()->Signature()->MinArgCount(),
-                     this->Function()->Signature()->ArgCount(),
-                     false,
-                     this->IsDeclare(),
-                     (this->Function()->Signature()->RestVar() != nullptr),
+    SetOverloadInfo({this->Function()->Signature()->MinArgCount(), this->Function()->Signature()->ArgCount(), false,
+                     this->IsDeclare(), (this->Function()->Signature()->RestVar() != nullptr),
                      this->Function()->Signature()->ReturnType()->IsETSVoidType()});
 }
 

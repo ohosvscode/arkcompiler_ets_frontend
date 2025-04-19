@@ -70,16 +70,17 @@ public:
     }
 
     explicit MethodDefinition(MethodDefinitionKind const kind, Expression *const key, Expression *const value,
-                          ModifierFlags const modifiers, ArenaAllocator *const allocator, bool const isComputed,AstNodeHistory* history)
-    : ClassElement(AstNodeType::METHOD_DEFINITION, key, value, modifiers, allocator, isComputed),
-      kind_(kind),
-      overloads_(allocator->Adapter()),
-      baseOverloadMethod_(nullptr),
-      asyncPairMethod_(nullptr)
+                              ModifierFlags const modifiers, ArenaAllocator *const allocator, bool const isComputed,
+                              AstNodeHistory *history)
+        : ClassElement(AstNodeType::METHOD_DEFINITION, key, value, modifiers, allocator, isComputed),
+          kind_(kind),
+          overloads_(allocator->Adapter()),
+          baseOverloadMethod_(nullptr),
+          asyncPairMethod_(nullptr)
     {
         if (history != nullptr) {
             history_ = history;
-        }else {
+        } else {
             EnableHistory();
         }
     }
@@ -125,7 +126,7 @@ public:
         RETURN_GET(MethodDefinition, isDefault_);
     }
 
-    void SetDefaultAccessModifier(bool isDefault);
+    void SetDefaultAccessModifier(bool source);
 
     [[nodiscard]] const OverloadsT &Overloads() const noexcept
     {
@@ -175,7 +176,6 @@ public:
         newNode->overloadInfo_ = overloadInfo;
     }
 
-
     void SetOverloads(OverloadsT &&overloads)
     {
         auto newNode = this->GetOrCreateHistoryNode()->AsMethodDefinition();
@@ -195,9 +195,9 @@ public:
         overload->SetBaseOverloadMethod(this);
     }
 
-    void SetBaseOverloadMethod(MethodDefinition *const baseOverloadMethod);
+    void SetBaseOverloadMethod(MethodDefinition *const source);
 
-    void SetAsyncPairMethod(MethodDefinition *const method);
+    void SetAsyncPairMethod(MethodDefinition *const source);
 
     [[nodiscard]] bool HasOverload(MethodDefinition *overload) noexcept
     {
@@ -240,9 +240,6 @@ protected:
     void CopyTo(AstNode *other) const override;
 
 private:
-
-
-
     void DumpPrefix(ir::SrcDumper *dumper) const;
     void ResetOverloads();
 

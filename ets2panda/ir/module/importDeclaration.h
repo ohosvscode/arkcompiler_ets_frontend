@@ -47,7 +47,7 @@ public:
           specifiers_(std::move(specifiers)),
           importKinds_(importKinds)
     {
-        if (history) {
+        if (history != nullptr) {
             history_ = history;
         } else {
             EnableHistory();

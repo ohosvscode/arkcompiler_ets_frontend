@@ -35,8 +35,8 @@ public:
           isAnonymous_(isAnonymous)
     {
         EnableHistory();
-        if (func!=nullptr){
-                flags_ = func->Modifiers();
+        if (func != nullptr) {
+            flags_ = func->Modifiers();
         }
     }
 
@@ -47,8 +47,8 @@ public:
           isAnonymous_(isAnonymous)
     {
         EnableHistory();
-        if (func!=nullptr){
-                flags_ = func->Modifiers();
+        if (func != nullptr) {
+            flags_ = func->Modifiers();
         }
     }
 

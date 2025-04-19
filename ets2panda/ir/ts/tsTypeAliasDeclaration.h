@@ -152,7 +152,6 @@ public:
     [[nodiscard]] ArenaVector<Decorator *> &Decorators();
 
 private:
-
     void SetId(Identifier *source);
     ArenaVector<Decorator *> decorators_;
     ArenaVector<AnnotationUsage *> annotations_;

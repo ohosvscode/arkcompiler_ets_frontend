@@ -28,7 +28,7 @@ SETTER_FOR_CHILD(ClassProperty, TypeAnnotation, typeAnnotation_, TypeNode *);
 
 void ClassProperty::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
 {
-    auto * key = Key();
+    auto *key = Key();
     if (key != nullptr) {
         if (auto *transformedNode = cb(key); key != transformedNode) {
             key->SetTransformedNode(transformationName, transformedNode);
@@ -36,7 +36,7 @@ void ClassProperty::TransformChildren(const NodeTransformer &cb, std::string_vie
         }
     }
 
-    auto * value = Value();
+    auto *value = Value();
     if (value != nullptr) {
         if (auto *transformedNode = cb(value); value != transformedNode) {
             value->SetTransformedNode(transformationName, transformedNode);
@@ -44,7 +44,7 @@ void ClassProperty::TransformChildren(const NodeTransformer &cb, std::string_vie
         }
     }
 
-    auto * typeAnnotation = TypeAnnotation();
+    auto *typeAnnotation = TypeAnnotation();
     if (typeAnnotation != nullptr) {
         if (auto *transformedNode = cb(typeAnnotation); typeAnnotation != transformedNode) {
             typeAnnotation->SetTransformedNode(transformationName, transformedNode);

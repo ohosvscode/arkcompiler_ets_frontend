@@ -312,9 +312,9 @@ public:
     compiler::CFG *GetCFG();
     const compiler::CFG *GetCFG() const;
 
-private:
     void MaybeTransformToDeclarationModule();
 
+public:
     ArenaAllocator *allocator_ {};
     varbinder::VarBinder *varbinder_ {};
     ir::BlockStatement *ast_ {};
@@ -335,6 +335,7 @@ private:
     compiler::CFG *cfg_;
     std::vector<std::pair<std::string, ir::AstNode *>> declGenExportNodes_;
 
+private:
 #ifndef NDEBUG
     const static uint32_t POISON_VALUE {0x12346789};
     uint32_t poisonValue_ {POISON_VALUE};

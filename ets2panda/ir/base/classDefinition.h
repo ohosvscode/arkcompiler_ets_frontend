@@ -319,7 +319,6 @@ public:
 
     void AddProperties(ArenaVector<AstNode *> &&body)
     {
-
         for (auto *prop : body) {
             prop->SetParent(this);
         }
@@ -364,7 +363,7 @@ public:
         RETURN_GET(ClassDefinition, superTypeParams_);
     }
 
-    // TODO dangerous count here
+    // TODO(ekkoruse) dangerous count for cache here
     [[nodiscard]] static int LocalTypeCounter() noexcept
     {
         return classCounter_;
@@ -418,7 +417,6 @@ public:
     {
         RETURN_GET(ClassDefinition, anonClass_);
     }
-
 
     const FunctionExpression *Ctor() const;
     bool HasPrivateMethod() const;

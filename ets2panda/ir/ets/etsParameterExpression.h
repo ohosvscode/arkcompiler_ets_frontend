@@ -102,7 +102,7 @@ public:
         RETURN_GET(ETSParameterExpression, extraValue_);
     }
 
-    void SetRequiredParams(std::size_t const value);
+    void SetRequiredParams(std::size_t const source);
 
     [[nodiscard]] ETSParameterExpression *Clone(ArenaAllocator *allocator, AstNode *parent) override;
 

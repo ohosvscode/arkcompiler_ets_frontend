@@ -27,7 +27,7 @@ public:
         EnableHistory();
     }
 
-    explicit ClassDeclaration(ClassDefinition *def, ArenaAllocator *allocator,AstNodeHistory* history)
+    explicit ClassDeclaration(ClassDefinition *def, ArenaAllocator *allocator, AstNodeHistory *history)
         : Statement(AstNodeType::CLASS_DECLARATION), def_(def), decorators_(allocator->Adapter())
     {
         if (history != nullptr) {
@@ -79,7 +79,6 @@ public:
         v->Accept(this);
     }
 
-
     void EmplaceDecorators(Decorator *source);
     void ClearDecorators();
     void SetValueDecorators(Decorator *source, size_t index);
@@ -99,7 +98,6 @@ protected:
     void CopyTo(AstNode *other) const override;
 
 private:
-
     ClassDefinition *def_;
     ArenaVector<Decorator *> decorators_;
 };

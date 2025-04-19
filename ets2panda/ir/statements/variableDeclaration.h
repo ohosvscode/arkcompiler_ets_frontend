@@ -45,9 +45,9 @@ public:
     explicit VariableDeclaration(VariableDeclarationKind kind, ArenaAllocator *allocator,
                                  ArenaVector<VariableDeclarator *> &&declarators, AstNodeHistory *history)
         : AnnotationAllowed<Statement>(AstNodeType::VARIABLE_DECLARATION, allocator),
-        kind_(kind),
-        decorators_(allocator->Adapter()),
-        declarators_(std::move(declarators))
+          kind_(kind),
+          decorators_(allocator->Adapter()),
+          declarators_(std::move(declarators))
     {
         if (history != nullptr) {
             history_ = history;
@@ -58,8 +58,8 @@ public:
 
     explicit VariableDeclaration(Tag tag, VariableDeclaration const &other, ArenaAllocator *allocator);
 
-    explicit VariableDeclaration(Tag const tag, VariableDeclaration const &other,
-                                 ArenaAllocator *const allocator, AstNodeHistory *history);
+    explicit VariableDeclaration(Tag const tag, VariableDeclaration const &other, ArenaAllocator *const allocator,
+                                 AstNodeHistory *history);
 
     const ArenaVector<VariableDeclarator *> &Declarators() const
     {
