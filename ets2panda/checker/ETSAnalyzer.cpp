@@ -832,6 +832,44 @@ void ETSAnalyzer::GetUnionPreferredType(ir::Expression *expr, Type *originalType
     }
 }
 
+ETSTupleType *SelectTupleTypeFromUnion(ir::ArrayExpression *expr, ETSChecker *checker)
+{
+    ETSTupleType *selectedTupleType = nullptr;
+    auto constituentTypes = expr->GetPreferredType()->AsETSUnionType()->ConstituentTypes();
+
+    for (auto type : constituentTypes) {
+        if (!type->IsETSTupleType()) {
+            continue;
+        }
+
+        auto tupleType = type->AsETSTupleType();
+
+        if (tupleType->GetTupleSize() != expr->Elements().size()) {
+            continue;
+        }
+
+        bool isAssignable = true;
+
+        for (size_t i = 0; i < expr->Elements().size(); ++i) {
+            auto exprElement = expr->Elements()[i];
+            auto exprElementType = exprElement->Check(checker);
+            auto expectedType = tupleType->GetTypeAtIndex(i);
+
+            if (!checker->Relation()->IsAssignableTo(exprElementType, expectedType)) {
+                isAssignable = false;
+                break;
+            }
+        }
+
+        if (isAssignable) {
+            selectedTupleType = tupleType;
+            break;
+        }
+    }
+
+    return selectedTupleType;
+}
+
 checker::Type *ETSAnalyzer::Check(ir::ArrayExpression *expr) const
 {
     ETSChecker *checker = GetETSChecker();
@@ -845,7 +883,11 @@ checker::Type *ETSAnalyzer::Check(ir::ArrayExpression *expr) const
         }
 
         if (expr->GetPreferredType()->IsETSUnionType()) {
-            GetUnionPreferredType(expr, expr->GetPreferredType());
+            if (!expr->Elements().empty()) {
+                expr->SetPreferredType(SelectTupleTypeFromUnion(expr, checker));
+            } else {
+                GetUnionPreferredType(expr, expr->GetPreferredType());
+            }
         }
     }
 
@@ -1105,6 +1147,10 @@ std::tuple<Type *, ir::Expression *> ETSAnalyzer::CheckAssignmentExprOperatorTyp
 
             auto unboxedLeft = checker->MaybeUnboxInRelation(leftType);
             sourceType = unboxedLeft == nullptr ? leftType : unboxedLeft;
+
+            if (leftType->IsETSUnionType() && expr->Right()->IsArrayExpression()) {
+                checker->ModifyPreferredType(expr->Right()->AsArrayExpression(), leftType);
+            }
 
             relationNode = expr;
             break;
