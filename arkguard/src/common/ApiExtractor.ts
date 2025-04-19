@@ -76,7 +76,10 @@ import {
   isParameter,
   isTypeParameterDeclaration,
   isIndexedAccessTypeNode,
-  Extension
+  Extension,
+  getDecorators,
+  isCallExpression,
+  canHaveDecorators
 } from 'typescript';
 
 import fs from 'fs';
@@ -143,6 +146,8 @@ export namespace ApiExtractor {
   let mCurrentExportedPropertySet: Set<string> = new Set<string>();
   let mCurrentExportNameSet: Set<string> = new Set<string>();
 
+  let decoratorMap: Map<string, Set<string>> = new Map<string, Set<string>>();
+  
   let keepSymbolTemp: KeepInfo = {
     propertyNames: new Set<string>(),
     globalNames: new Set<string>(),
@@ -693,6 +698,11 @@ export namespace ApiExtractor {
 
     collectWhiteListByApiType(sourceFile, apiType, fileName);
 
+    // collect field decorated by UI
+    if (scanProjectConfig.scanDecorator) {
+      collectAndAddFieldDecorator(sourceFile);
+    }
+
     // collect names marked with '// @KeepSymbol' or '// @KeepAsConsumer', only support .ts/.ets
     if (shouldCollectAtKeep(fileName)) {
       collectAndAddAtKeepNames(sourceFile);
@@ -710,6 +720,7 @@ export namespace ApiExtractor {
     mCurrentExportedPropertySet.forEach(item => mPropertySet.add(item));
     mCurrentExportedPropertySet.clear();
     exportOriginalNameSet.clear();
+    decoratorMap.clear();
   };
 
   function shouldCollectAtKeep(fileName: string): boolean {
@@ -756,6 +767,48 @@ export namespace ApiExtractor {
       addToSet(fileWhiteLists.fileKeepInfo.keepAsConsumer.globalNames, keepAsConsumerTemp.globalNames);
       addToSet(fileWhiteLists.fileKeepInfo.keepAsConsumer.propertyNames, keepAsConsumerTemp.propertyNames);
     }
+    if(scanProjectConfig.scanDecorator){
+      const convertedMap = new Map(
+        Array.from(decoratorMap.entries()).map(([key, value]) => [key, Array.from(value)]));
+      fileWhiteLists.fileReservedInfo.decoratorMap= Object.fromEntries(convertedMap);
+    }
+  }
+
+  function collectAndAddFieldDecorator(sourceFile: SourceFile) {
+
+    function visit(node: Node) {
+      if (canHaveDecorators(node)) {
+        const decorators = getDecorators?.(node) || [];
+        if (decorators.length > 0) {
+          const propertyName = node.name?.getText();
+          
+          decorators.forEach(decorator => {
+            let decoratorName: string;
+            
+            if (isCallExpression(decorator.expression)) {
+              decoratorName = decorator.expression.expression.getText();
+              decorator.expression.arguments.map(arg => arg.getText()).forEach(param => {
+                if (!decoratorMap.has(decoratorName)) {
+                  decoratorMap.set(decoratorName, new Set());
+                }
+                const stripped: string[] = param.replace(/^['"]|['"]$/g, '').split('.');
+                const decoratorSet = decoratorMap.get(decoratorName)!;
+                stripped.forEach(item => decoratorSet.add(item));
+              });
+            } else if (isIdentifier(decorator.expression)) {
+              decoratorName = decorator.expression.text;
+            }
+            if (!decoratorMap.has(decoratorName)) {
+              decoratorMap.set(decoratorName, new Set());
+            }
+            decoratorMap.get(decoratorName)!.add(propertyName);
+          });
+        }
+      }
+      forEachChild(node, visit);
+    }
+    
+    visit(sourceFile);
   }
 
   function collectWhiteListByApiType(sourceFile: SourceFile, apiType: ApiType, fileName: string): void {
@@ -943,8 +996,11 @@ export namespace ApiExtractor {
   * parse common project or file to extract exported api list
   * @return reserved api names
   */
-  export function parseFileByPaths(projectPaths: Set<string>, scanningApiType: ApiType):
-    {reservedExportPropertyAndName: Set<string> | undefined; reservedExportNames: Set<string> | undefined} {
+  export function parseFileByPaths(projectPaths: Set<string>, scanningApiType: ApiType): {
+    reservedExportPropertyAndName: Set<string> | undefined;
+    reservedExportNames: Set<string> | undefined;
+    decoratorMap: Map<string, Set<string>> | undefined
+  } {
     mPropertySet.clear();
     mExportNames.clear();
     projectPaths.forEach(path => {
@@ -962,7 +1018,8 @@ export namespace ApiExtractor {
     mExportNames.clear();
     return {
       reservedExportPropertyAndName: reservedExportPropertyAndName,
-      reservedExportNames: reservedExportNames
+      reservedExportNames: reservedExportNames,
+      decoratorMap: decoratorMap
     };
   }
 

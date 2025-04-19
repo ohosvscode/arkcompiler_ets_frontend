@@ -62,6 +62,9 @@ export function initObfuscationConfig(projectConfig: any, arkProjectConfig: any,
     return;
   }
   getObfuscationCacheDir(projectConfig);
+  const isBytecodeObfEnabled = mergedObConfig.options.bytecodeObf.enable;
+  arkProjectConfig.isBcObfuscatorEnabled = isBytecodeObfEnabled;
+  arkProjectConfig.isArkObfuscatorEnabled = !isBytecodeObfEnabled;
 
   if (mergedObConfig.options.enableFileNameObfuscation) {
     const ohPackagePath = path.join(projectConfig.modulePath, 'oh-package.json5');
