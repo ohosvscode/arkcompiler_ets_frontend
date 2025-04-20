@@ -2501,6 +2501,9 @@ void ETSChecker::InferTypesForLambda(ir::ScriptFunction *lambda, ir::ETSFunction
             }
             lambdaParam->Variable()->SetTsType(inferredType);
             lambdaParam->SetTsType(inferredType);
+            if (lambda->Params().at(i)->AsETSParameterExpression()->IsRestParameter()) {
+                lambda->Params().at(i)->AsETSParameterExpression()->SetPreferredType(inferredType);
+            }
         }
     }
 
@@ -3104,6 +3107,10 @@ void ETSChecker::SetPreferredTypeIfPossible(ir::Expression *const expr, Type *co
 
     if (expr->IsArrayExpression()) {
         expr->AsArrayExpression()->SetPreferredType(targetType);
+    }
+
+    if (expr->IsETSParameterExpression()) {
+        expr->AsETSParameterExpression()->SetPreferredType(targetType);
     }
 }
 

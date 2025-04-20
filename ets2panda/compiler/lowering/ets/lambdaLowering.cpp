@@ -190,6 +190,9 @@ ParamsAndVarMap CreateLambdaCalleeParameters(public_lib::Context *ctx, ir::Arrow
         newParam->Ident()->SetTsTypeAnnotation(allocator->New<ir::OpaqueTypeNode>(newParamType, allocator));
         newParam->Ident()->TypeAnnotation()->SetParent(newParam->Ident());
         newParam->Ident()->SetVariable(nullptr);  // Remove the cloned variable.
+        if (oldParam->AsETSParameterExpression()->IsRestParameter()) {
+            newParam->SetPreferredType(oldParamType);
+        }
         auto *var = varBinder->AddParamDecl(newParam);
         var->SetTsType(newParamType);
         var->SetScope(paramScope);
@@ -199,7 +202,7 @@ ParamsAndVarMap CreateLambdaCalleeParameters(public_lib::Context *ctx, ir::Arrow
         resParams.push_back(newParam);
         varMap[oldParam->AsETSParameterExpression()->Variable()] = var;
 
-        if (newParam->TypeAnnotation()->IsETSFunctionType()) {
+        if (newParam->TypeAnnotation() != nullptr && newParam->TypeAnnotation()->IsETSFunctionType()) {
             // Parameter can be a function with other parameters inside
             // Restart varbinder to set correct scopes for inner parameters
             InitScopesPhaseETS::RunExternalNode(newParam->TypeAnnotation(), varBinder);
