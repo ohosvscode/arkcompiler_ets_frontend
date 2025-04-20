@@ -53,10 +53,10 @@ int main(int argc, char **argv)
         return INVALID_ARGC_ERROR_CODE;
     }
 
-    if (GetImpl() == nullptr) {
+    if (ark::es2panda::testing::GetImpl() == nullptr) {
         return NULLPTR_IMPL_ERROR_CODE;
     }
-    g_impl = GetImpl();
+    g_impl = ark::es2panda::testing::GetImpl();
 
     std::cout << "LOAD SUCCESS" << std::endl;
     const char **args = const_cast<const char **>(std::next(argv));
@@ -69,7 +69,7 @@ int main(int argc, char **argv)
         return NULLPTR_CONTEXT_ERROR_CODE;
     }
     g_impl->ProceedToState(context, ES2PANDA_STATE_PARSED);
-    CheckForErrors("PARSE", context);
+    ark::es2panda::testing::CheckForErrors("PARSE", context);
     size_t externalSourceCnt {0};
     g_impl->ProgramExternalSources(context, g_impl->ContextProgram(context), &externalSourceCnt);
     std::cout << "ExternalProgram Count:" << externalSourceCnt << std::endl;
@@ -85,19 +85,19 @@ int main(int argc, char **argv)
     }
 
     g_impl->ProceedToState(context, ES2PANDA_STATE_BOUND);
-    CheckForErrors("BOUND", context);
+    ark::es2panda::testing::CheckForErrors("BOUND", context);
 
     g_impl->ProceedToState(context, ES2PANDA_STATE_CHECKED);
-    CheckForErrors("CHECKED", context);
+    ark::es2panda::testing::CheckForErrors("CHECKED", context);
 
     g_impl->ProceedToState(context, ES2PANDA_STATE_LOWERED);
-    CheckForErrors("LOWERED", context);
+    ark::es2panda::testing::CheckForErrors("LOWERED", context);
 
     g_impl->ProceedToState(context, ES2PANDA_STATE_ASM_GENERATED);
-    CheckForErrors("ASM", context);
+    ark::es2panda::testing::CheckForErrors("ASM", context);
 
     g_impl->ProceedToState(context, ES2PANDA_STATE_BIN_GENERATED);
-    CheckForErrors("BIN", context);
+    ark::es2panda::testing::CheckForErrors("BIN", context);
     if (g_impl->ContextState(context) == ES2PANDA_STATE_ERROR) {
         return PROCEED_ERROR_CODE;
     }

@@ -20,6 +20,8 @@
 
 using ark::es2panda::lsp::Initializer;
 
+namespace {
+
 class BraceMatchingTests : public LSPAPITests {};
 
 TEST_F(BraceMatchingTests, GetBraceMatchingAtPositionAtEndOfFile)
@@ -181,3 +183,5 @@ TEST_F(BraceMatchingTests, GetBraceMatchingAtPositionInnerBlock)
 
     initializer.DestroyContext(ctx);
 }
+
+}  // namespace

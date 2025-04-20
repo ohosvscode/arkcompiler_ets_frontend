@@ -20,6 +20,8 @@
 
 using ark::es2panda::lsp::Initializer;
 
+namespace {
+
 class LspQuickInfoTests : public LSPAPITests {};
 
 TEST_F(LspQuickInfoTests, GetQuickInfoAtPosition1)
@@ -669,3 +671,5 @@ TEST_F(LspQuickInfoTests, CreateDisplayForParameterExpression)
     ASSERT_EQ(expected, display);
     initializer.DestroyContext(ctx);
 }
+
+}  // namespace

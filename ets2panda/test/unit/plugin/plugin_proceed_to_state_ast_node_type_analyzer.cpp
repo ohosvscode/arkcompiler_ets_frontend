@@ -245,7 +245,7 @@ int main(int argc, char **argv)
         return INVALID_ARGC_ERROR_CODE;
     }
 
-    impl = GetImpl();
+    impl = ark::es2panda::testing::GetImpl();
     if (impl == nullptr) {
         return NULLPTR_IMPL_ERROR_CODE;
     }
@@ -256,7 +256,7 @@ int main(int argc, char **argv)
     ctx = context;
 
     impl->ProceedToState(ctx, ES2PANDA_STATE_PARSED);
-    CheckForErrors("PARSE", ctx);
+    ark::es2panda::testing::CheckForErrors("PARSE", ctx);
 
     auto *root = impl->ProgramAst(ctx, impl->ContextProgram(context));
 
@@ -265,21 +265,21 @@ int main(int argc, char **argv)
     PrintStatistics();
 
     impl->ProceedToState(ctx, ES2PANDA_STATE_BOUND);
-    CheckForErrors("BOUND", ctx);
+    ark::es2panda::testing::CheckForErrors("BOUND", ctx);
 
     impl->ProceedToState(ctx, ES2PANDA_STATE_CHECKED);
-    CheckForErrors("CHECKED", ctx);
+    ark::es2panda::testing::CheckForErrors("CHECKED", ctx);
 
     impl->AstNodeRecheck(ctx, root);
 
     impl->ProceedToState(context, ES2PANDA_STATE_LOWERED);
-    CheckForErrors("LOWERED", ctx);
+    ark::es2panda::testing::CheckForErrors("LOWERED", ctx);
 
     impl->ProceedToState(ctx, ES2PANDA_STATE_ASM_GENERATED);
-    CheckForErrors("ASM", ctx);
+    ark::es2panda::testing::CheckForErrors("ASM", ctx);
 
     impl->ProceedToState(ctx, ES2PANDA_STATE_BIN_GENERATED);
-    CheckForErrors("BIN", ctx);
+    ark::es2panda::testing::CheckForErrors("BIN", ctx);
 
     impl->DestroyContext(ctx);
     impl->DestroyConfig(config);

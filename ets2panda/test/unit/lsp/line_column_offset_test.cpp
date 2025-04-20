@@ -23,6 +23,8 @@
 
 using ark::es2panda::lsp::Initializer;
 
+namespace {
+
 class LCOTests : public LSPAPITests {};
 
 TEST_F(LCOTests, LCOPositionIsZero)
@@ -55,3 +57,5 @@ TEST_F(LCOTests, LCOPositionIsCorrect)
 
     initializer.DestroyContext(context);
 }
+
+}  // namespace

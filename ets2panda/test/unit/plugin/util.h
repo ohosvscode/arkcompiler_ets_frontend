@@ -35,6 +35,8 @@ constexpr int TEST_ERROR_CODE = 4;
 constexpr int INVALID_ARGC_ERROR_CODE = 5;
 constexpr int NULLPTR_CONTEXT_ERROR_CODE = 6;
 
+namespace ark::es2panda::testing {
+
 es2panda_Impl *GetImpl();
 
 struct ProccedToStatePluginTestData {
@@ -61,4 +63,5 @@ void PrependStatementToProgram(es2panda_Context *context, es2panda_AstNode *prog
 int Test(es2panda_Context *context, es2panda_Impl *impl, int stage,
          std::function<bool(es2panda_Context *, es2panda_AstNode *)> handle);
 
+}  // namespace ark::es2panda::testing
 #endif

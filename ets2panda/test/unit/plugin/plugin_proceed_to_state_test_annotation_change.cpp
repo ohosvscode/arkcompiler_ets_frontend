@@ -96,7 +96,7 @@ int main(int argc, char **argv)
         return INVALID_ARGC_ERROR_CODE;
     }
 
-    impl = GetImpl();
+    impl = ark::es2panda::testing::GetImpl();
     if (impl == nullptr) {
         return NULLPTR_IMPL_ERROR_CODE;
     }
