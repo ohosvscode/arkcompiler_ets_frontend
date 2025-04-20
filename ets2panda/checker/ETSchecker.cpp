@@ -253,8 +253,97 @@ void ETSChecker::InitializeBuiltin(varbinder::Variable *var, const util::StringV
     GetGlobalTypesHolder()->InitializeBuiltin(name, type);
 }
 
+void ETSChecker::ReputAbsturctClass(std::string_view name)
+{
+    std::set<ETSObjectType *> calculatedClass;
+    std::function<void(ETSObjectType*)> calcuAbsturctClassRecursive = [&](ETSObjectType* classType) {
+        if (auto it = calculatedClass.find(classType);it!=calculatedClass.end()) {
+            return;
+        }
+        calculatedClass.insert(classType);
+        if (classType->SuperType()!=nullptr) {
+            calcuAbsturctClassRecursive(classType->SuperType());
+        }
+        GetAbstractsForClass(classType);
+    };
+    // Replace Record Object Expressions with Block Expressions
+    for (auto &[_, extPrograms] : Program()->ExternalSources()) {
+        (void)_;
+        for (auto *extProg : extPrograms) {
+            extProg->Ast()->TransformChildrenRecursively(
+                    // CC-OFFNXT(G.FMT.14-CPP) project code style
+                    [&](ir::AstNode *ast) -> ir::AstNode * {
+                        if (ast->IsClassDefinition() && (ast->Modifiers() & ir::ModifierFlags::FUNCTIONAL) == 0) {
+                            calcuAbsturctClassRecursive(ast->AsClassDefinition()->TsType()->AsETSObjectType());
+                        }
+                        return ast;
+                    },
+                    name);
+        }
+    }
+}
+
+void ETSChecker::ReputExtensionAccessorCache(std::string_view name)
+{
+    for (auto &[_, extPrograms] : Program()->ExternalSources()) {
+        (void)_;
+        for (auto *extProg : extPrograms) {
+            extProg->Ast()->TransformChildrenRecursively(
+                    // CC-OFFNXT(G.FMT.14-CPP) project code style
+                    [&](ir::AstNode *ast) -> ir::AstNode * {
+                        if (ast->IsCallExpression() && ast->AsCallExpression()->Signature() != nullptr && ast->AsCallExpression()->Signature()->HasSignatureFlag(SignatureFlags::EXTENSION_FUNCTION)) {
+                            std::cout << "xsx" << std::endl;
+                        }
+                        return ast;
+                    },
+                    name);
+        }
+    }
+}
+
+static util::StringView InitBuiltin2(ETSChecker *checker, std::string_view signature)
+{
+    const auto varMap = checker->VarBinder()->TopScope()->Bindings();
+    const auto iterator = varMap.find(signature);
+    ES2PANDA_ASSERT(iterator != varMap.end());
+    auto *var = iterator->second;
+    Type *type {nullptr};
+
+    
+    if (var->Declaration()->Node()->IsClassDefinition()) {
+        checker->CreateETSObjectTypeOrBuiltin(var->Declaration()->Node()->AsClassDefinition(),
+        ETSObjectFlags::CLASS);
+    } else {
+        ES2PANDA_ASSERT(var->Declaration()->Node()->IsTSInterfaceDeclaration());
+        checker->CreateETSObjectTypeOrBuiltin(var->Declaration()->Node()->AsTSInterfaceDeclaration(),
+        ETSObjectFlags::INTERFACE);
+    }
+    checker->GetGlobalTypesHolder()->InitializeBuiltin(iterator->first, type);
+    return iterator->first;
+}
+
+void ETSChecker::ReputBuiltinType()
+{
+    InitBuiltin2(this, compiler::Signatures::BUILTIN_OBJECT_CLASS);
+    for (auto sig : BUILTINS_TO_INIT) {
+        InitBuiltin2(this, sig);
+    }
+}
+
+void ETSChecker::ReputCheckerData()
+{
+    auto name = std::string_view("ReputCheckerData");
+    ReputAbsturctClass(name);
+    ReputExtensionAccessorCache(name);
+    // ReputBuiltinType();
+}
+
 bool ETSChecker::StartChecker(varbinder::VarBinder *varbinder, const util::Options &options)
 {
+    if (Program()->IsASTLowered()) {
+        ReputCheckerData();
+    }
+
     Initialize(varbinder);
 
     if (options.IsParseOnly()) {
@@ -262,7 +351,10 @@ bool ETSChecker::StartChecker(varbinder::VarBinder *varbinder, const util::Optio
     }
 
     auto *etsBinder = varbinder->AsETSBinder();
-    InitializeBuiltins(etsBinder);
+
+    if (!Program()->IsASTLowered()) {
+        InitializeBuiltins(etsBinder);
+    }
 
     for (auto &entry : etsBinder->DynamicImportVars()) {
         auto &data = entry.second;
@@ -322,11 +414,11 @@ void ETSChecker::CheckProgram(parser::Program *program, bool runAnalysis)
     for (auto &[_, extPrograms] : program->ExternalSources()) {
         (void)_;
         for (auto *extProg : extPrograms) {
-            if (!extProg->IsASTLowered()) {
+            // if (!extProg->IsASTLowered()) {
                 checker::SavedCheckerContext savedContext(this, Context().Status(), Context().ContainingClass());
                 AddStatus(checker::CheckerStatus::IN_EXTERNAL);
                 CheckProgram(extProg, VarBinder()->IsGenStdLib());
-            }
+            // }
         }
     }
 
@@ -455,13 +547,13 @@ ETSObjectType *ETSChecker::GlobalETSObjectType() const
 
 ETSUnionType *ETSChecker::GlobalETSNullishType() const
 {
-    auto *ret = (GetGlobalTypesHolder()->*&GlobalTypesHolder::GlobalETSNullishType)();
+    auto *ret = (GetGlobalTypesHolder()->GlobalETSNullishType)();
     return ret != nullptr ? ret->AsETSUnionType() : nullptr;
 }
 
 ETSUnionType *ETSChecker::GlobalETSNullishObjectType() const
 {
-    auto *ret = (GetGlobalTypesHolder()->*&GlobalTypesHolder::GlobalETSNullishObjectType)();
+    auto *ret = GetGlobalTypesHolder()->GlobalETSNullishObjectType();
     return ret != nullptr ? ret->AsETSUnionType() : nullptr;
 }
 

@@ -564,6 +564,7 @@ public:
         }
         return parent->GetOrCreateHistoryNode();
     }
+    bool IsValidInCurrentPhase() const;
 
 protected:
     AstNode(AstNode const &other);
@@ -608,6 +609,7 @@ protected:
     // NOLINTEND(misc-non-private-member-variables-in-classes)
 
 private:
+    int32_t GetFirstCreated() const;
     AstNode &operator=(const AstNode &) = default;
 
     const std::optional<std::pair<std::string_view, AstNode *>> &TransformedNode() const noexcept;

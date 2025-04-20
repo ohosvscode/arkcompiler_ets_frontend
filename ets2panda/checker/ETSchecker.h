@@ -175,6 +175,10 @@ public:
     Type *GuaranteedTypeForUncheckedCast(Type *base, Type *substituted);
     Type *GuaranteedTypeForUncheckedCallReturn(Signature *sig);
     Type *GuaranteedTypeForUncheckedPropertyAccess(varbinder::Variable *prop);
+    void ReputCheckerData();
+    void ReputAbsturctClass(std::string_view name);
+    void ReputExtensionAccessorCache(std::string_view name);
+    void ReputBuiltinType();
 
     [[nodiscard]] bool IsETSChecker() const noexcept override
     {

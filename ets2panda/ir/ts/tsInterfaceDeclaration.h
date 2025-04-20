@@ -59,7 +59,7 @@ public:
         if (isStatic_) {
             AddModifier(ir::ModifierFlags::STATIC);
         }
-        HistoryEnabled();
+        EnableHistory();
     }
 
     explicit TSInterfaceDeclaration(ArenaAllocator *allocator, ArenaVector<TSInterfaceHeritage *> &&extends,

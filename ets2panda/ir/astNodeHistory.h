@@ -28,6 +28,10 @@ public:
     AstNode *At(int32_t phaseId);
     AstNode *Get(int32_t phaseId);
     void Set(AstNode *node, int32_t phaseId);
+    int32_t FirstCreated()
+    {
+        return list_.Head()->data.phaseId;
+    }
 
 private:
     struct HistoryRecord {

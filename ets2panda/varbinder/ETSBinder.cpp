@@ -651,6 +651,9 @@ void ETSBinder::ImportAllForeignBindings(ir::AstNode *const specifier,
     bool const isStdLib = util::Helpers::IsStdLib(Program());
 
     for (const auto [bindingName, var] : globalBindings) {
+        if (!var->Declaration()->Node()->IsValidInCurrentPhase()) {
+            continue;
+        }
         if (bindingName.Is(compiler::Signatures::ETS_GLOBAL)) {
             const auto *const classDef = var->Declaration()->Node()->AsClassDeclaration()->Definition();
             ImportGlobalProperties(classDef);
@@ -1110,7 +1113,7 @@ bool ETSBinder::BuildInternalName(ir::ScriptFunction *scriptFunc)
 
     bool compilable = scriptFunc->Body() != nullptr && !isExternal;
     if (!compilable) {
-        recordTable_->Signatures().push_back(funcScope);
+        recordTable_->EmplaceSignatures(funcScope,scriptFunc);
     }
 
     return compilable;
@@ -1133,7 +1136,7 @@ bool ETSBinder::BuildInternalNameWithCustomRecordTable(ir::ScriptFunction *const
 
     const bool compilable = scriptFunc->Body() != nullptr && !isExternal;
     if (!compilable) {
-        recordTable->Signatures().push_back(funcScope);
+        recordTable->EmplaceSignatures(funcScope,scriptFunc);
     }
 
     return compilable;
@@ -1231,13 +1234,31 @@ void ETSBinder::BuildExternalProgram(parser::Program *extProgram)
 
     auto flags = Program()->VarBinder()->IsGenStdLib() ? RecordTableFlags::NONE : RecordTableFlags::EXTERNAL;
     auto *extRecordTable = Allocator()->New<RecordTable>(Allocator(), extProgram, flags);
+
     externalRecordTable_.insert({extProgram, extRecordTable});
 
     ResetTopScope(extProgram->GlobalScope());
     recordTable_ = extRecordTable;
     SetProgram(extProgram);
 
-    BuildProgram();
+    if (!extProgram->IsASTLowered()) {
+        BuildProgram();
+    } else {
+        extProgram->Ast()->IterateRecursively([&](ir::AstNode *node) -> void {
+            if (node->IsClassDefinition()) {
+                BoundContext(recordTable_, node->AsClassDefinition());
+            } else if (node->IsAnnotationDeclaration()) {
+                BoundContext(recordTable_, node->AsAnnotationDeclaration());
+            } else if (node->IsTSInterfaceDeclaration()) {
+                BoundContext(recordTable_, node->AsTSInterfaceDeclaration());
+            } else if (node->IsScriptFunction()) {
+                auto scriptFunc = node->AsScriptFunction();
+                if ((scriptFunc->Flags() & ir::ScriptFunctionFlags::IN_RECORD) !=0) {
+                    recordTable_->Signatures().push_back(scriptFunc->Scope());
+                }
+            }
+        });
+    }
 
     SetProgram(savedProgram);
     recordTable_ = savedRecordTable;

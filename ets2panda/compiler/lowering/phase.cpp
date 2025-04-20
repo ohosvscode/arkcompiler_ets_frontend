@@ -237,7 +237,7 @@ bool Phase::Apply(public_lib::Context *ctx, parser::Program *program)
     GetPhaseManager()->SetCurrentPhaseId(id_);
 
 #ifndef NDEBUG
-    if (!Precondition(ctx, program)) {
+    if (!program->IsASTLowered() &&!Precondition(ctx, program)) {
         ctx->checker->LogError(diagnostic::PRECOND_FAILED, {Name()}, lexer::SourcePosition {});
         return false;
     }
@@ -248,7 +248,7 @@ bool Phase::Apply(public_lib::Context *ctx, parser::Program *program)
     }
 
 #ifndef NDEBUG
-    if (!Postcondition(ctx, program)) {
+    if (!program->IsASTLowered() && !Postcondition(ctx, program)) {
         ctx->checker->LogError(diagnostic::POSTCOND_FAILED, {Name()}, lexer::SourcePosition {});
         return false;
     }

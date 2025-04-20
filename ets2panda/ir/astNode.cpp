@@ -331,6 +331,16 @@ AstNode *AstNode::Construct([[maybe_unused]] ArenaAllocator *allocator)
     ES2PANDA_UNREACHABLE();
 }
 
+bool AstNode::IsValidInCurrentPhase() const
+{
+    return compiler::GetPhaseManager()->CurrentPhaseId()>=GetFirstCreated();
+}
+
+int32_t AstNode::GetFirstCreated() const
+{
+    return history_->FirstCreated();
+}
+
 AstNode *AstNode::GetHistoryNode() const
 {
     AstNode *node = nullptr;

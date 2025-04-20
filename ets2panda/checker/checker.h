@@ -108,6 +108,11 @@ public:
         return globalTypes_;
     }
 
+    void SetGlobalTypesHolder(GlobalTypesHolder *globalTypes)
+    {
+        globalTypes_ = globalTypes;
+    }
+
     [[nodiscard]] RelationHolder &IdenticalResults() noexcept
     {
         return identicalResults_;

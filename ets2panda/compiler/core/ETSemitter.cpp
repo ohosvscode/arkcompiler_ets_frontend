@@ -323,7 +323,7 @@ void ETSEmitter::GenExternalRecord(varbinder::RecordTable *recordTable, const pa
         GenInterfaceRecord(interfaceDecl, !isGenStdLib);
     }
 
-    for (auto *signature : recordTable->Signatures()) {
+    for (auto const *signature : recordTable->Signatures()) {
         auto func = GenScriptFunction(signature->Node()->AsScriptFunction(), this);
 
         if (!isGenStdLib) {

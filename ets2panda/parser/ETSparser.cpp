@@ -186,7 +186,8 @@ void ETSParser::AddExternalSource(const std::vector<Program *> &programs)
 }
 
 ArenaVector<ir::ETSImportDeclaration *> ETSParser::ParseDefaultSources(std::string_view srcFile,
-                                                                       std::string_view importSrc)
+                                                                       std::string_view importSrc,
+                                                                       bool genStdLib)
 {
     auto isp = InnerSourceParser(this);
     SourceFile source(srcFile, importSrc);
@@ -197,8 +198,9 @@ ArenaVector<ir::ETSImportDeclaration *> ETSParser::ParseDefaultSources(std::stri
     GetContext().Status() |= ParserStatus::IN_DEFAULT_IMPORTS;
     auto statements = ParseImportDeclarations();
     GetContext().Status() &= ~ParserStatus::IN_DEFAULT_IMPORTS;
-
-    AddExternalSource(ParseSources());
+    if (!genStdLib || (GetProgram()->ExternalSources().find((util::UString{std::string {"std.core"}, Allocator()}).View()) == GetProgram()->ExternalSources().end())) {
+        AddExternalSource(ParseSources());
+    }
     return statements;
 }
 

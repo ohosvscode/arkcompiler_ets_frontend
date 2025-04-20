@@ -135,6 +135,9 @@ AstNodeHistory::HistoryList::Item *AstNodeHistory::FindLessOrEquals(int32_t phas
         }
         if (item->data.phaseId <= phaseId) {
             return item;
+        } else if (item->data.phaseId > phaseId && item->prev != nullptr) {
+            item = item->prev;
+            return item;
         }
     }
 

@@ -21,6 +21,8 @@
 #include "util/ustring.h"
 #include "util/enumbitops.h"
 
+#include <ir/base/scriptFunction.h>
+
 namespace ark::es2panda::parser {
 class Program;
 }  // namespace ark::es2panda::parser
@@ -115,6 +117,12 @@ public:
     const ArenaVector<FunctionScope *> &Signatures() const
     {
         return signatures_;
+    }
+
+    void EmplaceSignatures(varbinder::FunctionScope *signature, ir::ScriptFunction *func)
+    {
+        func->AddFlag(ir::ScriptFunctionFlags::IN_RECORD);
+        signatures_.emplace_back(signature);
     }
 
     void SetClassDefinition(ir::ClassDefinition *classDefinition)

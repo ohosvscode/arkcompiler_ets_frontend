@@ -39,6 +39,7 @@ public:
           typeParams_(typeParams),
           typeParamTypes_(allocator->Adapter())
     {
+        EnableHistory();
     }
 
     explicit TSTypeAliasDeclaration(ArenaAllocator *allocator, Identifier *id)
@@ -49,6 +50,7 @@ public:
           typeParams_(nullptr),
           typeParamTypes_(allocator->Adapter())
     {
+        EnableHistory();
     }
 
     Identifier *Id()

@@ -24,7 +24,8 @@ static bool ProgramFileNameLessThan(const parser::Program *a, const parser::Prog
 
 void ImportExportDecls::ParseDefaultSources()
 {
-    auto imports = parser_->ParseDefaultSources(DEFAULT_IMPORT_SOURCE_FILE, defaultImportSource_);
+    auto imports = parser_->ParseDefaultSources(DEFAULT_IMPORT_SOURCE_FILE, defaultImportSource_, true
+        );
     varbinder_->SetDefaultImports(std::move(imports));
 }
 
