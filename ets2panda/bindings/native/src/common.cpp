@@ -23,7 +23,7 @@
 
 using std::string, std::cout, std::endl, std::vector;
 
-static es2panda_Impl const *impl = nullptr;
+static es2panda_Impl *impl = nullptr;
 
 #ifdef _WIN32
 #include <windows.h>
@@ -61,7 +61,7 @@ void *FindLibrary()
     return LoadLibrary(libraryName);
 }
 
-const es2panda_Impl *GetPublicImpl()
+es2panda_Impl *GetPublicImpl()
 {
     if (impl) {
         return impl;

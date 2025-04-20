@@ -64,7 +64,7 @@ def copy_output(options):
         copy_files(os.path.join(options.root_out_dir, 'libpublic.dll'),
                 os.path.join(options.output_path, 'public.node'), True)
 
-    if options.current_os == "linux" or options.current_os == "mac":
+    if options.current_os == "linux" :
         copy_files(os.path.join(options.root_out_dir, 'ts_bindings.node'),
                 os.path.join(options.output_path, 'ts_bindings.node'), True)
         copy_files(os.path.join(options.root_out_dir, 'public.node'),
