@@ -193,6 +193,57 @@ std::vector<Phase *> GetETSPhaseList()
     // clang-format on
 }
 
+std::vector<Phase *> GetETSExternalPhaseList()
+{
+    // clang-format off
+    // NOLINTBEGIN
+    return {
+        &g_stringConstantsLowering,
+        &g_topLevelStatements,
+        &g_expressionLambdaConstructionPhase,
+        &g_defaultParametersInConstructorLowering,
+        &g_defaultParametersLowering,
+        &g_ambientLowering,
+        &g_restTupleConstructionPhase,
+        &g_optionalLowering,
+        &g_promiseVoidInferencePhase,
+        &g_interfacePropDeclPhase,
+        &g_constantExpressionLowering,
+        &g_enumLoweringPhase,
+        &g_capturedVariables,
+        &g_setJumpTargetPhase,
+        &g_cfgBuilderPhase,
+        &g_checkerPhase,
+        &g_asyncMethodLowering,
+        &g_declareOverloadLowering,
+        &g_enumPostCheckLoweringPhase,
+        &g_spreadConstructionPhase,
+        &g_bigintLowering,
+        &g_opAssignmentLowering,
+        &g_extensionAccessorPhase,
+        &g_constStringToCharLowering,
+        &g_boxingForLocals,
+        &g_recordLowering,
+        &g_boxedTypeLowering,
+        &g_objectIndexLowering,
+        &g_objectIteratorLowering,
+        &g_lambdaConversionPhase,
+        &g_unionLowering,
+        &g_expandBracketsPhase,
+        &g_localClassLowering,
+        &g_interfaceObjectLiteralLowering,
+        &g_objectLiteralLowering,
+        &g_stringConstructorLowering,
+        &g_stringComparisonLowering,
+        &g_partialExportClassGen,
+        &g_optionalArgumentsLowering,
+        &g_genericBridgesLowering,
+        &g_typeFromLowering,
+    };
+    // NOLINTEND
+    // clang-format on
+}
+
 std::vector<Phase *> GetASPhaseList()
 {
     return {
@@ -233,7 +284,11 @@ void SetPhaseManager(PhaseManager *phaseManager)
 bool Phase::Apply(public_lib::Context *ctx, parser::Program *program)
 {
     SetPhaseManager(ctx->phaseManager);
-    GetPhaseManager()->SetCurrentPhaseId(id_);
+    if (ctx->isExternal){
+        GetPhaseManager()->SetCurrentPhaseId(externalId_);
+    } else {
+        GetPhaseManager()->SetCurrentPhaseId(id_);
+    }
 
 #ifndef NDEBUG
     if (!Precondition(ctx, program)) {
@@ -382,6 +437,16 @@ void PhaseManager::InitializePhases()
     int id = 0;
     for (auto phase : phases_) {
         phase->id_ = id++;
+    }
+}
+
+void PhaseManager::InitializeExternalPhases()
+{
+    phases_ = GetETSExternalPhaseList();
+
+    int externalId = 0;
+    for (auto phase : phases_) {
+        phase->externalId_ = externalId++;
     }
 }
 
