@@ -178,7 +178,7 @@ public:
     void ReputCheckerData();
     void ReputAbsturctClass(std::string_view name);
     void ReputExtensionAccessorCache(std::string_view name);
-    void ReputBuiltinType();
+    void ReputPartialTypeClass();
 
     [[nodiscard]] bool IsETSChecker() const noexcept override
     {

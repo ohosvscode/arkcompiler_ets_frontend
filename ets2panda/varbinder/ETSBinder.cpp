@@ -1244,20 +1244,7 @@ void ETSBinder::BuildExternalProgram(parser::Program *extProgram)
     if (!extProgram->IsASTLowered()) {
         BuildProgram();
     } else {
-        extProgram->Ast()->IterateRecursively([&](ir::AstNode *node) -> void {
-            if (node->IsClassDefinition()) {
-                BoundContext(recordTable_, node->AsClassDefinition());
-            } else if (node->IsAnnotationDeclaration()) {
-                BoundContext(recordTable_, node->AsAnnotationDeclaration());
-            } else if (node->IsTSInterfaceDeclaration()) {
-                BoundContext(recordTable_, node->AsTSInterfaceDeclaration());
-            } else if (node->IsScriptFunction()) {
-                auto scriptFunc = node->AsScriptFunction();
-                if ((scriptFunc->Flags() & ir::ScriptFunctionFlags::IN_RECORD) !=0) {
-                    recordTable_->Signatures().push_back(scriptFunc->Scope());
-                }
-            }
-        });
+        extRecordTable->Merge(extProgram->VarBinder()->AsETSBinder()->GetExternalRecordTable().at(extProgram));
     }
 
     SetProgram(savedProgram);

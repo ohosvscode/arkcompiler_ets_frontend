@@ -270,6 +270,9 @@ void ETSChecker::ReputAbsturctClass(std::string_view name)
     for (auto &[_, extPrograms] : Program()->ExternalSources()) {
         (void)_;
         for (auto *extProg : extPrograms) {
+            if (!extProg->IsASTLowered()) {
+                return ;
+            }
             extProg->Ast()->TransformChildrenRecursively(
                     // CC-OFFNXT(G.FMT.14-CPP) project code style
                     [&](ir::AstNode *ast) -> ir::AstNode * {
@@ -279,6 +282,7 @@ void ETSChecker::ReputAbsturctClass(std::string_view name)
                         return ast;
                     },
                     name);
+
         }
     }
 }
@@ -301,32 +305,24 @@ void ETSChecker::ReputExtensionAccessorCache(std::string_view name)
     }
 }
 
-static util::StringView InitBuiltin2(ETSChecker *checker, std::string_view signature)
+void ETSChecker::ReputPartialTypeClass()
 {
-    const auto varMap = checker->VarBinder()->TopScope()->Bindings();
-    const auto iterator = varMap.find(signature);
-    ES2PANDA_ASSERT(iterator != varMap.end());
-    auto *var = iterator->second;
-    Type *type {nullptr};
-
-    
-    if (var->Declaration()->Node()->IsClassDefinition()) {
-        checker->CreateETSObjectTypeOrBuiltin(var->Declaration()->Node()->AsClassDefinition(),
-        ETSObjectFlags::CLASS);
-    } else {
-        ES2PANDA_ASSERT(var->Declaration()->Node()->IsTSInterfaceDeclaration());
-        checker->CreateETSObjectTypeOrBuiltin(var->Declaration()->Node()->AsTSInterfaceDeclaration(),
-        ETSObjectFlags::INTERFACE);
-    }
-    checker->GetGlobalTypesHolder()->InitializeBuiltin(iterator->first, type);
-    return iterator->first;
-}
-
-void ETSChecker::ReputBuiltinType()
-{
-    InitBuiltin2(this, compiler::Signatures::BUILTIN_OBJECT_CLASS);
-    for (auto sig : BUILTINS_TO_INIT) {
-        InitBuiltin2(this, sig);
+    for (auto &[_, extPrograms] : Program()->ExternalSources()) {
+        (void)_;
+        for (auto *extProg : extPrograms) {
+            auto extRecord = VarBinder()->AsETSBinder()->GetExternalRecordTable().at(extProg);
+            extProg->Ast()->IterateRecursively(
+                    // CC-OFFNXT(G.FMT.14-CPP) project code style
+                    [&](ir::AstNode *ast) -> void {
+                        if (ast->IsClassDefinition()) {
+                            varbinder::BoundContext(extRecord, ast->AsClassDefinition());
+                        } else if (ast->IsAnnotationDeclaration()) {
+                            varbinder::BoundContext(extRecord, ast->AsAnnotationDeclaration());
+                        } else if (ast->IsTSInterfaceDeclaration()) {
+                            varbinder::BoundContext(extRecord, ast->AsTSInterfaceDeclaration());
+                        }
+                    });
+        }
     }
 }
 
@@ -335,7 +331,7 @@ void ETSChecker::ReputCheckerData()
     auto name = std::string_view("ReputCheckerData");
     ReputAbsturctClass(name);
     ReputExtensionAccessorCache(name);
-    // ReputBuiltinType();
+    //ReputPartialTypeClass();
 }
 
 bool ETSChecker::StartChecker(varbinder::VarBinder *varbinder, const util::Options &options)

@@ -159,8 +159,8 @@ public:
     void ClearProperties();
     void SetValueProperties(AstNode *source, size_t index);
 
-    AnnotationDeclaration *Construct(ArenaAllocator *allocator);
-    void CopyTo(AstNode *other) const;
+    AnnotationDeclaration *Construct(ArenaAllocator *allocator) override;
+    void CopyTo(AstNode *other) const override;
 
 private:
     RetentionPolicy Policy() const{
