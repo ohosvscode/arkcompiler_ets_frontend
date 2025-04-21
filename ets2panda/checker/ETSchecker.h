@@ -228,6 +228,7 @@ public:
     void CheckClassAnnotations(ir::ClassDefinition *classDef);
     void CheckInterfaceAnnotations(ir::TSInterfaceDeclaration *interfaceDecl);
     void CheckConstructors(ir::ClassDefinition *classDef, ETSObjectType *classType);
+    void CheckThisBeforeFieldInit(Signature *ctorSig, ETSObjectType *clsType);
     void FindAssignment(const ir::AstNode *node, const varbinder::LocalVariable *classVar, bool &initialized);
     void FindAssignments(const ir::AstNode *node, const varbinder::LocalVariable *classVar, bool &initialized);
     void CheckConstFields(const ETSObjectType *classType);

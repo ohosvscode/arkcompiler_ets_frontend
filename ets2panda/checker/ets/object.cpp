@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include <cstddef>
 #include "checker/ETSchecker.h"
 #include "checker/ets/typeRelationContext.h"
 #include "checker/types/ets/etsDynamicType.h"
@@ -42,6 +43,7 @@
 #include "ir/ts/tsInterfaceHeritage.h"
 #include "ir/ts/tsTypeParameter.h"
 #include "ir/ts/tsTypeParameterDeclaration.h"
+#include "utils/arena_containers.h"
 #include "varbinder/declaration.h"
 #include "varbinder/variableFlags.h"
 #include "generated/signatures.h"
@@ -1241,6 +1243,130 @@ void ETSChecker::CheckConstructors(ir::ClassDefinition *classDef, ETSObjectType 
     }
 }
 
+static bool IsSecondaryConstructor(ir::ScriptFunction *func)
+{
+    auto &stmts = func->Body()->AsBlockStatement()->Statements();
+    if (stmts.empty()) {
+        return false;
+    }
+
+    const ir::Statement *first = stmts.front();
+    return first->IsExpressionStatement() && first->AsExpressionStatement()->GetExpression()->IsCallExpression() &&
+           first->AsExpressionStatement()->GetExpression()->AsCallExpression()->Callee()->IsThisExpression();
+}
+
+static void CollectPendingFields(ir::ClassDefinition *clsDef, ArenaVector<util::StringView> &pending)
+{
+    for (auto *member : clsDef->Body()) {
+        if (!member->IsClassProperty()) {
+            continue;
+        }
+        auto *prop = member->AsClassProperty();
+        if (prop->IsStatic()) {
+            continue;
+        }
+        bool hasInit = prop->Value() != nullptr && !prop->Value()->IsUndefinedLiteral();
+        if (!hasInit) {
+            pending.emplace_back(prop->Key()->AsIdentifier()->Name());
+        }
+    }
+}
+
+static void HandleCallArgs(const ir::Expression *expr, ArenaVector<util::StringView> &pending, ETSChecker *checker,
+                           size_t totalFields)
+{
+    if (!expr->IsCallExpression() || pending.empty() || pending.size() < totalFields) {
+        return;
+    }
+    auto *call = expr->AsCallExpression();
+    for (auto *arg : call->Arguments()) {
+        if (arg->IsThisExpression()) {
+            checker->LogError(diagnostic::THIS_BEFORE_FIELD_INIT, {}, arg->Start());
+            return;
+        }
+    }
+}
+
+static void HandleMemberRead(const ir::Expression *expr, ArenaVector<util::StringView> &pending, ETSChecker *checker)
+{
+    if (!expr->IsMemberExpression() || pending.empty()) {
+        return;
+    }
+    auto *mem = expr->AsMemberExpression();
+    if (mem->Object()->IsThisExpression() && mem->Property()->IsIdentifier()) {
+        auto name = mem->Property()->AsIdentifier()->Name();
+        if (std::find(pending.begin(), pending.end(), name) != pending.end()) {
+            checker->LogError(diagnostic::THIS_BEFORE_FIELD_INIT, {}, mem->Start());
+        }
+    }
+}
+
+static bool HandleAssignment(const ir::AssignmentExpression *asg, ArenaVector<util::StringView> &pending,
+                             ETSChecker *checker, size_t totalFields)
+{
+    HandleCallArgs(asg->Right(), pending, checker, totalFields);
+    HandleMemberRead(asg->Right(), pending, checker);
+    if (asg->Left()->IsMemberExpression()) {
+        auto *lhs = asg->Left()->AsMemberExpression();
+        if (lhs->Object()->IsThisExpression() && lhs->Property()->IsIdentifier()) {
+            auto name = lhs->Property()->AsIdentifier()->Name();
+            auto it = std::find(pending.begin(), pending.end(), name);
+            if (it != pending.end()) {
+                pending.erase(it);
+                return pending.empty();
+            }
+        }
+    }
+    return false;
+}
+
+static void ScanConstructorBody(Signature *ctorSig, ArenaVector<util::StringView> &pending, ETSChecker *checker,
+                                size_t totalFields)
+{
+    auto *func = ctorSig->Function();
+    auto &stmts = func->Body()->AsBlockStatement()->Statements();
+
+    for (auto *stmt : stmts) {
+        if (!stmt->IsExpressionStatement()) {
+            continue;
+        }
+
+        auto *expr = stmt->AsExpressionStatement()->GetExpression();
+        if (!expr->IsAssignmentExpression()) {
+            continue;
+        }
+
+        auto *asg = expr->AsAssignmentExpression();
+        if (HandleAssignment(asg, pending, checker, totalFields)) {
+            return;
+        }
+    }
+}
+
+void ETSChecker::CheckThisBeforeFieldInit(Signature *ctorSig, ETSObjectType *clsType)
+{
+    auto *func = ctorSig->Function();
+    if (IsSecondaryConstructor(func)) {
+        return;
+    }
+
+    ArenaVector<util::StringView> notInit(Allocator()->Adapter());
+
+    auto *clsDef = clsType->GetDeclNode()->AsClassDefinition();
+    if (clsDef == nullptr) {
+        return;
+    }
+
+    ArenaVector<util::StringView> pending(Allocator()->Adapter());
+    CollectPendingFields(clsDef, pending);
+    size_t totalFields = pending.size();
+    if (pending.empty()) {
+        return;
+    }
+
+    ScanConstructorBody(ctorSig, pending, this, totalFields);
+}
+
 void ETSChecker::CheckImplicitSuper(ETSObjectType *classType, Signature *ctorSig)
 {
     if (classType == GlobalETSObjectType()) {
@@ -1299,7 +1425,12 @@ void ETSChecker::CheckThisOrSuperCallInConstructor(ETSObjectType *classType, Sig
                                it->AsExpressionStatement()->GetExpression()->AsCallExpression()->Arguments().begin(),
                                it->AsExpressionStatement()->GetExpression()->AsCallExpression()->Arguments().end());
             CheckExpressionsInConstructor(expressions);
+            break;
         }
+    }
+
+    if (!IsSecondaryConstructor(ctorSig->Function())) {
+        CheckThisBeforeFieldInit(ctorSig, classType);
     }
 }
 
