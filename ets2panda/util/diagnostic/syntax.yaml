@@ -1159,3 +1159,7 @@ syntax:
 - name: RETURN_WITH_VALUE
   id: 287
   message: "Unexpected return value."
+
+- name: INVALID_READONLY_REASSIGNMENT
+  id: 288
+  message: "Properties with Readonly<T> utility type cannot be reassigned."
