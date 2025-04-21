@@ -255,12 +255,11 @@ void ETSChecker::InitializeBuiltin(varbinder::Variable *var, const util::StringV
 
 void ETSChecker::ReputAbsturctClass(std::string_view name)
 {
-    std::set<ETSObjectType *> calculatedClass;
     std::function<void(ETSObjectType*)> calcuAbsturctClassRecursive = [&](ETSObjectType* classType) {
-        if (auto it = calculatedClass.find(classType);it!=calculatedClass.end()) {
+        if (auto it = calculatedClass_.find(classType);it!=calculatedClass_.end()) {
             return;
         }
-        calculatedClass.insert(classType);
+        calculatedClass_.insert(classType);
         if (classType->SuperType()!=nullptr) {
             calcuAbsturctClassRecursive(classType->SuperType());
         }
@@ -276,7 +275,7 @@ void ETSChecker::ReputAbsturctClass(std::string_view name)
             extProg->Ast()->TransformChildrenRecursively(
                     // CC-OFFNXT(G.FMT.14-CPP) project code style
                     [&](ir::AstNode *ast) -> ir::AstNode * {
-                        if (ast->IsClassDefinition() && (ast->Modifiers() & ir::ModifierFlags::FUNCTIONAL) == 0) {
+                        if (ast->IsClassDefinition() && ((ast->Modifiers() & ir::ModifierFlags::FUNCTIONAL) == 0)) {
                             calcuAbsturctClassRecursive(ast->AsClassDefinition()->TsType()->AsETSObjectType());
                         }
                         return ast;

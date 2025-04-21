@@ -1049,14 +1049,17 @@ void ETSChecker::MaybeReportErrorsForOverridingValidation(ArenaVector<ETSFunctio
 
 void ETSChecker::ValidateOverriding(ETSObjectType *classType, const lexer::SourcePosition &pos)
 {
-    if (classType->HasObjectFlag(ETSObjectFlags::CHECKED_COMPATIBLE_ABSTRACTS)) {
+    if (auto it = calculatedClass_.find(classType);it!=calculatedClass_.end()) {
         return;
     }
+
 
     bool throwError = true;
     if (classType->HasObjectFlag(ETSObjectFlags::ABSTRACT)) {
         throwError = false;
     }
+    static int ekkoruse;
+    ++ekkoruse;
 
     if (classType->SuperType() != nullptr) {
         ValidateOverriding(classType->SuperType(), classType->SuperType()->GetDeclNode()->Start());
@@ -1082,6 +1085,7 @@ void ETSChecker::ValidateOverriding(ETSObjectType *classType, const lexer::Sourc
     ValidateAbstractMethodsToBeImplemented(abstractsToBeImplemented, classType, implementedSignatures);
     MaybeReportErrorsForOverridingValidation(abstractsToBeImplemented, classType, pos, throwError);
 
+    calculatedClass_.insert(classType);
     classType->AddObjectFlag(ETSObjectFlags::CHECKED_COMPATIBLE_ABSTRACTS);
 }
 

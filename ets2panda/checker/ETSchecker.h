@@ -1013,6 +1013,7 @@ private:
     evaluate::ScopedDebugInfoPlugin *debugInfoPlugin_ {nullptr};
     std::unordered_set<ir::TSTypeAliasDeclaration *> elementStack_;
     ArenaVector<Signature *> overloadSigContainer_;
+    std::set<ETSObjectType *> calculatedClass_;
 };
 
 }  // namespace ark::es2panda::checker
