@@ -306,6 +306,12 @@ static pandasm::Program *Compile(const CompilationUnit &unit, CompilerImpl *comp
         return nullptr;
     }
 
+    if (context.config->options->GetCompilationMode() == CompilationMode::GEN_STD_LIB) {
+        emitter.GenAnnotation();
+        return compilerImpl->Emit(&context);
+    }
+
+
     SetPhaseManager(&phaseManager2);
     parser2.ParseScript(unit.input, unit.options.GetCompilationMode() == CompilationMode::GEN_STD_LIB);
     program2.MarkASTAsLowered();
