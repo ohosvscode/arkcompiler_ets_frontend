@@ -1049,10 +1049,9 @@ void ETSChecker::MaybeReportErrorsForOverridingValidation(ArenaVector<ETSFunctio
 
 void ETSChecker::ValidateOverriding(ETSObjectType *classType, const lexer::SourcePosition &pos)
 {
-    if (auto it = calculatedClass_.find(classType);it!=calculatedClass_.end()) {
+    if (classType->HasObjectFlag(ETSObjectFlags::CHECKED_COMPATIBLE_ABSTRACTS)) {
         return;
     }
-
 
     bool throwError = true;
     if (classType->HasObjectFlag(ETSObjectFlags::ABSTRACT)) {
@@ -1085,7 +1084,6 @@ void ETSChecker::ValidateOverriding(ETSObjectType *classType, const lexer::Sourc
     ValidateAbstractMethodsToBeImplemented(abstractsToBeImplemented, classType, implementedSignatures);
     MaybeReportErrorsForOverridingValidation(abstractsToBeImplemented, classType, pos, throwError);
 
-    calculatedClass_.insert(classType);
     classType->AddObjectFlag(ETSObjectFlags::CHECKED_COMPATIBLE_ABSTRACTS);
 }
 

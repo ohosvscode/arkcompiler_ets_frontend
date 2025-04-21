@@ -31,6 +31,8 @@
 #include "util/helpers.h"
 #include "evaluate/scopedDebugInfoPlugin.h"
 
+#include <public/public.h>
+
 namespace ark::es2panda::checker {
 
 static util::StringView InitBuiltin(ETSChecker *checker, std::string_view signature)
@@ -255,6 +257,19 @@ void ETSChecker::InitializeBuiltin(varbinder::Variable *var, const util::StringV
 
 void ETSChecker::ReputAbsturctClass(std::string_view name)
 {
+    for (auto &[_, extPrograms] : Program()->ExternalSources()) {
+        (void)_;
+        for (auto *extProg : extPrograms) {
+            if (!extProg->IsASTLowered()) {
+                return ;
+            }
+            auto &mapToCopy = extProg->VarBinder()->GetContext()->checker->AsETSChecker()->cachedComputedAbstracts_;
+            cachedComputedAbstracts_.insert(mapToCopy.begin(),mapToCopy.end());
+        }
+    }
+
+
+    return ;
     std::function<void(ETSObjectType*)> calcuAbsturctClassRecursive = [&](ETSObjectType* classType) {
         if (auto it = calculatedClass_.find(classType);it!=calculatedClass_.end()) {
             return;
