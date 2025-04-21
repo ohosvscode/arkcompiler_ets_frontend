@@ -118,6 +118,10 @@ bool TypeRelation::IsAssignableTo(Type *source, Type *target)
         return Result(true);
     }
 
+    if (flags_ == TypeRelationFlag::NARROWING && IsIdenticalTo(source, target)) {
+        return Result(true);
+    }
+
     result_ = CacheLookup(source, target, checker_->AssignableResults(), RelationType::ASSIGNABLE);
     if (result_ == RelationResult::CACHE_MISS) {
         // NOTE: we support assigning T to Readonly<T>, but do not support assigning Readonly<T> to T
