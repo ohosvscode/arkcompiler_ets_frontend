@@ -170,18 +170,6 @@ static To CastValTo(const ir::Literal *lit)
         return static_cast<To>(GetVal<bool>(lit));
     }
 
-    if (lit->IsStringLiteral() && lit->AsStringLiteral()->Str().IsConvertibleToChar() && std::is_same_v<To, char16_t>) {
-        auto getChar = [](const ir::Literal *strLit) {
-            if (strLit->IsCharLiteral()) {
-                return strLit->AsCharLiteral()->Char();
-            }
-            ES2PANDA_ASSERT(strLit->IsStringLiteral());
-            util::StringView::Iterator it(strLit->AsStringLiteral()->Str());
-            return static_cast<char16_t>(it.PeekCp());
-        };
-        return getChar(lit);
-    }
-
     ES2PANDA_ASSERT(lit->IsNumberLiteral() || lit->IsCharLiteral());
 
     auto rank = GetTypeRank(lit);
@@ -232,12 +220,6 @@ static bool IsStringTypeReference(ir::ETSTypeReference *type)
 {
     auto name = type->Part()->GetIdent()->Name();
     return name == "string" || name == "String";
-}
-
-static ir::AstNode *CommonCastStringToChar(const ir::Literal *lit, ArenaAllocator *allocator)
-{
-    auto parent = const_cast<ir::Literal *>(lit)->Parent();
-    return CreateCharLiteral(CastValTo<char16_t>(lit), parent, lit->Range(), allocator);
 }
 
 template <typename To>
@@ -346,12 +328,8 @@ static ir::AstNode *CastNumberOrCharLiteralFrom(const ir::Literal *lit, ir::Prim
 static ir::AstNode *CorrectNumberOrCharLiteral(const ir::Literal *lit, ir::PrimitiveType type,
                                                public_lib::Context *context)
 {
-    if (!lit->IsStringLiteral() && TypeRankToPrimitiveType(GetTypeRank(lit)) == type) {
+    if (TypeRankToPrimitiveType(GetTypeRank(lit)) == type) {
         return const_cast<ir::Literal *>(lit);
-    }
-
-    if (lit->IsStringLiteral() && lit->AsStringLiteral()->Str().IsConvertibleToChar()) {
-        return CommonCastStringToChar(lit, context->allocator);
     }
 
     switch (GetTypeRank(lit)) {
@@ -419,15 +397,6 @@ static ir::PrimitiveType GetRightTypeOfNumberOrCharLiteral(const ir::Literal *li
 
 static ir::AstNode *TryToCorrectNumberOrCharLiteral(ir::AstNode *node, public_lib::Context *context)
 {
-    if (node->IsStringLiteral()) {
-        auto lit = node->AsExpression()->AsLiteral();
-        auto annotationType = GetTypeAnnotationFromVarDecl(lit);
-        if (annotationType != nullptr && annotationType->IsETSPrimitiveType() &&
-            node->AsStringLiteral()->Str().IsConvertibleToChar()) {
-            return CorrectNumberOrCharLiteral(lit, ir::PrimitiveType::CHAR, context);
-        }
-    }
-
     if (node->IsNumberLiteral() || node->IsCharLiteral()) {
         auto lit = node->AsExpression()->AsLiteral();
         return CorrectNumberOrCharLiteral(lit, GetRightTypeOfNumberOrCharLiteral(lit), context);
@@ -552,20 +521,6 @@ static ir::AstNode *HandleNumericalRelationalExpression(const ir::BinaryExpressi
     return CreateBooleanLiteral(res, const_cast<ir::BinaryExpression *>(expr)->Parent(), expr->Range(), allocator);
 }
 
-static bool HandleCharStringRelation(const ir::Literal *left, const ir::Literal *right, lexer::TokenType opType)
-{
-    auto getChar = [](const ir::Literal *lit) {
-        if (lit->IsCharLiteral()) {
-            return lit->AsCharLiteral()->Char();
-        }
-        ES2PANDA_ASSERT(lit->IsStringLiteral());
-        util::StringView::Iterator it(lit->AsStringLiteral()->Str());
-        return static_cast<char16_t>(it.PeekCp());
-    };
-
-    return PerformRelationOperation(getChar(left), getChar(right), opType);
-}
-
 static ir::AstNode *HandleNullUndefinedRelation(const ir::BinaryExpression *expr, public_lib::Context *context)
 {
     auto left = expr->Left()->AsLiteral();
@@ -634,13 +589,6 @@ static ir::AstNode *HandleRelationalExpression(const ir::BinaryExpression *expr,
     if ((left->IsNullLiteral() || left->IsUndefinedLiteral()) ||
         (right->IsNullLiteral() || right->IsUndefinedLiteral())) {
         return HandleNullUndefinedRelation(expr, context);
-    }
-
-    if ((left->IsCharLiteral() && right->IsStringLiteral() && right->AsStringLiteral()->Str().IsConvertibleToChar()) ||
-        (right->IsCharLiteral() && left->IsStringLiteral() && left->AsStringLiteral()->Str().IsConvertibleToChar())) {
-        auto res = HandleCharStringRelation(left, right, opType);
-        return CreateBooleanLiteral(res, const_cast<ir::BinaryExpression *>(expr)->Parent(), expr->Range(),
-                                    context->allocator);
     }
 
     LogError(context, diagnostic::WRONG_OPERAND_TYPE_FOR_BINARY_EXPRESSION, {}, expr->Start());

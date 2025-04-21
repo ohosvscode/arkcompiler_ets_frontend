@@ -76,8 +76,6 @@ public:
         return value_;
     }
 
-    bool IsConvertibleTo(Type const *to) const;
-
 private:
     util::StringView value_ {};
 };

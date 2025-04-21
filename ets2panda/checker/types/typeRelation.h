@@ -157,11 +157,6 @@ public:
         return (flags_ & TypeRelationFlag::UNBOXING) != 0;
     }
 
-    bool ApplyStringToChar() const
-    {
-        return (flags_ & TypeRelationFlag::STRING_TO_CHAR) != 0;
-    }
-
     bool NoReturnTypeCheck() const
     {
         return (flags_ & TypeRelationFlag::NO_RETURN_TYPE_CHECK) != 0;

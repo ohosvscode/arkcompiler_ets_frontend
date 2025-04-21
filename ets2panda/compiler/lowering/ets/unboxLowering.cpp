@@ -470,10 +470,6 @@ static ir::Expression *InsertPrimitiveConversionIfNeeded(UnboxContext *uctx, ir:
     res->TypeAnnotation()->SetRange(range);
     res->SetRange(range);
 
-    if (toConvert->IsETSStringType() && actualType->IsCharType()) {
-        res->AddAstNodeFlags(ir::AstNodeFlags::CONVERT_TO_STRING);
-    }
-
     return res;
 }
 

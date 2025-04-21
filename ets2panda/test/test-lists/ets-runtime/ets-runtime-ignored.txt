@@ -128,3 +128,4 @@ enum-relational-operators.ets
 local-enum-relational-operators.ets
 rest_object_literal.ets
 union_generic_class.ets
+stringliteral_to_char.ets

@@ -483,12 +483,6 @@ bool ETSObjectType::CheckIdenticalFlags(ETSObjectType *other) const
 
 bool ETSObjectType::AssignmentSource(TypeRelation *const relation, [[maybe_unused]] Type *const target)
 {
-    if (target->IsETSStringType() && IsETSCharType()) {
-        if (relation->GetNode() != nullptr) {
-            relation->GetNode()->AddAstNodeFlags(ir::AstNodeFlags::CONVERT_TO_STRING);
-        }
-        return relation->Result(true);
-    }
     // NOTE: do not modify, to be implied by the relation
     return relation->IsSupertypeOf(target, this);
 }
@@ -693,12 +687,6 @@ void ETSObjectType::Cast(TypeRelation *const relation, Type *const target)
     }
 
     if (target->HasTypeFlag(TypeFlag::ETS_OBJECT)) {
-        if (target->IsETSStringType() && IsETSCharType()) {
-            // Cast Char to String
-            auto unboxed = relation->GetChecker()->AsETSChecker()->MaybeUnboxType(this);
-            conversion::String(relation, unboxed);
-            return;
-        }
         conversion::WideningReference(relation, this, target->AsETSObjectType());
         if (relation->IsTrue()) {
             return;
