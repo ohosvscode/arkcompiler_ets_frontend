@@ -45,9 +45,15 @@ bool AmbientLowering::PerformForModule(public_lib::Context *ctx, parser::Program
             if (ast->IsTSInterfaceBody()) {
                 return CreateIndexerMethodIfNeeded(ast->AsTSInterfaceBody(), ctx);
             }
+
+            if (ast->IsIdentifier()) {
+                DeclaredIdentifierCheck(ast->AsIdentifier());
+            }
             return ast;
         },
         Name());
+
+    DeclaredIdentifierCleanup();
 
     return true;
 }
@@ -118,4 +124,34 @@ ir::AstNode *AmbientLowering::CreateIndexerMethodIfNeeded(ir::AstNode *ast, publ
 
     return ast;
 }
+
+void AmbientLowering::DeclaredIdentifierCheck(ir::Identifier *ident)
+{
+    if (ident->Parent()->Type() == ir::AstNodeType::CLASS_PROPERTY) {
+        auto *class_element = reinterpret_cast<ir::ClassElement *>(ident->Parent());
+        if (class_element->Modifiers() & (ir::ModifierFlags::DECLARE | ir::ModifierFlags::STATIC)) {
+            if (!(class_element->Modifiers() & ir::ModifierFlags::EXPORT)) {
+                declared_fields_[ident->Name()] = std::make_tuple(class_element, 0);
+            }
+        }
+    } else {
+        // Filters for various scenarious that is not related to the value
+        if (ident->Parent()->IsTypeofExpression()) {
+            return;
+        }
+        if (declared_fields_.find(ident->Name()) != declared_fields_.end()) {
+            std::get<size_t>(declared_fields_[ident->Name()])++;
+        }
+    }
+}
+
+void AmbientLowering::DeclaredIdentifierCleanup()
+{
+    for (auto fields : this->declared_fields_) {
+        if (std::get<size_t>(fields.second) == 0) {
+            std::get<ir::ClassElement *>(fields.second)->ClearModifier(ir::ModifierFlags::DECLARE);
+        }
+    }
+}
+
 }  // namespace ark::es2panda::compiler
