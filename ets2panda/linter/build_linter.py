@@ -42,7 +42,22 @@ def run_cmd(cmd, execution_path=None):
     stdout, stderr = proc.communicate(timeout=300)
     if proc.returncode != 0:
         raise Exception(stderr.decode())
+    return stdout
 
+
+def is_npm_newer_than_6(options):
+    cmd = [options.npm, '-v']
+    stdout = run_cmd(cmd, options.source_path)
+    version_str = stdout.decode('utf-8').strip()
+    # get npm major version（i.e. "6.14.15" -> 6）
+    major_version = int(version_str.split('.')[0])
+    if major_version is not None:
+        if major_version <= 6:
+            return False
+        else:
+            return True
+    # default set to lower than v7 which can compatible with v7+
+    return False
 
 def build(options):
     build_cmd = [options.npm, 'run', 'build']
@@ -70,7 +85,12 @@ def copy_output(options):
 
 
 def install_typescript(options):
-    cmd = [options.npm, 'install', '--no-save', options.typescript]
+    new_npm = is_npm_newer_than_6(options)
+    tsc_file = 'file:' + options.typescript
+    if new_npm:
+        cmd = [options.npm, 'install', '--no-save', '--offline', tsc_file]
+    else:
+        cmd = [options.npm, 'install', '--no-save', tsc_file]
     run_cmd(cmd, options.source_path)
 
 
