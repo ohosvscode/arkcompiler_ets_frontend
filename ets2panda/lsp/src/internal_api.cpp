@@ -506,11 +506,12 @@ std::string GetOwnerId(ir::AstNode *node)
 DiagnosticSeverity GetSeverity(util::DiagnosticType errorType)
 {
     ES2PANDA_ASSERT(errorType != util::DiagnosticType::INVALID);
-    if (errorType == util::DiagnosticType::WARNING) {
+    if (errorType == util::DiagnosticType::WARNING || errorType == util::DiagnosticType::PLUGIN_WARNING) {
         return DiagnosticSeverity::Warning;
     }
     if (errorType == util::DiagnosticType::SYNTAX || errorType == util::DiagnosticType::SEMANTIC ||
-        errorType == util::DiagnosticType::FATAL || errorType == util::DiagnosticType::ARKTS_CONFIG_ERROR) {
+        errorType == util::DiagnosticType::FATAL || errorType == util::DiagnosticType::ARKTS_CONFIG_ERROR ||
+        errorType == util::DiagnosticType::PLUGIN_ERROR) {
         return DiagnosticSeverity::Error;
     }
     throw std::runtime_error("Unknown error type!");
