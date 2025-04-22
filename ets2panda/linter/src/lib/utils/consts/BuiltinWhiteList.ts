@@ -14,7 +14,9 @@
  */
 
 export enum BuiltinProblem {
-    LimitedThisArg = 'ThisArg'
+    LimitedThisArg = 'ThisArg',
+    SymbolIterator = 'SymbolIterator'
 }
 
 export const FILE_PREFIX_PATH: string = 'typescript/lib/';
+export const SYMBOL_ITERATOR: string = 'Symbol.iterator';
