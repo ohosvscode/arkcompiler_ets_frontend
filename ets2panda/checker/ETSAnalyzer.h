@@ -36,10 +36,8 @@ public:
     virtual checker::Type *Check(ir::nodeType *node) const override;  // CC-OFF(G.PRE.02,G.PRE.09) name part
     AST_NODE_REINTERPRET_MAPPING(DECLARE_ETSANALYZER_CHECK_METHOD)
 #undef DECLARE_ETSANALYZER_CHECK_METHOD
-    checker::Type *PreferredType(ir::ObjectExpression *expr) const;
     checker::Type *CheckDynamic(ir::ObjectExpression *expr) const;
-    checker::Type *GetPreferredType(ir::ArrayExpression *expr) const;
-    void GetUnionPreferredType(ir::Expression *expr, Type *originalType) const;
+    Type *GetAppropriatePreferredType(Type *originalType, std::function<bool(Type *)> const &predicate) const;
     void CheckObjectExprProps(const ir::ObjectExpression *expr, checker::PropertySearchFlags searchFlags) const;
     std::tuple<Type *, ir::Expression *> CheckAssignmentExprOperatorType(ir::AssignmentExpression *expr,
                                                                          Type *leftType) const;

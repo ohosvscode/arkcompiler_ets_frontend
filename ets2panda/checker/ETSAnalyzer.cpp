@@ -423,12 +423,10 @@ checker::Type *ETSAnalyzer::Check(ir::ETSNewArrayInstanceExpression *expr) const
     checker->ValidateArrayIndex(expr->Dimension(), true);
 
     CheckArrayElementType(checker, expr);
-    GetUnionPreferredType(expr, expr->GetPreferredType());
+    auto *preferredType = GetAppropriatePreferredType(
+        expr->PreferredType(), [](Type *tp) -> bool { return tp->IsETSArrayType() || tp->IsETSResizableArrayType(); });
 
-    auto *preferredType = expr->GetPreferredType();
-
-    if (NeedCreateETSResizableArrayType(checker, expr->GetPreferredType()) ||
-        preferredType->IsETSResizableArrayType()) {
+    if (NeedCreateETSResizableArrayType(checker, expr->PreferredType()) || preferredType->IsETSResizableArrayType()) {
         expr->SetTsType(checker->CreateETSResizableArrayType(elementType));
     } else {
         expr->SetTsType(checker->CreateETSArrayType(elementType));
@@ -528,11 +526,10 @@ checker::Type *ETSAnalyzer::Check(ir::ETSNewMultiDimArrayInstanceExpression *exp
         checker->ValidateArrayIndex(dim, true);
         fixedArrayType = checker->CreateETSArrayType(fixedArrayType);
     }
-    GetUnionPreferredType(expr, expr->GetPreferredType());
+    auto *preferredType = GetAppropriatePreferredType(
+        expr->PreferredType(), [](Type *tp) -> bool { return tp->IsETSArrayType() || tp->IsETSResizableArrayType(); });
 
-    auto *preferredType = expr->GetPreferredType();
-    if (NeedCreateETSResizableArrayType(checker, expr->GetPreferredType()) ||
-        preferredType->IsETSResizableArrayType()) {
+    if (NeedCreateETSResizableArrayType(checker, preferredType) || preferredType->IsETSResizableArrayType()) {
         expr->SetTsType(checker->CreateETSMultiDimResizableArrayType(elementType, expr->Dimensions().size()));
     } else {
         expr->SetTsType(fixedArrayType);
@@ -632,11 +629,6 @@ checker::Type *ETSAnalyzer::Check(ir::ETSKeyofType *node) const
 
 // compile methods for EXPRESSIONS in alphabetical order
 
-checker::Type *ETSAnalyzer::GetPreferredType(ir::ArrayExpression *expr) const
-{
-    return expr->preferredType_;
-}
-
 static void AddSpreadElementTypes(ETSChecker *checker, ir::SpreadElement *const element,
                                   ArenaVector<std::pair<Type *, ir::Expression *>> &elementTypes)
 {
@@ -684,22 +676,19 @@ static ArenaVector<std::pair<Type *, ir::Expression *>> GetElementTypes(ETSCheck
             continue;
         }
 
-        auto *const exprPreferredType = expr->GetPreferredType();
+        auto *const exprPreferredType = expr->PreferredType();
 
-        if (expr->GetPreferredType()->IsETSTupleType() &&
-            idx < expr->GetPreferredType()->AsETSTupleType()->GetTupleSize() &&
+        if (expr->PreferredType()->IsETSTupleType() && idx < expr->PreferredType()->AsETSTupleType()->GetTupleSize() &&
             !ValidArrayExprSizeForTupleSize(checker, exprPreferredType->AsETSTupleType()->GetTypeAtIndex(idx),
                                             element)) {
             elementTypes.emplace_back(checker->GlobalTypeError(), element);
             continue;
         }
 
-        if (element->IsArrayExpression() || element->IsObjectExpression()) {
-            auto *const targetPreferredType = exprPreferredType->IsETSTupleType()
-                                                  ? exprPreferredType->AsETSTupleType()->GetTypeAtIndex(idx)
-                                                  : checker->GetElementTypeOfArray(exprPreferredType);
-            ETSChecker::SetPreferredTypeIfPossible(element, targetPreferredType);
-        }
+        auto *const targetPreferredType = exprPreferredType->IsETSTupleType()
+                                              ? exprPreferredType->AsETSTupleType()->GetTypeAtIndex(idx)
+                                              : checker->GetElementTypeOfArray(exprPreferredType);
+        element->SetPreferredType(targetPreferredType);
 
         elementTypes.emplace_back(element->Check(checker), element);
     }
@@ -810,36 +799,43 @@ static bool CheckArrayExpressionElements(ETSChecker *checker, ir::ArrayExpressio
                                               [](auto &pair) { return pair.first->IsTypeError(); });
 
     for (std::size_t idx = 0; idx < arrayExprElementTypes.size(); ++idx) {
-        allElementsAssignable &= CheckElement(checker, arrayExpr->GetPreferredType(), arrayExprElementTypes, idx);
+        allElementsAssignable &= CheckElement(checker, arrayExpr->PreferredType(), arrayExprElementTypes, idx);
     }
 
     return allElementsAssignable;
 }
 
-void ETSAnalyzer::GetUnionPreferredType(ir::Expression *expr, Type *originalType) const
+Type *ETSAnalyzer::GetAppropriatePreferredType(Type *originalType, std::function<bool(Type *)> const &predicate) const
 {
-    if (originalType == nullptr || !originalType->IsETSUnionType()) {
-        return;
+    if (originalType == nullptr) {
+        return nullptr;
     }
-    checker::Type *preferredType = nullptr;
+
+    while (originalType->IsETSTypeAliasType()) {
+        if (predicate(originalType)) {
+            return originalType;
+        }
+        originalType = originalType->AsETSTypeAliasType()->GetTargetType();
+    }
+
+    if (predicate(originalType)) {
+        return originalType;
+    }
+
+    if (!originalType->IsETSUnionType()) {
+        return nullptr;
+    }
+
+    Type *preferredType = nullptr;
     for (auto &type : originalType->AsETSUnionType()->ConstituentTypes()) {
-        if (type->IsETSArrayType() || type->IsETSTupleType() || type->IsETSResizableArrayType()) {
+        if (predicate(type)) {
             if (preferredType != nullptr) {
-                preferredType = nullptr;
-                break;
+                return nullptr;  // ambiguity
             }
             preferredType = type;
         }
     }
-    if (expr->IsArrayExpression()) {
-        expr->AsArrayExpression()->SetPreferredType(preferredType);
-    } else if (expr->IsETSNewArrayInstanceExpression()) {
-        expr->AsETSNewArrayInstanceExpression()->SetPreferredType(preferredType);
-    } else if (expr->IsETSNewMultiDimArrayInstanceExpression()) {
-        expr->AsETSNewMultiDimArrayInstanceExpression()->SetPreferredType(preferredType);
-    } else {
-        ES2PANDA_UNREACHABLE();
-    }
+    return preferredType;
 }
 
 checker::Type *ETSAnalyzer::Check(ir::ArrayExpression *expr) const
@@ -849,39 +845,35 @@ checker::Type *ETSAnalyzer::Check(ir::ArrayExpression *expr) const
         return expr->TsType();
     }
 
-    if (expr->GetPreferredType() != nullptr) {
-        if (expr->GetPreferredType()->IsETSTypeAliasType()) {
-            expr->SetPreferredType(expr->GetPreferredType()->AsETSTypeAliasType()->GetTargetType());
-        }
+    auto *preferredType = GetAppropriatePreferredType(expr->PreferredType(), [](Type *tp) -> bool {
+        return tp->IsETSArrayType() || tp->IsETSResizableArrayType() || tp->IsETSTupleType();
+    });
 
-        if (expr->GetPreferredType()->IsETSUnionType()) {
-            GetUnionPreferredType(expr, expr->GetPreferredType());
-        }
-    }
-
-    if (!IsArrayExpressionValidInitializerForType(checker, expr->GetPreferredType())) {
-        checker->LogError(diagnostic::UNEXPECTED_ARRAY, {expr->GetPreferredType()}, expr->Start());
+    if (!IsArrayExpressionValidInitializerForType(checker, preferredType)) {
+        checker->LogError(diagnostic::UNEXPECTED_ARRAY, {expr->PreferredType()}, expr->Start());
         return checker->InvalidateType(expr);
     }
 
     if (!expr->Elements().empty()) {
-        if (expr->GetPreferredType() == nullptr || expr->GetPreferredType() == checker->GlobalETSObjectType()) {
-            expr->SetPreferredType(InferPreferredTypeFromElements(checker, expr));
+        if (preferredType == nullptr || preferredType == checker->GlobalETSObjectType()) {
+            preferredType = InferPreferredTypeFromElements(checker, expr);
         }
+
+        expr->SetPreferredType(preferredType);
 
         if (!CheckArrayExpressionElements(checker, expr)) {
             return checker->InvalidateType(expr);
         }
     }
 
-    if (expr->GetPreferredType() == nullptr) {
+    if (preferredType == nullptr) {
         return checker->TypeError(expr, diagnostic::UNRESOLVABLE_ARRAY, expr->Start());
     }
 
-    expr->SetTsType(expr->GetPreferredType());
-    if (!expr->GetPreferredType()->IsETSResizableArrayType() && !expr->TsType()->IsETSTupleType()) {
-        ES2PANDA_ASSERT(expr->TsType()->IsETSArrayType());
-        const auto *const arrayType = expr->TsType()->AsETSArrayType();
+    expr->SetTsType(preferredType);
+    if (!preferredType->IsETSResizableArrayType() && !preferredType->IsETSTupleType()) {
+        ES2PANDA_ASSERT(preferredType->IsETSArrayType());
+        const auto *const arrayType = preferredType->AsETSArrayType();
         checker->CreateBuiltinArraySignature(arrayType, arrayType->Rank());
     }
     return expr->TsType();
@@ -1105,22 +1097,10 @@ static checker::Type *HandleSubstitution(ETSChecker *checker, ir::AssignmentExpr
                                        leftType->IsETSTupleType() || leftType->IsETSUnionType();
     if (expr->Right()->IsArrayExpression() && possibleInferredTypeOfArray) {
         checker->ModifyPreferredType(expr->Right()->AsArrayExpression(), leftType);
-    }
-
-    if (expr->Right()->IsETSNewArrayInstanceExpression()) {
-        expr->Right()->AsETSNewArrayInstanceExpression()->SetPreferredType(leftType);
-    }
-
-    if (expr->Right()->IsETSNewMultiDimArrayInstanceExpression()) {
-        expr->Right()->AsETSNewMultiDimArrayInstanceExpression()->SetPreferredType(leftType);
-    }
-
-    if (expr->Right()->IsObjectExpression()) {
-        expr->Right()->AsObjectExpression()->SetPreferredType(leftType);
-    }
-
-    if (expr->Right()->IsArrowFunctionExpression() && (leftType->IsETSArrowType() || leftType->IsETSUnionType())) {
-        expr->Right()->AsArrowFunctionExpression()->SetPreferredType(leftType);
+    } else if (expr->Right()->IsArrowFunctionExpression() && (leftType->IsETSArrowType() || leftType->IsETSUnionType())) {
+        checker->TryInferTypeForLambdaTypeAlias(expr, leftType->AsETSFunctionType());
+    } else {
+        expr->Right()->SetPreferredType(leftType);
     }
 
     return expr->Right()->Check(checker);
@@ -1736,11 +1716,6 @@ checker::Type *ETSAnalyzer::Check(ir::MemberExpression *expr) const
     return ResolveMemberExpressionByBaseType(checker, baseType, expr);
 }
 
-checker::Type *ETSAnalyzer::PreferredType(ir::ObjectExpression *expr) const
-{
-    return expr->preferredType_;
-}
-
 checker::Type *ETSAnalyzer::CheckDynamic(ir::ObjectExpression *expr) const
 {
     ETSChecker *checker = GetETSChecker();
@@ -1786,7 +1761,7 @@ static void SetTypeforRecordProperties(const ir::ObjectExpression *expr, checker
 
     for (auto *const recordProperty : recordProperties) {
         auto *const recordPropertyExpr = recordProperty->AsProperty()->Value();
-        ETSChecker::SetPreferredTypeIfPossible(recordPropertyExpr, valueType);
+        recordPropertyExpr->SetPreferredType(valueType);
         recordPropertyExpr->Check(checker);
     }
 }
@@ -1889,7 +1864,7 @@ void ETSAnalyzer::CheckObjectExprProps(const ir::ObjectExpression *expr, checker
             return;
         }
 
-        ETSChecker::SetPreferredTypeIfPossible(value, propType);
+        value->SetPreferredType(propType);
         key->SetTsType(propType);
         value->SetTsType(value->Check(checker));
 
@@ -2707,24 +2682,11 @@ bool ETSAnalyzer::CheckInferredFunctionReturnType(ir::ReturnStatement *st, ir::S
             return false;
         }
 
-        if (st->argument_->IsObjectExpression()) {
-            st->argument_->AsObjectExpression()->SetPreferredType(funcReturnType);
-        }
         if (st->argument_->IsMemberExpression()) {
             checker->SetArrayPreferredTypeForNestedMemberExpressions(st->argument_->AsMemberExpression(),
                                                                      funcReturnType);
-        }
-
-        if (st->argument_->IsArrayExpression()) {
-            st->argument_->AsArrayExpression()->SetPreferredType(funcReturnType);
-        }
-
-        if (st->argument_->IsETSNewArrayInstanceExpression()) {
-            st->argument_->AsETSNewArrayInstanceExpression()->SetPreferredType(funcReturnType);
-        }
-
-        if (st->argument_->IsETSNewMultiDimArrayInstanceExpression()) {
-            st->argument_->AsETSNewMultiDimArrayInstanceExpression()->SetPreferredType(funcReturnType);
+        } else {
+            st->argument_->SetPreferredType(funcReturnType);
         }
 
         checker::Type *argumentType = st->argument_->Check(checker);
@@ -2750,13 +2712,14 @@ checker::Type *ETSAnalyzer::GetFunctionReturnType(ir::ReturnStatement *st, ir::S
     } else {
         //  Case when function's return type should be inferred from return statement(s):
         if (containingFunc->Signature()->HasSignatureFlag(checker::SignatureFlags::NEED_RETURN_TYPE)) {
-            InferReturnType(checker, containingFunc, funcReturnType,
-                            st->argument_);  // This removes the NEED_RETURN_TYPE flag, so only the first return
-                                             // statement going to land here...
+            funcReturnType = InferReturnType(checker, containingFunc,
+                                             st->argument_);  // This removes the NEED_RETURN_TYPE flag, so only the
+                                                              // first return statement going to land here...
         } else {
             //  All subsequent return statements:
-            ProcessReturnStatements(checker, containingFunc, funcReturnType, st,
-                                    st->argument_);  // and the remaining return statements will get processed here.
+            funcReturnType =
+                ProcessReturnStatements(checker, containingFunc, st,
+                                        st->argument_);  // and the remaining return statements will get processed here.
         }
     }
 
@@ -3018,7 +2981,7 @@ checker::Type *ETSAnalyzer::Check(ir::TSAsExpression *expr) const
         return checker->InvalidateType(expr);
     }
 
-    ETSChecker::SetPreferredTypeIfPossible(expr->Expr(), targetType);
+    expr->Expr()->SetPreferredType(targetType);
 
     auto const sourceType = expr->Expr()->Check(checker);
     if (sourceType->IsTypeError()) {

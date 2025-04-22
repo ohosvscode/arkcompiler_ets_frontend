@@ -641,8 +641,8 @@ checker::Type *PreferredObjectTypeFromAnnotation(checker::Type *annotationType)
     return resolvedType;
 }
 
-bool SetPreferredTypeForExpression(ETSChecker *checker, ir::Identifier *ident, ir::TypeNode *typeAnnotation,
-                                   ir::Expression *init, checker::Type *annotationType)
+static bool SetPreferredTypeForExpression(ETSChecker *checker, ir::Identifier *ident, ir::TypeNode *typeAnnotation,
+                                          ir::Expression *init, checker::Type *annotationType)
 {
     if (init->IsMemberExpression() && init->AsMemberExpression()->Object()->IsObjectExpression()) {
         checker->LogError(diagnostic::MEMBER_OF_OBJECT_LIT, {}, ident->Start());
@@ -666,14 +666,17 @@ bool SetPreferredTypeForExpression(ETSChecker *checker, ir::Identifier *ident, i
     }
 
     if (init->IsObjectExpression() && annotationType != nullptr) {
-        init->AsObjectExpression()->SetPreferredType(PreferredObjectTypeFromAnnotation(annotationType));
+        init->SetPreferredType(PreferredObjectTypeFromAnnotation(annotationType));
     }
 
     if (init->IsETSNewArrayInstanceExpression() && annotationType != nullptr) {
-        init->AsETSNewArrayInstanceExpression()->SetPreferredType(annotationType);
+        init->SetPreferredType(annotationType);
     }
     if (init->IsETSNewMultiDimArrayInstanceExpression() && annotationType != nullptr) {
-        init->AsETSNewMultiDimArrayInstanceExpression()->SetPreferredType(annotationType);
+        init->SetPreferredType(annotationType);
+    }
+    if (init->IsNumberLiteral() && annotationType != nullptr) {
+        init->SetPreferredType(annotationType);
     }
 
     if (typeAnnotation != nullptr && init->IsArrowFunctionExpression()) {
@@ -785,8 +788,8 @@ static void CheckRecordType(ir::Expression *init, checker::Type *annotationType,
         ES2PANDA_ASSERT(property->IsProperty());
         auto p = property->AsProperty();
 
-        ETSChecker::SetPreferredTypeIfPossible(p->Key(), typeArguments[0]);
-        ETSChecker::SetPreferredTypeIfPossible(p->Value(), typeArguments[1]);
+        p->Key()->SetPreferredType(typeArguments[0]);
+        p->Value()->SetPreferredType(typeArguments[1]);
 
         Type *keyType = p->Key()->Check(checker);
         Type *valueType = p->Value()->Check(checker);
@@ -2488,7 +2491,6 @@ void ETSChecker::InferTypesForLambda(ir::ScriptFunction *lambda, ir::ETSFunction
     }
 
     if (lambda->ReturnTypeAnnotation() == nullptr) {
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         Type *inferredReturnType = calleeType->ReturnType()->GetType(this);
         bool isPrimitive = inferredReturnType != nullptr && inferredReturnType->IsETSPrimitiveType();
         if (!isPrimitive && maybeSubstitutedFunctionSig != nullptr) {
@@ -2504,14 +2506,12 @@ void ETSChecker::InferTypesForLambda(ir::ScriptFunction *lambda, Signature *sign
     for (size_t i = 0; i < lambda->Params().size(); ++i) {
         auto *const lambdaParam = lambda->Params().at(i)->AsETSParameterExpression()->Ident();
         if (lambdaParam->TypeAnnotation() == nullptr) {
-            // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
             lambdaParam->Variable()->SetTsType(signature->Params().at(i)->TsType());
             lambdaParam->SetTsType(signature->Params().at(i)->TsType());
         }
     }
 
     if (lambda->ReturnTypeAnnotation() == nullptr) {
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         lambda->SetPreferredReturnType(signature->ReturnType());
     }
 }
@@ -3088,19 +3088,6 @@ void ETSChecker::CheckTypeParameterVariance(ir::ClassDefinition *classDef)
 
     for (auto *implement : classDef->Implements()) {
         checkVariance(VarianceFlag::COVARIANT, implement, implement->Expr()->AsTypeNode()->Check(this));
-    }
-}
-
-void ETSChecker::SetPreferredTypeIfPossible(ir::Expression *const expr, Type *const targetType)
-{
-    // Object expression requires that its type be set by the context before checking. in this case, the target type
-    // provides that context.
-    if (expr->IsObjectExpression()) {
-        expr->AsObjectExpression()->SetPreferredType(targetType);
-    }
-
-    if (expr->IsArrayExpression()) {
-        expr->AsArrayExpression()->SetPreferredType(targetType);
     }
 }
 

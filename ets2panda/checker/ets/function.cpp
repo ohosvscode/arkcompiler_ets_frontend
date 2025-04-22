@@ -348,7 +348,7 @@ bool ETSChecker::ValidateSignatureRequiredParams(Signature *substitutedSig,
             if (paramType->AsETSObjectType()->IsBoxedPrimitive()) {
                 return false;
             }
-            argument->AsObjectExpression()->SetPreferredType(paramType);
+            argument->SetPreferredType(paramType);
         }
 
         if (argument->IsMemberExpression()) {
@@ -358,6 +358,9 @@ bool ETSChecker::ValidateSignatureRequiredParams(Signature *substitutedSig,
                 LogError(diagnostic::SPREAD_ONTO_SINGLE_PARAM, {}, argument->Start());
             }
             return false;
+        } else if (argument->IsNumberLiteral()) {
+            argument->SetTsType(nullptr);
+            argument->SetPreferredType(paramType);
         }
 
         if (argTypeInferenceRequired[index]) {
@@ -409,7 +412,7 @@ bool ETSChecker::IsValidRestArgument(ir::Expression *const argument, Signature *
 {
     auto *restParam = substitutedSig->RestVar()->TsType();
     if (argument->IsObjectExpression()) {
-        argument->AsObjectExpression()->SetPreferredType(restParam->AsETSArrayType()->ElementType());
+        argument->SetPreferredType(restParam->AsETSArrayType()->ElementType());
         // Object literals should be checked separately afterwards after call resolution
         return true;
     }
@@ -464,9 +467,7 @@ bool ETSChecker::ValidateSignatureRestParams(Signature *substitutedSig, const Ar
         Type *targetType = substitutedSig->RestVar()->TsType();
         // backing out of check that results in a signature mismatch would be difficult
         // so only attempt it if there is only one candidate signature
-        if (restArgument->IsArrayExpression()) {
-            restArgument->AsArrayExpression()->SetPreferredType(targetType);
-        }
+        restArgument->SetPreferredType(targetType);
         auto const argumentType = restArgument->Check(this);
 
         auto const invocationCtx = checker::InvocationContext(
@@ -494,7 +495,7 @@ Signature *ETSChecker::ValidateSignature(
     // setting the boxing/unboxing flag for the arguments if needed.
     // So handle substitution arguments only in the case of unique function or collecting signature phase.
     Signature *const signature =
-        ((flags & TypeRelationFlag::ONLY_CHECK_BOXING_UNBOXING) == 0 && !unique)
+        (flags & TypeRelationFlag::NO_SUBSTITUTION_NEEDED)
             ? baseSignature
             : MaybeSubstituteTypeParameters(this, baseSignature, typeArguments, arguments, pos, flags);
     if (signature == nullptr) {
@@ -635,19 +636,10 @@ ArenaVector<Signature *> ETSChecker::CollectSignatures(ArenaVector<Signature *> 
         collectSignatures(flags);
     } else {
         for (auto flags : GetFlagVariants()) {
-            // CollectSignatures gathers the possible signatures, but in doing so, it also sets the boxing/unboxing
-            // flags where necessary. Since these might not be the actually used functions in every cases,
-            // this setting needs to be delayed for compatibleSignatures. In case of only one signature,
-            // it is not required, only when the signatures.size() > 1
-            flags = flags | resolveFlags | TypeRelationFlag::ONLY_CHECK_BOXING_UNBOXING;
+            flags = flags | resolveFlags;
             collectSignatures(flags);
             if (compatibleSignatures.empty()) {
                 continue;
-            }
-            for (auto signature : compatibleSignatures) {
-                flags &= ~TypeRelationFlag::ONLY_CHECK_BOXING_UNBOXING;
-                ValidateSignature(std::make_tuple(signature, typeArguments, flags), arguments, pos,
-                                  argTypeInferenceRequired, signatures.size() == 1);
             }
             break;
         }
@@ -746,7 +738,11 @@ Signature *ETSChecker::ValidateSignatures(ArenaVector<Signature *> &signatures,
     auto compatibleSignatures = CollectSignatures(signatures, typeArguments, arguments, pos, resolveFlags);
     if (!compatibleSignatures.empty()) {
         // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-        return GetMostSpecificSignature(compatibleSignatures, arguments, pos, resolveFlags);
+        auto *sig = GetMostSpecificSignature(compatibleSignatures, arguments, pos, resolveFlags);
+        // May need to re-check the arguments now that we know the particular signature to call.
+        ValidateSignature({sig, nullptr, TypeRelationFlag::WIDENING | TypeRelationFlag::NO_SUBSTITUTION_NEEDED},
+                          arguments, pos, FindTypeInferenceArguments(arguments), true);
+        return sig;
     }
 
     if ((resolveFlags & TypeRelationFlag::NO_THROW) == 0) {
@@ -1098,7 +1094,8 @@ Signature *ETSChecker::MakeSignatureInvocable(Signature *sig, ir::CallExpression
         auto ctx = checker::AssignmentContext(
             Relation(), callExpr->Arguments().at(idx), callExpr->Arguments().at(idx)->TsType(),
             sig->Params().at(idx)->TsType(), callExpr->Arguments().at(idx)->Start(),
-            {{diagnostic::INVALID_ASSIGNMNENT, {sig->Params().at(idx)->TsType(), sig->Params().at(idx)->TsType()}}});
+            {{diagnostic::INVALID_ASSIGNMNENT,
+              {callExpr->Arguments().at(idx)->TsType(), sig->Params().at(idx)->TsType()}}});
         if (!ctx.IsAssignable()) {
             return nullptr;
         }
@@ -1172,7 +1169,7 @@ void ETSChecker::CheckObjectLiteralArguments(Signature *signature, ArenaVector<i
             tp = GetNonNullishType(signature->Params()[index]->TsType());
         }
 
-        arguments[index]->AsObjectExpression()->SetPreferredType(tp);
+        arguments[index]->SetPreferredType(tp);
         arguments[index]->Check(this);
     }
 }

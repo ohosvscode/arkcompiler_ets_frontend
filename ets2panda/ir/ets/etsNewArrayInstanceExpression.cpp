@@ -114,7 +114,7 @@ void ETSNewArrayInstanceExpression::SetPreferredTypeBasedOnFuncParam(checker::ET
                                                                      checker::TypeRelationFlag flags)
 {
     // NOTE (mmartin): This needs a complete solution
-    if (preferredType_ != nullptr) {
+    if (PreferredType() != nullptr) {
         return;
     }
 

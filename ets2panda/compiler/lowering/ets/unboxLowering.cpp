@@ -350,17 +350,20 @@ static ir::Expression *InsertUnboxing(UnboxContext *uctx, ir::Expression *expr)
     auto *call = util::NodeAllocator::ForceSetParent<ir::CallExpression>(
         allocator, mexpr, ArenaVector<ir::Expression *>(allocator->Adapter()), nullptr, false);
     call->SetParent(parent);
-    auto range = expr->Range();
-    methodId->SetRange(range);
-    mexpr->SetRange(range);
-    call->SetRange(range);
 
-    CheckLoweredNode(uctx->varbinder, uctx->checker, call);
+    BindLoweredNode(uctx->varbinder, call);
+
+    auto *methodVar = boxedType->AsETSObjectType()->InstanceMethods()[methodId->Name()];
+    methodId->SetVariable(methodVar);
 
     /* Ensure that calleeMethod's signature is updated to return an unboxed value */
-    auto *calleeMethod = methodId->Variable()->Declaration()->Node();
+    auto *calleeMethod = methodVar->Declaration()->Node();
     HandleDeclarationNode(uctx, calleeMethod);
+
+    mexpr->SetTsType(methodVar->TsType());
+    mexpr->SetObjectType(boxedType->AsETSObjectType());
     call->SetTsType(unboxedType);
+    call->SetSignature(methodVar->TsType()->AsETSFunctionType()->CallSignatures()[0]);
 
     return call;
 }
@@ -419,17 +422,21 @@ static ir::Expression *InsertBoxing(UnboxContext *uctx, ir::Expression *expr)
         args.push_back(asExpr);
         auto *call = util::NodeAllocator::ForceSetParent<ir::CallExpression>(allocator, memberExpr, std::move(args),
                                                                              nullptr, false);
-
         call->SetParent(parent);
-        auto range = expr->Range();
-        memberExpr->Object()->SetRange(range);
-        memberExpr->Property()->SetRange(range);
-        memberExpr->SetRange(range);
-        SetSourceRangesRecursively(asExpr, range);
-        call->SetRange(range);
 
-        CheckLoweredNode(uctx->varbinder, uctx->checker, call);
-        HandleDeclarationNode(uctx, call);
+        BindLoweredNode(uctx->varbinder, call);
+
+        auto *methodVar = boxedType->AsETSObjectType()->StaticMethods()["boxedFromInt"];
+        memberExpr->Property()->SetVariable(methodVar);
+
+        /* Ensure that calleeMethod's signature is updated to accept an unboxed value */
+        auto *calleeMethod = methodVar->Declaration()->Node();
+        HandleDeclarationNode(uctx, calleeMethod);
+
+        memberExpr->SetTsType(methodVar->TsType());
+        memberExpr->SetObjectType(boxedType->AsETSObjectType());
+        call->SetTsType(boxedType);
+        call->SetSignature(methodVar->TsType()->AsETSFunctionType()->CallSignatures()[0]);
 
         return call;
     }
@@ -439,15 +446,21 @@ static ir::Expression *InsertBoxing(UnboxContext *uctx, ir::Expression *expr)
         allocator, allocator->New<ir::OpaqueTypeNode>(boxedType, allocator), std::move(args));
     constrCall->SetParent(parent);
 
-    auto range = expr->Range();
-    constrCall->GetTypeRef()->SetRange(range);
-    constrCall->SetRange(range);
-
-    CheckLoweredNode(uctx->varbinder, uctx->checker, constrCall);
+    auto &constructSignatures = boxedType->AsETSObjectType()->ConstructSignatures();
+    checker::Signature *signature = nullptr;
+    for (auto *sig : constructSignatures) {
+        if (sig->Params().size() == 1 && sig->Params()[0]->TsType() == unboxedType) {
+            signature = sig;
+            break;
+        }
+    }
+    ES2PANDA_ASSERT(signature != nullptr);
 
     /* Ensure that the constructor signature is updated to accept an unboxed value */
-    auto *constructor = constrCall->GetSignature()->Function();
+    auto *constructor = signature->Function();
     HandleDeclarationNode(uctx, constructor);
+    constrCall->SetTsType(boxedType);
+    constrCall->SetSignature(signature);
 
     return constrCall;
 }

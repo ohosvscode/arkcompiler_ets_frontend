@@ -595,7 +595,7 @@ checker::Type *GetIteratorType(ETSChecker *checker, checker::Type *elemType, ir:
     return iterType;
 }
 
-bool CheckArgumentVoidType(checker::Type *&funcReturnType, ETSChecker *checker, const std::string &name,
+bool CheckArgumentVoidType(checker::Type *funcReturnType, ETSChecker *checker, const std::string &name,
                            ir::ReturnStatement *st)
 {
     if (name.find(compiler::Signatures::ETS_MAIN_WITH_MANGLE_BEGIN) != std::string::npos) {
@@ -648,11 +648,10 @@ bool CheckReturnType(ETSChecker *checker, checker::Type *funcReturnType, checker
     return true;
 }
 
-void InferReturnType(ETSChecker *checker, ir::ScriptFunction *containingFunc, checker::Type *&funcReturnType,
-                     ir::Expression *stArgument)
+checker::Type *InferReturnType(ETSChecker *checker, ir::ScriptFunction *containingFunc, ir::Expression *stArgument)
 {
     //  First (or single) return statement in the function:
-    funcReturnType =
+    auto *funcReturnType =
         stArgument == nullptr ? checker->GlobalVoidType() : checker->GetNonConstantType(stArgument->Check(checker));
     if (funcReturnType->IsTypeError()) {
         containingFunc->Signature()->RemoveSignatureFlag(checker::SignatureFlags::NEED_RETURN_TYPE);
@@ -678,8 +677,7 @@ void InferReturnType(ETSChecker *checker, ir::ScriptFunction *containingFunc, ch
                  // CC-OFFNXT(G.FMT.02) project code style
                  .IsAssignable()) {
             checker->LogError(diagnostic::ARROW_TYPE_MISMATCH, {argumentType, funcReturnType}, stArgument->Start());
-            funcReturnType = checker->GlobalTypeError();
-            return;
+            return checker->GlobalTypeError();
         }
     }
 
@@ -688,9 +686,11 @@ void InferReturnType(ETSChecker *checker, ir::ScriptFunction *containingFunc, ch
     containingFunc->Signature()->AddSignatureFlag(checker::SignatureFlags::INFERRED_RETURN_TYPE);
     checker->VarBinder()->AsETSBinder()->BuildFunctionName(containingFunc);
 
-    if (stArgument != nullptr && stArgument->IsObjectExpression()) {
-        stArgument->AsObjectExpression()->SetPreferredType(funcReturnType);
+    if (stArgument != nullptr) {
+        stArgument->SetPreferredType(funcReturnType);
     }
+
+    return funcReturnType;
 }
 
 bool IsArrayExpressionValidInitializerForType(ETSChecker *checker, const Type *const arrayExprPreferredType)
@@ -719,16 +719,16 @@ void CastPossibleTupleOnRHS(ETSChecker *checker, ir::AssignmentExpression *expr)
     }
 }
 
-void ProcessReturnStatements(ETSChecker *checker, ir::ScriptFunction *containingFunc, checker::Type *&funcReturnType,
-                             ir::ReturnStatement *st, ir::Expression *stArgument)
+checker::Type *ProcessReturnStatements(ETSChecker *checker, ir::ScriptFunction *containingFunc, ir::ReturnStatement *st,
+                                       ir::Expression *stArgument)
 {
-    funcReturnType = containingFunc->Signature()->ReturnType();
+    auto *funcReturnType = containingFunc->Signature()->ReturnType();
 
     if (stArgument == nullptr) {
         // previous return statement(s) have value
         if (!funcReturnType->IsETSVoidType() && funcReturnType != checker->GlobalVoidType()) {
             checker->LogError(diagnostic::MIXED_VOID_NONVOID, {}, st->Start());
-            return;
+            return funcReturnType;
         }
     } else {
         if (stArgument->IsObjectExpression()) {
@@ -744,12 +744,12 @@ void ProcessReturnStatements(ETSChecker *checker, ir::ScriptFunction *containing
         //  previous return statement(s) don't have any value
         if (funcReturnType->IsETSVoidType() && !argumentType->IsETSVoidType()) {
             checker->LogError(diagnostic::MIXED_VOID_NONVOID, {}, stArgument->Start());
-            return;
+            return funcReturnType;
         }
 
         const auto name = containingFunc->Scope()->InternalName().Mutf8();
         if (!CheckArgumentVoidType(funcReturnType, checker, name, st)) {
-            return;
+            return funcReturnType;
         }
 
         auto *const relation = checker->Relation();
@@ -762,6 +762,7 @@ void ProcessReturnStatements(ETSChecker *checker, ir::ScriptFunction *containing
         relation->SetNode(nullptr);
         relation->SetFlags(checker::TypeRelationFlag::NONE);
     }
+    return funcReturnType;
 }
 
 bool CheckReturnTypeNecessity(ir::MethodDefinition *node)
