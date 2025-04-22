@@ -59,6 +59,11 @@ bool TopLevelStatements::Perform(public_lib::Context *ctx, parser::Program *prog
     GlobalClassHandler globalClass(ctx->parser->AsETSParser(), program->Allocator());
     for (auto &[package, extPrograms] : program->ExternalSources()) {
         auto moduleDependencies = imports.HandleGlobalStmts(extPrograms);
+        if (!extPrograms.front()->IsStdLib() && program->IsASTLowered()) {
+            for (auto &reExport : extPrograms.front()->VarBinder()->AsETSBinder()->ReExportImports()){
+                program->VarBinder()->AsETSBinder()->AddReExportImport(reExport);
+            }
+        }
         if (!extPrograms.front()->IsASTLowered()){
             globalClass.SetupGlobalClass(extPrograms, &moduleDependencies);
         }
