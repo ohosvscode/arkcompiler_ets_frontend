@@ -221,8 +221,9 @@ ir::ClassDeclaration *GlobalClassHandler::TransformNamespace(ir::ETSModule *ns)
     AddStaticBlockToClass(globalClass);
     const ModuleDependencies md {allocator_->Adapter()};
     auto immediateInitStatements = FormInitMethodStatements(&md, std::move(immediateInitializers));
-    auto initializerBlockStatements = FormInitMethodStatements(&md, std::move(initializerBlock));
+    auto initializerBlockStatements = FormInitStaticBlockMethodStatements(&md, std::move(initializerBlock));
     SetupGlobalMethods(std::move(immediateInitStatements), globalClass, ns->IsDeclare());
+    SetupInitializerBlock(std::move(initializerBlockStatements), globalClass);
 
     // remove namespaceDecl from orginal node
     auto end = std::remove_if(body.begin(), body.end(), [&namespaces](ir::AstNode *node) {
@@ -559,23 +560,12 @@ static bool HasMethod(ir::ClassDefinition const *cls, const std::string_view nam
 void GlobalClassHandler::SetupGlobalMethods(ArenaVector<ir::Statement *> &&initStatements)
 {
     ir::ClassDefinition *const globalClass = globalProgram_->GlobalClass();
-
-    auto const insertInGlobal = [globalClass](ir::AstNode *node) {
-        // NOTE(vpukhov): inserted to begin for some reason
-        globalClass->Body().insert(globalClass->Body().begin(), node);
-        node->SetParent(globalClass);
-    };
-
-    if (!globalProgram_->IsDeclarationModule()) {
-        ir::MethodDefinition *initMethod =
-            CreateGlobalMethod(compiler::Signatures::INIT_METHOD, std::move(initStatements));
-        insertInGlobal(initMethod);
-    }
+    SetupGlobalMethods(std::move(initStatements), globalClass, globalProgram_->IsDeclarationModule());
 
     if (globalProgram_->IsSeparateModule() && !HasMethod(globalClass, compiler::Signatures::MAIN)) {
         ir::MethodDefinition *mainMethod =
             CreateGlobalMethod(compiler::Signatures::MAIN, ArenaVector<ir::Statement *>(allocator_->Adapter()));
-        insertInGlobal(mainMethod);
+        InsertInGlobal(globalClass, mainMethod);
     }
 }
 
