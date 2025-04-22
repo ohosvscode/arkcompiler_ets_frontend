@@ -352,9 +352,8 @@ void ETSChecker::ReputCheckerData()
             auto &globalArraySigs = eChecker->globalArraySignatures_;
             globalArraySignatures_.insert(globalArraySigs.begin(),globalArraySigs.end());
 
-
-            // auto &arrayMapToCopy = extProg->VarBinder()->GetContext()->checker->AsETSChecker()->arrayTypes_;
-            // arrayTypes_.insert(arrayMapToCopy.begin(),arrayMapToCopy.end());
+            //auto &arrayMapToCopy = extProg->VarBinder()->GetContext()->checker->AsETSChecker()->arrayTypes_;
+            //arrayTypes_.insert(arrayMapToCopy.begin(),arrayMapToCopy.end());
         }
     }
     // ReputAbsturctClass(name);
@@ -364,10 +363,6 @@ void ETSChecker::ReputCheckerData()
 
 bool ETSChecker::StartChecker(varbinder::VarBinder *varbinder, const util::Options &options)
 {
-    if (Program()->IsASTLowered()) {
-        ReputCheckerData();
-    }
-
     Initialize(varbinder);
 
     if (options.IsParseOnly()) {

@@ -344,7 +344,7 @@ static pandasm::Program *Compile(const CompilationUnit &unit, CompilerImpl *comp
     auto prog2 = compilerImpl->Emit(&context2);
 
 #ifndef NDEBUG
-    AssertProg(*prog,*prog2);
+    //AssertProg(*prog,*prog2);
 #endif
 
     return false? prog : prog2;

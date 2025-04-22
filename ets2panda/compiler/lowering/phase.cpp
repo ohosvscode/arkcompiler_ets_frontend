@@ -273,6 +273,7 @@ bool PhaseForDeclarations::Precondition(public_lib::Context *ctx, const parser::
 
 bool PhaseForDeclarations::Perform(public_lib::Context *ctx, parser::Program *program)
 {
+    FetchCache(ctx, program);
     bool result = true;
     for (auto &[_, extPrograms] : program->ExternalSources()) {
         (void)_;
@@ -326,6 +327,7 @@ bool PhaseForBodies::Precondition(public_lib::Context *ctx, const parser::Progra
 
 bool PhaseForBodies::Perform(public_lib::Context *ctx, parser::Program *program)
 {
+    FetchCache(ctx, program);
     bool result = true;
     if (ctx->config->options->GetCompilationMode() == CompilationMode::GEN_STD_LIB) {
         for (auto &[_, extPrograms] : program->ExternalSources()) {
