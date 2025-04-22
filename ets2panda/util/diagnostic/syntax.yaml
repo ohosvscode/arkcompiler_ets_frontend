@@ -1187,3 +1187,7 @@ syntax:
 - name: MISSING_INIT_FOR_CONST_PACKAGE_PROP
   id: 294
   message: "Missing initialization for const package property"
+
+- name: STATIC_CONSTRUCTOR_NOT_SUPPORTED
+  id: 295
+  message: "Static constructors are not supported."
