@@ -257,16 +257,7 @@ void ETSChecker::InitializeBuiltin(varbinder::Variable *var, const util::StringV
 
 void ETSChecker::ReputAbsturctClass(std::string_view name)
 {
-    for (auto &[_, extPrograms] : Program()->ExternalSources()) {
-        (void)_;
-        for (auto *extProg : extPrograms) {
-            if (!extProg->IsASTLowered()) {
-                return ;
-            }
-            auto &mapToCopy = extProg->VarBinder()->GetContext()->checker->AsETSChecker()->cachedComputedAbstracts_;
-            cachedComputedAbstracts_.insert(mapToCopy.begin(),mapToCopy.end());
-        }
-    }
+
 
 
     return ;
@@ -321,30 +312,53 @@ void ETSChecker::ReputExtensionAccessorCache(std::string_view name)
 
 void ETSChecker::ReputPartialTypeClass()
 {
-    for (auto &[_, extPrograms] : Program()->ExternalSources()) {
-        (void)_;
-        for (auto *extProg : extPrograms) {
-            auto extRecord = VarBinder()->AsETSBinder()->GetExternalRecordTable().at(extProg);
-            extProg->Ast()->IterateRecursively(
-                    // CC-OFFNXT(G.FMT.14-CPP) project code style
-                    [&](ir::AstNode *ast) -> void {
-                        if (ast->IsClassDefinition()) {
-                            varbinder::BoundContext(extRecord, ast->AsClassDefinition());
-                        } else if (ast->IsAnnotationDeclaration()) {
-                            varbinder::BoundContext(extRecord, ast->AsAnnotationDeclaration());
-                        } else if (ast->IsTSInterfaceDeclaration()) {
-                            varbinder::BoundContext(extRecord, ast->AsTSInterfaceDeclaration());
-                        }
-                    });
+                           for (auto &[_, extPrograms] : Program()->ExternalSources()) {
+                               (void)_;
+                               for (auto *extProg : extPrograms) {
+                                   auto extRecord = VarBinder()->AsETSBinder()->GetExternalRecordTable().at(extProg);
+                                   extProg->Ast()->IterateRecursively(
+                                           // CC-OFFNXT(G.FMT.14-CPP) project code style
+                                           [&](ir::AstNode *ast) -> void {
+                                               if (ast->IsClassDefinition()) {
+                                                   varbinder::BoundContext(extRecord, ast->AsClassDefinition());
+                                               } else if (ast->IsAnnotationDeclaration()) {
+                                                   varbinder::BoundContext(extRecord, ast->AsAnnotationDeclaration());
+                                               } else if (ast->IsTSInterfaceDeclaration()) {
+                                                   varbinder::BoundContext(extRecord, ast->AsTSInterfaceDeclaration());
+                                               }
+                                           });
         }
     }
 }
 
 void ETSChecker::ReputCheckerData()
 {
-    auto name = std::string_view("ReputCheckerData");
-    ReputAbsturctClass(name);
-    ReputExtensionAccessorCache(name);
+    //auto name = std::string_view("ReputCheckerData");
+    ArenaSet<ETSChecker *> readdedChecker(Allocator()->Adapter());
+    for (auto &[_, extPrograms] : Program()->ExternalSources()) {
+        (void)_;
+        for (auto *extProg : extPrograms) {
+            if (!extProg->IsASTLowered()) {
+                return ;
+            }
+            auto eChecker = extProg->VarBinder()->GetContext()->checker->AsETSChecker();
+            if (auto it = readdedChecker.find(eChecker);it!=readdedChecker.end()) {
+                return;
+            }
+            readdedChecker.insert(eChecker);
+            auto &computedAbstractMapToCopy = eChecker->cachedComputedAbstracts_;
+            cachedComputedAbstracts_.insert(computedAbstractMapToCopy.begin(),computedAbstractMapToCopy.end());
+
+            auto &globalArraySigs = eChecker->globalArraySignatures_;
+            globalArraySignatures_.insert(globalArraySigs.begin(),globalArraySigs.end());
+
+
+            // auto &arrayMapToCopy = extProg->VarBinder()->GetContext()->checker->AsETSChecker()->arrayTypes_;
+            // arrayTypes_.insert(arrayMapToCopy.begin(),arrayMapToCopy.end());
+        }
+    }
+    // ReputAbsturctClass(name);
+    // ReputExtensionAccessorCache(name);
     //ReputPartialTypeClass();
 }
 

@@ -200,6 +200,19 @@ static void CreateDebuggerEvaluationPlugin(checker::ETSChecker &checker, ArenaAl
     }
 }
 
+[[maybe_unused]] static void AssertProg([[maybe_unused]] pandasm::Program  &prog1,[[maybe_unused]] pandasm::Program &prog2)
+{
+    ES2PANDA_ASSERT(prog1.recordTable.size() == prog2.recordTable.size());
+    ES2PANDA_ASSERT(prog1.functionInstanceTable.size() == prog2.functionInstanceTable.size());
+    ES2PANDA_ASSERT(prog1.functionStaticTable.size() == prog2.functionStaticTable.size());
+    ES2PANDA_ASSERT(prog1.exportStrMap.size() == prog2.exportStrMap.size());
+    ES2PANDA_ASSERT(prog1.functionSynonyms.size() == prog2.functionSynonyms.size());
+    ES2PANDA_ASSERT(prog1.literalarrayTable.size() == prog2.literalarrayTable.size());
+    ES2PANDA_ASSERT(prog1.strings.size() == prog2.strings.size());
+    ES2PANDA_ASSERT(prog1.arrayTypes.size() == prog2.arrayTypes.size());
+}
+
+
 template <typename Parser, typename VarBinder, typename Checker, typename Analyzer, typename AstCompiler,
           typename CodeGen, typename RegSpiller, typename FunctionEmitter, typename Emitter>
 // CC-OFFNXT(huge_method, G.FUN.01-CPP) solid logic
@@ -311,6 +324,8 @@ static pandasm::Program *Compile(const CompilationUnit &unit, CompilerImpl *comp
         return compilerImpl->Emit(&context);
     }
 
+    emitter.GenAnnotation();
+    auto prog = compilerImpl->Emit(&context);
 
     SetPhaseManager(&phaseManager2);
     parser2.ParseScript(unit.input, unit.options.GetCompilationMode() == CompilationMode::GEN_STD_LIB);
@@ -326,7 +341,13 @@ static pandasm::Program *Compile(const CompilationUnit &unit, CompilerImpl *comp
 
 
     emitter2.GenAnnotation();
-    return compilerImpl->Emit(&context2);
+    auto prog2 = compilerImpl->Emit(&context2);
+
+#ifndef NDEBUG
+    AssertProg(*prog,*prog2);
+#endif
+
+    return false? prog : prog2;
 }
 
 pandasm::Program *CompilerImpl::Compile(const CompilationUnit &unit)
