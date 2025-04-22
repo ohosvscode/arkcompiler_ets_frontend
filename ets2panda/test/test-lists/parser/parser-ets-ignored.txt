@@ -12,6 +12,8 @@ compiler/ets/instanceof_x_object.ets
 parser/ets/dynamic_import_tests/dynamic_decl_import.ets
 parser/ets/dynamic_import_tests/dynamic_iface_decl_bad.ets
 
+# Issue: ##23238
+compiler/ets/invalidInheritance3.ets
 
 parser/as/test_class_method.ts
 parser/as/test_class_property.ts

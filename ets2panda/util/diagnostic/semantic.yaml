@@ -1338,3 +1338,11 @@ semantic:
 - name: CAST_FAIL_UNREACHABLE
   id: 336
   message: "this cast should never fail"
+
+- name: INVALID_OVERRIDE_FIELDTYPE
+  id: 337
+  message: "Overriden field type'{}', differs from the declared type '{}'"
+
+- name: INVALID_OVERRIDE_STATIC_FIELD
+  id: 338
+  message: "Overriden field '{}' must have same static/non-static status with parent."
