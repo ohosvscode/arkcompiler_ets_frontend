@@ -160,7 +160,7 @@ static checker::Type *MaybeRecursivelyUnboxReferenceType(UnboxContext *uctx, che
 
     if (t->IsETSResizableArrayType()) {
         auto *srcArr = t->AsETSResizableArrayType();
-        auto *newE = MaybeRecursivelyUnboxType(uctx, srcArr->ElementType());
+        auto *newE = MaybeRecursivelyUnboxReferenceType(uctx, srcArr->ElementType());
         return (newE == srcArr->ElementType()) ? t : uctx->checker->CreateETSResizableArrayType(newE);
     }
 
