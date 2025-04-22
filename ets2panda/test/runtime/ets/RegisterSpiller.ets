@@ -15,9 +15,9 @@
 
 function main(): void {
     let str: String = "hello\nworld\n";
-    assertEQ(str.charAt(2), c'l')
+    assertEQ(str.charAt(2), 'l')
     assertEQ(str.length, 12)
-    assertEQ(str.charAt(str.length as int - 1), c'\n')
+    assertEQ(str.charAt(str.length as int - 1), '\n')
 
     let a: String = "abc";
     let b: String = "ace";
