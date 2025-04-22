@@ -971,7 +971,7 @@ static Variable *FindInStatic(parser::Program *program)
 
 static Variable *FindInInstance(parser::Program *program)
 {
-    auto predicateFunc = [](const auto &item) { return item.second->Declaration()->Node()->IsDefaultExported(); };
+    auto predicateFunc = [](const auto &item) { return item.second->Declaration()->Node()->IsValidInCurrentPhase() && item.second->Declaration()->Node()->IsDefaultExported(); };
     const auto &instanceMethodBindings = program->GlobalClassScope()->InstanceMethodScope()->Bindings();
     auto result = std::find_if(instanceMethodBindings.begin(), instanceMethodBindings.end(), predicateFunc);
     if (result == instanceMethodBindings.end()) {
