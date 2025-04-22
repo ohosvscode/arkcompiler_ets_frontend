@@ -1109,10 +1109,31 @@ static auto IsValidAnnotationPropInitializer(ir::Expression *init)
     return false;
 }
 
+static bool ValidateAnnotationPropertyType(checker::Type *type, ETSChecker *checker)
+{
+    if (type == nullptr || type->IsTypeError()) {
+        ES2PANDA_ASSERT(checker->IsAnyError());
+        return false;
+    }
+
+    if (type->IsETSArrayType() || type->IsETSResizableArrayType()) {
+        return ValidateAnnotationPropertyType(checker->GetElementTypeOfArray(type), checker);
+    }
+    auto relation = checker->Relation();
+    return type->IsETSEnumType() || type->IsETSStringType() ||
+           (type->IsETSObjectType() && (relation->IsSupertypeOf(checker->GlobalETSBooleanBuiltinType(), type) ||
+                                        relation->IsSupertypeOf(checker->GlobalByteBuiltinType(), type) ||
+                                        relation->IsSupertypeOf(checker->GlobalShortBuiltinType(), type) ||
+                                        relation->IsSupertypeOf(checker->GlobalIntBuiltinType(), type) ||
+                                        relation->IsSupertypeOf(checker->GlobalLongBuiltinType(), type) ||
+                                        relation->IsSupertypeOf(checker->GlobalFloatBuiltinType(), type) ||
+                                        relation->IsSupertypeOf(checker->GlobalDoubleBuiltinType(), type)));
+}
+
 void ETSChecker::CheckAnnotationPropertyType(ir::ClassProperty *property)
 {
     // typeAnnotation check
-    if (!ValidateAnnotationPropertyType(property->TsType())) {
+    if (!ValidateAnnotationPropertyType(property->TsType(), this)) {
         LogError(diagnostic::ANNOT_FIELD_INVALID_TYPE, {}, property->Start());
     }
 
@@ -1136,21 +1157,6 @@ void ETSChecker::CheckSinglePropertyAnnotation(ir::AnnotationUsage *st, ir::Anno
     ScopeContext scopeCtx(this, st->Scope());
     param->Check(this);
     CheckAnnotationPropertyType(param);
-}
-
-void ETSChecker::ProcessRequiredFields(ArenaUnorderedMap<util::StringView, ir::ClassProperty *> &fieldMap,
-                                       ir::AnnotationUsage *st, ETSChecker *checker) const
-{
-    for (const auto &entry : fieldMap) {
-        if (entry.second->Value() == nullptr) {
-            checker->LogError(diagnostic::ANNOT_FIELD_NO_VAL, {entry.first}, st->Start());
-            continue;
-        }
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-        auto *clone = entry.second->Clone(checker->Allocator(), st);
-        st->AddProperty(clone);
-        clone->Check(checker);
-    }
 }
 
 void ETSChecker::CheckMultiplePropertiesAnnotation(ir::AnnotationUsage *st, util::StringView const &baseName,

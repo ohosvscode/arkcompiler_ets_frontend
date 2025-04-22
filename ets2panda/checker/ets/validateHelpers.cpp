@@ -180,27 +180,6 @@ void ETSChecker::ValidateResolvedIdentifier(ir::Identifier *const ident)
     }
 }
 
-bool ETSChecker::ValidateAnnotationPropertyType(checker::Type *type)
-{
-    if (type == nullptr || type->IsTypeError()) {
-        ES2PANDA_ASSERT(IsAnyError());
-        return false;
-    }
-
-    if (type->IsETSArrayType() || type->IsETSResizableArrayType()) {
-        return ValidateAnnotationPropertyType(MaybeUnboxType(GetElementTypeOfArray(type)));
-    }
-
-    return type->IsETSEnumType() || type->IsETSStringType() ||
-           (type->IsETSObjectType() && (Relation()->IsSupertypeOf(GlobalETSBooleanBuiltinType(), type) ||
-                                        Relation()->IsSupertypeOf(GlobalByteBuiltinType(), type) ||
-                                        Relation()->IsSupertypeOf(GlobalShortBuiltinType(), type) ||
-                                        Relation()->IsSupertypeOf(GlobalIntBuiltinType(), type) ||
-                                        Relation()->IsSupertypeOf(GlobalLongBuiltinType(), type) ||
-                                        Relation()->IsSupertypeOf(GlobalFloatBuiltinType(), type) ||
-                                        Relation()->IsSupertypeOf(GlobalDoubleBuiltinType(), type)));
-}
-
 void ETSChecker::ValidateUnaryOperatorOperand(varbinder::Variable *variable)
 {
     if (IsVariableGetterSetter(variable)) {

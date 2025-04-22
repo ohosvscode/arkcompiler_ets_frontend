@@ -2415,6 +2415,21 @@ checker::Type *ETSAnalyzer::Check(ir::AnnotationDeclaration *st) const
     return ReturnTypeForStatement(st);
 }
 
+static void ProcessRequiredFields(ArenaUnorderedMap<util::StringView, ir::ClassProperty *> &fieldMap,
+                                  ir::AnnotationUsage *st, ETSChecker *checker)
+{
+    for (const auto &entry : fieldMap) {
+        if (entry.second->Value() == nullptr) {
+            checker->LogError(diagnostic::ANNOT_FIELD_NO_VAL, {entry.first}, st->Start());
+            continue;
+        }
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        auto *clone = entry.second->Clone(checker->Allocator(), st);
+        st->AddProperty(clone);
+        clone->Check(checker);
+    }
+}
+
 checker::Type *ETSAnalyzer::Check(ir::AnnotationUsage *st) const
 {
     if (st->Expr()->TsType() != nullptr) {
@@ -2450,7 +2465,7 @@ checker::Type *ETSAnalyzer::Check(ir::AnnotationUsage *st) const
         checker->CheckMultiplePropertiesAnnotation(st, st->GetBaseName()->Name(), fieldMap);
     }
 
-    checker->ProcessRequiredFields(fieldMap, st, checker);
+    ProcessRequiredFields(fieldMap, st, checker);
     return ReturnTypeForStatement(st);
 }
 

@@ -511,8 +511,15 @@ public:
     virtual void Iterate(const NodeTraverser &cb) const = 0;
 
     void TransformChildrenRecursively(const NodeTransformer &cb, std::string_view transformationName);
-    void TransformChildrenRecursivelyPreorder(const NodeTransformer &cb, std::string_view transformationName);
-    void TransformChildrenRecursivelyPostorder(const NodeTransformer &cb, std::string_view transformationName);
+    void TransformChildrenRecursively(const NodeTransformer &pre, const NodeTraverser &post,
+                                      std::string_view transformationName);
+    void TransformChildrenRecursively(const NodeTraverser &pre, const NodeTransformer &post,
+                                      std::string_view transformationName);
+    // Keep these for perf reasons:
+    void TransformChildrenRecursivelyPreorder(const NodeTransformer &preorderTransformer,
+                                              std::string_view transformationName);
+    void TransformChildrenRecursivelyPostorder(const NodeTransformer &postorderTransformer,
+                                               std::string_view transformationName);
 
     void IterateRecursively(const NodeTraverser &cb) const;
     void IterateRecursivelyPreorder(const NodeTraverser &cb) const;

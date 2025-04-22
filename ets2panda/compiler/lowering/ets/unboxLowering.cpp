@@ -478,29 +478,29 @@ static ir::Expression *InsertPrimitiveConversionIfNeeded(UnboxContext *uctx, ir:
 }
 
 // CC-OFFNXT(huge_cyclomatic_complexity,G.FUN.01-CPP) solid logic
-static ir::Expression *PerformLiteralConversion(UnboxContext *uctx, lexer::Number const *n, checker::Type *expectedType)
+static ir::Expression *PerformLiteralConversion(UnboxContext *uctx, lexer::Number const &n, checker::Type *expectedType)
 {
     auto *allocator = uctx->checker->Allocator();
     bool isInt = false;
     int64_t longValue = 0;
     double doubleValue = 0.0;
-    if (n->IsByte()) {
-        longValue = n->GetByte();
+    if (n.IsByte()) {
+        longValue = n.GetByte();
         isInt = true;
-    } else if (n->IsShort()) {
-        longValue = n->GetShort();
+    } else if (n.IsShort()) {
+        longValue = n.GetShort();
         isInt = true;
-    } else if (n->IsInt()) {
-        longValue = n->GetInt();
+    } else if (n.IsInt()) {
+        longValue = n.GetInt();
         isInt = true;
-    } else if (n->IsLong()) {
-        longValue = n->GetLong();
+    } else if (n.IsLong()) {
+        longValue = n.GetLong();
         isInt = true;
-    } else if (n->IsFloat()) {
-        doubleValue = n->GetFloat();
+    } else if (n.IsFloat()) {
+        doubleValue = n.GetFloat();
         isInt = false;
-    } else if (n->IsDouble()) {
-        doubleValue = n->GetDouble();
+    } else if (n.IsDouble()) {
+        doubleValue = n.GetDouble();
         isInt = false;
     } else {
         ES2PANDA_UNREACHABLE();
@@ -544,7 +544,10 @@ static ir::Expression *InsertConversionBetweenPrimitivesIfNeeded(UnboxContext *u
 
     if (expr->IsNumberLiteral() && expectedType->HasTypeFlag(checker::TypeFlag::ETS_NUMERIC)) {
         /* Some contexts (namely, annotations) expect literals, so provide them if possible */
-        res = PerformLiteralConversion(uctx, &expr->AsNumberLiteral()->Number(), expectedType);
+        res = PerformLiteralConversion(uctx, expr->AsNumberLiteral()->Number(), expectedType);
+        res->SetRange(range);
+    } else if (expr->IsCharLiteral() && expectedType->HasTypeFlag(checker::TypeFlag::ETS_NUMERIC)) {
+        res = PerformLiteralConversion(uctx, lexer::Number{expr->AsCharLiteral()->Char()}, expectedType);
         res->SetRange(range);
     } else {
         auto *allocator = checker->Allocator();
