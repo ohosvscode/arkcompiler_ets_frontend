@@ -198,7 +198,7 @@ ArenaVector<ir::ETSImportDeclaration *> ETSParser::ParseDefaultSources(std::stri
     GetContext().Status() |= ParserStatus::IN_DEFAULT_IMPORTS;
     auto statements = ParseImportDeclarations();
     GetContext().Status() &= ~ParserStatus::IN_DEFAULT_IMPORTS;
-    if (!genStdLib || (GetProgram()->ExternalSources().find((util::UString{std::string {"std.core"}, Allocator()}).View()) == GetProgram()->ExternalSources().end())) {
+    if (!genStdLib || !GetProgram()->IsASTLowered()) {
         AddExternalSource(ParseSources());
     }
     return statements;
