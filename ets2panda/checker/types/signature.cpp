@@ -217,9 +217,7 @@ static bool MethodSignaturesAreCompatible(TypeRelation *relation, bool checkIden
     }
 
     auto const areCompatible = [relation, checkIdentical](Type *superT, Type *subT) {
-        return checkIdentical
-                   ? superT->IsETSTypeParameter() || subT->IsETSTypeParameter() || relation->IsIdenticalTo(superT, subT)
-                   : relation->IsSupertypeOf(superT, subT);
+        return checkIdentical ? relation->IsIdenticalTo(superT, subT) : relation->IsSupertypeOf(superT, subT);
     };
     if (!relation->NoReturnTypeCheck() && !areCompatible(super->ReturnType(), sub->ReturnType())) {
         return false;

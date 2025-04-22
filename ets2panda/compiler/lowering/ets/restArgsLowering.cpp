@@ -119,10 +119,11 @@ static ir::Expression *CreateRestArgsArray(public_lib::Context *context, ArenaVe
     ss << "for (let i = 0; i < @@I8.length; ++i) { @@I9[i] = @@I10[i]}";
     ss << "@@I11;";
     auto *arrayExpr = checker->AllocNode<ir::ArrayExpression>(std::move(copiedArguments), allocator);
-    auto *loweringResult =
-        parser->CreateFormattedExpression(ss.str(), genSymIdent, type->Clone(allocator, nullptr), arrayExpr, genSymIdent2,
-                                          type, type->Clone(allocator, nullptr), genSymIdent->Clone(allocator, nullptr), genSymIdent->Clone(allocator, nullptr),
-                                          genSymIdent2->Clone(allocator, nullptr), genSymIdent->Clone(allocator, nullptr), genSymIdent2->Clone(allocator, nullptr));
+    auto *loweringResult = parser->CreateFormattedExpression(
+        ss.str(), genSymIdent, type->Clone(allocator, nullptr), arrayExpr, genSymIdent2, type,
+        type->Clone(allocator, nullptr), genSymIdent->Clone(allocator, nullptr), genSymIdent->Clone(allocator, nullptr),
+        genSymIdent2->Clone(allocator, nullptr), genSymIdent->Clone(allocator, nullptr),
+        genSymIdent2->Clone(allocator, nullptr));
     return loweringResult;
 }
 

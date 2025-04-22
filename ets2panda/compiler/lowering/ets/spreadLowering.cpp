@@ -108,9 +108,9 @@ static ir::Identifier *CreateNewArrayDeclareStatement(public_lib::Context *ctx, 
         newArrayDeclareStr << "let @@I1: FixedArray<@@T2> = new (@@T3)[@@I4];" << std::endl;
     }
 
-    ir::Statement *newArrayDeclareSt =
-        parser->CreateFormattedStatement(newArrayDeclareStr.str(), newArrayId->Clone(allocator, nullptr), arrayElementType,
-                                         arrayElementType, newArrayLengthId->Clone(allocator, nullptr));
+    ir::Statement *newArrayDeclareSt = parser->CreateFormattedStatement(
+        newArrayDeclareStr.str(), newArrayId->Clone(allocator, nullptr), arrayElementType, arrayElementType,
+        newArrayLengthId->Clone(allocator, nullptr));
     statements.emplace_back(newArrayDeclareSt);
 
     return newArrayId;

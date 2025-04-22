@@ -1405,7 +1405,6 @@ ir::AstNode *ConstantExpressionLowering::MaybeUnfoldMemberExpression(ir::MemberE
 ir::AstNode *ConstantExpressionLowering::MaybeUnfold(ir::AstNode *node)
 {
     ir::NodeTransformer handleMaybeUnfold = [this](ir::AstNode *const n) {
-
         if (n->IsIdentifier()) {
             return MaybeUnfoldIdentifier(n->AsIdentifier());
         }

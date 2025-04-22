@@ -141,8 +141,7 @@ void GlobalClassHandler::SetupGlobalMethods(ArenaVector<ir::Statement *> &&initS
         return;
     }
 
-    ir::MethodDefinition *initMethod =
-        CreateGlobalMethod(compiler::Signatures::INIT_METHOD, std::move(initStatements));
+    ir::MethodDefinition *initMethod = CreateGlobalMethod(compiler::Signatures::INIT_METHOD, std::move(initStatements));
     InsertInGlobal(globalClass, initMethod);
     if (!initMethod->Function()->Body()->AsBlockStatement()->Statements().empty()) {
         AddInitCallToStaticBlock(globalClass, initMethod);
@@ -223,8 +222,7 @@ ir::ClassDeclaration *GlobalClassHandler::TransformNamespace(ir::ETSModule *ns)
     const ModuleDependencies md {allocator_->Adapter()};
     auto immediateInitStatements = FormInitMethodStatements(&md, std::move(immediateInitializers));
     auto initializerBlockStatements = FormInitMethodStatements(&md, std::move(initializerBlock));
-    SetupGlobalMethods(std::move(immediateInitStatements), globalClass,
-                       ns->IsDeclare());
+    SetupGlobalMethods(std::move(immediateInitStatements), globalClass, ns->IsDeclare());
 
     // remove namespaceDecl from orginal node
     auto end = std::remove_if(body.begin(), body.end(), [&namespaces](ir::AstNode *node) {
@@ -318,8 +316,7 @@ void GlobalClassHandler::SetupGlobalClass(const ArenaVector<parser::Program *> &
 
     CollectProgramGlobalClasses(namespaces);
     TransformBrokenNamespace();
-    auto initializerBlockStmts =
-        FormInitStaticBlockMethodStatements(moduleDependencies, std::move(initializerBlock));
+    auto initializerBlockStmts = FormInitStaticBlockMethodStatements(moduleDependencies, std::move(initializerBlock));
 
     CollectExportedClasses(globalClass, globalProgram_->Ast()->Statements());
 

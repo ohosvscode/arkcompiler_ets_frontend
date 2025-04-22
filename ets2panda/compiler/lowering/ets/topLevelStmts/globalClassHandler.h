@@ -32,7 +32,10 @@ public:
         ArenaVector<ir::Statement *> statements;
     };
     explicit GlobalClassHandler(parser::ETSParser *parser, ArenaAllocator *allocator, parser::Program *program)
-        : parser_(parser), allocator_(allocator), globalProgram_(program), packageInitializerBlockCount_(allocator->Adapter()) {};
+        : parser_(parser),
+          allocator_(allocator),
+          globalProgram_(program),
+          packageInitializerBlockCount_(allocator->Adapter()) {};
 
     static void MergeNamespace(ArenaVector<ir::ETSModule *> &namespaces, parser::Program *program);
 
@@ -64,8 +67,8 @@ private:
     template <class Node>
     void CollectExportedClasses(ir::ClassDefinition *classDef, const ArenaVector<Node *> &statements);
     void CollectNamespaceExportedClasses(ir::ClassDefinition *classDef);
-    void SetupGlobalMethods(ArenaVector<ir::Statement *> &&initStatements,
-                            ir::ClassDefinition *globalClass, bool isDeclare);
+    void SetupGlobalMethods(ArenaVector<ir::Statement *> &&initStatements, ir::ClassDefinition *globalClass,
+                            bool isDeclare);
     void SetupInitializerBlock(ArenaVector<ArenaVector<ir::Statement *>> &&initializerBlock,
                                ir::ClassDefinition *globalClass);
     ArenaVector<ir::ClassDeclaration *> TransformNamespaces(ArenaVector<ir::ETSModule *> &namespaces);
@@ -78,8 +81,7 @@ private:
                                           ArenaVector<ir::Statement *> &&initializerBlocks);
 
     ArenaVector<ArenaVector<ir::Statement *>> FormInitStaticBlockMethodStatements(
-        const ModuleDependencies *moduleDependencies,
-        ArenaVector<GlobalStmts> &&initStatements);
+        const ModuleDependencies *moduleDependencies, ArenaVector<GlobalStmts> &&initStatements);
     void TransformBrokenNamespace();
 
     ArenaVector<ir::Statement *> FormInitMethodStatements(const ModuleDependencies *moduleDependencies,
