@@ -806,8 +806,6 @@ pandasm::AnnotationElement ETSEmitter::GenCustomAnnotationElement(const ir::Clas
 {
     const auto *init = prop->Value();
     const auto *type = init->TsType();
-    auto typeKind = checker::ETSChecker::TypeKind(type);
-    auto propName = prop->Id()->Name().Mutf8();
     if (type->IsETSArrayType() || type->IsETSResizableArrayType()) {
         return ProcessArrayType(prop, baseName, init);
     }

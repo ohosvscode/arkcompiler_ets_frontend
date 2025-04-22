@@ -52,12 +52,24 @@ static bool IsRecursivelyUnboxed(checker::Type *t)
     return t->IsETSPrimitiveType() || IsRecursivelyUnboxedReference(t);
 }
 
+static checker::Type *GetArrayElementType(checker::Type *arrType)
+{
+    if (arrType->IsETSResizableArrayType()) {
+        return arrType->AsETSResizableArrayType()->ElementType();
+    }
+
+    if (arrType->IsETSArrayType()) {
+        return arrType->AsETSArrayType()->ElementType();
+    }
+    return nullptr;
+}
+
 static bool IsRecursivelyUnboxedReference(checker::Type *t)
 {
     return (t->IsETSTupleType() &&
             std::any_of(t->AsETSTupleType()->GetTupleTypesList().begin(),
                         t->AsETSTupleType()->GetTupleTypesList().end(), IsRecursivelyUnboxedReference)) ||
-           (t->IsETSArrayType() && IsRecursivelyUnboxed(t->AsETSArrayType()->ElementType())) ||
+           (t->IsETSArrayType() && IsRecursivelyUnboxed(GetArrayElementType(t))) ||
            (t->IsETSUnionType() &&
             std::any_of(t->AsETSUnionType()->ConstituentTypes().begin(), t->AsETSUnionType()->ConstituentTypes().end(),
                         IsRecursivelyUnboxedReference)) ||
@@ -83,7 +95,7 @@ static bool IsUnboxingApplicableReference(checker::Type *t)
     return (t->IsETSTupleType() &&
             std::any_of(t->AsETSTupleType()->GetTupleTypesList().begin(),
                         t->AsETSTupleType()->GetTupleTypesList().end(), IsUnboxingApplicableReference)) ||
-           (t->IsETSArrayType() && IsUnboxingApplicable(t->AsETSArrayType()->ElementType())) ||
+           (t->IsETSArrayType() && IsUnboxingApplicable(GetArrayElementType(t))) ||
            (t->IsETSUnionType() &&
             std::any_of(t->AsETSUnionType()->ConstituentTypes().begin(), t->AsETSUnionType()->ConstituentTypes().end(),
                         IsUnboxingApplicableReference)) ||
@@ -144,6 +156,12 @@ static checker::Type *MaybeRecursivelyUnboxReferenceType(UnboxContext *uctx, che
         auto *srcArr = t->AsETSArrayType();
         auto *newE = MaybeRecursivelyUnboxType(uctx, srcArr->ElementType());
         return (newE == srcArr->ElementType()) ? t : uctx->checker->CreateETSArrayType(newE);
+    }
+
+    if (t->IsETSResizableArrayType()) {
+        auto *srcArr = t->AsETSResizableArrayType();
+        auto *newE = MaybeRecursivelyUnboxType(uctx, srcArr->ElementType());
+        return (newE == srcArr->ElementType()) ? t : uctx->checker->CreateETSResizableArrayType(newE);
     }
 
     if (t->IsETSUnionType()) {
@@ -606,7 +624,7 @@ static void HandleForOfStatement(UnboxContext *uctx, ir::ForOfStatement *forOf)
 
     checker::Type *elemTp = nullptr;
     if (tp->IsETSArrayType()) {
-        elemTp = tp->AsETSArrayType()->ElementType();
+        elemTp = GetArrayElementType(tp);
     } else if (tp->IsETSStringType()) {
         elemTp = uctx->checker->GlobalCharType();
     } else {
@@ -741,7 +759,7 @@ struct UnboxVisitor : public ir::visitor::EmptyAstVisitor {
                 auto *restVar = call->Signature()->RestVar();
                 if (restVar != nullptr &&
                     !arg->IsSpreadElement()) {  // NOTE(gogabr) should we try to unbox spread elements?
-                    auto *restElemType = restVar->TsType()->AsETSArrayType()->ElementType();
+                    auto *restElemType = GetArrayElementType(restVar->TsType());
                     call->Arguments()[i] = AdjustType(uctx_, arg, restElemType);
                 }
             } else {
@@ -816,7 +834,7 @@ struct UnboxVisitor : public ir::visitor::EmptyAstVisitor {
                 auto *restVar = call->GetSignature()->RestVar();
                 if (restVar != nullptr &&
                     !arg->IsSpreadElement()) {  // NOTE(gogabr) should we try to unbox spread elements?
-                    auto *restElemType = restVar->TsType()->AsETSArrayType()->ElementType();
+                    auto *restElemType = GetArrayElementType(restVar->TsType());
                     call->GetArguments()[i] = AdjustType(uctx_, arg, restElemType);
                 }
             } else {
@@ -848,7 +866,7 @@ struct UnboxVisitor : public ir::visitor::EmptyAstVisitor {
             if (aexpr->TsType()->IsETSTupleType()) {
                 expectedType = aexpr->TsType()->AsETSTupleType()->GetTypeAtIndex(i);
             } else if (aexpr->TsType()->IsETSArrayType()) {
-                expectedType = aexpr->TsType()->AsETSArrayType()->ElementType();
+                expectedType = GetArrayElementType(aexpr->TsType());
             } else {
                 ES2PANDA_UNREACHABLE();
             }
@@ -1071,8 +1089,7 @@ struct UnboxVisitor : public ir::visitor::EmptyAstVisitor {
                 ES2PANDA_ASSERT(index >= 0 && (size_t)index < tupType->GetTupleSize());
                 mexpr->SetTsType(tupType->GetTupleTypesList()[index]);
             } else if (mexpr->Object()->TsType()->IsETSArrayType()) {
-                auto *objTp = mexpr->Object()->TsType()->AsETSArrayType();
-                mexpr->SetTsType(objTp->ElementType());
+                mexpr->SetTsType(GetArrayElementType(mexpr->Object()->TsType()));
             }
             /* mexpr->Object() may also have never type; nothing needs to be done in that case */
         } else {
@@ -1125,7 +1142,7 @@ struct UnboxVisitor : public ir::visitor::EmptyAstVisitor {
     {
         auto unboxedType = MaybeRecursivelyUnboxType(uctx_, nexpr->TsType());
         nexpr->SetTsType(unboxedType);
-        nexpr->TypeReference()->SetTsType(unboxedType->AsETSArrayType()->ElementType());
+        nexpr->TypeReference()->SetTsType(GetArrayElementType(unboxedType));
 
         nexpr->SetDimension(
             AdjustType(uctx_, nexpr->Dimension(), uctx_->checker->MaybeUnboxType(nexpr->Dimension()->TsType())));
@@ -1139,7 +1156,7 @@ struct UnboxVisitor : public ir::visitor::EmptyAstVisitor {
         auto toUnbox = unboxedType;
         for (auto &dim : nexpr->Dimensions()) {
             dim = AdjustType(uctx_, dim, uctx_->checker->MaybeUnboxType(dim->TsType()));
-            toUnbox = toUnbox->AsETSArrayType()->ElementType();
+            toUnbox = GetArrayElementType(toUnbox);
         }
 
         nexpr->TypeReference()->SetTsType(toUnbox);

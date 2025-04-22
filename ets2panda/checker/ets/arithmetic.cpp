@@ -121,6 +121,10 @@ static Type *TryConvertToPrimitiveType(ETSChecker *checker, Type *type)
         return nullptr;
     }
 
+    if (type->IsETSIntEnumType()) {
+        return checker->GlobalIntType();
+    }
+
     if (type->IsETSStringEnumType()) {
         return checker->GlobalETSStringLiteralType();
     }
@@ -372,10 +376,6 @@ checker::Type *ETSChecker::CheckBinaryBitwiseOperatorForIntEnums(const checker::
 checker::Type *ETSChecker::CheckBinaryOperatorPlusForEnums(const checker::Type *const leftType,
                                                            const checker::Type *const rightType)
 {
-    if (!leftType->IsETSEnumType() || !rightType->IsETSEnumType()) {
-        return nullptr;
-    }
-
     if (auto numericType = CheckBinaryOperatorForIntEnums(leftType, rightType); numericType != nullptr) {
         return numericType;
     }

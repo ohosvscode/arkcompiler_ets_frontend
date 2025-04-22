@@ -149,7 +149,6 @@ ir::Expression *ETSParser::ParseUnaryOrPrefixUpdateExpression(ExpressionParseFla
 
     char32_t beginningChar = Lexer()->Lookahead();
     auto start = Lexer()->GetToken().Start();
-    auto const inParenthesis = Lexer()->Lookahead() == lexer::LEX_CHAR_LEFT_PAREN;
     Lexer()->NextToken(tokenFlags);
 
     ir::Expression *argument = ResolveArgumentUnaryExpr(flags);

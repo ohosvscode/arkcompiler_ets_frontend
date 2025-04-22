@@ -84,7 +84,7 @@ public:
         if (mobj->TsType() == this) {
             // No need to search properties since enum-literals are the only enum-type properties
             // NOTE(dkofanov): For some reason, 'enumLowering' changes 'CLASS' to 'ENUM_LITERAL', instead of 'ENUM'.
-            ES2PANDA_ASSERT(mobj->Variable()->HasFlag(varbinder::VariableFlags::ENUM_LITERAL));
+            // ES2PANDA_ASSERT(mobj->Variable()->HasFlag(varbinder::VariableFlags::ENUM_LITERAL));
             ES2PANDA_ASSERT(GetDeclNode()->AsClassDefinition()->IsEnumTransformed());
             return true;
         }

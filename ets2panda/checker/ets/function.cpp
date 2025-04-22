@@ -822,16 +822,13 @@ static void InitMostSpecificType(TypeRelation *relation, const ArenaVector<Signa
                                  [[maybe_unused]] Type *&mostSpecificType, [[maybe_unused]] Signature *&prevSig,
                                  const size_t idx)
 {
-    // different result for primitive and boxed types
-    // ex: func(Double); func(Int) -> call func(a where a is Byte) -> mostSpecificType will be last ETSObjectType (Int)
-    // ex: func(double); func(int) -> call func(a where a is byte) -> mostSpecificType will be just the first one in the
-    // list (double) and the second one contradicts spec!!!
-    //
     // Attempt to choose the widest type of available ones
     SavedTypeRelationFlagsContext ctx {relation, TypeRelationFlag::WIDENING | TypeRelationFlag::ONLY_CHECK_WIDENING};
     auto checker = relation->GetChecker()->AsETSChecker();
     for (auto *sig : signatures) {
         Type *sigType = GetParatmeterTypeOrRestAtIdx(checker, sig, idx);
+        relation->Result(false);
+
         if (sigType->IsETSObjectType()) {
             if (sigType->AsETSObjectType()->HasObjectFlag(ETSObjectFlags::INTERFACE)) {
                 continue;
@@ -849,6 +846,12 @@ static void InitMostSpecificType(TypeRelation *relation, const ArenaVector<Signa
                 continue;
             }
         }
+        if (sigType->IsETSFunctionType() && relation->IsSupertypeOf(sigType, mostSpecificType)) {
+            mostSpecificType = sigType;
+            prevSig = sig;
+            continue;
+        }
+        relation->Result(false);
         WideningConverter(checker, relation, sigType, mostSpecificType);
         if (relation->IsTrue()) {
             mostSpecificType = sigType;

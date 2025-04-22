@@ -109,7 +109,7 @@ static ir::Identifier *CreateNewArrayDeclareStatement(public_lib::Context *ctx, 
     }
 
     ir::Statement *newArrayDeclareSt =
-        parser->CreateFormattedStatement(newArrayDeclareStr, newArrayId->Clone(allocator, nullptr), arrayElementType,
+        parser->CreateFormattedStatement(newArrayDeclareStr.str(), newArrayId->Clone(allocator, nullptr), arrayElementType,
                                          arrayElementType, newArrayLengthId->Clone(allocator, nullptr));
     statements.emplace_back(newArrayDeclareSt);
 

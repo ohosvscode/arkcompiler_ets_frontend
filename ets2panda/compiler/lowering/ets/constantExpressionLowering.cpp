@@ -1405,11 +1405,6 @@ ir::AstNode *ConstantExpressionLowering::MaybeUnfoldMemberExpression(ir::MemberE
 ir::AstNode *ConstantExpressionLowering::MaybeUnfold(ir::AstNode *node)
 {
     ir::NodeTransformer handleMaybeUnfold = [this](ir::AstNode *const n) {
-        if (auto const *const parent = n->Parent();
-            parent->IsMemberExpression() && parent->AsMemberExpression()->Property() == n &&
-            parent->AsMemberExpression()->Kind() != ir::MemberExpressionKind::ELEMENT_ACCESS) {
-            return n;
-        }
 
         if (n->IsIdentifier()) {
             return MaybeUnfoldIdentifier(n->AsIdentifier());
@@ -1490,10 +1485,10 @@ void ConstantExpressionLowering::IsInitByConstant(ir::AstNode *node)
         }
 
         if (!IsPotentialConstant(initTobeChecked->Type())) {
-            LogError(diagnostic::INVALID_INIT_IN_PACKAGE, {}, initTobeChecked->Start());
+            LogError(context_, diagnostic::INVALID_INIT_IN_PACKAGE, {}, initTobeChecked->Start());
             return;
         }
-        assignExpr->SetRight(FoldConstant(UnfoldConstIdentifiers(initTobeChecked))->AsExpression());
+        assignExpr->SetRight(Fold(MaybeUnfold(initTobeChecked))->AsExpression());
     }
 
     if (node->IsClassProperty()) {
@@ -1508,10 +1503,10 @@ void ConstantExpressionLowering::IsInitByConstant(ir::AstNode *node)
         }
 
         if (!IsPotentialConstant(initTobeChecked->Type())) {
-            LogError(diagnostic::INVALID_INIT_IN_PACKAGE, {}, initTobeChecked->Start());
+            LogError(context_, diagnostic::INVALID_INIT_IN_PACKAGE, {}, initTobeChecked->Start());
             return;
         }
-        classProp->SetValue(FoldConstant(UnfoldConstIdentifiers(initTobeChecked))->AsExpression());
+        classProp->SetValue(Fold(MaybeUnfold(initTobeChecked))->AsExpression());
     }
 }
 

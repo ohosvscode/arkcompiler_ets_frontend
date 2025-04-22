@@ -100,23 +100,6 @@ void ClearTypesVariablesAndScopes(ir::AstNode *node) noexcept
     doNode(node);
 }
 
-ir::AstNode *RefineSourceRanges(ir::AstNode *node)
-{
-    auto const isDummyLoc = [](lexer::SourceRange const &range) {
-        return (range.start.index == 0 && range.start.line == 0) || (range.start.index > range.end.index);
-    };
-
-    auto const refine = [isDummyLoc](ir::AstNode *n) {
-        if (isDummyLoc(n->Range())) {
-            n->SetRange(n->Parent()->Range());
-        };
-    };
-
-    refine(node);
-    node->IterateRecursively(refine);
-    return node;
-}
-
 ArenaSet<varbinder::Variable *> FindCaptured(ArenaAllocator *allocator, ir::AstNode *scopeBearer) noexcept
 {
     auto result = ArenaSet<varbinder::Variable *> {allocator->Adapter()};
