@@ -170,11 +170,11 @@ std::vector<Phase *> GetETSPhaseList()
         &g_unionLowering,
         &g_expandBracketsPhase,
         &g_localClassLowering,
-        &g_interfaceObjectLiteralLowering,
+        &g_partialExportClassGen,
+        &g_interfaceObjectLiteralLowering, // should be put after all interfaces and abstracts class are generated.
         &g_objectLiteralLowering,
         &g_stringConstructorLowering,
         &g_stringComparisonLowering,
-        &g_partialExportClassGen,
         &g_optionalArgumentsLowering, // #22952 could be moved to earlier phase
         &g_genericBridgesLowering,
         &g_typeFromLowering,
