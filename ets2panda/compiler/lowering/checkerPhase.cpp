@@ -18,7 +18,7 @@
 #include "checker/ETSchecker.h"
 
 namespace ark::es2panda::compiler {
-void CheckerPhase::FetchCache(public_lib::Context *ctx,[[maybe_unused]] const parser::Program *program)
+void CheckerPhase::FetchCache(public_lib::Context *ctx,[[maybe_unused]] parser::Program *program)
 {
     // for ast-cache using
     ctx->checker->AsETSChecker()->ReputCheckerData();

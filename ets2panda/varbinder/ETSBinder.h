@@ -203,10 +203,15 @@ public:
 
     void AddReExportImport(ir::ETSReExportDeclaration *reExport) noexcept
     {
-        reExportImports_.push_back(reExport);
+        reExportImports_.insert(reExport);
     }
 
-    [[nodiscard]] const ArenaVector<ir::ETSReExportDeclaration *> &ReExportImports() const noexcept
+    [[nodiscard]] const ArenaUnorderedSet<ir::ETSReExportDeclaration *> &ReExportImports() const noexcept
+    {
+        return reExportImports_;
+    }
+
+    [[nodiscard]] ArenaUnorderedSet<ir::ETSReExportDeclaration *> &ReExportImports() noexcept
     {
         return reExportImports_;
     }
@@ -287,7 +292,7 @@ private:
     ArenaMap<parser::Program *, RecordTable *> externalRecordTable_;
     ArenaVector<ir::ETSImportDeclaration *> defaultImports_;
     ArenaVector<ir::ETSImportDeclaration *> dynamicImports_;
-    ArenaVector<ir::ETSReExportDeclaration *> reExportImports_;
+    ArenaUnorderedSet<ir::ETSReExportDeclaration *> reExportImports_;
     ArenaSet<util::StringView> reexportedNames_;
     DynamicImportVariables dynamicImportVars_;
     ir::Identifier *thisParam_ {};

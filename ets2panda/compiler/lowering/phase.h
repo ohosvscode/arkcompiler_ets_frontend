@@ -32,7 +32,7 @@ public:
     virtual std::string_view Name() const = 0;
 
     virtual void FetchCache([[maybe_unused]] public_lib::Context *ctx,
-                          [[maybe_unused]] const parser::Program *program)
+                          [[maybe_unused]] parser::Program *program)
     {
     }
 
