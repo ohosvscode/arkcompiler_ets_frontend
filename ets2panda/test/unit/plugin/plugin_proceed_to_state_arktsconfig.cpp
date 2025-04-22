@@ -33,10 +33,10 @@ int main(int argc, char **argv)
         return 1;
     }
 
-    if (GetImpl() == nullptr) {
+    if (ark::es2panda::testing::GetImpl() == nullptr) {
         return NULLPTR_IMPL_ERROR_CODE;
     }
-    impl = GetImpl();
+    impl = ark::es2panda::testing::GetImpl();
     const char **args = const_cast<const char **>(&(argv[1]));
     auto config = impl->CreateConfig(argc - 1, args);
     auto context = impl->CreateContextFromString(config, source.data(), argv[argc - 1]);
@@ -46,7 +46,7 @@ int main(int argc, char **argv)
     }
 
     impl->ProceedToState(context, ES2PANDA_STATE_PARSED);
-    CheckForErrors("PARSE", context);
+    ark::es2panda::testing::CheckForErrors("PARSE", context);
 
     auto outDir = impl->ArkTsConfigOutDirConst(
         context,

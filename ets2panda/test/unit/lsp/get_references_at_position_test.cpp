@@ -23,6 +23,8 @@
 
 using ark::es2panda::lsp::Initializer;
 
+namespace {
+
 class LSPGetReferencesAtPositionTests : public LSPAPITests {
 public:
     LSPGetReferencesAtPositionTests() = default;
@@ -138,3 +140,5 @@ A();)"};
         ASSERT_EQ(result.referenceInfos[i].length, expectedResult[i].length);
     }
 }
+
+}  // namespace

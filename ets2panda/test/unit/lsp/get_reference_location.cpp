@@ -25,6 +25,8 @@
 
 using ark::es2panda::lsp::Initializer;
 
+namespace {
+
 class LspGetReferenceLocationTests : public LSPAPITests {};
 
 TEST_F(LspGetReferenceLocationTests, GetReferenceLocationAtPosition1)
@@ -163,3 +165,5 @@ TEST_F(LspGetReferenceLocationTests, GetReferenceLocationAtPosition4)
     ASSERT_EQ(list.referenceLocation.at(file2Location).uri, filePaths[1]);
     ASSERT_EQ(list.referenceLocation.at(file2Location).start, start2Index);
 }
+
+}  // namespace

@@ -147,10 +147,10 @@ int main(int argc, char **argv)
         return INVALID_ARGC_ERROR_CODE;
     }
 
-    if (GetImpl() == nullptr) {
+    if (ark::es2panda::testing::GetImpl() == nullptr) {
         return NULLPTR_IMPL_ERROR_CODE;
     }
-    impl = GetImpl();
+    impl = ark::es2panda::testing::GetImpl();
     std::cout << "LOAD SUCCESS" << std::endl;
 
     const char **args = const_cast<const char **>(&(argv[1]));
@@ -165,7 +165,7 @@ int main(int argc, char **argv)
     }
 
     impl->ProceedToState(ctx, ES2PANDA_STATE_PARSED);
-    CheckForErrors("PARSE", ctx);
+    ark::es2panda::testing::CheckForErrors("PARSE", ctx);
 
     auto *program = impl->ContextProgram(context);
     auto *ast = impl->ProgramAst(context, program);
@@ -179,12 +179,12 @@ int main(int argc, char **argv)
     }
 
     impl->ProceedToState(ctx, ES2PANDA_STATE_CHECKED);
-    CheckForErrors("BIN", ctx);
+    ark::es2panda::testing::CheckForErrors("BIN", ctx);
 
     impl->AstNodeRecheck(context, ast);
 
     impl->ProceedToState(ctx, ES2PANDA_STATE_BIN_GENERATED);
-    CheckForErrors("BIN", ctx);
+    ark::es2panda::testing::CheckForErrors("BIN", ctx);
 
     impl->DestroyContext(ctx);
     impl->DestroyConfig(config);

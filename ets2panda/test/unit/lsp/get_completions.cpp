@@ -19,6 +19,8 @@
 
 class LSPCompletionsTests : public LSPAPITests {};
 
+namespace {
+
 using ark::es2panda::lsp::CompletionEntry;
 using ark::es2panda::lsp::CompletionEntryKind;
 using ark::es2panda::lsp::Initializer;
@@ -27,9 +29,9 @@ using ark::es2panda::lsp::sort_text::GLOBALS_OR_KEYWORDS;
 using ark::es2panda::lsp::sort_text::MEMBER_DECLARED_BY_SPREAD_ASSIGNMENT;
 using ark::es2panda::lsp::sort_text::SUGGESTED_CLASS_MEMBERS;
 
-static void AssertCompletionsContainAndNotContainEntries(const std::vector<CompletionEntry> &entries,
-                                                         const std::vector<CompletionEntry> &expectedEntries,
-                                                         const std::vector<CompletionEntry> &unexpectedEntries)
+void AssertCompletionsContainAndNotContainEntries(const std::vector<CompletionEntry> &entries,
+                                                  const std::vector<CompletionEntry> &expectedEntries,
+                                                  const std::vector<CompletionEntry> &unexpectedEntries)
 {
     auto emptyCheck = expectedEntries.empty() && !entries.empty();
     ASSERT_FALSE(emptyCheck) << "Expected empty but the result is not. Actual account: " << entries.size();
@@ -670,3 +672,5 @@ let myColor: Color = Color.R)delimiter"};
     initializer.DestroyContext(ctx);
     ASSERT_EQ(entry1, entries[0]);
 }
+
+}  // namespace

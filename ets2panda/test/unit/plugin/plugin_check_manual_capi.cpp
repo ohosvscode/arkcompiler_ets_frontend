@@ -195,7 +195,7 @@ int main(int argc, char **argv)
     if (argc < MIN_ARGC) {
         return INVALID_ARGC_ERROR_CODE;
     }
-    g_impl = GetImpl();
+    g_impl = ark::es2panda::testing::GetImpl();
     if (g_impl == nullptr) {
         return NULLPTR_IMPL_ERROR_CODE;
     }

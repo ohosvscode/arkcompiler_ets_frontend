@@ -92,8 +92,8 @@ static void FindMemberExpression(es2panda_AstNode *ast)
 
 static es2panda_AstNode *CreateMemberExpression()
 {
-    es2panda_AstNode *instanceName = CreateIdentifierFromString(context, "a");
-    es2panda_AstNode *memberName = CreateIdentifierFromString(context, "age");
+    es2panda_AstNode *instanceName = ark::es2panda::testing::CreateIdentifierFromString(context, "a");
+    es2panda_AstNode *memberName = ark::es2panda::testing::CreateIdentifierFromString(context, "age");
     es2panda_AstNode *memberExpr =
         impl->CreateMemberExpression(context, instanceName, memberName, MEMBER_EXPRESSION_KIND_NONE, false, false);
     impl->AstNodeSetParent(context, instanceName, memberExpr);
@@ -106,7 +106,7 @@ static void CheckCreateMemberExpression(es2panda_AstNode *programNode)
     es2panda_AstNode *ageMemberExpr = CreateMemberExpression();
     es2panda_AstNode *ageMemberStat = impl->CreateExpressionStatement(context, ageMemberExpr);
     impl->AstNodeSetParent(context, ageMemberExpr, ageMemberStat);
-    AppendStatementToProgram(context, programNode, ageMemberStat);
+    ark::es2panda::testing::AppendStatementToProgram(context, programNode, ageMemberStat);
 }
 
 static int CheckMemberPropVar()
@@ -121,15 +121,15 @@ static int CheckMemberPropVar()
 
 static void CheckUpdateMemberExpression(es2panda_AstNode *programNode)
 {
-    es2panda_AstNode *instanceName = CreateIdentifierFromString(context, "a");
-    es2panda_AstNode *memberName = CreateIdentifierFromString(context, "address");
+    es2panda_AstNode *instanceName = ark::es2panda::testing::CreateIdentifierFromString(context, "a");
+    es2panda_AstNode *memberName = ark::es2panda::testing::CreateIdentifierFromString(context, "address");
     es2panda_AstNode *newMemberExpr = impl->UpdateMemberExpression(context, memberExpression, instanceName, memberName,
                                                                    MEMBER_EXPRESSION_KIND_NONE, false, false);
     impl->AstNodeSetParent(context, instanceName, newMemberExpr);
     impl->AstNodeSetParent(context, memberName, newMemberExpr);
     es2panda_AstNode *newMemberStat = impl->CreateExpressionStatement(context, newMemberExpr);
     impl->AstNodeSetParent(context, newMemberExpr, newMemberStat);
-    AppendStatementToProgram(context, programNode, newMemberStat);
+    ark::es2panda::testing::AppendStatementToProgram(context, programNode, newMemberStat);
 }
 
 int main(int argc, char **argv)
@@ -138,10 +138,10 @@ int main(int argc, char **argv)
         return INVALID_ARGC_ERROR_CODE;
     }
 
-    if (GetImpl() == nullptr) {
+    if (ark::es2panda::testing::GetImpl() == nullptr) {
         return NULLPTR_IMPL_ERROR_CODE;
     }
-    impl = GetImpl();
+    impl = ark::es2panda::testing::GetImpl();
     std::cout << "LOAD SUCCESS" << std::endl;
 
     const char **args = const_cast<const char **>(&(argv[1]));
@@ -153,7 +153,7 @@ int main(int argc, char **argv)
     }
 
     impl->ProceedToState(context, ES2PANDA_STATE_PARSED);
-    CheckForErrors("PARSE", context);
+    ark::es2panda::testing::CheckForErrors("PARSE", context);
 
     es2panda_AstNode *programNode = impl->ProgramAst(context, impl->ContextProgram(context));
 
@@ -167,10 +167,10 @@ int main(int argc, char **argv)
     std::cout << "PROGRAM NODE: \n" << impl->AstNodeDumpEtsSrcConst(context, programNode) << std::endl;
 
     impl->ProceedToState(context, ES2PANDA_STATE_BOUND);
-    CheckForErrors("BOUND", context);
+    ark::es2panda::testing::CheckForErrors("BOUND", context);
 
     impl->ProceedToState(context, ES2PANDA_STATE_CHECKED);
-    CheckForErrors("CHECKED", context);
+    ark::es2panda::testing::CheckForErrors("CHECKED", context);
 
     int code = CheckMemberPropVar();
     if (code != 0) {
@@ -181,13 +181,13 @@ int main(int argc, char **argv)
     impl->AstNodeRecheck(context, programNode);
 
     impl->ProceedToState(context, ES2PANDA_STATE_LOWERED);
-    CheckForErrors("LOWERED", context);
+    ark::es2panda::testing::CheckForErrors("LOWERED", context);
 
     impl->ProceedToState(context, ES2PANDA_STATE_ASM_GENERATED);
-    CheckForErrors("ASM", context);
+    ark::es2panda::testing::CheckForErrors("ASM", context);
 
     impl->ProceedToState(context, ES2PANDA_STATE_BIN_GENERATED);
-    CheckForErrors("BIN", context);
+    ark::es2panda::testing::CheckForErrors("BIN", context);
     impl->DestroyConfig(config);
 
     return 0;

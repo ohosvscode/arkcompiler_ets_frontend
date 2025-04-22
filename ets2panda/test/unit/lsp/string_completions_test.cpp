@@ -22,6 +22,8 @@
 
 using ark::es2panda::lsp::Initializer;
 
+namespace {
+
 class SLCTests : public LSPAPITests {};
 
 // SLC -> StringLiteralCompletions
@@ -68,3 +70,5 @@ TEST_F(SLCTests, SLCClassDeclarationTest)
 
     initializer.DestroyContext(context);
 }
+
+}  // namespace

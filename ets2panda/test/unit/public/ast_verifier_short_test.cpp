@@ -52,6 +52,8 @@ using ark::es2panda::varbinder::LocalScope;
 using ark::es2panda::varbinder::LocalVariable;
 using ark::es2panda::varbinder::VariableFlags;
 
+namespace {
+
 TEST_F(ASTVerifierTest, NullParent)
 {
     StringLiteral emptyNode;
@@ -278,3 +280,5 @@ TEST_F(ASTVerifierTest, VariableNameIdentifierNameSame)
         EXPECT_TRUE(Verify<VariableNameIdentifierNameSame>());
     }
 }
+
+}  // namespace
