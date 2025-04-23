@@ -102,12 +102,7 @@ import type { ApiInfo, ApiListItem } from './utils/consts/SdkWhitelist';
 import { ApiList, SdkProblem } from './utils/consts/SdkWhitelist';
 import * as apiWhiteList from './data/SdkWhitelist.json';
 import * as builtinWhiteList from './data/BuiltinList.json';
-import {
-  BuiltinProblem,
-  FILE_PREFIX_PATH,
-  SYMBOL_ITERATOR,
-  BUILTIN_DISABLE_CALLSIGNATURE
-} from './utils/consts/BuiltinWhiteList';
+import { BuiltinProblem, SYMBOL_ITERATOR, BUILTIN_DISABLE_CALLSIGNATURE } from './utils/consts/BuiltinWhiteList';
 import { USE_SHARED, USE_CONCURRENT } from './utils/consts/ConcurrentAPI';
 
 interface InterfaceSymbolTypeResult {
@@ -169,7 +164,7 @@ export class TypeScriptLinter {
     this.interfaceMap = new Map<string, Set<ApiInfo>>();
   }
 
-  initSdkBuiltinInfo(): void {
+  static initSdkBuiltinInfo(): void {
     const list: ApiList = new ApiList(builtinWhiteList);
     if (list?.api_list?.length > 0) {
       for (const item of list.api_list) {
@@ -178,7 +173,7 @@ export class TypeScriptLinter {
             TypeScriptLinter.symbotIterSet.add(item.file_path);
             break;
           case BuiltinProblem.LimitedThisArg:
-            this.initSdkBuiltinThisArgsWhitelist(item);
+            TypeScriptLinter.initSdkBuiltinThisArgsWhitelist(item);
             break;
           default:
         }
@@ -186,7 +181,7 @@ export class TypeScriptLinter {
     }
   }
 
-  private initSdkBuiltinThisArgsWhitelist(item: ApiListItem): void {
+  static initSdkBuiltinThisArgsWhitelist(item: ApiListItem): void {
     if (item.file_path === '' || !item.api_info.api_name) {
       return;
     }
@@ -4017,7 +4012,7 @@ export class TypeScriptLinter {
     parName: string | undefined
   ): void {
     if (parName === undefined) {
-      return; 
+      return;
     }
 
     const builtinThisArgsInfos = TypeScriptLinter.funcMap.get(name);
@@ -4032,15 +4027,17 @@ export class TypeScriptLinter {
 
     const fileName = path.basename(sourceFile.fileName);
     const builtinInfos = builtinThisArgsInfos.get(fileName);
-    if (builtinInfos && builtinInfos.size > 0) {
-      for (const info of builtinInfos) {
-        if (info.parent_api.length > 0 &&
-            info.parent_api[0].api_name === parName &&
-            info?.api_func_args?.length === callExpr.arguments.length
-          ) {
-            this.incrementCounters(callExpr, FaultID.BuiltinThisArgs);
-            return;
-        }
+    if (!(builtinInfos && builtinInfos.size > 0)) {
+      return;
+    }
+    for (const info of builtinInfos) {
+      const needReport =
+        info.parent_api.length > 0 &&
+        info.parent_api[0].api_name === parName &&
+        info?.api_func_args?.length === callExpr.arguments.length;
+      if (needReport) {
+        this.incrementCounters(callExpr, FaultID.BuiltinThisArgs);
+        return;
       }
     }
   }
@@ -6400,11 +6397,7 @@ export class TypeScriptLinter {
   }
 
   private handleSymbolIterator(decl: ts.PropertyAccessExpression): void {
-    if (
-      !this.options.arkts2 ||
-      TypeScriptLinter.symbotIterSet.size === 0 ||
-      decl.getText() !== SYMBOL_ITERATOR
-    ) {
+    if (!this.options.arkts2 || TypeScriptLinter.symbotIterSet.size === 0 || decl.getText() !== SYMBOL_ITERATOR) {
       return;
     }
 
@@ -6413,7 +6406,7 @@ export class TypeScriptLinter {
     if (!sourceFile) {
       return;
     }
-    
+
     const fileName = path.basename(sourceFile.fileName);
     if (TypeScriptLinter.symbotIterSet.has(fileName)) {
       this.incrementCounters(decl, FaultID.BuiltinSymbolIterator);

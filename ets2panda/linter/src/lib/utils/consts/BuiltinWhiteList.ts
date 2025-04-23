@@ -14,12 +14,11 @@
  */
 
 export enum BuiltinProblem {
-    LimitedThisArg = 'ThisArg',
-    SymbolIterator = 'SymbolIterator',
-    BuiltinNoCtorFunc = 'BuiltinNoCtorFunc'
+  LimitedThisArg = 'ThisArg',
+  SymbolIterator = 'SymbolIterator',
+  BuiltinNoCtorFunc = 'BuiltinNoCtorFunc'
 }
 
-export const FILE_PREFIX_PATH: string = 'typescript/lib/';
 export const SYMBOL_ITERATOR: string = 'Symbol.iterator';
 
 export const BUILTIN_DISABLE_CALLSIGNATURE = [
