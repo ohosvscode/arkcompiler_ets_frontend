@@ -119,7 +119,7 @@ def parse_args():
     parser.add_argument('--ark-frontend-binary',
                         help="ark frontend conversion binary tool")
     parser.add_argument('--icu-data-path',
-                        help="ark frontend conversion binary tool")
+                        help="ark icu_data path")
     parser.add_argument('--ark-arch',
                         default=DEFAULT_ARK_ARCH,
                         nargs='?', choices=ARK_ARCH_LIST, type=str,
@@ -691,6 +691,13 @@ def get_timeout(args, threads):
         timeout = args.timeout
     return timeout
 
+def copy_icu_data(args):
+    ark_tool = args.ark_tool
+    icu_data = f'../../out/{ark_tool.split("/")[3]}/thirdparty/icu/out/icudt72l.dat'
+    if  os.path.exists(icu_data):
+        shutil.copy(icu_data,'../../third_party/icu/ohos_icu4j/data/icudt72l.dat')
+    else :
+        print(f"{os.getcwd}/{icu_data}")
 
 def get_threads(args):
     threads = DEFAULT_THREADS
@@ -839,6 +846,7 @@ def run_test262_test(args):
     host_args = get_host_args(args, host_type)
     threads = get_threads(args)
     timeout = get_timeout(args, threads)
+    copy_icu_data(args)
 
     test_cmd = ["node", TEST262_RUNNER_SCRIPT]
     test_cmd.append(f"--hostType={host_type}")
