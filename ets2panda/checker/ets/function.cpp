@@ -20,7 +20,6 @@
 #include "checker/ETSchecker.h"
 #include "checker/ets/function_helpers.h"
 #include "checker/ets/typeRelationContext.h"
-#include "checker/types/ets/etsAsyncFuncReturnType.h"
 #include "checker/types/ets/etsObjectType.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "ir/base/catchClause.h"
@@ -31,8 +30,6 @@
 #include "ir/base/spreadElement.h"
 #include "ir/ets/etsFunctionType.h"
 #include "ir/ets/etsParameterExpression.h"
-#include "ir/ets/etsTypeReference.h"
-#include "ir/ets/etsTypeReferencePart.h"
 #include "ir/expressions/arrowFunctionExpression.h"
 #include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/callExpression.h"
@@ -1416,16 +1413,8 @@ Signature *ETSChecker::CheckEveryAbstractSignatureIsOverridden(ETSFunctionType *
 
 bool ETSChecker::IsOverridableIn(Signature *signature)
 {
-    if (signature->HasSignatureFlag(SignatureFlags::PRIVATE)) {
-        return false;
-    }
-
-    // NOTE: #15095 workaround, separate internal visibility check
-    if (signature->HasSignatureFlag(SignatureFlags::PUBLIC | SignatureFlags::INTERNAL)) {
-        return true;
-    }
-
-    return signature->HasSignatureFlag(SignatureFlags::PROTECTED);
+    return signature->HasSignatureFlag(SignatureFlags::PUBLIC | SignatureFlags::INTERNAL | SignatureFlags::PROTECTED |
+                                       SignatureFlags::PRIVATE);
 }
 
 bool ETSChecker::IsMethodOverridesOther(Signature *base, Signature *derived)
@@ -1540,6 +1529,14 @@ void ETSChecker::ReportOverrideError(Signature *signature, Signature *overridden
                 "overridden method.";
             break;
         }
+        case OverrideErrorCode::OVERRIDDEN_DEFAULT_PRIVATE: {
+            reason = "overridden private default method.";
+            break;
+        }
+        case OverrideErrorCode::OVERRIDDEN_PRIVATE: {
+            reason = "overridden private method.";
+            break;
+        }
         default: {
             ES2PANDA_UNREACHABLE();
         }
@@ -1599,6 +1596,14 @@ bool ETSChecker::CheckOverride(Signature *signature, ETSObjectType *site)
 
         if (!IsMethodOverridesOther(itSubst, signature)) {
             continue;
+        }
+
+        if (itSubst->HasSignatureFlag(SignatureFlags::PRIVATE)) {
+            const auto errorCode = itSubst->Owner()->HasObjectFlag(ETSObjectFlags::INTERFACE)
+                                       ? OverrideErrorCode::OVERRIDDEN_DEFAULT_PRIVATE
+                                       : OverrideErrorCode::OVERRIDDEN_PRIVATE;
+            ReportOverrideError(signature, it, errorCode);
+            return false;
         }
 
         if (typeParamError) {

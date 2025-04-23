@@ -24,6 +24,8 @@ enum class OverrideErrorCode {
     INCOMPATIBLE_TYPEPARAM,
     OVERRIDDEN_WEAKER,
     OVERRIDDEN_INTERNAL,
+    OVERRIDDEN_DEFAULT_PRIVATE,
+    OVERRIDDEN_PRIVATE,
 };
 
 enum class ResolvedKind {
