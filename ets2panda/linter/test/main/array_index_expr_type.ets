@@ -83,3 +83,13 @@ arr[a] = 1;
 arr[b] = 1;
 arr[c] = 1;
 arr[d] = 1;
+
+function foo23(par1: number = 1) {
+  let array:number[]= [1,2,3];
+  array[par1] = 1;
+}
+
+function foo24(par1 = 1) {
+  let array:number[]= [1,2,3];
+  array[par1] = 1;
+}

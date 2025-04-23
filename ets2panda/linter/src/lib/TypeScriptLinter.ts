@@ -3351,6 +3351,7 @@ export class TypeScriptLinter {
     } else if (!validStringLiteralTypes.includes(argTypeString)) {
       this.incrementCounters(argExpr, FaultID.ArrayIndexExprType);
     }
+    
   }
 
   private static getUnwrappedArgumentExpression(argExpr: ts.Expression): ts.Expression {
@@ -3364,7 +3365,6 @@ export class TypeScriptLinter {
     ) {
       this.incrementCounters(argExpr, FaultID.ArrayIndexExprType);
     }
-
     this.checkNumericArgumentDeclaration(argExpr);
   }
 
@@ -3379,6 +3379,7 @@ export class TypeScriptLinter {
     if (!declarations || declarations.length === 0) {
       return;
     }
+    const type = this.tsTypeChecker.getTypeAtLocation(argExpr);
 
     const firstDeclaration = declarations[0] as ts.VariableDeclaration;
     const initializer = firstDeclaration.initializer;
@@ -3388,12 +3389,14 @@ export class TypeScriptLinter {
     const isUnsafeNumber = isNumericInitializer && !Number.isInteger(initializerNumber);
     const isConstDeclaration = firstDeclaration.parent.flags === ts.NodeFlags.Let;
     const isUndefinedButNotMaxSafeInteger = initializerText === 'undefined';
+    const isNumber = this.tsTypeChecker.typeToString(type) === 'number'
 
     if (
       isUnsafeNumber ||
       firstDeclaration.parent.flags === ts.NodeFlags.Const && isUnsafeNumber ||
       isConstDeclaration ||
-      isUndefinedButNotMaxSafeInteger
+      isUndefinedButNotMaxSafeInteger ||
+      isNumber
     ) {
       this.incrementCounters(argExpr, FaultID.ArrayIndexExprType);
     }
