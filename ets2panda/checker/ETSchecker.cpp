@@ -429,6 +429,7 @@ void ETSChecker::CheckProgram(parser::Program *program, bool runAnalysis)
         (void)_;
         for (auto *extProg : extPrograms) {
             if (!extProg->IsASTLowered()) {
+                varbinder::RecordTableContext recordTableCtx(VarBinder()->AsETSBinder(), extProg);
                 checker::SavedCheckerContext savedContext(this, Context().Status(), Context().ContainingClass());
                 AddStatus(checker::CheckerStatus::IN_EXTERNAL);
                 CheckProgram(extProg, VarBinder()->IsGenStdLib());
