@@ -279,10 +279,15 @@ static pandasm::Program *Compile(const CompilationUnit &unit, CompilerImpl *comp
 
 
     // new
+    auto diagnosticEngine2 = util::DiagnosticEngine();
+    diagnosticEngine2.SetWError(false);
+    util::DiagnosticEngine::InitializeSignalHandlers();
     auto program2 = parser::Program::NewProgram<VarBinder>(&allocator);
     auto parser2 =
-        Parser(&program2, unit.options, unit.diagnosticEngine, static_cast<parser::ParserStatus>(unit.rawParserStatus));
-    auto checker2 = Checker(unit.diagnosticEngine);
+        Parser(&program2, unit.options, diagnosticEngine2, static_cast<parser::ParserStatus>(unit.rawParserStatus));
+
+
+    auto checker2 = Checker(diagnosticEngine2);
     auto analyzer2 = Analyzer(&checker2);
     auto phaseManager2 = compiler::PhaseManager(unit.ext, &allocator);
     checker2.SetAnalyzer(&analyzer2);
@@ -307,7 +312,8 @@ static pandasm::Program *Compile(const CompilationUnit &unit, CompilerImpl *comp
     context2.analyzer = checker2.GetAnalyzer();
     context2.parserProgram = &program2;
     context2.codeGenCb = MakeCompileJob<CodeGen, RegSpiller, FunctionEmitter, Emitter, AstCompiler>();
-    context2.diagnosticEngine = &unit.diagnosticEngine;
+
+    context2.diagnosticEngine = &diagnosticEngine2;
     context2.phaseManager = &phaseManager2;
 
     auto emitter2 = Emitter(&context2);
@@ -334,9 +340,6 @@ static pandasm::Program *Compile(const CompilationUnit &unit, CompilerImpl *comp
         program2.externalSources_.insert_or_assign(it.first,it.second);
     }
 
-    //program2.externalSources_ = program.externalSources_;    // 2
-
-
 
     if (!RunVerifierAndPhases(context2, program2)) {
         return nullptr;
@@ -344,6 +347,9 @@ static pandasm::Program *Compile(const CompilationUnit &unit, CompilerImpl *comp
 
     emitter2.GenAnnotation();
     auto prog2 = compilerImpl->Emit(&context2);
+    context2.diagnosticEngine->ClearDiagnostics();
+
+
 
     return false? prog : prog2;
 }

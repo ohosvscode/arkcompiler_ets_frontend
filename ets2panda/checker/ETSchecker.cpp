@@ -394,7 +394,9 @@ bool ETSChecker::StartChecker(varbinder::VarBinder *varbinder, const util::Optio
     }
 #endif
 
-    if (options.IsDumpDynamicAst()) {
+    static bool first = true;
+    if (options.IsDumpDynamicAst()&& first) {
+        first=false;
         std::cout << Program()->Dump() << std::endl;
     }
 
@@ -426,11 +428,11 @@ void ETSChecker::CheckProgram(parser::Program *program, bool runAnalysis)
     for (auto &[_, extPrograms] : program->ExternalSources()) {
         (void)_;
         for (auto *extProg : extPrograms) {
-            // if (!extProg->IsASTLowered()) {
+            if (!extProg->IsASTLowered()) {
                 checker::SavedCheckerContext savedContext(this, Context().Status(), Context().ContainingClass());
                 AddStatus(checker::CheckerStatus::IN_EXTERNAL);
                 CheckProgram(extProg, VarBinder()->IsGenStdLib());
-            // }
+            }
         }
     }
 
