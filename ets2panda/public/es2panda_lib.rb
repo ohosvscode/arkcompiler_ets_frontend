@@ -1244,7 +1244,7 @@ module Es2pandaLibApi
       ETSStringType
       ETSDynamicType
       ETSAsyncFuncReturnType
-      ETSDynamicFunctionType
+      ETSDynamicMethodType
       ETSEnumType
       ETSBigIntType
     ]

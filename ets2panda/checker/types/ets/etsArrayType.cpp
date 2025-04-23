@@ -29,7 +29,7 @@ void ETSArrayType::ToString(std::stringstream &ss, bool precise) const
         ss << "readonly ";
     }
     ss << "FixedArray<";
-    bool needParens = (element_->IsETSUnionType() || element_->IsETSFunctionType());
+    bool needParens = (element_->IsETSUnionType() || element_->IsETSArrowType());
     if (needParens) {
         ss << "(";
     }

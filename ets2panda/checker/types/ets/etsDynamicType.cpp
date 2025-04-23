@@ -100,15 +100,18 @@ void ETSDynamicType::CastTarget(TypeRelation *relation, Type *source)
 
 bool ETSDynamicType::IsConvertible(Type const *target)
 {
+    // NOTE(dkofanov): decide whether `IsETSMethodType` should be there:
     return target->IsETSDynamicType() || target->IsETSObjectType() || target->IsETSArrayType() ||
-           target->IsETSTupleType() || target->IsETSFunctionType() ||
+           target->IsETSTupleType() || target->IsETSArrowType() || target->IsETSMethodType() ||
            target->HasTypeFlag(checker::TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC | checker::TypeFlag::ETS_BOOLEAN);
 }
 
-ETSFunctionType *ETSDynamicType::CreateMethodTypeForProp(const util::StringView &name) const
+ETSDynamicMethodType *ETSDynamicType::CreateMethodTypeForProp(const util::StringView &name,
+                                                              Span<Signature *> signatures) const
 {
     auto checker = GetRelation()->GetChecker()->AsETSChecker();
-    return checker->CreateETSDynamicMethodType(name, {{}, Allocator()->Adapter()}, lang_);
+    return checker->CreateETSDynamicMethodType(name, {signatures.begin(), signatures.end(), Allocator()->Adapter()},
+                                               lang_);
 }
 
 void ETSDynamicType::ToAssemblerType(std::stringstream &ss) const

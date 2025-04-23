@@ -474,7 +474,7 @@ All the types/classes listed below are represented in the IDL without any change
     - `ETSStringType`
     - `ETSDynamicType`
     - `ETSAsyncFuncReturnType`
-    - `ETSDynamicFunctionType`
+    - `ETSDynamicMethodType`
     - `ETSEnumType`
     - `ETSBigIntType`
 - ast_variables:

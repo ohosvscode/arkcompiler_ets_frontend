@@ -264,7 +264,7 @@ public:
         return (flags_ & flag) != 0;
     }
 
-    ETSFunctionType *GetFunctionalInterfaceInvokeType() const;
+    ETSMethodType *GetFunctionalInterfaceInvokeType() const;
 
     ETSObjectFlags BuiltInKind() const
     {
@@ -410,7 +410,7 @@ public:
     }
 
 protected:
-    virtual ETSFunctionType *CreateMethodTypeForProp(const util::StringView &name) const;
+    virtual ETSMethodType *CreateMethodTypeForProp(const util::StringView &name, Span<Signature *> signatures) const;
 
 private:
     template <size_t... IS>

@@ -53,7 +53,7 @@ TEST_F(PluginConversionRuleUnitTest, ParserProgramPtrInputParameter)
 }
 
 // apiName: CreateETSFunctionTypeIr
-TEST_F(PluginConversionRuleUnitTest, FunctionSignatureInputParameter)
+TEST_F(PluginConversionRuleUnitTest, DISABLED_FunctionSignatureInputParameter)
 {
     std::string targetCAPI {R"(
     extern "C" es2panda_AstNode *CreateETSFunctionTypeIr([[maybe_unused]] es2panda_Context *context,

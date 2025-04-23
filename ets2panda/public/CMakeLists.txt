@@ -44,7 +44,8 @@ set (HEADERS_TO_BE_PARSED
     ${ES2PANDA_ROOT}/ir/ts/tsArrayType.h
     ${ES2PANDA_ROOT}/checker/types/ts/numberType.h
     ${ES2PANDA_ROOT}/ir/module/importDefaultSpecifier.h
-    ${ES2PANDA_ROOT}/checker/types/ets/etsFunctionType.h
+    ${ES2PANDA_ROOT}/checker/types/ets/etsArrowType.h
+    ${ES2PANDA_ROOT}/checker/types/ets/etsMethodType.h
     ${ES2PANDA_ROOT}/ir/base/classDefinition.h
     ${ES2PANDA_ROOT}/checker/types/ts/typeParameter.h
     ${ES2PANDA_ROOT}/checker/types/ets/etsEnumType.h
@@ -348,7 +349,8 @@ set (ES2PANDA_API_GENERATED
     ${LIBGEN_DIR}/gen/headers/ir/expressions/literals/undefinedLiteral.yaml
     ${LIBGEN_DIR}/gen/headers/allEnums.yaml
     ${LIBGEN_DIR}/gen/headers/checker/types/ts/indexInfo.yaml
-    ${LIBGEN_DIR}/gen/headers/checker/types/ets/etsFunctionType.yaml
+    ${LIBGEN_DIR}/gen/headers/checker/types/ets/etsArrowType.yaml
+    ${LIBGEN_DIR}/gen/headers/checker/types/ets/etsMethodType.yaml
     ${LIBGEN_DIR}/gen/headers/ir/expressions/memberExpression.yaml
     ${LIBGEN_DIR}/gen/headers/ir/ts/tsClassImplements.yaml
     ${LIBGEN_DIR}/gen/headers/ir/ts/tsObjectKeyword.yaml

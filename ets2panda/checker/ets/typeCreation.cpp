@@ -171,25 +171,20 @@ ETSTypeAliasType *ETSChecker::CreateETSTypeAliasType(util::StringView name, cons
     return Allocator()->New<ETSTypeAliasType>(this, name, declNode, isRecursive);
 }
 
-ETSFunctionType *ETSChecker::CreateETSArrowType(Signature *signature)
+ETSArrowType *ETSChecker::CreateETSArrowType(Signature *signature)
 {
-    return Allocator()->New<ETSFunctionType>(this, signature);
+    return Allocator()->New<ETSArrowType>(this, signature);
 }
 
-ETSFunctionType *ETSChecker::CreateETSMethodType(util::StringView name, ArenaVector<Signature *> &&signatures)
+ETSMethodType *ETSChecker::CreateETSMethodType(util::StringView name, ArenaVector<Signature *> &&signatures)
 {
-    return Allocator()->New<ETSFunctionType>(this, name, std::move(signatures));
+    return Allocator()->New<ETSMethodType>(name, std::move(signatures));
 }
 
-ETSFunctionType *ETSChecker::CreateETSDynamicArrowType(Signature *signature, Language lang)
+ETSDynamicMethodType *ETSChecker::CreateETSDynamicMethodType(util::StringView name,
+                                                             ArenaVector<Signature *> &&signatures, Language lang)
 {
-    return Allocator()->New<ETSDynamicFunctionType>(this, signature, lang);
-}
-
-ETSFunctionType *ETSChecker::CreateETSDynamicMethodType(util::StringView name, ArenaVector<Signature *> &&signatures,
-                                                        Language lang)
-{
-    return Allocator()->New<ETSDynamicFunctionType>(this, name, std::move(signatures), lang);
+    return Allocator()->New<ETSDynamicMethodType>(name, std::move(signatures), lang);
 }
 
 static SignatureFlags ConvertToSignatureFlags(ir::ModifierFlags inModifiers, ir::ScriptFunctionFlags inFunctionFlags)
@@ -264,8 +259,8 @@ ETSTypeParameter *ETSChecker::CreateTypeParameter()
     return Allocator()->New<ETSTypeParameter>();
 }
 
-ETSExtensionFuncHelperType *ETSChecker::CreateETSExtensionFuncHelperType(ETSFunctionType *classMethodType,
-                                                                         ETSFunctionType *extensionFunctionType)
+ETSExtensionFuncHelperType *ETSChecker::CreateETSExtensionFuncHelperType(ETSMethodType *classMethodType,
+                                                                         Type *extensionFunctionType)
 {
     return Allocator()->New<ETSExtensionFuncHelperType>(classMethodType, extensionFunctionType);
 }

@@ -316,7 +316,7 @@ void TSDeclGen::GenType(const checker::Type *checkerType)
         return;
     }
 
-    if (checkerType->IsETSFunctionType()) {
+    if (checkerType->IsETSMethodType() || checkerType->IsETSArrowType()) {
         HandleFunctionType(checkerType);
         return;
     }
@@ -349,10 +349,10 @@ void TSDeclGen::HandleFunctionType(const checker::Type *checkerType)
 {
     if (!state_.inUnionBodyStack.empty() && state_.inUnionBodyStack.top()) {
         OutDts("(");
-        GenFunctionType(checkerType->AsETSFunctionType());
+        GenFunctionType(checkerType);
         OutDts(")");
     } else {
-        GenFunctionType(checkerType->AsETSFunctionType());
+        GenFunctionType(checkerType);
     }
 }
 
@@ -411,7 +411,8 @@ bool TSDeclGen::HandleObjectType(const checker::Type *checkerType)
 void TSDeclGen::HandleArrayType(const checker::Type *checkerType)
 {
     const auto *elementType = checkerType->AsETSArrayType()->ElementType();
-    bool needParentheses = elementType->IsETSUnionType() || elementType->IsETSFunctionType();
+    ES2PANDA_ASSERT(!elementType->IsETSMethodType());
+    bool needParentheses = elementType->IsETSUnionType() || elementType->IsETSArrowType();
     if (needParentheses) {
         OutDts("(");
         GenType(elementType);
@@ -480,20 +481,20 @@ void TSDeclGen::ProcessParamDefaultToMap(const ir::Statement *stmt)
         "");
 }
 
-const checker::Signature *TSDeclGen::GetFuncSignature(const checker::ETSFunctionType *etsFunctionType,
+const checker::Signature *TSDeclGen::GetFuncSignature(const checker::Type *etsFunctionType,
                                                       const ir::MethodDefinition *methodDef)
 {
     if (etsFunctionType->IsETSArrowType()) {
-        return etsFunctionType->ArrowSignature();
+        return etsFunctionType->AsETSArrowType()->ArrowSignature();
     }
     if (methodDef != nullptr) {
         return methodDef->Function()->Signature();
     }
-    if (etsFunctionType->CallSignatures().size() != 1) {
+    if (etsFunctionType->AsETSMethodType()->CallSignatures().size() != 1) {
         const auto loc = methodDef != nullptr ? methodDef->Start() : lexer::SourcePosition();
         LogError(diagnostic::NOT_OVERLOAD_SUPPORT, {}, loc);
     }
-    return etsFunctionType->CallSignatures()[0];
+    return etsFunctionType->AsETSMethodType()->CallSignatures()[0];
 }
 
 void TSDeclGen::ProcessFuncParameter(varbinder::LocalVariable *param)
@@ -540,7 +541,7 @@ void TSDeclGen::ProcessParameterTypeAnnotation(const ir::ETSParameterExpression 
 
     if (typeAnnotation->IsETSTypeReference()) {
         auto etsTypeRef = typeAnnotation->AsETSTypeReference();
-        if (paramType->IsETSFunctionType() && etsTypeRef->Part()->Name()->IsIdentifier()) {
+        if (paramType->IsETSArrowType() && etsTypeRef->Part()->Name()->IsIdentifier()) {
             auto name = etsTypeRef->Part()->Name()->AsIdentifier()->Name();
             indirectDependencyObjects_.insert(name.Mutf8());
             OutDts(name);
@@ -565,8 +566,9 @@ void TSDeclGen::ProcessFuncParameters(const checker::Signature *sig)
     GenSeparated(sig->Params(), [this](varbinder::LocalVariable *param) { ProcessFuncParameter(param); });
 }
 
-void TSDeclGen::GenFunctionType(const checker::ETSFunctionType *etsFunctionType, const ir::MethodDefinition *methodDef)
+void TSDeclGen::GenFunctionType(const checker::Type *etsFunctionType, const ir::MethodDefinition *methodDef)
 {
+    ES2PANDA_ASSERT(etsFunctionType->IsETSArrowType() || etsFunctionType->IsETSMethodType());
     const bool isConstructor = methodDef != nullptr ? methodDef->IsConstructor() : false;
     const bool isSetter = methodDef != nullptr ? methodDef->Kind() == ir::MethodDefinitionKind::SET : false;
     // CC-OFFNXT(G.FMT.14-CPP) project code style
@@ -632,7 +634,7 @@ void TSDeclGen::ProcessFunctionReturnType(const checker::Signature *sig)
 
 void TSDeclGen::ProcessFunctionReturnTypeRef(const checker::Signature *sig, const ir::ETSTypeReference *expr)
 {
-    if (sig->ReturnType()->IsETSFunctionType()) {
+    if (sig->ReturnType()->IsETSArrowType()) {
         auto funcName = expr->Part()->Name()->AsIdentifier()->Name();
         OutDts(funcName);
         indirectDependencyObjects_.insert(funcName.Mutf8());
@@ -702,7 +704,7 @@ bool TSDeclGen::HandleSpecificObjectTypes(const checker::ETSObjectType *objectTy
     }
     if (objectType->HasObjectFlag(checker::ETSObjectFlags::FUNCTIONAL)) {
         const auto *invoke = objectType->GetFunctionalInterfaceInvokeType();
-        ES2PANDA_ASSERT(invoke && invoke->IsETSFunctionType());
+        ES2PANDA_ASSERT(invoke && invoke->IsETSMethodType());
         GenType(invoke);
         return true;
     }
@@ -1488,7 +1490,7 @@ void TSDeclGen::GenMethodDeclaration(const ir::MethodDefinition *methodDef)
     if (methodDef->IsSetter()) {
         OutDts("set ");
         OutDts(methodName, "(value: ");
-        GenType(methodDef->TsType()->AsETSFunctionType()->CallSignatures()[0]->Params()[0]->TsType());
+        GenType(methodDef->TsType()->AsETSMethodType()->CallSignatures()[0]->Params()[0]->TsType());
         OutDts(")");
     } else {
         DebugPrint("  GenMethodDeclaration: " + methodName);
@@ -1502,7 +1504,7 @@ void TSDeclGen::GenMethodDeclaration(const ir::MethodDefinition *methodDef)
             LogWarning(diagnostic::UNTYPED_METHOD, {methodName}, methodIdent->Start());
             OutDts(": any");
         } else {
-            GenFunctionType(methodDef->TsType()->AsETSFunctionType(), methodDef);
+            GenFunctionType(methodDef->TsType()->AsETSMethodType(), methodDef);
         }
     }
     OutDts(";");

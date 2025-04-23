@@ -162,7 +162,8 @@ checker::Type *ForOfStatement::CheckIteratorMethodForObject(checker::ETSChecker 
     }
 
     ArenaVector<Expression *> arguments {checker->Allocator()->Adapter()};
-    auto &signatures = checker->GetTypeOfVariable(method)->AsETSFunctionType()->CallSignatures();
+    auto &signatures = checker->GetTypeOfVariable(method)->AsETSMethodType()->CallSignatures();
+
     checker::Signature *signature = checker->ValidateSignatures(signatures, nullptr, arguments, position, "iterator",
                                                                 checker::TypeRelationFlag::NO_THROW);
     if (signature == nullptr) {
@@ -191,7 +192,7 @@ checker::Type *ForOfStatement::CheckIteratorMethodForObject(checker::ETSChecker 
         return nullptr;
     }
 
-    auto &nextSignatures = checker->GetTypeOfVariable(nextMethod)->AsETSFunctionType()->CallSignatures();
+    auto &nextSignatures = checker->GetTypeOfVariable(nextMethod)->AsETSMethodType()->CallSignatures();
     auto const *const nextSignature = checker->ValidateSignatures(nextSignatures, nullptr, arguments, position,
                                                                   "iterator", checker::TypeRelationFlag::NO_THROW);
     if (nextSignature != nullptr && nextSignature->ReturnType()->IsETSObjectType()) {

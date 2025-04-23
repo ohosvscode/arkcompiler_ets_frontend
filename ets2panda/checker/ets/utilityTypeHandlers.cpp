@@ -239,7 +239,7 @@ ir::ClassProperty *ETSChecker::CreateNullishPropertyFromAccessor(ir::MethodDefin
         accessor->Parent()->Check(this);
     }
 
-    auto callSign = accessor->TsType()->AsETSFunctionType()->CallSignatures()[0];
+    auto callSign = accessor->TsType()->AsETSMethodType()->CallSignatures()[0];
 
     auto tsType = accessor->Function()->IsGetter() ? callSign->ReturnType() : callSign->Params()[0]->TsType();
 

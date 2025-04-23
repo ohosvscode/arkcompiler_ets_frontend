@@ -162,12 +162,12 @@ public:
         return objType_;
     }
 
-    [[nodiscard]] checker::ETSFunctionType *ExtensionAccessorType() const
+    [[nodiscard]] checker::ETSMethodType *ExtensionAccessorType() const
     {
         return extensionAccessorType_;
     }
 
-    void SetExtensionAccessorType(checker::ETSFunctionType *eAccessorType)
+    void SetExtensionAccessorType(checker::ETSMethodType *eAccessorType)
     {
         ES2PANDA_ASSERT(HasMemberKind(ir::MemberExpressionKind::EXTENSION_ACCESSOR));
         extensionAccessorType_ = eAccessorType;
@@ -266,7 +266,7 @@ private:
     bool ignoreBox_ {false};
     checker::Type *uncheckedType_ {};
     checker::ETSObjectType *objType_ {};
-    checker::ETSFunctionType *extensionAccessorType_ {};
+    checker::ETSMethodType *extensionAccessorType_ {};
 };
 }  // namespace ark::es2panda::ir
 

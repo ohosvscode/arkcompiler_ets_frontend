@@ -68,7 +68,7 @@ void ETSChecker::ValidateCallExpressionIdentifier(ir::Identifier *const ident, T
         ident->Variable()->Declaration()->Node()->IsImportNamespaceSpecifier()) {
         std::ignore = TypeError(ident->Variable(), diagnostic::NAMESPACE_CALL, {ident->ToString()}, ident->Start());
     }
-    if (type->IsETSFunctionType() || type->IsETSDynamicType()) {
+    if (type->IsETSArrowType() || type->IsETSMethodType() || type->IsETSDynamicType()) {
         return;
     }
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
@@ -117,7 +117,8 @@ void ETSChecker::ValidateAssignmentIdentifier(ir::Identifier *const ident, Type 
     }
 
     if (assignmentExpr->Right() == ident && (resolved != nullptr) &&
-        (!resolved->Declaration()->PossibleTDZ() && !type->IsETSFunctionType())) {
+        // NOTE(dkofanov) decide why arrow/method are checked here:
+        (!resolved->Declaration()->PossibleTDZ() && !(type->IsETSArrowType() || type->IsETSMethodType()))) {
         WrongContextErrorClassifyByType(ident);
         return;
     }
@@ -128,7 +129,10 @@ bool ETSChecker::ValidateBinaryExpressionIdentifier(ir::Identifier *const ident,
     const auto *const binaryExpr = ident->Parent()->AsBinaryExpression();
     bool isFinished = false;
     if (binaryExpr->OperatorType() == lexer::TokenType::KEYW_INSTANCEOF && binaryExpr->Left() == ident) {
-        if (!IsReferenceType(type)) {
+        // NOTE(dkofanov): this method should be called from 'ResolveIdentifier' only, at the point where identifiers of
+        // 'ETSMethodType' that are used as reference is not yet transformed by 'TransformTypeForMethodReference'.
+        // Because of that, the check is loosened.
+        if (!type->IsETSMethodType() && !IsReferenceType(type)) {
             std::ignore =
                 TypeError(ident->Variable(), diagnostic::INSTANCEOF_NONOBJECT, {ident->Name()}, ident->Start());
         }
@@ -174,7 +178,9 @@ void ETSChecker::ValidateResolvedIdentifier(ir::Identifier *const ident)
             ValidateAssignmentIdentifier(ident, resolvedType);
             break;
         default:
-            if (resolved != nullptr && !resolved->Declaration()->PossibleTDZ() && !resolvedType->IsETSFunctionType()) {
+            // NOTE(dkofanov): decide why arrow/method are checked here:
+            if (resolved != nullptr && !resolved->Declaration()->PossibleTDZ() &&
+                !(resolvedType->IsETSArrowType() || resolvedType->IsETSMethodType())) {
                 WrongContextErrorClassifyByType(ident);
             }
     }

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -21,19 +21,19 @@
 namespace ark::es2panda::checker {
 class ETSExtensionFuncHelperType : public Type {
 public:
-    ETSExtensionFuncHelperType(ETSFunctionType *classMethodType, ETSFunctionType *extensionFunctionType)
+    ETSExtensionFuncHelperType(ETSMethodType *classMethodType, Type *extensionFunctionType)
         : Type(TypeFlag::ETS_EXTENSION_FUNC_HELPER),
           classMethodType_(classMethodType),
           extensionFunctionType_(extensionFunctionType)
     {
     }
 
-    ETSFunctionType *ClassMethodType()
+    auto *ClassMethodType()
     {
         return classMethodType_;
     }
 
-    ETSFunctionType *ExtensionMethodType()
+    auto *ExtensionMethodType()
     {
         return extensionFunctionType_;
     }
@@ -42,8 +42,8 @@ public:
     void AssignmentTarget(TypeRelation *relation, Type *source) override;
 
 private:
-    ETSFunctionType *classMethodType_ {};
-    ETSFunctionType *extensionFunctionType_ {};
+    ETSMethodType *classMethodType_ {};
+    Type *extensionFunctionType_ {};
 };
 }  // namespace ark::es2panda::checker
 

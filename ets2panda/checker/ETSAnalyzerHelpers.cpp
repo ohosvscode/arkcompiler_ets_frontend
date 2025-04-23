@@ -55,7 +55,7 @@ void CheckExtensionIsShadowedInCurrentClassOrInterface(checker::ETSChecker *chec
         return;
     }
 
-    const auto *const funcType = methodVariable->TsType()->AsETSFunctionType();
+    const auto *const funcType = methodVariable->TsType()->AsETSMethodType();
     for (auto *funcSignature : funcType->CallSignatures()) {
         signature->SetReturnType(funcSignature->ReturnType());
         if (!checker->Relation()->SignatureIsSupertypeOf(signature, funcSignature) &&
@@ -348,22 +348,19 @@ static void SwitchMethodCallToFunctionCall(checker::ETSChecker *checker, ir::Cal
     expr->Callee()->Check(checker);
 }
 
-checker::Signature *ResolveCallExtensionFunction(checker::Type *functionType, checker::ETSChecker *checker,
-                                                 ir::CallExpression *expr, const TypeRelationFlag reportFlag)
+static checker::Signature *ResolveExtensionSignature(ArenaVector<Signature *> &signatures, checker::ETSChecker *checker,
+                                                     ir::CallExpression *expr)
 {
     // We have to ways to call ExtensionFunction `function foo(this: A, ...)`:
     // 1. Make ExtensionFunction as FunctionCall: `foo(a,...);`
     // 2. Make ExtensionFunction as MethodCall: `a.foo(...)`, here `a` is the receiver;
-    auto &signatures = expr->IsETSConstructorCall()
-                           ? functionType->AsETSObjectType()->ConstructSignatures()
-                           : functionType->AsETSFunctionType()->CallSignaturesOfMethodOrArrow();
     if (expr->Callee()->IsMemberExpression()) {
         // when handle extension function as MethodCall, we temporarily transfer the expr node from `a.foo(...)` to
         // `foo(a, ...)` and resolve the call. If we find the suitable signature, then switch the expr node to
         // function call.
         auto *memberExpr = expr->Callee()->AsMemberExpression();
         expr->Arguments().insert(expr->Arguments().begin(), memberExpr->Object());
-        auto *signature = checker->ResolveCallExpressionAndTrailingLambda(signatures, expr, expr->Start(), reportFlag);
+        auto *signature = checker->ResolveCallExpressionAndTrailingLambda(signatures, expr, expr->Start());
         if (signature == nullptr) {
             expr->Arguments().erase(expr->Arguments().begin());
             return nullptr;
@@ -382,24 +379,45 @@ checker::Signature *ResolveCallExtensionFunction(checker::Type *functionType, ch
     return checker->ResolveCallExpressionAndTrailingLambda(signatures, expr, expr->Start());
 }
 
-checker::Signature *ResolveCallForClassMethod(checker::ETSExtensionFuncHelperType *type, checker::ETSChecker *checker,
-                                              ir::CallExpression *expr, const TypeRelationFlag reportFlag)
+void CheckSignatureVariance(Signature *sig, TypeRelation *relation, VarianceFlag varianceFlag)
 {
-    ES2PANDA_ASSERT(expr->Callee()->IsMemberExpression());
-
-    auto signature = checker->ResolveCallExpressionAndTrailingLambda(type->ClassMethodType()->CallSignatures(), expr,
-                                                                     expr->Start(), reportFlag);
-    if (signature != nullptr) {
-        auto *memberExpr = expr->Callee()->AsMemberExpression();
-        auto *var = type->ClassMethodType()->Variable();
-        memberExpr->Property()->AsIdentifier()->SetVariable(var);
+    // For function, param is `in` and returntype is `out`，(in)=>out
+    if (sig->HasFunction() && sig->Function()->ReturnTypeAnnotation() != nullptr) {
+        relation->SetNode(sig->Function()->ReturnTypeAnnotation());
     }
-    return signature;
+    relation->CheckVarianceRecursively(sig->ReturnType(),
+                                       relation->TransferVariant(varianceFlag, VarianceFlag::COVARIANT));
+
+    if (sig->HasRestParameter()) {
+        if (sig->HasFunction()) {
+            relation->SetNode(sig->Function()->Params().at(sig->Params().size()));
+        }
+        relation->CheckVarianceRecursively(sig->RestVar()->TsType(),
+                                           relation->TransferVariant(varianceFlag, VarianceFlag::COVARIANT));
+    }
+    for (auto *typeParam : sig->Params()) {
+        relation->SetNode(
+            typeParam->Declaration()->AsParameterDecl()->Node()->AsETSParameterExpression()->TypeAnnotation());
+        relation->CheckVarianceRecursively(typeParam->TsType(),
+                                           relation->TransferVariant(varianceFlag, VarianceFlag::CONTRAVARIANT));
+    }
 }
 
-checker::Signature *GetMostSpecificSigFromExtensionFuncAndClassMethod(checker::ETSExtensionFuncHelperType *type,
-                                                                      checker::ETSChecker *checker,
-                                                                      ir::CallExpression *expr)
+checker::Signature *ResolveExtensionMethodOrArrowSignature(checker::Type *functionType, checker::ETSChecker *checker,
+                                                           ir::CallExpression *expr)
+{
+    ES2PANDA_ASSERT(functionType->IsETSMethodType() || functionType->IsETSArrowType());
+    if (functionType->IsETSArrowType()) {
+        ArenaVector<Signature *> signatures {{functionType->AsETSArrowType()->ArrowSignature()},
+                                             checker->Allocator()->Adapter()};
+        return ResolveExtensionSignature(signatures, checker, expr);
+    }
+    return ResolveExtensionSignature(functionType->AsETSMethodType()->CallSignatures(), checker, expr);
+}
+
+static checker::Signature *GetMostSpecificSigFromExtensionFuncAndClassMethod(checker::ETSExtensionFuncHelperType *type,
+                                                                             checker::ETSChecker *checker,
+                                                                             ir::CallExpression *expr)
 {
     // We try to find the most suitable signature for a.foo(...) both in ExtensionFunctionType and ClassMethodType.
     // So we temporarily transfer expr node from `a.foo(...)` to `a.foo(a, ...)`.
@@ -408,12 +426,12 @@ checker::Signature *GetMostSpecificSigFromExtensionFuncAndClassMethod(checker::E
     ArenaVector<Signature *> signatures(checker->Allocator()->Adapter());
     signatures.insert(signatures.end(), type->ClassMethodType()->CallSignatures().begin(),
                       type->ClassMethodType()->CallSignatures().end());
-    signatures.insert(signatures.end(), type->ExtensionMethodType()->CallSignatures().begin(),
-                      type->ExtensionMethodType()->CallSignatures().end());
+    signatures.insert(signatures.end(), type->ExtensionMethodType()->AsETSMethodType()->CallSignatures().begin(),
+                      type->ExtensionMethodType()->AsETSMethodType()->CallSignatures().end());
 
     auto *memberExpr = expr->Callee()->AsMemberExpression();
     auto *dummyReceiver = memberExpr->Object();
-    auto *dummyReceiverVar = type->ExtensionMethodType()->CallSignatures()[0]->Params()[0];
+    auto *dummyReceiverVar = type->ExtensionMethodType()->AsETSMethodType()->CallSignatures()[0]->Params()[0];
     expr->Arguments().insert(expr->Arguments().begin(), dummyReceiver);
     const bool typeParamsNeeded = dummyReceiverVar->TsType()->IsETSObjectType();
 
@@ -458,6 +476,23 @@ checker::Signature *GetMostSpecificSigFromExtensionFuncAndClassMethod(checker::E
     return signature;
 }
 
+static checker::Signature *ResolveCallForClassMethod(checker::ETSExtensionFuncHelperType *type,
+                                                     checker::ETSChecker *checker, ir::CallExpression *expr,
+                                                     const TypeRelationFlag reportFlag)
+{
+    ES2PANDA_ASSERT(expr->Callee()->IsMemberExpression());
+
+    if (auto signature = checker->ResolveCallExpressionAndTrailingLambda(type->ClassMethodType()->CallSignatures(),
+                                                                         expr, expr->Start(), reportFlag);
+        signature != nullptr) {
+        auto *memberExpr = expr->Callee()->AsMemberExpression();
+        auto *var = type->ClassMethodType()->Variable();
+        memberExpr->Property()->AsIdentifier()->SetVariable(var);
+        return signature;
+    }
+    return nullptr;
+}
+
 checker::Signature *ResolveCallForETSExtensionFuncHelperType(checker::ETSExtensionFuncHelperType *type,
                                                              checker::ETSChecker *checker, ir::CallExpression *expr)
 {
@@ -480,31 +515,11 @@ checker::Signature *ResolveCallForETSExtensionFuncHelperType(checker::ETSExtensi
 
     signature = GetMostSpecificSigFromExtensionFuncAndClassMethod(type, checker, expr);
     if (signature == nullptr) {
-        checker->ThrowSignatureMismatch(type->ExtensionMethodType()->CallSignatures(), expr->Arguments(), expr->Start(),
-                                        "call");
+        checker->ThrowSignatureMismatch(type->ExtensionMethodType()->AsETSMethodType()->CallSignatures(),
+                                        expr->Arguments(), expr->Start(), "call");
     }
 
     return signature;
-}
-
-ArenaVector<checker::Signature *> GetUnionTypeSignatures(ETSChecker *checker, checker::ETSUnionType *etsUnionType)
-{
-    ArenaVector<checker::Signature *> callSignatures(checker->Allocator()->Adapter());
-
-    for (auto *constituentType : etsUnionType->ConstituentTypes()) {
-        if (constituentType->IsETSFunctionType()) {
-            ArenaVector<checker::Signature *> tmpCallSignatures(checker->Allocator()->Adapter());
-            tmpCallSignatures = constituentType->AsETSFunctionType()->CallSignatures();
-            callSignatures.insert(callSignatures.end(), tmpCallSignatures.begin(), tmpCallSignatures.end());
-        }
-        if (constituentType->IsETSUnionType()) {
-            ArenaVector<checker::Signature *> tmpCallSignatures(checker->Allocator()->Adapter());
-            tmpCallSignatures = GetUnionTypeSignatures(checker, constituentType->AsETSUnionType());
-            callSignatures.insert(callSignatures.end(), tmpCallSignatures.begin(), tmpCallSignatures.end());
-        }
-    }
-
-    return callSignatures;
 }
 
 void ProcessExclamationMark(ETSChecker *checker, ir::UnaryExpression *expr, checker::Type *operandType)

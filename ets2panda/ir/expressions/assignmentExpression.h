@@ -170,6 +170,11 @@ public:
         operationType_ = nullptr;
     }
 
+    void SetOperationType(checker::Type *operationType)
+    {
+        operationType_ = operationType;
+    }
+
 protected:
     AssignmentExpression(AssignmentExpression const &other) : Expression(static_cast<Expression const &>(other))
     {

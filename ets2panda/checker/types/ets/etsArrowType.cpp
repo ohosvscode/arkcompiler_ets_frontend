@@ -18,36 +18,12 @@
 
 namespace ark::es2panda::checker {
 
-ETSFunctionType::ETSFunctionType([[maybe_unused]] ETSChecker *checker, util::StringView name,
-                                 ArenaVector<Signature *> &&signatures)
-    : Type(TypeFlag::FUNCTION | TypeFlag::ETS_METHOD),
-      callSignatures_(std::move(signatures)),
-      extensionFunctionSigs_(ArenaVector<Signature *>(checker->Allocator()->Adapter())),
-      extensionAccessorSigs_(ArenaVector<Signature *>(checker->Allocator()->Adapter())),
-      name_(name)
-{
-    auto flag = TypeFlag::NONE;
-    for (auto *sig : callSignatures_) {
-        flag |= sig->HasSignatureFlag(SignatureFlags::GETTER) ? TypeFlag::GETTER : TypeFlag::NONE;
-        flag |= sig->HasSignatureFlag(SignatureFlags::SETTER) ? TypeFlag::SETTER : TypeFlag::NONE;
-        if (sig->IsExtensionAccessor()) {
-            extensionAccessorSigs_.emplace_back(sig);
-        } else if (sig->IsExtensionFunction()) {
-            extensionFunctionSigs_.emplace_back(sig);
-        }
-    }
-    AddTypeFlag(flag);
-}
-
-ETSFunctionType::ETSFunctionType(ETSChecker *checker, Signature *signature)
-    : Type(TypeFlag::FUNCTION),
-      callSignatures_({{signature->ToArrowSignature(checker)}, checker->Allocator()->Adapter()}),
-      extensionFunctionSigs_(ArenaVector<Signature *>(checker->Allocator()->Adapter())),
-      extensionAccessorSigs_(ArenaVector<Signature *>(checker->Allocator()->Adapter())),
-      name_(""),
+ETSArrowType::ETSArrowType(ETSChecker *checker, Signature *signature)
+    : Type(TypeFlag::ARROW),
       assemblerName_(checker->GlobalBuiltinFunctionType(signature->MinArgCount(), signature->HasRestParameter())
                          ->AsETSObjectType()
-                         ->AssemblerName())
+                         ->AssemblerName()),
+      signature_(signature->ToArrowSignature(checker))
 {
 }
 
@@ -58,7 +34,7 @@ static void HackThisParameterInExtensionFunctionInvoke(ETSObjectType *interface,
     auto &callSigsOfInvoke0 = interface->AsETSObjectType()
                                   ->GetOwnProperty<checker::PropertyType::INSTANCE_METHOD>(util::StringView(invokeName))
                                   ->TsType()
-                                  ->AsETSFunctionType()
+                                  ->AsETSMethodType()
                                   ->CallSignatures();
     for (auto sig : callSigsOfInvoke0) {
         sig->AddSignatureFlag(SignatureFlags::THIS_RETURN_TYPE);
@@ -102,7 +78,7 @@ static ETSObjectType *FunctionTypeToFunctionalInterfaceType(ETSChecker *checker,
     return result;
 }
 
-ETSObjectType *ETSFunctionType::ArrowToFunctionalInterface(ETSChecker *checker)
+ETSObjectType *ETSArrowType::ArrowToFunctionalInterface(ETSChecker *checker)
 {
     auto &cached = arrowToFuncInterface_;
     if (LIKELY(cached != nullptr)) {
@@ -111,7 +87,7 @@ ETSObjectType *ETSFunctionType::ArrowToFunctionalInterface(ETSChecker *checker)
     return cached = FunctionTypeToFunctionalInterfaceType(checker, ArrowSignature(), ArrowSignature()->MinArgCount());
 }
 
-ETSObjectType *ETSFunctionType::ArrowToFunctionalInterfaceDesiredArity(ETSChecker *checker, size_t arity)
+ETSObjectType *ETSArrowType::ArrowToFunctionalInterfaceDesiredArity(ETSChecker *checker, size_t arity)
 {
     if (LIKELY(arity == ArrowSignature()->MinArgCount())) {
         return ArrowToFunctionalInterface(checker);
@@ -119,32 +95,9 @@ ETSObjectType *ETSFunctionType::ArrowToFunctionalInterfaceDesiredArity(ETSChecke
     return FunctionTypeToFunctionalInterfaceType(checker, ArrowSignature(), arity);
 }
 
-ETSFunctionType *ETSFunctionType::MethodToArrow(ETSChecker *checker)
+void ETSArrowType::ToString(std::stringstream &ss, bool precise) const
 {
-    auto &cached = invokeToArrowSignature_;
-    if (LIKELY(cached != nullptr)) {
-        return cached;
-    }
-
-    ES2PANDA_ASSERT(!IsETSArrowType() && CallSignatures().size() == 1);
-    return cached = checker->CreateETSArrowType(CallSignatures()[0]);
-}
-
-void ETSFunctionType::AddCallSignature(Signature *signature)
-{
-    ES2PANDA_ASSERT(!IsETSArrowType());
-
-    if (signature->Function()->IsGetter()) {
-        AddTypeFlag(TypeFlag::GETTER);
-    } else if (signature->Function()->IsSetter()) {
-        AddTypeFlag(TypeFlag::SETTER);
-    }
-    callSignatures_.push_back(signature);
-}
-
-void ETSFunctionType::ToString(std::stringstream &ss, bool precise) const
-{
-    callSignatures_[0]->ToString(ss, nullptr, false, precise);
+    signature_->ToString(ss, nullptr, false, precise);
 }
 
 // Method types do not participate in most type relations
@@ -211,10 +164,10 @@ static bool SignatureIsSupertypeOf(TypeRelation *relation, Signature *super, Sig
     return SignatureThrowKindToOrder(super) <= SignatureThrowKindToOrder(sub);
 }
 
-static ETSFunctionType *CoerceToArrowType(TypeRelation *relation, Type *type)
+static ETSArrowType *TryCoerceToArrowType(TypeRelation *relation, Type *type)
 {
-    if (type->IsETSFunctionType()) {
-        return type->AsETSFunctionType();
+    if (type->IsETSArrowType()) {
+        return type->AsETSArrowType();
     }
     if (type->IsETSObjectType() && type->AsETSObjectType()->HasObjectFlag(ETSObjectFlags::FUNCTIONAL)) {
         auto checker = relation->GetChecker()->AsETSChecker();
@@ -223,11 +176,11 @@ static ETSFunctionType *CoerceToArrowType(TypeRelation *relation, Type *type)
     return nullptr;
 }
 
-void ETSFunctionType::Identical(TypeRelation *relation, Type *other)
+void ETSArrowType::Identical(TypeRelation *relation, Type *other)
 {
     AssertNoMethodsInFunctionRelation(this, other);
 
-    ETSFunctionType *const otherFnType = CoerceToArrowType(relation, other);
+    ETSArrowType *const otherFnType = TryCoerceToArrowType(relation, other);
     if (otherFnType == nullptr) {
         relation->Result(false);
         return;
@@ -237,7 +190,7 @@ void ETSFunctionType::Identical(TypeRelation *relation, Type *other)
                      SignatureIsSupertypeOf(relation, otherFnType->ArrowSignature(), this->ArrowSignature()));
 }
 
-bool ETSFunctionType::AssignmentSource(TypeRelation *relation, Type *target)
+bool ETSArrowType::AssignmentSource(TypeRelation *relation, Type *target)
 {
     AssertNoMethodsInFunctionRelation(this, target);
 
@@ -245,7 +198,7 @@ bool ETSFunctionType::AssignmentSource(TypeRelation *relation, Type *target)
     if (target->IsETSDynamicType()) {
         ES2PANDA_ASSERT(relation->GetNode() != nullptr);
         if (relation->GetNode()->IsArrowFunctionExpression()) {
-            ES2PANDA_ASSERT(callSignatures_.size() == 1 && ArrowSignature()->HasSignatureFlag(SignatureFlags::CALL));
+            ES2PANDA_ASSERT(ArrowSignature()->HasSignatureFlag(SignatureFlags::CALL));
             return relation->Result(true);
         }
         return relation->Result(false);
@@ -254,11 +207,11 @@ bool ETSFunctionType::AssignmentSource(TypeRelation *relation, Type *target)
     return relation->IsSupertypeOf(target, this);
 }
 
-void ETSFunctionType::IsSupertypeOf(TypeRelation *relation, Type *source)
+void ETSArrowType::IsSupertypeOf(TypeRelation *relation, Type *source)
 {
     AssertNoMethodsInFunctionRelation(this, source);
 
-    ETSFunctionType *const sourceFnType = CoerceToArrowType(relation, source);
+    ETSArrowType *const sourceFnType = TryCoerceToArrowType(relation, source);
     if (sourceFnType == nullptr) {
         relation->Result(false);
         return;
@@ -267,54 +220,33 @@ void ETSFunctionType::IsSupertypeOf(TypeRelation *relation, Type *source)
     relation->Result(SignatureIsSupertypeOf(relation, this->ArrowSignature(), sourceFnType->ArrowSignature()));
 }
 
-void ETSFunctionType::AssignmentTarget(TypeRelation *relation, Type *source)
+void ETSArrowType::AssignmentTarget(TypeRelation *relation, Type *source)
 {
     AssertNoMethodsInFunctionRelation(this, source);
 
     relation->IsSupertypeOf(this, source);
 }
 
-Type *ETSFunctionType::Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes)
+ETSArrowType *ETSArrowType::Instantiate(ArenaAllocator *allocator, TypeRelation *relation,
+                                        [[maybe_unused]] GlobalTypesHolder *globalTypes)
 {
     auto checker = relation->GetChecker()->AsETSChecker();
-    if (IsETSArrowType()) {
-        return allocator->New<ETSFunctionType>(checker, ArrowSignature());
-    }
-
-    auto signatures = ArenaVector<Signature *>(allocator->Adapter());
-    for (auto *const signature : callSignatures_) {
-        signatures.emplace_back(signature->Copy(allocator, relation, globalTypes));
-    }
-    return allocator->New<ETSFunctionType>(checker, name_, std::move(signatures));
+    return allocator->New<ETSArrowType>(checker, ArrowSignature());
 }
 
-ETSFunctionType *ETSFunctionType::Substitute(TypeRelation *relation, const Substitution *substitution)
+ETSArrowType *ETSArrowType::Substitute(TypeRelation *relation, const Substitution *substitution)
 {
     if (substitution != nullptr && !substitution->empty()) {
-        auto *const checker = relation->GetChecker()->AsETSChecker();
-        auto *const allocator = checker->Allocator();
-
-        auto signatures = ArenaVector<Signature *>(allocator->Adapter());
-        bool anyChange = false;
-
-        for (auto *const signature : callSignatures_) {
-            auto *newSignature = signature->Substitute(relation, substitution);
-            anyChange |= newSignature != signature;
-            signatures.emplace_back(newSignature);
-        }
-
-        if (anyChange) {
-            if (IsETSArrowType()) {
-                return allocator->New<ETSFunctionType>(checker, signatures[0]);
-            }
-            return allocator->New<ETSFunctionType>(checker, name_, std::move(signatures));
+        auto *newSignature = ArrowSignature()->Substitute(relation, substitution);
+        if (newSignature != ArrowSignature()) {
+            auto *const checker = relation->GetChecker()->AsETSChecker();
+            return checker->Allocator()->New<ETSArrowType>(relation->GetChecker()->AsETSChecker(), newSignature);
         }
     }
-
     return this;
 }
 
-void ETSFunctionType::Cast(TypeRelation *relation, Type *target)
+void ETSArrowType::Cast(TypeRelation *relation, Type *target)
 {
     AssertNoMethodsInFunctionRelation(this, target);
 
@@ -324,7 +256,7 @@ void ETSFunctionType::Cast(TypeRelation *relation, Type *target)
     }
 }
 
-void ETSFunctionType::CastTarget(TypeRelation *relation, Type *source)
+void ETSArrowType::CastTarget(TypeRelation *relation, Type *source)
 {
     AssertNoMethodsInFunctionRelation(this, source);
 
@@ -336,7 +268,7 @@ void ETSFunctionType::CastTarget(TypeRelation *relation, Type *source)
     relation->Result(relation->InCastingContext());
 }
 
-void ETSFunctionType::IsSubtypeOf(TypeRelation *relation, Type *target)
+void ETSArrowType::IsSubtypeOf(TypeRelation *relation, Type *target)
 {
     AssertNoMethodsInFunctionRelation(this, target);
 
@@ -348,15 +280,15 @@ void ETSFunctionType::IsSubtypeOf(TypeRelation *relation, Type *target)
         return;
     }
 
-    // fastpath, as IsSupertypeOf has already failed
-    if (target->IsETSFunctionType()) {
+    // fastpath, as `IsSupertypeOf` will fail in this case
+    if (target->IsETSArrowType()) {
         return;
     }
 
     relation->IsSupertypeOf(target, ArrowToFunctionalInterface(checker));
 }
 
-void ETSFunctionType::ToAssemblerType([[maybe_unused]] std::stringstream &ss) const
+void ETSArrowType::ToAssemblerType([[maybe_unused]] std::stringstream &ss) const
 {
     ss << assemblerName_;
 }
@@ -367,36 +299,16 @@ static std::string FunctionAssemblyTypeFromArity(uint32_t arity)
     return "std.core.Function" + std::to_string(arity);
 }
 
-void ETSFunctionType::ToDebugInfoType([[maybe_unused]] std::stringstream &ss) const
+void ETSArrowType::ToDebugInfoType([[maybe_unused]] std::stringstream &ss) const
 {
-    ES2PANDA_ASSERT(IsETSArrowType());
     ss << FunctionAssemblyTypeFromArity(ArrowSignature()->MinArgCount());
 }
 
-void ETSFunctionType::CheckVarianceRecursively(TypeRelation *relation, VarianceFlag varianceFlag)
-{
-    // For function, param is `in` and returntype is `out`，(in)=>out
-    for (auto *sig : callSignatures_) {
-        if (sig->HasFunction() && sig->Function()->ReturnTypeAnnotation() != nullptr) {
-            relation->SetNode(sig->Function()->ReturnTypeAnnotation());
-        }
-        relation->CheckVarianceRecursively(sig->ReturnType(),
-                                           relation->TransferVariant(varianceFlag, VarianceFlag::COVARIANT));
+void CheckSignatureVariance(Signature *sig, TypeRelation *relation, VarianceFlag varianceFlag);
 
-        if (sig->HasRestParameter()) {
-            if (sig->HasFunction()) {
-                relation->SetNode(sig->Function()->Params().at(sig->Params().size()));
-            }
-            relation->CheckVarianceRecursively(sig->RestVar()->TsType(),
-                                               relation->TransferVariant(varianceFlag, VarianceFlag::COVARIANT));
-        }
-        for (auto *typeParam : sig->Params()) {
-            relation->SetNode(
-                typeParam->Declaration()->AsParameterDecl()->Node()->AsETSParameterExpression()->TypeAnnotation());
-            relation->CheckVarianceRecursively(typeParam->TsType(),
-                                               relation->TransferVariant(varianceFlag, VarianceFlag::CONTRAVARIANT));
-        }
-    }
+void ETSArrowType::CheckVarianceRecursively(TypeRelation *relation, VarianceFlag varianceFlag)
+{
+    CheckSignatureVariance(ArrowSignature(), relation, varianceFlag);
 }
 
 }  // namespace ark::es2panda::checker

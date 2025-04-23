@@ -16,30 +16,23 @@
 #ifndef ES2PANDA_COMPILER_CHECKER_TYPES_ETS_DYNAMIC_FUNCTION_TYPE_H
 #define ES2PANDA_COMPILER_CHECKER_TYPES_ETS_DYNAMIC_FUNCTION_TYPE_H
 
-#include "checker/types/ets/etsFunctionType.h"
+#include "checker/types/ets/etsMethodType.h"
 #include "checker/ETSchecker.h"
 
 namespace ark::es2panda::checker {
 
-class ETSDynamicFunctionType : public ETSFunctionType {
+class ETSDynamicMethodType : public ETSMethodType {
 public:
-    explicit ETSDynamicFunctionType(ETSChecker *checker, util::StringView name, ArenaVector<Signature *> &&signatures,
-                                    Language lang)
-        : ETSFunctionType(checker, name, std::move(signatures)), lang_(lang)
+    explicit ETSDynamicMethodType(util::StringView name, ArenaVector<Signature *> &&signatures, Language lang)
+        : ETSMethodType(name, std::move(signatures)), lang_(lang)
     {
-        AddTypeFlag(TypeFlag::ETS_DYNAMIC_FUNCTION_TYPE);
+        AddTypeFlag(TypeFlag::ETS_DYNAMIC_METHOD_TYPE);
     }
 
-    explicit ETSDynamicFunctionType(ETSChecker *checker, Signature *signature, Language lang)
-        : ETSFunctionType(checker, signature), lang_(lang)
-    {
-        AddTypeFlag(TypeFlag::ETS_DYNAMIC_FUNCTION_TYPE);
-    }
-
-    ETSDynamicFunctionType() = delete;
-    ~ETSDynamicFunctionType() override = default;
-    NO_COPY_SEMANTIC(ETSDynamicFunctionType);
-    NO_MOVE_SEMANTIC(ETSDynamicFunctionType);
+    ETSDynamicMethodType() = delete;
+    ~ETSDynamicMethodType() override = default;
+    NO_COPY_SEMANTIC(ETSDynamicMethodType);
+    NO_MOVE_SEMANTIC(ETSDynamicMethodType);
 
     es2panda::Language Language() const
     {
@@ -49,6 +42,7 @@ public:
 private:
     es2panda::Language lang_;
 };
+
 }  // namespace ark::es2panda::checker
 
 #endif /* ES2PANDA_COMPILER_CHECKER_TYPES_ETS_DYNAMIC_FUNCTION_TYPE_H */

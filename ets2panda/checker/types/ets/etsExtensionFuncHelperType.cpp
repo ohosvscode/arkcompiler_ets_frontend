@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -15,7 +15,8 @@
 
 #include "etsExtensionFuncHelperType.h"
 
-#include "etsFunctionType.h"
+#include "etsArrowType.h"
+#include "etsMethodType.h"
 
 namespace ark::es2panda::checker {
 /*
@@ -36,15 +37,15 @@ void ETSExtensionFuncHelperType::ToString(std::stringstream &ss, bool precise) c
 
 void ETSExtensionFuncHelperType::AssignmentTarget(TypeRelation *relation, Type *source)
 {
-    if (!source->IsETSFunctionType()) {
+    if (!(source->IsETSArrowType() || source->IsETSMethodType())) {
         return;
     }
 
-    if (relation->IsAssignableTo(source->AsETSFunctionType(), classMethodType_)) {
+    if (relation->IsAssignableTo(source, classMethodType_)) {
         return;
     }
 
-    if (relation->IsAssignableTo(source->AsETSFunctionType(), extensionFunctionType_)) {
+    if (relation->IsAssignableTo(source, extensionFunctionType_)) {
         return;
     }
 }

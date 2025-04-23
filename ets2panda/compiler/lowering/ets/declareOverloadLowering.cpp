@@ -100,8 +100,7 @@ void BuildOverloadHelperFunction(public_lib::Context *ctx, ir::MethodDefinition 
     auto *const overloadType = checker->BuildMethodType(helperOverload->Function());
     helperOverload->SetTsType(overloadType);
 
-    ES2PANDA_ASSERT(method->TsType()->IsETSFunctionType());
-    method->TsType()->AsETSFunctionType()->SetHelperSignature(helperOverload->Function()->Signature());
+    method->TsType()->AsETSMethodType()->SetHelperSignature(helperOverload->Function()->Signature());
 }
 
 void UpdateCallSignature(public_lib::Context *ctx, ir::CallExpression *expr)

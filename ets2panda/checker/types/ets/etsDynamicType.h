@@ -17,6 +17,7 @@
 #define ES2PANDA_COMPILER_CHECKER_TYPES_ETS_DYNAMIC_TYPE_H
 
 #include "checker/types/ets/etsObjectType.h"
+#include "checker/types/ets/etsDynamicFunctionType.h"
 
 namespace ark::es2panda::checker {
 class ETSDynamicType : public ETSObjectType {
@@ -56,7 +57,8 @@ public:
         return hasDecl_;
     }
 
-    ETSFunctionType *CreateMethodTypeForProp(const util::StringView &name) const override;
+    ETSDynamicMethodType *CreateMethodTypeForProp(const util::StringView &name,
+                                                  Span<Signature *> signatures) const override;
 
     void ToAssemblerType(std::stringstream &ss) const override;
 

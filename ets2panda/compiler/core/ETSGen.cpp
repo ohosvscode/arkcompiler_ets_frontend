@@ -832,7 +832,8 @@ void ETSGen::TestIsInstanceConstituent(const ir::AstNode *const node, std::tuple
             break;
         case checker::TypeFlag::ETS_ARRAY:
         case checker::TypeFlag::ETS_TUPLE:
-        case checker::TypeFlag::FUNCTION: {
+        case checker::TypeFlag::ARROW: {
+            // NOTE (mmartin): remove tuple, after runtime representation has changed
             Sa().Emit<Isinstance>(node, ToAssemblerType(target));
             BranchIfTrue(node, ifTrue);
             break;
@@ -1762,7 +1763,7 @@ void ETSGen::CastDynamicToObject(const ir::AstNode *node, const checker::Type *t
     // the DefinitelyETSNullish function has been used to add handling for null and undefined cases,
     // and this function will need to be refactored in the future.
     if (targetType->IsETSArrayType() || targetType->IsETSObjectType() || targetType->IsETSTypeParameter() ||
-        targetType->IsETSUnionType() || targetType->IsETSFunctionType() || targetType->DefinitelyETSNullish() ||
+        targetType->IsETSUnionType() || targetType->IsETSArrowType() || targetType->DefinitelyETSNullish() ||
         targetType->IsETSTupleType()) {
         auto lang = GetAccumulatorType()->AsETSDynamicType()->Language();
         auto methodName = compiler::Signatures::Dynamic::GetObjectBuiltin(lang);
@@ -1834,9 +1835,7 @@ void ETSGen::CastToDynamic(const ir::AstNode *node, const checker::ETSDynamicTyp
                 break;
             }
             [[fallthrough]];
-        case checker::TypeFlag::FUNCTION:
-            ES2PANDA_ASSERT(!GetAccumulatorType()->IsETSMethodType());
-            [[fallthrough]];
+        case checker::TypeFlag::ARROW:
         case checker::TypeFlag::ETS_ARRAY:
         case checker::TypeFlag::ETS_TUPLE:
             methodName = compiler::Signatures::Dynamic::NewObjectBuiltin(type->Language());

@@ -28,10 +28,12 @@ class Variable;
 namespace ark::es2panda::checker {
 class ObjectDescriptor;
 class GlobalTypesHolder;
+class ETSArrowType;
+class ETSMethodType;
 class ETSDynamicType;
+class ETSDynamicMethodType;
 class ETSAsyncFuncReturnType;
 class ETSChecker;
-class ETSDynamicFunctionType;
 class ETSTypeParameter;
 class ETSEnumType;
 
@@ -92,8 +94,6 @@ public:
     bool IsETSStringType() const;
     bool IsETSCharType() const;
     bool IsETSBigIntType() const;
-    bool IsETSArrowType() const;
-    bool IsETSMethodType() const;
     bool IsETSPrimitiveType() const;
     bool IsETSReferenceType() const;
     bool IsETSAsyncFuncReturnType() const;
@@ -157,6 +157,24 @@ public:
         return reinterpret_cast<const ETSDynamicType *>(this);
     }
 
+    bool IsETSDynamicMethodType() const
+    {
+        ES2PANDA_ASSERT(!IsETSArrowType() || !HasTypeFlag(TypeFlag::ETS_DYNAMIC_FLAG));
+        return IsETSMethodType() && HasTypeFlag(TypeFlag::ETS_DYNAMIC_FLAG);
+    }
+
+    ETSDynamicMethodType *AsETSDynamicMethodType()
+    {
+        ES2PANDA_ASSERT(IsETSDynamicMethodType());
+        return reinterpret_cast<ETSDynamicMethodType *>(this);
+    }
+
+    const ETSDynamicMethodType *AsETSDynamicMethodType() const
+    {
+        ES2PANDA_ASSERT(IsETSDynamicMethodType());
+        return reinterpret_cast<const ETSDynamicMethodType *>(this);
+    }
+
     ETSAsyncFuncReturnType *AsETSAsyncFuncReturnType()
     {
         ES2PANDA_ASSERT(IsETSAsyncFuncReturnType());
@@ -167,23 +185,6 @@ public:
     {
         ES2PANDA_ASSERT(IsETSAsyncFuncReturnType());
         return reinterpret_cast<const ETSAsyncFuncReturnType *>(this);
-    }
-
-    bool IsETSDynamicFunctionType() const
-    {
-        return TypeFlags() == TypeFlag::ETS_DYNAMIC_FUNCTION_TYPE;
-    }
-
-    ETSDynamicFunctionType *AsETSDynamicFunctionType()
-    {
-        ES2PANDA_ASSERT(IsETSDynamicFunctionType());
-        return reinterpret_cast<ETSDynamicFunctionType *>(this);
-    }
-
-    const ETSDynamicFunctionType *AsETSDynamicFunctionType() const
-    {
-        ES2PANDA_ASSERT(IsETSDynamicFunctionType());
-        return reinterpret_cast<const ETSDynamicFunctionType *>(this);
     }
 
     bool IsConditionalExprType() const
@@ -306,8 +307,47 @@ protected:
 
 // NOLINTBEGIN(readability-redundant-declaration)
 // To avoid including type.h from variable.h, astNode.h
-bool IsTypeError(Type const *tp);
+inline bool IsTypeError(Type const *tp)
+{
+    return tp != nullptr && tp->IsTypeError();
+}
 // NOLINTEND(readability-redundant-declaration)
+
+// NOTE(dkofanov): this class should be generalized to something like `Union<...>` if `Type::Is<T>` is implemented.
+template <typename T>
+class Errable {
+public:
+    // NOLINTNEXTLINE(*-explicit-constructor)
+    Errable(Type *type) : type_ {type} {}
+
+    // Forbid implicit assignment from error type:
+    // NOLINTNEXTLINE(*-explicit-constructor)
+    operator T *()
+    {
+        ES2PANDA_ASSERT(type_ != nullptr);
+        ES2PANDA_ASSERT(!type_->IsTypeError());  // NOTE(dkofanov): should be changed to `Is<T>` or `As<T>`
+        return static_cast<T *>(type_);
+    }
+
+    // NOLINTNEXTLINE(*-explicit-constructor)
+    operator TypeError *()
+    {
+        return type_->AsTypeError();
+    }
+
+    Type *operator->()
+    {
+        return type_;
+    }
+
+    auto Raw()
+    {
+        return type_;
+    }
+
+private:
+    Type *type_;
+};
 
 }  // namespace ark::es2panda::checker
 

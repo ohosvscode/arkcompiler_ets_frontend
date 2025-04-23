@@ -113,9 +113,10 @@ void GenericBridgesPhase::AddGenericBridge(ir::ClassDefinition const *const clas
     //  Note: we need to create and set function/method type here because the general method `BuildMethodSignature(...)`
     //  is not suitable for this case. Moreover, we have to save and restore proper type for `methodDefinition` because
     //  call to `BuildFunctionSignature(...)` breaks it!
-    auto *methodType = methodDefinition->Id()->Variable()->TsType()->AsETSFunctionType();
+    auto *methodType = methodDefinition->Id()->Variable()->TsType()->AsETSMethodType();
 
     checker->BuildFunctionSignature(bridgeMethod->Function());
+    ES2PANDA_ASSERT(!bridgeMethod->Function()->IsDynamic());
     auto *const bridgeMethodType = checker->BuildMethodType(bridgeMethod->Function());
     checker->CheckIdenticalOverloads(methodType, bridgeMethodType, bridgeMethod);
     bridgeMethod->SetTsType(bridgeMethodType);
@@ -157,7 +158,7 @@ void GenericBridgesPhase::ProcessScriptFunction(ir::ClassDefinition const *const
     baseSignature2 = baseSignature2->Substitute(relation, substitutions.derivedConstraints);
 
     ir::ScriptFunction const *derivedFunction = nullptr;
-    checker::ETSFunctionType const *methodType = derivedMethod->Id()->Variable()->TsType()->AsETSFunctionType();
+    auto const *methodType = derivedMethod->Id()->Variable()->TsType()->AsETSMethodType();
     for (auto *signature : methodType->CallSignatures()) {
         signature = signature->Substitute(relation, substitutions.derivedConstraints);
         if (overrides(baseSignature1, signature) || checker->HasSameAssemblySignature(baseSignature1, signature)) {

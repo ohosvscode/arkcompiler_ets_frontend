@@ -91,11 +91,11 @@ private:
                     const lexer::SourcePosition &pos);
 
     const ir::Identifier *GetKeyIdent(const ir::Expression *key);
-    const checker::Signature *GetFuncSignature(const checker::ETSFunctionType *etsFunctionType,
+    const checker::Signature *GetFuncSignature(const checker::Type *etsFunctionType,
                                                const ir::MethodDefinition *methodDef);
 
     void GenType(const checker::Type *checkerType);
-    void GenFunctionType(const checker::ETSFunctionType *functionType, const ir::MethodDefinition *methodDef = nullptr);
+    void GenFunctionType(const checker::Type *etsFunctionType, const ir::MethodDefinition *methodDef = nullptr);
     void ProcessFunctionReturnType(const checker::Signature *sig);
     void ProcessFunctionReturnTypeRef(const checker::Signature *sig, const ir::ETSTypeReference *expr);
     void GenObjectType(const checker::ETSObjectType *objectType);

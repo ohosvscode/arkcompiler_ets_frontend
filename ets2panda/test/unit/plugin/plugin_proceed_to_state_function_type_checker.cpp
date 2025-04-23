@@ -31,13 +31,9 @@ static void Find(es2panda_AstNode *ast)
     if (!g_isFound && g_impl->IsETSFunctionType(ast)) {
         auto type = g_impl->TypedTsType(g_ctx, ast);
         if (type) {
-            size_t size = 0;
-            auto signature = g_impl->ETSFunctionTypeCheckerCallSignaturesOfMethodOrArrow(g_ctx, type, &size);
-            if (size > 0) {
-                g_impl->CreateETSFunctionTypeChecker(g_ctx, signature[0]);
-                g_impl->CreateETSFunctionTypeChecker1(g_ctx, const_cast<char *>("foo"), signature, size);
-                g_isFound = true;
-            }
+            auto signature = g_impl->ETSArrowTypeArrowSignatureConst(g_ctx, type);
+            g_impl->CreateETSArrowType(g_ctx, signature);
+            g_isFound = true;
             return;
         }
     }
