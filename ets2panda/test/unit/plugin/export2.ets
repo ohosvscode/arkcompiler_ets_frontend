@@ -25,3 +25,5 @@ export class B {
     }
     b: int = 2
 }
+
+hello()
