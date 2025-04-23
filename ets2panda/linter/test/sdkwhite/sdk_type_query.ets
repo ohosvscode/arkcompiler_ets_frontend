@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-import {worker} from '@kit.ArkTS';
+import {worker} from '@kit.ArkTS'; // sdk-type-query report in real env
 
 worker.parentPort.self;
 
