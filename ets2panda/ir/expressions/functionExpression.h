@@ -31,31 +31,40 @@ public:
 
     explicit FunctionExpression(ScriptFunction *const func) : Expression(AstNodeType::FUNCTION_EXPRESSION), func_(func)
     {
+        EnableHistory();
     }
 
     FunctionExpression(ir::Identifier *namedExpr, ScriptFunction *const func)
         : Expression(AstNodeType::FUNCTION_EXPRESSION), func_(func), exprName_(namedExpr)
     {
+        EnableHistory();
     }
 
     [[nodiscard]] const ScriptFunction *Function() const noexcept
     {
-        return func_;
+        RETURN_GET(FunctionExpression, func_);
     }
 
     [[nodiscard]] ScriptFunction *Function() noexcept
     {
-        return func_;
+        RETURN_GET(FunctionExpression, func_);
     }
+
+
 
     bool IsAnonymous() const
     {
-        return exprName_ == nullptr;
+        return Id() == nullptr;
     }
 
     ir::Identifier *Id()
     {
-        return exprName_;
+        RETURN_GET(FunctionExpression, exprName_);
+    }
+
+    ir::Identifier *Id() const
+    {
+        RETURN_GET(FunctionExpression, exprName_);
     }
 
     [[nodiscard]] FunctionExpression *Clone(ArenaAllocator *allocator, AstNode *parent) override;
@@ -74,6 +83,12 @@ public:
     {
         v->Accept(this);
     }
+
+
+
+protected:
+    void SetFunction(ScriptFunction *source);
+    void CopyTo(AstNode *other) const override;
 
 private:
     ScriptFunction *func_;

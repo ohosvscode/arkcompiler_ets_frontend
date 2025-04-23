@@ -351,7 +351,7 @@ static pandasm::Program *Compile(const CompilationUnit &unit, CompilerImpl *comp
 
 
 
-    return false? prog : prog2;
+    return true? prog : prog2;
 }
 
 pandasm::Program *CompilerImpl::Compile(const CompilationUnit &unit)

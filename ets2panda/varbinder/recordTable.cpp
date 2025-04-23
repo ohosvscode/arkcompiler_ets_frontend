@@ -34,7 +34,6 @@ BoundContext::BoundContext(RecordTable *recordTable, ir::ClassDefinition *classD
     if (classDef == nullptr || (!force && !recordTable_->classDefinitions_.insert(classDef).second)) {
         return;
     }
-
     recordTable_->boundCtx_ = this;
     recordTable_->record_ = classDef;
     recordIdent_ = classDef->Ident();
@@ -52,7 +51,6 @@ BoundContext::BoundContext(RecordTable *recordTable, ir::TSInterfaceDeclaration 
     if (interfaceDecl == nullptr || (!force && !recordTable_->interfaceDeclarations_.insert(interfaceDecl).second)) {
         return;
     }
-
     recordTable_->boundCtx_ = this;
     recordTable_->record_ = interfaceDecl;
     recordIdent_ = interfaceDecl->Id();
