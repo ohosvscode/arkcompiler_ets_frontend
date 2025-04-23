@@ -12,7 +12,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
- 
 let an_array = [1,2,3]
 let element = an_array[0]
 let element1 = an_array[-2]
@@ -98,3 +97,35 @@ let a35 = arr[-E34.BLUE];
 const num = -2;
 arr[(num + 1) as number];
 arr[num as number];
+
+let array = [1, 2, 3];
+const index_1: number = -1;
+let index_2: number = -1;
+array[index_1];
+array[index_2];
+
+type NumberAlias = number;
+type StringOrNumber = string | number;
+let index2_1: NumberAlias = -1;
+let index2_2: StringOrNumber = -1;
+array[index2_1];
+array[index2_2];
+
+let index4 = -1;
+if (Number.isInteger(index4) && index4 >= 0 && index4 < array.length) {
+  let element = array[index4];
+} 
+
+function foo(index: number) {
+  let array = [1, 2, 3]
+  let element = array[index]
+}
+
+async function foo1(index: number) {
+  let array = [1, 2, 3]
+  let element = array[index]
+  return 1;
+}
+
+foo(-1);
+foo1(-1);

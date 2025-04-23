@@ -15,9 +15,9 @@
     ],
     "result": [
         {
-            "line": 90,
+            "line": 89,
             "column": 5,
-            "endLine": 90,
+            "endLine": 89,
             "endColumn": 17,
             "problem": "TypeAssertion",
             "suggest": "",

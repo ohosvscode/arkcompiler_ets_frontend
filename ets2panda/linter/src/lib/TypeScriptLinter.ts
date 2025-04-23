@@ -5196,7 +5196,7 @@ export class TypeScriptLinter {
       const isConditionOnVariableDecl =
         ts.isVariableDeclaration(declaration) &&
         declaration.initializer &&
-        (declaration.parent as ts.VariableDeclarationList).flags & ts.NodeFlags.Const;
+        (declaration.parent as ts.VariableDeclarationList).flags;
       if (isConditionOnEnumMember || isConditionOnVariableDecl) {
         const res = this.evaluateNumericValue(declaration.initializer);
         this.constVariableInitCache.set(symbol, res);
