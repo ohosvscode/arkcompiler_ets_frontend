@@ -635,50 +635,6 @@ Type *ETSUnionType::FindTypeIsCastableToThis(ir::Expression *node, TypeRelation 
     return nullptr;
 }
 
-Type *ETSUnionType::FindTypeIsCastableToSomeType(ir::Expression *node, TypeRelation *relation, Type *target) const
-{
-    ES2PANDA_ASSERT(node);
-    bool nodeWasSet = false;
-    if (relation->GetNode() == nullptr) {
-        nodeWasSet = true;
-        relation->SetNode(node);
-        relation->SetFlags(TypeRelationFlag::CASTING_CONTEXT);
-    }
-    auto isCastablePred = [](TypeRelation *r, Type *sourceType, Type *targetType) {
-        if (targetType->IsETSUnionType()) {
-            auto *foundTargetType = targetType->AsETSUnionType()->FindTypeIsCastableToThis(r->GetNode(), r, sourceType);
-            r->Result(foundTargetType != nullptr);
-        } else {
-            r->IsCastableTo(sourceType, targetType);
-        }
-        return r->IsTrue();
-    };
-    // Prioritize object to object conversion
-    auto it = std::find_if(constituentTypes_.begin(), constituentTypes_.end(),
-                           [relation, target, &isCastablePred](Type *source) {
-                               return isCastablePred(relation, source, target) && source->IsETSReferenceType() &&
-                                      target->IsETSReferenceType();
-                           });  // CC-OFF(G.FMT.02) project code style
-    if (it != constituentTypes_.end()) {
-        if (nodeWasSet) {
-            relation->SetNode(nullptr);
-            relation->RemoveFlags(TypeRelationFlag::CASTING_CONTEXT);
-        }
-        return *it;
-    }
-    it = std::find_if(
-        constituentTypes_.begin(), constituentTypes_.end(),
-        [relation, target, &isCastablePred](Type *source) { return isCastablePred(relation, source, target); });
-    if (nodeWasSet) {
-        relation->SetNode(nullptr);
-        relation->RemoveFlags(TypeRelationFlag::CASTING_CONTEXT);
-    }
-    if (it != constituentTypes_.end()) {
-        return *it;
-    }
-    return nullptr;
-}
-
 Type *ETSUnionType::FindUnboxableType() const
 {
     auto it = std::find_if(constituentTypes_.begin(), constituentTypes_.end(),
@@ -695,21 +651,6 @@ bool ETSUnionType::HasObjectType(ETSObjectFlags flag) const
         return t->IsETSObjectType() && t->AsETSObjectType()->HasObjectFlag(flag);
     });
     return it != constituentTypes_.end();
-}
-
-Type *ETSUnionType::FindExactOrBoxedType(ETSChecker *checker, Type *const type) const
-{
-    auto it = std::find_if(constituentTypes_.begin(), constituentTypes_.end(), [checker, type](Type *ct) {
-        if (ct->IsETSUnboxableObject()) {
-            auto *const unboxedCt = checker->MaybeUnboxInRelation(ct);
-            return unboxedCt == type;
-        }
-        return ct == type;
-    });
-    if (it != constituentTypes_.end()) {
-        return *it;
-    }
-    return nullptr;
 }
 
 bool ETSUnionType::HasType(Type *type) const

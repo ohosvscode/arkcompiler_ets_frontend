@@ -203,64 +203,6 @@ static void HandleUnionPropertyAccess(checker::ETSChecker *checker, varbinder::V
     ES2PANDA_ASSERT(expr->PropVar() != nullptr);
 }
 
-static ir::TSAsExpression *GenAsExpression(checker::ETSChecker *checker, checker::Type *const opaqueType,
-                                           ir::Expression *const node, ir::AstNode *const parent)
-{
-    auto *const typeNode = checker->AllocNode<ir::OpaqueTypeNode>(opaqueType, checker->Allocator());
-    auto *const asExpression = checker->AllocNode<ir::TSAsExpression>(node, typeNode, false);
-    asExpression->SetParent(parent);
-    asExpression->Check(checker);
-    return asExpression;
-}
-
-/*
- *  Function that generates conversion from (union) to (primitive) type as to `as` expressions:
- *      (union) as (prim) => ((union) as (ref)) as (prim),
- *      where (ref) is some unboxable type from union constituent types.
- *  Finally, `(union) as (prim)` expression replaces union_node that came above.
- */
-static ir::TSAsExpression *UnionCastToPrimitive(checker::ETSChecker *checker, checker::ETSObjectType *unboxableRef,
-                                                checker::Type *unboxedPrim, ir::Expression *unionNode)
-{
-    auto *const unionAsRefExpression = GenAsExpression(checker, unboxableRef, unionNode, nullptr);
-    return GenAsExpression(checker, unboxedPrim, unionAsRefExpression, unionNode->Parent());
-}
-
-static ir::TSAsExpression *HandleUnionCastToPrimitive(checker::ETSChecker *checker, ir::TSAsExpression *expr)
-{
-    auto *const unionType = expr->Expr()->TsType()->AsETSUnionType();
-    auto *sourceType = unionType->FindExactOrBoxedType(checker, expr->TsType());
-    if (sourceType == nullptr) {
-        sourceType = unionType->AsETSUnionType()->FindTypeIsCastableToSomeType(expr->Expr(), checker->Relation(),
-                                                                               expr->TsType());
-    }
-
-    if (sourceType != nullptr && expr->Expr()->GetBoxingUnboxingFlags() != ir::BoxingUnboxingFlags::NONE) {
-        auto *maybeUnboxingType = checker->MaybeUnboxInRelation(sourceType);
-        // when sourceType get `object`, it could cast to any primitive type but can't be unboxed;
-        if (maybeUnboxingType != nullptr && expr->TsType()->IsETSPrimitiveType()) {
-            auto *const asExpr = GenAsExpression(checker, sourceType, expr->Expr(), expr);
-            asExpr->SetBoxingUnboxingFlags(checker->GetUnboxingFlag(maybeUnboxingType));
-            expr->Expr()->SetBoxingUnboxingFlags(ir::BoxingUnboxingFlags::NONE);
-            expr->SetExpr(asExpr);
-        }
-
-        return expr;
-    }
-
-    auto *const unboxableUnionType = sourceType != nullptr ? sourceType : unionType->FindUnboxableType();
-    auto *const unboxedUnionType = checker->MaybeUnboxInRelation(unboxableUnionType);
-    if (unboxableUnionType == nullptr || !unboxableUnionType->IsETSObjectType() || unboxedUnionType == nullptr) {
-        return expr;
-    }
-
-    auto *const node =
-        UnionCastToPrimitive(checker, unboxableUnionType->AsETSObjectType(), unboxedUnionType, expr->Expr());
-    node->SetParent(expr->Parent());
-
-    return node;
-}
-
 bool UnionLowering::PerformForModule(public_lib::Context *ctx, parser::Program *program)
 {
     checker::ETSChecker *checker = ctx->checker->AsETSChecker();
@@ -275,12 +217,6 @@ bool UnionLowering::PerformForModule(public_lib::Context *ctx, parser::Program *
                     HandleUnionPropertyAccess(checker, checker->VarBinder(), ast->AsMemberExpression());
                     return ast;
                 }
-            }
-            if (ast->IsTSAsExpression() && ast->AsTSAsExpression()->Expr()->TsType() != nullptr &&
-                ast->AsTSAsExpression()->Expr()->TsType()->IsETSUnionType() &&
-                ast->AsTSAsExpression()->TsType() != nullptr &&
-                ast->AsTSAsExpression()->TsType()->IsETSPrimitiveType()) {
-                return HandleUnionCastToPrimitive(checker, ast->AsTSAsExpression());
             }
 
             return ast;
