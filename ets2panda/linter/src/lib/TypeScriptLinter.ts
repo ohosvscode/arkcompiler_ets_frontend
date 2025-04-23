@@ -3065,10 +3065,13 @@ export class TypeScriptLinter {
     if (!this.options.arkts2) {
       return;
     }
+    if (tsIdentifier.getFullText().includes('PropertyDescriptor')) {
+      this.incrementCounters(tsIdentifier, FaultID.NoPropertyDescritor);
+    }
 
     const type = this.tsTypeChecker.getTypeOfSymbolAtLocation(symbol, tsIdentifier);
     const typeString = this.tsTypeChecker.typeToString(type);
-    if (typeString.includes('PropertyDescriptor')) {
+    if (typeString.startsWith('PropertyDescriptor') || typeString.startsWith('TypedPropertyDescriptor')) {
       this.incrementCounters(tsIdentifier, FaultID.NoPropertyDescritor);
     }
   }
