@@ -207,3 +207,4 @@ faultDesc[FaultID.InteropJsInstanceof] = 'Instanceof operator with interop';
 faultDesc[FaultID.InteropIncrementDecrement] = 'Interop increment or decrement';
 faultDesc[FaultID.BuiltinThisArgs] = 'NO thisArgs as a type in API';
 faultDesc[FaultID.BuiltinSymbolIterator] = 'NO "Symbol.iterator" in API';
+faultDesc[FaultID.NoPropertyDescritor] = 'Not support property descriptor';
