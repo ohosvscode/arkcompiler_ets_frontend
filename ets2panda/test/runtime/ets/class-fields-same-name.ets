@@ -14,18 +14,18 @@
  */
 
 class C {
-    public static foo: int = 10
+    public static stat_foo: int = 10
     public foo: int = 20
 }
 
 class D extends C {
-    public static foo: int = 30
+    public static stat_foo: int = 30
     public foo: int = 40
 }
 
 function main(): void {
-    assertEQ(C.foo, 10)
+    assertEQ(C.stat_foo, 10)
     assertEQ(new C().foo, 20)
-    assertEQ(D.foo, 30)
+    assertEQ(D.stat_foo, 30)
     assertEQ(new D().foo, 40)
 }

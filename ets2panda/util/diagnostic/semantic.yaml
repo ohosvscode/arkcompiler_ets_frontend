@@ -1126,3 +1126,11 @@ semantic:
 - name: NOT_ALLOWED_THIS_IN_ARRAY_TYPE
   id: 283
   message: "A 'this' cannot be used as type of array."
+
+- name: INVALID_OVERRIDE_FIELDTYPE
+  id: 284
+  message: "Overriden field type'{}', differs from the declared type '{}'"
+
+- name: INVALID_OVERRIDE_STATIC_FIELD
+  id: 285
+  message: "Overriden field '{}' must have same static/non-static status with parent."

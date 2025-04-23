@@ -251,6 +251,7 @@ public:
     void CheckExpressionsInConstructor(const ArenaVector<const ir::Expression *> &arguments);
     ArenaVector<const ir::Expression *> CheckMemberOrCallOrObjectExpressionInConstructor(const ir::Expression *arg);
     void CheckValidInheritance(ETSObjectType *classType, ir::ClassDefinition *classDef);
+    bool CheckPropertiesOverriding(varbinder::LocalVariable *it, varbinder::LocalVariable *found);
     void CheckProperties(ETSObjectType *classType, ir::ClassDefinition *classDef, varbinder::LocalVariable *it,
                          varbinder::LocalVariable *found, ETSObjectType *interfaceFound);
     void TransformProperties(ETSObjectType *classType);

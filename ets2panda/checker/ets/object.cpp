@@ -93,6 +93,27 @@ static bool CheckFunctionDecl(varbinder::LocalVariable *child, varbinder::LocalV
     return childIsField == parentIsField;
 }
 
+static std::string GetTargetType(varbinder::LocalVariable *it)
+{
+    std::string targetType {};
+    if (it->HasFlag(varbinder::VariableFlags::PROPERTY)) {
+        targetType = "field";
+    } else if (it->HasFlag(varbinder::VariableFlags::METHOD)) {
+        targetType = "method";
+    } else if (it->HasFlag(varbinder::VariableFlags::CLASS)) {
+        targetType = "class";
+    } else if (it->HasFlag(varbinder::VariableFlags::INTERFACE)) {
+        targetType = "interface";
+    } else if (it->HasFlag(varbinder::VariableFlags::NAMESPACE)) {
+        targetType = "namespace";
+    } else if (it->HasFlag(varbinder::VariableFlags::ENUM_LITERAL)) {
+        targetType = "enum";
+    } else {
+        ES2PANDA_UNREACHABLE();
+    }
+    return targetType;
+}
+
 ETSObjectType *ETSChecker::GetSuperType(ETSObjectType *type)
 {
     ComputeSuperType(type);
@@ -2176,7 +2197,7 @@ void ETSChecker::CheckValidInheritance(ETSObjectType *classType, ir::ClassDefini
         auto *foundInSuper = classType->SuperType()->GetProperty(it->Name(), searchFlag);
 
         ETSObjectType *interfaceFound = nullptr;
-        if (foundInSuper != nullptr) {
+        if (foundInSuper != nullptr && CheckPropertiesOverriding(it, foundInSuper)) {
             CheckProperties(classType, classDef, it, foundInSuper, interfaceFound);
         }
 
@@ -2199,13 +2220,31 @@ void ETSChecker::CheckValidInheritance(ETSObjectType *classType, ir::ClassDefini
     }
 }
 
+bool ETSChecker::CheckPropertiesOverriding(varbinder::LocalVariable *it, varbinder::LocalVariable *found)
+{
+    if (found != nullptr && IsSameDeclarationType(it, found)) {
+        if (it->HasFlag(varbinder::VariableFlags::PROPERTY) && (it->TsType()->IsETSPrimitiveType())) {
+            if (!Relation()->IsAssignableTo(it->TsType(), found->TsType())) {
+                LogError(diagnostic::INVALID_OVERRIDE_FIELDTYPE,
+                         {it->TsType()->ToString(), found->TsType()->ToString()}, it->Declaration()->Node()->Start());
+                return false;
+            }
+
+            if ((IsVariableStatic(it) != IsVariableStatic(found))) {
+                LogError(diagnostic::INVALID_OVERRIDE_STATIC_FIELD, {it->Name()}, it->Declaration()->Node()->Start());
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
 void ETSChecker::CheckProperties(ETSObjectType *classType, ir::ClassDefinition *classDef, varbinder::LocalVariable *it,
                                  varbinder::LocalVariable *found, ETSObjectType *interfaceFound)
 {
     if (found->TsType() == nullptr) {
         GetTypeOfVariable(found);
     }
-
     if (IsVariableStatic(it) != IsVariableStatic(found)) {
         return;
     }
@@ -2219,28 +2258,13 @@ void ETSChecker::CheckProperties(ETSObjectType *classType, ir::ClassDefinition *
         if (CheckGetterSetterDecl(it, found)) {
             return;
         }
-    } else if (CheckFunctionDecl(it, found)) {
-        return;
-    }
-
-    const char *targetType {};
-
-    if (it->HasFlag(varbinder::VariableFlags::PROPERTY)) {
-        targetType = "field";
-    } else if (it->HasFlag(varbinder::VariableFlags::METHOD)) {
-        targetType = "method";
-    } else if (it->HasFlag(varbinder::VariableFlags::CLASS)) {
-        targetType = "class";
-    } else if (it->HasFlag(varbinder::VariableFlags::INTERFACE)) {
-        targetType = "interface";
-    } else if (it->HasFlag(varbinder::VariableFlags::NAMESPACE)) {
-        targetType = "namespace";
-    } else if (it->HasFlag(varbinder::VariableFlags::ENUM_LITERAL)) {
-        targetType = "enum";
     } else {
-        ES2PANDA_UNREACHABLE();
+        if (CheckFunctionDecl(it, found)) {
+            return;
+        }
     }
 
+    std::string targetType = GetTargetType(it);
     if (interfaceFound != nullptr) {
         LogError(diagnostic::INHERITED_INTERFACE_TYPE_MISMATCH, {interfaceFound->Name(), targetType, it->Name()},
                  interfaceFound->GetDeclNode()->Start());
