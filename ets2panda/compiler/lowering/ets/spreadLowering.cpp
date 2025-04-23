@@ -67,7 +67,7 @@ ir::Identifier *CreateNewArrayLengthStatement(public_lib::Context *ctx, ir::Arra
         if (spaId->TsType() != nullptr && spaId->TsType()->IsETSTupleType()) {
             lengthString << "(" << spaId->TsType()->AsETSTupleType()->GetTupleSize() << ") + ";
         } else {
-            lengthString << "(@@I" << (argumentCount++) << ".length as int) + ";
+            lengthString << "(@@I" << (argumentCount++) << ".length.toInt()) + ";
             nodesWaitingInsert.emplace_back(spaId->Clone(allocator, nullptr));
         }
     }

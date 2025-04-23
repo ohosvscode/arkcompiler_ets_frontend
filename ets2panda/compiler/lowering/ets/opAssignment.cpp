@@ -197,7 +197,7 @@ static std::tuple<std::string, ArenaVector<ir::Expression *>> GenerateNestedMemb
 }
 
 static ir::Expression *GenerateStringForLoweredAssignment(
-    const lexer::TokenType opEqual, ir::MemberExpression *expr, ArenaAllocator *const allocator,
+    const lexer::TokenType opEqual, ir::MemberExpression *expr, checker::ETSChecker *const checker,
     parser::ETSParser *parser, const std::array<ir::Expression *, 2> additionalAssignmentExpressions)
 {
     // Generated a formatString for the new lowered assignment expression
@@ -206,13 +206,15 @@ static ir::Expression *GenerateStringForLoweredAssignment(
     // `operation` is the operation of the assignment like: "+", "-", "*", "/", etc.,
     // B is the right hand side of the assignment
     // T is the type of the left hand side of the assignment
+    auto allocator = checker->Allocator();
     size_t counter = 1;
     auto [retStr, retVec] = GenerateNestedMemberAccess(expr, allocator, counter);
     counter += retVec.size();
     auto result = GenerateNestedMemberAccess(expr, allocator, counter);
     counter += std::get<1>(result).size();
     retStr += " = ( " + std::get<0>(result) + ' ' + std::string {lexer::TokenToString(CombinedOpToOp(opEqual))} +
-              " (@@E" + std::to_string(counter) + ")) as @@T" + std::to_string(counter + 1);
+              " (@@E" + std::to_string(counter) + ")).to" +
+              checker->MaybeBoxType(additionalAssignmentExpressions[1]->TsType())->ToString() + "()";
     retVec.insert(retVec.end(), std::get<1>(result).begin(), std::get<1>(result).end());
     retVec.push_back(additionalAssignmentExpressions[0]);
     retVec.push_back(additionalAssignmentExpressions[1]);
@@ -237,14 +239,14 @@ static ir::Expression *ConstructOpAssignmentResult(public_lib::Context *ctx, ir:
 
     // Create temporary variable(s) if left hand of assignment is not defined by simple identifier[s]
     if (left->IsIdentifier()) {
-        const std::string formatString =
-            "@@I1 = (@@I2 " + std::string(lexer::TokenToString(CombinedOpToOp(opEqual))) + " (@@E3)) as @@T4";
+        const std::string formatString = "@@I1 = (@@I2 " + std::string(lexer::TokenToString(CombinedOpToOp(opEqual))) +
+                                         " (@@E3)).to" + left->TsType()->ToString() + "()";
         retVal = parser->CreateFormattedExpression(formatString, GetClone(allocator, left->AsIdentifier()),
                                                    GetClone(allocator, left->AsIdentifier()), right, exprType);
     } else if (left->IsMemberExpression()) {
         // Generate ArkTS code string for new lowered assignment expression:
-        retVal = GenerateStringForLoweredAssignment(opEqual, left->AsMemberExpression(), allocator, parser,
-                                                    {right, exprType});
+        retVal =
+            GenerateStringForLoweredAssignment(opEqual, left->AsMemberExpression(), checker, parser, {right, exprType});
     } else {
         ES2PANDA_UNREACHABLE();
     }
@@ -357,25 +359,26 @@ static ir::Expression *ConstructUpdateResult(public_lib::Context *ctx, ir::Updat
 
     // NOLINTBEGIN(readability-magic-numbers)
     if (upd->IsPrefix()) {
-        argInfo.newAssignmentStatements +=
-            "const @@I7 = (" + GenFormatForExpression(argument, 8U, 9U) + opSign + " 1" + suffix + ") as @@T10;";
-        argInfo.newAssignmentStatements += GenFormatForExpression(argument, 11U, 12U) + " = @@I13; @@I14";
+        argInfo.newAssignmentStatements += "const @@I7 = (" + GenFormatForExpression(argument, 8U, 9U) + opSign + " 1" +
+                                           suffix + ").to" + argument->TsType()->ToString() + "();";
+        argInfo.newAssignmentStatements += GenFormatForExpression(argument, 10U, 11U) + " = @@I12; @@I13";
         return parser->CreateFormattedExpression(
             argInfo.newAssignmentStatements, argInfo.id1, argInfo.object, argInfo.objType, argInfo.id2,
             argInfo.property, argInfo.propType, argInfo.id3, GetClone(allocator, argInfo.id1),
-            GetClone(allocator, argInfo.id2), argument->TsType(), GetClone(allocator, argInfo.id1),
-            GetClone(allocator, argInfo.id2), GetClone(allocator, argInfo.id3), GetClone(allocator, argInfo.id3));
+            GetClone(allocator, argInfo.id2), GetClone(allocator, argInfo.id1), GetClone(allocator, argInfo.id2),
+            GetClone(allocator, argInfo.id3), GetClone(allocator, argInfo.id3));
     }
 
     // upd is postfix
-    argInfo.newAssignmentStatements += "const @@I7 = " + GenFormatForExpression(argument, 8, 9) + " as @@T10;" +
-                                       GenFormatForExpression(argument, 11U, 12U) + " = (@@I13 " + opSign + " 1" +
-                                       suffix + ") as @@T14; @@I15;";
+    argInfo.newAssignmentStatements += "const @@I7 = " + GenFormatForExpression(argument, 8, 9) + ".to" +
+                                       argument->TsType()->ToString() + "();" +
+                                       GenFormatForExpression(argument, 10U, 11U) + " = (@@I12 " + opSign + " 1" +
+                                       suffix + ").to" + argument->TsType()->ToString() + "(); @@I13;";
     return parser->CreateFormattedExpression(
         argInfo.newAssignmentStatements, argInfo.id1, argInfo.object, argInfo.objType, argInfo.id2, argInfo.property,
         argInfo.propType, argInfo.id3, GetClone(allocator, argInfo.id1), GetClone(allocator, argInfo.id2),
-        argument->TsType(), GetClone(allocator, argInfo.id1), GetClone(allocator, argInfo.id2),
-        GetClone(allocator, argInfo.id3), argument->TsType(), GetClone(allocator, argInfo.id3));
+        GetClone(allocator, argInfo.id1), GetClone(allocator, argInfo.id2), GetClone(allocator, argInfo.id3),
+        GetClone(allocator, argInfo.id3));
     // NOLINTEND(readability-magic-numbers)
 }
 

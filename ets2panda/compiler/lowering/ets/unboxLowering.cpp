@@ -365,6 +365,41 @@ static ir::Expression *InsertUnboxing(UnboxContext *uctx, ir::Expression *expr)
     return call;
 }
 
+static ir::Expression *CreateToIntrinsicCallExpression(UnboxContext *uctx, checker::Type *toType,
+                                                       checker::Type *exprType, ir::Expression *expr)
+{
+    auto *parent = expr->Parent();
+    auto *boxedToType = uctx->checker->MaybeBoxType(toType)->AsETSObjectType();
+    auto *boxedExprType = uctx->checker->MaybeBoxType(exprType)->AsETSObjectType();
+    auto args = ArenaVector<ir::Expression *>(uctx->checker->Allocator()->Adapter());
+    std::stringstream ss;
+    auto *allocator = uctx->checker->Allocator();
+    ss << "to" << boxedToType->ToStringAsSrc();
+    auto name = std::string_view(*allocator->New<std::string>(ss.str()));
+    auto *memberExpr = util::NodeAllocator::ForceSetParent<ir::MemberExpression>(
+        allocator, allocator->New<ir::OpaqueTypeNode>(boxedExprType, allocator),
+        allocator->New<ir::Identifier>(name, allocator), ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
+    args.push_back(expr);
+    auto *call =
+        util::NodeAllocator::ForceSetParent<ir::CallExpression>(allocator, memberExpr, std::move(args), nullptr, false);
+    call->SetParent(parent);
+
+    BindLoweredNode(uctx->varbinder, call);
+
+    auto *methodVar = boxedExprType->StaticMethods()[name];
+    memberExpr->Property()->SetVariable(methodVar);
+
+    /* Ensure that calleeMethod's signature is updated to accept an unboxed value */
+    auto *calleeMethod = methodVar->Declaration()->Node();
+    HandleDeclarationNode(uctx, calleeMethod);
+
+    memberExpr->SetTsType(methodVar->TsType());
+    memberExpr->SetObjectType(boxedExprType);
+    call->SetTsType(toType);
+    call->SetSignature(methodVar->TsType()->AsETSFunctionType()->CallSignatures()[0]);
+    return call;
+}
+
 static ir::Expression *InsertBoxing(UnboxContext *uctx, ir::Expression *expr)
 {
     auto *unboxedType = expr->TsType();
@@ -380,8 +415,7 @@ static ir::Expression *InsertBoxing(UnboxContext *uctx, ir::Expression *expr)
             allocator, allocator->New<ir::OpaqueTypeNode>(boxedType, allocator),
             allocator->New<ir::Identifier>("boxedfromInt", allocator), ir::MemberExpressionKind::PROPERTY_ACCESS, false,
             false);
-        auto *asExpr = util::NodeAllocator::ForceSetParent<ir::TSAsExpression>(
-            allocator, expr, allocator->New<ir::OpaqueTypeNode>(uctx->checker->GlobalIntType(), allocator), false);
+        auto *asExpr = CreateToIntrinsicCallExpression(uctx, uctx->checker->GlobalIntType(), unboxedType, expr);
         args.push_back(asExpr);
         auto *call = util::NodeAllocator::ForceSetParent<ir::CallExpression>(allocator, memberExpr, std::move(args),
                                                                              nullptr, false);
@@ -391,8 +425,7 @@ static ir::Expression *InsertBoxing(UnboxContext *uctx, ir::Expression *expr)
         memberExpr->Object()->SetRange(range);
         memberExpr->Property()->SetRange(range);
         memberExpr->SetRange(range);
-        asExpr->TypeAnnotation()->SetRange(range);
-        asExpr->SetRange(range);
+        SetSourceRangesRecursively(asExpr, range);
         call->SetRange(range);
 
         CheckLoweredNode(uctx->varbinder, uctx->checker, call);
@@ -425,9 +458,7 @@ static ir::Expression *InsertPrimitiveConversionIfNeeded(UnboxContext *uctx, ir:
 {
     auto *checker = uctx->checker;
     auto *relation = checker->Relation();
-    auto *allocator = checker->Allocator();
     auto *actualType = expr->TsType();
-    auto *parent = expr->Parent();
 
     ES2PANDA_ASSERT(IsRecursivelyUnboxed(actualType));
 
@@ -461,13 +492,9 @@ static ir::Expression *InsertPrimitiveConversionIfNeeded(UnboxContext *uctx, ir:
     ES2PANDA_ASSERT(toConvert != nullptr);
     auto *toConvertUnboxed = checker->MaybeUnboxType(toConvert);
 
-    auto *res = util::NodeAllocator::ForceSetParent<ir::TSAsExpression>(
-        allocator, expr, allocator->New<ir::OpaqueTypeNode>(toConvertUnboxed, allocator), false);
-    res->SetParent(parent);
-    res->SetTsType(toConvertUnboxed);
-
+    auto *res = CreateToIntrinsicCallExpression(uctx, toConvertUnboxed, actualType, expr);
     auto range = expr->Range();
-    res->TypeAnnotation()->SetRange(range);
+    SetSourceRangesRecursively(res, range);
     res->SetRange(range);
 
     return res;
@@ -532,7 +559,6 @@ static ir::Expression *InsertConversionBetweenPrimitivesIfNeeded(UnboxContext *u
         return expr;
     }
 
-    auto *checker = uctx->checker;
     auto *parent = expr->Parent();
     ir::Expression *res;
 
@@ -546,11 +572,8 @@ static ir::Expression *InsertConversionBetweenPrimitivesIfNeeded(UnboxContext *u
         res = PerformLiteralConversion(uctx, lexer::Number{expr->AsCharLiteral()->Char()}, expectedType);
         res->SetRange(range);
     } else {
-        auto *allocator = checker->Allocator();
-        res = util::NodeAllocator::ForceSetParent<ir::TSAsExpression>(
-            allocator, expr, allocator->New<ir::OpaqueTypeNode>(expectedType, allocator), false);
-        res->AsTSAsExpression()->TypeAnnotation()->SetRange(range);
-        res->SetRange(range);
+        res = CreateToIntrinsicCallExpression(uctx, expectedType, oldType, expr);
+        SetSourceRangesRecursively(res, range);
     }
 
     res->SetParent(parent);

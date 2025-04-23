@@ -192,7 +192,7 @@ static ir::AstNode *HandleVariableDeclarator(public_lib::Context *ctx, ir::Varia
     auto initArgs = ArenaVector<ir::Expression *>(allocator->Adapter());
     if (declarator->Init() != nullptr) {
         auto *arg = declarator->Init();
-        if (arg->TsType() != type) {
+        if (!checker->IsTypeIdenticalTo(arg->TsType(), type)) {
             arg = util::NodeAllocator::ForceSetParent<ir::TSAsExpression>(
                 allocator, arg, allocator->New<ir::OpaqueTypeNode>(type, allocator), false);
             arg->AsTSAsExpression()->TypeAnnotation()->SetRange(declarator->Init()->Range());

@@ -44,7 +44,7 @@ ArenaVector<ir::Statement *> ArrayLiteralLowering::GenerateDefaultCallToConstruc
         auto *indexSymbol = Gensym(Allocator());
         auto *lengthSymbol = Gensym(Allocator());
         auto *typeNode = checker_->AllocNode<ir::OpaqueTypeNode>(eleType, Allocator());
-        ss << "let @@I1 : int = @@I2.length as int;";
+        ss << "let @@I1 : int = @@I2.length.toInt();";
         newStmts.emplace_back(lengthSymbol);
         newStmts.emplace_back(arraySymbol->Clone(Allocator(), nullptr));
         ss << "for (let @@I3 = 0; @@I4 < @@E5;  @@I6 = @@I7 + 1) {";
@@ -132,7 +132,7 @@ ir::AstNode *ArrayLiteralLowering::TryTransformNewArrayExprToRefArray(ir::ETSNew
     auto *genSymIdent = Gensym(Allocator());
 
     std::stringstream ss;
-    ss << "let @@I1 = new Array<@@T2>(@@E3 as number);";
+    ss << "let @@I1 = new Array<@@T2>(@@E3.toDouble());";
     auto *type = checker_->AllocNode<ir::OpaqueTypeNode>(arrayType, Allocator());
     auto *dimension = newExpr->Dimension()->Clone(Allocator(), nullptr);
     newStmts.emplace_back(genSymIdent);
@@ -170,7 +170,7 @@ ir::Statement *ArrayLiteralLowering::CreateNestedArrayCreationStatement(ArenaVec
         ir::MemberExpressionKind::ELEMENT_ACCESS, true, false);
 
     std::string creationTemplate =
-        "for (let @@I1 = 0; @@I2 < @@I3; @@I4 = @@I5 + 1) { let @@I6 = new Array<@@T7>(@@E8 as number); @@E9 = @@I10}";
+        "for (let @@I1 = 0; @@I2 < @@I3; @@I4 = @@I5 + 1) { let @@I6 = new Array<@@T7>(@@E8.toDouble()); @@E9 = @@I10}";
     ir::Statement *forUpdateStmt = parser_->CreateFormattedStatement(
         creationTemplate, genSymIdent, genSymIdent->Clone(Allocator(), nullptr),
         lastDimIdent->Clone(Allocator(), nullptr), genSymIdent->Clone(Allocator(), nullptr),
@@ -220,7 +220,7 @@ ir::AstNode *ArrayLiteralLowering::TryTransformNewMultiDimArrayToRefArray(
     auto arrayType = newExpr->TsType()->AsETSResizableArrayType()->ElementType();
     auto *type = checker_->AllocNode<ir::OpaqueTypeNode>(arrayType, Allocator());
     auto *genSymIdent = Gensym(Allocator());
-    std::string newArray = "let @@I1 = new Array<@@T2>(@@I3 as number)";
+    std::string newArray = "let @@I1 = new Array<@@T2>(@@I3.toDouble())";
     auto idents = TransformDimVectorToIdentVector(newExpr->Dimensions(), statements);
     auto newArraystatement =
         parser_->CreateFormattedStatements(newArray, genSymIdent, type, idents[0]->Clone(Allocator(), nullptr));
