@@ -55,7 +55,11 @@ void TopLevelStatements::FetchCache([[maybe_unused]] public_lib::Context *ctx,[[
     for (auto &[package, extPrograms] : program->ExternalSources()) {
         if (!extPrograms.front()->IsStdLib() && program->IsASTLowered()) {
             auto etsBinder = extPrograms.front()->VarBinder()->AsETSBinder();
-            reExportedImports.insert(etsBinder->ReExportImports().begin(),etsBinder->ReExportImports().end());
+            for (auto &it:etsBinder->ReExportImports()) {
+                if (it->GetTopStatement()->AsETSModule()->Program()->SourceFile().GetPath() != program->SourceFile().GetPath()) {
+                    reExportedImports.insert(it);
+                }
+            }
             aliasMap.insert(etsBinder->GetSelectiveExportAliasMultimap().begin(),etsBinder->GetSelectiveExportAliasMultimap().end());
         }
     }

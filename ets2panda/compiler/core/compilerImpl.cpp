@@ -129,6 +129,11 @@ static void MarkAsLowered(parser::Program &program){
     }
 }
 
+[[maybe_unused]] static void FetchExternalSource([[maybe_unused]] parser::Program &program){
+    // TODO Ekko
+}
+
+
 static bool RunVerifierAndPhases(public_lib::Context &context, parser::Program &program)
 {
     const auto &options = *context.config->options;
@@ -157,8 +162,6 @@ static bool RunVerifierAndPhases(public_lib::Context &context, parser::Program &
             return false;
         }
     }
-
-    MarkAsLowered(program);
 
     return true;
 }
@@ -199,19 +202,6 @@ static void CreateDebuggerEvaluationPlugin(checker::ETSChecker &checker, ArenaAl
         checker.SetDebugInfoPlugin(plugin);
     }
 }
-
-[[maybe_unused]] static void AssertProg([[maybe_unused]] pandasm::Program  &prog1,[[maybe_unused]] pandasm::Program &prog2)
-{
-    ES2PANDA_ASSERT(prog1.recordTable.size() == prog2.recordTable.size());
-    ES2PANDA_ASSERT(prog1.functionInstanceTable.size() == prog2.functionInstanceTable.size());
-    ES2PANDA_ASSERT(prog1.functionStaticTable.size() == prog2.functionStaticTable.size());
-    ES2PANDA_ASSERT(prog1.exportStrMap.size() == prog2.exportStrMap.size());
-    ES2PANDA_ASSERT(prog1.functionSynonyms.size() == prog2.functionSynonyms.size());
-    ES2PANDA_ASSERT(prog1.literalarrayTable.size() == prog2.literalarrayTable.size());
-    ES2PANDA_ASSERT(prog1.strings.size() == prog2.strings.size());
-    ES2PANDA_ASSERT(prog1.arrayTypes.size() == prog2.arrayTypes.size());
-}
-
 
 template <typename Parser, typename VarBinder, typename Checker, typename Analyzer, typename AstCompiler,
           typename CodeGen, typename RegSpiller, typename FunctionEmitter, typename Emitter>
@@ -258,46 +248,6 @@ static pandasm::Program *Compile(const CompilationUnit &unit, CompilerImpl *comp
     varbinder->SetContext(&context);
     context.checker->Initialize(varbinder);
 
-    // new
-    auto program2 = parser::Program::NewProgram<VarBinder>(&allocator);
-    auto parser2 =
-        Parser(&program2, unit.options, unit.diagnosticEngine, static_cast<parser::ParserStatus>(unit.rawParserStatus));
-    auto checker2 = Checker(unit.diagnosticEngine);
-    checker2.SetGlobalTypesHolder(checker.GetGlobalTypesHolder());
-    auto analyzer2 = Analyzer(&checker2);
-    auto phaseManager2 = compiler::PhaseManager(unit.ext, &allocator);
-    checker2.SetAnalyzer(&analyzer2);
-
-    auto *varbinder2 = program2.VarBinder();
-    varbinder2->SetProgram(&program2);
-
-    if constexpr (std::is_same_v<Checker, checker::ETSChecker>) {
-        CreateDebuggerEvaluationPlugin(checker2, allocator, &program2, unit.options);
-    }
-
-    public_lib::Context context2;
-
-    auto config2 = public_lib::ConfigImpl {};
-    context2.config = &config2;
-    context2.config->options = &unit.options;
-    context2.sourceFile = &unit.input;
-    context2.allocator = &allocator;
-    context2.queue = compilerImpl->Queue();
-    context2.plugins = &compilerImpl->Plugins();
-    context2.parser = &parser2;
-    context2.checker = &checker2;
-    context2.analyzer = checker2.GetAnalyzer();
-    context2.parserProgram = &program2;
-    context2.codeGenCb = MakeCompileJob<CodeGen, RegSpiller, FunctionEmitter, Emitter, AstCompiler>();
-    context2.diagnosticEngine = &unit.diagnosticEngine;
-    context2.phaseManager = &phaseManager2;
-
-    auto emitter2 = Emitter(&context2);
-    context2.emitter = &emitter2;
-
-    varbinder2->SetContext(&context2);
-    context2.checker->Initialize(varbinder2);
-
     parser.ParseScript(unit.input, unit.options.GetCompilationMode() == CompilationMode::GEN_STD_LIB);
 
     //  We have to check the return status of 'RunVerifierAndPhase` and 'RunPhases` separately because there can be
@@ -327,25 +277,73 @@ static pandasm::Program *Compile(const CompilationUnit &unit, CompilerImpl *comp
     emitter.GenAnnotation();
     auto prog = compilerImpl->Emit(&context);
 
+
+    // new
+    auto program2 = parser::Program::NewProgram<VarBinder>(&allocator);
+    auto parser2 =
+        Parser(&program2, unit.options, unit.diagnosticEngine, static_cast<parser::ParserStatus>(unit.rawParserStatus));
+    auto checker2 = Checker(unit.diagnosticEngine);
+    auto analyzer2 = Analyzer(&checker2);
+    auto phaseManager2 = compiler::PhaseManager(unit.ext, &allocator);
+    checker2.SetAnalyzer(&analyzer2);
+
+    auto *varbinder2 = program2.VarBinder();
+    varbinder2->SetProgram(&program2);
+
+    if constexpr (std::is_same_v<Checker, checker::ETSChecker>) {
+        CreateDebuggerEvaluationPlugin(checker2, allocator, &program2, unit.options);
+    }
+
+    public_lib::Context context2;
+    auto config2 = public_lib::ConfigImpl {};
+    context2.config = &config2;
+    context2.config->options = &unit.options;
+    context2.sourceFile = &unit.input;
+    context2.allocator = &allocator;
+    context2.queue = compilerImpl->Queue();
+    context2.plugins = &compilerImpl->Plugins();
+    context2.parser = &parser2;
+    context2.checker = &checker2;
+    context2.analyzer = checker2.GetAnalyzer();
+    context2.parserProgram = &program2;
+    context2.codeGenCb = MakeCompileJob<CodeGen, RegSpiller, FunctionEmitter, Emitter, AstCompiler>();
+    context2.diagnosticEngine = &unit.diagnosticEngine;
+    context2.phaseManager = &phaseManager2;
+
+    auto emitter2 = Emitter(&context2);
+    context2.emitter = &emitter2;
+
+    varbinder2->SetContext(&context2);
+    context2.checker->Initialize(varbinder2);
+
     SetPhaseManager(&phaseManager2);
+
+
+
     parser2.ParseScript(unit.input, unit.options.GetCompilationMode() == CompilationMode::GEN_STD_LIB);
+
+    // copy work 1
+
+    checker2.SetGlobalTypesHolder(checker.GetGlobalTypesHolder());
+    MarkAsLowered(program);
     program2.MarkASTAsLowered();
 
-    phaseManager2.SetReadOnly();
-    program2.externalSources_ = program.externalSources_;
+    // TODO (Ekko): need to fetch cache in program2 and add stdlib in it
+    FetchExternalSource(program2);
+    for (auto &it : program.externalSources_) {
+        program2.externalSources_.insert_or_assign(it.first,it.second);
+    }
+
+    //program2.externalSources_ = program.externalSources_;    // 2
+
 
 
     if (!RunVerifierAndPhases(context2, program2)) {
         return nullptr;
     }
 
-
     emitter2.GenAnnotation();
     auto prog2 = compilerImpl->Emit(&context2);
-
-#ifndef NDEBUG
-    //AssertProg(*prog,*prog2);
-#endif
 
     return false? prog : prog2;
 }

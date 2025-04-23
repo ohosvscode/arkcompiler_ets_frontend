@@ -24,7 +24,9 @@ bool ResolveIdentifiers::Perform(public_lib::Context *ctx, [[maybe_unused]] pars
     auto const *options = ctx->config->options;
     auto *varbinder = ctx->parserProgram->VarBinder()->AsETSBinder();
 
-    if (options->IsDumpAst()) {
+    static bool ekko=true;
+    if (options->IsDumpAst()&&ekko) {
+        ekko=false;
         std::cout << varbinder->Program()->Dump() << std::endl;
     }
 

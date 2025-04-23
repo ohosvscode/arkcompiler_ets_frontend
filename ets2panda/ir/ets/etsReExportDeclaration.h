@@ -31,22 +31,22 @@ public:
 
     ETSImportDeclaration *GetETSImportDeclarations() const
     {
-        return etsImportDeclarations_;
+        RETURN_GET(ETSReExportDeclaration, etsImportDeclarations_);
     }
 
     ETSImportDeclaration *GetETSImportDeclarations()
     {
-        return etsImportDeclarations_;
+        RETURN_GET(ETSReExportDeclaration, etsImportDeclarations_);
     }
 
     const ArenaVector<util::StringView> &GetUserPaths() const
     {
-        return userPaths_;
+        RETURN_GET(ETSReExportDeclaration, userPaths_);
     }
 
     util::StringView const &GetProgramPath() const
     {
-        return programPath_;
+        RETURN_GET(ETSReExportDeclaration, programPath_);
     }
 
     void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
@@ -71,6 +71,11 @@ public:
     {
         v->Accept(this);
     }
+
+protected:
+    ETSReExportDeclaration *Construct(ArenaAllocator *allocator) override;
+    void CopyTo(AstNode *other) const override;
+    void SetETSImportDeclarations(ETSImportDeclaration *source);
 
 private:
     // NOTE(rsipka): this should use a singular name

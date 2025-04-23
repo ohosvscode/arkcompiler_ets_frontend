@@ -337,28 +337,21 @@ void ETSChecker::ReputCheckerData()
     ArenaSet<ETSChecker *> readdedChecker(Allocator()->Adapter());
     for (auto &[_, extPrograms] : Program()->ExternalSources()) {
         (void)_;
-        for (auto *extProg : extPrograms) {
-            if (!extProg->IsASTLowered()) {
-                return ;
-            }
-            auto eChecker = extProg->VarBinder()->GetContext()->checker->AsETSChecker();
-            if (auto it = readdedChecker.find(eChecker);it!=readdedChecker.end()) {
-                return;
-            }
-            readdedChecker.insert(eChecker);
-            auto &computedAbstractMapToCopy = eChecker->cachedComputedAbstracts_;
-            cachedComputedAbstracts_.insert(computedAbstractMapToCopy.begin(),computedAbstractMapToCopy.end());
-
-            auto &globalArraySigs = eChecker->globalArraySignatures_;
-            globalArraySignatures_.insert(globalArraySigs.begin(),globalArraySigs.end());
-
-            //auto &arrayMapToCopy = extProg->VarBinder()->GetContext()->checker->AsETSChecker()->arrayTypes_;
-            //arrayTypes_.insert(arrayMapToCopy.begin(),arrayMapToCopy.end());
+        auto *extProg = extPrograms.front();
+        if (!extProg->IsASTLowered()) {
+            return;
         }
+        auto eChecker = extProg->VarBinder()->GetContext()->checker->AsETSChecker();
+        if (auto it = readdedChecker.find(eChecker); it != readdedChecker.end()) {
+            return;
+        }
+        readdedChecker.insert(eChecker);
+        auto &computedAbstractMapToCopy = eChecker->cachedComputedAbstracts_;
+        cachedComputedAbstracts_.insert(computedAbstractMapToCopy.begin(), computedAbstractMapToCopy.end());
+
+        auto &globalArraySigs = eChecker->globalArraySignatures_;
+        globalArraySignatures_.insert(globalArraySigs.begin(), globalArraySigs.end());
     }
-    // ReputAbsturctClass(name);
-    // ReputExtensionAccessorCache(name);
-    //ReputPartialTypeClass();
 }
 
 bool ETSChecker::StartChecker(varbinder::VarBinder *varbinder, const util::Options &options)
