@@ -3021,6 +3021,7 @@ checker::Type *ETSAnalyzer::Check(ir::TSInterfaceDeclaration *st) const
     for (auto *it : st->Body()->Body()) {
         it->Check(checker);
     }
+    checker->CheckTypeParameterVariance(st);
     return st->TsType();
 }
 

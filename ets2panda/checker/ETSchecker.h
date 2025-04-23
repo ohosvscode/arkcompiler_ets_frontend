@@ -794,7 +794,7 @@ public:
     bool IsClassStaticMethod(checker::ETSObjectType *objType, checker::Signature *signature);
 
     // Covariant and contravariant
-    void CheckTypeParameterVariance(ir::ClassDefinition *classDef);
+    void CheckTypeParameterVariance(ir::AstNode *node);
 
     checker::Type *CheckArrayElements(ir::ArrayExpression *init);
     void ResolveReturnStatement(checker::Type *funcReturnType, checker::Type *argumentType,
