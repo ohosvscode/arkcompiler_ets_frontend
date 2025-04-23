@@ -27,7 +27,9 @@ void CheckerPhase::FetchCache(public_lib::Context *ctx,[[maybe_unused]] parser::
 
 bool CheckerPhase::Perform(public_lib::Context *ctx, [[maybe_unused]] parser::Program *program)
 {
-    FetchCache(ctx,program);
+    if (program->IsASTLowered()) {
+        FetchCache(ctx,program);
+    }
     for (auto [_, programList] : program->ExternalSources()) {
         for (auto prog : programList) {
             if (!prog->IsASTLowered()) {
