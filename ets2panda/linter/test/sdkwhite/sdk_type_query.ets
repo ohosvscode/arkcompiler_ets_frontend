@@ -13,10 +13,57 @@
  * limitations under the License.
  */
 
-import {worker} from '@kit.ArkTS'; // sdk-type-query report in real env
+import * as work from '@kit.ArkTS';
+import { worker } from '@kit.ArkTS';
+import { worker as w } from '@kit.ArkTS';
 
-worker.parentPort.self;
 
-const self = worker.parentPort.self;
 
-console.log(worker.parentPort.self)
+
+const parentPort = worker.parentPort;
+const workerPort = worker.workerPort;
+const workerA = {
+    parentPort: worker.parentPort
+}
+const workerB = work.worker;
+const parentPortA = w.parentPort;
+const workerport = worker.workerPort;
+
+parentPort.self; // Error
+
+workerPort.self; // Error
+
+workerA.parentPort.self; // Error
+
+workerB.parentPort.self; // Error
+
+w.parentPort.self; // Error
+
+worker.parentPort.self; // Error
+
+work.worker.parentPort.self; // error
+
+interface SelfName {
+    name: string;
+}
+interface ParentPort {
+    self: SelfName;
+}
+interface WorkerPort {
+    self: SelfName;
+}
+
+export const parentPortLoal:ParentPort = {
+    self: {
+        name: ''
+    };
+}
+export const workerPortlocal:WorkerPort = {
+    self: {
+        name: ''
+    };
+}
+
+console.log(parentPortLoal.self); 
+
+console.log(workerPortlocal.self); 
