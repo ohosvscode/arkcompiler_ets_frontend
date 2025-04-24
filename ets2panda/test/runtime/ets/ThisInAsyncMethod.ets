@@ -17,8 +17,11 @@ class X {
     async m(): Promise<X> /* #19874 */ { return this }
 }
 
-function main() {
-    let f = (): object | null | undefined => await new X().m()
+async function test(){
+    let a = await new X().m()
+    assertTrue(a instanceof X)
+}
 
-    assertTrue(f() instanceof X)
+function main() {
+    test()
 }

@@ -30,10 +30,14 @@ async function multipleReturns(flag: boolean): Promise<string|int> {
     return "string2"
 }
 
-function main() {
+async function test(){
     let a: int|string = await multipleReturns(true, 42);
     let b: int|string = await multipleReturns(false);
 
     assertEQ(a, 42)
     assertEQ(b, "string2")
+}
+
+function main() {
+    test()
 }
