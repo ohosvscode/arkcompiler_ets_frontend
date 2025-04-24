@@ -19,7 +19,7 @@ import { BaseChecker, BaseMetaData } from "../BaseChecker";
 import { Rule, Defects, MatcherCallback } from "../../Index";
 import { IssueReport } from "../../model/Defects";
 import { DVFG, DVFGNode } from "arkanalyzer/lib/VFG/DVFG";
-import { CALL_DEPTH_LIMIT, GlobalCallGraphHelper } from './Utils';
+import { CALL_DEPTH_LIMIT, GlobalCallGraphHelper, DVFGHelper } from './Utils';
 import { InteropRuleInfo, findInteropRule } from './InteropRuleInfo';
 import { Language } from 'arkanalyzer/lib/core/model/ArkFile';
 
@@ -72,9 +72,6 @@ export class InteropBackwardDFACheck implements BaseChecker {
     public defects: Defects[] = [];
     public issues: IssueReport[] = [];
     private cg: CallGraph;
-    private dvfg: DVFG;
-    private dvfgBuilder: DVFGBuilder;
-    private visited: Set<ArkMethod> = new Set();
 
     public registerMatchers(): MatcherCallback[] {
         const matchBuildCb: MatcherCallback = {
@@ -86,9 +83,6 @@ export class InteropBackwardDFACheck implements BaseChecker {
 
     public check = (scene: Scene) => {
         this.cg = GlobalCallGraphHelper.getCGInstance(scene);
-
-        this.dvfg = new DVFG(this.cg);
-        this.dvfgBuilder = new DVFGBuilder(this.dvfg, scene);
 
         for (let arkFile of scene.getFiles()) {
             for (let clazz of arkFile.getClasses()) {
@@ -108,6 +102,9 @@ export class InteropBackwardDFACheck implements BaseChecker {
 
     private processArkMethod(target: ArkMethod, scene: Scene) {
         const currentLang = target.getLanguage();
+        if (currentLang === Language.UNKNOWN) {
+            return logger.warn(`cannot find the language for method: ${target.getSignature()}`);
+        }
         const stmts = target.getBody()?.getCfg().getStmts() ?? [];
         for (const stmt of stmts) {
             const invoke = stmt.getInvokeExpr();
@@ -129,14 +126,14 @@ export class InteropBackwardDFACheck implements BaseChecker {
             if (paramIdx === -1) {
                 continue;
             }
-            this.tryBuildDVFG(target);
+            DVFGHelper.buildSingleDVFG(target, scene);
 
             const objDefs: Stmt[] = [];
             const getKey = (v: Value) => {
                 return v instanceof ArkInstanceFieldRef ? v.getFieldSignature() : v
             };
             const param: Value | FieldSignature = getKey((invoke as AbstractInvokeExpr).getArg(paramIdx));
-            Array.from(this.dvfg.getOrNewDVFGNode(stmt).getIncomingEdge())
+            Array.from(DVFGHelper.getOrNewDVFGNode(stmt, scene).getIncomingEdge())
                 .map(e => (e.getSrcNode() as DVFGNode).getStmt())
                 .filter(s => {
                     return s instanceof ArkAssignStmt && param === getKey(s.getLeftOp());
@@ -151,20 +148,21 @@ export class InteropBackwardDFACheck implements BaseChecker {
                 this.checkFromStmt(objDef, scene, result, checkAll, visited);
                 result.forEach(objDefInfo => {
                     const typeDefLang = this.getTypeDefinedLang(objDefInfo, scene);
-                    if (currentLang === typeDefLang && currentLang !== Language.UNKNOWN) {
-                        return;
+                    if (typeDefLang === Language.UNKNOWN) {
+                        return logger.warn(`cannot find the language for def: ${objDefInfo.objDef.toString()}`);
                     }
                     const interopRule = findInteropRule(currentLang, typeDefLang, isReflect);
                     if (!interopRule) {
-                        return logger.error(`cannot find a interop rule: methodLang: ${currentLang}, typeDefLang: ${typeDefLang}`);
+                        return;
                     }
                     const line = stmt.getOriginPositionInfo().getLineNo();
                     const column = stmt.getOriginPositionInfo().getColNo();
+                    const problem = 'Interop';
                     const desc = `${interopRule.description}: ${this.generateDesc(objDefInfo.objDef)} (${interopRule.ruleId})`;
                     const severity = interopRule.severity;
                     const ruleId = this.rule.ruleId;
                     const filePath = target.getDeclaringArkFile()?.getFilePath() ?? '';
-                    const defeats = new Defects(line, column, column, desc, severity, ruleId, filePath, '', true, false, false);
+                    const defeats = new Defects(line, column, column, problem, desc, severity, ruleId, filePath, '', true, false, false);
                     this.issues.push(new IssueReport(defeats, undefined));
                 });
                 if (!checkAll) {
@@ -172,13 +170,6 @@ export class InteropBackwardDFACheck implements BaseChecker {
                 }
             }
 
-        }
-    }
-
-    private tryBuildDVFG(method: ArkMethod) {
-        if (!this.visited.has(method)) {
-            this.dvfgBuilder.buildForSingleMethod(method);
-            this.visited.add(method);
         }
     }
 
@@ -201,7 +192,7 @@ export class InteropBackwardDFACheck implements BaseChecker {
             checkAll.value = false;
             return;
         }
-        const node = this.dvfg.getOrNewDVFGNode(stmt);
+        const node = DVFGHelper.getOrNewDVFGNode(stmt, scene);
         let worklist: DVFGNode[] = [node];
         while (worklist.length > 0) {
             const current = worklist.shift()!;
@@ -224,10 +215,7 @@ export class InteropBackwardDFACheck implements BaseChecker {
                 if (!declaringMtd || !declaringMtd.getCfg()) {
                     return;
                 }
-                if (!this.visited.has(declaringMtd)) {
-                    this.dvfgBuilder.buildForSingleMethod(declaringMtd);
-                    this.visited.add(declaringMtd);
-                }
+                DVFGHelper.buildSingleDVFG(declaringMtd, scene);
                 declaringMtd.getReturnStmt().forEach(r => this.checkFromStmt(r, scene, res, checkAll, visited, depth + 1));
             })
             const paramRef = this.isFromParameter(currentStmt);
@@ -236,12 +224,9 @@ export class InteropBackwardDFACheck implements BaseChecker {
                 const callsites = this.cg.getInvokeStmtByMethod(currentStmt.getCfg().getDeclaringMethod().getSignature());
                 callsites.forEach(cs => {
                     const declaringMtd = cs.getCfg().getDeclaringMethod();
-                    if (!this.visited.has(declaringMtd)) {
-                        this.dvfgBuilder.buildForSingleMethod(declaringMtd);
-                        this.visited.add(declaringMtd);
-                    }
+                    DVFGHelper.buildSingleDVFG(declaringMtd, scene);
                 });
-                this.collectArgDefs(paramIdx, callsites).forEach(d => this.checkFromStmt(d, scene, res, checkAll, visited, depth + 1));
+                this.collectArgDefs(paramIdx, callsites, scene).forEach(d => this.checkFromStmt(d, scene, res, checkAll, visited, depth + 1));
             }
             current.getIncomingEdge().forEach(e => worklist.push(e.getSrcNode() as DVFGNode));
         }
@@ -258,13 +243,13 @@ export class InteropBackwardDFACheck implements BaseChecker {
         return undefined;
     }
 
-    private collectArgDefs(argIdx: number, callsites: Stmt[]): Stmt[] {
+    private collectArgDefs(argIdx: number, callsites: Stmt[], scene: Scene): Stmt[] {
         const getKey = (v: Value) => {
             return v instanceof ArkInstanceFieldRef ? v.getFieldSignature() : v
         };
         return callsites.flatMap(callsite => {
             const target: Value | FieldSignature = getKey(callsite.getInvokeExpr()!.getArg(argIdx));
-            return Array.from(this.dvfg.getOrNewDVFGNode(callsite).getIncomingEdge())
+            return Array.from(DVFGHelper.getOrNewDVFGNode(callsite, scene).getIncomingEdge())
                 .map(e => (e.getSrcNode() as DVFGNode).getStmt())
                 .filter(s => {
                     return s instanceof ArkAssignStmt && target === getKey(s.getLeftOp());
