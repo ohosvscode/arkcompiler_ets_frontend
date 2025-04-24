@@ -191,51 +191,6 @@ static Type *BinaryGetPromotedType(ETSChecker *checker, Type *left, Type *right,
     return typeL;
 }
 
-Type *ETSChecker::NegateNumericType(Type *type, ir::Expression *node)
-{
-    ES2PANDA_ASSERT(type->HasTypeFlag(TypeFlag::CONSTANT | TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC));
-
-    TypeFlag typeKind = ETSType(type);
-    Type *result = nullptr;
-
-    switch (typeKind) {
-        case TypeFlag::BYTE: {
-            result = CreateByteType(-(type->AsByteType()->GetValue()));
-            break;
-        }
-        case TypeFlag::CHAR: {
-            result = CreateCharType(-(type->AsCharType()->GetValue()));
-            break;
-        }
-        case TypeFlag::SHORT: {
-            result = CreateShortType(-(type->AsShortType()->GetValue()));
-            break;
-        }
-        case TypeFlag::INT: {
-            result = CreateIntType(-(type->AsIntType()->GetValue()));
-            break;
-        }
-        case TypeFlag::LONG: {
-            result = CreateLongType(-(type->AsLongType()->GetValue()));
-            break;
-        }
-        case TypeFlag::FLOAT: {
-            result = CreateFloatType(-(type->AsFloatType()->GetValue()));
-            break;
-        }
-        case TypeFlag::DOUBLE: {
-            result = CreateDoubleType(-(type->AsDoubleType()->GetValue()));
-            break;
-        }
-        default: {
-            ES2PANDA_UNREACHABLE();
-        }
-    }
-
-    node->SetTsType(result);
-    return result;
-}
-
 bool ETSChecker::CheckBinaryOperatorForBigInt(Type *left, Type *right, lexer::TokenType op)
 {
     if ((left == nullptr) || (right == nullptr)) {
@@ -814,7 +769,7 @@ std::tuple<Type *, Type *> ETSChecker::CheckBinaryOperatorLessGreater(ir::Expres
     RepairTypeErrorsInOperands(&leftType, &rightType);
     RepairTypeErrorsInOperands(&unboxedL, &unboxedR);
     if (leftType->IsTypeError()) {  // both are errors
-        return {GlobalETSBooleanType(), GlobalTypeError()};
+        return {GlobalETSBooleanBuiltinType(), GlobalTypeError()};
     }
 
     if ((leftType->IsETSUnionType() || rightType->IsETSUnionType()) &&
@@ -823,29 +778,30 @@ std::tuple<Type *, Type *> ETSChecker::CheckBinaryOperatorLessGreater(ir::Expres
         operationType != lexer::TokenType::PUNCTUATOR_STRICT_EQUAL &&
         operationType != lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL) {
         LogError(diagnostic::BINOP_UNION, {}, pos);
-        return {GlobalETSBooleanType(), leftType};
+        return {GlobalETSBooleanBuiltinType(), leftType};
     }
 
     auto const promotedType = BinaryGetPromotedType(this, leftType, rightType, !isEqualOp);
 
     if (leftType->IsETSUnionType() || rightType->IsETSUnionType()) {
-        return {GlobalETSBooleanType(), CreateETSUnionType({MaybeBoxExpression(left), MaybeBoxExpression(right)})};
+        return {GlobalETSBooleanBuiltinType(),
+                CreateETSUnionType({MaybeBoxExpression(left), MaybeBoxExpression(right)})};
     }
 
     if (promotedType != nullptr && unboxedL != nullptr && unboxedR != nullptr &&
         unboxedL->IsETSBooleanType() != unboxedR->IsETSBooleanType()) {
         LogOperatorCannotBeApplied(this, operationType, leftType, rightType, pos);
-        return {GlobalETSBooleanType(), leftType};
+        return {GlobalETSBooleanBuiltinType(), leftType};
     }
 
     if (promotedType == nullptr) {
         if (!NonNumericTypesAreAppropriateForComparison(this, leftType, rightType)) {
             LogError(diagnostic::BINOP_INCOMPARABLE, {}, pos);
         }
-        return {GlobalETSBooleanType(), GlobalETSBooleanType()};
+        return {GlobalETSBooleanBuiltinType(), GlobalETSBooleanBuiltinType()};
     }
 
-    return {GetGlobalTypesHolder()->GlobalETSBooleanBuiltinType(), promotedType};
+    return {GlobalETSBooleanBuiltinType(), promotedType};
 }
 
 std::tuple<Type *, Type *> ETSChecker::CheckBinaryOperatorInstanceOf(lexer::SourcePosition pos, checker::Type *leftType,
@@ -853,17 +809,17 @@ std::tuple<Type *, Type *> ETSChecker::CheckBinaryOperatorInstanceOf(lexer::Sour
 {
     RepairTypeErrorsInOperands(&leftType, &rightType);
     if (leftType->IsTypeError()) {  // both are errors
-        return {GlobalETSBooleanType(), GlobalTypeError()};
+        return {GlobalETSBooleanBuiltinType(), GlobalTypeError()};
     }
 
     if (!IsReferenceType(leftType) || !IsReferenceType(rightType)) {
         LogError(diagnostic::BINOP_NOT_SAME, {}, pos);
-        return {GlobalETSBooleanType(), leftType};
+        return {GlobalETSBooleanBuiltinType(), leftType};
     }
 
     if (rightType->IsETSDynamicType() && !rightType->AsETSDynamicType()->HasDecl()) {
         LogError(diagnostic::INSTANCEOF_NOT_TYPE, {}, pos);
-        return {GlobalETSBooleanType(), leftType};
+        return {GlobalETSBooleanBuiltinType(), leftType};
     }
 
     checker::Type *opType = rightType->IsETSDynamicType() ? GlobalBuiltinJSValueType() : GlobalETSObjectType();
@@ -871,7 +827,7 @@ std::tuple<Type *, Type *> ETSChecker::CheckBinaryOperatorInstanceOf(lexer::Sour
     ComputeApparentType(rightType);
     RemoveStatus(checker::CheckerStatus::IN_INSTANCEOF_CONTEXT);
 
-    return {GlobalETSBooleanType(), opType};
+    return {GlobalETSBooleanBuiltinType(), opType};
 }
 
 bool ETSChecker::AdjustNumberLiteralType(ir::NumberLiteral *const literal, Type *literalType, Type *const otherType)

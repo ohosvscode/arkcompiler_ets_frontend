@@ -1018,7 +1018,10 @@ checker::Type *ETSAnalyzer::GetSmartType(ir::AssignmentExpression *expr, checker
     if (expr->Left()->IsIdentifier() && expr->Target() != nullptr) {
         //  Now try to define the actual type of Identifier so that smart cast can be used in further checker
         //  processing
-        smartType = checker->ResolveSmartType(rightType, leftType, expr->Right()->IsLiteral());
+        auto const value = expr->Right()->IsNumberLiteral()
+                               ? std::make_optional(expr->Right()->AsNumberLiteral()->Number().GetDouble())
+                               : std::nullopt;
+        smartType = checker->ResolveSmartType(rightType, leftType, value);
         auto const *const variable = expr->Target();
 
         //  Add/Remove/Modify smart cast for identifier
@@ -1144,10 +1147,7 @@ std::tuple<Type *, ir::Expression *> ETSAnalyzer::CheckAssignmentExprOperatorTyp
         case lexer::TokenType::PUNCTUATOR_PLUS_EQUAL: {
             std::tie(std::ignore, expr->operationType_) = checker->CheckBinaryOperator(
                 expr->Left(), expr->Right(), expr, expr->OperatorType(), expr->Start(), true);
-
-            auto unboxedLeft = checker->MaybeUnboxInRelation(leftType);
-            sourceType = unboxedLeft == nullptr ? leftType : unboxedLeft;
-
+            sourceType = leftType;
             relationNode = expr;
             break;
         }
@@ -2083,7 +2083,7 @@ checker::Type *ETSAnalyzer::Check(ir::UnaryExpression *expr) const
 
     auto argType = expr->argument_->Check(checker);
     const auto isCondExpr = expr->OperatorType() == lexer::TokenType::PUNCTUATOR_EXCLAMATION_MARK;
-    checker::Type *operandType = checker->ApplyUnaryOperatorPromotion(argType, true, true, isCondExpr);
+    checker::Type *operandType = checker->ApplyUnaryOperatorPromotion(argType, isCondExpr);
 
     if (argType != nullptr && argType->IsETSBigIntType() && argType->HasTypeFlag(checker::TypeFlag::BIGINT_LITERAL)) {
         switch (expr->OperatorType()) {
@@ -2211,53 +2211,30 @@ checker::Type *ETSAnalyzer::Check(ir::NullLiteral *expr) const
 
 checker::Type *ETSAnalyzer::Check(ir::NumberLiteral *expr) const
 {
-    ETSChecker *checker = GetETSChecker();
     if (expr->TsType() != nullptr) {
         return expr->TsType();
     }
+
+    ETSChecker *checker = GetETSChecker();
+    Type *type;
     if (expr->Number().IsInt()) {
-        auto type = checker->GlobalIntBuiltinType()->Clone(GetChecker());
-        type->AddTypeFlag(TypeFlag::CONSTANT);
-        expr->SetTsType(type);
-        return expr->TsType();
+        type = checker->GlobalIntBuiltinType()->Clone(checker);
+    } else if (expr->Number().IsLong()) {
+        type = checker->GlobalLongBuiltinType()->Clone(checker);
+    } else if (expr->Number().IsFloat()) {
+        type = checker->GlobalFloatBuiltinType()->Clone(checker);
+    } else if (expr->Number().IsDouble()) {
+        type = checker->GlobalDoubleBuiltinType()->Clone(checker);
+    } else if (expr->Number().IsShort()) {
+        type = checker->GlobalShortBuiltinType()->Clone(checker);
+    } else if (expr->Number().IsByte()) {
+        type = checker->GlobalByteBuiltinType()->Clone(checker);
+    } else {
+        return checker->GlobalTypeError();
     }
 
-    if (expr->Number().IsLong()) {
-        auto type = checker->GlobalLongBuiltinType()->Clone(GetChecker());
-        type->AddTypeFlag(TypeFlag::CONSTANT);
-        expr->SetTsType(type);
-        return expr->TsType();
-    }
-
-    if (expr->Number().IsFloat()) {
-        auto type = checker->GlobalFloatBuiltinType()->Clone(GetChecker());
-        type->AddTypeFlag(TypeFlag::CONSTANT);
-        expr->SetTsType(type);
-        return expr->TsType();
-    }
-
-    if (expr->Number().IsDouble()) {
-        auto type = checker->GlobalDoubleBuiltinType()->Clone(GetChecker());
-        type->AddTypeFlag(TypeFlag::CONSTANT);
-        expr->SetTsType(type);
-        return expr->TsType();
-    }
-
-    if (expr->Number().IsShort()) {
-        auto type = checker->GlobalShortBuiltinType()->Clone(GetChecker());
-        type->AddTypeFlag(TypeFlag::CONSTANT);
-        expr->SetTsType(type);
-        return expr->TsType();
-    }
-
-    if (expr->Number().IsByte()) {
-        auto type = checker->GlobalByteBuiltinType()->Clone(GetChecker());
-        type->AddTypeFlag(TypeFlag::CONSTANT);
-        expr->SetTsType(type);
-        return expr->TsType();
-    }
-
-    return checker->GlobalTypeError();
+    type->AddTypeFlag(TypeFlag::CONSTANT);
+    return expr->SetTsType(type);
 }
 
 checker::Type *ETSAnalyzer::Check(ir::StringLiteral *expr) const
@@ -2538,7 +2515,7 @@ static bool ValidateAndProcessIteratorType(ETSChecker *checker, Type *elemType, 
     const auto variable = ident->Variable();
     if (variable != nullptr) {
         // Set smart type for variable of 'for-of' statement
-        const auto smartType = checker->ResolveSmartType(elemType, variable->TsType(), false);
+        const auto smartType = checker->ResolveSmartType(elemType, variable->TsType());
         checker->Context().SetSmartCast(variable, smartType);
     }
 
@@ -2562,7 +2539,7 @@ checker::Type *ETSAnalyzer::Check(ir::ForOfStatement *const st) const
     checker::Type *elemType = nullptr;
 
     if (exprType->IsETSStringType()) {
-        elemType = checker->GetGlobalTypesHolder()->GlobalCharType();
+        elemType = checker->GlobalCharBuiltinType();
     } else if (exprType->IsETSArrayType() || exprType->IsETSResizableArrayType()) {
         elemType = checker->GetElementTypeOfArray(exprType);
     } else if (exprType->IsETSObjectType() || exprType->IsETSUnionType() || exprType->IsETSTypeParameter()) {
@@ -2960,7 +2937,11 @@ checker::Type *ETSAnalyzer::Check(ir::VariableDeclarator *st) const
     //  NOTE: T_S and K_o_t_l_i_n don't act in such way, but we can try - why not? :)
     auto *smartType = variableType;
     if (auto *const initType = st->Init() != nullptr ? st->Init()->TsType() : nullptr; initType != nullptr) {
-        smartType = checker->ResolveSmartType(initType, variableType, st->Init()->IsLiteral());
+        auto const value = st->Init()->IsNumberLiteral()
+                               ? std::make_optional(st->Init()->AsNumberLiteral()->Number().GetDouble())
+                               : std::nullopt;
+
+        smartType = checker->ResolveSmartType(initType, variableType, value);
         //  Set smart type for identifier if it differs from annotated type
         //  Top-level and captured variables are not processed here!
         if (!checker->Relation()->IsIdenticalTo(variableType, smartType)) {
@@ -3032,7 +3013,7 @@ checker::Type *ETSAnalyzer::Check(ir::TSAsExpression *expr) const
     }
 
     checker->CheckAnnotations(expr->TypeAnnotation()->Annotations());
-    auto *const targetType = expr->TypeAnnotation()->AsTypeNode()->GetType(checker);
+    auto *const targetType = checker->MaybeBoxType(expr->TypeAnnotation()->AsTypeNode()->GetType(checker));
     if (targetType->IsTypeError()) {
         return checker->InvalidateType(expr);
     }
@@ -3044,16 +3025,8 @@ checker::Type *ETSAnalyzer::Check(ir::TSAsExpression *expr) const
         return checker->InvalidateType(expr);
     }
 
-    // NOTE(vpukhov): #20510 lowering
-    if (targetType->IsETSPrimitiveType() && sourceType->IsETSReferenceType()) {
-        auto *const boxedTargetType = checker->MaybeBoxInRelation(targetType);
-        if (!checker->Relation()->IsIdenticalTo(sourceType, boxedTargetType)) {
-            expr->Expr()->AddAstNodeFlags(ir::AstNodeFlags::CHECKCAST);
-        }
-    }
-
     if (sourceType->DefinitelyETSNullish() && !targetType->PossiblyETSNullish()) {
-        return checker->TypeError(expr, diagnostic::NULLISH_CAST_TO_NONNULLISH, expr->Start());
+        return expr->SetTsType(checker->TypeError(expr, diagnostic::NULLISH_CAST_TO_NONNULLISH, expr->Start()));
     }
 
     const checker::CastingContext ctx(
@@ -3076,12 +3049,10 @@ checker::Type *ETSAnalyzer::Check(ir::TSAsExpression *expr) const
     }
 
     if (targetType == checker->GetGlobalTypesHolder()->GlobalETSNeverType()) {
-        return checker->TypeError(expr, diagnostic::CAST_TO_NEVER, expr->Start());
+        return expr->SetTsType(checker->TypeError(expr, diagnostic::CAST_TO_NEVER, expr->Start()));
     }
 
-    checker->ComputeApparentType(targetType);
-    expr->SetTsType(targetType);
-    return expr->TsType();
+    return expr->SetTsType(targetType);
 }
 
 checker::Type *ETSAnalyzer::Check(ir::TSEnumDeclaration *st) const

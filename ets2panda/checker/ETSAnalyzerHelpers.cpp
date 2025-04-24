@@ -509,27 +509,13 @@ ArenaVector<checker::Signature *> GetUnionTypeSignatures(ETSChecker *checker, ch
 
 void ProcessExclamationMark(ETSChecker *checker, ir::UnaryExpression *expr, checker::Type *operandType)
 {
-    if (checker->IsNullLikeOrVoidExpression(expr->Argument())) {
-        auto tsType = checker->CreateETSBooleanType(true);
-        tsType->AddTypeFlag(checker::TypeFlag::CONSTANT);
-        expr->SetTsType(tsType);
-        return;
-    }
-
     if (operandType == nullptr || !operandType->IsConditionalExprType()) {
         checker->LogError(diagnostic::ASSERT_NOT_LOGICAL, {}, expr->Argument()->Start());
         expr->SetTsType(checker->GlobalTypeError());
         return;
     }
 
-    auto exprRes = IsConstantTestValue(expr->Argument());
-    if (std::get<0>(exprRes)) {
-        auto tsType = checker->CreateETSBooleanType(!std::get<1>(exprRes));
-        tsType->AddTypeFlag(checker::TypeFlag::CONSTANT);
-        expr->SetTsType(tsType);
-        return;
-    }
-    expr->SetTsType(checker->GlobalETSBooleanType());
+    expr->SetTsType(checker->GlobalETSBooleanBuiltinType());
 }
 
 void SetTsTypeForUnaryExpression(ETSChecker *checker, ir::UnaryExpression *expr, checker::Type *operandType)
@@ -537,15 +523,10 @@ void SetTsTypeForUnaryExpression(ETSChecker *checker, ir::UnaryExpression *expr,
     switch (expr->OperatorType()) {
         case lexer::TokenType::PUNCTUATOR_MINUS:
         case lexer::TokenType::PUNCTUATOR_PLUS: {
-            if (operandType == nullptr || !operandType->HasTypeFlag(checker::TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC)) {
+            if (operandType == nullptr || !operandType->IsETSObjectType() ||
+                !operandType->AsETSObjectType()->HasObjectFlag(checker::ETSObjectFlags::CONVERTIBLE_TO_NUMERIC)) {
                 checker->LogError(diagnostic::OPERAND_NOT_NUMERIC, {}, expr->Argument()->Start());
                 expr->SetTsType(checker->GlobalTypeError());
-                break;
-            }
-
-            if (operandType->HasTypeFlag(checker::TypeFlag::CONSTANT) &&
-                expr->OperatorType() == lexer::TokenType::PUNCTUATOR_MINUS) {
-                expr->SetTsType(checker->NegateNumericType(operandType, expr));
                 break;
             }
 
@@ -553,14 +534,13 @@ void SetTsTypeForUnaryExpression(ETSChecker *checker, ir::UnaryExpression *expr,
             break;
         }
         case lexer::TokenType::PUNCTUATOR_TILDE: {
-            if (operandType == nullptr || !operandType->HasTypeFlag(checker::TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC)) {
-                checker->LogError(diagnostic::OPERAND_NOT_NUMERIC, {}, expr->Argument()->Start());
+            if (operandType == nullptr || !operandType->IsETSObjectType() ||
+                !operandType->AsETSObjectType()->HasObjectFlag(checker::ETSObjectFlags::CONVERTIBLE_TO_NUMERIC)) {
                 expr->SetTsType(checker->GlobalTypeError());
                 break;
             }
 
-            expr->SetTsType(checker->SelectGlobalIntegerTypeForNumeric(operandType));
-            expr->Argument()->SetTsType(checker->SelectGlobalIntegerTypeForNumeric(operandType));
+            expr->Argument()->SetTsType(expr->SetTsType(checker->SelectGlobalIntegerTypeForNumeric(operandType)));
             break;
         }
         case lexer::TokenType::PUNCTUATOR_EXCLAMATION_MARK: {

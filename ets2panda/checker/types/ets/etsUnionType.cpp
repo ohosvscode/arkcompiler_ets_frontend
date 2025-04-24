@@ -13,11 +13,9 @@
  * limitations under the License.
  */
 
-#include <numeric>
 #include "etsUnionType.h"
 
 #include "checker/ets/conversion.h"
-#include "checker/types/globalTypesHolder.h"
 #include "checker/ETSchecker.h"
 
 namespace ark::es2panda::checker {
@@ -137,8 +135,7 @@ void ETSUnionType::RelationTarget(TypeRelation *relation, Type *source, RelFN co
         return;
     }
 
-    if (std::any_of(constituentTypes_.begin(), constituentTypes_.end(),
-                    [relation, refsource, relFn](auto *t) { return relFn(relation, refsource, t); })) {
+    if (AnyOfConstituentTypes([relation, refsource, relFn](auto *t) { return relFn(relation, refsource, t); })) {
         if (refsource != source) {
             // Some nodes can have both boxing and unboxing flags set. When applying them, first the unboxing happens
             // (then a possible primitive conversion), and boxing at last.
@@ -173,82 +170,55 @@ void ETSUnionType::RelationTarget(TypeRelation *relation, Type *source, RelFN co
 
 bool ETSUnionType::AssignmentSource(TypeRelation *relation, Type *target)
 {
-    auto *const checker = relation->GetChecker()->AsETSChecker();
-    if (target->HasTypeFlag(TypeFlag::PRIMITIVE)) {
-        if (!relation->ApplyUnboxing()) {
-            return relation->Result(false);
-        }
-        relation->GetNode()->SetBoxingUnboxingFlags(
-            relation->GetChecker()->AsETSChecker()->GetUnboxingFlag(checker->MaybeUnboxType(target)));
-    }
-
-    return relation->Result(std::all_of(constituentTypes_.begin(), constituentTypes_.end(),
-                                        [relation, target](auto *t) { return relation->IsAssignableTo(t, target); }));
+    ES2PANDA_ASSERT(!target->IsETSPrimitiveType());
+    return relation->Result(
+        AllOfConstituentTypes([relation, target](auto *t) { return relation->IsAssignableTo(t, target); }));
 }
 
 void ETSUnionType::AssignmentTarget(TypeRelation *relation, Type *source)
 {
-    auto const relFn = []([[maybe_unused]] TypeRelation *rel, [[maybe_unused]] Type *src, [[maybe_unused]] Type *tgt) {
-        return rel->IsAssignableTo(src, tgt);
-    };
+    auto const relFn = [](TypeRelation *rel, Type *src, Type *tgt) { return rel->IsAssignableTo(src, tgt); };
     RelationTarget(relation, source, relFn);
 }
 
 void ETSUnionType::Cast(TypeRelation *relation, Type *target)
 {
-    auto *const checker = relation->GetChecker()->AsETSChecker();
-
-    if (target->HasTypeFlag(TypeFlag::PRIMITIVE)) {
-        if (!relation->ApplyUnboxing()) {
-            relation->Result(false);
-            return;
-        }
-
-        relation->GetNode()->SetBoxingUnboxingFlags(
-            relation->GetChecker()->AsETSChecker()->GetUnboxingFlag(checker->MaybeUnboxType(target)));
-    }
+    ES2PANDA_ASSERT(!target->IsETSPrimitiveType());
 
     if (relation->InCastingContext()) {
-        relation->Result(std::any_of(constituentTypes_.begin(), constituentTypes_.end(),
-                                     [relation, target](auto *t) { return relation->IsCastableTo(t, target); }));
+        relation->Result(
+            AnyOfConstituentTypes([relation, target](auto *t) { return relation->IsCastableTo(t, target); }));
         return;
     }
 
-    relation->Result(std::all_of(constituentTypes_.begin(), constituentTypes_.end(),
-                                 [relation, target](auto *t) { return relation->IsCastableTo(t, target); }));
+    relation->Result(AllOfConstituentTypes([relation, target](auto *t) { return relation->IsCastableTo(t, target); }));
 }
 
 void ETSUnionType::CastTarget(TypeRelation *relation, Type *source)
 {
-    auto const relFn = []([[maybe_unused]] TypeRelation *rel, [[maybe_unused]] Type *src, [[maybe_unused]] Type *tgt) {
-        return rel->IsCastableTo(src, tgt);
-    };
+    auto const relFn = [](TypeRelation *rel, Type *src, Type *tgt) -> bool { return rel->IsCastableTo(src, tgt); };
     RelationTarget(relation, source, relFn);
 }
 
-static auto constexpr ETS_NORMALIZABLE_NUMERIC = TypeFlag(TypeFlag::ETS_INTEGRAL_NUMERIC);
-
 static std::optional<Type *> TryMergeTypes(TypeRelation *relation, Type *const t1, Type *const t2)
 {
-    auto checker = relation->GetChecker()->AsETSChecker();
-    auto never = checker->GetGlobalTypesHolder()->GlobalETSNeverType();
+    auto *const checker = relation->GetChecker()->AsETSChecker();
+    auto *const never = checker->GetGlobalTypesHolder()->GlobalETSNeverType();
+
     if (relation->IsSupertypeOf(t1, t2) || t2 == never) {
         return t1;
     }
     if (relation->IsSupertypeOf(t2, t1) || t1 == never) {
         return t2;
     }
-    // NOTE(vpukhov): numerics - clarification required
     return std::nullopt;
 }
 
 void ETSUnionType::LinearizeAndEraseIdentical(TypeRelation *relation, ArenaVector<Type *> &types)
 {
-    auto *const checker = relation->GetChecker()->AsETSChecker();
-
     // Linearize
-    size_t const initialSz = types.size();
-    for (size_t i = 0; i < initialSz; ++i) {
+    std::size_t const initialSz = types.size();
+    for (std::size_t i = 0U; i < initialSz; ++i) {
         auto ct = types[i];
         if (ct->IsETSUnionType()) {
             auto const &otherTypes = ct->AsETSUnionType()->ConstituentTypes();
@@ -258,70 +228,32 @@ void ETSUnionType::LinearizeAndEraseIdentical(TypeRelation *relation, ArenaVecto
             types[i] = nullptr;
         }
     }
-    size_t insPos = 0;
-    for (size_t i = 0; i < types.size(); ++i) {
-        auto *const ct = types[i];
-        if (ct != nullptr) {
-            types[insPos++] = ct;
-        }
-    }
-    types.resize(insPos);
 
-    // Promote primitives
-    for (auto &ct : types) {
-        ct = checker->MaybeBoxType(ct);
-    }
+    // Remove nullptrs
+    types.erase(std::remove_if(types.begin(), types.end(), [](Type *ct) { return ct == nullptr; }), types.end());
+
     // Reduce subtypes
     for (auto cmpIt = types.begin(); cmpIt != types.end(); ++cmpIt) {
-        for (auto it = std::next(cmpIt); it != types.end();) {
-            auto merged = TryMergeTypes(relation, *cmpIt, *it);
-            if (!merged) {
+        auto it = std::next(cmpIt);
+        while (it != types.end()) {
+            if (auto merged = TryMergeTypes(relation, *cmpIt, *it); !merged) {
                 ++it;
-                continue;
-            }
-
-            if (merged == *cmpIt) {
+            } else if (*merged == *cmpIt) {
                 it = types.erase(it);
-                continue;
+            } else {
+                cmpIt = types.erase(cmpIt);
+                it = cmpIt != types.end() ? std::next(cmpIt) : cmpIt;
             }
-
-            cmpIt = types.erase(cmpIt);
-            it = std::next(cmpIt);
         }
     }
 }
 
 void ETSUnionType::NormalizeTypes(TypeRelation *relation, ArenaVector<Type *> &types)
 {
-    if (types.size() == 1) {
+    if (types.size() == 1U) {
         return;
     }
-    auto const isNumeric = [relation](auto *ct) {
-        auto *checker = relation->GetChecker()->AsETSChecker();
-        return checker->MaybeUnboxType(ct)->HasTypeFlag(ETS_NORMALIZABLE_NUMERIC);
-    };
-    // CC-OFFNXT(G.FMT.14-CPP) project code style
-    auto const largerNumeric = [relation](Type *t1, Type *t2) -> Type * {
-        static_assert(TypeFlag::LONG > TypeFlag::INT);
-        static_assert(TypeFlag::INT > TypeFlag::SHORT);
-        static_assert(TypeFlag::SHORT > TypeFlag::BYTE);
 
-        auto *checker = relation->GetChecker()->AsETSChecker();
-        auto *unboxedT1 = checker->MaybeUnboxType(t1);
-        auto *unboxedT2 = checker->MaybeUnboxType(t2);
-
-        auto v1 = unboxedT1->TypeFlags() & ETS_NORMALIZABLE_NUMERIC;
-        auto v2 = unboxedT2->TypeFlags() & ETS_NORMALIZABLE_NUMERIC;
-        ES2PANDA_ASSERT(helpers::math::IsPowerOfTwo(v1));
-        ES2PANDA_ASSERT(helpers::math::IsPowerOfTwo(v2));
-        return v1 > v2 ? t1 : t2;
-    };
-
-    if (std::all_of(types.begin(), types.end(), isNumeric)) {
-        types[0] = std::accumulate(std::next(types.begin()), types.end(), types[0], largerNumeric);
-        types.resize(1);
-        return;
-    }
     LinearizeAndEraseIdentical(relation, types);
 }
 
@@ -330,7 +262,7 @@ Type *ETSUnionType::Instantiate(ArenaAllocator *allocator, TypeRelation *relatio
     auto *const checker = relation->GetChecker()->AsETSChecker();
     ArenaVector<Type *> copiedConstituents(allocator->Adapter());
     for (auto *it : constituentTypes_) {
-        copiedConstituents.push_back(it->Instantiate(allocator, relation, globalTypes));
+        copiedConstituents.emplace_back(it->Instantiate(allocator, relation, globalTypes));
     }
     return checker->CreateETSUnionType(std::move(copiedConstituents));
 }
@@ -340,14 +272,14 @@ Type *ETSUnionType::Substitute(TypeRelation *relation, const Substitution *subst
     auto *const checker = relation->GetChecker()->AsETSChecker();
     ArenaVector<Type *> substitutedConstituents(checker->Allocator()->Adapter());
     for (auto *ctype : constituentTypes_) {
-        substitutedConstituents.push_back(ctype->Substitute(relation, substitution));
+        substitutedConstituents.emplace_back(ctype->Substitute(relation, substitution));
     }
     return checker->CreateETSUnionType(std::move(substitutedConstituents));
 }
 
 void ETSUnionType::IsSupertypeOf(TypeRelation *relation, Type *source)
 {
-    for (auto const &ctype : ConstituentTypes()) {
+    for (auto const *ctype : ConstituentTypes()) {
         if (relation->IsSupertypeOf(ctype, source)) {
             return;
         }
@@ -356,7 +288,7 @@ void ETSUnionType::IsSupertypeOf(TypeRelation *relation, Type *source)
 
 void ETSUnionType::IsSubtypeOf(TypeRelation *relation, Type *target)
 {
-    for (auto const &ctype : ConstituentTypes()) {
+    for (auto const *ctype : ConstituentTypes()) {
         if (!relation->IsSupertypeOf(target, ctype)) {
             return;
         }
@@ -365,111 +297,80 @@ void ETSUnionType::IsSubtypeOf(TypeRelation *relation, Type *target)
 
 void ETSUnionType::CheckVarianceRecursively(TypeRelation *relation, VarianceFlag varianceFlag)
 {
-    for (auto const &ctype : ConstituentTypes()) {
+    for (auto *ctype : ConstituentTypes()) {
         relation->CheckVarianceRecursively(ctype, relation->TransferVariant(varianceFlag, VarianceFlag::COVARIANT));
     }
 }
 
 bool ETSUnionType::IsAssignableType(checker::Type *sourceType) const noexcept
 {
-    if (sourceType->IsETSTypeParameter() || sourceType->IsTypeError()) {
+    if (sourceType->IsETSUnionType() || sourceType->IsETSArrayType() || sourceType->IsETSFunctionType() ||
+        sourceType->IsETSTypeParameter() || sourceType->IsETSTupleType() || sourceType->IsTypeError()) {
         return true;
     }
-
-    if (sourceType->IsETSUnionType() || sourceType->IsETSArrayType() || sourceType->IsETSFunctionType()) {
-        return true;
-    }
-
     return false;
 }
 
-//  NOTE! When calling this method we assume that 'AssignmentTarget(...)' check was passes successfully,
-//  thus the required assignable type always exists.
+//  ATTENTION! When calling this method we assume that 'AssignmentTarget(...)' check was passes successfully,
+//  thus the required assignable type (or corresponding supertype) always exists.
 checker::Type *ETSUnionType::GetAssignableType(checker::ETSChecker *checker, checker::Type *sourceType,
-                                               bool narrowingAllowed) const noexcept
+                                               [[maybe_unused]] std::optional<double> value) const noexcept
 {
     if (IsAssignableType(sourceType)) {
         return sourceType;
     }
 
-    auto *objectType = sourceType->IsETSObjectType() ? sourceType->AsETSObjectType() : nullptr;
-    if (objectType != nullptr && (!objectType->HasObjectFlag(ETSObjectFlags::BUILTIN_TYPE) ||
-                                  objectType->HasObjectFlag(ETSObjectFlags::BUILTIN_STRING))) {
-        //  NOTE: here wo don't cast the actual type to possible base type using in the union, but use it as is!
+    ES2PANDA_ASSERT(sourceType->IsETSObjectType());
+    auto *objectType = checker->GetNonConstantType(sourceType)->AsETSObjectType();
+
+    if (!objectType->HasObjectFlag(ETSObjectFlags::BUILTIN_NUMERIC)) {
         return sourceType;
     }
 
-    std::map<std::uint32_t, checker::Type *> numericTypes {};
-    bool const isBool = objectType != nullptr ? objectType->HasObjectFlag(ETSObjectFlags::BUILTIN_BOOLEAN)
-                                              : sourceType->HasTypeFlag(TypeFlag::ETS_BOOLEAN);
-    bool const isChar = objectType != nullptr ? objectType->HasObjectFlag(ETSObjectFlags::BUILTIN_CHAR)
-                                              : sourceType->HasTypeFlag(TypeFlag::CHAR);
-    if (checker::Type *assignableType = GetAssignableBuiltinType(checker, objectType, isBool, isChar, numericTypes);
-        assignableType != nullptr) {
+    // NOTE (DZ): we still keep 'numericTypes` collection for possible processing cases like 'let x: short|double = 1`
+    //            Waiting for complete clearness in spec - now return the highest type in such a case or type itself.
+    //            'value' will be used for the same purpose
+    std::map<std::uint32_t, checker::ETSObjectType *> numericTypes {};
+    if (auto *assignableType = GetAssignableBuiltinType(checker, objectType, numericTypes); assignableType != nullptr) {
         return assignableType;
     }
 
-    if (auto const sourceId =
-            objectType != nullptr ? ETSObjectType::GetPrecedence(checker, objectType) : Type::GetPrecedence(sourceType);
-        sourceId > 0U) {
-        for (auto const [id, type] : numericTypes) {
-            if (id >= sourceId) {
-                return type;
-            }
-        }
-        if (narrowingAllowed && !numericTypes.empty()) {
-            return numericTypes.begin()->second;
-        }
+    if (!numericTypes.empty()) {
+        return (*std::prev(numericTypes.end())).second;
     }
 
-    for (auto *constituentType : constituentTypes_) {
-        if (constituentType->IsETSObjectType() && constituentType->AsETSObjectType()->IsGlobalETSObjectType()) {
-            return constituentType;
-        }
-    }
-
-    return checker->GlobalTypeError();
+    return sourceType;
 }
 
 checker::Type *ETSUnionType::GetAssignableBuiltinType(
-    checker::ETSChecker *checker, checker::ETSObjectType *sourceType, bool const isBool, bool const isChar,
-    std::map<std::uint32_t, checker::Type *> &numericTypes) const noexcept
+    checker::ETSChecker *checker, checker::ETSObjectType *sourceType,
+    std::map<std::uint32_t, checker::ETSObjectType *> &numericTypes) const noexcept
 {
-    checker::Type *assignableType = nullptr;
-
     for (auto *constituentType : constituentTypes_) {
         if (!constituentType->IsETSObjectType()) {
             continue;
         }
 
-        auto *const type = constituentType->AsETSObjectType();
-        if (type->HasObjectFlag(ETSObjectFlags::BUILTIN_BOOLEAN)) {
-            if (isBool) {
-                assignableType = constituentType;
-                break;
-            }
-        } else if (type->HasObjectFlag(ETSObjectFlags::BUILTIN_CHAR)) {
-            if (isChar) {
-                assignableType = constituentType;
-                break;
-            }
-        } else if (auto const id = ETSObjectType::GetPrecedence(checker, type); id > 0U) {
-            numericTypes.emplace(id, constituentType);
-        } else if (assignableType == nullptr && sourceType != nullptr &&
-                   checker->Relation()->IsSupertypeOf(type, sourceType)) {
-            assignableType = constituentType;
+        ETSObjectType *objectType = constituentType->AsETSObjectType();
+        if (!objectType->HasObjectFlag(ETSObjectFlags::BUILTIN_NUMERIC)) {
+            continue;
         }
+
+        if (checker->Relation()->IsIdenticalTo(objectType, sourceType)) {
+            return sourceType;
+        }
+
+        numericTypes.emplace(ETSObjectType::GetPrecedence(checker, objectType), objectType);
     }
 
-    return assignableType;
+    return nullptr;
 }
 
-bool ETSUnionType::ExtractType(checker::ETSChecker *checker, checker::ETSObjectType *sourceType,
+bool ETSUnionType::ExtractType(checker::ETSChecker *checker, checker::Type *source,
                                ArenaVector<Type *> &unionTypes) noexcept
 {
     std::map<std::uint32_t, ArenaVector<checker::Type *>::const_iterator> numericTypes {};
-    bool const isBool = sourceType->HasObjectFlag(ETSObjectFlags::BUILTIN_BOOLEAN);
-    bool const isChar = sourceType->HasObjectFlag(ETSObjectFlags::BUILTIN_CHAR);
+    source = checker->GetNonConstantType(source);
 
     bool rc = false;
     auto it = unionTypes.cbegin();
@@ -485,27 +386,19 @@ bool ETSUnionType::ExtractType(checker::ETSChecker *checker, checker::ETSObjectT
             constituentType->RemoveTypeFlag(checker::TypeFlag::GENERIC);
         }
 
-        if (checker->Relation()->IsIdenticalTo(constituentType, sourceType)) {
+        if (checker->Relation()->IsIdenticalTo(constituentType, source)) {
             rc = true;
-            it = unionTypes.erase(it);
+            if (!(*it)->IsETSTypeParameter()) {
+                it = unionTypes.erase(it);
+            }
             continue;
         }
 
-        if (checker->Relation()->IsSupertypeOf(constituentType, sourceType)) {
+        if (checker->Relation()->IsSupertypeOf(constituentType, source)) {
             rc = true;
-        } else if (!rc && constituentType->IsETSObjectType()) {
-            auto *const objectType = (*it)->AsETSObjectType();
-            if (isBool && objectType->HasObjectFlag(ETSObjectFlags::BUILTIN_BOOLEAN)) {
-                unionTypes.erase(it);
-                return true;
-            }
-
-            if (isChar && objectType->HasObjectFlag(ETSObjectFlags::BUILTIN_CHAR)) {
-                unionTypes.erase(it);
-                return true;
-            }
-
-            if (auto const id = ETSObjectType::GetPrecedence(checker, objectType); id > 0U) {
+        } else if (!rc && constituentType->IsETSObjectType() &&
+                   constituentType->AsETSObjectType()->HasObjectFlag(ETSObjectFlags::BUILTIN_NUMERIC)) {
+            if (auto const id = ETSObjectType::GetPrecedence(checker, constituentType->AsETSObjectType()); id > 0U) {
                 numericTypes.emplace(id, it);
             }
         }
@@ -517,76 +410,47 @@ bool ETSUnionType::ExtractType(checker::ETSChecker *checker, checker::ETSObjectT
         return true;
     }
 
-    if (auto const sourceId = ETSObjectType::GetPrecedence(checker, sourceType); sourceId > 0U) {
-        for (auto const [id, it1] : numericTypes) {
-            if (id >= sourceId) {
-                unionTypes.erase(it1);
-                return true;
-            }
-        }
+    if (source->IsETSObjectType() && source->AsETSObjectType()->HasObjectFlag(ETSObjectFlags::BUILTIN_NUMERIC) &&
+        !numericTypes.empty()) {
+        unionTypes.erase((*std::prev(numericTypes.end())).second);
+        return true;
     }
 
     return false;
-}
-
-bool ETSUnionType::ExtractType(checker::ETSChecker *checker, checker::ETSArrayType *sourceType,
-                               ArenaVector<Type *> &unionTypes) noexcept
-{
-    auto it = unionTypes.cbegin();
-
-    bool rc = false;
-    while (it != unionTypes.cend()) {
-        auto *constituentType = *it;
-
-        if (constituentType->IsETSTypeParameter()) {
-            constituentType = constituentType->AsETSTypeParameter()->GetConstraintType();
-        }
-
-        if (checker->Relation()->IsIdenticalTo(constituentType, sourceType)) {
-            rc = true;
-            unionTypes.erase(it);
-            continue;
-        }
-        if (checker->Relation()->IsSupertypeOf(constituentType, sourceType)) {
-            rc = true;
-        }
-        ++it;
-    }
-
-    return rc;
 }
 
 std::pair<checker::Type *, checker::Type *> ETSUnionType::GetComplimentaryType(ETSChecker *const checker,
                                                                                checker::Type *sourceType)
 {
     ArenaVector<Type *> unionTypes(checker->Allocator()->Adapter());
-    for (auto *it : constituentTypes_) {
-        unionTypes.emplace_back(it);
+    for (auto *ct : constituentTypes_) {
+        unionTypes.emplace_back(ct->Clone(checker));
     }
+
+    auto const extractType = [checker, &unionTypes](Type *&type) -> bool {
+        ES2PANDA_ASSERT(!type->IsETSPrimitiveType());
+        if (type->IsETSEnumType()) {
+            return true;
+        }
+        if (type->HasTypeFlag(checker::TypeFlag::GENERIC)) {
+            //  Because 'instanceof' expression does not check for type parameters, then for generic types we should
+            //  consider that expressions like 'SomeType<U>' and 'SomeType<T>' are identical for smart casting.
+            type = type->Clone(checker);
+            type->RemoveTypeFlag(checker::TypeFlag::GENERIC);
+        }
+        return ExtractType(checker, type, unionTypes);
+    };
+
     bool ok = true;
 
     if (sourceType->IsETSUnionType()) {
-        for (auto *const constituentType : sourceType->AsETSUnionType()->ConstituentTypes()) {
-            if (ok = ExtractType(checker, constituentType->AsETSObjectType(), unionTypes); !ok) {
+        for (auto *constituentType : sourceType->AsETSUnionType()->ConstituentTypes()) {
+            if (ok = extractType(constituentType); !ok) {
                 break;
             }
         }
-    } else if (sourceType->IsETSArrayType()) {
-        ok = ExtractType(checker, sourceType->AsETSArrayType(), unionTypes);
     } else {
-        // NOTE(vpukhov): #19701 void refactoring
-        if (sourceType->IsETSPrimitiveType() && !sourceType->IsETSVoidType()) {
-            sourceType = checker->MaybeBoxInRelation(sourceType);
-        } else if (sourceType->HasTypeFlag(checker::TypeFlag::GENERIC)) {
-            //  Because 'instanceof' expression does not check for type parameters, then for generic types we should
-            //  consider that expressions like 'SomeType<U>' and 'SomeType<T>' are identical for smart casting.
-            sourceType = sourceType->Clone(checker);
-            sourceType->RemoveTypeFlag(checker::TypeFlag::GENERIC);
-        }
-
-        if (sourceType->IsETSObjectType()) {
-            ok = ExtractType(checker, sourceType->AsETSObjectType(), unionTypes);
-        }
+        ok = extractType(sourceType);
     }
 
     if (!ok) {
@@ -594,7 +458,9 @@ std::pair<checker::Type *, checker::Type *> ETSUnionType::GetComplimentaryType(E
     }
 
     checker::Type *complimentaryType;
-    if (unionTypes.size() == 1U) {
+    if (auto const size = unionTypes.size(); size == 0U) {
+        complimentaryType = checker->GetGlobalTypesHolder()->GlobalETSNeverType();
+    } else if (size == 1U) {
         complimentaryType = unionTypes.front();
     } else {
         complimentaryType = checker->CreateETSUnionType(std::move(unionTypes));
@@ -603,70 +469,15 @@ std::pair<checker::Type *, checker::Type *> ETSUnionType::GetComplimentaryType(E
     return std::make_pair(sourceType, complimentaryType);
 }
 
-Type *ETSUnionType::FindTypeIsCastableToThis(ir::Expression *node, TypeRelation *relation, Type *source) const
+Type *ETSUnionType::FindUnboxableType() const noexcept
 {
-    ES2PANDA_ASSERT(node);
-    bool nodeWasSet = false;
-    if (relation->GetNode() == nullptr) {
-        nodeWasSet = true;
-        relation->SetNode(node);
-    }
-    // Prioritize object to object conversion
-    auto it = std::find_if(constituentTypes_.begin(), constituentTypes_.end(), [relation, source](Type *target) {
-        relation->IsCastableTo(source, target);
-        return relation->IsTrue() && source->IsETSReferenceType() && target->IsETSReferenceType();
-    });
-    if (it != constituentTypes_.end()) {
-        if (nodeWasSet) {
-            relation->SetNode(nullptr);
-        }
-        return *it;
-    }
-    it = std::find_if(constituentTypes_.begin(), constituentTypes_.end(), [relation, source](Type *target) {
-        relation->IsCastableTo(source, target);
-        return relation->IsTrue();
-    });
-    if (nodeWasSet) {
-        relation->SetNode(nullptr);
-    }
-    if (it != constituentTypes_.end()) {
-        return *it;
-    }
-    return nullptr;
+    return FindSpecificType([](Type *t) { return t->IsETSUnboxableObject(); });
 }
 
-Type *ETSUnionType::FindUnboxableType() const
-{
-    auto it = std::find_if(constituentTypes_.begin(), constituentTypes_.end(),
-                           [](Type *t) { return t->IsETSUnboxableObject(); });
-    if (it != constituentTypes_.end()) {
-        return *it;
-    }
-    return nullptr;
-}
-
-bool ETSUnionType::HasObjectType(ETSObjectFlags flag) const
-{
-    auto it = std::find_if(constituentTypes_.begin(), constituentTypes_.end(), [flag](Type *t) {
-        return t->IsETSObjectType() && t->AsETSObjectType()->HasObjectFlag(flag);
-    });
-    return it != constituentTypes_.end();
-}
-
-bool ETSUnionType::HasType(Type *type) const
-{
-    for (const auto &cType : constituentTypes_) {
-        if (cType == type) {
-            return true;
-        }
-    }
-    return false;
-}
-
-bool ETSUnionType::IsOverlapWith(TypeRelation *relation, Type *type)
+bool ETSUnionType::IsOverlapWith(TypeRelation *relation, Type const *type) const noexcept
 {
     // NOTE(aakmaev): replace this func with intersection type when it will be implemented
-    for (auto const &ct : ConstituentTypes()) {
+    for (auto *ct : constituentTypes_) {
         if (type->IsETSUnionType() && type->AsETSUnionType()->IsOverlapWith(relation, ct)) {
             return true;
         }
@@ -677,11 +488,11 @@ bool ETSUnionType::IsOverlapWith(TypeRelation *relation, Type *type)
     return false;
 }
 
-ArenaVector<Type *> ETSUnionType::GetNonConstantTypes(ETSChecker *checker, const ArenaVector<Type *> &types)
+ArenaVector<Type *> ETSUnionType::GetNonConstantTypes(ETSChecker *checker) const noexcept
 {
     ArenaVector<Type *> nonConstTypes(checker->Allocator()->Adapter());
-    for (const auto &ct : types) {
-        nonConstTypes.push_back(checker->GetNonConstantType(ct));
+    for (auto *ct : constituentTypes_) {
+        nonConstTypes.emplace_back(checker->GetNonConstantType(ct));
     }
     return nonConstTypes;
 }

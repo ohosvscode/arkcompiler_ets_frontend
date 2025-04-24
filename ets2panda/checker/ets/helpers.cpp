@@ -369,7 +369,7 @@ checker::Type *ETSChecker::ApplyConditionalOperatorPromotion(checker::ETSChecker
     ES2PANDA_UNREACHABLE();
 }
 
-Type *ETSChecker::GetUnaryOperatorPromotedType(Type *type, const bool doPromotion, const bool isCondExpr)
+Type *ETSChecker::GetUnaryOperatorPromotedType(Type *type, const bool doPromotion)
 {
     auto globalTypesHolder = GetGlobalTypesHolder();
 
@@ -377,44 +377,40 @@ Type *ETSChecker::GetUnaryOperatorPromotedType(Type *type, const bool doPromotio
         if (type == globalTypesHolder->GlobalByteBuiltinType() || type == globalTypesHolder->GlobalShortBuiltinType() ||
             type == globalTypesHolder->GlobalCharBuiltinType() ||
             type == globalTypesHolder->GlobalIntegerBuiltinType()) {
-            return globalTypesHolder->GlobalIntegerBuiltinType();
+            return GlobalIntBuiltinType();
         }
 
-        Type *unboxedType = isCondExpr ? MaybeUnboxConditionalInRelation(type) : MaybeUnboxInRelation(type);
-
         if (type->IsIntType() || type->IsByteType() || type->IsShortType() || type->IsCharType()) {
-            return CreateIntTypeFromType(unboxedType);
+            return GlobalIntBuiltinType();
         }
     }
 
     return type;
 }
 
-Type *ETSChecker::ApplyUnaryOperatorPromotion(Type *type, const bool createConst, const bool doPromotion,
-                                              const bool isCondExpr)
+Type *ETSChecker::ApplyUnaryOperatorPromotion(Type *type, const bool isCondExpr)
 {
     Type *unboxedType = isCondExpr ? MaybeUnboxConditionalInRelation(type) : MaybeUnboxInRelation(type);
 
     if (unboxedType == nullptr) {
         return nullptr;
     }
-    if (doPromotion) {
-        switch (ETSType(unboxedType)) {
-            case TypeFlag::BYTE:
-            case TypeFlag::SHORT:
-            case TypeFlag::CHAR: {
-                if (!createConst) {
-                    return GlobalIntType();
-                }
 
-                return CreateIntTypeFromType(unboxedType);
-            }
-            default: {
-                break;
-            }
-        }
+    switch (ETSType(unboxedType)) {
+        case TypeFlag::BYTE:
+            [[fallthrough]];
+        case TypeFlag::SHORT:
+            [[fallthrough]];
+        case TypeFlag::CHAR:
+            [[fallthrough]];
+        case TypeFlag::INT:
+            return GlobalIntBuiltinType();
+
+        default:
+            break;
     }
-    return unboxedType;
+
+    return type;
 }
 
 bool ETSChecker::IsNullLikeOrVoidExpression(const ir::Expression *expr) const
@@ -1016,12 +1012,11 @@ checker::Type *ETSChecker::GetExtensionAccessorReturnType(ir::MemberExpression *
 // Smart cast support
 //==============================================================================//
 
-checker::Type *ETSChecker::ResolveSmartType(checker::Type *sourceType, checker::Type *targetType, bool narrowingAllowed)
+checker::Type *ETSChecker::ResolveSmartType(checker::Type *sourceType, checker::Type *targetType,
+                                            std::optional<double> value)
 {
     //  For left-hand variable of primitive type leave it as is.
-    if (targetType->IsETSPrimitiveType()) {
-        return targetType;
-    }
+    ES2PANDA_ASSERT(!targetType->IsETSPrimitiveType() && !sourceType->IsETSPrimitiveType());
 
     //  For left-hand variable of tuple type leave it as is.
     if (targetType->IsETSTupleType()) {
@@ -1038,15 +1033,6 @@ checker::Type *ETSChecker::ResolveSmartType(checker::Type *sourceType, checker::
         return targetType;
     }
 
-    // Nothing to do with identical types:
-    auto *nonConstSourceType = GetNonConstantType(sourceType);
-    auto *nonConstTargetType = GetNonConstantType(targetType);
-
-    if (Relation()->IsIdenticalTo(nonConstSourceType, nonConstTargetType) ||
-        Relation()->IsIdenticalTo(GlobalBuiltinJSValueType(), nonConstTargetType)) {
-        return targetType;
-    }
-
     //  For type parameter, null or undefined source type return it as is.
     if (sourceType->IsETSTypeParameter() || sourceType->DefinitelyETSNullish()) {
         return sourceType;
@@ -1056,24 +1042,13 @@ checker::Type *ETSChecker::ResolveSmartType(checker::Type *sourceType, checker::
     //  Because now we have logging of errors we have to continue analyze incorrect program, for
     //  this case we change typeError to source type.
     if (targetType->IsETSUnionType()) {
-        auto component = targetType->AsETSUnionType()->GetAssignableType(this, sourceType, narrowingAllowed);
-        return component->IsTypeError() ? MaybeBoxType(sourceType) : component;
+        return targetType->AsETSUnionType()->GetAssignableType(this, sourceType, value);
     }
 
-    //  If source is reference type, set it as the current and use it for identifier smart cast
-    if (sourceType->IsETSReferenceType()) {
+    if (Relation()->IsSupertypeOf(targetType, sourceType)) {
         return sourceType;
     }
 
-    //  For right-hand variable of primitive type apply boxing conversion (case: 'let x: Object = 5', then x => Int).
-    if (sourceType->IsETSPrimitiveType() && !sourceType->IsETSVoidType() && targetType->IsETSObjectType()) {
-        return MaybeBoxInRelation(sourceType);
-    }
-
-    //  NOTE - it seems that all the other possible cases are assignments like:
-    //  'Object = ObjectLiteral' or smth similar ???
-    //  thus for such cases also leave the target type as is.
-    //  Possible errors in tests should clarify this hypothesis sooner or later :)
     return targetType;
 }
 

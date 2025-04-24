@@ -204,25 +204,6 @@ bool TypeRelation::IsCastableTo(Type *const source, Type *const target)
     return result_ == RelationResult::TRUE;
 }
 
-Type *TypeRelation::SelectBoxedUnionTargetType(Type *target, Type *source)
-{
-    ETSChecker *checker = this->GetChecker()->AsETSChecker();
-
-    if (!target->IsETSUnionType() || !source->IsETSObjectType()) {
-        return nullptr;
-    }
-    Type *boxedUnionTarget = target->AsETSUnionType()->FindUnboxableType();
-    if (boxedUnionTarget == nullptr) {
-        return nullptr;
-    }
-    Type *targetUnboxedType = checker->MaybeUnboxType(boxedUnionTarget);
-    if (targetUnboxedType == nullptr || !targetUnboxedType->IsETSPrimitiveType()) {
-        return nullptr;
-    }
-    // if
-    return boxedUnionTarget;
-}
-
 bool TypeRelation::IsLegalBoxedPrimitiveConversion(Type *target, Type *source)
 {
     auto type = this->GetNode()->TsType();
@@ -245,7 +226,9 @@ bool TypeRelation::IsLegalBoxedPrimitiveConversion(Type *target, Type *source)
         if (targetUnboxedType == nullptr || !targetUnboxedType->IsETSPrimitiveType()) {
             return false;
         }
-        return this->Result(this->IsAssignableTo(sourceUnboxedType, target));
+        bool res = this->Result(this->IsAssignableTo(sourceUnboxedType, target));
+        this->GetNode()->SetTsType(type);
+        return res;
     }
 
     if (!target->IsETSObjectType() || !source->IsETSObjectType()) {

@@ -1474,19 +1474,10 @@ bool ETSChecker::ValidateArrayIndex(ir::Expression *const expr, bool relaxed)
         return false;
     }
 
-    Type const *const unboxedExpressionType = MaybeUnboxInRelation(expressionType);
-    if (expressionType->IsETSObjectType() && (unboxedExpressionType != nullptr)) {
-        expr->AddBoxingUnboxingFlags(GetUnboxingFlag(unboxedExpressionType));
-    }
-
-    if (Type const *const indexType = ApplyUnaryOperatorPromotion(expressionType);
-        indexType == nullptr ||
-        (!indexType->HasTypeFlag(relaxed ? (TypeFlag::ETS_ARRAY_INDEX | TypeFlag::ETS_FLOATING_POINT)
-                                         : TypeFlag::ETS_ARRAY_INDEX))) {
-        std::stringstream message("");
-        expressionType->ToString(message);
-
-        LogError(diagnostic::INVALID_INDEX_TYPE, {message.str()}, expr->Start());
+    if (!expressionType->IsETSObjectType() ||
+        (!expressionType->AsETSObjectType()->HasObjectFlag(relaxed ? ETSObjectFlags::BUILTIN_ARRAY_NUMERIC
+                                                                   : ETSObjectFlags::BUILTIN_ARRAY_INDEX))) {
+        LogError(diagnostic::INVALID_INDEX_TYPE, {expressionType->ToString()}, expr->Start());
         return false;
     }
 

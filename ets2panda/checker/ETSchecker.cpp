@@ -613,22 +613,6 @@ ETSObjectType *ETSChecker::GlobalBuiltinBoxType(Type *contents)
     }
 }
 
-void ETSChecker::SetFlagsForLegalBoxedPrimitiveConversion(TypeRelation *relation, Type *source, Type *target)
-{
-    if ((relation->GetTypeRelationFlags() & TypeRelationFlag::OVERLOADING_CONTEXT) != 0 ||
-        (relation->GetTypeRelationFlags() & TypeRelationFlag::ONLY_CHECK_BOXING_UNBOXING) != 0) {
-        return;
-    }
-    Type *sourceUnboxedType = MaybeUnboxType(source);
-    relation->GetNode()->AddBoxingUnboxingFlags(GetUnboxingFlag(sourceUnboxedType));
-    if (target->IsETSUnionType()) {
-        auto *boxedPrimitive = target->AsETSUnionType()->FindUnboxableType();
-        relation->GetNode()->AddBoxingUnboxingFlags(GetBoxingFlag(boxedPrimitive));
-    } else {
-        relation->GetNode()->AddBoxingUnboxingFlags(GetBoxingFlag(target));
-    }
-}
-
 GlobalArraySignatureMap &ETSChecker::GlobalArrayTypes()
 {
     return globalArraySignatures_;
@@ -682,19 +666,20 @@ void ETSChecker::HandleUpdatedCallExpressionNode(ir::CallExpression *callExpr)
     VarBinder()->AsETSBinder()->HandleCustomNodes(callExpr);
 }
 
-Type *ETSChecker::SelectGlobalIntegerTypeForNumeric(Type *type)
+Type *ETSChecker::SelectGlobalIntegerTypeForNumeric(Type *type) const noexcept
 {
-    switch (ETSType(type)) {
-        case checker::TypeFlag::FLOAT: {
-            return GetGlobalTypesHolder()->GlobalIntegerBuiltinType();
+    if (type->IsETSObjectType()) {
+        auto const *objectType = type->AsETSObjectType();
+
+        if (objectType->HasObjectFlag(ETSObjectFlags::BUILTIN_FLOAT)) {
+            return GlobalIntBuiltinType();
         }
-        case checker::TypeFlag::DOUBLE: {
-            return GetGlobalTypesHolder()->GlobalLongBuiltinType();
-        }
-        default: {
-            return MaybeBoxType(type);
+
+        if (objectType->HasObjectFlag(ETSObjectFlags::BUILTIN_DOUBLE)) {
+            return GlobalLongBuiltinType();
         }
     }
+    return type;
 }
 
 Signature *ETSChecker::FindExtensionSetterInMap(util::StringView name, ETSObjectType *type)

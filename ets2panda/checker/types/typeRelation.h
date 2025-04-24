@@ -293,7 +293,6 @@ public:
     {
         return IsSupertypeOf(const_cast<Type *>(super), const_cast<Type *>(sub));
     }
-    Type *SelectBoxedUnionTargetType(Type *target, Type *source);
     bool IsLegalBoxedPrimitiveConversion(Type *target, Type *source);
     bool IsSupertypeOf(Type *super, Type *sub);
     bool IsIdenticalTo(IndexInfo *source, IndexInfo *target);

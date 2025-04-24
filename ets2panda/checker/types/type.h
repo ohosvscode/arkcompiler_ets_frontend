@@ -299,7 +299,6 @@ public:
                                           [[maybe_unused]] VarianceFlag varianceFlag)
     {
     }
-    [[nodiscard]] static std::uint32_t GetPrecedence(Type const *type) noexcept;
 
     virtual Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes);
     [[nodiscard]] virtual Type *Clone(Checker *checker);

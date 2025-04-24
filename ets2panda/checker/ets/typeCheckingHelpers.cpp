@@ -383,7 +383,7 @@ Type *ETSChecker::GetNonConstantType(Type *type)
     }
 
     if (type->IsETSUnionType()) {
-        return CreateETSUnionType(ETSUnionType::GetNonConstantTypes(this, type->AsETSUnionType()->ConstituentTypes()));
+        return CreateETSUnionType(type->AsETSUnionType()->GetNonConstantTypes(this));
     }
 
     if (!type->IsETSPrimitiveType()) {

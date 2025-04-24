@@ -29,9 +29,9 @@ namespace ark::es2panda::checker {
 class ETSEnumType : public ETSObjectType {
 public:
     explicit ETSEnumType(ArenaAllocator *allocator, util::StringView name, util::StringView internalName,
-                         ir::AstNode *declNode, TypeRelation *relation)
+                         ir::AstNode *declNode, TypeRelation *relation, ETSObjectFlags const flag)
         : ETSObjectType(allocator, name, internalName,
-                        std::make_tuple(declNode, ETSObjectFlags::CLASS | ETSObjectFlags::ENUM_OBJECT, relation)),
+                        std::make_tuple(declNode, ETSObjectFlags::CLASS | flag, relation)),
           memberNameToOrdinal_(allocator->Adapter())
     {
         InitElementsShortcuts(declNode->AsClassDefinition());
@@ -122,7 +122,7 @@ class ETSIntEnumType : public ETSEnumType {
 public:
     explicit ETSIntEnumType(ArenaAllocator *allocator, util::StringView name, util::StringView internalName,
                             ir::AstNode *declNode, TypeRelation *relation)
-        : ETSEnumType(allocator, name, internalName, declNode, relation)
+        : ETSEnumType(allocator, name, internalName, declNode, relation, ETSObjectFlags::INT_ENUM_OBJECT)
     {
         AddTypeFlag(checker::TypeFlag::ETS_INT_ENUM);
     }
@@ -143,7 +143,7 @@ class ETSStringEnumType : public ETSEnumType {
 public:
     explicit ETSStringEnumType(ArenaAllocator *allocator, util::StringView name, util::StringView internalName,
                                ir::AstNode *declNode, TypeRelation *relation)
-        : ETSEnumType(allocator, name, internalName, declNode, relation)
+        : ETSEnumType(allocator, name, internalName, declNode, relation, ETSObjectFlags::STRING_ENUM_OBJECT)
     {
         AddTypeFlag(checker::TypeFlag::ETS_STRING_ENUM);
     }
