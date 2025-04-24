@@ -20,31 +20,27 @@
 #include "compiler/core/pandagen.h"
 
 namespace ark::es2panda::ir {
-
-SETTER_FOR_CHILD(FunctionExpression, Function, func_, ScriptFunction *);
-
 void FunctionExpression::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
 {
-    auto const func = Function();
-    if (auto *transformedNode = cb(func); func != transformedNode) {
-        func->SetTransformedNode(transformationName, transformedNode);
-        SetFunction(transformedNode->AsScriptFunction());
+    if (auto *transformedNode = cb(func_); func_ != transformedNode) {
+        func_->SetTransformedNode(transformationName, transformedNode);
+        func_ = transformedNode->AsScriptFunction();
     }
 }
 
 void FunctionExpression::Iterate(const NodeTraverser &cb) const
 {
-    cb(GetHistoryNodeAs<FunctionExpression>()->func_);
+    cb(func_);
 }
 
 void FunctionExpression::Dump(ir::AstDumper *dumper) const
 {
-    dumper->Add({{"type", "FunctionExpression"}, {"function", Function()}});
+    dumper->Add({{"type", "FunctionExpression"}, {"function", func_}});
 }
 
 void FunctionExpression::Dump(ir::SrcDumper *dumper) const
 {
-    Function()->Dump(dumper);
+    func_->Dump(dumper);
 }
 
 void FunctionExpression::Compile(compiler::PandaGen *pg) const
@@ -69,7 +65,7 @@ checker::VerifiedType FunctionExpression::Check([[maybe_unused]] checker::ETSChe
 
 FunctionExpression *FunctionExpression::Clone(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto *const func = Function()->Clone(allocator, nullptr)->AsScriptFunction();
+    auto *const func = func_->Clone(allocator, nullptr)->AsScriptFunction();
     auto *const clone = allocator->New<FunctionExpression>(func);
     func->SetParent(clone);
     if (parent != nullptr) {
@@ -78,15 +74,4 @@ FunctionExpression *FunctionExpression::Clone(ArenaAllocator *const allocator, A
     clone->SetRange(Range());
     return clone;
 }
-
-void FunctionExpression::CopyTo(AstNode *other) const
-{
-    auto otherImpl = reinterpret_cast<FunctionExpression *>(other);
-
-    otherImpl->func_ = func_;
-    otherImpl->exprName_ =exprName_;
-
-    Expression::CopyTo(other);
-};
-
 }  // namespace ark::es2panda::ir

@@ -349,13 +349,7 @@ static pandasm::Program *Compile(const CompilationUnit &unit, CompilerImpl *comp
     auto prog2 = compilerImpl->Emit(&context2);
     context2.diagnosticEngine->ClearDiagnostics();
 
-<<<<<<< Updated upstream
-
-
-    return true? prog : prog2;
-=======
     return false ? prog : prog2;
->>>>>>> Stashed changes
 }
 
 pandasm::Program *CompilerImpl::Compile(const CompilationUnit &unit)
