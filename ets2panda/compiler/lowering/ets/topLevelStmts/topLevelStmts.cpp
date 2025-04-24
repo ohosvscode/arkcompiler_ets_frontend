@@ -48,8 +48,42 @@ static bool CheckProgramSourcesConsistency(parser::Program *program)
     return success;
 }
 
+// CC-OFFNXT(huge_depth[C++]) solid logic
+static bool HasStaticConstructors(const ark::es2panda::parser::Program *program)
+{
+    auto *ast = const_cast<ark::es2panda::ir::BlockStatement *>(program->Ast());
+    if (ast == nullptr) {
+        return false;
+    }
+    bool hasStaticConstructor = false;
+
+    ast->TransformChildrenRecursively(
+        // CC-OFFNXT(G.FMT.14-CPP) project code style
+        [&](ark::es2panda::ir::AstNode *node) -> ark::es2panda::ir::AstNode * {
+            if (node->IsClassDefinition()) {
+                const auto *classDef = node->AsClassDefinition();
+                for (const auto *member : classDef->Body()) {
+                    if (member->IsMethodDefinition()) {
+                        const auto *method = member->AsMethodDefinition();
+                        if (method->IsStatic() && method->IsConstructor()) {
+                            hasStaticConstructor = true;
+                            break;
+                        }
+                    }
+                }
+            }
+            return node;
+        },
+        "static_constructor_check");
+    return hasStaticConstructor;
+}
+
 bool TopLevelStatements::Perform(public_lib::Context *ctx, parser::Program *program)
 {
+    if (HasStaticConstructors(program)) {
+        ctx->parser->LogError(diagnostic::STATIC_CONSTRUCTOR_NOT_SUPPORTED, util::DiagnosticMessageParams {});
+        return false;
+    }
     auto imports = ImportExportDecls(program->VarBinder()->AsETSBinder(), ctx->parser->AsETSParser());
     imports.ParseDefaultSources();
     if (!CheckProgramSourcesConsistency(program)) {
