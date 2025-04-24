@@ -634,11 +634,13 @@ void AddOverloadFlag(ArenaAllocator *allocator, bool isStdLib, varbinder::Variab
 
     if (!currentNode->HasOverload(method)) {
         currentNode->AddOverload(method);
-        method->Function()->Id()->SetVariable(variable);
-        method->Function()->AddFlag(ir::ScriptFunctionFlags::OVERLOAD);
-        method->Function()->AddFlag(ir::ScriptFunctionFlags::EXTERNAL_OVERLOAD);
-        util::UString newInternalName(method->Function()->Scope()->Name(), allocator);
-        method->Function()->Scope()->BindInternalName(newInternalName.View());
+        if (method->Function()->Scope()->InternalName()=="") {
+            method->Function()->Id()->SetVariable(variable);
+            method->Function()->AddFlag(ir::ScriptFunctionFlags::OVERLOAD);
+            method->Function()->AddFlag(ir::ScriptFunctionFlags::EXTERNAL_OVERLOAD);
+            util::UString newInternalName(method->Function()->Scope()->Name(), allocator);
+            method->Function()->Scope()->BindInternalName(newInternalName.View());
+        }
     }
 }
 

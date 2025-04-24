@@ -1035,11 +1035,16 @@ static bool CollectOverload(checker::ETSChecker *checker, ir::MethodDefinition *
             method->Id()->Variable()->SetTsType(checker->GlobalTypeError());
             return false;
         }
-        auto *const overloadType = checker->BuildMethodType(currentFunc->Function());
+
+        auto *const overloadType = currentFunc->TsType() ? currentFunc->TsType()->AsETSFunctionType()
+                                                         : checker->BuildMethodType(currentFunc->Function());
         ldInfo.needHelperOverload |=
             checker->CheckIdenticalOverloads(funcType, overloadType, currentFunc, ldInfo.isDeclare);
 
-        currentFunc->SetTsType(overloadType);
+        if (!currentFunc->TsType()) {
+            currentFunc->SetTsType(overloadType);
+        }
+
         auto overloadSig = currentFunc->Function()->Signature();
         funcType->AddCallSignature(overloadSig);
         if (overloadSig->IsExtensionAccessor()) {
@@ -1268,6 +1273,10 @@ void ETSChecker::ValidateMainSignature(ir::ScriptFunction *func)
 void ETSChecker::BuildFunctionSignature(ir::ScriptFunction *func, bool isConstructSig)
 {
     bool isArrow = func->IsArrow();
+    // note(Ekko): For extenal function overload, need to not change ast tree, for arrow type, need perferred type.
+    if (func->Signature()&&!isArrow) {
+        return;
+    }
     auto *nameVar = isArrow ? nullptr : func->Id()->Variable();
     auto funcName = nameVar == nullptr ? util::StringView() : nameVar->Name();
 
@@ -1275,6 +1284,7 @@ void ETSChecker::BuildFunctionSignature(ir::ScriptFunction *func, bool isConstru
         auto thisVar = func->Scope()->ParamScope()->Params().front();
         thisVar->SetTsType(Context().ContainingClass());
     }
+
     auto *signatureInfo = ComposeSignatureInfo(func->TypeParams(), func->Params());
     auto *returnType = func->GetPreferredReturnType() != nullptr
                            ? func->GetPreferredReturnType()
@@ -1300,8 +1310,9 @@ void ETSChecker::BuildFunctionSignature(ir::ScriptFunction *func, bool isConstru
     if (func->IsEntryPoint()) {
         ValidateMainSignature(func);
     }
-
     VarBinder()->AsETSBinder()->BuildFunctionName(func);
+
+
 }
 
 checker::ETSFunctionType *ETSChecker::BuildMethodType(ir::ScriptFunction *func)
