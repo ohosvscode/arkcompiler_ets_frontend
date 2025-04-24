@@ -15,7 +15,7 @@
 
 class A {
     fld: number[];
-    constructor/* @@ label */(x: int, y?:number, ...p: number[]) {
+    constructor(x: int, y?:number, ...p: number[]) {
         this.fld = p;
     }
 }
@@ -24,6 +24,7 @@ let nums: number[] = [1.0, 2.0, 3.0];
 
 function main() {
     let a2 = new A(1, 1.0, ...nums);
+    for (let i = 0; i < nums.length; i++) {
+        assertEQ(nums[i], a2.fld[i]);
+    }
 }
-
-/* @@@ label Error SyntaxError: Both optional and rest parameters are not allowed in function's parameter list.  */

@@ -20,44 +20,15 @@
 
 namespace ark::es2panda::compiler {
 
-// #23080 code was moved to lowering for no reason
-static bool HasDefaultParameters(const ir::ScriptFunction *function, util::DiagnosticEngine &diagnosticEngine)
+static bool HasDefaultParameters(const ir::ScriptFunction *function)
 {
-    bool hasDefaultParameter = false;
-    bool hasRestParameter = false;
-
     for (auto *const it : function->Params()) {
-        auto const *const param = it->AsETSParameterExpression();
-
-        if (param->IsRestParameter()) {
-            hasRestParameter = true;
-            continue;
-        }
-
-        if (hasRestParameter) {
-            util::DiagnosticMessageParams diagnosticParams = {};
-            diagnosticEngine.LogDiagnostic(diagnostic::REST_PARAM_LAST, std::move(diagnosticParams), param->Start());
-        }
-
-        if (param->IsOptional()) {
-            hasDefaultParameter = true;
-            continue;
-        }
-
-        if (hasDefaultParameter) {
-            util::DiagnosticMessageParams diagnosticParams = {};
-            diagnosticEngine.LogDiagnostic(diagnostic::REQUIRED_PARAM_AFTER_DEFAULT, std::move(diagnosticParams),
-                                           param->Start());
+        if (it->AsETSParameterExpression()->IsOptional()) {
+            return true;
         }
     }
 
-    if (hasDefaultParameter && hasRestParameter) {
-        util::DiagnosticMessageParams diagnosticParams = {};
-        diagnosticEngine.LogDiagnostic(diagnostic::REST_AND_DEFAULT_SAME_TIME, std::move(diagnosticParams),
-                                       function->Start());
-    }
-
-    return hasDefaultParameter;
+    return false;
 }
 
 static ir::TSTypeParameterDeclaration *CreateParameterDeclaraion(ir::MethodDefinition *method, public_lib::Context *ctx)
@@ -271,12 +242,11 @@ static void ProcessGlobalFunctionDefinition(ir::MethodDefinition *method, public
 
 bool DefaultParametersInConstructorLowering::PerformForModule(public_lib::Context *ctx, parser::Program *program)
 {
-    util::DiagnosticEngine *logger = ctx->diagnosticEngine;
     std::vector<ir::MethodDefinition *> foundNodes {};
 
-    program->Ast()->IterateRecursively([&foundNodes, logger](ir::AstNode *ast) {
+    program->Ast()->IterateRecursively([&foundNodes](ir::AstNode *ast) {
         if (ast->IsMethodDefinition() && ast->AsMethodDefinition()->IsConstructor()) {
-            if (HasDefaultParameters(ast->AsMethodDefinition()->Function(), *logger)) {
+            if (HasDefaultParameters(ast->AsMethodDefinition()->Function())) {
                 // store all nodes (which is function definition with default/optional parameters)
                 // to specific list, to process them later, as for now we can't modify AST in the
                 // middle of walking through it

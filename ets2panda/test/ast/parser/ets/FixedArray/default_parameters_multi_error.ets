@@ -22,4 +22,5 @@ function foo2 (x: int, y: int = 0, ...r: FixedArray<int>): int {
   return 4;
 }
 
+/* @@? 16:28 Error SyntaxError: Required parameter follows default parameter(s).  */
 

@@ -342,6 +342,7 @@ protected:
     ir::Statement *ParseClassDeclaration(ir::ClassDefinitionModifiers modifiers,
                                          ir::ModifierFlags flags = ir::ModifierFlags::NONE);
     FunctionSignature ParseFunctionSignature(ParserStatus status);
+    virtual void CheckDefaultParameters([[maybe_unused]] const ir::FunctionSignature &functionSig) {}
 
     [[nodiscard]] virtual std::unique_ptr<lexer::Lexer> InitLexer(const SourceFile &sourceFile);
     // NOLINTNEXTLINE(google-default-arguments)

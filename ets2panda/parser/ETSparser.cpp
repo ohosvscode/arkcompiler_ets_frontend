@@ -682,13 +682,16 @@ ir::TSTypeAliasDeclaration *ETSParser::ParseTypeAliasDeclaration()
     return typeAliasDecl;
 }
 
-std::pair<bool, std::size_t> ETSParser::CheckDefaultParameters(const ir::ScriptFunction *const function)
+void ETSParser::CheckDefaultParameters(const ir::FunctionSignature &functionSig)
 {
     bool hasOptionalParameters = false;
     bool hasRestParameter = false;
-    std::size_t requiredParametersNumber = 0U;
 
-    for (auto *const it : function->Params()) {
+    for (auto *const it : functionSig.Params()) {
+        if (it->IsIdentifier()) {
+            ES2PANDA_ASSERT(it->AsIdentifier()->IsErrorPlaceHolder());
+            continue;
+        }
         auto const *const param = it->AsETSParameterExpression();
 
         if (param->IsRestParameter()) {
@@ -708,15 +711,7 @@ std::pair<bool, std::size_t> ETSParser::CheckDefaultParameters(const ir::ScriptF
         if (hasOptionalParameters) {
             LogError(diagnostic::REQUIRED_PARAM_AFTER_DEFAULT, {}, param->Start());
         }
-
-        ++requiredParametersNumber;
     }
-
-    if (hasOptionalParameters && hasRestParameter) {
-        LogError(diagnostic::REST_AND_DEFAULT_SAME_TIME, {}, function->Start());
-    }
-
-    return std::make_pair(hasOptionalParameters, requiredParametersNumber);
 }
 
 std::string ETSParser::PrimitiveTypeToName(ir::PrimitiveType type) const

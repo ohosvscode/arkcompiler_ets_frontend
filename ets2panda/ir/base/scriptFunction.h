@@ -65,6 +65,11 @@ public:
         return id_;
     }
 
+    const auto &IrSignature() const
+    {
+        return irSignature_;
+    }
+
     [[nodiscard]] const checker::Signature *Signature() const noexcept
     {
         return signature_;
