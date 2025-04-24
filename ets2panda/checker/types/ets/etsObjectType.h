@@ -24,6 +24,9 @@
 #include "ir/ts/tsEnumDeclaration.h"
 #include "varbinder/scope.h"
 #include "ir/base/classDefinition.h"
+#include "checker/checker.h"
+
+#include <checker/checker.h>
 
 namespace ark::es2panda::checker {
 using PropertyProcesser = std::function<varbinder::LocalVariable *(varbinder::LocalVariable *, Type *)>;
@@ -70,6 +73,8 @@ public:
         }
     }
 
+    ETSChecker* GetETSChecker();
+
     void SetSuperType(ETSObjectType *super)
     {
         superType_ = super;
@@ -92,6 +97,7 @@ public:
 
     void SetRelation(TypeRelation *relation)
     {
+        ASSERT(relation);
         relation_ = relation;
     }
 
@@ -361,7 +367,7 @@ public:
                                                                 const util::StringView &name,
                                                                 PropertySearchFlags flags) const;
     bool CheckIdenticalFlags(ETSObjectType *other) const;
-
+    ETSObjectType *CreateETSObjectType(ir::AstNode *declNode, ETSObjectFlags flags);
     void Iterate(const PropertyTraverser &cb) const;
     void ToString(std::stringstream &ss, bool precise) const override;
     void Identical(TypeRelation *relation, Type *other) override;
@@ -369,7 +375,7 @@ public:
     void AssignmentTarget(TypeRelation *relation, Type *source) override;
     bool IsBoxedPrimitive() const;
     Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
-    void UpdateTypeProperties(checker::ETSChecker *checker, PropertyProcesser const &func);
+    void UpdateTypeProperties(PropertyProcesser const &func);
     ETSObjectType *Substitute(TypeRelation *relation, const Substitution *substitution) override;
     ETSObjectType *Substitute(TypeRelation *relation, const Substitution *substitution, bool cache,
                               bool isExtensionFunctionType = false);
@@ -378,7 +384,7 @@ public:
     bool CastNumericObject(TypeRelation *relation, Type *target);
     void IsSupertypeOf(TypeRelation *relation, Type *source) override;
     void IsSubtypeOf(TypeRelation *relation, Type *target) override;
-    Type *AsSuper(Checker *checker, varbinder::Variable *sourceVar) override;
+    Type *AsSuper(checker::Checker * ,varbinder::Variable *sourceVar) override;
     void ToAssemblerType([[maybe_unused]] std::stringstream &ss) const override;
     static std::string NameToDescriptor(util::StringView name);
     void ToDebugInfoType(std::stringstream &ss) const override;
@@ -448,7 +454,7 @@ private:
     void IdenticalUptoTypeArguments(TypeRelation *relation, Type *other);
     void SubstitutePartialTypes(TypeRelation *relation, Type *other);
     void IsGenericSupertypeOf(TypeRelation *relation, ETSObjectType *source);
-    void UpdateTypeProperty(checker::ETSChecker *checker, varbinder::LocalVariable *const prop, PropertyType fieldType,
+    void UpdateTypeProperty(varbinder::LocalVariable *const prop, PropertyType fieldType,
                             PropertyProcesser const &func);
 
     varbinder::LocalVariable *SearchFieldsDecls(const util::StringView &name, PropertySearchFlags flags) const;

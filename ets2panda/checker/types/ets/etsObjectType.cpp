@@ -18,6 +18,12 @@
 #include "checker/ETSchecker.h"
 #include "checker/ets/conversion.h"
 #include "checker/types/globalTypesHolder.h"
+#include "ir/statements/annotationDeclaration.h"
+#include "checker/types/ets/etsAsyncFuncReturnType.h"
+#include "checker/types/ets/etsEnumType.h"
+#include "checker/types/ets/etsDynamicFunctionType.h"
+#include "checker/types/globalTypesHolder.h"
+
 
 namespace ark::es2panda::checker {
 
@@ -800,6 +806,7 @@ void ETSObjectType::IsGenericSupertypeOf(TypeRelation *relation, ETSObjectType *
 
 Type *ETSObjectType::AsSuper(Checker *checker, varbinder::Variable *sourceVar)
 {
+    checker = GetETSChecker();
     if (sourceVar == nullptr) {
         return nullptr;
     }
@@ -986,13 +993,14 @@ void ETSObjectType::SetCopiedTypeProperties(TypeRelation *const relation, ETSObj
     copiedType->effectiveSubstitution_ = ComputeEffectiveSubstitution(relation, baseTypeParams, newTypeArgs);
 
     copiedType->SetTypeArguments(std::move(newTypeArgs));
+    ASSERT(relation);
     copiedType->relation_ = relation;
 }
 
-void ETSObjectType::UpdateTypeProperty(checker::ETSChecker *checker, varbinder::LocalVariable *const prop,
+void ETSObjectType::UpdateTypeProperty(varbinder::LocalVariable *const prop,
                                        PropertyType fieldType, PropertyProcesser const &func)
 {
-    auto const propType = prop->Declaration()->Node()->Check(checker);
+    auto const propType = prop->Declaration()->Node()->Check(GetETSChecker());
 
     auto *const propCopy = func(prop, propType);
     if (fieldType == PropertyType::INSTANCE_FIELD) {
@@ -1004,22 +1012,106 @@ void ETSObjectType::UpdateTypeProperty(checker::ETSChecker *checker, varbinder::
     }
 }
 
-void ETSObjectType::UpdateTypeProperties(checker::ETSChecker *checker, PropertyProcesser const &func)
+void ETSObjectType::UpdateTypeProperties(PropertyProcesser const &func)
 {
     AddTypeFlag(TypeFlag::READONLY);
     for (auto const &prop : InstanceFields()) {
-        UpdateTypeProperty(checker, prop.second, PropertyType::INSTANCE_FIELD, func);
+        UpdateTypeProperty(prop.second, PropertyType::INSTANCE_FIELD, func);
     }
 
     for (auto const &prop : StaticFields()) {
-        UpdateTypeProperty(checker, prop.second, PropertyType::STATIC_FIELD, func);
+        UpdateTypeProperty(prop.second, PropertyType::STATIC_FIELD, func);
     }
 
     if (SuperType() != nullptr) {
-        auto *const superProp = SuperType()->Clone(checker)->AsETSObjectType();
-        superProp->UpdateTypeProperties(checker, func);
+        auto *const superProp = SuperType()->Instantiate(allocator_,relation_,relation_->GetChecker()->GetGlobalTypesHolder())->AsETSObjectType();
+        superProp->UpdateTypeProperties(func);
         SetSuperType(superProp);
     }
+}
+
+
+static util::StringView GetHashFromSubstitution(const Substitution *substitution, const bool extensionFuncFlag, ArenaAllocator *allocator)
+{
+    std::vector<std::string> fields;
+    for (auto [k, v] : *substitution) {
+        std::stringstream ss;
+        k->ToString(ss, true);
+        ss << ":";
+        v->ToString(ss, true);
+        // NOTE (mmartin): change bare address to something more appropriate unique representation
+        ss << ":" << k << ":" << v;
+        fields.push_back(ss.str());
+    }
+    std::sort(fields.begin(), fields.end());
+
+    std::stringstream ss;
+    for (auto &fstr : fields) {
+        ss << fstr;
+        ss << ";";
+    }
+
+    if (extensionFuncFlag) {
+        ss << "extensionFunctionType;";
+    }
+    return util::UString(ss.str(), allocator).View();
+}
+
+static std::pair<util::StringView, util::StringView> GetObjectTypeDeclNames(ir::AstNode *node)
+{
+    if (node->IsClassDefinition()) {
+        return {node->AsClassDefinition()->Ident()->Name(), node->AsClassDefinition()->InternalName()};
+    }
+    if (node->IsTSInterfaceDeclaration()) {
+        return {node->AsTSInterfaceDeclaration()->Id()->Name(), node->AsTSInterfaceDeclaration()->InternalName()};
+    }
+    return {node->AsAnnotationDeclaration()->GetBaseName()->Name(), node->AsAnnotationDeclaration()->InternalName()};
+}
+
+static std::tuple<Language, bool> CheckForDynamicLang(ir::AstNode *declNode, util::StringView assemblerName)
+{
+    Language lang(Language::Id::ETS);
+    bool hasDecl = false;
+
+    if (declNode->IsClassDefinition()) {
+        auto *clsDef = declNode->AsClassDefinition();
+        lang = clsDef->Language();
+        hasDecl = clsDef->IsDeclare();
+    }
+
+    if (declNode->IsTSInterfaceDeclaration()) {
+        auto *ifaceDecl = declNode->AsTSInterfaceDeclaration();
+        lang = ifaceDecl->Language();
+        hasDecl = ifaceDecl->IsDeclare();
+    }
+
+    auto res = compiler::Signatures::Dynamic::LanguageFromType(assemblerName.Utf8());
+    if (res) {
+        lang = *res;
+    }
+
+    return std::make_tuple(lang, hasDecl);
+}
+
+ETSObjectType *ETSObjectType::CreateETSObjectType(ir::AstNode *declNode, ETSObjectFlags flags)
+{
+    auto const [name, internalName] = GetObjectTypeDeclNames(declNode);
+
+    if (declNode->IsClassDefinition() && (declNode->AsClassDefinition()->IsEnumTransformed())) {
+        if (declNode->AsClassDefinition()->IsIntEnumTransformed()) {
+            return Allocator()->New<ETSIntEnumType>(Allocator(), name, internalName, declNode, GetRelation());
+        }
+        ES2PANDA_ASSERT(declNode->AsClassDefinition()->IsStringEnumTransformed());
+        return Allocator()->New<ETSStringEnumType>(Allocator(), name, internalName, declNode, GetRelation());
+    }
+
+    if (auto [lang, hasDecl] = CheckForDynamicLang(declNode, internalName); lang.IsDynamic()) {
+        return Allocator()->New<ETSDynamicType>(Allocator(), std::make_tuple(name, internalName, lang),
+                                                std::make_tuple(declNode, flags, GetRelation()), hasDecl);
+    }
+
+    return Allocator()->New<ETSObjectType>(Allocator(), name, internalName,
+                                           std::make_tuple(declNode, flags, GetRelation()));
 }
 
 // #22951: remove isExtensionFunctionType flag
@@ -1030,10 +1122,9 @@ ETSObjectType *ETSObjectType::Substitute(TypeRelation *relation, const Substitut
         return this;
     }
 
-    auto *const checker = relation->GetChecker()->AsETSChecker();
     auto *base = GetOriginalBaseType();
 
-    ArenaVector<Type *> newTypeArgs {checker->Allocator()->Adapter()};
+    ArenaVector<Type *> newTypeArgs {allocator_->Adapter()};
     const bool anyChange = SubstituteTypeArgs(relation, newTypeArgs, substitution);
     // Lambda types can capture type params in their bodies, normal classes cannot.
     // NOTE: gogabr. determine precise conditions where we do not need to copy.
@@ -1042,7 +1133,7 @@ ETSObjectType *ETSObjectType::Substitute(TypeRelation *relation, const Substitut
         return this;
     }
 
-    const util::StringView hash = checker->GetHashFromSubstitution(substitution, isExtensionFunctionType);
+    const util::StringView hash = GetHashFromSubstitution(substitution, isExtensionFunctionType, allocator_);
     if (cache) {
         if (auto *inst = GetInstantiatedType(hash); inst != nullptr) {
             return inst;
@@ -1054,13 +1145,14 @@ ETSObjectType *ETSObjectType::Substitute(TypeRelation *relation, const Substitut
     }
     relation->IncreaseTypeRecursionCount(base);
 
-    auto *const copiedType = checker->CreateETSObjectType(declNode_, flags_);
+    auto *const copiedType = CreateETSObjectType(declNode_, flags_);
     SetCopiedTypeProperties(relation, copiedType, std::move(newTypeArgs), base);
     if (isExtensionFunctionType) {
         copiedType->AddObjectFlag(checker::ETSObjectFlags::EXTENSION_FUNCTION);
     }
 
     if (cache) {
+        ASSERT(copiedType->GetRelation());
         GetInstantiationMap().try_emplace(hash, copiedType);
     }
 
@@ -1100,6 +1192,11 @@ ETSObjectType *ETSObjectType::SubstituteArguments(TypeRelation *relation, ArenaV
 
     return Substitute(relation, substitution);
 }
+
+ETSChecker* ETSObjectType::GetETSChecker()
+    {
+    return relation_->GetChecker()->AsETSChecker();
+    }
 
 void ETSObjectType::InstantiateProperties() const
 {

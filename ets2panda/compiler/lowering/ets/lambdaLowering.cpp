@@ -1067,6 +1067,8 @@ static bool IsFunctionOrMethodCall(ir::CallExpression const *node)
 
 static ir::AstNode *InsertInvokeCall(public_lib::Context *ctx, ir::CallExpression *call)
 {
+    static int ekko;
+    ++ekko;
     auto *allocator = ctx->allocator;
     auto *checker = ctx->checker->AsETSChecker();
     auto *varBinder = checker->VarBinder()->AsETSBinder();
@@ -1084,6 +1086,7 @@ static ir::AstNode *InsertInvokeCall(public_lib::Context *ctx, ir::CallExpressio
         oldType->IsETSFunctionType() && oldType->AsETSFunctionType()->ArrowSignature()->HasRestParameter();
     util::StringView invokeMethodName =
         util::UString {checker::FunctionalInterfaceInvokeName(arity, hasRestParam), allocator}.View();
+
     auto *prop = ifaceType->GetProperty(invokeMethodName, checker::PropertySearchFlags::SEARCH_INSTANCE_METHOD |
                                                               checker::PropertySearchFlags::SEARCH_IN_INTERFACES);
     ES2PANDA_ASSERT(prop != nullptr);
