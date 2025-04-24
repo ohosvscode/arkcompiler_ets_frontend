@@ -127,6 +127,7 @@ export interface FileKeepInfo {
 export interface FileReservedInfo {
   enumProperties: Set<string>; // Enum members, collected when has initializer.
   propertyParams: Set<string>; // Properties parameters in constructor.
+  decoratorMap?: Object;// collect DecoratorMap
 }
 
 export interface FileWhiteList {
@@ -316,6 +317,7 @@ export class ProjectWhiteListManager {
         const fileReservedInfo: FileReservedInfo = {
           enumProperties: arrayToSet(parsed[key].fileReservedInfo.enumProperties),
           propertyParams: arrayToSet(parsed[key].fileReservedInfo.propertyParams),
+          decoratorMap: parsed[key].fileReservedInfo.decoratorMap
         };
 
         map.set(key, { fileKeepInfo, fileReservedInfo });
@@ -353,6 +355,7 @@ export class ProjectWhiteListManager {
         fileReservedInfo: {
           enumProperties: setToArray(value.fileReservedInfo.enumProperties),
           propertyParams: setToArray(value.fileReservedInfo.propertyParams),
+          decoratorMap: value.fileReservedInfo.decoratorMap,
         },
       };
     }
