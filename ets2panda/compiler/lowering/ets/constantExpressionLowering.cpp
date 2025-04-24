@@ -32,6 +32,7 @@ static ir::BooleanLiteral *CreateBooleanLiteral(bool val, ir::AstNode *parent, c
     auto resNode = util::NodeAllocator::Alloc<ir::BooleanLiteral>(allocator, val);
     resNode->SetParent(parent);
     resNode->SetRange(loc);
+    resNode->SetFolded();
     return resNode;
 }
 
@@ -48,6 +49,7 @@ static ir::NumberLiteral *CreateNumberLiteral(T val, ir::AstNode *parent, const 
 
     resNode->SetParent(parent);
     resNode->SetRange(loc);
+    resNode->SetFolded();
     return resNode;
 }
 
@@ -67,6 +69,7 @@ static ir::CharLiteral *CreateCharLiteral(char16_t val, ir::AstNode *parent, con
     auto *result = util::NodeAllocator::Alloc<ir::CharLiteral>(allocator, val);
     result->SetParent(parent);
     result->SetRange(loc);
+    result->SetFolded();
     return result;
 }
 
