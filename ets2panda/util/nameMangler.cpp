@@ -15,6 +15,7 @@
 
 #include "nameMangler.h"
 
+// this comment is here to have a change in etsfrontend
 namespace ark::es2panda::util {
 std::string NameMangler::CreateMangledNameByTypeAndName(LangFeatureType type, const util::StringView &nodeName)
 {
