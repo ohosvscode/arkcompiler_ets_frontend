@@ -55,12 +55,9 @@ template <typename>
 inline constexpr bool dependent_false_v = false;
 // NOLINTEND(readability-identifier-naming)
 
-// NOLINTNEXTLINE(cppcoreguidelines-pro-type-member-init)
 class Number {
 public:
-    // NOLINTBEGIN(cppcoreguidelines-pro-type-member-init)
     explicit Number() noexcept : num_(static_cast<int32_t>(0)) {};
-    explicit Number(util::StringView str) noexcept : str_(str) {}
     // NOLINTNEXTLINE(bugprone-exception-escape)
     explicit Number(util::StringView str, NumberFlags flags) noexcept;
     explicit Number(util::StringView str, double num) noexcept : str_(str), num_(num) {}
@@ -77,7 +74,6 @@ public:
     DEFAULT_COPY_SEMANTIC(Number);
     DEFAULT_MOVE_SEMANTIC(Number);
     ~Number() = default;
-    // NOLINTEND(cppcoreguidelines-pro-type-member-init)
 
     bool IsByte() const noexcept
     {
@@ -134,10 +130,7 @@ public:
     {
         return std::visit(overloaded {[](int16_t value) { return value; },
                                       [](int8_t value) { return static_cast<int16_t>(value); },
-                                      []([[maybe_unused]] auto value) {
-                                          ES2PANDA_ASSERT(false);
-                                          return static_cast<int16_t>(value);
-                                      }},
+                                      []([[maybe_unused]] auto value) -> int16_t { ES2PANDA_UNREACHABLE(); }},
                           num_);
     }
 
@@ -146,10 +139,7 @@ public:
         return std::visit(overloaded {[](int32_t value) { return value; },
                                       [](int16_t value) { return static_cast<int32_t>(value); },
                                       [](int8_t value) { return static_cast<int32_t>(value); },
-                                      []([[maybe_unused]] auto value) {
-                                          ES2PANDA_ASSERT(false);
-                                          return static_cast<int32_t>(value);
-                                      }},
+                                      []([[maybe_unused]] auto value) -> int32_t { ES2PANDA_UNREACHABLE(); }},
                           num_);
     }
 
@@ -159,10 +149,7 @@ public:
                                       [](int32_t value) { return static_cast<int64_t>(value); },
                                       [](int16_t value) { return static_cast<int64_t>(value); },
                                       [](int8_t value) { return static_cast<int64_t>(value); },
-                                      []([[maybe_unused]] auto value) {
-                                          ES2PANDA_ASSERT(false);
-                                          return static_cast<int64_t>(value);
-                                      }},
+                                      []([[maybe_unused]] auto value) -> int64_t { ES2PANDA_UNREACHABLE(); }},
                           num_);
     }
 
@@ -174,9 +161,10 @@ public:
 
     double GetDouble() const
     {
-        return std::visit(
-            overloaded {[](double value) { return value; }, [](auto value) { return static_cast<double>(value); }},
-            num_);
+        return std::visit(overloaded {[]([[maybe_unused]] std::monostate value) -> double { ES2PANDA_UNREACHABLE(); },
+                                      [](double value) { return value; },
+                                      [](auto value) { return static_cast<double>(value); }},
+                          num_);
     }
 
     const util::StringView &Str() const
@@ -191,7 +179,9 @@ public:
 
     void Negate()
     {
-        std::visit(overloaded {[](auto &value) { value = -value; }}, num_);
+        std::visit(overloaded {[]([[maybe_unused]] std::monostate value) { ES2PANDA_UNREACHABLE(); },
+                               [](auto &value) { value = -value; }},
+                   num_);
         if (std::holds_alternative<int64_t>(num_)) {
             int64_t num = std::get<int64_t>(num_);
             if (num == INT32_MIN) {
@@ -202,7 +192,9 @@ public:
 
     bool IsZero() const
     {
-        return std::visit(overloaded {[](auto &value) { return value == 0; }}, num_);
+        return std::visit(overloaded {[]([[maybe_unused]] std::monostate value) -> bool { ES2PANDA_UNREACHABLE(); },
+                                      [](auto &value) { return value == 0; }},
+                          num_);
     }
 
     // NOLINTBEGIN(readability-else-after-return)
@@ -285,7 +277,7 @@ public:
 
 private:
     util::StringView str_ {};
-    std::variant<int8_t, int16_t, int32_t, int64_t, float, double> num_;
+    std::variant<std::monostate, int8_t, int16_t, int32_t, int64_t, float, double> num_;
     NumberFlags flags_ {NumberFlags::NONE};
 };
 }  // namespace ark::es2panda::lexer

@@ -33,8 +33,9 @@ public:
     static constexpr std::string_view STRING_VALUES_ARRAY_NAME {checker::ETSEnumType::STRING_VALUES_ARRAY_NAME};
     static constexpr std::string_view NAMES_ARRAY_NAME {checker::ETSEnumType::NAMES_ARRAY_NAME};
     static constexpr std::string_view VALUES_ARRAY_NAME {checker::ETSEnumType::VALUES_ARRAY_NAME};
-    static constexpr std::string_view ORDINAL_NAME {"#ordinal"};
     static constexpr std::string_view BASE_CLASS_NAME {"BaseEnum"};
+    static constexpr std::string_view ORDINAL_NAME {"#ordinal"};
+    static constexpr auto ORDINAL_TYPE {ir::PrimitiveType::INT};
 
     enum EnumType { INT = 0, LONG = 1, STRING = 2 };
 

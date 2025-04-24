@@ -344,10 +344,10 @@ ir::AstNode *EnumPostCheckLoweringPhase::GenerateValueOfCall(ir::AstNode *const 
     if (!node->IsExpression()) {
         return node;
     }
+    node->Parent()->AddAstNodeFlags(ir::AstNodeFlags::RECHECK);
     if (node->AsExpression()->TsType()->AsETSEnumType()->NodeIsEnumLiteral(node->AsExpression())) {
         return InlineValueOf(node->AsMemberExpression(), checker_->Allocator());
     }
-    node->Parent()->AddAstNodeFlags(ir::AstNodeFlags::RECHECK);
     auto *callExpr = CreateCallInstanceEnumExpression(checker_, node, checker::ETSEnumType::VALUE_OF_METHOD_NAME);
     return callExpr;
 }

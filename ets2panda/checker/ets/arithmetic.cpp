@@ -736,14 +736,6 @@ static Type *HandelReferenceBinaryEquality(ETSChecker *checker, BinaryArithmOper
         return checker->CreateETSUnionType({typeL, typeR});
     }
 
-    if (typeL->IsETSEnumType() && typeR->IsETSEnumType()) {
-        if (!checker->Relation()->IsIdenticalTo(typeL, typeR)) {
-            checker->LogError(diagnostic::BINOP_INCOMPARABLE, {}, expr->Start());
-            return checker->GlobalTypeError();
-        }
-        return typeL;
-    }
-
     if (typeL->IsETSReferenceType() && typeR->IsETSReferenceType()) {
         checker->Relation()->SetNode(expr->Left());
         if (!checker->CheckValidEqualReferenceType(typeL, typeR)) {
@@ -769,8 +761,6 @@ static Type *CheckBinaryOperatorEqual(ETSChecker *checker, BinaryArithmOperands 
 {
     [[maybe_unused]] auto const [expr, typeL, typeR, reducedL, reducedR] = ops;
 
-    expr->Left()->RemoveAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
-    expr->Right()->RemoveAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
     if (typeL->IsTypeError()) {  // both are errors
         return checker->GlobalTypeError();
     }
@@ -986,6 +976,7 @@ static std::tuple<Type *, Type *> CheckBinaryOperatorHelper(ETSChecker *checker,
     checker::Type *const leftType = typeParams.leftType;
     checker::Type *const rightType = typeParams.rightType;
     checker::Type *tsType {};
+
     BinaryArithmOperands ops = GetBinaryOperands(checker, binaryParams.expr->AsBinaryExpression());
     BinaryArithmOperands opsRepaired = RepairTypeErrorsInOperands(ops);
 
@@ -1029,147 +1020,66 @@ static std::tuple<Type *, Type *> CheckBinaryOperatorHelper(ETSChecker *checker,
     return {tsType, tsType};
 }
 
-namespace {
-
-bool IsEnum(const ir::Expression *expr)
+static void TryAddValueOfFlagToStringEnumOperand(ir::Expression *op, const ir::Expression *otherOp)
 {
-    if (expr == nullptr) {
-        return false;
+    auto type = op->TsType();
+    auto otherType = otherOp->TsType();
+    if (type->IsETSStringEnumType() && (otherType->IsETSStringType() || otherType->IsETSStringEnumType())) {
+        op->AddAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
     }
-
-    auto type = expr->TsType();
-    if (type == nullptr) {
-        return false;
-    }
-
-    return type->IsETSEnumType();
 }
 
-bool IsStringEnum(const ir::Expression *expr)
+static void TryAddValueOfFlagToIntEnumOperand(ir::Expression *op)
 {
-    if (expr == nullptr) {
-        return false;
+    if (op->TsType()->IsETSIntEnumType()) {
+        op->AddAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
     }
-
-    auto type = expr->TsType();
-    if (type == nullptr) {
-        return false;
-    }
-
-    return type->IsETSStringEnumType();
 }
 
-bool IsIntEnum(const ir::Expression *expr)
+static void CheckEnumInOperatorContext(ir::Expression *expression, lexer::TokenType opType, ir::Expression *left,
+                                       ir::Expression *right, ETSChecker *checker)
 {
-    if (expr == nullptr) {
-        return false;
-    }
+    auto [lType, rType] = std::tuple {left->TsType(), right->TsType()};
 
-    auto type = expr->TsType();
-    if (type == nullptr) {
-        return false;
-    }
-
-    return type->IsETSIntEnumType();
-}
-
-bool CheckNumericOperatorContext(ir::Expression *expression, lexer::TokenType op)
-{
-    const bool isMultiplicative = op == lexer::TokenType::PUNCTUATOR_MULTIPLY ||
-                                  op == lexer::TokenType::PUNCTUATOR_DIVIDE || op == lexer::TokenType::PUNCTUATOR_MOD;
-    const bool isAdditive = op == lexer::TokenType::PUNCTUATOR_PLUS || op == lexer::TokenType::PUNCTUATOR_MINUS;
-    const bool isShift = op == lexer::TokenType::PUNCTUATOR_LEFT_SHIFT ||
-                         op == lexer::TokenType::PUNCTUATOR_RIGHT_SHIFT ||
-                         op == lexer::TokenType::PUNCTUATOR_UNSIGNED_RIGHT_SHIFT;
-    const bool isRelational =
-        op == lexer::TokenType::PUNCTUATOR_GREATER_THAN || op == lexer::TokenType::PUNCTUATOR_GREATER_THAN_EQUAL ||
-        op == lexer::TokenType::PUNCTUATOR_LESS_THAN || op == lexer::TokenType::PUNCTUATOR_LESS_THAN_EQUAL;
-    const bool isEquality = op == lexer::TokenType::PUNCTUATOR_EQUAL || op == lexer::TokenType::PUNCTUATOR_NOT_EQUAL;
-    const bool isBitwise = op == lexer::TokenType::PUNCTUATOR_BITWISE_AND ||
-                           op == lexer::TokenType::PUNCTUATOR_BITWISE_OR ||
-                           op == lexer::TokenType::PUNCTUATOR_BITWISE_XOR;
-    const bool isConditionalAndOr =
-        op == lexer::TokenType::PUNCTUATOR_LOGICAL_AND || op == lexer::TokenType::PUNCTUATOR_LOGICAL_OR;
-
-    if (IsIntEnum(expression)) {
-        if (isMultiplicative || isAdditive || isShift || isRelational || isEquality || isBitwise ||
-            isConditionalAndOr) {
-            expression->AddAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
+    switch (opType) {
+        case lexer::TokenType::PUNCTUATOR_GREATER_THAN:
+        case lexer::TokenType::PUNCTUATOR_GREATER_THAN_EQUAL:
+        case lexer::TokenType::PUNCTUATOR_LESS_THAN:
+        case lexer::TokenType::PUNCTUATOR_LESS_THAN_EQUAL:
+        case lexer::TokenType::PUNCTUATOR_EQUAL:
+        case lexer::TokenType::PUNCTUATOR_NOT_EQUAL: {
+            if (lType->IsETSEnumType() && rType->IsETSEnumType() && !checker->Relation()->IsIdenticalTo(lType, rType)) {
+                checker->LogError(diagnostic::BINOP_INCOMPARABLE, {}, expression->Start());
+                return;
+            }
+            [[fallthrough]];
         }
-        return true;
-    }
-    return false;
-}
-
-void CheckStringOperatorContext(ir::Expression *expression, checker::Type *otherType, lexer::TokenType op)
-{
-    const bool isEquality = op == lexer::TokenType::PUNCTUATOR_EQUAL || op == lexer::TokenType::PUNCTUATOR_NOT_EQUAL;
-    const bool isRelational =
-        op == lexer::TokenType::PUNCTUATOR_GREATER_THAN || op == lexer::TokenType::PUNCTUATOR_GREATER_THAN_EQUAL ||
-        op == lexer::TokenType::PUNCTUATOR_LESS_THAN || op == lexer::TokenType::PUNCTUATOR_LESS_THAN_EQUAL;
-    if (IsStringEnum(expression) && (otherType->IsETSStringType() || otherType->IsETSStringEnumType())) {
-        if (op == lexer::TokenType::PUNCTUATOR_PLUS || isRelational || isEquality) {
-            expression->AddAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
+        case lexer::TokenType::PUNCTUATOR_PLUS: {
+            TryAddValueOfFlagToStringEnumOperand(left, right);
+            TryAddValueOfFlagToStringEnumOperand(right, left);
+            [[fallthrough]];
         }
+        case lexer::TokenType::PUNCTUATOR_MULTIPLY:
+        case lexer::TokenType::PUNCTUATOR_DIVIDE:
+        case lexer::TokenType::PUNCTUATOR_MOD:
+        case lexer::TokenType::PUNCTUATOR_MINUS:
+        case lexer::TokenType::PUNCTUATOR_LEFT_SHIFT:
+        case lexer::TokenType::PUNCTUATOR_RIGHT_SHIFT:
+        case lexer::TokenType::PUNCTUATOR_UNSIGNED_RIGHT_SHIFT:
+        case lexer::TokenType::PUNCTUATOR_BITWISE_AND:
+        case lexer::TokenType::PUNCTUATOR_BITWISE_OR:
+        case lexer::TokenType::PUNCTUATOR_BITWISE_XOR:
+        case lexer::TokenType::PUNCTUATOR_LOGICAL_AND:
+        case lexer::TokenType::PUNCTUATOR_LOGICAL_OR: {
+            TryAddValueOfFlagToIntEnumOperand(left);
+            TryAddValueOfFlagToIntEnumOperand(right);
+            break;
+        }
+        default:
+            // NOTE(dkofanov): What about the '+=' operation?
+            break;
     }
 }
-
-bool CheckRelationalOperatorsBetweenEnums(ETSChecker *checker, ir::BinaryExpression *expr)
-{
-    auto left = expr->Left();
-    auto right = expr->Right();
-    auto op = expr->OperatorType();
-
-    if (!IsEnum(left) || !IsEnum(right)) {
-        return false;
-    }
-
-    if (!checker->Relation()->IsIdenticalTo(left->TsType(), right->TsType())) {
-        checker->LogError(diagnostic::BINOP_INCOMPARABLE, {}, expr->Start());
-        return false;
-    }
-
-    const bool isRelational =
-        op == lexer::TokenType::PUNCTUATOR_GREATER_THAN || op == lexer::TokenType::PUNCTUATOR_GREATER_THAN_EQUAL ||
-        op == lexer::TokenType::PUNCTUATOR_LESS_THAN || op == lexer::TokenType::PUNCTUATOR_LESS_THAN_EQUAL;
-    const bool isEquality = op == lexer::TokenType::PUNCTUATOR_EQUAL || op == lexer::TokenType::PUNCTUATOR_NOT_EQUAL;
-
-    if (isRelational || isEquality) {
-        left->AddAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
-        right->AddAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
-        return true;
-    }
-    return false;
-}
-
-void CheckNeedToGenerateGetValueForBinaryExpression(ir::Expression *expression, ETSChecker *checker)
-{
-    if (!expression->IsBinaryExpression()) {
-        return;
-    }
-
-    auto binaryExpression = expression->AsBinaryExpression();
-    auto op = binaryExpression->OperatorType();
-    auto leftExp = binaryExpression->Left();
-    auto rightExp = binaryExpression->Right();
-
-    // Numeric Operator Context
-    auto leftIsIntEnum = CheckNumericOperatorContext(leftExp, op);
-    auto rightIsIntEnum = CheckNumericOperatorContext(rightExp, op);
-    if (leftIsIntEnum || rightIsIntEnum) {
-        return;
-    }
-
-    // String Operator Context
-    CheckStringOperatorContext(leftExp, rightExp->TsType(), op);
-    CheckStringOperatorContext(rightExp, leftExp->TsType(), op);
-
-    // Relational operators if both are enumeration Types
-    if (CheckRelationalOperatorsBetweenEnums(checker, expression->AsBinaryExpression())) {
-        return;
-    }
-}
-}  // namespace
 
 std::tuple<Type *, Type *> ETSChecker::CheckArithmeticOperations(
     ir::Expression *expr, std::tuple<ir::Expression *, ir::Expression *, lexer::TokenType, lexer::SourcePosition> op,
@@ -1185,6 +1095,7 @@ std::tuple<Type *, Type *> ETSChecker::CheckArithmeticOperations(
     if (rightType->IsETSUnionType()) {
         rightType = GetNonConstantType(rightType);
     }
+    CheckEnumInOperatorContext(expr, operationType, left, right, this);
 
     auto checkMap = GetCheckMap();
     if (checkMap.find(operationType) != checkMap.end()) {
@@ -1201,7 +1112,6 @@ std::tuple<Type *, Type *> ETSChecker::CheckArithmeticOperations(
         return {tsType, tsType};
     }
 
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     return CheckBinaryOperatorHelper(this, {left, right, expr, operationType, pos, isEqualOp},
                                      {leftType, rightType, unboxedL, unboxedR});
 }
@@ -1249,8 +1159,6 @@ std::tuple<Type *, Type *> ETSChecker::CheckBinaryOperator(ir::Expression *left,
         LogError(diagnostic::BINOP_UNEXPECTED_ERROR, {}, pos);
         return {leftType, leftType};
     }
-
-    CheckNeedToGenerateGetValueForBinaryExpression(expr, this);
 
     const bool isLogicalExtendedOperator = (operationType == lexer::TokenType::PUNCTUATOR_LOGICAL_AND) ||
                                            (operationType == lexer::TokenType::PUNCTUATOR_LOGICAL_OR);
