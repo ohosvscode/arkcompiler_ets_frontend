@@ -1526,6 +1526,7 @@ bool ETSChecker::TypeInference(Signature *signature, const ArenaVector<ir::Expre
         }
 
         arrowFuncExpr->SetTsType(nullptr);
+        arrowFuncExpr->SetPreferredType(nullptr);
 
         // Note: If the signatures are from lambdas, then they have no `Function`.
         auto const *const param =

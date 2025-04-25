@@ -2523,6 +2523,9 @@ void ETSChecker::InferTypesForLambda(ir::ScriptFunction *lambda, Signature *sign
     for (size_t i = 0; i < lambda->Params().size(); ++i) {
         auto *const lambdaParam = lambda->Params().at(i)->AsETSParameterExpression()->Ident();
         if (lambdaParam->TypeAnnotation() == nullptr) {
+            if (signature->Params().at(i)->TsType()->IsETSTypeParameter()) {
+                continue;
+            }
             // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
             lambdaParam->Variable()->SetTsType(signature->Params().at(i)->TsType());
             lambdaParam->SetTsType(signature->Params().at(i)->TsType());
@@ -2530,6 +2533,9 @@ void ETSChecker::InferTypesForLambda(ir::ScriptFunction *lambda, Signature *sign
     }
 
     if (lambda->ReturnTypeAnnotation() == nullptr) {
+        if (signature->ReturnType()->IsETSTypeParameter()) {
+            return;
+        }
         // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         lambda->SetPreferredReturnType(signature->ReturnType());
     }
