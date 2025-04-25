@@ -83,6 +83,8 @@ import { BUILTIN_GENERIC_CONSTRUCTORS } from './utils/consts/BuiltinGenericConst
 import { DEFAULT_DECORATOR_WHITE_LIST } from './utils/consts/DefaultDecoratorWhitelist';
 import { INVALID_IDENTIFIER_KEYWORDS } from './utils/consts/InValidIndentifierKeywords';
 import { WORKER_MODULES, WORKER_TEXT } from './utils/consts/WorkerAPI';
+import { COLLECTIONS_TEXT, COLLECTIONS_MODULES } from './utils/consts/CollectionsAPI';
+import { ARKTSUTILS_TEXT, ARKTSUTILS_MODULES } from './utils/consts/ArkTSUtilsAPI';
 import { ETS_PART, PATH_SEPARATOR } from './utils/consts/OhmUrl';
 import {
   DOUBLE_DOLLAR_IDENTIFIER,
@@ -102,7 +104,7 @@ import { ARKTS_IGNORE_DIRS_OH_MODULES } from './utils/consts/ArktsIgnorePaths';
 import type { ApiInfo, ApiListItem } from './utils/consts/SdkWhitelist';
 import { ApiList, SdkProblem } from './utils/consts/SdkWhitelist';
 import * as apiWhiteList from './data/SdkWhitelist.json';
-import { USE_SHARED, USE_CONCURRENT } from './utils/consts/ConcurrentAPI';
+import { USE_SHARED, USE_CONCURRENT, ESLIB_SHAREDMEMORY_FILENAME } from './utils/consts/ConcurrentAPI';
 
 interface InterfaceSymbolTypeResult {
   propNames: string[];
@@ -3096,6 +3098,8 @@ export class TypeScriptLinter {
 
     if (isArkTs2) {
       this.checkWorkerSymbol(tsIdentSym, node);
+      this.checkCollectionsSymbol(tsIdentSym, node);
+      this.checkArkTSUtilsSymbol(tsIdentSym, node);
     }
     if (isArkTs2 && tsIdentifier.text === LIKE_FUNCTION && isStdLibrarySymbol(tsIdentSym)) {
       this.incrementCounters(node, FaultID.ExplicitFunctionType);
@@ -4111,6 +4115,7 @@ export class TypeScriptLinter {
   private handleNewExpression(node: ts.Node): void {
     const tsNewExpr = node as ts.NewExpression;
 
+    this.handleSharedArrayBuffer(tsNewExpr);
     this.handleSdkDuplicateDeclName(tsNewExpr);
 
     if (this.options.advancedClassChecks || this.options.arkts2) {
@@ -4247,9 +4252,25 @@ export class TypeScriptLinter {
     }
   }
 
+  private handleSharedArrayBuffer(node: ts.TypeReferenceNode | ts.NewExpression): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+    const typeNameIdentifer = ts.isTypeReferenceNode(node) ? node.typeName : node.expression;
+    const decls = this.tsUtils.trueSymbolAtLocation(typeNameIdentifer)?.getDeclarations();
+    const isSharedMemoryEsLib = decls?.some((decl) => {
+      const srcFileName = decl.getSourceFile().fileName;
+      return srcFileName.endsWith(ESLIB_SHAREDMEMORY_FILENAME);
+    });
+    if (isSharedMemoryEsLib) {
+      this.incrementCounters(typeNameIdentifer, FaultID.SharedArrayBufferDeprecated);
+    }
+  }
+
   private handleTypeReference(node: ts.Node): void {
     const typeRef = node as ts.TypeReferenceNode;
 
+    this.handleSharedArrayBuffer(typeRef);
     this.handleSdkDuplicateDeclName(typeRef);
 
     this.handleSdkConstructorIface(typeRef);
@@ -5710,21 +5731,35 @@ export class TypeScriptLinter {
     }
   }
 
+  private checkArkTSUtilsSymbol(symbol: ts.Symbol, node: ts.Node): void {
+    this.checkSymbol(symbol, node, ARKTSUTILS_TEXT, ARKTSUTILS_MODULES, FaultID.LimitedStdLibApi);
+  }
+
+  private checkCollectionsSymbol(symbol: ts.Symbol, node: ts.Node): void {
+    this.checkSymbol(symbol, node, COLLECTIONS_TEXT, COLLECTIONS_MODULES, FaultID.LimitedStdLibApi);
+  }
+
   private checkWorkerSymbol(symbol: ts.Symbol, node: ts.Node): void {
-    if (symbol.name === WORKER_TEXT) {
+    this.checkSymbol(symbol, node, WORKER_TEXT, WORKER_MODULES, FaultID.LimitedStdLibApi);
+  }
+
+  private checkSymbol(symbol: ts.Symbol, node: ts.Node, symbolName: string, modules: string[], faultId: FaultID): void {
+    if (symbol.name === symbolName) {
       const decl = TsUtils.getDeclaration(symbol);
 
       if (!decl) {
         return;
       }
+
       const sourceFile = decl.getSourceFile();
       const fileName = path.basename(sourceFile.fileName);
+
       if (
-        WORKER_MODULES.some((moduleName) => {
+        modules.some((moduleName) => {
           return fileName.startsWith(moduleName);
         })
       ) {
-        this.incrementCounters(node, FaultID.LimitedStdLibApi);
+        this.incrementCounters(node, faultId);
       }
     }
   }

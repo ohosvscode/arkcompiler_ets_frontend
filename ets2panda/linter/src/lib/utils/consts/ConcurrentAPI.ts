@@ -15,3 +15,4 @@
 
 export const USE_CONCURRENT = 'use concurrent';
 export const USE_SHARED = 'use shared';
+export const ESLIB_SHAREDMEMORY_FILENAME = 'lib.es2017.sharedmemory.d.ts';
