@@ -2104,7 +2104,9 @@ export class TsUtils {
       }
     }
     // We allow computed property names if expression is string literal or string Enum member
-    return ts.isStringLiteralLike(expr) || this.isEnumStringLiteral(computedProperty.expression);
+    return (
+      !this.options.arkts2 && (ts.isStringLiteralLike(expr) || this.isEnumStringLiteral(computedProperty.expression))
+    );
   }
 
   skipPropertyInferredTypeCheck(
@@ -3680,5 +3682,49 @@ export class TsUtils {
       }
     }
     return false;
+  }
+
+  static typeIsCapturedFromEnclosingLocalScope(type: ts.Type, enclosingStmt: ts.Node): boolean {
+    let symNode: ts.Node | undefined = TsUtils.getDeclaration(type.getSymbol());
+
+    while (symNode) {
+      if (symNode === enclosingStmt) {
+        return true;
+      }
+      symNode = symNode.parent;
+    }
+
+    return false;
+  }
+
+  nodeCapturesValueFromEnclosingLocalScope(targetNode: ts.Node, enclosingStmt: ts.Node): boolean {
+    let found = false;
+
+    const callback = (node: ts.Node): void => {
+      if (!ts.isIdentifier(node)) {
+        return;
+      }
+      const sym = this.tsTypeChecker.getSymbolAtLocation(node);
+      let symNode: ts.Node | undefined = TsUtils.getDeclaration(sym);
+      while (symNode) {
+        if (symNode === targetNode) {
+          // Symbol originated from the target node. Skip and continue to search
+          return;
+        }
+        if (symNode === enclosingStmt) {
+          found = true;
+          return;
+        }
+        symNode = symNode.parent;
+      }
+    };
+
+    const stopCondition = (node: ts.Node): boolean => {
+      void node;
+      return found;
+    };
+
+    forEachNodeInSubtree(targetNode, callback, stopCondition);
+    return found;
   }
 }

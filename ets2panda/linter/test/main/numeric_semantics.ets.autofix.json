@@ -762,6 +762,13 @@
             "endLine": 146,
             "endColumn": 21,
             "problem": "ObjectLiteralProperty",
+            "autofix": [
+                {
+                    "start": 3129,
+                    "end": 3145,
+                    "replacementText": "openFolderLayout: openFolderLayout"
+                }
+            ],
             "suggest": "",
             "rule": "Object literal properties can only contain name-value pairs (arkts-obj-literal-props)",
             "severity": "ERROR"
@@ -772,6 +779,13 @@
             "endLine": 147,
             "endColumn": 21,
             "problem": "ObjectLiteralProperty",
+            "autofix": [
+                {
+                    "start": 3237,
+                    "end": 3253,
+                    "replacementText": "openFolderLayout: openFolderLayout"
+                }
+            ],
             "suggest": "",
             "rule": "Object literal properties can only contain name-value pairs (arkts-obj-literal-props)",
             "severity": "ERROR"
@@ -782,6 +796,13 @@
             "endLine": 149,
             "endColumn": 8,
             "problem": "ObjectLiteralProperty",
+            "autofix": [
+                {
+                    "start": 3345,
+                    "end": 3348,
+                    "replacementText": "let: let"
+                }
+            ],
             "suggest": "",
             "rule": "Object literal properties can only contain name-value pairs (arkts-obj-literal-props)",
             "severity": "ERROR"
@@ -792,6 +813,13 @@
             "endLine": 149,
             "endColumn": 23,
             "problem": "ObjectLiteralProperty",
+            "autofix": [
+                {
+                    "start": 3349,
+                    "end": 3363,
+                    "replacementText": "pos: pos"
+                }
+            ],
             "suggest": "",
             "rule": "Object literal properties can only contain name-value pairs (arkts-obj-literal-props)",
             "severity": "ERROR"
@@ -802,6 +830,13 @@
             "endLine": 150,
             "endColumn": 104,
             "problem": "ObjectLiteralProperty",
+            "autofix": [
+                {
+                    "start": 3370,
+                    "end": 3469,
+                    "replacementText": "pos: pos"
+                }
+            ],
             "suggest": "",
             "rule": "Object literal properties can only contain name-value pairs (arkts-obj-literal-props)",
             "severity": "ERROR"
@@ -812,6 +847,13 @@
             "endLine": 151,
             "endColumn": 8,
             "problem": "ObjectLiteralProperty",
+            "autofix": [
+                {
+                    "start": 3476,
+                    "end": 3479,
+                    "replacementText": "let: let"
+                }
+            ],
             "suggest": "",
             "rule": "Object literal properties can only contain name-value pairs (arkts-obj-literal-props)",
             "severity": "ERROR"
@@ -822,6 +864,13 @@
             "endLine": 151,
             "endColumn": 61,
             "problem": "ObjectLiteralProperty",
+            "autofix": [
+                {
+                    "start": 3480,
+                    "end": 3532,
+                    "replacementText": "editModeTranslateY: editModeTranslateY"
+                }
+            ],
             "suggest": "",
             "rule": "Object literal properties can only contain name-value pairs (arkts-obj-literal-props)",
             "severity": "ERROR"

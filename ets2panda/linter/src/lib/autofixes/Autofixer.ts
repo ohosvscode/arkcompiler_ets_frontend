@@ -16,7 +16,6 @@
 import * as ts from 'typescript';
 import { TsUtils } from '../utils/TsUtils';
 import { scopeContainsThis } from '../utils/functions/ContainsThis';
-import { forEachNodeInSubtree } from '../utils/functions/ForEachNodeInSubtree';
 import { NameGenerator } from '../utils/functions/NameGenerator';
 import { isAssignmentOperator } from '../utils/functions/isAssignmentOperator';
 import { SymbolCache } from './SymbolCache';
@@ -61,6 +60,12 @@ const UNDEFINED_NAME = 'undefined';
 const GENERATED_OBJECT_LITERAL_INTERFACE_NAME = 'GeneratedObjectLiteralInterface_';
 const GENERATED_OBJECT_LITERAL_INTERFACE_TRESHOLD = 1000;
 
+const GENERATED_OBJECT_LITERAL_CLASS_NAME = 'GeneratedObjectLiteralClass_';
+const GENERATED_OBJECT_LITERAL_CLASS_TRESHOLD = 1000;
+
+const GENERATED_OBJECT_LITERAL_INIT_INTERFACE_NAME = 'GeneratedObjectLiteralInitInterface_';
+const GENERATED_OBJECT_LITERAL_INIT_INTERFACE_TRESHOLD = 1000;
+
 const GENERATED_TYPE_LITERAL_INTERFACE_NAME = 'GeneratedTypeLiteralInterface_';
 const GENERATED_TYPE_LITERAL_INTERFACE_TRESHOLD = 1000;
 
@@ -74,6 +79,16 @@ const GENERATED_IMPORT_VARIABLE_NAME = 'GeneratedImportVar_';
 const GENERATED_IMPORT_VARIABLE_TRESHOLD = 1000;
 
 const SPECIAL_LIB_NAME = 'specialAutofixLib';
+
+const OBJECT_LITERAL_CLASS_CONSTRUCTOR_PARAM_NAME = 'init';
+
+interface CreateClassPropertyForObjectLiteralParams {
+  prop: ts.PropertyAssignment | ts.ShorthandPropertyAssignment;
+  enclosingStmt: ts.Node;
+  classFields: ts.PropertyDeclaration[];
+  ctorBodyStmts: ts.Statement[];
+  ctorInitProps: ts.PropertyAssignment[];
+}
 
 export interface Autofix {
   replacementText: string;
@@ -112,6 +127,16 @@ export class Autofixer {
   private readonly objectLiteralInterfaceNameGenerator = new NameGenerator(
     GENERATED_OBJECT_LITERAL_INTERFACE_NAME,
     GENERATED_OBJECT_LITERAL_INTERFACE_TRESHOLD
+  );
+
+  private readonly objectLiteralClassNameGenerator = new NameGenerator(
+    GENERATED_OBJECT_LITERAL_CLASS_NAME,
+    GENERATED_OBJECT_LITERAL_CLASS_TRESHOLD
+  );
+
+  private readonly objectLiteralInitInterfaceNameGenerator = new NameGenerator(
+    GENERATED_OBJECT_LITERAL_INIT_INTERFACE_NAME,
+    GENERATED_OBJECT_LITERAL_INIT_INTERFACE_TRESHOLD
   );
 
   private readonly importVarNameGenerator = new NameGenerator(
@@ -1794,7 +1819,11 @@ export class Autofixer {
         return this.fixRecordObjectLiteral(objectLiteralExpr);
       }
 
-      // Can't fix when object literal has a contextual type.
+      // Here, we only fix object literal that doesn't have a contextual type.
+      return undefined;
+    }
+
+    if (Autofixer.hasUnfixableProperty(objectLiteralExpr)) {
       return undefined;
     }
 
@@ -1803,6 +1832,28 @@ export class Autofixer {
       return undefined;
     }
 
+    if (Autofixer.hasMethodsOrAccessors(objectLiteralExpr)) {
+      return this.fixObjectLiteralAsClass(objectLiteralExpr, undefined, enclosingStmt);
+    }
+    return this.fixUntypedObjectLiteralAsInterface(objectLiteralExpr, enclosingStmt);
+  }
+
+  private static hasUnfixableProperty(objectLiteralExpr: ts.ObjectLiteralExpression): boolean {
+    return objectLiteralExpr.properties.some((prop) => {
+      return ts.isSpreadAssignment(prop) || !ts.isIdentifier(prop.name);
+    });
+  }
+
+  private static hasMethodsOrAccessors(objectLiteralExpr: ts.ObjectLiteralExpression): boolean {
+    return objectLiteralExpr.properties.some((prop) => {
+      return ts.isMethodDeclaration(prop) || ts.isAccessor(prop);
+    });
+  }
+
+  private fixUntypedObjectLiteralAsInterface(
+    objectLiteralExpr: ts.ObjectLiteralExpression,
+    enclosingStmt: ts.Node
+  ): Autofix[] | undefined {
     const newInterfaceProps = this.getInterfacePropertiesFromObjectLiteral(objectLiteralExpr, enclosingStmt);
     if (!newInterfaceProps) {
       return undefined;
@@ -1815,7 +1866,7 @@ export class Autofixer {
     }
 
     return [
-      this.createNewInterface(srcFile, newInterfaceName, newInterfaceProps, enclosingStmt.getStart()),
+      this.createNewInterfaceForObjectLiteral(srcFile, newInterfaceName, newInterfaceProps, enclosingStmt.getStart()),
       this.fixObjectLiteralExpression(srcFile, newInterfaceName, objectLiteralExpr)
     ];
   }
@@ -1851,7 +1902,7 @@ export class Autofixer {
       return undefined;
     }
 
-    if (Autofixer.propertyTypeIsCapturedFromEnclosingLocalScope(propType, enclosingStmt)) {
+    if (TsUtils.typeIsCapturedFromEnclosingLocalScope(propType, enclosingStmt)) {
       return undefined;
     }
 
@@ -1869,21 +1920,7 @@ export class Autofixer {
     return newProp;
   }
 
-  private static propertyTypeIsCapturedFromEnclosingLocalScope(type: ts.Type, enclosingStmt: ts.Node): boolean {
-    const sym = type.getSymbol();
-    let symNode: ts.Node | undefined = TsUtils.getDeclaration(sym);
-
-    while (symNode) {
-      if (symNode === enclosingStmt) {
-        return true;
-      }
-      symNode = symNode.parent;
-    }
-
-    return false;
-  }
-
-  private createNewInterface(
+  private createNewInterfaceForObjectLiteral(
     srcFile: ts.SourceFile,
     interfaceName: string,
     members: ts.TypeElement[],
@@ -1945,6 +1982,287 @@ export class Autofixer {
     return (decl.exclamationToken || decl.name).getEnd();
   }
 
+  private fixObjectLiteralAsClass(
+    objectLiteralExpr: ts.ObjectLiteralExpression,
+    typeDecl: ts.ClassDeclaration | ts.InterfaceDeclaration | undefined,
+    enclosingStmt: ts.Node
+  ): Autofix[] | undefined {
+    if (this.utils.nodeCapturesValueFromEnclosingLocalScope(objectLiteralExpr, enclosingStmt)) {
+      return undefined;
+    }
+
+    const srcFile = objectLiteralExpr.getSourceFile();
+    const newClassName = TsUtils.generateUniqueName(this.objectLiteralClassNameGenerator, srcFile);
+    if (!newClassName) {
+      return undefined;
+    }
+
+    const newInitInterfaceName = TsUtils.generateUniqueName(this.objectLiteralInitInterfaceNameGenerator, srcFile);
+    if (!newInitInterfaceName) {
+      return undefined;
+    }
+
+    const classDeclAndCtorInitProps = this.createClassDeclForObjectLiteral(
+      objectLiteralExpr,
+      enclosingStmt,
+      newClassName,
+      newInitInterfaceName,
+      typeDecl
+    );
+    if (!classDeclAndCtorInitProps) {
+      return undefined;
+    }
+    const { classDecl, ctorInitProps } = classDeclAndCtorInitProps;
+
+    const classDeclPos = enclosingStmt.getStart();
+    let classDeclText = this.printer.printNode(ts.EmitHint.Unspecified, classDecl, srcFile) + '\n\n';
+
+    const ctorArgs: ts.Expression[] = [];
+    if (ctorInitProps.length) {
+      classDeclText += this.createInitInterfaceForObjectLiteral(srcFile, newInitInterfaceName, classDecl) + '\n\n';
+      ctorArgs.push(ts.factory.createObjectLiteralExpression(ctorInitProps, ctorInitProps.length > 1));
+    }
+    const newExpr = ts.factory.createNewExpression(ts.factory.createIdentifier(newClassName), undefined, ctorArgs);
+    const newExprText = this.printer.printNode(ts.EmitHint.Unspecified, newExpr, srcFile);
+    const ctorCallAutofix = {
+      start: objectLiteralExpr.getStart(),
+      end: objectLiteralExpr.getEnd(),
+      replacementText: newExprText
+    };
+
+    return [{ start: classDeclPos, end: classDeclPos, replacementText: classDeclText }, ctorCallAutofix];
+  }
+
+  private createClassDeclForObjectLiteral(
+    objectLiteralExpr: ts.ObjectLiteralExpression,
+    enclosingStmt: ts.Node,
+    newClassName: string,
+    newInitInterfaceName: string,
+    typeDecl: ts.ClassDeclaration | ts.InterfaceDeclaration | undefined
+  ): { classDecl: ts.ClassDeclaration; ctorInitProps: ts.PropertyAssignment[] } | undefined {
+    const classFields: ts.PropertyDeclaration[] = [];
+    const classMethods: (ts.MethodDeclaration | ts.AccessorDeclaration)[] = [];
+    const ctorBodyStmts: ts.Statement[] = [];
+    const ctorInitProps: ts.PropertyAssignment[] = [];
+
+    Autofixer.addSuperCallToObjectLiteralConstructor(typeDecl, ctorBodyStmts);
+
+    for (const prop of objectLiteralExpr.properties) {
+      if (ts.isSpreadAssignment(prop) || !ts.isIdentifier(prop.name)) {
+        return undefined;
+      }
+      if (ts.isMethodDeclaration(prop) || ts.isAccessor(prop)) {
+        classMethods.push(prop);
+        continue;
+      }
+      const created = this.createClassPropertyForObjectLiteral({
+        prop,
+        enclosingStmt,
+        classFields,
+        ctorBodyStmts,
+        ctorInitProps
+      });
+      if (!created) {
+        return undefined;
+      }
+    }
+
+    const classElements: ts.ClassElement[] = [...classFields];
+    if (ctorInitProps.length) {
+      classElements.push(Autofixer.createClassConstructorForObjectLiteral(newInitInterfaceName, ctorBodyStmts));
+    }
+    classElements.push(...classMethods);
+
+    const heritageClauses = Autofixer.createHeritageClausesForObjectLiteralClass(typeDecl);
+
+    return {
+      classDecl: ts.factory.createClassDeclaration(undefined, newClassName, undefined, heritageClauses, classElements),
+      ctorInitProps
+    };
+  }
+
+  private static addSuperCallToObjectLiteralConstructor(
+    typeDecl: ts.ClassDeclaration | ts.InterfaceDeclaration | undefined,
+    ctorBodyStmts: ts.Statement[]
+  ): void {
+    if (typeDecl && ts.isClassDeclaration(typeDecl)) {
+      const superCall = ts.factory.createExpressionStatement(
+        ts.factory.createCallExpression(ts.factory.createSuper(), undefined, [])
+      );
+      ctorBodyStmts.push(superCall);
+    }
+  }
+
+  private createClassPropertyForObjectLiteral(
+    createClassPropParams: CreateClassPropertyForObjectLiteralParams
+  ): boolean {
+    const { prop, enclosingStmt, classFields, ctorBodyStmts, ctorInitProps } = createClassPropParams;
+    if (!ts.isIdentifier(prop.name)) {
+      return false;
+    }
+    const propType = this.typeChecker.getTypeAtLocation(prop);
+
+    // Can't capture generic type parameters of enclosing declarations.
+    if (this.utils.hasGenericTypeParameter(propType)) {
+      return false;
+    }
+
+    if (TsUtils.typeIsCapturedFromEnclosingLocalScope(propType, enclosingStmt)) {
+      return false;
+    }
+
+    const propTypeNode = this.typeChecker.typeToTypeNode(propType, undefined, ts.NodeBuilderFlags.None);
+    if (!propTypeNode || !this.utils.isSupportedType(propTypeNode)) {
+      return false;
+    }
+
+    const propName = ts.factory.createIdentifier(prop.name.text);
+    classFields.push(ts.factory.createPropertyDeclaration(undefined, propName, undefined, propTypeNode, undefined));
+    ctorBodyStmts.push(
+      ts.factory.createExpressionStatement(
+        ts.factory.createBinaryExpression(
+          ts.factory.createPropertyAccessExpression(ts.factory.createThis(), propName),
+          ts.factory.createToken(ts.SyntaxKind.EqualsToken),
+          ts.factory.createPropertyAccessExpression(
+            ts.factory.createIdentifier(OBJECT_LITERAL_CLASS_CONSTRUCTOR_PARAM_NAME),
+            propName
+          )
+        )
+      )
+    );
+    ctorInitProps.push(ts.isPropertyAssignment(prop) ? prop : ts.factory.createPropertyAssignment(prop.name, propName));
+    return true;
+  }
+
+  private static createHeritageClausesForObjectLiteralClass(
+    typeDecl: ts.ClassDeclaration | ts.InterfaceDeclaration | undefined
+  ): ts.HeritageClause[] | undefined {
+    if (!typeDecl?.name) {
+      return undefined;
+    }
+
+    return [
+      ts.factory.createHeritageClause(
+        ts.isClassDeclaration(typeDecl) ? ts.SyntaxKind.ExtendsKeyword : ts.SyntaxKind.ImplementsKeyword,
+        [ts.factory.createExpressionWithTypeArguments(typeDecl.name, undefined)]
+      )
+    ];
+  }
+
+  private static createClassConstructorForObjectLiteral(
+    newInitInterfaceName: string,
+    ctorBodyStmts: ts.Statement[]
+  ): ts.ConstructorDeclaration {
+    const ctorParams: ts.ParameterDeclaration[] = [];
+    ctorParams.push(
+      ts.factory.createParameterDeclaration(
+        undefined,
+        undefined,
+        OBJECT_LITERAL_CLASS_CONSTRUCTOR_PARAM_NAME,
+        undefined,
+        ts.factory.createTypeReferenceNode(newInitInterfaceName)
+      )
+    );
+    return ts.factory.createConstructorDeclaration(undefined, ctorParams, ts.factory.createBlock(ctorBodyStmts, true));
+  }
+
+  private createInitInterfaceForObjectLiteral(
+    srcFile: ts.SourceFile,
+    interfaceName: string,
+    newClassDecl: ts.ClassDeclaration
+  ): string {
+    const props: ts.PropertySignature[] = [];
+    newClassDecl.members.forEach((prop) => {
+      if (ts.isPropertyDeclaration(prop)) {
+        props.push(ts.factory.createPropertySignature(undefined, prop.name, undefined, prop.type));
+      }
+    });
+    const newInterfaceDecl = ts.factory.createInterfaceDeclaration(
+      undefined,
+      interfaceName,
+      undefined,
+      undefined,
+      props
+    );
+    return this.printer.printNode(ts.EmitHint.Unspecified, newInterfaceDecl, srcFile);
+  }
+
+  fixTypedObjectLiteral(
+    objectLiteralExpr: ts.ObjectLiteralExpression,
+    objectLiteralType: ts.Type | undefined
+  ): Autofix[] | undefined {
+    // Here we only try to fix typed object literal. Other case is handled by 'fixUntypedObjectLiteral' method.
+
+    if (!objectLiteralType || !TsUtils.validateObjectLiteralType(objectLiteralType)) {
+      return undefined;
+    }
+
+    const typeDecl = TsUtils.getDeclaration(objectLiteralType.getSymbol());
+    if (!typeDecl || !ts.isClassDeclaration(typeDecl) && !ts.isInterfaceDeclaration(typeDecl) || !typeDecl.name) {
+      return undefined;
+    }
+
+    if (Autofixer.hasUnfixableProperty(objectLiteralExpr)) {
+      return undefined;
+    }
+
+    if (this.hasMethodOverridingProperty(objectLiteralExpr, objectLiteralType)) {
+      return undefined;
+    }
+
+    const enclosingStmt = TsUtils.getEnclosingTopLevelStatement(objectLiteralExpr);
+    if (!enclosingStmt) {
+      return undefined;
+    }
+
+    return this.fixObjectLiteralAsClass(objectLiteralExpr, typeDecl, enclosingStmt);
+  }
+
+  private hasMethodOverridingProperty(
+    objectLiteralExpr: ts.ObjectLiteralExpression,
+    objectLiteralType: ts.Type
+  ): boolean {
+    const typeProps = this.typeChecker.getPropertiesOfType(objectLiteralType);
+    for (const objProp of objectLiteralExpr.properties) {
+      if (
+        ts.isPropertyAssignment(objProp) &&
+        typeProps.some((typeProp) => {
+          const typePropDecl = TsUtils.getDeclaration(typeProp);
+          return (
+            !!typePropDecl &&
+            (ts.isMethodSignature(typePropDecl) || ts.isMethodDeclaration(typePropDecl)) &&
+            typePropDecl.name === objProp.name
+          );
+        })
+      ) {
+        return true;
+      }
+
+      if (
+        ts.isMethodDeclaration(objProp) &&
+        typeProps.some((typeProp) => {
+          const typePropDecl = TsUtils.getDeclaration(typeProp);
+          return (
+            !!typePropDecl &&
+            (ts.isPropertyDeclaration(typePropDecl) || ts.isPropertySignature(typePropDecl)) &&
+            typePropDecl.name.getText() === objProp.name.getText()
+          );
+        })
+      ) {
+        return true;
+      }
+    }
+
+    return false;
+  }
+
+  fixShorthandPropertyAssignment(prop: ts.ShorthandPropertyAssignment): Autofix[] {
+    const newName = ts.factory.createIdentifier(prop.name.text);
+    const newProp = ts.factory.createPropertyAssignment(newName, newName);
+    const replacementText = this.printer.printNode(ts.EmitHint.Unspecified, newProp, prop.getSourceFile());
+    return [{ start: prop.getStart(), end: prop.getEnd(), replacementText }];
+  }
+
   /*
    * In case of type alias initialized with type literal, replace
    * entire type alias with identical interface declaration.
@@ -1981,7 +2299,7 @@ export class Autofixer {
       return undefined;
     }
 
-    if (this.typeLiteralCapturesTypeFromEnclosingLocalScope(typeLiteral, enclosingStmt)) {
+    if (this.utils.nodeCapturesValueFromEnclosingLocalScope(typeLiteral, enclosingStmt)) {
       return undefined;
     }
 
@@ -2003,36 +2321,6 @@ export class Autofixer {
       { start: newInterfacePos, end: newInterfacePos, replacementText: interfaceText },
       { start: typeLiteral.getStart(), end: typeLiteral.getEnd(), replacementText: newInterfaceName }
     ];
-  }
-
-  typeLiteralCapturesTypeFromEnclosingLocalScope(typeLiteral: ts.TypeLiteralNode, enclosingStmt: ts.Node): boolean {
-    let found = false;
-
-    const callback = (node: ts.Node): void => {
-      if (!ts.isIdentifier(node)) {
-        return;
-      }
-      const sym = this.typeChecker.getSymbolAtLocation(node);
-      let symNode: ts.Node | undefined = TsUtils.getDeclaration(sym);
-      while (symNode) {
-        if (symNode === typeLiteral) {
-          return;
-        }
-        if (symNode === enclosingStmt) {
-          found = true;
-          return;
-        }
-        symNode = symNode.parent;
-      }
-    };
-
-    const stopCondition = (node: ts.Node): boolean => {
-      void node;
-      return found;
-    };
-
-    forEachNodeInSubtree(typeLiteral, callback, stopCondition);
-    return found;
   }
 
   removeNode(node: ts.Node): Autofix[] {
