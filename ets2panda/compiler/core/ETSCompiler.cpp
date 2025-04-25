@@ -728,11 +728,40 @@ void ETSCompiler::CompileDynamic(const ir::CallExpression *expr, compiler::VReg 
     }
 }
 
+bool IsCastCallName(util::StringView name)
+{
+    return name == Signatures::BYTE_CAST || name == Signatures::SHORT_CAST || name == Signatures::INT_CAST ||
+           name == Signatures::LONG_CAST || name == Signatures::FLOAT_CAST || name == Signatures::DOUBLE_CAST ||
+           name == Signatures::CHAR_CAST;
+}
+
+bool IsCastCall(checker::Signature *signature)
+{
+    ES2PANDA_ASSERT(signature->HasSignatureFlag(checker::SignatureFlags::STATIC));
+    auto *func = signature->Function();
+    if (func->Parent()->Parent()->IsMethodDefinition() && IsCastCallName(func->Id()->Name()) &&
+        util::Helpers::ContainingClass(func)->AsETSObjectType()->IsBoxedPrimitive() &&
+        (signature->Params().size() == 1) && signature->Params()[0]->TsType()->IsETSPrimitiveType()) {
+        return true;
+    }
+    return false;
+}
+
 void ETSCompiler::EmitCall(const ir::CallExpression *expr, compiler::VReg &calleeReg,
                            checker::Signature *signature) const
 {
     ETSGen *etsg = GetETSGen();
     if (signature->HasSignatureFlag(checker::SignatureFlags::STATIC)) {
+        if (IsCastCall(signature)) {
+            ES2PANDA_ASSERT(expr->Arguments().size() == 1);
+            auto *param = expr->Arguments()[0];
+            param->Compile(etsg);
+
+            const auto *const targetType = etsg->Checker()->GetApparentType(expr->TsType());
+            auto ttctx = compiler::TargetTypeContext(etsg, nullptr);
+            CompileCastPrimitives(param, targetType);
+            return;
+        }
         etsg->CallExact(expr, expr->Signature(), expr->Arguments());
     } else if (expr->Callee()->IsMemberExpression()) {
         auto me = expr->Callee()->AsMemberExpression();
@@ -1556,7 +1585,7 @@ void ETSCompiler::Compile(const ir::TSArrayType *node) const
     etsg->LoadAccumulatorPoison(node, node->TsType());
 }
 
-void ETSCompiler::CompileCastPrimitives(const ir::TSAsExpression *expr, checker::Type const *targetType) const
+void ETSCompiler::CompileCastPrimitives(const ir::Expression *expr, checker::Type const *targetType) const
 {
     ETSGen *etsg = GetETSGen();
 
@@ -1597,6 +1626,7 @@ void ETSCompiler::CompileCastPrimitives(const ir::TSAsExpression *expr, checker:
             ES2PANDA_UNREACHABLE();
         }
     }
+    etsg->SetAccumulatorType(targetType);
 }
 
 void ETSCompiler::CompileCast(const ir::TSAsExpression *expr, checker::Type const *targetType) const

@@ -200,6 +200,20 @@ defines:
     ref: TYPE
   - name: 'from'
     ref: FROM
+  - name: 'toByte'
+    ref: BYTE_CAST
+  - name: 'toShort'
+    ref: SHORT_CAST
+  - name: 'toInt'
+    ref: INT_CAST
+  - name: 'toLong'
+    ref: LONG_CAST
+  - name: 'toFloat'
+    ref: FLOAT_CAST
+  - name: 'toDouble'
+    ref: DOUBLE_CAST
+  - name: 'toChar'
+    ref: CHAR_CAST
 
 packages:
   - name: 'std.core'
