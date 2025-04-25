@@ -135,3 +135,7 @@ ets2panda_add_gtest(lsp_api_test_create_type_help_items CPP_SOURCES
 ets2panda_add_gtest(lsp_api_test_signature_help_items CPP_SOURCES
     signature_help_items_test.cpp
 )
+
+ets2panda_add_gtest(lsp_api_test_get_class_property_info CPP_SOURCES
+    get_class_property_info_test.cpp
+)
