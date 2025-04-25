@@ -281,10 +281,19 @@ ir::Expression *ETSParser::ParsePrimaryExpressionWithLiterals(ExpressionParseFla
     }
 }
 
+lexer::TokenType GetTypeofToken(lexer::TokenType type, lexer::TokenType keywordType)
+{
+    if (type == lexer::TokenType::LITERAL_IDENT && keywordType == lexer::TokenType::KEYW_TYPEOF) {
+        return lexer::TokenType::KEYW_TYPEOF;
+    }
+    return type;
+}
+
 // NOLINTNEXTLINE(google-default-arguments)
 ir::Expression *ETSParser::ParsePrimaryExpression(ExpressionParseFlags flags)
 {
-    switch (Lexer()->GetToken().Type()) {
+    lexer::TokenType operatorType = GetTypeofToken(Lexer()->GetToken().Type(), Lexer()->GetToken().KeywordType());
+    switch (operatorType) {
         case lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS: {
             return ParseCoverParenthesizedExpressionAndArrowParameterList(flags);
         }
