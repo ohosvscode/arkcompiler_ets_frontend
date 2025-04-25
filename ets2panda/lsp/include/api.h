@@ -70,6 +70,18 @@ typedef struct TextSpan {
     }
 } TextSpan;
 
+struct TextChange {
+    TextSpan span;
+    std::string newText;
+    TextChange(TextSpan s, const std::string &t) : span(s), newText(t) {}
+};
+
+struct FileTextChanges {
+    std::string fileName;
+    std::vector<TextChange> textChanges;
+    FileTextChanges(const std::string &f, const std::vector<TextChange> &t) : fileName(f), textChanges(t) {}
+};
+
 typedef struct Position {
     size_t line_;       // Line number
     size_t character_;  // Character position in the line
@@ -372,6 +384,7 @@ typedef struct LSPAPI {
     std::vector<TextSpan> (*getBraceMatchingAtPosition)(char const *fileName, size_t position);
     std::vector<Location> (*getImplementationLocationAtPosition)(es2panda_Context *context, int position);
     ark::es2panda::lsp::LineAndCharacter (*toLineColumnOffset)(es2panda_Context *context, size_t position);
+    std::vector<FileTextChanges> (*organizeImports)(es2panda_Context *context, char const *fileName);
 } LSPAPI;
 
 CAPI_EXPORT LSPAPI const *GetImpl();

@@ -17,6 +17,7 @@
 #include <cstddef>
 #include <string>
 #include <vector>
+#include "lsp/include/organize_imports.h"
 #include "compiler/lowering/util.h"
 #include "internal_api.h"
 #include "ir/astNode.h"
@@ -260,6 +261,12 @@ LineAndCharacter ToLineColumnOffsetWrapper(es2panda_Context *context, size_t pos
     return result;
 }
 
+std::vector<FileTextChanges> organizeImports(es2panda_Context *context, char const *fileName)
+{
+    auto result = OrganizeImports::Organize(context, fileName);
+    return result;
+}
+
 LSPAPI g_lspImpl = {GetDefinitionAtPosition,
                     GetImplementationAtPosition,
                     IsPackageModule,
@@ -281,7 +288,8 @@ LSPAPI g_lspImpl = {GetDefinitionAtPosition,
                     GetCompletionsAtPosition,
                     GetBraceMatchingAtPositionWrapper,
                     GetImplementationLocationAtPositionWrapper,
-                    ToLineColumnOffsetWrapper};
+                    ToLineColumnOffsetWrapper,
+                    organizeImports};
 }  // namespace ark::es2panda::lsp
 
 CAPI_EXPORT LSPAPI const *GetImpl()
