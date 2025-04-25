@@ -223,8 +223,8 @@ void SetPhaseManager(PhaseManager *phaseManager)
 
 void PhaseManager::Restart()
 {
-    prev_ = INVALID_PHASE_ID;
-    curr_ = PARSER_PHASE_ID;
+    prev_ = {0, INVALID_PHASE_ID};
+    curr_ = {0, PARSER_PHASE_ID};
     next_ = PARSER_PHASE_ID + 1;
     ES2PANDA_ASSERT(next_ == 0);
 
@@ -237,7 +237,7 @@ bool Phase::Apply(public_lib::Context *ctx, parser::Program *program)
     GetPhaseManager()->SetCurrentPhaseId(id_);
 
 #ifndef NDEBUG
-    if (!program->IsASTLowered() &&!Precondition(ctx, program)) {
+    if (!program->IsASTLowered() && !Precondition(ctx, program)) {
         ctx->checker->LogError(diagnostic::PRECOND_FAILED, {Name()}, lexer::SourcePosition {});
         return false;
     }
@@ -280,7 +280,7 @@ bool PhaseForDeclarations::Perform(public_lib::Context *ctx, parser::Program *pr
     for (auto &[_, extPrograms] : program->ExternalSources()) {
         (void)_;
         for (auto *extProg : extPrograms) {
-            if (!extProg->IsASTLowered()){
+            if (!extProg->IsASTLowered()) {
                 result &= Perform(ctx, extProg);
             }
         }

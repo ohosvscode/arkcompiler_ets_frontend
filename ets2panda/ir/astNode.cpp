@@ -333,10 +333,10 @@ AstNode *AstNode::Construct([[maybe_unused]] ArenaAllocator *allocator)
 
 bool AstNode::IsValidInCurrentPhase() const
 {
-    return compiler::GetPhaseManager()->CurrentPhaseId()>=GetFirstCreated();
+    return compiler::GetPhaseManager()->CurrentPhaseId() >= GetFirstCreated();
 }
 
-int32_t AstNode::GetFirstCreated() const
+compiler::PhaseId AstNode::GetFirstCreated() const
 {
     return history_->FirstCreated();
 }

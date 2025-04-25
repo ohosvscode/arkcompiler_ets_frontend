@@ -19,6 +19,7 @@
 #include "es2panda.h"
 #include "astNodeFlags.h"
 #include "astNodeMapping.h"
+#include "compiler/lowering/phase_id.h"
 #include "ir/visitor/AstVisitor.h"
 #include "lexer/token/sourceLocation.h"
 #include "util/es2pandaMacros.h"
@@ -430,7 +431,6 @@ public:
 
     [[nodiscard]] bool IsIn() const noexcept
     {
-    
         return (Modifiers() & ModifierFlags::IN) != 0;
     }
 
@@ -609,7 +609,7 @@ protected:
     // NOLINTEND(misc-non-private-member-variables-in-classes)
 
 private:
-    int32_t GetFirstCreated() const;
+    compiler::PhaseId GetFirstCreated() const;
     AstNode &operator=(const AstNode &) = default;
 
     const std::optional<std::pair<std::string_view, AstNode *>> &TransformedNode() const noexcept;
