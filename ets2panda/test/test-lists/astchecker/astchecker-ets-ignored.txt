@@ -56,6 +56,7 @@ ast/compiler/ets/implicit_this_method_trailing.ets
 # and such case cannot be checked in astchecker
 ast/parser/ets/import_tests/export_and_import_class.ets
 ast/parser/ets/import_tests/export_and_import_top_level.ets
+ast/parser/ets/package_test/package_declaration_0.ets
 
 # Issue: #22951
 ast/compiler/ets/extension_accessor_tests/getterAsFunctionCall.ets

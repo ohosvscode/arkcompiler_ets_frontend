@@ -106,6 +106,14 @@ std::unique_ptr<lexer::Lexer> ETSParser::InitLexer(const SourceFile &sourceFile)
     SetLexer(lexer.get());
     return lexer;
 }
+static bool IsAbsolute(const std::string &path)
+{
+#ifndef ARKTSCONFIG_USE_FILESYSTEM
+    return !path.empty() && path[0] == '/';
+#else
+    return fs::path(path).is_absolute();
+#endif  // ARKTSCONFIG_USE_FILESYSTEM
+}
 
 void ETSParser::ParseProgram(ScriptKind kind)
 {
@@ -123,8 +131,12 @@ void ETSParser::ParseProgram(ScriptKind kind)
     if (decl != nullptr) {
         statements.emplace_back(decl);
         // If we found a package declaration, then add all files with the same package to the package parse list
-        AddPackageSourcesToParseList();
-        GetContext().Status() |= ParserStatus::IN_PACKAGE;
+        if (!IsAbsolute(GetProgram()->SourceFileFolder().Mutf8())) {
+            LogError(diagnostic::INVALID_PACKAGE_TOP_LEVEL_STMT);
+        } else {
+            AddPackageSourcesToParseList();
+            GetContext().Status() |= ParserStatus::IN_PACKAGE;
+        }
     }
 
     ir::ETSModule *script;
