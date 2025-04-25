@@ -3319,7 +3319,7 @@ export class TypeScriptLinter {
       this.tsUtils.isOrDerivedFrom(type, this.tsUtils.isStdRecordType) ||
       this.tsUtils.isOrDerivedFrom(type, this.tsUtils.isStringType) ||
       !this.options.arkts2 &&
-      (this.tsUtils.isOrDerivedFrom(type, this.tsUtils.isStdMapType) || TsUtils.isIntrinsicObjectType(type)) ||
+        (this.tsUtils.isOrDerivedFrom(type, this.tsUtils.isStdMapType) || TsUtils.isIntrinsicObjectType(type)) ||
       TsUtils.isEnumType(type) ||
       // we allow EsObject here beacuse it is reported later using FaultId.EsObjectType
       TsUtils.isEsObjectType(typeNode)
@@ -6096,7 +6096,7 @@ export class TypeScriptLinter {
     function traverse(node: ts.Node): void {
       const identifier = getIdentifierFromNode(node);
       if (identifier && identifier.getText() === declName) {
-          functionCalls.push(identifier);
+        functionCalls.push(identifier);
       }
 
       ts.forEachChild(node, traverse);
@@ -6908,7 +6908,7 @@ export class TypeScriptLinter {
     });
 
     if (isDefected) {
-      this.incrementCounters(node, FaultID.InteropObjectLiteralCompatibility);
+      this.incrementCounters(node, FaultID.InteropObjectLiteralAmbiguity);
     }
   }
 
@@ -6949,7 +6949,7 @@ export class TypeScriptLinter {
     });
 
     if (hasConstructor) {
-      this.incrementCounters(node, FaultID.InteropObjectLiteralCompatibility);
+      this.incrementCounters(node, FaultID.InteropObjectLiteralClass);
     }
   }
 }
