@@ -51,7 +51,9 @@ export function getHomeCheckConfigInfo(cmdOptions: CommandLineOptions): {
     hmsSdkPath: cmdOptions.sdkExternalApiPath ? cmdOptions.sdkExternalApiPath[0] : '',
     reportDir: './',
     languageTags: languageTags,
-    fileOrFolderToCheck: inputFiles
+    fileOrFolderToCheck: inputFiles,
+    logLevel: cmdOptions.verbose ? 'DEBUG' : 'INFO',
+    arkAnalyzerLogLevel: cmdOptions.verbose ? 'DEBUG' : 'ERROR',
   };
   return { ruleConfigInfo, projectConfigInfo };
 }

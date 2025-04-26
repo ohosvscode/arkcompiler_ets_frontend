@@ -151,6 +151,9 @@ function formCommandLineOptions(parsedCmd: ParsedCommand): CommandLineOptions {
   if (options.homecheck) {
     opts.homecheck = true;
   }
+  if (options.verbose) {
+    opts.verbose = options.verbose;
+  }
   return formOptionPaths(opts, options);
 }
 
@@ -182,6 +185,7 @@ function createCommand(): Command {
     option('-w, --arkts-whole-project-path <path>', 'path to whole project').
     option('--migrate', 'run as ArkTS migrator').
     option('--homecheck', 'added homecheck rule validation').
+    option('--verbose', 'set log level to see debug messages').
     addOption(new Option('--warnings-as-errors', 'treat warnings as errors').hideHelp(true)).
     addOption(new Option('--no-check-ts-as-source', 'check TS files as third-party libary').hideHelp(true)).
     addOption(new Option('--no-use-rt-logic', 'run linter with SDK logic').hideHelp(true)).
