@@ -873,6 +873,9 @@ std::string TSDeclGen::RemoveModuleExtensionName(const std::string &filepath)
 template <class T>
 void TSDeclGen::GenAnnotations(const T *node)
 {
+    if (declgenOptions_.noAnnotations) {
+        return;
+    }
     GenSeparated(
         node->Annotations(),
         [this](ir::AnnotationUsage *anno) {
