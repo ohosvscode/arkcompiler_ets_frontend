@@ -461,20 +461,31 @@ static bool PerformRelationOperation(InputType left, InputType right, lexer::Tok
         }
         case lexer::TokenType::PUNCTUATOR_STRICT_EQUAL:
         case lexer::TokenType::PUNCTUATOR_EQUAL: {
-            if constexpr (std::is_floating_point_v<InputType>) {
+            if constexpr (std::is_same_v<InputType, float>) {
                 // Compare floating point numbers in two steps:
                 // 1. With fixed epsilon
                 // 2. with adaptive epsilon
                 // Minimal possible difference between two float values
                 // For float (IEEE-754 binary32) it is 2^(-23) and its bit representation is 0x34000000.
-                // CC-OFFNXT(G.FMT.03-CPP) project code style
-                static auto EPSILON = bit_cast<double, long>(0x34000000);
+                static auto EPSILON = bit_cast<float, int>(0x34000000);
                 if (std::fabs(left - right) <= EPSILON) {
                     return true;
                 }
                 return std::fabs(left - right) <= EPSILON * std::fmax(std::fabs(left), std::fabs(right));
+            } else if constexpr (std::is_same_v<InputType, double>) {
+                // Compare floating point numbers in two steps:
+                // 1. With fixed epsilon
+                // 2. with adaptive epsilon
+                // Minimal possible difference between two double values
+                // For double (IEEE-754 binary64) it is 2^(-52) and its bit representation is 0x3cb0000000000000.
+                static auto EPSILON = bit_cast<double, long>(0x3cb0000000000000);
+                if (std::fabs(left - right) <= EPSILON) {
+                    return true;
+                }
+                return std::fabs(left - right) <= EPSILON * std::fmax(std::fabs(left), std::fabs(right));
+            } else {
+                return left == right;
             }
-            return left == right;
         }
         case lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL:
         case lexer::TokenType::PUNCTUATOR_NOT_EQUAL: {
