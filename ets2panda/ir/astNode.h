@@ -566,6 +566,9 @@ public:
     }
     bool IsValidInCurrentPhase() const;
 
+    AstNode *GetHistoryNode() const;
+    AstNode *GetOrCreateHistoryNode() const;
+
 protected:
     AstNode(AstNode const &other);
 
@@ -582,9 +585,6 @@ protected:
 
     void EnableHistory();
     bool HistoryEnabled() const;
-
-    AstNode *GetHistoryNode() const;
-    AstNode *GetOrCreateHistoryNode() const;
 
     template <typename T>
     T *GetHistoryNodeAs() const

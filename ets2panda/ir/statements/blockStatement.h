@@ -33,9 +33,6 @@ public:
         EnableHistory();
     }
 
-    // NOTE (somas): this friend relationship can be removed once there are getters for private fields
-    friend class checker::ETSAnalyzer;
-
     [[nodiscard]] bool IsScopeBearer() const noexcept override
     {
         return true;
@@ -102,6 +99,19 @@ public:
     void AddTrailingBlock(AstNode *stmt, BlockStatement *trailingBlock)
     {
         AstNode::GetOrCreateHistoryNodeAs<BlockStatement>()->trailingBlocks_.emplace(stmt, trailingBlock);
+    }
+
+
+    BlockStatement* SearchStatementInTrailingBlock(Statement* item)
+    {
+        auto &trailingBlock = AstNode::GetHistoryNodeAs<BlockStatement>()->trailingBlocks_;
+        auto nowNode = item->GetHistoryNode();
+        for (auto &it:trailingBlock) {
+            if (it.first->GetHistoryNode() == nowNode) {
+                return it.second;
+            }
+        }
+        return nullptr;
     }
 
     void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
