@@ -655,7 +655,7 @@ checker::Type *InferReturnType(ETSChecker *checker, ir::ScriptFunction *containi
         stArgument == nullptr ? checker->GlobalVoidType() : checker->GetNonConstantType(stArgument->Check(checker));
     if (funcReturnType->IsTypeError()) {
         containingFunc->Signature()->RemoveSignatureFlag(checker::SignatureFlags::NEED_RETURN_TYPE);
-        return;
+        return funcReturnType;
     }
 
     /*

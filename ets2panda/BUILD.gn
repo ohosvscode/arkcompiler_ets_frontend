@@ -77,8 +77,6 @@ libes2panda_sources = [
   "checker/ets/etsWarningAnalyzer.cpp",
   "checker/ets/function.cpp",
   "checker/ets/helpers.cpp",
-  "checker/ets/narrowingConverter.cpp",
-  "checker/ets/narrowingWideningConverter.cpp",
   "checker/ets/object.cpp",
   "checker/ets/typeCheckingHelpers.cpp",
   "checker/ets/typeConverter.cpp",

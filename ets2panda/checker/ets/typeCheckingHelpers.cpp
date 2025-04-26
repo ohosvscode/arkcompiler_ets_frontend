@@ -14,7 +14,7 @@
  */
 
 #include "checker/checker.h"
-#include "checker/ets/narrowingWideningConverter.h"
+#include "checker/ets/wideningConverter.h"
 #include "checker/types/globalTypesHolder.h"
 #include "checker/types/ets/etsObjectType.h"
 #include "checker/types/ets/etsPartialTypeParameter.h"
@@ -934,7 +934,7 @@ void ETSChecker::CheckFunctionSignatureAnnotations(const ArenaVector<ir::Express
         if (param->IsETSParameterExpression()) {
             CheckAnnotations(param->AsETSParameterExpression()->Annotations());
             if (param->AsETSParameterExpression()->TypeAnnotation() != nullptr) {
-                param->AsETSParameterExpression()->TypeAnnotation()->Check(this);
+                CheckAnnotations(param->AsETSParameterExpression()->TypeAnnotation()->Annotations());
             }
         }
     }
@@ -1332,15 +1332,13 @@ void ETSChecker::MaybeAddUnboxingFlagInRelation(TypeRelation *relation, Type *so
 
 void ETSChecker::CheckUnboxedTypeWidenable(TypeRelation *relation, Type *target, Type *self)
 {
-    checker::SavedTypeRelationFlagsContext savedTypeRelationFlagCtx(
-        relation, TypeRelationFlag::ONLY_CHECK_WIDENING |
-                      (relation->ApplyNarrowing() ? TypeRelationFlag::NARROWING : TypeRelationFlag::NONE));
+    checker::SavedTypeRelationFlagsContext savedTypeRelationFlagCtx(relation, TypeRelationFlag::ONLY_CHECK_WIDENING);
     // NOTE: vpukhov. handle union type
     auto unboxedType = MaybeUnboxInRelation(target);
     if (unboxedType == nullptr) {
         return;
     }
-    NarrowingWideningConverter(this, relation, unboxedType, self);
+    WideningConverter(this, relation, unboxedType, self);
     if (!relation->IsTrue()) {
         relation->Result(relation->IsAssignableTo(self, unboxedType));
     }
@@ -1365,7 +1363,6 @@ void ETSChecker::CheckBoxedSourceTypeAssignable(TypeRelation *relation, Type *so
     ES2PANDA_ASSERT(relation != nullptr);
     checker::SavedTypeRelationFlagsContext savedTypeRelationFlagCtx(
         relation, (relation->ApplyWidening() ? TypeRelationFlag::WIDENING : TypeRelationFlag::NONE) |
-                      (relation->ApplyNarrowing() ? TypeRelationFlag::NARROWING : TypeRelationFlag::NONE) |
                       (relation->OnlyCheckBoxingUnboxing() ? TypeRelationFlag::ONLY_CHECK_BOXING_UNBOXING
                                                            : TypeRelationFlag::NONE));
 
@@ -1386,7 +1383,7 @@ void ETSChecker::CheckBoxedSourceTypeAssignable(TypeRelation *relation, Type *so
         if (unboxedTargetType == nullptr) {
             return;
         }
-        NarrowingWideningConverter(this, relation, unboxedTargetType, source);
+        WideningConverter(this, relation, unboxedTargetType, source);
         if (relation->IsTrue()) {
             MaybeAddBoxingFlagInRelation(relation, target);
         }

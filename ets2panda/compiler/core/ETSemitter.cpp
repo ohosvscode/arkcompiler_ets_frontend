@@ -366,32 +366,32 @@ static pandasm::ScalarValue CreateScalarValue(ir::Literal const *literal, checke
                 static_cast<uint8_t>(literal->AsBooleanLiteral()->Value()));
         }
         case checker::TypeFlag::BYTE: {
-            ES2PANDA_ASSERT(literal->IsNumberLiteral() && literal->AsNumberLiteral()->Number().IsByte());
+            ES2PANDA_ASSERT(literal->IsNumberLiteral());
             return pandasm::ScalarValue::Create<pandasm::Value::Type::I8>(
                 literal->AsNumberLiteral()->Number().GetByte());
         }
         case checker::TypeFlag::SHORT: {
-            ES2PANDA_ASSERT(literal->IsNumberLiteral() && literal->AsNumberLiteral()->Number().IsShort());
+            ES2PANDA_ASSERT(literal->IsNumberLiteral());
             return pandasm::ScalarValue::Create<pandasm::Value::Type::I16>(
                 literal->AsNumberLiteral()->Number().GetShort());
         }
         case checker::TypeFlag::INT: {
-            ES2PANDA_ASSERT(literal->IsNumberLiteral() && literal->AsNumberLiteral()->Number().IsInt());
+            ES2PANDA_ASSERT(literal->IsNumberLiteral());
             return pandasm::ScalarValue::Create<pandasm::Value::Type::I32>(
                 literal->AsNumberLiteral()->Number().GetInt());
         }
         case checker::TypeFlag::LONG: {
-            ES2PANDA_ASSERT(literal->IsNumberLiteral() && literal->AsNumberLiteral()->Number().IsLong());
+            ES2PANDA_ASSERT(literal->IsNumberLiteral());
             return pandasm::ScalarValue::Create<pandasm::Value::Type::I64>(
                 literal->AsNumberLiteral()->Number().GetLong());
         }
         case checker::TypeFlag::FLOAT: {
-            ES2PANDA_ASSERT(literal->IsNumberLiteral() && literal->AsNumberLiteral()->Number().IsFloat());
+            ES2PANDA_ASSERT(literal->IsNumberLiteral());
             return pandasm::ScalarValue::Create<pandasm::Value::Type::F32>(
                 literal->AsNumberLiteral()->Number().GetFloat());
         }
         case checker::TypeFlag::DOUBLE: {
-            ES2PANDA_ASSERT(literal->IsNumberLiteral() && literal->AsNumberLiteral()->Number().IsDouble());
+            ES2PANDA_ASSERT(literal->IsNumberLiteral());
             return pandasm::ScalarValue::Create<pandasm::Value::Type::F64>(
                 literal->AsNumberLiteral()->Number().GetDouble());
         }

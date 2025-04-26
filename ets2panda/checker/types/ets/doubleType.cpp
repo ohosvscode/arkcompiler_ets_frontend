@@ -56,12 +56,6 @@ void DoubleType::Cast(TypeRelation *const relation, Type *const target)
         return;
     }
 
-    if (target->HasTypeFlag(TypeFlag::BYTE | TypeFlag::SHORT | TypeFlag::CHAR | TypeFlag::INT | TypeFlag::LONG |
-                            TypeFlag::FLOAT)) {
-        conversion::NarrowingPrimitive(relation, this, target);
-        return;
-    }
-
     if (target->HasTypeFlag(TypeFlag::ETS_OBJECT)) {
         if (target->AsETSObjectType()->HasObjectFlag(ETSObjectFlags::BUILTIN_DOUBLE)) {
             conversion::Boxing(relation, this);

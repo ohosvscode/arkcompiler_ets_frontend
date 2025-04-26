@@ -16,7 +16,7 @@
 #include "shortType.h"
 
 #include "checker/ets/conversion.h"
-#include "checker/ets/narrowingWideningConverter.h"
+#include "checker/ets/wideningConverter.h"
 
 namespace ark::es2panda::checker {
 void ShortType::Identical(TypeRelation *relation, Type *other)
@@ -28,10 +28,7 @@ void ShortType::Identical(TypeRelation *relation, Type *other)
 
 void ShortType::AssignmentTarget(TypeRelation *relation, [[maybe_unused]] Type *source)
 {
-    if (relation->ApplyUnboxing() && !relation->IsTrue()) {
-        relation->GetChecker()->AsETSChecker()->MaybeAddUnboxingFlagInRelation(relation, source, this);
-    }
-    NarrowingWideningConverter(relation->GetChecker()->AsETSChecker(), relation, this, source);
+    WideningConverter(relation->GetChecker()->AsETSChecker(), relation, this, source);
 }
 
 bool ShortType::AssignmentSource([[maybe_unused]] TypeRelation *relation, [[maybe_unused]] Type *target)
@@ -54,11 +51,6 @@ void ShortType::Cast(TypeRelation *const relation, Type *const target)
 {
     if (target->HasTypeFlag(TypeFlag::SHORT)) {
         conversion::Identity(relation, this, target);
-        return;
-    }
-
-    if (target->HasTypeFlag(TypeFlag::BYTE | TypeFlag::CHAR)) {
-        conversion::NarrowingPrimitive(relation, this, target);
         return;
     }
 

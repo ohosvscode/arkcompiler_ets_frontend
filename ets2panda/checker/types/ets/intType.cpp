@@ -16,7 +16,7 @@
 #include "intType.h"
 
 #include "checker/ets/conversion.h"
-#include "checker/ets/narrowingWideningConverter.h"
+#include "checker/ets/wideningConverter.h"
 
 namespace ark::es2panda::checker {
 void IntType::Identical(TypeRelation *relation, Type *other)
@@ -28,10 +28,7 @@ void IntType::Identical(TypeRelation *relation, Type *other)
 
 void IntType::AssignmentTarget(TypeRelation *relation, [[maybe_unused]] Type *source)
 {
-    if (relation->ApplyUnboxing() && !relation->IsTrue()) {
-        relation->GetChecker()->AsETSChecker()->MaybeAddUnboxingFlagInRelation(relation, source, this);
-    }
-    NarrowingWideningConverter(relation->GetChecker()->AsETSChecker(), relation, this, source);
+    WideningConverter(relation->GetChecker()->AsETSChecker(), relation, this, source);
 }
 
 bool IntType::AssignmentSource(TypeRelation *relation, Type *target)
@@ -54,11 +51,6 @@ void IntType::Cast(TypeRelation *const relation, Type *const target)
 {
     if (target->HasTypeFlag(TypeFlag::INT)) {
         conversion::Identity(relation, this, target);
-        return;
-    }
-
-    if (target->HasTypeFlag(TypeFlag::BYTE | TypeFlag::SHORT | TypeFlag::CHAR)) {
-        conversion::NarrowingPrimitive(relation, this, target);
         return;
     }
 

@@ -15,8 +15,9 @@
 
 #include "byteType.h"
 
+#include "checker/ETSchecker.h"
 #include "checker/ets/conversion.h"
-#include "checker/ets/narrowingConverter.h"
+#include "checker/types/ets/etsObjectType.h"
 
 namespace ark::es2panda::checker {
 void ByteType::Identical(TypeRelation *relation, Type *other)
@@ -26,13 +27,7 @@ void ByteType::Identical(TypeRelation *relation, Type *other)
     }
 }
 
-void ByteType::AssignmentTarget(TypeRelation *relation, [[maybe_unused]] Type *source)
-{
-    if (relation->ApplyUnboxing()) {
-        relation->GetChecker()->AsETSChecker()->MaybeAddUnboxingFlagInRelation(relation, source, this);
-    }
-    NarrowingConverter(relation->GetChecker()->AsETSChecker(), relation, this, source);
-}
+void ByteType::AssignmentTarget([[maybe_unused]] TypeRelation *relation, [[maybe_unused]] Type *source) {}
 
 bool ByteType::AssignmentSource([[maybe_unused]] TypeRelation *relation, [[maybe_unused]] Type *target)
 {
@@ -63,7 +58,7 @@ void ByteType::Cast(TypeRelation *const relation, Type *const target)
     }
 
     if (target->HasTypeFlag(TypeFlag::CHAR)) {
-        conversion::WideningNarrowingPrimitive(relation, this, target->AsCharType());
+        conversion::WideningPrimitive(relation, this, target->AsCharType());
         return;
     }
 

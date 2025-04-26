@@ -27,6 +27,8 @@
 
 namespace ark::es2panda::checker {
 
+static Type *GetAppropriatePreferredType(Type *originalType, std::function<bool(Type *)> const &predicate);
+
 ETSChecker *ETSAnalyzer::GetETSChecker() const
 {
     return static_cast<ETSChecker *>(GetChecker());
@@ -805,7 +807,7 @@ static bool CheckArrayExpressionElements(ETSChecker *checker, ir::ArrayExpressio
     return allElementsAssignable;
 }
 
-Type *ETSAnalyzer::GetAppropriatePreferredType(Type *originalType, std::function<bool(Type *)> const &predicate) const
+static Type *GetAppropriatePreferredType(Type *originalType, std::function<bool(Type *)> const &predicate)
 {
     if (originalType == nullptr) {
         return nullptr;
@@ -1097,8 +1099,13 @@ static checker::Type *HandleSubstitution(ETSChecker *checker, ir::AssignmentExpr
                                        leftType->IsETSTupleType() || leftType->IsETSUnionType();
     if (expr->Right()->IsArrayExpression() && possibleInferredTypeOfArray) {
         checker->ModifyPreferredType(expr->Right()->AsArrayExpression(), leftType);
-    } else if (expr->Right()->IsArrowFunctionExpression() && (leftType->IsETSArrowType() || leftType->IsETSUnionType())) {
-        checker->TryInferTypeForLambdaTypeAlias(expr, leftType->AsETSFunctionType());
+    } else if (expr->Right()->IsArrowFunctionExpression() &&
+               (leftType->IsETSArrowType() || leftType->IsETSUnionType())) {
+        if (auto *preferredType = GetAppropriatePreferredType(leftType, [](Type *tp) { return tp->IsETSArrowType(); });
+            preferredType != nullptr) {
+            checker->TryInferTypeForLambdaTypeAlias(expr->Right()->AsArrowFunctionExpression(),
+                                                    preferredType->AsETSFunctionType());
+        }
     } else {
         expr->Right()->SetPreferredType(leftType);
     }
@@ -2184,6 +2191,29 @@ checker::Type *ETSAnalyzer::Check(ir::NullLiteral *expr) const
     return expr->TsType();
 }
 
+static bool CheckIfLiteralValueIsAppropriate(ETSChecker *checker, Type *type, ir::NumberLiteral *expr)
+{
+    auto number = expr->Number();
+    auto relation = checker->Relation();
+
+    if (relation->IsSupertypeOf(checker->GetGlobalTypesHolder()->GlobalIntegralBuiltinType(), type)) {
+        if (number.IsReal()) {
+            return false;
+        }
+        auto val = number.GetValueAndCastTo<int64_t>();
+        if (relation->IsIdenticalTo(type, checker->GlobalByteBuiltinType())) {
+            return val >= std::numeric_limits<int8_t>::min() && val <= std::numeric_limits<int8_t>::max();
+        }
+        if (relation->IsIdenticalTo(type, checker->GlobalShortBuiltinType())) {
+            return val >= std::numeric_limits<int16_t>::min() && val <= std::numeric_limits<int16_t>::max();
+        }
+        if (relation->IsIdenticalTo(type, checker->GlobalIntBuiltinType())) {
+            return val >= std::numeric_limits<int32_t>::min() && val <= std::numeric_limits<int32_t>::max();
+        }
+    }
+    return true;
+}
+
 checker::Type *ETSAnalyzer::Check(ir::NumberLiteral *expr) const
 {
     if (expr->TsType() != nullptr) {
@@ -2192,7 +2222,13 @@ checker::Type *ETSAnalyzer::Check(ir::NumberLiteral *expr) const
 
     ETSChecker *checker = GetETSChecker();
     Type *type;
-    if (expr->Number().IsInt()) {
+
+    if (auto *preferredType =
+            GetAppropriatePreferredType(expr->PreferredType(), [&](Type *tp) { return checker->CheckIfNumeric(tp); });
+        preferredType != nullptr && !expr->IsFolded() &&
+        CheckIfLiteralValueIsAppropriate(checker, preferredType, expr)) {
+        type = preferredType->Clone(checker);
+    } else if (expr->Number().IsInt()) {
         type = checker->GlobalIntBuiltinType()->Clone(checker);
     } else if (expr->Number().IsLong()) {
         type = checker->GlobalLongBuiltinType()->Clone(checker);

@@ -37,7 +37,6 @@ public:
     AST_NODE_REINTERPRET_MAPPING(DECLARE_ETSANALYZER_CHECK_METHOD)
 #undef DECLARE_ETSANALYZER_CHECK_METHOD
     checker::Type *CheckDynamic(ir::ObjectExpression *expr) const;
-    Type *GetAppropriatePreferredType(Type *originalType, std::function<bool(Type *)> const &predicate) const;
     void CheckObjectExprProps(const ir::ObjectExpression *expr, checker::PropertySearchFlags searchFlags) const;
     std::tuple<Type *, ir::Expression *> CheckAssignmentExprOperatorType(ir::AssignmentExpression *expr,
                                                                          Type *leftType) const;
