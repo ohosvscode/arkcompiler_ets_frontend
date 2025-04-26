@@ -310,7 +310,6 @@ static ir::AstNode *HandleAssignment(public_lib::Context *ctx, ir::AssignmentExp
     res->Check(checker);
 
     ES2PANDA_ASSERT(res->TsType() == ass->TsType());
-    res->SetBoxingUnboxingFlags(ass->GetBoxingUnboxingFlags());
 
     return res;
 }

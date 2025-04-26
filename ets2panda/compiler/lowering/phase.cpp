@@ -20,7 +20,6 @@
 #include "compiler/lowering/ets/ambientLowering.h"
 #include "compiler/lowering/ets/arrayLiteralLowering.h"
 #include "compiler/lowering/ets/bigintLowering.h"
-#include "compiler/lowering/ets/boxedTypeLowering.h"
 #include "compiler/lowering/ets/boxingForLocals.h"
 #include "compiler/lowering/ets/capturedVariables.h"
 #include "compiler/lowering/ets/constantExpressionLowering.h"
@@ -113,7 +112,6 @@ static StringConstantsLowering g_stringConstantsLowering;
 static PartialExportClassGen g_partialExportClassGen;
 static PackageImplicitImport g_packageImplicitImport;
 static GenericBridgesPhase g_genericBridgesLowering;
-static BoxedTypeLowering g_boxedTypeLowering;
 static AsyncMethodLowering g_asyncMethodLowering;
 static TypeFromLowering g_typeFromLowering;
 static ResizableArrayConvert g_resizableArrayConvert;
@@ -174,7 +172,6 @@ std::vector<Phase *> GetETSPhaseList()
         &g_extensionAccessorPhase,
         &g_boxingForLocals,
         &g_recordLowering,
-        &g_boxedTypeLowering,
         &g_objectIndexLowering,
         &g_objectIteratorLowering,
         &g_lambdaConversionPhase,

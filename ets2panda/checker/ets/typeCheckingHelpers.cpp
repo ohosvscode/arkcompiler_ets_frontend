@@ -64,10 +64,6 @@ void ETSChecker::CheckTruthinessOfType(ir::Expression *expr)
         return;
     }
 
-    if (conditionType->IsETSPrimitiveType()) {
-        FlagExpressionWithUnboxing(testType, conditionType, expr);
-    }
-
     // For T_S compatibility
     if (conditionType->IsETSEnumType()) {
         expr->AddAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
@@ -1262,74 +1258,6 @@ Type const *ETSChecker::MaybeUnboxType(Type const *type) const
     return MaybeUnboxType(const_cast<Type *>(type));
 }
 
-ir::BoxingUnboxingFlags ETSChecker::GetBoxingFlag(Type *const boxingType)
-{
-    auto typeKind = TypeKind(MaybeUnboxInRelation(boxingType));
-    switch (typeKind) {
-        case TypeFlag::ETS_BOOLEAN:
-            return ir::BoxingUnboxingFlags::BOX_TO_BOOLEAN;
-        case TypeFlag::BYTE:
-            return ir::BoxingUnboxingFlags::BOX_TO_BYTE;
-        case TypeFlag::CHAR:
-            return ir::BoxingUnboxingFlags::BOX_TO_CHAR;
-        case TypeFlag::SHORT:
-            return ir::BoxingUnboxingFlags::BOX_TO_SHORT;
-        case TypeFlag::INT:
-            return ir::BoxingUnboxingFlags::BOX_TO_INT;
-        case TypeFlag::LONG:
-            return ir::BoxingUnboxingFlags::BOX_TO_LONG;
-        case TypeFlag::FLOAT:
-            return ir::BoxingUnboxingFlags::BOX_TO_FLOAT;
-        case TypeFlag::DOUBLE:
-            return ir::BoxingUnboxingFlags::BOX_TO_DOUBLE;
-        default:
-            ES2PANDA_UNREACHABLE();
-    }
-}
-
-ir::BoxingUnboxingFlags ETSChecker::GetUnboxingFlag(Type const *const unboxingType) const
-{
-    auto typeKind = TypeKind(unboxingType);
-    switch (typeKind) {
-        case TypeFlag::ETS_BOOLEAN:
-            return ir::BoxingUnboxingFlags::UNBOX_TO_BOOLEAN;
-        case TypeFlag::BYTE:
-            return ir::BoxingUnboxingFlags::UNBOX_TO_BYTE;
-        case TypeFlag::CHAR:
-            return ir::BoxingUnboxingFlags::UNBOX_TO_CHAR;
-        case TypeFlag::SHORT:
-            return ir::BoxingUnboxingFlags::UNBOX_TO_SHORT;
-        case TypeFlag::INT:
-            return ir::BoxingUnboxingFlags::UNBOX_TO_INT;
-        case TypeFlag::LONG:
-            return ir::BoxingUnboxingFlags::UNBOX_TO_LONG;
-        case TypeFlag::FLOAT:
-            return ir::BoxingUnboxingFlags::UNBOX_TO_FLOAT;
-        case TypeFlag::DOUBLE:
-            return ir::BoxingUnboxingFlags::UNBOX_TO_DOUBLE;
-        default:
-            ES2PANDA_UNREACHABLE();
-    }
-}
-
-void ETSChecker::MaybeAddBoxingFlagInRelation(TypeRelation *relation, Type *target)
-{
-    auto boxingResult = MaybeBoxInRelation(target);
-    if ((boxingResult != nullptr) && !relation->OnlyCheckBoxingUnboxing()) {
-        relation->GetNode()->RemoveBoxingUnboxingFlags(ir::BoxingUnboxingFlags::BOXING_FLAG);
-        relation->GetNode()->AddBoxingUnboxingFlags(GetBoxingFlag(boxingResult));
-        relation->Result(true);
-    }
-}
-
-void ETSChecker::MaybeAddUnboxingFlagInRelation(TypeRelation *relation, Type *source, Type *self)
-{
-    auto unboxingResult = UnboxingConverter(this, relation, source, self).Result();
-    if ((unboxingResult != nullptr) && relation->IsTrue() && !relation->OnlyCheckBoxingUnboxing()) {
-        relation->GetNode()->AddBoxingUnboxingFlags(GetUnboxingFlag(unboxingResult));
-    }
-}
-
 void ETSChecker::CheckUnboxedTypeWidenable(TypeRelation *relation, Type *target, Type *self)
 {
     checker::SavedTypeRelationFlagsContext savedTypeRelationFlagCtx(relation, TypeRelationFlag::ONLY_CHECK_WIDENING);
@@ -1352,10 +1280,6 @@ void ETSChecker::CheckUnboxedTypesAssignable(TypeRelation *relation, Type *sourc
         return;
     }
     relation->IsAssignableTo(unboxedSourceType, unboxedTargetType);
-    if (relation->IsTrue()) {
-        relation->GetNode()->AddBoxingUnboxingFlags(
-            relation->GetChecker()->AsETSChecker()->GetUnboxingFlag(unboxedSourceType));
-    }
 }
 
 void ETSChecker::CheckBoxedSourceTypeAssignable(TypeRelation *relation, Type *source, Type *target)
@@ -1376,17 +1300,12 @@ void ETSChecker::CheckBoxedSourceTypeAssignable(TypeRelation *relation, Type *so
         return;
     }
     relation->IsAssignableTo(boxedSourceType, target);
-    if (relation->IsTrue()) {
-        MaybeAddBoxingFlagInRelation(relation, boxedSourceType);
-    } else {
+    if (!relation->IsTrue()) {
         auto unboxedTargetType = MaybeUnboxInRelation(target);
         if (unboxedTargetType == nullptr) {
             return;
         }
         WideningConverter(this, relation, unboxedTargetType, source);
-        if (relation->IsTrue()) {
-            MaybeAddBoxingFlagInRelation(relation, target);
-        }
     }
 }
 
@@ -1399,10 +1318,6 @@ void ETSChecker::CheckUnboxedSourceTypeWithWideningAssignable(TypeRelation *rela
     relation->IsAssignableTo(unboxedSourceType, target);
     if (!relation->IsTrue() && relation->ApplyWidening()) {
         relation->GetChecker()->AsETSChecker()->CheckUnboxedTypeWidenable(relation, target, unboxedSourceType);
-    }
-    if (!relation->OnlyCheckBoxingUnboxing()) {
-        relation->GetNode()->AddBoxingUnboxingFlags(
-            relation->GetChecker()->AsETSChecker()->GetUnboxingFlag(unboxedSourceType));
     }
 }
 

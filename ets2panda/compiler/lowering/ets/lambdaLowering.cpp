@@ -1135,9 +1135,7 @@ static ir::AstNode *InsertInvokeCall(public_lib::Context *ctx, ir::CallExpressio
        In the future, make sure those conversions behave appropriately.
     */
     for (auto *arg : call->Arguments()) {
-        auto boxingFlags = arg->GetBoxingUnboxingFlags();
         Recheck(ctx->phaseManager, varBinder, checker, arg);
-        arg->SetBoxingUnboxingFlags(boxingFlags);
     }
 
     return call;

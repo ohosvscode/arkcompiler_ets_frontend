@@ -2810,9 +2810,7 @@ checker::Type *ETSAnalyzer::Check(ir::SwitchStatement *st) const
 
     auto *comparedExprType = checker->CheckSwitchDiscriminant(st->Discriminant());
     // may have no meaning to unbox comparedExprType
-    auto unboxedDiscType = (st->Discriminant()->GetBoxingUnboxingFlags() & ir::BoxingUnboxingFlags::UNBOXING_FLAG) != 0U
-                               ? checker->MaybeUnboxInRelation(comparedExprType)
-                               : comparedExprType;
+    auto unboxedDiscType = checker->MaybeUnboxType(comparedExprType);
 
     SmartCastArray smartCasts = checker->Context().CloneSmartCasts();
     bool hasDefaultCase = false;

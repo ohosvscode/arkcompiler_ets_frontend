@@ -1006,11 +1006,9 @@ void ETSGen::GuardUncheckedType(const ir::AstNode *node, const checker::Type *un
         SetAccumulatorType(unchecked);
         // this check guards possible type violations, **do not relax it**
         CheckedReferenceNarrowing(node, Checker()->MaybeBoxType(target));
-        // Because on previos step accumulator type may be set in CheckerReferenceNarrowing to boxed countepart of
+        // Because on previous step accumulator type may be set in CheckerReferenceNarrowing to boxed counterpart of
         // target We need to apply unbox conversion if needed to avoid RTE
         if (target->IsETSPrimitiveType() && GetAccumulatorType()->IsETSUnboxableObject()) {
-            // NOTE: need to refactor
-            node->AddBoxingUnboxingFlags(Checker()->GetUnboxingFlag(target));
             ApplyConversion(node, target);
         }
     }
@@ -1093,78 +1091,15 @@ void ETSGen::ApplyConversionCast(const ir::AstNode *node, const checker::Type *t
     }
 }
 
-void ETSGen::ApplyBoxingConversion(const ir::AstNode *node)
-{
-    EmitBoxingConversion(node);
-    node->SetBoxingUnboxingFlags(
-        static_cast<ir::BoxingUnboxingFlags>(node->GetBoxingUnboxingFlags() & ~(ir::BoxingUnboxingFlags::BOXING_FLAG)));
-}
-
-void ETSGen::ApplyUnboxingConversion(const ir::AstNode *node)
-{
-    auto const callUnbox = [this, node](std::string_view sig, checker::Type const *unboxedType) {
-        auto boxedType = Checker()->MaybeBoxType(unboxedType)->AsETSObjectType();
-        EmitUnboxedCall(node, sig, unboxedType, boxedType);
-    };
-
-    auto const unboxFlags =
-        ir::BoxingUnboxingFlags(node->GetBoxingUnboxingFlags() & ir::BoxingUnboxingFlags::UNBOXING_FLAG);
-    node->RemoveBoxingUnboxingFlags(ir::BoxingUnboxingFlags::UNBOXING_FLAG);
-
-    switch (unboxFlags) {
-        case ir::BoxingUnboxingFlags::UNBOX_TO_BOOLEAN:
-            callUnbox(Signatures::BUILTIN_BOOLEAN_UNBOXED, Checker()->GlobalETSBooleanType());
-            return;
-        case ir::BoxingUnboxingFlags::UNBOX_TO_BYTE:
-            callUnbox(Signatures::BUILTIN_BYTE_UNBOXED, Checker()->GlobalByteType());
-            return;
-        case ir::BoxingUnboxingFlags::UNBOX_TO_CHAR:
-            callUnbox(Signatures::BUILTIN_CHAR_UNBOXED, Checker()->GlobalCharType());
-            return;
-        case ir::BoxingUnboxingFlags::UNBOX_TO_SHORT:
-            callUnbox(Signatures::BUILTIN_SHORT_UNBOXED, Checker()->GlobalShortType());
-            return;
-        case ir::BoxingUnboxingFlags::UNBOX_TO_INT:
-            callUnbox(Signatures::BUILTIN_INT_UNBOXED, Checker()->GlobalIntType());
-            return;
-        case ir::BoxingUnboxingFlags::UNBOX_TO_LONG:
-            callUnbox(Signatures::BUILTIN_LONG_UNBOXED, Checker()->GlobalLongType());
-            return;
-        case ir::BoxingUnboxingFlags::UNBOX_TO_FLOAT:
-            callUnbox(Signatures::BUILTIN_FLOAT_UNBOXED, Checker()->GlobalFloatType());
-            return;
-        case ir::BoxingUnboxingFlags::UNBOX_TO_DOUBLE:
-            callUnbox(Signatures::BUILTIN_DOUBLE_UNBOXED, Checker()->GlobalDoubleType());
-            return;
-        default:
-            ES2PANDA_UNREACHABLE();
-    }
-}
-
 void ETSGen::ApplyConversion(const ir::AstNode *node, const checker::Type *targetType)
 {
-    auto ttctx = TargetTypeContext(this, targetType);
-
-    const bool hasBoxingflags = (node->GetBoxingUnboxingFlags() & ir::BoxingUnboxingFlags::BOXING_FLAG) != 0U;
-    const bool hasUnboxingflags = (node->GetBoxingUnboxingFlags() & ir::BoxingUnboxingFlags::UNBOXING_FLAG) != 0U;
-    if (hasBoxingflags && !hasUnboxingflags) {
-        ApplyBoxingConversion(node);
-        return;
-    }
-
-    if (hasUnboxingflags) {
-        ApplyUnboxingConversion(node);
-    }
-
     if (targetType == nullptr) {
         return;
     }
 
-    ApplyConversionCast(node, targetType);
+    auto ttctx = TargetTypeContext(this, targetType);
 
-    if (hasBoxingflags) {
-        ApplyBoxingConversion(node);
-    }
+    ApplyConversionCast(node, targetType);
 }
 
 void ETSGen::ApplyCast(const ir::AstNode *node, const checker::Type *targetType)
@@ -1208,118 +1143,6 @@ void ETSGen::ApplyCast(const ir::AstNode *node, const checker::Type *targetType)
             break;
         }
     }
-}
-
-void ETSGen::ApplyCastToBoxingFlags(const ir::AstNode *node, const ir::BoxingUnboxingFlags targetType)
-{
-    switch (targetType) {
-        case ir::BoxingUnboxingFlags::BOX_TO_DOUBLE: {
-            CastToDouble(node);
-            break;
-        }
-        case ir::BoxingUnboxingFlags::BOX_TO_FLOAT: {
-            CastToFloat(node);
-            break;
-        }
-        case ir::BoxingUnboxingFlags::BOX_TO_LONG: {
-            CastToLong(node);
-            break;
-        }
-        case ir::BoxingUnboxingFlags::BOX_TO_INT: {
-            CastToInt(node);
-            break;
-        }
-        case ir::BoxingUnboxingFlags::BOX_TO_BYTE: {
-            CastToByte(node);
-            break;
-        }
-        default: {
-            break;
-        }
-    }
-}
-
-void ETSGen::EmitUnboxedCall(const ir::AstNode *node, std::string_view signatureFlag,
-                             const checker::Type *const targetType, const checker::Type *const boxedType)
-{
-    RegScope rs(this);
-    // NOTE(vpukhov): #20510 lowering
-    if (node->HasAstNodeFlags(ir::AstNodeFlags::CHECKCAST)) {
-        CheckedReferenceNarrowing(node, boxedType);
-    }
-
-    // to cast to primitive types we probably have to cast to corresponding boxed built-in types first.
-    auto *const checker = Checker()->AsETSChecker();
-    auto const *accumulatorType = GetAccumulatorType();
-    if (accumulatorType->IsETSObjectType() &&  //! accumulatorType->DefinitelyNotETSNullish() &&
-        !checker->Relation()->IsIdenticalTo(const_cast<checker::Type *>(accumulatorType),
-                                            const_cast<checker::Type *>(boxedType))) {
-        CastToReftype(node, boxedType, false);
-    }
-
-    Ra().Emit<CallAccShort, 0>(node, signatureFlag, dummyReg_, 0);
-    SetAccumulatorType(targetType);
-    if (node->IsExpression()) {
-        const_cast<ir::Expression *>(node->AsExpression())->SetTsType(const_cast<checker::Type *>(targetType));
-    }
-}
-
-// NOTE(vpukhov): #20510 should be available only as a part of ApplyBoxingConversion
-void ETSGen::EmitBoxingConversion(ir::BoxingUnboxingFlags boxingFlag, const ir::AstNode *node)
-{
-    auto const callBox = [this, node](std::string_view sig, checker::Type const *unboxedType) {
-        Ra().Emit<CallAccShort, 0>(node, sig, dummyReg_, 0);
-        SetAccumulatorType(Checker()->MaybeBoxType(unboxedType)->AsETSObjectType());
-    };
-
-    switch (boxingFlag) {
-        case ir::BoxingUnboxingFlags::BOX_TO_BOOLEAN:
-            callBox(Signatures::BUILTIN_BOOLEAN_VALUE_OF, Checker()->GlobalETSBooleanType());
-            return;
-        case ir::BoxingUnboxingFlags::BOX_TO_BYTE:
-            callBox(Signatures::BUILTIN_BYTE_VALUE_OF, Checker()->GlobalByteType());
-            return;
-        case ir::BoxingUnboxingFlags::BOX_TO_CHAR:
-            callBox(Signatures::BUILTIN_CHAR_VALUE_OF, Checker()->GlobalCharType());
-            return;
-        case ir::BoxingUnboxingFlags::BOX_TO_SHORT:
-            callBox(Signatures::BUILTIN_SHORT_VALUE_OF, Checker()->GlobalShortType());
-            return;
-        case ir::BoxingUnboxingFlags::BOX_TO_INT:
-            callBox(Signatures::BUILTIN_INT_VALUE_OF, Checker()->GlobalIntType());
-            return;
-        case ir::BoxingUnboxingFlags::BOX_TO_LONG:
-            callBox(Signatures::BUILTIN_LONG_VALUE_OF, Checker()->GlobalLongType());
-            return;
-        case ir::BoxingUnboxingFlags::BOX_TO_FLOAT:
-            callBox(Signatures::BUILTIN_FLOAT_VALUE_OF, Checker()->GlobalFloatType());
-            return;
-        case ir::BoxingUnboxingFlags::BOX_TO_DOUBLE:
-            callBox(Signatures::BUILTIN_DOUBLE_VALUE_OF, Checker()->GlobalDoubleType());
-            return;
-        default:
-            ES2PANDA_UNREACHABLE();
-    }
-}
-
-// NOTE(vpukhov): #20510 should be available only as a part of ApplyBoxingConversion
-void ETSGen::EmitBoxingConversion(const ir::AstNode *node)
-{
-    auto boxingFlag =
-        static_cast<ir::BoxingUnboxingFlags>(ir::BoxingUnboxingFlags::BOXING_FLAG & node->GetBoxingUnboxingFlags());
-
-    RegScope rs(this);
-
-    ApplyCastToBoxingFlags(node, boxingFlag);
-
-    EmitBoxingConversion(boxingFlag, node);
-
-    if (node->IsExpression()) {
-        auto boxedType = const_cast<checker::Type *>(GetAccumulatorType());
-        const_cast<ir::Expression *>(node->AsExpression())->SetTsType(boxedType);
-    }
-
-    node->RemoveBoxingUnboxingFlags(boxingFlag);
 }
 
 void ETSGen::SwapBinaryOpArgs(const ir::AstNode *const node, const VReg lhs)
@@ -1706,12 +1529,7 @@ void ETSGen::CastToInt(const ir::AstNode *node)
 void ETSGen::CastToReftype(const ir::AstNode *const node, const checker::Type *const targetType, const bool unchecked)
 {
     const auto *const sourceType = GetAccumulatorType();
-    // sourceType can be either RefType or CharType
-    ES2PANDA_ASSERT(sourceType->IsETSReferenceType() || sourceType->IsCharType());
-    if (sourceType->IsCharType()) {
-        // NOTE: temporary flag have to be set for CastToString
-        node->SetBoxingUnboxingFlags(ir::BoxingUnboxingFlags::BOX_TO_CHAR);
-    }
+    ES2PANDA_ASSERT(sourceType->IsETSReferenceType());
 
     if (sourceType->IsETSDynamicType()) {
         CastDynamicToObject(node, targetType);
@@ -3270,10 +3088,14 @@ void ETSGen::DoubleIsNaN(const ir::AstNode *node)
     SetAccumulatorType(Checker()->GlobalETSBooleanType());
 }
 
-void ETSGen::LoadStringChar(const ir::AstNode *node, const VReg stringObj, const VReg charIndex)
+void ETSGen::LoadStringChar(const ir::AstNode *node, const VReg stringObj, const VReg charIndex, bool needBox)
 {
     Ra().Emit<CallShort>(node, Signatures::BUILTIN_STRING_CHAR_AT, stringObj, charIndex);
     SetAccumulatorType(Checker()->GlobalCharType());
+    if (needBox) {
+        Ra().Emit<CallAccShort, 0>(node, Signatures::BUILTIN_CHAR_VALUE_OF, dummyReg_, 0);
+        SetAccumulatorType(Checker()->GlobalCharBuiltinType());
+    }
 }
 
 void ETSGen::ThrowException(const ir::Expression *expr)

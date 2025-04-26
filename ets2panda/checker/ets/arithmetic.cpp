@@ -235,17 +235,16 @@ bool ETSChecker::CheckBinaryPlusMultDivOperandsForUnionType(const Type *leftType
     return true;
 }
 
-void ETSChecker::SetUnboxingFlagsForBinaryExpression(std::tuple<checker::Type *, checker::Type *, Type *, Type *> types,
-                                                     std::tuple<ir::Expression *, ir::Expression *> nodes, bool isBoxed)
+void ETSChecker::SetGenerateValueOfFlags(std::tuple<checker::Type *, checker::Type *, Type *, Type *> types,
+                                         std::tuple<ir::Expression *, ir::Expression *> nodes)
 {
-    auto [leftType, rightType, unboxedL, unboxedR] = types;
+    auto [leftType, rightType, _, __] = types;
     auto [left, right] = nodes;
-    if (isBoxed) {
-        FlagExpressionWithUnboxing(leftType, nullptr, left);
-        FlagExpressionWithUnboxing(rightType, nullptr, right);
-    } else {
-        FlagExpressionWithUnboxing(leftType, unboxedL, left);
-        FlagExpressionWithUnboxing(rightType, unboxedR, right);
+    if (leftType->IsETSEnumType()) {
+        left->AddAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
+    }
+    if (rightType->IsETSEnumType()) {
+        right->AddAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
     }
 }
 
@@ -486,7 +485,7 @@ checker::Type *ETSChecker::CheckBinaryOperatorBitwise(
         LogError(diagnostic::OP_NONNUMERIC, {}, pos);
         return GlobalTypeError();
     }
-    SetUnboxingFlagsForBinaryExpression(types, {left, right}, promotedType->IsETSUnboxableObject());
+    SetGenerateValueOfFlags(types, {left, right});
 
     auto isPrim = promotedType->IsETSPrimitiveType();
     auto unboxedProm = MaybeUnboxType(promotedType);
@@ -537,8 +536,7 @@ checker::Type *ETSChecker::CheckBinaryOperatorLogical(ir::Expression *left, ir::
 
     if (unboxedL != nullptr && unboxedL->HasTypeFlag(TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC) && unboxedR != nullptr &&
         unboxedR->HasTypeFlag(TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC)) {
-        SetUnboxingFlagsForBinaryExpression({leftType, rightType, unboxedL, unboxedR}, {left, right},
-                                            (leftType->IsETSUnboxableObject() || rightType->IsETSUnboxableObject()));
+        SetGenerateValueOfFlags({leftType, rightType, unboxedL, unboxedR}, {left, right});
         return EffectiveTypeOfNumericOp(this, leftType, rightType);
     }
 
@@ -835,10 +833,8 @@ bool ETSChecker::AdjustNumberLiteralType(ir::NumberLiteral *const literal, Type 
     if (otherType->IsETSObjectType() && !otherType->IsETSEnumType()) {
         auto *const objectType = otherType->AsETSObjectType();
         if (objectType->HasObjectFlag(ETSObjectFlags::BUILTIN_TYPE) && !objectType->IsETSStringType()) {
-            literal->RemoveBoxingUnboxingFlags(GetBoxingFlag(literalType));
             literalType = MaybeUnboxInRelation(objectType);
             literal->SetTsType(literalType);
-            literal->AddBoxingUnboxingFlags(GetBoxingFlag(literalType));
             return true;
         }
     }
@@ -1063,7 +1059,6 @@ std::tuple<Type *, Type *> ETSChecker::CheckArithmeticOperations(
         }
         if (tsType->IsETSPrimitiveType()) {
             tsType = MaybeBoxType(tsType);
-            expr->AddBoxingUnboxingFlags(GetBoxingFlag(tsType));
         }
         return {tsType, tsType};
     }
@@ -1133,17 +1128,6 @@ std::tuple<Type *, Type *> ETSChecker::CheckBinaryOperator(ir::Expression *left,
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     return CheckArithmeticOperations(expr, std::make_tuple(left, right, operationType, pos), isEqualOp,
                                      std::make_tuple(leftType, rightType, unboxedL, unboxedR));
-}
-
-void ETSChecker::FlagExpressionWithUnboxing(Type *type, Type *unboxedType, ir::Expression *typeExpression)
-{
-    if (type->IsETSEnumType()) {
-        typeExpression->AddAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
-        return;
-    }
-    if (type->IsETSObjectType() && (unboxedType != nullptr)) {
-        typeExpression->AddBoxingUnboxingFlags(GetUnboxingFlag(unboxedType));
-    }
 }
 
 }  // namespace ark::es2panda::checker

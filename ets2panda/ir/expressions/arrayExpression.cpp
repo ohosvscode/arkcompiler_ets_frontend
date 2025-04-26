@@ -355,7 +355,6 @@ void ArrayExpression::ClearPreferredType()
     SetPreferredType(nullptr);
     SetTsType(nullptr);
     for (auto element : Elements()) {
-        element->SetBoxingUnboxingFlags(ir::BoxingUnboxingFlags::NONE);
         element->SetTsType(nullptr);
         element->SetAstNodeFlags(ir::AstNodeFlags::NO_OPTS);
         if (element->IsArrayExpression()) {

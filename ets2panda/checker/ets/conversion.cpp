@@ -235,13 +235,6 @@ void NarrowingReference(TypeRelation *const relation, ETSObjectType *const sourc
     NarrowingReferenceImpl(relation, source, target);
 }
 
-static inline void RollbackBoxingIfFailed(TypeRelation *const relation)
-{
-    if (!relation->IsTrue()) {
-        relation->GetNode()->SetBoxingUnboxingFlags(ir::BoxingUnboxingFlags::NONE);
-    }
-}
-
 ETSObjectType *Boxing(TypeRelation *const relation, Type *const source)
 {
     auto *const etsChecker = relation->GetChecker()->AsETSChecker();
@@ -250,7 +243,6 @@ ETSObjectType *Boxing(TypeRelation *const relation, Type *const source)
         return nullptr;
     }
     auto *const boxedType = boxed.Result()->AsETSObjectType();
-    relation->GetNode()->AddBoxingUnboxingFlags(etsChecker->GetBoxingFlag(boxedType));
     return boxedType;
 }
 
@@ -262,7 +254,6 @@ Type *Unboxing(TypeRelation *const relation, ETSObjectType *const source)
         return nullptr;
     }
     auto *const unboxedType = unboxed.Result();
-    relation->GetNode()->AddBoxingUnboxingFlags(etsChecker->GetUnboxingFlag(unboxedType));
     return unboxedType;
 }
 
@@ -274,7 +265,6 @@ void UnboxingWideningPrimitive(TypeRelation *const relation, ETSObjectType *cons
     }
     ES2PANDA_ASSERT(unboxedSource != nullptr);
     WideningPrimitive(relation, target, unboxedSource);
-    RollbackBoxingIfFailed(relation);
 }
 
 void NarrowingReferenceUnboxing(TypeRelation *const relation, ETSObjectType *const source, Type *const target)
@@ -299,7 +289,6 @@ void BoxingWideningReference(TypeRelation *const relation, Type *const source, E
     }
     ES2PANDA_ASSERT(boxedSource != nullptr);
     WideningReference(relation, boxedSource, target);
-    RollbackBoxingIfFailed(relation);
 }
 
 void String(TypeRelation *const relation, Type *const source)

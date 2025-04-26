@@ -18,7 +18,6 @@
 #include "compiler/base/catchTable.h"
 #include "checker/ets/dynamic/dynamicCall.h"
 #include "compiler/base/condition.h"
-#include "compiler/core/ETSGen-inl.h"
 #include "compiler/base/lreference.h"
 #include "compiler/core/switchBuilder.h"
 #include "compiler/function/functionBuilder.h"
@@ -53,15 +52,11 @@ void ETSCompiler::Compile(const ir::ClassProperty *st) const
     auto ttctx = compiler::TargetTypeContext(etsg, st->TsType());
     compiler::RegScope rs(etsg);
 
-    ir::BoxingUnboxingFlags flags =
-        (st->Value() != nullptr) ? st->Value()->GetBoxingUnboxingFlags() : ir::BoxingUnboxingFlags::NONE;
-
     if (st->Value() == nullptr) {
         etsg->LoadDefaultValue(st, st->TsType());
     } else {
         st->Value()->Compile(etsg);
         etsg->ApplyConversion(st->Value(), st->TsType());
-        st->Value()->SetBoxingUnboxingFlags(flags);
     }
 
     if (st->IsStatic()) {
@@ -257,11 +252,7 @@ static void HandleUnionTypeInForOf(compiler::ETSGen *etsg, checker::Type const *
             } else if (currentType->IsETSResizableArrayType()) {
                 etsg->LoadResizableArrayElement(st, unionReg, *countReg);
             } else {
-                etsg->LoadStringChar(st, unionReg, *countReg);
-                // NOTE(vpukhov): #20510 use a single unboxing convertor
-                etsg->ApplyCastToBoxingFlags(st, ir::BoxingUnboxingFlags::BOX_TO_CHAR);
-                etsg->EmitBoxingConversion(ir::BoxingUnboxingFlags::BOX_TO_CHAR, st);
-                etsg->CastToChar(st);
+                etsg->LoadStringChar(st, unionReg, *countReg, true);
             }
         }
 
@@ -741,9 +732,6 @@ void ETSCompiler::EmitCall(const ir::CallExpression *expr, compiler::VReg &calle
                            checker::Signature *signature) const
 {
     ETSGen *etsg = GetETSGen();
-    if (expr->Callee()->GetBoxingUnboxingFlags() != ir::BoxingUnboxingFlags::NONE) {
-        etsg->ApplyConversionAndStoreAccumulator(expr->Callee(), calleeReg, nullptr);
-    }
     if (signature->HasSignatureFlag(checker::SignatureFlags::STATIC)) {
         etsg->CallExact(expr, expr->Signature(), expr->Arguments());
     } else if (expr->Callee()->IsMemberExpression()) {
@@ -802,10 +790,6 @@ void ETSCompiler::Compile(const ir::CallExpression *expr) const
         EmitCall(expr, calleeReg, signature);
     } else {
         ES2PANDA_UNREACHABLE();
-    }
-
-    if (expr->HasBoxingUnboxingFlags(ir::BoxingUnboxingFlags::UNBOXING_FLAG | ir::BoxingUnboxingFlags::BOXING_FLAG)) {
-        etsg->ApplyConversion(expr, expr->TsType());
     }
 }
 
@@ -1415,9 +1399,9 @@ void ETSCompiler::Compile(const ir::ReturnStatement *st) const
         return;
     }
 
-    auto ttctx = compiler::TargetTypeContext(etsg, etsg->ReturnType());
+    auto ttctx = compiler::TargetTypeContext(etsg, st->ReturnType());
     argument->Compile(etsg);
-    etsg->ApplyConversion(argument, etsg->ReturnType());
+    etsg->ApplyConversion(argument, st->ReturnType());
 
     if (etsg->ExtendWithFinalizer(st->Parent(), st)) {
         return;
@@ -1639,6 +1623,7 @@ void ETSCompiler::CompileCast(const ir::TSAsExpression *expr, checker::Type cons
         }
         default: {
             CompileCastPrimitives(expr, targetType);
+            break;
         }
     }
 }

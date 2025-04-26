@@ -616,7 +616,6 @@ static ir::Expression *AdjustType(UnboxContext *uctx, ir::Expression *expr, chec
         return res;
     }
 
-    expr->SetBoxingUnboxingFlags(ir::BoxingUnboxingFlags::NONE);
     if (actualType->IsETSPrimitiveType() && uctx->checker->IsReferenceType(expectedType)) {
         expr = InsertPrimitiveConversionIfNeeded(uctx, expr, expectedType);
         ES2PANDA_ASSERT(
@@ -1408,10 +1407,7 @@ bool UnboxPhase::PerformForModule(public_lib::Context *ctx, parser::Program *pro
     });
 
     UnboxVisitor visitor(&uctx);
-    program->Ast()->IterateRecursivelyPostorder([&visitor](ir::AstNode *ast) {
-        ast->SetBoxingUnboxingFlags(ir::BoxingUnboxingFlags::NONE);
-        ast->Accept(&visitor);
-    });
+    program->Ast()->IterateRecursivelyPostorder([&visitor](ir::AstNode *ast) { ast->Accept(&visitor); });
     VisitExternalPrograms(&visitor, program);
 
     for (auto *stmt : program->Ast()->Statements()) {

@@ -508,8 +508,6 @@ void ETSChecker::ResolveReturnStatement(checker::Type *funcReturnType, checker::
             argumentType = MaybeBoxInRelation(argumentType);
             if (argumentType == nullptr) {
                 LogError(diagnostic::INVALID_EXPR_IN_RETURN, {}, st->Argument()->Start());
-            } else {
-                st->Argument()->AddBoxingUnboxingFlags(GetBoxingFlag(argumentType));
             }
         }
 
@@ -609,15 +607,12 @@ void ETSChecker::InferAliasLambdaType(ir::TypeNode *localTypeAnnotation, ir::Arr
     }
 }
 
-checker::Type *ETSChecker::FixOptionalVariableType(varbinder::Variable *const bindingVar, ir::ModifierFlags flags,
-                                                   ir::Expression *init)
+checker::Type *ETSChecker::FixOptionalVariableType(varbinder::Variable *const bindingVar, ir::ModifierFlags flags)
 {
     if ((flags & ir::ModifierFlags::OPTIONAL) != 0) {
-        if (init != nullptr && bindingVar->TsType()->IsETSPrimitiveType()) {
-            init->SetBoxingUnboxingFlags(GetBoxingFlag(bindingVar->TsType()));
-        }
         auto *variableType = bindingVar->TsType() != nullptr ? bindingVar->TsType() : GlobalTypeError();
-        bindingVar->SetTsType(CreateETSUnionType({GlobalETSUndefinedType(), variableType}));
+        bindingVar->SetTsType(
+            !variableType->IsTypeError() ? CreateETSUnionType({GlobalETSUndefinedType(), variableType}) : variableType);
     }
     return bindingVar->TsType();
 }
@@ -818,7 +813,7 @@ checker::Type *ETSChecker::CheckVariableDeclaration(ir::Identifier *ident, ir::T
         }
 
         if (init == nullptr) {
-            return FixOptionalVariableType(bindingVar, flags, init);
+            return FixOptionalVariableType(bindingVar, flags);
         }
         CheckAssignForDeclare(ident, typeAnnotation, init, flags, this);
     } else {
@@ -868,7 +863,7 @@ checker::Type *ETSChecker::CheckVariableDeclaration(ir::Identifier *ident, ir::T
         bindingVar->SetTsType(needWidening ? GetNonConstantType(initType) : initType);
     }
 
-    return FixOptionalVariableType(bindingVar, flags, init);
+    return FixOptionalVariableType(bindingVar, flags);
 }
 
 void ETSChecker::VariableTypeFromInitializer(varbinder::Variable *variable, Type *annotationType, Type *initType)
@@ -1997,8 +1992,8 @@ varbinder::VariableFlags ETSChecker::GetAccessFlagFromNode(const ir::AstNode *no
 
 Type *ETSChecker::CheckSwitchDiscriminant(ir::Expression *discriminant)
 {
-    discriminant->Check(this);
-    auto *discriminantType = GetNonConstantType(MaybeUnboxExpression(discriminant));
+    Type *discriminantType = discriminant->Check(this);
+    discriminantType = GetNonConstantType(MaybeUnboxType(discriminantType));
     if (!discriminantType->HasTypeFlag(TypeFlag::VALID_SWITCH_TYPE)) {
         if (!(discriminantType->IsETSObjectType() &&
               discriminantType->AsETSObjectType()->HasObjectFlag(
@@ -2010,31 +2005,10 @@ Type *ETSChecker::CheckSwitchDiscriminant(ir::Expression *discriminant)
     return discriminantType;
 }
 
-void ETSChecker::AddBoxingUnboxingFlagsToNode(ir::AstNode *node, Type *boxingUnboxingType)
-{
-    if (boxingUnboxingType->IsETSObjectType()) {
-        node->AddBoxingUnboxingFlags(GetBoxingFlag(boxingUnboxingType));
-    } else if (!boxingUnboxingType->IsETSUnionType()) {
-        node->AddBoxingUnboxingFlags(GetUnboxingFlag(boxingUnboxingType));
-    }
-}
-
 Type *ETSChecker::MaybeBoxExpression(ir::Expression *expr)
 {
     auto *promoted = MaybeBoxType(expr->TsType());
-    if (promoted != expr->TsType()) {
-        expr->AddBoxingUnboxingFlags(GetBoxingFlag(promoted));
-    }
     return promoted;
-}
-
-Type *ETSChecker::MaybeUnboxExpression(ir::Expression *expr)
-{
-    auto *primitive = MaybeUnboxType(expr->TsType());
-    if (primitive != expr->TsType()) {
-        expr->AddBoxingUnboxingFlags(GetUnboxingFlag(primitive));
-    }
-    return primitive;
 }
 
 void ETSChecker::CheckForSameSwitchCases(ArenaVector<ir::SwitchCaseStatement *> const &cases)

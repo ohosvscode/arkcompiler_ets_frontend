@@ -74,34 +74,6 @@ static lexer::TokenType CombinedOpToOp(const lexer::TokenType combinedOp)
     ES2PANDA_UNREACHABLE();
 }
 
-void AdjustBoxingUnboxingFlags(ir::Expression *loweringResult, const ir::Expression *oldExpr)
-{
-    ir::Expression *exprToProcess = nullptr;
-    if (loweringResult->IsAssignmentExpression()) {
-        exprToProcess = loweringResult->AsAssignmentExpression();
-    } else if (loweringResult->IsBlockExpression() && !loweringResult->AsBlockExpression()->Statements().empty()) {
-        auto *statement = loweringResult->AsBlockExpression()->Statements().back();
-        if (statement->IsExpressionStatement()) {
-            exprToProcess = statement->AsExpressionStatement()->GetExpression();
-        }
-    } else {
-        ES2PANDA_UNREACHABLE();
-    }
-
-    // NOTE: gogabr. make sure that the checker never puts both a boxing and an unboxing flag on the same node.
-    // Then this function will become unnecessary.
-    const ir::BoxingUnboxingFlags oldBoxingFlag {oldExpr->GetBoxingUnboxingFlags() &
-                                                 ir::BoxingUnboxingFlags::BOXING_FLAG};
-    const ir::BoxingUnboxingFlags oldUnboxingFlag {oldExpr->GetBoxingUnboxingFlags() &
-                                                   ir::BoxingUnboxingFlags::UNBOXING_FLAG};
-
-    if (exprToProcess->TsType()->IsETSPrimitiveType()) {
-        loweringResult->SetBoxingUnboxingFlags(oldBoxingFlag);
-    } else if (exprToProcess->TsType()->IsETSObjectType()) {
-        loweringResult->SetBoxingUnboxingFlags(oldUnboxingFlag);
-    }
-}
-
 static ir::OpaqueTypeNode *CreateProxyTypeNode(checker::ETSChecker *checker, ir::Expression *expr)
 {
     auto *lcType = expr->TsType();
@@ -232,7 +204,6 @@ static ir::Expression *ConstructOpAssignmentResult(public_lib::Context *ctx, ir:
 
     auto *const left = assignment->Left();
     auto *const right = assignment->Right();
-    right->SetBoxingUnboxingFlags(ir::BoxingUnboxingFlags::NONE);
 
     auto *exprType = CreateProxyTypeNode(checker, left);
     ir::Expression *retVal = nullptr;
@@ -285,9 +256,6 @@ ir::AstNode *HandleOpAssignment(public_lib::Context *ctx, ir::AssignmentExpressi
     checker::ScopeContext sc {checker, scope};
 
     loweringResult->Check(checker);
-
-    AdjustBoxingUnboxingFlags(loweringResult, assignment);
-
     return loweringResult;
 }
 
@@ -359,8 +327,9 @@ static ir::Expression *ConstructUpdateResult(public_lib::Context *ctx, ir::Updat
 
     // NOLINTBEGIN(readability-magic-numbers)
     if (upd->IsPrefix()) {
-        argInfo.newAssignmentStatements += "const @@I7 = (" + GenFormatForExpression(argument, 8U, 9U) + opSign + " 1" +
-                                           suffix + ").to" + argument->TsType()->ToString() + "();";
+        argInfo.newAssignmentStatements += "const @@I7 = (" + GenFormatForExpression(argument, 8U, 9U) +
+                                           (argument->IsTSNonNullExpression() ? "!" : "") + opSign + " 1" + suffix +
+                                           ").to" + argument->TsType()->ToString() + "();";
         argInfo.newAssignmentStatements += GenFormatForExpression(argument, 10U, 11U) + " = @@I12; @@I13";
         return parser->CreateFormattedExpression(
             argInfo.newAssignmentStatements, argInfo.id1, argInfo.object, argInfo.objType, argInfo.id2,
@@ -370,10 +339,10 @@ static ir::Expression *ConstructUpdateResult(public_lib::Context *ctx, ir::Updat
     }
 
     // upd is postfix
-    argInfo.newAssignmentStatements += "const @@I7 = " + GenFormatForExpression(argument, 8, 9) + ".to" +
-                                       argument->TsType()->ToString() + "();" +
-                                       GenFormatForExpression(argument, 10U, 11U) + " = (@@I12 " + opSign + " 1" +
-                                       suffix + ").to" + argument->TsType()->ToString() + "(); @@I13;";
+    argInfo.newAssignmentStatements +=
+        "const @@I7 = " + GenFormatForExpression(argument, 8, 9) + (argument->IsTSNonNullExpression() ? "!" : "") +
+        ".to" + argument->TsType()->ToString() + "();" + GenFormatForExpression(argument, 10U, 11U) + " = (@@I12 " +
+        opSign + " 1" + suffix + ").to" + argument->TsType()->ToString() + "(); @@I13;";
     return parser->CreateFormattedExpression(
         argInfo.newAssignmentStatements, argInfo.id1, argInfo.object, argInfo.objType, argInfo.id2, argInfo.property,
         argInfo.propType, argInfo.id3, GetClone(allocator, argInfo.id1), GetClone(allocator, argInfo.id2),
@@ -409,9 +378,6 @@ static ir::AstNode *HandleUpdate(public_lib::Context *ctx, ir::UpdateExpression 
     checker->VarBinder()->AsETSBinder()->ResolveReferencesForScopeWithContext(loweringResult,
                                                                               NearestScope(loweringResult));
     loweringResult->Check(checker);
-
-    AdjustBoxingUnboxingFlags(loweringResult, upd);
-
     return loweringResult;
 }
 

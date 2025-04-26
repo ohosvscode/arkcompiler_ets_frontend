@@ -136,7 +136,6 @@ static ir::CallExpression *RebuildCallExpression(public_lib::Context *context, i
 
     for (size_t i = 0; i < signature->Params().size(); ++i) {
         newArgs.push_back(originalCall->Arguments()[i]);
-        newArgs[i]->SetBoxingUnboxingFlags(ir::BoxingUnboxingFlags::NONE);
     }
 
     newArgs.push_back(restArgsArray);
@@ -147,7 +146,6 @@ static ir::CallExpression *RebuildCallExpression(public_lib::Context *context, i
     restArgsArray->SetParent(newCall);
     newCall->SetParent(originalCall->Parent());
     newCall->AddModifier(originalCall->Modifiers());
-    newCall->AddBoxingUnboxingFlags(originalCall->GetBoxingUnboxingFlags());
     newCall->AddAstNodeFlags(ir::AstNodeFlags::RESIZABLE_REST);
 
     auto *scope = NearestScope(newCall->Parent());
@@ -176,7 +174,6 @@ static ir::ETSNewClassInstanceExpression *RebuildNewClassInstanceExpression(
     restArgsArray->SetParent(newCall);
     newCall->SetParent(originalCall->Parent());
     newCall->AddModifier(originalCall->Modifiers());
-    newCall->AddBoxingUnboxingFlags(originalCall->GetBoxingUnboxingFlags());
     auto *scope = NearestScope(newCall->Parent());
     auto bscope = varbinder::LexicalScope<varbinder::Scope>::Enter(context->checker->VarBinder()->AsETSBinder(), scope);
     CheckLoweredNode(context->checker->VarBinder()->AsETSBinder(), context->checker->AsETSChecker(), newCall);

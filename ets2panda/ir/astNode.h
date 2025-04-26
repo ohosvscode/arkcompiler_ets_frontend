@@ -488,7 +488,6 @@ public:
         (member_name) &= ~flag;                                                             \
     }
 
-    DECLARE_FLAG_OPERATIONS(BoxingUnboxingFlags, boxingUnboxingFlags_);
     DECLARE_FLAG_OPERATIONS(AstNodeFlags, astNodeFlags_);
 #undef DECLARE_FLAG_OPERATIONS
 
@@ -575,7 +574,6 @@ protected:
     AstNodeType type_;
     ModifierFlags flags_ {};
     mutable AstNodeFlags astNodeFlags_ {};
-    mutable BoxingUnboxingFlags boxingUnboxingFlags_ {};
     // NOLINTEND(misc-non-private-member-variables-in-classes)
 
 private:

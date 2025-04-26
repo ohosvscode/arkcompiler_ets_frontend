@@ -329,7 +329,6 @@ void AstNode::CopyTo(AstNode *other) const
     other->range_ = range_;
     other->flags_ = flags_;
     other->astNodeFlags_ = astNodeFlags_;
-    other->boxingUnboxingFlags_ = boxingUnboxingFlags_;
     other->variable_ = variable_;
     other->originalNode_ = originalNode_;
     other->transformedNode_ = transformedNode_;

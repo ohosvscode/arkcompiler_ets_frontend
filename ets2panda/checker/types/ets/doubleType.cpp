@@ -28,9 +28,6 @@ void DoubleType::Identical(TypeRelation *relation, Type *other)
 
 void DoubleType::AssignmentTarget(TypeRelation *relation, [[maybe_unused]] Type *source)
 {
-    if (relation->ApplyUnboxing() && !relation->IsTrue()) {
-        relation->GetChecker()->AsETSChecker()->MaybeAddUnboxingFlagInRelation(relation, source, this);
-    }
     WideningConverter(relation->GetChecker()->AsETSChecker(), relation, this, source);
 }
 

@@ -56,9 +56,6 @@ bool ETSAsyncFuncReturnType::AssignmentSource([[maybe_unused]] TypeRelation *rel
 void ETSAsyncFuncReturnType::AssignmentTarget(TypeRelation *relation, Type *source)
 {
     relation->IsAssignableTo(source, promiseType_) || relation->IsAssignableTo(source, GetPromiseTypeArg());
-    if (relation->IsTrue() && !source->IsETSObjectType() && relation->ApplyBoxing()) {
-        relation->GetChecker()->AsETSChecker()->MaybeAddBoxingFlagInRelation(relation, source);
-    }
 }
 
 void ETSAsyncFuncReturnType::CheckVarianceRecursively(TypeRelation *relation, VarianceFlag varianceFlag)
