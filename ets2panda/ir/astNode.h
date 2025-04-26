@@ -377,6 +377,11 @@ public:
         return (flags_ & ModifierFlags::CONST) != 0;
     }
 
+    [[nodiscard]] bool IsTopLevelVariable() const noexcept
+    {
+        return (flags_ & ModifierFlags::TOPLEVEL_VARIABLE) != 0;
+    }
+
     [[nodiscard]] bool IsStatic() const noexcept
     {
         return (flags_ & ModifierFlags::STATIC) != 0;
