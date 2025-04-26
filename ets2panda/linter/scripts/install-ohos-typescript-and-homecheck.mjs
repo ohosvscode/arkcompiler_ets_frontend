@@ -76,6 +76,25 @@ function restorePackageJson(dirPath, backupFile) {
    fs.renameSync(backupPath, currentPkg)
 }
 
+function aaLibFilesCopy(aaPath) {
+    const destPath = path.join(aaPath, 'builtIn', 'typescript', 'api', '@internal')
+    const srcPath = path.join(aaPath, 'node_modules', 'ohos-typescript', 'lib')
+    if (!fs.existsSync(destPath)) {
+        fs.mkdirSync(destPath, { recursive: true })
+    }
+    fs.copyFileSync(path.join(srcPath, 'lib.es5.d.ts'), path.join(destPath, 'lib.es5.d.ts'))
+    fs.copyFileSync(path.join(srcPath, 'lib.es2015.collection.d.ts'), path.join(destPath, 'lib.es2015.collection.d.ts'))
+}
+
+function hcLibFilesCopy(hcPath) {
+    const destPath = path.join(hcPath, 'resources', 'internalSdk', '@internal')
+    const srcPath = path.join(hcPath, 'node_modules', 'ohos-typescript', 'lib')
+    if (!fs.existsSync(destPath)) {
+        fs.mkdirSync(destPath, { recursive: true })
+    }
+    fs.copyFileSync(path.join(srcPath, 'lib.es5.d.ts'), path.join(destPath, 'lib.es5.d.ts'))
+}
+
 function getTypescript(detectedOS) {
     const __filename = fileURLToPath(import.meta.url);
     const __dirname = dirname(__filename);
@@ -141,6 +160,7 @@ function getTypescript(detectedOS) {
     shell.cd(arkanalyzer)
     const arkanalyzerBackFile = backupPackageJson(arkanalyzer)
     shell.exec(`npm install ${typescript_dir}/${npm_typescript_package}`)
+    aaLibFilesCopy(arkanalyzer)
     shell.exec('npm run compile')
     const npm_arkanalyzer_package = shell.exec('npm pack').stdout.trim()
     restorePackageJson(arkanalyzer, arkanalyzerBackFile)
@@ -151,13 +171,14 @@ function getTypescript(detectedOS) {
 
     shell.exec(`npm install ${arkanalyzer}/${npm_arkanalyzer_package}`)
     shell.exec(`npm install --no-save ${typescript_dir}/${npm_typescript_package}`)
+    hcLibFilesCopy(homecheck)
     shell.exec('npm run compile')
     const npm_homecheck_package = shell.exec('npm pack').stdout.trim()
     restorePackageJson(homecheck, homecheckBackFile)
     shell.rm('-rf', 'lib')
 
     shell.cd(linter)
-    shell.exec(`npm install --no-save ${typescript_dir}/${npm_typescript_package}  ${homecheck}/${npm_homecheck_package}`)
+    shell.exec(`npm install ${typescript_dir}/${npm_typescript_package} ${homecheck}/${npm_homecheck_package}`)
 
     const node_modules = linter + '/node_modules'
 

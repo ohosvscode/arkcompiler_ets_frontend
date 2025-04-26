@@ -4,7 +4,8 @@
   "main": "dist/tslinter.js",
   "bin": "bin/tslinter.js",
   "files": [
-    "dist/*"
+    "dist/*",
+    "tsconfig.json"
   ],
   "private": true,
   "license": "Apache-2.0",
