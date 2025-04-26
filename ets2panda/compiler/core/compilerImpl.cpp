@@ -352,7 +352,8 @@ static pandasm::Program *Compile(const CompilationUnit &unit, CompilerImpl *comp
         emitter.GenAnnotation();
         return compilerImpl->Emit(&context);
     }
-
+    emitter.GenAnnotation();
+    [[maybe_unused]] auto prog1 =  compilerImpl->Emit(&context);
   // new
     auto diagnosticEngine2 = util::DiagnosticEngine();
     diagnosticEngine2.SetWError(false);
@@ -421,7 +422,7 @@ static pandasm::Program *Compile(const CompilationUnit &unit, CompilerImpl *comp
     }
 
     emitter2.GenAnnotation();
-    auto prog2 = compilerImpl->Emit(&context2);
+    [[maybe_unused]] auto prog2 = compilerImpl->Emit(&context2);
     context2.diagnosticEngine->ClearDiagnostics();
 
 
@@ -494,10 +495,10 @@ static pandasm::Program *Compile(const CompilationUnit &unit, CompilerImpl *comp
     }
 
     emitter3.GenAnnotation();
-    auto prog3 = compilerImpl->Emit(&context3);
+    [[maybe_unused]]auto prog3 = compilerImpl->Emit(&context3);
     context3.diagnosticEngine->ClearDiagnostics();
 
-    return true?prog3:prog2;
+    return prog1;
 
 //#ifndef NDEBUG
     // CompileForAstCache<Parser, VarBinder, Checker, Analyzer, AstCompiler,
