@@ -34,6 +34,39 @@ def copy_files(source_path, dest_path, is_file=False):
         raise Exception("Copy files failed. Error: " + str(err)) from err
 
 
+def backup_package_files(source_path):
+    package_name = 'package.json'
+    package_back_name = 'package.json.bak'
+    aa_path = os.path.join(source_path, 'arkanalyzer')
+    hc_path = os.path.join(source_path, 'homecheck')
+    linter_path = source_path
+    copy_files(os.path.join(aa_path, package_name), os.path.join(aa_path, package_back_name), True)
+    copy_files(os.path.join(hc_path, package_name), os.path.join(hc_path, package_back_name), True)
+    copy_files(os.path.join(linter_path, package_name), os.path.join(linter_path, package_back_name), True)
+
+
+def clean_env(source_path):
+    package_name = 'package.json'
+    package_back_name = 'package.json.bak'
+    package_lock_name = 'package-lock.json'
+    aa_path = os.path.join(source_path, 'arkanalyzer')
+    hc_path = os.path.join(source_path, 'homecheck')
+    linter_path = source_path
+    copy_files(os.path.join(aa_path, package_back_name), os.path.join(aa_path, package_name), True)
+    copy_files(os.path.join(hc_path, package_back_name), os.path.join(hc_path, package_name), True)
+    copy_files(os.path.join(linter_path, package_back_name), os.path.join(linter_path, package_name), True)
+    try:
+        os.remove(os.path.join(aa_path, package_lock_name))
+        os.remove(os.path.join(hc_path, package_lock_name))
+        os.remove(os.path.join(linter_path, package_lock_name))
+        os.remove(os.path.join(aa_path, package_back_name))
+        os.remove(os.path.join(hc_path, package_back_name))
+        os.remove(os.path.join(linter_path, package_back_name))
+    except Exception:
+        return False
+    return True
+
+
 def run_cmd(cmd, execution_path=None):
     proc = subprocess.Popen(cmd, stdout=subprocess.PIPE,
                            stdin=subprocess.PIPE,
@@ -219,12 +252,14 @@ def parse_args():
 
 def main():
     options = parse_args()
+    backup_package_files(options.source_path)
     install_homecheck(options)
     install_typescript(options)
     node_modules_path = os.path.join(options.source_path, "node_modules")
     extract(options.typescript, node_modules_path, "typescript")
     build(options)
     copy_output(options)
+    clean_env(options.source_path)
 
 
 if __name__ == '__main__':
