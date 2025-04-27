@@ -17,6 +17,7 @@ endif()
 
 add_subdirectory(cfg)
 add_subdirectory(dynamic)
+add_subdirectory(export_table)
 add_subdirectory(lowerings)
 add_subdirectory(public)
 add_subdirectory(plugin)
