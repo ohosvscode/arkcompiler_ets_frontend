@@ -331,7 +331,7 @@ void ETSEmitter::GenExternalRecord(varbinder::RecordTable *recordTable, const pa
         }
 
         if (func.metadata->IsForeign() && IsFromSelfHeadFile(func.name, Context()->parserProgram, extProg)) {
-            return;
+            continue;
         }
 
         if (Program()->functionStaticTable.find(func.name) == Program()->functionStaticTable.cend()) {
