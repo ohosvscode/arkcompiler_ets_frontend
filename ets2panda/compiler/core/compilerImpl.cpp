@@ -354,6 +354,7 @@ static pandasm::Program *Compile(const CompilationUnit &unit, CompilerImpl *comp
     }
     emitter.GenAnnotation();
     [[maybe_unused]] auto prog1 =  compilerImpl->Emit(&context);
+    return prog1;
   // new
     auto diagnosticEngine2 = util::DiagnosticEngine();
     diagnosticEngine2.SetWError(false);

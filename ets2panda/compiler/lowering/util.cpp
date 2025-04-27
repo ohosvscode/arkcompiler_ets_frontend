@@ -193,6 +193,7 @@ void Recheck(PhaseManager *phaseManager, varbinder::ETSBinder *varBinder, checke
              ir::AstNode *node)
 {
     if (node->IsProgram()) {
+        phaseManager->SetCurrentPhaseIdToJSPlugin3Next();
         auto program = node->AsETSModule()->Program();
         if (program->IsPackage()) {
             return;
@@ -212,6 +213,7 @@ void Recheck(PhaseManager *phaseManager, varbinder::ETSBinder *varBinder, checke
         for (auto *phase : phaseManager->RecheckPhases()) {
             phase->Apply(varBinder->GetContext(), program);
         }
+        phaseManager->SetCurrentPhaseIdToJSPlugin3();
         return;
     }
 

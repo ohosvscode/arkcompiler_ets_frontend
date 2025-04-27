@@ -392,6 +392,7 @@ __attribute__((unused)) static Context *Check(Context *ctx)
             break;
         }
     }
+    ctx->phaseManager->SetCurrentPhaseIdToJSPlugin3();
     ctx->state = !ctx->diagnosticEngine->IsAnyError() ? ES2PANDA_STATE_CHECKED : ES2PANDA_STATE_ERROR;
     return ctx;
 }

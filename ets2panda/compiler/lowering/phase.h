@@ -90,6 +90,9 @@ class PhaseForBodies : public Phase {
     }
 };
 
+void SetPhaseManager(PhaseManager *phaseManager);
+PhaseManager *GetPhaseManager();
+
 class PhaseManager {
 public:
     PhaseManager(ScriptExtension ext, ArenaAllocator *allocator) : allocator_ {allocator}, ext_ {ext}, readOnly_(false)
@@ -110,6 +113,9 @@ public:
 
     void SetCurrentPhaseId(int32_t phaseId)
     {
+        if (phaseId == curr_.minor) {
+            return;
+        }
         prev_ = curr_;
 
         if (curr_.minor > phaseId) {
@@ -142,6 +148,16 @@ public:
     std::vector<Phase *> RebindPhases();
     std::vector<Phase *> RecheckPhases();
 
+    void SetCurrentPhaseIdToJSPlugin3()
+    {
+        GetPhaseManager()->SetCurrentPhaseId(JSPluginId3_);
+    }
+
+    void SetCurrentPhaseIdToJSPlugin3Next()
+    {
+        GetPhaseManager()->SetCurrentPhaseId(JSPluginId3_+1);
+    }
+
     bool IsReadOnly()
     {
         return readOnly_;
@@ -157,10 +173,15 @@ private:
     PhaseId prev_ {0, INVALID_PHASE_ID};
     PhaseId curr_ {0, INVALID_PHASE_ID};
     int32_t next_ {INVALID_PHASE_ID};
+    [[maybe_unused]] int32_t JSPluginId1_;
+    [[maybe_unused]] int32_t JSPluginId2_;
+    [[maybe_unused]] int32_t JSPluginId3_;
+    [[maybe_unused]] int32_t JSPluginId4_;
 
     ArenaAllocator *allocator_ {nullptr};
     ScriptExtension ext_ {ScriptExtension::INVALID};
     std::vector<Phase *> phases_;
+
     bool readOnly_;
 };
 

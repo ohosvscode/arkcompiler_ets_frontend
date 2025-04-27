@@ -14,6 +14,8 @@
  */
 
 #include "phase.h"
+
+#include "util.h"
 #include "checker/checker.h"
 #include "compiler/lowering/checkerPhase.h"
 #include "compiler/lowering/ets/asyncMethodLowering.h"
@@ -247,6 +249,10 @@ bool Phase::Apply(public_lib::Context *ctx, parser::Program *program)
         return false;  // NOLINT(readability-simplify-boolean-expr)
     }
 
+    // if (Name()=="CheckerPhase") {
+    //     Recheck(ctx->phaseManager,ctx->checker->VarBinder()->AsETSBinder(),ctx->checker->AsETSChecker(),program->Ast());
+    // }
+
 #ifndef NDEBUG
     if (!program->IsASTLowered() && !Postcondition(ctx, program)) {
         ctx->checker->LogError(diagnostic::POSTCOND_FAILED, {Name()}, lexer::SourcePosition {});
@@ -392,6 +398,15 @@ void PhaseManager::InitializePhases()
 
     int id = 0;
     for (auto phase : phases_) {
+        if (phase->Name()=="plugins-after-parse") {
+            JSPluginId1_ = id++;
+        }else if (phase->Name()=="plugins-after-bind") {
+            JSPluginId2_ = id++;
+        }else if (phase->Name()=="plugins-after-check") {
+            JSPluginId3_ = id++;
+        }else if (phase->Name()=="plugins-after-lowering") {
+            JSPluginId4_ = id++;
+        }
         phase->id_ = id++;
     }
 }
