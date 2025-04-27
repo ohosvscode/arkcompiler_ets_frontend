@@ -718,6 +718,12 @@ bool ETSChecker::IsAllowedTypeAliasRecursion(const ir::TSTypeAliasDeclaration *t
         }
     }
 
+    if (isAllowedRerursiveType && typeAliasNode->TypeAnnotation()->IsETSFunctionType()) {
+        if (typeAliasNode->TypeAnnotation()->AsETSFunctionType()->ReturnType()->IsETSTypeReference()) {
+            isAllowedRerursiveType &= typeAliasDeclarationCheck(
+                typeAliasNode->TypeAnnotation()->AsETSFunctionType()->ReturnType()->AsETSTypeReference()->Part());
+        }
+    }
     return isAllowedRerursiveType;
 }
 
