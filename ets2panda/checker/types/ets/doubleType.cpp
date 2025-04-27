@@ -53,28 +53,9 @@ void DoubleType::Cast(TypeRelation *const relation, Type *const target)
         return;
     }
 
-    if (target->HasTypeFlag(TypeFlag::ETS_OBJECT)) {
-        if (target->AsETSObjectType()->HasObjectFlag(ETSObjectFlags::BUILTIN_DOUBLE)) {
-            conversion::Boxing(relation, this);
-            return;
-        }
-
-        if (target->AsETSObjectType()->HasObjectFlag(ETSObjectFlags::BUILTIN_TYPE)) {
-            auto unboxedTarget = relation->GetChecker()->AsETSChecker()->MaybeUnboxInRelation(target);
-            if (unboxedTarget == nullptr) {
-                conversion::Forbidden(relation);
-                return;
-            }
-            Cast(relation, unboxedTarget);
-            if (relation->IsTrue()) {
-                conversion::Boxing(relation, unboxedTarget);
-                return;
-            }
-            conversion::Forbidden(relation);
-            return;
-        }
-
-        conversion::BoxingWideningReference(relation, this, target->AsETSObjectType());
+    if (target->HasTypeFlag(TypeFlag::ETS_OBJECT) &&
+        target->AsETSObjectType()->HasObjectFlag(ETSObjectFlags::BUILTIN_DOUBLE)) {
+        conversion::Boxing(relation, this);
         return;
     }
 

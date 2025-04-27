@@ -3010,7 +3010,7 @@ checker::Type *ETSAnalyzer::Check(ir::TSAsExpression *expr) const
     }
 
     checker->CheckAnnotations(expr->TypeAnnotation()->Annotations());
-    auto *const targetType = checker->MaybeBoxType(expr->TypeAnnotation()->AsTypeNode()->GetType(checker));
+    auto *const targetType = expr->TypeAnnotation()->AsTypeNode()->GetType(checker);
     if (targetType->IsTypeError()) {
         return checker->InvalidateType(expr);
     }
