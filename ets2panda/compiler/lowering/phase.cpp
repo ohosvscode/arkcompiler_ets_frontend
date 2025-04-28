@@ -20,10 +20,8 @@
 #include "compiler/lowering/ets/ambientLowering.h"
 #include "compiler/lowering/ets/arrayLiteralLowering.h"
 #include "compiler/lowering/ets/bigintLowering.h"
-#include "compiler/lowering/ets/boxedTypeLowering.h"
 #include "compiler/lowering/ets/boxingForLocals.h"
 #include "compiler/lowering/ets/capturedVariables.h"
-#include "compiler/lowering/ets/constStringToCharLowering.h"
 #include "compiler/lowering/ets/constantExpressionLowering.h"
 #include "compiler/lowering/ets/declareOverloadLowering.h"
 #include "compiler/lowering/ets/cfgBuilderPhase.h"
@@ -32,6 +30,7 @@
 #include "compiler/lowering/ets/dynamicImportLowering.h"
 #include "compiler/lowering/ets/enumLowering.h"
 #include "compiler/lowering/ets/enumPostCheckLowering.h"
+#include "compiler/lowering/ets/enumPropertiesInAnnotationsLowering.h"
 #include "compiler/lowering/ets/restTupleLowering.h"
 #include "compiler/lowering/ets/expandBrackets.h"
 #include "compiler/lowering/ets/expressionLambdaLowering.h"
@@ -59,6 +58,7 @@
 #include "compiler/lowering/ets/stringConstantsLowering.h"
 #include "compiler/lowering/ets/stringConstructorLowering.h"
 #include "compiler/lowering/ets/topLevelStmts/topLevelStmts.h"
+#include "compiler/lowering/ets/unboxLowering.h"
 #include "compiler/lowering/ets/unionLowering.h"
 #include "compiler/lowering/ets/typeFromLowering.h"
 #include "compiler/lowering/plugin_phase.h"
@@ -80,10 +80,10 @@ static ArrayLiteralLowering g_arrayLiteralLowering {};
 static BigIntLowering g_bigintLowering;
 static StringConstructorLowering g_stringConstructorLowering;
 static ConstantExpressionLowering g_constantExpressionLowering;
-static ConstStringToCharLowering g_constStringToCharLowering;
 static InterfacePropertyDeclarationsPhase g_interfacePropDeclPhase;  // NOLINT(fuchsia-statically-constructed-objects)
 static EnumLoweringPhase g_enumLoweringPhase;
 static EnumPostCheckLoweringPhase g_enumPostCheckLoweringPhase;
+static EnumPropertiesInAnnotationsLoweringPhase g_enumPropertiesInAnnotationsLowering;
 static RestTupleConstructionPhase g_restTupleConstructionPhase;
 static SpreadConstructionPhase g_spreadConstructionPhase;
 static ExtensionAccessorPhase g_extensionAccessorPhase;
@@ -112,11 +112,11 @@ static StringConstantsLowering g_stringConstantsLowering;
 static PartialExportClassGen g_partialExportClassGen;
 static PackageImplicitImport g_packageImplicitImport;
 static GenericBridgesPhase g_genericBridgesLowering;
-static BoxedTypeLowering g_boxedTypeLowering;
 static AsyncMethodLowering g_asyncMethodLowering;
 static TypeFromLowering g_typeFromLowering;
 static ResizableArrayConvert g_resizableArrayConvert;
 static RestArgsLowering g_restArgsLowering;
+static UnboxPhase g_unboxPhase;
 static PluginPhase g_pluginsAfterParse {"plugins-after-parse", ES2PANDA_STATE_PARSED, &util::Plugin::AfterParse};
 static PluginPhase g_pluginsAfterBind {"plugins-after-bind", ES2PANDA_STATE_BOUND, &util::Plugin::AfterBind};
 static PluginPhase g_pluginsAfterCheck {"plugins-after-check", ES2PANDA_STATE_CHECKED, &util::Plugin::AfterCheck};
@@ -163,16 +163,15 @@ std::vector<Phase *> GetETSPhaseList()
         &g_asyncMethodLowering,
         &g_declareOverloadLowering,
         &g_enumPostCheckLoweringPhase,
+        &g_enumPropertiesInAnnotationsLowering,
         &g_spreadConstructionPhase,
         &g_restArgsLowering,
         &g_arrayLiteralLowering,
         &g_bigintLowering,
         &g_opAssignmentLowering,
         &g_extensionAccessorPhase,
-        &g_constStringToCharLowering,
         &g_boxingForLocals,
         &g_recordLowering,
-        &g_boxedTypeLowering,
         &g_objectIndexLowering,
         &g_objectIteratorLowering,
         &g_lambdaConversionPhase,
@@ -187,6 +186,7 @@ std::vector<Phase *> GetETSPhaseList()
         &g_optionalArgumentsLowering, // #22952 could be moved to earlier phase
         &g_genericBridgesLowering,
         &g_typeFromLowering,
+        &g_unboxPhase,
         &g_pluginsAfterLowerings,  // pluginsAfterLowerings has to come at the very end, nothing should go after it
     };
     // NOLINTEND

@@ -504,38 +504,8 @@
                             },
                             "arguments": [
                               {
-                                "type": "TSAsExpression",
-                                "expression": {
-                                  "type": "NumberLiteral",
-                                  "value": 42,
-                                  "loc": {
-                                    "start": {
-                                      "line": 18,
-                                      "column": 30,
-                                      "program": "cast_expressions.ets"
-                                    },
-                                    "end": {
-                                      "line": 18,
-                                      "column": 32,
-                                      "program": "cast_expressions.ets"
-                                    }
-                                  }
-                                },
-                                "typeAnnotation": {
-                                  "type": "ETSPrimitiveType",
-                                  "loc": {
-                                    "start": {
-                                      "line": 18,
-                                      "column": 36,
-                                      "program": "cast_expressions.ets"
-                                    },
-                                    "end": {
-                                      "line": 18,
-                                      "column": 40,
-                                      "program": "cast_expressions.ets"
-                                    }
-                                  }
-                                },
+                                "type": "NumberLiteral",
+                                "value": 42,
                                 "loc": {
                                   "start": {
                                     "line": 18,
@@ -2596,38 +2566,8 @@
                             },
                             "arguments": [
                               {
-                                "type": "TSAsExpression",
-                                "expression": {
-                                  "type": "NumberLiteral",
-                                  "value": 42,
-                                  "loc": {
-                                    "start": {
-                                      "line": 48,
-                                      "column": 33,
-                                      "program": "cast_expressions.ets"
-                                    },
-                                    "end": {
-                                      "line": 48,
-                                      "column": 35,
-                                      "program": "cast_expressions.ets"
-                                    }
-                                  }
-                                },
-                                "typeAnnotation": {
-                                  "type": "ETSPrimitiveType",
-                                  "loc": {
-                                    "start": {
-                                      "line": 48,
-                                      "column": 39,
-                                      "program": "cast_expressions.ets"
-                                    },
-                                    "end": {
-                                      "line": 48,
-                                      "column": 44,
-                                      "program": "cast_expressions.ets"
-                                    }
-                                  }
-                                },
+                                "type": "NumberLiteral",
+                                "value": 42,
                                 "loc": {
                                   "start": {
                                     "line": 48,
@@ -4428,8 +4368,8 @@
                             }
                           },
                           "init": {
-                            "type": "NumberLiteral",
-                            "value": 42,
+                            "type": "CharLiteral",
+                            "value": "*",
                             "loc": {
                               "start": {
                                 "line": 76,
@@ -4591,38 +4531,8 @@
                             },
                             "arguments": [
                               {
-                                "type": "TSAsExpression",
-                                "expression": {
-                                  "type": "NumberLiteral",
-                                  "value": 42,
-                                  "loc": {
-                                    "start": {
-                                      "line": 77,
-                                      "column": 30,
-                                      "program": "cast_expressions.ets"
-                                    },
-                                    "end": {
-                                      "line": 77,
-                                      "column": 32,
-                                      "program": "cast_expressions.ets"
-                                    }
-                                  }
-                                },
-                                "typeAnnotation": {
-                                  "type": "ETSPrimitiveType",
-                                  "loc": {
-                                    "start": {
-                                      "line": 77,
-                                      "column": 36,
-                                      "program": "cast_expressions.ets"
-                                    },
-                                    "end": {
-                                      "line": 77,
-                                      "column": 40,
-                                      "program": "cast_expressions.ets"
-                                    }
-                                  }
-                                },
+                                "type": "CharLiteral",
+                                "value": "*",
                                 "loc": {
                                   "start": {
                                     "line": 77,
@@ -6586,38 +6496,8 @@
                             },
                             "arguments": [
                               {
-                                "type": "TSAsExpression",
-                                "expression": {
-                                  "type": "NumberLiteral",
-                                  "value": 42,
-                                  "loc": {
-                                    "start": {
-                                      "line": 106,
-                                      "column": 27,
-                                      "program": "cast_expressions.ets"
-                                    },
-                                    "end": {
-                                      "line": 106,
-                                      "column": 29,
-                                      "program": "cast_expressions.ets"
-                                    }
-                                  }
-                                },
-                                "typeAnnotation": {
-                                  "type": "ETSPrimitiveType",
-                                  "loc": {
-                                    "start": {
-                                      "line": 106,
-                                      "column": 33,
-                                      "program": "cast_expressions.ets"
-                                    },
-                                    "end": {
-                                      "line": 106,
-                                      "column": 36,
-                                      "program": "cast_expressions.ets"
-                                    }
-                                  }
-                                },
+                                "type": "NumberLiteral",
+                                "value": 42,
                                 "loc": {
                                   "start": {
                                     "line": 106,
@@ -8484,38 +8364,8 @@
                             },
                             "arguments": [
                               {
-                                "type": "TSAsExpression",
-                                "expression": {
-                                  "type": "NumberLiteral",
-                                  "value": 42,
-                                  "loc": {
-                                    "start": {
-                                      "line": 134,
-                                      "column": 30,
-                                      "program": "cast_expressions.ets"
-                                    },
-                                    "end": {
-                                      "line": 134,
-                                      "column": 32,
-                                      "program": "cast_expressions.ets"
-                                    }
-                                  }
-                                },
-                                "typeAnnotation": {
-                                  "type": "ETSPrimitiveType",
-                                  "loc": {
-                                    "start": {
-                                      "line": 134,
-                                      "column": 36,
-                                      "program": "cast_expressions.ets"
-                                    },
-                                    "end": {
-                                      "line": 134,
-                                      "column": 40,
-                                      "program": "cast_expressions.ets"
-                                    }
-                                  }
-                                },
+                                "type": "NumberLiteral",
+                                "value": 42,
                                 "loc": {
                                   "start": {
                                     "line": 134,
@@ -10285,38 +10135,8 @@
                             },
                             "arguments": [
                               {
-                                "type": "TSAsExpression",
-                                "expression": {
-                                  "type": "NumberLiteral",
-                                  "value": 42,
-                                  "loc": {
-                                    "start": {
-                                      "line": 161,
-                                      "column": 33,
-                                      "program": "cast_expressions.ets"
-                                    },
-                                    "end": {
-                                      "line": 161,
-                                      "column": 35,
-                                      "program": "cast_expressions.ets"
-                                    }
-                                  }
-                                },
-                                "typeAnnotation": {
-                                  "type": "ETSPrimitiveType",
-                                  "loc": {
-                                    "start": {
-                                      "line": 161,
-                                      "column": 39,
-                                      "program": "cast_expressions.ets"
-                                    },
-                                    "end": {
-                                      "line": 161,
-                                      "column": 44,
-                                      "program": "cast_expressions.ets"
-                                    }
-                                  }
-                                },
+                                "type": "NumberLiteral",
+                                "value": 42,
                                 "loc": {
                                   "start": {
                                     "line": 161,
@@ -11989,38 +11809,8 @@
                             },
                             "arguments": [
                               {
-                                "type": "TSAsExpression",
-                                "expression": {
-                                  "type": "NumberLiteral",
-                                  "value": 42,
-                                  "loc": {
-                                    "start": {
-                                      "line": 187,
-                                      "column": 36,
-                                      "program": "cast_expressions.ets"
-                                    },
-                                    "end": {
-                                      "line": 187,
-                                      "column": 38,
-                                      "program": "cast_expressions.ets"
-                                    }
-                                  }
-                                },
-                                "typeAnnotation": {
-                                  "type": "ETSPrimitiveType",
-                                  "loc": {
-                                    "start": {
-                                      "line": 187,
-                                      "column": 42,
-                                      "program": "cast_expressions.ets"
-                                    },
-                                    "end": {
-                                      "line": 187,
-                                      "column": 48,
-                                      "program": "cast_expressions.ets"
-                                    }
-                                  }
-                                },
+                                "type": "NumberLiteral",
+                                "value": 42,
                                 "loc": {
                                   "start": {
                                     "line": 187,

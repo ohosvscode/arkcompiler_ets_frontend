@@ -164,6 +164,7 @@ template <typename ElementMaker>
 void EnumLoweringPhase::CreateEnumItemFields(const ir::TSEnumDeclaration *const enumDecl,
                                              ir::ClassDefinition *const enumClass, EnumType enumType)
 {
+    static_assert(ORDINAL_TYPE == ir::PrimitiveType::INT);
     int32_t ordinal = 0;
     auto createEnumItemField = [this, enumClass, enumType, &ordinal](ir::TSEnumMember *const member) {
         auto *const enumMemberIdent =
@@ -327,7 +328,7 @@ void EnumLoweringPhase::CreateCCtorForEnumClass(ir::ClassDefinition *const enumC
 ir::ClassProperty *EnumLoweringPhase::CreateOrdinalField(ir::ClassDefinition *const enumClass)
 {
     auto *const fieldIdent = Allocator()->New<ir::Identifier>(ORDINAL_NAME, Allocator());
-    auto *const intTypeAnnotation = Allocator()->New<ir::ETSPrimitiveType>(ir::PrimitiveType::INT, Allocator());
+    auto *const intTypeAnnotation = Allocator()->New<ir::ETSPrimitiveType>(ORDINAL_TYPE, Allocator());
     auto *field = checker_->AllocNode<ir::ClassProperty>(fieldIdent, nullptr, intTypeAnnotation,
                                                          ir::ModifierFlags::PRIVATE | ir::ModifierFlags::READONLY,
                                                          Allocator(), false);
@@ -342,7 +343,7 @@ ir::ScriptFunction *EnumLoweringPhase::CreateFunctionForCtorOfEnumClass(ir::Clas
 {
     ArenaVector<ir::Expression *> params(Allocator()->Adapter());
 
-    auto *const intTypeAnnotation = checker_->AllocNode<ir::ETSPrimitiveType>(ir::PrimitiveType::INT, Allocator());
+    auto *const intTypeAnnotation = checker_->AllocNode<ir::ETSPrimitiveType>(ORDINAL_TYPE, Allocator());
     auto *const inputOrdinalParam = MakeFunctionParam(checker_, PARAM_ORDINAL, intTypeAnnotation);
     params.push_back(inputOrdinalParam);
 
@@ -391,11 +392,13 @@ ir::ScriptFunction *EnumLoweringPhase::CreateFunctionForCtorOfEnumClass(ir::Clas
         thisExpr, fieldIdentifier, ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
     auto *rightHandSide = checker_->AllocNode<ir::Identifier>(PARAM_ORDINAL, Allocator());
     rightHandSide->SetVariable(inputOrdinalParam->Ident()->Variable());
-    auto *initializer = checker_->AllocNode<ir::AssignmentExpression>(leftHandSide, rightHandSide,
-                                                                      lexer::TokenType::PUNCTUATOR_SUBSTITUTION);
-    auto initStatement = checker_->AllocNode<ir::ExpressionStatement>(initializer);
-    initStatement->SetParent(body);
-    body->Statements().push_back(initStatement);
+    if (!enumClass->IsDeclare()) {
+        auto *initializer = checker_->AllocNode<ir::AssignmentExpression>(leftHandSide, rightHandSide,
+                                                                          lexer::TokenType::PUNCTUATOR_SUBSTITUTION);
+        auto initStatement = checker_->AllocNode<ir::ExpressionStatement>(initializer);
+        initStatement->SetParent(body);
+        body->Statements().push_back(initStatement);
+    }
 
     return func;
 }
@@ -407,7 +410,7 @@ void EnumLoweringPhase::CreateCtorForEnumClass(ir::ClassDefinition *const enumCl
 
     auto *const identClone = func->Id()->Clone(Allocator(), nullptr);
     auto *const methodDef = checker_->AllocNode<ir::MethodDefinition>(
-        ir::MethodDefinitionKind::CONSTRUCTOR, identClone, funcExpr, ir::ModifierFlags::PUBLIC, Allocator(), false);
+        ir::MethodDefinitionKind::CONSTRUCTOR, identClone, funcExpr, ir::ModifierFlags::PRIVATE, Allocator(), false);
     methodDef->SetParent(enumClass);
     enumClass->Body().push_back(methodDef);
 }
@@ -596,8 +599,7 @@ ir::Identifier *EnumLoweringPhase::CreateEnumValuesArray(const ir::TSEnumDeclara
                             lexer::Number(member->AsTSEnumMember()
                                                 ->Init()
                                                 ->AsNumberLiteral()
-                                                ->Number()
-                                                .GetValue<std::int64_t>()));
+                                                ->Number()));
                         return enumValueLiteral;
                     });
     // clang-format on
@@ -787,10 +789,11 @@ void EnumLoweringPhase::CreateEnumGetNameMethod(const ir::TSEnumDeclaration *con
 
 namespace {
 
-ir::VariableDeclaration *CreateForLoopInitVariableDeclaration(checker::ETSChecker *checker,
-                                                              ir::Identifier *const loopIdentifier)
+static ir::VariableDeclaration *CreateForLoopInitVariableDeclaration(checker::ETSChecker *checker,
+                                                                     ir::Identifier *const loopIdentifier)
 {
-    auto *const init = checker->AllocNode<ir::NumberLiteral>("0");
+    static_assert(EnumLoweringPhase::ORDINAL_TYPE == ir::PrimitiveType::INT);
+    auto *const init = checker->AllocNode<ir::NumberLiteral>(lexer::Number((int32_t)0));
     auto *const decl =
         checker->AllocNode<ir::VariableDeclarator>(ir::VariableDeclaratorFlag::LET, loopIdentifier, init);
     loopIdentifier->SetParent(decl);
@@ -802,9 +805,9 @@ ir::VariableDeclaration *CreateForLoopInitVariableDeclaration(checker::ETSChecke
     return declaration;
 }
 
-ir::BinaryExpression *CreateForLoopTest(checker::ETSChecker *checker, ir::Identifier *const enumClassIdentifier,
-                                        ir::Identifier *const namesArrayIdentifier,
-                                        ir::Identifier *const loopIdentifier)
+static ir::BinaryExpression *CreateForLoopTest(checker::ETSChecker *checker, ir::Identifier *const enumClassIdentifier,
+                                               ir::Identifier *const namesArrayIdentifier,
+                                               ir::Identifier *const loopIdentifier)
 {
     auto *const lengthIdent = checker->AllocNode<ir::Identifier>("length", checker->Allocator());
     auto *const propertyAccessExpr =
@@ -817,7 +820,7 @@ ir::BinaryExpression *CreateForLoopTest(checker::ETSChecker *checker, ir::Identi
     return binaryExpr;
 }
 
-ir::UpdateExpression *CreateForLoopUpdate(checker::ETSChecker *checker, ir::Identifier *const loopIdentifier)
+static ir::UpdateExpression *CreateForLoopUpdate(checker::ETSChecker *checker, ir::Identifier *const loopIdentifier)
 {
     auto *const forLoopIdentClone = loopIdentifier->Clone(checker->Allocator(), nullptr);
     auto *const incrementExpr =
@@ -825,9 +828,9 @@ ir::UpdateExpression *CreateForLoopUpdate(checker::ETSChecker *checker, ir::Iden
     return incrementExpr;
 }
 
-ir::IfStatement *CreateIf(checker::ETSChecker *checker, ir::MemberExpression *propertyAccessExpr,
-                          ir::MemberExpression *itemAccessExpr, ir::Identifier *const loopIdentifier,
-                          ir::ETSParameterExpression *const parameter)
+static ir::IfStatement *CreateIf(checker::ETSChecker *checker, ir::MemberExpression *propertyAccessExpr,
+                                 ir::MemberExpression *itemAccessExpr, ir::Identifier *const loopIdentifier,
+                                 ir::ETSParameterExpression *const parameter)
 {
     auto *const forLoopIdentClone1 = loopIdentifier->Clone(checker->Allocator(), nullptr);
     auto *const namesArrayElementExpr = checker->AllocNode<ir::MemberExpression>(
@@ -968,7 +971,7 @@ void EnumLoweringPhase::CreateEnumGetOrdinalMethod(const ir::TSEnumDeclaration *
     body.push_back(returnStmt);
 
     ArenaVector<ir::Expression *> params(Allocator()->Adapter());
-    auto *const intTypeAnnotation = Allocator()->New<ir::ETSPrimitiveType>(ir::PrimitiveType::INT, Allocator());
+    auto *const intTypeAnnotation = Allocator()->New<ir::ETSPrimitiveType>(ORDINAL_TYPE, Allocator());
 
     auto *const function =
         MakeFunction({std::move(params), std::move(body), intTypeAnnotation, enumDecl, ir::ModifierFlags::PUBLIC});

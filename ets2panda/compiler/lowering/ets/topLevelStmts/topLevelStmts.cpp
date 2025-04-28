@@ -56,15 +56,17 @@ bool TopLevelStatements::Perform(public_lib::Context *ctx, parser::Program *prog
         // NOTE(vpukhov): enforce compilation failure
     }
 
-    GlobalClassHandler globalClass(ctx->parser->AsETSParser(), program->Allocator());
+    GlobalClassHandler globalClass(ctx->parser->AsETSParser(), program->Allocator(), program);
     for (auto &[package, extPrograms] : program->ExternalSources()) {
         auto moduleDependencies = imports.HandleGlobalStmts(extPrograms);
+        globalClass.SetGlobalProgram(extPrograms.front());
         globalClass.SetupGlobalClass(extPrograms, &moduleDependencies);
     }
 
     ArenaVector<parser::Program *> mainModule(program->Allocator()->Adapter());
     mainModule.emplace_back(program);
     auto moduleDependencies = imports.HandleGlobalStmts(mainModule);
+    globalClass.SetGlobalProgram(program);
     globalClass.SetupGlobalClass(mainModule, &moduleDependencies);
     return true;
 }

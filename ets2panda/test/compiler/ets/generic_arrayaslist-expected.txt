@@ -6914,9 +6914,8 @@
                           }
                         },
                         "right": {
-                          "type": "Identifier",
-                          "name": "fastGrowThreshold",
-                          "decorators": [],
+                          "type": "NumberLiteral",
+                          "value": 8192,
                           "loc": {
                             "start": {
                               "line": 71,
@@ -7004,9 +7003,8 @@
                                   }
                                 },
                                 "right": {
-                                  "type": "Identifier",
-                                  "name": "multiplier",
-                                  "decorators": [],
+                                  "type": "NumberLiteral",
+                                  "value": 2,
                                   "loc": {
                                     "start": {
                                       "line": 73,
@@ -7052,7 +7050,7 @@
                               "loc": {
                                 "start": {
                                   "line": 73,
-                                  "column": 20,
+                                  "column": 44,
                                   "program": "generic_arrayaslist.ets"
                                 },
                                 "end": {
@@ -7115,9 +7113,8 @@
                                 }
                               },
                               "right": {
-                                "type": "Identifier",
-                                "name": "multiplier",
-                                "decorators": [],
+                                "type": "NumberLiteral",
+                                "value": 2,
                                 "loc": {
                                   "start": {
                                     "line": 75,
@@ -25303,4 +25300,4 @@
   }
 }
 TypeError: Expected 1 arguments, got 3. [generic_arrayaslist.ets:115:9]
-TypeError: No matching call signature for assertTrue(int, int, "No data to popBack in ArrayAsList!") [generic_arrayaslist.ets:115:9]
+TypeError: No matching call signature for assertTrue(Int, Int, "No data to popBack in ArrayAsList!") [generic_arrayaslist.ets:115:9]

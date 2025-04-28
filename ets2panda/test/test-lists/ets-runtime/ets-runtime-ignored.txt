@@ -48,7 +48,6 @@ nullableType.ets
 
 #Issue 17949
 #SyntaxError: Cannot find type 'C'.
-lambdaWithLocalClassAccess.ets
 
 #Issue 21065
 implementsClassPropertyUnionType1.ets
@@ -61,23 +60,15 @@ optional_field.ets
 #Issue 22384
 Object-type-in-binary-logical-expression.ets
 trailing-lambda.ets
-unboxingBooleanConversion.ets
 BitwiseOperationsOnFloat.ets
 RecursiveTypeAlias11.ets
 boxingConversions3.ets
-char-type.ets
 conversionFloatIntLong.ets
 conversionFromInfinity.ets
-enum_const_variable.ets
-local_enum03.ets
 non-const-capture.ets
 inallyCatchExecutedNormally.ets
-finallyTryExecutedNormally.ets
-finallyCatchExecutedNormally.ets
-enumConstExpression.ets
 
 #Issue 48215
-implementsClassPropertyFunctionType_ObjectLiteralExpr.ets
 lambda_with_receiver/lambda_with_receiver_generics_return_this_rotate.ets
 lambda_with_receiver/lambda_with_receiver_return_this3.ets
 lambda_with_receiver/lambda_with_receiver_generics_return_this.ets
@@ -85,13 +76,56 @@ lambda_with_receiver/lambda_with_receiver_trailing_in_class_method_return_this_r
 lambda_with_receiver/lambda_with_receiver_trailing_in_function_return_this_rotate.ets
 
 #Issue 23074
-# instance method used as value
-FunctionType.ets
-function_type_inference1.ets
 # generic bridges
 GenericBridges_01.ets
 GenericBridges_02.ets
 override_for_partial_01.ets
 
+# Overloads involving primitives
+Override-4.ets
+# 22415
+lambda_type_with_rest_param.ets
+lambda_with_rest_param.ets
+lambda_with_restparameter.ets
+lambda_with_restparameter_object.ets
+lambda_with_restparameter_predefinedtypes.ets
+
+# Arrays of primitives used interchangeably with arrays of reference (in generics and forOf)
+GenericArray_1.ets
+array-object.ets
+
 #HEAD FILE NO NEED TO RUN
 import_self_head_tests/B/test.d.ets
+
+#24986
+RecordKeyTypeCheck.ets
+constant_char.ets
+enum-initialize-with-enum1.ets
+enum-initialize-with-enum2.ets
+CastPrimitive.ets
+nullishTypeCodesamples.ets
+instanceof.ets
+
+# Rebase no-primitives pathch onto master with merger Array refactoring
+AnnotationConstExpression.ets
+annotation_tests/AnnotationForClass.ets
+annotation_tests/AnnotationForLambdaExpression.ets
+annotation_tests/AnnotationNoNeedToSetProperties03.ets
+annotation_tests/AnnotationsFieldType03.ets
+annotation_tests/AnnotationsFieldType04.ets
+annotation_tests/EmitAnnotationToBytecode.ets
+annotation_tests/annotationUsageSingleFileds05.ets
+namespace_tests/namespace_with_annotations.ets
+lambda_with_rest_param_resizablearray.ets
+type_from_primitive_type.ets
+lambda_with_rest_param_fixedarray.ets
+lambda_with_restparameter_object_fixedarray.ets
+lambda_with_restparameter_predefinedtypes_fixedarray.ets
+annotation_tests/AnnotationForTypesInAnnotation.ets
+annotation_tests/annotationUsageSingleFileds06.ets
+annotation_tests/annotationUsageSingleFileds07.ets
+enum-relational-operators.ets
+local-enum-relational-operators.ets
+rest_object_literal.ets
+union_generic_class.ets
+stringliteral_to_char.ets

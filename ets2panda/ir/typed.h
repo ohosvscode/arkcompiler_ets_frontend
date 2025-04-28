@@ -51,6 +51,16 @@ public:
         return (tsType_ = tsType);
     }
 
+    [[nodiscard]] checker::Type *PreferredType() const noexcept
+    {
+        return preferredType_;
+    }
+
+    checker::Type *SetPreferredType(checker::Type *type) noexcept
+    {
+        return (preferredType_ = type);
+    }
+
     bool IsTyped() const override
     {
         return true;
@@ -72,6 +82,7 @@ protected:
 
 private:
     checker::Type *tsType_ {};
+    checker::Type *preferredType_ {};  // used by the checker to supply information from context
 };
 
 class TypedAstNode : public Typed<AstNode> {

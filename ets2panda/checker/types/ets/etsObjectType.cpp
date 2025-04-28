@@ -492,6 +492,9 @@ bool ETSObjectType::IsBoxedPrimitive() const
     if (this->IsETSDynamicType()) {
         return false;
     }
+    if (this->IsETSEnumType()) {
+        return false;
+    }
 
     return this->IsETSUnboxableObject();
 }
@@ -527,8 +530,8 @@ ETSFunctionType *ETSObjectType::GetFunctionalInterfaceInvokeType() const
     return invoke->TsType()->AsETSFunctionType();
 }
 
-bool ETSObjectType::CastWideningNarrowing(TypeRelation *const relation, Type *const target, TypeFlag unboxFlags,
-                                          TypeFlag wideningFlags, TypeFlag narrowingFlags)
+bool ETSObjectType::CastWidening(TypeRelation *const relation, Type *const target, TypeFlag unboxFlags,
+                                 TypeFlag wideningFlags)
 {
     if (target->HasTypeFlag(unboxFlags)) {
         conversion::Unboxing(relation, this);
@@ -536,10 +539,6 @@ bool ETSObjectType::CastWideningNarrowing(TypeRelation *const relation, Type *co
     }
     if (target->HasTypeFlag(wideningFlags)) {
         conversion::UnboxingWideningPrimitive(relation, this, target);
-        return true;
-    }
-    if (target->HasTypeFlag(narrowingFlags)) {
-        conversion::UnboxingNarrowingPrimitive(relation, this, target);
         return true;
     }
     return false;
@@ -556,7 +555,7 @@ bool ETSObjectType::TryCastByte(TypeRelation *const relation, Type *const target
         return true;
     }
     if (target->HasTypeFlag(TypeFlag::CHAR)) {
-        conversion::UnboxingWideningNarrowingPrimitive(relation, this, target);
+        conversion::UnboxingWideningPrimitive(relation, this, target);
         return true;
     }
     return false;
@@ -568,25 +567,21 @@ bool ETSObjectType::TryCastIntegral(TypeRelation *const relation, Type *const ta
         return true;
     }
     if (this->HasObjectFlag(ETSObjectFlags::BUILTIN_SHORT) &&
-        CastWideningNarrowing(relation, target, TypeFlag::SHORT,
-                              TypeFlag::INT | TypeFlag::LONG | TypeFlag::FLOAT | TypeFlag::DOUBLE,
-                              TypeFlag::BYTE | TypeFlag::CHAR)) {
+        CastWidening(relation, target, TypeFlag::SHORT,
+                     TypeFlag::INT | TypeFlag::LONG | TypeFlag::FLOAT | TypeFlag::DOUBLE)) {
         return true;
     }
     if (this->HasObjectFlag(ETSObjectFlags::BUILTIN_CHAR) &&
-        CastWideningNarrowing(relation, target, TypeFlag::CHAR,
-                              TypeFlag::INT | TypeFlag::LONG | TypeFlag::FLOAT | TypeFlag::DOUBLE,
-                              TypeFlag::BYTE | TypeFlag::SHORT)) {
+        CastWidening(relation, target, TypeFlag::CHAR,
+                     TypeFlag::SHORT | TypeFlag::INT | TypeFlag::LONG | TypeFlag::FLOAT | TypeFlag::DOUBLE)) {
         return true;
     }
     if (this->HasObjectFlag(ETSObjectFlags::BUILTIN_INT) &&
-        CastWideningNarrowing(relation, target, TypeFlag::INT, TypeFlag::LONG | TypeFlag::FLOAT | TypeFlag::DOUBLE,
-                              TypeFlag::BYTE | TypeFlag::SHORT | TypeFlag::CHAR)) {
+        CastWidening(relation, target, TypeFlag::INT, TypeFlag::LONG | TypeFlag::FLOAT | TypeFlag::DOUBLE)) {
         return true;
     }
     if (this->HasObjectFlag(ETSObjectFlags::BUILTIN_LONG) &&
-        CastWideningNarrowing(relation, target, TypeFlag::LONG, TypeFlag::FLOAT | TypeFlag::DOUBLE,
-                              TypeFlag::BYTE | TypeFlag::SHORT | TypeFlag::CHAR | TypeFlag::INT)) {
+        CastWidening(relation, target, TypeFlag::LONG, TypeFlag::FLOAT | TypeFlag::DOUBLE)) {
         return true;
     }
     return false;
@@ -595,14 +590,11 @@ bool ETSObjectType::TryCastIntegral(TypeRelation *const relation, Type *const ta
 bool ETSObjectType::TryCastFloating(TypeRelation *const relation, Type *const target)
 {
     if (this->HasObjectFlag(ETSObjectFlags::BUILTIN_FLOAT) &&
-        CastWideningNarrowing(relation, target, TypeFlag::FLOAT, TypeFlag::DOUBLE,
-                              TypeFlag::BYTE | TypeFlag::SHORT | TypeFlag::CHAR | TypeFlag::INT | TypeFlag::LONG)) {
+        CastWidening(relation, target, TypeFlag::FLOAT, TypeFlag::DOUBLE)) {
         return true;
     }
-    if (auto narrowingFlags =
-            TypeFlag::BYTE | TypeFlag::SHORT | TypeFlag::CHAR | TypeFlag::INT | TypeFlag::LONG | TypeFlag::FLOAT;
-        this->HasObjectFlag(ETSObjectFlags::BUILTIN_DOUBLE) &&
-        CastWideningNarrowing(relation, target, TypeFlag::DOUBLE, TypeFlag::NONE, narrowingFlags)) {
+    if (this->HasObjectFlag(ETSObjectFlags::BUILTIN_DOUBLE) &&
+        CastWidening(relation, target, TypeFlag::DOUBLE, TypeFlag::NONE)) {
         return true;
     }
     return false;
@@ -624,6 +616,12 @@ bool ETSObjectType::TryCastUnboxable(TypeRelation *const relation, Type *const t
         conversion::WideningReference(relation, this, target->AsETSObjectType());
         return true;
     }
+
+    if (target->IsETSEnumType()) {
+        auto unboxedThis = relation->GetChecker()->AsETSChecker()->MaybeUnboxInRelation(this);
+        return relation->IsCastableTo(unboxedThis, target);
+    }
+
     conversion::Forbidden(relation);
     return true;
 }
@@ -648,10 +646,6 @@ bool ETSObjectType::CastNumericObject(TypeRelation *const relation, Type *const 
     }
     if (this->IsETSUnboxableObject()) {
         return TryCastUnboxable(relation, target);
-    }
-    if (target->IsETSPrimitiveType()) {
-        conversion::NarrowingReferenceUnboxing(relation, this, target);
-        return true;
     }
     return false;
 }

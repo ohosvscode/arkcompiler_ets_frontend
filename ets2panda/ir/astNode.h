@@ -488,7 +488,6 @@ public:
         (member_name) &= ~flag;                                                             \
     }
 
-    DECLARE_FLAG_OPERATIONS(BoxingUnboxingFlags, boxingUnboxingFlags_);
     DECLARE_FLAG_OPERATIONS(AstNodeFlags, astNodeFlags_);
 #undef DECLARE_FLAG_OPERATIONS
 
@@ -511,8 +510,15 @@ public:
     virtual void Iterate(const NodeTraverser &cb) const = 0;
 
     void TransformChildrenRecursively(const NodeTransformer &cb, std::string_view transformationName);
-    void TransformChildrenRecursivelyPreorder(const NodeTransformer &cb, std::string_view transformationName);
-    void TransformChildrenRecursivelyPostorder(const NodeTransformer &cb, std::string_view transformationName);
+    void TransformChildrenRecursively(const NodeTransformer &pre, const NodeTraverser &post,
+                                      std::string_view transformationName);
+    void TransformChildrenRecursively(const NodeTraverser &pre, const NodeTransformer &post,
+                                      std::string_view transformationName);
+    // Keep these for perf reasons:
+    void TransformChildrenRecursivelyPreorder(const NodeTransformer &preorderTransformer,
+                                              std::string_view transformationName);
+    void TransformChildrenRecursivelyPostorder(const NodeTransformer &postorderTransformer,
+                                               std::string_view transformationName);
 
     void IterateRecursively(const NodeTraverser &cb) const;
     void IterateRecursivelyPreorder(const NodeTraverser &cb) const;
@@ -568,7 +574,6 @@ protected:
     AstNodeType type_;
     ModifierFlags flags_ {};
     mutable AstNodeFlags astNodeFlags_ {};
-    mutable BoxingUnboxingFlags boxingUnboxingFlags_ {};
     // NOLINTEND(misc-non-private-member-variables-in-classes)
 
 private:

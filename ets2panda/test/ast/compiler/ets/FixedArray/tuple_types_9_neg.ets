@@ -24,8 +24,6 @@ function main(): void {
 /* @@? 18:40 Error SyntaxError: Unexpected token, expected ',' or ']'. */
 /* @@? 18:40 Error SyntaxError: Unexpected token '>'. */
 /* @@? 18:40 Error SyntaxError: Unexpected token '>'. */
-/* @@? 18:40 Error TypeError: Bad operand type, the types of the operands must be numeric, same enumeration, or boolean type. */
-/* @@? 18:40 Error TypeError: Bad operand type, the types of the operands must be numeric, same enumeration, or boolean type. */
 /* @@? 18:43 Error TypeError: Class name 'Int' used in the wrong context */
 /* @@? 18:47 Error SyntaxError: Unexpected token ']'. */
 /* @@? 18:47 Error SyntaxError: Unexpected token ']'. */

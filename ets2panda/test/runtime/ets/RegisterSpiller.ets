@@ -28,7 +28,7 @@ function main(): void {
 
     let n2: int = 41;
     let n3: long = 42;
-    let n4: float = 43.43;
+    let n4: float = 43.43f;
     let n5: double = 44.44;
     let n6: double = random();
     let n7: double = random() + 42;

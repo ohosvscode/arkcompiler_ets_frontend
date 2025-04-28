@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021 - 2023 Huawei Device Co., Ltd.
+ * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,7 +13,23 @@
  * limitations under the License.
  */
 
-#include "narrowingWideningConverter.h"
+class A {}
 
-namespace ark::es2panda::checker {
-}  // namespace ark::es2panda::checker
+function foo(a: Float): Float {
+    return a;
+}
+
+function main(): int {
+    let c: A | Double = new Double(10.0 as double);
+    let b: Int = new Int(9 as int);
+    c = b
+    if (c != 9) {
+        return 1;
+    }
+    let k: Int = new Int(10 as int);
+    let v: Float = foo(k)
+    if (v.isNaN()) {
+        return 1;
+    }
+    return 0;
+}

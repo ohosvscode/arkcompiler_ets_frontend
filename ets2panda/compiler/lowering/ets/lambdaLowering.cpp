@@ -525,15 +525,14 @@ static ArenaVector<ark::es2panda::ir::Statement *> CreateRestArgumentsArrayReall
         }
         statements << "let @@I6 = @@I7 as FixedArray<@@T8>;"
                    << "for (let @@I9: @@T10 of @@I11){"
-                   << "    @@I12[@@I13] = @@I14 as @@T15 as @@T16;"
-                   << "    @@I17 = @@I18 + 1;"
+                   << "    @@I12[@@I13] = @@I14 as @@T15;"
+                   << "    @@I16 = @@I17 + 1;"
                    << "}";
         args = parser->CreateFormattedStatement(
             statements.str(), restParameterIndex, tmpArray, elementType, elementType, lciInfo->restParameterIdentifier,
             lciInfo->restArgumentIdentifier, tmpArray, elementType, spreadArrIterator,
             checker->GlobalETSNullishObjectType(), lciInfo->restParameterIdentifier, lciInfo->restArgumentIdentifier,
-            restParameterIndex, spreadArrIterator, checker->MaybeBoxType(elementType), elementType, restParameterIndex,
-            restParameterIndex);
+            restParameterIndex, spreadArrIterator, elementType, restParameterIndex, restParameterIndex);
     } else {
         auto *typeNode = allocator->New<ir::OpaqueTypeNode>(
             checker->GetElementTypeOfArray(lciInfo->lambdaSignature->RestVar()->TsType()), allocator);
@@ -600,8 +599,7 @@ static ArenaVector<ir::Expression *> CreateCallArgumentsForLambdaClassInvoke(pub
         }
         auto argName = lambdaParam->Name();
         auto *type = lambdaParam->TsType()->Substitute(checker->Relation(), lciInfo->substitution);
-        auto *arg = wrapToObject ? parser->CreateFormattedExpression("@@I1 as @@T2 as @@T3", argName,
-                                                                     checker->MaybeBoxType(type), type)
+        auto *arg = wrapToObject ? parser->CreateFormattedExpression("@@I1 as @@T2", argName, type)
                                  : allocator->New<ir::Identifier>(argName, allocator);
         callArguments.push_back(arg);
     }
@@ -1123,17 +1121,21 @@ static ir::AstNode *InsertInvokeCall(public_lib::Context *ctx, ir::CallExpressio
     newCallee->SetTsType(prop->TsType());
     newCallee->SetObjectType(ifaceType);
 
+    /* Pull out substituted call signature */
+    auto *funcIface =
+        ifaceType->HasObjectFlag(checker::ETSObjectFlags::INTERFACE) ? ifaceType : ifaceType->Interfaces()[0];
+    checker::Signature *callSig = funcIface->GetFunctionalInterfaceInvokeType()->CallSignatures()[0];
+    ES2PANDA_ASSERT(callSig != nullptr);
+
     call->SetCallee(newCallee);
-    call->SetSignature(prop->TsType()->AsETSFunctionType()->CallSignatures()[0]);
+    call->SetSignature(callSig);
 
     /* NOTE(gogabr): argument types may have been spoiled by widening/narrowing conversions.
        Repair them here.
        In the future, make sure those conversions behave appropriately.
     */
     for (auto *arg : call->Arguments()) {
-        auto boxingFlags = arg->GetBoxingUnboxingFlags();
         Recheck(ctx->phaseManager, varBinder, checker, arg);
-        arg->SetBoxingUnboxingFlags(boxingFlags);
     }
 
     return call;

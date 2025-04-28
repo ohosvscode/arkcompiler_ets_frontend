@@ -127,9 +127,14 @@ static bool RunVerifierAndPhases(public_lib::Context &context, parser::Program &
     const auto verifierEachPhase = options.IsAstVerifierEachPhase();
 
     ast_verifier::ASTVerifier verifier(context, program);
+    bool afterCheckerPhase = false;
 
     while (auto phase = context.phaseManager->NextPhase()) {
         const auto name = std::string {phase->Name()};
+        if (phase->Name() == compiler::CheckerPhase::NAME) {
+            afterCheckerPhase = true;
+        }
+
         if (options.GetSkipPhases().count(name) > 0) {
             continue;
         }
@@ -145,7 +150,7 @@ static bool RunVerifierAndPhases(public_lib::Context &context, parser::Program &
         }
 
         // Stop lowerings processing after Checker phase if any error happened.
-        if (phase->Name() == compiler::CheckerPhase::NAME && context.diagnosticEngine->IsAnyError()) {
+        if (afterCheckerPhase && context.diagnosticEngine->IsAnyError()) {
             return false;
         }
     }

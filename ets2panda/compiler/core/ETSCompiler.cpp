@@ -18,7 +18,6 @@
 #include "compiler/base/catchTable.h"
 #include "checker/ets/dynamic/dynamicCall.h"
 #include "compiler/base/condition.h"
-#include "compiler/core/ETSGen-inl.h"
 #include "compiler/base/lreference.h"
 #include "compiler/core/switchBuilder.h"
 #include "compiler/function/functionBuilder.h"
@@ -53,15 +52,11 @@ void ETSCompiler::Compile(const ir::ClassProperty *st) const
     auto ttctx = compiler::TargetTypeContext(etsg, st->TsType());
     compiler::RegScope rs(etsg);
 
-    ir::BoxingUnboxingFlags flags =
-        (st->Value() != nullptr) ? st->Value()->GetBoxingUnboxingFlags() : ir::BoxingUnboxingFlags::NONE;
-
     if (st->Value() == nullptr) {
         etsg->LoadDefaultValue(st, st->TsType());
     } else {
         st->Value()->Compile(etsg);
         etsg->ApplyConversion(st->Value(), st->TsType());
-        st->Value()->SetBoxingUnboxingFlags(flags);
     }
 
     if (st->IsStatic()) {
@@ -257,11 +252,7 @@ static void HandleUnionTypeInForOf(compiler::ETSGen *etsg, checker::Type const *
             } else if (currentType->IsETSResizableArrayType()) {
                 etsg->LoadResizableArrayElement(st, unionReg, *countReg);
             } else {
-                etsg->LoadStringChar(st, unionReg, *countReg);
-                // NOTE(vpukhov): #20510 use a single unboxing convertor
-                etsg->ApplyCastToBoxingFlags(st, ir::BoxingUnboxingFlags::BOX_TO_CHAR);
-                etsg->EmitBoxingConversion(ir::BoxingUnboxingFlags::BOX_TO_CHAR, st);
-                etsg->CastToChar(st);
+                etsg->LoadStringChar(st, unionReg, *countReg, true);
             }
         }
 
@@ -332,6 +323,11 @@ void ETSCompiler::Compile(const ir::ETSTypeReferencePart *node) const
     ETSGen *etsg = GetETSGen();
     node->Name()->Compile(etsg);
     ES2PANDA_ASSERT(etsg->Checker()->Relation()->IsIdenticalTo(etsg->GetAccumulatorType(), node->TsType()));
+}
+
+void ETSCompiler::Compile(const ir::OpaqueTypeNode *node) const
+{
+    GetETSGen()->SetAccumulatorType(node->TsType());
 }
 
 void ETSCompiler::Compile([[maybe_unused]] const ir::ETSWildcardType *node) const
@@ -732,14 +728,40 @@ void ETSCompiler::CompileDynamic(const ir::CallExpression *expr, compiler::VReg 
     }
 }
 
+bool IsCastCallName(util::StringView name)
+{
+    return name == Signatures::BYTE_CAST || name == Signatures::SHORT_CAST || name == Signatures::INT_CAST ||
+           name == Signatures::LONG_CAST || name == Signatures::FLOAT_CAST || name == Signatures::DOUBLE_CAST ||
+           name == Signatures::CHAR_CAST;
+}
+
+bool IsCastCall(checker::Signature *signature)
+{
+    ES2PANDA_ASSERT(signature->HasSignatureFlag(checker::SignatureFlags::STATIC));
+    auto *func = signature->Function();
+    if (func->Parent()->Parent()->IsMethodDefinition() && IsCastCallName(func->Id()->Name()) &&
+        util::Helpers::ContainingClass(func)->AsETSObjectType()->IsBoxedPrimitive() &&
+        (signature->Params().size() == 1) && signature->Params()[0]->TsType()->IsETSPrimitiveType()) {
+        return true;
+    }
+    return false;
+}
+
 void ETSCompiler::EmitCall(const ir::CallExpression *expr, compiler::VReg &calleeReg,
                            checker::Signature *signature) const
 {
     ETSGen *etsg = GetETSGen();
-    if (expr->Callee()->GetBoxingUnboxingFlags() != ir::BoxingUnboxingFlags::NONE) {
-        etsg->ApplyConversionAndStoreAccumulator(expr->Callee(), calleeReg, nullptr);
-    }
     if (signature->HasSignatureFlag(checker::SignatureFlags::STATIC)) {
+        if (IsCastCall(signature)) {
+            ES2PANDA_ASSERT(expr->Arguments().size() == 1);
+            auto *param = expr->Arguments()[0];
+            param->Compile(etsg);
+
+            const auto *const targetType = etsg->Checker()->GetApparentType(expr->TsType());
+            auto ttctx = compiler::TargetTypeContext(etsg, nullptr);
+            CompileCastPrimitives(param, targetType);
+            return;
+        }
         etsg->CallExact(expr, expr->Signature(), expr->Arguments());
     } else if (expr->Callee()->IsMemberExpression()) {
         auto me = expr->Callee()->AsMemberExpression();
@@ -797,10 +819,6 @@ void ETSCompiler::Compile(const ir::CallExpression *expr) const
         EmitCall(expr, calleeReg, signature);
     } else {
         ES2PANDA_UNREACHABLE();
-    }
-
-    if (expr->HasBoxingUnboxingFlags(ir::BoxingUnboxingFlags::UNBOXING_FLAG | ir::BoxingUnboxingFlags::BOXING_FLAG)) {
-        etsg->ApplyConversion(expr, expr->TsType());
     }
 }
 
@@ -1410,9 +1428,9 @@ void ETSCompiler::Compile(const ir::ReturnStatement *st) const
         return;
     }
 
-    auto ttctx = compiler::TargetTypeContext(etsg, etsg->ReturnType());
+    auto ttctx = compiler::TargetTypeContext(etsg, st->ReturnType());
     argument->Compile(etsg);
-    etsg->ApplyConversion(argument, etsg->ReturnType());
+    etsg->ApplyConversion(argument, st->ReturnType());
 
     if (etsg->ExtendWithFinalizer(st->Parent(), st)) {
         return;
@@ -1524,6 +1542,7 @@ void ETSCompiler::Compile(const ir::VariableDeclarator *st) const
         etsg->LoadDefaultValue(st, st->Id()->AsIdentifier()->Variable()->TsType());
     }
 
+    // ????????????????????????????????????? is this meaningfull????
     etsg->ApplyConversion(st, st->TsType());
     lref.SetValue();
 }
@@ -1566,46 +1585,9 @@ void ETSCompiler::Compile(const ir::TSArrayType *node) const
     etsg->LoadAccumulatorPoison(node, node->TsType());
 }
 
-void ETSCompiler::CompileCastUnboxable(const ir::TSAsExpression *expr) const
+void ETSCompiler::CompileCastPrimitives(const ir::Expression *expr, checker::Type const *targetType) const
 {
     ETSGen *etsg = GetETSGen();
-    auto *targetType = etsg->Checker()->GetApparentType(expr->TsType());
-    ES2PANDA_ASSERT(targetType->IsETSObjectType());
-
-    switch (targetType->AsETSObjectType()->UnboxableKind()) {
-        case checker::ETSObjectFlags::BUILTIN_BOOLEAN:
-            etsg->CastToBoolean(expr);
-            break;
-        case checker::ETSObjectFlags::BUILTIN_BYTE:
-            etsg->CastToByte(expr);
-            break;
-        case checker::ETSObjectFlags::BUILTIN_CHAR:
-            etsg->CastToChar(expr);
-            break;
-        case checker::ETSObjectFlags::BUILTIN_SHORT:
-            etsg->CastToShort(expr);
-            break;
-        case checker::ETSObjectFlags::BUILTIN_INT:
-            etsg->CastToInt(expr);
-            break;
-        case checker::ETSObjectFlags::BUILTIN_LONG:
-            etsg->CastToLong(expr);
-            break;
-        case checker::ETSObjectFlags::BUILTIN_FLOAT:
-            etsg->CastToFloat(expr);
-            break;
-        case checker::ETSObjectFlags::BUILTIN_DOUBLE:
-            etsg->CastToDouble(expr);
-            break;
-        default:
-            ES2PANDA_UNREACHABLE();
-    }
-}
-
-void ETSCompiler::CompileCastPrimitives(const ir::TSAsExpression *expr) const
-{
-    ETSGen *etsg = GetETSGen();
-    auto *targetType = etsg->Checker()->GetApparentType(expr->TsType());
 
     switch (checker::ETSChecker::TypeKind(targetType)) {
         case checker::TypeFlag::ETS_BOOLEAN: {
@@ -1644,12 +1626,12 @@ void ETSCompiler::CompileCastPrimitives(const ir::TSAsExpression *expr) const
             ES2PANDA_UNREACHABLE();
         }
     }
+    etsg->SetAccumulatorType(targetType);
 }
 
-void ETSCompiler::CompileCast(const ir::TSAsExpression *expr) const
+void ETSCompiler::CompileCast(const ir::TSAsExpression *expr, checker::Type const *targetType) const
 {
     ETSGen *etsg = GetETSGen();
-    auto *targetType = etsg->Checker()->GetApparentType(expr->TsType());
 
     switch (checker::ETSChecker::TypeKind(targetType)) {
         case checker::TypeFlag::ETS_ARRAY:
@@ -1670,7 +1652,8 @@ void ETSCompiler::CompileCast(const ir::TSAsExpression *expr) const
             break;
         }
         default: {
-            CompileCastPrimitives(expr);
+            CompileCastPrimitives(expr, targetType);
+            break;
         }
     }
 }
@@ -1681,26 +1664,9 @@ void ETSCompiler::Compile(const ir::TSAsExpression *expr) const
     expr->Expr()->Compile(etsg);
 
     const auto *const targetType = etsg->Checker()->GetApparentType(expr->TsType());
-
     auto ttctx = compiler::TargetTypeContext(etsg, nullptr);
-    if ((expr->Expr()->GetBoxingUnboxingFlags() & ir::BoxingUnboxingFlags::UNBOXING_FLAG) != 0U) {
-        etsg->ApplyUnboxingConversion(expr->Expr());
-    }
 
-    if (targetType->IsETSObjectType() &&
-        ((expr->Expr()->GetBoxingUnboxingFlags() & ir::BoxingUnboxingFlags::UNBOXING_FLAG) != 0U ||
-         (expr->Expr()->GetBoxingUnboxingFlags() & ir::BoxingUnboxingFlags::BOXING_FLAG) != 0U) &&
-        checker::ETSChecker::TypeKind(etsg->GetAccumulatorType()) != checker::TypeFlag::ETS_OBJECT) {
-        if (targetType->IsETSUnboxableObject()) {
-            CompileCastUnboxable(expr);
-        }
-    }
-
-    if ((expr->Expr()->GetBoxingUnboxingFlags() & ir::BoxingUnboxingFlags::BOXING_FLAG) != 0U) {
-        etsg->ApplyBoxingConversion(expr->Expr());
-    }
-
-    CompileCast(expr);
+    CompileCast(expr, targetType);
     ES2PANDA_ASSERT(etsg->Checker()->Relation()->IsIdenticalTo(etsg->GetAccumulatorType(), targetType));
 }
 

@@ -40,6 +40,6 @@ function main(){
 
 /* @@@ label Error TypeError: type C has no property named field3  */
 /* @@@ label2 Error TypeError: Property field2 is not visible here.  */
-/* @@@ label3 Error TypeError: Type '"some str"' is not compatible with type 'double' at property 'field1'  */
+/* @@@ label3 Error TypeError: Type '"some str"' is not compatible with type 'Double' at property 'field1'  */
 /* @@@ label4 Error TypeError: type C2 has no parameterless constructor  */
 /* @@@ label5 Error TypeError: Signature constructor(): void is not visible here.  */
