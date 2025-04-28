@@ -132,6 +132,7 @@ export interface BuildConfig extends BuildBaseConfig, DeclgenConfig, LoggerConfi
   plugins: PluginsConfig;
   compileFiles: string[];
   dependentModuleList: DependentModuleConfig[];
+  isBuildConfigModified?: boolean;
 }
 // ProjectConfig ends
 
