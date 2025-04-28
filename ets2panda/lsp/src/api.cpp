@@ -260,6 +260,14 @@ LineAndCharacter ToLineColumnOffsetWrapper(es2panda_Context *context, size_t pos
     return result;
 }
 
+std::vector<ApplicableRefactorInfo> GetApplicableRefactors(ark::es2panda::lsp::CancellationToken *tkn,
+    es2panda_Context *context, std::string kind, size_t startPos, size_t endPos)
+{
+    std::vector<ApplicableRefactorInfo> result {};
+    result = GetApplicableRefactorsImpl(tkn, context, kind, startPos, endPos);
+    return result;
+}
+
 LSPAPI g_lspImpl = {GetDefinitionAtPosition,
                     GetImplementationAtPosition,
                     IsPackageModule,
@@ -281,7 +289,8 @@ LSPAPI g_lspImpl = {GetDefinitionAtPosition,
                     GetCompletionsAtPosition,
                     GetBraceMatchingAtPositionWrapper,
                     GetImplementationLocationAtPositionWrapper,
-                    ToLineColumnOffsetWrapper};
+                    ToLineColumnOffsetWrapper,
+                    GetApplicableRefactors};
 }  // namespace ark::es2panda::lsp
 
 CAPI_EXPORT LSPAPI const *GetImpl()
