@@ -19,5 +19,8 @@ function main(): void {
     let xo : FixedArray<Object>;
     let an : FixedArray<A> | null = [new A(), new A()];
 
-    xo = an;
+    xo = /* @@ label */an;
 }
+
+/* @@@ label Error TypeError: Type 'FixedArray<A>' cannot be assigned to type 'FixedArray<Object>'  */
+

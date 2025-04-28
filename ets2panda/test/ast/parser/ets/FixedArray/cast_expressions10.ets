@@ -16,13 +16,16 @@
 function main(): void {
   let Int_a: FixedArray<FixedArray<Int>> = [[new Int(1)],[new Int(1)],[new Int(1)]];
   let Int_a2: FixedArray<FixedArray<Int>> = Int_a as FixedArray<FixedArray<Int>>;
-  let Object_a: FixedArray<FixedArray<Object>> = Int_a as FixedArray<FixedArray<Object>>;
-  let Int_a3: FixedArray<FixedArray<Int>> = Object_a as FixedArray<FixedArray<Int>>;
+  let Object_a: FixedArray<FixedArray<Object>> = /* @@ label1 */Int_a as FixedArray<FixedArray<Object>>;
+  let Int_a3: FixedArray<FixedArray<Int>> = /* @@ label2 */Object_a as FixedArray<FixedArray<Int>>;
 
   let Object_: Object = Int_a as Object;
   let Int_a4: FixedArray<FixedArray<Int>> = Object_ as FixedArray<FixedArray<Int>>;
 
-  let Long_a: FixedArray<FixedArray<Long>> = /* @@ label */Int_a as FixedArray<FixedArray<Long>>;
+  let Long_a: FixedArray<FixedArray<Long>> = /* @@ label3 */Int_a as FixedArray<FixedArray<Long>>;
 }
 
+/* @@@ label1 Error TypeError: Cannot cast type 'FixedArray<FixedArray<Int>>' to 'FixedArray<FixedArray<Object>>'  */
+/* @@@ label2 Error TypeError: Cannot cast type 'FixedArray<FixedArray<Object>>' to 'FixedArray<FixedArray<Int>>'  */
+/* @@@ label3 Error TypeError: Cannot cast type 'FixedArray<FixedArray<Int>>' to 'FixedArray<FixedArray<Long>>'  */
 

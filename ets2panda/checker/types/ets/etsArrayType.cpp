@@ -111,7 +111,11 @@ void ETSArrayType::AssignmentTarget(TypeRelation *relation, Type *source)
             source->AsETSArrayType()->ElementType()->IsETSPrimitiveOrEnumType()) {
             return;
         }
-        relation->IsAssignableTo(source->AsETSArrayType()->ElementType(), element_);
+        /*if (*/relation->IsIdenticalTo(source->AsETSArrayType()->ElementType(), element_);/*, !relation->IsTrue() && !relation->NoThrow()) {
+            relation->GetChecker()->AsETSChecker()->ReportWarning({"Cannot assign type '", source, "' to '", this, "'"},
+                relation->GetNode()->Start());
+        }
+        relation->IsAssignableTo(source->AsETSArrayType()->ElementType(), element_);*/
     }
 }
 
@@ -133,17 +137,34 @@ void ETSArrayType::Cast(TypeRelation *const relation, Type *const target)
             relation->Result(true);
             return;
         }
-        relation->Result(relation->InCastingContext());
+        // Warning
+        // if (!relation->NoThrow())
+        // {relation->GetChecker()->AsETSChecker()->ReportWarning({"Cannot cast type '", this, "' to '", target, "'"},
+        //                                                       relation->GetNode()->Start());}
+        // relation->Result(relation->InCastingContext());
+        // NOTE: internal issue 22791 -- enable this commented line and remove warning
+        conversion::Forbidden(relation);
         return;
     }
 
-    relation->Result(relation->InCastingContext());
+    if (target->HasTypeFlag(TypeFlag::ETS_OBJECT)) {
+        conversion::WideningReference(relation, this, target->AsETSObjectType());
+        if (relation->IsTrue()) {
+            return;
+        }
+    }
+    conversion::Forbidden(relation);
 }
 
 void ETSArrayType::IsSupertypeOf(TypeRelation *const relation, Type *source)
 {
     if (source->IsETSArrayType()) {
-        relation->IsSupertypeOf(this->AsETSArrayType()->ElementType(), source->AsETSArrayType()->ElementType());
+        /*if (*/relation->IsIdenticalTo(this->AsETSArrayType()->ElementType(), source->AsETSArrayType()->ElementType())/*, !relation->IsTrue() && !relation->NoThrow()) {
+            relation->GetChecker()->AsETSChecker()->ReportWarning({"Type '", this, "' won't be super type of '", source, "'"},
+                relation->GetNode()->Start());
+        }
+    
+        relation->IsSupertypeOf(this->AsETSArrayType()->ElementType(), source->AsETSArrayType()->ElementType())*/;
     }
 }
 

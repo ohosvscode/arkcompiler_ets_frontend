@@ -523,7 +523,7 @@ static ArenaVector<ark::es2panda::ir::Statement *> CreateRestArgumentsArrayReall
         } else {
             statements << "let @@I2: FixedArray<@@T3> = new (@@T4)[@@I5.length];";
         }
-        statements << "let @@I6 = @@I7 as FixedArray<@@T8>;"
+        statements << "let @@I6 = @@I7 as Object as FixedArray<@@T8>;"
                    << "for (let @@I9: @@T10 of @@I11){"
                    << "    @@I12[@@I13] = @@I14 as @@T15 as @@T16;"
                    << "    @@I17 = @@I18 + 1;"

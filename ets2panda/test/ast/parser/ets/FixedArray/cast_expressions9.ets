@@ -19,4 +19,5 @@ function main(): void {
   let long_a: FixedArray<FixedArray<long>> = /* @@ label */int_a as FixedArray<FixedArray<long>>;
 }
 
+/* @@@ label Error TypeError: Cannot cast type 'FixedArray<FixedArray<int>>' to 'FixedArray<FixedArray<long>>'  */
 

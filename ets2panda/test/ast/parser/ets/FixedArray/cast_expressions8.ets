@@ -21,4 +21,5 @@ function main(): void {
   let Int_a: FixedArray<Int> = /* @@ label */int_a as FixedArray<Int>;
 }
 
+/* @@@ label Error TypeError: Cannot cast type 'FixedArray<int>' to 'FixedArray<Int>'  */
 

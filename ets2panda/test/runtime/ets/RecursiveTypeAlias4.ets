@@ -18,7 +18,7 @@ type A = string | FixedArray<A>
 function main(): int {
   let a: A = "test";
  
-  a = [a];
+  a = [a as A];
   a = [a] as A;
   a = [a] as A;
   

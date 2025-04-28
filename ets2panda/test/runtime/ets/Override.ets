@@ -29,7 +29,7 @@ class A implements I {
   override fn2(): FixedArray<Object> { return [new Object()]; }
   override fn3(): FixedArray<int> { return [0]; }
   override fn4(): FixedArray<int>[] { return [[0]]; }
-  override fn5(): FixedArray<String> { return [""]; }
+  override fn5(): FixedArray<Object> { return [""]; }
 }
 
 

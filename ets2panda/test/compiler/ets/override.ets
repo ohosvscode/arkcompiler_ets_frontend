@@ -24,7 +24,7 @@ class A implements I {
   override fn(): String { return ""; }
   override fn2(): FixedArray<Object> { return [new Object()]; }
   override fn3(): FixedArray<int> { return [0]; }
-  override fn4(): FixedArray<String> { return [""]; }
+  override fn4(): FixedArray<Object> { return [""]; }
 }
 
 function main(): void {}
