@@ -1004,6 +1004,10 @@ static void CheckEnumInOperatorContext(ir::Expression *expression, lexer::TokenT
                 checker->LogError(diagnostic::BINOP_INCOMPARABLE, {}, expression->Start());
                 return;
             }
+            if (lType->IsETSEnumType() != rType->IsETSEnumType()) {
+                // Avoid adding 'GENERATE_VALUE_OF'-flag:
+                return;
+            }
             [[fallthrough]];
         }
         case lexer::TokenType::PUNCTUATOR_PLUS: {
