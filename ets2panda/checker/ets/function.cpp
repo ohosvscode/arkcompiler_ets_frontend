@@ -2133,6 +2133,20 @@ bool ETSChecker::CmpAssemblerTypesWithRank(Signature const *const sig1, Signatur
             return false;
             break;
         }
+
+        if (sig1->Params()[ix]->TsType() != sig2->Params()[ix]->TsType()) {
+            return false;
+        }
+        if (sig1->Params()[ix]->TsType()->IsETSTupleType() && sig2->Params()[ix]->TsType()->IsETSTupleType()) {
+            const auto *tuple1 = sig1->Params()[ix]->TsType()->AsETSTupleType();
+            const auto *tuple2 = sig2->Params()[ix]->TsType()->AsETSTupleType();
+            const auto &types1 = tuple1->GetTupleTypesList();
+            const auto &types2 = tuple2->GetTupleTypesList();
+            if (types1.size() != types2.size()) {
+                return false;
+            }
+            return std::equal(types1.begin(), types1.end(), types2.begin());
+        }
     }
     return true;
 }
