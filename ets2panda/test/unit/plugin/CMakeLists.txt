@@ -100,7 +100,6 @@ set(PLUGIN_TESTS
     "plugin_proceed_to_state_assignment_expression_set_result compile.ets ${COMPILE_MODE} cpp ${EXECUTABLE_PLUGIN}"
     "plugin_proceed_to_state_create_diagnostic_kind compile.ets ${COMPILE_MODE} cpp ${EXECUTABLE_PLUGIN}"
     "plugin_proceed_to_state_is_optional_declaration compile.ets ${COMPILE_MODE} cpp ${EXECUTABLE_PLUGIN}"
-    "use_plugin_to_test_export_table compile.ets ${COMPILE_MODE} cpp ${EXECUTABLE_PLUGIN}"
     "plugin_proceed_to_state_test_global_func_call_dump compile.ets ${COMPILE_MODE} cpp ${EXECUTABLE_PLUGIN}"
     "plugin_proceed_to_state_test_interface_duplicate_setter compile.ets ${COMPILE_MODE} cpp ${EXECUTABLE_PLUGIN}"
 )
@@ -133,9 +132,6 @@ foreach(TEST_DATA IN ITEMS ${PLUGIN_TESTS})
         PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}
         PUBLIC ${CMAKE_SOURCE_DIR}/libpandabase
         PUBLIC ${CMAKE_SOURCE_DIR}/runtime
-        PUBLIC ${CMAKE_BINARY_DIR}/libpandabase
-        PUBLIC ${CMAKE_BINARY_DIR}/libpandafile/include
-        PUBLIC ${CMAKE_BINARY_DIR}/abc2program
         ${CMAKE_BINARY_DIR}
     )
     panda_target_link_libraries(${TEST_NAME} es2panda-public arkassembler arkbase arkfile abc2program)

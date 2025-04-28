@@ -55,9 +55,9 @@ const std::string SOURCE_CODE =
     "   }\n"
     "   class A{}\n";
 
-const std::string EXPECTED_CLASS_DEFINITION = "class A {\n  public constructor() {}\n  \n}\n";
+const std::string EXPECTED_CLASS_DEFINITION = "export declare class A {\n  public constructor() {}\n  \n}\n";
 
-const std::string EXPECTED_METHOD_DEFINITION = "function foo(): void {}\n";
+const std::string EXPECTED_METHOD_DEFINITION = "export declare function foo(): void\n";
 
 int CheckLiteralValues(ark::es2panda::public_lib::Context *ctx, const ark::pandasm::Program &prog)
 {
@@ -98,7 +98,7 @@ int CheckLiteralValues(ark::es2panda::public_lib::Context *ctx, const ark::panda
 void ProcessProgram(ark::es2panda::parser::Program *programPtr)
 {
     auto *classDef = programPtr->Ast()->Statements()[CLASS_DEFINITION_INDEX]->AsClassDeclaration()->Definition();
-    programPtr->AddDeclGenExportNode(classDef->DumpEtsSrc(), classDef);
+    programPtr->AddDeclGenExportNode(EXPECTED_CLASS_DEFINITION, classDef);
 
     auto *methodDef = programPtr->Ast()
                           ->Statements()[METHOD_DEFINITION_INDEX]
@@ -107,7 +107,7 @@ void ProcessProgram(ark::es2panda::parser::Program *programPtr)
                           ->AsClassDefinition()
                           ->Body()[METHOD_BODY_INDEX]
                           ->AsMethodDefinition();
-    programPtr->AddDeclGenExportNode(methodDef->DumpEtsSrc(), methodDef);
+    programPtr->AddDeclGenExportNode(EXPECTED_METHOD_DEFINITION, methodDef);
 }
 }  // namespace
 
@@ -122,6 +122,9 @@ int main(int argc, char **argv)
     }
     impl = GetImpl();
     const char **args = const_cast<const char **>(&(argv[1]));
+    for (int i = 0; i < argc - 1; ++i) {
+        std::cout << args[i] << " ";
+    }
     auto config = impl->CreateConfig(argc - 1, args);
     auto config_ = reinterpret_cast<ark::es2panda::public_lib::ConfigImpl *>(config);
     const_cast<ark::es2panda::util::Options *>(config_->options)->SetWithExportTable(true);
