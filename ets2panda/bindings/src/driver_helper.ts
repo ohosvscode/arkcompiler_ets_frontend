@@ -87,8 +87,8 @@ export class LspDriverHelper {
     return Config.create(cmd, filePath, pandaLibPath, true);
   }
 
-  public createCtx(source: string, filePath: string, cfg: Config): KNativePointer {
-    return Context.lspCreateFromString(source, filePath, cfg);
+  public createCtx(source: string, filePath: string, cfg: Config, globalContextPtr: KNativePointer): KNativePointer {
+    return Context.lspCreateFromString(source, filePath, cfg, globalContextPtr);
   }
 
   public proceedToState(ctx: KNativePointer, state: Es2pandaContextState): void {
