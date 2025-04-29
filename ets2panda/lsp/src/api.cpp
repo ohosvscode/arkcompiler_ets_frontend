@@ -260,9 +260,17 @@ LineAndCharacter ToLineColumnOffsetWrapper(es2panda_Context *context, size_t pos
     return result;
 }
 
+
+CompletionEntryKind GetAliasScriptElementKind(es2panda_Context *context, size_t position)
+{
+    auto result = GetAliasScriptElementKindImpl(context, position);
+    return result;
+}
+
 LSPAPI g_lspImpl = {GetDefinitionAtPosition,
                     GetImplementationAtPosition,
                     IsPackageModule,
+                    GetAliasScriptElementKind,
                     GetFileReferences,
                     GetDeclInfo,
                     GetReferencesAtPosition,
