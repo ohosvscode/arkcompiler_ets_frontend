@@ -326,6 +326,79 @@ public:
     }
 };
 
+struct CompletionEntryDetails {
+private:
+    std::string name_;
+    std::string kind_;
+    std::string kindModifiers_;
+    std::vector<SymbolDisplayPart> displayParts_;
+    std::vector<SymbolDisplayPart> document_;
+    std::vector<SymbolDisplayPart> source_;
+    std::vector<SymbolDisplayPart> sourceDisplay_;
+    std::string fileName_;
+
+public:
+    explicit CompletionEntryDetails(std::string name = "", std::string kind = "", std::string kindModifiers = "",
+                                    std::vector<SymbolDisplayPart> displayParts = {},
+                                    std::vector<SymbolDisplayPart> document = {},
+                                    std::vector<SymbolDisplayPart> source = {},
+                                    std::vector<SymbolDisplayPart> sourceDisplay = {}, std::string fileName = "")
+        : name_ {std::move(name)},
+          kind_ {std::move(kind)},
+          kindModifiers_ {std::move(kindModifiers)},
+          displayParts_ {std::move(displayParts)},
+          document_ {std::move(document)},
+          source_ {std::move(source)},
+          sourceDisplay_ {std::move(sourceDisplay)},
+          fileName_ {std::move(fileName)}
+    {
+    }
+
+    std::string GetName() const
+    {
+        return name_;
+    }
+    std::string GetKind() const
+    {
+        return kind_;
+    }
+    std::string GetKindModifiers() const
+    {
+        return kindModifiers_;
+    }
+    std::vector<SymbolDisplayPart> GetDisplayParts() const
+    {
+        return displayParts_;
+    }
+    std::vector<SymbolDisplayPart> GetDocument() const
+    {
+        return document_;
+    }
+    std::vector<SymbolDisplayPart> GetSource() const
+    {
+        return source_;
+    }
+    std::vector<SymbolDisplayPart> GetSourceDisplay() const
+    {
+        return sourceDisplay_;
+    }
+    std::string GetFileName() const
+    {
+        return fileName_;
+    }
+
+    bool operator==(const CompletionEntryDetails &other) const
+    {
+        return name_ == other.name_ && kind_ == other.kind_ && kindModifiers_ == other.kindModifiers_ &&
+               displayParts_ == other.displayParts_ && document_ == other.document_ && source_ == other.source_ &&
+               sourceDisplay_ == other.sourceDisplay_ && fileName_ == other.fileName_;
+    }
+    bool operator!=(const CompletionEntryDetails &other) const
+    {
+        return !(*this == other);
+    }
+};
+
 typedef struct FileDiagnostic {
     es2panda_AstNode *node;
     Diagnostic diagnostic;
@@ -372,6 +445,8 @@ typedef struct LSPAPI {
     std::vector<TextSpan> (*getBraceMatchingAtPosition)(char const *fileName, size_t position);
     std::vector<Location> (*getImplementationLocationAtPosition)(es2panda_Context *context, int position);
     ark::es2panda::lsp::LineAndCharacter (*toLineColumnOffset)(es2panda_Context *context, size_t position);
+    CompletionEntryDetails (*getCompletionEntryDetails)(const char *entryName, const char *fileName,
+        es2panda_Context *context, size_t position);
 } LSPAPI;
 
 CAPI_EXPORT LSPAPI const *GetImpl();
