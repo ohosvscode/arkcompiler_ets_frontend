@@ -683,7 +683,7 @@ export class TypeScriptLinter {
       if (
         isRecordObject && !(prop.name && this.tsUtils.isValidRecordObjectLiteralKey(prop.name)) ||
         !isRecordObject &&
-          !(ts.isPropertyAssignment(prop) && (ts.isIdentifier(prop.name) || ts.isStringLiteral(prop.name)))
+        !(ts.isPropertyAssignment(prop) && (ts.isIdentifier(prop.name) || ts.isStringLiteral(prop.name)))
       ) {
         const faultNode = ts.isPropertyAssignment(prop) ? prop.name : prop;
         this.incrementCounters(faultNode, FaultID.ObjectLiteralProperty);
@@ -1026,10 +1026,6 @@ export class TypeScriptLinter {
       return;
     }
 
-    if (!importDeclNode.importClause) {
-      return;
-    }
-
     const modulePath = importDeclNode.moduleSpecifier.getText().slice(1, -1);
     if (modulePath.startsWith('./') || modulePath.startsWith('../')) {
 
@@ -1038,6 +1034,9 @@ export class TypeScriptLinter {
        * We do not use relative paths when importing from OhModules,
        * So we do not check the relative paths
        */
+      return;
+    }
+    if (!importDeclNode.importClause) {
       return;
     }
 
@@ -1064,25 +1063,37 @@ export class TypeScriptLinter {
   }
 
   private checkFileExists(importClause: ts.ImportClause): boolean {
+    for (const child of importClause.getChildren()) {
+      if (child.kind === ts.SyntaxKind.NamedImports) {
+        return this.checkNamedImports(child as ts.NamedImports);
+      }
+    }
+    return false;
+  }
+
+  private checkNamedImports(namedImports: ts.NamedImports): boolean {
 
     /*
-     * TODO: what would have a symbol on this context
-     * would the moduleSpecifier? I don't think so
-     * I think it would be the identifier
-     * Which would be the expression
-     *
-     * We get the symbol from import clause
-     * get a identifier inside the import clause and check if that file exists or not
+     * this named import should have atleast 1 item,
+     * if we have 1 item
      */
-    for (const child of importClause.getChildren()) {
-      if (child.kind !== ts.SyntaxKind.Identifier) {
+    const checks: boolean[] = [];
+
+    for (const specifier of namedImports.getChildren()) {
+      if (!ts.isImportSpecifier(specifier)) {
         continue;
       }
-      const declNode = this.tsUtils.getDeclarationNode(child);
-      if (declNode) {
-        // this is a valid path that and the file should not be checked
-        return true;
-      }
+      const ident = specifier.name;
+      checks.push(this.checkIdentifier(ident));
+    }
+
+    return checks.includes(true);
+  }
+
+  private checkIdentifier(ident: ts.Identifier): boolean {
+    const declNode = this.tsUtils.getDeclarationNode(ident);
+    if (declNode) {
+      return true;
     }
     return false;
   }
@@ -1295,7 +1306,6 @@ export class TypeScriptLinter {
   }
 
   private handlePropertyDeclaration(node: ts.PropertyDeclaration): void {
-    this.handleDataObservation(node);
     const propName = node.name;
     this.handleLiteralAsPropertyName(node);
     const decorators = ts.getDecorators(node);
@@ -1431,7 +1441,7 @@ export class TypeScriptLinter {
       const implementsClause = this.getExtendsClause(interfaceDecl);
       if (
         implementsClause?.types.some((type) => {
-          return type.getText() === interfaceName;
+          return type.expression.getText() === interfaceName;
         })
       ) {
         this.checkInterfaceForProperty(interfaceDecl, propertyName);
@@ -1475,7 +1485,7 @@ export class TypeScriptLinter {
       const implementsClause = this.getImplementsClause(classDecl);
       if (
         implementsClause?.types.some((type) => {
-          return type.getText() === interfaceName;
+          return type.expression.getText() === interfaceName;
         })
       ) {
         this.checkClassForProperty(classDecl, propertyName);
@@ -2260,6 +2270,7 @@ export class TypeScriptLinter {
     this.handleNoStructuralTyping(tsVarDecl);
     this.handleObjectLiteralforUnionTypeInterop(tsVarDecl);
     this.handleObjectLiteralAssignmentToClass(tsVarDecl);
+    this.handleObjectLiteralAssignment(tsVarDecl);
   }
 
   private checkTypeFromSdk(type: ts.TypeNode | undefined): void {
@@ -2649,11 +2660,17 @@ export class TypeScriptLinter {
 
   private static findFinalExpression(typeNode: ts.TypeNode): ts.Node {
     let currentNode = typeNode;
-    /* CC-OFFNXT(no_explicit_any) std lib */
-    // Handle comment directive '@ts-nocheck'
+
+    /*
+     * CC-OFFNXT(no_explicit_any) std lib
+     * Handle comment directive '@ts-nocheck'
+     */
     while ((currentNode as any).expression) {
-      /* CC-OFFNXT(no_explicit_any) std lib */
-      // Handle comment directive '@ts-nocheck'
+
+      /*
+       * CC-OFFNXT(no_explicit_any) std lib
+       * Handle comment directive '@ts-nocheck'
+       */
       currentNode = (currentNode as any).expression;
     }
     return currentNode;
@@ -2958,7 +2975,8 @@ export class TypeScriptLinter {
   private handleImportClause(node: ts.Node): void {
     const tsImportClause = node as ts.ImportClause;
     if (this.options.arkts2 && tsImportClause.isLazy) {
-      this.incrementCounters(node, FaultID.ImportLazyIdentifier);
+      const autofix = this.autofixer?.fixImportClause(tsImportClause);
+      this.incrementCounters(node, FaultID.ImportLazyIdentifier, autofix);
     }
     if (tsImportClause.name) {
       this.countDeclarationsWithDuplicateName(tsImportClause.name, tsImportClause);
@@ -3147,9 +3165,6 @@ export class TypeScriptLinter {
       this.checkCollectionsSymbol(tsIdentSym, node);
       this.checkArkTSUtilsSymbol(tsIdentSym, node);
     }
-    if (isArkTs2 && tsIdentifier.text === LIKE_FUNCTION && isStdLibrarySymbol(tsIdentSym)) {
-      this.incrementCounters(node, FaultID.ExplicitFunctionType);
-    }
     this.handlePropertyDescriptor(tsIdentifier, tsIdentSym);
   }
 
@@ -3319,7 +3334,7 @@ export class TypeScriptLinter {
       this.tsUtils.isOrDerivedFrom(type, this.tsUtils.isStdRecordType) ||
       this.tsUtils.isOrDerivedFrom(type, this.tsUtils.isStringType) ||
       !this.options.arkts2 &&
-      (this.tsUtils.isOrDerivedFrom(type, this.tsUtils.isStdMapType) || TsUtils.isIntrinsicObjectType(type)) ||
+        (this.tsUtils.isOrDerivedFrom(type, this.tsUtils.isStdMapType) || TsUtils.isIntrinsicObjectType(type)) ||
       TsUtils.isEnumType(type) ||
       // we allow EsObject here beacuse it is reported later using FaultId.EsObjectType
       TsUtils.isEsObjectType(typeNode)
@@ -3416,7 +3431,12 @@ export class TypeScriptLinter {
 
     const argExpr = TypeScriptLinter.getUnwrappedArgumentExpression(expr.argumentExpression);
     const validStringLiteralTypes = [
-      STRINGLITERAL_INT, STRINGLITERAL_BYTE, STRINGLITERAL_SHORT, STRINGLITERAL_LONG, STRINGLITERAL_CHAR];
+      STRINGLITERAL_INT,
+      STRINGLITERAL_BYTE,
+      STRINGLITERAL_SHORT,
+      STRINGLITERAL_LONG,
+      STRINGLITERAL_CHAR
+    ];
     const argTypeString = this.tsTypeChecker.typeToString(argType);
 
     if (this.tsUtils.isNumberLikeType(argType)) {
@@ -3444,7 +3464,6 @@ export class TypeScriptLinter {
         const autofix = this.autofixer?.fixArrayIndexExprType(isAsExpression ? asExpr : argExpr);
         this.incrementCounters(argExpr, FaultID.ArrayIndexExprType, autofix);
       }
-
     } else if (this.tsTypeChecker.typeToString(argType) === 'number') {
       const autofix = this.autofixer?.fixArrayIndexExprType(argExpr);
       this.incrementCounters(argExpr, FaultID.ArrayIndexExprType, autofix);
@@ -3724,6 +3743,33 @@ export class TypeScriptLinter {
     this.fixJsImportCallExpression(tsCallExpr);
     this.handleCallJSFunction(tsCallExpr, calleeSym, callSignature);
     this.handleInteropForCallObjectMethods(tsCallExpr, calleeSym, callSignature);
+    this.handleNoTsLikeFunctionCall(tsCallExpr);
+    this.handleObjectLiteralInFunctionArgs(tsCallExpr);
+  }
+
+  handleNoTsLikeFunctionCall(callExpr: ts.CallExpression): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+
+    const expression = callExpr.expression;
+
+    if (!ts.isIdentifier(expression)) {
+      return;
+    }
+
+    const symbol = this.tsTypeChecker.getSymbolAtLocation(expression);
+
+    if (!symbol) {
+      return;
+    }
+
+    const type = this.tsTypeChecker.getTypeOfSymbolAtLocation(symbol, expression);
+    const typeText = this.tsTypeChecker.typeToString(type);
+    if (typeText === LIKE_FUNCTION) {
+      const autofix = this.autofixer?.fixNoTsLikeFunctionCall(expression);
+      this.incrementCounters(expression, FaultID.ExplicitFunctionType, autofix);
+    }
   }
 
   private handleAppStorageCallExpression(tsCallExpr: ts.CallExpression): void {
@@ -3967,7 +4013,8 @@ export class TypeScriptLinter {
      * for a detailed analysis.
      */
     if (this.options.arkts2 && TypeScriptLinter.isInvalidBuiltinGenericConstructorCall(callLikeExpr)) {
-      this.incrementCounters(callLikeExpr, FaultID.GenericCallNoTypeArgs);
+      const autofix = this.autofixer?.fixGenericCallNoTypeArgs(callLikeExpr as ts.NewExpression);
+      this.incrementCounters(callLikeExpr, FaultID.GenericCallNoTypeArgs, autofix);
       return;
     }
     this.checkTypeArgumentsForGenericCallWithNoTypeArgs(callLikeExpr, callSignature);
@@ -4003,7 +4050,8 @@ export class TypeScriptLinter {
     const startTypeArg = callLikeExpr.typeArguments?.length ?? 0;
     if (this.options.arkts2 && callLikeExpr.kind === ts.SyntaxKind.NewExpression) {
       if (startTypeArg !== resolvedTypeArgs.length) {
-        this.incrementCounters(callLikeExpr, FaultID.GenericCallNoTypeArgs);
+        const autofix = this.autofixer?.fixGenericCallNoTypeArgs(callLikeExpr);
+        this.incrementCounters(callLikeExpr, FaultID.GenericCallNoTypeArgs, autofix);
       }
     } else {
       for (let i = startTypeArg; i < resolvedTypeArgs.length; ++i) {
@@ -4345,18 +4393,19 @@ export class TypeScriptLinter {
         this.incrementCounters(node, FaultID.StructuralIdentity);
       }
     }
-    this.handleAsExpressionNumber(tsAsExpr);
+    this.handleAsExpressionImport(tsAsExpr);
+    this.handleNoTuplesArrays(node, targetType, exprType);
   }
 
-  private handleAsExpressionNumber(tsAsExpr): void {
+  private handleAsExpressionImport(tsAsExpr: ts.AsExpression): void {
     const type = tsAsExpr.type;
-
-    if (
-      this.useStatic &&
-      this.options.arkts2 &&
-      ts.isAsExpression(tsAsExpr) &&
-      type.kind === ts.SyntaxKind.NumberKeyword
-    ) {
+    const restrictedTypes = [
+      ts.SyntaxKind.NumberKeyword,
+      ts.SyntaxKind.BooleanKeyword,
+      ts.SyntaxKind.StringKeyword,
+      ts.SyntaxKind.BigIntKeyword
+    ];
+    if (this.useStatic && this.options.arkts2 && restrictedTypes.includes(type.kind)) {
       const expr = ts.isPropertyAccessExpression(tsAsExpr.expression) ?
         tsAsExpr.expression.expression :
         tsAsExpr.expression;
@@ -5060,6 +5109,7 @@ export class TypeScriptLinter {
       return;
     }
     this.checkAssignmentMatching(node, lhsType, expr, true);
+    this.handleObjectLiteralInReturn(returnStat);
   }
 
   /**
@@ -5147,7 +5197,7 @@ export class TypeScriptLinter {
     if (
       this.compatibleSdkVersion > SENDBALE_FUNCTION_START_VERSION ||
       this.compatibleSdkVersion === SENDBALE_FUNCTION_START_VERSION &&
-        !SENDABLE_FUNCTION_UNSUPPORTED_STAGES_IN_API12.includes(this.compatibleSdkVersionStage)
+      !SENDABLE_FUNCTION_UNSUPPORTED_STAGES_IN_API12.includes(this.compatibleSdkVersionStage)
     ) {
       return true;
     }
@@ -5588,7 +5638,9 @@ export class TypeScriptLinter {
     }
     if (
       this.tsUtils.isOrDerivedFrom(lhsType, this.tsUtils.isArray) &&
-      this.tsUtils.isOrDerivedFrom(rhsType, TsUtils.isTuple)
+        this.tsUtils.isOrDerivedFrom(rhsType, TsUtils.isTuple) ||
+      this.tsUtils.isOrDerivedFrom(rhsType, this.tsUtils.isArray) &&
+        this.tsUtils.isOrDerivedFrom(lhsType, TsUtils.isTuple)
     ) {
       this.incrementCounters(node, FaultID.NoTuplesArrays);
     }
@@ -5758,7 +5810,8 @@ export class TypeScriptLinter {
     const isStatic = TsUtils.hasModifier(propDecl.modifiers, ts.SyntaxKind.StaticKeyword);
     const hasNoInitializer = !propDecl.initializer;
     if (isStatic && hasNoInitializer) {
-      this.incrementCounters(propDecl, FaultID.ClassstaticInitialization);
+      const autofix = this.autofixer?.fixStaticPropertyInitializer(propDecl);
+      this.incrementCounters(propDecl, FaultID.ClassstaticInitialization, autofix);
     }
   }
 
@@ -5853,9 +5906,13 @@ export class TypeScriptLinter {
       return;
     }
     const decoratorName = TsUtils.getDecoratorName(decorator);
-    if (decoratorName === SENDABLE_DECORATOR || decoratorName === CONCURRENT_DECORATOR) {
-      const autofix = this.autofixer?.removeNode(decorator);
-      this.incrementCounters(decorator, FaultID.LimitedStdLibApi, autofix);
+    const autofix = this.autofixer?.removeNode(decorator);
+    if (decoratorName === SENDABLE_DECORATOR) {
+      this.incrementCounters(decorator, FaultID.LimitedStdLibNoSendableDecorator, autofix);
+    }
+
+    if (decoratorName === CONCURRENT_DECORATOR) {
+      this.incrementCounters(decorator, FaultID.LimitedStdLibNoDoncurrentDecorator, autofix);
     }
   }
 
@@ -5893,7 +5950,7 @@ export class TypeScriptLinter {
   }
 
   private checkWorkerSymbol(symbol: ts.Symbol, node: ts.Node): void {
-    this.checkSymbol(symbol, node, WORKER_TEXT, WORKER_MODULES, FaultID.LimitedStdLibApi);
+    this.checkSymbol(symbol, node, WORKER_TEXT, WORKER_MODULES, FaultID.NoNeedStdlibWorker);
   }
 
   private checkSymbol(symbol: ts.Symbol, node: ts.Node, symbolName: string, modules: string[], faultId: FaultID): void {
@@ -6096,7 +6153,7 @@ export class TypeScriptLinter {
     function traverse(node: ts.Node): void {
       const identifier = getIdentifierFromNode(node);
       if (identifier && identifier.getText() === declName) {
-          functionCalls.push(identifier);
+        functionCalls.push(identifier);
       }
 
       ts.forEachChild(node, traverse);
@@ -6623,7 +6680,7 @@ export class TypeScriptLinter {
       return;
     }
 
-    this.incrementCounters(callExpr, FaultID.InteropJsObjectUsage);
+    this.incrementCounters(callExpr, FaultID.InteropJsObjectCallStaticFunc);
   }
 
   private fixJsImportExtendsClass(
@@ -6642,7 +6699,7 @@ export class TypeScriptLinter {
     if (!className) {
       return;
     }
-    this.incrementCounters(node, FaultID.InteropJsObjectUsage);
+    this.incrementCounters(node, FaultID.InteropJsObjectInheritance);
   }
 
   private fixJsImportPropertyAccessExpression(node: ts.Node): void {
@@ -6702,7 +6759,7 @@ export class TypeScriptLinter {
       elementAccessExpr.expression as ts.Identifier
     );
 
-    this.incrementCounters(elementAccessExpr, FaultID.InteropJsObjectUsage, autofix);
+    this.incrementCounters(elementAccessExpr, FaultID.InteropJsObjectTraverseJsInstance, autofix);
   }
 
   private checkStdLibConcurrencyImport(importDeclaration: ts.ImportDeclaration): void {
@@ -6950,6 +7007,174 @@ export class TypeScriptLinter {
 
     if (hasConstructor) {
       this.incrementCounters(node, FaultID.InteropObjectLiteralCompatibility);
+    }
+  }
+
+  private isObjectLiteralAssignedToArkts12Type(node: ts.Expression, expectedTypeNode?: ts.TypeNode): boolean {
+    if (node.kind !== ts.SyntaxKind.ObjectLiteralExpression) {
+      return false;
+    }
+
+    let type: ts.Type;
+    if (expectedTypeNode) {
+      type = this.tsTypeChecker.getTypeAtLocation(expectedTypeNode);
+    } else {
+      type = this.tsTypeChecker.getContextualType(node) ?? this.tsTypeChecker.getTypeAtLocation(node);
+    }
+
+    if (!type) {
+      return false;
+    }
+
+    return TypeScriptLinter.isTypeFromArkts12(type);
+  }
+
+  private static isTypeFromArkts12(type: ts.Type): boolean {
+    const symbol = type?.getSymbol();
+    if (!symbol) {
+      return false;
+    }
+
+    const isFromArkts12 = (symbol.declarations ?? []).some((decl) => {
+      return TsUtils.isArkts12File(decl.getSourceFile());
+    });
+
+    if (isFromArkts12) {
+      return true;
+    }
+    return false;
+  }
+
+  private processNestedObjectLiterals(objLiteral: ts.Expression, parentType?: ts.Type): void {
+    if (!ts.isObjectLiteralExpression(objLiteral)) {
+      return;
+    }
+
+    objLiteral.properties.forEach((prop) => {
+      if (!ts.isPropertyAssignment(prop) || !ts.isObjectLiteralExpression(prop.initializer)) {
+        return;
+      }
+
+      if (this.isObjectLiteralAssignedToArkts12Type(prop.initializer)) {
+        this.incrementCounters(prop.initializer, FaultID.InteropStaticObjectLiterals);
+        return;
+      }
+
+      this.checkPropertyTypeFromParent(prop, parentType);
+      this.processNestedObjectLiterals(prop.initializer);
+    });
+  }
+
+  private checkPropertyTypeFromParent(prop: ts.PropertyAssignment, parentType?: ts.Type): void {
+    if (!parentType) {
+      return;
+    }
+    if (!ts.isObjectLiteralExpression(prop.initializer)) {
+      return;
+    }
+
+    const propName = prop.name.getText();
+    const property = parentType.getProperty(propName);
+
+    if (!property?.valueDeclaration) {
+      return;
+    }
+
+    const propType = this.tsTypeChecker.getTypeOfSymbolAtLocation(property, property.valueDeclaration);
+
+    if (TypeScriptLinter.isTypeFromArkts12(propType)) {
+      this.incrementCounters(prop.initializer, FaultID.InteropStaticObjectLiterals);
+    }
+  }
+
+  private handleObjectLiteralAssignment(node: ts.VariableDeclaration): void {
+    if (TsUtils.isArkts12File(node.getSourceFile())) {
+      return;
+    }
+
+    if (!node.initializer) {
+      return;
+    }
+
+    if (
+      ts.isObjectLiteralExpression(node.initializer) &&
+      this.isObjectLiteralAssignedToArkts12Type(node.initializer, node.type)
+    ) {
+      this.incrementCounters(node.initializer, FaultID.InteropStaticObjectLiterals);
+      return;
+    }
+
+    const parentType = node.type ?
+      this.tsTypeChecker.getTypeAtLocation(node.type) :
+      this.tsTypeChecker.getTypeAtLocation(node.initializer);
+
+    this.processNestedObjectLiterals(node.initializer, parentType);
+  }
+
+  private handleObjectLiteralInFunctionArgs(node: ts.CallExpression): void {
+    if (TsUtils.isArkts12File(node.getSourceFile())) {
+      return;
+    }
+    const signature = this.tsTypeChecker.getResolvedSignature(node);
+    if (!signature) {
+      return;
+    }
+
+    const params = signature.getParameters();
+
+    node.arguments.forEach((arg, index) => {
+      if (!ts.isObjectLiteralExpression(arg)) {
+        return;
+      }
+
+      if (index < params.length) {
+        const param = params[index];
+        if (!param.valueDeclaration) {
+          return;
+        }
+
+        const paramType = this.tsTypeChecker.getTypeOfSymbolAtLocation(param, param.valueDeclaration);
+
+        if (TypeScriptLinter.isTypeFromArkts12(paramType)) {
+          this.incrementCounters(arg, FaultID.InteropStaticObjectLiterals);
+        }
+      } else if (this.isObjectLiteralAssignedToArkts12Type(arg)) {
+        this.incrementCounters(arg, FaultID.InteropStaticObjectLiterals);
+      }
+    });
+  }
+
+  private handleObjectLiteralInReturn(node: ts.ReturnStatement): void {
+    if (TsUtils.isArkts12File(node.getSourceFile())) {
+      return;
+    }
+
+    if (!node.expression || !ts.isObjectLiteralExpression(node.expression)) {
+      return;
+    }
+
+    let current: ts.Node = node;
+    let functionNode: ts.FunctionLikeDeclaration | undefined;
+
+    while (current && !functionNode) {
+      current = current.parent;
+      if (
+        ts.isFunctionDeclaration(current) ||
+        ts.isMethodDeclaration(current) ||
+        ts.isFunctionExpression(current) ||
+        ts.isArrowFunction(current)
+      ) {
+        functionNode = current;
+      }
+    }
+
+    if (functionNode?.type) {
+      const returnType = this.tsTypeChecker.getTypeAtLocation(functionNode.type);
+      if (TypeScriptLinter.isTypeFromArkts12(returnType)) {
+        this.incrementCounters(node.expression, FaultID.InteropStaticObjectLiterals);
+      }
+    } else if (this.isObjectLiteralAssignedToArkts12Type(node.expression)) {
+      this.incrementCounters(node.expression, FaultID.InteropStaticObjectLiterals);
     }
   }
 }

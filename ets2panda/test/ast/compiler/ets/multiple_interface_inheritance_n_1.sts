@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,13 +13,23 @@
  * limitations under the License.
  */
 
-function main() {
-    let float : float;
-    let boolean : boolean;
-    let double : double;
-    let byte : byte;
-    let short : short;
-    let int : int;
-    let char : char;
-    let long : long;
+let res: number = 0;
+
+interface I {
+    foo(i: number) {
+        return 1;
+    }
 }
+
+interface J  {
+    foo(j: string) {
+        return 2;
+    }
+    foo(i: number) {
+        return 1;
+    }
+}
+
+class A implements I, J /* @@ label */{}
+
+/* @@@ label Error TypeError: Method 'foo' is declared in I and J interfaces.  */

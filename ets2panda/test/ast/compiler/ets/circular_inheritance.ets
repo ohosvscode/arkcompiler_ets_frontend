@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023-2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,9 +13,18 @@
  * limitations under the License.
  */
 
-let boolean : boolean = true;
-
-function main() {
-    let boolean : boolean = false;
-    assertEQ(boolean, false)
+interface I1 extends I2 {
+    foo1():void;
 }
+
+interface I2 extends I1 {
+    foo2():void;
+}
+
+class cls implements I1 {
+    foo1():void {}
+    foo2():void {}
+}
+
+/* @@? 16:11 Error TypeError: Cyclic inheritance involving I1.   */
+

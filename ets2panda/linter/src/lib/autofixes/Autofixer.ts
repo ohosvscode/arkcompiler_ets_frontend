@@ -2153,12 +2153,13 @@ export class Autofixer {
 
   fixRegularExpressionLiteral(node: ts.RegularExpressionLiteral | ts.CallExpression): Autofix[] | undefined {
     const srcFile = node.getSourceFile();
-    let pattern: string;
+    let patternNode: ts.Expression | undefined;
     let flag: string | undefined;
+
     if (ts.isRegularExpressionLiteral(node)) {
       const literalText = node.getText();
       const parts = Autofixer.extractRegexParts(literalText);
-      pattern = parts.pattern;
+      patternNode = ts.factory.createStringLiteral(parts.pattern);
       flag = parts.flag;
     } else if (ts.isCallExpression(node)) {
       const args = node.arguments;
@@ -2166,10 +2167,11 @@ export class Autofixer {
         return undefined;
       }
       const patternArg = args[0];
-      if (!ts.isStringLiteral(patternArg)) {
+      if (!this.isStaticStringExpression(patternArg)) {
         return undefined;
       }
-      pattern = patternArg.text;
+      patternNode = patternArg;
+
       if (args.length > 1) {
         const flagArg = args[1];
         if (ts.isStringLiteral(flagArg)) {
@@ -2181,13 +2183,47 @@ export class Autofixer {
     } else {
       return undefined;
     }
-    const args = [ts.factory.createStringLiteral(pattern)];
-    if (flag) {
-      args.push(ts.factory.createStringLiteral(flag));
+
+    const newArgs: ts.Expression[] = [patternNode];
+    if (flag !== undefined) {
+      newArgs.push(ts.factory.createStringLiteral(flag));
     }
-    const newExpression = ts.factory.createNewExpression(ts.factory.createIdentifier('RegExp'), undefined, args);
+    const newExpression = ts.factory.createNewExpression(ts.factory.createIdentifier('RegExp'), undefined, newArgs);
+
     const text = this.printer.printNode(ts.EmitHint.Unspecified, newExpression, srcFile);
-    return [{ start: node.getStart(), end: node.getEnd(), replacementText: text }];
+    return [
+      {
+        start: node.getStart(),
+        end: node.getEnd(),
+        replacementText: text
+      }
+    ];
+  }
+
+  private isStaticStringExpression(node: ts.Node): boolean {
+    if (ts.isStringLiteral(node)) {
+      return true;
+    }
+    if (ts.isBinaryExpression(node)) {
+      return (
+        node.operatorToken.kind === ts.SyntaxKind.PlusToken &&
+        this.isStaticStringExpression(node.left) &&
+        this.isStaticStringExpression(node.right)
+      );
+    }
+    if (ts.isCallExpression(node)) {
+      const expression = node.expression;
+      if (
+        ts.isPropertyAccessExpression(expression) &&
+        expression.name.text === 'concat' &&
+        this.isStaticStringExpression(expression.expression)
+      ) {
+        return node.arguments.every((arg) => {
+          return this.isStaticStringExpression(arg);
+        });
+      }
+    }
+    return false;
   }
 
   private static extractRegexParts(literalText: string): {
@@ -3002,7 +3038,7 @@ export class Autofixer {
         [argument]
       );
 
-      let start: number = call.getStart();
+      const start: number = call.getStart();
       let end: number = 0;
       const expr = call.parent;
       if (ts.isCallExpression(expr)) {
@@ -3021,17 +3057,19 @@ export class Autofixer {
 
   fixStateStyles(object: ts.ObjectLiteralExpression, needImport: Set<string>): Autofix[] | undefined {
     const properties = object.properties;
-    const stateStyles: ts.Identifier[] = [];
-    const stateParams: ts.MemberName[][] = [];
-    const stateValues: ts.Expression[][][] = [];
+    const assignments: ts.PropertyAssignment[] = [];
     for (let i = 0; i < properties.length; i++) {
       const property = properties[i];
       const stateStyle = property.name;
-      if (stateStyle && ts.isIdentifier(stateStyle)) {
-        stateStyles.push(stateStyle);
+      if (!stateStyle || !ts.isIdentifier(stateStyle)) {
+        return undefined;
       }
-      if (!ts.isPropertyAssignment(property) || !ts.isObjectLiteralExpression(property.initializer)) {
-        return [];
+      if (!ts.isPropertyAssignment(property)) {
+        return undefined;
+      }
+      if (!ts.isObjectLiteralExpression(property.initializer)) {
+        assignments.push(property);
+        continue;
       }
       const propAssignments = property.initializer.properties;
       const parameters: ts.MemberName[] = [];
@@ -3055,12 +3093,12 @@ export class Autofixer {
           values.push(tempVals[k]);
         }
       }
-      stateParams.push(parameters);
-      stateValues.push(values);
+      const assignment = Autofixer.createPropertyAssignment(parameters, values, stateStyle);
+      assignments.push(assignment);
     }
     needImport.add(COMMON_METHOD_IDENTIFIER);
     const newExpr = ts.factory.createObjectLiteralExpression(
-      Autofixer.createPropertyAssignments(stateParams, stateValues, stateStyles),
+      assignments,
       true
     );
     let text = this.printer.printNode(ts.EmitHint.Unspecified, newExpr, object.getSourceFile());
@@ -3069,19 +3107,12 @@ export class Autofixer {
     return [{ start: object.getStart(), end: object.getEnd(), replacementText: text }];
   }
 
-  private static createPropertyAssignments(
-    stateParams: ts.MemberName[][],
-    sateValues: ts.Expression[][][],
-    stateStyles: ts.Identifier[]
-  ): ts.PropertyAssignment[] {
-    const blocks: ts.Block[] = [];
-    for (let i = 0; i < stateParams.length; i++) {
-      const parameters = stateParams[i];
-      const values = sateValues[i];
-      const block = Autofixer.createBlock(parameters, values, ts.factory.createIdentifier(INSTANCE_IDENTIFIER));
-      blocks.push(block);
-    }
-
+  private static createPropertyAssignment(
+    stateParam: ts.MemberName[],
+    sateValue: ts.Expression[][],
+    stateStyle: ts.Identifier
+  ): ts.PropertyAssignment {
+    const block = Autofixer.createBlock(stateParam, sateValue, ts.factory.createIdentifier(INSTANCE_IDENTIFIER));
     const parameterDecl = ts.factory.createParameterDeclaration(
       undefined,
       undefined,
@@ -3092,15 +3123,11 @@ export class Autofixer {
     );
     const voidToken = ts.factory.createToken(ts.SyntaxKind.VoidKeyword);
     const arrowToken = ts.factory.createToken(ts.SyntaxKind.EqualsGreaterThanToken);
-    const newProperties: ts.PropertyAssignment[] = [];
-    for (let i = 0; i < blocks.length; i++) {
-      const property = ts.factory.createPropertyAssignment(
-        stateStyles[i],
-        ts.factory.createArrowFunction(undefined, undefined, [parameterDecl], voidToken, arrowToken, blocks[i])
-      );
-      newProperties.push(property);
-    }
-    return newProperties;
+    const property = ts.factory.createPropertyAssignment(
+      stateStyle,
+      ts.factory.createArrowFunction(undefined, undefined, [parameterDecl], voidToken, arrowToken, block)
+    );
+    return property;
   }
 
   fixDataObservation(classDecls: ts.ClassDeclaration[]): Autofix[] | undefined {
@@ -3476,6 +3503,14 @@ export class Autofixer {
     return [{ start: express.operand.getStart(), end: express.operand.getEnd(), replacementText: text }];
   }
 
+  fixImportClause(tsImportClause : ts.ImportClause) : Autofix[] {
+    const newImportClause = ts.factory.createImportClause(
+      tsImportClause.isTypeOnly, tsImportClause.name, tsImportClause.namedBindings);
+    const replacementText = this.printer.printNode(
+      ts.EmitHint.Unspecified, newImportClause, tsImportClause.getSourceFile());
+    return [{ start: tsImportClause.getStart(), end: tsImportClause.getEnd(), replacementText }];
+  }
+
   fixInteropEqualityOperator(
     tsBinaryExpr: ts.BinaryExpression,
     binaryOperator: ts.BinaryOperator
@@ -3531,22 +3566,275 @@ export class Autofixer {
         return undefined;
     }
   }
-  
+
   fixArrayIndexExprType(argExpr: ts.Expression): Autofix[] | undefined {
     void this;
     if (ts.isAsExpression(argExpr)) {
       const innerExpr = argExpr.expression;
-      return [{ 
-        start: argExpr.getStart(), 
-        end: argExpr.getEnd(), 
-        replacementText: `${innerExpr ? innerExpr.getText() : ''} as int` 
-      }];
+      return [
+        {
+          start: argExpr.getStart(),
+          end: argExpr.getEnd(),
+          replacementText: `${innerExpr ? innerExpr.getText() : ''} as int`
+        }
+      ];
     }
 
     if (ts.isBinaryExpression(argExpr)) {
       return [{ start: argExpr.getStart(), end: argExpr.getEnd(), replacementText: `(${argExpr.getText()}) as int` }];
     }
-   
+
     return [{ start: argExpr.getStart(), end: argExpr.getEnd(), replacementText: `${argExpr.getText()} as int` }];
+  }
+
+  fixNoTsLikeFunctionCall(identifier: ts.Identifier): Autofix[] {
+    void this;
+    const funcName = identifier.getText();
+    const replacementText = `${funcName}.unSafeCall`;
+    return [
+      {
+        replacementText,
+        start: identifier.getStart(),
+        end: identifier.getEnd()
+      }
+    ];
+  }
+
+  fixStaticPropertyInitializer(propDecl: ts.PropertyDeclaration): Autofix[] | undefined {
+    const srcFile = propDecl.getSourceFile();
+    const startPos = srcFile.getLineAndCharacterOfPosition(propDecl.getStart()).character;
+
+    const newPropDecl = Autofixer.createUltimateFixedProperty(propDecl);
+    if (!newPropDecl) {
+      return undefined;
+    }
+    let text = this.printer.printNode(ts.EmitHint.Unspecified, newPropDecl, srcFile);
+    text = Autofixer.adjustIndentation(text, startPos);
+
+    return [
+      {
+        start: propDecl.getStart(),
+        end: propDecl.getEnd(),
+        replacementText: text
+      }
+    ];
+  }
+
+  private static createUltimateFixedProperty(propDecl: ts.PropertyDeclaration): ts.PropertyDeclaration | undefined {
+    const type = propDecl.type;
+
+    if (!type) {
+      return undefined;
+    }
+
+    switch (type.kind) {
+      case ts.SyntaxKind.TypeLiteral:
+        return Autofixer.handleTypeLiteralProperty(propDecl, type as ts.TypeLiteralNode);
+      case ts.SyntaxKind.TypeReference:
+        return Autofixer.handleTypeReferenceProperty(propDecl, type as ts.TypeReferenceNode);
+      case ts.SyntaxKind.ArrayType:
+        return Autofixer.handleArrayTypeProperty(propDecl, type as ts.ArrayTypeNode);
+      case ts.SyntaxKind.StringKeyword:
+        return Autofixer.handleStringProperty(propDecl, type);
+      default:
+        return undefined;
+    }
+  }
+
+  private static handleTypeLiteralProperty(
+    propDecl: ts.PropertyDeclaration,
+    type: ts.TypeLiteralNode
+  ): ts.PropertyDeclaration {
+    return ts.factory.updatePropertyDeclaration(
+      propDecl,
+      propDecl.modifiers,
+      propDecl.name,
+      propDecl.questionToken,
+      type,
+      Autofixer.createExactObjectInitializer(type)
+    );
+  }
+
+  private static handleTypeReferenceProperty(
+    propDecl: ts.PropertyDeclaration,
+    type: ts.TypeReferenceNode
+  ): ts.PropertyDeclaration | undefined {
+    if (Autofixer.isUserDefinedClass(type)) {
+      return Autofixer.handleCustomClassProperty(propDecl, type);
+    }
+    const newInit = Autofixer.createBuiltInTypeInitializer(type);
+    if (!newInit) {
+      return undefined;
+    }
+    return ts.factory.updatePropertyDeclaration(
+      propDecl,
+      propDecl.modifiers,
+      propDecl.name,
+      propDecl.questionToken,
+      type,
+      newInit
+    );
+  }
+
+  private static handleCustomClassProperty(
+    propDecl: ts.PropertyDeclaration,
+    type: ts.TypeReferenceNode
+  ): ts.PropertyDeclaration | undefined {
+    const nullableType = ts.factory.createUnionTypeNode([
+      type,
+      ts.factory.createKeywordTypeNode(ts.SyntaxKind.UndefinedKeyword)
+    ]);
+
+    return ts.factory.updatePropertyDeclaration(
+      propDecl,
+      propDecl.modifiers,
+      propDecl.name,
+      undefined,
+      nullableType,
+      ts.factory.createIdentifier('undefined')
+    );
+  }
+
+  private static handleArrayTypeProperty(
+    propDecl: ts.PropertyDeclaration,
+    type: ts.ArrayTypeNode
+  ): ts.PropertyDeclaration {
+    return ts.factory.updatePropertyDeclaration(
+      propDecl,
+      propDecl.modifiers,
+      propDecl.name,
+      propDecl.questionToken,
+      type,
+      ts.factory.createArrayLiteralExpression([], false)
+    );
+  }
+
+  private static handleStringProperty(propDecl: ts.PropertyDeclaration, type: ts.TypeNode): ts.PropertyDeclaration {
+    return ts.factory.updatePropertyDeclaration(
+      propDecl,
+      propDecl.modifiers,
+      propDecl.name,
+      propDecl.questionToken,
+      type,
+      ts.factory.createStringLiteral('')
+    );
+  }
+
+  private static createBuiltInTypeInitializer(type: ts.TypeReferenceNode): ts.Expression | undefined {
+    const typeName = type.typeName.getText();
+
+    switch (typeName) {
+      case 'Date':
+        return ts.factory.createNewExpression(ts.factory.createIdentifier('Date'), undefined, []);
+      case 'Map':
+      case 'Set':
+        return ts.factory.createNewExpression(ts.factory.createIdentifier(typeName), type.typeArguments, []);
+      case 'Promise':
+        return ts.factory.createIdentifier('undefined');
+      default:
+        return this.isNullableType(type) ? ts.factory.createIdentifier('undefined') : undefined;
+    }
+  }
+
+  private static isNullableType(type: ts.TypeNode): boolean {
+    if (type.kind === ts.SyntaxKind.UndefinedKeyword) {
+      return true;
+    }
+
+    if (ts.isUnionTypeNode(type)) {
+      return type.types.some((t) => {
+        return t.kind === ts.SyntaxKind.UndefinedKeyword;
+      });
+    }
+
+    return false;
+  }
+
+  private static createExactObjectInitializer(type: ts.TypeLiteralNode): ts.ObjectLiteralExpression {
+    const properties = type.members.
+      filter((member): member is ts.PropertySignature => {
+        return ts.isPropertySignature(member);
+      }).
+      map((member) => {
+        const initializer = Autofixer.createInitializerForPropertySignature(member);
+        if (initializer) {
+          return ts.factory.createPropertyAssignment(member.name, initializer);
+        }
+        return null;
+      }).
+      filter((property): property is ts.PropertyAssignment => {
+        return property !== null;
+      });
+
+    return ts.factory.createObjectLiteralExpression(properties, true);
+  }
+
+  private static createInitializerForPropertySignature(member: ts.PropertySignature): ts.Expression | undefined {
+    return member.type ? Autofixer.createTypeBasedInitializer(member.type) : undefined;
+  }
+
+  private static createTypeBasedInitializer(type?: ts.TypeNode): ts.Expression | undefined {
+    if (!type) {
+      return undefined;
+    }
+
+    switch (type.kind) {
+      case ts.SyntaxKind.StringKeyword:
+        return ts.factory.createStringLiteral('');
+      case ts.SyntaxKind.TypeLiteral:
+        return Autofixer.createExactObjectInitializer(type as ts.TypeLiteralNode);
+      case ts.SyntaxKind.ArrayType:
+        return ts.factory.createArrayLiteralExpression([], false);
+      case ts.SyntaxKind.TypeReference:
+        return Autofixer.createBuiltInTypeInitializer(type as ts.TypeReferenceNode);
+      default:
+        return this.isNullableType(type) ? ts.factory.createIdentifier('undefined') : undefined;
+    }
+  }
+
+  private static isUserDefinedClass(type: ts.TypeReferenceNode): boolean {
+    const builtInTypes = new Set(['Date', 'Array', 'Map', 'Set', 'Promise', 'RegExp', 'Function']);
+    return !builtInTypes.has(type.typeName.getText());
+  }
+
+  fixGenericCallNoTypeArgs(node: ts.NewExpression): Autofix[] | undefined {
+    const typeNode = this.getTypeNodeForNewExpression(node);
+    if (!typeNode || !ts.isTypeReferenceNode(typeNode) || typeNode.typeName.getText() !== node.expression.getText()) {
+      return undefined;
+    }
+
+    const reference: ts.TypeReferenceNode[] = [];
+    typeNode.typeArguments?.forEach((arg) => {
+      return reference.push(ts.factory.createTypeReferenceNode(arg.getText()));
+    });
+    const srcFile = node.getSourceFile();
+    const identifier = node.expression;
+    const args = node.arguments;
+    const newExpression = ts.factory.createNewExpression(identifier, reference, args);
+    const text = this.printer.printNode(ts.EmitHint.Unspecified, newExpression, srcFile);
+    return [{ start: node.getStart(), end: node.getEnd(), replacementText: text }];
+  }
+
+  private getTypeNodeForNewExpression(node: ts.NewExpression): ts.TypeNode | undefined {
+    if (ts.isVariableDeclaration(node.parent) || ts.isPropertyDeclaration(node.parent)) {
+      return node.parent.type;
+    } else if (ts.isBinaryExpression(node.parent)) {
+      return this.utils.getDeclarationTypeNode(node.parent.left);
+    } else if (ts.isReturnStatement(node.parent) && ts.isBlock(node.parent.parent)) {
+      const funcNode = node.parent.parent.parent;
+      const isFunc = ts.isFunctionDeclaration(funcNode) || ts.isMethodDeclaration(funcNode);
+      if (!isFunc || !funcNode.type) {
+        return undefined;
+      }
+
+      const isAsync = TsUtils.hasModifier(funcNode.modifiers, ts.SyntaxKind.AsyncKeyword);
+      if (isAsync) {
+        if (ts.isTypeReferenceNode(funcNode.type) && funcNode.type.typeName.getText() === 'Promise') {
+          return funcNode.type?.typeArguments?.[0];
+        }
+      }
+      return funcNode.type;
+    }
+    return undefined;
   }
 }

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,5 +13,33 @@
  * limitations under the License.
  */
 
-function float() {
+@Styles
+function NormalStyles() {
+    .backgroundColor(Color.Blue)
+}
+
+@Entry
+@Component
+struct MyButton {
+  @BuilderParam
+  @Require
+  content: () => void;
+
+  @Styles
+  PressedStyles() {
+    .backgroundColor(Color.Green)
+  }
+
+  build() {
+    Button() {
+      this.content
+    }
+    .stateStyles({
+      selected: {
+        .backgroundColor(menuItem.disable ? null : $r('sys.color.ohos_id_color_clicl_effect'))
+      },
+      pressed: this.PressedStyles,
+      normal: NormalStyles
+    })
+  }
 }
