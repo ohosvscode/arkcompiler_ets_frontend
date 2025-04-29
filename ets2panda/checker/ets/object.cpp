@@ -1176,12 +1176,16 @@ void ETSChecker::CheckClassDefinition(ir::ClassDefinition *classDef)
     if ((static_cast<ir::AstNode *>(classDef)->Modifiers() & ir::ModifierFlags::FUNCTIONAL) == 0) {
         ValidateOverriding(classType, classDef->Start());
     }
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-    TransformProperties(classType);
+
+    ValidateClassDefinition(classDef, classType);
+}
+
+void ETSChecker::ValidateClassDefinition(ir::ClassDefinition *classDef, checker::ETSObjectType *classType)
+{
     CheckClassElement(classDef);
 
     if (classType->SuperType() == nullptr) {
-        return;
+        return ;
     }
 
     CheckClassAnnotations(classDef);
@@ -2325,38 +2329,6 @@ void ETSChecker::CheckReadonlyClassPropertyInImplementedInterface(ETSObjectType 
         if (setter != nullptr) {
             LogError(diagnostic::INTERFACE_PROPERTY_REQUIRES_SETTER, {interface->Name(), field->Name()},
                      field->Declaration()->Node()->Start());
-        }
-    }
-}
-
-void ETSChecker::TransformProperties(ETSObjectType *classType)
-{
-    auto propertyList = classType->Fields();
-    auto *const classDef = classType->GetDeclNode()->AsClassDefinition();
-
-    for (auto *const field : propertyList) {
-        ES2PANDA_ASSERT(field->Declaration()->Node()->IsClassProperty());
-        auto *const originalProp = field->Declaration()->Node()->AsClassProperty();
-
-        if ((originalProp->Modifiers() & ir::ModifierFlags::GETTER_SETTER) == 0U) {
-            continue;
-        }
-
-        if (!field->HasFlag(varbinder::VariableFlags::PUBLIC)) {
-            LogError(diagnostic::INTERFACE_PROP_NOT_PUBLIC, {}, field->Declaration()->Node()->Start());
-        }
-        CheckReadonlyClassPropertyInImplementedInterface(classType, field);
-        classType->RemoveProperty<checker::PropertyType::INSTANCE_FIELD>(field);
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-        GenerateGetterSetterPropertyAndMethod(originalProp, classType);
-    }
-
-    auto it = classDef->Body().begin();
-    while (it != classDef->Body().end()) {
-        if ((*it)->IsClassProperty() && ((*it)->Modifiers() & ir::ModifierFlags::GETTER_SETTER) != 0U) {
-            it = classDef->Body().erase(it);
-        } else {
-            ++it;
         }
     }
 }
