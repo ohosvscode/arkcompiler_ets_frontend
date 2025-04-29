@@ -210,10 +210,11 @@ void ETSChecker::InitializeBuiltins(varbinder::ETSBinder *varbinder)
     }
 
     const auto varMap = varbinder->TopScope()->Bindings();
-
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto const objectName = InitBuiltin(this, compiler::Signatures::BUILTIN_OBJECT_CLASS);
 
     for (auto sig : BUILTINS_TO_INIT) {
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         InitBuiltin(this, sig);
     }
 
@@ -231,6 +232,7 @@ void ETSChecker::InitializeBuiltins(varbinder::ETSBinder *varbinder)
 
         if (var->HasFlag(varbinder::VariableFlags::BUILTIN_TYPE)) {
             if (var->TsType() == nullptr) {
+                // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
                 InitializeBuiltin(var, name);
             } else {
                 GetGlobalTypesHolder()->InitializeBuiltin(name, var->TsType());
@@ -248,6 +250,7 @@ void ETSChecker::InitializeBuiltin(varbinder::Variable *var, const util::StringV
         type = BuildBasicClassProperties(var->Declaration()->Node()->AsClassDefinition());
     } else {
         ES2PANDA_ASSERT(var->Declaration()->Node()->IsTSInterfaceDeclaration());
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         type = BuildBasicInterfaceProperties(var->Declaration()->Node()->AsTSInterfaceDeclaration());
     }
     GetGlobalTypesHolder()->InitializeBuiltin(name, type);
@@ -262,6 +265,7 @@ bool ETSChecker::StartChecker(varbinder::VarBinder *varbinder, const util::Optio
     }
 
     auto *etsBinder = varbinder->AsETSBinder();
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     InitializeBuiltins(etsBinder);
 
     for (auto &entry : etsBinder->DynamicImportVars()) {

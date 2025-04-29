@@ -81,6 +81,7 @@ bool ETSChecker::IsCompatibleTypeArgument(ETSTypeParameter *typeParam, Type *typ
 bool ETSChecker::EnhanceSubstitutionForReadonly(const ArenaVector<Type *> &typeParams, ETSReadonlyType *paramType,
                                                 Type *argumentType, Substitution *substitution)
 {
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     return EnhanceSubstitutionForType(typeParams, paramType->GetUnderlying(), GetReadonlyType(argumentType),
                                       substitution);
 }
@@ -109,12 +110,15 @@ bool ETSChecker::EnhanceSubstitutionForType(const ArenaVector<Type *> &typeParam
     }
 
     if (paramType->IsETSFunctionType()) {
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         return EnhanceSubstitutionForFunction(typeParams, paramType->AsETSFunctionType(), argumentType, substitution);
     }
     if (paramType->IsETSReadonlyType()) {
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         return EnhanceSubstitutionForReadonly(typeParams, paramType->AsETSReadonlyType(), argumentType, substitution);
     }
     if (paramType->IsETSUnionType()) {
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         return EnhanceSubstitutionForUnion(typeParams, paramType->AsETSUnionType(), argumentType, substitution);
     }
     if (paramType->IsETSResizableArrayType()) {
@@ -122,9 +126,11 @@ bool ETSChecker::EnhanceSubstitutionForType(const ArenaVector<Type *> &typeParam
                                                     substitution);
     }
     if (paramType->IsETSObjectType()) {
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         return EnhanceSubstitutionForObject(typeParams, paramType->AsETSObjectType(), argumentType, substitution);
     }
     if (paramType->IsETSArrayType()) {
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         return EnhanceSubstitutionForArray(typeParams, paramType->AsETSArrayType(), argumentType, substitution);
     }
     if (paramType->IsETSFunctionType()) {
@@ -141,6 +147,7 @@ bool ETSChecker::EnhanceSubstitutionForUnion(const ArenaVector<Type *> &typePara
         return std::any_of(
             paramUn->ConstituentTypes().begin(), paramUn->ConstituentTypes().end(),
             [this, typeParams, argumentType, substitution](Type *ctype) {
+                // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
                 return EnhanceSubstitutionForType(typeParams, ctype, argumentType, substitution) &&
                        (!ctype->IsETSTypeParameter() ||
                         (substitution->find(ctype->AsETSTypeParameter()) != substitution->end() &&
@@ -159,6 +166,7 @@ bool ETSChecker::EnhanceSubstitutionForUnion(const ArenaVector<Type *> &typePara
                 argWlist.push_back(ac);
                 continue;
             }
+            // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
             if (!EnhanceSubstitutionForType(typeParams, pc, ac, substitution)) {
                 return false;
             }
@@ -167,6 +175,7 @@ bool ETSChecker::EnhanceSubstitutionForUnion(const ArenaVector<Type *> &typePara
     auto *const newArg = CreateETSUnionType(std::move(argWlist));
 
     for (auto *pc : paramWlist) {
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         if (!EnhanceSubstitutionForType(typeParams, pc, newArg, substitution)) {
             return false;
         }
@@ -178,6 +187,7 @@ bool ETSChecker::EnhanceSubstitutionForFunction(const ArenaVector<Type *> &typeP
                                                 Type *argumentType, Substitution *substitution)
 {
     auto const enhance = [this, typeParams, substitution](Type *ptype, Type *atype) {
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         return EnhanceSubstitutionForType(typeParams, ptype, atype, substitution);
     };
 
@@ -262,6 +272,7 @@ bool ETSChecker::EnhanceSubstitutionForArray(const ArenaVector<Type *> &typePara
     auto *const elementType =
         argumentType->IsETSArrayType() ? argumentType->AsETSArrayType()->ElementType() : argumentType;
 
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     return EnhanceSubstitutionForType(typeParams, paramType->ElementType(), elementType, substitution);
 }
 
@@ -492,6 +503,7 @@ Signature *ETSChecker::ValidateSignature(
     Signature *const signature =
         ((flags & TypeRelationFlag::ONLY_CHECK_BOXING_UNBOXING) == 0 && !unique)
             ? baseSignature
+            // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
             : MaybeSubstituteTypeParameters(this, baseSignature, typeArguments, arguments, pos, flags);
     if (signature == nullptr) {
         return nullptr;
@@ -633,6 +645,7 @@ ArenaVector<Signature *> ETSChecker::CollectSignatures(ArenaVector<Signature *> 
             }
             for (auto signature : compatibleSignatures) {
                 flags &= ~TypeRelationFlag::ONLY_CHECK_BOXING_UNBOXING;
+                // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
                 ValidateSignature(std::make_tuple(signature, typeArguments, flags), arguments, pos,
                                   argTypeInferenceRequired, signatures.size() == 1);
             }
@@ -1141,6 +1154,7 @@ checker::Type *ETSChecker::BuildMethodSignature(ir::MethodDefinition *method)
     }
     auto *funcType = BuildMethodType(method->Function());
     method->InitializeOverloadInfo();
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     if (!CollectOverload(this, method, funcType)) {
         return GlobalTypeError();
     }
@@ -1173,6 +1187,7 @@ bool ETSChecker::CheckIdenticalOverloads(ETSFunctionType *func, ETSFunctionType 
 
     SavedTypeRelationFlagsContext savedFlagsCtx(Relation(), TypeRelationFlag::NO_RETURN_TYPE_CHECK);
 
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     Relation()->SignatureIsIdenticalTo(func->CallSignatures()[0], overload->CallSignatures()[0]);
     if (Relation()->IsTrue() && func->CallSignatures()[0]->GetSignatureInfo()->restVar ==
                                     overload->CallSignatures()[0]->GetSignatureInfo()->restVar) {
@@ -1397,6 +1412,7 @@ Signature *ETSChecker::CheckEveryAbstractSignatureIsOverridden(ETSFunctionType *
         bool isOverridden = false;
         for (auto sourceSig : source->CallSignatures()) {
             if ((*targetSig)->Function()->Id()->Name() == sourceSig->Function()->Id()->Name() &&
+                // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
                 Relation()->SignatureIsSupertypeOf(*targetSig, sourceSig)) {
                 target->CallSignatures().erase(targetSig);
                 isOverridden = true;
@@ -1444,6 +1460,7 @@ bool ETSChecker::IsMethodOverridesOther(Signature *base, Signature *derived)
     if (IsOverridableIn(base)) {
         SavedTypeRelationFlagsContext savedFlagsCtx(Relation(), TypeRelationFlag::NO_RETURN_TYPE_CHECK |
                                                                     TypeRelationFlag::OVERRIDING_CONTEXT);
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         if (Relation()->SignatureIsSupertypeOf(base, derived)) {
             if (derived->HasSignatureFlag(SignatureFlags::STATIC)) {
                 return false;
@@ -1584,6 +1601,7 @@ bool CheckTypeParameterConstraints(ArenaVector<Type *> typeParamList1, ArenaVect
 
 bool ETSChecker::CheckOverride(Signature *signature, ETSObjectType *site)
 {
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto *target = site->GetProperty(signature->Function()->Id()->Name(), PropertySearchFlags::SEARCH_METHOD);
     bool isOverridingAnySignature = false;
 
@@ -1610,6 +1628,7 @@ bool ETSChecker::CheckOverride(Signature *signature, ETSObjectType *site)
             }
         }
 
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         if (!IsMethodOverridesOther(itSubst, signature)) {
             continue;
         }
@@ -1640,14 +1659,17 @@ void ETSChecker::CheckOverride(Signature *signature)
     }
 
     for (auto *const interface : owner->Interfaces()) {
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         isOverriding |= CheckInterfaceOverride(this, interface, signature);
     }
 
     ETSObjectType *iter = owner->SuperType();
     while (iter != nullptr) {
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         isOverriding |= CheckOverride(signature, iter);
 
         for (auto *const interface : iter->Interfaces()) {
+            // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
             isOverriding |= CheckInterfaceOverride(this, interface, signature);
         }
 
@@ -1794,6 +1816,7 @@ bool ETSChecker::AreOverrideEquivalent(Signature *const s1, Signature *const s2)
     }
 
     SavedTypeRelationFlagsContext savedFlagsCtx(Relation(), TypeRelationFlag::OVERRIDING_CONTEXT);
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     return Relation()->SignatureIsSupertypeOf(s1, s2);
 }
 

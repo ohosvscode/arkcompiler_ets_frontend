@@ -65,10 +65,12 @@ Type *ETSChecker::HandleUtilityTypeParameterNode(const ir::TSTypeParameterInstan
     }
 
     if (utilityType == compiler::Signatures::READONLY_TYPE_NAME) {
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         return GetReadonlyType(baseType);
     }
 
     if (utilityType == compiler::Signatures::REQUIRED_TYPE_NAME) {
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         return HandleRequiredType(baseType);
     }
 
@@ -933,8 +935,10 @@ Type *ETSChecker::GetReadonlyType(Type *type)
     }
 
     if (type->IsETSObjectType()) {
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         type->AsETSObjectType()->InstanceFields();
         auto *clonedType = type->Clone(this)->AsETSObjectType();
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         MakePropertiesReadonly(clonedType);
         return clonedType;
     }
@@ -944,6 +948,7 @@ Type *ETSChecker::GetReadonlyType(Type *type)
     if (type->IsETSUnionType()) {
         ArenaVector<Type *> unionTypes(Allocator()->Adapter());
         for (auto *t : type->AsETSUnionType()->ConstituentTypes()) {
+            // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
             unionTypes.emplace_back(t->IsETSObjectType() ? GetReadonlyType(t) : t->Clone(this));
         }
         return CreateETSUnionType(std::move(unionTypes));
@@ -953,6 +958,7 @@ Type *ETSChecker::GetReadonlyType(Type *type)
 
 void ETSChecker::MakePropertiesReadonly(ETSObjectType *const classType)
 {
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     classType->UpdateTypeProperties(this, [this](auto *property, auto *propType) {
         auto *newDecl = Allocator()->New<varbinder::ReadonlyDecl>(property->Name(), property->Declaration()->Node());
         auto *const propCopy = property->Copy(Allocator(), newDecl);
@@ -984,6 +990,7 @@ Type *ETSChecker::HandleRequiredType(Type *typeToBeRequired)
         for (auto *type : typeToBeRequired->AsETSUnionType()->ConstituentTypes()) {
             if (type->IsETSObjectType()) {
                 type = type->Clone(this);
+                // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
                 MakePropertiesNonNullish(type->AsETSObjectType());
             }
 
@@ -998,11 +1005,13 @@ Type *ETSChecker::HandleRequiredType(Type *typeToBeRequired)
     }
 
     if (typeToBeRequired->IsETSObjectType()) {
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         typeToBeRequired->AsETSObjectType()->InstanceFields();  // call to instantiate properties
     }
 
     typeToBeRequired = typeToBeRequired->Clone(this);
 
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     MakePropertiesNonNullish(typeToBeRequired->AsETSObjectType());
 
     return typeToBeRequired;
@@ -1011,18 +1020,22 @@ Type *ETSChecker::HandleRequiredType(Type *typeToBeRequired)
 void ETSChecker::MakePropertiesNonNullish(ETSObjectType *const classType)
 {
     classType->AddObjectFlag(ETSObjectFlags::REQUIRED);
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     classType->InstanceFields();
 
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     for (const auto &[_, propVar] : classType->InstanceFields()) {
         MakePropertyNonNullish<PropertyType::INSTANCE_FIELD>(classType, propVar);
     }
 
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     for (const auto &[_, propVar] : classType->StaticFields()) {
         MakePropertyNonNullish<PropertyType::STATIC_FIELD>(classType, propVar);
     }
 
     if (classType->SuperType() != nullptr) {
         auto *const superRequired = classType->SuperType()->Clone(this)->AsETSObjectType();
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         MakePropertiesNonNullish(superRequired);
         classType->SetSuperType(superRequired);
     }
@@ -1079,6 +1092,7 @@ void ETSChecker::ValidateObjectLiteralForRequiredType(const ETSObjectType *const
         return;
     }
 
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     for (const auto &[propName, _] : requiredType->InstanceFields()) {
         if (!initObjExprContainsField(propName)) {
             LogError(diagnostic::REQUIRED_PROP_MISSING_INIT, {propName, requiredType->Name()}, initObjExpr->Start());
