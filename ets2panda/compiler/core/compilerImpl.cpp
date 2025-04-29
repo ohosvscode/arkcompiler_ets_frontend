@@ -360,7 +360,21 @@ static pandasm::Program *Compile(const CompilationUnit &unit, CompilerImpl *comp
     emitter.GenAnnotation();
     [[maybe_unused]] auto prog1 =  compilerImpl->Emit(&context);
 
-  // new
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  // new 2
     auto diagnosticEngine2 = util::DiagnosticEngine();
     diagnosticEngine2.SetWError(false);
     util::DiagnosticEngine::InitializeSignalHandlers();
@@ -432,6 +446,26 @@ static pandasm::Program *Compile(const CompilationUnit &unit, CompilerImpl *comp
     context2.diagnosticEngine->ClearDiagnostics();
 
     return prog2;
+
+
+
+
+
+
+
+
+
+
+
+
+/// new 3
+
+
+
+
+
+
+
       // new
     auto diagnosticEngine3 = util::DiagnosticEngine();
     diagnosticEngine3.SetWError(false);

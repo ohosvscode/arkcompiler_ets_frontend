@@ -180,8 +180,10 @@ ScopeContext::ScopeContext(Checker *checker, varbinder::Scope *newScope)
 
 void Checker::CleanUp()
 {
+    if (!program_->IsASTLowered()) {
+        globalTypes_ = allocator_.New<GlobalTypesHolder>(&allocator_);
+    }
     context_ = CheckerContext(this, CheckerStatus::NO_OPTS);
-    globalTypes_ = allocator_.New<GlobalTypesHolder>(&allocator_);
     relation_ = allocator_.New<TypeRelation>(this);
     identicalResults_.cached.clear();
     assignableResults_.cached.clear();

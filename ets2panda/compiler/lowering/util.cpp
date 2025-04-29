@@ -201,7 +201,9 @@ void Recheck(PhaseManager *phaseManager, varbinder::ETSBinder *varBinder, checke
 
         for (auto [_, program_list] : program->ExternalSources()) {
             for (auto prog : program_list) {
-                ClearHelper(prog);
+                if (!prog->IsASTLowered()) {
+                    ClearHelper(prog);
+                }
             }
         }
 
