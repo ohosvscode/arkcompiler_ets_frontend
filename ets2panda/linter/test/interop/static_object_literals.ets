@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,22 +13,32 @@
  * limitations under the License.
  */
 
-    let float : float;
-    let boolean : boolean;
-    let double : double;
-    let byte : byte;
-    let short : short;
-    let int : int;
-    let char : char;
-    let long : long;
+import { X, Y, foo, bar } from "./oh_modules/static_object_literals_export"
 
-function main() {
-    let float : float;
-    let boolean : boolean;
-    let double : double;
-    let byte : byte;
-    let short : short;
-    let int : int;
-    let char : char;
-    let long : long;
+let x: X = { name: "hello" }
+
+let a: X = new X("hello") // legal
+
+let y: Y = { data: 123 }
+
+let b: Y = createY(123) // legal
+
+foo({ name: "world" });
+
+foo(new X("world")) // legal
+
+bar({ data: 456 });
+
+bar(createY(456)) // legal
+
+function zoo(): X {
+    return { name: "hello" }
 }
+
+interface Z { x: X }
+
+let z: Z = { x: { name: "hello" } }
+
+
+
+

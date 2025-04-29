@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,12 +13,19 @@
  * limitations under the License.
  */
 
-function main() {
-    let float : boolean = false;
-    let double : boolean = false;
-    let byte : boolean = false;
-    let short : boolean = false;
-    let int : boolean = false;
-    let char : boolean = false;
+class MyDate {
+    public getFullYear(): int {
+        return 20;
+    }
+}
 
+class DateC extends MyDate {
+    bigY() {
+        let x = this.getFullYear
+        return x();
+    }
+}
+
+function main() {
+    assertEQ(new DateC().bigY(), 20)
 }

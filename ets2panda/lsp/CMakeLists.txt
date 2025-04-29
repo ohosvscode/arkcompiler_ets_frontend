@@ -34,6 +34,7 @@ set(ES2PANDA_LSP_SRC
   ./src/signature_help_items.cpp
   ./src/applicable_refactors.cpp
   ./src/refactors/convert_function.cpp
+  ./src/signature_help.cpp
 )
 
 panda_add_library(${LSP_LIB} SHARED ${ES2PANDA_LSP_SRC})

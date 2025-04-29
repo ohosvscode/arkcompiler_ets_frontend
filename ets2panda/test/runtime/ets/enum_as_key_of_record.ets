@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,13 +13,16 @@
  * limitations under the License.
  */
 
-function main() {
-    let float : float;
-    let boolean : boolean;
-    let double : double;
-    let byte : byte;
-    let short : short;
-    let int : int;
-    let char : char;
-    let long : long;
+
+ enum StringEnum {
+     up = "1"
+ }
+
+ enum IntEnum {
+     up = 1
+ }
+
+
+function foo(val1:Record<StringEnum,string>, val2:Record<IntEnum,string>){
+
 }

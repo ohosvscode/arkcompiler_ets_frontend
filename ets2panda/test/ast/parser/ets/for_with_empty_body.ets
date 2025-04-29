@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023-2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,9 +13,14 @@
  * limitations under the License.
  */
 
-let boolean : boolean = true;
+/*---
+flags: [dynamic-ast]
+---*/
 
-function main() {
-    let boolean : boolean = false;
-    assertEQ(boolean, false)
+for (  ;  ;  )
+
+try {
+
 }
+
+/* @@? 22:1 Error SyntaxError: A try statement should contain either finally clause or at least one catch clause. */
