@@ -814,14 +814,23 @@ static void GetInterfacesOfClass(ETSObjectType *type, ArenaVector<ETSObjectType 
 void ETSChecker::CheckIfOverrideIsValidInInterface(ETSObjectType *classType, Signature *sig, ir::ScriptFunction *func)
 {
     if (AreOverrideEquivalent(func->Signature(), sig) && func->IsStatic() == sig->Function()->IsStatic()) {
-        if (CheckIfInterfaceCanBeFoundOnDifferentPaths(classType, func->Signature()->Owner()) &&
-            (Relation()->IsSupertypeOf(func->Signature()->Owner(), sig->Owner()) ||
-             Relation()->IsSupertypeOf(sig->Owner(), func->Signature()->Owner()))) {
+        auto sigOwner = sig->Owner();
+        auto funcOwner = func->Signature()->Owner();
+        bool bothHaveImplementation = func->Body() != nullptr && sig->Function()->Body() != nullptr;
+        if (bothHaveImplementation) {
+            LogError(diagnostic::INTERFACE_METHOD_COLLISION,
+                     {sig->Function()->Id()->Name(), sigOwner->Name(), funcOwner->Name()},
+                     classType->GetDeclNode()->Start());
+            return;
+        }
+        if (CheckIfInterfaceCanBeFoundOnDifferentPaths(classType, funcOwner) &&
+            (Relation()->IsSupertypeOf(funcOwner, sigOwner) ||
+             Relation()->IsSupertypeOf(sigOwner, funcOwner))) {
             return;
         }
 
         LogError(diagnostic::INTERFACE_METHOD_COLLISION,
-                 {sig->Function()->Id()->Name(), sig->Owner()->Name(), func->Signature()->Owner()->Name()},
+                 {sig->Function()->Id()->Name(), sigOwner->Name(), funcOwner->Name()},
                  classType->GetDeclNode()->Start());
     }
 }
