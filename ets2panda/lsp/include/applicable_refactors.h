@@ -1,0 +1,58 @@
+/**
+ * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at*
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0*
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+#ifndef APPLICABLE_REFACTORS_H
+#define APPLICABLE_REFACTORS_H
+
+#include "public/es2panda_lib.h"
+#include <vector>
+#include <string>
+#include <memory>
+#include "cancellation_token.h"
+
+namespace ark::es2panda::lsp {
+
+using RefactorInfoPosition = struct RefactorInfoPosition {
+    size_t line;
+    size_t offset;
+};
+ 
+using ApplicableRefactorInfo = struct ApplicableRefactorInfo {
+    RefactorInfoPosition start;
+    RefactorInfoPosition end;
+};
+ 
+class Refactor {
+private:
+    std::vector<std::string> kinds_;
+public:
+    bool IsKind(std::string kind);
+    void AddKind(std::string kind);
+    virtual std::vector<ApplicableRefactorInfo> GetAvailableActions(
+        es2panda_Context *context, std::string kind, size_t startPos, size_t endPos) = 0;
+    virtual ~Refactor() = default;
+    Refactor() = default;
+    Refactor &operator=(const Refactor &other);
+    Refactor &operator=(Refactor &&other);
+    Refactor(const Refactor &other);
+    Refactor(Refactor &&other);
+};
+
+void RegisterRefactor(std::string name, const std::shared_ptr<Refactor> &refactor);
+std::vector<ApplicableRefactorInfo> GetApplicableRefactorsImpl(ark::es2panda::lsp::CancellationToken *tkn,
+    es2panda_Context *context, std::string kind, size_t startPos, size_t endPos);
+}  // namespace ark::es2panda::lsp
+
+#endif  // APPLICABLE_REFACTORS_H
