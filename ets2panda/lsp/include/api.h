@@ -25,6 +25,7 @@
 #include <string>
 #include <variant>
 #include <vector>
+#include <optional>
 #include "line_column_offset.h"
 #include "public/es2panda_lib.h"
 #include "cancellation_token.h"
