@@ -173,10 +173,10 @@ private:
     PhaseId prev_ {0, INVALID_PHASE_ID};
     PhaseId curr_ {0, INVALID_PHASE_ID};
     int32_t next_ {INVALID_PHASE_ID};
-    [[maybe_unused]] int32_t JSPluginId1_;
-    [[maybe_unused]] int32_t JSPluginId2_;
-    [[maybe_unused]] int32_t JSPluginId3_;
-    [[maybe_unused]] int32_t JSPluginId4_;
+    // [[maybe_unused]] int32_t JSPluginId1_;
+    // [[maybe_unused]] int32_t JSPluginId2_;
+    int32_t JSPluginId3_;
+    // [[maybe_unused]] int32_t JSPluginId4_;
 
     ArenaAllocator *allocator_ {nullptr};
     ScriptExtension ext_ {ScriptExtension::INVALID};

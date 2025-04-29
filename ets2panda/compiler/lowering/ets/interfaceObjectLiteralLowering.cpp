@@ -363,6 +363,12 @@ static bool CheckInterfaceShouldGenerateAnonClass(ir::TSInterfaceDeclaration *in
 
 static bool CheckAbstractClassShouldGenerateAnonClass(ir::ClassDefinition *classDef)
 {
+    auto constructorSigs = classDef->TsType()->AsETSObjectType()->ConstructSignatures();
+    if (auto res = std::find_if(constructorSigs.cbegin(), constructorSigs.cend(), [](checker::Signature *sig) -> bool {
+            return sig->MinArgCount() == 0;
+        }); res == constructorSigs.cend()) {
+        return false;
+    }
     for (auto it : classDef->Body()) {
         if (it->IsMethodDefinition() && it->AsMethodDefinition()->IsAbstract()) {
             return false;

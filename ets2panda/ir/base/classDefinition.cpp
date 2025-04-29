@@ -183,10 +183,10 @@ void ClassDefinition::Iterate(const NodeTraverser &cb) const
         cb(ctor);
     }
 
-    // NOLINTNEXTLINE(modernize-loop-convert)
     auto const &body = GetHistoryNodeAs<ClassDefinition>()->body_;
-    for (auto it : body) {
-        cb(it);
+    // NOLINTNEXTLINE(modernize-loop-convert)
+    for (size_t ix = 0; ix < body.size(); ix++) {
+        cb(body[ix]);
     }
 }
 

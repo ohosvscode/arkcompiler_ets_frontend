@@ -102,7 +102,7 @@ public:
 
     void ClearScope() noexcept override
     {
-        SetScope(nullptr);
+        GetOrCreateHistoryNode()->AsTSInterfaceDeclaration()->scope_ = nullptr;
     }
 
     TSInterfaceBody *Body()

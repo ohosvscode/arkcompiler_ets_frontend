@@ -47,6 +47,8 @@
 #include "checker/JSchecker.h"
 #include "public/public.h"
 
+#include <compiler/lowering/util.h>
+
 namespace ark::es2panda::compiler {
 
 void CompilerImpl::HandleContextLiterals(public_lib::Context *context)
@@ -150,6 +152,9 @@ static bool RunVerifierAndPhases(public_lib::Context &context, parser::Program &
         if (CheckOptionsBeforePhase(options, program, name) || !phase->Apply(&context, &program) ||
             CheckOptionsAfterPhase(options, program, name)) {
             return false;
+        }
+        if (phase->Name()=="CheckerPhase") {
+            Recheck(context.phaseManager,context.checker->VarBinder()->AsETSBinder(),context.checker->AsETSChecker(),program.Ast());
         }
 
         if (verifier.IntroduceNewInvariants(phase->Name());
@@ -354,6 +359,7 @@ static pandasm::Program *Compile(const CompilationUnit &unit, CompilerImpl *comp
     }
     emitter.GenAnnotation();
     [[maybe_unused]] auto prog1 =  compilerImpl->Emit(&context);
+
     return prog1;
   // new
     auto diagnosticEngine2 = util::DiagnosticEngine();
@@ -425,8 +431,6 @@ static pandasm::Program *Compile(const CompilationUnit &unit, CompilerImpl *comp
     emitter2.GenAnnotation();
     [[maybe_unused]] auto prog2 = compilerImpl->Emit(&context2);
     context2.diagnosticEngine->ClearDiagnostics();
-
-
 
       // new
     auto diagnosticEngine3 = util::DiagnosticEngine();
