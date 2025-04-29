@@ -16,6 +16,7 @@
 #include "checker/ETSchecker.h"
 
 #include "checker/types/globalTypesHolder.h"
+#include "checker/types/ets/etsEnumType.h"
 #include "checker/types/ets/etsTupleType.h"
 #include "checker/ets/typeRelationContext.h"
 #include "checker/ets/typeConverter.h"
@@ -372,31 +373,34 @@ checker::Type *ETSChecker::ApplyConditionalOperatorPromotion(checker::ETSChecker
     ES2PANDA_UNREACHABLE();
 }
 
-Type *ETSChecker::ApplyUnaryOperatorPromotion(Type *type, const bool createConst, const bool doPromotion,
-                                              const bool isCondExpr)
+Type *ETSChecker::ApplyUnaryOperatorPromotion(ir::Expression *expr, Type *type, const bool isCondExpr)
 {
     Type *unboxedType = isCondExpr ? MaybeUnboxConditionalInRelation(type) : MaybeUnboxInRelation(type);
+
+    if (type != nullptr && type->IsETSIntEnumType()) {
+        expr->AddAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
+        unboxedType = type->AsETSEnumType()->GetBaseEnumElementType(this);
+    }
 
     if (unboxedType == nullptr) {
         return nullptr;
     }
-    if (doPromotion) {
-        switch (ETSType(unboxedType)) {
-            case TypeFlag::BYTE:
-            case TypeFlag::SHORT:
-            case TypeFlag::CHAR: {
-                if (!createConst) {
-                    return GlobalIntType();
-                }
 
-                return CreateIntTypeFromType(unboxedType);
-            }
-            default: {
-                break;
-            }
-        }
+    switch (ETSType(unboxedType)) {
+        case TypeFlag::BYTE:
+            [[fallthrough]];
+        case TypeFlag::SHORT:
+            [[fallthrough]];
+        case TypeFlag::CHAR:
+            [[fallthrough]];
+        case TypeFlag::INT:
+            return GlobalIntBuiltinType();
+
+        default:
+            break;
     }
-    return unboxedType;
+
+    return type;
 }
 
 bool ETSChecker::IsNullLikeOrVoidExpression(const ir::Expression *expr) const
