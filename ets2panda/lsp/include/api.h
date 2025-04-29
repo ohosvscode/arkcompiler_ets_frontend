@@ -31,6 +31,7 @@
 #include "find_references.h"
 #include "find_rename_locations.h"
 #include "completions.h"
+#include "applicable_refactors.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -372,6 +373,9 @@ typedef struct LSPAPI {
     std::vector<TextSpan> (*getBraceMatchingAtPosition)(char const *fileName, size_t position);
     std::vector<Location> (*getImplementationLocationAtPosition)(es2panda_Context *context, int position);
     ark::es2panda::lsp::LineAndCharacter (*toLineColumnOffset)(es2panda_Context *context, size_t position);
+    std::vector<ark::es2panda::lsp::ApplicableRefactorInfo> (*getApplicableRefactors)(
+        ark::es2panda::lsp::CancellationToken *tkn, es2panda_Context *context,
+        std::string kind, size_t startPos, size_t endPos);
 } LSPAPI;
 
 CAPI_EXPORT LSPAPI const *GetImpl();
