@@ -153,7 +153,7 @@ VariableDeclaration::VariableDeclaration([[maybe_unused]] Tag const tag, Variabl
         declarators_.back()->SetParent(this);
     }
 
-    HistoryEnabled();
+    EnableHistory();
 }
 
 VariableDeclaration::VariableDeclaration([[maybe_unused]] Tag const tag, VariableDeclaration const &other,
