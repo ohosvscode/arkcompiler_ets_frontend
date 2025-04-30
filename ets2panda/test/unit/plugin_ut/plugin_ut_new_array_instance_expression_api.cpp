@@ -1,4 +1,4 @@
-/**
+/* *
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -25,49 +25,49 @@
 // NOLINTBEGIN
 /*
  * Covered C API List:
- *   AstNodeDumpEtsSrcConst
- *   AstNodeDumpJSONConst
- *   AstNodeForEach
- *   AstNodeIterateConst
- *   AstNodeRebind
- *   AstNodeRecheck
- *   AstNodeSetParent
- *   BlockStatementSetStatements
- *   ContextProgram
- *   ContextState
- *   CreateBlockStatement
- *   CreateConfig
- *   CreateContextFromString
- *   CreateDoubleType1
- *   CreateETSNewArrayInstanceExpression
- *   CreateETSPrimitiveType
- *   CreateETSTypeReference
- *   CreateETSTypeReferencePart1
- *   CreateExpressionStatement
- *   CreateFunctionSignature
- *   CreateIdentifier1
- *   CreateNumberLiteral
- *   CreateScriptFunction
- *   CreateSignature
- *   DestroyConfig
- *   DestroyContext
- *   ETSNewArrayInstanceExpressionDimension
- *   ETSNewArrayInstanceExpressionDimensionConst
- *   ETSNewArrayInstanceExpressionSetDimension
- *   ETSNewArrayInstanceExpressionSetSignature
- *   ETSNewArrayInstanceExpressionSignature
- *   ETSNewArrayInstanceExpressionSignatureConst
- *   ETSNewArrayInstanceExpressionTypeReference
- *   ETSNewArrayInstanceExpressionTypeReferenceConst
- *   FunctionDeclarationFunction
- *   IdentifierName
- *   IsETSNewArrayInstanceExpression
- *   IsFunctionDeclaration
- *   ProceedToState
- *   ProgramAst
- *   ScriptFunctionBody
- *   ScriptFunctionId
- *   UpdateETSNewArrayInstanceExpression
+ * AstNodeDumpEtsSrcConst
+ * AstNodeDumpJSONConst
+ * AstNodeForEach
+ * AstNodeIterateConst
+ * AstNodeRebind
+ * AstNodeRecheck
+ * AstNodeSetParent
+ * BlockStatementSetStatements
+ * ContextProgram
+ * ContextState
+ * CreateBlockStatement
+ * CreateConfig
+ * CreateContextFromString
+ * CreateDoubleType1
+ * CreateETSNewArrayInstanceExpression
+ * CreateETSPrimitiveType
+ * CreateETSTypeReference
+ * CreateETSTypeReferencePart1
+ * CreateExpressionStatement
+ * CreateFunctionSignature
+ * CreateIdentifier1
+ * CreateNumberLiteral
+ * CreateScriptFunction
+ * CreateSignature
+ * DestroyConfig
+ * DestroyContext
+ * ETSNewArrayInstanceExpressionDimension
+ * ETSNewArrayInstanceExpressionDimensionConst
+ * ETSNewArrayInstanceExpressionSetDimension
+ * ETSNewArrayInstanceExpressionSetSignature
+ * ETSNewArrayInstanceExpressionSignature
+ * ETSNewArrayInstanceExpressionSignatureConst
+ * ETSNewArrayInstanceExpressionTypeReference
+ * ETSNewArrayInstanceExpressionTypeReferenceConst
+ * FunctionDeclarationFunction
+ * IdentifierName
+ * IsETSNewArrayInstanceExpression
+ * IsFunctionDeclaration
+ * ProceedToState
+ * ProgramAst
+ * ScriptFunctionBody
+ * ScriptFunctionId
+ * UpdateETSNewArrayInstanceExpression
  */
 
 static std::string g_source = R"(
@@ -160,9 +160,9 @@ static bool SetAndGetETSArrayExpressionValue(es2panda_Context *context)
 }
 
 /*
- *  new number[5]
- *  is changed to
- *  new string[10]
+ * new number[5]
+ * is changed to
+ * new string[10]
  */
 static bool ETSArrayExpressionHandle(es2panda_Context *context, es2panda_AstNode *ast)
 {
