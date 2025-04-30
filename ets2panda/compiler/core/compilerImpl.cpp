@@ -293,13 +293,13 @@ template <typename Parser, typename VarBinder, typename Checker, typename Analyz
 static pandasm::Program *Compile(const CompilationUnit &unit, CompilerImpl *compilerImpl)
 {
     ArenaAllocator allocator(SpaceType::SPACE_TYPE_COMPILER, nullptr, true);
-
+    auto phaseManager = compiler::PhaseManager(unit.ext, &allocator);
     auto program = parser::Program::NewProgram<VarBinder>(&allocator);
     auto parser =
         Parser(&program, unit.options, unit.diagnosticEngine, static_cast<parser::ParserStatus>(unit.rawParserStatus));
     auto checker = Checker(unit.diagnosticEngine);
     auto analyzer = Analyzer(&checker);
-    auto phaseManager = compiler::PhaseManager(unit.ext, &allocator);
+
     checker.SetAnalyzer(&analyzer);
 
     auto *varbinder = program.VarBinder();
@@ -377,6 +377,7 @@ static pandasm::Program *Compile(const CompilationUnit &unit, CompilerImpl *comp
   // new 2
     auto diagnosticEngine2 = util::DiagnosticEngine();
     diagnosticEngine2.SetWError(false);
+    auto phaseManager2 = compiler::PhaseManager(unit.ext, &allocator);
     util::DiagnosticEngine::InitializeSignalHandlers();
     auto program2 = parser::Program::NewProgram<VarBinder>(&allocator);
     auto parser2 =
@@ -385,7 +386,7 @@ static pandasm::Program *Compile(const CompilationUnit &unit, CompilerImpl *comp
 
     auto checker2 = Checker(diagnosticEngine2);
     auto analyzer2 = Analyzer(&checker2);
-    auto phaseManager2 = compiler::PhaseManager(unit.ext, &allocator);
+
     checker2.SetAnalyzer(&analyzer2);
 
     auto *varbinder2 = program2.VarBinder();
@@ -469,6 +470,7 @@ static pandasm::Program *Compile(const CompilationUnit &unit, CompilerImpl *comp
       // new
     auto diagnosticEngine3 = util::DiagnosticEngine();
     diagnosticEngine3.SetWError(false);
+    auto phaseManager3 = compiler::PhaseManager(unit.ext, &allocator);
     util::DiagnosticEngine::InitializeSignalHandlers();
     auto program3 = parser::Program::NewProgram<VarBinder>(&allocator);
     auto parser3 =
@@ -477,7 +479,7 @@ static pandasm::Program *Compile(const CompilationUnit &unit, CompilerImpl *comp
 
     auto checker3 = Checker(diagnosticEngine3);
     auto analyzer3 = Analyzer(&checker3);
-    auto phaseManager3 = compiler::PhaseManager(unit.ext, &allocator);
+
     checker3.SetAnalyzer(&analyzer3);
 
     auto *varbinder3 = program3.VarBinder();
