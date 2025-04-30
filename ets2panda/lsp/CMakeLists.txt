@@ -32,6 +32,7 @@ set(ES2PANDA_LSP_SRC
   ./src/inlay_hints.cpp
   ./src/create_type_help_items.cpp
   ./src/signature_help_items.cpp
+  ./src/get_class_property_info.cpp
   ./src/signature_help.cpp
 )
 
