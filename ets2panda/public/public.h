@@ -41,11 +41,21 @@ struct ConfigImpl {
     std::vector<diagnostic::DiagnosticKind> diagnosticKindStorage;
 };
 
+using ExternalSource = ArenaUnorderedMap<util::StringView, ArenaVector<parser::Program *>>;
+
+struct GlobalContext {
+    std::unordered_map<std::string, ArenaAllocator*> externalProgramAllocators;
+    std::unordered_map<std::string, ExternalSource *> cachedExternalPrograms;
+    ArenaAllocator *stdLibAllocator;
+    ExternalSource *stdLibAstCache;
+};
+
 struct Context {
     using CodeGenCb =
         std::function<void(public_lib::Context *context, varbinder::FunctionScope *, compiler::ProgramElement *)>;
 
     ConfigImpl *config = nullptr;
+    GlobalContext *globalContext = nullptr;
     std::string sourceFileName;
     std::string input;
     SourceFile const *sourceFile = nullptr;
@@ -67,7 +77,9 @@ struct Context {
     es2panda_ContextState state = ES2PANDA_STATE_NEW;
     std::string errorMessage;
     lexer::SourcePosition errorPos;
+    bool isExternal;
 };
+
 }  // namespace ark::es2panda::public_lib
 
 #endif

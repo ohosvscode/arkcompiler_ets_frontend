@@ -423,6 +423,27 @@ export class Es2pandaNativeModule {
   _toLineColumnOffset(context: KNativePointer, position: KInt): KPtr {
     throw new Error('Not implemented');
   }
+
+  _MemInitialize(): void {
+    throw new Error('Not implemented');
+  }
+
+  _MemFinalize(): void {
+    throw new Error('Not implemented');
+  }
+
+  _CreateGlobalContext(externalFileList: string[] | Uint8Array, fileNum: KInt): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _DestroyGlobalContext(contextPtr: KPtr): void {
+    throw new Error('Not implemented');
+  }
+
+  _CreateCacheContextFromString(config: KPtr, source: String, filename: String, globalContext: KPtr,
+    isExternal: boolean): KPtr {
+    throw new Error('Not implemented');
+  }
 }
 
 export function initEs2panda(): Es2pandaNativeModule {

@@ -131,4 +131,54 @@ KNativePointer impl_DestroyContext(KNativePointer contextPtr)
 }
 TS_INTEROP_1(DestroyContext, KNativePointer, KNativePointer)
 
+void impl_MemInitialize()
+{
+    GetPublicImpl()->MemInitialize();
+}
+TS_INTEROP_V0(MemInitialize)
+
+void impl_MemFinalize()
+{
+    GetPublicImpl()->MemFinalize();
+}
+TS_INTEROP_V0(MemFinalize)
+
+KNativePointer impl_CreateGlobalContext(KStringArray externalFileListPtr, KInt fileNum)
+{
+    const std::size_t headerLen = 4;
+
+    const char **externalFileList = new const char *[fileNum];
+    std::size_t position = headerLen;
+    std::size_t strLen;
+    for (std::size_t i = 0; i < static_cast<std::size_t>(fileNum); ++i) {
+        strLen = UnpackUInt(externalFileListPtr + position);
+        position += headerLen;
+        externalFileList[i] =
+            strdup(std::string(reinterpret_cast<const char *>(externalFileListPtr + position), strLen).c_str());
+        position += strLen;
+    }
+
+    return GetPublicImpl()->CreateGlobalContext(externalFileList, fileNum);
+}
+TS_INTEROP_2(CreateGlobalContext, KNativePointer, KStringArray, KInt)
+
+void impl_DestroyGlobalContext(KNativePointer globalContextPtr)
+{
+    auto context = reinterpret_cast<es2panda_GlobalContext *>(globalContextPtr);
+    GetPublicImpl()->DestroyGlobalContext(context);
+}
+TS_INTEROP_V1(DestroyGlobalContext, KNativePointer)
+
+KNativePointer impl_CreateCacheContextFromString(KNativePointer configPtr, KStringPtr &sourcePtr,
+                                                 KStringPtr &filenamePtr, KNativePointer globalContext,
+                                                 KBoolean isExternal)
+{
+    auto config = reinterpret_cast<es2panda_Config *>(configPtr);
+    auto context = reinterpret_cast<es2panda_GlobalContext *>(globalContext);
+    return GetPublicImpl()->CreateCacheContextFromString(config, sourcePtr.data(), filenamePtr.data(), context,
+                                                         isExternal);
+}
+TS_INTEROP_5(CreateCacheContextFromString, KNativePointer, KNativePointer, KStringPtr, KStringPtr, KNativePointer,
+             KBoolean)
+
 // NOLINTEND

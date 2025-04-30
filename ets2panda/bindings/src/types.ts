@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-import { KNativePointer as KPtr } from './InteropTypes';
+import { KNativePointer, KNativePointer as KPtr } from './InteropTypes';
 import { global } from './global';
 import { throwError } from './utils';
 import { passString, passStringArray, unpackString } from './private';
@@ -103,11 +103,11 @@ export class Context extends ArktsObject {
     );
   }
 
-  static lspCreateFromString(source: string, filePath: string, cfg: Config): KPtr {
+  static lspCreateFromString(source: string, filePath: string, cfg: Config, globalContextPtr: KNativePointer): KPtr {
     if (cfg === undefined) {
       throwError(`Config not initialized`);
     }
-    return global.es2pandaPublic._CreateContextFromString(cfg.peer, passString(source), passString(filePath));
+    return global.es2pandaPublic._CreateCacheContextFromString(cfg.peer, passString(source), passString(filePath), globalContextPtr, true);
   }
 }
 

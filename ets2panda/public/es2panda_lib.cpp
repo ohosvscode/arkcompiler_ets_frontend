@@ -214,10 +214,20 @@ __attribute__((unused)) char const *ArenaStrdup(ArenaAllocator *allocator, char 
     return res;
 }
 
-extern "C" es2panda_Config *CreateConfig(int args, char const *const *argv)
+extern "C" void MemInitialize()
 {
     mem::MemConfig::Initialize(0, 0, COMPILER_SIZE, 0, 0, 0);
     PoolManager::Initialize(PoolType::MMAP);
+}
+
+extern "C" void MemFinalize()
+{
+    PoolManager::Finalize();
+    mem::MemConfig::Finalize();
+}
+
+extern "C" es2panda_Config *CreateConfig(int args, char const *const *argv)
+{
     auto diagnosticEngine = new util::DiagnosticEngine();
     auto *options = new util::Options(argv[0], *diagnosticEngine);
     if (!options->Parse(Span(argv, args))) {
@@ -235,9 +245,6 @@ extern "C" es2panda_Config *CreateConfig(int args, char const *const *argv)
 
 extern "C" void DestroyConfig(es2panda_Config *config)
 {
-    PoolManager::Finalize();
-    mem::MemConfig::Finalize();
-
     auto *cfg = reinterpret_cast<ConfigImpl *>(config);
     if (cfg == nullptr) {
         return;
@@ -265,14 +272,32 @@ static void CompileJob(public_lib::Context *context, varbinder::FunctionScope *s
     funcEmitter.Generate();
 }
 
+extern "C" __attribute__((unused)) es2panda_GlobalContext *CreateGlobalContext(const char ** externalFileList,
+                                                                           size_t fileNum)
+{
+    auto *globalContext = new GlobalContext;
+    for (size_t i = 0; i < fileNum; i++) {
+        auto fileName = externalFileList[i];
+        auto globalAllocator = new ArenaAllocator(SpaceType::SPACE_TYPE_COMPILER, nullptr, true);
+        globalContext->cachedExternalPrograms.emplace(fileName, nullptr);
+        globalContext->externalProgramAllocators.emplace(fileName, globalAllocator);
+    }
+
+    return reinterpret_cast<es2panda_GlobalContext *>(globalContext);
+}
+
 __attribute__((unused)) static es2panda_Context *CreateContext(es2panda_Config *config, std::string &&source,
-                                                               const char *fileName)
+                                                               const char *fileName,
+                                                               es2panda_GlobalContext *globalContext, bool isExternal)
 {
     auto *cfg = reinterpret_cast<ConfigImpl *>(config);
     auto *res = new Context;
     res->input = std::move(source);
     res->sourceFileName = fileName;
     res->config = cfg;
+    res->isExternal = isExternal;
+    res->globalContext = reinterpret_cast<GlobalContext *>(globalContext);
+    ES2PANDA_ASSERT(isExternal == (globalContext != nullptr));
 
     if (cfg == nullptr) {
         res->errorMessage = "Config is nullptr.";
@@ -287,7 +312,13 @@ __attribute__((unused)) static es2panda_Context *CreateContext(es2panda_Config *
     }
 
     res->sourceFile = new SourceFile(res->sourceFileName, res->input, cfg->options->IsModule());
-    res->allocator = new ArenaAllocator(SpaceType::SPACE_TYPE_COMPILER, nullptr, true);
+    if (isExternal) {
+        res->allocator = res->globalContext->externalProgramAllocators[fileName];
+        ES2PANDA_ASSERT(res->allocator != nullptr);
+    } else {
+        res->allocator = new ArenaAllocator(SpaceType::SPACE_TYPE_COMPILER, nullptr, true);
+    }
+
     res->queue = new compiler::CompileQueue(cfg->options->GetThread());
 
     auto *varbinder = res->allocator->New<varbinder::ETSBinder>(res->allocator);
@@ -310,33 +341,62 @@ __attribute__((unused)) static es2panda_Context *CreateContext(es2panda_Config *
     return reinterpret_cast<es2panda_Context *>(res);
 }
 
-extern "C" __attribute__((unused)) es2panda_Context *CreateContextFromFile(es2panda_Config *config,
-                                                                           char const *sourceFileName)
+__attribute__((unused)) static std::stringstream ReadFile(char const *sourceFileName, Context *&res)
 {
     std::ifstream inputStream;
     inputStream.open(sourceFileName);
     if (inputStream.fail()) {
-        auto *res = new Context;
+        res = new Context;
         res->errorMessage = "Failed to open file: ";
         res->errorMessage.append(sourceFileName);
-        return reinterpret_cast<es2panda_Context *>(res);
     }
     std::stringstream ss;
     ss << inputStream.rdbuf();
     if (inputStream.fail()) {
-        auto *res = new Context;
+        res = new Context;
         res->errorMessage = "Failed to read file: ";
         res->errorMessage.append(sourceFileName);
+    }
+    return ss;
+}
+
+extern "C" __attribute__((unused)) es2panda_Context *CreateCacheContextFromFile(es2panda_Config *config,
+    char const *sourceFileName, es2panda_GlobalContext *globalContext, bool isExternal)
+{
+    Context *res = nullptr;
+    auto ss = ReadFile(sourceFileName, res);
+    if (res != nullptr) {
         return reinterpret_cast<es2panda_Context *>(res);
     }
-    return CreateContext(config, ss.str(), sourceFileName);
+    return CreateContext(config, ss.str(), sourceFileName, globalContext, isExternal);
+}
+
+extern "C" __attribute__((unused)) es2panda_Context *CreateContextFromFile(es2panda_Config *config,
+                                                                           char const *sourceFileName)
+{
+    Context *res = nullptr;
+    auto ss = ReadFile(sourceFileName, res);
+    if (res != nullptr) {
+        return reinterpret_cast<es2panda_Context *>(res);;
+    }
+
+    return CreateContext(config, ss.str(), sourceFileName, nullptr, false);
+}
+
+extern "C" __attribute__((unused)) es2panda_Context *CreateCacheContextFromString(es2panda_Config *config,
+                                                                                  const char *source,
+                                                                                  char const *fileName,
+                                                                                  es2panda_GlobalContext *globalContext,
+                                                                                  bool isExternal)
+{
+    return CreateContext(config, std::string(source), fileName, globalContext, isExternal);
 }
 
 extern "C" __attribute__((unused)) es2panda_Context *CreateContextFromString(es2panda_Config *config,
                                                                              const char *source, char const *fileName)
 {
     // NOTE: gogabr. avoid copying source.
-    return CreateContext(config, std::string(source), fileName);
+    return CreateContext(config, std::string(source), fileName, nullptr, false);
 }
 
 __attribute__((unused)) static Context *Parse(Context *ctx)
@@ -515,6 +575,16 @@ extern "C" __attribute__((unused)) void DestroyContext(es2panda_Context *context
     delete ctx->sourceFile;
     delete ctx->phaseManager;
     delete ctx;
+}
+
+extern "C" __attribute__((unused)) void DestroyGlobalContext(es2panda_GlobalContext *globalContext)
+{
+    auto *globalCtx = reinterpret_cast<GlobalContext *>(globalContext);
+    for (auto [_, alloctor] : globalCtx->externalProgramAllocators) {
+        delete alloctor;
+    }
+
+    delete globalCtx;
 }
 
 extern "C" __attribute__((unused)) es2panda_ContextState ContextState(es2panda_Context *context)
@@ -942,13 +1012,19 @@ extern "C" void InsertETSImportDeclarationAndParse(es2panda_Context *context, es
 es2panda_Impl g_impl = {
     ES2PANDA_LIB_VERSION,
 
+    MemInitialize,
+    MemFinalize,
     CreateConfig,
     DestroyConfig,
     ConfigGetOptions,
     CreateContextFromFile,
+    CreateCacheContextFromFile,
     CreateContextFromString,
+    CreateCacheContextFromString,
     ProceedToState,
     DestroyContext,
+    CreateGlobalContext,
+    DestroyGlobalContext,
     ContextState,
     ContextErrorMessage,
     ContextProgram,
