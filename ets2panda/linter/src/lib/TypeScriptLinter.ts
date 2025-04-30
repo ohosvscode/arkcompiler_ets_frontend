@@ -3464,12 +3464,50 @@ export class TypeScriptLinter {
         const autofix = this.autofixer?.fixArrayIndexExprType(isAsExpression ? asExpr : argExpr);
         this.incrementCounters(argExpr, FaultID.ArrayIndexExprType, autofix);
       }
-    } else if (this.tsTypeChecker.typeToString(argType) === 'number') {
+    } else if (this.tsTypeChecker.typeToString(argType) === 'number' &&
+      !Number.isInteger(this.evaluateConstantExpression(argExpr))) {
       const autofix = this.autofixer?.fixArrayIndexExprType(argExpr);
       this.incrementCounters(argExpr, FaultID.ArrayIndexExprType, autofix);
     } else {
       this.checkNumericArgumentDeclaration(argExpr);
     }
+  }
+
+  evaluateConstantExpression(node: ts.Expression): number | undefined {
+    if (ts.isNumericLiteral(node)) {
+      return Number(node.text);
+    }
+
+    if (ts.isParenthesizedExpression(node)) {
+      return this.evaluateConstantExpression(node.expression);
+    }
+
+    if (ts.isBinaryExpression(node)) {
+      const left = this.evaluateConstantExpression(node.left);
+      const right = this.evaluateConstantExpression(node.right);
+      if (left === undefined || right === undefined) {
+        return undefined;
+      }
+
+      switch (node.operatorToken.kind) {
+        case ts.SyntaxKind.PlusToken:
+          return left + right;
+        case ts.SyntaxKind.MinusToken:
+          return left - right;
+        case ts.SyntaxKind.AsteriskToken:
+          return left * right;
+        case ts.SyntaxKind.SlashToken:
+          return right !== 0 ? left / right : undefined;
+        case ts.SyntaxKind.PercentToken:
+          return right !== 0 ? left % right : undefined;
+        case ts.SyntaxKind.AsteriskAsteriskToken:
+          return Math.pow(left, right);
+        default:
+          return undefined;
+      }
+    }
+
+    return undefined;
   }
 
   private checkNumericArgumentDeclaration(argExpr: ts.Expression): void {
@@ -6124,7 +6162,7 @@ export class TypeScriptLinter {
     if (args.length === 0 || !startNode) {
       return;
     }
-    
+
     const object = args[0];
     if (!object || !ts.isObjectLiteralExpression(object)) {
       return;
