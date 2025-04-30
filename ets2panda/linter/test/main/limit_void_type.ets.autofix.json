@@ -1,0 +1,1289 @@
+{
+    "copyright": [
+        "Copyright (c) 2025 Huawei Device Co., Ltd.",
+        "Licensed under the Apache License, Version 2.0 (the 'License');",
+        "you may not use this file except in compliance with the License.",
+        "You may obtain a copy of the License at",
+        "",
+        "http://www.apache.org/licenses/LICENSE-2.0",
+        "",
+        "Unless required by applicable law or agreed to in writing, software",
+        "distributed under the License is distributed on an 'AS IS' BASIS,",
+        "WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.",
+        "See the License for the specific language governing permissions and",
+        "limitations under the License."
+    ],
+    "result": [
+        {
+            "line": 19,
+            "column": 8,
+            "endLine": 19,
+            "endColumn": 12,
+            "problem": "LimitedVoidType",
+            "autofix": [
+                {
+                    "start": 665,
+                    "end": 682,
+                    "replacementText": "a: undefined = ((): undefined => { func1(); return undefined; })()"
+                }
+            ],
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 19,
+            "column": 15,
+            "endLine": 19,
+            "endColumn": 22,
+            "problem": "LimitedVoidType",
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 22,
+            "column": 8,
+            "endLine": 22,
+            "endColumn": 12,
+            "problem": "LimitedVoidType",
+            "autofix": [
+                {
+                    "start": 747,
+                    "end": 764,
+                    "replacementText": "b: undefined = ((): undefined => { func2(); return undefined; })()"
+                }
+            ],
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 22,
+            "column": 15,
+            "endLine": 22,
+            "endColumn": 22,
+            "problem": "LimitedVoidType",
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 27,
+            "column": 8,
+            "endLine": 27,
+            "endColumn": 12,
+            "problem": "LimitedVoidType",
+            "autofix": [
+                {
+                    "start": 832,
+                    "end": 861,
+                    "replacementText": "c: undefined = ((): undefined => { new Demo().method(); return undefined; })()"
+                }
+            ],
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 27,
+            "column": 15,
+            "endLine": 27,
+            "endColumn": 34,
+            "problem": "LimitedVoidType",
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 29,
+            "column": 8,
+            "endLine": 29,
+            "endColumn": 12,
+            "problem": "LimitedVoidType",
+            "autofix": [
+                {
+                    "start": 928,
+                    "end": 961,
+                    "replacementText": "d: undefined = ((): undefined => { (function (): void { })(); return undefined; })()"
+                }
+            ],
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 29,
+            "column": 15,
+            "endLine": 29,
+            "endColumn": 38,
+            "problem": "LimitedVoidType",
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 29,
+            "column": 16,
+            "endLine": 29,
+            "endColumn": 35,
+            "problem": "FunctionExpression",
+            "autofix": [
+                {
+                    "start": 939,
+                    "end": 958,
+                    "replacementText": "(): void => { }"
+                }
+            ],
+            "suggest": "",
+            "rule": "Use arrow functions instead of function expressions (arkts-no-func-expressions)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 32,
+            "column": 8,
+            "endLine": 32,
+            "endColumn": 12,
+            "problem": "LimitedVoidType",
+            "autofix": [
+                {
+                    "start": 1048,
+                    "end": 1075,
+                    "replacementText": "e: undefined = ((): undefined => { await asyncFunc(); return undefined; })()"
+                }
+            ],
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 35,
+            "column": 10,
+            "endLine": 35,
+            "endColumn": 14,
+            "problem": "LimitedVoidType",
+            "autofix": [
+                {
+                    "start": 1151,
+                    "end": 1165,
+                    "replacementText": "f: undefined = ((): undefined => { fn(); return undefined; })()"
+                }
+            ],
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 35,
+            "column": 17,
+            "endLine": 35,
+            "endColumn": 21,
+            "problem": "LimitedVoidType",
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 39,
+            "column": 8,
+            "endLine": 39,
+            "endColumn": 12,
+            "problem": "LimitedVoidType",
+            "autofix": [
+                {
+                    "start": 1228,
+                    "end": 1253,
+                    "replacementText": "g: undefined = ((): undefined => { func3() as void; return undefined; })()"
+                }
+            ],
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 39,
+            "column": 15,
+            "endLine": 39,
+            "endColumn": 22,
+            "problem": "LimitedVoidType",
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 42,
+            "column": 8,
+            "endLine": 42,
+            "endColumn": 12,
+            "problem": "LimitedVoidType",
+            "autofix": [
+                {
+                    "start": 1325,
+                    "end": 1361,
+                    "replacementText": "h: undefined = ((): undefined => { setTimeout(() => { }, 1000); return undefined; })()"
+                }
+            ],
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 45,
+            "column": 8,
+            "endLine": 45,
+            "endColumn": 12,
+            "problem": "LimitedVoidType",
+            "autofix": [
+                {
+                    "start": 1441,
+                    "end": 1463,
+                    "replacementText": "i: undefined = ((): undefined => { funcArr[0](); return undefined; })()"
+                }
+            ],
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 45,
+            "column": 15,
+            "endLine": 45,
+            "endColumn": 27,
+            "problem": "LimitedVoidType",
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 47,
+            "column": 13,
+            "endLine": 47,
+            "endColumn": 14,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 50,
+            "column": 8,
+            "endLine": 50,
+            "endColumn": 12,
+            "problem": "LimitedVoidType",
+            "autofix": [
+                {
+                    "start": 1540,
+                    "end": 1562,
+                    "replacementText": "j: undefined = ((): undefined => { obj.action(); return undefined; })()"
+                }
+            ],
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 50,
+            "column": 15,
+            "endLine": 50,
+            "endColumn": 27,
+            "problem": "LimitedVoidType",
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 54,
+            "column": 8,
+            "endLine": 54,
+            "endColumn": 12,
+            "problem": "LimitedVoidType",
+            "autofix": [
+                {
+                    "start": 1635,
+                    "end": 1652,
+                    "replacementText": "k: undefined = ((): undefined => { func4(); return undefined; })()"
+                }
+            ],
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 54,
+            "column": 15,
+            "endLine": 54,
+            "endColumn": 22,
+            "problem": "LimitedVoidType",
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 57,
+            "column": 8,
+            "endLine": 57,
+            "endColumn": 12,
+            "problem": "LimitedVoidType",
+            "autofix": [
+                {
+                    "start": 1727,
+                    "end": 1751,
+                    "replacementText": "l: undefined = ((): undefined => { exportedFunc(); return undefined; })()"
+                }
+            ],
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 57,
+            "column": 15,
+            "endLine": 57,
+            "endColumn": 29,
+            "problem": "LimitedVoidType",
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 60,
+            "column": 8,
+            "endLine": 60,
+            "endColumn": 12,
+            "problem": "LimitedVoidType",
+            "autofix": [
+                {
+                    "start": 1824,
+                    "end": 1847,
+                    "replacementText": "m: undefined = ((): undefined => { genericFunc(); return undefined; })()"
+                }
+            ],
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 60,
+            "column": 15,
+            "endLine": 60,
+            "endColumn": 28,
+            "problem": "GenericCallNoTypeArgs",
+            "suggest": "",
+            "rule": "Type inference in case of generic function calls is limited (arkts-no-inferred-generic-params)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 60,
+            "column": 15,
+            "endLine": 60,
+            "endColumn": 28,
+            "problem": "LimitedVoidType",
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 62,
+            "column": 1,
+            "endLine": 62,
+            "endColumn": 31,
+            "problem": "TsOverload",
+            "suggest": "",
+            "rule": "Class TS overloading is not supported(arkts-no-ts-overload)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 63,
+            "column": 1,
+            "endLine": 63,
+            "endColumn": 42,
+            "problem": "TsOverload",
+            "suggest": "",
+            "rule": "Class TS overloading is not supported(arkts-no-ts-overload)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 64,
+            "column": 1,
+            "endLine": 64,
+            "endColumn": 48,
+            "problem": "TsOverload",
+            "suggest": "",
+            "rule": "Class TS overloading is not supported(arkts-no-ts-overload)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 65,
+            "column": 8,
+            "endLine": 65,
+            "endColumn": 12,
+            "problem": "LimitedVoidType",
+            "autofix": [
+                {
+                    "start": 2010,
+                    "end": 2034,
+                    "replacementText": "n: undefined = ((): undefined => { overloadFunc(); return undefined; })()"
+                }
+            ],
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 65,
+            "column": 15,
+            "endLine": 65,
+            "endColumn": 29,
+            "problem": "LimitedVoidType",
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 69,
+            "column": 8,
+            "endLine": 69,
+            "endColumn": 12,
+            "problem": "LimitedVoidType",
+            "autofix": [
+                {
+                    "start": 2132,
+                    "end": 2153,
+                    "replacementText": "o: undefined = ((): undefined => { aliasFunc(); return undefined; })()"
+                }
+            ],
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 69,
+            "column": 15,
+            "endLine": 69,
+            "endColumn": 26,
+            "problem": "LimitedVoidType",
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 77,
+            "column": 8,
+            "endLine": 77,
+            "endColumn": 12,
+            "problem": "LimitedVoidType",
+            "autofix": [
+                {
+                    "start": 2284,
+                    "end": 2313,
+                    "replacementText": "p: undefined = ((): undefined => { new Printer().run(); return undefined; })()"
+                }
+            ],
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 77,
+            "column": 15,
+            "endLine": 77,
+            "endColumn": 34,
+            "problem": "LimitedVoidType",
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 80,
+            "column": 8,
+            "endLine": 80,
+            "endColumn": 12,
+            "problem": "LimitedVoidType",
+            "autofix": [
+                {
+                    "start": 2397,
+                    "end": 2418,
+                    "replacementText": "q: undefined = ((): undefined => { withParam(); return undefined; })()"
+                }
+            ],
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 80,
+            "column": 15,
+            "endLine": 80,
+            "endColumn": 26,
+            "problem": "LimitedVoidType",
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 83,
+            "column": 8,
+            "endLine": 83,
+            "endColumn": 12,
+            "problem": "LimitedVoidType",
+            "autofix": [
+                {
+                    "start": 2495,
+                    "end": 2517,
+                    "replacementText": "r: undefined = ((): undefined => { sum(1, 2, 3); return undefined; })()"
+                }
+            ],
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 83,
+            "column": 15,
+            "endLine": 83,
+            "endColumn": 27,
+            "problem": "LimitedVoidType",
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 85,
+            "column": 19,
+            "endLine": 85,
+            "endColumn": 23,
+            "problem": "InvalidIdentifier",
+            "suggest": "",
+            "rule": "This keyword cannot be used as identifiers (arkts-invalid-identifier)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 86,
+            "column": 8,
+            "endLine": 86,
+            "endColumn": 12,
+            "problem": "LimitedVoidType",
+            "autofix": [
+                {
+                    "start": 2594,
+                    "end": 2625,
+                    "replacementText": "s: undefined = ((): undefined => { withThis.call(window); return undefined; })()"
+                }
+            ],
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 86,
+            "column": 24,
+            "endLine": 86,
+            "endColumn": 28,
+            "problem": "FunctionApplyCall",
+            "suggest": "",
+            "rule": "'Function.apply', 'Function.call' are not supported (arkts-no-func-apply-call)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 88,
+            "column": 1,
+            "endLine": 90,
+            "endColumn": 2,
+            "problem": "GeneratorFunction",
+            "suggest": "",
+            "rule": "Generator functions are not supported (arkts-no-generators)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 89,
+            "column": 3,
+            "endLine": 89,
+            "endColumn": 8,
+            "problem": "YieldExpression",
+            "suggest": "",
+            "rule": "Generator functions are not supported (arkts-no-generators)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 91,
+            "column": 8,
+            "endLine": 91,
+            "endColumn": 12,
+            "problem": "LimitedVoidType",
+            "autofix": [
+                {
+                    "start": 2715,
+                    "end": 2747,
+                    "replacementText": "u: undefined = ((): undefined => { genFunc().next().value; return undefined; })()"
+                }
+            ],
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 91,
+            "column": 15,
+            "endLine": 91,
+            "endColumn": 37,
+            "problem": "AvoidUnionTypes",
+            "suggest": "",
+            "rule": "Avoid using union types (arkts-common-union-member-access)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 94,
+            "column": 8,
+            "endLine": 94,
+            "endColumn": 12,
+            "problem": "LimitedVoidType",
+            "autofix": [
+                {
+                    "start": 2822,
+                    "end": 2841,
+                    "replacementText": "w: undefined = ((): undefined => { curry()(); return undefined; })()"
+                }
+            ],
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 94,
+            "column": 15,
+            "endLine": 94,
+            "endColumn": 24,
+            "problem": "LimitedVoidType",
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 97,
+            "column": 12,
+            "endLine": 97,
+            "endColumn": 16,
+            "problem": "ThisType",
+            "suggest": "",
+            "rule": "Type notation using \"this\" is not supported (arkts-no-typing-with-this)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 100,
+            "column": 8,
+            "endLine": 100,
+            "endColumn": 12,
+            "problem": "LimitedVoidType",
+            "autofix": [
+                {
+                    "start": 2945,
+                    "end": 2981,
+                    "replacementText": "x: undefined = ((): undefined => { new Chain().first().last(); return undefined; })()"
+                }
+            ],
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 100,
+            "column": 15,
+            "endLine": 100,
+            "endColumn": 41,
+            "problem": "LimitedVoidType",
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 102,
+            "column": 7,
+            "endLine": 102,
+            "endColumn": 32,
+            "problem": "DestructuringDeclaration",
+            "autofix": [
+                {
+                    "replacementText": "GeneratedDestructArray_1",
+                    "start": 3029,
+                    "end": 3035
+                },
+                {
+                    "replacementText": "const func = GeneratedDestructArray_1[0];",
+                    "start": 3055,
+                    "end": 3055
+                }
+            ],
+            "suggest": "",
+            "rule": "Destructuring variable declarations are not supported (arkts-no-destruct-decls)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 103,
+            "column": 8,
+            "endLine": 103,
+            "endColumn": 12,
+            "problem": "LimitedVoidType",
+            "autofix": [
+                {
+                    "start": 3060,
+                    "end": 3076,
+                    "replacementText": "y: undefined = ((): undefined => { func(); return undefined; })()"
+                }
+            ],
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 103,
+            "column": 15,
+            "endLine": 103,
+            "endColumn": 21,
+            "problem": "LimitedVoidType",
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 105,
+            "column": 19,
+            "endLine": 105,
+            "endColumn": 20,
+            "problem": "ObjectTypeLiteral",
+            "autofix": [
+                {
+                    "start": 3106,
+                    "end": 3137,
+                    "replacementText": "interface Wrapper<T> {\n    value: T;\n}"
+                }
+            ],
+            "suggest": "",
+            "rule": "Object literals cannot be used as type declarations (arkts-no-obj-literals-as-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 106,
+            "column": 38,
+            "endLine": 106,
+            "endColumn": 39,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 107,
+            "column": 8,
+            "endLine": 107,
+            "endColumn": 12,
+            "problem": "LimitedVoidType",
+            "autofix": [
+                {
+                    "start": 3200,
+                    "end": 3225,
+                    "replacementText": "z: undefined = ((): undefined => { wrapped.value(); return undefined; })()"
+                }
+            ],
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 107,
+            "column": 15,
+            "endLine": 107,
+            "endColumn": 30,
+            "problem": "LimitedVoidType",
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 109,
+            "column": 23,
+            "endLine": 109,
+            "endColumn": 61,
+            "problem": "ConditionalType",
+            "suggest": "",
+            "rule": "Conditional types are not supported (arkts-no-conditional-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 111,
+            "column": 9,
+            "endLine": 111,
+            "endColumn": 13,
+            "problem": "LimitedVoidType",
+            "autofix": [
+                {
+                    "start": 3374,
+                    "end": 3395,
+                    "replacementText": "aa: undefined = ((): undefined => { condFunc(); return undefined; })()"
+                }
+            ],
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 111,
+            "column": 16,
+            "endLine": 111,
+            "endColumn": 26,
+            "problem": "LimitedVoidType",
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 114,
+            "column": 3,
+            "endLine": 114,
+            "endColumn": 12,
+            "problem": "CallSignature",
+            "suggest": "",
+            "rule": "Use \"class\" instead of a type with call signature (arkts-no-call-signatures)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 117,
+            "column": 29,
+            "endLine": 117,
+            "endColumn": 35,
+            "problem": "LimitedStdLibApi",
+            "suggest": "",
+            "rule": "Usage of standard library is restricted (arkts-limited-stdlib)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 117,
+            "column": 46,
+            "endLine": 117,
+            "endColumn": 47,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 118,
+            "column": 9,
+            "endLine": 118,
+            "endColumn": 13,
+            "problem": "LimitedVoidType",
+            "autofix": [
+                {
+                    "start": 3535,
+                    "end": 3553,
+                    "replacementText": "ab: undefined = ((): undefined => { mixed(); return undefined; })()"
+                }
+            ],
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 118,
+            "column": 16,
+            "endLine": 118,
+            "endColumn": 23,
+            "problem": "LimitedVoidType",
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 121,
+            "column": 10,
+            "endLine": 121,
+            "endColumn": 21,
+            "problem": "LimitedVoidType",
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 123,
+            "column": 9,
+            "endLine": 123,
+            "endColumn": 13,
+            "problem": "LimitedVoidType",
+            "autofix": [
+                {
+                    "start": 3642,
+                    "end": 3664,
+                    "replacementText": "ac: undefined = ((): undefined => { recursive(); return undefined; })()"
+                }
+            ],
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 123,
+            "column": 16,
+            "endLine": 123,
+            "endColumn": 27,
+            "problem": "LimitedVoidType",
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 126,
+            "column": 10,
+            "endLine": 126,
+            "endColumn": 34,
+            "problem": "FunctionExpression",
+            "autofix": [
+                {
+                    "start": 3732,
+                    "end": 3756,
+                    "replacementText": "(target: any) => { }"
+                }
+            ],
+            "suggest": "",
+            "rule": "Use arrow functions instead of function expressions (arkts-no-func-expressions)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 126,
+            "column": 27,
+            "endLine": 126,
+            "endColumn": 30,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 128,
+            "column": 1,
+            "endLine": 128,
+            "endColumn": 13,
+            "problem": "DecoratorsNotSupported",
+            "suggest": "",
+            "rule": "Decorators are not supported(arkts-no-ts-decorators)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 130,
+            "column": 9,
+            "endLine": 130,
+            "endColumn": 13,
+            "problem": "LimitedVoidType",
+            "autofix": [
+                {
+                    "start": 3796,
+                    "end": 3829,
+                    "replacementText": "ad: undefined = ((): undefined => { decorator()(Decorated); return undefined; })()"
+                }
+            ],
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 130,
+            "column": 16,
+            "endLine": 130,
+            "endColumn": 38,
+            "problem": "LimitedVoidType",
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 130,
+            "column": 28,
+            "endLine": 130,
+            "endColumn": 37,
+            "problem": "ClassAsObjectError",
+            "suggest": "",
+            "rule": "Classes cannot be used as objects (arkts-no-classes-as-obj)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 134,
+            "column": 10,
+            "endLine": 134,
+            "endColumn": 14,
+            "problem": "LimitedVoidType",
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 136,
+            "column": 6,
+            "endLine": 136,
+            "endColumn": 10,
+            "problem": "LimitedVoidType",
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 138,
+            "column": 9,
+            "endLine": 138,
+            "endColumn": 13,
+            "problem": "LimitedVoidType",
+            "autofix": [
+                {
+                    "start": 3952,
+                    "end": 3960,
+                    "replacementText": "a2: undefined = undefined"
+                }
+            ],
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 140,
+            "column": 9,
+            "endLine": 140,
+            "endColumn": 13,
+            "problem": "LimitedVoidType",
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 140,
+            "column": 19,
+            "endLine": 140,
+            "endColumn": 23,
+            "problem": "LimitedVoidType",
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 142,
+            "column": 7,
+            "endLine": 142,
+            "endColumn": 11,
+            "problem": "LimitedVoidType",
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 144,
+            "column": 9,
+            "endLine": 144,
+            "endColumn": 13,
+            "problem": "LimitedVoidType",
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 146,
+            "column": 9,
+            "endLine": 146,
+            "endColumn": 13,
+            "problem": "LimitedVoidType",
+            "autofix": [
+                {
+                    "start": 4170,
+                    "end": 4185,
+                    "replacementText": "a4: undefined = ((): undefined => { f1(); return undefined; })()"
+                }
+            ],
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 146,
+            "column": 16,
+            "endLine": 146,
+            "endColumn": 20,
+            "problem": "LimitedVoidType",
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 148,
+            "column": 16,
+            "endLine": 148,
+            "endColumn": 20,
+            "problem": "LimitedVoidType",
+            "autofix": [
+                {
+                    "start": 4242,
+                    "end": 4249,
+                    "replacementText": "a: undefined = undefined"
+                }
+            ],
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 150,
+            "column": 4,
+            "endLine": 150,
+            "endColumn": 8,
+            "problem": "LimitedVoidType",
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 153,
+            "column": 6,
+            "endLine": 153,
+            "endColumn": 10,
+            "problem": "LimitedVoidType",
+            "autofix": [
+                {
+                    "start": 4352,
+                    "end": 4360,
+                    "replacementText": "f: undefined = undefined;"
+                }
+            ],
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 155,
+            "column": 8,
+            "endLine": 155,
+            "endColumn": 12,
+            "problem": "LimitedVoidType",
+            "autofix": [
+                {
+                    "start": 4408,
+                    "end": 4415,
+                    "replacementText": "p: undefined = undefined"
+                }
+            ],
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 157,
+            "column": 18,
+            "endLine": 157,
+            "endColumn": 22,
+            "problem": "LimitedVoidType",
+            "autofix": [
+                {
+                    "start": 4477,
+                    "end": 4484,
+                    "replacementText": "a: undefined = undefined"
+                }
+            ],
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 162,
+            "column": 16,
+            "endLine": 162,
+            "endColumn": 20,
+            "problem": "LimitedVoidType",
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 165,
+            "column": 8,
+            "endLine": 165,
+            "endColumn": 12,
+            "problem": "LimitedVoidType",
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 168,
+            "column": 11,
+            "endLine": 168,
+            "endColumn": 15,
+            "problem": "LimitedVoidType",
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 169,
+            "column": 12,
+            "endLine": 169,
+            "endColumn": 14,
+            "problem": "LimitedVoidType",
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 174,
+            "column": 22,
+            "endLine": 174,
+            "endColumn": 26,
+            "problem": "LimitedVoidType",
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 197,
+            "column": 23,
+            "endLine": 197,
+            "endColumn": 28,
+            "problem": "LimitedVoidType",
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 197,
+            "column": 31,
+            "endLine": 197,
+            "endColumn": 36,
+            "problem": "LimitedVoidType",
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 200,
+            "column": 5,
+            "endLine": 200,
+            "endColumn": 7,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 201,
+            "column": 19,
+            "endLine": 201,
+            "endColumn": 24,
+            "problem": "LimitedVoidType",
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 201,
+            "column": 27,
+            "endLine": 201,
+            "endColumn": 32,
+            "problem": "LimitedVoidType",
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        }
+    ]
+}
