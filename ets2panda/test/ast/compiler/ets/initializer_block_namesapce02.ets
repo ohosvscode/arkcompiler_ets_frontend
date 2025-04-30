@@ -13,14 +13,14 @@
  * limitations under the License.
  */
 
-/* @@ label */namespace NS {
+namespace NS {
     let n: number = 1
     static {
-        n = 2;
+        /* @@ label */n = 2;
     }
     static {
         n = 3
     }
 }
 
-/* @@@ label Error SyntaxError: Only one static block is allowed.  */
+/* @@@ label Error SyntaxError: Only one static block is allowed in one namespace or class. */
