@@ -16,10 +16,6 @@
 export const cookBookMsg: string[] = [];
 export const cookBookTag: string[] = [];
 
-for (let i = 0; i <= 348; i++) {
-  cookBookMsg[i] = '';
-}
-
 cookBookTag[1] =
   'Objects with property names that are not identifiers are not supported (arkts-identifiers-as-prop-names)';
 cookBookTag[2] = '"Symbol()" API is not supported (arkts-no-symbol)';
@@ -325,3 +321,7 @@ cookBookTag[349] = 'SharedArrayBuffer is not supported (arkts-no-support-shareda
 cookBookTag[355] = 'Usage of standard library is restricted(arkts-limited-stdlib-no-sendable-decorator)';
 cookBookTag[356] = 'Usage of standard library is restricted(arkts-limited-stdlib-no-concurrent-decorator)';
 cookBookTag[357] = 'Worker are not supported(arkts-no-need-stdlib-worker)';
+
+for (let i = 0; i <= cookBookTag.length; i++) {
+  cookBookMsg[i] = '';
+}
