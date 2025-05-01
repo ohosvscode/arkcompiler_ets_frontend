@@ -83,11 +83,6 @@ public:
         return decorators_;
     }
 
-    const ArenaVector<Decorator *> *DecoratorsPtr() const override
-    {
-        return &Decorators();
-    }
-
     bool IsErrorPlaceHolder() const noexcept
     {
         return (flags_ & IdentifierFlags::ERROR_PLACEHOLDER) != 0;

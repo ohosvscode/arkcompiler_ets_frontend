@@ -32,7 +32,7 @@ public:
     NodeHistoryTest()
     {
         allocator_ = std::make_unique<ArenaAllocator>(SpaceType::SPACE_TYPE_COMPILER);
-        phaseManager_ = std::make_unique<compiler::PhaseManager>(ScriptExtension::ETS, Allocator());
+        phaseManager_ = std::make_unique<compiler::PhaseManager>(ScriptExtension::ETS, Allocator(), true);
         compiler::SetPhaseManager(phaseManager_.get());
     }
 
@@ -288,7 +288,7 @@ ir::ClassDefinition *NewClassDefinition(ArenaAllocator *allocator)
 }
 
 /// NOTE(mivanov): To be enabled after #24153/#24424 implemented
-TEST_F(NodeHistoryTest, DISABLED_UpdateField)
+TEST_F(NodeHistoryTest, UpdateField)
 {
     ASSERT_EQ(PhaseManager()->CurrentPhaseId(), compiler::PARSER_PHASE_ID);
 
@@ -333,7 +333,7 @@ TEST_F(NodeHistoryTest, DISABLED_UpdateField)
 }
 
 /// NOTE(mivanov): To be enabled after #24153/#24424 implemented
-TEST_F(NodeHistoryTest, DISABLED_UpdateChild)
+TEST_F(NodeHistoryTest, UpdateChild)
 {
     ASSERT_EQ(PhaseManager()->CurrentPhaseId(), compiler::PARSER_PHASE_ID);
 

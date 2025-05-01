@@ -58,6 +58,29 @@ public:
         if (isStatic_) {
             AddModifier(ir::ModifierFlags::STATIC);
         }
+        EnableHistory();
+    }
+
+    explicit TSInterfaceDeclaration(ArenaAllocator *allocator, ArenaVector<TSInterfaceHeritage *> &&extends,
+                                    ConstructorData &&data, AstNodeHistory *history)
+        : JsDocAllowed<AnnotationAllowed<TypedStatement>>(AstNodeType::TS_INTERFACE_DECLARATION, allocator),
+          decorators_(allocator->Adapter()),
+          id_(data.id),
+          typeParams_(data.typeParams),
+          body_(data.body),
+          extends_(std::move(extends)),
+          isStatic_(data.isStatic),
+          isExternal_(data.isExternal),
+          lang_(data.lang)
+    {
+        if (isStatic_) {
+            AddModifier(ir::ModifierFlags::STATIC);
+        }
+        if (history != nullptr) {
+            history_ = history;
+        } else {
+            EnableHistory();
+        }
     }
 
     [[nodiscard]] bool IsScopeBearer() const noexcept override
@@ -67,93 +90,84 @@ public:
 
     [[nodiscard]] varbinder::LocalScope *Scope() const noexcept override
     {
-        return scope_;
+        RETURN_GET(TSInterfaceDeclaration, scope_);
     }
 
     void SetScope(varbinder::LocalScope *scope)
     {
-        ES2PANDA_ASSERT(scope_ == nullptr);
-        scope_ = scope;
+        ES2PANDA_ASSERT(Scope() == nullptr);
+        GetOrCreateHistoryNode()->AsTSInterfaceDeclaration()->scope_ = scope;
     }
 
     void ClearScope() noexcept override
     {
-        scope_ = nullptr;
+        SetScope(nullptr);
     }
 
     TSInterfaceBody *Body()
     {
-        return body_;
+        RETURN_GET(TSInterfaceDeclaration, body_);
     }
 
     const TSInterfaceBody *Body() const
     {
-        return body_;
+        RETURN_GET(TSInterfaceDeclaration, body_);
     }
 
     Identifier *Id()
     {
-        return id_;
+        RETURN_GET(TSInterfaceDeclaration, id_);
     }
 
     const Identifier *Id() const
     {
-        return id_;
+        RETURN_GET(TSInterfaceDeclaration, id_);
     }
 
     const util::StringView &InternalName() const
     {
-        return internalName_;
+        RETURN_GET(TSInterfaceDeclaration, internalName_);
     }
 
-    void SetInternalName(util::StringView internalName)
-    {
-        internalName_ = internalName;
-    }
+    void SetInternalName(util::StringView internalName);
 
     bool IsStatic() const
     {
-        return isStatic_;
+        RETURN_GET(TSInterfaceDeclaration, isStatic_);
     }
 
     bool IsFromExternal() const
     {
-        return isExternal_;
+        RETURN_GET(TSInterfaceDeclaration, isExternal_);
     }
 
     const TSTypeParameterDeclaration *TypeParams() const
     {
-        return typeParams_;
+        RETURN_GET(TSInterfaceDeclaration, typeParams_);
     }
 
     TSTypeParameterDeclaration *TypeParams()
     {
-        return typeParams_;
+        RETURN_GET(TSInterfaceDeclaration, typeParams_);
     }
 
-    ArenaVector<TSInterfaceHeritage *> &Extends()
-    {
-        return extends_;
-    }
+    [[nodiscard]] ArenaVector<TSInterfaceHeritage *> &Extends();
 
     const ArenaVector<TSInterfaceHeritage *> &Extends() const
     {
-        return extends_;
+        RETURN_GET(TSInterfaceDeclaration, extends_);
     }
 
     const ArenaVector<Decorator *> &Decorators() const
     {
-        return decorators_;
-    }
-
-    const ArenaVector<Decorator *> *DecoratorsPtr() const override
-    {
-        return &Decorators();
+        RETURN_GET(TSInterfaceDeclaration, decorators_);
     }
 
     void AddDecorators([[maybe_unused]] ArenaVector<ir::Decorator *> &&decorators) override
     {
-        decorators_ = std::move(decorators);
+        auto newNode = reinterpret_cast<TSInterfaceDeclaration *>(this->GetOrCreateHistoryNode());
+        CHANGEABLE_SET_CHILD(newNode);
+        newNode->decorators_ = std::move(decorators);
     }
 
     bool CanHaveDecorator([[maybe_unused]] bool inTs) const override
@@ -165,23 +179,20 @@ public:
 
     es2panda::Language Language() const
     {
-        return lang_;
+        RETURN_GET(TSInterfaceDeclaration, lang_);
     }
 
     ClassDeclaration *GetAnonClass() noexcept
     {
-        return anonClass_;
+        RETURN_GET(TSInterfaceDeclaration, anonClass_);
     }
 
     ClassDeclaration *GetAnonClass() const noexcept
     {
-        return anonClass_;
+        RETURN_GET(TSInterfaceDeclaration, anonClass_);
     }
 
-    void SetAnonClass(ClassDeclaration *anonClass) noexcept
-    {
-        anonClass_ = anonClass;
-    }
+    void SetAnonClass(ClassDeclaration *anonClass);
 
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
@@ -200,7 +211,20 @@ public:
     TSInterfaceDeclaration *Construct(ArenaAllocator *allocator) override;
     void CopyTo(AstNode *other) const override;
 
+    void EmplaceExtends(TSInterfaceHeritage *source);
+    void ClearExtends();
+    void SetValueExtends(TSInterfaceHeritage *source, size_t index);
+
+    void EmplaceDecorators(Decorator *source);
+    void ClearDecorators();
+    void SetValueDecorators(Decorator *source, size_t index);
+    [[nodiscard]] ArenaVector<Decorator *> &Decorators();
+
 private:
+    void SetId(Identifier *source);
+    void SetTypeParams(TSTypeParameterDeclaration *source);
+    void SetBody(TSInterfaceBody *source);
+
     ArenaVector<Decorator *> decorators_;
     varbinder::LocalScope *scope_ {nullptr};
     Identifier *id_;

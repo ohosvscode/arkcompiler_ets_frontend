@@ -42,82 +42,92 @@ public:
           expr_(expr),
           properties_(allocator->Adapter())
     {
+        EnableHistory();
     }
+
+    explicit AnnotationDeclaration(ArenaAllocator *allocator, AstNodeHistory *history)
+        : AnnotationAllowed<Statement>(AstNodeType::ANNOTATION_DECLARATION, allocator),
+          expr_(nullptr),
+          properties_(allocator->Adapter())
+    {
+        if (history != nullptr) {
+            history_ = history;
+        } else {
+            EnableHistory();
+        }
+    }
+
     explicit AnnotationDeclaration(Expression *expr, ArenaVector<AstNode *> &&properties, ArenaAllocator *allocator)
         : AnnotationAllowed<Statement>(AstNodeType::ANNOTATION_DECLARATION, allocator),
           expr_(expr),
           properties_(std::move(properties))
     {
+        EnableHistory();
     }
 
     const util::StringView &InternalName() const
     {
-        return internalName_;
+        return GetHistoryNode()->AsAnnotationDeclaration()->internalName_;
     }
 
     void SetInternalName(util::StringView internalName)
     {
-        internalName_ = internalName;
+        GetOrCreateHistoryNode()->AsAnnotationDeclaration()->internalName_ = internalName;
     }
 
     [[nodiscard]] const Expression *Expr() const noexcept
     {
-        return expr_;
+        return GetHistoryNode()->AsAnnotationDeclaration()->expr_;
     }
 
     [[nodiscard]] Expression *Expr() noexcept
     {
-        return expr_;
+        return GetHistoryNode()->AsAnnotationDeclaration()->expr_;
     }
 
     [[nodiscard]] ArenaVector<AstNode *> &Properties() noexcept
     {
-        return properties_;
+        return GetOrCreateHistoryNode()->AsAnnotationDeclaration()->properties_;
     }
 
     [[nodiscard]] const ArenaVector<AstNode *> &Properties() const noexcept
     {
-        return properties_;
-    }
-
-    [[nodiscard]] const ArenaVector<AstNode *> *PropertiesPtr() const
-    {
-        return &Properties();
+        return GetHistoryNode()->AsAnnotationDeclaration()->properties_;
     }
 
     void AddProperties(ArenaVector<AstNode *> &&properties)
     {
-        properties_ = std::move(properties);
+        GetOrCreateHistoryNode()->AsAnnotationDeclaration()->properties_ = std::move(properties);
     }
 
     [[nodiscard]] bool IsSourceRetention() const noexcept
     {
-        return (policy_ & RetentionPolicy::SOURCE) != 0;
+        return (Policy() & RetentionPolicy::SOURCE) != 0;
     }
 
     [[nodiscard]] bool IsBytecodeRetention() const noexcept
     {
-        return (policy_ & RetentionPolicy::BYTECODE) != 0;
+        return (Policy() & RetentionPolicy::BYTECODE) != 0;
     }
 
     [[nodiscard]] bool IsRuntimeRetention() const noexcept
     {
-        return (policy_ & RetentionPolicy::RUNTIME) != 0;
+        return (Policy() & RetentionPolicy::RUNTIME) != 0;
     }
 
     void SetSourceRetention() noexcept
     {
-        policy_ = RetentionPolicy::SOURCE;
+        GetOrCreateHistoryNode()->AsAnnotationDeclaration()->policy_ = RetentionPolicy::SOURCE;
     }
 
     void SetBytecodeRetention() noexcept
     {
-        policy_ = RetentionPolicy::BYTECODE;
+        GetOrCreateHistoryNode()->AsAnnotationDeclaration()->policy_ = RetentionPolicy::BYTECODE;
     }
 
     void SetRuntimeRetention() noexcept
     {
-        policy_ = RetentionPolicy::RUNTIME;
+        GetOrCreateHistoryNode()->AsAnnotationDeclaration()->policy_ = RetentionPolicy::RUNTIME;
     }
 
     void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
@@ -141,23 +151,37 @@ public:
 
     [[nodiscard]] varbinder::LocalScope *Scope() const noexcept override
     {
-        return scope_;
+        return GetHistoryNode()->AsAnnotationDeclaration()->scope_;
     }
 
     void SetScope(varbinder::LocalScope *scope)
     {
         ES2PANDA_ASSERT(scope_ == nullptr);
-        scope_ = scope;
+        GetOrCreateHistoryNode()->AsAnnotationDeclaration()->scope_ = scope;
     }
 
     void ClearScope() noexcept override
     {
-        scope_ = nullptr;
+        SetScope(nullptr);
     }
 
     Identifier *GetBaseName() const;
 
+protected:
+    AstNode *Construct(ArenaAllocator *allocator) override;
+    void CopyTo(AstNode *other) const override;
+
 private:
+    RetentionPolicy Policy() const
+    {
+        return GetHistoryNode()->AsAnnotationDeclaration()->policy_;
+    }
+
+    void SetExpr(Expression *expr)
+    {
+        GetOrCreateHistoryNode()->AsAnnotationDeclaration()->expr_ = expr;
+    }
+
     util::StringView internalName_ {};
     varbinder::LocalScope *scope_ {};
     Expression *expr_;

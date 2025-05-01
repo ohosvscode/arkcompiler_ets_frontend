@@ -43,55 +43,68 @@ public:
 
     [[nodiscard]] varbinder::Scope *Scope() const noexcept override
     {
-        return scope_;
+        return AstNode::GetHistoryNodeAs<BlockStatement>()->scope_;
     }
 
     void SetScope(varbinder::Scope *scope) noexcept
     {
-        scope_ = scope;
+        if (Scope() != scope) {
+            AstNode::GetOrCreateHistoryNodeAs<BlockStatement>()->scope_ = scope;
+        }
     }
 
     void ClearScope() noexcept override
     {
-        scope_ = nullptr;
-    }
-
-    const ArenaVector<Statement *> &Statements() const
-    {
-        return statements_;
+        SetScope(nullptr);
     }
 
     ArenaVector<Statement *> &Statements()
     {
-        return statements_;
+        return AstNode::GetOrCreateHistoryNodeAs<BlockStatement>()->statements_;
+    }
+
+    const ArenaVector<Statement *> &Statements() const
+    {
+        return AstNode::GetHistoryNodeAs<BlockStatement>()->statements_;
     }
 
     void SetStatements(ArenaVector<Statement *> &&statementList)
     {
-        statements_ = std::move(statementList);
+        auto &statements = AstNode::GetOrCreateHistoryNodeAs<BlockStatement>()->statements_;
+        statements = std::move(statementList);
 
-        for (auto *statement : statements_) {
+        for (auto *statement : Statements()) {
             statement->SetParent(this);
         }
     }
 
     void AddStatement(Statement *stmt)
     {
-        stmt->SetParent(this);
-        statements_.emplace_back(stmt);
+        auto node = AstNode::GetOrCreateHistoryNodeAs<BlockStatement>();
+        auto &statements = node->statements_;
+        stmt->SetParent(node);
+        statements.emplace_back(stmt);
     }
 
     void AddStatements(ArenaVector<Statement *> &stmts)
     {
+        auto node = AstNode::GetOrCreateHistoryNodeAs<BlockStatement>();
+        auto &statements = node->statements_;
         for (auto *stmt : stmts) {
-            stmt->SetParent(this);
+            stmt->SetParent(node);
         }
-        statements_.insert(statements_.end(), stmts.begin(), stmts.end());
+        statements.insert(statements_.end(), stmts.begin(), stmts.end());
+    }
+
+    void ClearStatements()
+    {
+        auto &statements = AstNode::GetOrCreateHistoryNodeAs<BlockStatement>()->statements_;
+        statements.clear();
     }
 
     void AddTrailingBlock(AstNode *stmt, BlockStatement *trailingBlock)
     {
-        trailingBlocks_.emplace(stmt, trailingBlock);
+        AstNode::GetOrCreateHistoryNodeAs<BlockStatement>()->trailingBlocks_.emplace(stmt, trailingBlock);
     }
 
     void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;

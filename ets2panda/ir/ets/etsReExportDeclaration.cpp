@@ -32,29 +32,67 @@ ETSReExportDeclaration::ETSReExportDeclaration(ETSImportDeclaration *etsImportDe
     }
 }
 
+ETSReExportDeclaration::ETSReExportDeclaration(ETSImportDeclaration *etsImportDeclarations,
+                                               const std::vector<std::string> &userPaths, util::StringView programPath,
+                                               ArenaAllocator *allocator, AstNodeHistory *history)
+    : Statement(AstNodeType::REEXPORT_STATEMENT),
+      etsImportDeclarations_(etsImportDeclarations),
+      userPaths_(allocator->Adapter()),
+      programPath_(programPath)
+{
+    for (const auto &path : userPaths) {
+        userPaths_.emplace_back(util::UString(path, allocator).View());
+    }
+
+    if (history != nullptr) {
+        history_ = history;
+    } else {
+        EnableHistory();
+    }
+}
+
 void ETSReExportDeclaration::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
 {
-    if (etsImportDeclarations_ != nullptr) {
-        if (auto *transformedNode = cb(etsImportDeclarations_); etsImportDeclarations_ != transformedNode) {
-            etsImportDeclarations_->SetTransformedNode(transformationName, transformedNode);
-            etsImportDeclarations_ = transformedNode->AsETSImportDeclaration();
+    auto etsImportDeclarations = GetETSImportDeclarations();
+    if (etsImportDeclarations != nullptr) {
+        if (auto *transformedNode = cb(etsImportDeclarations); etsImportDeclarations != transformedNode) {
+            etsImportDeclarations->SetTransformedNode(transformationName, transformedNode);
+            SetETSImportDeclarations(transformedNode->AsETSImportDeclaration());
         }
     }
 }
 
 void ETSReExportDeclaration::Iterate(const NodeTraverser &cb) const
 {
-    etsImportDeclarations_->Iterate(cb);
+    auto etsImportDeclarations = GetHistoryNode()->AsETSReExportDeclaration()->etsImportDeclarations_;
+    etsImportDeclarations->Iterate(cb);
 }
 
 void ETSReExportDeclaration::Dump(ir::AstDumper *dumper) const
 {
-    dumper->Add({{"type", "ETSReExportDeclaration"}, {"ets_import_declarations", etsImportDeclarations_}});
+    dumper->Add({{"type", "ETSReExportDeclaration"}, {"ets_import_declarations", GetETSImportDeclarations()}});
 }
 
 checker::VerifiedType ETSReExportDeclaration::Check(checker::ETSChecker * /*checker*/)
 {
     return {this, nullptr};
+}
+
+AstNode *ETSReExportDeclaration::Construct(ArenaAllocator *allocator)
+{
+    return allocator->New<ETSReExportDeclaration>(nullptr, std::vector<std::string> {}, util::StringView {}, allocator,
+                                                  history_);
+}
+
+void ETSReExportDeclaration::CopyTo(AstNode *other) const
+{
+    auto otherImpl = other->AsETSReExportDeclaration();
+
+    otherImpl->etsImportDeclarations_ = etsImportDeclarations_;
+    otherImpl->userPaths_ = userPaths_;
+    otherImpl->programPath_ = programPath_;
+
+    Statement::CopyTo(other);
 }
 
 }  // namespace ark::es2panda::ir

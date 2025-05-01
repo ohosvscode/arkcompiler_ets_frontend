@@ -38,17 +38,20 @@ public:
 
     [[nodiscard]] checker::Type const *TsType() const
     {
-        return tsType_;
+        return AstNode::GetHistoryNodeAs<Typed<T>>()->tsType_;
     }
 
     [[nodiscard]] checker::Type *TsType()
     {
-        return tsType_;
+        return AstNode::GetHistoryNodeAs<Typed<T>>()->tsType_;
     }
 
     checker::Type *SetTsType(checker::Type *tsType) noexcept
     {
-        return (tsType_ = tsType);
+        if (AstNode::GetHistoryNodeAs<Typed<T>>()->TsType() != tsType) {
+            AstNode::GetOrCreateHistoryNodeAs<Typed<T>>()->tsType_ = tsType;
+        }
+        return tsType;
     }
 
     bool IsTyped() const override

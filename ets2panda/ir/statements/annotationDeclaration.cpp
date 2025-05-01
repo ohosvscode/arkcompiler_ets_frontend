@@ -23,34 +23,32 @@
 namespace ark::es2panda::ir {
 void AnnotationDeclaration::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
 {
-    for (auto *&it : VectorIterationGuard(properties_)) {
-        if (auto *transformedNode = cb(it); it != transformedNode) {
-            it->SetTransformedNode(transformationName, transformedNode);
-            it = transformedNode;
+    auto &properties = Properties();
+    for (size_t ix = 0; ix < properties.size(); ix++) {
+        if (auto *transformedNode = cb(properties[ix]); properties[ix] != transformedNode) {
+            properties[ix]->SetTransformedNode(transformationName, transformedNode);
+            properties[ix] = transformedNode;
         }
     }
 
-    if (expr_ != nullptr) {
-        if (auto *transformedNode = cb(expr_); expr_ != transformedNode) {
-            expr_->SetTransformedNode(transformationName, transformedNode);
-            expr_ = transformedNode->AsIdentifier();
+    auto expr = Expr();
+    if (expr != nullptr) {
+        if (auto *transformedNode = cb(expr); expr != transformedNode) {
+            expr->SetTransformedNode(transformationName, transformedNode);
+            SetExpr(transformedNode->AsIdentifier());
         }
     }
 
-    for (auto *&it : VectorIterationGuard(Annotations())) {
-        if (auto *transformedNode = cb(it); it != transformedNode) {
-            it->SetTransformedNode(transformationName, transformedNode);
-            it = transformedNode->AsAnnotationUsage();
-        }
-    }
+    TransformAnnotations(cb, transformationName);
 }
 void AnnotationDeclaration::Iterate(const NodeTraverser &cb) const
 {
-    if (expr_ != nullptr) {
-        cb(expr_);
+    auto expr = GetHistoryNode()->AsAnnotationDeclaration()->expr_;
+    if (expr != nullptr) {
+        cb(expr);
     }
 
-    for (auto *it : VectorIterationGuard(properties_)) {
+    for (auto *it : VectorIterationGuard(Properties())) {
         cb(it);
     }
 
@@ -61,24 +59,26 @@ void AnnotationDeclaration::Iterate(const NodeTraverser &cb) const
 
 void AnnotationDeclaration::Dump(ir::AstDumper *dumper) const
 {
-    dumper->Add({{"Expr", expr_}, {"properties", properties_}, {"annotations", AstDumper::Optional(Annotations())}});
+    dumper->Add({{"Expr", Expr()}, {"properties", Properties()}, {"annotations", AstDumper::Optional(Annotations())}});
 }
 void AnnotationDeclaration::Dump(ir::SrcDumper *dumper) const
 {  // re-understand
     for (auto *anno : Annotations()) {
         anno->Dump(dumper);
     }
-    ES2PANDA_ASSERT(expr_ != nullptr);
+    auto expr = Expr();
+    ES2PANDA_ASSERT(expr != nullptr);
     dumper->Add("@interface ");
-    expr_->Dump(dumper);
+    expr->Dump(dumper);
     dumper->Add(" {");
 
-    if (!properties_.empty()) {
+    auto const &properties = Properties();
+    if (!properties.empty()) {
         dumper->IncrIndent();
         dumper->Endl();
-        for (auto elem : properties_) {
+        for (auto elem : properties) {
             elem->Dump(dumper);
-            if (elem == properties_.back()) {
+            if (elem == properties.back()) {
                 dumper->DecrIndent();
             }
         }
@@ -108,10 +108,30 @@ checker::VerifiedType AnnotationDeclaration::Check(checker::ETSChecker *checker)
 
 Identifier *AnnotationDeclaration::GetBaseName() const
 {
-    if (expr_->IsIdentifier()) {
-        return expr_->AsIdentifier();
+    auto const expr = GetHistoryNode()->AsAnnotationDeclaration()->expr_;
+    if (expr->IsIdentifier()) {
+        return expr->AsIdentifier();
     }
-    auto *part = expr_->AsETSTypeReference()->Part();
+    auto *part = expr->AsETSTypeReference()->Part();
     return part->Name()->AsTSQualifiedName()->Right();
 }
+
+AstNode *AnnotationDeclaration::Construct(ArenaAllocator *allocator)
+{
+    return allocator->New<AnnotationDeclaration>(allocator, history_);
+}
+
+void AnnotationDeclaration::CopyTo(AstNode *other) const
+{
+    auto otherImpl = other->AsAnnotationDeclaration();
+
+    otherImpl->internalName_ = internalName_;
+    otherImpl->scope_ = scope_;
+    otherImpl->expr_ = expr_;
+    otherImpl->properties_ = properties_;
+    otherImpl->policy_ = policy_;
+
+    AnnotationAllowed<Statement>::CopyTo(other);
+}
+
 }  // namespace ark::es2panda::ir
