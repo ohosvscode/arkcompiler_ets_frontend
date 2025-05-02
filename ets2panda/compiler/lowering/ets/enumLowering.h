@@ -19,6 +19,7 @@
 #include <string>
 #include <string_view>
 #include "compiler/lowering/phase.h"
+#include "checker/ETSchecker.h"
 
 namespace ark::es2panda::compiler {
 
@@ -36,7 +37,7 @@ public:
     static constexpr std::string_view const ORDINAL_NAME {"#ordinal"};
     static constexpr std::string_view const BASE_CLASS_NAME {"BaseEnum"};
 
-    enum EnumType { INT = 0, LONG = 1, STRING = 2 };
+    enum EnumType { VOID = 0, INT = 1, LONG = 2, DOUBLE = 3, STRING = 4 };
 
     struct DeclarationFlags {
         // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
@@ -80,7 +81,7 @@ private:
                   const lexer::SourcePosition &pos);
 
     // clang-format off
-    template <typename TypeNode>
+    template <EnumLoweringPhase::EnumType TYPE_NODE>
     bool CheckEnumMemberType(const ArenaVector<ir::AstNode *> &enumMembers, bool &hasLoggedError,
                              bool &hasLongLiteral);
     // clang-format on
@@ -99,6 +100,9 @@ private:
     template <ir::PrimitiveType TYPE>
     ir::ClassDeclaration *CreateEnumIntClassFromEnumDeclaration(ir::TSEnumDeclaration *const enumDecl,
                                                                 const DeclarationFlags flags);
+    template <ir::PrimitiveType TYPE>
+    ir::ClassDeclaration *CreateEnumFloatClassFromEnumDeclaration(ir::TSEnumDeclaration *const enumDecl,
+                                                                  const DeclarationFlags flags);
     ir::ClassDeclaration *CreateEnumStringClassFromEnumDeclaration(ir::TSEnumDeclaration *const enumDecl,
                                                                    const DeclarationFlags flags);
     static void AppendParentNames(util::UString &qualifiedName, const ir::AstNode *const node);
@@ -110,7 +114,8 @@ private:
                               EnumType enumType);
     ir::Identifier *CreateEnumNamesArray(const ir::TSEnumDeclaration *const enumDecl, ir::ClassDefinition *enumClass);
     template <ir::PrimitiveType TYPE>
-    ir::Identifier *CreateEnumValuesArray(const ir::TSEnumDeclaration *const enumDecl, ir::ClassDefinition *enumClass);
+    ir::Identifier *CreateEnumValuesArray(const ir::TSEnumDeclaration *const enumDecl, ir::ClassDefinition *enumClass,
+                                          bool isDouble);
     ir::Identifier *CreateEnumStringValuesArray(const ir::TSEnumDeclaration *const enumDecl,
                                                 ir::ClassDefinition *enumClass);
     ir::Identifier *CreateEnumItemsArray(const ir::TSEnumDeclaration *const enumDecl, ir::ClassDefinition *enumClass);
@@ -132,6 +137,8 @@ private:
     void CreateEnumDollarGetMethod(ir::TSEnumDeclaration const *const enumDecl, ir::ClassDefinition *const enumClass);
     void SetDefaultPositionInUnfilledClassNodes(const ir::ClassDeclaration *enumClassDecl,
                                                 ir::TSEnumDeclaration const *const enumDecl);
+    ir::Expression *CheckEnumTypeForItemFields(EnumType enumType, ir::TSEnumMember *const member);
+    checker::AstNodePtr TransformEnumChildrenRecursively(checker::AstNodePtr &ast);
     ArenaAllocator *Allocator();
 
     template <typename T, typename... Args>

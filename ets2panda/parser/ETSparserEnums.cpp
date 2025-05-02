@@ -154,8 +154,13 @@ ir::Statement *ETSParser::ParsePotentialConstEnum(VariableParsingFlags flags)
 ir::TSEnumDeclaration *ETSParser::ParseEnumMembers(ir::Identifier *const key, const lexer::SourcePosition &enumStart,
                                                    const bool isConst, const bool isStatic)
 {
-    if (Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_LEFT_BRACE) {
-        LogExpectedToken(lexer::TokenType::PUNCTUATOR_LEFT_BRACE);
+    if (Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_LEFT_BRACE &&
+        Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_COLON) {
+        LogError(diagnostic::INVALID_ENUM_DECLARATION);
+    }
+
+    if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_COLON) {
+        Lexer()->NextToken();  // eat ':'
     }
 
     Lexer()->NextToken(lexer::NextTokenFlags::KEYWORD_TO_IDENT);  // eat '{'
