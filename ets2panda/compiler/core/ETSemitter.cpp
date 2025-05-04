@@ -286,7 +286,7 @@ void ETSEmitter::GenAnnotation()
         GenExternalRecord(recordTable, extProg);
     }
 
-    const auto *checker = static_cast<checker::ETSChecker *>(Context()->checker);
+    const auto *checker = static_cast<checker::ETSChecker *>(Context()->GetChecker());
 
     for (auto [arrType, signature] : checker->GlobalArrayTypes()) {
         GenGlobalArrayRecord(arrType, signature);
@@ -526,7 +526,7 @@ std::vector<pandasm::AnnotationData> ETSEmitter::GenAnnotations(const ir::ClassD
     auto classIdent = classDef->Ident()->Name().Mutf8();
     bool isConstruct = classIdent == Signatures::JSNEW_CLASS;
     if (isConstruct || classIdent == Signatures::JSCALL_CLASS) {
-        auto *callNames = Context()->checker->AsETSChecker()->DynamicCallNames(isConstruct);
+        auto *callNames = Context()->GetChecker()->AsETSChecker()->DynamicCallNames(isConstruct);
         annotations.push_back(GenAnnotationDynamicCall(*callNames));
     }
 
@@ -852,7 +852,7 @@ pandasm::AnnotationElement ETSEmitter::GenCustomAnnotationElement(const ir::Clas
         return ProcessETSEnumType(baseName, init, type);
     }
     switch (checker::ETSChecker::TypeKind(
-        Context()->checker->AsETSChecker()->MaybeUnboxType(const_cast<checker::Type *>(type)))) {
+        Context()->GetChecker()->AsETSChecker()->MaybeUnboxType(const_cast<checker::Type *>(type)))) {
         case checker::TypeFlag::BYTE:
         case checker::TypeFlag::SHORT:
         case checker::TypeFlag::INT:
@@ -1032,7 +1032,7 @@ ir::MethodDefinition *ETSEmitter::FindAsyncImpl(ir::ScriptFunction *asyncFunc)
     }
 
     ir::MethodDefinition *method = (*it)->AsMethodDefinition();
-    auto *checker = static_cast<checker::ETSChecker *>(Context()->checker);
+    auto *checker = static_cast<checker::ETSChecker *>(Context()->GetChecker());
     checker::TypeRelation *typeRel = checker->Relation();
     checker::SavedTypeRelationFlagsContext savedFlagsCtx(typeRel, checker::TypeRelationFlag::NO_RETURN_TYPE_CHECK);
     method->Function()->Signature()->IsSubtypeOf(typeRel, asyncFunc->Signature());

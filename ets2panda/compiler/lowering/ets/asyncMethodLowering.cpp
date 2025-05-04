@@ -199,7 +199,7 @@ void UpdateClassDefintion(checker::ETSChecker *checker, ir::ClassDefinition *cla
 
 bool AsyncMethodLowering::PerformForModule(public_lib::Context *ctx, parser::Program *program)
 {
-    checker::ETSChecker *const checker = ctx->checker->AsETSChecker();
+    checker::ETSChecker *const checker = ctx->GetChecker()->AsETSChecker();
 
     ir::NodeTransformer handleClassAsyncMethod = [checker](ir::AstNode *const ast) {
         if (ast->IsClassDefinition()) {

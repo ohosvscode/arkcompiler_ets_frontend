@@ -296,7 +296,7 @@ void InterfacePropertyDeclarationsPhase::UpdateClassProperties(checker::ETSCheck
 
 bool InterfacePropertyDeclarationsPhase::PerformForModule(public_lib::Context *ctx, parser::Program *program)
 {
-    checker::ETSChecker *const checker = ctx->checker->AsETSChecker();
+    checker::ETSChecker *const checker = ctx->GetChecker()->AsETSChecker();
     varbinder::ETSBinder *const varbinder = ctx->parserProgram->VarBinder()->AsETSBinder();
 
     ir::NodeTransformer handleInterfacePropertyDecl = [this, checker, varbinder](ir::AstNode *const ast) {

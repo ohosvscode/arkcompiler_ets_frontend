@@ -89,6 +89,7 @@ class PhaseForBodies : public Phase {
         return true;
     }
 };
+class PhaseManager;
 
 void SetPhaseManager(PhaseManager *phaseManager);
 PhaseManager *GetPhaseManager();
@@ -155,7 +156,7 @@ public:
 
     void SetCurrentPhaseIdToJSPlugin3Next()
     {
-        GetPhaseManager()->SetCurrentPhaseId(JSPluginId3_+1);
+        GetPhaseManager()->SetCurrentPhaseId(0);
     }
 
     bool IsReadOnly()
@@ -167,6 +168,10 @@ public:
     {
         readOnly_ = true;
     }
+
+    int32_t GetCurrentMajor();
+
+
 
 private:
     void InitializePhases();
@@ -184,9 +189,6 @@ private:
 
     bool readOnly_;
 };
-
-PhaseManager *GetPhaseManager();
-void SetPhaseManager(PhaseManager *phaseManager);
 
 }  // namespace ark::es2panda::compiler
 

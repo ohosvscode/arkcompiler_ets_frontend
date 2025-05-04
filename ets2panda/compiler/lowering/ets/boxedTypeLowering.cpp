@@ -61,7 +61,7 @@ void BoxNumberLiteralArguments(ir::CallExpression *callExpr, PhaseManager *phase
 }
 bool BoxedTypeLowering::PerformForModule(public_lib::Context *ctx, parser::Program *program)
 {
-    auto checker = ctx->checker->AsETSChecker();
+    auto checker = ctx->GetChecker()->AsETSChecker();
     auto parser = ctx->parser->AsETSParser();
     auto phaseManager = ctx->phaseManager;
     program->Ast()->TransformChildrenRecursively(

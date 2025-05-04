@@ -240,7 +240,7 @@ bool Phase::Apply(public_lib::Context *ctx, parser::Program *program)
 
 #ifndef NDEBUG
     if (!program->IsASTLowered() && !Precondition(ctx, program)) {
-        ctx->checker->LogError(diagnostic::PRECOND_FAILED, {Name()}, lexer::SourcePosition {});
+        ctx->GetChecker()->LogError(diagnostic::PRECOND_FAILED, {Name()}, lexer::SourcePosition {});
         return false;
     }
 #endif
@@ -251,7 +251,7 @@ bool Phase::Apply(public_lib::Context *ctx, parser::Program *program)
 
 #ifndef NDEBUG
     if (!program->IsASTLowered() && !Postcondition(ctx, program)) {
-        ctx->checker->LogError(diagnostic::POSTCOND_FAILED, {Name()}, lexer::SourcePosition {});
+        ctx->GetChecker()->LogError(diagnostic::POSTCOND_FAILED, {Name()}, lexer::SourcePosition {});
         return false;
     }
 #endif
@@ -433,5 +433,11 @@ std::vector<Phase *> PhaseManager::RecheckPhases()
         &g_checkerPhase,
     };
 }
+
+int32_t PhaseManager::GetCurrentMajor()
+{
+    return curr_.major;
+}
+
 
 }  // namespace ark::es2panda::compiler

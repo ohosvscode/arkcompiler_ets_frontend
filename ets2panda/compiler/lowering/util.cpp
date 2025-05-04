@@ -193,7 +193,10 @@ void Recheck(PhaseManager *phaseManager, varbinder::ETSBinder *varBinder, checke
              ir::AstNode *node)
 {
     if (node->IsProgram()) {
+
         phaseManager->SetCurrentPhaseIdToJSPlugin3Next();
+
+
         auto program = node->AsETSModule()->Program();
         if (program->IsPackage()) {
             return;
@@ -209,8 +212,25 @@ void Recheck(PhaseManager *phaseManager, varbinder::ETSBinder *varBinder, checke
 
         ClearHelper(program);
 
+        if (phaseManager->GetCurrentMajor() == 1) {
+            auto ctx = varBinder->GetContext();
+
+            auto newChecker = ctx->allocator->New<checker::ETSChecker>(*ctx->diagnosticEngine);
+            auto analyzer = ctx->allocator->New<checker::ETSAnalyzer>(newChecker);
+            ctx->PushAnalyzer(analyzer);
+            newChecker->SetAnalyzer(analyzer);
+            newChecker->Initialize(varBinder);
+            ctx->PushChecker(newChecker);
+            for (auto [_, program_list] : program->ExternalSources()) {
+                if (auto prog = program_list.front(); prog->IsASTLowered()) {
+                    newChecker->SetGlobalTypesHolder(prog->VarBinder()->GetContext()->GetChecker()->GetGlobalTypesHolder());
+                    break;
+                }
+            }
+        }
+
         varBinder->CleanUp();
-        varBinder->GetContext()->checker->CleanUp();
+        // varBinder->GetContext()->GetChecker()->CleanUp();
 
         for (auto *phase : phaseManager->RecheckPhases()) {
             phase->Apply(varBinder->GetContext(), program);

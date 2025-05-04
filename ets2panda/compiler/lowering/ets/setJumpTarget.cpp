@@ -51,7 +51,7 @@ void SetJumpTargetPhase::FindJumpTarget(const public_lib::Context *ctx, ir::AstN
             var->SetScope(varbinder->GetScope());
             label->SetVariable(var);
             decl->BindNode(label);
-            label->SetTsType(var->SetTsType(ctx->checker->GetGlobalTypesHolder()->GlobalTypeError()));
+            label->SetTsType(var->SetTsType(ctx->GetChecker()->GetGlobalTypesHolder()->GlobalTypeError()));
         } else if (var->Declaration()->IsLabelDecl()) {
             SetTarget(node, var->Declaration()->Node());
             return;

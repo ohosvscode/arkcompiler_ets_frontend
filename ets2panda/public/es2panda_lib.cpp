@@ -295,9 +295,9 @@ __attribute__((unused)) static es2panda_Context *CreateContext(es2panda_Config *
     res->diagnosticEngine = cfg->diagnosticEngine;
     res->parser =
         new parser::ETSParser(res->parserProgram, *cfg->options, *cfg->diagnosticEngine, parser::ParserStatus::NO_OPTS);
-    res->checker = new checker::ETSChecker(*res->diagnosticEngine);
-    res->analyzer = new checker::ETSAnalyzer(res->checker);
-    res->checker->SetAnalyzer(res->analyzer);
+    res->PushChecker(new checker::ETSChecker(*res->diagnosticEngine));
+    res->PushAnalyzer(new checker::ETSAnalyzer(res->GetChecker()));
+    res->GetChecker()->SetAnalyzer(res->GetAnalyzer());
 
     varbinder->SetProgram(res->parserProgram);
 
@@ -507,8 +507,8 @@ extern "C" __attribute__((unused)) void DestroyContext(es2panda_Context *context
     auto *ctx = reinterpret_cast<Context *>(context);
     delete ctx->program;
     delete ctx->emitter;
-    delete ctx->analyzer;
-    delete ctx->checker;
+    ctx->DestoryAnalyzers();
+    ctx->DestoryCheckers();
     delete ctx->parser;
     delete ctx->parserProgram;
     delete ctx->queue;
@@ -748,7 +748,7 @@ extern "C" void AstNodeRecheck(es2panda_Context *ctx, es2panda_AstNode *node)
     auto E2pNode = reinterpret_cast<ir::AstNode *>(node);
     auto context = reinterpret_cast<Context *>(ctx);
     auto varbinder = context->parserProgram->VarBinder()->AsETSBinder();
-    auto checker = context->checker->AsETSChecker();
+    auto checker = context->GetChecker()->AsETSChecker();
     auto phaseManager = context->phaseManager;
     if (E2pNode->IsScriptFunction() ||
         E2pNode->FindChild([](ir::AstNode *n) { return n->IsScriptFunction(); }) != nullptr) {
@@ -911,7 +911,7 @@ extern "C" __attribute__((unused)) int GenerateTsDeclarationsFromContext(es2pand
                                                                          const char *outputEts, bool exportAll)
 {
     auto *ctxImpl = reinterpret_cast<Context *>(ctx);
-    auto *checker = reinterpret_cast<ark::es2panda::checker::ETSChecker *>(ctxImpl->checker);
+    auto *checker = reinterpret_cast<ark::es2panda::checker::ETSChecker *>(ctxImpl->GetChecker());
 
     ark::es2panda::declgen_ets2ts::DeclgenOptions declgenOptions;
     declgenOptions.exportAll = exportAll;
@@ -996,6 +996,17 @@ es2panda_Impl g_impl = {
 #include "generated/es2panda_lib/es2panda_lib_list.inc"
 
 };
+
+checker::Checker *Context::GetChecker() const
+{
+    return checkers[compiler::GetPhaseManager()->GetCurrentMajor()];
+}
+
+checker::SemanticAnalyzer *Context::GetAnalyzer() const
+{
+    return analyzers[compiler::GetPhaseManager()->GetCurrentMajor()];
+}
+
 
 }  // namespace ark::es2panda::public_lib
 

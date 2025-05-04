@@ -371,7 +371,7 @@ bool EnumPostCheckLoweringPhase::PerformForModule(public_lib::Context *ctx, pars
     }
 
     parser_ = ctx->parser->AsETSParser();
-    checker_ = ctx->checker->AsETSChecker();
+    checker_ = ctx->GetChecker()->AsETSChecker();
     varbinder_ = ctx->parserProgram->VarBinder()->AsETSBinder();
 
     program->Ast()->TransformChildrenRecursivelyPostorder(

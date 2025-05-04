@@ -47,7 +47,7 @@ static inline bool IsAbstractClassType(const checker::Type *type)
 
 static ir::AstNode *CreateAnonClassImplCtor(public_lib::Context *ctx, ArenaVector<ReadonlyFieldHolder> &readonlyFields)
 {
-    auto *const checker = ctx->checker->AsETSChecker();
+    auto *const checker = ctx->GetChecker()->AsETSChecker();
     auto *const parser = ctx->parser->AsETSParser();
     checker::ETSChecker::ClassInitializerBuilder initBuilder =
         [checker, parser, readonlyFields](ArenaVector<ir::Statement *> *statements,
@@ -127,7 +127,7 @@ static void FillClassBody(public_lib::Context *ctx, ArenaVector<ir::AstNode *> *
                           ArenaVector<ReadonlyFieldHolder> &readonlyFields,
                           checker::ETSObjectType *currentType = nullptr)
 {
-    auto *checker = ctx->checker->AsETSChecker();
+    auto *checker = ctx->GetChecker()->AsETSChecker();
 
     for (auto *it : ifaceBody) {
         ES2PANDA_ASSERT(it->IsMethodDefinition());
@@ -200,7 +200,7 @@ static void FillAnonClassBody(public_lib::Context *ctx, ArenaVector<ir::AstNode 
 static void GenerateAnonClassTypeFromInterface(public_lib::Context *ctx,
                                                 ir::TSInterfaceDeclaration *ifaceNode)
 {
-    auto *checker = ctx->checker->AsETSChecker();
+    auto *checker = ctx->GetChecker()->AsETSChecker();
 
     if (ifaceNode->GetAnonClass() != nullptr) {
         return;
@@ -251,7 +251,7 @@ static void GenerateAnonClassTypeFromInterface(public_lib::Context *ctx,
 static void GenerateAnonClassTypeFromAbstractClass(public_lib::Context *ctx,
                                                    ir::ClassDefinition *abstractClassNode)
 {
-    auto *checker = ctx->checker->AsETSChecker();
+    auto *checker = ctx->GetChecker()->AsETSChecker();
 
     if (abstractClassNode->GetAnonClass() != nullptr) {
         return;
@@ -296,7 +296,7 @@ static void GenerateAnonClassTypeFromAbstractClass(public_lib::Context *ctx,
 
 static void HandleInterfaceLowering(public_lib::Context *ctx, ir::ObjectExpression *objExpr)
 {
-    auto *checker = ctx->checker->AsETSChecker();
+    auto *checker = ctx->GetChecker()->AsETSChecker();
     auto *targetType = objExpr->TsType();
     checker->CheckObjectLiteralKeys(objExpr->Properties());
     checker::Type *resultType;

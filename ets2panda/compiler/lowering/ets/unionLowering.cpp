@@ -264,7 +264,7 @@ static ir::TSAsExpression *HandleUnionCastToPrimitive(checker::ETSChecker *check
 
 bool UnionLowering::PerformForModule(public_lib::Context *ctx, parser::Program *program)
 {
-    checker::ETSChecker *checker = ctx->checker->AsETSChecker();
+    checker::ETSChecker *checker = ctx->GetChecker()->AsETSChecker();
 
     program->Ast()->TransformChildrenRecursively(
         // CC-OFFNXT(G.FMT.14-CPP) project code style
@@ -293,7 +293,7 @@ bool UnionLowering::PerformForModule(public_lib::Context *ctx, parser::Program *
 
 bool UnionLowering::PostconditionForModule(public_lib::Context *ctx, const parser::Program *program)
 {
-    bool current = !program->Ast()->IsAnyChild([checker = ctx->checker->AsETSChecker()](ir::AstNode *ast) {
+    bool current = !program->Ast()->IsAnyChild([checker = ctx->GetChecker()->AsETSChecker()](ir::AstNode *ast) {
         if (!ast->IsMemberExpression() || ast->AsMemberExpression()->Object()->TsType() == nullptr) {
             return false;
         }

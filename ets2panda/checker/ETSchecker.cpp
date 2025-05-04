@@ -341,7 +341,7 @@ void ETSChecker::ReputCheckerData()
         if (!extProg->IsASTLowered()) {
             return;
         }
-        auto eChecker = extProg->VarBinder()->GetContext()->checker->AsETSChecker();
+        auto eChecker = extProg->VarBinder()->GetContext()->GetChecker()->AsETSChecker();
         if (auto it = readdedChecker.find(eChecker); it != readdedChecker.end()) {
             return;
         }

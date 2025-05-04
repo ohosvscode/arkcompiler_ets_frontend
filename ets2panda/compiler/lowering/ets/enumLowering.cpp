@@ -542,7 +542,7 @@ bool EnumLoweringPhase::PerformForModule(public_lib::Context *ctx, parser::Progr
     }
 
     context_ = ctx;
-    checker_ = ctx->checker->AsETSChecker();
+    checker_ = ctx->GetChecker()->AsETSChecker();
     varbinder_ = ctx->parserProgram->VarBinder()->AsETSBinder();
     program_ = program;
     program->Ast()->TransformChildrenRecursively(

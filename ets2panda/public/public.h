@@ -32,6 +32,8 @@ class Options;
 
 namespace ark::es2panda::compiler {
 class PhaseManager;
+void SetPhaseManager(PhaseManager *phaseManager);
+PhaseManager *GetPhaseManager();
 }  // namespace ark::es2panda::compiler
 
 namespace ark::es2panda::public_lib {
@@ -58,8 +60,8 @@ struct Context {
 
     parser::Program *parserProgram = nullptr;
     parser::ParserImpl *parser = nullptr;
-    checker::Checker *checker = nullptr;
-    checker::SemanticAnalyzer *analyzer = nullptr;
+    //checker::Checker *checker = nullptr;
+    //checker::SemanticAnalyzer *analyzer = nullptr;
     compiler::Emitter *emitter = nullptr;
     pandasm::Program *program = nullptr;
     util::DiagnosticEngine *diagnosticEngine = nullptr;
@@ -67,6 +69,39 @@ struct Context {
     es2panda_ContextState state = ES2PANDA_STATE_NEW;
     std::string errorMessage;
     lexer::SourcePosition errorPos;
+
+    checker::Checker *GetChecker() const;
+
+    void PushChecker(checker::Checker *checker)
+    {
+        return checkers.push_back(checker);
+    }
+
+    void DestoryCheckers()
+    {
+        for (auto item:checkers) {
+            delete item;
+        }
+    }
+
+    checker::SemanticAnalyzer *GetAnalyzer() const;
+
+    void PushAnalyzer(checker::SemanticAnalyzer *analyzer)
+    {
+        return analyzers.push_back(analyzer);
+    }
+
+    void DestoryAnalyzers()
+    {
+        for (auto item:analyzers) {
+            delete item;
+        }
+    }
+
+private:
+    std::vector<checker::Checker *> checkers;
+    std::vector<checker::SemanticAnalyzer *> analyzers;
+
 };
 }  // namespace ark::es2panda::public_lib
 

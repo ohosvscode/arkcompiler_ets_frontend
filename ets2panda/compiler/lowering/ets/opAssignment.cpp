@@ -223,7 +223,7 @@ static ir::Expression *ConstructOpAssignmentResult(public_lib::Context *ctx, ir:
 {
     auto *allocator = ctx->allocator;
     auto *parser = ctx->parser->AsETSParser();
-    auto *checker = ctx->checker->AsETSChecker();
+    auto *checker = ctx->GetChecker()->AsETSChecker();
 
     const auto opEqual = assignment->OperatorType();
     ES2PANDA_ASSERT(opEqual != lexer::TokenType::PUNCTUATOR_SUBSTITUTION);
@@ -253,7 +253,7 @@ static ir::Expression *ConstructOpAssignmentResult(public_lib::Context *ctx, ir:
 
 ir::AstNode *HandleOpAssignment(public_lib::Context *ctx, ir::AssignmentExpression *assignment)
 {
-    auto *checker = ctx->checker->AsETSChecker();
+    auto *checker = ctx->GetChecker()->AsETSChecker();
 
     if (assignment->TsType() == nullptr) {  // hasn't been through checker
         return assignment;
@@ -335,7 +335,7 @@ static ir::Expression *ConstructUpdateResult(public_lib::Context *ctx, ir::Updat
     auto *allocator = ctx->allocator;
     auto *parser = ctx->parser->AsETSParser();
     auto *argument = upd->Argument();
-    auto *checker = ctx->checker->AsETSChecker();
+    auto *checker = ctx->GetChecker()->AsETSChecker();
 
     ArgumentInfo argInfo {};
     argInfo.objType = checker->GlobalVoidType();
@@ -375,7 +375,7 @@ static ir::Expression *ConstructUpdateResult(public_lib::Context *ctx, ir::Updat
 
 static ir::AstNode *HandleUpdate(public_lib::Context *ctx, ir::UpdateExpression *upd)
 {
-    auto *checker = ctx->checker->AsETSChecker();
+    auto *checker = ctx->GetChecker()->AsETSChecker();
 
     auto *const scope = NearestScope(upd);
 
@@ -395,7 +395,7 @@ static ir::AstNode *HandleUpdate(public_lib::Context *ctx, ir::UpdateExpression 
             return node;
         },
         "");
-    InitScopesPhaseETS::RunExternalNode(loweringResult, ctx->checker->VarBinder());
+    InitScopesPhaseETS::RunExternalNode(loweringResult, ctx->GetChecker()->VarBinder());
 
     checker->VarBinder()->AsETSBinder()->ResolveReferencesForScopeWithContext(loweringResult,
                                                                               NearestScope(loweringResult));

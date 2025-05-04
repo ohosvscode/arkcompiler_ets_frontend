@@ -28,7 +28,7 @@ std::string_view BigIntLowering::Name() const
 ir::Expression *CreateBigInt(public_lib::Context *ctx, ir::BigIntLiteral *literal)
 {
     auto parser = ctx->parser->AsETSParser();
-    auto checker = ctx->checker->AsETSChecker();
+    auto checker = ctx->GetChecker()->AsETSChecker();
 
     // This will change the bigint literal node into the new class instance expression:
     // 123456n => new BigInt("123456")
@@ -90,7 +90,7 @@ bool RemoveConst(ir::BinaryExpression *expr)
 
 bool BigIntLowering::PerformForModule(public_lib::Context *const ctx, parser::Program *const program)
 {
-    auto checker = ctx->checker->AsETSChecker();
+    auto checker = ctx->GetChecker()->AsETSChecker();
 
     program->Ast()->TransformChildrenRecursively(
         // CC-OFFNXT(G.FMT.14-CPP) project code style

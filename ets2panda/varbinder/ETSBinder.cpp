@@ -75,7 +75,7 @@ bool ETSBinder::HandleDynamicVariables(ir::Identifier *ident, Variable *variable
 
 bool ETSBinder::LookupInDebugInfoPlugin(ir::Identifier *ident)
 {
-    auto *checker = GetContext()->checker->AsETSChecker();
+    auto *checker = GetContext()->GetChecker()->AsETSChecker();
     auto *debugInfoPlugin = checker->GetDebugInfoPlugin();
     if (UNLIKELY(debugInfoPlugin)) {
         auto *var = debugInfoPlugin->FindClass(ident);
@@ -96,7 +96,7 @@ static void CreateDummyVariable(ETSBinder *varBinder, ir::Identifier *ident)
         varBinder->NewVarDecl<varbinder::LetDecl>(ident->Start(), compiler::GenName(varBinder->Allocator()).View());
     var->SetScope(varBinder->GetScope());
     ident->SetVariable(var);
-    ident->SetTsType(var->SetTsType(varBinder->GetContext()->checker->AsETSChecker()->GlobalTypeError()));
+    ident->SetTsType(var->SetTsType(varBinder->GetContext()->GetChecker()->AsETSChecker()->GlobalTypeError()));
     decl->BindNode(ident);
 }
 
@@ -508,7 +508,7 @@ void ETSBinder::BuildClassDefinitionImpl(ir::ClassDefinition *classDef)
             }
         } else {
             ES2PANDA_ASSERT(GetContext()->diagnosticEngine->IsAnyError());
-            auto *checker = GetContext()->checker->AsETSChecker();
+            auto *checker = GetContext()->GetChecker()->AsETSChecker();
             prop->SetTsType(checker->GlobalTypeError());
             prop->Id()->SetTsType(checker->GlobalTypeError());
         }

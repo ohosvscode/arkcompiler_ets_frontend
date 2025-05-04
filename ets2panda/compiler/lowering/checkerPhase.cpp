@@ -21,7 +21,7 @@ namespace ark::es2panda::compiler {
 void CheckerPhase::FetchCache(public_lib::Context *ctx,[[maybe_unused]] parser::Program *program)
 {
     // for ast-cache using
-    ctx->checker->AsETSChecker()->ReputCheckerData();
+    ctx->GetChecker()->AsETSChecker()->ReputCheckerData();
 }
 
 
@@ -42,7 +42,7 @@ bool CheckerPhase::Perform(public_lib::Context *ctx, [[maybe_unused]] parser::Pr
     for (auto stmt : program->Ast()->Statements()) {
         stmt->AddAstNodeFlags(ir::AstNodeFlags::NOCLEANUP);
     }
-    auto checkerResult = ctx->checker->StartChecker(ctx->parserProgram->VarBinder(), *ctx->config->options);
+    auto checkerResult = ctx->GetChecker()->StartChecker(ctx->parserProgram->VarBinder(), *ctx->config->options);
     return checkerResult;
 }
 
