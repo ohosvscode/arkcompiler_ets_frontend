@@ -682,16 +682,24 @@ export class TypeScriptLinter {
     objectLiteralType: ts.Type | undefined,
     objectLiteralExpr: ts.ObjectLiteralExpression
   ): void {
-    const isRecordObject = objectLiteralType && this.tsUtils.isStdRecordType(objectLiteralType);
-    for (const prop of objectLiteralExpr.properties) {
-      if (
-        isRecordObject && !(prop.name && this.tsUtils.isValidRecordObjectLiteralKey(prop.name)) ||
-        !isRecordObject &&
-          !(ts.isPropertyAssignment(prop) && (ts.isIdentifier(prop.name) || ts.isStringLiteral(prop.name)))
-      ) {
-        const faultNode = ts.isPropertyAssignment(prop) ? prop.name : prop;
-        this.incrementCounters(faultNode, FaultID.ObjectLiteralProperty);
-      }
+    let objLiteralAutofix: Autofix[] | undefined;
+    const invalidProps = objectLiteralExpr.properties.filter((prop) => {
+      return !ts.isPropertyAssignment(prop);
+    });
+
+    if (
+      invalidProps.some((prop) => {
+        return ts.isMethodDeclaration(prop) || ts.isAccessor(prop);
+      })
+    ) {
+      objLiteralAutofix = this.autofixer?.fixTypedObjectLiteral(objectLiteralExpr, objectLiteralType);
+    }
+
+    for (const prop of invalidProps) {
+      const autofix = ts.isShorthandPropertyAssignment(prop) ?
+        this.autofixer?.fixShorthandPropertyAssignment(prop) :
+        objLiteralAutofix;
+      this.incrementCounters(prop, FaultID.ObjectLiteralProperty, autofix);
     }
   }
 
@@ -1367,7 +1375,7 @@ export class TypeScriptLinter {
     this.handleDollarBind(node);
 
     const propName = node.name;
-    if (!(!!propName && ts.isNumericLiteral(propName))) {
+    if (!propName || !(ts.isNumericLiteral(propName) || this.options.arkts2 && ts.isStringLiteral(propName))) {
       return;
     }
 
