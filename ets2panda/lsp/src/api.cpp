@@ -260,7 +260,17 @@ LineAndCharacter ToLineColumnOffsetWrapper(es2panda_Context *context, size_t pos
     return result;
 }
 
-LSPAPI g_lspImpl = {GetDefinitionAtPosition,
+std::vector<ApplicableRefactorInfo> GetApplicableRefactors(ark::es2panda::lsp::CancellationToken *tkn,
+                                                           es2panda_Context *context, const char *kind, size_t startPos,
+                                                           size_t endPos)
+{
+    std::vector<ApplicableRefactorInfo> result {};
+    result = GetApplicableRefactorsImpl(tkn, context, kind, startPos, endPos);
+    return result;
+}
+
+LSPAPI g_lspImpl = {GetApplicableRefactors,
+                    GetDefinitionAtPosition,
                     GetImplementationAtPosition,
                     IsPackageModule,
                     GetFileReferences,
