@@ -28,6 +28,7 @@ bool PluginPhase::Perform(public_lib::Context *ctx, [[maybe_unused]] parser::Pro
     for (auto &plugin : *(ctx->plugins)) {
         (plugin.*methodCall_)(reinterpret_cast<es2panda_Context *>(ctx));
         if (ctx->state == ES2PANDA_STATE_ERROR) {
+            LOG(INFO, ES2PANDA) << "-------------------ES2PANDA_STATE_ERROR";
             ctx->checker->LogTypeError(ctx->errorMessage, ctx->errorPos);
             return false;
         }

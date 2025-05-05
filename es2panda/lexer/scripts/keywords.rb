@@ -145,6 +145,7 @@ keywords = [
         "set" => ["TokenType::LITERAL_IDENT", "TokenType::KEYW_SET"],
         "static" => ["TokenType::LITERAL_IDENT", "TokenType::KEYW_STATIC"],
         "string" => ["TokenType::LITERAL_IDENT", "TokenType::KEYW_STRING"],
+        "struct" => ["TokenType::KEYW_STRUCT", "TokenType::KEYW_STRUCT"],
         "super" => ["TokenType::KEYW_SUPER", "TokenType::KEYW_SUPER"],
         "switch" => ["TokenType::KEYW_SWITCH", "TokenType::KEYW_SWITCH"],
         "symbol" => ["TokenType::LITERAL_IDENT", "TokenType::KEYW_SYMBOL"],

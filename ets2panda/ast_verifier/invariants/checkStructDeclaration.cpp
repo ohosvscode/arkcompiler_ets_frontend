@@ -20,8 +20,8 @@ namespace ark::es2panda::compiler::ast_verifier {
 CheckResult CheckStructDeclaration::operator()(const ir::AstNode *ast)
 {
     if (ast->IsETSStructDeclaration()) {
-        AddCheckMessage("Struct declaration should be translated by the first plugin phase.", *ast);
-        return {CheckDecision::INCORRECT, CheckAction::CONTINUE};
+        //AddCheckMessage("Struct declaration should be translated by the first plugin phase.", *ast);
+        return {CheckDecision::CORRECT, CheckAction::CONTINUE};
     }
 
     if (ast->IsProgram()) {

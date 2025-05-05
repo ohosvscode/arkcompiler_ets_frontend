@@ -206,7 +206,9 @@ bool ParserImpl::CheckTopStatementsForRequiredDeclare(const ArenaVector<ir::Stat
             case ir::AstNodeType::TS_NAMESPACE_EXPORT_DECLARATION:
                 continue;
             case ir::AstNodeType::CLASS_DECLARATION: {
+                LOG(INFO, ES2PANDA) << "-------------------CLASS_DECLARATION";
                 if (!statement->AsClassDeclaration()->Definition()->Declare()) {
+                    LOG(INFO, ES2PANDA) << "-------------------return false";
                     return false;
                 }
                 break;
@@ -237,6 +239,7 @@ bool ParserImpl::CheckTopStatementsForRequiredDeclare(const ArenaVector<ir::Stat
                 break;
             }
             default:
+            LOG(INFO, ES2PANDA) << "-------------------Statements are not allowed in ambient contexts";
                 ThrowSyntaxError("Statements are not allowed in ambient contexts.");
                 UNREACHABLE();
         }

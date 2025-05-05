@@ -248,6 +248,7 @@ Variable *Scope::AddLocal(ArenaAllocator *allocator, Variable *currentVariable, 
     VariableFlags flags = VariableFlags::LEXICAL;
     switch (newDecl->Type()) {
         case DeclType::VAR: {
+            
             return AddLocalVar(allocator, newDecl);
         }
         case DeclType::ENUM: {

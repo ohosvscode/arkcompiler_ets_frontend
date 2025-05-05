@@ -142,6 +142,7 @@ enum class TokenType {
     KEYW_RETURN,
     KEYW_STRING,
     KEYW_SUPER,
+    KEYW_STRUCT,
     KEYW_SWITCH,
     KEYW_SYMBOL,
     KEYW_THIS,

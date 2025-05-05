@@ -363,7 +363,8 @@ void TypedParser::CheckDeclare()
         case lexer::TokenType::KEYW_NAMESPACE:
         case lexer::TokenType::KEYW_ENUM:
         case lexer::TokenType::KEYW_ABSTRACT:
-        case lexer::TokenType::KEYW_INTERFACE: {
+        case lexer::TokenType::KEYW_INTERFACE: 
+        case lexer::TokenType::KEYW_STRUCT:{
             return;
         }
         default: {

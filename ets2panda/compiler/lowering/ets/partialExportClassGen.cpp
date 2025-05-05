@@ -24,15 +24,21 @@ static void GeneratePartialDeclForExported(const public_lib::Context *const ctx,
 {
     // NOTE (mmartin): handle interfaces
     if (node->IsClassDeclaration()) {
+        LOG(INFO, ES2PANDA) << "-------------------GeneratePartialDeclForExported";
         ctx->checker->AsETSChecker()->CreatePartialType(node->AsClassDeclaration()->Definition()->TsType());
+    }
+
+    if (node->IsETSStructDeclaration()) {
+        ctx->checker->AsETSChecker()->CreatePartialType(node->AsETSStructDeclaration()->Definition()->TsType());
     }
 }
 
 bool PartialExportClassGen::PerformForModule(public_lib::Context *const ctx, parser::Program *const program)
 {
+    LOG(INFO, ES2PANDA) << "-------------------PerformForModule";
     program->Ast()->TransformChildrenRecursively(
         [ctx, &program](ir::AstNode *const ast) {
-            if ((ast->IsClassDeclaration() || ast->IsTSInterfaceDeclaration()) && ast->IsExported()) {
+            if ((ast->IsClassDeclaration() || ast->IsTSInterfaceDeclaration() || ast->IsETSStructDeclaration()) && ast->IsExported()) {
                 auto *const savedProg = ctx->checker->VarBinder()->AsETSBinder()->Program();
                 ctx->checker->VarBinder()->AsETSBinder()->SetProgram(program);
                 GeneratePartialDeclForExported(ctx, ast);

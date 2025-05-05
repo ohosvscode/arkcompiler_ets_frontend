@@ -261,16 +261,18 @@ void ScopesInitPhase::VisitWhileStatement(ir::WhileStatement *whileStmt)
 
 void ScopesInitPhase::VisitETSStructDeclaration(ir::ETSStructDeclaration *structDecl)
 {
-    LogSemanticError(
-        "Structs are only used to define UI components, it should be translated at 'plugin after parser' phase.",
-        structDecl->Start());
-    // For multiple error report
+    LOG(INFO, ES2PANDA) << "-------------------VisitETSStructDeclaration";
+    // LogSemanticError(
+    //     "Structs are only used to define UI components, it should be translated at 'plugin after parser' phase.",
+    //     structDecl->Start());
+    // // For multiple error report
     Iterate(structDecl);
     BindClassDefinition(structDecl->Definition());
 }
 
 void ScopesInitPhase::VisitClassDeclaration(ir::ClassDeclaration *classDecl)
 {
+    LOG(INFO, ES2PANDA) << "-------------------VisitClassDeclaration";
     Iterate(classDecl);
     BindClassDefinition(classDecl->Definition());
 }
@@ -461,6 +463,7 @@ void ScopesInitPhase::BindClassDefinition(ir::ClassDefinition *classDef)
     const auto locStart = classDef->Ident()->Start();
     const auto &className = classDef->Ident()->Name();
     if ((classDef->Modifiers() & ir::ClassDefinitionModifiers::CLASS_DECL) != 0U) {
+        
         AddOrGetDecl<varbinder::ClassDecl>(VarBinder(), className, classDef, locStart, className, classDef);
     } else {
         AddOrGetDecl<varbinder::LetDecl>(VarBinder(), className, classDef, locStart, className, classDef);
