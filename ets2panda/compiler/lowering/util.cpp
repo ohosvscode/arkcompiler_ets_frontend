@@ -198,28 +198,32 @@ void Recheck(PhaseManager *phaseManager, varbinder::ETSBinder *varBinder, checke
 
 
         auto program = node->AsETSModule()->Program();
-        if (program->IsPackage()) {
-            return;
-        }
-
+        // if (program->IsPackage()) {
+        //     return;
+        // }
+        auto ctx = varBinder->GetContext();
+        auto newVarbinder = ctx->allocator->New<varbinder::ETSBinder>(ctx->allocator);
+        newVarbinder->SetProgram(program);
+        newVarbinder->SetContext(ctx);
+        program->PushVarBinder(newVarbinder);
+        varBinder->CopyTo(newVarbinder);
         for (auto [_, program_list] : program->ExternalSources()) {
             for (auto prog : program_list) {
                 if (!prog->IsASTLowered()) {
                     ClearHelper(prog);
+                    prog->PushVarBinder(newVarbinder);
                 }
             }
         }
 
         ClearHelper(program);
 
-        if (phaseManager->GetCurrentMajor() == 1) {
-            auto ctx = varBinder->GetContext();
-
             auto newChecker = ctx->allocator->New<checker::ETSChecker>(*ctx->diagnosticEngine);
             auto analyzer = ctx->allocator->New<checker::ETSAnalyzer>(newChecker);
+
             ctx->PushAnalyzer(analyzer);
             newChecker->SetAnalyzer(analyzer);
-            newChecker->Initialize(varBinder);
+            newChecker->Initialize(newVarbinder);
             ctx->PushChecker(newChecker);
             for (auto [_, program_list] : program->ExternalSources()) {
                 if (auto prog = program_list.front(); prog->IsASTLowered()) {
@@ -227,13 +231,13 @@ void Recheck(PhaseManager *phaseManager, varbinder::ETSBinder *varBinder, checke
                     break;
                 }
             }
-        }
 
-        varBinder->CleanUp();
+
+        //varBinder->CleanUp();
         // varBinder->GetContext()->GetChecker()->CleanUp();
 
         for (auto *phase : phaseManager->RecheckPhases()) {
-            phase->Apply(varBinder->GetContext(), program);
+            phase->Apply(ctx, program);
         }
         phaseManager->SetCurrentPhaseIdToJSPlugin3();
         return;

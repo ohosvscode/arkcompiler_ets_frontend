@@ -279,16 +279,25 @@ protected:
         functionScopes_.clear();
     }
 
+    virtual void CopyTo(VarBinder* target)
+    {
+        target->program_ = program_;
+        target->allocator_ = allocator_;
+        target->context_ = context_;
+        target->bindingOptions_ = bindingOptions_;
+        target->genStdLib_ = genStdLib_;
+    }
+
 private:
-    parser::Program *program_ {};
-    ArenaAllocator *allocator_ {};
-    public_lib::Context *context_ {};
+    parser::Program *program_ {};//1
+    ArenaAllocator *allocator_ {};//2
+    public_lib::Context *context_ {};//3
     GlobalScope *topScope_ {};
     Scope *scope_ {};
     VariableScope *varScope_ {};
     ArenaVector<FunctionScope *> functionScopes_;
-    ResolveBindingOptions bindingOptions_ {};
-    bool genStdLib_ {false};
+    ResolveBindingOptions bindingOptions_ {};//4
+    bool genStdLib_ {false};//5
 };
 
 template <typename T>

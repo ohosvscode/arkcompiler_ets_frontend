@@ -67,9 +67,9 @@ void TopLevelStatements::FetchCache([[maybe_unused]] public_lib::Context *ctx,[[
 
 bool TopLevelStatements::Perform(public_lib::Context *ctx, parser::Program *program)
 {
-    if (program->IsASTLowered()) {
-        FetchCache(ctx,program);
-    }
+    // if (program->IsASTLowered()) {
+    //     FetchCache(ctx,program);
+    // }
     auto imports = ImportExportDecls(program->VarBinder()->AsETSBinder(), ctx->parser->AsETSParser());
     imports.ParseDefaultSources();
     if (!CheckProgramSourcesConsistency(program)) {

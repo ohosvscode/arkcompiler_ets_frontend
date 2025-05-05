@@ -394,9 +394,9 @@ bool ETSChecker::StartChecker(varbinder::VarBinder *varbinder, const util::Optio
     }
 #endif
 
-    static bool first = true;
-    if (options.IsDumpDynamicAst()&& first) {
-        first=false;
+    static bool ekko = true;
+    if (options.IsDumpDynamicAst()&& ekko) {
+        ekko=false;
         std::cout << Program()->Dump() << std::endl;
     }
 

@@ -1067,8 +1067,6 @@ static bool IsFunctionOrMethodCall(ir::CallExpression const *node)
 
 static ir::AstNode *InsertInvokeCall(public_lib::Context *ctx, ir::CallExpression *call)
 {
-    static int ekko;
-    ++ekko;
     auto *allocator = ctx->allocator;
     auto *checker = ctx->GetChecker()->AsETSChecker();
     auto *varBinder = checker->VarBinder()->AsETSBinder();

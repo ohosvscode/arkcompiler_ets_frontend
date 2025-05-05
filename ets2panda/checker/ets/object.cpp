@@ -1057,8 +1057,6 @@ void ETSChecker::ValidateOverriding(ETSObjectType *classType, const lexer::Sourc
     if (classType->HasObjectFlag(ETSObjectFlags::ABSTRACT)) {
         throwError = false;
     }
-    static int ekkoruse;
-    ++ekkoruse;
 
     if (classType->SuperType() != nullptr) {
         ValidateOverriding(classType->SuperType(), classType->SuperType()->GetDeclNode()->Start());

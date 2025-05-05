@@ -367,7 +367,6 @@ static pandasm::Program *Compile(const CompilationUnit &unit, CompilerImpl *comp
     [[maybe_unused]] auto prog2 = compilerImpl->Emit(&context2);
     context2.diagnosticEngine->ClearDiagnostics();
 
-    return prog2;
 
 
 
@@ -460,7 +459,7 @@ static pandasm::Program *Compile(const CompilationUnit &unit, CompilerImpl *comp
     [[maybe_unused]]auto prog3 = compilerImpl->Emit(&context3);
     context3.diagnosticEngine->ClearDiagnostics();
 
-    return prog1;
+    return prog3;
 
 //#ifndef NDEBUG
     // CompileForAstCache<Parser, VarBinder, Checker, Analyzer, AstCompiler,

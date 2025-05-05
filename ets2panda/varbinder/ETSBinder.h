@@ -272,6 +272,16 @@ public:
         globalRecordTable_.CleanUp();
     }
 
+    void CopyTo(VarBinder* target) override
+    {
+        auto targetImpl = reinterpret_cast<ETSBinder *>(target);
+
+        targetImpl->defaultImports_ = defaultImports_;
+        InitImplicitThisParam();
+        targetImpl->selectiveExportAliasMultimap_ = selectiveExportAliasMultimap_;;
+
+        VarBinder::CopyTo(target);
+    }
 private:
     void BuildClassDefinitionImpl(ir::ClassDefinition *classDef);
     void InitImplicitThisParam();
@@ -290,14 +300,14 @@ private:
     RecordTable globalRecordTable_;
     RecordTable *recordTable_;
     ArenaMap<parser::Program *, RecordTable *> externalRecordTable_;
-    ArenaVector<ir::ETSImportDeclaration *> defaultImports_;
+    ArenaVector<ir::ETSImportDeclaration *> defaultImports_;  //1
     ArenaVector<ir::ETSImportDeclaration *> dynamicImports_;
     ArenaUnorderedSet<ir::ETSReExportDeclaration *> reExportImports_;
     ArenaSet<util::StringView> reexportedNames_;
     DynamicImportVariables dynamicImportVars_;
-    ir::Identifier *thisParam_ {};
+    ir::Identifier *thisParam_ {}; //2
     ir::AstNode *defaultExport_ {};
-    ModulesToExportedNamesWithAliases selectiveExportAliasMultimap_;
+    ModulesToExportedNamesWithAliases selectiveExportAliasMultimap_; //3
 
     friend class RecordTableContext;
 };

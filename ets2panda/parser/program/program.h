@@ -74,15 +74,11 @@ public:
         return allocator_;
     }
 
-    const varbinder::VarBinder *VarBinder() const
-    {
-        return varbinder_;
-    }
+    void PushVarBinder(varbinder::VarBinder *varbinder);
 
-    varbinder::VarBinder *VarBinder()
-    {
-        return varbinder_;
-    }
+    const varbinder::VarBinder *VarBinder() const;
+
+    varbinder::VarBinder *VarBinder();
 
     ScriptExtension Extension() const
     {
@@ -326,7 +322,6 @@ public:
 
 public:
     ArenaAllocator *allocator_ {};
-    varbinder::VarBinder *varbinder_ {};
     ir::BlockStatement *ast_ {};
     ir::ClassDefinition *globalClass_ {};
     util::StringView sourceCode_ {};
@@ -347,6 +342,7 @@ public:
     std::vector<std::pair<std::string, ir::AstNode *>> declGenExportNodes_;
 
 private:
+    std::map<int32_t, varbinder::VarBinder *> varbinders{};
 #ifndef NDEBUG
     const static uint32_t POISON_VALUE {0x12346789};
     uint32_t poisonValue_ {POISON_VALUE};
