@@ -14,6 +14,8 @@
 set(ES2PANDA_LSP_SRC
   ./src/api.cpp
   ./src/class_hierarchy.cpp
+  ./src/applicable_refactors.cpp
+  ./src/refactors/convert_function.cpp
   ./src/classifier.cpp
   ./src/internal_api.cpp
   ./src/cancellation_token.cpp

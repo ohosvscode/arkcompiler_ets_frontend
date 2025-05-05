@@ -11,6 +11,10 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+ets2panda_add_gtest(lsp_api_test_get_applicable_refactors CPP_SOURCES
+    refactors_convert_function_test.cpp
+)
+
 ets2panda_add_gtest(lsp_get_definition_at_position_test CPP_SOURCES
     get_definition_at_position_test.cpp
 )
