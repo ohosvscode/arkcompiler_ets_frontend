@@ -315,6 +315,7 @@ ir::Statement *ParserImpl::ParseStructDeclaration(ir::ClassDefinitionModifiers m
     ir::ClassDefinition *classDefinition = ParseClassDefinition(modifiers, flags);
     if (classDefinition == nullptr) {  // Error processing.
         // Error is logged inside ParseClassDefinition
+        LOG(INFO, ES2PANDA) << "----------------if (classDefinition == nullptr) ---";
         return AllocBrokenStatement(Lexer()->GetToken().Loc());
     }
 

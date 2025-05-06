@@ -74,6 +74,11 @@ namespace panda::es2panda::parser {
 
 bool ParserImpl::CheckDeclare()
 {
+    Logger::ComponentMask mask {};
+    mask.set(ark::Logger::Component::ES2PANDA);
+    Logger::InitializeStdLogging(Logger::Level::INFO, mask);
+
+
     ASSERT(lexer_->GetToken().KeywordType() == lexer::TokenType::KEYW_DECLARE);
 
     const auto startPos = lexer_->Save();
@@ -97,7 +102,8 @@ bool ParserImpl::CheckDeclare()
                 lexer_->GetToken().KeywordType() == lexer::TokenType::KEYW_NAMESPACE ||
                 lexer_->GetToken().KeywordType() == lexer::TokenType::KEYW_ENUM ||
                 lexer_->GetToken().KeywordType() == lexer::TokenType::KEYW_ABSTRACT ||
-                lexer_->GetToken().KeywordType() == lexer::TokenType::KEYW_INTERFACE) {
+                lexer_->GetToken().KeywordType() == lexer::TokenType::KEYW_INTERFACE ||
+                lexer_->GetToken().KeywordType() == lexer::TokenType::KEYW_STRUCT) {
                 break;
             }
 

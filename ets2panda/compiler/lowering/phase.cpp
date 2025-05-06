@@ -46,6 +46,7 @@
 #include "compiler/lowering/ets/optionalLowering.h"
 #include "compiler/lowering/ets/packageImplicitImport.h"
 #include "compiler/lowering/ets/partialExportClassGen.h"
+#include "compiler/lowering/ets/partialExportStructGen.h"
 #include "compiler/lowering/ets/promiseVoid.h"
 #include "compiler/lowering/ets/recordLowering.h"
 #include "compiler/lowering/ets/setJumpTarget.h"
@@ -104,6 +105,7 @@ static LocalClassConstructionPhase g_localClassLowering;
 static StringComparisonLowering g_stringComparisonLowering;
 static StringConstantsLowering g_stringConstantsLowering;
 static PartialExportClassGen g_partialExportClassGen;
+static PartialExportStructGen g_partialExportStructGen;
 static PackageImplicitImport g_packageImplicitImport;
 static GenericBridgesPhase g_genericBridgesLowering;
 static BoxedTypeLowering g_boxedTypeLowering;
@@ -170,6 +172,7 @@ std::vector<Phase *> GetETSPhaseList()
         &g_stringConstructorLowering,
         &g_stringComparisonLowering,
         &g_partialExportClassGen,
+        &g_partialExportStructGen,
         &g_optionalArgumentsLowering, // #22952 could be moved to earlier phase
         &g_genericBridgesLowering,
         &g_pluginsAfterLowerings,  // pluginsAfterLowerings has to come at the very end, nothing should go after it
@@ -228,6 +231,7 @@ bool Phase::Apply(public_lib::Context *ctx, parser::Program *program)
 #endif
 
     if (!Perform(ctx, program)) {
+        LOG(INFO, ES2PANDA) << "-------------------ggg"<<Name();
         return false;  // NOLINT(readability-simplify-boolean-expr)
     }
 
@@ -382,6 +386,7 @@ std::vector<Phase *> PhaseManager::RebindPhases()
     return {
         &g_initScopesPhaseEts,
         &g_resolveIdentifiers,
+        &g_partialExportStructGen,
     };
 }
 
@@ -392,6 +397,7 @@ std::vector<Phase *> PhaseManager::RecheckPhases()
         &g_initScopesPhaseEts,
         &g_resolveIdentifiers,
         &g_capturedVariables,
+        &g_partialExportStructGen,
         &g_checkerPhase,
     };
 }
