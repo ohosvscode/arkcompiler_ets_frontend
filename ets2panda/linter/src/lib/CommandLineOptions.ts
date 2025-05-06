@@ -25,6 +25,7 @@ export interface CommandLineOptions {
   sdkDefaultApiPath?: string;
   sdkExternalApiPath?: string[];
   arktsWholeProjectPath?: string;
+  skipLinter?: boolean;
   homecheck?: boolean;
   isFollowSdkSettings?: boolean;
 }

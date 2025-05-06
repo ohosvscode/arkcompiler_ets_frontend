@@ -55,8 +55,21 @@ export function run(): void {
 async function runMigrationCliMode(cmdOptions: CommandLineOptions): Promise<void> {
   cmdOptions.isFollowSdkSettings = true;
   const compileOptions = compileLintOptions(cmdOptions);
-  const result = lint(compileOptions, getEtsLoaderPath(compileOptions));
   const mergedProblems = new Map<string, HomeCheckProblemInfo[]>();
+
+  if (cmdOptions.skipLinter === undefined || !cmdOptions.skipLinter) {
+    const result = lint(compileOptions, getEtsLoaderPath(compileOptions));
+    for (const [filePath, problems] of result.problemsInfos) {
+      if (!mergedProblems.has(filePath)) {
+        mergedProblems.set(filePath, []);
+      }
+
+      const filteredProblems = problems.filter((problem) => {
+        return arkts2Rules.includes(problem.ruleTag);
+      });
+      mergedProblems.get(filePath)!.push(...filteredProblems);
+    }
+  }
 
   if (cmdOptions.homecheck === true) {
     const { ruleConfigInfo, projectConfigInfo } = getHomeCheckConfigInfo(cmdOptions);
@@ -70,17 +83,6 @@ async function runMigrationCliMode(cmdOptions: CommandLineOptions): Promise<void
       }
       mergedProblems.get(filePath)!.push(...problems);
     }
-  }
-
-  for (const [filePath, problems] of result.problemsInfos) {
-    if (!mergedProblems.has(filePath)) {
-      mergedProblems.set(filePath, []);
-    }
-
-    const filteredProblems = problems.filter((problem) => {
-      return arkts2Rules.includes(problem.ruleTag);
-    });
-    mergedProblems.get(filePath)!.push(...filteredProblems);
   }
 
   for (const [filePath, problems] of mergedProblems) {
