@@ -1164,6 +1164,12 @@ std::tuple<Type *, ir::Expression *> ETSAnalyzer::CheckAssignmentExprOperatorTyp
     return {sourceType, relationNode};
 }
 
+static bool IsPromiseType(checker::Type *type, ETSChecker *checker)
+{
+    return type->IsETSObjectType() &&
+           type->AsETSObjectType()->GetOriginalBaseType() == checker->GlobalBuiltinPromiseType();
+}
+
 checker::Type *ETSAnalyzer::Check(ir::AwaitExpression *expr) const
 {
     ETSChecker *checker = GetETSChecker();
@@ -1172,14 +1178,27 @@ checker::Type *ETSAnalyzer::Check(ir::AwaitExpression *expr) const
     }
 
     checker::Type *argType = checker->GetApparentType(expr->argument_->Check(checker));
-    // Check the argument type of await expression
-    if (!argType->IsETSObjectType() ||
-        (argType->AsETSObjectType()->GetOriginalBaseType() != checker->GlobalBuiltinPromiseType())) {
-        return checker->TypeError(expr, diagnostic::AWAITED_NOT_PROMISE, expr->Argument()->Start());
+    ArenaVector<Type *> awaitedTypes(checker->Allocator()->Adapter());
+
+    if (argType->IsETSUnionType()) {
+        for (Type *type : argType->AsETSUnionType()->ConstituentTypes()) {
+            if (!IsPromiseType(type, checker)) {
+                return checker->TypeError(expr, diagnostic::AWAITED_NOT_PROMISE, expr->Argument()->Start());
+            }
+
+            Type *typeArg = type->AsETSObjectType()->TypeArguments().at(0);
+            awaitedTypes.push_back(UnwrapPromiseType(typeArg));
+        }
+    } else {
+        if (!IsPromiseType(argType, checker)) {
+            return checker->TypeError(expr, diagnostic::AWAITED_NOT_PROMISE, expr->Argument()->Start());
+        }
+
+        Type *typeArg = argType->AsETSObjectType()->TypeArguments().at(0);
+        awaitedTypes.push_back(UnwrapPromiseType(typeArg));
     }
 
-    Type *type = argType->AsETSObjectType()->TypeArguments().at(0);
-    expr->SetTsType(UnwrapPromiseType(type));
+    expr->SetTsType(argType->IsETSUnionType() ? checker->CreateETSUnionType(std::move(awaitedTypes)) : awaitedTypes[0]);
     return expr->TsType();
 }
 
@@ -1256,8 +1275,7 @@ checker::Signature *ETSAnalyzer::ResolveSignature(ETSChecker *checker, ir::CallE
         expr->Signature() != nullptr) {
         // Note: Only works when rechecking in DeclareOveloadLowering phase
         auto *helperSignature = calleeType->AsETSFunctionType()->GetHelperSignature();
-        checker->ReportWarning({"Detect duplicate signatures, use '", helperSignature->Function()->Id()->Name(),
-                                helperSignature, "' to replace"},
+        checker->LogDiagnostic(diagnostic::DUPLICATE_SIGS, {helperSignature->Function()->Id()->Name(), helperSignature},
                                expr->Start());
         checker->CreateOverloadSigContainer(helperSignature);
         return checker->ResolveCallExpressionAndTrailingLambda(checker->GetOverloadSigContainer(), expr, expr->Start());
@@ -1775,7 +1793,7 @@ checker::Type *ETSAnalyzer::Check(ir::ObjectExpression *expr) const
         return expr->TsType();
     }
 
-    if (expr->PreferredType()->IsETSDynamicType()) {
+    if (expr->PreferredType()->IsETSDynamicType() && !expr->PreferredType()->AsETSDynamicType()->HasDecl()) {
         return CheckDynamic(expr);
     }
 
@@ -2374,7 +2392,8 @@ checker::Type *ETSAnalyzer::Check(ir::AnnotationUsage *st) const
     ETSChecker *checker = GetETSChecker();
     st->Expr()->Check(checker);
 
-    if (!st->GetBaseName()->Variable()->Declaration()->Node()->IsAnnotationDeclaration()) {
+    if (st->GetBaseName()->Variable() == nullptr ||
+        !st->GetBaseName()->Variable()->Declaration()->Node()->IsAnnotationDeclaration()) {
         checker->LogError(diagnostic::NOT_AN_ANNOTATION, {st->GetBaseName()->Name()}, st->GetBaseName()->Start());
         return ReturnTypeForStatement(st);
     }
@@ -3066,9 +3085,7 @@ checker::Type *ETSAnalyzer::Check(ir::TSNonNullExpression *expr) const
     //  If the actual [smart] type is definitely 'null' or 'undefined' then probably CTE should be thrown.
     //  Anyway we'll definitely obtain NullPointerError at runtime.
     if (exprType->DefinitelyETSNullish()) {
-        checker->ReportWarning(
-            {"Bad operand type, the operand of the non-nullish expression is 'null' or 'undefined'."},
-            expr->Expr()->Start());
+        checker->LogDiagnostic(diagnostic::NULLISH_OPERAND, expr->Expr()->Start());
 
         if (expr->expr_->IsIdentifier()) {
             ES2PANDA_ASSERT(expr->expr_->AsIdentifier()->Variable() != nullptr);

@@ -1761,6 +1761,8 @@ Type *ETSChecker::ResolveReferencedType(varbinder::LocalVariable *refVar, const 
     switch (refVar->Declaration()->Node()->Type()) {
         case ir::AstNodeType::TS_INTERFACE_DECLARATION:
             return GetTypeFromInterfaceReference(refVar);
+        case ir::AstNodeType::TS_ENUM_DECLARATION:
+            return GlobalTypeError();
         case ir::AstNodeType::CLASS_DECLARATION:
         case ir::AstNodeType::STRUCT_DECLARATION:
         case ir::AstNodeType::CLASS_DEFINITION:
@@ -2710,10 +2712,10 @@ static ir::BlockStatement *GenGetterSetterBodyHelper(ETSChecker *checker, ArenaV
     return body;
 }
 
-ir::MethodDefinition *ETSChecker::GenerateDefaultGetterSetter(ir::ClassProperty *const property,
-                                                              ir::ClassProperty *const field,
-                                                              varbinder::ClassScope *classScope, bool isSetter,
-                                                              ETSChecker *checker)
+// Need to avoid codecheck
+static std::tuple<ir::ScriptFunction *, varbinder::FunctionScope *, ir::ModifierFlags> GenGetterSetterScriptFunc(
+    ir::ClassProperty *const property, ir::ClassProperty *const field, varbinder::ClassScope *classScope, bool isSetter,
+    ETSChecker *checker)
 {
     auto *paramScope = checker->Allocator()->New<varbinder::FunctionParamScope>(checker->Allocator(), classScope);
     auto *functionScope = checker->Allocator()->New<varbinder::FunctionScope>(checker->Allocator(), paramScope);
@@ -2745,7 +2747,18 @@ ir::MethodDefinition *ETSChecker::GenerateDefaultGetterSetter(ir::ClassProperty 
         ir::ScriptFunction::ScriptFunctionData {GenGetterSetterBodyHelper(checker, stmts, property, functionScope),
                                                 ir::FunctionSignature(nullptr, std::move(params), returnTypeAnn),
                                                 funcFlags, modifierFlag});
+    paramScope->BindNode(func);
+    return {func, functionScope, modifierFlag};
+}
 
+ir::MethodDefinition *ETSChecker::GenerateDefaultGetterSetter(ir::ClassProperty *const property,
+                                                              ir::ClassProperty *const field,
+                                                              varbinder::ClassScope *classScope, bool isSetter,
+                                                              ETSChecker *checker)
+{
+    auto [func, functionScope, modifierFlag] =
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        GenGetterSetterScriptFunc(property, field, classScope, isSetter, checker);
     func->SetRange(field->Range());
     func->SetScope(functionScope);
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
@@ -2755,8 +2768,9 @@ ir::MethodDefinition *ETSChecker::GenerateDefaultGetterSetter(ir::ClassProperty 
     funcExpr->SetRange(func->Range());
     func->AddFlag(ir::ScriptFunctionFlags::METHOD);
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-    auto *method = checker->AllocNode<ir::MethodDefinition>(ir::MethodDefinitionKind::METHOD, methodIdent, funcExpr,
-                                                            modifierFlag, checker->Allocator(), false);
+    auto *method = checker->AllocNode<ir::MethodDefinition>(
+        isSetter ? ir::MethodDefinitionKind::SET : ir::MethodDefinitionKind::GET, methodIdent, funcExpr, modifierFlag,
+        checker->Allocator(), false);
     auto *decl = checker->Allocator()->New<varbinder::FunctionDecl>(checker->Allocator(),
                                                                     property->Key()->AsIdentifier()->Name(), method);
     auto *var = checker->Allocator()->New<varbinder::LocalVariable>(decl, varbinder::VariableFlags::VAR);
@@ -2772,7 +2786,6 @@ ir::MethodDefinition *ETSChecker::GenerateDefaultGetterSetter(ir::ClassProperty 
     method->SetVariable(var);
     method->SetParent(field->Parent());
 
-    paramScope->BindNode(func);
     functionScope->BindNode(func);
 
     auto classCtx = varbinder::LexicalScope<varbinder::ClassScope>::Enter(checker->VarBinder(), classScope);
@@ -2809,8 +2822,9 @@ ir::ClassProperty *GetImplementationClassProp(ETSChecker *checker, ir::ClassProp
     return classProp;
 }
 
-static void SetupGetterSetterFlags(ir::ClassProperty *originalProp, ETSObjectType *classType,
-                                   ir::MethodDefinition *getter, ir::MethodDefinition *setter, const bool inExternal)
+void ETSChecker::SetupGetterSetterFlags(ir::ClassProperty *originalProp, ETSObjectType *classType,
+                                        ir::MethodDefinition *getter, ir::MethodDefinition *setter,
+                                        const bool inExternal)
 {
     auto *const classDef = classType->GetDeclNode()->AsClassDefinition();
     for (auto &method : {getter, setter}) {
@@ -2835,7 +2849,7 @@ static void SetupGetterSetterFlags(ir::ClassProperty *originalProp, ETSObjectTyp
             method->AddModifier(ir::ModifierFlags::DECLARE);
             method->Function()->AddModifier(ir::ModifierFlags::DECLARE);
         }
-
+        this->CheckOverride(method->Function()->Signature());
         method->SetParent(classDef);
         classType->AddProperty<checker::PropertyType::INSTANCE_METHOD>(method->Variable()->AsLocalVariable());
     }

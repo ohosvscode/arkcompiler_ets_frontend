@@ -190,7 +190,8 @@ ir::TypeNode *ETSParser::ParseFunctionType(TypeAnnotationParsingOptions *options
 {
     auto startLoc = Lexer()->GetToken().Start();
     auto params = ParseFunctionParams();
-    bool hasReceiver = !params.empty() && params[0]->AsETSParameterExpression()->Ident()->IsReceiver();
+    bool hasReceiver = !params.empty() && params[0]->IsETSParameterExpression() &&
+                       params[0]->AsETSParameterExpression()->Ident()->IsReceiver();
     if (!Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_ARROW)) {
         if (((*options) & TypeAnnotationParsingOptions::REPORT_ERROR) != 0) {
             LogExpectedToken(lexer::TokenType::PUNCTUATOR_ARROW);
@@ -309,15 +310,17 @@ ir::TypeNode *ETSParser::ParsePotentialFunctionalType(TypeAnnotationParsingOptio
 // Just to reduce the size of ParseTypeAnnotation(...) method
 std::pair<ir::TypeNode *, bool> ETSParser::GetTypeAnnotationFromToken(TypeAnnotationParsingOptions *options)
 {
-    switch (Lexer()->GetToken().Type()) {
-        case lexer::TokenType::LITERAL_IDENT: {
-            auto typeAnnotation = ParseLiteralIdent(options);
-            if (((*options) & TypeAnnotationParsingOptions::POTENTIAL_CLASS_LITERAL) != 0 &&
-                (Lexer()->GetToken().Type() == lexer::TokenType::KEYW_CLASS || IsStructKeyword())) {
-                return std::make_pair(typeAnnotation, false);
-            }
-            return std::make_pair(typeAnnotation, true);
+    auto tokenType = Lexer()->GetToken().Type();
+    if (IsPrimitiveType(Lexer()->GetToken().KeywordType()) || tokenType == lexer::TokenType::LITERAL_IDENT) {
+        auto typeAnnotation = ParseLiteralIdent(options);
+        if (((*options) & TypeAnnotationParsingOptions::POTENTIAL_CLASS_LITERAL) != 0 &&
+            (Lexer()->GetToken().Type() == lexer::TokenType::KEYW_CLASS || IsStructKeyword())) {
+            return std::make_pair(typeAnnotation, false);
         }
+        return std::make_pair(typeAnnotation, true);
+    }
+
+    switch (tokenType) {
         case lexer::TokenType::LITERAL_NULL: {
             auto typeAnnotation = AllocNode<ir::ETSNullType>(Allocator());
             typeAnnotation->SetRange(Lexer()->GetToken().Loc());
@@ -511,6 +514,9 @@ ir::TypeNode *ETSParser::ParseTypeAnnotation(TypeAnnotationParsingOptions *optio
     // if there is prefix readonly parameter type, change the return result to ETSTypeReference, like Readonly<>
     if (Lexer()->TryEatTokenFromKeywordType(lexer::TokenType::KEYW_READONLY)) {
         typeAnnotation = ParseTypeAnnotationNoPreferParam(options);
+        if (typeAnnotation == nullptr) {
+            return nullptr;
+        }
         if (!typeAnnotation->IsTSArrayType() && !typeAnnotation->IsETSTuple() &&
             !(typeAnnotation->IsETSTypeReference() &&
               typeAnnotation->AsETSTypeReference()->BaseName()->Name() == compiler::Signatures::ARRAY)) {

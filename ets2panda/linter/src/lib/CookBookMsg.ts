@@ -16,7 +16,7 @@
 export const cookBookMsg: string[] = [];
 export const cookBookTag: string[] = [];
 
-for (let i = 0; i <= 348; i++) {
+for (let i = 0; i <= 357; i++) {
   cookBookMsg[i] = '';
 }
 
@@ -242,7 +242,8 @@ cookBookTag[206] = '"debugger" is not supported (arkts-no-debugger-stmt)';
 cookBookTag[207] = 'Special arguments object inside functions are not supported (arkts-no-arguments-obj)';
 cookBookTag[208] = 'Tagged templates are not supported (arkts-no-tagged-templates)';
 cookBookTag[209] = 'The index expression must be of a numeric type (arkts-array-index-expr-type)';
-cookBookTag[210] = 'The switch expression type must be of type number,string or enum (arkts-switch-expr)';
+cookBookTag[210] =
+  'The switch expression type must be of type char, byte, short, int, long, string or enum (arkts-switch-expr)';
 cookBookTag[211] = 'No two case constant expressions have identical values.(arkts-case-expr)';
 cookBookTag[212] = 'The index expression must be zero or positive value.(arkts-array-index-negative)';
 cookBookTag[222] = 'Import for side-effect only is prohibited.(arkts-no-side-effect-import)';
@@ -250,7 +251,7 @@ cookBookTag[232] = 'Lazy import is not supported(arkts-no-lazy-import)';
 cookBookTag[233] = 'Dynamic import is not supported(arkts-no-dynamic-import)';
 cookBookTag[234] = 'Decorators are not supported(arkts-no-ts-decorators)';
 cookBookTag[235] = 'Avoid using union types (arkts-common-union-member-access)';
-cookBookTag[236] = 'Method cant\'t override filed in interface implemented (arkts-no-method-overriding-field)';
+cookBookTag[236] = 'Method can\'t override filed in interface implemented (arkts-no-method-overriding-field)';
 cookBookTag[237] = 'Array and tuple are different type(arkts-no-tuples-arrays)';
 cookBookTag[238] = 'The static property has no initializer (arkts-class-static-initialization)';
 cookBookTag[239] = 'This keyword cannot be used as identifiers (arkts-invalid-identifier)';
@@ -267,16 +268,23 @@ cookBookTag[259] = 'ArkUI interface should be imported before using (arkui-modul
 cookBookTag[260] = 'The "@Entry" annotation does not support dynamic parameters (arkui-entry-annotation-parameters)';
 cookBookTag[263] =
   'The "@Provide" annotation does not support dynamic parameters (arkui-provide-annotation-parameters)';
-cookBookTag[300] = 'The function type should be explicit (arkts-no-ts-like-function)';
+cookBookTag[264] = 'Direct usage of interop JS objects is not supported (arkts-interop-js-object-usage)';
+cookBookTag[265] = 'Direct inheritance of interop JS classes is not supported (arkts-interop-js2s-inherit-js-class)';
+cookBookTag[266] = 'Direct usage of interop JS objects is not supported (arkts-interop-js2s-traverse-js-instance)';
+cookBookTag[267] = 'Direct usage of interop JS functions is not supported (arkts-interop-js2s-js-call-static-function)';
+cookBookTag[271] = 'No support for static dynamic import (arkts-interop-d2s-dynamic-import)';
+cookBookTag[272] = 'No support for static dynamic import (arkts-interop-ts2s-dynamic-import-ts)';
+cookBookTag[273] = 'No support for static dynamic import (arkts-interop-js2s-dynamic-import-js)';
+cookBookTag[300] = 'The function type should be explicit (arkts-no-ts-like-function-call)';
 cookBookTag[301] = 'Importing from "oh module" requires specifying full path (arkts-ohmurl-full-path)';
 cookBookTag[302] =
-  'Class type is not compatible with "Object" parameter in interop call (arkts-interop-call-object-param)';
+  'Class type is not compatible with "Object" parameter in interop call (arkts-interop-d2s-static-object-on-dynamic-instance)';
 cookBookTag[303] =
-  'Reflect API usage is not allowed in interop calls when an "Object" parameter receives a class instance (arkts-interop-call-reflect)';
+  'Reflect API usage is not allowed in interop calls when an "Object" parameter receives a class instance (arkts-interop-d2s-static-reflect-on-dynamic-instance)';
 cookBookTag[304] = 'Duplicate function name in namespace are not allowed (arkts-no-duplicate-function-name)';
-cookBookTag[305] = 'Typescript class decorators are not allowed (arkts-interop-no-decorators)';
-cookBookTag[306] = 'Cannot access typescript types directly (arkts-interop-access-ts-types)';
-cookBookTag[307] = 'Trying to catch typescript errors is not permitted (arkts-interop-ts-function)';
+cookBookTag[305] = 'Typescript class decorators are not allowed (arkts-interop-ts2s-no-ts-decorator)';
+cookBookTag[306] = 'Cannot access typescript types directly (arkts-interop-ts2s-static-access-ts-type)';
+cookBookTag[307] = 'Trying to catch typescript errors is not permitted (arkts-interop-ts2s-ts-exception)';
 cookBookTag[308] = 'Type "void" has no instances.(sdk-limited-void-type)';
 cookBookTag[309] = 'API no longer supports optional methods (sdk-optional-methods)';
 cookBookTag[310] =
@@ -290,31 +298,33 @@ cookBookTag[315] = 'API path have changed - please update your imports according
 cookBookTag[316] = 'Using typeof as a type is not allowed in this API (sdk-type-query)';
 cookBookTag[317] = '"use shared" is not supported (arkts-limited-stdlib-no-use-shared)';
 cookBookTag[318] = '"use concurrent" is not supported (arkts-limited-stdlib-no-use-concurrent)';
-cookBookTag[319] = 'Direct usage of interop JS objects is not supported (arkts-interop-js-object-usage)';
 cookBookTag[321] = 'Import Concurrency is not required (arkts-limited-stdlib-no-import-concurrency)';
 cookBookTag[322] = 'isConcurrent is not supported (arkts-limited-stdlib-no-support-isConcurrent)';
-cookBookTag[323] = 'Direct export of interop JS objects is not supported (arkts-interop-js-object-export)';
-cookBookTag[324] = 'Direct export of interop ArkTS1.0 objects is not supported (arkts-interop-arkts1-object-export)';
+cookBookTag[323] = 'Direct export of interop JS objects is not supported (arkts-interop-js2s-export-js)';
+cookBookTag[324] = 'Direct export of interop ArkTS1.0 objects is not supported (arkts-interop-d2s-export-entity)';
 cookBookTag[325] = 'Object literal not compatible with target class or union type. (interop-dynamic-object-literals)';
-cookBookTag[329] = 'No support for static dynamic import (interop-static-dynamically-import-dynamic)';
+cookBookTag[326] = 'It is not allowed to create object literal in interop calls (interop-static-object-literals)';
 cookBookTag[330] = 'Importing directly from "JS" module is not supported (arkts-no-js-import)';
 cookBookTag[331] = 'ArkTS directly call JS functions or parameters is not supported (arkts-no-call-js-function)';
 cookBookTag[332] = 'Properties of interop objects can\'t be accessed directly (arkts-no-js-obj-property)';
-cookBookTag[333] = 'Casting interop JS objects to "number" type is not allowed (arkts-no-js-number-import)';
+cookBookTag[333] = 'Casting interop JS objects to primitive types is not allowed (arkts-no-js-primitive-types-import)';
 cookBookTag[334] = 'The "typeof" expression can\'t be used with interop JS objects (arkts-interop-import-typeof-js)';
 cookBookTag[335] = 'Interop object does not have property num (arkts-interop-does-not-have-num)';
 cookBookTag[336] = 'Binary operations on js objects (arkts-no-js-obj-binary-operation)';
 cookBookTag[337] =
-  'Importing data directly from the "JS" module for comparison is not supported (arkts-js-data-compare)';
+  'Importing data directly from the "JS" module for comparison is not supported (arkts-interop-js2s-compare-js-data)';
 cookBookTag[338] =
-  '"JS" objects can\'t be used directly as operands of the equality operators (arkts-js-equality-judgment)';
-cookBookTag[339] = 'Interop objects can\'t be indexed directly (arkts-no-js-index-import)';
-cookBookTag[341] = 'ArkTS directly instantiated JS objects is not supported (arkts-no-js-obj-instantiated)';
-cookBookTag[342] = 'Calling methods of JS Object directly in interop is not allowed (arkts-no-call-class-method)';
-cookBookTag[343] = 'Usage of "instanceof" operator is not allowed with interop objects (arkts-no-import-obj-type)';
-cookBookTag[344] = 'Interop objects can\'t be incremented or decremented (arkts-no-js-obj-increases-decreases)';
+  '"JS" objects can\'t be used directly as operands of the equality operators (arkts-interop-js2s-equality-judgment)';
+cookBookTag[339] = 'Interop objects can\'t be indexed directly (arkts-interop-js2s-access-js-index)';
+cookBookTag[341] = 'ArkTS directly instantiated JS objects is not supported (arkts-interop-js2s-create-js-instance)';
+cookBookTag[342] = 'Calling methods of JS Object directly in interop is not allowed (arkts-interop-js2s-call-js-method)';
+cookBookTag[343] = 'Usage of "instanceof" operator is not allowed with interop objects (arkts-interop-js2s-instanceof-js-type)';
+cookBookTag[344] = 'Interop objects can\'t be incremented or decremented (arkts-interop-js2s-self-addtion-reduction)';
 cookBookTag[345] = 'Using thisArgs as a type is not allowed in this API (arkts-builtin-thisArgs)';
 cookBookTag[346] = 'Using "Symbol.iterator" is not allowed in this API (arkts-builtin-symbol-iterator)';
 cookBookTag[347] = 'Not support propertydescriptor (arkts-builtin-no-property-descriptor)';
 cookBookTag[348] = 'API is not support ctor signature and func (arkts-builtin-cotr)';
-cookBookTag[349] = 'SharedArrayBuffer is not supported (arkts-no-support-sharedarraybuffer)';
+cookBookTag[349] = 'SharedArrayBuffer is not supported (arkts-no-need-stdlib-sharedArrayBuffer)';
+cookBookTag[355] = 'Usage of standard library is restricted(arkts-limited-stdlib-no-sendable-decorator)';
+cookBookTag[356] = 'Usage of standard library is restricted(arkts-limited-stdlib-no-concurrent-decorator)';
+cookBookTag[357] = 'Worker are not supported(arkts-no-need-stdlib-worker)';

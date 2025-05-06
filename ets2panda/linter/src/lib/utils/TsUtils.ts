@@ -15,6 +15,7 @@
 
 import * as path from 'node:path';
 import * as ts from 'typescript';
+import * as fs from 'fs';
 import type { IsEtsFileCallback } from '../IsEtsFileCallback';
 import { FaultID } from '../Problems';
 import { ARKTS_IGNORE_DIRS, ARKTS_IGNORE_DIRS_OH_MODULES, ARKTS_IGNORE_FILES } from './consts/ArktsIgnorePaths';
@@ -45,7 +46,7 @@ import { ETS } from './consts/TsSuffix';
 import { STRINGLITERAL_NUMBER, STRINGLITERAL_NUMBER_ARRAY } from './consts/StringLiteral';
 import { ETS_MODULE, VALID_OHM_COMPONENTS_MODULE_PATH } from './consts/OhmUrl';
 import { EXTNAME_ETS, EXTNAME_JS, EXTNAME_TS, EXTNAME_D_TS } from './consts/ExtensionName';
-import { USE_STATIC } from './consts/InteropAPI';
+import { InteropType, USE_STATIC } from './consts/InteropAPI';
 
 export const SYMBOL = 'Symbol';
 export const SYMBOL_CONSTRUCTOR = 'SymbolConstructor';
@@ -1824,12 +1825,28 @@ export class TsUtils {
     if (sym === undefined) {
       return undefined;
     }
+    return TsUtils.getVariableSymbolDeclarationTypeNode(sym);
+  }
+
+  static getVariableSymbolDeclarationTypeNode(sym: ts.Symbol): ts.TypeNode | undefined {
+    const decl = TsUtils.getDeclaration(sym);
+    if (!!decl && ts.isVariableDeclaration(decl)) {
+      return decl.type;
+    }
+    return undefined;
+  }
+
+  getDeclarationTypeNode(node: ts.Node): ts.TypeNode | undefined {
+    const sym = this.trueSymbolAtLocation(node);
+    if (sym === undefined) {
+      return undefined;
+    }
     return TsUtils.getSymbolDeclarationTypeNode(sym);
   }
 
   static getSymbolDeclarationTypeNode(sym: ts.Symbol): ts.TypeNode | undefined {
     const decl = TsUtils.getDeclaration(sym);
-    if (!!decl && ts.isVariableDeclaration(decl)) {
+    if (!!decl && (ts.isVariableDeclaration(decl) || ts.isPropertyDeclaration(decl))) {
       return decl.type;
     }
     return undefined;
@@ -1841,7 +1858,7 @@ export class TsUtils {
   }
 
   static symbolHasEsObjectType(sym: ts.Symbol): boolean {
-    const typeNode = TsUtils.getSymbolDeclarationTypeNode(sym);
+    const typeNode = TsUtils.getVariableSymbolDeclarationTypeNode(sym);
     return typeNode !== undefined && TsUtils.isEsObjectType(typeNode);
   }
 
@@ -3567,8 +3584,12 @@ export class TsUtils {
 
     // Ensure import is from ArkTS1 file and usage is in ArkTS1.2 file
     const currentSourceFile = node.getSourceFile();
-    return importSourceFile.fileName.endsWith(EXTNAME_ETS) && currentSourceFile.fileName.endsWith(EXTNAME_ETS) &&
-      !TsUtils.isArkts12File(importSourceFile) && TsUtils.isArkts12File(currentSourceFile);
+    return (
+      importSourceFile.fileName.endsWith(EXTNAME_ETS) &&
+      currentSourceFile.fileName.endsWith(EXTNAME_ETS) &&
+      !TsUtils.isArkts12File(importSourceFile) &&
+      TsUtils.isArkts12File(currentSourceFile)
+    );
   }
 
   static isArkts12File(sourceFile: ts.SourceFile): boolean {
@@ -3597,27 +3618,56 @@ export class TsUtils {
     return str;
   }
 
-  isInterop(node: ts.Node): boolean {
-    const declNode = this.getDeclarationNode(node);
-    if (!declNode) {
-      return false;
+  static resolveModuleAndCheckInterop(callExpr: ts.CallExpression, currentFile: string): InteropType | undefined {
+    const moduleName = callExpr.arguments[0];
+    if (!ts.isStringLiteral(moduleName)) {
+      return undefined;
     }
-    const sourceFile = declNode.getSourceFile();
-    const fileName = sourceFile.fileName;
 
+    const modules = currentFile.split('/');
+    modules.pop();
+    const currentModule = modules.join('/');
+    const importedModule = path.resolve(currentModule, moduleName.text);
+
+    const importedFile = TsUtils.resolveImportModule(importedModule);
+    if (!importedFile) {
+      return undefined;
+    }
+
+    const importSource = ts.sys.readFile(importedFile);
+    if (!importSource) {
+      return undefined;
+    }
+
+    return TsUtils.checkFileForInterop(importedFile, importSource);
+  }
+
+  static resolveImportModule(importedModule: string): string | undefined {
+    const extensions = ['.ts', '.js', '.ets'];
+    for (const ext of extensions) {
+      const tryPath = path.resolve(importedModule + ext);
+      if (fs.existsSync(tryPath)) {
+        return tryPath;
+      }
+    }
+
+    return undefined;
+  }
+
+  static checkFileForInterop(fileName: string, importSource: string): InteropType {
     if (fileName.endsWith(EXTNAME_JS)) {
-      return true;
+      return InteropType.JS;
     }
 
     if (fileName.endsWith(EXTNAME_TS) && !fileName.endsWith(EXTNAME_D_TS)) {
-      return true;
+      return InteropType.TS;
     }
 
-    if (fileName.endsWith(EXTNAME_ETS) && !TsUtils.isArkts12File(sourceFile)) {
-      return true;
+    if (fileName.endsWith(EXTNAME_ETS) && !importSource.includes('\'use static\'')) {
+      return InteropType.LEGACY;
     }
 
-    return false;
+    return InteropType.NONE;
   }
 
   isJsImport(node: ts.Node): boolean {
@@ -3626,8 +3676,7 @@ export class TsUtils {
       const declaration = symbol.declarations?.[0];
       if (declaration) {
         const sourceFile = declaration.getSourceFile();
-        const isFromJs = sourceFile.fileName.endsWith(EXTNAME_JS);
-        return isFromJs;
+        return sourceFile.fileName.endsWith(EXTNAME_JS);
       }
     }
     return false;

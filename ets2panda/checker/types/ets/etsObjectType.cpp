@@ -203,27 +203,41 @@ ETSFunctionType *ETSObjectType::CreateMethodTypeForProp(const util::StringView &
     return GetRelation()->GetChecker()->AsETSChecker()->CreateETSMethodType(name, {{}, Allocator()->Adapter()});
 }
 
+static void AddSignature(std::vector<Signature *> &signatures, PropertySearchFlags flags, ETSChecker *checker,
+                         varbinder::LocalVariable *found)
+{
+    for (auto *it : found->TsType()->AsETSFunctionType()->CallSignatures()) {
+        if (std::find(signatures.begin(), signatures.end(), it) != signatures.end()) {
+            continue;
+        }
+        if (((flags & PropertySearchFlags::IGNORE_ABSTRACT) != 0) && it->HasSignatureFlag(SignatureFlags::ABSTRACT)) {
+            continue;
+        }
+        if (std::any_of(signatures.begin(), signatures.end(), [&it, &checker](auto sig) {
+                return checker->AreOverrideCompatible(sig, it) &&
+                       it->Owner()->HasObjectFlag(ETSObjectFlags::INTERFACE) &&
+                       (checker->Relation()->IsSupertypeOf(it->Owner(), sig->Owner()) ||
+                        !sig->Owner()->HasObjectFlag(ETSObjectFlags::INTERFACE));
+            })) {
+            continue;
+        }
+        // Issue: #18720
+        // NOLINTNEXTLINE(clang-analyzer-core.CallAndMessage)
+        signatures.emplace_back(it);
+    }
+}
+
 varbinder::LocalVariable *ETSObjectType::CollectSignaturesForSyntheticType(std::vector<Signature *> &signatures,
                                                                            const util::StringView &name,
                                                                            PropertySearchFlags flags) const
 {
-    auto const addSignature = [&signatures, flags](varbinder::LocalVariable *found) -> void {
-        for (auto *it : found->TsType()->AsETSFunctionType()->CallSignatures()) {
-            if (((flags & PropertySearchFlags::IGNORE_ABSTRACT) != 0) &&
-                it->HasSignatureFlag(SignatureFlags::ABSTRACT)) {
-                continue;
-            }
-            // Issue: #18720
-            // NOLINTNEXTLINE(clang-analyzer-core.CallAndMessage)
-            signatures.push_back(&*it);
-        }
-    };
+    auto *checker = GetRelation()->GetChecker()->AsETSChecker();
 
     if ((flags & PropertySearchFlags::SEARCH_STATIC_METHOD) != 0) {
         if (auto *found = GetOwnProperty<PropertyType::STATIC_METHOD>(name);
             found != nullptr && !found->TsType()->IsTypeError()) {
             ES2PANDA_ASSERT(found->TsType()->IsETSFunctionType());
-            addSignature(found);
+            AddSignature(signatures, flags, checker, found);
         }
     }
 
@@ -231,14 +245,28 @@ varbinder::LocalVariable *ETSObjectType::CollectSignaturesForSyntheticType(std::
         if (auto *found = GetOwnProperty<PropertyType::INSTANCE_METHOD>(name);
             found != nullptr && !found->TsType()->IsTypeError()) {
             ES2PANDA_ASSERT(found->TsType()->IsETSFunctionType());
-            addSignature(found);
+            AddSignature(signatures, flags, checker, found);
         }
     }
 
     if (superType_ != nullptr && ((flags & PropertySearchFlags::SEARCH_IN_BASE) != 0)) {
-        return superType_->CollectSignaturesForSyntheticType(signatures, name, flags);
+        superType_->CollectSignaturesForSyntheticType(signatures, name, flags);
     }
 
+    ArenaVector<ETSObjectType *> interfaces(Allocator()->Adapter());
+    checker->GetInterfacesOfClass(const_cast<ETSObjectType *>(this), interfaces);
+
+    for (auto *const &interface : interfaces) {
+        if (interface != nullptr && ((flags & PropertySearchFlags::SEARCH_IN_INTERFACES) != 0) &&
+            !this->IsPartial()) {  // NOTE: issue 24548
+            if (auto *found =
+                    interface->GetProperty(name, flags | PropertySearchFlags::DISALLOW_SYNTHETIC_METHOD_CREATION);
+                found != nullptr && !found->TsType()->IsTypeError()) {
+                ES2PANDA_ASSERT(found->TsType()->IsETSFunctionType());
+                AddSignature(signatures, flags, checker, found);
+            }
+        }
+    }
     return nullptr;
 }
 
@@ -313,20 +341,40 @@ std::vector<varbinder::LocalVariable *> ETSObjectType::Fields() const
 std::vector<const varbinder::LocalVariable *> ETSObjectType::ForeignProperties() const
 {
     std::vector<const varbinder::LocalVariable *> foreignProps;
-    std::unordered_set<util::StringView> ownProps;
+
+    // spec 9.3: all names in static and, separately, non-static class declaration scopes must be unique.
+    std::unordered_set<util::StringView> ownInstanceProps;
+    std::unordered_set<util::StringView> ownStaticProps;
 
     EnsurePropertiesInstantiated();
-    ownProps.reserve(properties_.size());
+    ownInstanceProps.reserve(properties_.size());
+    ownStaticProps.reserve(properties_.size());
 
     for (const auto *prop : GetAllProperties()) {
-        ownProps.insert(prop->Name());
+        if (prop->HasFlag(varbinder::VariableFlags::STATIC)) {
+            ownStaticProps.insert(prop->Name());
+        } else {
+            ownInstanceProps.insert(prop->Name());
+        }
     }
 
-    std::map<util::StringView, const varbinder::LocalVariable *> allProps {};
-    Iterate([&allProps](const varbinder::LocalVariable *var) { allProps.emplace(var->Name(), var); });
+    std::map<util::StringView, const varbinder::LocalVariable *> allInstanceProps {};
+    std::map<util::StringView, const varbinder::LocalVariable *> allStaticProps {};
+    Iterate([&allInstanceProps, &allStaticProps](const varbinder::LocalVariable *var) {
+        if (var->HasFlag(varbinder::VariableFlags::STATIC)) {
+            allStaticProps.emplace(var->Name(), var);
+        } else {
+            allInstanceProps.emplace(var->Name(), var);
+        }
+    });
 
-    for (const auto &[name, var] : allProps) {
-        if (ownProps.find(name) == ownProps.end()) {
+    for (const auto &[name, var] : allInstanceProps) {
+        if (ownInstanceProps.find(name) == ownInstanceProps.end()) {
+            foreignProps.push_back(var);
+        }
+    }
+    for (const auto &[name, var] : allStaticProps) {
+        if (ownStaticProps.find(name) == ownStaticProps.end()) {
             foreignProps.push_back(var);
         }
     }

@@ -345,16 +345,6 @@
             "severity": "ERROR"
         },
         {
-            "line": 128,
-            "column": 15,
-            "endLine": 128,
-            "endColumn": 23,
-            "problem": "ExplicitFunctionType",
-            "suggest": "",
-            "rule": "The function type should be explicit (arkts-no-ts-like-function)",
-            "severity": "ERROR"
-        },
-        {
             "line": 129,
             "column": 15,
             "endLine": 129,
@@ -775,16 +765,6 @@
             "severity": "ERROR"
         },
         {
-            "line": 178,
-            "column": 14,
-            "endLine": 178,
-            "endColumn": 22,
-            "problem": "ExplicitFunctionType",
-            "suggest": "",
-            "rule": "The function type should be explicit (arkts-no-ts-like-function)",
-            "severity": "ERROR"
-        },
-        {
             "line": 179,
             "column": 7,
             "endLine": 179,
@@ -841,7 +821,7 @@
             "endColumn": 12,
             "problem": "SwitchExpression",
             "suggest": "",
-            "rule": "The switch expression type must be of type number,string or enum (arkts-switch-expr)",
+            "rule": "The switch expression type must be of type char, byte, short, int, long, string or enum (arkts-switch-expr)",
             "severity": "ERROR"
         },
         {

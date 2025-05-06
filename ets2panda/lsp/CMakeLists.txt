@@ -13,6 +13,7 @@
 
 set(ES2PANDA_LSP_SRC
   ./src/api.cpp
+  ./src/class_hierarchy.cpp
   ./src/classifier.cpp
   ./src/internal_api.cpp
   ./src/cancellation_token.cpp
@@ -32,6 +33,7 @@ set(ES2PANDA_LSP_SRC
   ./src/inlay_hints.cpp
   ./src/create_type_help_items.cpp
   ./src/signature_help_items.cpp
+  ./src/signature_help.cpp
 )
 
 panda_add_library(${LSP_LIB} SHARED ${ES2PANDA_LSP_SRC})

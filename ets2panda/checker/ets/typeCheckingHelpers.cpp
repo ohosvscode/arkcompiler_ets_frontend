@@ -1395,6 +1395,9 @@ bool ETSChecker::CheckLambdaAssignable(ir::Expression *param, ir::ScriptFunction
 {
     ES2PANDA_ASSERT(param->IsETSParameterExpression());
     ir::AstNode *typeAnn = param->AsETSParameterExpression()->Ident()->TypeAnnotation();
+    if (typeAnn == nullptr) {
+        return false;
+    }
     if (typeAnn->IsETSTypeReference() && !typeAnn->AsETSTypeReference()->TsType()->IsETSArrayType()) {
         typeAnn = DerefETSTypeReference(typeAnn);
     }
@@ -1402,12 +1405,17 @@ bool ETSChecker::CheckLambdaAssignable(ir::Expression *param, ir::ScriptFunction
     if (!typeAnn->IsETSFunctionType()) {
         // the surrounding function is made so we can *bypass* the typecheck in the "inference" context,
         // however the body of the function has to be checked in any case
-        lambda->Parent()->Check(this);
         if (typeAnn->IsETSUnionType()) {
+            lambda->Parent()->Check(this);
             return CheckLambdaAssignableUnion(typeAnn, lambda);
         }
+
         Type *paramType = param->AsETSParameterExpression()->Ident()->TsType();
-        return paramType->IsETSObjectType() && Relation()->IsSupertypeOf(paramType, GlobalBuiltinFunctionType());
+        if (paramType->IsETSObjectType() && Relation()->IsSupertypeOf(paramType, GlobalBuiltinFunctionType())) {
+            lambda->Parent()->Check(this);
+            return true;
+        }
+        return false;
     }
 
     ir::ETSFunctionType *calleeType = typeAnn->AsETSFunctionType();

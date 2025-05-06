@@ -17,5 +17,4 @@ declare namespace MySpace{
     foo():void
 }
 /* @@? 17:10 Error SyntaxError: Unexpected token ':'. */
-/* @@? 17:10 Error SyntaxError: Unexpected token ':'. */
-/* @@? 17:10 Error SyntaxError: Unexpected token ':'. */
+/* @@? 17:11 Error SyntaxError: Unexpected token 'void'. */

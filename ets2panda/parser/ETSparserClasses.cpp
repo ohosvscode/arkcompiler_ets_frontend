@@ -429,6 +429,10 @@ ir::ModifierFlags ETSParser::ParseClassMethodModifiers(bool seenStatic)
 
 ir::TypeNode *ETSParser::ConvertToOptionalUnionType(ir::TypeNode *typeAnno)
 {
+    if (typeAnno == nullptr) {
+        return nullptr;
+    }
+
     // NOLINTNEXTLINE(clang-analyzer-core.CallAndMessage)
     if (!typeAnno->IsETSUnionType()) {
         ArenaVector<ir::TypeNode *> types(Allocator()->Adapter());
@@ -469,6 +473,11 @@ void ETSParser::ParseClassFieldDefinition(ir::Identifier *fieldName, ir::Modifie
     }
     if (Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_COLON)) {
         typeAnnotation = ParseTypeAnnotation(&options);
+        if (typeAnnotation == nullptr) {
+            LogError(diagnostic::ID_EXPECTED);
+            return;
+        }
+
         endLoc = typeAnnotation->End();
     }
 
@@ -586,18 +595,13 @@ void ETSParser::UpdateMemberModifiers(ir::ModifierFlags &memberModifiers, bool &
     }
 }
 
-std::tuple<bool, bool, bool> ETSParser::HandleClassElementModifiers(ArenaVector<ir::AnnotationUsage *> &annotations,
-                                                                    ir::ModifierFlags &memberModifiers)
+std::tuple<bool, bool, bool> ETSParser::HandleClassElementModifiers(ir::ModifierFlags &memberModifiers)
 {
     auto [modifierFlags, isStepToken, isDefault] = ParseClassMemberAccessModifiers();
     memberModifiers |= modifierFlags;
 
     bool seenStatic = false;
     UpdateMemberModifiers(memberModifiers, seenStatic);
-
-    if (!annotations.empty() && (memberModifiers & ir::ModifierFlags::ABSTRACT) != 0) {
-        LogError(diagnostic::ANNOTATION_ABSTRACT, {}, Lexer()->GetToken().Start());
-    }
 
     return {seenStatic, isStepToken, isDefault};
 }
@@ -673,7 +677,7 @@ ir::AstNode *ETSParser::ParseClassElement(const ArenaVector<ir::AstNode *> &prop
         return ParseClassStaticBlock();
     }
 
-    auto [seenStatic, isStepToken, isDefault] = HandleClassElementModifiers(annotations, memberModifiers);
+    auto [seenStatic, isStepToken, isDefault] = HandleClassElementModifiers(memberModifiers);
     auto delcStartLoc = Lexer()->GetToken().Start();
     ir::AstNode *result = ParseClassElementHelper(properties, std::make_tuple(modifiers, memberModifiers, flags),
                                                   std::make_tuple(seenStatic, isStepToken, isDefault),

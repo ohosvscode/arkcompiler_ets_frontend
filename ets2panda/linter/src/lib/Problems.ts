@@ -189,11 +189,17 @@ export enum FaultID {
   DuplicateDeclNameFromSdk,
   SdkTypeQuery,
   IsConcurrentDeprecated,
+  InteropStaticObjectLiterals,
   InteropJsObjectUsage,
+  InteropJsObjectInheritance,
+  InteropJsObjectTraverseJsInstance,
+  InteropJsObjectCallStaticFunc,
   InteropJsObjectExport,
   InteropArkTs1ObjectExport,
   LimitedStdLibNoImportConcurrency,
-  InteropStaticDynamicImport,
+  InteropDynamicImport,
+  InteropDynamicImportTs,
+  InteropDynamicImportJs,
   InteropObjectLiteralCompatibility,
   InterOpImportJs,
   CallJSFunction,
@@ -214,6 +220,9 @@ export enum FaultID {
   NoPropertyDescritor,
   BuiltinNoCtorFunc,
   SharedArrayBufferDeprecated,
+  LimitedStdLibNoSendableDecorator,
+  LimitedStdLibNoDoncurrentDecorator,
+  NoNeedStdlibWorker,
   // this should always be last enum
   LAST_ID
 }

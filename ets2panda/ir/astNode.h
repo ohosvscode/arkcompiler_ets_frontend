@@ -523,6 +523,7 @@ public:
 
     std::string DumpJSON() const;
     std::string DumpEtsSrc() const;
+    std::string DumpDecl() const;
 
     virtual void Dump(ir::AstDumper *dumper) const = 0;
     virtual void Dump(ir::SrcDumper *dumper) const = 0;
@@ -562,6 +563,7 @@ protected:
         type_ = type;
     }
 
+    friend class SizeOfNodeTest;
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
     AstNode *parent_ {};
     lexer::SourceRange range_ {};
@@ -619,6 +621,7 @@ protected:
     Annotated(Annotated const &other) : T(static_cast<T const &>(other)) {}
 
 private:
+    friend class SizeOfNodeTest;
     TypeNode *typeAnnotation_ {};
 };
 
