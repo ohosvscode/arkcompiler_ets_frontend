@@ -351,6 +351,18 @@ std::pair<ir::TypeNode *, bool> ETSParser::GetTypeAnnotationFromToken(TypeAnnota
             return std::make_pair(ParseETSTupleType(options), true);
         case lexer::TokenType::KEYW_THIS:
             return std::make_pair(ParseThisType(options), true);
+        case lexer::TokenType::PUNCTUATOR_LESS_THAN: {
+            auto savedPosition = Lexer()->Save();
+            Lexer()->NextToken();
+            if (Lexer()->GetToken().Type() == lexer::TokenType::LITERAL_IDENT) {
+                if (Lexer()->Lookahead() == lexer::LEX_CHAR_GREATER_THAN) {
+                    LogError(diagnostic::ERROR_ARKTS_ONLY_AS_CASTS);
+                }
+            }
+            Lexer()->Rewind(savedPosition);
+
+            return {nullptr, true};
+        }
         default: {
             return {nullptr, true};
         }
