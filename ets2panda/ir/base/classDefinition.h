@@ -21,6 +21,7 @@
 #include "ir/srcDump.h"
 #include "ir/annotationAllowed.h"
 #include "ir/astNode.h"
+#include "ir/declDump.h"
 #include "ir/expressions/identifier.h"
 #include "ir/jsDocAllowed.h"
 #include "ir/statements/annotationUsage.h"
@@ -500,6 +501,7 @@ private:
     void DumpGlobalClass(ir::SrcDumper *dumper) const;
     void DumpPrefix(ir::SrcDumper *dumper) const;
     bool RegisterUnexportedForDeclGen(ir::SrcDumper *dumper) const;
+    std::unique_ptr<DeclDump> StoreDeclForExportTable(ir::SrcDumper *dumper, const ir::AstNode *node) const;
 
     friend class SizeOfNodeTest;
     varbinder::LocalScope *scope_ {nullptr};

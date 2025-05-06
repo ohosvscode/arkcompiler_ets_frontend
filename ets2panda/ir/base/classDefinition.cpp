@@ -248,6 +248,19 @@ void ClassDefinition::DumpPrefix(ir::SrcDumper *dumper) const
     }
 }
 
+std::unique_ptr<DeclDump> ClassDefinition::StoreDeclForExportTable(ir::SrcDumper *dumper, const ir::AstNode *node) const
+{
+    if (!dumper->IsDeclgen()) {
+        return nullptr;
+    }
+
+    if (!IsExported() && !IsDefaultExported()) {
+        return nullptr;
+    }
+
+    return std::make_unique<DeclDump>(dumper, node);
+}
+
 bool ClassDefinition::RegisterUnexportedForDeclGen(ir::SrcDumper *dumper) const
 {
     if (!dumper->IsDeclgen()) {
@@ -284,6 +297,8 @@ void ClassDefinition::Dump(ir::SrcDumper *dumper) const
     if (RegisterUnexportedForDeclGen(dumper)) {
         return;
     }
+
+    auto declDump = StoreDeclForExportTable(dumper, this);
 
     for (auto *anno : Annotations()) {
         anno->Dump(dumper);

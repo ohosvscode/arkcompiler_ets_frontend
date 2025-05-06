@@ -296,6 +296,11 @@ public:
         declGenExportNodes_.emplace_back(declGenExportStr, node);
     }
 
+    void SetDeclGenExportNodes(const std::vector<std::pair<std::string, ir::AstNode *>> &declGenExportNodes)
+    {
+        declGenExportNodes_ = declGenExportNodes;
+    }
+
     // The name "IsDied", because correct value of canary is a necessary condition for the life of "Program", but
     // not sufficient
     bool IsDied() const

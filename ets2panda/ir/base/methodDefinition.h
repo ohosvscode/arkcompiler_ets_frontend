@@ -18,6 +18,7 @@
 
 #include "scriptFunction.h"
 #include "ir/base/classElement.h"
+#include "ir/declDump.h"
 
 namespace ark::es2panda::checker {
 class ETSAnalyzer;
@@ -212,6 +213,7 @@ private:
     bool DumpNamespaceForDeclGen(ir::SrcDumper *dumper) const;
     void DumpPrefixForDeclGen(ir::SrcDumper *dumper) const;
     bool FilterForDeclGen(ir::SrcDumper *dumper) const;
+    std::unique_ptr<DeclDump> StoreDeclForExportTable(ir::SrcDumper *dumper, const ir::AstNode *node) const;
 
     friend class SizeOfNodeTest;
     bool isDefault_ = false;

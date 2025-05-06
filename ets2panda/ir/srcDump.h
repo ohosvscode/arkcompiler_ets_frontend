@@ -62,6 +62,9 @@ public:
     bool IsDeclgen() const;
     void DumpVariant(NodeVariant &node);
     void DumpNode(const std::string &key);
+    void SetDeclExportNode(const std::string &declStr, ir::AstNode *node);
+    std::vector<std::pair<std::string, ir::AstNode *>> GetDeclExportNodes() const;
+    std::streampos Tell();
 
     template <typename T>
     void DumpNodeIfPointer(T *value);
@@ -96,6 +99,7 @@ private:
     bool isDeclgen_ = false;
     bool isIndirectDepPhase_ = false;
     std::unordered_map<std::string, NodeVariant> unExportNode_;
+    std::vector<std::pair<std::string, ir::AstNode *>> declExportNodes_;
 
     std::queue<std::function<void()>> taskQueue_;
 };

@@ -106,7 +106,7 @@ static bool CheckOptionsBeforePhase(const util::Options &options, const parser::
     return options.GetExitBeforePhase() == name;
 }
 
-void HandleGenerateDecl(const parser::Program &program, util::DiagnosticEngine &diagnosticEngine,
+void HandleGenerateDecl(parser::Program &program, util::DiagnosticEngine &diagnosticEngine,
                         const std::string &outputPath)
 {
     std::ofstream outFile(outputPath);
@@ -115,10 +115,11 @@ void HandleGenerateDecl(const parser::Program &program, util::DiagnosticEngine &
                                        lexer::SourcePosition());
         return;
     }
-    std::string result = program.Ast()->DumpDecl();
-    result.erase(0, result.find_first_not_of('\n'));
+    auto result = program.Ast()->DumpDecl();
+    program.SetDeclGenExportNodes(result.exportNodes);
 
-    outFile << result;
+    result.dumpStr.erase(0, result.dumpStr.find_first_not_of('\n'));
+    outFile << result.dumpStr;
     outFile.close();
 }
 

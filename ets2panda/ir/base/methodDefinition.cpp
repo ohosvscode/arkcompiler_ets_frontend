@@ -257,6 +257,24 @@ void MethodDefinition::DumpPrefix(ir::SrcDumper *dumper) const
     DumpModifierPrefix(dumper);
 }
 
+std::unique_ptr<DeclDump> MethodDefinition::StoreDeclForExportTable(ir::SrcDumper *dumper,
+                                                                    const ir::AstNode *node) const
+{
+    if (!dumper->IsDeclgen()) {
+        return nullptr;
+    }
+
+    if (key_ == nullptr) {
+        return nullptr;
+    }
+
+    if (!key_->Parent()->IsExported() && !key_->Parent()->IsDefaultExported()) {
+        return nullptr;
+    }
+
+    return std::make_unique<DeclDump>(dumper, node);
+}
+
 bool MethodDefinition::FilterForDeclGen(ir::SrcDumper *dumper) const
 {
     if (!dumper->IsDeclgen()) {
@@ -302,6 +320,8 @@ void MethodDefinition::Dump(ir::SrcDumper *dumper) const
         Function()->Body()->Dump(dumper);
         return;
     }
+
+    auto declDump = StoreDeclForExportTable(dumper, this);
 
     for (auto method : overloads_) {
         method->Dump(dumper);

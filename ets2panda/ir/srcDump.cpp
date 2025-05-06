@@ -89,6 +89,21 @@ bool SrcDumper::IsDeclgen() const
     return isDeclgen_;
 }
 
+void SrcDumper::SetDeclExportNode(const std::string &declStr, ir::AstNode *node)
+{
+    declExportNodes_.emplace_back(declStr, node);
+}
+
+std::vector<std::pair<std::string, ir::AstNode *>> SrcDumper::GetDeclExportNodes() const
+{
+    return declExportNodes_;
+}
+
+std::streampos SrcDumper::Tell()
+{
+    return ss_.tellp();
+}
+
 void SrcDumper::DumpVariant(NodeVariant &node)
 {
     std::visit(
