@@ -26,12 +26,11 @@
 // NOLINTBEGIN
 using ark::es2panda::SourceFile;
 using ark::es2panda::lexer::SourcePosition;
-using ark::es2panda::lsp::FindReferences;
 using std::string;
 using std::vector;
 
 static auto testCase(vector<SourceFile> &sourceFiles, SourceFile selectedFile, size_t tokenOffset,
-                     std::set<ark::es2panda::lsp::ReferencedNode> expected)
+                     std::set<ReferencedNode> expected)
 {
     auto cancellationToken = ark::es2panda::lsp::CancellationToken(123, nullptr);
     auto res = FindReferences(&cancellationToken, sourceFiles, selectedFile, tokenOffset);
@@ -40,7 +39,7 @@ static auto testCase(vector<SourceFile> &sourceFiles, SourceFile selectedFile, s
 
     ASSERT_EQ(res.size(), expected.size());
 
-    for (const ark::es2panda::lsp::ReferencedNode &reference : res) {
+    for (const ReferencedNode &reference : res) {
         auto found = expected.find(reference);
         ASSERT_NE(found, expected.end());
     }
@@ -104,33 +103,33 @@ vector<string> fileContents = {
         console.log(myfoo.name)
     )"};
 
-std::set<ark::es2panda::lsp::ReferencedNode> expected_dummy = {
+std::set<ReferencedNode> expected_dummy = {
     {"/tmp/findReferencesOne.ets", 83, 88, 4, true},     {"/tmp/findReferencesOne.ets", 863, 868, 33, false},
     {"/tmp/findReferencesOne.ets", 881, 886, 34, false}, {"/tmp/findReferencesTwo.ets", 18, 23, 1, false},
     {"/tmp/findReferencesTwo.ets", 78, 83, 3, false},    {"/tmp/findReferencesTwo.ets", 96, 101, 4, false},
 };
 
-std::set<ark::es2panda::lsp::ReferencedNode> expected_abc = {
+std::set<ReferencedNode> expected_abc = {
     {"/tmp/findReferencesOne.ets", 25, 28, 1, true},     {"/tmp/findReferencesOne.ets", 899, 902, 35, false},
     {"/tmp/findReferencesOne.ets", 915, 918, 36, false}, {"/tmp/findReferencesOne.ets", 931, 934, 37, false},
     {"/tmp/findReferencesTwo.ets", 25, 28, 1, false},    {"/tmp/findReferencesTwo.ets", 115, 118, 5, false},
     {"/tmp/findReferencesTwo.ets", 131, 134, 6, false},  {"/tmp/findReferencesTwo.ets", 148, 151, 7, false},
 };
 
-std::set<ark::es2panda::lsp::ReferencedNode> expected_myfoo = {
+std::set<ReferencedNode> expected_myfoo = {
     {"/tmp/findReferencesTwo.ets", 171, 176, 9, true},
     {"/tmp/findReferencesTwo.ets", 280, 285, 12, false},
     {"/tmp/findReferencesTwo.ets", 337, 342, 14, false},
 };
 
-std::set<ark::es2panda::lsp::ReferencedNode> expected_Foo = {
+std::set<ReferencedNode> expected_Foo = {
     {"/tmp/findReferencesOne.ets", 140, 143, 7, true},
     {"/tmp/findReferencesTwo.ets", 30, 33, 1, false},
     {"/tmp/findReferencesTwo.ets", 183, 186, 9, false},
     {"/tmp/findReferencesTwo.ets", 234, 237, 10, false},
 };
 
-std::set<ark::es2panda::lsp::ReferencedNode> expected_name = {
+std::set<ReferencedNode> expected_name = {
     {"/tmp/findReferencesOne.ets", 158, 162, 8, true},
     {"/tmp/findReferencesOne.ets", 362, 366, 13, false},
     {"/tmp/findReferencesTwo.ets", 343, 347, 14, false},

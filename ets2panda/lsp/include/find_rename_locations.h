@@ -21,25 +21,9 @@
 
 #include "es2panda.h"
 #include "cancellation_token.h"
+#include "api.h"
 
 namespace ark::es2panda::lsp {
-
-// NOLINTBEGIN(misc-non-private-member-variables-in-classes)
-struct RenameLocation {
-    std::string filePath;
-    size_t start = 0;
-    size_t end = 0;
-    size_t line = 0;
-    std::string prefixText;
-    std::string suffixText;
-
-    bool operator<(const RenameLocation &other) const
-    {
-        return std::tie(filePath, start, end, line, prefixText, suffixText) <
-               std::tie(other.filePath, other.start, other.end, other.line, other.prefixText, other.suffixText);
-    }
-};
-// NOLINTEND(misc-non-private-member-variables-in-classes)
 
 std::set<RenameLocation> FindRenameLocations(CancellationToken *tkn,
                                              const std::vector<ark::es2panda::SourceFile> &files,

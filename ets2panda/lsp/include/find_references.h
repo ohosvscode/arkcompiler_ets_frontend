@@ -23,24 +23,9 @@
 
 #include "es2panda.h"
 #include "cancellation_token.h"
+#include "api.h"
 
 namespace ark::es2panda::lsp {
-
-// NOLINTBEGIN(misc-non-private-member-variables-in-classes)
-struct ReferencedNode {
-    std::string filePath;
-    size_t start = 0;
-    size_t end = 0;
-    size_t line = 0;
-    bool isDefinition = false;
-
-    bool operator<(const ReferencedNode &other) const
-    {
-        return std::tie(filePath, start, end, line, isDefinition) <
-               std::tie(other.filePath, other.start, other.end, other.line, other.isDefinition);
-    }
-};
-// NOLINTEND(misc-non-private-member-variables-in-classes)
 
 // Returns a map of file path and reference position list
 std::set<ReferencedNode> FindReferences(CancellationToken *tkn, const std::vector<SourceFile> &files,

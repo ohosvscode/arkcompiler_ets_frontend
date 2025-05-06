@@ -19,8 +19,6 @@
 
 class LSPCompletionsTests : public LSPAPITests {};
 
-using ark::es2panda::lsp::CompletionEntry;
-using ark::es2panda::lsp::CompletionEntryKind;
 using ark::es2panda::lsp::Initializer;
 using ark::es2panda::lsp::sort_text::CLASS_MEMBER_SNIPPETS;
 using ark::es2panda::lsp::sort_text::GLOBALS_OR_KEYWORDS;
@@ -402,9 +400,11 @@ let myColor: Color = Color._WILDCARD)delimiter"};
     Initializer initializer = Initializer();
     auto ctx = initializer.CreateContext(filePaths[0].c_str(), ES2PANDA_STATE_CHECKED);
     auto res = lspApi->getCompletionsAtPosition(ctx, offset);
-    auto expectedEntries = std::vector<CompletionEntry> {
-        CompletionEntry("Red", CompletionEntryKind::ENUM_MEMBER, std::string(MEMBER_DECLARED_BY_SPREAD_ASSIGNMENT)),
-        CompletionEntry("Blue", CompletionEntryKind::ENUM_MEMBER, std::string(MEMBER_DECLARED_BY_SPREAD_ASSIGNMENT))};
+    auto expectedEntries =
+        std::vector<CompletionEntry> {CompletionEntry("Red", ark::es2panda::lsp::CompletionEntryKind::ENUM_MEMBER,
+                                                      std::string(MEMBER_DECLARED_BY_SPREAD_ASSIGNMENT)),
+                                      CompletionEntry("Blue", ark::es2panda::lsp::CompletionEntryKind::ENUM_MEMBER,
+                                                      std::string(MEMBER_DECLARED_BY_SPREAD_ASSIGNMENT))};
     AssertCompletionsContainAndNotContainEntries(res.GetEntries(), expectedEntries, {});
     initializer.DestroyContext(ctx);
 }
@@ -431,7 +431,7 @@ let numOfSpace: space._WILDCARD)delimiter"};
     std::string propertyName1 = "classInSpace";
     ASSERT_TRUE(entries.size() == 1);
     CompletionEntry entry1 =
-        CompletionEntry(propertyName1, CompletionEntryKind::CLASS,
+        CompletionEntry(propertyName1, ark::es2panda::lsp::CompletionEntryKind::CLASS,
                         std::string(ark::es2panda::lsp::sort_text::MEMBER_DECLARED_BY_SPREAD_ASSIGNMENT));
     initializer.DestroyContext(ctx);
     ASSERT_EQ(entry1, entries[0]);
@@ -680,7 +680,7 @@ let prop = obj1.yp)delimiter"};
     ASSERT_TRUE(entries.size() == 1);
 
     std::string propertyName1 = "myProp";
-    CompletionEntry entry1 = CompletionEntry(propertyName1, CompletionEntryKind::PROPERTY,
+    CompletionEntry entry1 = CompletionEntry(propertyName1, ark::es2panda::lsp::CompletionEntryKind::PROPERTY,
                                              std::string(ark::es2panda::lsp::sort_text::SUGGESTED_CLASS_MEMBERS));
     initializer.DestroyContext(ctx);
     ASSERT_EQ(entry1, entries[0]);
@@ -708,7 +708,7 @@ let numOfSpace: space.classi)delimiter"};
     std::string propertyName1 = "classInSpace";
     ASSERT_TRUE(entries.size() == 1);
     CompletionEntry entry1 =
-        CompletionEntry(propertyName1, CompletionEntryKind::CLASS,
+        CompletionEntry(propertyName1, ark::es2panda::lsp::CompletionEntryKind::CLASS,
                         std::string(ark::es2panda::lsp::sort_text::MEMBER_DECLARED_BY_SPREAD_ASSIGNMENT));
     initializer.DestroyContext(ctx);
     ASSERT_EQ(entry1, entries[0]);
@@ -736,7 +736,7 @@ let myColor: Color = Color.R)delimiter"};
 
     std::string propertyName1 = "Red";
     CompletionEntry entry1 =
-        CompletionEntry(propertyName1, CompletionEntryKind::ENUM_MEMBER,
+        CompletionEntry(propertyName1, ark::es2panda::lsp::CompletionEntryKind::ENUM_MEMBER,
                         std::string(ark::es2panda::lsp::sort_text::MEMBER_DECLARED_BY_SPREAD_ASSIGNMENT));
     initializer.DestroyContext(ctx);
     ASSERT_EQ(entry1, entries[0]);

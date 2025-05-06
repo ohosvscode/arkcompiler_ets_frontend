@@ -19,6 +19,7 @@
 #include <regex>
 #include "lsp_api_test.h"
 #include "lsp/include/find_rename_locations.h"
+#include "es2panda.h"
 #include <gtest/gtest.h>
 
 // NOLINTBEGIN
@@ -111,9 +112,9 @@ static size_t getLineEnd(std::string source, size_t pos)
 
 class LspFindRenameLocationsTests : public LSPAPITests {
 public:
-    std::set<ark::es2panda::lsp::RenameLocation> genTestData(std::string word, std::string filePath, std::string source)
+    std::set<RenameLocation> genTestData(std::string word, std::string filePath, std::string source)
     {
-        std::set<ark::es2panda::lsp::RenameLocation> data;
+        std::set<RenameLocation> data;
         std::regex regex {"\\W" + word + "\\W"};
         auto matchBeg = std::sregex_iterator {source.begin(), source.end(), regex};
         auto matchEnd = std::sregex_iterator();
@@ -125,7 +126,7 @@ public:
             size_t lineEndPos = getLineEnd(source, pos);
             std::string prefix {source.begin() + lineStartPos, source.begin() + pos};
             std::string suffix {source.begin() + pos + word.length(), source.begin() + lineEndPos};
-            ark::es2panda::lsp::RenameLocation loc {filePath, pos, pos + word.length(), line, prefix, suffix};
+            RenameLocation loc {filePath, pos, pos + word.length(), line, prefix, suffix};
             printf("{R\"(%s)\", %ld, %ld, %ld, R\"(%s)\", R\"(%s)\"},\n", loc.filePath.c_str(), loc.start, loc.end,
                    loc.line, loc.prefixText.c_str(), loc.suffixText.c_str());
             data.insert(loc);
@@ -134,13 +135,13 @@ public:
         return data;
     }
 
-    std::set<ark::es2panda::lsp::RenameLocation> genTestData(std::string pattern)
+    std::set<RenameLocation> genTestData(std::string pattern)
     {
         // Create the files
         auto filePaths = CreateTempFile(fileNames, fileContents);
 
-        std::set<ark::es2panda::lsp::RenameLocation> data;
-        printf("std::set<ark::es2panda::lsp::RenameLocation> expected_%s = {\n", pattern.c_str());
+        std::set<RenameLocation> data;
+        printf("std::set<RenameLocation> expected_%s = {\n", pattern.c_str());
         for (size_t i = 0; i < filePaths.size(); ++i) {
             auto entries = genTestData(pattern, filePaths[i], fileContents[i]);
             for (const auto &entry : entries) {
@@ -161,14 +162,14 @@ TEST_F(LspFindRenameLocationsTests, DISABLED_genTestData)
     (void)data;
 }
 
-std::set<ark::es2panda::lsp::RenameLocation> expected_Foo = {
+std::set<RenameLocation> expected_Foo = {
     {R"(/tmp/findRenameLocsOne.ets)", 140, 143, 7, R"(        export class )", R"( {)"},
     {R"(/tmp/findRenameLocsTwo.ets)", 30, 33, 1, R"(        import { dummy, abc, )",
      R"(  } from "./findRenameLocsOne.ets";)"},
     {R"(/tmp/findRenameLocsTwo.ets)", 183, 186, 9, R"(        let myfoo = new )", R"(("apples", 1, 2, 3);)"},
     {R"(/tmp/findRenameLocsTwo.ets)", 234, 237, 10, R"(        let otherfoo = new )", R"(("oranges", 4, 5, 6);)"},
 };
-std::set<ark::es2panda::lsp::RenameLocation> expected_abc = {
+std::set<RenameLocation> expected_abc = {
     {R"(/tmp/findRenameLocsOne.ets)", 25, 28, 1, R"(        export function )", R"((x: number): void {)"},
     {R"(/tmp/findRenameLocsOne.ets)", 899, 902, 35, R"(        )", R"((2);)"},
     {R"(/tmp/findRenameLocsOne.ets)", 915, 918, 36, R"(        )", R"((3);)"},
@@ -179,7 +180,7 @@ std::set<ark::es2panda::lsp::RenameLocation> expected_abc = {
     {R"(/tmp/findRenameLocsTwo.ets)", 131, 134, 6, R"(        )", R"((55);)"},
     {R"(/tmp/findRenameLocsTwo.ets)", 148, 151, 7, R"(        )", R"((555);)"},
 };
-std::set<ark::es2panda::lsp::RenameLocation> expected_dummy = {
+std::set<RenameLocation> expected_dummy = {
     {R"(/tmp/findRenameLocsOne.ets)", 83, 88, 4, R"(        export function )", R"((x: number): void {)"},
     {R"(/tmp/findRenameLocsOne.ets)", 863, 868, 33, R"(        )", R"((0);)"},
     {R"(/tmp/findRenameLocsOne.ets)", 881, 886, 34, R"(        )", R"((1);)"},
@@ -188,7 +189,7 @@ std::set<ark::es2panda::lsp::RenameLocation> expected_dummy = {
     {R"(/tmp/findRenameLocsTwo.ets)", 78, 83, 3, R"(        )", R"((4);)"},
     {R"(/tmp/findRenameLocsTwo.ets)", 96, 101, 4, R"(        )", R"((44);)"},
 };
-std::set<ark::es2panda::lsp::RenameLocation> expected_name = {
+std::set<RenameLocation> expected_name = {
     {R"(/tmp/findRenameLocsOne.ets)", 158, 162, 8, R"(            )", R"(: string = "unassigned";)"},
     {R"(/tmp/findRenameLocsOne.ets)", 362, 366, 13, R"(                this.)", R"( = name;)"},
     {R"(/tmp/findRenameLocsTwo.ets)", 343, 347, 14, R"(        console.log(myfoo.)", R"())"},
