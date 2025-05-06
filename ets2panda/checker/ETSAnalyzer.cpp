@@ -1751,7 +1751,7 @@ checker::Type *ETSAnalyzer::ResolveMemberExpressionByBaseType(ETSChecker *checke
     }
 
     if (baseType->IsETSTupleType()) {
-        return expr->SetAndAdjustType(checker, checker->GlobalETSObjectType());
+        return expr->SetAndAdjustType(checker, baseType->AsETSTupleType()->GetWrapperType());
     }
 
     if (baseType->IsETSFunctionType()) {
@@ -3022,6 +3022,8 @@ checker::Type *ETSAnalyzer::Check(ir::ForOfStatement *const st) const
         elemType = checker->GlobalCharBuiltinType();
     } else if (exprType->IsETSArrayType() || exprType->IsETSResizableArrayType()) {
         elemType = checker->GetElementTypeOfArray(exprType);
+    } else if (exprType->IsETSTupleType()) {
+        elemType = checker->GetGlobalTypesHolder()->GlobalETSUnionUndefinedNullObject();
     } else if (exprType->IsETSObjectType() || exprType->IsETSUnionType() || exprType->IsETSTypeParameter()) {
         elemType = st->CheckIteratorMethod(checker);
     }
