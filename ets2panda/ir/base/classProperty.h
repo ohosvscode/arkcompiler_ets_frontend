@@ -20,6 +20,7 @@
 #include "ir/statements/annotationUsage.h"
 #include "ir/annotationAllowed.h"
 #include "ir/jsDocAllowed.h"
+#include "ir/declDump.h"
 
 namespace ark::es2panda::checker {
 class ETSAnalyzer;
@@ -107,6 +108,7 @@ private:
     bool RegisterUnexportedForDeclGen(ir::SrcDumper *dumper) const;
     bool DumpNamespaceForDeclGen(ir::SrcDumper *dumper) const;
     void DumpCheckerTypeForDeclGen(ir::SrcDumper *dumper) const;
+    std::unique_ptr<DeclDump> StoreDeclForExportTable(ir::SrcDumper *dumper, const ir::AstNode *node) const;
 
     friend class SizeOfNodeTest;
     TypeNode *typeAnnotation_;

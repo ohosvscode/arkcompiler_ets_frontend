@@ -231,11 +231,11 @@ std::string AstNode::DumpEtsSrc() const
     return dumper.Str();
 }
 
-std::string AstNode::DumpDecl() const
+DeclDumpResult AstNode::DumpDecl() const
 {
     ir::SrcDumper dumper {this, true};
     dumper.Run();
-    return dumper.Str();
+    return {dumper.Str(), dumper.GetDeclExportNodes()};
 }
 
 void AstNode::SetOriginalNode(AstNode *originalNode) noexcept

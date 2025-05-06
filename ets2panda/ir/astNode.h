@@ -104,6 +104,11 @@ class ClassElement;
 template <typename T>
 class Typed;
 
+struct DeclDumpResult {
+    std::string dumpStr;
+    std::vector<std::pair<std::string, ir::AstNode *>> exportNodes;
+};
+
 /* CC-OFFNXT(G.PRE.02) name part*/
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
 #define DECLARE_CLASSES(nodeType, className) class className; /* CC-OFF(G.PRE.09) code gen*/
@@ -523,7 +528,7 @@ public:
 
     std::string DumpJSON() const;
     std::string DumpEtsSrc() const;
-    std::string DumpDecl() const;
+    DeclDumpResult DumpDecl() const;
 
     virtual void Dump(ir::AstDumper *dumper) const = 0;
     virtual void Dump(ir::SrcDumper *dumper) const = 0;

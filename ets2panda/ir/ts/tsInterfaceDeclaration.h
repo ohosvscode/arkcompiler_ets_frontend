@@ -18,6 +18,7 @@
 
 #include "varbinder/scope.h"
 #include "ir/annotationAllowed.h"
+#include "ir/declDump.h"
 #include "ir/jsDocAllowed.h"
 
 namespace ark::es2panda::varbinder {
@@ -202,6 +203,7 @@ public:
 
 private:
     bool RegisterUnexportedForDeclGen(ir::SrcDumper *dumper) const;
+    std::unique_ptr<DeclDump> StoreDeclForExportTable(ir::SrcDumper *dumper, const ir::AstNode *node) const;
     friend class SizeOfNodeTest;
     ArenaVector<Decorator *> decorators_;
     varbinder::LocalScope *scope_ {nullptr};

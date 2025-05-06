@@ -109,6 +109,24 @@ void TSInterfaceDeclaration::Dump(ir::AstDumper *dumper) const
                  {"typeParameters", AstDumper::Optional(typeParams_)}});
 }
 
+std::unique_ptr<DeclDump> TSInterfaceDeclaration::StoreDeclForExportTable(ir::SrcDumper *dumper,
+                                                                          const ir::AstNode *node) const
+{
+    if (!dumper->IsDeclgen()) {
+        return nullptr;
+    }
+
+    if (id_ == nullptr) {
+        return nullptr;
+    }
+
+    if (!id_->Parent()->IsExported() && !id_->Parent()->IsDefaultExported()) {
+        return nullptr;
+    }
+
+    return std::make_unique<DeclDump>(dumper, node);
+}
+
 bool TSInterfaceDeclaration::RegisterUnexportedForDeclGen(ir::SrcDumper *dumper) const
 {
     if (!dumper->IsDeclgen()) {
@@ -131,12 +149,10 @@ bool TSInterfaceDeclaration::RegisterUnexportedForDeclGen(ir::SrcDumper *dumper)
 void TSInterfaceDeclaration::Dump(ir::SrcDumper *dumper) const
 {
     ES2PANDA_ASSERT(id_);
-    if (!id_->Parent()->IsDefaultExported() && !id_->Parent()->IsExported() && dumper->IsDeclgen() &&
-        !dumper->IsIndirectDepPhase()) {
-        auto name = id_->Name().Mutf8();
-        dumper->AddNode(name, this);
+    if (RegisterUnexportedForDeclGen(dumper)) {
         return;
     }
+    auto declDump = StoreDeclForExportTable(dumper, this);
     for (auto *anno : Annotations()) {
         anno->Dump(dumper);
     }

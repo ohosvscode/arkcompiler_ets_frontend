@@ -184,6 +184,27 @@ void ClassProperty::DumpCheckerTypeForDeclGen(ir::SrcDumper *dumper) const
     dumper->PushTask([dumper, typeStr] { dumper->DumpNode(typeStr); });
 }
 
+std::unique_ptr<DeclDump> ClassProperty::StoreDeclForExportTable(ir::SrcDumper *dumper, const ir::AstNode *node) const
+{
+    if (!dumper->IsDeclgen()) {
+        return nullptr;
+    }
+
+    if (key_ == nullptr) {
+        return nullptr;
+    }
+
+    if (!key_->Parent()->IsExported() && !key_->Parent()->IsDefaultExported()) {
+        return nullptr;
+    }
+
+    if (!key_->Parent()->IsConst()) {
+        return nullptr;
+    }
+
+    return std::make_unique<DeclDump>(dumper, node);
+}
+
 bool ClassProperty::RegisterUnexportedForDeclGen(ir::SrcDumper *dumper) const
 {
     ES2PANDA_ASSERT(key_);
@@ -217,6 +238,9 @@ void ClassProperty::Dump(ir::SrcDumper *dumper) const
     if (RegisterUnexportedForDeclGen(dumper)) {
         return;
     }
+
+    auto declDump = StoreDeclForExportTable(dumper, this);
+
     DumpPrefix(dumper);
 
     if (key_ != nullptr) {
