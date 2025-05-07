@@ -18,11 +18,9 @@
 
 #include "parser/program/program.h"
 #include "public/public.h"
+#include "phase_id.h"
 
 namespace ark::es2panda::compiler {
-
-constexpr int32_t INVALID_PHASE_ID = -2;
-constexpr int32_t PARSER_PHASE_ID = -1;
 
 class Phase {
 public:
@@ -30,6 +28,8 @@ public:
     bool Apply(public_lib::Context *ctx, parser::Program *program);
 
     virtual std::string_view Name() const = 0;
+
+    virtual void FetchCache([[maybe_unused]] public_lib::Context *ctx, [[maybe_unused]] parser::Program *program) {}
 
     virtual bool Precondition([[maybe_unused]] public_lib::Context *ctx,
                               [[maybe_unused]] const parser::Program *program)
@@ -89,29 +89,40 @@ class PhaseForBodies : public Phase {
         return true;
     }
 };
+class PhaseManager;
+
+void SetPhaseManager(PhaseManager *phaseManager);
+PhaseManager *GetPhaseManager();
 
 class PhaseManager {
 public:
-    PhaseManager(ScriptExtension ext, ArenaAllocator *allocator) : allocator_ {allocator}, ext_ {ext}
+    PhaseManager(ScriptExtension ext, ArenaAllocator *allocator) : allocator_ {allocator}, ext_ {ext}, readOnly_(false)
     {
         InitializePhases();
         Restart();
     }
 
-    int32_t PreviousPhaseId() const
+    PhaseId PreviousPhaseId() const
     {
         return prev_;
     }
 
-    int32_t CurrentPhaseId() const
+    PhaseId CurrentPhaseId() const
     {
         return curr_;
     }
 
     void SetCurrentPhaseId(int32_t phaseId)
     {
+        if (phaseId == curr_.minor) {
+            return;
+        }
         prev_ = curr_;
-        curr_ = phaseId;
+
+        if (curr_.minor > phaseId) {
+            curr_.major++;
+        }
+        curr_.minor = phaseId;
     }
 
     ArenaAllocator *Allocator() const
@@ -124,13 +135,7 @@ public:
         return allocator_ != nullptr && ext_ != ScriptExtension::INVALID;
     }
 
-    void Restart()
-    {
-        prev_ = INVALID_PHASE_ID;
-        curr_ = PARSER_PHASE_ID;
-        next_ = PARSER_PHASE_ID + 1;
-        ES2PANDA_ASSERT(next_ == 0);
-    }
+    void Restart();
 
     Phase *NextPhase()
     {
@@ -144,19 +149,51 @@ public:
     std::vector<Phase *> RebindPhases();
     std::vector<Phase *> RecheckPhases();
 
+    void SetCurrentPhaseIdToJSPlugin3()
+    {
+        GetPhaseManager()->SetCurrentPhaseId(JSPluginId3_);
+    }
+
+    void SetCurrentPhaseIdToJSPlugin3Next()
+    {
+        GetPhaseManager()->SetCurrentPhaseId(0);
+    }
+
+    void SetCurrentPhaseIdToJSPlugin1()
+    {
+        GetPhaseManager()->SetCurrentPhaseId(JSPluginId1_);
+    }
+
+    bool IsReadOnly()
+    {
+        return readOnly_;
+    }
+
+    void SetReadOnly()
+    {
+        readOnly_ = true;
+    }
+
+    int32_t GetCurrentMajor();
+
+    std::vector<Phase *> GetSubPhases(const std::vector<std::string_view> &phaseNames);
+
 private:
     void InitializePhases();
-    int32_t prev_ {INVALID_PHASE_ID};
-    int32_t curr_ {INVALID_PHASE_ID};
+    PhaseId prev_ {0, INVALID_PHASE_ID};
+    PhaseId curr_ {0, INVALID_PHASE_ID};
     int32_t next_ {INVALID_PHASE_ID};
+    [[maybe_unused]] int32_t JSPluginId1_;
+    // [[maybe_unused]] int32_t JSPluginId2_;
+    int32_t JSPluginId3_;
+    // [[maybe_unused]] int32_t JSPluginId4_;
 
     ArenaAllocator *allocator_ {nullptr};
     ScriptExtension ext_ {ScriptExtension::INVALID};
     std::vector<Phase *> phases_;
-};
 
-PhaseManager *GetPhaseManager();
-void SetPhaseManager(PhaseManager *phaseManager);
+    bool readOnly_;
+};
 
 }  // namespace ark::es2panda::compiler
 

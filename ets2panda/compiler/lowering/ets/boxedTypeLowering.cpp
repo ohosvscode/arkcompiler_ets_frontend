@@ -59,17 +59,9 @@ void BoxNumberLiteralArguments(ir::CallExpression *callExpr, PhaseManager *phase
         }
     }
 }
-
-bool BoxedTypeLowering::Perform(public_lib::Context *const ctx, parser::Program *const program)
+bool BoxedTypeLowering::PerformForModule(public_lib::Context *ctx, parser::Program *program)
 {
-    for (const auto &[_, ext_programs] : program->ExternalSources()) {
-        (void)_;
-        for (auto *const extProg : ext_programs) {
-            Perform(ctx, extProg);
-        }
-    }
-
-    auto checker = ctx->checker->AsETSChecker();
+    auto checker = ctx->GetChecker()->AsETSChecker();
     auto parser = ctx->parser->AsETSParser();
     auto phaseManager = ctx->phaseManager;
     program->Ast()->TransformChildrenRecursively(
@@ -91,7 +83,6 @@ bool BoxedTypeLowering::Perform(public_lib::Context *const ctx, parser::Program 
             return ast;
         },
         Name());
-
     return true;
 }
 

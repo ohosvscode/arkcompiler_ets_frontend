@@ -47,7 +47,7 @@ using AstNodePtr = ir::AstNode *;
 
 bool ExpressionLambdaConstructionPhase::PerformForModule(public_lib::Context *ctx, parser::Program *program)
 {
-    checker::ETSChecker *const checker = ctx->checker->AsETSChecker();
+    checker::ETSChecker *const checker = ctx->GetChecker()->AsETSChecker();
 
     program->Ast()->TransformChildrenRecursively(
         [checker](ir::AstNode *const node) -> AstNodePtr {

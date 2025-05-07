@@ -20,7 +20,7 @@
 
 namespace ark::es2panda::compiler {
 
-class PartialExportClassGen : public PhaseForBodies {
+class PartialExportClassGen : public PhaseForDeclarations {
 public:
     std::string_view Name() const override
     {

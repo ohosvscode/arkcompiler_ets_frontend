@@ -48,6 +48,8 @@
 #include "public/public.h"
 #include "util/diagnosticEngine.h"
 
+#include <compiler/lowering/util.h>
+
 namespace ark::es2panda::compiler {
 
 void CompilerImpl::HandleContextLiterals(public_lib::Context *context)
@@ -138,6 +140,15 @@ static bool CheckOptionsAfterPhase(const util::Options &options, const parser::P
     return options.GetExitAfterPhase() == name;
 }
 
+static void MarkAsLowered(parser::Program &program)
+{
+    for (auto &[name, extPrograms] : program.ExternalSources()) {
+        for (auto &extProgram : extPrograms) {
+            extProgram->MarkASTAsLowered();
+        }
+    }
+}
+
 static bool RunVerifierAndPhases(public_lib::Context &context, parser::Program &program)
 {
     const auto &options = *context.config->options;
@@ -154,6 +165,10 @@ static bool RunVerifierAndPhases(public_lib::Context &context, parser::Program &
         if (CheckOptionsBeforePhase(options, program, name) || !phase->Apply(&context, &program) ||
             CheckOptionsAfterPhase(options, program, name)) {
             return false;
+        }
+        if (phase->Name() == "CheckerPhase") {
+            Recheck(context.phaseManager, context.GetChecker()->VarBinder()->AsETSBinder(),
+                    context.GetChecker()->AsETSChecker(), program.Ast());
         }
 
         if (verifier.IntroduceNewInvariants(phase->Name());
@@ -223,12 +238,13 @@ template <typename Parser, typename VarBinder, typename Checker, typename Analyz
 static pandasm::Program *Compile(const CompilationUnit &unit, CompilerImpl *compilerImpl)
 {
     ArenaAllocator allocator(SpaceType::SPACE_TYPE_COMPILER, nullptr, true);
+    auto phaseManager = compiler::PhaseManager(unit.ext, &allocator);
     auto program = parser::Program::NewProgram<VarBinder>(&allocator);
     auto parser =
         Parser(&program, unit.options, unit.diagnosticEngine, static_cast<parser::ParserStatus>(unit.rawParserStatus));
     auto checker = Checker(unit.diagnosticEngine);
     auto analyzer = Analyzer(&checker);
-    auto phaseManager = compiler::PhaseManager(unit.ext, &allocator);
+
     checker.SetAnalyzer(&analyzer);
 
     auto *varbinder = program.VarBinder();
@@ -248,9 +264,9 @@ static pandasm::Program *Compile(const CompilationUnit &unit, CompilerImpl *comp
     context.queue = compilerImpl->Queue();
     context.plugins = &compilerImpl->Plugins();
     context.parser = &parser;
-    context.checker = &checker;
-    context.analyzer = checker.GetAnalyzer();
     context.parserProgram = &program;
+    context.PushChecker(&checker);
+    context.PushAnalyzer(checker.GetAnalyzer());
     context.codeGenCb = MakeCompileJob<CodeGen, RegSpiller, FunctionEmitter, Emitter, AstCompiler>();
     context.diagnosticEngine = &unit.diagnosticEngine;
     context.phaseManager = &phaseManager;
@@ -258,8 +274,9 @@ static pandasm::Program *Compile(const CompilationUnit &unit, CompilerImpl *comp
     auto emitter = Emitter(&context);
     context.emitter = &emitter;
 
+    parser.SetContext(&context);
     varbinder->SetContext(&context);
-    context.checker->Initialize(varbinder);
+    context.GetChecker()->Initialize(varbinder);
 
     parser.ParseScript(unit.input, unit.options.GetCompilationMode() == CompilationMode::GEN_STD_LIB);
 

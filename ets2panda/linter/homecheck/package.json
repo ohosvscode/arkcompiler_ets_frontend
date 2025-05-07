@@ -7,6 +7,7 @@
     "pack": "npm pack"
   },
   "dependencies": {
+    "arkanalyzer": "file:../arkanalyzer/arkanalyzer-1.0.8.tgz",
     "commander": "11.0.0",
     "fs-extra": "11.2.0"
   },

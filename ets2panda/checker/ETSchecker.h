@@ -178,6 +178,10 @@ public:
     Type *GuaranteedTypeForUncheckedCallReturn(Signature *sig);
     Type *GuaranteedTypeForUncheckedPropertyAccess(varbinder::Variable *prop);
     Type *GuaranteedTypeForUnionFieldAccess(ir::MemberExpression *memberExpression, ETSUnionType *etsUnionType);
+    void ReputCheckerData();
+    void ReputAbsturctClass(std::string_view name);
+    void ReputExtensionAccessorCache(std::string_view name);
+    void ReputPartialTypeClass();
 
     [[nodiscard]] bool IsETSChecker() const noexcept override
     {
@@ -1026,6 +1030,7 @@ private:
     evaluate::ScopedDebugInfoPlugin *debugInfoPlugin_ {nullptr};
     std::unordered_set<ir::TSTypeAliasDeclaration *> elementStack_;
     ArenaVector<Signature *> overloadSigContainer_;
+    std::set<ETSObjectType *> calculatedClass_;
 };
 
 }  // namespace ark::es2panda::checker

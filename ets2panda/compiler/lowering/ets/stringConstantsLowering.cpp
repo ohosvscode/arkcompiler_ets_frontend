@@ -34,15 +34,8 @@ static ir::AstNode *FoldConcat(public_lib::Context *ctx, ir::BinaryExpression *c
     return resNode;
 }
 
-bool StringConstantsLowering::Perform(public_lib::Context *ctx, parser::Program *program)
+bool StringConstantsLowering::PerformForModule(public_lib::Context *ctx, parser::Program *program)
 {
-    for (auto &[_, ext_programs] : program->ExternalSources()) {
-        (void)_;
-        for (auto *extProg : ext_programs) {
-            Perform(ctx, extProg);
-        }
-    }
-
     program->Ast()->TransformChildrenRecursivelyPostorder(
         // CC-OFFNXT(G.FMT.14-CPP) project code style
         [ctx](ir::AstNode *const node) -> ir::AstNode * {
@@ -56,7 +49,6 @@ bool StringConstantsLowering::Perform(public_lib::Context *ctx, parser::Program 
             return node;
         },
         Name());
-
     return true;
 }
 

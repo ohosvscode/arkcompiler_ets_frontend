@@ -19,12 +19,34 @@
 #include "util/options.h"
 
 namespace ark::es2panda::compiler {
+void ResolveIdentifiers::FetchCache([[maybe_unused]] public_lib::Context *ctx,[[maybe_unused]] parser::Program *program)
+{
+    auto pVarBinder = program->VarBinder()->AsETSBinder();
+    auto &reExportedImports = pVarBinder->ReExportImports();
+    auto &aliasMap = pVarBinder->GetSelectiveExportAliasMultimap();
+    for (auto &[package, extPrograms] : program->ExternalSources()) {
+        if (!extPrograms.front()->IsStdLib() && extPrograms.front()->IsASTLowered()) {
+            auto etsBinder = extPrograms.front()->VarBinder()->AsETSBinder();
+            for (auto &it:etsBinder->ReExportImports()) {
+                if (it->GetTopStatement()->AsETSModule()->Program()->SourceFile().GetPath() != program->SourceFile().GetPath()) {
+                    reExportedImports.insert(it);
+                }
+            }
+            aliasMap.insert(etsBinder->GetSelectiveExportAliasMultimap().begin(),etsBinder->GetSelectiveExportAliasMultimap().end());
+        }
+    }
+}
+
+
 bool ResolveIdentifiers::Perform(public_lib::Context *ctx, [[maybe_unused]] parser::Program *program)
 {
+    FetchCache(ctx,program);
     auto const *options = ctx->config->options;
     auto *varbinder = ctx->parserProgram->VarBinder()->AsETSBinder();
 
-    if (options->IsDumpAst()) {
+    static bool ekko=true;
+    if (options->IsDumpAst()&&ekko) {
+        ekko=false;
         std::cout << varbinder->Program()->Dump() << std::endl;
     }
 

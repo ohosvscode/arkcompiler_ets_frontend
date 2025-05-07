@@ -51,7 +51,7 @@ public:
 
     auto *GetChecker()
     {
-        return reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx_)->checker->AsETSChecker();
+        return reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx_)->GetChecker()->AsETSChecker();
     }
 
     auto *GetAst()

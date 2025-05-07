@@ -26,6 +26,8 @@
 class DepAnalyzer {
 public:
     int AnalyzeDeps(int argc, const char **argv);
+    std::unordered_map<std::string, std::set<std::string>> AnalyzeDepsForMultiFiles(const char *exec,
+        std::vector<std::string> &fileList, std::string &arktsconfig);
     void Dump(std::string &outFilePath);
     void Dump(std::ostream &ostr = std::cout);
 
@@ -38,6 +40,8 @@ private:
     void AddImports(ark::es2panda::parser::ETSParser *parser);
 
     std::vector<std::string> sourcePaths_;
+    std::unordered_map<std::string, std::set<std::string>> fileDirectDependencies_;
+    std::unordered_map<std::string, std::set<std::string>> fileDirectDependants_;
 };
 
 #endif  // ES2PANDA_DEPENDENCY_ANALYZER_H

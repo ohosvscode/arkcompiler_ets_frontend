@@ -14,6 +14,8 @@
  */
 
 #include "phase.h"
+
+#include "util.h"
 #include "checker/checker.h"
 #include "compiler/lowering/checkerPhase.h"
 #include "compiler/lowering/ets/asyncMethodLowering.h"
@@ -72,63 +74,63 @@
 namespace ark::es2panda::compiler {
 
 static CheckerPhase g_checkerPhase;
-static SetJumpTargetPhase g_setJumpTargetPhase;
-static CFGBuilderPhase g_cfgBuilderPhase;
-static ResolveIdentifiers g_resolveIdentifiers {};
-static AmbientLowering g_ambientLowering;
-static ArrayLiteralLowering g_arrayLiteralLowering {};
-static BigIntLowering g_bigintLowering;
-static StringConstructorLowering g_stringConstructorLowering;
-static ConstantExpressionLowering g_constantExpressionLowering;
-static ConstStringToCharLowering g_constStringToCharLowering;
-static InterfacePropertyDeclarationsPhase g_interfacePropDeclPhase;  // NOLINT(fuchsia-statically-constructed-objects)
-static EnumLoweringPhase g_enumLoweringPhase;
-static EnumPostCheckLoweringPhase g_enumPostCheckLoweringPhase;
-static RestTupleConstructionPhase g_restTupleConstructionPhase;
-static SpreadConstructionPhase g_spreadConstructionPhase;
-static ExtensionAccessorPhase g_extensionAccessorPhase;
-static ExpressionLambdaConstructionPhase g_expressionLambdaConstructionPhase;
-static OpAssignmentLowering g_opAssignmentLowering;
-static BoxingForLocals g_boxingForLocals;
-static CapturedVariables g_capturedVariables {};
-static LambdaConversionPhase g_lambdaConversionPhase;
-static ObjectIndexLowering g_objectIndexLowering;
-static ObjectIteratorLowering g_objectIteratorLowering;
-static ObjectLiteralLowering g_objectLiteralLowering;
-static InterfaceObjectLiteralLowering g_interfaceObjectLiteralLowering;
-static UnionLowering g_unionLowering;
-static OptionalLowering g_optionalLowering;
-static ExpandBracketsPhase g_expandBracketsPhase;
-static PromiseVoidInferencePhase g_promiseVoidInferencePhase;
-static RecordLowering g_recordLowering;
-static DeclareOverloadLowering g_declareOverloadLowering;
-static DefaultParametersLowering g_defaultParametersLowering;
-static DefaultParametersInConstructorLowering g_defaultParametersInConstructorLowering;
-static OptionalArgumentsLowering g_optionalArgumentsLowering;
-static TopLevelStatements g_topLevelStatements;
-static LocalClassConstructionPhase g_localClassLowering;
-static StringComparisonLowering g_stringComparisonLowering;
-static StringConstantsLowering g_stringConstantsLowering;
-static PartialExportClassGen g_partialExportClassGen;
-static PackageImplicitImport g_packageImplicitImport;
-static GenericBridgesPhase g_genericBridgesLowering;
-static BoxedTypeLowering g_boxedTypeLowering;
-static AsyncMethodLowering g_asyncMethodLowering;
-static TypeFromLowering g_typeFromLowering;
-static ResizableArrayConvert g_resizableArrayConvert;
-static RestArgsLowering g_restArgsLowering;
-static PluginPhase g_pluginsAfterParse {"plugins-after-parse", ES2PANDA_STATE_PARSED, &util::Plugin::AfterParse};
-static PluginPhase g_pluginsAfterBind {"plugins-after-bind", ES2PANDA_STATE_BOUND, &util::Plugin::AfterBind};
-static PluginPhase g_pluginsAfterCheck {"plugins-after-check", ES2PANDA_STATE_CHECKED, &util::Plugin::AfterCheck};
-static PluginPhase g_pluginsAfterLowerings {"plugins-after-lowering", ES2PANDA_STATE_LOWERED,
-                                            &util::Plugin::AfterLowerings};
-// NOLINTBEGIN(fuchsia-statically-constructed-objects)
+// static SetJumpTargetPhase g_setJumpTargetPhase;
+// static CFGBuilderPhase g_cfgBuilderPhase;
+// static ResolveIdentifiers g_resolveIdentifiers {};
+// static AmbientLowering g_ambientLowering;
+// static ArrayLiteralLowering g_arrayLiteralLowering {};
+// static BigIntLowering g_bigintLowering;
+// static StringConstructorLowering g_stringConstructorLowering;
+// static ConstantExpressionLowering g_constantExpressionLowering;
+// static ConstStringToCharLowering g_constStringToCharLowering;
+// static InterfacePropertyDeclarationsPhase g_interfacePropDeclPhase;  // NOLINT(fuchsia-statically-constructed-objects)
+// static EnumLoweringPhase g_enumLoweringPhase;
+// static EnumPostCheckLoweringPhase g_enumPostCheckLoweringPhase;
+// static RestTupleConstructionPhase g_restTupleConstructionPhase;
+// static SpreadConstructionPhase g_spreadConstructionPhase;
+// static ExtensionAccessorPhase g_extensionAccessorPhase;
+// static ExpressionLambdaConstructionPhase g_expressionLambdaConstructionPhase;
+// static OpAssignmentLowering g_opAssignmentLowering;
+// static BoxingForLocals g_boxingForLocals;
+// static CapturedVariables g_capturedVariables {};
+// static LambdaConversionPhase g_lambdaConversionPhase;
+// static ObjectIndexLowering g_objectIndexLowering;
+// static ObjectIteratorLowering g_objectIteratorLowering;
+// static ObjectLiteralLowering g_objectLiteralLowering;
+// static InterfaceObjectLiteralLowering g_interfaceObjectLiteralLowering;
+// static UnionLowering g_unionLowering;
+// static OptionalLowering g_optionalLowering;
+// static ExpandBracketsPhase g_expandBracketsPhase;
+// static PromiseVoidInferencePhase g_promiseVoidInferencePhase;
+// static RecordLowering g_recordLowering;
+// static DeclareOverloadLowering g_declareOverloadLowering;
+// static DefaultParametersLowering g_defaultParametersLowering;
+// static DefaultParametersInConstructorLowering g_defaultParametersInConstructorLowering;
+// static OptionalArgumentsLowering g_optionalArgumentsLowering;
+// static TopLevelStatements g_topLevelStatements;
+// static LocalClassConstructionPhase g_localClassLowering;
+// static StringComparisonLowering g_stringComparisonLowering;
+// static StringConstantsLowering g_stringConstantsLowering;
+// static PartialExportClassGen g_partialExportClassGen;
+// static PackageImplicitImport g_packageImplicitImport;
+// static GenericBridgesPhase g_genericBridgesLowering;
+// static BoxedTypeLowering g_boxedTypeLowering;
+// static AsyncMethodLowering g_asyncMethodLowering;
+// static TypeFromLowering g_typeFromLowering;
+// static ResizableArrayConvert g_resizableArrayConvert;
+// static RestArgsLowering g_restArgsLowering;
+// static PluginPhase g_pluginsAfterParse {"plugins-after-parse", ES2PANDA_STATE_PARSED, &util::Plugin::AfterParse};
+// static PluginPhase g_pluginsAfterBind {"plugins-after-bind", ES2PANDA_STATE_BOUND, &util::Plugin::AfterBind};
+// static PluginPhase g_pluginsAfterCheck {"plugins-after-check", ES2PANDA_STATE_CHECKED, &util::Plugin::AfterCheck};
+// static PluginPhase g_pluginsAfterLowerings {"plugins-after-lowering", ES2PANDA_STATE_LOWERED,
+//                                             &util::Plugin::AfterLowerings};
+// // NOLINTBEGIN(fuchsia-statically-constructed-objects)
 static InitScopesPhaseETS g_initScopesPhaseEts;
 static InitScopesPhaseAS g_initScopesPhaseAs;
 static InitScopesPhaseTs g_initScopesPhaseTs;
 static InitScopesPhaseJs g_initScopesPhaseJs;
-// NOLINTEND(fuchsia-statically-constructed-objects)
-static DynamicImportLowering g_dynamicImportLowering;
+// // NOLINTEND(fuchsia-statically-constructed-objects)
+// static DynamicImportLowering g_dynamicImportLowering;
 
 // CC-OFFNXT(huge_method, G.FUN.01-CPP) long initialization list
 std::vector<Phase *> GetETSPhaseList()
@@ -136,58 +138,59 @@ std::vector<Phase *> GetETSPhaseList()
     // clang-format off
     // NOLINTBEGIN
     return {
-        &g_pluginsAfterParse,
-        &g_stringConstantsLowering,
-        &g_packageImplicitImport,
-        &g_topLevelStatements,
-        &g_resizableArrayConvert,
-        &g_expressionLambdaConstructionPhase,
-        &g_defaultParametersInConstructorLowering,
-        &g_defaultParametersLowering,
-        &g_ambientLowering,
-        &g_restTupleConstructionPhase,
-        &g_initScopesPhaseEts,
-        &g_optionalLowering,
-        &g_promiseVoidInferencePhase,
-        &g_interfacePropDeclPhase,
-        &g_constantExpressionLowering,
-        &g_enumLoweringPhase,
-        &g_resolveIdentifiers,
-        &g_pluginsAfterBind,
-        &g_capturedVariables,
-        &g_setJumpTargetPhase,
-        &g_cfgBuilderPhase,
-        &g_checkerPhase,        // please DO NOT change order of these two phases: checkerPhase and pluginsAfterCheck
-        &g_pluginsAfterCheck,   // pluginsAfterCheck has to go right after checkerPhase, nothing should be between them
-        &g_dynamicImportLowering,
-        &g_asyncMethodLowering,
-        &g_declareOverloadLowering,
-        &g_enumPostCheckLoweringPhase,
-        &g_spreadConstructionPhase,
-        &g_restArgsLowering,
-        &g_arrayLiteralLowering,
-        &g_bigintLowering,
-        &g_opAssignmentLowering,
-        &g_extensionAccessorPhase,
-        &g_constStringToCharLowering,
-        &g_boxingForLocals,
-        &g_recordLowering,
-        &g_boxedTypeLowering,
-        &g_objectIndexLowering,
-        &g_objectIteratorLowering,
-        &g_lambdaConversionPhase,
-        &g_unionLowering,
-        &g_expandBracketsPhase,
-        &g_localClassLowering,
-        &g_interfaceObjectLiteralLowering,
-        &g_objectLiteralLowering,
-        &g_stringConstructorLowering,
-        &g_stringComparisonLowering,
-        &g_partialExportClassGen,
-        &g_optionalArgumentsLowering, // #22952 could be moved to earlier phase
-        &g_genericBridgesLowering,
-        &g_typeFromLowering,
-        &g_pluginsAfterLowerings,  // pluginsAfterLowerings has to come at the very end, nothing should go after it
+        new PluginPhase {"plugins-after-parse", ES2PANDA_STATE_PARSED, &util::Plugin::AfterParse},
+        new StringConstantsLowering,
+        new PackageImplicitImport,
+        new TopLevelStatements,
+        new ResizableArrayConvert,
+        new ExpressionLambdaConstructionPhase,
+        new DefaultParametersInConstructorLowering,
+        new DefaultParametersLowering,
+        new AmbientLowering,
+        new RestTupleConstructionPhase,
+        new InitScopesPhaseETS,
+        new OptionalLowering,
+        new PromiseVoidInferencePhase,
+        new InterfacePropertyDeclarationsPhase,
+        new ConstantExpressionLowering,
+        new EnumLoweringPhase,
+        new ResolveIdentifiers,
+        new PluginPhase {"plugins-after-bind", ES2PANDA_STATE_BOUND, &util::Plugin::AfterBind},
+        new CapturedVariables,
+        new SetJumpTargetPhase,
+        new CFGBuilderPhase,
+        new CheckerPhase,        // please DO NOT change order of these two phases: checkerPhase and pluginsAfterCheck
+        new PluginPhase {"plugins-after-check", ES2PANDA_STATE_CHECKED, &util::Plugin::AfterCheck},   // pluginsAfterCheck has to go right after checkerPhase, nothing should be between them
+        new DynamicImportLowering,
+        new AsyncMethodLowering,
+        new DeclareOverloadLowering,
+        new EnumPostCheckLoweringPhase,
+        new SpreadConstructionPhase,
+        new RestArgsLowering,
+        new ArrayLiteralLowering,
+        new BigIntLowering,
+        new OpAssignmentLowering,
+        new ExtensionAccessorPhase,
+        new ConstStringToCharLowering,
+        new BoxingForLocals,
+        new RecordLowering,
+        new BoxedTypeLowering,
+        new ObjectIndexLowering,
+        new ObjectIteratorLowering,
+        new LambdaConversionPhase,
+        new UnionLowering,
+        new ExpandBracketsPhase,
+        new LocalClassConstructionPhase,
+        new PartialExportClassGen,
+        new InterfaceObjectLiteralLowering, // must be put after all classes are generated.
+        new ObjectLiteralLowering,
+        new StringConstructorLowering,
+        new StringComparisonLowering,
+        new OptionalArgumentsLowering, // #22952 could be moved to earlier phase
+        new GenericBridgesPhase,
+        new TypeFromLowering,
+        new PluginPhase{"plugins-after-lowering", ES2PANDA_STATE_LOWERED,
+                        &util::Plugin::AfterLowerings},  // pluginsAfterLowerings has to come at the very end, nothing should go after it
     };
     // NOLINTEND
     // clang-format on
@@ -230,6 +233,16 @@ void SetPhaseManager(PhaseManager *phaseManager)
     g_phaseManager = phaseManager;
 }
 
+void PhaseManager::Restart()
+{
+    prev_ = {0, INVALID_PHASE_ID};
+    curr_ = {0, PARSER_PHASE_ID};
+    next_ = PARSER_PHASE_ID + 1;
+    ES2PANDA_ASSERT(next_ == 0);
+
+    SetPhaseManager(this);
+}
+
 bool Phase::Apply(public_lib::Context *ctx, parser::Program *program)
 {
     SetPhaseManager(ctx->phaseManager);
@@ -237,7 +250,7 @@ bool Phase::Apply(public_lib::Context *ctx, parser::Program *program)
 
 #ifndef NDEBUG
     if (!Precondition(ctx, program)) {
-        ctx->checker->LogError(diagnostic::PRECOND_FAILED, {Name()}, lexer::SourcePosition {});
+        ctx->GetChecker()->LogError(diagnostic::PRECOND_FAILED, {Name()}, lexer::SourcePosition {});
         return false;
     }
 #endif
@@ -248,7 +261,7 @@ bool Phase::Apply(public_lib::Context *ctx, parser::Program *program)
 
 #ifndef NDEBUG
     if (!Postcondition(ctx, program)) {
-        ctx->checker->LogError(diagnostic::POSTCOND_FAILED, {Name()}, lexer::SourcePosition {});
+        ctx->GetChecker()->LogError(diagnostic::POSTCOND_FAILED, {Name()}, lexer::SourcePosition {});
         return false;
     }
 #endif
@@ -261,6 +274,9 @@ bool PhaseForDeclarations::Precondition(public_lib::Context *ctx, const parser::
     for (auto &[_, extPrograms] : program->ExternalSources()) {
         (void)_;
         for (auto *extProg : extPrograms) {
+            if (extProg->IsASTLowered()) {
+                continue;
+            }
             if (!Precondition(ctx, extProg)) {
                 return false;
             }
@@ -272,11 +288,14 @@ bool PhaseForDeclarations::Precondition(public_lib::Context *ctx, const parser::
 
 bool PhaseForDeclarations::Perform(public_lib::Context *ctx, parser::Program *program)
 {
+    FetchCache(ctx, program);
     bool result = true;
     for (auto &[_, extPrograms] : program->ExternalSources()) {
         (void)_;
         for (auto *extProg : extPrograms) {
-            result &= Perform(ctx, extProg);
+            if (!extProg->IsASTLowered()) {
+                result &= Perform(ctx, extProg);
+            }
         }
     }
 
@@ -289,6 +308,9 @@ bool PhaseForDeclarations::Postcondition(public_lib::Context *ctx, const parser:
     for (auto &[_, extPrograms] : program->ExternalSources()) {
         (void)_;
         for (auto *extProg : extPrograms) {
+            if (extProg->IsASTLowered()) {
+                continue;
+            }
             if (!Postcondition(ctx, extProg)) {
                 return false;
             }
@@ -323,12 +345,15 @@ bool PhaseForBodies::Precondition(public_lib::Context *ctx, const parser::Progra
 
 bool PhaseForBodies::Perform(public_lib::Context *ctx, parser::Program *program)
 {
+    FetchCache(ctx, program);
     bool result = true;
     if (ctx->config->options->GetCompilationMode() == CompilationMode::GEN_STD_LIB) {
         for (auto &[_, extPrograms] : program->ExternalSources()) {
             (void)_;
             for (auto *extProg : extPrograms) {
-                result &= Perform(ctx, extProg);
+                if (!extProg->IsASTLowered()) {
+                    result &= Perform(ctx, extProg);
+                }
             }
         }
     }
@@ -381,6 +406,17 @@ void PhaseManager::InitializePhases()
 
     int id = 0;
     for (auto phase : phases_) {
+        if (phase->Name()=="plugins-after-parse") {
+            JSPluginId1_ = id++;
+        }
+        // else if (phase->Name()=="plugins-after-bind") {
+        //     JSPluginId2_ = id++;
+        if (phase->Name()=="plugins-after-check") {
+            JSPluginId3_ = id++;
+        }
+        // }else if (phase->Name()=="plugins-after-lowering") {
+        //     JSPluginId4_ = id++;
+        // }
         phase->id_ = id++;
     }
 }
@@ -394,21 +430,31 @@ std::vector<Phase *> PhaseManager::AllPhases()
 std::vector<Phase *> PhaseManager::RebindPhases()
 {
     ES2PANDA_ASSERT(IsInitialized());
-    return {
-        &g_initScopesPhaseEts,
-        &g_resolveIdentifiers,
-    };
+    return GetSubPhases({ScopesInitPhase::NAME, ResolveIdentifiers::NAME});
+}
+
+std::vector<Phase *> PhaseManager::GetSubPhases(const std::vector<std::string_view> &phaseNames)
+{
+    std::vector<Phase *> phases;
+    for (auto &phaseName : phaseNames) {
+        for (auto phase : phases_) {
+            if (phase->Name() == phaseName) {
+                phases.emplace_back(phase);
+            }
+        }
+    }
+    return phases;
 }
 
 std::vector<Phase *> PhaseManager::RecheckPhases()
 {
     ES2PANDA_ASSERT(IsInitialized());
-    return {
-        &g_initScopesPhaseEts,
-        &g_resolveIdentifiers,
-        &g_capturedVariables,
-        &g_checkerPhase,
-    };
+    return GetSubPhases({ScopesInitPhase::NAME, ResolveIdentifiers::NAME, "CapturedVariables", CheckerPhase::NAME});
+}
+
+int32_t PhaseManager::GetCurrentMajor()
+{
+    return curr_.major;
 }
 
 }  // namespace ark::es2panda::compiler

@@ -26,6 +26,7 @@
 #include "util/plugin.h"
 #include "libpandabase/os/stacktrace.h"
 #include "generated/diagnostic.h"
+#include "public/es2panda_lib.h"
 
 #include <iostream>
 #include <memory>
@@ -136,6 +137,7 @@ static int Run(Span<const char *const> args)
     if (!options->Parse(args)) {
         return 1;
     }
+
     diagnosticEngine.SetWError(options->IsEtsWarningsWerror());
     ark::Logger::ComponentMask mask {};
     mask.set(ark::Logger::Component::ES2PANDA);
@@ -173,8 +175,53 @@ static int Run(Span<const char *const> args)
 }
 }  // namespace ark::es2panda::aot
 
+void RunInParallel(std::string &fileName, es2panda_GlobalContext *globalCtx)
+{
+    const char *args[] = {"out/bin/es2panda", fileName.c_str(), "--arktsconfig=/mnt/data/huyunhui/openharmony-ArkTS1.2/arkcompiler/ets_frontend/ets2panda/driver/build_system/dist/cache/entry/arktsconfig.json"};
+    auto g_Impl = es2panda_GetImpl(1);
+    auto cfg = g_Impl->CreateConfig(3, args);
+    auto ctx = g_Impl->CreateCacheContextFromFile(cfg, fileName.c_str(), globalCtx, false);
+    g_Impl->ProceedToState(ctx, ES2PANDA_STATE_LOWERED);
+    g_Impl->DestroyConfig(cfg);
+    g_Impl->DestroyContext(ctx); 
+}
+
 int main(int argc, const char *argv[])
 {
+    {
+        // auto g_Impl = es2panda_GetImpl((1));
+        //
+        // g_Impl->MemInitialize();
+        // auto cfg = g_Impl->CreateConfig(argc, argv); // 给stdlib生成cache使用
+        // // const char *fileList[] = {"/mnt/data/huyunhui/ArkTS1.2/runtime_core/static_core/test.ets",
+        // //     "/mnt/data/huyunhui/ArkTS1.2/runtime_core/static_core/test1.ets"};
+        // auto globalCtx = g_Impl->CreateGlobalContext(cfg, {}, 0);
+        //
+        // // // 起worker
+        // // // cfg = g_Impl->CreateConfig(argc, argv)
+        // // // ctx = g_Impl->CreateCnntext();
+        //
+        // // // 对同一文件
+        // // // 对于external program
+        // // // ProceedToState(LOWERED)
+        // // // 对于main program
+        // // // ProceedToState(BIN_GENERATED)
+        //
+        // // // destroyConext
+        // // // destroyConfig
+        // {
+        //     std::string file1 = "/mnt/data/huyunhui/ArkTS1.2/runtime_core/static_core/test.ets";
+        //     // std::string file2 = "/mnt/data/huyunhui/ArkTS1.2/runtime_core/static_core/test1.ets";
+        //     std::thread t1(RunInParallel, std::ref(file1), globalCtx);
+        //     // std::thread t2(RunInParallel, std::ref(file2), globalCtx);
+        //     t1.join();
+        //     // t2.join();
+        // }
+        //
+        // g_Impl->DestroyGlobalContext(globalCtx);
+        // g_Impl->DestroyConfig(cfg);
+        // g_Impl->MemFinalize();
+    }
     ark::es2panda::aot::MemManager mm;
     return ark::es2panda::aot::Run(ark::Span<const char *const>(argv, argc));
 }
