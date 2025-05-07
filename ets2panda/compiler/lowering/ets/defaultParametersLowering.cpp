@@ -68,13 +68,14 @@ static void TransformFunction(public_lib::Context *ctx, ir::ScriptFunction *func
     auto const body = function->Body()->AsBlockStatement();
     auto const allocator = ctx->allocator;
     auto const parser = ctx->parser->AsETSParser();
+    auto &bodyStmt = body->StatementsForUpdates();
 
-    body->Statements().insert(body->Statements().begin(), defaultParams.size(), nullptr);
+    bodyStmt.insert(bodyStmt.begin(), defaultParams.size(), nullptr);
 
     for (size_t dfltIdx = 0; dfltIdx < defaultParams.size(); ++dfltIdx) {
         auto const param = defaultParams.at(dfltIdx);
         auto stmt = TransformInitializer(allocator, parser, param);
-        body->Statements()[dfltIdx] = stmt;
+        bodyStmt[dfltIdx] = stmt;
         stmt->SetParent(body);
     }
 }
