@@ -17,6 +17,15 @@ function add(arg : double[]): double {
   return arg[0] + arg[1] + arg[2];
 }
 
+// test below statements don't raise CTE: TypeError.
+// see DTS2025030300189
+function staticOf() {
+    let a1 = Array.of(1,2,3)
+    let a2 = Array.of(1.2, 1.3, 1.4)
+    let a3 = Array.of('a', 'a')
+    let a4 = Array.of('a', 'b')
+}
+
 // TODO(user): unify copyBooleanArr and copyCharArr once generics are supported
 function copyBooleanArr(src: boolean[]): boolean[] {
     let dst: boolean[] = new boolean[src.length];

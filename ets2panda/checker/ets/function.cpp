@@ -85,6 +85,31 @@ bool ETSChecker::EnhanceSubstitutionForReadonly(const ArenaVector<Type *> &typeP
                                       substitution);
 }
 
+/* Very simple "least common super type" */
+static Type *LeastCommonSuperType(Type *lhs, Type *rhs, ETSChecker *checker)
+{
+    if (lhs->IsETSNullType() || lhs->IsETSUndefinedType()) {
+        return checker->CreateETSUnionType({lhs, rhs});
+    }
+    if (rhs->IsETSNullType() || rhs->IsETSUndefinedType()) {
+        return checker->CreateETSUnionType({lhs, rhs});
+    }
+    if (lhs->IsETSStringType() && rhs->IsETSStringType()) {
+        return checker->GlobalBuiltinETSStringType();
+    }
+    if (lhs->IsETSObjectType() && rhs->IsETSObjectType()) {
+        Type *lhsObject = lhs->AsETSObjectType();
+        Type *rhsObject = rhs->AsETSObjectType();
+        if (checker->Relation()->IsSupertypeOf(lhsObject, rhsObject)) {
+            return lhsObject;
+        }
+        if (checker->Relation()->IsSupertypeOf(rhsObject, lhsObject)) {
+            return rhsObject;
+        }
+    }
+    return lhs;
+}
+
 /* A very rough and imprecise partial type inference */
 bool ETSChecker::EnhanceSubstitutionForType(const ArenaVector<Type *> &typeParams, Type *paramType, Type *argumentType,
                                             Substitution *substitution)
@@ -95,8 +120,8 @@ bool ETSChecker::EnhanceSubstitutionForType(const ArenaVector<Type *> &typeParam
     if (paramType->IsETSTypeParameter()) {
         auto *const tparam = paramType->AsETSTypeParameter();
         auto *const originalTparam = tparam->GetOriginal();
-        if (std::find(typeParams.begin(), typeParams.end(), originalTparam) != typeParams.end() &&
-            substitution->count(originalTparam) == 0) {
+        auto containsOriginal = std::find(typeParams.begin(), typeParams.end(), originalTparam) != typeParams.end();
+        if (containsOriginal && substitution->count(originalTparam) == 0) {
             if (!IsReferenceType(argumentType)) {
                 LogError(diagnostic::INFERENCE_TYPE_INCOMPAT, {tparam, argumentType}, tparam->GetDeclNode()->Start());
                 return false;
@@ -105,6 +130,14 @@ bool ETSChecker::EnhanceSubstitutionForType(const ArenaVector<Type *> &typeParam
             // #23068 substitution happens before the constraint check, should be restored
             EmplaceSubstituted(substitution, originalTparam, argumentType);
             return IsCompatibleTypeArgument(tparam, argumentType, substitution);
+        }
+        if (containsOriginal && substitution->count(originalTparam) > 0) {
+            auto *const existed = substitution->at(originalTparam);
+            if (!Relation()->IsIdenticalTo(existed, argumentType)) {
+                Type *unified = LeastCommonSuperType(existed, argumentType, this);
+                substitution->insert_or_assign(originalTparam, unified);
+                return true;
+            }
         }
     }
 
