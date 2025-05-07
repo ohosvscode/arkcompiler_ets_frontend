@@ -831,6 +831,11 @@ Type *ETSChecker::CheckBinaryOperatorNullishCoalescing(ir::Expression *left, ir:
                                                        lexer::SourcePosition pos)
 {
     auto *leftType = left->TsType();
+
+    if (leftType->DefinitelyNotETSNullish()) {
+        return leftType;
+    }
+
     if (!IsReferenceType(leftType)) {
         LogError(diagnostic::COALESCE_NOT_REF, {}, pos);
         return leftType;

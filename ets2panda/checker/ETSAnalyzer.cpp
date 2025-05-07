@@ -1506,6 +1506,48 @@ checker::Type *ETSAnalyzer::Check(ir::CallExpression *expr) const
     return expr->TsType();
 }
 
+// spec 7.13: If an expression is not of a nullish type, then the chaining operator has no effect.
+// Chaining expression `a?.b` is always desugared to: `(a==null ? undefined : a.b)`
+// When `a` is non-nullish type, we should make the whole expression type to be the same with `a.b`.
+static ir::Expression *DesugaredChainExpression(ir::ConditionalExpression *expr, ETSChecker *checker)
+{
+    ir::Expression *test = expr->Test();
+    if (!test->IsBinaryExpression()) {
+        return nullptr;
+    }
+
+    if (!expr->Consequent()->TsType()->IsETSUndefinedType() && !expr->Alternate()->TsType()->IsETSUndefinedType()) {
+        return nullptr;
+    }
+
+    ir::BinaryExpression *binaryExpr = test->AsBinaryExpression();
+    lexer::TokenType operatorType = binaryExpr->OperatorType();
+    if (operatorType != lexer::TokenType::PUNCTUATOR_EQUAL &&
+        operatorType != lexer::TokenType::PUNCTUATOR_NOT_EQUAL &&
+        operatorType != lexer::TokenType::PUNCTUATOR_STRICT_EQUAL &&
+        operatorType != lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL) {
+        return nullptr;
+    }
+
+    auto *typeL = binaryExpr->Left()->TsType();
+    auto *typeR = binaryExpr->Right()->TsType();
+
+    if ((typeL->DefinitelyNotETSNullish() && typeR->IsETSNullType()) ||
+        (typeR->DefinitelyNotETSNullish() && typeL->IsETSNullType())) {
+        bool res = operatorType == lexer::TokenType::PUNCTUATOR_NOT_EQUAL ||
+                   operatorType == lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL;
+        if (res) {
+            test->SetTsType(checker->CreateETSBooleanType(true));
+            return expr->Consequent();
+        } else {
+            test->SetTsType(checker->CreateETSBooleanType(false));
+            return expr->Alternate();
+        }
+    }
+
+    return nullptr;
+}
+
 checker::Type *ETSAnalyzer::Check(ir::ConditionalExpression *expr) const
 {
     if (expr->TsType() != nullptr) {
@@ -1543,20 +1585,23 @@ checker::Type *ETSAnalyzer::Check(ir::ConditionalExpression *expr) const
 
     if (checker->IsTypeIdenticalTo(consequentType, alternateType)) {
         expr->SetTsType(checker->GetNonConstantType(consequentType));
+    } else if (alternate->IsNumberLiteral() &&
+               checker->AdjustNumberLiteralType(alternate->AsNumberLiteral(), alternateType, consequentType)) {
+    //  If possible and required update number literal type to the proper value (identical to left-side type)
+        expr->SetTsType(consequentType);
+    } else if (consequent->IsNumberLiteral() &&
+               checker->AdjustNumberLiteralType(consequent->AsNumberLiteral(), consequentType, alternateType)) {
+        expr->SetTsType(alternateType);
+    } else if (ir::Expression *subExpr = DesugaredChainExpression(expr, checker)) {
+        expr->SetTsType(checker->GetNonConstantType(subExpr->TsType()));
+        if (subExpr->TsType()->IsETSReferenceType()) {
+            checker->MaybeBoxExpression(subExpr);
+        }
     } else {
-        //  If possible and required update number literal type to the proper value (identical to left-side type)
-        if (alternate->IsNumberLiteral() &&
-            checker->AdjustNumberLiteralType(alternate->AsNumberLiteral(), alternateType, consequentType)) {
-            expr->SetTsType(consequentType);
-        } else if (consequent->IsNumberLiteral() &&
-                   checker->AdjustNumberLiteralType(consequent->AsNumberLiteral(), consequentType, alternateType)) {
-            expr->SetTsType(alternateType);
-        } else {
-            expr->SetTsType(checker->CreateETSUnionType({consequentType, alternateType}));
-            if (expr->TsType()->IsETSReferenceType()) {
-                checker->MaybeBoxExpression(expr->Consequent());
-                checker->MaybeBoxExpression(expr->Alternate());
-            }
+        expr->SetTsType(checker->CreateETSUnionType({consequentType, alternateType}));
+        if (expr->TsType()->IsETSReferenceType()) {
+            checker->MaybeBoxExpression(expr->Consequent());
+            checker->MaybeBoxExpression(expr->Alternate());
         }
     }
 
