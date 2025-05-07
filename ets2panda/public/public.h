@@ -32,6 +32,8 @@ class Options;
 
 namespace ark::es2panda::compiler {
 class PhaseManager;
+void SetPhaseManager(PhaseManager *phaseManager);
+PhaseManager *GetPhaseManager();
 }  // namespace ark::es2panda::compiler
 
 namespace ark::es2panda::public_lib {
@@ -41,11 +43,21 @@ struct ConfigImpl {
     std::list<diagnostic::DiagnosticKind> diagnosticKindStorage;
 };
 
+using ExternalSource = ArenaUnorderedMap<util::StringView, ArenaVector<parser::Program *>>;
+
+struct GlobalContext {
+    std::unordered_map<std::string, ArenaAllocator *> externalProgramAllocators;
+    std::unordered_map<std::string, ExternalSource *> cachedExternalPrograms;
+    ArenaAllocator *stdLibAllocator = nullptr;
+    ExternalSource *stdLibAstCache = nullptr;
+};
+
 struct Context {
     using CodeGenCb =
         std::function<void(public_lib::Context *context, varbinder::FunctionScope *, compiler::ProgramElement *)>;
-
+    // NOLINTBEGIN
     ConfigImpl *config = nullptr;
+    GlobalContext *globalContext = nullptr;
     std::string sourceFileName;
     std::string input;
     SourceFile const *sourceFile = nullptr;
@@ -58,8 +70,8 @@ struct Context {
 
     parser::Program *parserProgram = nullptr;
     parser::ParserImpl *parser = nullptr;
-    checker::Checker *checker = nullptr;
-    checker::SemanticAnalyzer *analyzer = nullptr;
+    // checker::Checker *checker = nullptr;
+    // checker::SemanticAnalyzer *analyzer = nullptr;
     compiler::Emitter *emitter = nullptr;
     pandasm::Program *program = nullptr;
     util::DiagnosticEngine *diagnosticEngine = nullptr;
@@ -67,7 +79,44 @@ struct Context {
     es2panda_ContextState state = ES2PANDA_STATE_NEW;
     std::string errorMessage;
     lexer::SourcePosition errorPos;
+    bool isExternal = false;
+
+    // NOLINTEND
+
+    checker::Checker *GetChecker() const;
+
+    void PushChecker(checker::Checker *checker)
+    {
+        parserProgram->PushChecker(checker);
+        checkers_.push_back(checker);
+    }
+
+    void DestoryCheckers()
+    {
+        for (auto item : checkers_) {
+            delete item;
+        }
+    }
+
+    checker::SemanticAnalyzer *GetAnalyzer() const;
+
+    void PushAnalyzer(checker::SemanticAnalyzer *analyzer)
+    {
+        return analyzers_.push_back(analyzer);
+    }
+
+    void DestoryAnalyzers()
+    {
+        for (auto item : analyzers_) {
+            delete item;
+        }
+    }
+
+private:
+    std::vector<checker::Checker *> checkers_;
+    std::vector<checker::SemanticAnalyzer *> analyzers_;
 };
+
 }  // namespace ark::es2panda::public_lib
 
 #endif

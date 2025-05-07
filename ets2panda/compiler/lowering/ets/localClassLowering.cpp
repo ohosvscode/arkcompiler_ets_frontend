@@ -82,7 +82,7 @@ void LocalClassConstructionPhase::CreateClassPropertiesForCapturedVariables(
     ArenaMap<varbinder::Variable *, varbinder::Variable *> &variableMap,
     ArenaMap<varbinder::Variable *, ir::ClassProperty *> &propertyMap)
 {
-    checker::ETSChecker *const checker = ctx->checker->AsETSChecker();
+    checker::ETSChecker *const checker = ctx->GetChecker()->AsETSChecker();
     size_t idx = 0;
     ArenaVector<ir::AstNode *> properties(ctx->allocator->Adapter());
     for (auto var : capturedVars) {
@@ -122,7 +122,7 @@ void LocalClassConstructionPhase::ModifyConstructorParameters(
 
 {
     auto *classType = classDef->TsType()->AsETSObjectType();
-    checker::ETSChecker *const checker = ctx->checker->AsETSChecker();
+    checker::ETSChecker *const checker = ctx->GetChecker()->AsETSChecker();
 
     for (auto *signature : classType->ConstructSignatures()) {
         LOG(DEBUG, ES2PANDA) << "  - Modifying Constructor: " << signature->InternalName();
@@ -235,7 +235,7 @@ void LocalClassConstructionPhase::HandleLocalClass(
 
 bool LocalClassConstructionPhase::PerformForModule(public_lib::Context *ctx, parser::Program *program)
 {
-    checker::ETSChecker *const checker = ctx->checker->AsETSChecker();
+    checker::ETSChecker *const checker = ctx->GetChecker()->AsETSChecker();
     ArenaUnorderedMap<ir::ClassDefinition *, ArenaSet<varbinder::Variable *>> capturedVarsMap {
         ctx->allocator->Adapter()};
 

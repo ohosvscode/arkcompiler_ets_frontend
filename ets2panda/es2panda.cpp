@@ -96,5 +96,5 @@ void Compiler::DumpAsm(const pandasm::Program *prog)
     compiler::CompilerImpl::DumpAsm(prog);
 }
 
-util::DiagnosticEngine *g_diagnosticEngine = nullptr;
+thread_local util::DiagnosticEngine *g_diagnosticEngine = nullptr;
 }  // namespace ark::es2panda

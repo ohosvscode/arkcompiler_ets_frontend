@@ -37,7 +37,7 @@ static void TransformArguments(public_lib::Context *ctx, ir::Expression *callLik
     }
     ES2PANDA_ASSERT(arguments.size() >= signature->MinArgCount());
 
-    auto const checker = ctx->checker->AsETSChecker();
+    auto const checker = ctx->GetChecker()->AsETSChecker();
     auto const allocator = ctx->allocator;
 
     size_t missing = signature->ArgCount() - arguments.size();

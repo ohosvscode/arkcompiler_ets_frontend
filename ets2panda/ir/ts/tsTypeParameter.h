@@ -31,6 +31,7 @@ public:
           constraint_(constraint),
           defaultType_(defaultType)
     {
+        EnableHistory();
     }
 
     explicit TSTypeParameter(Identifier *name, TypeNode *constraint, TypeNode *defaultType, ModifierFlags flags,
@@ -41,42 +42,66 @@ public:
           defaultType_(defaultType)
     {
         ES2PANDA_ASSERT(flags == ModifierFlags::NONE || flags == ModifierFlags::IN || flags == ModifierFlags::OUT);
+        EnableHistory();
+    }
+
+    explicit TSTypeParameter(Identifier *name, TypeNode *constraint, TypeNode *defaultType, ModifierFlags flags,
+                             ArenaAllocator *const allocator, AstNodeHistory *history)
+        : AnnotationAllowed<Expression>(AstNodeType::TS_TYPE_PARAMETER, flags, allocator),
+          name_(name),
+          constraint_(constraint),
+          defaultType_(defaultType)
+    {
+        ES2PANDA_ASSERT(flags == ModifierFlags::NONE || flags == ModifierFlags::IN || flags == ModifierFlags::OUT);
+        if (history != nullptr) {
+            history_ = history;
+        } else {
+            EnableHistory();
+        }
+    }
+
+    explicit TSTypeParameter(Identifier *name, TypeNode *constraint, TypeNode *defaultType,
+                             ArenaAllocator *const allocator, AstNodeHistory *history)
+        : AnnotationAllowed<Expression>(AstNodeType::TS_TYPE_PARAMETER, allocator),
+          name_(name),
+          constraint_(constraint),
+          defaultType_(defaultType)
+    {
+        if (history != nullptr) {
+            history_ = history;
+        } else {
+            EnableHistory();
+        }
     }
 
     const Identifier *Name() const
     {
-        return name_;
+        RETURN_GET(TSTypeParameter, name_);
     }
 
     Identifier *Name()
     {
-        return name_;
+        RETURN_GET(TSTypeParameter, name_);
     }
 
     TypeNode *Constraint()
     {
-        return constraint_;
+        RETURN_GET(TSTypeParameter, constraint_);
     }
 
     const TypeNode *Constraint() const
     {
-        return constraint_;
+        RETURN_GET(TSTypeParameter, constraint_);
     }
 
-    void SetConstraint(TypeNode *constraint)
-    {
-        constraint_ = constraint;
-    }
+    void SetConstraint(TypeNode *source);
 
     TypeNode *DefaultType() const
     {
-        return defaultType_;
+        RETURN_GET(TSTypeParameter, defaultType_);
     }
 
-    void SetDefaultType(TypeNode *defaultType)
-    {
-        defaultType_ = defaultType;
-    }
+    void SetDefaultType(TypeNode *source);
 
     void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
     void Iterate(const NodeTraverser &cb) const override;
@@ -97,6 +122,8 @@ public:
 
 private:
     friend class SizeOfNodeTest;
+    void SetName(Identifier *source);
+
     Identifier *name_;
     TypeNode *constraint_;
     TypeNode *defaultType_;

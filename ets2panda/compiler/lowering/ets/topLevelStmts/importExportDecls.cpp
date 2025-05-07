@@ -57,8 +57,10 @@ GlobalClassHandler::ModuleDependencies ImportExportDecls::HandleGlobalStmts(Aren
     if (!programs.empty()) {
         std::sort(programs.begin(), programs.end(), ProgramFileNameLessThan);
     }
-    for (const auto &program : programs) {
-        PreMergeNamespaces(program);
+    for (auto const &program : programs) {
+        if (!program->IsASTLowered()) {
+            PreMergeNamespaces(program);
+        }
         SavedImportExportDeclsContext savedContext(this, program);
         ProcessProgramStatements(program, program->Ast()->Statements(), moduleDependencies);
         VerifyCollectedExportName(program);

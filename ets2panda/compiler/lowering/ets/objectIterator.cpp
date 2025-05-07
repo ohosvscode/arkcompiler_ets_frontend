@@ -182,9 +182,9 @@ bool ObjectIteratorLowering::PerformForModule(public_lib::Context *ctx, parser::
 {
     auto *const parser = ctx->parser->AsETSParser();
     ES2PANDA_ASSERT(parser != nullptr);
-    auto *const checker = ctx->checker->AsETSChecker();
+    auto *const checker = ctx->GetChecker()->AsETSChecker();
     ES2PANDA_ASSERT(checker != nullptr);
-    auto *const varbinder = ctx->checker->VarBinder()->AsETSBinder();
+    auto *const varbinder = ctx->GetChecker()->VarBinder()->AsETSBinder();
     ES2PANDA_ASSERT(varbinder != nullptr);
 
     auto hasIterator = [](checker::Type const *const exprType) -> bool {

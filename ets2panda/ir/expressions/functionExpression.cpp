@@ -89,4 +89,5 @@ void FunctionExpression::CopyTo(AstNode *other) const
 
     Expression::CopyTo(other);
 }
+
 }  // namespace ark::es2panda::ir

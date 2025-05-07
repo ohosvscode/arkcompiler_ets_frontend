@@ -47,9 +47,32 @@ static bool CheckProgramSourcesConsistency(parser::Program *program)
     }
     return success;
 }
+void TopLevelStatements::FetchCache([[maybe_unused]] public_lib::Context *ctx,
+                                    [[maybe_unused]] parser::Program *program)
+{
+    auto pVarBinder = program->VarBinder()->AsETSBinder();
+    auto &reExportedImports = pVarBinder->ReExportImports();
+    auto &aliasMap = pVarBinder->GetSelectiveExportAliasMultimap();
+    for (auto &[package, extPrograms] : program->ExternalSources()) {
+        if (!extPrograms.front()->IsStdLib() && extPrograms.front()->IsASTLowered()) {
+            auto etsBinder = extPrograms.front()->VarBinder()->AsETSBinder();
+            for (auto &it : etsBinder->ReExportImports()) {
+                if (it->GetTopStatement()->AsETSModule()->Program()->SourceFile().GetPath() !=
+                    program->SourceFile().GetPath()) {
+                    reExportedImports.insert(it);
+                }
+            }
+            aliasMap.insert(etsBinder->GetSelectiveExportAliasMultimap().begin(),
+                            etsBinder->GetSelectiveExportAliasMultimap().end());
+        }
+    }
+}
 
 bool TopLevelStatements::Perform(public_lib::Context *ctx, parser::Program *program)
 {
+    // if (program->IsASTLowered()) {
+    //     FetchCache(ctx,program);
+    // }
     auto imports = ImportExportDecls(program->VarBinder()->AsETSBinder(), ctx->parser->AsETSParser());
     imports.ParseDefaultSources();
     if (!CheckProgramSourcesConsistency(program)) {
@@ -58,8 +81,10 @@ bool TopLevelStatements::Perform(public_lib::Context *ctx, parser::Program *prog
 
     GlobalClassHandler globalClass(ctx->parser->AsETSParser(), program->Allocator());
     for (auto &[package, extPrograms] : program->ExternalSources()) {
-        auto moduleDependencies = imports.HandleGlobalStmts(extPrograms);
-        globalClass.SetupGlobalClass(extPrograms, &moduleDependencies);
+        if (!extPrograms.front()->IsASTLowered()) {
+            auto moduleDependencies = imports.HandleGlobalStmts(extPrograms);
+            globalClass.SetupGlobalClass(extPrograms, &moduleDependencies);
+        }
     }
 
     ArenaVector<parser::Program *> mainModule(program->Allocator()->Adapter());

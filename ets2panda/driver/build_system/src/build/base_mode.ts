@@ -17,10 +17,17 @@ import * as os from 'os';
 import * as path from 'path';
 import * as fs from 'fs';
 import * as child_process from 'child_process';
+import * as crypto from 'crypto';
+
+
 import cluster, {
   Cluster,
-  Worker
+  Worker,
 } from 'cluster';
+import {
+  Worker as ThreadWorker,
+  workerData
+} from 'worker_threads';
 import {
   ABC_SUFFIX,
   ARKTSCONFIG_JSON_FILE,
@@ -58,6 +65,8 @@ import {
 } from '../types';
 import { ArkTSConfigGenerator } from './generate_arktsconfig';
 import { SetupClusterOptions } from '../types';
+import { create } from 'domain';
+import { emitKeypressEvents } from 'readline';
 export abstract class BaseMode {
   buildConfig: BuildConfig;
   entryFiles: Set<string>;
@@ -81,6 +90,7 @@ export abstract class BaseMode {
   declgenBridgeCodePath: string | undefined;
   hasMainModule: boolean;
   abcFiles: Set<string>;
+  hasCleanWorker: boolean;
 
   constructor(buildConfig: BuildConfig) {
     this.buildConfig = buildConfig;
@@ -108,6 +118,7 @@ export abstract class BaseMode {
     this.abcLinkerCmd = ['"' + this.buildConfig.abcLinkerPath + '"'];
 
     this.logger = Logger.getInstance();
+    this.hasCleanWorker = false;
   }
 
   public declgen(fileInfo: CompileFileInfo): void {
@@ -398,9 +409,9 @@ export abstract class BaseMode {
         let filePathInCache: string = path.join(this.cacheDir, moduleInfo.packageName, filePathFromModuleRoot);
         let abcFilePath: string = path.resolve(changeFileExtension(filePathInCache, ABC_SUFFIX));
         this.abcFiles.add(abcFilePath);
-        if (!this.isFileChanged(file, abcFilePath)) {
-          return;
-        }
+        // if (!this.isFileChanged(file, abcFilePath)) {
+        //   return;
+        // }
 
         let fileInfo: CompileFileInfo = {
           filePath: file,
@@ -459,6 +470,7 @@ export abstract class BaseMode {
     this.mergeAbcFiles();
   }
 
+  // -- runParallell code begins --
   private terminateAllWorkers(): void {
     Object.values(cluster.workers || {}).forEach(worker => {
       worker?.kill();
@@ -547,7 +559,6 @@ export abstract class BaseMode {
     });
   }
 
-
   private getSerializableConfig(): Object {
     const ignoreList = [
       'compileFiles',
@@ -582,4 +593,393 @@ export abstract class BaseMode {
       execArgv: execArgs,
     });
   }
+  // -- runParallell code ends --
+
+
+  // -- runConcurrent code begins --
+  private getFileDependencies(output: string) {
+    let depAnalyzerCmd: string[] = [];
+
+    let depAnalyzerPath: string = path.resolve("/mnt/data/huyunhui/openharmony-ArkTS1.2/out/sdk/clang_x64/arkcompiler/ets_frontend/dependency_analyzer");
+    depAnalyzerCmd.push(depAnalyzerPath);
+    
+    let entryFiles: string[] = ["/mnt/data/huyunhui/openharmony-ArkTS1.2/arkcompiler/ets_frontend/ets2panda/driver/build_system/test/demo_hap/entry/b.ets"];
+    entryFiles.forEach((file: string) => {
+      depAnalyzerCmd.push(file);
+    });
+
+    let outputFile: string = output;
+    depAnalyzerCmd.push(`--output=${outputFile}`);
+
+    let arktsConfigFile: string = path.resolve(this.moduleInfos.get("entry")?.arktsConfigFile!);
+    depAnalyzerCmd.push(`--arktsconfig=${arktsConfigFile}`);
+
+    let depAnalyzerCmdStr: string = depAnalyzerCmd.join(' ');
+    if (isMac()) {
+      const loadLibrary = 'DYLD_LIBRARY_PATH=' + '"' + process.env.DYLD_LIBRARY_PATH + '"';
+      depAnalyzerCmdStr = loadLibrary + ' ' + depAnalyzerCmdStr;
+    }
+    this.logger.printInfo(depAnalyzerCmdStr);
+    ensurePathExists(outputFile);
+
+    try {
+      child_process.execSync(depAnalyzerCmdStr).toString();
+    } catch (error) {
+      if (error instanceof Error) {
+        const logData: LogData = LogDataFactory.newInstance(
+          ErrorCode.BUILDSYSTEM_LINK_ABC_FAIL,
+          'get files dependencies failed.',
+          error.message
+        );
+        this.logger.printError(logData);
+      }
+    }
+  }
+
+  private findCircularDependencies(files: Record<string, string[]>): Map<string, string[]> {
+    const visited = new Set<string>();
+    const recursionStack = new Set<string>();
+    const cycleGroups = new Map<string, string[]>();
+  
+    function dfs(nodeId: string, path: string[]): void {
+      if (recursionStack.has(nodeId)) {
+        const cycleStart = path.indexOf(nodeId);
+        const cycleIds = path.slice(cycleStart).concat(nodeId);
+
+        const sortedIds = [...new Set(cycleIds)].sort();
+        const cycleHash = createHash(sortedIds.join('|'));
+
+        if (!cycleGroups.has(cycleHash)) {
+          cycleGroups.set(cycleHash, sortedIds);
+        }
+        return;
+      }
+  
+      if (visited.has(nodeId)) return;
+  
+      visited.add(nodeId);
+      recursionStack.add(nodeId);
+      path.push(nodeId);
+  
+      const dependencies = files[nodeId] || [];
+      console.log("---------", dependencies);
+      for (const depId of dependencies) {
+        dfs(depId, [...path]);
+      }
+  
+      recursionStack.delete(nodeId);
+    }
+
+    Object.entries(files).forEach(([key, value]) => {
+      if (!visited.has(key)) {
+        dfs(key, []);
+      }
+    });
+
+    return cycleGroups;
+  }
+
+  private getJobDependencies(fileDeps: string[], cycleFiles: Map<string, string>): Set<string> {
+    let depJobList: Set<string> = new Set<string>();
+    fileDeps.forEach((file) => {
+      if (!cycleFiles.has(file)) {
+        depJobList.add('0' + file);
+      } else {
+        depJobList.add(cycleFiles.get(file)!);
+      }
+    });
+
+    return depJobList;
+  }
+
+  private getJobDependants(fileDeps: string[], cycleFiles: Map<string, string>): Set<string> {
+    let depJobList: Set<string> = new Set<string>();
+    fileDeps.forEach((file) => {
+      depJobList.add('1' + file);
+      if (cycleFiles.has(file)) {
+        depJobList.add(cycleFiles.get(file)!);
+      }
+    });
+
+    return depJobList;
+  }
+
+  private collectCompileJobs(jobs: Record<string, Job>): void {
+    let fileDepsInfoJson: string = path.resolve(this.cacheDir, "file_dependencies.json");
+    this.getFileDependencies(fileDepsInfoJson);
+    const data = fs.readFileSync(fileDepsInfoJson, 'utf-8');
+    let fileDepsInfo: FileDepsInfo = JSON.parse(data) as FileDepsInfo;
+
+    Object.keys(fileDepsInfo.dependants).forEach((file) => {
+      if (!(file in fileDepsInfo.dependencies)) {
+        fileDepsInfo.dependencies[file] = [];
+      }
+    });
+
+    console.log("fileDepsInfo: ", fileDepsInfo);
+    
+    let cycleGroups = this.findCircularDependencies(fileDepsInfo.dependencies);
+    console.log("cycle dependents: ", cycleGroups);
+
+    let cycleFiles: Map<string, string> = new Map<string, string>();
+    cycleGroups.forEach((value: string[], key: string) => {
+      value.forEach((file) => {
+        cycleFiles.set(file, key);
+      });
+    });
+
+    Object.entries(fileDepsInfo.dependencies).forEach(([key, value]) => {
+      
+      let dependencies = this.getJobDependencies(value, cycleFiles);
+
+      if (!key.endsWith(DECL_ETS_SUFFIX)) {
+        let abcJobId: string = '1' + key;
+        jobs[abcJobId] = {
+          id: abcJobId,
+          isDeclFile: false,
+          isInCycle: cycleFiles.has(key),
+          isAbcJob: true,
+          fileList: [key],
+          dependencies: Array.from(dependencies),  // 依赖external program
+          dependants: []
+        };
+      }
+
+      let externalProgramJobId = cycleFiles.has(key) ? cycleFiles.get(key)! : '0' + key;
+      let fileList: string[] = cycleFiles.has(key) ? cycleGroups.get(cycleFiles.get(key)!)! : [key];
+      if (dependencies.has(externalProgramJobId)) {
+        dependencies.delete(externalProgramJobId);
+      }
+      jobs[externalProgramJobId] = {
+        id: externalProgramJobId,
+        fileList: fileList,
+        isDeclFile: key.endsWith(DECL_ETS_SUFFIX),
+        isInCycle: cycleFiles.has(key),
+        isAbcJob: false,
+        dependencies: Array.from(dependencies),  // 依赖external program
+        dependants: []
+      };
+    });
+
+
+    Object.entries(fileDepsInfo.dependants).forEach(([key, value]) => {
+      let abcJobId: string = '1' + key;
+      let externalProgramJobId = cycleFiles.has(key) ? cycleFiles.get(key)! : '0' + key;
+      let dependants = this.getJobDependants(value, cycleFiles);
+      
+
+      if (dependants.has(externalProgramJobId)) {
+        dependants.delete(externalProgramJobId);
+      }
+      // jobs[abcJobId].dependants = Array.from(dependants);
+      jobs[externalProgramJobId].dependants.push(...Array.from(dependants));
+    });
+
+    console.log("-------- jobs: ", jobs);
+
+  }
+
+  private addJobToQueues(job: Job, queues: Queues) {
+    if (queues.externalProgramQueue.some(j => j.id === job.id) ||
+      queues.abcQueue.some(j => j.id === job.id)) {
+      return;
+    }
+
+    if (!job.isAbcJob) {
+      console.log("addJobToQueues: adding program job: ", job)
+      queues.externalProgramQueue.push(job);
+    } else {
+      console.log("addJobToQueues: adding abc job: ", job)
+      queues.abcQueue.push(job);
+    }
+  }
+
+  private initCompileQueues(jobs: Record<string, Job>, queues: Queues): void {
+    this.collectCompileJobs(jobs);
+    Object.values(jobs).forEach(job => {
+      if (job.dependencies.length === 0) {
+        this.addJobToQueues(job, queues);
+      }
+    });
+  }
+
+  private checkAllTasksDone(jobs: Record<string, Job>, queues: Queues, processingJobs: Set<string>,
+    workers: ThreadWorker[], config: number, globalContext: number): void {
+    const allJobs = Object.values(jobs);
+    const allDone = allJobs.every(job => 
+      !queues.externalProgramQueue.some(j => j.id === job.id) &&
+      !queues.abcQueue.some(j => j.id === job.id) &&
+      !processingJobs.has(job.id)
+    );
+
+    if (allDone) {
+      console.log("All tasks completed. Exiting...");
+      workers.forEach(worker => worker.postMessage({ type: 'EXIT' }));
+      // setTimeout(() => process.exit(0), 100);
+      this.processAfterCompile(config, globalContext);
+    }
+  }
+
+  private processAfterCompile(config: number, globalContext: number): void {
+
+    if (this.hasCleanWorker) {
+      return;
+    }
+    this.hasCleanWorker = true;
+    let arktsGlobal = this.buildConfig.arktsGlobal;
+    let arkts = this.buildConfig.arkts;
+
+    arktsGlobal.es2panda._DestroyGlobalContext(globalContext);
+    arkts.destroyConfig(config);
+    arktsGlobal.es2panda._MemFinalize();
+
+    this.mergeAbcFiles();
+  }
+
+  private invokeWorkers(jobs: Record<string, Job>, queues: Queues, processingJobs: Set<string>, workers: ThreadWorker[]) {
+    const numWorkers = 1;
+
+    let arkts = this.buildConfig.arkts;
+
+    let fileInfo = this.compileFiles.values().next().value!;
+    let ets2pandaCmd: string[] = [
+      '_',
+      '--extension',
+      'ets',
+      '--arktsconfig',
+      fileInfo.arktsConfigFile,
+      '--output',
+      fileInfo.abcFilePath,
+    ];
+
+    if (this.isDebug) {
+      ets2pandaCmd.push('--debug-info');
+    }
+    ets2pandaCmd.push(fileInfo.filePath);
+    console.log("invokeWorkers 1")
+
+    arkts.MemInitialize();
+    console.log("invokeWorkers 2")
+
+
+    let config = arkts.Config.create(ets2pandaCmd).peer;
+
+    console.log("invokeWorkers 3")
+
+    let files: string[] = [...this.compileFiles.keys()];
+    console.log(files);
+    let globalContextPtr = arkts.CreateGlobalContext(config, files, files.length);
+
+    for (let i = 0; i < numWorkers; i++) {
+      const worker = new ThreadWorker(
+        path.resolve(__dirname, 'compile_thread_worker.js'), { workerData: { workerId: i } });
+
+      const serializableConfig = this.getSerializableConfig();
+
+      worker.on('message', (msg) => {
+        if (msg.type === 'REQUEST_TASK') {
+          let job: Job | undefined;
+          let jobInfo: JobInfo | undefined;
+          if (queues.externalProgramQueue.length > 0) {
+            job = queues.externalProgramQueue.shift()!;
+            jobInfo = {
+              id: job.id,
+              isCompileAbc: false
+            };
+          } else if (queues.abcQueue.length > 0) {
+            job = queues.abcQueue.shift()!;
+            jobInfo = {
+              id: job.id,
+              isCompileAbc: true
+            };
+          }
+
+          if (job) {
+            processingJobs.add(job.id);
+            // jobInfo!.compileFileInfo = this.compileFiles.get(job.id);
+            jobInfo!.compileFileInfo = this.compileFiles.get(job.fileList[0]);
+            jobInfo!.buildConfig = serializableConfig;
+            jobInfo!.globalContextPtr = globalContextPtr;
+
+            worker.postMessage({ type: 'ASSIGN_TASK', jobInfo });
+          } else {
+            worker.postMessage({ type: 'NO_TASK' });
+          }
+          this.checkAllTasksDone(jobs, queues, processingJobs, workers, config, globalContextPtr);
+        } else if (msg.type === 'TASK_DONE') {
+          const jobId = msg.jobId;
+          processingJobs.delete(jobId);
+
+          const completedJob = jobs[jobId];
+          completedJob.dependants.forEach(depJobId => {
+            const depJob = jobs[depJobId];
+            const depIndex = depJob.dependencies.indexOf(jobId);
+            if (depIndex !== -1) {
+              depJob.dependencies.splice(depIndex, 1);
+                if (depJob.dependencies.length === 0) {
+                  this.addJobToQueues(depJob, queues);
+                }
+            }
+          });
+          this.checkAllTasksDone(jobs, queues, processingJobs, workers, config, globalContextPtr);
+        }
+        });
+
+      workers.push(worker);
+    }
+  }
+
+  public runConcunrent(): void{
+    this.generateModuleInfos();
+    this.generateArkTSConfigForModules();
+
+    const jobs: Record<string, Job> = {};
+    const queues: Queues = {
+      externalProgramQueue: [],
+      abcQueue: [],
+    };
+    this.initCompileQueues(jobs, queues);
+
+    const processingJobs = new Set<string>();
+    const workers: ThreadWorker[] = [];
+    this.invokeWorkers(jobs, queues, processingJobs, workers);
+  }
 }
+
+interface Job {
+  id: string;
+  isDeclFile: boolean;
+  isInCycle?: boolean;
+  fileList: string[];
+  dependencies: string[];
+  dependants: string[];
+  isAbcJob: boolean;
+}
+
+interface Queues {
+  externalProgramQueue: Job[];
+  abcQueue: Job[];
+}
+
+interface JobInfo {
+  id: string;
+  isCompileAbc: boolean;  // change to enum
+  compileFileInfo?: CompileFileInfo;
+  buildConfig?: Object;
+  globalContextPtr?: number;
+}
+
+interface FileDepsInfo {
+  dependencies: Record<string, string[]>;
+  dependants: Record<string, string[]>;
+}
+
+
+function createHash(str: string): string {
+  const hash = crypto.createHash('sha256');
+  hash.update(str);
+  return hash.digest('hex');
+}
+
+  // -- runConcurrent code ends --
+

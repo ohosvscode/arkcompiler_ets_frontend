@@ -48,6 +48,8 @@
 #include "public/public.h"
 #include "util/diagnosticEngine.h"
 
+#include <compiler/lowering/util.h>
+
 namespace ark::es2panda::compiler {
 
 void CompilerImpl::HandleContextLiterals(public_lib::Context *context)
@@ -217,18 +219,27 @@ static void CreateDebuggerEvaluationPlugin(checker::ETSChecker &checker, ArenaAl
     }
 }
 
+static void MarkAsLowered(parser::Program &program){
+    for (auto &[name, extPrograms] : program.ExternalSources()) {
+        for (auto &extProgram : extPrograms) {
+            extProgram->MarkASTAsLowered();
+        }
+    }
+}
+
 template <typename Parser, typename VarBinder, typename Checker, typename Analyzer, typename AstCompiler,
           typename CodeGen, typename RegSpiller, typename FunctionEmitter, typename Emitter>
 // CC-OFFNXT(huge_method, G.FUN.01-CPP) solid logic
 static pandasm::Program *Compile(const CompilationUnit &unit, CompilerImpl *compilerImpl)
 {
     ArenaAllocator allocator(SpaceType::SPACE_TYPE_COMPILER, nullptr, true);
+    auto phaseManager = compiler::PhaseManager(unit.ext, &allocator);
     auto program = parser::Program::NewProgram<VarBinder>(&allocator);
     auto parser =
         Parser(&program, unit.options, unit.diagnosticEngine, static_cast<parser::ParserStatus>(unit.rawParserStatus));
     auto checker = Checker(unit.diagnosticEngine);
     auto analyzer = Analyzer(&checker);
-    auto phaseManager = compiler::PhaseManager(unit.ext, &allocator);
+
     checker.SetAnalyzer(&analyzer);
 
     auto *varbinder = program.VarBinder();
@@ -248,9 +259,9 @@ static pandasm::Program *Compile(const CompilationUnit &unit, CompilerImpl *comp
     context.queue = compilerImpl->Queue();
     context.plugins = &compilerImpl->Plugins();
     context.parser = &parser;
-    context.checker = &checker;
-    context.analyzer = checker.GetAnalyzer();
     context.parserProgram = &program;
+    context.PushChecker(&checker);
+    context.PushAnalyzer(checker.GetAnalyzer());
     context.codeGenCb = MakeCompileJob<CodeGen, RegSpiller, FunctionEmitter, Emitter, AstCompiler>();
     context.diagnosticEngine = &unit.diagnosticEngine;
     context.phaseManager = &phaseManager;
@@ -258,8 +269,9 @@ static pandasm::Program *Compile(const CompilationUnit &unit, CompilerImpl *comp
     auto emitter = Emitter(&context);
     context.emitter = &emitter;
 
+    parser.SetContext(&context);
     varbinder->SetContext(&context);
-    context.checker->Initialize(varbinder);
+    context.GetChecker()->Initialize(varbinder);
 
     parser.ParseScript(unit.input, unit.options.GetCompilationMode() == CompilationMode::GEN_STD_LIB);
 
@@ -281,6 +293,161 @@ static pandasm::Program *Compile(const CompilationUnit &unit, CompilerImpl *comp
     if (context.diagnosticEngine->IsAnyError()) {
         return nullptr;
     }
+
+    if (context.config->options->GetCompilationMode() == CompilationMode::GEN_STD_LIB) {
+        emitter.GenAnnotation();
+        return compilerImpl->Emit(&context);
+    }
+    emitter.GenAnnotation();
+    [[maybe_unused]] auto prog1 = compilerImpl->Emit(&context);
+    // return prog1;
+
+    // new 2
+    auto diagnosticEngine2 = util::DiagnosticEngine();
+    diagnosticEngine2.SetWError(false);
+    auto phaseManager2 = compiler::PhaseManager(unit.ext, &allocator);
+    util::DiagnosticEngine::InitializeSignalHandlers();
+    auto program2 = parser::Program::NewProgram<VarBinder>(&allocator);
+    auto parser2 =
+        Parser(&program2, unit.options, diagnosticEngine2, static_cast<parser::ParserStatus>(unit.rawParserStatus));
+
+    auto checker2 = Checker(diagnosticEngine2);
+    auto analyzer2 = Analyzer(&checker2);
+
+    checker2.SetAnalyzer(&analyzer2);
+
+    auto *varbinder2 = program2.VarBinder();
+    varbinder2->SetProgram(&program2);
+
+    if constexpr (std::is_same_v<Checker, checker::ETSChecker>) {
+        CreateDebuggerEvaluationPlugin(checker2, allocator, &program2, unit.options);
+    }
+
+    public_lib::Context context2;
+    auto config2 = public_lib::ConfigImpl {};
+    context2.config = &config2;
+    context2.config->options = &unit.options;
+    context2.sourceFile = &unit.input;
+    context2.allocator = &allocator;
+    context2.queue = compilerImpl->Queue();
+    context2.plugins = &compilerImpl->Plugins();
+    context2.parser = &parser2;
+    context2.parserProgram = &program2;
+    context2.PushChecker(&checker2);
+    context2.PushAnalyzer(checker2.GetAnalyzer());
+    context2.codeGenCb = MakeCompileJob<CodeGen, RegSpiller, FunctionEmitter, Emitter, AstCompiler>();
+
+    context2.diagnosticEngine = &diagnosticEngine2;
+    context2.phaseManager = &phaseManager2;
+
+    auto emitter2 = Emitter(&context2);
+    context2.emitter = &emitter2;
+
+    parser2.SetContext(&context2);
+
+    varbinder2->SetContext(&context2);
+    context2.GetChecker()->Initialize(varbinder2);
+
+    SetPhaseManager(&phaseManager2);
+
+    parser2.ParseScript(unit.input, unit.options.GetCompilationMode() == CompilationMode::GEN_STD_LIB);
+
+    // copy work 1
+
+    checker2.SetGlobalTypesHolder(checker.GetGlobalTypesHolder());
+    MarkAsLowered(program);
+    program2.MarkASTAsLowered();
+
+    for (auto &it : program.ExternalSources()) {
+        program2.ExternalSources().insert_or_assign(it.first, it.second);
+    }
+
+    if (!RunVerifierAndPhases(context2, program2)) {
+        return nullptr;
+    }
+
+    emitter2.GenAnnotation();
+    [[maybe_unused]] auto prog2 = compilerImpl->Emit(&context2);
+    context2.diagnosticEngine->ClearDiagnostics();
+    // return prog2;
+
+    /// new 3
+
+    // new
+    auto diagnosticEngine3 = util::DiagnosticEngine();
+    diagnosticEngine3.SetWError(false);
+    auto phaseManager3 = compiler::PhaseManager(unit.ext, &allocator);
+    util::DiagnosticEngine::InitializeSignalHandlers();
+    auto program3 = parser::Program::NewProgram<VarBinder>(&allocator);
+    auto parser3 =
+        Parser(&program3, unit.options, diagnosticEngine3, static_cast<parser::ParserStatus>(unit.rawParserStatus));
+
+    auto checker3 = Checker(diagnosticEngine3);
+    auto analyzer3 = Analyzer(&checker3);
+
+    checker3.SetAnalyzer(&analyzer3);
+
+    auto *varbinder3 = program3.VarBinder();
+    varbinder3->SetProgram(&program3);
+
+    if constexpr (std::is_same_v<Checker, checker::ETSChecker>) {
+        CreateDebuggerEvaluationPlugin(checker3, allocator, &program3, unit.options);
+    }
+
+    public_lib::Context context3;
+    auto config3 = public_lib::ConfigImpl {};
+    context3.config = &config3;
+    context3.config->options = &unit.options;
+    context3.sourceFile = &unit.input;
+    context3.allocator = &allocator;
+    context3.queue = compilerImpl->Queue();
+    context3.plugins = &compilerImpl->Plugins();
+    context3.parser = &parser3;
+    context3.parserProgram = &program3;
+    context3.PushChecker(&checker3);
+    context3.PushAnalyzer(checker3.GetAnalyzer());
+    context3.codeGenCb = MakeCompileJob<CodeGen, RegSpiller, FunctionEmitter, Emitter, AstCompiler>();
+
+    context3.diagnosticEngine = &diagnosticEngine3;
+    context3.phaseManager = &phaseManager3;
+
+    auto emitter3 = Emitter(&context3);
+    context3.emitter = &emitter3;
+
+    parser3.SetContext(&context3);
+    varbinder3->SetContext(&context3);
+    context3.GetChecker()->Initialize(varbinder3);
+
+    SetPhaseManager(&phaseManager3);
+
+    parser3.ParseScript(unit.input, unit.options.GetCompilationMode() == CompilationMode::GEN_STD_LIB);
+
+    // copy work 1
+
+    checker3.SetGlobalTypesHolder(checker.GetGlobalTypesHolder());
+    MarkAsLowered(program);
+    program3.MarkASTAsLowered();
+
+    for (auto &it : program.ExternalSources()) {
+        program3.ExternalSources().insert_or_assign(it.first, it.second);
+    }
+
+    if (!RunVerifierAndPhases(context3, program3)) {
+        return nullptr;
+    }
+
+    emitter3.GenAnnotation();
+    [[maybe_unused]] auto prog3 = compilerImpl->Emit(&context3);
+    context3.diagnosticEngine->ClearDiagnostics();
+
+    return prog3;
+
+    //#ifndef NDEBUG
+    // CompileForAstCache<Parser, VarBinder, Checker, Analyzer, AstCompiler,
+    //       CodeGen, RegSpiller, FunctionEmitter, Emitter>(unit,compilerImpl,allocator,context);
+    // return CompileForAstCache<Parser, VarBinder, Checker, Analyzer, AstCompiler,
+    //   CodeGen, RegSpiller, FunctionEmitter, Emitter>(unit,compilerImpl,allocator,context);
+    //#endif
 
     emitter.GenAnnotation();
     return compilerImpl->Emit(&context);

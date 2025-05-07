@@ -36,6 +36,10 @@ export interface ArkTSGlobal {
   };
   es2panda: {
     _DestroyContext: Function;
+    _MemInitialize: Function;
+    _MemFinalize: Function;
+    _CreateGlobalContext: Function;
+    _DestroyGlobalContext: Function;
   }
 }
 
@@ -53,6 +57,8 @@ export interface ArkTS {
   generateTsDeclarationsFromContext: Function;
   destroyConfig: Function;
   Es2pandaContextState: typeof Es2pandaContextState;
+  MemInitialize: Function;
+  CreateGlobalContext: Function;
 }
 
 export enum Es2pandaContextState {

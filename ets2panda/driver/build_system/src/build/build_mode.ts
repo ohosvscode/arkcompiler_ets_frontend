@@ -26,6 +26,10 @@ export class BuildMode extends BaseMode {
   }
 
   public async run(): Promise<void> {
-    await super.runParallell();
+    console.time("test");
+    // await super.runParallell();
+    
+    await super.runConcunrent();
+    console.timeEnd("test")
   }
 }
