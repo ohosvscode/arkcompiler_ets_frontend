@@ -234,3 +234,4 @@ faultsAttrs[FaultID.SharedArrayBufferDeprecated] = new FaultAttributes(349);
 faultsAttrs[FaultID.LimitedStdLibNoSendableDecorator] = new FaultAttributes(355);
 faultsAttrs[FaultID.LimitedStdLibNoDoncurrentDecorator] = new FaultAttributes(356);
 faultsAttrs[FaultID.NoNeedStdlibWorker] = new FaultAttributes(357);
+faultsAttrs[FaultID.ComputedPropertyNameFromSdk] = new FaultAttributes(358);

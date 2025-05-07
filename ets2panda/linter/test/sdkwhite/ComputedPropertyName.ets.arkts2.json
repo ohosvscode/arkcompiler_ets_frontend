@@ -115,10 +115,110 @@
             "severity": "ERROR"
         },
         {
+            "line": 34,
+            "column": 1,
+            "endLine": 34,
+            "endColumn": 30,
+            "problem": "ComputedPropertyNameFromSdk",
+            "suggest": "",
+            "rule": "Computed properties are not supported(sdk-no-computed-property-name)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 35,
+            "column": 1,
+            "endLine": 35,
+            "endColumn": 28,
+            "problem": "ComputedPropertyNameFromSdk",
+            "suggest": "",
+            "rule": "Computed properties are not supported(sdk-no-computed-property-name)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 36,
+            "column": 1,
+            "endLine": 36,
+            "endColumn": 31,
+            "problem": "ComputedPropertyNameFromSdk",
+            "suggest": "",
+            "rule": "Computed properties are not supported(sdk-no-computed-property-name)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 37,
+            "column": 1,
+            "endLine": 37,
+            "endColumn": 33,
+            "problem": "ComputedPropertyNameFromSdk",
+            "suggest": "",
+            "rule": "Computed properties are not supported(sdk-no-computed-property-name)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 38,
+            "column": 1,
+            "endLine": 38,
+            "endColumn": 31,
+            "problem": "ComputedPropertyNameFromSdk",
+            "suggest": "",
+            "rule": "Computed properties are not supported(sdk-no-computed-property-name)",
+            "severity": "ERROR"
+        },
+        {
             "line": 16,
             "column": 17,
             "endLine": 16,
             "endColumn": 33,
+            "problem": "UIInterfaceImport",
+            "suggest": "",
+            "rule": "ArkUI interface should be imported before using (arkui-modular-interface)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 34,
+            "column": 10,
+            "endLine": 34,
+            "endColumn": 22,
+            "problem": "UIInterfaceImport",
+            "suggest": "",
+            "rule": "ArkUI interface should be imported before using (arkui-modular-interface)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 35,
+            "column": 10,
+            "endLine": 35,
+            "endColumn": 22,
+            "problem": "UIInterfaceImport",
+            "suggest": "",
+            "rule": "ArkUI interface should be imported before using (arkui-modular-interface)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 36,
+            "column": 10,
+            "endLine": 36,
+            "endColumn": 22,
+            "problem": "UIInterfaceImport",
+            "suggest": "",
+            "rule": "ArkUI interface should be imported before using (arkui-modular-interface)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 37,
+            "column": 10,
+            "endLine": 37,
+            "endColumn": 22,
+            "problem": "UIInterfaceImport",
+            "suggest": "",
+            "rule": "ArkUI interface should be imported before using (arkui-modular-interface)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 38,
+            "column": 10,
+            "endLine": 38,
+            "endColumn": 22,
             "problem": "UIInterfaceImport",
             "suggest": "",
             "rule": "ArkUI interface should be imported before using (arkui-modular-interface)",
