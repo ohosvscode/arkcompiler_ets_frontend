@@ -16,18 +16,27 @@
 import {str, strd} from './c'
 import {strA} from 'harA'
 import {strB} from 'harB'
-import {UIAbility, Lang, Hilog} from '@kit.AbilityKit'
+// import {UIAbility, Lang, Hilog} from '@kit.AbilityKit'
+
+// import {stra} from "./a"
 
 function main() {
-  let ui = new UIAbility();
-  let lan = new Lang();
-  let hilog = new Hilog();
+//  let ui = new UIAbility();
+//  let lan = new Lang();
+//  let hilog = new Hilog();
 
   let hello_str = str;
 
   console.log(hello_str);
   console.log(strd);
+  // console.log(stra);
 
   console.log(strA);
   console.log(strB);
+
+  console.log("end hello world b.ets")
+}
+
+export function foo() {
+  console.log("foo in b");
 }

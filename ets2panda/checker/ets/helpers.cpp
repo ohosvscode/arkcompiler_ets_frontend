@@ -1649,6 +1649,9 @@ void ETSChecker::BindingsModuleObjectAddProperty(checker::ETSObjectType *moduleO
     for (auto [_, var] : bindings) {
         (void)_;
         auto [found, aliasedName] = FindSpecifierForModuleObject(importDecl, var->AsLocalVariable()->Name());
+        if (!var->AsLocalVariable()->Declaration()->Node()->IsValidInCurrentPhase()) {
+            continue;
+        }
         if ((var->AsLocalVariable()->Declaration()->Node()->IsExported() ||
              var->AsLocalVariable()->Declaration()->Node()->IsExportedType()) &&
             found) {

@@ -50,14 +50,17 @@ class Type {
 public:
     explicit Type(TypeFlag flag) : typeFlags_(flag)
     {
+        idLock_.lock();
         static uint64_t typeId = 0;
         id_ = ++typeId;
+        idLock_.unlock();
     }
 
     NO_COPY_SEMANTIC(Type);
     NO_MOVE_SEMANTIC(Type);
 
     virtual ~Type() = default;
+    static Spinlock idLock_;
 
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
 #define TYPE_IS_CHECKS(typeFlag, typeName)                                                  \

@@ -17,10 +17,17 @@ import * as os from 'os';
 import * as path from 'path';
 import * as fs from 'fs';
 import * as child_process from 'child_process';
+import * as crypto from 'crypto';
+
+
 import cluster, {
   Cluster,
-  Worker
+  Worker,
 } from 'cluster';
+import {
+  Worker as ThreadWorker,
+  workerData
+} from 'worker_threads';
 import {
   ABC_SUFFIX,
   ARKTSCONFIG_JSON_FILE,
@@ -58,6 +65,8 @@ import {
 } from '../types';
 import { ArkTSConfigGenerator } from './generate_arktsconfig';
 import { SetupClusterOptions } from '../types';
+import { create } from 'domain';
+import { emitKeypressEvents } from 'readline';
 export abstract class BaseMode {
   buildConfig: BuildConfig;
   entryFiles: Set<string>;
@@ -74,6 +83,7 @@ export abstract class BaseMode {
   moduleInfos: Map<string, ModuleInfo>;
   mergedAbcFile: string;
   abcLinkerCmd: string[];
+  depAnalyzerCmd: string[];
   logger: Logger;
   isDebug: boolean;
   enableDeclgenEts2Ts: boolean;
@@ -81,6 +91,7 @@ export abstract class BaseMode {
   declgenBridgeCodePath: string | undefined;
   hasMainModule: boolean;
   abcFiles: Set<string>;
+  hasCleanWorker: boolean;
 
   constructor(buildConfig: BuildConfig) {
     this.buildConfig = buildConfig;
@@ -106,8 +117,11 @@ export abstract class BaseMode {
     this.compileFiles = new Map<string, CompileFileInfo>();
     this.mergedAbcFile = path.resolve(this.outputDir, MERGED_ABC_FILE);
     this.abcLinkerCmd = ['"' + this.buildConfig.abcLinkerPath + '"'];
+    this. depAnalyzerCmd = ['"' + this.buildConfig.depAnalyzerPath + '"'];
+
 
     this.logger = Logger.getInstance();
+    this.hasCleanWorker = false;
   }
 
   public declgen(fileInfo: CompileFileInfo): void {
@@ -398,19 +412,21 @@ export abstract class BaseMode {
         let filePathInCache: string = path.join(this.cacheDir, moduleInfo.packageName, filePathFromModuleRoot);
         let abcFilePath: string = path.resolve(changeFileExtension(filePathInCache, ABC_SUFFIX));
         this.abcFiles.add(abcFilePath);
-        if (!this.isFileChanged(file, abcFilePath)) {
-          return;
-        }
+        // if (!this.isFileChanged(file, abcFilePath)) {
+        //   return;
+        // }
 
         let fileInfo: CompileFileInfo = {
-          filePath: file,
+          filePath: path.resolve(file),
           dependentFiles: [],
           abcFilePath: abcFilePath,
           arktsConfigFile: moduleInfo.arktsConfigFile,
           packageName: moduleInfo.packageName
         };
         moduleInfo.compileFileInfos.push(fileInfo);
-        this.compileFiles.set(file, fileInfo);
+        console.log("[JIAKAI DEBUG] Module file: ", path.resolve(file));
+        console.log("[JIAKAI DEBUG] Module fileInfo: ", fileInfo);
+        this.compileFiles.set(path.resolve(file), fileInfo);
         return;
       }
       const logData: LogData = LogDataFactory.newInstance(
@@ -459,6 +475,7 @@ export abstract class BaseMode {
     this.mergeAbcFiles();
   }
 
+  // -- runParallell code begins --
   private terminateAllWorkers(): void {
     Object.values(cluster.workers || {}).forEach(worker => {
       worker?.kill();
@@ -547,7 +564,6 @@ export abstract class BaseMode {
     });
   }
 
-
   private getSerializableConfig(): Object {
     const ignoreList = [
       'compileFiles',
@@ -582,4 +598,689 @@ export abstract class BaseMode {
       execArgv: execArgs,
     });
   }
+  // -- runParallell code ends --
+
+
+  // -- runConcurrent code begins --
+  private getFileDependencies(output: string) {
+    let depAnalyzerCmd: string[] = this.depAnalyzerCmd;
+
+    // let depAnalyzerPath: string = path.resolve(
+    //   this.buildSdkPath,
+    //   'build-tools',
+    //   'ets2panda',
+    //   'bin',
+    //   'dependency_analyzer.exe'
+    // );
+    // depAnalyzerCmd.push(`"${depAnalyzerPath}"`);
+    
+    // let entryFiles: string[] = ["/home/jiakai/developtools/ace_ets2bundle/arkui-plugins/test/demo/localtest/entry/new.ets"];
+    let entryFiles: string[] = this.buildConfig.entryFiles || [];
+
+    // entryFiles.forEach((file: string) => {
+    //   depAnalyzerCmd.push(file);
+    // });
+
+    let depInputContent = '';
+    let depInputFile = path.join(this.cacheDir, 'depInput.txt');
+    entryFiles.forEach((file: string) => {
+      depInputContent += file + os.EOL;
+    });
+    fs.writeFileSync(depInputFile, depInputContent);
+    this.depAnalyzerCmd.push('--');
+    this.depAnalyzerCmd.push('@' + '"' + depInputFile + '"');
+
+    let outputFile: string = output;
+    depAnalyzerCmd.push(`--output=${outputFile}`);
+
+    let arktsConfigFile: string = path.resolve(this.moduleInfos.get("entry")?.arktsConfigFile!);
+    depAnalyzerCmd.push(`--arktsconfig=${arktsConfigFile}`);
+
+    let depAnalyzerCmdStr: string = depAnalyzerCmd.join(' ');
+    if (isMac()) {
+      const loadLibrary = 'DYLD_LIBRARY_PATH=' + '"' + process.env.DYLD_LIBRARY_PATH + '"';
+      depAnalyzerCmdStr = loadLibrary + ' ' + depAnalyzerCmdStr;
+    }
+    this.logger.printInfo(depAnalyzerCmdStr);
+    ensurePathExists(outputFile);
+
+    try {
+      child_process.execSync(depAnalyzerCmdStr).toString();
+    } catch (error) {
+      if (error instanceof Error) {
+        const logData: LogData = LogDataFactory.newInstance(
+          ErrorCode.BUILDSYSTEM_LINK_ABC_FAIL,
+          'get files dependencies failed.',
+          error.message
+        );
+        this.logger.printError(logData);
+      }
+    }
+  }
+
+  private findCircularDependencies(files: Record<string, string[]>): Map<string, string[]> {
+    const visited = new Set<string>();
+    const recursionStack = new Set<string>();
+    const cycleGroups = new Map<string, string[]>();
+  
+    function dfs(nodeId: string, path: string[]): void {
+      if (recursionStack.has(nodeId)) {
+        const cycleStart = path.indexOf(nodeId);
+        const cycleIds = path.slice(cycleStart).concat(nodeId);
+
+        const sortedIds = [...new Set(cycleIds)].sort();
+        const cycleHash = createHash(sortedIds.join('|'));
+
+        if (!cycleGroups.has(cycleHash)) {
+          cycleGroups.set(cycleHash, sortedIds);
+        }
+        return;
+      }
+  
+      if (visited.has(nodeId)) return;
+  
+      visited.add(nodeId);
+      recursionStack.add(nodeId);
+      path.push(nodeId);
+  
+      const dependencies = files[nodeId] || [];
+      for (const depId of dependencies) {
+        dfs(depId, [...path]);
+      }
+  
+      recursionStack.delete(nodeId);
+    }
+
+    Object.entries(files).forEach(([key, value]) => {
+      if (!visited.has(key)) {
+        dfs(key, []);
+      }
+    });
+
+    return cycleGroups;
+  }
+
+  private concatCycleGroups(cycleGroups: Map<string, string[]>): Map<string, string[]> {
+    const generateCycleHash = (cycles: string[]): string => {
+      const sortedFiles = cycles.sort();
+      return createHash(sortedFiles.join('|'));
+    } 
+    
+    // 创建一个文件到所属环的映射
+    const fileToCycles = new Map<string, Set<string>>();
+    
+    // 第一步：建立文件到环的映射关系
+    for (const [cycleHash, cycleGroup] of cycleGroups) {
+      for (const file of cycleGroup) {
+        if (!fileToCycles.has(file)) {
+          fileToCycles.set(file, new Set<string>());
+        }
+        fileToCycles.get(file)!.add(cycleHash);
+      }
+    }
+    
+    // 第二步：找出需要合并的环组
+    const merged = new Map<string, string[]>();
+    const visitedCycles = new Set<string>();
+    
+    for (const [cycleHash, cycleGroup] of cycleGroups) {
+      if (visitedCycles.has(cycleHash)) continue;
+      
+      // 初始化合并后的环
+      const mergedCycle = new Set<string>([...cycleGroup]);
+      const cyclesToMerge = new Set<string>([cycleHash]);
+      visitedCycles.add(cycleHash);
+      
+      // 使用队列处理需要合并的环
+      const queue: string[] = [cycleHash];
+      
+      while (queue.length > 0) {
+        const currentCycle = queue.shift()!;
+        
+        // 检查当前环中所有文件关联的其他环
+        for (const file of cycleGroups.get(currentCycle)!) {
+          for (const relatedCycle of fileToCycles.get(file) || []) {
+            if (!visitedCycles.has(relatedCycle)) {
+              visitedCycles.add(relatedCycle);
+              cyclesToMerge.add(relatedCycle);
+              queue.push(relatedCycle);
+              
+              // 将关联环中的文件合并进来
+              for (const f of cycleGroups.get(relatedCycle)!) {
+                mergedCycle.add(f);
+              }
+            }
+          }
+        }
+      }
+      
+      // 生成新的环哈希（使用合并后所有文件名的排序哈希）
+      const newHash = generateCycleHash(Array.from(mergedCycle));
+      merged.set(newHash, Array.from(mergedCycle));
+    }
+    
+    return merged;
+  }
+
+  private findStronglyConnectedComponents(graph: FileDepsInfo): Map<string, Set<string>> {
+    // 1. 构建邻接表和反向邻接表
+    const adjacencyList: Record<string, string[]> = {};
+    const reverseAdjacencyList: Record<string, string[]> = {};
+    const allNodes = new Set<string>();
+
+    // 初始化所有节点
+    for (const node in graph.dependencies) {
+        allNodes.add(node);
+        graph.dependencies[node].forEach(dep => allNodes.add(dep));
+    }
+    for (const node in graph.dependants) {
+        allNodes.add(node);
+        graph.dependants[node].forEach(dep => allNodes.add(dep));
+    }
+
+    // 构建邻接表
+    Array.from(allNodes).forEach(node => {
+        adjacencyList[node] = graph.dependencies[node] || [];
+        reverseAdjacencyList[node] = graph.dependants[node] || [];
+    });
+
+    // 2. 第一次DFS计算finishing order
+    const visited = new Set<string>();
+    const order: string[] = [];
+
+    function dfs(node: string) {
+        visited.add(node);
+        for (const neighbor of adjacencyList[node]) {
+            if (!visited.has(neighbor)) {
+                dfs(neighbor);
+            }
+        }
+        order.push(node);
+    }
+
+    Array.from(allNodes).forEach(node => {
+        if (!visited.has(node)) {
+            dfs(node);
+        }
+    });
+
+    // 3. 第二次DFS在反向图上找SCCs
+    visited.clear();
+    const components = new Map<string, Set<string>>();
+
+    function reverseDfs(node: string, component: Set<string>) {
+        visited.add(node);
+        component.add(node);
+        for (const neighbor of reverseAdjacencyList[node]) {
+            if (!visited.has(neighbor)) {
+                reverseDfs(neighbor, component);
+            }
+        }
+    }
+
+    for (let i = order.length - 1; i >= 0; i--) {
+        const node = order[i];
+        if (!visited.has(node)) {
+            const component = new Set<string>();
+            reverseDfs(node, component);
+            // 生成排序后的哈希key
+            if (component.size > 1) {
+              const sortedFiles = Array.from(component).sort();
+              const hashKey = createHash(sortedFiles.join('|'));
+              components.set(hashKey, component);
+            }
+
+        }
+    }
+
+    return components;
+  }
+
+
+  private getJobDependencies(fileDeps: string[], cycleFiles: Map<string, string[]>): Set<string> {
+    let depJobList: Set<string> = new Set<string>();
+    fileDeps.forEach((file) => {
+      if (!cycleFiles.has(file)) {
+        depJobList.add('0' + file);
+      } else {
+        cycleFiles.get(file)?.forEach((f) => {
+          depJobList.add(f);
+        });
+      }
+    });
+
+    return depJobList;
+  }
+
+  private getJobDependants(fileDeps: string[], cycleFiles: Map<string, string[]>): Set<string> {
+    let depJobList: Set<string> = new Set<string>();
+    fileDeps.forEach((file) => {  
+      if (!file.endsWith(DECL_ETS_SUFFIX)) {
+        depJobList.add('1' + file);
+      }
+      if (cycleFiles.has(file)) {
+        cycleFiles.get(file)?.forEach((f) => {
+          depJobList.add(f);
+        });
+      } else {
+        depJobList.add('0' + file);
+      }
+    });
+
+    return depJobList;
+  }
+
+  private collectCompileJobs(jobs: Record<string, Job>): void {
+    let fileDepsInfoJson: string = path.resolve(this.cacheDir, "file_dependencies.json");
+    this.getFileDependencies(fileDepsInfoJson);
+    const data = fs.readFileSync(fileDepsInfoJson, 'utf-8');
+    let fileDepsInfo: FileDepsInfo = JSON.parse(data) as FileDepsInfo;
+
+    Object.keys(fileDepsInfo.dependants).forEach((file) => {
+      if (!(file in fileDepsInfo.dependencies)) {
+        fileDepsInfo.dependencies[file] = [];
+      }
+    });
+
+    console.log("fileDepsInfo: ", fileDepsInfo);
+    
+    // const _cycleGroups = this.findCircularDependencies(fileDepsInfo.dependencies);
+    // console.log("cycle dependents: ", _cycleGroups);
+    // const cycleGroups = this.concatCycleGroups(_cycleGroups);
+    // console.log("merged cycle dependents: ", cycleGroups);
+
+    // // key: fileName, value: cycleIds in all cycles
+    // let cycleFiles: Map<string, string[]> = new Map<string, string[]>();
+
+    // // key: cycleId, value: files in this cycle
+    // cycleGroups.forEach((value: string[], key: string) => {
+    //   value.forEach((file) => {
+    //     const cycleGrps = cycleFiles.has(file) ? [...new Set([...cycleFiles.get(file)!, key])] : [key];
+    //     cycleFiles.set(file, cycleGrps);
+    //   });
+      
+    // });
+
+    // console.log('cycle files: ', cycleFiles);
+
+    const cycleGroups = this.findStronglyConnectedComponents(fileDepsInfo);
+    console.log("cycle dependents: ", cycleGroups);
+    let cycleFiles: Map<string, string[]> = new Map<string, string[]>();
+    cycleGroups.forEach((value: Set<string>, key: string) => {
+      value.forEach((file) => {
+        cycleFiles.set(file, [key]);
+      }); 
+    });
+
+    Object.entries(fileDepsInfo.dependencies).forEach(([key, value]) => {
+      let dependencies = this.getJobDependencies(value, cycleFiles);
+
+      if (!key.endsWith(DECL_ETS_SUFFIX)) {
+        let abcJobId: string = '1' + key;
+        jobs[abcJobId] = {
+          id: abcJobId,
+          isDeclFile: false,
+          isInCycle: cycleFiles.has(key),
+          isAbcJob: true,
+          fileList: [key],
+          dependencies: Array.from(dependencies),  // 依赖external program
+          dependants: []
+        };
+      }
+
+      if (cycleFiles.has(key)) {
+        const externalProgramJobIds = cycleFiles.get(key)!;
+        externalProgramJobIds.forEach((id) => {
+          // let fileList: string[] = cycleGroups.get(id)!;
+          let fileList: string[] = Array.from(cycleGroups.get(id)!);
+          this.createExternalProgramJob(id, fileList, jobs, dependencies, true);
+        });
+      } else {
+        const id = '0' + key;
+        let fileList: string[] = [key];
+        this.createExternalProgramJob(id, fileList, jobs, dependencies);
+      }
+
+      // let externalProgramJobId = cycleFiles.has(key) ? cycleFiles.get(key)! : '0' + key;
+      // console.log('[JIAKAI DEBUG] externalProgramJobId: ', externalProgramJobId);
+
+      // let fileList: string[] = cycleFiles.has(key) ? cycleGroups.get(cycleFiles.get(key)!)! : [key];
+      // if (dependencies.has(externalProgramJobId)) {
+      //   dependencies.delete(externalProgramJobId);
+      // }
+      // jobs[externalProgramJobId] = {
+      //   id: externalProgramJobId,
+      //   fileList,
+      //   isDeclFile: true,
+      //   isInCycle: cycleFiles.has(key),
+      //   isAbcJob: false,
+      //   dependencies: Array.from(dependencies),  // 依赖external program
+      //   dependants: []
+      // };
+
+      if (key.endsWith(DECL_ETS_SUFFIX)) {
+        let fileInfo: CompileFileInfo = {
+          filePath: key,
+          dependentFiles: [],
+          abcFilePath: '',
+          arktsConfigFile: this.moduleInfos.get(this.packageName)!.arktsConfigFile,
+          packageName: this.moduleInfos.get(this.packageName)!.packageName
+        };
+  
+        if (!this.compileFiles.has(key)) {
+          this.compileFiles.set(key, fileInfo);
+        }
+      }
+    });
+
+    Object.entries(fileDepsInfo.dependants).forEach(([key, value]) => {
+      let dependants = this.getJobDependants(value, cycleFiles);
+
+      if (cycleFiles.has(key)) {
+        const externalProgramJobIds = cycleFiles.get(key)!;
+        externalProgramJobIds.forEach((id) => {
+          jobs[id].dependants.forEach(dep => {
+            dependants.add(dep)
+          })
+          if (dependants.has(id)) {
+            dependants.delete(id);
+          }
+
+          jobs[id].dependants = Array.from(dependants);
+        });
+      } else {
+        const id = '0' + key;
+        jobs[id].dependants.forEach(dep => {
+          dependants.add(dep)
+        })
+        if (dependants.has(id)) {
+          dependants.delete(id);
+        }
+        jobs[id].dependants = Array.from(dependants);
+      }
+
+      // let externalProgramJobId = cycleFiles.has(key) ? cycleFiles.get(key)! : '0' + key;
+      // if (dependants.has(externalProgramJobId)) {
+      //   dependants.delete(externalProgramJobId);
+      // }
+      // jobs[externalProgramJobId].dependants.push(...Array.from(dependants));
+    });
+
+    console.log("-------- jobs: ", jobs);
+
+  }
+
+  private createExternalProgramJob(id: string, fileList: string[], jobs: Record<string, Job>, dependencies: Set<string>, isInCycle?: boolean) {
+    if (dependencies.has(id)) {
+      dependencies.delete(id);
+    }
+
+    // TODO: can be duplicated ids
+    jobs[id] = {
+      id,
+      fileList,
+      isDeclFile: true,
+      isInCycle,
+      isAbcJob: false,
+      dependencies: Array.from(dependencies),  // 依赖external program
+      dependants: []
+    };
+  }
+
+  private addJobToQueues(job: Job, queues: Queues) {
+    if (queues.externalProgramQueue.some(j => j.id === job.id) ||
+      queues.abcQueue.some(j => j.id === job.id)) {
+      return;
+    }
+
+    if (!job.isAbcJob) {
+      console.log("addJobToQueues: adding program job: ", job)
+      queues.externalProgramQueue.push(job);
+    } else {
+      console.log("addJobToQueues: adding abc job: ", job)
+      queues.abcQueue.push(job);
+    }
+  }
+
+  private initCompileQueues(jobs: Record<string, Job>, queues: Queues): void {
+    this.collectCompileJobs(jobs);
+    Object.values(jobs).forEach(job => {
+      if (job.dependencies.length === 0) {
+        this.addJobToQueues(job, queues);
+      }
+    });
+  }
+
+  private checkAllTasksDone(queues: Queues, workerPool: WorkerInfo[]): boolean {
+    if (queues.externalProgramQueue.length === 0) {
+      for (let i = 0; i < workerPool.length; i++) {
+        if (!workerPool[i].isIdle) {
+          return false;
+        }
+      }
+      return true;
+    }
+    return false;
+  }
+
+  // private checkAllTasksDone(jobs: Record<string, Job>, queues: Queues, processingJobs: Set<string>,
+  //   workers: ThreadWorker[], config: number, globalContext: number): void {
+  //   const allJobs = Object.values(jobs);
+  //   const allDone = allJobs.every(job => 
+  //     !queues.externalProgramQueue.some(j => j.id === job.id) &&
+  //     !queues.abcQueue.some(j => j.id === job.id) &&
+  //     !processingJobs.has(job.id)
+  //   );
+
+  //   if (allDone) {
+  //     console.log("All tasks completed. Exiting...");
+  //     workers.forEach(worker => worker.postMessage({ type: 'EXIT' }));
+  //     // setTimeout(() => process.exit(0), 100);
+  //     this.processAfterCompile(config, globalContext);
+  //   }
+  // }
+
+  private processAfterCompile(config: number, globalContext: number): void {
+
+    if (this.hasCleanWorker) {
+      return;
+    }
+    this.hasCleanWorker = true;
+    let arktsGlobal = this.buildConfig.arktsGlobal;
+    let arkts = this.buildConfig.arkts;
+
+    arktsGlobal.es2panda._DestroyGlobalContext(globalContext);
+    arkts.destroyConfig(config);
+    arktsGlobal.es2panda._MemFinalize();
+
+    this.mergeAbcFiles();
+  }
+
+  private invokeWorkers(jobs: Record<string, Job>, queues: Queues, processingJobs: Set<string>, workers: ThreadWorker[]) {
+    const that = this;
+    return new Promise<void>((resolve) => {
+      const numWorkers = 1;
+
+      let files: string[] = [];
+
+      Object.entries(jobs).forEach(([key, job]) => {
+        for (let i = 0; i < job.fileList.length; i++) {
+          files.push(job.fileList[i]);
+        }
+      });
+
+      let arkts = this.buildConfig.arkts;
+      let fileInfo = this.compileFiles.values().next().value!;
+
+      let ets2pandaCmd: string[] = [
+        '_',
+        '--extension',
+        'ets',
+        '--arktsconfig',
+        fileInfo.arktsConfigFile,
+        '--output',
+        fileInfo.abcFilePath,
+      ];
+  
+      if (that.isDebug) {
+        ets2pandaCmd.push('--debug-info');
+      }
+      ets2pandaCmd.push(fileInfo.filePath);
+
+      arkts.MemInitialize();
+
+      let config = arkts.Config.create(ets2pandaCmd).peer;
+
+      let globalContextPtr = arkts.CreateGlobalContext(config, files, files.length);
+      const serializableConfig = that.getSerializableConfig();
+
+      const workerPool: WorkerInfo[] = [];
+      for (let i = 0; i < numWorkers; i++) {
+        const worker = new ThreadWorker(
+          path.resolve(__dirname, 'compile_thread_worker.js'),
+          { workerData: { workerId: i } }
+        );
+
+        workers.push(worker);
+        workerPool.push({ worker, isIdle: true });
+        that.assignTaskToIdleWorker(workerPool[i], queues, processingJobs, serializableConfig, globalContextPtr);
+
+        worker.on('message', (msg) => {
+          if (msg.type === 'TASK_FINISH') {
+            const workerInfo = workerPool.find(w => w.worker === worker);
+            if (workerInfo) {
+              workerInfo.isIdle = true;
+            }
+            console.log('[JIAKAI DEBUG] [MASTER] finished job: ', msg.jobId);
+            const jobId = msg.jobId;
+            finishedJob.push(jobId);
+            processingJobs.delete(jobId);
+            const completedJob = jobs[jobId];
+            completedJob.dependants.forEach(depJobId => {
+              const depJob = jobs[depJobId];
+              console.log('[JIAKAI DEBUG] [MASTER] depJobId: ', depJobId);
+              const depIndex = depJob.dependencies.indexOf(jobId);
+              if (depIndex !== -1) {
+                depJob.dependencies.splice(depIndex, 1);
+                if (depJob.dependencies.length === 0) {
+                  console.log('[JIAKAI DEBUG] [MASTER] addJobToQueues start: ', depJobId);
+                  that.addJobToQueues(depJob, queues);
+                }
+              }
+            });
+            for (let j = 0; j < workerPool.length; j++) {
+              if (workerPool[j].isIdle) {
+                // console.log('=====for======assignTaskToIdleWorker===')
+                // console.log('workerPool[i].isIdle: ', j, ' ', workerPool[j].isIdle)
+                that.assignTaskToIdleWorker(workerPool[j], queues, processingJobs, serializableConfig, globalContextPtr);
+              }
+            }
+          }
+          if (that.checkAllTasksDone(queues, workerPool)) {
+            console.log("All tasks completed. Exiting...");
+
+            console.log('[JIAKAI DEBUG] ALL FINISHED JOBS: ', JSON.stringify(finishedJob, null, 2));
+            console.log('[JIAKAI DEBUG] ALL NON-FINISHED JOBS: ', JSON.stringify(Object.keys(jobs).filter(j => !finishedJob.includes(j)), null, 2))
+
+            workers.forEach(worker => worker.postMessage({ type: 'EXIT' }));
+            that.processAfterCompile(config, globalContextPtr);
+            resolve()
+          }
+        });
+      }
+    });
+  }
+
+  private assignTaskToIdleWorker(workerInfo: WorkerInfo, queues: Queues, processingJobs: Set<string>, serializableConfig: Object, globalContextPtr: number) {
+    let job: Job | undefined;
+    let jobInfo: JobInfo | undefined;
+
+    if (queues.externalProgramQueue.length > 0) {
+      job = queues.externalProgramQueue.shift()!;
+      console.log('queues.externalProgramQueue.length: ', queues.externalProgramQueue.length);
+      jobInfo = {
+        id: job.id,
+        isCompileAbc: false
+      };
+    } 
+    else if (queues.abcQueue.length > 0) {
+      job = queues.abcQueue.shift()!;
+      console.log('queues.abcQueue.length: ', queues.abcQueue.length);
+      jobInfo = {
+        id: job.id,
+        isCompileAbc: true
+      };
+    }
+
+    if (job) {
+      console.log('======== [MASTER] ASSIGN_TASK=========', job.id)
+      console.log('======== [MASTER] ASSIGN_TASK========= job: ', job)
+      processingJobs.add(job.id);
+      jobInfo!.compileFileInfo = this.compileFiles.get(job.fileList[0]);
+      jobInfo!.buildConfig = serializableConfig;
+      jobInfo!.globalContextPtr = globalContextPtr;
+      workerInfo.worker.postMessage({ type: 'ASSIGN_TASK', jobInfo });
+      workerInfo.isIdle = false;
+    }
+  }
+
+  public async runConcunrent(): Promise<void> {
+    this.generateModuleInfos();
+    this.generateArkTSConfigForModules();
+
+    const jobs: Record<string, Job> = {};
+    const queues: Queues = {
+      externalProgramQueue: [],
+      abcQueue: [],
+    };
+    this.initCompileQueues(jobs, queues);
+
+    const processingJobs = new Set<string>();
+    const workers: ThreadWorker[] = [];
+    await this.invokeWorkers(jobs, queues, processingJobs, workers);
+  }
 }
+
+interface WorkerInfo {
+  worker: ThreadWorker;
+  isIdle: boolean;
+}
+
+interface Job {
+  id: string;
+  isDeclFile: boolean;
+  isInCycle?: boolean;
+  fileList: string[];
+  dependencies: string[];
+  dependants: string[];
+  isAbcJob: boolean;
+}
+
+interface Queues {
+  externalProgramQueue: Job[];
+  abcQueue: Job[];
+}
+
+interface JobInfo {
+  id: string;
+  isCompileAbc: boolean;  // change to enum
+  compileFileInfo?: CompileFileInfo;
+  buildConfig?: Object;
+  globalContextPtr?: number;
+}
+
+interface FileDepsInfo {
+  dependencies: Record<string, string[]>;
+  dependants: Record<string, string[]>;
+}
+
+
+function createHash(str: string): string {
+  const hash = crypto.createHash('sha256');
+  hash.update(str);
+  return hash.digest('hex');
+}
+
+  // -- runConcurrent code ends --
+
+let finishedJob: string[] = [];

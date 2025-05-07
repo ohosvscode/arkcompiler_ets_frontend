@@ -26,6 +26,7 @@ public:
     explicit ClassStaticBlock(Expression *value, ArenaAllocator *allocator)
         : ClassElement(AstNodeType::CLASS_STATIC_BLOCK, nullptr, value, ModifierFlags::NONE, allocator, false)
     {
+        EnableHistory();
     }
 
     PrivateFieldKind ToPrivateFieldKind([[maybe_unused]] bool isStatic) const override
@@ -50,6 +51,16 @@ public:
     {
         v->Accept(this);
     }
+
+    ClassStaticBlock *Construct(ArenaAllocator *allocator) override
+    {
+        return allocator->New<ClassStaticBlock>(nullptr, allocator);
+    }
+
+    void CopyTo(AstNode *other) const override
+    {
+        ClassElement::CopyTo(other);
+    };
 
 private:
 };

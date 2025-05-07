@@ -27,7 +27,7 @@ import { BuildConfig } from './types';
 export async function build(projectConfig: BuildConfig): Promise<void> {
   Logger.getInstance(projectConfig);
   let buildConfig: BuildConfig = processBuildConfig(projectConfig);
-
+  buildConfig.entryFiles = buildConfig.compileFiles;
   if (projectConfig.enableDeclgenEts2Ts === true) {
     let buildMode: BuildMode = new BuildMode(buildConfig);
     buildMode.generateDeclaration();

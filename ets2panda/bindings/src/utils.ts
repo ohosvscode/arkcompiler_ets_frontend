@@ -43,3 +43,9 @@ export function ensurePathExists(filePath: string): void {
     }
   }
 }
+
+/** =============== TEMPORARY CODE =============== */
+export function isMac(): boolean {
+  return false;
+}
+/** =============== TEMPORARY CODE =============== */

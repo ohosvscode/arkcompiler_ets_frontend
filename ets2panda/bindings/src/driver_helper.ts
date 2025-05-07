@@ -83,13 +83,15 @@ export class DriverHelper {
 }
 
 export class LspDriverHelper {
-  public createCfg(cmd: string[], filePath: string, pandaLibPath: string): Config {
-    return Config.create(cmd, filePath, pandaLibPath, true);
+  /** =============== TEMPORARY CODE =============== */
+  public createCfg(cmd: string[], filePath: string, pandaLibPath?: string): Config {
+    throw new Error ("not implemented")
   }
 
-  public createCtx(source: string, filePath: string, cfg: Config): KNativePointer {
-    return Context.lspCreateFromString(source, filePath, cfg);
+  public createCtx(source: string, filePath: string, cfg: Config, contextPtr: KNativePointer, isExternal?: boolean): KNativePointer {
+    throw new Error ("not implemented")
   }
+  /** =============== TEMPORARY CODE =============== */
 
   public proceedToState(ctx: KNativePointer, state: Es2pandaContextState): void {
     if (ctx === undefined) {
@@ -120,4 +122,22 @@ export class LspDriverHelper {
     }
     global.es2pandaPublic._DestroyConfig(cfg.peer);
   }
+
+  /** =============== TEMPORARY CODE =============== */
+  public destroyGlobalContext(ptr: KNativePointer): void {
+    throw new Error("not implemented")
+  }
+
+  public memFinalize(): void {
+    throw new Error("not implemented")
+  }
+
+  public memInitialize(path: string): void {
+    throw new Error ("not implemented")
+  }
+
+  public createGlobalContext(config: KNativePointer, files: string[], length: number): KNativePointer {
+    throw new Error ("not implemented")
+  }
+  /** =============== TEMPORARY CODE =============== */
 }

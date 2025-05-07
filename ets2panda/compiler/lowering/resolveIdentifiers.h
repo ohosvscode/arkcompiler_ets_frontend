@@ -23,6 +23,8 @@ class ResolveIdentifiers : public Phase {
 public:
     static constexpr std::string_view NAME = "ResolveIdentifiers";
 
+    void FetchCache(public_lib::Context *ctx, parser::Program *program) override;
+
     std::string_view Name() const override
     {
         return "ResolveIdentifiers";

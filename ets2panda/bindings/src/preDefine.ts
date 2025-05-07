@@ -25,3 +25,7 @@ export enum LANGUAGE_VERSION {
 
 export const PANDA_SDK_PATH_FROM_SDK: string = './build-tools/ets2panda';
 export const SYSTEM_SDK_PATH_FROM_SDK: string = './';
+
+/** =============== TEMPORARY CODE =============== */
+export const DECL_ETS_SUFFIX: string = '.d.ets';
+/** =============== TEMPORARY CODE =============== */

@@ -22,6 +22,8 @@
 
 namespace ark::es2panda::checker {
 
+Spinlock Type::idLock_ = Spinlock();
+
 bool Type::IsETSResizableArrayType() const
 {
     return IsETSObjectType() && AsETSObjectType()->HasObjectFlag(ETSObjectFlags::BUILTIN_ARRAY);

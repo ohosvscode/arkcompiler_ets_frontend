@@ -1,0 +1,2247 @@
+[1mdiff --git a/ets2panda/checker/ets/dynamic.cpp b/ets2panda/checker/ets/dynamic.cpp[m
+[1mindex 503cb2567..7c3d73cee 100644[m
+[1m--- a/ets2panda/checker/ets/dynamic.cpp[m
+[1m+++ b/ets2panda/checker/ets/dynamic.cpp[m
+[36m@@ -360,7 +360,7 @@[m [mir::ClassDeclaration *ETSChecker::BuildClass(util::StringView name, const ClassB[m
+     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)[m
+     auto *classDecl = AllocNode<ir::ClassDeclaration>(classDef, Allocator());[m
+ [m
+[31m-    VarBinder()->Program()->Ast()->Statements().push_back(classDecl);[m
+[32m+[m[32m    VarBinder()->Program()->Ast()->AddStatement(classDecl);[m
+     classDecl->SetParent(VarBinder()->Program()->Ast());[m
+ [m
+     varbinder::BoundContext boundCtx(VarBinder()->AsETSBinder()->GetGlobalRecordTable(), classDef);[m
+[36m@@ -577,7 +577,7 @@[m [mvoid ETSChecker::EmitDynamicModuleClassInitCall()[m
+     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)[m
+     auto *const node = AllocNode<ir::ExpressionStatement>(initCall);[m
+     node->SetParent(cctorBody);[m
+[31m-    cctorBody->Statements().push_back(node);[m
+[32m+[m[32m    cctorBody->AddStatement(node);[m
+ [m
+     ProcessScopesNode(this, node);[m
+     ProcessCheckerNode(this, node);[m
+[1mdiff --git a/ets2panda/checker/ets/utilityTypeHandlers.cpp b/ets2panda/checker/ets/utilityTypeHandlers.cpp[m
+[1mindex 69ed5cb22..93018094d 100644[m
+[1m--- a/ets2panda/checker/ets/utilityTypeHandlers.cpp[m
+[1m+++ b/ets2panda/checker/ets/utilityTypeHandlers.cpp[m
+[36m@@ -591,7 +591,7 @@[m [mir::TSInterfaceDeclaration *ETSChecker::CreateInterfaceProto(util::StringView na[m
+ [m
+     // Put class declaration in global scope, and in program AST[m
+     partialInterface->SetParent(interfaceDeclProgram->Ast());[m
+[31m-    interfaceDeclProgram->Ast()->Statements().push_back(partialInterface);[m
+[32m+[m[32m    interfaceDeclProgram->Ast()->AddStatement(partialInterface);[m
+     interfaceDeclProgram->GlobalScope()->InsertBinding(name, var);[m
+ [m
+     partialInterface->AddModifier(flags);[m
+[36m@@ -764,7 +764,7 @@[m [mir::ClassDefinition *ETSChecker::CreateClassPrototype(util::StringView name, par[m
+     decl->BindNode(classDef);[m
+ [m
+     // Put class declaration in global scope, and in program AST[m
+[31m-    classDeclProgram->Ast()->Statements().push_back(classDecl);[m
+[32m+[m[32m    classDeclProgram->Ast()->AddStatement(classDecl);[m
+     classDeclProgram->GlobalScope()->InsertBinding(name, var);[m
+ [m
+     return classDef;[m
+[1mdiff --git a/ets2panda/compiler/core/CFG.cpp b/ets2panda/compiler/core/CFG.cpp[m
+[1mindex cfafe5d79..2a8284e13 100644[m
+[1m--- a/ets2panda/compiler/core/CFG.cpp[m
+[1m+++ b/ets2panda/compiler/core/CFG.cpp[m
+[36m@@ -324,6 +324,8 @@[m [mCFG::BasicBlock *CFG::BuildETSExpressions(ir::AstNode *node, CFG::BasicBlock *bb[m
+ [m
+ CFG::BasicBlock *CFG::BuildStatements(ir::AstNode *node, CFG::BasicBlock *bb)[m
+ {[m
+[32m+[m[32m    // std::cout << "node=" << node << std::endl;[m
+[32m+[m[32m    // std::cout << "type=" << (int)node->Type() << std::endl;[m
+     switch (node->Type()) {[m
+         case ir::AstNodeType::BLOCK_STATEMENT:[m
+             return Build(node->AsBlockStatement(), bb);[m
+[1mdiff --git a/ets2panda/compiler/lowering/ets/defaultParametersInConstructorLowering.cpp b/ets2panda/compiler/lowering/ets/defaultParametersInConstructorLowering.cpp[m
+[1mindex d9ede70dc..44c422f9f 100644[m
+[1m--- a/ets2panda/compiler/lowering/ets/defaultParametersInConstructorLowering.cpp[m
+[1m+++ b/ets2panda/compiler/lowering/ets/defaultParametersInConstructorLowering.cpp[m
+[36m@@ -185,7 +185,7 @@[m [mstatic void CreateFunctionOverload(ir::MethodDefinition *method, ArenaVector<ir:[m
+     overloadMethod->SetRange(funcExpression->Range());[m
+ [m
+     if (!method->IsDeclare() && method->Parent()->IsTSInterfaceBody()) {[m
+[31m-        overloadMethod->Function()->Body()->AsBlockStatement()->Statements().clear();[m
+[32m+[m[32m        overloadMethod->Function()->Body()->AsBlockStatement()->ClearStatements();[m
+     }[m
+ [m
+     method->AddOverload(overloadMethod);[m
+[1mdiff --git a/ets2panda/compiler/lowering/ets/enumLowering.cpp b/ets2panda/compiler/lowering/ets/enumLowering.cpp[m
+[1mindex bae3d9e96..572fdd1aa 100644[m
+[1m--- a/ets2panda/compiler/lowering/ets/enumLowering.cpp[m
+[1m+++ b/ets2panda/compiler/lowering/ets/enumLowering.cpp[m
+[36m@@ -318,7 +318,7 @@[m [mir::ScriptFunction *EnumLoweringPhase::CreateFunctionForCtorOfEnumClass(ir::Clas[m
+                                                                       lexer::TokenType::PUNCTUATOR_SUBSTITUTION);[m
+     auto initStatement = checker_->AllocNode<ir::ExpressionStatement>(initializer);[m
+     initStatement->SetParent(body);[m
+[31m-    body->Statements().push_back(initStatement);[m
+[32m+[m[32m    body->AddStatement(initStatement);[m
+ [m
+     return func;[m
+ }[m
+[1mdiff --git a/ets2panda/compiler/lowering/ets/lambdaLowering.cpp b/ets2panda/compiler/lowering/ets/lambdaLowering.cpp[m
+[1mindex 7805edd43..ed6572acb 100644[m
+[1m--- a/ets2panda/compiler/lowering/ets/lambdaLowering.cpp[m
+[1m+++ b/ets2panda/compiler/lowering/ets/lambdaLowering.cpp[m
+[36m@@ -790,7 +790,7 @@[m [mstatic ir::ClassDeclaration *CreateEmptyLambdaClassDeclaration(public_lib::Conte[m
+     }[m
+ [m
+     auto *program = varBinder->GetRecordTable()->Program();[m
+[31m-    program->Ast()->Statements().push_back(classDeclaration);[m
+[32m+[m[32m    program->Ast()->AddStatement(classDeclaration);[m
+     classDeclaration->SetParent(program->Ast());[m
+ [m
+     return classDeclaration;[m
+[1mdiff --git a/ets2panda/compiler/lowering/ets/packageImplicitImport.cpp b/ets2panda/compiler/lowering/ets/packageImplicitImport.cpp[m
+[1mindex 0f1f93533..c2d70a2ad 100644[m
+[1m--- a/ets2panda/compiler/lowering/ets/packageImplicitImport.cpp[m
+[1m+++ b/ets2panda/compiler/lowering/ets/packageImplicitImport.cpp[m
+[36m@@ -32,7 +32,7 @@[m [mstatic void MergeExternalFilesIntoCompiledProgram(parser::Program *const program[m
+ [m
+             // Because same package files must be in one folder, relative path references in an external[m
+             // source's import declaration certainly will be the same (and can be resolved) from the global program too[m
+[31m-            program->Ast()->Statements().emplace_back(stmt);[m
+[32m+[m[32m            program->Ast()->AddStatement(stmt);[m
+         }[m
+     }[m
+ }[m
+[1mdiff --git a/ets2panda/compiler/lowering/ets/topLevelStmts/globalClassHandler.cpp b/ets2panda/compiler/lowering/ets/topLevelStmts/globalClassHandler.cpp[m
+[1mindex 1b8e60eca..c95bf1ae2 100644[m
+[1m--- a/ets2panda/compiler/lowering/ets/topLevelStmts/globalClassHandler.cpp[m
+[1m+++ b/ets2panda/compiler/lowering/ets/topLevelStmts/globalClassHandler.cpp[m
+[36m@@ -126,11 +126,9 @@[m [mvoid GlobalClassHandler::MergeNamespace(ArenaVector<ir::ETSModule *> &namespaces[m
+                 parser->LogError(diagnostic::NAMESPACE_ANNOTATION_CONFLICT, {ns->Ident()->Name().Mutf8()}, ns->Start());[m
+             } else if (!ns->Annotations().empty()) {[m
+                 ES2PANDA_ASSERT(res->second->Annotations().empty());[m
+[31m-                res->second->SetAnnotations(std::move(ns->Annotations()));[m
+[31m-            }[m
+[31m-            for (auto *statement : ns->Statements()) {[m
+[31m-                res->second->Statements().emplace_back(statement);[m
+[32m+[m[32m                res->second->SetAnnotations(ns->StealAnnotations());[m
+             }[m
+[32m+[m[32m            res->second->AddStatements(ns->Statements());[m
+             namespaces.erase(it);[m
+         } else {[m
+             nsMap.insert({ns->Ident()->Name(), ns});[m
+[36m@@ -139,10 +137,10 @@[m [mvoid GlobalClassHandler::MergeNamespace(ArenaVector<ir::ETSModule *> &namespaces[m
+     }[m
+ }[m
+ [m
+[31m-ArenaVector<ir::ClassDeclaration *> GlobalClassHandler::TransformNamespaces(ArenaVector<ir::ETSModule *> &namespaces,[m
+[31m-                                                                            parser::Program *program)[m
+[32m+[m[32mArenaVector<ir::Statement *> GlobalClassHandler::TransformNamespaces(ArenaVector<ir::ETSModule *> &namespaces,[m
+[32m+[m[32m                                                                     parser::Program *program)[m
+ {[m
+[31m-    ArenaVector<ir::ClassDeclaration *> classDecls {allocator_->Adapter()};[m
+[32m+[m[32m    ArenaVector<ir::Statement *> classDecls {allocator_->Adapter()};[m
+     MergeNamespace(namespaces, program);[m
+     for (auto ns : namespaces) {[m
+         classDecls.emplace_back(TransformNamespace(ns, program));[m
+[36m@@ -199,8 +197,8 @@[m [mir::ClassDeclaration *GlobalClassHandler::TransformNamespace(ir::ETSModule *ns,[m
+ void GlobalClassHandler::CollectProgramGlobalClasses(parser::Program *program, ArenaVector<ir::ETSModule *> namespaces)[m
+ {[m
+     auto classDecls = TransformNamespaces(namespaces, program);[m
+[32m+[m[32m    program->Ast()->AddStatements(classDecls);[m
+     for (auto cls : classDecls) {[m
+[31m-        program->Ast()->Statements().push_back(cls);[m
+         cls->SetParent(program->Ast());[m
+     }[m
+ }[m
+[36m@@ -216,7 +214,7 @@[m [mvoid GlobalClassHandler::SetupGlobalClass(const ArenaVector<parser::Program *> &[m
+     ir::ClassDefinition *const globalClass = globalDecl->Definition();[m
+ [m
+     // NOTE(vpukhov): a clash inside program list is possible[m
+[31m-    ES2PANDA_ASSERT(globalProgram->IsPackage() || programs.size() == 1);[m
+[32m+[m[32m    // ES2PANDA_ASSERT(globalProgram->IsPackage() || programs.size() == 1);[m
+ [m
+     ArenaVector<GlobalStmts> statements(allocator_->Adapter());[m
+     ArenaVector<ir::ETSModule *> namespaces(allocator_->Adapter());[m
+[36m@@ -233,12 +231,13 @@[m [mvoid GlobalClassHandler::SetupGlobalClass(const ArenaVector<parser::Program *> &[m
+             return false;[m
+         });[m
+         body.erase(end, body.end());[m
+[32m+[m[32m        program->Ast()->SetStatements(std::move(body));[m
+         // NOTE: Initializer block for Package is to be done(xingshunxiang).[m
+         statements.emplace_back(GlobalStmts {program, std::move(stmts[0])});[m
+         program->SetGlobalClass(globalClass);[m
+     }[m
+ [m
+[31m-    globalProgram->Ast()->Statements().emplace_back(globalDecl);[m
+[32m+[m[32m    globalProgram->Ast()->AddStatement(globalDecl);[m
+     globalDecl->SetParent(globalProgram->Ast());[m
+     globalClass->SetGlobalInitialized();[m
+ [m
+[36m@@ -298,7 +297,7 @@[m [mvoid GlobalClassHandler::AddInitCallFromStaticBlock(ir::ClassDefinition *globalC[m
+     auto *blockBody = staticBlock->Function()->Body()->AsBlockStatement();[m
+     auto exprStmt = NodeAllocator::Alloc<ir::ExpressionStatement>(allocator_, callExpr);[m
+     exprStmt->SetParent(blockBody);[m
+[31m-    blockBody->Statements().emplace_back(exprStmt);[m
+[32m+[m[32m    blockBody->AddStatement(exprStmt);[m
+ }[m
+ [m
+ ir::Identifier *GlobalClassHandler::RefIdent(const util::StringView &name)[m
+[36m@@ -485,7 +484,7 @@[m [mir::ClassDeclaration *GlobalClassHandler::CreateGlobalClass(const parser::Progra[m
+ [m
+     auto *annotationModule = CreateModuleAnnotation(classDef->Range());[m
+     annotationModule->SetParent(classDef);[m
+[31m-    classDef->Annotations().push_back(annotationModule);[m
+[32m+[m[32m    classDef->AddAnnotations(annotationModule);[m
+ [m
+     return classDecl;[m
+ }[m
+[1mdiff --git a/ets2panda/compiler/lowering/ets/topLevelStmts/globalClassHandler.h b/ets2panda/compiler/lowering/ets/topLevelStmts/globalClassHandler.h[m
+[1mindex ad42782ee..c266344ab 100644[m
+[1m--- a/ets2panda/compiler/lowering/ets/topLevelStmts/globalClassHandler.h[m
+[1m+++ b/ets2panda/compiler/lowering/ets/topLevelStmts/globalClassHandler.h[m
+[36m@@ -56,8 +56,8 @@[m [mprivate:[m
+     void SetupGlobalMethods(parser::Program *program, ArenaVector<ir::Statement *> &&initStatements,[m
+                             ArenaVector<ir::Statement *> &&initializerBlock, ir::ClassDefinition *globalClass,[m
+                             bool isDeclare);[m
+[31m-    ArenaVector<ir::ClassDeclaration *> TransformNamespaces(ArenaVector<ir::ETSModule *> &namespaces,[m
+[31m-                                                            parser::Program *program);[m
+[32m+[m[32m    ArenaVector<ir::Statement *> TransformNamespaces(ArenaVector<ir::ETSModule *> &namespaces,[m
+[32m+[m[32m                                                     parser::Program *program);[m
+ [m
+     ir::ClassDeclaration *CreateGlobalClass(const parser::Program *globalProgram);[m
+     ir::ClassStaticBlock *CreateStaticBlock(ir::ClassDefinition *classDef);[m
+[1mdiff --git a/ets2panda/compiler/lowering/ets/topLevelStmts/globalDeclTransformer.cpp b/ets2panda/compiler/lowering/ets/topLevelStmts/globalDeclTransformer.cpp[m
+[1mindex 9df08d538..852481bcc 100644[m
+[1m--- a/ets2panda/compiler/lowering/ets/topLevelStmts/globalDeclTransformer.cpp[m
+[1m+++ b/ets2panda/compiler/lowering/ets/topLevelStmts/globalDeclTransformer.cpp[m
+[36m@@ -58,7 +58,7 @@[m [mvoid GlobalDeclTransformer::VisitFunctionDeclaration(ir::FunctionDeclaration *fu[m
+         allocator_, methodKind, funcDecl->Function()->Id()->Clone(allocator_, nullptr), funcExpr,[m
+         funcDecl->Function()->Modifiers(), allocator_, false);[m
+     method->SetRange(funcDecl->Range());[m
+[31m-    method->Function()->SetAnnotations(std::move(funcDecl->Annotations()));[m
+[32m+[m[32m    method->Function()->SetAnnotations(funcDecl->StealAnnotations());[m
+ [m
+     if (funcDecl->Function()->IsExported() && funcDecl->Function()->HasExportAlias()) {[m
+         method->AddAstNodeFlags(ir::AstNodeFlags::HAS_EXPORT_ALIAS);[m
+[1mdiff --git a/ets2panda/compiler/lowering/ets/topLevelStmts/importExportDecls.cpp b/ets2panda/compiler/lowering/ets/topLevelStmts/importExportDecls.cpp[m
+[1mindex 76ff3a59f..0d11b6e3c 100644[m
+[1m--- a/ets2panda/compiler/lowering/ets/topLevelStmts/importExportDecls.cpp[m
+[1m+++ b/ets2panda/compiler/lowering/ets/topLevelStmts/importExportDecls.cpp[m
+[36m@@ -379,6 +379,7 @@[m [mvoid ImportExportDecls::PreMergeNamespaces(parser::Program *program)[m
+         }[m
+ [m
+         isChanged |= (originalSize != body.size());[m
+[32m+[m[32m        ast->AsETSModule()->SetStatements(std::move(body));[m
+     };[m
+ [m
+     do {[m
+[1mdiff --git a/ets2panda/compiler/lowering/ets/unionLowering.cpp b/ets2panda/compiler/lowering/ets/unionLowering.cpp[m
+[1mindex 9fcbc3541..1d604f43a 100644[m
+[1m--- a/ets2panda/compiler/lowering/ets/unionLowering.cpp[m
+[1m+++ b/ets2panda/compiler/lowering/ets/unionLowering.cpp[m
+[36m@@ -65,7 +65,7 @@[m [mstatic ir::ClassDefinition *GetUnionAccessClass(checker::ETSChecker *checker, va[m
+ [m
+     auto globalBlock = varbinder->Program()->Ast();[m
+     classDecl->SetParent(globalBlock);[m
+[31m-    globalBlock->Statements().push_back(classDecl);[m
+[32m+[m[32m    globalBlock->AddStatement(classDecl);[m
+     classDecl->Check(checker);[m
+     return classDef;[m
+ }[m
+[1mdiff --git a/ets2panda/compiler/lowering/phase.cpp b/ets2panda/compiler/lowering/phase.cpp[m
+[1mindex 6d153cc3e..74ea6fd62 100644[m
+[1m--- a/ets2panda/compiler/lowering/phase.cpp[m
+[1m+++ b/ets2panda/compiler/lowering/phase.cpp[m
+[36m@@ -213,6 +213,16 @@[m [mvoid SetPhaseManager(PhaseManager *phaseManager)[m
+     g_phaseManager = phaseManager;[m
+ }[m
+ [m
+[32m+[m[32mvoid PhaseManager::Restart()[m
+[32m+[m[32m{[m
+[32m+[m[32m    prev_ = INVALID_PHASE_ID;[m
+[32m+[m[32m    curr_ = PARSER_PHASE_ID;[m
+[32m+[m[32m    next_ = PARSER_PHASE_ID + 1;[m
+[32m+[m[32m    ES2PANDA_ASSERT(next_ == 0);[m
+[32m+[m
+[32m+[m[32m    SetPhaseManager(this);[m
+[32m+[m[32m}[m
+[32m+[m
+ bool Phase::Apply(public_lib::Context *ctx, parser::Program *program)[m
+ {[m
+     SetPhaseManager(ctx->phaseManager);[m
+[1mdiff --git a/ets2panda/compiler/lowering/phase.h b/ets2panda/compiler/lowering/phase.h[m
+[1mindex e1ff9c388..d5c68a385 100644[m
+[1m--- a/ets2panda/compiler/lowering/phase.h[m
+[1m+++ b/ets2panda/compiler/lowering/phase.h[m
+[36m@@ -124,13 +124,7 @@[m [mpublic:[m
+         return allocator_ != nullptr && ext_ != ScriptExtension::INVALID;[m
+     }[m
+ [m
+[31m-    void Restart()[m
+[31m-    {[m
+[31m-        prev_ = INVALID_PHASE_ID;[m
+[31m-        curr_ = PARSER_PHASE_ID;[m
+[31m-        next_ = PARSER_PHASE_ID + 1;[m
+[31m-        ES2PANDA_ASSERT(next_ == 0);[m
+[31m-    }[m
+[32m+[m[32m    void Restart();[m
+ [m
+     Phase *NextPhase()[m
+     {[m
+[1mdiff --git a/ets2panda/evaluate/debugInfoDeserialization/classBuilder.cpp b/ets2panda/evaluate/debugInfoDeserialization/classBuilder.cpp[m
+[1mindex e78fd348d..e1101e2b0 100644[m
+[1m--- a/ets2panda/evaluate/debugInfoDeserialization/classBuilder.cpp[m
+[1m+++ b/ets2panda/evaluate/debugInfoDeserialization/classBuilder.cpp[m
+[36m@@ -68,7 +68,7 @@[m [mir::ClassDeclaration *ClassBuilder::Build(parser::Program *program) &&[m
+     classDecl->SetParent(programAst);[m
+     // Here we assume that global statements of the passed `program` are not currently checked, so that[m
+     // insertion is safe.[m
+[31m-    programAst->Statements().push_back(classDecl);[m
+[32m+[m[32m    programAst->AddStatement(classDecl);[m
+ [m
+     return classDecl;[m
+ }[m
+[1mdiff --git a/ets2panda/ir/annotationAllowed.h b/ets2panda/ir/annotationAllowed.h[m
+[1mindex 30a2dcf4a..931701848 100644[m
+[1m--- a/ets2panda/ir/annotationAllowed.h[m
+[1m+++ b/ets2panda/ir/annotationAllowed.h[m
+[36m@@ -31,24 +31,44 @@[m [mpublic:[m
+     NO_COPY_OPERATOR(AnnotationAllowed);[m
+     NO_MOVE_SEMANTIC(AnnotationAllowed);[m
+ [m
+[31m-    [[nodiscard]] ArenaVector<ir::AnnotationUsage *> &Annotations() noexcept[m
+[32m+[m[32m    void TransformAnnotations(const NodeTransformer &cb, std::string_view const transformationName)[m
+     {[m
+[31m-        return annotations_;[m
+[32m+[m[32m        const auto &constAnnotations = Annotations();[m
+[32m+[m[32m        for (size_t index = 0; index < constAnnotations.size(); ++index) {[m
+[32m+[m[32m            auto annotation = constAnnotations[index];[m
+[32m+[m[32m            if (auto transformedNode = cb(annotation); annotation != transformedNode) {[m
+[32m+[m[32m                annotation->SetTransformedNode(transformationName, transformedNode);[m
+[32m+[m[32m                auto &annotations = AstNode::GetOrCreateHistoryNodeAs<AnnotationAllowed<T>>()->annotations_;[m
+[32m+[m[32m                annotations[index] = transformedNode->AsAnnotationUsage();[m
+[32m+[m[32m            }[m
+[32m+[m[32m        }[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    ArenaVector<ir::AnnotationUsage *> &&StealAnnotations()[m
+[32m+[m[32m    {[m
+[32m+[m[32m        return std::move(AstNode::GetOrCreateHistoryNodeAs<AnnotationAllowed<T>>()->annotations_);[m
+     }[m
+ [m
+     [[nodiscard]] const ArenaVector<ir::AnnotationUsage *> &Annotations() const noexcept[m
+     {[m
+[31m-        return annotations_;[m
+[32m+[m[32m        return AstNode::GetHistoryNodeAs<AnnotationAllowed<T>>()->annotations_;[m
+     }[m
+ [m
+[31m-    void SetAnnotations(ArenaVector<ir::AnnotationUsage *> &&annotations)[m
+[32m+[m[32m    void SetAnnotations(ArenaVector<ir::AnnotationUsage *> &&annotationList)[m
+     {[m
+[31m-        annotations_ = std::move(annotations);[m
+[31m-        for (ir::AnnotationUsage *anno : annotations_) {[m
+[31m-            anno->SetParent(this);[m
+[32m+[m[32m        auto &annotations = AstNode::GetOrCreateHistoryNodeAs<AnnotationAllowed<T>>()->annotations_;[m
+[32m+[m[32m        annotations = ArenaVector<AnnotationUsage *> {std::move(annotationList)};[m
+[32m+[m
+[32m+[m[32m        for (auto annotation : Annotations()) {[m
+[32m+[m[32m            annotation->SetParent(this);[m
+         }[m
+     }[m
+ [m
+[32m+[m[32m    void AddAnnotations(AnnotationUsage *annotations)[m
+[32m+[m[32m    {[m
+[32m+[m[32m        AstNode::GetOrCreateHistoryNodeAs<AnnotationAllowed<T>>()->annotations_.emplace_back(annotations);[m
+[32m+[m[32m    }[m
+[32m+[m
+ protected:[m
+     explicit AnnotationAllowed(Expression const &other, ArenaAllocator *allocator)[m
+         : T(other), annotations_(allocator->Adapter())[m
+[36m@@ -82,11 +102,6 @@[m [mprotected:[m
+     {[m
+     }[m
+ [m
+[31m-    void AddAnnotations(AnnotationUsage *const annotations)[m
+[31m-    {[m
+[31m-        annotations_.emplace_back(annotations);[m
+[31m-    }[m
+[31m-[m
+     AnnotationAllowed(AnnotationAllowed const &other)[m
+         : T(static_cast<T const &>(other)), annotations_(other.annotations_.get_allocator())[m
+     {[m
+[1mdiff --git a/ets2panda/ir/as/namedType.cpp b/ets2panda/ir/as/namedType.cpp[m
+[1mindex 7bf5f66ec..48880e158 100644[m
+[1m--- a/ets2panda/ir/as/namedType.cpp[m
+[1m+++ b/ets2panda/ir/as/namedType.cpp[m
+[36m@@ -45,12 +45,7 @@[m [mvoid NamedType::TransformChildren(const NodeTransformer &cb, std::string_view co[m
+         }[m
+     }[m
+ [m
+[31m-    for (auto *&it : VectorIterationGuard(Annotations())) {[m
+[31m-        if (auto *transformedNode = cb(it); it != transformedNode) {[m
+[31m-            it->SetTransformedNode(transformationName, transformedNode);[m
+[31m-            it = transformedNode->AsAnnotationUsage();[m
+[31m-        }[m
+[31m-    }[m
+[32m+[m[32m    TransformAnnotations(cb, transformationName);[m
+ }[m
+ [m
+ void NamedType::Iterate(const NodeTraverser &cb) const[m
+[1mdiff --git a/ets2panda/ir/astNode.cpp b/ets2panda/ir/astNode.cpp[m
+[1mindex 31a4a72a4..e56f548b8 100644[m
+[1m--- a/ets2panda/ir/astNode.cpp[m
+[1m+++ b/ets2panda/ir/astNode.cpp[m
+[36m@@ -24,20 +24,21 @@[m [mnamespace ark::es2panda::ir {[m
+ [m
+ AstNode::AstNode(AstNode const &other)[m
+ {[m
+[31m-    range_ = other.range_;[m
+[31m-    type_ = other.type_;[m
+[31m-    if (other.variable_ != nullptr) {[m
+[31m-        variable_ = other.variable_;[m
+[32m+[m[32m    auto otherHistoryNode = other.GetHistoryNode();[m
+[32m+[m[32m    range_ = otherHistoryNode->range_;[m
+[32m+[m[32m    type_ = otherHistoryNode->type_;[m
+[32m+[m[32m    if (otherHistoryNode->variable_ != nullptr) {[m
+[32m+[m[32m        variable_ = otherHistoryNode->variable_;[m
+     }[m
+[31m-    flags_ = other.flags_;[m
+[31m-    astNodeFlags_ = other.astNodeFlags_;[m
+[32m+[m[32m    flags_ = otherHistoryNode->flags_;[m
+[32m+[m[32m    astNodeFlags_ = otherHistoryNode->astNodeFlags_;[m
+     // boxing_unboxing_flags_ {};  leave default value![m
+ }[m
+ [m
+ [[nodiscard]] bool AstNode::IsExported() const noexcept[m
+ {[m
+     if (UNLIKELY(IsClassDefinition())) {[m
+[31m-        return parent_->IsExported();[m
+[32m+[m[32m        return GetHistoryNode()->parent_->IsExported();[m
+     }[m
+ [m
+     return (Modifiers() & ModifierFlags::EXPORT) != 0;[m
+[36m@@ -46,7 +47,7 @@[m [mAstNode::AstNode(AstNode const &other)[m
+ [[nodiscard]] bool AstNode::IsDefaultExported() const noexcept[m
+ {[m
+     if (UNLIKELY(IsClassDefinition())) {[m
+[31m-        return parent_->IsDefaultExported();[m
+[32m+[m[32m        return GetHistoryNode()->parent_->IsDefaultExported();[m
+     }[m
+ [m
+     return (Modifiers() & ModifierFlags::DEFAULT_EXPORT) != 0;[m
+[36m@@ -55,7 +56,7 @@[m [mAstNode::AstNode(AstNode const &other)[m
+ [[nodiscard]] bool AstNode::IsExportedType() const noexcept[m
+ {[m
+     if (UNLIKELY(IsClassDefinition())) {[m
+[31m-        return this->parent_->IsExportedType();[m
+[32m+[m[32m        return GetHistoryNode()->parent_->IsExportedType();[m
+     }[m
+ [m
+     return (Modifiers() & ModifierFlags::EXPORT_TYPE) != 0;[m
+[36m@@ -64,10 +65,10 @@[m [mAstNode::AstNode(AstNode const &other)[m
+ [[nodiscard]] bool AstNode::HasExportAlias() const noexcept[m
+ {[m
+     if (UNLIKELY(IsClassDefinition())) {[m
+[31m-        return parent_->HasExportAlias();[m
+[32m+[m[32m        return GetHistoryNode()->parent_->HasExportAlias();[m
+     }[m
+ [m
+[31m-    return (astNodeFlags_ & AstNodeFlags::HAS_EXPORT_ALIAS) != 0;[m
+[32m+[m[32m    return (GetHistoryNode()->astNodeFlags_ & AstNodeFlags::HAS_EXPORT_ALIAS) != 0;[m
+ }[m
+ [m
+ bool AstNode::IsScopeBearer() const noexcept[m
+[36m@@ -235,19 +236,30 @@[m [mstd::string AstNode::DumpEtsSrc() const[m
+ [m
+ void AstNode::SetOriginalNode(AstNode *originalNode) noexcept[m
+ {[m
+[31m-    originalNode_ = originalNode;[m
+[32m+[m[32m    if (OriginalNode() != originalNode) {[m
+[32m+[m[32m        GetOrCreateHistoryNode()->originalNode_ = originalNode;[m
+[32m+[m[32m    }[m
+ }[m
+ [m
+ AstNode *AstNode::OriginalNode() const noexcept[m
+ {[m
+[31m-    return originalNode_;[m
+[32m+[m[32m    return GetHistoryNode()->originalNode_;[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32mconst std::optional<std::pair<std::string_view, AstNode *>> &AstNode::TransformedNode() const noexcept[m
+[32m+[m[32m{[m
+[32m+[m[32m    return GetHistoryNode()->transformedNode_;[m
+ }[m
+ [m
+ void AstNode::SetTransformedNode(std::string_view const transformationName, AstNode *transformedNode)[m
+ {[m
+[31m-    ES2PANDA_ASSERT(!transformedNode_.has_value());[m
+[32m+[m[32m    ES2PANDA_ASSERT(!TransformedNode().has_value());[m
+     transformedNode->SetOriginalNode(this);[m
+[31m-    transformedNode_ = std::make_optional(std::make_pair(transformationName, transformedNode));[m
+[32m+[m
+[32m+[m[32m    if (transformedNode != nullptr) {[m
+[32m+[m[32m        GetOrCreateHistoryNode()->transformedNode_ =[m
+[32m+[m[32m            std::make_optional(std::make_pair(transformationName, transformedNode));[m
+[32m+[m[32m    }[m
+ }[m
+ [m
+ void AstNode::CleanUp()[m
+[36m@@ -319,21 +331,21 @@[m [mAstNode *AstNode::Construct([[maybe_unused]] ArenaAllocator *allocator)[m
+     ES2PANDA_UNREACHABLE();[m
+ }[m
+ [m
+[31m-const AstNode *AstNode::GetHistoryNode() const[m
+[32m+[m[32mAstNode *AstNode::GetHistoryNode() const[m
+ {[m
+[31m-    const AstNode *node = nullptr;[m
+[32m+[m[32m    AstNode *node = nullptr;[m
+ [m
+     if (HistoryEnabled()) {[m
+         node = history_->Get(compiler::GetPhaseManager()->CurrentPhaseId());[m
+     } else {[m
+[31m-        node = this;[m
+[32m+[m[32m        node = const_cast<AstNode *>(this);[m
+     }[m
+ [m
+     ES2PANDA_ASSERT(node != nullptr);[m
+     return node;[m
+ }[m
+ [m
+[31m-AstNode *AstNode::GetOrCreateHistoryNode()[m
+[32m+[m[32mAstNode *AstNode::GetOrCreateHistoryNode() const[m
+ {[m
+     AstNode *node = nullptr;[m
+ [m
+[36m@@ -346,7 +358,11 @@[m [mAstNode *AstNode::GetOrCreateHistoryNode()[m
+             history_->Set(node, compiler::GetPhaseManager()->CurrentPhaseId());[m
+         }[m
+     } else {[m
+[31m-        node = this;[m
+[32m+[m[32m        node = const_cast<AstNode *>(this);[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    if (node == (void *)0x7fffde210330) {[m
+[32m+[m[32m        std::cout << "node == 0x7fffde210330" << std::endl;[m
+     }[m
+ [m
+     return node;[m
+[36m@@ -372,8 +388,8 @@[m [mvoid AstNode::EnableHistory()[m
+         return;[m
+     }[m
+ [m
+[31m-    history_ = compiler::GetPhaseManager()->Allocator()->New<AstNodeHistory>([m
+[31m-        this, compiler::GetPhaseManager()->CurrentPhaseId(), compiler::GetPhaseManager()->Allocator());[m
+[32m+[m[32m    // history_ = compiler::GetPhaseManager()->Allocator()->New<AstNodeHistory>([m
+[32m+[m[32m    //     this, compiler::GetPhaseManager()->CurrentPhaseId(), compiler::GetPhaseManager()->Allocator());[m
+ }[m
+ [m
+ bool AstNode::HistoryEnabled() const[m
+[1mdiff --git a/ets2panda/ir/astNode.h b/ets2panda/ir/astNode.h[m
+[1mindex d9f6eebd1..415c461f9 100644[m
+[1m--- a/ets2panda/ir/astNode.h[m
+[1m+++ b/ets2panda/ir/astNode.h[m
+[36m@@ -128,31 +128,31 @@[m [mpublic:[m
+ [m
+     bool IsProgram() const[m
+     {[m
+[31m-        return parent_ == nullptr;[m
+[32m+[m[32m        return GetHistoryNode()->parent_ == nullptr;[m
+     }[m
+ [m
+ // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)[m
+[31m-#define DECLARE_IS_CHECKS(nodeType, className)                                               \[m
+[31m-    bool Is##className() const                                                               \[m
+[31m-    {                                                                                        \[m
+[31m-        /* CC-OFFNXT(G.PRE.02) name part*/                                                   \[m
+[31m-        /* CC-OFFNXT(G.PRE.05) The macro is used to generate a function. Return is needed */ \[m
+[31m-        return type_ == AstNodeType::nodeType; /* CC-OFF(G.PRE.02) name part*/               \[m
+[32m+[m[32m#define DECLARE_IS_CHECKS(nodeType, className)                                                   \[m
+[32m+[m[32m    bool Is##className() const                                                                   \[m
+[32m+[m[32m    {                                                                                            \[m
+[32m+[m[32m        /* CC-OFFNXT(G.PRE.02) name part*/                                                       \[m
+[32m+[m[32m        /* CC-OFFNXT(G.PRE.05) The macro is used to generate a function. Return is needed */     \[m
+[32m+[m[32m        return GetHistoryNode()->type_ == AstNodeType::nodeType; /* CC-OFF(G.PRE.02) name part*/ \[m
+     }[m
+     AST_NODE_MAPPING(DECLARE_IS_CHECKS)[m
+ #undef DECLARE_IS_CHECKS[m
+ [m
+ // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)[m
+[31m-#define DECLARE_IS_CHECKS(nodeType1, nodeType2, baseClass, reinterpretClass)                 \[m
+[31m-    bool Is##baseClass() const                                                               \[m
+[31m-    {                                                                                        \[m
+[31m-        /* CC-OFFNXT(G.PRE.05) The macro is used to generate a function. Return is needed */ \[m
+[31m-        return type_ == AstNodeType::nodeType1; /* CC-OFF(G.PRE.02) name part*/              \[m
+[31m-    }                                                                                        \[m
+[31m-    bool Is##reinterpretClass() const                                                        \[m
+[31m-    {                                                                                        \[m
+[31m-        /* CC-OFFNXT(G.PRE.05) The macro is used to generate a function. Return is needed */ \[m
+[31m-        return type_ == AstNodeType::nodeType2; /* CC-OFF(G.PRE.02) name part*/              \[m
+[32m+[m[32m#define DECLARE_IS_CHECKS(nodeType1, nodeType2, baseClass, reinterpretClass)                      \[m
+[32m+[m[32m    bool Is##baseClass() const                                                                    \[m
+[32m+[m[32m    {                                                                                             \[m
+[32m+[m[32m        /* CC-OFFNXT(G.PRE.05) The macro is used to generate a function. Return is needed */      \[m
+[32m+[m[32m        return GetHistoryNode()->type_ == AstNodeType::nodeType1; /* CC-OFF(G.PRE.02) name part*/ \[m
+[32m+[m[32m    }                                                                                             \[m
+[32m+[m[32m    bool Is##reinterpretClass() const                                                             \[m
+[32m+[m[32m    {                                                                                             \[m
+[32m+[m[32m        /* CC-OFFNXT(G.PRE.05) The macro is used to generate a function. Return is needed */      \[m
+[32m+[m[32m        return GetHistoryNode()->type_ == AstNodeType::nodeType2; /* CC-OFF(G.PRE.02) name part*/ \[m
+     }[m
+     AST_NODE_REINTERPRET_MAPPING(DECLARE_IS_CHECKS)[m
+ #undef DECLARE_IS_CHECKS[m
+[36m@@ -266,68 +266,72 @@[m [mpublic:[m
+ [m
+     void SetRange(const lexer::SourceRange &loc) noexcept[m
+     {[m
+[31m-        range_ = loc;[m
+[32m+[m[32m        if (GetHistoryNode()->range_ != loc) {[m
+[32m+[m[32m            GetOrCreateHistoryNode()->range_ = loc;[m
+[32m+[m[32m        }[m
+     }[m
+ [m
+     void SetStart(const lexer::SourcePosition &start) noexcept[m
+     {[m
+[31m-        range_.start = start;[m
+[32m+[m[32m        if (GetHistoryNode()->range_.start != start) {[m
+[32m+[m[32m            GetOrCreateHistoryNode()->range_.start = start;[m
+[32m+[m[32m        }[m
+     }[m
+ [m
+     void SetEnd(const lexer::SourcePosition &end) noexcept[m
+     {[m
+[31m-        range_.end = end;[m
+[32m+[m[32m        if (GetHistoryNode()->range_.end != end) {[m
+[32m+[m[32m            GetOrCreateHistoryNode()->range_.end = end;[m
+[32m+[m[32m        }[m
+     }[m
+ [m
+     [[nodiscard]] const lexer::SourcePosition &Start() const noexcept[m
+     {[m
+[31m-        return range_.start;[m
+[32m+[m[32m        return GetHistoryNode()->range_.start;[m
+     }[m
+ [m
+     [[nodiscard]] const lexer::SourcePosition &End() const noexcept[m
+     {[m
+[31m-        return range_.end;[m
+[32m+[m[32m        return GetHistoryNode()->range_.end;[m
+     }[m
+ [m
+     [[nodiscard]] const lexer::SourceRange &Range() const noexcept[m
+     {[m
+[31m-        return range_;[m
+[32m+[m[32m        return GetHistoryNode()->range_;[m
+     }[m
+ [m
+     [[nodiscard]] AstNodeType Type() const noexcept[m
+     {[m
+[31m-        return type_;[m
+[32m+[m[32m        return GetHistoryNode()->type_;[m
+     }[m
+ [m
+     [[nodiscard]] AstNode *Parent() noexcept[m
+     {[m
+[31m-        return parent_;[m
+[32m+[m[32m        return GetHistoryNode()->parent_;[m
+     }[m
+ [m
+     [[nodiscard]] const AstNode *Parent() const noexcept[m
+     {[m
+[31m-        return parent_;[m
+[32m+[m[32m        return GetHistoryNode()->parent_;[m
+     }[m
+ [m
+     void SetParent(AstNode *const parent) noexcept[m
+     {[m
+[31m-        parent_ = parent;[m
+[32m+[m[32m        if (GetHistoryNode()->parent_ != parent) {[m
+[32m+[m[32m            GetOrCreateHistoryNode()->parent_ = parent;[m
+[32m+[m[32m        }[m
+     }[m
+ [m
+     [[nodiscard]] varbinder::Variable *Variable() const noexcept[m
+     {[m
+[31m-        return variable_;[m
+[32m+[m[32m        return GetHistoryNode()->variable_;[m
+     }[m
+ [m
+     void SetVariable(varbinder::Variable *variable) noexcept[m
+     {[m
+[31m-        variable_ = variable;[m
+[31m-    }[m
+[31m-[m
+[31m-    // When no decorators are allowed, we cannot return a reference to an empty vector.[m
+[31m-    virtual const ArenaVector<ir::Decorator *> *DecoratorsPtr() const[m
+[31m-    {[m
+[31m-        return nullptr;[m
+[32m+[m[32m        if (GetHistoryNode()->variable_ != variable) {[m
+[32m+[m[32m            GetOrCreateHistoryNode()->variable_ = variable;[m
+[32m+[m[32m        }[m
+     }[m
+ [m
+     virtual void AddDecorators([[maybe_unused]] ArenaVector<ir::Decorator *> &&decorators)[m
+[36m@@ -459,28 +463,34 @@[m [mpublic:[m
+ #define DECLARE_FLAG_OPERATIONS(flag_type, member_name)                                     \[m
+     void Set##flag_type(flag_type flags) const noexcept                                     \[m
+     {                                                                                       \[m
+[31m-        (member_name) = flags;                                                              \[m
+[32m+[m[32m        if (GetHistoryNode()->member_name != flags) {                                       \[m
+[32m+[m[32m            GetOrCreateHistoryNode()->member_name = flags;                                  \[m
+[32m+[m[32m        }                                                                                   \[m
+     }                                                                                       \[m
+                                                                                             \[m
+     void Add##flag_type(flag_type flag) const noexcept                                      \[m
+     {                                                                                       \[m
+[31m-        (member_name) |= flag;                                                              \[m
+[32m+[m[32m        if (!All(GetHistoryNode()->member_name, flag)) {                                    \[m
+[32m+[m[32m            GetOrCreateHistoryNode()->member_name |= flag;                                  \[m
+[32m+[m[32m        }                                                                                   \[m
+     }                                                                                       \[m
+                                                                                             \[m
+     [[nodiscard]] flag_type Get##flag_type() const noexcept                                 \[m
+     {                                                                                       \[m
+         /* CC-OFFNXT(G.PRE.05) The macro is used to generate a function. Return is needed*/ \[m
+[31m-        return (member_name);                                                               \[m
+[32m+[m[32m        return GetHistoryNode()->member_name;                                               \[m
+     }                                                                                       \[m
+                                                                                             \[m
+     bool Has##flag_type(flag_type flag) const noexcept                                      \[m
+     {                                                                                       \[m
+         /* CC-OFFNXT(G.PRE.05) The macro is used to generate a function. Return is needed*/ \[m
+[31m-        return ((member_name)&flag) != 0U;                                                  \[m
+[32m+[m[32m        return (GetHistoryNode()->member_name & flag) != 0U;                                \[m
+     }                                                                                       \[m
+     void Remove##flag_type(flag_type flag) const noexcept                                   \[m
+     {                                                                                       \[m
+[31m-        (member_name) &= ~flag;                                                             \[m
+[32m+[m[32m        if (Any(GetHistoryNode()->member_name, flag)) {                                     \[m
+[32m+[m[32m            GetOrCreateHistoryNode()->member_name &= ~flag;                                 \[m
+[32m+[m[32m        }                                                                                   \[m
+     }[m
+ [m
+     DECLARE_FLAG_OPERATIONS(BoxingUnboxingFlags, boxingUnboxingFlags_);[m
+[36m@@ -554,13 +564,28 @@[m [mprotected:[m
+ [m
+     void SetType(AstNodeType const type) noexcept[m
+     {[m
+[31m-        type_ = type;[m
+[32m+[m[32m        if (Type() != type) {[m
+[32m+[m[32m            GetOrCreateHistoryNode()->type_ = type;[m
+[32m+[m[32m        }[m
+     }[m
+ [m
+     void EnableHistory();[m
+     bool HistoryEnabled() const;[m
+[31m-    const AstNode *GetHistoryNode() const;[m
+[31m-    AstNode *GetOrCreateHistoryNode();[m
+[32m+[m
+[32m+[m[32m    AstNode *GetHistoryNode() const;[m
+[32m+[m[32m    AstNode *GetOrCreateHistoryNode() const;[m
+[32m+[m
+[32m+[m[32m    template <typename T>[m
+[32m+[m[32m    T *GetHistoryNodeAs() const[m
+[32m+[m[32m    {[m
+[32m+[m[32m        return reinterpret_cast<T *>(GetHistoryNode());[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    template <typename T>[m
+[32m+[m[32m    T *GetOrCreateHistoryNodeAs() const[m
+[32m+[m[32m    {[m
+[32m+[m[32m        return reinterpret_cast<T *>(GetOrCreateHistoryNode());[m
+[32m+[m[32m    }[m
+ [m
+     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)[m
+     AstNode *parent_ {};[m
+[36m@@ -575,6 +600,8 @@[m [mprotected:[m
+ private:[m
+     AstNode &operator=(const AstNode &) = default;[m
+ [m
+[32m+[m[32m    const std::optional<std::pair<std::string_view, AstNode *>> &TransformedNode() const noexcept;[m
+[32m+[m
+     varbinder::Variable *variable_ {};[m
+     AstNode *originalNode_ = nullptr;[m
+     // {lowering_phase_name, new_generated_node}[m
+[36m@@ -592,12 +619,14 @@[m [mpublic:[m
+ [m
+     [[nodiscard]] TypeNode *TypeAnnotation() const noexcept[m
+     {[m
+[31m-        return typeAnnotation_;[m
+[32m+[m[32m        return AstNode::GetHistoryNodeAs<Annotated<T>>()->typeAnnotation_;[m
+     }[m
+ [m
+     void SetTsTypeAnnotation(TypeNode *const typeAnnotation) noexcept[m
+     {[m
+[31m-        typeAnnotation_ = typeAnnotation;[m
+[32m+[m[32m        if (TypeAnnotation() != typeAnnotation) {[m
+[32m+[m[32m            AstNode::GetOrCreateHistoryNodeAs<Annotated<T>>()->typeAnnotation_ = typeAnnotation;[m
+[32m+[m[32m        }[m
+     }[m
+ [m
+     void CopyTo(AstNode *other) const override[m
+[1mdiff --git a/ets2panda/ir/base/classDefinition.cpp b/ets2panda/ir/base/classDefinition.cpp[m
+[1mindex 003591143..29cd5cd06 100644[m
+[1m--- a/ets2panda/ir/base/classDefinition.cpp[m
+[1m+++ b/ets2panda/ir/base/classDefinition.cpp[m
+[36m@@ -99,12 +99,7 @@[m [mvoid ClassDefinition::TransformChildren(const NodeTransformer &cb, std::string_v[m
+         }[m
+     }[m
+ [m
+[31m-    for (auto *&it : VectorIterationGuard(Annotations())) {[m
+[31m-        if (auto *transformedNode = cb(it); it != transformedNode) {[m
+[31m-            it->SetTransformedNode(transformationName, transformedNode);[m
+[31m-            it = transformedNode->AsAnnotationUsage();[m
+[31m-        }[m
+[31m-    }[m
+[32m+[m[32m    TransformAnnotations(cb, transformationName);[m
+ [m
+     if (ctor_ != nullptr) {[m
+         if (auto *transformedNode = cb(ctor_); ctor_ != transformedNode) {[m
+[1mdiff --git a/ets2panda/ir/base/classElement.cpp b/ets2panda/ir/base/classElement.cpp[m
+[1mindex a861f1c13..12b7d218a 100644[m
+[1m--- a/ets2panda/ir/base/classElement.cpp[m
+[1m+++ b/ets2panda/ir/base/classElement.cpp[m
+[36m@@ -22,20 +22,26 @@[m [mnamespace ark::es2panda::ir {[m
+ [m
+ void ClassElement::SetValue(Expression *value) noexcept[m
+ {[m
+[32m+[m[32m    if (Value() == value) {[m
+[32m+[m[32m        return;[m
+[32m+[m[32m    }[m
+[32m+[m
+     if (value != nullptr) {[m
+         value->SetParent(this);[m
+     }[m
+[31m-    value_ = value;[m
+[32m+[m[32m    AstNode::GetOrCreateHistoryNodeAs<ClassElement>()->value_ = value;[m
+ }[m
+ [m
+ Identifier *ClassElement::Id() noexcept[m
+ {[m
+[31m-    return key_ != nullptr && key_->IsIdentifier() ? key_->AsIdentifier() : nullptr;[m
+[32m+[m[32m    auto key = Key();[m
+[32m+[m[32m    return key != nullptr && key->IsIdentifier() ? key->AsIdentifier() : nullptr;[m
+ }[m
+ [m
+ const Identifier *ClassElement::Id() const noexcept[m
+ {[m
+[31m-    return key_ != nullptr && key_->IsIdentifier() ? key_->AsIdentifier() : nullptr;[m
+[32m+[m[32m    auto key = Key();[m
+[32m+[m[32m    return key != nullptr && key->IsIdentifier() ? key->AsIdentifier() : nullptr;[m
+ }[m
+ [m
+ bool ClassElement::IsPrivateElement() const noexcept[m
+[36m@@ -44,7 +50,8 @@[m [mbool ClassElement::IsPrivateElement() const noexcept[m
+         return false;[m
+     }[m
+ [m
+[31m-    return key_->IsIdentifier() && key_->AsIdentifier()->IsPrivateIdent();[m
+[32m+[m[32m    auto key = Key();[m
+[32m+[m[32m    return key->IsIdentifier() && key->AsIdentifier()->IsPrivateIdent();[m
+ }[m
+ [m
+ void ClassElement::CopyTo(AstNode *other) const[m
+[1mdiff --git a/ets2panda/ir/base/classElement.h b/ets2panda/ir/base/classElement.h[m
+[1mindex 8ab79507c..7a4ac12c0 100644[m
+[1m--- a/ets2panda/ir/base/classElement.h[m
+[1m+++ b/ets2panda/ir/base/classElement.h[m
+[36m@@ -46,62 +46,59 @@[m [mpublic:[m
+ [m
+     [[nodiscard]] Expression *Key() noexcept[m
+     {[m
+[31m-        return key_;[m
+[32m+[m[32m        return AstNode::GetHistoryNodeAs<ClassElement>()->key_;[m
+     }[m
+ [m
+     [[nodiscard]] const Expression *Key() const noexcept[m
+     {[m
+[31m-        return key_;[m
+[32m+[m[32m        return AstNode::GetHistoryNodeAs<ClassElement>()->key_;[m
+     }[m
+ [m
+     [[nodiscard]] Expression *Value() noexcept[m
+     {[m
+[31m-        return value_;[m
+[32m+[m[32m        return AstNode::GetHistoryNodeAs<ClassElement>()->value_;[m
+     }[m
+ [m
+     void SetValue(Expression *value) noexcept;[m
+ [m
+     [[nodiscard]] const Expression *Value() const noexcept[m
+     {[m
+[31m-        return value_;[m
+[32m+[m[32m        return AstNode::GetHistoryNodeAs<ClassElement>()->value_;[m
+     }[m
+ [m
+     [[nodiscard]] const TSEnumMember *OriginEnumMember() const noexcept[m
+     {[m
+[31m-        return enumMember_;[m
+[32m+[m[32m        return AstNode::GetHistoryNodeAs<ClassElement>()->enumMember_;[m
+     }[m
+ [m
+     void SetOrigEnumMember(ir::TSEnumMember *enumMember)[m
+     {[m
+[31m-        enumMember_ = enumMember;[m
+[32m+[m[32m        if (OriginEnumMember() != enumMember) {[m
+[32m+[m[32m            AstNode::GetOrCreateHistoryNodeAs<ClassElement>()->enumMember_ = enumMember;[m
+[32m+[m[32m        }[m
+     }[m
+ [m
+     [[nodiscard]] bool IsPrivateElement() const noexcept;[m
+ [m
+     [[nodiscard]] const ArenaVector<Decorator *> &Decorators() const noexcept[m
+     {[m
+[31m-        return decorators_;[m
+[31m-    }[m
+[31m-[m
+[31m-    const ArenaVector<Decorator *> *DecoratorsPtr() const override[m
+[31m-    {[m
+[31m-        return &Decorators();[m
+[32m+[m[32m        return AstNode::GetHistoryNodeAs<ClassElement>()->decorators_;[m
+     }[m
+ [m
+     [[nodiscard]] bool IsComputed() const noexcept[m
+     {[m
+[31m-        return isComputed_;[m
+[32m+[m[32m        return AstNode::GetHistoryNodeAs<ClassElement>()->isComputed_;[m
+     }[m
+ [m
+     void AddDecorators([[maybe_unused]] ArenaVector<ir::Decorator *> &&decorators) override[m
+     {[m
+[31m-        decorators_ = std::move(decorators);[m
+[32m+[m[32m        AstNode::GetHistoryNodeAs<ClassElement>()->decorators_ = std::move(decorators);[m
+     }[m
+ [m
+     void AddDecorator(ir::Decorator *const decorator)[m
+     {[m
+         if (decorator != nullptr) {[m
+[31m-            decorators_.emplace_back(decorator);[m
+[32m+[m[32m            AstNode::GetOrCreateHistoryNodeAs<ClassElement>()->decorators_.emplace_back(decorator);[m
+         }[m
+     }[m
+ [m
+[1mdiff --git a/ets2panda/ir/base/classProperty.cpp b/ets2panda/ir/base/classProperty.cpp[m
+[1mindex 85ab934be..81f948dc6 100644[m
+[1m--- a/ets2panda/ir/base/classProperty.cpp[m
+[1m+++ b/ets2panda/ir/base/classProperty.cpp[m
+[36m@@ -49,12 +49,7 @@[m [mvoid ClassProperty::TransformChildren(const NodeTransformer &cb, std::string_vie[m
+         }[m
+     }[m
+ [m
+[31m-    for (auto *&it : Annotations()) {[m
+[31m-        if (auto *transformedNode = cb(it); it != transformedNode) {[m
+[31m-            it->SetTransformedNode(transformationName, transformedNode);[m
+[31m-            it = transformedNode->AsAnnotationUsage();[m
+[31m-        }[m
+[31m-    }[m
+[32m+[m[32m    TransformAnnotations(cb, transformationName);[m
+ }[m
+ [m
+ void ClassProperty::Iterate(const NodeTraverser &cb) const[m
+[1mdiff --git a/ets2panda/ir/base/scriptFunction.cpp b/ets2panda/ir/base/scriptFunction.cpp[m
+[1mindex 49abf8a90..21a51429b 100644[m
+[1m--- a/ets2panda/ir/base/scriptFunction.cpp[m
+[1m+++ b/ets2panda/ir/base/scriptFunction.cpp[m
+[36m@@ -112,12 +112,7 @@[m [mvoid ScriptFunction::TransformChildren(const NodeTransformer &cb, std::string_vi[m
+         }[m
+     }[m
+ [m
+[31m-    for (auto *&it : VectorIterationGuard(Annotations())) {[m
+[31m-        if (auto *transformedNode = cb(it); it != transformedNode) {[m
+[31m-            it->SetTransformedNode(transformationName, transformedNode);[m
+[31m-            it = transformedNode->AsAnnotationUsage();[m
+[31m-        }[m
+[31m-    }[m
+[32m+[m[32m    TransformAnnotations(cb, transformationName);[m
+ }[m
+ [m
+ void ScriptFunction::Iterate(const NodeTraverser &cb) const[m
+[1mdiff --git a/ets2panda/ir/base/spreadElement.h b/ets2panda/ir/base/spreadElement.h[m
+[1mindex 803e8e32a..f9eefb502 100644[m
+[1m--- a/ets2panda/ir/base/spreadElement.h[m
+[1m+++ b/ets2panda/ir/base/spreadElement.h[m
+[36m@@ -59,11 +59,6 @@[m [mpublic:[m
+         return decorators_;[m
+     }[m
+ [m
+[31m-    const ArenaVector<Decorator *> *DecoratorsPtr() const override[m
+[31m-    {[m
+[31m-        return &Decorators();[m
+[31m-    }[m
+[31m-[m
+     void AddDecorators(ArenaVector<Decorator *> &&decorators) override[m
+     {[m
+         decorators_ = std::move(decorators);[m
+[1mdiff --git a/ets2panda/ir/ets/etsFunctionType.cpp b/ets2panda/ir/ets/etsFunctionType.cpp[m
+[1mindex da4e93b20..6204a9090 100644[m
+[1m--- a/ets2panda/ir/ets/etsFunctionType.cpp[m
+[1m+++ b/ets2panda/ir/ets/etsFunctionType.cpp[m
+[36m@@ -24,12 +24,7 @@[m [mnamespace ark::es2panda::ir {[m
+ void ETSFunctionType::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)[m
+ {[m
+     signature_.TransformChildren(cb, transformationName);[m
+[31m-    for (auto *&it : VectorIterationGuard(Annotations())) {[m
+[31m-        if (auto *transformedNode = cb(it); it != transformedNode) {[m
+[31m-            it->SetTransformedNode(transformationName, transformedNode);[m
+[31m-            it = transformedNode->AsAnnotationUsage();[m
+[31m-        }[m
+[31m-    }[m
+[32m+[m[32m    TransformAnnotations(cb, transformationName);[m
+ }[m
+ [m
+ void ETSFunctionType::Iterate(const NodeTraverser &cb) const[m
+[1mdiff --git a/ets2panda/ir/ets/etsNeverType.cpp b/ets2panda/ir/ets/etsNeverType.cpp[m
+[1mindex 79284dd1f..3f40e3475 100644[m
+[1m--- a/ets2panda/ir/ets/etsNeverType.cpp[m
+[1m+++ b/ets2panda/ir/ets/etsNeverType.cpp[m
+[36m@@ -21,12 +21,7 @@[m [mnamespace ark::es2panda::ir {[m
+ void ETSNeverType::TransformChildren([[maybe_unused]] const NodeTransformer &cb,[m
+                                      [[maybe_unused]] std::string_view const transformationName)[m
+ {[m
+[31m-    for (auto *&it : VectorIterationGuard(Annotations())) {[m
+[31m-        if (auto *transformedNode = cb(it); it != transformedNode) {[m
+[31m-            it->SetTransformedNode(transformationName, transformedNode);[m
+[31m-            it = transformedNode->AsAnnotationUsage();[m
+[31m-        }[m
+[31m-    }[m
+[32m+[m[32m    TransformAnnotations(cb, transformationName);[m
+ }[m
+ [m
+ void ETSNeverType::Iterate([[maybe_unused]] const NodeTraverser &cb) const[m
+[1mdiff --git a/ets2panda/ir/ets/etsNullishTypes.cpp b/ets2panda/ir/ets/etsNullishTypes.cpp[m
+[1mindex e3e9e7983..0957d162a 100644[m
+[1m--- a/ets2panda/ir/ets/etsNullishTypes.cpp[m
+[1m+++ b/ets2panda/ir/ets/etsNullishTypes.cpp[m
+[36m@@ -21,12 +21,7 @@[m [mnamespace ark::es2panda::ir {[m
+ void ETSUndefinedType::TransformChildren([[maybe_unused]] const NodeTransformer &cb,[m
+                                          [[maybe_unused]] std::string_view const transformationName)[m
+ {[m
+[31m-    for (auto *&it : VectorIterationGuard(Annotations())) {[m
+[31m-        if (auto *transformedNode = cb(it); it != transformedNode) {[m
+[31m-            it->SetTransformedNode(transformationName, transformedNode);[m
+[31m-            it = transformedNode->AsAnnotationUsage();[m
+[31m-        }[m
+[31m-    }[m
+[32m+[m[32m    TransformAnnotations(cb, transformationName);[m
+ }[m
+ [m
+ void ETSUndefinedType::Iterate([[maybe_unused]] const NodeTraverser &cb) const[m
+[36m@@ -92,12 +87,7 @@[m [mETSUndefinedType *ETSUndefinedType::Clone(ArenaAllocator *allocator, AstNode *pa[m
+ void ETSNullType::TransformChildren([[maybe_unused]] const NodeTransformer &cb,[m
+                                     [[maybe_unused]] std::string_view const transformationName)[m
+ {[m
+[31m-    for (auto *&it : VectorIterationGuard(Annotations())) {[m
+[31m-        if (auto *transformedNode = cb(it); it != transformedNode) {[m
+[31m-            it->SetTransformedNode(transformationName, transformedNode);[m
+[31m-            it = transformedNode->AsAnnotationUsage();[m
+[31m-        }[m
+[31m-    }[m
+[32m+[m[32m    TransformAnnotations(cb, transformationName);[m
+ }[m
+ [m
+ void ETSNullType::Iterate([[maybe_unused]] const NodeTraverser &cb) const[m
+[1mdiff --git a/ets2panda/ir/ets/etsParameterExpression.cpp b/ets2panda/ir/ets/etsParameterExpression.cpp[m
+[1mindex 2304b38b1..4015934e5 100644[m
+[1m--- a/ets2panda/ir/ets/etsParameterExpression.cpp[m
+[1m+++ b/ets2panda/ir/ets/etsParameterExpression.cpp[m
+[36m@@ -144,12 +144,7 @@[m [mvoid ETSParameterExpression::TransformChildren(const NodeTransformer &cb, std::s[m
+         }[m
+     }[m
+ [m
+[31m-    for (auto *&it : Annotations()) {[m
+[31m-        if (auto *transformedNode = cb(it); it != transformedNode) {[m
+[31m-            it->SetTransformedNode(transformationName, transformedNode);[m
+[31m-            it = transformedNode->AsAnnotationUsage();[m
+[31m-        }[m
+[31m-    }[m
+[32m+[m[32m    TransformAnnotations(cb, transformationName);[m
+ }[m
+ [m
+ void ETSParameterExpression::Iterate(const NodeTraverser &cb) const[m
+[1mdiff --git a/ets2panda/ir/ets/etsPrimitiveType.cpp b/ets2panda/ir/ets/etsPrimitiveType.cpp[m
+[1mindex c18f74350..20708e304 100644[m
+[1m--- a/ets2panda/ir/ets/etsPrimitiveType.cpp[m
+[1m+++ b/ets2panda/ir/ets/etsPrimitiveType.cpp[m
+[36m@@ -24,12 +24,7 @@[m [mnamespace ark::es2panda::ir {[m
+ void ETSPrimitiveType::TransformChildren([[maybe_unused]] const NodeTransformer &cb,[m
+                                          [[maybe_unused]] std::string_view const transformationName)[m
+ {[m
+[31m-    for (auto *&it : VectorIterationGuard(Annotations())) {[m
+[31m-        if (auto *transformedNode = cb(it); it != transformedNode) {[m
+[31m-            it->SetTransformedNode(transformationName, transformedNode);[m
+[31m-            it = transformedNode->AsAnnotationUsage();[m
+[31m-        }[m
+[31m-    }[m
+[32m+[m[32m    TransformAnnotations(cb, transformationName);[m
+ }[m
+ [m
+ void ETSPrimitiveType::Iterate([[maybe_unused]] const NodeTraverser &cb) const[m
+[1mdiff --git a/ets2panda/ir/ets/etsStringLiteralType.cpp b/ets2panda/ir/ets/etsStringLiteralType.cpp[m
+[1mindex d6227f267..178160de4 100644[m
+[1m--- a/ets2panda/ir/ets/etsStringLiteralType.cpp[m
+[1m+++ b/ets2panda/ir/ets/etsStringLiteralType.cpp[m
+[36m@@ -21,12 +21,7 @@[m [mnamespace ark::es2panda::ir {[m
+ void ETSStringLiteralType::TransformChildren([[maybe_unused]] const NodeTransformer &cb,[m
+                                              [[maybe_unused]] std::string_view const transformationName)[m
+ {[m
+[31m-    for (auto *&it : VectorIterationGuard(Annotations())) {[m
+[31m-        if (auto *transformedNode = cb(it); it != transformedNode) {[m
+[31m-            it->SetTransformedNode(transformationName, transformedNode);[m
+[31m-            it = transformedNode->AsAnnotationUsage();[m
+[31m-        }[m
+[31m-    }[m
+[32m+[m[32m    TransformAnnotations(cb, transformationName);[m
+ }[m
+ [m
+ void ETSStringLiteralType::Iterate([[maybe_unused]] const NodeTraverser &cb) const[m
+[1mdiff --git a/ets2panda/ir/ets/etsTuple.cpp b/ets2panda/ir/ets/etsTuple.cpp[m
+[1mindex ff18faae7..abc977a81 100644[m
+[1m--- a/ets2panda/ir/ets/etsTuple.cpp[m
+[1m+++ b/ets2panda/ir/ets/etsTuple.cpp[m
+[36m@@ -29,12 +29,7 @@[m [mvoid ETSTuple::TransformChildren(const NodeTransformer &cb, std::string_view con[m
+         }[m
+     }[m
+ [m
+[31m-    for (auto *&it : VectorIterationGuard(Annotations())) {[m
+[31m-        if (auto *transformedNode = cb(it); it != transformedNode) {[m
+[31m-            it->SetTransformedNode(transformationName, transformedNode);[m
+[31m-            it = transformedNode->AsAnnotationUsage();[m
+[31m-        }[m
+[31m-    }[m
+[32m+[m[32m    TransformAnnotations(cb, transformationName);[m
+ }[m
+ [m
+ void ETSTuple::Iterate(const NodeTraverser &cb) const[m
+[1mdiff --git a/ets2panda/ir/ets/etsTypeReference.cpp b/ets2panda/ir/ets/etsTypeReference.cpp[m
+[1mindex 7be302475..a1c8b14ab 100644[m
+[1m--- a/ets2panda/ir/ets/etsTypeReference.cpp[m
+[1m+++ b/ets2panda/ir/ets/etsTypeReference.cpp[m
+[36m@@ -27,12 +27,8 @@[m [mvoid ETSTypeReference::TransformChildren(const NodeTransformer &cb, std::string_[m
+         part_->SetTransformedNode(transformationName, transformedNode);[m
+         part_ = transformedNode->AsETSTypeReferencePart();[m
+     }[m
+[31m-    for (auto *&it : VectorIterationGuard(Annotations())) {[m
+[31m-        if (auto *transformedNode = cb(it); it != transformedNode) {[m
+[31m-            it->SetTransformedNode(transformationName, transformedNode);[m
+[31m-            it = transformedNode->AsAnnotationUsage();[m
+[31m-        }[m
+[31m-    }[m
+[32m+[m
+[32m+[m[32m    TransformAnnotations(cb, transformationName);[m
+ }[m
+ [m
+ void ETSTypeReference::Iterate(const NodeTraverser &cb) const[m
+[1mdiff --git a/ets2panda/ir/ets/etsUnionType.cpp b/ets2panda/ir/ets/etsUnionType.cpp[m
+[1mindex 39860832e..a64059e95 100644[m
+[1m--- a/ets2panda/ir/ets/etsUnionType.cpp[m
+[1m+++ b/ets2panda/ir/ets/etsUnionType.cpp[m
+[36m@@ -26,12 +26,8 @@[m [mvoid ETSUnionType::TransformChildren(const NodeTransformer &cb, std::string_view[m
+             it = static_cast<TypeNode *>(transformedNode);[m
+         }[m
+     }[m
+[31m-    for (auto *&it : VectorIterationGuard(Annotations())) {[m
+[31m-        if (auto *transformedNode = cb(it); it != transformedNode) {[m
+[31m-            it->SetTransformedNode(transformationName, transformedNode);[m
+[31m-            it = transformedNode->AsAnnotationUsage();[m
+[31m-        }[m
+[31m-    }[m
+[32m+[m
+[32m+[m[32m    TransformAnnotations(cb, transformationName);[m
+ }[m
+ [m
+ void ETSUnionType::Iterate(const NodeTraverser &cb) const[m
+[1mdiff --git a/ets2panda/ir/ets/etsWildcardType.cpp b/ets2panda/ir/ets/etsWildcardType.cpp[m
+[1mindex 24000a8aa..ab5ffc9e5 100644[m
+[1m--- a/ets2panda/ir/ets/etsWildcardType.cpp[m
+[1m+++ b/ets2panda/ir/ets/etsWildcardType.cpp[m
+[36m@@ -32,12 +32,8 @@[m [mvoid ETSWildcardType::TransformChildren(const NodeTransformer &cb, std::string_v[m
+             typeReference_ = transformedNode->AsETSTypeReference();[m
+         }[m
+     }[m
+[31m-    for (auto *&it : VectorIterationGuard(Annotations())) {[m
+[31m-        if (auto *transformedNode = cb(it); it != transformedNode) {[m
+[31m-            it->SetTransformedNode(transformationName, transformedNode);[m
+[31m-            it = transformedNode->AsAnnotationUsage();[m
+[31m-        }[m
+[31m-    }[m
+[32m+[m
+[32m+[m[32m    TransformAnnotations(cb, transformationName);[m
+ }[m
+ [m
+ void ETSWildcardType::Iterate(const NodeTraverser &cb) const[m
+[1mdiff --git a/ets2panda/ir/expression.h b/ets2panda/ir/expression.h[m
+[1mindex cc4beaba3..79efec30c 100644[m
+[1m--- a/ets2panda/ir/expression.h[m
+[1m+++ b/ets2panda/ir/expression.h[m
+[36m@@ -33,12 +33,14 @@[m [mpublic:[m
+ [m
+     [[nodiscard]] bool IsGrouped() const noexcept[m
+     {[m
+[31m-        return grouped_;[m
+[32m+[m[32m        return AstNode::GetHistoryNodeAs<Expression>()->grouped_;[m
+     }[m
+ [m
+     void SetGrouped() noexcept[m
+     {[m
+[31m-        grouped_ = true;[m
+[32m+[m[32m        if (!IsGrouped()) {[m
+[32m+[m[32m            AstNode::GetOrCreateHistoryNodeAs<Expression>()->grouped_ = true;[m
+[32m+[m[32m        }[m
+     }[m
+ [m
+     [[nodiscard]] const Literal *AsLiteral() const[m
+[36m@@ -109,7 +111,7 @@[m [mprotected:[m
+ [m
+     Expression(Expression const &other) : TypedAstNode(static_cast<TypedAstNode const &>(other))[m
+     {[m
+[31m-        grouped_ = other.grouped_;[m
+[32m+[m[32m        grouped_ = other.IsGrouped();[m
+     }[m
+ [m
+ private:[m
+[1mdiff --git a/ets2panda/ir/expressions/arrayExpression.h b/ets2panda/ir/expressions/arrayExpression.h[m
+[1mindex ddf8ceb49..578678b65 100644[m
+[1m--- a/ets2panda/ir/expressions/arrayExpression.h[m
+[1m+++ b/ets2panda/ir/expressions/arrayExpression.h[m
+[36m@@ -119,11 +119,6 @@[m [mpublic:[m
+         return decorators_;[m
+     }[m
+ [m
+[31m-    const ArenaVector<Decorator *> *DecoratorsPtr() const override[m
+[31m-    {[m
+[31m-        return &Decorators();[m
+[31m-    }[m
+[31m-[m
+     void AddDecorators([[maybe_unused]] ArenaVector<ir::Decorator *> &&decorators) override[m
+     {[m
+         decorators_ = std::move(decorators);[m
+[1mdiff --git a/ets2panda/ir/expressions/arrowFunctionExpression.cpp b/ets2panda/ir/expressions/arrowFunctionExpression.cpp[m
+[1mindex 9ba12344a..8265cfbba 100644[m
+[1m--- a/ets2panda/ir/expressions/arrowFunctionExpression.cpp[m
+[1m+++ b/ets2panda/ir/expressions/arrowFunctionExpression.cpp[m
+[36m@@ -28,12 +28,7 @@[m [mvoid ArrowFunctionExpression::TransformChildren(const NodeTransformer &cb, std::[m
+         func_ = transformedNode->AsScriptFunction();[m
+     }[m
+ [m
+[31m-    for (auto *&it : VectorIterationGuard(Annotations())) {[m
+[31m-        if (auto *transformedNode = cb(it); it != transformedNode) {[m
+[31m-            it->SetTransformedNode(transformationName, transformedNode);[m
+[31m-            it = transformedNode->AsAnnotationUsage();[m
+[31m-        }[m
+[31m-    }[m
+[32m+[m[32m    TransformAnnotations(cb, transformationName);[m
+ }[m
+ [m
+ void ArrowFunctionExpression::Iterate(const NodeTraverser &cb) const[m
+[1mdiff --git a/ets2panda/ir/expressions/identifier.h b/ets2panda/ir/expressions/identifier.h[m
+[1mindex da71df56c..83deda510 100644[m
+[1m--- a/ets2panda/ir/expressions/identifier.h[m
+[1m+++ b/ets2panda/ir/expressions/identifier.h[m
+[36m@@ -83,11 +83,6 @@[m [mpublic:[m
+         return decorators_;[m
+     }[m
+ [m
+[31m-    const ArenaVector<Decorator *> *DecoratorsPtr() const override[m
+[31m-    {[m
+[31m-        return &Decorators();[m
+[31m-    }[m
+[31m-[m
+     bool IsErrorPlaceHolder() const noexcept[m
+     {[m
+         return (flags_ & IdentifierFlags::ERROR_PLACEHOLDER) != 0;[m
+[1mdiff --git a/ets2panda/ir/expressions/objectExpression.h b/ets2panda/ir/expressions/objectExpression.h[m
+[1mindex 7f7e05007..45e893cb5 100644[m
+[1m--- a/ets2panda/ir/expressions/objectExpression.h[m
+[1m+++ b/ets2panda/ir/expressions/objectExpression.h[m
+[36m@@ -81,11 +81,6 @@[m [mpublic:[m
+         return decorators_;[m
+     }[m
+ [m
+[31m-    const ArenaVector<Decorator *> *DecoratorsPtr() const override[m
+[31m-    {[m
+[31m-        return &Decorators();[m
+[31m-    }[m
+[31m-[m
+     void AddDecorators([[maybe_unused]] ArenaVector<ir::Decorator *> &&decorators) override[m
+     {[m
+         decorators_ = std::move(decorators);[m
+[1mdiff --git a/ets2panda/ir/opaqueTypeNode.cpp b/ets2panda/ir/opaqueTypeNode.cpp[m
+[1mindex b76b69d86..4a74b3897 100644[m
+[1m--- a/ets2panda/ir/opaqueTypeNode.cpp[m
+[1m+++ b/ets2panda/ir/opaqueTypeNode.cpp[m
+[36m@@ -25,12 +25,7 @@[m [mnamespace ark::es2panda::ir {[m
+ void OpaqueTypeNode::TransformChildren([[maybe_unused]] const NodeTransformer &cb,[m
+                                        [[maybe_unused]] std::string_view transformationName)[m
+ {[m
+[31m-    for (auto *&it : VectorIterationGuard(Annotations())) {[m
+[31m-        if (auto *transformedNode = cb(it); it != transformedNode) {[m
+[31m-            it->SetTransformedNode(transformationName, transformedNode);[m
+[31m-            it = transformedNode->AsAnnotationUsage();[m
+[31m-        }[m
+[31m-    }[m
+[32m+[m[32m    TransformAnnotations(cb, transformationName);[m
+ }[m
+ [m
+ void OpaqueTypeNode::Iterate([[maybe_unused]] const NodeTraverser &cb) const[m
+[1mdiff --git a/ets2panda/ir/statements/annotationDeclaration.cpp b/ets2panda/ir/statements/annotationDeclaration.cpp[m
+[1mindex 447f3d60b..9b8ba83e2 100644[m
+[1m--- a/ets2panda/ir/statements/annotationDeclaration.cpp[m
+[1m+++ b/ets2panda/ir/statements/annotationDeclaration.cpp[m
+[36m@@ -37,12 +37,7 @@[m [mvoid AnnotationDeclaration::TransformChildren(const NodeTransformer &cb, std::st[m
+         }[m
+     }[m
+ [m
+[31m-    for (auto *&it : VectorIterationGuard(Annotations())) {[m
+[31m-        if (auto *transformedNode = cb(it); it != transformedNode) {[m
+[31m-            it->SetTransformedNode(transformationName, transformedNode);[m
+[31m-            it = transformedNode->AsAnnotationUsage();[m
+[31m-        }[m
+[31m-    }[m
+[32m+[m[32m    TransformAnnotations(cb, transformationName);[m
+ }[m
+ void AnnotationDeclaration::Iterate(const NodeTraverser &cb) const[m
+ {[m
+[1mdiff --git a/ets2panda/ir/statements/blockStatement.cpp b/ets2panda/ir/statements/blockStatement.cpp[m
+[1mindex 726332eaf..c30a15da6 100644[m
+[1m--- a/ets2panda/ir/statements/blockStatement.cpp[m
+[1m+++ b/ets2panda/ir/statements/blockStatement.cpp[m
+[36m@@ -28,11 +28,13 @@[m [mnamespace ark::es2panda::ir {[m
+ void BlockStatement::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)[m
+ {[m
+     // This will survive pushing element to the back of statements_ in the process[m
+[31m-    // NOLINTNEXTLINE(modernize-loop-convert)[m
+[31m-    for (size_t ix = 0; ix < statements_.size(); ix++) {[m
+[31m-        if (auto *transformedNode = cb(statements_[ix]); statements_[ix] != transformedNode) {[m
+[31m-            statements_[ix]->SetTransformedNode(transformationName, transformedNode);[m
+[31m-            statements_[ix] = transformedNode->AsStatement();[m
+[32m+[m[32m    auto const &constStatements = Statements();[m
+[32m+[m[32m    for (size_t index = 0; index < constStatements.size(); index++) {[m
+[32m+[m[32m        auto statement = constStatements[index];[m
+[32m+[m[32m        if (auto *transformedNode = cb(statement); statement != transformedNode) {[m
+[32m+[m[32m            statement->SetTransformedNode(transformationName, transformedNode);[m
+[32m+[m[32m            auto &statements = AstNode::GetOrCreateHistoryNodeAs<BlockStatement>()->statements_;[m
+[32m+[m[32m            statements[index] = transformedNode->AsStatement();[m
+         }[m
+     }[m
+ }[m
+[36m@@ -41,7 +43,7 @@[m [mAstNode *BlockStatement::Clone(ArenaAllocator *const allocator, AstNode *const p[m
+ {[m
+     ArenaVector<Statement *> statements(allocator->Adapter());[m
+ [m
+[31m-    for (auto *statement : this->statements_) {[m
+[32m+[m[32m    for (auto *statement : Statements()) {[m
+         statements.push_back(statement->Clone(allocator, parent)->AsStatement());[m
+     }[m
+ [m
+[36m@@ -55,8 +57,9 @@[m [mvoid BlockStatement::Iterate(const NodeTraverser &cb) const[m
+ {[m
+     // This will survive pushing element to the back of statements_ in the process[m
+     // NOLINTNEXTLINE(modernize-loop-convert)[m
+[31m-    for (size_t ix = 0; ix < statements_.size(); ix++) {[m
+[31m-        cb(statements_[ix]);[m
+[32m+[m[32m    auto const &statements = Statements();[m
+[32m+[m[32m    for (size_t ix = 0; ix < statements.size(); ix++) {[m
+[32m+[m[32m        cb(statements[ix]);[m
+     }[m
+ }[m
+ [m
+[36m@@ -67,22 +70,23 @@[m [mvoid BlockStatement::Dump(ir::AstDumper *dumper) const[m
+ [m
+ void BlockStatement::Dump(ir::SrcDumper *dumper) const[m
+ {[m
+[32m+[m[32m    auto const &statements = Statements();[m
+     // NOTE(nsizov): trailing blocks[m
+     if (Parent() != nullptr && (Parent()->IsBlockStatement() || Parent()->IsCallExpression())) {[m
+         dumper->Add("{");[m
+[31m-        if (!statements_.empty()) {[m
+[32m+[m[32m        if (!statements.empty()) {[m
+             dumper->IncrIndent();[m
+             dumper->Endl();[m
+         }[m
+     }[m
+[31m-    for (auto statement : statements_) {[m
+[32m+[m[32m    for (auto statement : statements) {[m
+         statement->Dump(dumper);[m
+[31m-        if (statement != statements_.back()) {[m
+[32m+[m[32m        if (statement != statements.back()) {[m
+             dumper->Endl();[m
+         }[m
+     }[m
+     if (Parent() != nullptr && (Parent()->IsBlockStatement() || Parent()->IsCallExpression())) {[m
+[31m-        if (!statements_.empty()) {[m
+[32m+[m[32m        if (!statements.empty()) {[m
+             dumper->DecrIndent();[m
+             dumper->Endl();[m
+         }[m
+[1mdiff --git a/ets2panda/ir/statements/blockStatement.h b/ets2panda/ir/statements/blockStatement.h[m
+[1mindex 5100331df..8aa4728c4 100644[m
+[1m--- a/ets2panda/ir/statements/blockStatement.h[m
+[1m+++ b/ets2panda/ir/statements/blockStatement.h[m
+[36m@@ -42,41 +42,65 @@[m [mpublic:[m
+ [m
+     [[nodiscard]] varbinder::Scope *Scope() const noexcept override[m
+     {[m
+[31m-        return scope_;[m
+[32m+[m[32m        return AstNode::GetHistoryNodeAs<BlockStatement>()->scope_;[m
+     }[m
+ [m
+     void SetScope(varbinder::Scope *scope) noexcept[m
+     {[m
+[31m-        scope_ = scope;[m
+[32m+[m[32m        if (Scope() != scope) {[m
+[32m+[m[32m            AstNode::GetOrCreateHistoryNodeAs<BlockStatement>()->scope_ = scope;[m
+[32m+[m[32m        }[m
+     }[m
+ [m
+     void ClearScope() noexcept override[m
+     {[m
+[31m-        scope_ = nullptr;[m
+[32m+[m[32m        SetScope(nullptr);[m
+     }[m
+ [m
+[31m-    const ArenaVector<Statement *> &Statements() const[m
+[32m+[m[32m    ArenaVector<Statement *> &Statements()[m
+     {[m
+[31m-        return statements_;[m
+[32m+[m[32m        return AstNode::GetOrCreateHistoryNodeAs<BlockStatement>()->statements_;[m
+     }[m
+ [m
+[31m-    ArenaVector<Statement *> &Statements()[m
+[32m+[m[32m    const ArenaVector<Statement *> &Statements() const[m
+     {[m
+[31m-        return statements_;[m
+[32m+[m[32m        return AstNode::GetHistoryNodeAs<BlockStatement>()->statements_;[m
+     }[m
+ [m
+     void SetStatements(ArenaVector<Statement *> &&statementList)[m
+     {[m
+[31m-        statements_ = std::move(statementList);[m
+[32m+[m[32m        auto &statements = AstNode::GetOrCreateHistoryNodeAs<BlockStatement>()->statements_;[m
+[32m+[m[32m        statements = std::move(statementList);[m
+ [m
+[31m-        for (auto *statement : statements_) {[m
+[32m+[m[32m        for (auto *statement : Statements()) {[m
+             statement->SetParent(this);[m
+         }[m
+     }[m
+ [m
+[32m+[m[32m    void AddStatements(const ArenaVector<Statement *> &statementList)[m
+[32m+[m[32m    {[m
+[32m+[m[32m        auto &statements = AstNode::GetOrCreateHistoryNodeAs<BlockStatement>()->statements_;[m
+[32m+[m
+[32m+[m[32m        for (auto statement : statementList) {[m
+[32m+[m[32m            statements.emplace_back(statement);[m
+[32m+[m[32m        }[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    void ClearStatements()[m
+[32m+[m[32m    {[m
+[32m+[m[32m        auto &statements = AstNode::GetOrCreateHistoryNodeAs<BlockStatement>()->statements_;[m
+[32m+[m[32m        statements.clear();[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    void AddStatement(Statement *statement)[m
+[32m+[m[32m    {[m
+[32m+[m[32m        auto &statements = AstNode::GetOrCreateHistoryNodeAs<BlockStatement>()->statements_;[m
+[32m+[m[32m        statements.emplace_back(statement);[m
+[32m+[m[32m    }[m
+[32m+[m
+     void AddTrailingBlock(AstNode *stmt, BlockStatement *trailingBlock)[m
+     {[m
+[31m-        trailingBlocks_.emplace(stmt, trailingBlock);[m
+[32m+[m[32m        AstNode::GetOrCreateHistoryNodeAs<BlockStatement>()->trailingBlocks_.emplace(stmt, trailingBlock);[m
+     }[m
+ [m
+     void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;[m
+[1mdiff --git a/ets2panda/ir/statements/classDeclaration.h b/ets2panda/ir/statements/classDeclaration.h[m
+[1mindex 1299c4b7e..4c8482a1a 100644[m
+[1m--- a/ets2panda/ir/statements/classDeclaration.h[m
+[1m+++ b/ets2panda/ir/statements/classDeclaration.h[m
+[36m@@ -41,11 +41,6 @@[m [mpublic:[m
+         return decorators_;[m
+     }[m
+ [m
+[31m-    const ArenaVector<Decorator *> *DecoratorsPtr() const override[m
+[31m-    {[m
+[31m-        return &Decorators();[m
+[31m-    }[m
+[31m-[m
+     void AddDecorators(ArenaVector<Decorator *> &&decorators) override[m
+     {[m
+         decorators_ = std::move(decorators);[m
+[1mdiff --git a/ets2panda/ir/statements/functionDeclaration.cpp b/ets2panda/ir/statements/functionDeclaration.cpp[m
+[1mindex 82b9ff08f..de4b7c3d2 100644[m
+[1m--- a/ets2panda/ir/statements/functionDeclaration.cpp[m
+[1m+++ b/ets2panda/ir/statements/functionDeclaration.cpp[m
+[36m@@ -32,12 +32,7 @@[m [mvoid FunctionDeclaration::TransformChildren(const NodeTransformer &cb, std::stri[m
+         }[m
+     }[m
+ [m
+[31m-    for (auto *&it : VectorIterationGuard(Annotations())) {[m
+[31m-        if (auto *transformedNode = cb(it); it != transformedNode) {[m
+[31m-            it->SetTransformedNode(transformationName, transformedNode);[m
+[31m-            it = transformedNode->AsAnnotationUsage();[m
+[31m-        }[m
+[31m-    }[m
+[32m+[m[32m    TransformAnnotations(cb, transformationName);[m
+ [m
+     if (auto *transformedNode = cb(func_); func_ != transformedNode) {[m
+         func_->SetTransformedNode(transformationName, transformedNode);[m
+[1mdiff --git a/ets2panda/ir/statements/variableDeclaration.cpp b/ets2panda/ir/statements/variableDeclaration.cpp[m
+[1mindex 205fa6897..8814a3190 100644[m
+[1m--- a/ets2panda/ir/statements/variableDeclaration.cpp[m
+[1m+++ b/ets2panda/ir/statements/variableDeclaration.cpp[m
+[36m@@ -31,12 +31,7 @@[m [mvoid VariableDeclaration::TransformChildren(const NodeTransformer &cb, std::stri[m
+         }[m
+     }[m
+ [m
+[31m-    for (auto *&it : VectorIterationGuard(Annotations())) {[m
+[31m-        if (auto *transformedNode = cb(it); it != transformedNode) {[m
+[31m-            it->SetTransformedNode(transformationName, transformedNode);[m
+[31m-            it = transformedNode->AsAnnotationUsage();[m
+[31m-        }[m
+[31m-    }[m
+[32m+[m[32m    TransformAnnotations(cb, transformationName);[m
+ [m
+     for (auto *&it : VectorIterationGuard(declarators_)) {[m
+         if (auto *transformedNode = cb(it); it != transformedNode) {[m
+[1mdiff --git a/ets2panda/ir/statements/variableDeclaration.h b/ets2panda/ir/statements/variableDeclaration.h[m
+[1mindex 32604db27..5358d1cf2 100644[m
+[1m--- a/ets2panda/ir/statements/variableDeclaration.h[m
+[1m+++ b/ets2panda/ir/statements/variableDeclaration.h[m
+[36m@@ -68,11 +68,6 @@[m [mpublic:[m
+         return nullptr;[m
+     }[m
+ [m
+[31m-    const ArenaVector<Decorator *> *DecoratorsPtr() const override[m
+[31m-    {[m
+[31m-        return &Decorators();[m
+[31m-    }[m
+[31m-[m
+     void AddDecorators([[maybe_unused]] ArenaVector<ir::Decorator *> &&decorators) override[m
+     {[m
+         decorators_ = std::move(decorators);[m
+[1mdiff --git a/ets2panda/ir/ts/tsAnyKeyword.cpp b/ets2panda/ir/ts/tsAnyKeyword.cpp[m
+[1mindex 99f5e085a..f8cde5748 100644[m
+[1m--- a/ets2panda/ir/ts/tsAnyKeyword.cpp[m
+[1m+++ b/ets2panda/ir/ts/tsAnyKeyword.cpp[m
+[36m@@ -25,12 +25,7 @@[m [mnamespace ark::es2panda::ir {[m
+ void TSAnyKeyword::TransformChildren([[maybe_unused]] const NodeTransformer &cb,[m
+                                      [[maybe_unused]] std::string_view const transformationName)[m
+ {[m
+[31m-    for (auto *&it : VectorIterationGuard(Annotations())) {[m
+[31m-        if (auto *transformedNode = cb(it); it != transformedNode) {[m
+[31m-            it->SetTransformedNode(transformationName, transformedNode);[m
+[31m-            it = transformedNode->AsAnnotationUsage();[m
+[31m-        }[m
+[31m-    }[m
+[32m+[m[32m    TransformAnnotations(cb, transformationName);[m
+ }[m
+ [m
+ void TSAnyKeyword::Iterate([[maybe_unused]] const NodeTraverser &cb) const[m
+[1mdiff --git a/ets2panda/ir/ts/tsArrayType.cpp b/ets2panda/ir/ts/tsArrayType.cpp[m
+[1mindex 8a1e1abd2..8ab2361fb 100644[m
+[1m--- a/ets2panda/ir/ts/tsArrayType.cpp[m
+[1m+++ b/ets2panda/ir/ts/tsArrayType.cpp[m
+[36m@@ -27,12 +27,8 @@[m [mvoid TSArrayType::TransformChildren(const NodeTransformer &cb, std::string_view[m
+         elementType_->SetTransformedNode(transformationName, transformedNode);[m
+         elementType_ = static_cast<TypeNode *>(transformedNode);[m
+     }[m
+[31m-    for (auto *&it : VectorIterationGuard(Annotations())) {[m
+[31m-        if (auto *transformedNode = cb(it); it != transformedNode) {[m
+[31m-            it->SetTransformedNode(transformationName, transformedNode);[m
+[31m-            it = transformedNode->AsAnnotationUsage();[m
+[31m-        }[m
+[31m-    }[m
+[32m+[m
+[32m+[m[32m    TransformAnnotations(cb, transformationName);[m
+ }[m
+ [m
+ void TSArrayType::Iterate(const NodeTraverser &cb) const[m
+[1mdiff --git a/ets2panda/ir/ts/tsBigintKeyword.cpp b/ets2panda/ir/ts/tsBigintKeyword.cpp[m
+[1mindex 7b42542a7..0e6a288d9 100644[m
+[1m--- a/ets2panda/ir/ts/tsBigintKeyword.cpp[m
+[1m+++ b/ets2panda/ir/ts/tsBigintKeyword.cpp[m
+[36m@@ -26,12 +26,7 @@[m [mnamespace ark::es2panda::ir {[m
+ void TSBigintKeyword::TransformChildren([[maybe_unused]] const NodeTransformer &cb,[m
+                                         [[maybe_unused]] std::string_view const transformationName)[m
+ {[m
+[31m-    for (auto *&it : VectorIterationGuard(Annotations())) {[m
+[31m-        if (auto *transformedNode = cb(it); it != transformedNode) {[m
+[31m-            it->SetTransformedNode(transformationName, transformedNode);[m
+[31m-            it = transformedNode->AsAnnotationUsage();[m
+[31m-        }[m
+[31m-    }[m
+[32m+[m[32m    TransformAnnotations(cb, transformationName);[m
+ }[m
+ [m
+ void TSBigintKeyword::Iterate([[maybe_unused]] const NodeTraverser &cb) const[m
+[1mdiff --git a/ets2panda/ir/ts/tsBooleanKeyword.cpp b/ets2panda/ir/ts/tsBooleanKeyword.cpp[m
+[1mindex 4d5b6f018..bae3ac4ae 100644[m
+[1m--- a/ets2panda/ir/ts/tsBooleanKeyword.cpp[m
+[1m+++ b/ets2panda/ir/ts/tsBooleanKeyword.cpp[m
+[36m@@ -25,12 +25,7 @@[m [mnamespace ark::es2panda::ir {[m
+ void TSBooleanKeyword::TransformChildren([[maybe_unused]] const NodeTransformer &cb,[m
+                                          [[maybe_unused]] std::string_view const transformationName)[m
+ {[m
+[31m-    for (auto *&it : VectorIterationGuard(Annotations())) {[m
+[31m-        if (auto *transformedNode = cb(it); it != transformedNode) {[m
+[31m-            it->SetTransformedNode(transformationName, transformedNode);[m
+[31m-            it = transformedNode->AsAnnotationUsage();[m
+[31m-        }[m
+[31m-    }[m
+[32m+[m[32m    TransformAnnotations(cb, transformationName);[m
+ }[m
+ [m
+ void TSBooleanKeyword::Iterate([[maybe_unused]] const NodeTraverser &cb) const[m
+[1mdiff --git a/ets2panda/ir/ts/tsConditionalType.cpp b/ets2panda/ir/ts/tsConditionalType.cpp[m
+[1mindex 6a70708b5..6a166ea3f 100644[m
+[1m--- a/ets2panda/ir/ts/tsConditionalType.cpp[m
+[1m+++ b/ets2panda/ir/ts/tsConditionalType.cpp[m
+[36m@@ -43,12 +43,8 @@[m [mvoid TSConditionalType::TransformChildren(const NodeTransformer &cb, std::string[m
+         falseType_->SetTransformedNode(transformationName, transformedNode);[m
+         falseType_ = transformedNode->AsExpression();[m
+     }[m
+[31m-    for (auto *&it : VectorIterationGuard(Annotations())) {[m
+[31m-        if (auto *transformedNode = cb(it); it != transformedNode) {[m
+[31m-            it->SetTransformedNode(transformationName, transformedNode);[m
+[31m-            it = transformedNode->AsAnnotationUsage();[m
+[31m-        }[m
+[31m-    }[m
+[32m+[m
+[32m+[m[32m    TransformAnnotations(cb, transformationName);[m
+ }[m
+ [m
+ void TSConditionalType::Iterate(const NodeTraverser &cb) const[m
+[1mdiff --git a/ets2panda/ir/ts/tsConstructorType.cpp b/ets2panda/ir/ts/tsConstructorType.cpp[m
+[1mindex 681161a31..327034616 100644[m
+[1m--- a/ets2panda/ir/ts/tsConstructorType.cpp[m
+[1m+++ b/ets2panda/ir/ts/tsConstructorType.cpp[m
+[36m@@ -26,12 +26,7 @@[m [mnamespace ark::es2panda::ir {[m
+ void TSConstructorType::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)[m
+ {[m
+     signature_.TransformChildren(cb, transformationName);[m
+[31m-    for (auto *&it : VectorIterationGuard(Annotations())) {[m
+[31m-        if (auto *transformedNode = cb(it); it != transformedNode) {[m
+[31m-            it->SetTransformedNode(transformationName, transformedNode);[m
+[31m-            it = transformedNode->AsAnnotationUsage();[m
+[31m-        }[m
+[31m-    }[m
+[32m+[m[32m    TransformAnnotations(cb, transformationName);[m
+ }[m
+ [m
+ void TSConstructorType::Iterate(const NodeTraverser &cb) const[m
+[1mdiff --git a/ets2panda/ir/ts/tsEnumDeclaration.h b/ets2panda/ir/ts/tsEnumDeclaration.h[m
+[1mindex f51091f6d..477f82d84 100644[m
+[1m--- a/ets2panda/ir/ts/tsEnumDeclaration.h[m
+[1m+++ b/ets2panda/ir/ts/tsEnumDeclaration.h[m
+[36m@@ -120,11 +120,6 @@[m [mpublic:[m
+         return decorators_;[m
+     }[m
+ [m
+[31m-    const ArenaVector<Decorator *> *DecoratorsPtr() const override[m
+[31m-    {[m
+[31m-        return &Decorators();[m
+[31m-    }[m
+[31m-[m
+     void AddDecorators([[maybe_unused]] ArenaVector<ir::Decorator *> &&decorators) override[m
+     {[m
+         decorators_ = std::move(decorators);[m
+[1mdiff --git a/ets2panda/ir/ts/tsFunctionType.cpp b/ets2panda/ir/ts/tsFunctionType.cpp[m
+[1mindex ed1698e0a..89e4751ae 100644[m
+[1m--- a/ets2panda/ir/ts/tsFunctionType.cpp[m
+[1m+++ b/ets2panda/ir/ts/tsFunctionType.cpp[m
+[36m@@ -27,12 +27,7 @@[m [mnamespace ark::es2panda::ir {[m
+ void TSFunctionType::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)[m
+ {[m
+     signature_.TransformChildren(cb, transformationName);[m
+[31m-    for (auto *&it : VectorIterationGuard(Annotations())) {[m
+[31m-        if (auto *transformedNode = cb(it); it != transformedNode) {[m
+[31m-            it->SetTransformedNode(transformationName, transformedNode);[m
+[31m-            it = transformedNode->AsAnnotationUsage();[m
+[31m-        }[m
+[31m-    }[m
+[32m+[m[32m    TransformAnnotations(cb, transformationName);[m
+ }[m
+ [m
+ void TSFunctionType::Iterate(const NodeTraverser &cb) const[m
+[1mdiff --git a/ets2panda/ir/ts/tsImportType.cpp b/ets2panda/ir/ts/tsImportType.cpp[m
+[1mindex 7854c7d3c..a0f981b89 100644[m
+[1m--- a/ets2panda/ir/ts/tsImportType.cpp[m
+[1m+++ b/ets2panda/ir/ts/tsImportType.cpp[m
+[36m@@ -44,12 +44,8 @@[m [mvoid TSImportType::TransformChildren(const NodeTransformer &cb, std::string_view[m
+             qualifier_ = transformedNode->AsExpression();[m
+         }[m
+     }[m
+[31m-    for (auto *&it : VectorIterationGuard(Annotations())) {[m
+[31m-        if (auto *transformedNode = cb(it); it != transformedNode) {[m
+[31m-            it->SetTransformedNode(transformationName, transformedNode);[m
+[31m-            it = transformedNode->AsAnnotationUsage();[m
+[31m-        }[m
+[31m-    }[m
+[32m+[m
+[32m+[m[32m    TransformAnnotations(cb, transformationName);[m
+ }[m
+ [m
+ void TSImportType::Iterate(const NodeTraverser &cb) const[m
+[1mdiff --git a/ets2panda/ir/ts/tsIndexedAccessType.cpp b/ets2panda/ir/ts/tsIndexedAccessType.cpp[m
+[1mindex f2d897be6..e1e110231 100644[m
+[1m--- a/ets2panda/ir/ts/tsIndexedAccessType.cpp[m
+[1m+++ b/ets2panda/ir/ts/tsIndexedAccessType.cpp[m
+[36m@@ -34,12 +34,8 @@[m [mvoid TSIndexedAccessType::TransformChildren(const NodeTransformer &cb, std::stri[m
+         indexType_->SetTransformedNode(transformationName, transformedNode);[m
+         indexType_ = static_cast<TypeNode *>(transformedNode);[m
+     }[m
+[31m-    for (auto *&it : VectorIterationGuard(Annotations())) {[m
+[31m-        if (auto *transformedNode = cb(it); it != transformedNode) {[m
+[31m-            it->SetTransformedNode(transformationName, transformedNode);[m
+[31m-            it = transformedNode->AsAnnotationUsage();[m
+[31m-        }[m
+[31m-    }[m
+[32m+[m
+[32m+[m[32m    TransformAnnotations(cb, transformationName);[m
+ }[m
+ [m
+ void TSIndexedAccessType::Iterate(const NodeTraverser &cb) const[m
+[1mdiff --git a/ets2panda/ir/ts/tsInferType.cpp b/ets2panda/ir/ts/tsInferType.cpp[m
+[1mindex 5db886b2e..dd9d1746d 100644[m
+[1m--- a/ets2panda/ir/ts/tsInferType.cpp[m
+[1m+++ b/ets2panda/ir/ts/tsInferType.cpp[m
+[36m@@ -29,12 +29,8 @@[m [mvoid TSInferType::TransformChildren(const NodeTransformer &cb, std::string_view[m
+         typeParam_->SetTransformedNode(transformationName, transformedNode);[m
+         typeParam_ = transformedNode->AsTSTypeParameter();[m
+     }[m
+[31m-    for (auto *&it : VectorIterationGuard(Annotations())) {[m
+[31m-        if (auto *transformedNode = cb(it); it != transformedNode) {[m
+[31m-            it->SetTransformedNode(transformationName, transformedNode);[m
+[31m-            it = transformedNode->AsAnnotationUsage();[m
+[31m-        }[m
+[31m-    }[m
+[32m+[m
+[32m+[m[32m    TransformAnnotations(cb, transformationName);[m
+ }[m
+ [m
+ void TSInferType::Iterate(const NodeTraverser &cb) const[m
+[1mdiff --git a/ets2panda/ir/ts/tsInterfaceDeclaration.cpp b/ets2panda/ir/ts/tsInterfaceDeclaration.cpp[m
+[1mindex 7f6fd875f..4195bfb98 100644[m
+[1m--- a/ets2panda/ir/ts/tsInterfaceDeclaration.cpp[m
+[1m+++ b/ets2panda/ir/ts/tsInterfaceDeclaration.cpp[m
+[36m@@ -43,12 +43,7 @@[m [mvoid TSInterfaceDeclaration::TransformChildren(const NodeTransformer &cb, std::s[m
+         }[m
+     }[m
+ [m
+[31m-    for (auto *&it : Annotations()) {[m
+[31m-        if (auto *transformedNode = cb(it); it != transformedNode) {[m
+[31m-            it->SetTransformedNode(transformationName, transformedNode);[m
+[31m-            it = transformedNode->AsAnnotationUsage();[m
+[31m-        }[m
+[31m-    }[m
+[32m+[m[32m    TransformAnnotations(cb, transformationName);[m
+ [m
+     if (auto *transformedNode = cb(id_); id_ != transformedNode) {[m
+         id_->SetTransformedNode(transformationName, transformedNode);[m
+[1mdiff --git a/ets2panda/ir/ts/tsInterfaceDeclaration.h b/ets2panda/ir/ts/tsInterfaceDeclaration.h[m
+[1mindex 202065911..c838c9010 100644[m
+[1m--- a/ets2panda/ir/ts/tsInterfaceDeclaration.h[m
+[1m+++ b/ets2panda/ir/ts/tsInterfaceDeclaration.h[m
+[36m@@ -147,11 +147,6 @@[m [mpublic:[m
+         return decorators_;[m
+     }[m
+ [m
+[31m-    const ArenaVector<Decorator *> *DecoratorsPtr() const override[m
+[31m-    {[m
+[31m-        return &Decorators();[m
+[31m-    }[m
+[31m-[m
+     void AddDecorators([[maybe_unused]] ArenaVector<ir::Decorator *> &&decorators) override[m
+     {[m
+         decorators_ = std::move(decorators);[m
+[1mdiff --git a/ets2panda/ir/ts/tsIntersectionType.cpp b/ets2panda/ir/ts/tsIntersectionType.cpp[m
+[1mindex 75cf7834d..6dc630a18 100644[m
+[1m--- a/ets2panda/ir/ts/tsIntersectionType.cpp[m
+[1m+++ b/ets2panda/ir/ts/tsIntersectionType.cpp[m
+[36m@@ -31,12 +31,8 @@[m [mvoid TSIntersectionType::TransformChildren(const NodeTransformer &cb, std::strin[m
+             it = transformedNode->AsExpression();[m
+         }[m
+     }[m
+[31m-    for (auto *&it : VectorIterationGuard(Annotations())) {[m
+[31m-        if (auto *transformedNode = cb(it); it != transformedNode) {[m
+[31m-            it->SetTransformedNode(transformationName, transformedNode);[m
+[31m-            it = transformedNode->AsAnnotationUsage();[m
+[31m-        }[m
+[31m-    }[m
+[32m+[m
+[32m+[m[32m    TransformAnnotations(cb, transformationName);[m
+ }[m
+ [m
+ void TSIntersectionType::Iterate(const NodeTraverser &cb) const[m
+[1mdiff --git a/ets2panda/ir/ts/tsLiteralType.cpp b/ets2panda/ir/ts/tsLiteralType.cpp[m
+[1mindex 25a998cc1..a679912bf 100644[m
+[1m--- a/ets2panda/ir/ts/tsLiteralType.cpp[m
+[1m+++ b/ets2panda/ir/ts/tsLiteralType.cpp[m
+[36m@@ -28,12 +28,8 @@[m [mvoid TSLiteralType::TransformChildren(const NodeTransformer &cb, std::string_vie[m
+         literal_->SetTransformedNode(transformationName, transformedNode);[m
+         literal_ = transformedNode->AsExpression();[m
+     }[m
+[31m-    for (auto *&it : VectorIterationGuard(Annotations())) {[m
+[31m-        if (auto *transformedNode = cb(it); it != transformedNode) {[m
+[31m-            it->SetTransformedNode(transformationName, transformedNode);[m
+[31m-            it = transformedNode->AsAnnotationUsage();[m
+[31m-        }[m
+[31m-    }[m
+[32m+[m
+[32m+[m[32m    TransformAnnotations(cb, transformationName);[m
+ }[m
+ [m
+ void TSLiteralType::Iterate(const NodeTraverser &cb) const[m
+[1mdiff --git a/ets2panda/ir/ts/tsMappedType.cpp b/ets2panda/ir/ts/tsMappedType.cpp[m
+[1mindex fef66f0e8..61da853b7 100644[m
+[1m--- a/ets2panda/ir/ts/tsMappedType.cpp[m
+[1m+++ b/ets2panda/ir/ts/tsMappedType.cpp[m
+[36m@@ -37,12 +37,8 @@[m [mvoid TSMappedType::TransformChildren(const NodeTransformer &cb, std::string_view[m
+             typeAnnotation_ = static_cast<TypeNode *>(transformedNode);[m
+         }[m
+     }[m
+[31m-    for (auto *&it : VectorIterationGuard(Annotations())) {[m
+[31m-        if (auto *transformedNode = cb(it); it != transformedNode) {[m
+[31m-            it->SetTransformedNode(transformationName, transformedNode);[m
+[31m-            it = transformedNode->AsAnnotationUsage();[m
+[31m-        }[m
+[31m-    }[m
+[32m+[m
+[32m+[m[32m    TransformAnnotations(cb, transformationName);[m
+ }[m
+ [m
+ void TSMappedType::Iterate(const NodeTraverser &cb) const[m
+[1mdiff --git a/ets2panda/ir/ts/tsNamedTupleMember.cpp b/ets2panda/ir/ts/tsNamedTupleMember.cpp[m
+[1mindex d07fb3d98..742f9e6cd 100644[m
+[1m--- a/ets2panda/ir/ts/tsNamedTupleMember.cpp[m
+[1m+++ b/ets2panda/ir/ts/tsNamedTupleMember.cpp[m
+[36m@@ -34,12 +34,8 @@[m [mvoid TSNamedTupleMember::TransformChildren(const NodeTransformer &cb, std::strin[m
+         elementType_->SetTransformedNode(transformationName, transformedNode);[m
+         elementType_ = static_cast<TypeNode *>(transformedNode);[m
+     }[m
+[31m-    for (auto *&it : VectorIterationGuard(Annotations())) {[m
+[31m-        if (auto *transformedNode = cb(it); it != transformedNode) {[m
+[31m-            it->SetTransformedNode(transformationName, transformedNode);[m
+[31m-            it = transformedNode->AsAnnotationUsage();[m
+[31m-        }[m
+[31m-    }[m
+[32m+[m
+[32m+[m[32m    TransformAnnotations(cb, transformationName);[m
+ }[m
+ [m
+ void TSNamedTupleMember::Iterate(const NodeTraverser &cb) const[m
+[1mdiff --git a/ets2panda/ir/ts/tsNeverKeyword.cpp b/ets2panda/ir/ts/tsNeverKeyword.cpp[m
+[1mindex 9b1386dca..a48751933 100644[m
+[1m--- a/ets2panda/ir/ts/tsNeverKeyword.cpp[m
+[1m+++ b/ets2panda/ir/ts/tsNeverKeyword.cpp[m
+[36m@@ -25,12 +25,7 @@[m [mnamespace ark::es2panda::ir {[m
+ void TSNeverKeyword::TransformChildren([[maybe_unused]] const NodeTransformer &cb,[m
+                                        [[maybe_unused]] std::string_view const transformationName)[m
+ {[m
+[31m-    for (auto *&it : VectorIterationGuard(Annotations())) {[m
+[31m-        if (auto *transformedNode = cb(it); it != transformedNode) {[m
+[31m-            it->SetTransformedNode(transformationName, transformedNode);[m
+[31m-            it = transformedNode->AsAnnotationUsage();[m
+[31m-        }[m
+[31m-    }[m
+[32m+[m[32m    TransformAnnotations(cb, transformationName);[m
+ }[m
+ [m
+ void TSNeverKeyword::Iterate([[maybe_unused]] const NodeTraverser &cb) const[m
+[1mdiff --git a/ets2panda/ir/ts/tsNullKeyword.cpp b/ets2panda/ir/ts/tsNullKeyword.cpp[m
+[1mindex d7050a9ff..6e089e142 100644[m
+[1m--- a/ets2panda/ir/ts/tsNullKeyword.cpp[m
+[1m+++ b/ets2panda/ir/ts/tsNullKeyword.cpp[m
+[36m@@ -25,12 +25,7 @@[m [mnamespace ark::es2panda::ir {[m
+ void TSNullKeyword::TransformChildren([[maybe_unused]] const NodeTransformer &cb,[m
+                                       [[maybe_unused]] std::string_view const transformationName)[m
+ {[m
+[31m-    for (auto *&it : VectorIterationGuard(Annotations())) {[m
+[31m-        if (auto *transformedNode = cb(it); it != transformedNode) {[m
+[31m-            it->SetTransformedNode(transformationName, transformedNode);[m
+[31m-            it = transformedNode->AsAnnotationUsage();[m
+[31m-        }[m
+[31m-    }[m
+[32m+[m[32m    TransformAnnotations(cb, transformationName);[m
+ }[m
+ [m
+ void TSNullKeyword::Iterate([[maybe_unused]] const NodeTraverser &cb) const[m
+[1mdiff --git a/ets2panda/ir/ts/tsNumberKeyword.cpp b/ets2panda/ir/ts/tsNumberKeyword.cpp[m
+[1mindex 9c9125def..afcee6e7b 100644[m
+[1m--- a/ets2panda/ir/ts/tsNumberKeyword.cpp[m
+[1m+++ b/ets2panda/ir/ts/tsNumberKeyword.cpp[m
+[36m@@ -25,12 +25,7 @@[m [mnamespace ark::es2panda::ir {[m
+ void TSNumberKeyword::TransformChildren([[maybe_unused]] const NodeTransformer &cb,[m
+                                         [[maybe_unused]] std::string_view const transformationName)[m
+ {[m
+[31m-    for (auto *&it : VectorIterationGuard(Annotations())) {[m
+[31m-        if (auto *transformedNode = cb(it); it != transformedNode) {[m
+[31m-            it->SetTransformedNode(transformationName, transformedNode);[m
+[31m-            it = transformedNode->AsAnnotationUsage();[m
+[31m-        }[m
+[31m-    }[m
+[32m+[m[32m    TransformAnnotations(cb, transformationName);[m
+ }[m
+ [m
+ void TSNumberKeyword::Iterate([[maybe_unused]] const NodeTraverser &cb) const[m
+[1mdiff --git a/ets2panda/ir/ts/tsObjectKeyword.cpp b/ets2panda/ir/ts/tsObjectKeyword.cpp[m
+[1mindex fd807caf0..3b4ea39d6 100644[m
+[1m--- a/ets2panda/ir/ts/tsObjectKeyword.cpp[m
+[1m+++ b/ets2panda/ir/ts/tsObjectKeyword.cpp[m
+[36m@@ -25,12 +25,7 @@[m [mnamespace ark::es2panda::ir {[m
+ void TSObjectKeyword::TransformChildren([[maybe_unused]] const NodeTransformer &cb,[m
+                                         [[maybe_unused]] std::string_view const transformationName)[m
+ {[m
+[31m-    for (auto *&it : VectorIterationGuard(Annotations())) {[m
+[31m-        if (auto *transformedNode = cb(it); it != transformedNode) {[m
+[31m-            it->SetTransformedNode(transformationName, transformedNode);[m
+[31m-            it = transformedNode->AsAnnotationUsage();[m
+[31m-        }[m
+[31m-    }[m
+[32m+[m[32m    TransformAnnotations(cb, transformationName);[m
+ }[m
+ [m
+ void TSObjectKeyword::Iterate([[maybe_unused]] const NodeTraverser &cb) const[m
+[1mdiff --git a/ets2panda/ir/ts/tsParenthesizedType.cpp b/ets2panda/ir/ts/tsParenthesizedType.cpp[m
+[1mindex 4ee640455..4608efb39 100644[m
+[1m--- a/ets2panda/ir/ts/tsParenthesizedType.cpp[m
+[1m+++ b/ets2panda/ir/ts/tsParenthesizedType.cpp[m
+[36m@@ -28,12 +28,8 @@[m [mvoid TSParenthesizedType::TransformChildren(const NodeTransformer &cb, std::stri[m
+         type_->SetTransformedNode(transformationName, transformedNode);[m
+         type_ = static_cast<TypeNode *>(transformedNode);[m
+     }[m
+[31m-    for (auto *&it : VectorIterationGuard(Annotations())) {[m
+[31m-        if (auto *transformedNode = cb(it); it != transformedNode) {[m
+[31m-            it->SetTransformedNode(transformationName, transformedNode);[m
+[31m-            it = transformedNode->AsAnnotationUsage();[m
+[31m-        }[m
+[31m-    }[m
+[32m+[m
+[32m+[m[32m    TransformAnnotations(cb, transformationName);[m
+ }[m
+ [m
+ void TSParenthesizedType::Iterate(const NodeTraverser &cb) const[m
+[1mdiff --git a/ets2panda/ir/ts/tsStringKeyword.cpp b/ets2panda/ir/ts/tsStringKeyword.cpp[m
+[1mindex 825b446bc..be62a3400 100644[m
+[1m--- a/ets2panda/ir/ts/tsStringKeyword.cpp[m
+[1m+++ b/ets2panda/ir/ts/tsStringKeyword.cpp[m
+[36m@@ -25,12 +25,7 @@[m [mnamespace ark::es2panda::ir {[m
+ void TSStringKeyword::TransformChildren([[maybe_unused]] const NodeTransformer &cb,[m
+                                         [[maybe_unused]] std::string_view const transformationName)[m
+ {[m
+[31m-    for (auto *&it : VectorIterationGuard(Annotations())) {[m
+[31m-        if (auto *transformedNode = cb(it); it != transformedNode) {[m
+[31m-            it->SetTransformedNode(transformationName, transformedNode);[m
+[31m-            it = transformedNode->AsAnnotationUsage();[m
+[31m-        }[m
+[31m-    }[m
+[32m+[m[32m    TransformAnnotations(cb, transformationName);[m
+ }[m
+ [m
+ void TSStringKeyword::Iterate([[maybe_unused]] const NodeTraverser &cb) const[m
+[1mdiff --git a/ets2panda/ir/ts/tsThisType.cpp b/ets2panda/ir/ts/tsThisType.cpp[m
+[1mindex da5e36ad8..9af97be93 100644[m
+[1m--- a/ets2panda/ir/ts/tsThisType.cpp[m
+[1m+++ b/ets2panda/ir/ts/tsThisType.cpp[m
+[36m@@ -24,12 +24,7 @@[m [mnamespace ark::es2panda::ir {[m
+ void TSThisType::TransformChildren([[maybe_unused]] const NodeTransformer &cb,[m
+                                    [[maybe_unused]] std::string_view const transformationName)[m
+ {[m
+[31m-    for (auto *&it : VectorIterationGuard(Annotations())) {[m
+[31m-        if (auto *transformedNode = cb(it); it != transformedNode) {[m
+[31m-            it->SetTransformedNode(transformationName, transformedNode);[m
+[31m-            it = transformedNode->AsAnnotationUsage();[m
+[31m-        }[m
+[31m-    }[m
+[32m+[m[32m    TransformAnnotations(cb, transformationName);[m
+ }[m
+ [m
+ void TSThisType::Iterate([[maybe_unused]] const NodeTraverser &cb) const[m
+[1mdiff --git a/ets2panda/ir/ts/tsTupleType.cpp b/ets2panda/ir/ts/tsTupleType.cpp[m
+[1mindex cb69e8542..d98cbd162 100644[m
+[1m--- a/ets2panda/ir/ts/tsTupleType.cpp[m
+[1m+++ b/ets2panda/ir/ts/tsTupleType.cpp[m
+[36m@@ -35,12 +35,8 @@[m [mvoid TSTupleType::TransformChildren(const NodeTransformer &cb, std::string_view[m
+             it = static_cast<TypeNode *>(transformedNode);[m
+         }[m
+     }[m
+[31m-    for (auto *&it : VectorIterationGuard(Annotations())) {[m
+[31m-        if (auto *transformedNode = cb(it); it != transformedNode) {[m
+[31m-            it->SetTransformedNode(transformationName, transformedNode);[m
+[31m-            it = transformedNode->AsAnnotationUsage();[m
+[31m-        }[m
+[31m-    }[m
+[32m+[m
+[32m+[m[32m    TransformAnnotations(cb, transformationName);[m
+ }[m
+ [m
+ void TSTupleType::Iterate(const NodeTraverser &cb) const[m
+[1mdiff --git a/ets2panda/ir/ts/tsTypeAliasDeclaration.h b/ets2panda/ir/ts/tsTypeAliasDeclaration.h[m
+[1mindex 01a0959ff..42dbf2650 100644[m
+[1m--- a/ets2panda/ir/ts/tsTypeAliasDeclaration.h[m
+[1m+++ b/ets2panda/ir/ts/tsTypeAliasDeclaration.h[m
+[36m@@ -71,11 +71,6 @@[m [mpublic:[m
+         return decorators_;[m
+     }[m
+ [m
+[31m-    const ArenaVector<Decorator *> *DecoratorsPtr() const override[m
+[31m-    {[m
+[31m-        return &Decorators();[m
+[31m-    }[m
+[31m-[m
+     void SetTypeParameters(ir::TSTypeParameterDeclaration *typeParams)[m
+     {[m
+         typeParams_ = typeParams;[m
+[1mdiff --git a/ets2panda/ir/ts/tsTypeLiteral.cpp b/ets2panda/ir/ts/tsTypeLiteral.cpp[m
+[1mindex 418d5aa34..d13f7662c 100644[m
+[1m--- a/ets2panda/ir/ts/tsTypeLiteral.cpp[m
+[1m+++ b/ets2panda/ir/ts/tsTypeLiteral.cpp[m
+[36m@@ -34,12 +34,8 @@[m [mvoid TSTypeLiteral::TransformChildren(const NodeTransformer &cb, std::string_vie[m
+             it = transformedNode;[m
+         }[m
+     }[m
+[31m-    for (auto *&it : VectorIterationGuard(Annotations())) {[m
+[31m-        if (auto *transformedNode = cb(it); it != transformedNode) {[m
+[31m-            it->SetTransformedNode(transformationName, transformedNode);[m
+[31m-            it = transformedNode->AsAnnotationUsage();[m
+[31m-        }[m
+[31m-    }[m
+[32m+[m
+[32m+[m[32m    TransformAnnotations(cb, transformationName);[m
+ }[m
+ [m
+ void TSTypeLiteral::Iterate(const NodeTraverser &cb) const[m
+[1mdiff --git a/ets2panda/ir/ts/tsTypeOperator.cpp b/ets2panda/ir/ts/tsTypeOperator.cpp[m
+[1mindex 7e66c0284..2fa2ad26a 100644[m
+[1m--- a/ets2panda/ir/ts/tsTypeOperator.cpp[m
+[1m+++ b/ets2panda/ir/ts/tsTypeOperator.cpp[m
+[36m@@ -28,12 +28,8 @@[m [mvoid TSTypeOperator::TransformChildren(const NodeTransformer &cb, std::string_vi[m
+         type_->SetTransformedNode(transformationName, transformedNode);[m
+         type_ = static_cast<TypeNode *>(transformedNode);[m
+     }[m
+[31m-    for (auto *&it : VectorIterationGuard(Annotations())) {[m
+[31m-        if (auto *transformedNode = cb(it); it != transformedNode) {[m
+[31m-            it->SetTransformedNode(transformationName, transformedNode);[m
+[31m-            it = transformedNode->AsAnnotationUsage();[m
+[31m-        }[m
+[31m-    }[m
+[32m+[m
+[32m+[m[32m    TransformAnnotations(cb, transformationName);[m
+ }[m
+ [m
+ void TSTypeOperator::Iterate(const NodeTraverser &cb) const[m
+[1mdiff --git a/ets2panda/ir/ts/tsTypeParameter.cpp b/ets2panda/ir/ts/tsTypeParameter.cpp[m
+[1mindex 65e18b0d8..56a1f3d6b 100644[m
+[1m--- a/ets2panda/ir/ts/tsTypeParameter.cpp[m
+[1m+++ b/ets2panda/ir/ts/tsTypeParameter.cpp[m
+[36m@@ -45,12 +45,8 @@[m [mvoid TSTypeParameter::TransformChildren(const NodeTransformer &cb, std::string_v[m
+             defaultType_ = static_cast<TypeNode *>(transformedNode);[m
+         }[m
+     }[m
+[31m-    for (auto *&it : VectorIterationGuard(Annotations())) {[m
+[31m-        if (auto *transformedNode = cb(it); it != transformedNode) {[m
+[31m-            it->SetTransformedNode(transformationName, transformedNode);[m
+[31m-            it = transformedNode->AsAnnotationUsage();[m
+[31m-        }[m
+[31m-    }[m
+[32m+[m
+[32m+[m[32m    TransformAnnotations(cb, transformationName);[m
+ }[m
+ [m
+ void TSTypeParameter::Iterate(const NodeTraverser &cb) const[m
+[1mdiff --git a/ets2panda/ir/ts/tsTypePredicate.cpp b/ets2panda/ir/ts/tsTypePredicate.cpp[m
+[1mindex a1b253d85..0ab215842 100644[m
+[1m--- a/ets2panda/ir/ts/tsTypePredicate.cpp[m
+[1m+++ b/ets2panda/ir/ts/tsTypePredicate.cpp[m
+[36m@@ -37,12 +37,8 @@[m [mvoid TSTypePredicate::TransformChildren(const NodeTransformer &cb, std::string_v[m
+             typeAnnotation_ = static_cast<TypeNode *>(transformedNode);[m
+         }[m
+     }[m
+[31m-    for (auto *&it : VectorIterationGuard(Annotations())) {[m
+[31m-        if (auto *transformedNode = cb(it); it != transformedNode) {[m
+[31m-            it->SetTransformedNode(transformationName, transformedNode);[m
+[31m-            it = transformedNode->AsAnnotationUsage();[m
+[31m-        }[m
+[31m-    }[m
+[32m+[m
+[32m+[m[32m    TransformAnnotations(cb, transformationName);[m
+ }[m
+ [m
+ void TSTypePredicate::Iterate(const NodeTraverser &cb) const[m
+[1mdiff --git a/ets2panda/ir/ts/tsTypeQuery.cpp b/ets2panda/ir/ts/tsTypeQuery.cpp[m
+[1mindex 70fe7b63f..5fa24495e 100644[m
+[1m--- a/ets2panda/ir/ts/tsTypeQuery.cpp[m
+[1m+++ b/ets2panda/ir/ts/tsTypeQuery.cpp[m
+[36m@@ -29,12 +29,8 @@[m [mvoid TSTypeQuery::TransformChildren(const NodeTransformer &cb, std::string_view[m
+         exprName_->SetTransformedNode(transformationName, transformedNode);[m
+         exprName_ = transformedNode->AsExpression();[m
+     }[m
+[31m-    for (auto *&it : VectorIterationGuard(Annotations())) {[m
+[31m-        if (auto *transformedNode = cb(it); it != transformedNode) {[m
+[31m-            it->SetTransformedNode(transformationName, transformedNode);[m
+[31m-            it = transformedNode->AsAnnotationUsage();[m
+[31m-        }[m
+[31m-    }[m
+[32m+[m
+[32m+[m[32m    TransformAnnotations(cb, transformationName);[m
+ }[m
+ [m
+ void TSTypeQuery::Iterate(const NodeTraverser &cb) const[m
+[1mdiff --git a/ets2panda/ir/ts/tsTypeReference.cpp b/ets2panda/ir/ts/tsTypeReference.cpp[m
+[1mindex 459789b71..57b8f7d2a 100644[m
+[1m--- a/ets2panda/ir/ts/tsTypeReference.cpp[m
+[1m+++ b/ets2panda/ir/ts/tsTypeReference.cpp[m
+[36m@@ -44,12 +44,8 @@[m [mvoid TSTypeReference::TransformChildren(const NodeTransformer &cb, std::string_v[m
+         typeName_->SetTransformedNode(transformationName, transformedNode);[m
+         typeName_ = transformedNode->AsExpression();[m
+     }[m
+[31m-    for (auto *&it : VectorIterationGuard(Annotations())) {[m
+[31m-        if (auto *transformedNode = cb(it); it != transformedNode) {[m
+[31m-            it->SetTransformedNode(transformationName, transformedNode);[m
+[31m-            it = transformedNode->AsAnnotationUsage();[m
+[31m-        }[m
+[31m-    }[m
+[32m+[m
+[32m+[m[32m    TransformAnnotations(cb, transformationName);[m
+ }[m
+ [m
+ void TSTypeReference::Iterate(const NodeTraverser &cb) const[m
+[1mdiff --git a/ets2panda/ir/ts/tsUndefinedKeyword.cpp b/ets2panda/ir/ts/tsUndefinedKeyword.cpp[m
+[1mindex 4070aaf0b..5053cebca 100644[m
+[1m--- a/ets2panda/ir/ts/tsUndefinedKeyword.cpp[m
+[1m+++ b/ets2panda/ir/ts/tsUndefinedKeyword.cpp[m
+[36m@@ -25,12 +25,7 @@[m [mnamespace ark::es2panda::ir {[m
+ void TSUndefinedKeyword::TransformChildren([[maybe_unused]] const NodeTransformer &cb,[m
+                                            [[maybe_unused]] std::string_view const transformationName)[m
+ {[m
+[31m-    for (auto *&it : VectorIterationGuard(Annotations())) {[m
+[31m-        if (auto *transformedNode = cb(it); it != transformedNode) {[m
+[31m-            it->SetTransformedNode(transformationName, transformedNode);[m
+[31m-            it = transformedNode->AsAnnotationUsage();[m
+[31m-        }[m
+[31m-    }[m
+[32m+[m[32m    TransformAnnotations(cb, transformationName);[m
+ }[m
+ [m
+ void TSUndefinedKeyword::Iterate([[maybe_unused]] const NodeTraverser &cb) const[m
+[1mdiff --git a/ets2panda/ir/ts/tsUnionType.cpp b/ets2panda/ir/ts/tsUnionType.cpp[m
+[1mindex a25cccecc..aca8a8aa8 100644[m
+[1m--- a/ets2panda/ir/ts/tsUnionType.cpp[m
+[1m+++ b/ets2panda/ir/ts/tsUnionType.cpp[m
+[36m@@ -30,12 +30,8 @@[m [mvoid TSUnionType::TransformChildren(const NodeTransformer &cb, std::string_view[m
+             it = static_cast<TypeNode *>(transformedNode);[m
+         }[m
+     }[m
+[31m-    for (auto *&it : VectorIterationGuard(Annotations())) {[m
+[31m-        if (auto *transformedNode = cb(it); it != transformedNode) {[m
+[31m-            it->SetTransformedNode(transformationName, transformedNode);[m
+[31m-            it = transformedNode->AsAnnotationUsage();[m
+[31m-        }[m
+[31m-    }[m
+[32m+[m
+[32m+[m[32m    TransformAnnotations(cb, transformationName);[m
+ }[m
+ [m
+ void TSUnionType::Iterate(const NodeTraverser &cb) const[m
+[1mdiff --git a/ets2panda/ir/ts/tsUnknownKeyword.cpp b/ets2panda/ir/ts/tsUnknownKeyword.cpp[m
+[1mindex f1daafebd..dd0bc5e84 100644[m
+[1m--- a/ets2panda/ir/ts/tsUnknownKeyword.cpp[m
+[1m+++ b/ets2panda/ir/ts/tsUnknownKeyword.cpp[m
+[36m@@ -25,12 +25,7 @@[m [mnamespace ark::es2panda::ir {[m
+ void TSUnknownKeyword::TransformChildren([[maybe_unused]] const NodeTransformer &cb,[m
+                                          [[maybe_unused]] std::string_view const transformationName)[m
+ {[m
+[31m-    for (auto *&it : VectorIterationGuard(Annotations())) {[m
+[31m-        if (auto *transformedNode = cb(it); it != transformedNode) {[m
+[31m-            it->SetTransformedNode(transformationName, transformedNode);[m
+[31m-            it = transformedNode->AsAnnotationUsage();[m
+[31m-        }[m
+[31m-    }[m
+[32m+[m[32m    TransformAnnotations(cb, transformationName);[m
+ }[m
+ [m
+ void TSUnknownKeyword::Iterate([[maybe_unused]] const NodeTraverser &cb) const[m
+[1mdiff --git a/ets2panda/ir/ts/tsVoidKeyword.cpp b/ets2panda/ir/ts/tsVoidKeyword.cpp[m
+[1mindex d5a4341f2..ff09cc56d 100644[m
+[1m--- a/ets2panda/ir/ts/tsVoidKeyword.cpp[m
+[1m+++ b/ets2panda/ir/ts/tsVoidKeyword.cpp[m
+[36m@@ -25,12 +25,7 @@[m [mnamespace ark::es2panda::ir {[m
+ void TSVoidKeyword::TransformChildren([[maybe_unused]] const NodeTransformer &cb,[m
+                                       [[maybe_unused]] std::string_view const transformationName)[m
+ {[m
+[31m-    for (auto *&it : VectorIterationGuard(Annotations())) {[m
+[31m-        if (auto *transformedNode = cb(it); it != transformedNode) {[m
+[31m-            it->SetTransformedNode(transformationName, transformedNode);[m
+[31m-            it = transformedNode->AsAnnotationUsage();[m
+[31m-        }[m
+[31m-    }[m
+[32m+[m[32m    TransformAnnotations(cb, transformationName);[m
+ }[m
+ [m
+ void TSVoidKeyword::Iterate([[maybe_unused]] const NodeTraverser &cb) const[m
+[1mdiff --git a/ets2panda/ir/typed.h b/ets2panda/ir/typed.h[m
+[1mindex 6a6b97a63..331a6c48e 100644[m
+[1m--- a/ets2panda/ir/typed.h[m
+[1m+++ b/ets2panda/ir/typed.h[m
+[36m@@ -38,17 +38,20 @@[m [mpublic:[m
+ [m
+     [[nodiscard]] checker::Type const *TsType() const[m
+     {[m
+[31m-        return tsType_;[m
+[32m+[m[32m        return AstNode::GetHistoryNodeAs<Typed<T>>()->tsType_;[m
+     }[m
+ [m
+     [[nodiscard]] checker::Type *TsType()[m
+     {[m
+[31m-        return tsType_;[m
+[32m+[m[32m        return AstNode::GetHistoryNodeAs<Typed<T>>()->tsType_;[m
+     }[m
+ [m
+     checker::Type *SetTsType(checker::Type *tsType) noexcept[m
+     {[m
+[31m-        return (tsType_ = tsType);[m
+[32m+[m[32m        if (AstNode::GetHistoryNodeAs<Typed<T>>()->TsType() != tsType) {[m
+[32m+[m[32m            AstNode::GetOrCreateHistoryNodeAs<Typed<T>>()->tsType_ = tsType;[m
+[32m+[m[32m        }[m
+[32m+[m[32m        return tsType;[m
+     }[m
+ [m
+     bool IsTyped() const override[m
+[1mdiff --git a/ets2panda/lexer/token/sourceLocation.h b/ets2panda/lexer/token/sourceLocation.h[m
+[1mindex a150a8cfb..b6557e4d6 100644[m
+[1m--- a/ets2panda/lexer/token/sourceLocation.h[m
+[1m+++ b/ets2panda/lexer/token/sourceLocation.h[m
+[36m@@ -52,6 +52,11 @@[m [mpublic:[m
+ [m
+     const parser::Program *Program() const;[m
+ [m
+[32m+[m[32m    bool operator!=(const SourcePosition &other) const[m
+[32m+[m[32m    {[m
+[32m+[m[32m        return index != other.index || line != other.line || program_ != other.program_;[m
+[32m+[m[32m    }[m
+[32m+[m
+ private:[m
+     const parser::Program *program_ {};[m
+ };[m
+[36m@@ -68,6 +73,11 @@[m [mpublic:[m
+     SourcePosition start {};[m
+     SourcePosition end {};[m
+     // NOLINTEND(misc-non-private-member-variables-in-classes)[m
+[32m+[m
+[32m+[m[32m    bool operator!=(const SourceRange &other) const[m
+[32m+[m[32m    {[m
+[32m+[m[32m        return start != other.start || end != other.end;[m
+[32m+[m[32m    }[m
+ };[m
+ [m
+ class SourceLocation {[m
+[1mdiff --git a/ets2panda/parser/ETSparserNamespaces.cpp b/ets2panda/parser/ETSparserNamespaces.cpp[m
+[1mindex af0e4d104..2ec07a76d 100644[m
+[1m--- a/ets2panda/parser/ETSparserNamespaces.cpp[m
+[1m+++ b/ets2panda/parser/ETSparserNamespaces.cpp[m
+[36m@@ -82,7 +82,7 @@[m [mir::ETSModule *ETSParser::ParseNamespaceImp(ir::ModifierFlags flags)[m
+         if ((flags & ir::ModifierFlags::DECLARE) != 0) {[m
+             child->AddModifier(ir::ModifierFlags::DECLARE);[m
+         }[m
+[31m-        parent->Statements().emplace_back(child);[m
+[32m+[m[32m        parent->AddStatement(child);[m
+         parent = child;[m
+     }[m
+     ExpectToken(lexer::TokenType::PUNCTUATOR_LEFT_BRACE);[m

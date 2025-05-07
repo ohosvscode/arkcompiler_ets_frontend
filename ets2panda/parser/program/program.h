@@ -26,6 +26,7 @@
 #include <lexer/token/sourceLocation.h>
 
 #include <set>
+#include <ir/statements/blockStatement.h>
 
 namespace ark::es2panda::ir {
 class BlockStatement;
@@ -38,6 +39,10 @@ class VarBinder;
 namespace ark::es2panda::compiler {
 class CFG;
 }  // namespace ark::es2panda::compiler
+
+namespace ark::es2panda::checker {
+class Checker;
+}  // namespace ark::es2panda::checker
 
 namespace ark::es2panda::parser {
 enum class ScriptKind { SCRIPT, MODULE, STDLIB };
@@ -74,15 +79,16 @@ public:
         return allocator_;
     }
 
-    const varbinder::VarBinder *VarBinder() const
-    {
-        return varbinder_;
-    }
+    void PushVarBinder(varbinder::VarBinder *varbinder);
 
-    varbinder::VarBinder *VarBinder()
-    {
-        return varbinder_;
-    }
+    const varbinder::VarBinder *VarBinder() const;
+
+    varbinder::VarBinder *VarBinder();
+
+    checker::Checker *Checker();
+    const checker::Checker *Checker() const;
+
+    void PushChecker(checker::Checker *checker);
 
     ScriptExtension Extension() const
     {
@@ -161,20 +167,11 @@ public:
         MaybeTransformToDeclarationModule();
     }
 
-    ir::ClassDefinition *GlobalClass()
-    {
-        return globalClass_;
-    }
+    ir::ClassDefinition *GlobalClass();
 
-    const ir::ClassDefinition *GlobalClass() const
-    {
-        return globalClass_;
-    }
+    const ir::ClassDefinition *GlobalClass() const;
 
-    void SetGlobalClass(ir::ClassDefinition *globalClass)
-    {
-        globalClass_ = globalClass;
-    }
+    void SetGlobalClass(ir::ClassDefinition *globalClass);
 
     ExternalSource &ExternalSources()
     {
@@ -265,6 +262,16 @@ public:
         return isASTchecked_;
     }
 
+    void MarkASTAsLowered()
+    {
+        isASTlowered_ = true;
+    }
+
+    bool IsASTLowered() const
+    {
+        return isASTlowered_;
+    }
+
     bool IsStdLib() const
     {
         // NOTE (hurton): temporary solution, needs rework when std sources are renamed
@@ -285,7 +292,7 @@ public:
     void AddNodeToETSNolintCollection(const ir::AstNode *node, const std::set<ETSWarnings> &warningsCollection);
     bool NodeContainsETSNolint(const ir::AstNode *node, ETSWarnings warning);
 
-    std::vector<std::pair<std::string, ir::AstNode *>> &DeclGenExportNodes()
+    ArenaUnorderedMap<util::StringView, ir::AstNode *> &DeclGenExportNodes()
     {
         // NOTE: ExportNodes is not supported now.
         return declGenExportNodes_;
@@ -293,7 +300,8 @@ public:
 
     void AddDeclGenExportNode(const std::string &declGenExportStr, ir::AstNode *node)
     {
-        declGenExportNodes_.emplace_back(declGenExportStr, node);
+        auto key = util::UString(declGenExportStr, allocator_).View();
+        declGenExportNodes_.emplace(key, node);
     }
 
     // The name "IsDied", because correct value of canary is a necessary condition for the life of "Program", but
@@ -312,13 +320,36 @@ public:
     compiler::CFG *GetCFG();
     const compiler::CFG *GetCFG() const;
 
-private:
     void MaybeTransformToDeclarationModule();
 
+    void MergeExternalSource(const ExternalSource *externalSource);
+
+    std::map<std::string, std::set<std::string>> GetFileDependencies() {
+        return fileDependencies_;
+    }
+
+    std::map<std::string, std::set<std::string>> GetFileDependants() {
+        return fileDependants_;
+    }
+
+    void AddFileDependencies(std::string file, std::string depFile) {
+        if (!fileDependencies_.count(file)) {
+            fileDependencies_[file] = std::set<std::string>();
+        }
+        fileDependencies_[file].insert(depFile);
+    }
+
+    void AddFileDependants(std::string file, std::string dependantFile) {
+        if (!fileDependants_.count(file)) {
+            fileDependants_[file] = std::set<std::string>();
+        }
+        fileDependants_[file].insert(dependantFile);
+    }
+
+private:
     ArenaAllocator *allocator_ {};
-    varbinder::VarBinder *varbinder_ {};
     ir::BlockStatement *ast_ {};
-    ir::ClassDefinition *globalClass_ {};
+    // ir::ClassDefinition *globalClass_ {};
     util::StringView sourceCode_ {};
     util::Path sourceFile_ {};
     util::StringView sourceFileFolder_ {};
@@ -331,10 +362,14 @@ private:
     ETSNolintsCollectionMap etsnolintCollection_;
     util::ModuleInfo moduleInfo_;
     bool isASTchecked_ {};
+    bool isASTlowered_ {};
     lexer::SourcePosition packageStartPosition_ {};
     compiler::CFG *cfg_;
-    std::vector<std::pair<std::string, ir::AstNode *>> declGenExportNodes_;
-
+    ArenaUnorderedMap<util::StringView, ir::AstNode *> declGenExportNodes_;
+    std::map<std::string, std::set<std::string>> fileDependencies_;
+    std::map<std::string, std::set<std::string>> fileDependants_;
+    std::map<int32_t, varbinder::VarBinder *> varbinders_ {};
+    std::vector<checker::Checker *> checkers_ {};
 #ifndef NDEBUG
     const static uint32_t POISON_VALUE {0x12346789};
     uint32_t poisonValue_ {POISON_VALUE};

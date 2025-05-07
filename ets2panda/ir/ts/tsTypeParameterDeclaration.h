@@ -29,6 +29,20 @@ public:
           params_(std::move(params)),
           requiredParams_(requiredParams)
     {
+        EnableHistory();
+    }
+
+    explicit TSTypeParameterDeclaration(ArenaVector<TSTypeParameter *> &&params, size_t requiredParams,
+                                        AstNodeHistory *history)
+        : Expression(AstNodeType::TS_TYPE_PARAMETER_DECLARATION),
+          params_(std::move(params)),
+          requiredParams_(requiredParams)
+    {
+        if (history != nullptr) {
+            history_ = history;
+        } else {
+            EnableHistory();
+        }
     }
 
     [[nodiscard]] bool IsScopeBearer() const noexcept override
@@ -38,35 +52,43 @@ public:
 
     [[nodiscard]] varbinder::LocalScope *Scope() const noexcept override
     {
-        return scope_;
+        RETURN_GET(TSTypeParameterDeclaration, scope_);
     }
 
-    void SetScope(varbinder::LocalScope *scope)
-    {
-        scope_ = scope;
-    }
+    void SetScope(varbinder::LocalScope *source);
 
     void ClearScope() noexcept override
     {
-        scope_ = nullptr;
+        SetScope(nullptr);
     }
 
     const ArenaVector<TSTypeParameter *> &Params() const
     {
-        return params_;
+        RETURN_GET(TSTypeParameterDeclaration, params_);
     }
 
     void AddParam(TSTypeParameter *param)
     {
-        if (requiredParams_ == params_.size() && param->DefaultType() == nullptr) {
-            requiredParams_++;
+        if (RequiredParams() == Params().size() && param->DefaultType() == nullptr) {
+            SetRequiredParams(RequiredParams() + 1);
         }
-        params_.push_back(param);
+        auto newNode = reinterpret_cast<TSTypeParameterDeclaration *>(this->GetOrCreateHistoryNode());
+        CHANGEABLE_SET_CHILD(newNode);
+        newNode->params_.emplace_back(param);
+    }
+
+    void SetValueParams(TSTypeParameter *source, size_t index)
+    {
+        auto newNode = reinterpret_cast<TSTypeParameterDeclaration *>(this->GetOrCreateHistoryNode());
+        CHANGEABLE_SET_CHILD(newNode);
+        auto &arenaVector = newNode->params_;
+        ES2PANDA_ASSERT(arenaVector.size() > index);
+        arenaVector[index] = source;
     }
 
     size_t RequiredParams() const
     {
-        return requiredParams_;
+        RETURN_GET(TSTypeParameterDeclaration, requiredParams_);
     }
 
     void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
@@ -88,6 +110,9 @@ public:
 
 private:
     friend class SizeOfNodeTest;
+
+    void SetRequiredParams(size_t source);
+
     ArenaVector<TSTypeParameter *> params_;
     varbinder::LocalScope *scope_ {nullptr};
     size_t requiredParams_;

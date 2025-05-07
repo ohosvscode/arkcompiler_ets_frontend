@@ -74,6 +74,13 @@ ImportPathManager::ImportMetadata ImportPathManager::GatherImportMetadata(parser
         return ImportMetadata {util::ImportFlags::NONE, Language::Id::COUNT, ERROR_LITERAL};
     }
 
+    // std::cout << "global program in importPathManager: " << globalProgram_->AbsoluteName() << std::endl;
+    // std::cout << "ImportPathManager::GatherImportMetadata: " << "cur program path: " << curModulePath << " imported path: " << resolvedImportPath << std::endl;
+
+    // TODO: use parse mode to control the collection
+    globalProgram_->AddFileDependencies(std::string(curModulePath), std::string(resolvedImportPath));
+    globalProgram_->AddFileDependants(std::string(resolvedImportPath), std::string(curModulePath));
+
     ImportMetadata importData {importFlags};
     importData.resolvedSource = resolvedImportPath;
     if (resolvedIsDynamic) {

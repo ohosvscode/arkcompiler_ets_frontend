@@ -185,7 +185,7 @@ static void CreateFunctionOverload(ir::MethodDefinition *method, ArenaVector<ir:
     overloadMethod->SetRange(funcExpression->Range());
 
     if (!method->IsDeclare() && method->Parent()->IsTSInterfaceBody()) {
-        overloadMethod->Function()->Body()->AsBlockStatement()->Statements().clear();
+        overloadMethod->Function()->Body()->AsBlockStatement()->ClearStatements();
     }
 
     method->AddOverload(overloadMethod);

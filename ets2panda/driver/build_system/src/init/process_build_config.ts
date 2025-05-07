@@ -57,10 +57,13 @@ function initPlatformSpecificConfig(buildConfig: BuildConfig): void {
   const logger: Logger = Logger.getInstance();
   if (isWindows()) {
     buildConfig.abcLinkerPath = path.join(pandaSdkPath, 'bin', 'ark_link.exe');
+    buildConfig.depAnalyzerPath = path.join(pandaSdkPath, 'bin', 'dependency_analyzer.exe');
+
   }
 
   if (isMac() || isLinux()) {
     buildConfig.abcLinkerPath = path.join(pandaSdkPath, 'bin', 'ark_link');
+    buildConfig.depAnalyzerPath = path.join(pandaSdkPath, 'bin', 'dependency_analyzer');
   }
 
   if (!fs.existsSync(buildConfig.abcLinkerPath as string)) {
@@ -90,6 +93,7 @@ export function initBuildEnv(buildConfig: BuildConfig): void {
 
 function initKoalaWrapper(buildConfig: BuildConfig): void {
   let koalaWrapperPath: string = path.resolve(buildConfig.buildSdkPath as string, KOALA_WRAPPER_PATH_FROM_SDK);
+  console.log("koalaWrapperPath: ", koalaWrapperPath);
   const { arkts, arktsGlobal } = require(koalaWrapperPath);
   buildConfig.arkts = arkts;
   buildConfig.arktsGlobal = arktsGlobal;

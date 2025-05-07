@@ -98,7 +98,7 @@ static std::pair<parser::Program *, varbinder::RecordTable *> GetPartialClassPro
                                                                                      ir::AstNode *typeNode)
 {
     auto classDefProgram = typeNode->GetTopStatement()->AsETSModule()->Program();
-    if (classDefProgram == checker->VarBinder()->Program()) {
+    if (classDefProgram == checker->VarBinder()->AsETSBinder()->GetGlobalRecordTable()->Program()) {
         return {classDefProgram, checker->VarBinder()->AsETSBinder()->GetGlobalRecordTable()};
     }
     return {classDefProgram, checker->VarBinder()->AsETSBinder()->GetExternalRecordTable().at(classDefProgram)};
@@ -205,7 +205,11 @@ Type *ETSChecker::HandlePartialInterface(ir::TSInterfaceDeclaration *interfaceDe
     }
 
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    // to be refactored
+    auto savedScope = VarBinder()->TopScope();
+    VarBinder()->ResetTopScope(partialProgram->GlobalScope());
     auto *partialType = CreatePartialTypeInterfaceDecl(interfaceDecl, typeToBePartial, partialInterDecl);
+    VarBinder()->ResetTopScope(savedScope);
     ES2PANDA_ASSERT(partialType != nullptr);
     NamedTypeStackElement ntse(this, partialType);
 
@@ -591,7 +595,7 @@ ir::TSInterfaceDeclaration *ETSChecker::CreateInterfaceProto(util::StringView na
 
     // Put class declaration in global scope, and in program AST
     partialInterface->SetParent(interfaceDeclProgram->Ast());
-    interfaceDeclProgram->Ast()->Statements().push_back(partialInterface);
+    interfaceDeclProgram->Ast()->AddStatement(partialInterface);
     interfaceDeclProgram->GlobalScope()->InsertBinding(name, var);
 
     partialInterface->AddModifier(flags);
@@ -667,7 +671,9 @@ Type *ETSChecker::CreatePartialTypeInterfaceDecl(ir::TSInterfaceDeclaration *con
                                            partialInterface->TypeParams());
     }
 
-    compiler::InitScopesPhaseETS::RunExternalNode(partialInterface, VarBinder());
+    {
+        compiler::InitScopesPhaseETS::RunExternalNode(partialInterface, VarBinder());
+    }
 
     auto methodscope = partialInterface->Scope()->AsClassScope()->InstanceMethodScope();
     // Add getter methods to instancemethodscope.
@@ -764,7 +770,7 @@ ir::ClassDefinition *ETSChecker::CreateClassPrototype(util::StringView name, par
     decl->BindNode(classDef);
 
     // Put class declaration in global scope, and in program AST
-    classDeclProgram->Ast()->Statements().push_back(classDecl);
+    classDeclProgram->Ast()->AddStatement(classDecl);
     classDeclProgram->GlobalScope()->InsertBinding(name, var);
 
     return classDef;
@@ -953,7 +959,7 @@ Type *ETSChecker::GetReadonlyType(Type *type)
 
 void ETSChecker::MakePropertiesReadonly(ETSObjectType *const classType)
 {
-    classType->UpdateTypeProperties(this, [this](auto *property, auto *propType) {
+    classType->UpdateTypeProperties([this](auto *property, auto *propType) {
         auto *newDecl = Allocator()->New<varbinder::ReadonlyDecl>(property->Name(), property->Declaration()->Node());
         auto *const propCopy = property->Copy(Allocator(), newDecl);
         propCopy->AddFlag(varbinder::VariableFlags::READONLY);

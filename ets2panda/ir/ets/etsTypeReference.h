@@ -25,16 +25,27 @@ public:
     explicit ETSTypeReference(ir::ETSTypeReferencePart *part, ArenaAllocator *const allocator)
         : TypeNode(AstNodeType::ETS_TYPE_REFERENCE, allocator), part_(part)
     {
+        EnableHistory();
+    }
+
+    explicit ETSTypeReference(ir::ETSTypeReferencePart *part, ArenaAllocator *const allocator, AstNodeHistory *history)
+        : TypeNode(AstNodeType::ETS_TYPE_REFERENCE, allocator), part_(part)
+    {
+        if (history != nullptr) {
+            history_ = history;
+        } else {
+            EnableHistory();
+        }
     }
 
     ir::ETSTypeReferencePart *Part()
     {
-        return part_;
+        RETURN_GET(ETSTypeReference, part_);
     }
 
     ir::ETSTypeReferencePart *Part() const
     {
-        return part_;
+        RETURN_GET(ETSTypeReference, part_);
     }
 
     ir::Identifier *BaseName() const;
@@ -61,6 +72,8 @@ public:
 
 private:
     friend class SizeOfNodeTest;
+    void SetPart(ETSTypeReferencePart *source);
+
     ir::ETSTypeReferencePart *part_;
 };
 }  // namespace ark::es2panda::ir
