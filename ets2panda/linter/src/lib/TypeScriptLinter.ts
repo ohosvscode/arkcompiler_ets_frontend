@@ -133,6 +133,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
   private interfaceMap: Map<string, Set<ApiInfo>> = new Map<string, Set<ApiInfo>>();
   static pathMap: Map<string, Set<ApiInfo>>;
   static indexedTypeSet: Set<ApiListItem>;
+  static computedPropSet: Set<ApiListItem>;
   static globalApiInfo: Map<string, Set<ApiListItem>>;
   static symbotIterSet: Set<string>;
 
@@ -214,6 +215,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
 
   private static initSdkWhitelist(): void {
     TypeScriptLinter.indexedTypeSet = new Set<ApiListItem>();
+    TypeScriptLinter.computedPropSet = new Set<ApiListItem>();
     const list: ApiList = new ApiList(apiWhiteList);
     if (list?.api_list?.length > 0) {
       for (const item of list.api_list) {
@@ -224,8 +226,15 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
           TypeScriptLinter.addOrUpdateData(TypeScriptLinter.pathMap, `'${path}'`, item.api_info);
         });
         TypeScriptLinter.addSdkIndexedTypeSetData(item);
+        TypeScriptLinter.addSdkCompytedPropData(item);
         TypeScriptLinter.addGlobalApiInfosCollocetionData(item);
       }
+    }
+  }
+
+  private static addSdkCompytedPropData(item: ApiListItem): void {
+    if (item.api_info.problem === SdkProblem.ComputedPropertyName) {
+      TypeScriptLinter.computedPropSet.add(item);
     }
   }
 
@@ -3232,6 +3241,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     const isGet = !isSet;
     const isGetIndexable = isGet && this.tsUtils.isGetIndexableType(tsElemAccessBaseExprType, tsElemAccessArgType);
 
+    this.handleComputedPropertyNameFromSdk(tsElemAccessBaseExprType, tsElementAccessExpr);
     if (
       // unnamed types do not have symbol, so need to check that explicitly
       !this.tsUtils.isLibrarySymbol(tsElementAccessExprSymbol) &&
@@ -3254,6 +3264,26 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     this.checkArrayIndexType(tsElemAccessBaseExprType, tsElemAccessArgType, tsElementAccessExpr);
     this.fixJsImportElementAccessExpression(tsElementAccessExpr);
     this.checkInterOpImportJsIndex(tsElementAccessExpr);
+  }
+
+  private handleComputedPropertyNameFromSdk(
+    tsElemAccessBaseExprType: ts.Type,
+    tsElementAccessExpr: ts.ElementAccessExpression
+  ): void {
+    if (!this.options.arkts2 || this.tsTypeChecker.typeToString(tsElemAccessBaseExprType) !== 'ProgressStyleMap') {
+      return;
+    }
+    const computedPropertyInfos = Array.from(TypeScriptLinter.computedPropSet);
+    const isCallComputedProp = computedPropertyInfos.some((compytedPropSdkInfo) => {
+      const computedPropertyName = compytedPropSdkInfo.api_info.api_name;
+      if (computedPropertyName?.includes(tsElementAccessExpr.argumentExpression.getText())) {
+        return true;
+      }
+      return false;
+    });
+    if (isCallComputedProp) {
+      this.incrementCounters(tsElementAccessExpr, FaultID.ComputedPropertyNameFromSdk);
+    }
   }
 
   private checkInterOpImportJsIndex(expr: ts.ElementAccessExpression): void {

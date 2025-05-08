@@ -30,3 +30,9 @@ const styleMap: ProgressStyleMap = {
 
   }
 };
+
+styleMap[ProgressType.Linear] // Error不能使用可计算的形式
+styleMap[ProgressType.Ring] // Error不能使用可计算的形式
+styleMap[ProgressType.Eclipse] // Error不能使用可计算的形式
+styleMap[ProgressType.ScaleRing] // Error不能使用可计算的形式
+styleMap[ProgressType.Capsule] // Error不能使用可计算的形式

@@ -224,6 +224,7 @@ export enum FaultID {
   LimitedStdLibNoSendableDecorator,
   LimitedStdLibNoDoncurrentDecorator,
   NoNeedStdlibWorker,
+  ComputedPropertyNameFromSdk,
   // this should always be last enum
   LAST_ID
 }
