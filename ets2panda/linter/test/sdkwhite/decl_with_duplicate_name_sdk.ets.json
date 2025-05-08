@@ -25,9 +25,49 @@
       "severity": "ERROR"
     },
     {
-      "line": 23,
+      "line": 18,
+      "column": 1,
+      "endLine": 18,
+      "endColumn": 70,
+      "problem": "ImportAfterStatement",
+      "suggest": "",
+      "rule": "\"import\" statements after other statements are not allowed (arkts-no-misplaced-imports)",
+      "severity": "ERROR"
+    },
+    {
+      "line": 19,
+      "column": 1,
+      "endLine": 19,
+      "endColumn": 44,
+      "problem": "ImportAfterStatement",
+      "suggest": "",
+      "rule": "\"import\" statements after other statements are not allowed (arkts-no-misplaced-imports)",
+      "severity": "ERROR"
+    },
+    {
+      "line": 74,
+      "column": 15,
+      "endLine": 74,
+      "endColumn": 104,
+      "problem": "AnyType",
+      "suggest": "",
+      "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+      "severity": "ERROR"
+    },
+    {
+      "line": 25,
       "column": 3,
-      "endLine": 23,
+      "endLine": 25,
+      "endColumn": 17,
+      "problem": "StrictDiagnostic",
+      "suggest": "Property 'fontStyleAttr2' has no initializer and is not definitely assigned in the constructor.",
+      "rule": "Property 'fontStyleAttr2' has no initializer and is not definitely assigned in the constructor.",
+      "severity": "ERROR"
+    },
+    {
+      "line": 34,
+      "column": 3,
+      "endLine": 34,
       "endColumn": 17,
       "problem": "StrictDiagnostic",
       "suggest": "Property 'fontStyleAttr2' has no initializer and is not definitely assigned in the constructor.",
