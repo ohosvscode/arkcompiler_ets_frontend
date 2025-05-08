@@ -343,6 +343,47 @@ typedef struct DeclInfo {
     std::string fileText;
 } DeclInfo;
 
+enum class HierarchyType { OTHERS, INTERFACE, CLASS };
+
+struct TypeHierarchies {
+    TypeHierarchies() = default;
+    TypeHierarchies(std::string f, std::string n, HierarchyType t, size_t p)
+        : fileName(std::move(f)), name(std::move(n)), type(t), pos(p)
+    {
+    }
+    bool operator==(const TypeHierarchies &other) const
+    {
+        return fileName == other.fileName && name == other.name && type == other.type && pos == other.pos;
+    }
+    bool operator!=(const TypeHierarchies &other) const
+    {
+        return !(*this == other);
+    }
+    bool operator<(const TypeHierarchies &other) const
+    {
+        return std::tie(fileName, name, type, pos) < std::tie(other.fileName, other.name, other.type, other.pos);
+    }
+    std::string fileName;
+    std::string name;
+    HierarchyType type = HierarchyType::OTHERS;
+    size_t pos = 0;
+    std::vector<TypeHierarchies> subOrSuper;
+};
+
+struct TypeHierarchiesInfo {
+    TypeHierarchiesInfo() = default;
+    TypeHierarchiesInfo(std::string f, std::string n, HierarchyType t, size_t p)
+        : fileName(std::move(f)), name(std::move(n)), type(t), pos(p)
+    {
+    }
+    std::string fileName;
+    std::string name;
+    HierarchyType type = HierarchyType::OTHERS;
+    size_t pos = 0;
+    TypeHierarchies superHierarchies;
+    TypeHierarchies subHierarchies;
+};
+
 typedef struct LSPAPI {
     DefinitionInfo (*getDefinitionAtPosition)(es2panda_Context *context, size_t position);
     DefinitionInfo (*getImplementationAtPosition)(es2panda_Context *context, size_t position);
@@ -372,6 +413,8 @@ typedef struct LSPAPI {
     std::vector<TextSpan> (*getBraceMatchingAtPosition)(char const *fileName, size_t position);
     std::vector<Location> (*getImplementationLocationAtPosition)(es2panda_Context *context, int position);
     ark::es2panda::lsp::LineAndCharacter (*toLineColumnOffset)(es2panda_Context *context, size_t position);
+    TypeHierarchiesInfo (*getTypeHierarchies)(es2panda_Context *searchContext, es2panda_Context *context,
+                                              size_t position);
 } LSPAPI;
 
 CAPI_EXPORT LSPAPI const *GetImpl();
