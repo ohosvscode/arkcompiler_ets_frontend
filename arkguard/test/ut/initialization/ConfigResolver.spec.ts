@@ -1188,6 +1188,71 @@ describe('test for ConfigResolve', function() {
 
         fs.unlinkSync(systemApiPath);
       });
+
+      it('1-5: test collectSystemApiWhitelist: should collect systemApi whitelist when obfuscationCache is undefined', function () {
+        let obfuscationCacheDir = undefined;
+        let obfuscationOptions = {
+          'selfConfig': {
+            'ruleOptions': {
+              'enable': true,
+              'rules': [
+                path.join(OBFUSCATE_TESTDATA_DIR, 'export_toplevel/export_toplevel.txt')
+              ]
+            },
+            'consumerRules': [],
+          },
+          'dependencies': {
+            'libraries': [],
+            'hars': []
+          },
+          'obfuscationCacheDir': obfuscationCacheDir,
+          'sdkApis': [
+            path.join(OBFUSCATE_TESTDATA_DIR, 'system_api.d.ts')
+          ]
+        };
+        let projectConfig = {
+          obfuscationOptions,
+          compileHar: false
+        };
+        const obConfig: ObConfigResolver =  new ObConfigResolver(projectConfig, undefined);
+        obConfig.resolveObfuscationConfigs();
+        const reservedSdkApiForProp = UnobfuscationCollections.reservedSdkApiForProp;
+        const reservedSdkApiForGlobal = UnobfuscationCollections.reservedSdkApiForGlobal;
+
+        expect(reservedSdkApiForProp.size == 0).to.be.true;
+        expect(reservedSdkApiForGlobal.size == 3).to.be.true;
+        expect(reservedSdkApiForGlobal.has('TestClass')).to.be.true;
+        expect(reservedSdkApiForGlobal.has('TestFunction')).to.be.true;
+        expect(reservedSdkApiForGlobal.has('ns')).to.be.true;
+        UnobfuscationCollections.clear();
+      });
+
+      it('1-6: test collectSystemApiWhitelist: should report error when sdkApis is empty', function () {
+        let obfuscationCacheDir = undefined;
+        let obfuscationOptions = {
+          'selfConfig': {
+            'ruleOptions': {
+              'enable': true,
+              'rules': [
+                path.join(OBFUSCATE_TESTDATA_DIR, 'export_toplevel/export_toplevel.txt')
+              ]
+            },
+            'consumerRules': [],
+          },
+          'dependencies': {
+            'libraries': [],
+            'hars': []
+          },
+          'obfuscationCacheDir': obfuscationCacheDir,
+          'sdkApis': []
+        };
+        let projectConfig = {
+          obfuscationOptions,
+          compileHar: false
+        };
+        const obConfig: ObConfigResolver =  new ObConfigResolver(projectConfig, undefined);
+        expect(()=>obConfig.resolveObfuscationConfigs()).to.throw('The list of SDK API paths is empty. Please ensure valid API paths are provided.');
+      });
     });
   });
 
@@ -2147,6 +2212,8 @@ describe('test for ConfigResolve', function() {
 
     it('should not collect atKeepNames when atKeep is not enabled', () => {
       const atKeepExportedPath = path.join(__dirname, '../../testData/output/atKeep_obfuscation02.txt');
+      const sdkApiPath = path.join(__dirname, '../../testData/obfuscation/sdkApiPath');
+      FileUtils.createDirectory(sdkApiPath);
       const sourceObConfig = {
         selfConfig: {
           ruleOptions: {
@@ -2161,7 +2228,7 @@ describe('test for ConfigResolve', function() {
           disableObfuscation: false
         },
         exportRulePath: atKeepExportedPath,
-        sdkApis: []
+        sdkApis: [sdkApiPath]
       };
       const projectConfig = {
         obfuscationOptions: sourceObConfig,

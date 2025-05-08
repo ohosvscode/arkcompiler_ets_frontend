@@ -19,6 +19,7 @@ import {
 } from '../../../src/initialization/ConfigResolver';
 
 import { HvigorErrorInfo, PropCollections, renameFileNameModule } from '../../../src/ArkObfuscator';
+import { FileUtils } from '../../../src/utils/FileUtils';
 
 import { describe, it } from 'mocha';
 import { expect } from 'chai';
@@ -79,6 +80,8 @@ describe('hsp support consumerFiles', () => {
       __dirname,
       '../../testData/obfuscation/Configs/Hap/obfuscation-rules-lib-test.txt',
     );
+    const sdkApiPath = path.join(__dirname, '../../testData/obfuscation/sdkApiPath');
+    FileUtils.createDirectory(sdkApiPath);
     isConfigFileExist(remoteHarObfFile);
     isConfigFileExist(hapRulesFile);
     isConfigFileExist(localHspRulesFile);
@@ -116,7 +119,7 @@ describe('hsp support consumerFiles', () => {
           hsps: [],
           hspLibraries: []
         },
-        sdkApis: [],
+        sdkApis: [sdkApiPath],
         obfuscationCacheDir: outputDir,
         exportRulePath: ''
       };
@@ -131,7 +134,7 @@ describe('hsp support consumerFiles', () => {
           consumerFiles: ""
         },
         dependencies: { libraries: [], hars: [], hsps: [], hspLibraries: [] },
-        sdkApis: [],
+        sdkApis: [sdkApiPath],
         obfuscationCacheDir: outputDir,
         exportRulePath: localHspExportRulePathFile
       };
@@ -146,7 +149,7 @@ describe('hsp support consumerFiles', () => {
           consumerFiles: ""
         },
         dependencies: { libraries: [], hars: [], hsps: [], hspLibraries: [] },
-        sdkApis: [],
+        sdkApis: [sdkApiPath],
         obfuscationCacheDir: outputDir,
         exportRulePath: remoteHspExportRulePathFile
       };
@@ -161,7 +164,7 @@ describe('hsp support consumerFiles', () => {
           consumerFiles: ""
         },
         dependencies: { libraries: [], hars: [], hsps: [], hspLibraries: [] },
-        sdkApis: [],
+        sdkApis: [sdkApiPath],
         obfuscationCacheDir: outputDir,
         exportRulePath: remoteHarExportRulePathFile
       };
@@ -176,7 +179,7 @@ describe('hsp support consumerFiles', () => {
           consumerFiles: ""
         },
         dependencies: { libraries: [], hars: [], hsps: [], hspLibraries: [] },
-        sdkApis: [],
+        sdkApis: [sdkApiPath],
         obfuscationCacheDir: outputDir,
         exportRulePath: localHarExportRulePathFile
       };
@@ -196,7 +199,7 @@ describe('hsp support consumerFiles', () => {
           hsps: [],
           hspLibraries: []
         },
-        sdkApis: [],
+        sdkApis: [sdkApiPath],
         obfuscationCacheDir: outputDir,
         exportRulePath: localMainHspExportRulePathFile
       };
@@ -216,7 +219,7 @@ describe('hsp support consumerFiles', () => {
           hsps: [],
           hspLibraries: []
         },
-        sdkApis: [],
+        sdkApis: [sdkApiPath],
         obfuscationCacheDir: outputDir,
         exportRulePath: remoteMainHspExportRulePathFile
       };
@@ -236,7 +239,7 @@ describe('hsp support consumerFiles', () => {
           hsps: [],
           hspLibraries: [],
         },
-        sdkApis: [],
+        sdkApis: [sdkApiPath],
         obfuscationCacheDir: outputDir,
         exportRulePath: '',
       };

@@ -255,9 +255,11 @@ export class ObConfigResolver {
       (mergedConfigs.options.enablePropertyObfuscation ||
         (mergedConfigs.options.enableExportObfuscation && mergedConfigs.options.enableToplevelObfuscation));
 
-    if (needKeepSystemApi && sourceObConfig.obfuscationCacheDir) {
-      const systemApiCachePath: string = path.join(sourceObConfig.obfuscationCacheDir, 'systemApiCache.json');
-      if (isFileExist(systemApiCachePath)) {
+    if (needKeepSystemApi) {
+      const systemApiCachePath = sourceObConfig.obfuscationCacheDir
+        ? path.join(sourceObConfig.obfuscationCacheDir, 'systemApiCache.json')
+        : undefined;
+      if (systemApiCachePath && isFileExist(systemApiCachePath)) {
         startFilesEvent(EventList.GET_SYSTEM_API_CONFIGS_BY_CACHE);
         this.getSystemApiConfigsByCache(systemApiCachePath);
         endFilesEvent(EventList.GET_SYSTEM_API_CONFIGS_BY_CACHE);
@@ -698,11 +700,14 @@ export class ObConfigResolver {
    * component directory and pre_define.js file path needs to be concatenated
    * @param config
    */
-  private collectSystemApiWhitelist(config: MergedConfig, systemApiCachePath: string): void {
+  private collectSystemApiWhitelist(config: MergedConfig, systemApiCachePath: string | undefined): void {
     ApiExtractor.mPropertySet.clear();
     ApiExtractor.mSystemExportSet.clear();
     initScanProjectConfigByMergeConfig(config);
     const sdkApis: string[] = sortAndDeduplicateStringArr(this.sourceObConfig.sdkApis);
+    if (sdkApis.length === 0) {
+      throw new Error(`The list of SDK API paths is empty. Please ensure valid API paths are provided.`);
+    }
     let existPreDefineFilePath: string = '';
     let existArkUIWhitelistPath: string = '';
     const scannedRootFolder: Set<string> = new Set();
@@ -734,13 +739,20 @@ export class ObConfigResolver {
       systemApiContent.ReservedGlobalNames = Array.from(savedExportNamesSet);
     }
 
+    this.writeSystemApiCache(systemApiCachePath, systemApiContent);
+    ApiExtractor.mPropertySet.clear();
+    ApiExtractor.mSystemExportSet.clear();
+    resetScanProjectConfig();
+  }
+
+  private writeSystemApiCache(systemApiCachePath: string | undefined, systemApiContent: SystemApiContent): void {
+    if (!systemApiCachePath) {
+      return;
+    }
     if (!fs.existsSync(path.dirname(systemApiCachePath))) {
       fs.mkdirSync(path.dirname(systemApiCachePath), { recursive: true });
     }
     fs.writeFileSync(systemApiCachePath, JSON.stringify(systemApiContent, null, 2));
-    ApiExtractor.mPropertySet.clear();
-    ApiExtractor.mSystemExportSet.clear();
-    resetScanProjectConfig();
   }
 
   public collectSystemApiWhitelistForTest(config: MergedConfig, systemApiCachePath: string): void {
@@ -1139,6 +1151,9 @@ export function writeUnobfuscationContent(projectConfig: any): void {
 
   let configPath = unobfuscationOptions.mPrintPath;
   let printDir = projectConfig.obfuscationOptions.obfuscationCacheDir;
+  if (!printDir) {
+    return;
+  }
   let printUnobfPath = path.join(printDir, 'keptNames.json');
   printUnobfuscationReasons(configPath, printUnobfPath);
   let printWhitelistPath = path.join(printDir, 'whitelist.json');
