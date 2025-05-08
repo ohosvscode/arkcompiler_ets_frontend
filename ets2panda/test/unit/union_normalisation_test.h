@@ -111,8 +111,8 @@ public:
         publicContext_->sourceFile = &unit.input;
         publicContext_->allocator = allocator_.get();
         publicContext_->parser = &parser;
-        publicContext_->checker = checker;
-        publicContext_->analyzer = publicContext_->checker->GetAnalyzer();
+        publicContext_->PushChecker(checker);
+        publicContext_->PushAnalyzer(publicContext_->GetChecker()->GetAnalyzer());
         publicContext_->emitter = &emitter;
         publicContext_->parserProgram = program;
         publicContext_->diagnosticEngine = &diagnosticEngine_;

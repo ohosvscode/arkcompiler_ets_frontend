@@ -28,6 +28,7 @@ public:
     }
 
     bool Perform(public_lib::Context *ctx, parser::Program *program) override;
+
 };
 
 }  // namespace ark::es2panda::compiler

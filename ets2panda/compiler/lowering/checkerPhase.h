@@ -26,6 +26,7 @@ public:
     {
         return NAME;
     }
+    void FetchCache(public_lib::Context *ctx, parser::Program *program) override;
 
     bool Perform(public_lib::Context *ctx, parser::Program *program) override;
 };

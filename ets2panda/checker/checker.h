@@ -49,6 +49,7 @@ namespace ark::es2panda::checker {
 class ETSChecker;
 class InterfaceType;
 class GlobalTypesHolder;
+class SemanticAnalyzer;
 
 using StringLiteralPool = std::unordered_map<util::StringView, Type *>;
 using NumberLiteralPool = std::unordered_map<double, Type *>;
@@ -106,6 +107,11 @@ public:
     [[nodiscard]] GlobalTypesHolder *GetGlobalTypesHolder() const noexcept
     {
         return globalTypes_;
+    }
+
+    void SetGlobalTypesHolder(GlobalTypesHolder *globalTypes)
+    {
+        globalTypes_ = globalTypes;
     }
 
     [[nodiscard]] RelationHolder &IdenticalResults() noexcept

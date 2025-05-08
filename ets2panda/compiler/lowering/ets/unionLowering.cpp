@@ -24,7 +24,7 @@ namespace ark::es2panda::compiler {
 
 static constexpr std::string_view PREFIX = "$NamedAccessMeta-";
 
-static void ReplaceAll(std::string &str, std::string_view substr, std::string_view replacement)
+ void ReplaceAll(std::string &str, std::string_view substr, std::string_view replacement)
 {
     for (size_t pos = str.find(substr, 0); pos != std::string::npos; pos = str.find(substr, pos)) {
         str.replace(pos, substr.size(), replacement);
@@ -32,7 +32,7 @@ static void ReplaceAll(std::string &str, std::string_view substr, std::string_vi
     }
 }
 
-static std::string GetAccessClassName(const checker::ETSUnionType *unionType)
+ std::string GetAccessClassName(const checker::ETSUnionType *unionType)
 {
     std::stringstream ss;
     ss << PREFIX;
@@ -44,7 +44,7 @@ static std::string GetAccessClassName(const checker::ETSUnionType *unionType)
     return res;
 }
 
-static ir::ClassDefinition *GetUnionAccessClass(checker::ETSChecker *checker, varbinder::VarBinder *varbinder,
+ ir::ClassDefinition *GetUnionAccessClass(checker::ETSChecker *checker, varbinder::VarBinder *varbinder,
                                                 std::string const &name)
 {
     // Create the name for the synthetic class node
@@ -71,12 +71,12 @@ static ir::ClassDefinition *GetUnionAccessClass(checker::ETSChecker *checker, va
 
     auto globalBlock = varbinder->Program()->Ast();
     classDecl->SetParent(globalBlock);
-    globalBlock->Statements().push_back(classDecl);
+    globalBlock->AddStatement(classDecl);
     classDecl->Check(checker);
     return classDef;
 }
 
-static std::tuple<varbinder::LocalVariable *, checker::Signature *> CreateNamedAccessMethod(
+ std::tuple<varbinder::LocalVariable *, checker::Signature *> CreateNamedAccessMethod(
     checker::ETSChecker *checker, varbinder::VarBinder *varbinder, ir::MemberExpression *expr)
 {
     auto allocator = checker->Allocator();
@@ -126,7 +126,7 @@ static std::tuple<varbinder::LocalVariable *, checker::Signature *> CreateNamedA
             method->TsType()->AsETSFunctionType()->CallSignatures().front()};
 }
 
-static varbinder::LocalVariable *CreateNamedAccessProperty(checker::ETSChecker *checker,
+ varbinder::LocalVariable *CreateNamedAccessProperty(checker::ETSChecker *checker,
                                                            varbinder::VarBinder *varbinder, ir::MemberExpression *expr)
 {
     auto *const allocator = checker->Allocator();
@@ -158,7 +158,7 @@ static varbinder::LocalVariable *CreateNamedAccessProperty(checker::ETSChecker *
     return var->AsLocalVariable();
 }
 
-static varbinder::LocalVariable *CreateNamedAccess(checker::ETSChecker *checker, varbinder::VarBinder *varbinder,
+ varbinder::LocalVariable *CreateNamedAccess(checker::ETSChecker *checker, varbinder::VarBinder *varbinder,
                                                    ir::MemberExpression *expr)
 {
     auto type = expr->TsType();
@@ -191,7 +191,7 @@ static varbinder::LocalVariable *CreateNamedAccess(checker::ETSChecker *checker,
     return CreateNamedAccessProperty(checker, varbinder, expr);
 }
 
-static void HandleUnionPropertyAccess(checker::ETSChecker *checker, varbinder::VarBinder *vbind,
+ void HandleUnionPropertyAccess(checker::ETSChecker *checker, varbinder::VarBinder *vbind,
                                       ir::MemberExpression *expr)
 {
     if (expr->PropVar() != nullptr) {
@@ -203,7 +203,7 @@ static void HandleUnionPropertyAccess(checker::ETSChecker *checker, varbinder::V
     ES2PANDA_ASSERT(expr->PropVar() != nullptr);
 }
 
-static ir::TSAsExpression *GenAsExpression(checker::ETSChecker *checker, checker::Type *const opaqueType,
+ ir::TSAsExpression *GenAsExpression(checker::ETSChecker *checker, checker::Type *const opaqueType,
                                            ir::Expression *const node, ir::AstNode *const parent)
 {
     auto *const typeNode = checker->AllocNode<ir::OpaqueTypeNode>(opaqueType, checker->Allocator());
@@ -219,14 +219,14 @@ static ir::TSAsExpression *GenAsExpression(checker::ETSChecker *checker, checker
  *      where (ref) is some unboxable type from union constituent types.
  *  Finally, `(union) as (prim)` expression replaces union_node that came above.
  */
-static ir::TSAsExpression *UnionCastToPrimitive(checker::ETSChecker *checker, checker::ETSObjectType *unboxableRef,
+ ir::TSAsExpression *UnionCastToPrimitive(checker::ETSChecker *checker, checker::ETSObjectType *unboxableRef,
                                                 checker::Type *unboxedPrim, ir::Expression *unionNode)
 {
     auto *const unionAsRefExpression = GenAsExpression(checker, unboxableRef, unionNode, nullptr);
     return GenAsExpression(checker, unboxedPrim, unionAsRefExpression, unionNode->Parent());
 }
 
-static ir::TSAsExpression *HandleUnionCastToPrimitive(checker::ETSChecker *checker, ir::TSAsExpression *expr)
+ ir::TSAsExpression *HandleUnionCastToPrimitive(checker::ETSChecker *checker, ir::TSAsExpression *expr)
 {
     auto *const unionType = expr->Expr()->TsType()->AsETSUnionType();
     auto *sourceType = unionType->FindExactOrBoxedType(checker, expr->TsType());
@@ -263,7 +263,7 @@ static ir::TSAsExpression *HandleUnionCastToPrimitive(checker::ETSChecker *check
 
 bool UnionLowering::PerformForModule(public_lib::Context *ctx, parser::Program *program)
 {
-    checker::ETSChecker *checker = ctx->checker->AsETSChecker();
+    checker::ETSChecker *checker = ctx->GetChecker()->AsETSChecker();
 
     program->Ast()->TransformChildrenRecursively(
         // CC-OFFNXT(G.FMT.14-CPP) project code style
@@ -292,7 +292,7 @@ bool UnionLowering::PerformForModule(public_lib::Context *ctx, parser::Program *
 
 bool UnionLowering::PostconditionForModule(public_lib::Context *ctx, const parser::Program *program)
 {
-    bool current = !program->Ast()->IsAnyChild([checker = ctx->checker->AsETSChecker()](ir::AstNode *ast) {
+    bool current = !program->Ast()->IsAnyChild([checker = ctx->GetChecker()->AsETSChecker()](ir::AstNode *ast) {
         if (!ast->IsMemberExpression() || ast->AsMemberExpression()->Object()->TsType() == nullptr) {
             return false;
         }

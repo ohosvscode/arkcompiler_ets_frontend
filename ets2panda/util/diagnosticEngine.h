@@ -79,6 +79,13 @@ public:
         LogDiagnostic<Diagnostic>(std::forward<T>(args)...);
     }
 
+    void ClearDiagnostics()
+    {
+        for (auto &it:diagnostics_) {
+            it.clear();
+        }
+    }
+
     // NOTE(schernykh): should be removed
     void Log([[maybe_unused]] const ThrowableDiagnostic &error)
     {

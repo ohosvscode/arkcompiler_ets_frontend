@@ -71,6 +71,7 @@
 #include "ir/ts/tsThisType.h"
 #include "generated/signatures.h"
 #include "generated/diagnostic.h"
+#include "public/public.h"
 
 namespace ark::es2panda::parser {
 class FunctionContext;
@@ -131,7 +132,7 @@ void ETSParser::ParseProgram(ScriptKind kind)
     if ((GetContext().Status() & parser::ParserStatus::DEPENDENCY_ANALYZER_MODE) == 0) {
         script = ParseETSGlobalScript(startLoc, statements);
     } else {
-        script = ParseImportsOnly(startLoc, statements);
+        script = ParseImportsAndReExportOnly(startLoc, statements);
     }
 
     if ((GetContext().Status() & ParserStatus::IN_PACKAGE) != 0) {
@@ -161,7 +162,7 @@ ir::ETSModule *ETSParser::ParseETSGlobalScript(lexer::SourcePosition startLoc, A
     return etsModule;
 }
 
-ir::ETSModule *ETSParser::ParseImportsOnly(lexer::SourcePosition startLoc, ArenaVector<ir::Statement *> &statements)
+ir::ETSModule *ETSParser::ParseImportsAndReExportOnly(lexer::SourcePosition startLoc, ArenaVector<ir::Statement *> &statements)
 {
     ETSNolintParser etsnolintParser(this);
     etsnolintParser.CollectETSNolints();
@@ -207,8 +208,19 @@ ArenaVector<ir::ETSImportDeclaration *> ETSParser::ParseDefaultSources(std::stri
     GetContext().Status() |= ParserStatus::IN_DEFAULT_IMPORTS;
     auto statements = ParseImportDeclarations();
     GetContext().Status() &= ~ParserStatus::IN_DEFAULT_IMPORTS;
+    static bool ekko = false;
 
-    AddExternalSource(ParseSources());
+    if (ekko) {
+        return statements;
+    }
+
+    if (Context()->globalContext != nullptr && Context()->globalContext->stdLibAstCache != nullptr) {
+        globalProgram_->MergeExternalSource(Context()->globalContext->stdLibAstCache);
+        importPathManager_->ClearParseList();
+    } else {
+        ekko = true;
+        AddExternalSource(ParseSources());
+    }
     return statements;
 }
 
@@ -279,6 +291,20 @@ std::vector<Program *> ETSParser::ParseSources(bool firstSource)
             if (parseList[idx].isParsed) {
                 continue;
             }
+
+            if (Context()->globalContext != nullptr) {
+                auto &importData = parseList[idx].importData;
+                auto src = importData.HasSpecifiedDeclPath() ? importData.declPath : importData.resolvedSource;
+                const auto &absPath = std::string {util::Path{src, Allocator()}.GetAbsolutePath()};
+                auto cacheExtProgs = Context()->globalContext->cachedExternalPrograms;
+                if (cacheExtProgs.find(absPath) != cacheExtProgs.end() && cacheExtProgs[absPath] != nullptr) {
+                    globalProgram_->MergeExternalSource(cacheExtProgs[absPath]);
+                    importPathManager_->MarkAsParsed(parseList[idx].importData.resolvedSource);
+                    continue;
+                }
+
+            }
+
             const auto &data = parseList[idx].importData;
             if (data.declPath.empty()) {
                 importPathManager_->MarkAsParsed(data.resolvedSource);

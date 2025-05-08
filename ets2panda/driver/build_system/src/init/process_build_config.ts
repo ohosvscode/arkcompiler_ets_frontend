@@ -90,6 +90,7 @@ export function initBuildEnv(buildConfig: BuildConfig): void {
 
 function initKoalaWrapper(buildConfig: BuildConfig): void {
   let koalaWrapperPath: string = path.resolve(buildConfig.buildSdkPath as string, KOALA_WRAPPER_PATH_FROM_SDK);
+  console.log("koalaWrapperPath: ", koalaWrapperPath);
   const { arkts, arktsGlobal } = require(koalaWrapperPath);
   buildConfig.arkts = arkts;
   buildConfig.arktsGlobal = arktsGlobal;

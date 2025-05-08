@@ -167,9 +167,7 @@ void GlobalClassHandler::MergeNamespace(ArenaVector<ir::ETSModule *> &namespaces
                 ES2PANDA_ASSERT(res->second->Annotations().empty());
                 res->second->SetAnnotations(std::move(ns->Annotations()));
             }
-            for (auto *statement : ns->Statements()) {
-                res->second->Statements().emplace_back(statement);
-            }
+            res->second->AddStatements(ns->Statements());
             namespaces.erase(it);
         } else {
             nsMap.insert({ns->Ident()->Name(), ns});
@@ -178,10 +176,10 @@ void GlobalClassHandler::MergeNamespace(ArenaVector<ir::ETSModule *> &namespaces
     }
 }
 
-ArenaVector<ir::ClassDeclaration *> GlobalClassHandler::TransformNamespaces(ArenaVector<ir::ETSModule *> &namespaces,
-                                                                            parser::Program *program)
+ArenaVector<ir::Statement *> GlobalClassHandler::TransformNamespaces(ArenaVector<ir::ETSModule *> &namespaces,
+                                                                     parser::Program *program)
 {
-    ArenaVector<ir::ClassDeclaration *> classDecls {allocator_->Adapter()};
+    ArenaVector<ir::Statement *> classDecls {allocator_->Adapter()};
     MergeNamespace(namespaces, program);
     for (auto ns : namespaces) {
         classDecls.emplace_back(TransformNamespace(ns, program));
@@ -226,7 +224,7 @@ ir::ClassDeclaration *GlobalClassHandler::TransformNamespace(ir::ETSModule *ns, 
     for (auto *cls : globalClasses) {
         globalClass->Body().emplace_back(cls);
         cls->SetParent(globalClass);
-        CollectNamespaceExportedClasses(cls->Definition());
+        CollectNamespaceExportedClasses(cls->AsClassDeclaration()->Definition());
     }
 
     // Add rest statement, such as type declaration
@@ -241,10 +239,10 @@ ir::ClassDeclaration *GlobalClassHandler::TransformNamespace(ir::ETSModule *ns, 
 void GlobalClassHandler::CollectProgramGlobalClasses(parser::Program *program, ArenaVector<ir::ETSModule *> namespaces)
 {
     auto classDecls = TransformNamespaces(namespaces, program);
+    program->Ast()->AddStatements(classDecls);
     for (auto cls : classDecls) {
-        program->Ast()->Statements().push_back(cls);
         cls->SetParent(program->Ast());
-        CollectNamespaceExportedClasses(cls->Definition());
+        CollectNamespaceExportedClasses(cls->AsClassDeclaration()->Definition());
     }
 }
 
@@ -281,7 +279,7 @@ void GlobalClassHandler::SetupGlobalClass(const ArenaVector<parser::Program *> &
     ArenaVector<GlobalStmts> initializerBlock(allocator_->Adapter());
     ArenaVector<ir::ETSModule *> namespaces(allocator_->Adapter());
 
-    for (auto program : programs) {
+    for (auto const program : programs) {
         program->Ast()->IterateRecursively([this](ir::AstNode *node) { AddStaticBlockToClass(node); });
         auto &body = program->Ast()->Statements();
         auto stmts = CollectProgramGlobalStatements(body, globalClass, program->Ast());
@@ -301,7 +299,7 @@ void GlobalClassHandler::SetupGlobalClass(const ArenaVector<parser::Program *> &
         program->SetGlobalClass(globalClass);
     }
 
-    globalProgram->Ast()->Statements().emplace_back(globalDecl);
+    globalProgram->Ast()->AddStatement(globalDecl);
     globalDecl->SetParent(globalProgram->Ast());
     globalClass->SetGlobalInitialized();
     CollectProgramGlobalClasses(globalProgram, namespaces);
@@ -383,7 +381,7 @@ void GlobalClassHandler::AddInitCallToStaticBlock(ir::ClassDefinition *globalCla
     auto *blockBody = staticBlock->Function()->Body()->AsBlockStatement();
     auto exprStmt = NodeAllocator::Alloc<ir::ExpressionStatement>(allocator_, callExpr);
     exprStmt->SetParent(blockBody);
-    blockBody->Statements().emplace_back(exprStmt);
+    blockBody->AddStatement(exprStmt);
 }
 
 ir::Identifier *GlobalClassHandler::RefIdent(const util::StringView &name)

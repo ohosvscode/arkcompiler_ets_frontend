@@ -19,7 +19,8 @@
   },
   "dependencies": {
     "commander": "11.0.0",
-    "log4js": "6.7.1"
+    "log4js": "6.7.1",
+    "ohos-typescript": "file:../../../../../out/sdk/mingw_x86_64/obj/third_party/typescript/ohos-typescript-4.9.5-r4.tgz"
   },
   "bundleDependencies": [
     "ohos-typescript"

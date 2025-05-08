@@ -44,6 +44,7 @@
   },
   "dependencies": {
     "commander": "^9.4.0",
+    "homecheck": "file:homecheck/homecheck-0.9.11-arkts1.2.tgz",
     "log4js": "^6.4.0",
     "yup": "^1.4.0"
   },
