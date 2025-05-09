@@ -105,6 +105,7 @@ import {
   ESLIB_SHAREDARRAYBUFFER
 } from './utils/consts/ConcurrentAPI';
 import { BaseTypeScriptLinter } from './BaseTypeScriptLinter';
+import WorkerUtils from './utils/functions/WorkerUtils';
 
 interface InterfaceSymbolTypeResult {
   propNames: string[];
@@ -133,6 +134,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
   private interfaceMap: Map<string, Set<ApiInfo>> = new Map<string, Set<ApiInfo>>();
   static pathMap: Map<string, Set<ApiInfo>>;
   static indexedTypeSet: Set<ApiListItem>;
+  static typeQuerySet: Set<ApiListItem>;
   static globalApiInfo: Map<string, Set<ApiListItem>>;
   static symbotIterSet: Set<string>;
 
@@ -200,6 +202,12 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     }
   }
 
+  private static addSdkTypeQuerySetSetData(item: ApiListItem): void {
+    if (item.api_info.problem === SdkProblem.TypeQuery) {
+      TypeScriptLinter.typeQuerySet.add(item);
+    }
+  }
+
   private static addGlobalApiInfosCollocetionData(item: ApiListItem): void {
     const problemType = item.api_info.problem;
     const isGlobal = item.is_global;
@@ -214,6 +222,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
 
   private static initSdkWhitelist(): void {
     TypeScriptLinter.indexedTypeSet = new Set<ApiListItem>();
+    TypeScriptLinter.typeQuerySet = new Set<ApiListItem>();
     const list: ApiList = new ApiList(apiWhiteList);
     if (list?.api_list?.length > 0) {
       for (const item of list.api_list) {
@@ -224,6 +233,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
           TypeScriptLinter.addOrUpdateData(TypeScriptLinter.pathMap, `'${path}'`, item.api_info);
         });
         TypeScriptLinter.addSdkIndexedTypeSetData(item);
+        TypeScriptLinter.addSdkTypeQuerySetSetData(item);
         TypeScriptLinter.addGlobalApiInfosCollocetionData(item);
       }
     }
@@ -826,16 +836,27 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
   }
 
   private updateDataSdkJsonInfo(importDeclNode: ts.ImportDeclaration, importClause: ts.ImportClause): void {
-    const sdkInfo = TypeScriptLinter.pathMap.get(importDeclNode.moduleSpecifier.getText());
-    if (sdkInfo && importClause.namedBindings) {
-      const namedImports = importClause.namedBindings as ts.NamedImports;
-      namedImports.elements.forEach((element) => {
-        const elementName = element.name.getText();
-        sdkInfo.forEach((info) => {
-          TypeScriptLinter.addOrUpdateData(this.interfaceMap, elementName, info);
-        });
-      });
+    const sdkInfo =TypeScriptLinter.pathMap.get(importDeclNode.moduleSpecifier.getText());
+    if (!sdkInfo) {
+      return;
     }
+    if (importClause.namedBindings) {
+      if (ts.isNamedImports(importClause.namedBindings)) {
+        const namedImports = importClause.namedBindings as ts.NamedImports;
+        namedImports.elements?.forEach((element) => {
+            const elementName = element.name.getText();
+            sdkInfo.forEach((info) => {
+                TypeScriptLinter.addOrUpdateData(this.interfaceMap, elementName, info);
+            });
+        });
+      } else if (ts.isNamespaceImport(importClause.namedBindings)) {
+        const namespaceImport = importClause.namedBindings as ts.NamespaceImport;
+        const namespaceName = namespaceImport.name.getText();
+        sdkInfo.forEach((info) => {
+            TypeScriptLinter.addOrUpdateData(this.interfaceMap, namespaceName, info);
+        });
+      }
+  }
   }
 
   private handleImportDeclaration(node: ts.Node): void {
@@ -6677,25 +6698,22 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     }
   }
 
-  private handleSdkTypeQuery(decl: ts.PropertyAccessExpression): void {
-    if (!this.options.arkts2 || !ts.isPropertyAccessExpression(decl)) {
+  private handleSdkTypeQuery(node: ts.PropertyAccessExpression): void {
+    if (!this.options.arkts2 ||node.name.text !== 'self') {
+        return;
+    }
+    let currentExpression: ts.Expression = node.expression;
+    const symbol = WorkerUtils.getSymbolFromExpression(currentExpression, this.tsTypeChecker);
+    if (!symbol) {
       return;
     }
-    if (ts.isPropertyAccessExpression(decl.expression)) {
-      const importApiName = ts.isIdentifier(decl.expression.expression) && decl.expression.expression.text || '';
-      const sdkInfos = importApiName && this.interfaceMap.get(importApiName);
-      if (!sdkInfos) {
-        return;
-      }
-      const apiName = ts.isIdentifier(decl.name) && decl.name.text || '';
-      const matchedApi = [...sdkInfos].find((sdkInfo) => {
-        return sdkInfo.api_name === apiName;
-      });
-      if (matchedApi) {
-        this.incrementCounters(decl.name, FaultID.SdkTypeQuery);
-      }
+    
+    if (symbol && WorkerUtils.isSymbolFromThirdParty(symbol, this.tsTypeChecker)) {
+      this.incrementCounters(node.name, FaultID.SdkTypeQuery);
+      return;
     }
-  }
+
+}
 
   private handleSymbolIterator(decl: ts.PropertyAccessExpression): void {
     if (!this.options.arkts2 || TypeScriptLinter.symbotIterSet.size === 0 || decl.getText() !== SYMBOL_ITERATOR) {

@@ -15,9 +15,119 @@
     ],
     "result": [
         {
-            "line": 18,
+            "line": 23,
+            "column": 7,
+            "endLine": 23,
+            "endColumn": 37,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 24,
+            "column": 7,
+            "endLine": 24,
+            "endColumn": 37,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 25,
+            "column": 17,
+            "endLine": 25,
+            "endColumn": 18,
+            "problem": "ObjectLiteralNoContextType",
+            "suggest": "",
+            "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 28,
+            "column": 7,
+            "endLine": 28,
+            "endColumn": 28,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 29,
+            "column": 7,
+            "endLine": 29,
+            "endColumn": 33,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 30,
+            "column": 7,
+            "endLine": 30,
+            "endColumn": 37,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 32,
+            "column": 12,
+            "endLine": 32,
+            "endColumn": 16,
+            "problem": "SdkTypeQuery",
+            "suggest": "",
+            "rule": "Using typeof as a type is not allowed in this API (sdk-type-query)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 34,
+            "column": 12,
+            "endLine": 34,
+            "endColumn": 16,
+            "problem": "SdkTypeQuery",
+            "suggest": "",
+            "rule": "Using typeof as a type is not allowed in this API (sdk-type-query)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 36,
+            "column": 20,
+            "endLine": 36,
+            "endColumn": 24,
+            "problem": "SdkTypeQuery",
+            "suggest": "",
+            "rule": "Using typeof as a type is not allowed in this API (sdk-type-query)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 38,
+            "column": 20,
+            "endLine": 38,
+            "endColumn": 24,
+            "problem": "SdkTypeQuery",
+            "suggest": "",
+            "rule": "Using typeof as a type is not allowed in this API (sdk-type-query)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 40,
+            "column": 14,
+            "endLine": 40,
+            "endColumn": 18,
+            "problem": "SdkTypeQuery",
+            "suggest": "",
+            "rule": "Using typeof as a type is not allowed in this API (sdk-type-query)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 42,
             "column": 19,
-            "endLine": 18,
+            "endLine": 42,
             "endColumn": 23,
             "problem": "SdkTypeQuery",
             "suggest": "",
@@ -25,30 +135,10 @@
             "severity": "ERROR"
         },
         {
-            "line": 20,
-            "column": 7,
-            "endLine": 20,
-            "endColumn": 36,
-            "problem": "AnyType",
-            "suggest": "",
-            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 20,
-            "column": 32,
-            "endLine": 20,
-            "endColumn": 36,
-            "problem": "SdkTypeQuery",
-            "suggest": "",
-            "rule": "Using typeof as a type is not allowed in this API (sdk-type-query)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 22,
-            "column": 31,
-            "endLine": 22,
-            "endColumn": 35,
+            "line": 44,
+            "column": 24,
+            "endLine": 44,
+            "endColumn": 28,
             "problem": "SdkTypeQuery",
             "suggest": "",
             "rule": "Using typeof as a type is not allowed in this API (sdk-type-query)",

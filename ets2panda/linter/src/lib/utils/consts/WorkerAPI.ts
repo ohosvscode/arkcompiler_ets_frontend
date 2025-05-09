@@ -15,3 +15,7 @@
 
 export const WORKER_TEXT = 'worker';
 export const WORKER_MODULES = ['@ohos.worker', '@kit.ArkTS'];
+export enum WORKER_KEYWORDS {
+    self = 'self',
+    parentPort = 'parentPort'
+}
