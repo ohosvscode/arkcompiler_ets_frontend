@@ -25,8 +25,8 @@ import { parseCommandLine } from './CommandLineParser';
 import { compileLintOptions, getEtsLoaderPath } from '../lib/ts-compiler/Compiler';
 import { logStatistics } from '../lib/statistics/StatisticsLogger';
 import { arkts2Rules } from '../lib/utils/consts/ArkTS2Rules';
-import type { ProblemInfo as HomeCheckProblemInfo } from 'homecheck';
-import { MigrationTool } from 'homecheck';
+// import type { ProblemInfo as HomeCheckProblemInfo } from 'homecheck';
+// import { MigrationTool } from 'homecheck';
 import { getHomeCheckConfigInfo } from '../lib/HomeCheck';
 
 export function run(): void {
@@ -55,21 +55,21 @@ async function runIdeInteractiveMode(cmdOptions: CommandLineOptions): Promise<vo
   cmdOptions.disableStrictDiagnostics = true;
   const compileOptions = compileLintOptions(cmdOptions);
   const result = lint(compileOptions, getEtsLoaderPath(compileOptions));
-  const mergedProblems = new Map<string, HomeCheckProblemInfo[]>();
+  const mergedProblems = new Map<string, ProblemInfo[]>();
 
-  if (cmdOptions.homecheck === true) {
-    const { ruleConfigInfo, projectConfigInfo } = getHomeCheckConfigInfo(cmdOptions);
-    const migrationTool = new MigrationTool(ruleConfigInfo, projectConfigInfo);
-    await migrationTool.buildCheckEntry();
-    const homeCheckResult = await migrationTool.start();
+  // if (cmdOptions.homecheck === true) {
+  //   const { ruleConfigInfo, projectConfigInfo } = getHomeCheckConfigInfo(cmdOptions);
+  //   const migrationTool = new MigrationTool(ruleConfigInfo, projectConfigInfo);
+  //   await migrationTool.buildCheckEntry();
+  //   const homeCheckResult = await migrationTool.start();
 
-    for (const [filePath, problems] of homeCheckResult) {
-      if (!mergedProblems.has(filePath)) {
-        mergedProblems.set(filePath, []);
-      }
-      mergedProblems.get(filePath)!.push(...problems);
-    }
-  }
+  //   for (const [filePath, problems] of homeCheckResult) {
+  //     if (!mergedProblems.has(filePath)) {
+  //       mergedProblems.set(filePath, []);
+  //     }
+  //     mergedProblems.get(filePath)!.push(...problems);
+  //   }
+  // }
 
   for (const [filePath, problems] of result.problemsInfos) {
     if (!mergedProblems.has(filePath)) {
