@@ -370,6 +370,7 @@ AstNode *AstNode::GetOrCreateHistoryNode() const
     AstNode *node = nullptr;
 
     if (HistoryEnabled()) {
+        //ES2PANDA_ASSERT(!GetTopStatement()->AsETSModule()->Program()->IsASTLowered());
         node = history_->At(compiler::GetPhaseManager()->CurrentPhaseId());
         if (node == nullptr) {
             node = history_->Get(compiler::GetPhaseManager()->PreviousPhaseId());

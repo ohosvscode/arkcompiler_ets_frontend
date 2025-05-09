@@ -423,11 +423,11 @@ protected:
 
 private:
     template <size_t... IS>
-    explicit ETSObjectType(ArenaAllocator *allocator, util::StringView name, util::StringView assemblerName,
+    explicit ETSObjectType([[maybe_unused]] ArenaAllocator *allocator, util::StringView name, util::StringView assemblerName,
                            std::tuple<ir::AstNode *, ETSObjectFlags, TypeRelation *> info,
                            [[maybe_unused]] std::index_sequence<IS...> s)
         : Type(TypeFlag::ETS_OBJECT),
-          allocator_(allocator),
+          allocator_(new ThreadSafeArenaAllocator(SpaceType::SPACE_TYPE_COMPILER, nullptr, true)),
           name_(name),
           internalName_(assemblerName),
           declNode_(std::get<ir::AstNode *>(info)),
@@ -473,7 +473,7 @@ private:
 
     ir::TSTypeParameterDeclaration *GetTypeParams() const;
 
-    ArenaAllocator *const allocator_;
+    ThreadSafeArenaAllocator *const allocator_;
     util::StringView const name_;
     util::StringView const internalName_;
     ir::AstNode *const declNode_;

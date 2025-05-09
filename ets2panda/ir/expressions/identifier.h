@@ -73,7 +73,7 @@ public:
 
     [[nodiscard]] util::StringView &Name() noexcept
     {
-        return GetOrCreateHistoryNodeAs<Identifier>()->name_;
+        return GetHistoryNodeAs<Identifier>()->name_;
     }
 
     void SetName(const util::StringView &newName) noexcept;

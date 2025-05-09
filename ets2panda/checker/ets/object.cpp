@@ -1092,7 +1092,7 @@ void ETSChecker::MaybeReportErrorsForOverridingValidation(ArenaVector<ETSFunctio
 
 void ETSChecker::ValidateOverriding(ETSObjectType *classType, const lexer::SourcePosition &pos)
 {
-    if (auto t = cachedComputedAbstracts_.find(classType);t!=cachedComputedAbstracts_.end()) {
+    if (auto it = cachedComputedAbstracts_.find(classType);it!=cachedComputedAbstracts_.end()) {
         return;
     }
 

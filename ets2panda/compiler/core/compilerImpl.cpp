@@ -158,6 +158,11 @@ static bool RunVerifierAndPhases(public_lib::Context &context, parser::Program &
             return false;
         }
 
+        if (phase->Name() == "CheckerPhase") {
+            Recheck(context.phaseManager, context.GetChecker()->VarBinder()->AsETSBinder(),
+                    context.GetChecker()->AsETSChecker(), program.Ast());
+        }
+
         if (verifier.IntroduceNewInvariants(phase->Name());
             verifierEachPhase || options.HasVerifierPhase(phase->Name())) {
             verifier.Verify(phase->Name());
@@ -356,7 +361,7 @@ static pandasm::Program *Compile(const CompilationUnit &unit, CompilerImpl *comp
 
     checker2.SetGlobalTypesHolder(checker.GetGlobalTypesHolder());
     MarkAsLowered(program);
-    program2.MarkASTAsLowered();
+    //program2.MarkASTAsLowered();
 
     for (auto &it : program.ExternalSources()) {
         program2.ExternalSources().insert_or_assign(it.first, it.second);
@@ -426,7 +431,7 @@ static pandasm::Program *Compile(const CompilationUnit &unit, CompilerImpl *comp
 
     checker3.SetGlobalTypesHolder(checker.GetGlobalTypesHolder());
     MarkAsLowered(program);
-    program3.MarkASTAsLowered();
+    //program3.MarkASTAsLowered();
 
     for (auto &it : program.ExternalSources()) {
         program3.ExternalSources().insert_or_assign(it.first, it.second);

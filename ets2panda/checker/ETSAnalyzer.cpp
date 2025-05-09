@@ -1621,7 +1621,7 @@ checker::Type *ETSAnalyzer::Check(ir::Identifier *expr) const
 }
 
 std::pair<checker::Type *, util::StringView> SearchReExportsType(ETSObjectType *baseType, ir::MemberExpression *expr,
-                                                                 util::StringView &aliasName, ETSChecker *checker)
+                                                                 util::StringView const &aliasName, ETSChecker *checker)
 {
     std::pair<ETSObjectType *, util::StringView> ret {};
 
@@ -1704,8 +1704,8 @@ checker::Type *ETSAnalyzer::Check(ir::MemberExpression *expr) const
     if (baseType->IsETSObjectType() && !baseType->AsETSObjectType()->ReExports().empty() &&
         baseType->AsETSObjectType()->GetProperty(expr->Property()->AsIdentifier()->Name(),
                                                  PropertySearchFlags::SEARCH_ALL) == nullptr) {
-        if (auto reExportType = SearchReExportsType(baseType->AsETSObjectType(), expr,
-                                                    expr->Property()->AsIdentifier()->Name(), checker);
+        auto const &name = expr->Property()->AsIdentifier()->Name();
+        if (auto reExportType = SearchReExportsType(baseType->AsETSObjectType(), expr, name, checker);
             reExportType.first != nullptr) {
             baseType = reExportType.first;
             expr->object_->AsIdentifier()->SetTsType(baseType);
