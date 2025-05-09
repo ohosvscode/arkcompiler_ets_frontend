@@ -39,7 +39,7 @@
                 {
                     "start": 676,
                     "end": 676,
-                    "replacementText": "let GeneratedImportVar_1 = ESObject.load('./oh_modules/interop_import_js_rules');\nlet ff1 = GeneratedImportVar_1.getPropertyByName('ff1');\n"
+                    "replacementText": "let GeneratedImportVar_1 = ESValue.load('./oh_modules/interop_import_js_rules');\nlet ff1 = GeneratedImportVar_1.getPropertyByName('ff1');\n"
                 }
             ],
             "suggest": "",

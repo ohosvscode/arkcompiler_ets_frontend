@@ -32,9 +32,15 @@
             "problem": "InteropDirectAccessToTSTypes",
             "autofix": [
                 {
+<<<<<<< HEAD
                     "start": 744,
                     "end": 775,
                     "replacementText": "objectLiteralType.setPropertyByName('name',ESObject.wrap(\"test\"))"
+=======
+                    "start": 731,
+                    "end": 762,
+                    "replacementText": "objectLiteralType.setPropertyByName('name',ESValue.wrap(\"test\"))"
+>>>>>>> ba635d536 (Modify ESObject to ESValue)
                 }
             ],
             "suggest": "",
@@ -49,9 +55,15 @@
             "problem": "InteropDirectAccessToTSTypes",
             "autofix": [
                 {
+<<<<<<< HEAD
                     "start": 777,
                     "end": 807,
                     "replacementText": "intersectionType.setPropertyByName('name',ESObject.wrap(\"test\"))"
+=======
+                    "start": 764,
+                    "end": 794,
+                    "replacementText": "intersectionType.setPropertyByName('name',ESValue.wrap(\"test\"))"
+>>>>>>> ba635d536 (Modify ESObject to ESValue)
                 }
             ],
             "suggest": "",

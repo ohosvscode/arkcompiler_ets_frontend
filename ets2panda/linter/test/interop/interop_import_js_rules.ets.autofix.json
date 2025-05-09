@@ -43,7 +43,7 @@
                 {
                     "start": 1102,
                     "end": 1102,
-                    "replacementText": "let GeneratedImportVar_1 = ESObject.load('./oh_modules/interop_import_js_rules');\nlet foo = GeneratedImportVar_1.getPropertyByName('foo');\n",
+                    "replacementText": "let GeneratedImportVar_1 = ESValue.load('./oh_modules/interop_import_js_rules');\nlet foo = GeneratedImportVar_1.getPropertyByName('foo');\n",
                     "line": 17,
                     "column": 1,
                     "endLine": 17,
@@ -83,7 +83,7 @@
                 {
                     "start": 1102,
                     "end": 1102,
-                    "replacementText": "let GeneratedImportVar_2 = ESObject.load('./oh_modules/interop_import_js_rules');\nlet ff1 = GeneratedImportVar_2.getPropertyByName('ff1');\nlet ff2 = GeneratedImportVar_2.getPropertyByName('ff2');\n",
+                    "replacementText": "let GeneratedImportVar_2 = ESValue.load('./oh_modules/interop_import_js_rules');\nlet ff1 = GeneratedImportVar_2.getPropertyByName('ff1');\nlet ff2 = GeneratedImportVar_2.getPropertyByName('ff2');\n",
                     "line": 18,
                     "column": 1,
                     "endLine": 18,
@@ -123,7 +123,7 @@
                 {
                     "start": 1102,
                     "end": 1102,
-                    "replacementText": "let GeneratedImportVar_3 = ESObject.load('./oh_modules/interop_import_js_rules');\nlet A = GeneratedImportVar_3.getPropertyByName('A');\n",
+                    "replacementText": "let GeneratedImportVar_3 = ESValue.load('./oh_modules/interop_import_js_rules');\nlet A = GeneratedImportVar_3.getPropertyByName('A');\n",
                     "line": 20,
                     "column": 1,
                     "endLine": 20,
@@ -163,7 +163,7 @@
                 {
                     "start": 1102,
                     "end": 1102,
-                    "replacementText": "let GeneratedImportVar_4 = ESObject.load('./oh_modules/interop_import_js_rules');\nlet C = GeneratedImportVar_4.getPropertyByName('C');\n",
+                    "replacementText": "let GeneratedImportVar_4 = ESValue.load('./oh_modules/interop_import_js_rules');\nlet C = GeneratedImportVar_4.getPropertyByName('C');\n",
                     "line": 21,
                     "column": 1,
                     "endLine": 21,
@@ -203,7 +203,7 @@
                 {
                     "start": 1102,
                     "end": 1102,
-                    "replacementText": "let GeneratedImportVar_5 = ESObject.load('./oh_modules/interop_import_js_rules');\nlet ff3 = GeneratedImportVar_5.getPropertyByName('ff3');\n",
+                    "replacementText": "let GeneratedImportVar_5 = ESValue.load('./oh_modules/interop_import_js_rules');\nlet ff3 = GeneratedImportVar_5.getPropertyByName('ff3');\n",
                     "line": 23,
                     "column": 1,
                     "endLine": 23,
@@ -243,7 +243,7 @@
                 {
                     "start": 1102,
                     "end": 1102,
-                    "replacementText": "let GeneratedImportVar_6 = ESObject.load('./oh_modules/interop_import_js_rules');\nlet ff4 = GeneratedImportVar_6.getPropertyByName('ff4');\n",
+                    "replacementText": "let GeneratedImportVar_6 = ESValue.load('./oh_modules/interop_import_js_rules');\nlet ff4 = GeneratedImportVar_6.getPropertyByName('ff4');\n",
                     "line": 25,
                     "column": 1,
                     "endLine": 25,
@@ -283,7 +283,7 @@
                 {
                     "start": 1102,
                     "end": 1102,
-                    "replacementText": "let GeneratedImportVar_7 = ESObject.load('./oh_modules/interop_import_js_rules');\nlet handle = GeneratedImportVar_7.getPropertyByName('handle');\n",
+                    "replacementText": "let GeneratedImportVar_7 = ESValue.load('./oh_modules/interop_import_js_rules');\nlet handle = GeneratedImportVar_7.getPropertyByName('handle');\n",
                     "line": 27,
                     "column": 1,
                     "endLine": 27,
@@ -323,7 +323,7 @@
                 {
                     "start": 1102,
                     "end": 1102,
-                    "replacementText": "let GeneratedImportVar_8 = ESObject.load('./oh_modules/interop_import_js_rules');\nlet expand = GeneratedImportVar_8.getPropertyByName('expand');\n",
+                    "replacementText": "let GeneratedImportVar_8 = ESValue.load('./oh_modules/interop_import_js_rules');\nlet expand = GeneratedImportVar_8.getPropertyByName('expand');\n",
                     "line": 29,
                     "column": 1,
                     "endLine": 29,
@@ -632,7 +632,7 @@
             "problem": "InteropJsObjectTraverseJsInstance",
             "autofix": [
                 {
-                    "replacementText": "arr.setPropertyByIndex(i, ESObject.wrap(0))",
+                    "replacementText": "arr.setPropertyByIndex(i, ESValue.wrap(0))",
                     "start": 1444,
                     "end": 1454,
                     "line": 53,
@@ -655,7 +655,7 @@
                 {
                     "start": 1444,
                     "end": 1454,
-                    "replacementText": "arr.setPropertyByIndex(i, ESObject.wrap(0))",
+                    "replacementText": "arr.setPropertyByIndex(i, ESValue.wrap(0))",
                     "line": 53,
                     "column": 3,
                     "endLine": 53,

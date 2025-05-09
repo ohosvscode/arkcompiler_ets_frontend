@@ -39,7 +39,7 @@
                 {
                     "start": 676,
                     "end": 676,
-                    "replacementText": "let GeneratedImportVar_1 = ESObject.load('./interop_not_have_property_js');\nlet foo = GeneratedImportVar_1.getPropertyByName('foo');\nlet person = GeneratedImportVar_1.getPropertyByName('person');\n"
+                    "replacementText": "let GeneratedImportVar_1 = ESValue.load('./interop_not_have_property_js');\nlet foo = GeneratedImportVar_1.getPropertyByName('foo');\nlet person = GeneratedImportVar_1.getPropertyByName('person');\n"
                 }
             ],
             "suggest": "",
@@ -100,7 +100,7 @@
                 {
                     "start": 687,
                     "end": 703,
-                    "replacementText": "foo.setPropertyByName(\"name\", ESObject.wrap(\"456\"))"
+                    "replacementText": "foo.setPropertyByName(\"name\", ESValue.wrap(\"456\"))"
                 }
             ],
             "suggest": "",
@@ -144,7 +144,7 @@
                 {
                     "start": 704,
                     "end": 719,
-                    "replacementText": "person.setPropertyByName(\"age\", ESObject.wrap(23))"
+                    "replacementText": "person.setPropertyByName(\"age\", ESValue.wrap(23))"
                 }
             ],
             "suggest": "",
@@ -188,7 +188,7 @@
                 {
                     "start": 720,
                     "end": 740,
-                    "replacementText": "person.setPropertyByName(\"male\", ESObject.wrap([2, 3]))"
+                    "replacementText": "person.setPropertyByName(\"male\", ESValue.wrap([2, 3]))"
                 }
             ],
             "suggest": "",

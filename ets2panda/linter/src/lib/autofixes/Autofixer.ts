@@ -3552,7 +3552,7 @@ export class Autofixer {
     void this;
     const base = lhs.expression.getText();
     const prop = lhs.name.text;
-    const replacementText = `${base}.setPropertyByName('${prop}',ESObject.wrap(${rhs.getText()}))`;
+    const replacementText = `${base}.setPropertyByName('${prop}',ESValue.wrap(${rhs.getText()}))`;
 
     return [{ start: binaryExpr.getStart(), end: binaryExpr.getEnd(), replacementText }];
   }
@@ -3602,7 +3602,7 @@ export class Autofixer {
     const replacementText =
       isParentBinaryExp && elementAccessExpr.parent.operatorToken.kind === ts.SyntaxKind.EqualsToken ?
         `${identifier.text}.setPropertyByIndex(${exprText},` +
-          ` ESObject.wrap(${elementAccessExpr.parent.right.getText()}))` :
+          ` ESValue.wrap(${elementAccessExpr.parent.right.getText()}))` :
         `${identifier.text}.getPropertyByIndex(${exprText})` +
           this.utils.findTypeOfNodeForConversion(elementAccessExpr);
     return [{ replacementText, start, end }];
@@ -3723,7 +3723,7 @@ export class Autofixer {
   private static fixInterOpImportJsWrapArgs(args: ts.NodeArray<ts.Expression>): string {
     return args.
       map((arg) => {
-        return `ESObject.wrap(${arg.getText()})`;
+        return `ESValue.wrap(${arg.getText()})`;
       }).
       join(', ');
   }
