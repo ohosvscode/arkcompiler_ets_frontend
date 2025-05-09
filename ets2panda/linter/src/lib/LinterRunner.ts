@@ -39,6 +39,7 @@ import { compileLintOptions } from './ts-compiler/Compiler';
 import * as qEd from './autofixes/QuasiEditor';
 import { ProjectStatistics } from './statistics/ProjectStatistics';
 import type { BaseTypeScriptLinter } from './BaseTypeScriptLinter';
+import { getHomeCheckResult } from './HomeCheck';
 
 function prepareInputFilesList(cmdOptions: CommandLineOptions): string[] {
   let inputFiles = cmdOptions.inputFiles;
@@ -103,6 +104,10 @@ function lintImpl(config: LinterConfig): LintRunResult {
 
   if (!options.ideInteractive) {
     lintResult.problemsInfos = mergeArrayMaps(lintResult.problemsInfos, transformTscDiagnostics(tscStrictDiagnostics));
+  }
+
+  if (cmdOptions.homecheck) {
+    lintResult.problemsInfos = mergeArrayMaps(lintResult.problemsInfos, getHomeCheckResult(cmdOptions));
   }
 
   freeMemory();

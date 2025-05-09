@@ -13,6 +13,10 @@
  * limitations under the License.
  */
 import type { CommandLineOptions } from './CommandLineOptions';
+import type { ProblemInfo as HomeCheckProblemInfo } from 'homecheck';
+import { MigrationTool } from 'homecheck';
+import { ProblemInfo } from './ProblemInfo';
+import { FaultID } from './Problems'
 
 interface RuleConfigInfo {
   ruleSet: string[];
@@ -52,4 +56,31 @@ export function getHomeCheckConfigInfo(cmdOptions: CommandLineOptions): {
     fileOrFolderToCheck: inputFiles
   };
   return { ruleConfigInfo, projectConfigInfo };
+}
+
+export async function getHomeCheckResult(cmdOptions: CommandLineOptions): Promise<Map<string, ProblemInfo[]>> {
+    const { ruleConfigInfo, projectConfigInfo } = getHomeCheckConfigInfo(cmdOptions);
+    const migrationTool = new MigrationTool(ruleConfigInfo, projectConfigInfo);
+    await migrationTool.buildCheckEntry();
+    const homeCheckResult = await migrationTool.start();
+
+    return adjustProblemInfo(homeCheckResult);
+}
+
+function adjustProblemInfo(homeCheckResult: Map<string, HomeCheckProblemInfo[]>): Map<string, ProblemInfo[]>{
+  const result = new Map<string, ProblemInfo[]>();
+
+  homeCheckResult.forEach((problemInfos: HomeCheckProblemInfo[], key: string) => {
+      const convertedProblemInfos = problemInfos.map((problemInfo: HomeCheckProblemInfo) => {
+          const newProblemInfo: ProblemInfo = {
+              ...problemInfo,
+              faultId: FaultID.LAST_ID
+          };
+          return newProblemInfo;
+      });
+
+      result.set(key, convertedProblemInfos);
+  });
+
+  return result;
 }

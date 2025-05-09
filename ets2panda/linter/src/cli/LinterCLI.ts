@@ -25,9 +25,6 @@ import { parseCommandLine } from './CommandLineParser';
 import { compileLintOptions, getEtsLoaderPath } from '../lib/ts-compiler/Compiler';
 import { logStatistics } from '../lib/statistics/StatisticsLogger';
 import { arkts2Rules } from '../lib/utils/consts/ArkTS2Rules';
-import type { ProblemInfo as HomeCheckProblemInfo } from 'homecheck';
-import { MigrationTool } from 'homecheck';
-import { getHomeCheckConfigInfo } from '../lib/HomeCheck';
 
 export function run(): void {
   const commandLineArgs = process.argv.slice(2);
@@ -55,35 +52,21 @@ async function runIdeInteractiveMode(cmdOptions: CommandLineOptions): Promise<vo
   cmdOptions.disableStrictDiagnostics = true;
   const compileOptions = compileLintOptions(cmdOptions);
   const result = lint(compileOptions, getEtsLoaderPath(compileOptions));
-  const mergedProblems = new Map<string, HomeCheckProblemInfo[]>();
-
-  if (cmdOptions.homecheck === true) {
-    const { ruleConfigInfo, projectConfigInfo } = getHomeCheckConfigInfo(cmdOptions);
-    const migrationTool = new MigrationTool(ruleConfigInfo, projectConfigInfo);
-    await migrationTool.buildCheckEntry();
-    const homeCheckResult = await migrationTool.start();
-
-    for (const [filePath, problems] of homeCheckResult) {
-      if (!mergedProblems.has(filePath)) {
-        mergedProblems.set(filePath, []);
-      }
-      mergedProblems.get(filePath)!.push(...problems);
-    }
-  }
+  const allProblems = new Map<string, ProblemInfo[]>();
 
   for (const [filePath, problems] of result.problemsInfos) {
-    if (!mergedProblems.has(filePath)) {
-      mergedProblems.set(filePath, []);
+    if (!allProblems.has(filePath)) {
+      allProblems.set(filePath, []);
     }
     const filteredProblems = problems.filter((problem) => {
       return arkts2Rules.includes(problem.ruleTag);
     });
-    mergedProblems.get(filePath)!.push(...filteredProblems);
+    allProblems.get(filePath)!.push(...filteredProblems);
   }
-  const reportData = Object.fromEntries(mergedProblems);
+  const reportData = Object.fromEntries(allProblems);
   await generateReportFile(reportData);
 
-  for (const [filePath, problems] of mergedProblems) {
+  for (const [filePath, problems] of allProblems) {
     const reportLine = JSON.stringify({ filePath, problems }) + '\n';
     await processSyncOut(reportLine);
   }
