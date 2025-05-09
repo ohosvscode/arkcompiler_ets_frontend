@@ -24,8 +24,6 @@ function main(): void {
     catchCode = 1;
   } catch (e: Error) {
     assertTrue(false)
-  } catch (e) {
-    assertTrue(false)
   }
 
   assertEQ(catchCode, 1)
@@ -35,8 +33,6 @@ function main(): void {
   } catch (e: Error) {
     catchCode = 2;
   } catch (e: NullPointerError) {
-    assertTrue(false)
-  } catch (e) {
     assertTrue(false)
   }
 

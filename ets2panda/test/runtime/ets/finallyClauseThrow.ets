@@ -23,8 +23,6 @@ function main() : int {
             throw new Error();
         }
     } catch (e:Error) {
-    } catch (e) {
-      assertTrue(false)
     }
     return 0;
 }

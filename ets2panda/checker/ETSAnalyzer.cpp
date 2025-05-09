@@ -47,7 +47,8 @@ checker::Type *ETSAnalyzer::Check(ir::CatchClause *st) const
                 checker::Type *catchParamAnnotationType = paramIdent->TypeAnnotation()->GetType(checker);
                 exceptionType = checker->CheckExceptionOrErrorType(catchParamAnnotationType, st->Param()->Start());
             } else {
-                exceptionType = checker->GlobalETSObjectType();
+                // 8.15.1 The type of catch identifier inside the block is Error
+                exceptionType = checker->GlobalBuiltinErrorType();
             }
             paramIdent->Variable()->SetTsType(exceptionType);
         }

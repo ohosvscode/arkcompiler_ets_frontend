@@ -88,7 +88,7 @@ function main(): void {
     assertTrue( false)
   } catch (e: Error) {
     assertTrue( (e as Object).toString().startsWith("Error: No enum constant Color.Yellow"))
-  } catch (e) {}
+  }
 
   ord = 0;
   let green: Color = ord as Color;

@@ -20,7 +20,7 @@ let catchCode = 0;
 function main(): void {
     try {
         throw new TestException();
-    } catch (e) {
+    } catch (e : Exception) {
         catchCode = 1;
     }
 
@@ -28,7 +28,7 @@ function main(): void {
 
     try {
         throw new Exception();
-    } catch (e) {
+    } catch (e : Exception) {
         catchCode = 2;
     }
 
