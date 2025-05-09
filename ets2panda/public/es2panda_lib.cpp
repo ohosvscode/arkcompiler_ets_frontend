@@ -295,6 +295,7 @@ __attribute__((unused)) static es2panda_Context *CreateContext(es2panda_Config *
 {
     auto *cfg = reinterpret_cast<ConfigImpl *>(config);
     auto *res = new Context;
+    res->compiledByCapi = true;
     if (cfg == nullptr) {
         res->errorMessage = "Config is nullptr.";
         res->state = ES2PANDA_STATE_ERROR;

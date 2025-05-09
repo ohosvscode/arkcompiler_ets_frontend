@@ -80,6 +80,7 @@ struct Context {
     std::string errorMessage;
     lexer::SourcePosition errorPos;
     bool isExternal = false;
+    bool compiledByCapi = false;
 
     // NOLINTEND
 

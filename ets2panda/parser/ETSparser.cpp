@@ -210,17 +210,21 @@ ArenaVector<ir::ETSImportDeclaration *> ETSParser::ParseDefaultSources(std::stri
     auto statements = ParseImportDeclarations();
     GetContext().Status() &= ~ParserStatus::IN_DEFAULT_IMPORTS;
     static bool ekko = false;
-
-    if (ekko) {
-        return statements;
-    }
-
-    if (Context()->globalContext != nullptr && Context()->globalContext->stdLibAstCache != nullptr) {
-        globalProgram_->MergeExternalSource(Context()->globalContext->stdLibAstCache);
-        importPathManager_->ClearParseList();
+    if (!Context()->compiledByCapi) {
+        if (ekko) {
+            return statements;
+        } else {
+            ekko = true;
+            AddExternalSource(ParseSources());
+        }
     } else {
-        ekko = true;
-        AddExternalSource(ParseSources());
+        if (Context()->globalContext != nullptr && Context()->globalContext->stdLibAstCache != nullptr) {
+            globalProgram_->MergeExternalSource(Context()->globalContext->stdLibAstCache);
+            importPathManager_->ClearParseList();
+        } else {
+            ekko = true;
+            AddExternalSource(ParseSources());
+        }
     }
     return statements;
 }
