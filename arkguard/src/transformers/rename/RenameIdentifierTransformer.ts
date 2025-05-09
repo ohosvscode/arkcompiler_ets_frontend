@@ -84,7 +84,7 @@ import type {INameGenerator, NameGeneratorOptions} from '../../generator/INameGe
 import type {IOptions} from '../../configs/IOptions';
 import type { INameObfuscationOption, IUnobfuscationOption } from '../../configs/INameObfuscationOption';
 import type {TransformPlugin} from '../TransformPlugin';
-import type { MangledSymbolInfo } from '../../common/type';
+import { annotationPrefix, type MangledSymbolInfo } from '../../common/type';
 import {TransformerOrder} from '../TransformPlugin';
 import {getNameGenerator, NameGeneratorType} from '../../generator/NameFactory';
 import {TypeUtils} from '../../utils/TypeUtils';
@@ -313,11 +313,10 @@ namespace secharmony {
             recordHistoryUnobfuscatedNames(path); // For incremental build
             mangled = historyName;
           } else if (Reflect.has(def, 'obfuscateAsProperty')) {
-            // obfuscate toplevel, export
-            mangled = getPropertyMangledName(original, path);
-          } else {
+            mangled = getPropertyOrAnnotationMangledName(original, path);
+          }  else {
             // obfuscate local variable
-            mangled = getMangled(scope, generator);
+            mangled = getMangledLocalName(scope, generator);
           }
           // add new names to name cache
           let identifierCache = nameCache?.get(IDENTIFIER_CACHE);
@@ -382,11 +381,7 @@ namespace secharmony {
         return mangledName;
       }
 
-      function getPropertyMangledName(original: string, nameWithScope: string): string {
-        if (isInTopLevelWhitelist(original, UnobfuscationCollections.unobfuscatedNamesMap, nameWithScope, enablePropertyObf, shouldPrintKeptNames)) {
-          return original;
-        }
-
+      function getMangledName(original: string): string {
         const historyName: string = PropCollections.historyMangledTable?.get(original);
         let mangledName: string = historyName ? historyName : PropCollections.globalMangledTable.get(original);
         while (!mangledName) {
@@ -443,6 +438,36 @@ namespace secharmony {
         return mangledName;
       }
 
+      function getPropertyOrAnnotationMangledName(original: string, nameWithScope: string): string {
+        if (PropCollections.globalAnnotationNames.has(original) && original.startsWith(annotationPrefix)) {
+          // obfuscate annotation name with prefix, e.g. in intermediate files
+          return getAnnotationMangledNameWithPrefix(original, nameWithScope);
+        } else {
+          // obfuscate toplevel, export
+          return getPropertyMangledName(original, nameWithScope);
+        }
+      }
+
+      function getPropertyMangledName(original: string, nameWithScope: string): string {
+        if (isInTopLevelWhitelist(original, UnobfuscationCollections.unobfuscatedNamesMap, nameWithScope, enablePropertyObf, shouldPrintKeptNames)) {
+          return original;
+        }
+
+        let mangledName = getMangledName(original);
+        return mangledName;
+      }
+
+      // mangle annotation name in intermediate files
+      function getAnnotationMangledNameWithPrefix(original: string, nameWithScope: string): string {
+        let name: string = original.substring(annotationPrefix.length);
+        if (isInTopLevelWhitelist(name, UnobfuscationCollections.unobfuscatedNamesMap, nameWithScope, enablePropertyObf, shouldPrintKeptNames)) {
+          return original;
+        }
+
+        let mangledName: string = `${annotationPrefix}${getMangledName(name)}`;
+        return mangledName;
+      }
+
       function isExcludeScope(scope: Scope): boolean {
         if (isClassScope(scope)) {
           return true;
@@ -474,7 +499,7 @@ namespace secharmony {
         return found;
       }
 
-      function getMangled(scope: Scope, localGenerator: INameGenerator): string {
+      function getMangledLocalName(scope: Scope, localGenerator: INameGenerator): string {
         let mangled: string = '';
         do {
           mangled = localGenerator.getName()!;

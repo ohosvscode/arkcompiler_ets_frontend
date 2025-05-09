@@ -260,6 +260,28 @@ class Demo{
       }
       expect(languageSet).to.deep.equal(UnobfuscationCollections.reservedLangForProperty);
     });
+
+    it('Tester: test case for enable annotation', function (){
+      let obfuscator: ArkObfuscator = new ArkObfuscator();
+      let config: IOptions = {
+        "mNameObfuscation": {
+            "mEnable": true,
+            "mNameGeneratorType": 1,
+            "mDictionaryList": [],
+            "mRenameProperties": true,
+            "mReservedProperties": [],
+            "mKeepStringProperty": false,
+            "mTopLevel": true,
+            "mReservedToplevelNames": []
+        },
+        "mEnableSourceMap": false,
+        "mEnableNameCache": false,
+        "mAllowEtsAnnotations": true
+      };
+
+      obfuscator.init(config);
+      expect(obfuscator.getCompilerOptions().etsAnnotationsEnable).to.be.true;
+    });
   });
 });
 
