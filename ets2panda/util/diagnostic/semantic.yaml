@@ -567,10 +567,6 @@ semantic:
   id: 139
   message: "Signature {}{} is not visible here."
 
-- name: NO_SUCH_SIG_WITH_TRAILING_LAMBDA
-  id: 140
-  message: "No matching call signature with trailing lambda"
-
 - name: CANNOT_OVERRIDE
   id: 141
   message: "{}{} in {} cannot override {}{} in {} because {}"
