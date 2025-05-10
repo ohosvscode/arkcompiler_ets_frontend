@@ -32,6 +32,12 @@ export enum CustomDecoratorName {
   Observed = 'Observed'
 }
 
+export enum StorageTypeName {
+  LocalStorage = 'LocalStorage',
+  AppStorage = 'AppStorage',
+  PersistentStorage = 'PersistentStorage'
+}
+
 export const observedDecoratorName: Set<string> = new Set([
   'State',
   'Prop',
@@ -55,3 +61,6 @@ export const GET_LOCAL_STORAGE_FUNC_NAME = '__get_local_storage__';
 export const PROVIDE_DECORATOR_NAME = 'Provide';
 export const PROVIDE_ALIAS_PROPERTY_NAME = 'alias';
 export const PROVIDE_ALLOW_OVERRIDE_PROPERTY_NAME = 'allowOverride';
+
+export const PERSIST_PROP_FUNC_NAME = 'persistProp';
+export const DATE_TYPE_NAME = 'Date';
