@@ -69,7 +69,7 @@ public:
     NO_COPY_SEMANTIC(Checker);
     NO_MOVE_SEMANTIC(Checker);
 
-    [[nodiscard]] ArenaAllocator *Allocator() noexcept
+    [[nodiscard]] ThreadSafeArenaAllocator *Allocator() noexcept
     {
         return &allocator_;
     }
@@ -232,7 +232,7 @@ protected:
     void SetProgram(parser::Program *program);
 
 private:
-    ArenaAllocator allocator_;
+    ThreadSafeArenaAllocator allocator_;
     CheckerContext context_;
     GlobalTypesHolder *globalTypes_;
     TypeRelation *relation_;
