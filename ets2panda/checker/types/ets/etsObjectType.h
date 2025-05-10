@@ -24,6 +24,10 @@
 #include "ir/ts/tsEnumDeclaration.h"
 #include "varbinder/scope.h"
 #include "ir/base/classDefinition.h"
+#include "checker/checker.h"
+
+#include <mutex>
+#include <shared_mutex>
 
 namespace ark::es2panda::checker {
 using PropertyProcesser = std::function<varbinder::LocalVariable *(varbinder::LocalVariable *, Type *)>;
@@ -37,14 +41,14 @@ public:
     using PropertyTraverser = std::function<void(const varbinder::LocalVariable *)>;
     using PropertyHolder = std::array<PropertyMap, static_cast<size_t>(PropertyType::COUNT)>;
 
-    explicit ETSObjectType(ArenaAllocator *allocator, util::StringView name, util::StringView internalName,
+    explicit ETSObjectType(ThreadSafeArenaAllocator *allocator, util::StringView name, util::StringView internalName,
                            ir::AstNode *declNode, ETSObjectFlags flags)
         : ETSObjectType(allocator, name, internalName, std::make_tuple(declNode, flags, nullptr),
                         std::make_index_sequence<static_cast<size_t>(PropertyType::COUNT)> {})
     {
     }
 
-    explicit ETSObjectType(ArenaAllocator *allocator, util::StringView name, util::StringView internalName,
+    explicit ETSObjectType(ThreadSafeArenaAllocator *allocator, util::StringView name, util::StringView internalName,
                            std::tuple<ir::AstNode *, ETSObjectFlags, TypeRelation *> info)
         : ETSObjectType(allocator, name, internalName, info,
                         std::make_index_sequence<static_cast<size_t>(PropertyType::COUNT)> {})
@@ -70,6 +74,8 @@ public:
         }
     }
 
+    ETSChecker *GetETSChecker();
+
     void SetSuperType(ETSObjectType *super)
     {
         superType_ = super;
@@ -92,6 +98,7 @@ public:
 
     void SetRelation(TypeRelation *relation)
     {
+        ASSERT(relation);
         relation_ = relation;
     }
 
@@ -158,7 +165,7 @@ public:
         return interfaces_;
     }
 
-    ArenaVector<ETSObjectType *> &Interfaces()
+    const ArenaVector<ETSObjectType *> &Interfaces()
     {
         return interfaces_;
     }
@@ -278,6 +285,7 @@ public:
 
     ETSObjectType *GetInstantiatedType(util::StringView hash)
     {
+        std::shared_lock lock(instantiationMapMutex_);
         auto found = instantiationMap_.find(hash);
         if (found != instantiationMap_.end()) {
             return found->second;
@@ -295,9 +303,10 @@ public:
         return typeParams->Scope();
     }
 
-    InstantiationMap &GetInstantiationMap()
+    auto InsertInstantiationMap(const util::StringView &key, ETSObjectType *value)
     {
-        return instantiationMap_;
+        std::unique_lock lock(instantiationMapMutex_);
+        return instantiationMap_.try_emplace(key, value);
     }
 
     template <PropertyType TYPE>
@@ -361,7 +370,7 @@ public:
                                                                 const util::StringView &name,
                                                                 PropertySearchFlags flags) const;
     bool CheckIdenticalFlags(ETSObjectType *other) const;
-
+    ETSObjectType *CreateETSObjectType(ir::AstNode *declNode, ETSObjectFlags flags);
     void Iterate(const PropertyTraverser &cb) const;
     void ToString(std::stringstream &ss, bool precise) const override;
     void Identical(TypeRelation *relation, Type *other) override;
@@ -369,7 +378,7 @@ public:
     void AssignmentTarget(TypeRelation *relation, Type *source) override;
     bool IsBoxedPrimitive() const;
     Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
-    void UpdateTypeProperties(checker::ETSChecker *checker, PropertyProcesser const &func);
+    void UpdateTypeProperties(PropertyProcesser const &func);
     ETSObjectType *Substitute(TypeRelation *relation, const Substitution *substitution) override;
     ETSObjectType *Substitute(TypeRelation *relation, const Substitution *substitution, bool cache,
                               bool isExtensionFunctionType = false);
@@ -378,7 +387,7 @@ public:
     bool CastNumericObject(TypeRelation *relation, Type *target);
     void IsSupertypeOf(TypeRelation *relation, Type *source) override;
     void IsSubtypeOf(TypeRelation *relation, Type *target) override;
-    Type *AsSuper(Checker *checker, varbinder::Variable *sourceVar) override;
+    Type *AsSuper(checker::Checker *checker, varbinder::Variable *sourceVar) override;
     void ToAssemblerType([[maybe_unused]] std::stringstream &ss) const override;
     static std::string NameToDescriptor(util::StringView name);
     void ToDebugInfoType(std::stringstream &ss) const override;
@@ -392,7 +401,7 @@ public:
     const ArenaVector<ETSObjectType *> &ReExports() const;
     bool IsSameBasedGeneric(TypeRelation *relation, Type const *other) const;
 
-    ArenaAllocator *Allocator() const
+    ThreadSafeArenaAllocator *Allocator() const
     {
         return allocator_;
     }
@@ -414,7 +423,7 @@ protected:
 
 private:
     template <size_t... IS>
-    explicit ETSObjectType(ArenaAllocator *allocator, util::StringView name, util::StringView assemblerName,
+    explicit ETSObjectType([[maybe_unused]] ThreadSafeArenaAllocator *allocator, util::StringView name, util::StringView assemblerName,
                            std::tuple<ir::AstNode *, ETSObjectFlags, TypeRelation *> info,
                            [[maybe_unused]] std::index_sequence<IS...> s)
         : Type(TypeFlag::ETS_OBJECT),
@@ -448,7 +457,7 @@ private:
     void IdenticalUptoTypeArguments(TypeRelation *relation, Type *other);
     void SubstitutePartialTypes(TypeRelation *relation, Type *other);
     void IsGenericSupertypeOf(TypeRelation *relation, ETSObjectType *source);
-    void UpdateTypeProperty(checker::ETSChecker *checker, varbinder::LocalVariable *const prop, PropertyType fieldType,
+    void UpdateTypeProperty(varbinder::LocalVariable *const prop, PropertyType fieldType,
                             PropertyProcesser const &func);
 
     varbinder::LocalVariable *SearchFieldsDecls(const util::StringView &name, PropertySearchFlags flags) const;
@@ -464,7 +473,7 @@ private:
 
     ir::TSTypeParameterDeclaration *GetTypeParams() const;
 
-    ArenaAllocator *const allocator_;
+    ThreadSafeArenaAllocator *const allocator_;
     util::StringView const name_;
     util::StringView const internalName_;
     ir::AstNode *const declNode_;
@@ -477,6 +486,7 @@ private:
     ETSObjectType *superType_ {};
     ETSObjectType *enclosingType_ {};
     ETSObjectType *baseType_ {};
+    std::shared_mutex instantiationMapMutex_;
 
     // for lazy properties instantiation
     TypeRelation *relation_ = nullptr;

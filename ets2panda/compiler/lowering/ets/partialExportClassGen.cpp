@@ -24,19 +24,19 @@ static void GeneratePartialDeclForExported(const public_lib::Context *const ctx,
 {
     // NOTE (mmartin): handle interfaces
     if (node->IsClassDeclaration()) {
-        ctx->checker->AsETSChecker()->CreatePartialType(node->AsClassDeclaration()->Definition()->TsType());
+        ctx->GetChecker()->AsETSChecker()->CreatePartialType(node->AsClassDeclaration()->Definition()->TsType());
     }
 }
 
 bool PartialExportClassGen::PerformForModule(public_lib::Context *const ctx, parser::Program *const program)
 {
     program->Ast()->TransformChildrenRecursively(
-        [ctx, &program](ir::AstNode *const ast) {
+        [ctx, program](ir::AstNode *const ast) {
             if ((ast->IsClassDeclaration() || ast->IsTSInterfaceDeclaration()) && ast->IsExported()) {
-                auto *const savedProg = ctx->checker->VarBinder()->AsETSBinder()->Program();
-                ctx->checker->VarBinder()->AsETSBinder()->SetProgram(program);
+                auto *const savedProg = ctx->GetChecker()->VarBinder()->AsETSBinder()->Program();
+                ctx->GetChecker()->VarBinder()->AsETSBinder()->SetProgram(program);
                 GeneratePartialDeclForExported(ctx, ast);
-                ctx->checker->VarBinder()->AsETSBinder()->SetProgram(savedProg);
+                ctx->GetChecker()->VarBinder()->AsETSBinder()->SetProgram(savedProg);
             }
 
             return ast;

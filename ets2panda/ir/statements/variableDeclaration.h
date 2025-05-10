@@ -40,28 +40,50 @@ public:
           decorators_(allocator->Adapter()),
           declarators_(std::move(declarators))
     {
+        EnableHistory();
+    }
+
+    explicit VariableDeclaration(VariableDeclarationKind kind, ArenaAllocator *allocator,
+                                 ArenaVector<VariableDeclarator *> &&declarators, AstNodeHistory *history)
+        : JsDocAllowed<AnnotationAllowed<Statement>>(AstNodeType::VARIABLE_DECLARATION, allocator),
+          kind_(kind),
+          decorators_(allocator->Adapter()),
+          declarators_(std::move(declarators))
+    {
+        if (history != nullptr) {
+            history_ = history;
+        } else {
+            EnableHistory();
+        }
     }
 
     explicit VariableDeclaration(Tag tag, VariableDeclaration const &other, ArenaAllocator *allocator);
 
+    explicit VariableDeclaration(Tag const tag, VariableDeclaration const &other, ArenaAllocator *const allocator,
+                                 AstNodeHistory *history);
+
     const ArenaVector<VariableDeclarator *> &Declarators() const
     {
-        return declarators_;
+        RETURN_GET(VariableDeclaration, declarators_);
     }
+
+    [[nodiscard]] ArenaVector<VariableDeclarator *> &Declarators();
 
     VariableDeclarationKind Kind() const
     {
-        return kind_;
+        RETURN_GET(VariableDeclaration, kind_);
     }
 
     const ArenaVector<Decorator *> &Decorators() const
     {
-        return decorators_;
+        RETURN_GET(VariableDeclaration, decorators_);
     }
+
+    [[nodiscard]] ArenaVector<Decorator *> &Decorators();
 
     VariableDeclarator *GetDeclaratorByName(util::StringView name) const
     {
-        for (VariableDeclarator *declarator : declarators_) {
+        for (VariableDeclarator *declarator : Declarators()) {
             if (declarator->Id()->AsIdentifier()->Name().Compare(name) == 0) {
                 return declarator;
             }
@@ -69,14 +91,11 @@ public:
         return nullptr;
     }
 
-    const ArenaVector<Decorator *> *DecoratorsPtr() const override
-    {
-        return &Decorators();
-    }
-
     void AddDecorators([[maybe_unused]] ArenaVector<ir::Decorator *> &&decorators) override
     {
-        decorators_ = std::move(decorators);
+        auto newNode = reinterpret_cast<VariableDeclaration *>(this->GetOrCreateHistoryNode());
+        CHANGEABLE_SET_CHILD(newNode);
+        newNode->decorators_ = std::move(decorators);
     }
 
     bool CanHaveDecorator([[maybe_unused]] bool inTs) const override
@@ -105,6 +124,13 @@ public:
 
 private:
     friend class SizeOfNodeTest;
+    void SetValueDecorators(Decorator *source, size_t index);
+    void SetValueDeclarators(VariableDeclarator *source, size_t index);
+    void EmplaceDecorators(Decorator *source);
+    void ClearDecorators();
+    void EmplaceDeclarators(VariableDeclarator *source);
+    void ClearDeclarators();
+
     VariableDeclarationKind kind_;
     ArenaVector<Decorator *> decorators_;
     ArenaVector<VariableDeclarator *> declarators_;

@@ -23,17 +23,50 @@
 #include "ir/base/classDefinition.h"
 #include "ir/statements/blockStatement.h"
 
+#include <compiler/lowering/phase.h>
+
 namespace ark::es2panda::parser {
 
 Program::Program(ArenaAllocator *allocator, varbinder::VarBinder *varbinder)
     : allocator_(allocator),
-      varbinder_(varbinder),
       externalSources_(allocator_->Adapter()),
       directExternalSources_(allocator_->Adapter()),
       extension_(varbinder->Extension()),
       etsnolintCollection_(allocator_->Adapter()),
-      cfg_(allocator_->New<compiler::CFG>(allocator_))
+      cfg_(allocator_->New<compiler::CFG>(allocator_)),
+      declGenExportNodes_(allocator_->Adapter())
 {
+    PushVarBinder(varbinder);
+}
+
+void Program::PushVarBinder(varbinder::VarBinder *varbinder)
+{
+    varbinders_.insert({compiler::GetPhaseManager()->GetCurrentMajor(), varbinder});
+}
+
+const varbinder::VarBinder *Program::VarBinder() const
+{
+    return varbinders_.at(compiler::GetPhaseManager()->GetCurrentMajor());
+}
+
+varbinder::VarBinder *Program::VarBinder()
+{
+    return varbinders_.at(compiler::GetPhaseManager()->GetCurrentMajor());
+}
+
+checker::Checker *Program::Checker()
+{
+    return checkers_.at(compiler::GetPhaseManager()->GetCurrentMajor());
+}
+
+void Program::PushChecker(checker::Checker *checker)
+{
+    checkers_.push_back(checker);
+}
+
+const checker::Checker *Program::Checker() const
+{
+    return checkers_.at(compiler::GetPhaseManager()->GetCurrentMajor());
 }
 
 std::string Program::Dump() const
@@ -50,12 +83,12 @@ void Program::DumpSilent() const
 
 varbinder::ClassScope *Program::GlobalClassScope()
 {
-    return globalClass_->Scope()->AsClassScope();
+    return GlobalClass()->Scope()->AsClassScope();
 }
 
 const varbinder::ClassScope *Program::GlobalClassScope() const
 {
-    return globalClass_->Scope()->AsClassScope();
+    return GlobalClass()->Scope()->AsClassScope();
 }
 
 varbinder::GlobalScope *Program::GlobalScope()
@@ -127,6 +160,27 @@ compiler::CFG *Program::GetCFG()
 const compiler::CFG *Program::GetCFG() const
 {
     return cfg_;
+}
+
+void Program::MergeExternalSource(const ExternalSource *externalSource)
+{
+    for (const auto &[moduleName, extProgs] : *externalSource) {
+        externalSources_.emplace(moduleName, extProgs);
+    }
+}
+
+ir::ClassDefinition *Program::GlobalClass()
+{
+    return  ast_->AsETSModule()->GlobalClass();
+}
+const ir::ClassDefinition *Program::GlobalClass() const
+{
+    return  ast_->AsETSModule()->GlobalClass();
+}
+
+void Program::SetGlobalClass(ir::ClassDefinition *globalClass)
+{
+    ast_->AsETSModule()->SetGlobalClass(globalClass);
 }
 
 }  // namespace ark::es2panda::parser

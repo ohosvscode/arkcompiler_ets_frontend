@@ -49,6 +49,7 @@ namespace ark::es2panda::checker {
 class ETSChecker;
 class InterfaceType;
 class GlobalTypesHolder;
+class SemanticAnalyzer;
 
 using StringLiteralPool = std::unordered_map<util::StringView, Type *>;
 using NumberLiteralPool = std::unordered_map<double, Type *>;
@@ -68,7 +69,7 @@ public:
     NO_COPY_SEMANTIC(Checker);
     NO_MOVE_SEMANTIC(Checker);
 
-    [[nodiscard]] ArenaAllocator *Allocator() noexcept
+    [[nodiscard]] ThreadSafeArenaAllocator *Allocator() noexcept
     {
         return &allocator_;
     }
@@ -106,6 +107,11 @@ public:
     [[nodiscard]] GlobalTypesHolder *GetGlobalTypesHolder() const noexcept
     {
         return globalTypes_;
+    }
+
+    void SetGlobalTypesHolder(GlobalTypesHolder *globalTypes)
+    {
+        globalTypes_ = globalTypes;
     }
 
     [[nodiscard]] RelationHolder &IdenticalResults() noexcept
@@ -226,7 +232,7 @@ protected:
     void SetProgram(parser::Program *program);
 
 private:
-    ArenaAllocator allocator_;
+    ThreadSafeArenaAllocator allocator_;
     CheckerContext context_;
     GlobalTypesHolder *globalTypes_;
     TypeRelation *relation_;

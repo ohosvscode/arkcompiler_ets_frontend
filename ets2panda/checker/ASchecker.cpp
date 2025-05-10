@@ -21,8 +21,6 @@ namespace ark::es2panda::checker {
 
 bool ASChecker::StartChecker([[maybe_unused]] varbinder::VarBinder *varbinder, const util::Options &options)
 {
-    Initialize(varbinder);
-
     if (options.IsDumpAst()) {
         std::cout << Program()->Dump() << std::endl;
     }

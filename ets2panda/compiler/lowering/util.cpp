@@ -51,7 +51,7 @@ ir::Identifier *Gensym(ArenaAllocator *const allocator)
 
 util::UString GenName(ArenaAllocator *const allocator)
 {
-    static std::size_t gensymCounter = 0U;
+    thread_local static std::size_t gensymCounter = 0U;
     return util::UString {std::string(GENSYM_CORE) + std::to_string(++gensymCounter), allocator};
 }
 
@@ -69,7 +69,7 @@ ir::AstNode *RefineSourceRanges(ir::AstNode *node)
     };
 
     auto const refine = [isDummyLoc](ir::AstNode *ast) {
-        if (isDummyLoc(ast->Range(), ast) && ast->Parent() != nullptr) {
+        if (ast->Parent() != nullptr && isDummyLoc(ast->Range(), ast)) {
             ast->SetRange(ast->Parent()->Range());
         }
     };
@@ -212,25 +212,49 @@ void Recheck(PhaseManager *phaseManager, varbinder::ETSBinder *varBinder, checke
 {
     RefineSourceRanges(node);
     if (node->IsProgram()) {
+        phaseManager->SetCurrentPhaseIdToJSPlugin3Next();
         auto program = node->AsETSModule()->Program();
-        if (program->IsPackage()) {
-            return;
-        }
-
+        // if (program->IsPackage()) {
+        //     return;
+        // }
+        auto ctx = varBinder->GetContext();
+        auto newVarbinder = ctx->allocator->New<varbinder::ETSBinder>(ctx->allocator);
+        newVarbinder->SetProgram(program);
+        newVarbinder->SetContext(ctx);
+        program->PushVarBinder(newVarbinder);
+        varBinder->CopyTo(newVarbinder);
         for (auto [_, program_list] : program->ExternalSources()) {
             for (auto prog : program_list) {
-                ClearHelper(prog);
+                if (!prog->IsASTLowered()) {
+                    ClearHelper(prog);
+                    prog->PushVarBinder(newVarbinder);
+                }
             }
         }
 
         ClearHelper(program);
 
-        varBinder->CleanUp();
-        varBinder->GetContext()->checker->CleanUp();
+        auto newChecker = ctx->allocator->New<checker::ETSChecker>(*ctx->diagnosticEngine);
+        auto analyzer = ctx->allocator->New<checker::ETSAnalyzer>(newChecker);
+
+        ctx->PushAnalyzer(analyzer);
+        newChecker->SetAnalyzer(analyzer);
+        newChecker->Initialize(newVarbinder);
+        ctx->PushChecker(newChecker);
+        for (auto [_, program_list] : program->ExternalSources()) {
+            if (auto prog = program_list.front(); prog->IsASTLowered()) {
+                newChecker->SetGlobalTypesHolder(prog->Checker()->GetGlobalTypesHolder());
+                break;
+            }
+        }
+
+        // varBinder->CleanUp();
+        //  varBinder->GetContext()->GetChecker()->CleanUp();
 
         for (auto *phase : phaseManager->RecheckPhases()) {
-            phase->Apply(varBinder->GetContext(), program);
+            phase->Apply(ctx, program);
         }
+        phaseManager->SetCurrentPhaseIdToJSPlugin3();
         return;
     }
 

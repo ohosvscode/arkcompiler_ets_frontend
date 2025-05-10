@@ -40,6 +40,8 @@ public:
         return "TopLevelStatements";
     }
 
+    void FetchCache([[maybe_unused]] public_lib::Context *ctx, [[maybe_unused]] parser::Program *program) override;
+
     bool Perform(public_lib::Context *ctx, parser::Program *program) override;
 };
 
