@@ -427,7 +427,7 @@ private:
                            std::tuple<ir::AstNode *, ETSObjectFlags, TypeRelation *> info,
                            [[maybe_unused]] std::index_sequence<IS...> s)
         : Type(TypeFlag::ETS_OBJECT),
-          allocator_(new ThreadSafeArenaAllocator(SpaceType::SPACE_TYPE_COMPILER, nullptr, true)),
+          allocator_(allocator),
           name_(name),
           internalName_(assemblerName),
           declNode_(std::get<ir::AstNode *>(info)),
@@ -473,7 +473,7 @@ private:
 
     ir::TSTypeParameterDeclaration *GetTypeParams() const;
 
-    ThreadSafeArenaAllocator *const allocator_;
+    ArenaAllocator *const allocator_;
     util::StringView const name_;
     util::StringView const internalName_;
     ir::AstNode *const declNode_;
