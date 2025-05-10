@@ -329,6 +329,7 @@ __attribute__((unused)) static es2panda_Context *CreateContext(es2panda_Config *
         res->allocator = new ArenaAllocator(SpaceType::SPACE_TYPE_COMPILER, nullptr, true);
     }
 
+    res->phaseManager = new compiler::PhaseManager(ScriptExtension::ETS, res->allocator);
     res->queue = new compiler::CompileQueue(cfg->options->GetThread());
 
     auto *varbinder = res->allocator->New<varbinder::ETSBinder>(res->allocator);
@@ -345,7 +346,7 @@ __attribute__((unused)) static es2panda_Context *CreateContext(es2panda_Config *
 
     varbinder->SetContext(res);
     res->codeGenCb = CompileJob;
-    res->phaseManager = new compiler::PhaseManager(ScriptExtension::ETS, res->allocator);
+
     res->emitter = new compiler::ETSEmitter(res);
     res->program = nullptr;
     res->state = ES2PANDA_STATE_NEW;
