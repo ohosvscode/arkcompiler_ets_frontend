@@ -87,6 +87,23 @@ public:
         RETURN_GET(ETSModule, program_);
     }
 
+    const ir::ClassDefinition *GlobalClass() const
+    {
+        RETURN_GET(ETSModule, globalClass_);
+    }
+
+    ir::ClassDefinition *GlobalClass()
+    {
+        RETURN_GET(ETSModule, globalClass_);
+    }
+
+    void SetGlobalClass(ir::ClassDefinition *globalClass)
+    {
+        if (globalClass != GlobalClass()) {
+            GetOrCreateHistoryNode()->AsETSModule()->globalClass_ = globalClass;
+        }
+    }
+
     [[nodiscard]] bool IsETSScript() const noexcept
     {
         return (ModuleFlags() & ModuleFlag::ETSSCRIPT) != 0;
@@ -145,6 +162,7 @@ private:
     Identifier *ident_;
     ModuleFlag flag_;
     parser::Program *program_;
+    ir::ClassDefinition *globalClass_;
 };
 }  // namespace ark::es2panda::ir
 

@@ -26,6 +26,7 @@
 #include <lexer/token/sourceLocation.h>
 
 #include <set>
+#include <ir/statements/blockStatement.h>
 
 namespace ark::es2panda::ir {
 class BlockStatement;
@@ -164,21 +165,6 @@ public:
     {
         ast_ = ast;
         MaybeTransformToDeclarationModule();
-    }
-
-    ir::ClassDefinition *GlobalClass()
-    {
-        return globalClass_;
-    }
-
-    const ir::ClassDefinition *GlobalClass() const
-    {
-        return globalClass_;
-    }
-
-    void SetGlobalClass(ir::ClassDefinition *globalClass)
-    {
-        globalClass_ = globalClass;
     }
 
     ExternalSource &ExternalSources()
@@ -332,10 +318,14 @@ public:
 
     void MergeExternalSource(const ExternalSource *externalSource);
 
+    ir::ClassDefinition *GlobalClass();
+    const ir::ClassDefinition *GlobalClass() const;
+    void SetGlobalClass(ir::ClassDefinition *globalClass);
+
 private:
     ArenaAllocator *allocator_ {};
     ir::BlockStatement *ast_ {};
-    ir::ClassDefinition *globalClass_ {};
+    // ir::ClassDefinition *globalClass_ {};
     util::StringView sourceCode_ {};
     util::Path sourceFile_ {};
     util::StringView sourceFileFolder_ {};

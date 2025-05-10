@@ -165,7 +165,7 @@ public:
         return interfaces_;
     }
 
-    ArenaVector<ETSObjectType *> &Interfaces()
+    const ArenaVector<ETSObjectType *> &Interfaces()
     {
         return interfaces_;
     }

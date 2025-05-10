@@ -213,7 +213,6 @@ void Recheck(PhaseManager *phaseManager, varbinder::ETSBinder *varBinder, checke
     RefineSourceRanges(node);
     if (node->IsProgram()) {
         phaseManager->SetCurrentPhaseIdToJSPlugin3Next();
-
         auto program = node->AsETSModule()->Program();
         // if (program->IsPackage()) {
         //     return;
@@ -244,7 +243,7 @@ void Recheck(PhaseManager *phaseManager, varbinder::ETSBinder *varBinder, checke
         ctx->PushChecker(newChecker);
         for (auto [_, program_list] : program->ExternalSources()) {
             if (auto prog = program_list.front(); prog->IsASTLowered()) {
-                newChecker->SetGlobalTypesHolder(prog->VarBinder()->GetContext()->GetChecker()->GetGlobalTypesHolder());
+                newChecker->SetGlobalTypesHolder(prog->Checker()->GetGlobalTypesHolder());
                 break;
             }
         }

@@ -285,6 +285,7 @@ extern "C" __attribute__((unused)) es2panda_GlobalContext *CreateGlobalContext(e
     }
 
     GenerateStdLibCache(config, globalContext);
+
     return reinterpret_cast<es2panda_GlobalContext *>(globalContext);
 }
 
@@ -1137,6 +1138,9 @@ __attribute__((unused)) static void GenerateStdLibCache(es2panda_Config *config,
     globalContext->stdLibAllocator = new ArenaAllocator(SpaceType::SPACE_TYPE_COMPILER, nullptr, true);
     auto ctx = CreateContext(config, std::move(""), cfg->options->SourceFileName().c_str(),
                              reinterpret_cast<es2panda_GlobalContext *>(globalContext), true, true);
+    ProceedToState(ctx, es2panda_ContextState::ES2PANDA_STATE_CHECKED);
+    AstNodeRecheck(ctx, reinterpret_cast<es2panda_AstNode *>(reinterpret_cast<Context *>(ctx)->parserProgram->Ast()));
+    AstNodeRecheck(ctx, reinterpret_cast<es2panda_AstNode *>(reinterpret_cast<Context *>(ctx)->parserProgram->Ast()));
     ProceedToState(ctx, es2panda_ContextState::ES2PANDA_STATE_LOWERED);
     globalContext->stdLibAstCache = &(reinterpret_cast<Context *>(ctx)->parserProgram->ExternalSources());
     DestroyContext(ctx);

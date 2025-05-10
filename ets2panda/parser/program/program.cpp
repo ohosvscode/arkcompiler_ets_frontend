@@ -83,12 +83,12 @@ void Program::DumpSilent() const
 
 varbinder::ClassScope *Program::GlobalClassScope()
 {
-    return globalClass_->Scope()->AsClassScope();
+    return GlobalClass()->Scope()->AsClassScope();
 }
 
 const varbinder::ClassScope *Program::GlobalClassScope() const
 {
-    return globalClass_->Scope()->AsClassScope();
+    return GlobalClass()->Scope()->AsClassScope();
 }
 
 varbinder::GlobalScope *Program::GlobalScope()
@@ -167,6 +167,20 @@ void Program::MergeExternalSource(const ExternalSource *externalSource)
     for (const auto &[moduleName, extProgs] : *externalSource) {
         externalSources_.emplace(moduleName, extProgs);
     }
+}
+
+ir::ClassDefinition *Program::GlobalClass()
+{
+    return  ast_->AsETSModule()->GlobalClass();
+}
+const ir::ClassDefinition *Program::GlobalClass() const
+{
+    return  ast_->AsETSModule()->GlobalClass();
+}
+
+void Program::SetGlobalClass(ir::ClassDefinition *globalClass)
+{
+    ast_->AsETSModule()->SetGlobalClass(globalClass);
 }
 
 }  // namespace ark::es2panda::parser
