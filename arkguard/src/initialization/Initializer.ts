@@ -61,6 +61,9 @@ export function initObfuscationConfig(projectConfig: any, arkProjectConfig: any,
     blockTimeAndMemPrinter();
     return;
   }
+  const isBytecodeObfEnabled = mergedObConfig.options.bytecodeObf.enable;
+  arkProjectConfig.isBcObfuscatorEnabled = isBytecodeObfEnabled;
+  arkProjectConfig.isArkObfuscatorEnabled = !isBytecodeObfEnabled;
   getObfuscationCacheDir(projectConfig);
 
   if (mergedObConfig.options.enableFileNameObfuscation) {
