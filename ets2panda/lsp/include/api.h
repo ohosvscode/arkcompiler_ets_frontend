@@ -372,6 +372,7 @@ typedef struct LSPAPI {
     std::vector<TextSpan> (*getBraceMatchingAtPosition)(char const *fileName, size_t position);
     std::vector<Location> (*getImplementationLocationAtPosition)(es2panda_Context *context, int position);
     ark::es2panda::lsp::LineAndCharacter (*toLineColumnOffset)(es2panda_Context *context, size_t position);
+    bool (*getSafeDeleteInfo)(es2panda_Context *context, size_t position, const std::string &path);
 } LSPAPI;
 
 CAPI_EXPORT LSPAPI const *GetImpl();

@@ -431,6 +431,10 @@ export class Es2pandaNativeModule {
   _toLineColumnOffset(context: KNativePointer, position: KInt): KPtr {
     throw new Error('Not implemented');
   }
+
+  _getSafeDeleteInfo(context: KNativePointer, position: KInt, path: String): boolean {
+    throw new Error('Not implemented');
+  }
 }
 
 export function initEs2panda(): Es2pandaNativeModule {
