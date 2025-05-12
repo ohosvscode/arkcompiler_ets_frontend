@@ -365,7 +365,7 @@ AstNode *AstNode::GetHistoryNode() const
     return node;
 }
 
-const parser::Program* GetProgramFromNode(const AstNode* node)
+bool AstNode::CheckProgramLowered(const AstNode* node)
 {
     const parser::Program* result = nullptr;
     while (node) {
@@ -374,7 +374,8 @@ const parser::Program* GetProgramFromNode(const AstNode* node)
         }
         node = node->Parent();
     }
-    return result;
+    ES2PANDA_ASSERT(result != nullptr);
+    return result->IsASTLowered();
 }
 
 AstNode *AstNode::GetOrCreateHistoryNode() const
@@ -384,7 +385,7 @@ AstNode *AstNode::GetOrCreateHistoryNode() const
     if (HistoryEnabled()) {
         node = history_->At(compiler::GetPhaseManager()->CurrentPhaseId());
         if (node == nullptr) {
-            ES2PANDA_ASSERT(!GetProgramFromNode(this)->IsASTLowered());
+            ES2PANDA_ASSERT(!CheckProgramLowered(this));
             node = history_->Get(compiler::GetPhaseManager()->PreviousPhaseId());
             ES2PANDA_ASSERT(node != nullptr);
             node = node->ShallowClone(compiler::GetPhaseManager()->Allocator());

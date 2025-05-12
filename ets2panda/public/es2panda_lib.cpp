@@ -1127,7 +1127,8 @@ extern "C" void InsertETSImportDeclarationAndParse(es2panda_Context *context, es
     auto *importDeclE2p = reinterpret_cast<ir::ETSImportDeclaration *>(importDeclaration);
     importDeclE2p->AddAstNodeFlags(ir::AstNodeFlags::NOCLEANUP);
 
-    parserProgram->Ast()->Statements().insert(parserProgram->Ast()->Statements().begin(), importDeclE2p);
+    auto &stmt = parserProgram->Ast()->ForceGetStatements();
+    stmt.insert(stmt.begin(), importDeclE2p);
     importDeclE2p->SetParent(parserProgram->Ast());
 
     ctx->parser->AsETSParser()->AddExternalSource(ctx->parser->AsETSParser()->ParseSources());

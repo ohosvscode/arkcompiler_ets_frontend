@@ -2294,7 +2294,7 @@ checker::Type *ETSAnalyzer::Check(ir::BlockStatement *st) const
         //  NOTE! Processing of trailing blocks was moved here so that smart casts could be applied correctly
         if (auto *const trailingBlock = st->SearchStatementInTrailingBlock(stmt); trailingBlock != nullptr) {
             trailingBlock->Check(checker);
-            st->Statements().emplace(std::next(st->Statements().begin() + idx), trailingBlock);
+            st->AddStatement(idx, trailingBlock);
             ++idx;
         }
     }

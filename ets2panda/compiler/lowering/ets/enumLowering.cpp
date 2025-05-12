@@ -383,7 +383,7 @@ ir::ScriptFunction *EnumLoweringPhase::CreateFunctionForCtorOfEnumClass(ir::Clas
         checker_->AllocNode<ir::CallExpression>(callee, std::move(callArguments), nullptr, false);
     auto *superCallStatement = checker_->AllocNode<ir::ExpressionStatement>(superConstructorCall);
     superCallStatement->SetParent(body);
-    body->Statements().push_back(superCallStatement);
+    body->AddStatement(superCallStatement);
 
     auto *thisExpr = Allocator()->New<ir::ThisExpression>();
     auto *fieldIdentifier = Allocator()->New<ir::Identifier>(ORDINAL_NAME, Allocator());

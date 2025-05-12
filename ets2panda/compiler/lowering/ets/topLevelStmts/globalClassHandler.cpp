@@ -195,7 +195,7 @@ ir::ClassDeclaration *GlobalClassHandler::TransformNamespace(ir::ETSModule *ns, 
     ArenaVector<GlobalStmts> immediateInitializers(allocator_->Adapter());
     ArenaVector<GlobalStmts> initializerBlock(allocator_->Adapter());
     ArenaVector<ir::ETSModule *> namespaces(allocator_->Adapter());
-    auto &body = ns->Statements();
+    auto &body = ns->ForceGetStatements();
     for (auto *statement : body) {
         statement->Iterate([this](ir::AstNode *node) { AddStaticBlockToClass(node); });
     }
@@ -281,7 +281,7 @@ void GlobalClassHandler::SetupGlobalClass(const ArenaVector<parser::Program *> &
 
     for (auto const program : programs) {
         program->Ast()->IterateRecursively([this](ir::AstNode *node) { AddStaticBlockToClass(node); });
-        auto &body = program->Ast()->Statements();
+        auto &body = program->Ast()->ForceGetStatements();
         auto stmts = CollectProgramGlobalStatements(body, globalClass, program->Ast());
         auto end = std::remove_if(body.begin(), body.end(), [&namespaces](ir::AstNode *node) {
             if (node->IsETSModule() && node->AsETSModule()->IsNamespace()) {
@@ -360,7 +360,7 @@ void GlobalClassHandler::AddInitializerBlockToStaticBlock(ir::ClassDefinition *g
 
     auto *blockBody = staticBlock->Function()->Body()->AsBlockStatement();
     initializerStmts->SetParent(blockBody);
-    blockBody->Statements().emplace_back(initializerStmts);
+    blockBody->AddStatement(initializerStmts);
 }
 
 void GlobalClassHandler::AddInitCallToStaticBlock(ir::ClassDefinition *globalClass, ir::MethodDefinition *initMethod)

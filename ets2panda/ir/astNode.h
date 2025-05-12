@@ -566,6 +566,8 @@ public:
 
     AstNode *ShallowClone(ArenaAllocator *allocator);
 
+    static bool CheckProgramLowered(const AstNode* node);
+
     AstNode *GetOrCreateHistoryNodeParent()
     {
         auto parent = Parent();

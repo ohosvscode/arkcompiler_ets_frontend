@@ -56,9 +56,15 @@ public:
         SetScope(nullptr);
     }
 
-    ArenaVector<Statement *> &Statements()
+    ArenaVector<Statement *> &ForceGetStatements()
     {
+        //ES2PANDA_ASSERT(!AstNode::CheckProgramLowered(this));
         return AstNode::GetOrCreateHistoryNodeAs<BlockStatement>()->statements_;
+    }
+
+    const ArenaVector<Statement *> &Statements()
+    {
+        return AstNode::GetHistoryNodeAs<BlockStatement>()->statements_;
     }
 
     const ArenaVector<Statement *> &Statements() const
@@ -97,6 +103,13 @@ public:
         statement->SetParent(this);
         auto &statements = AstNode::GetOrCreateHistoryNodeAs<BlockStatement>()->statements_;
         statements.emplace_back(statement);
+    }
+
+    void AddStatement(std::size_t idx, Statement *statement)
+    {
+        statement->SetParent(this);
+        auto &statements = AstNode::GetOrCreateHistoryNodeAs<BlockStatement>()->statements_;
+        statements.emplace(std::next(statements.begin() + idx),statement);
     }
 
     void AddTrailingBlock(AstNode *stmt, BlockStatement *trailingBlock)
