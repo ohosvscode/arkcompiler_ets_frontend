@@ -640,14 +640,14 @@ std::array<TypeRelationFlag, 9U> GetFlagVariants()
     return {
         TypeRelationFlag::NO_THROW | TypeRelationFlag::NO_UNBOXING | TypeRelationFlag::NO_BOXING |
             TypeRelationFlag::IGNORE_REST_PARAM | TypeRelationFlag::NO_WIDENING,
-        TypeRelationFlag::NO_THROW | TypeRelationFlag::NO_UNBOXING | TypeRelationFlag::NO_BOXING,
         TypeRelationFlag::NO_THROW | TypeRelationFlag::IGNORE_REST_PARAM | TypeRelationFlag::NO_WIDENING,
-        TypeRelationFlag::NO_THROW | TypeRelationFlag::NO_WIDENING,
         TypeRelationFlag::NO_THROW | TypeRelationFlag::WIDENING | TypeRelationFlag::NO_UNBOXING |
             TypeRelationFlag::NO_BOXING | TypeRelationFlag::IGNORE_REST_PARAM,
+        TypeRelationFlag::NO_THROW | TypeRelationFlag::WIDENING | TypeRelationFlag::IGNORE_REST_PARAM,
+        TypeRelationFlag::NO_THROW | TypeRelationFlag::NO_UNBOXING | TypeRelationFlag::NO_BOXING,
+        TypeRelationFlag::NO_THROW | TypeRelationFlag::NO_WIDENING,
         TypeRelationFlag::NO_THROW | TypeRelationFlag::WIDENING | TypeRelationFlag::NO_UNBOXING |
             TypeRelationFlag::NO_BOXING,
-        TypeRelationFlag::NO_THROW | TypeRelationFlag::WIDENING | TypeRelationFlag::IGNORE_REST_PARAM,
         TypeRelationFlag::NO_THROW | TypeRelationFlag::WIDENING,
         TypeRelationFlag::NO_THROW | TypeRelationFlag::STRING_TO_CHAR,
     };
