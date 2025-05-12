@@ -458,19 +458,19 @@ void VarBinder::VisitScriptFunction(ir::ScriptFunction *func)
     }
 
     if (!BuildInternalName(func)) {
-        if (func->Body()==nullptr) {
+        if (func->Body() == nullptr) {
             return;
         }
         auto stmt = func->Body()->AsBlockStatement()->Statements();
-        if (!std::any_of(stmt.begin(),stmt.end(),[](auto node){return node->IsTSInterfaceDeclaration() || node->IsClassDeclaration() || node->IsTSEnumDeclaration() || node->IsAnnotationDeclaration();})) {
-            return;
-        }
         auto scopeCtx = LexicalScope<FunctionScope>::Enter(this, funcScope);
-        for (auto node: func->Body()->AsBlockStatement()->Statements()) {
-            if (node->IsTSInterfaceDeclaration() || node->IsClassDeclaration() || node->IsTSEnumDeclaration() || node->IsAnnotationDeclaration()) {\
+        std::function<void(ir::AstNode *)> doNode = [&](ir::AstNode *node) {
+            if (node->IsTSInterfaceDeclaration() || node->IsClassDeclaration() || node->IsTSEnumDeclaration() ||
+                node->IsAnnotationDeclaration()) {
                 ResolveReference(node);
             }
-        }
+            node->Iterate([&](ir::AstNode *child) { doNode(child); });
+        };
+        doNode(func->Body());
         return;
     }
 
