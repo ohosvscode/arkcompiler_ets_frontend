@@ -32,6 +32,11 @@ export enum CustomDecoratorName {
   Observed = 'Observed'
 }
 
+export enum StorageTypeName {
+  LocalStorage = 'LocalStorage',
+  AppStorage = 'AppStorage'
+}
+
 export const observedDecoratorName: Set<string> = new Set([
   'State',
   'Prop',
@@ -46,6 +51,10 @@ export const observedDecoratorName: Set<string> = new Set([
 ]);
 
 export const skipImportDecoratorName: Set<string> = new Set(['Extend', 'Styles', 'Sendable', 'Concurrent']);
+
+export const deepCopyDecoratorName: Set<string> = new Set(['Prop', 'StorageProp', 'LocalStorageProp']);
+
+export const deepCopyFunctionName: Set<string> = new Set(['prop', 'setAndProp']);
 
 export const ENTRY_DECORATOR_NAME = 'Entry';
 export const ENTRY_STORAGE_PROPERITY = 'storage';

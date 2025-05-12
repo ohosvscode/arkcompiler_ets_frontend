@@ -87,7 +87,10 @@ import {
   skipImportDecoratorName,
   ENTRY_DECORATOR_NAME,
   PROVIDE_DECORATOR_NAME,
-  PROVIDE_ALLOW_OVERRIDE_PROPERTY_NAME
+  PROVIDE_ALLOW_OVERRIDE_PROPERTY_NAME,
+  deepCopyDecoratorName,
+  deepCopyFunctionName,
+  StorageTypeName
 } from './utils/consts/ArkuiConstants';
 import { arkuiImportList } from './utils/consts/ArkuiImportList';
 import { InteropType, REFLECT_PROPERTIES, USE_STATIC } from './utils/consts/InteropAPI';
@@ -1666,6 +1669,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
 
   private handleBinaryExpression(node: ts.Node): void {
     const tsBinaryExpr = node as ts.BinaryExpression;
+    this.handleBinaryForDeepCopy(tsBinaryExpr);
     const tsLhsExpr = tsBinaryExpr.left;
     const tsRhsExpr = tsBinaryExpr.right;
     if (isAssignmentOperator(tsBinaryExpr.operatorToken)) {
@@ -2074,6 +2078,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
 
   private handleVariableDeclaration(node: ts.Node): void {
     const tsVarDecl = node as ts.VariableDeclaration;
+    this.handleVariableForDeepCopy(tsVarDecl);
     if (
       !this.options.useRtLogic ||
       ts.isVariableDeclarationList(tsVarDecl.parent) && ts.isVariableStatement(tsVarDecl.parent.parent)
@@ -7381,5 +7386,196 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     } else if (this.isObjectLiteralAssignedToArkts12Type(node.expression)) {
       this.incrementCounters(node.expression, FaultID.InteropStaticObjectLiterals);
     }
+  }
+
+  private handleBinaryForDeepCopy(node: ts.BinaryExpression): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+
+    if (!ts.isPropertyAccessExpression(node.left)) {
+      return;
+    }
+
+    const propertyAccessExpr = TypeScriptLinter.findTargetPropertyAccessExpression(node.left);
+    if (!propertyAccessExpr) {
+      return;
+    }
+
+    const variable = propertyAccessExpr.name;
+    const decl = this.tsUtils.getDeclarationNode(variable);
+    if (!decl || !ts.isPropertyDeclaration(decl)) {
+      return;
+    }
+
+    const decorators = ts.getDecorators(decl);
+    if (!decorators || decorators.length === 0) {
+      return;
+    }
+
+    const decorator = decorators[0];
+    if (!deepCopyDecoratorName.has(decorator.expression.getText())) {
+      return;
+    }
+
+    this.incrementCounters(decl, FaultID.DeepCopyHasChanged);
+  }
+
+  private static findTargetPropertyAccessExpression(
+    expr: ts.PropertyAccessExpression
+  ): ts.PropertyAccessExpression | undefined {
+    function traverse(node: ts.Node): ts.PropertyAccessExpression | undefined {
+      if (ts.isPropertyAccessExpression(node)) {
+        if (node.expression.kind === ts.SyntaxKind.ThisKeyword && ts.isIdentifier(node.name)) {
+          return node;
+        }
+        return traverse(node.expression);
+      }
+      return undefined;
+    }
+
+    return traverse(expr);
+  }
+
+  private handleVariableForDeepCopy(node: ts.VariableDeclaration): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+
+    const callExpr = node.initializer;
+    if (!callExpr || !ts.isCallExpression(callExpr)) {
+      return;
+    }
+
+    const propertyAccessExpr = callExpr.expression;
+    if (!ts.isPropertyAccessExpression(propertyAccessExpr)) {
+      return;
+    }
+
+    const storage = propertyAccessExpr.expression;
+    if (
+      !ts.isIdentifier(storage) ||
+      !this.isTargetStorageType(storage, [StorageTypeName.LocalStorage, StorageTypeName.AppStorage])
+    ) {
+      return;
+    }
+
+    const functionName = propertyAccessExpr.name;
+    if (!deepCopyFunctionName.has(functionName.getText())) {
+      return;
+    }
+
+    if (TypeScriptLinter.checkGenericForDeepCopy(node, callExpr)) {
+      this.incrementCounters(node, FaultID.DeepCopyHasChanged);
+      return;
+    }
+
+    if (callExpr.arguments.length > 1) {
+      const argument = callExpr.arguments[1];
+      if (this.checkArgumentForDeepCopy(argument)) {
+        this.incrementCounters(node, FaultID.DeepCopyHasChanged);
+      }
+    }
+  }
+
+  private isTargetStorageType(storage: ts.Identifier, targetTypes: string[]): boolean {
+    const decl = this.tsUtils.getDeclarationNode(storage);
+    if (!decl || !ts.isVariableDeclaration(decl)) {
+      if (targetTypes.includes(storage.getText())) {
+        return true;
+      }
+      return false;
+    }
+
+    let storageType: ts.Node | undefined;
+    if (decl.initializer) {
+      if (ts.isNewExpression(decl.initializer)) {
+        storageType = decl.initializer.expression;
+      } else if (ts.isCallExpression(decl.initializer) && ts.isPropertyAccessExpression(decl.initializer.expression)) {
+        storageType = decl.initializer.expression.expression;
+      }
+    }
+
+    if (!storageType || !ts.isIdentifier(storageType)) {
+      return false;
+    }
+
+    if (targetTypes.includes(storageType.getText())) {
+      return true;
+    }
+
+    return false;
+  }
+
+  private static checkGenericForDeepCopy(decl: ts.VariableDeclaration, expr: ts.CallExpression): boolean {
+    let genericType: ts.Node | undefined;
+    if (decl.type && ts.isTypeReferenceNode(decl.type)) {
+      const typeArguments = decl.type.typeArguments;
+      if (typeArguments && typeArguments.length !== 0) {
+        genericType = typeArguments[0];
+      }
+    } else if (expr.typeArguments && expr.typeArguments.length !== 0) {
+      genericType = expr.typeArguments[0];
+    }
+
+    if (!genericType) {
+      return false;
+    }
+
+    if (ts.isUnionTypeNode(genericType)) {
+      for (const type of genericType.types) {
+        if (ts.isTypeReferenceNode(type)) {
+          return true;
+        }
+      }
+    } else if (ts.isTypeReferenceNode(genericType)) {
+      return true;
+    }
+
+    return false;
+  }
+
+  private checkArgumentForDeepCopy(node: ts.Expression): boolean {
+    if (ts.isObjectLiteralExpression(node)) {
+      return true;
+    }
+
+    if (ts.isConditionalExpression(node) && !this.checkConditionIsPrimitiveType(node)) {
+      return true;
+    }
+
+    if (!this.checkExprIsPrimitiveType(node)) {
+      return true;
+    }
+
+    return false;
+  }
+
+  private checkConditionIsPrimitiveType(node: ts.ConditionalExpression): boolean {
+    const trueResult = node.whenTrue;
+    const falseResult = node.whenFalse;
+    if (ts.isObjectLiteralExpression(trueResult) || ts.isObjectLiteralExpression(falseResult)) {
+      return false;
+    }
+
+    if (!this.checkExprIsPrimitiveType(trueResult) || !this.checkExprIsPrimitiveType(falseResult)) {
+      return false;
+    }
+
+    return true;
+  }
+
+  private checkExprIsPrimitiveType(node: ts.Expression): boolean {
+    const type = this.tsTypeChecker.getTypeAtLocation(node);
+    if (type.isUnion()) {
+      return false;
+    }
+
+    const symbol = type.symbol;
+    if (symbol?.declarations && symbol.declarations.length > 0) {
+      return false;
+    }
+
+    return true;
   }
 }

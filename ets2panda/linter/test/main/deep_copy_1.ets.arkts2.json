@@ -1,0 +1,108 @@
+{
+    "copyright": [
+        "Copyright (c) 2025 Huawei Device Co., Ltd.",
+        "Licensed under the Apache License, Version 2.0 (the 'License');",
+        "you may not use this file except in compliance with the License.",
+        "You may obtain a copy of the License at",
+        "",
+        "http://www.apache.org/licenses/LICENSE-2.0",
+        "",
+        "Unless required by applicable law or agreed to in writing, software",
+        "distributed under the License is distributed on an 'AS IS' BASIS,",
+        "WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.",
+        "See the License for the specific language governing permissions and",
+        "limitations under the License."
+    ],
+    "result": [
+        {
+            "line": 29,
+            "column": 5,
+            "endLine": 29,
+            "endColumn": 35,
+            "problem": "DeepCopyHasChanged",
+            "suggest": "",
+            "rule": "The change of Deep Copy capability requires objects to implement the \"cloneable\" interface (arkui-deep-copy-capability-changed)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 30,
+            "column": 5,
+            "endLine": 30,
+            "endColumn": 35,
+            "problem": "DeepCopyHasChanged",
+            "suggest": "",
+            "rule": "The change of Deep Copy capability requires objects to implement the \"cloneable\" interface (arkui-deep-copy-capability-changed)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 31,
+            "column": 5,
+            "endLine": 31,
+            "endColumn": 35,
+            "problem": "DeepCopyHasChanged",
+            "suggest": "",
+            "rule": "The change of Deep Copy capability requires objects to implement the \"cloneable\" interface (arkui-deep-copy-capability-changed)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 26,
+            "column": 2,
+            "endLine": 26,
+            "endColumn": 7,
+            "problem": "UIInterfaceImport",
+            "suggest": "",
+            "rule": "ArkUI interface should be imported before using (arkui-modular-interface)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 27,
+            "column": 2,
+            "endLine": 27,
+            "endColumn": 11,
+            "problem": "UIInterfaceImport",
+            "suggest": "",
+            "rule": "ArkUI interface should be imported before using (arkui-modular-interface)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 29,
+            "column": 6,
+            "endLine": 29,
+            "endColumn": 10,
+            "problem": "UIInterfaceImport",
+            "suggest": "",
+            "rule": "ArkUI interface should be imported before using (arkui-modular-interface)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 30,
+            "column": 6,
+            "endLine": 30,
+            "endColumn": 10,
+            "problem": "UIInterfaceImport",
+            "suggest": "",
+            "rule": "ArkUI interface should be imported before using (arkui-modular-interface)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 31,
+            "column": 6,
+            "endLine": 31,
+            "endColumn": 10,
+            "problem": "UIInterfaceImport",
+            "suggest": "",
+            "rule": "ArkUI interface should be imported before using (arkui-modular-interface)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 34,
+            "column": 9,
+            "endLine": 34,
+            "endColumn": 15,
+            "problem": "UIInterfaceImport",
+            "suggest": "",
+            "rule": "ArkUI interface should be imported before using (arkui-modular-interface)",
+            "severity": "ERROR"
+        }
+    ]
+}
