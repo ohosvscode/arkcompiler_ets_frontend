@@ -357,7 +357,7 @@ checker::Type *ETSAnalyzer::Check(ir::ETSFunctionType *node) const
     checker->CheckFunctionSignatureAnnotations(node->Params(), node->TypeParams(), node->ReturnType());
 
     auto *signatureInfo = checker->ComposeSignatureInfo(node->TypeParams(), node->Params());
-    auto *returnType = checker->ComposeReturnType(node->ReturnType(), node->IsAsync());
+    auto *returnType = checker->ComposeReturnType(node->ReturnType(), node->IsAsync(), nullptr);
     auto *const signature =
         checker->CreateSignature(signatureInfo, returnType, node->Flags(), node->IsExtensionFunction());
     if (signature == nullptr) {  // #23134

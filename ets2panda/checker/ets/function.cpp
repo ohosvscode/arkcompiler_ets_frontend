@@ -1333,12 +1333,47 @@ Signature *ETSChecker::ComposeSignature(ir::ScriptFunction *func, SignatureInfo 
     return signature;
 }
 
-Type *ETSChecker::ComposeReturnType(ir::TypeNode *typeAnnotation, bool isAsync)
+static bool ContainsDisplayedThrow(const ir::AstNode *node)
+{
+    if (node->IsThrowStatement()) {
+        return true;
+    }
+
+    if (node->IsBlockStatement()) {
+        auto statements = node->AsBlockStatement()->Statements();
+        return std::find_if(statements.begin(), statements.end(), [](ir::Statement *statement) {
+                   return ContainsDisplayedThrow(statement);
+               }) != statements.end();
+    }
+
+    if (node->IsIfStatement()) {
+        const auto *ifStmt = node->AsIfStatement();
+        return (ifStmt->Consequent() != nullptr && ContainsDisplayedThrow(ifStmt->Consequent())) &&
+               (ifStmt->Alternate() != nullptr && ContainsDisplayedThrow(ifStmt->Alternate()));
+    }
+
+    return false;
+}
+
+Type *ETSChecker::ComposeReturnVoidOrNever(ir::ScriptFunction *func)
+{
+    if (func == nullptr || !func->IsArrow() || !func->HasThrowStatement()) {
+        return GlobalVoidType();
+    }
+
+    // When composing lambda returntype, if there are no return statements and only throw is displayed, never should be
+    // returned instead of void
+    return ContainsDisplayedThrow(func->Body()) ? GlobalETSNeverType() : GlobalVoidType();
+}
+
+Type *ETSChecker::ComposeReturnType(ir::TypeNode *typeAnnotation, bool isAsync, ir::ScriptFunction *func)
 {
     if (typeAnnotation != nullptr) {
         return typeAnnotation->GetType(this);
     }
-    return isAsync ? CreatePromiseOf(GlobalVoidType()) : GlobalVoidType();
+
+    Type *returnType = ComposeReturnVoidOrNever(func);
+    return isAsync ? CreatePromiseOf(returnType) : returnType;
 }
 
 static varbinder::LocalVariable *SetupSignatureParameter(ir::ETSParameterExpression *param, Type *type)
@@ -1456,7 +1491,7 @@ void ETSChecker::BuildFunctionSignature(ir::ScriptFunction *func, bool isConstru
     auto *signatureInfo = ComposeSignatureInfo(func->TypeParams(), func->Params());
     auto *returnType = func->GetPreferredReturnType() != nullptr
                            ? func->GetPreferredReturnType()
-                           : ComposeReturnType(func->ReturnTypeAnnotation(), func->IsAsyncFunc());
+                           : ComposeReturnType(func->ReturnTypeAnnotation(), func->IsAsyncFunc(), func);
     auto *signature = ComposeSignature(func, signatureInfo, returnType, nameVar);
     if (signature == nullptr) {  // #23134
         ES2PANDA_ASSERT(IsAnyError());
