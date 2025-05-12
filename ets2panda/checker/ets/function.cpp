@@ -406,6 +406,50 @@ static void ClearPreferredTypeForArray(checker::ETSChecker *checker, ir::Express
     }
 }
 
+bool ETSChecker::ValidateBaseSignatureAndArgumentsMatching(Signature *baseSignature,
+                                                           const ir::TSTypeParameterInstantiation *typeArguments,
+                                                           const ArenaVector<ir::Expression *> &arguments)
+{
+    if (!baseSignature->HasFunction()) {
+        return true;
+    }
+
+    if (baseSignature->TypeParams().empty()) {
+        return true;
+    }
+
+    TypeMapping implicitExplicitTypeMapping =
+        ExtractImplicitExplicitTypeMapping(this, baseSignature->TypeParams(), typeArguments);
+
+    TypeMapping genericTypeMapping(Allocator()->Adapter());
+
+    const auto baseParams = baseSignature->Params();
+    for (size_t i = 0; (i < baseParams.size()) && (i < arguments.size()); ++i) {
+        const Type *baseParamType = baseParams.at(i)->AsLocalVariable()->TsType();
+        auto baseParamTypes = ExtractIntermediateParameterTypes(implicitExplicitTypeMapping, baseParamType);
+        if (!CheckGenericTypeMapping(this, genericTypeMapping, baseParamTypes, arguments[i])) {
+            return false;
+        }
+    }
+
+    if (!baseSignature->HasRestParameter()) {
+        return true;
+    }
+
+    auto restParamType = baseSignature->RestVar()->AsLocalVariable()->TsType();
+    const Type *baseRestParamType = restParamType->IsETSResizableArrayType()
+                                        ? restParamType->AsETSResizableArrayType()->ElementType()
+                                        : restParamType;
+    auto baseRestParamTypes = ExtractIntermediateParameterTypes(implicitExplicitTypeMapping, baseRestParamType);
+    for (size_t i = baseParams.size(); i < arguments.size(); ++i) {
+        if (!CheckGenericTypeMapping(this, genericTypeMapping, baseRestParamTypes, arguments.at(i))) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
 bool ETSChecker::ValidateSignatureRequiredParams(Signature *substitutedSig,
                                                  const ArenaVector<ir::Expression *> &arguments, TypeRelationFlag flags,
                                                  const std::vector<bool> &argTypeInferenceRequired, bool reportError)
@@ -571,6 +615,11 @@ Signature *ETSChecker::ValidateSignature(
     const std::vector<bool> &argTypeInferenceRequired, const bool unique)
 {
     auto [baseSignature, typeArguments, flags] = info;
+
+    if (!ValidateBaseSignatureAndArgumentsMatching(baseSignature, typeArguments, arguments)) {
+        return nullptr;
+    }
+
     // In case of overloads, it is necessary to iterate through the compatible signatures again,
     // setting the boxing/unboxing flag for the arguments if needed.
     // So handle substitution arguments only in the case of unique function or collecting signature phase.
@@ -634,7 +683,8 @@ Signature *ETSChecker::CollectParameterlessConstructor(ArenaVector<Signature *> 
 
 bool IsSignatureAccessible(Signature *sig, ETSObjectType *containingClass, TypeRelation *relation)
 {
-    // NOTE(vivienvoros): this check can be removed if signature is implicitly declared as public according to the spec.
+    // NOTE(vivienvoros): this check can be removed if signature is implicitly declared as public according to the
+    // spec.
     if (!sig->HasSignatureFlag(SignatureFlags::PUBLIC | SignatureFlags::PROTECTED | SignatureFlags::PRIVATE |
                                SignatureFlags::INTERNAL)) {
         return true;
@@ -801,7 +851,8 @@ void ETSChecker::ThrowSignatureMismatch(ArenaVector<Signature *> &signatures,
             if (!argumentType->IsTypeError()) {
                 msg += argumentType->ToString();
             } else {
-                //  NOTE (DZ): extra cases for some specific nodes can be added here (as for 'ArrowFunctionExpression')
+                //  NOTE (DZ): extra cases for some specific nodes can be added here (as for
+                //  'ArrowFunctionExpression')
                 msg += argument->ToString();
             }
 
@@ -1955,8 +2006,9 @@ bool ETSChecker::IsReturnTypeSubstitutable(Signature *const s1, Signature *const
     // A method declaration d1 with return type R1 is return-type-substitutable for another method d2 with return
     // type R2 if any of the following is true:
 
-    // NOTE(vpukhov): void type leaks into type arguments, so we have to check the original signature if the return type
-    // is parametrized or not to use a proper subtyping check. To be replaced with IsETSPrimitiveType after #19701.
+    // NOTE(vpukhov): void type leaks into type arguments, so we have to check the original signature if the return
+    // type is parametrized or not to use a proper subtyping check. To be replaced with IsETSPrimitiveType after
+    // #19701.
     auto const hasPrimitiveReturnType = [](Signature *s) {
         bool origIsRef = s->Function()->Signature()->ReturnType()->IsETSReferenceType();
         ES2PANDA_ASSERT_POS(origIsRef == s->ReturnType()->IsETSReferenceType(), s->Function()->Start());

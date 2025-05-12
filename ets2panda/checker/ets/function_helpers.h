@@ -49,6 +49,7 @@
 #include "varbinder/varbinder.h"
 #include "varbinder/variable.h"
 #include "varbinder/variableFlags.h"
+#include "vector"
 
 namespace ark::es2panda::checker {
 
@@ -260,6 +261,173 @@ static varbinder::Scope *NodeScope(ir::AstNode *ast)
         return ast->AsScriptFunction()->Scope()->ParamScope();
     }
     return nullptr;
+}
+
+static bool IsTypeParameterAndGeneric(const Type *type)
+{
+    return type->HasTypeFlag(TypeFlag::ETS_TYPE_PARAMETER) && type->HasTypeFlag(TypeFlag::GENERIC);
+}
+
+static std::vector<const Type *> GetParamGenericTypes(const Type *paramType)
+{
+    std::vector<const Type *> types;
+    if (IsTypeParameterAndGeneric(paramType)) {
+        types.push_back(paramType);
+    } else if (paramType->IsETSArrayType()) {
+        auto typeArgument = paramType->AsETSArrayType()->ElementType();
+        if (IsTypeParameterAndGeneric(typeArgument)) {
+            types.push_back(typeArgument);
+        }
+    } else if (paramType->IsETSObjectType()) {
+        for (auto typeArgument : paramType->AsETSObjectType()->TypeArguments()) {
+            if (IsTypeParameterAndGeneric(typeArgument)) {
+                types.push_back(typeArgument);
+            }
+        }
+    } else if (paramType->IsETSTupleType()) {
+        for (auto typeArgument : paramType->AsETSTupleType()->GetWrapperType()->TypeArguments()) {
+            if (IsTypeParameterAndGeneric(typeArgument)) {
+                types.push_back(typeArgument);
+            }
+        }
+    } else if (paramType->IsETSUnionType()) {
+        for (auto typeArgument : paramType->AsETSUnionType()->ConstituentTypes()) {
+            if (IsTypeParameterAndGeneric(typeArgument)) {
+                types.push_back(typeArgument);
+            }
+        }
+    }
+
+    return types;
+}
+
+static bool CheckArgumentForGenericTypeMapping(ir::Expression *argument)
+{
+    if (argument->IsArrayExpression()) {
+        return false;  // Assuming typeless array might fit generic type
+    }
+    if (argument->IsObjectExpression()) {
+        return false;  // Probably checker breaks it.
+    }
+    if (argument->IsThisExpression()) {
+        return false;  // To let stdlib creation successfully
+    }
+    if (argument->IsArrowFunctionExpression() && argument->AsArrowFunctionExpression()->GetPreferredType() == nullptr) {
+        return false;  // Assuming typeless arrow function might fit generic type
+    }
+    if (argument->IsMemberExpression()) {
+        return false;  // Remove after lambda lowering works correctly
+    }
+
+    return true;
+}
+
+static bool CheckGenericTypeMappingEachSubGenericType(ETSChecker *const checker, TypeMapping &genericTypeMapping,
+                                                      const Type *baseParamType, Type *argumentType)
+{
+    const auto types = GetParamGenericTypes(baseParamType);
+    if (types.empty()) {
+        return true;
+    }
+
+    // Try to check union of generic parameter types with argument type
+    bool match = false;
+    for (const auto param : types) {
+        auto it = genericTypeMapping.find(param);
+        if (it == genericTypeMapping.end()) {
+            genericTypeMapping[param] = argumentType;
+            match = true;
+        } else if (checker->Relation()->IsIdenticalTo(it->second, argumentType)) {
+            match = true;
+        } else {
+            continue;
+        }
+        break;
+    }
+
+    return match;
+}
+
+static bool IsParamInvocable(ETSChecker *const checker, const Type *paramType, ir::Expression *argument)
+{
+    Type *argumentType = argument->Check(checker);
+
+    auto const invocationCtx = checker::InvocationContext(
+        checker->Relation(), argument, argumentType, const_cast<Type *>(paramType), argument->Start(), std::nullopt,
+        TypeRelationFlag::ONLY_CHECK_WIDENING | TypeRelationFlag::NO_THROW);
+
+    return invocationCtx.IsInvocable();
+}
+
+static bool CheckGenericTypeMapping(ETSChecker *const checker, TypeMapping &genericTypeMapping,
+                                    std::vector<const Type *> &baseParamTypes, ir::Expression *argument)
+{
+    if (!CheckArgumentForGenericTypeMapping(argument)) {
+        return true;
+    }
+
+    for (auto baseParamType : baseParamTypes) {
+        if (!IsTypeParameterAndGeneric(baseParamType)) {
+            if (IsParamInvocable(checker, baseParamType, argument)) {
+                return true;
+            }
+        }
+
+        auto argumentType = *argument->Check(checker);
+
+        if (argumentType->HasTypeFlag(TypeFlag::GENERIC)) {
+            return true;
+        }
+
+        if (CheckGenericTypeMappingEachSubGenericType(checker, genericTypeMapping, baseParamType, argumentType)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+static TypeMapping ExtractImplicitExplicitTypeMapping(ETSChecker *const checker, const ArenaVector<Type *> &typeParams,
+                                                      const ir::TSTypeParameterInstantiation *typeArguments)
+{
+    TypeMapping implicitExplicitTypeMapping(checker->Allocator()->Adapter());
+
+    if (typeArguments != nullptr) {  // Map explicit types into implicit generic parameters
+        auto typeArgumentParams = typeArguments->Params();
+        for (size_t i = 0; i < typeParams.size(); ++i) {
+            if (i < typeArgumentParams.size()) {
+                auto typeArgumentParamType =
+                    MaybeBoxedType(checker, typeArgumentParams[i]->GetType(checker), typeArgumentParams[i]);
+                implicitExplicitTypeMapping[typeParams[i]] = typeArgumentParamType;
+            } else {
+                implicitExplicitTypeMapping[typeParams[i]] = typeParams[i];
+            }
+        }
+    } else {  // Keep implicit generic parameters to mapped themselves
+        for (auto typeParam : typeParams) {
+            implicitExplicitTypeMapping[typeParam] = typeParam;
+        }
+    }
+
+    return implicitExplicitTypeMapping;
+}
+
+static std::vector<const Type *> ExtractIntermediateParameterTypes(const TypeMapping &implicitExplicitTypeMapping,
+                                                                   const Type *baseParamType)
+{
+    std::vector<const Type *> types;
+    if (IsTypeParameterAndGeneric(baseParamType)) {
+        types.push_back(implicitExplicitTypeMapping.at(baseParamType));
+    } else if (baseParamType->IsETSUnionType()) {
+        for (auto constituentType : baseParamType->AsETSUnionType()->ConstituentTypes()) {
+            IsTypeParameterAndGeneric(constituentType)
+                ? types.push_back(implicitExplicitTypeMapping.at(constituentType))
+                : types.push_back(constituentType);
+        }
+    } else {
+        types.push_back(baseParamType);
+    }
+
+    return types;
 }
 
 }  // namespace ark::es2panda::checker
