@@ -229,6 +229,7 @@ export enum FaultID {
   NoNeedStdlibWorker,
   BuiltinGetOwnPropertyNames,
   LocalBuilderDecoratorNotSupported,
+  UnsupportOperator,
   // this should always be last enum
   LAST_ID
 }

@@ -1755,6 +1755,13 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
         this.checkFunctionTypeCompatible(typeNode, tsRhsExpr);
         this.handleEsObjectAssignment(tsBinaryExpr, typeNode, tsRhsExpr);
         break;
+      case ts.SyntaxKind.AmpersandAmpersandEqualsToken:
+      case ts.SyntaxKind.QuestionQuestionEqualsToken:
+      case ts.SyntaxKind.BarBarEqualsToken:
+        if (this.options.arkts2) {
+          this.incrementCounters(tsBinaryExpr.operatorToken, FaultID.UnsupportOperator);
+        }
+        break;
       default:
     }
     this.checkInterOpImportJsDataCompare(tsBinaryExpr);
