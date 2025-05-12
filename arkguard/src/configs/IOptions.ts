@@ -69,4 +69,7 @@ export interface IOptions {
 
   // Use optimized system whitelist
   readonly mStripLanguageDefaultWhitelist?: boolean;
+
+  // is Annotation allowed
+  readonly mAllowEtsAnnotations?: boolean;
 }

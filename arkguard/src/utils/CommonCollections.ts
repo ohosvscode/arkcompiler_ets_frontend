@@ -28,6 +28,8 @@ export namespace PropCollections {
   // When generating new variable or property obfuscated names,
   // it is necessary to prevent duplication with the names in this set.
   export let globalMangledNamesInCache: Set<string> = new Set();
+  // global annotation names used by all files in a project
+  export let globalAnnotationNames: Set<string> = new Set();
 
   // When the module is compiled, call this function to clear the collections associated with property obfuscation.
   export function clearPropsCollections(): void {
@@ -36,6 +38,7 @@ export namespace PropCollections {
     reservedProperties.clear();
     universalReservedProperties = [];
     globalMangledNamesInCache.clear();
+    globalAnnotationNames.clear();
   }
 }
 

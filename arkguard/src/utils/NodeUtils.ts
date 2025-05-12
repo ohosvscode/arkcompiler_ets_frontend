@@ -24,7 +24,9 @@ import type {
   TransformerFactory,
   StringLiteralLike,
   NumericLiteral,
-  PrivateIdentifier
+  PrivateIdentifier,
+  ObjectLiteralExpression,
+  PropertyAccessExpression,
 } from 'typescript';
 import {
   canHaveModifiers,
@@ -59,7 +61,9 @@ import {
   isVariableDeclaration,
   visitEachChild,
   isLiteralTypeNode,
-  isStringLiteralLike
+  isStringLiteralLike,
+  isObjectLiteralExpression,
+  isDecoratorOrAnnotation
 } from 'typescript';
 import {
   getViewPUClassProperties,
@@ -67,7 +71,7 @@ import {
   isViewPUBasedClass,
   visitEnumInitializer
 } from './OhsUtil';
-import { Extension } from '../common/type';
+import { Extension, annotationPrefix } from '../common/type';
 import { MergedConfig } from '../initialization/ConfigResolver';
 
 export class NodeUtils {
@@ -251,6 +255,32 @@ export class NodeUtils {
 
     const initializer: Expression = node.parent.initializer;
     return initializer && isCallExpression(initializer);
+  }
+
+  public static isObjectLiteralInAnnotation(node: Node, annotationNames: Set<string>): boolean {
+    if (!node || !node.parent || !isObjectLiteralExpression(node) || !isCallExpression(node.parent) || !isDecoratorOrAnnotation(node.parent.parent)) {
+      return false;
+    }
+
+    const expr = node.parent.expression;
+    console.log(expr)
+    let name: string | undefined = undefined;
+    switch (expr.kind) {
+      case SyntaxKind.Identifier:
+        // @Anno({a: 0}), get Anno
+        name = (expr as Identifier).text;
+        break;
+      case SyntaxKind.PropertyAccessExpression:
+        // @ns.Anno({a: 0}), get Anno
+        name = (expr as PropertyAccessExpression).name.text;
+        break;
+      default:
+        name = undefined;
+    }
+    if (!name || !annotationNames.has(name)) {
+      return false;
+    }
+    return true;
   }
 
   public static isDeclarationFile(node: SourceFile): boolean {

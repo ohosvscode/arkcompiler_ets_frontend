@@ -28,6 +28,7 @@ import {
   isIndexedAccessTypeNode,
   isLiteralTypeNode,
   isUnionTypeNode,
+  isAnnotationDeclaration,
 } from 'typescript';
 
 import type {
@@ -68,6 +69,7 @@ import {
 import { UpdateMemberMethodName } from '../../utils/NameCacheUtil';
 import { PropCollections, UnobfuscationCollections } from '../../utils/CommonCollections';
 import { MemoryDottingDefine } from '../../utils/MemoryDottingDefine';
+import { annotationPrefix } from '../../common/type';
 
 namespace secharmony {
   /**
@@ -86,7 +88,6 @@ namespace secharmony {
     return renamePropertiesFactory;
 
     function renamePropertiesFactory(context: TransformationContext): Transformer<Node> {
-
       return renamePropertiesTransformer;
 
       function renamePropertiesTransformer(node: Node): Node {
@@ -115,6 +116,15 @@ namespace secharmony {
       }
 
       function renameProperties(node: Node): Node {
+        if (NodeUtils.isObjectLiteralInAnnotation(node, PropCollections.globalAnnotationNames)) {
+          return node;
+        }
+
+        if (isAnnotationDeclaration(node)) {
+          PropCollections.globalAnnotationNames.add(node.name.text);
+          return visitEachChild(node, renameProperties, context);
+        }
+
         if (!NodeUtils.isPropertyNode(node)) {
           return visitEachChild(node, renameProperties, context);
         }
@@ -203,8 +213,12 @@ namespace secharmony {
         if (isInPropertyWhitelist(original, UnobfuscationCollections.unobfuscatedPropMap, shouldPrintKeptNames)) {
           return node;
         }
-
-        let mangledName: string = getPropertyName(original);
+        let mangledName: string = original;
+        if (PropCollections.globalAnnotationNames.has(original) && original.startsWith(annotationPrefix)) {
+          mangledName = getAnnotationMangledNameWithPrefix(original);
+        } else {
+          mangledName = getPropertyMangledName(original);
+        }
 
         if (isStringLiteralLike(node)) {
           return factory.createStringLiteral(mangledName);
@@ -233,7 +247,19 @@ namespace secharmony {
         return factory.createPrivateIdentifier('#' + mangledName);
       }
 
-      function getPropertyName(original: string): string {
+      function getPropertyMangledName(original: string): string {
+        let mangledName: string = getMangledName(original);
+        return mangledName;
+      }
+
+      function getAnnotationMangledNameWithPrefix(original: string): string {
+        let name: string = original.substring(annotationPrefix.length);
+
+        let mangledName: string = `${annotationPrefix}${getMangledName(name)}`;
+        return mangledName;
+      }
+
+      function getMangledName(original: string): string {
         const historyName: string = PropCollections.historyMangledTable?.get(original);
         let mangledName: string = historyName ? historyName : PropCollections.globalMangledTable.get(original);
         while (!mangledName) {

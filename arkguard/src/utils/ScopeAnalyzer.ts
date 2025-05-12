@@ -37,9 +37,11 @@ import {
   isSetAccessor,
   isPropertyDeclaration,
   isParameter,
+  isAnnotationPropertyDeclaration,
 } from 'typescript';
 
 import type {
+  AnnotationDeclaration,
   BreakOrContinueStatement,
   CaseBlock,
   CatchClause,
@@ -70,11 +72,12 @@ import type {
   TypeElement
 } from 'typescript';
 
-import { NodeUtils } from './NodeUtils';
+import { hasExportModifier, NodeUtils } from './NodeUtils';
 import { isParameterPropertyModifier, isViewPUBasedClass } from './OhsUtil';
 import { TypeUtils } from './TypeUtils';
 import { endSingleFileEvent, startSingleFileEvent } from '../utils/PrinterUtils';
 import { EventList } from '../utils/PrinterTimeAndMemUtils';
+import { PropCollections } from './CommonCollections';
 /**
  * kind of a scope
  */
@@ -312,7 +315,7 @@ namespace secharmony {
       getReservedNames,
       analyze,
       getRootScope,
-      getScopeOfNode,
+      getScopeOfNode
     };
 
     function analyze(ast: SourceFile, typeChecker: TypeChecker, isEnabledExportObfuscation = false): void {
@@ -445,7 +448,10 @@ namespace secharmony {
           break;
 
         case SyntaxKind.Identifier:
-          analyzeSymbol(node as Identifier);
+          // skip property in annotationDeclaration
+          if (!isAnnotationPropertyDeclaration(node.parent)) {
+            analyzeSymbol(node as Identifier);
+          }
           break;
 
         case SyntaxKind.TypeAliasDeclaration:
@@ -469,7 +475,11 @@ namespace secharmony {
           break;
 
         case SyntaxKind.ObjectLiteralExpression:
-          analyzeObjectLiteralExpression(node as ObjectLiteralExpression);
+          // skip prop in annotation, e.g. @Anno({a: 0})
+          // here, `a` will not be collected
+          if (!NodeUtils.isObjectLiteralInAnnotation(node as ObjectLiteralExpression, PropCollections.globalAnnotationNames)) {
+            analyzeObjectLiteralExpression(node as ObjectLiteralExpression);
+          }
           break;
 
         case SyntaxKind.ExportSpecifier:
@@ -486,6 +496,11 @@ namespace secharmony {
 
         case SyntaxKind.ImportEqualsDeclaration:
           analyzeImportEqualsDeclaration(node as ImportEqualsDeclaration);
+          break;
+
+        // add symbol of annotationDeclaration into global scope
+        case SyntaxKind.AnnotationDeclaration:
+          analyzeAnnotationDeclaration(node as AnnotationDeclaration);
           break;
 
         default:
@@ -1056,6 +1071,19 @@ namespace secharmony {
         if (sym) {
           current.addDefinition(sym, true);
         }
+      }
+      forEachChild(node, analyzeScope);
+    }
+
+    function analyzeAnnotationDeclaration(node: AnnotationDeclaration): void {
+      if (hasExportModifier(node)) {
+        current.exportNames.add(node.name.text);
+        root.fileExportNames.add(node.name.text);
+      }
+      let sym: Symbol | undefined = getAndRecordSymbolOfIdentifier(checker, node.name);
+      if (sym) {
+        current.addDefinition(sym, true);
+        PropCollections.globalAnnotationNames.add(node.name.text);
       }
       forEachChild(node, analyzeScope);
     }
