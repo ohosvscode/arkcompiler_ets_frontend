@@ -41,9 +41,9 @@ std::vector<CompletionEntry> AllKeywordsCompletions()
     std::vector<CompletionEntry> keywords;
     for (int i = static_cast<int>(lexer::TokenType::FIRST_KEYW); i <= static_cast<int>(lexer::TokenType::KEYW_YIELD);
          i++) {
-        keywords.emplace_back(lsp::CompletionEntry(TokenToString(static_cast<lexer::TokenType>(i)),
-                                                   CompletionEntryKind::KEYWORD,
-                                                   std::string(sort_text::GLOBALS_OR_KEYWORDS)));
+        keywords.emplace_back(CompletionEntry(TokenToString(static_cast<lexer::TokenType>(i)),
+                                              ark::es2panda::lsp::CompletionEntryKind::KEYWORD,
+                                              std::string(sort_text::GLOBALS_OR_KEYWORDS)));
     }
     return keywords;
 }
@@ -68,7 +68,7 @@ CompletionEntry GetDeclarationEntry(ir::AstNode *node)
     }
     // GetClassPropertyName function could get name of ClassDeclaration
     if (node->IsClassDeclaration()) {
-        return CompletionEntry(GetClassPropertyName(node), CompletionEntryKind::CLASS,
+        return CompletionEntry(GetClassPropertyName(node), ark::es2panda::lsp::CompletionEntryKind::CLASS,
                                std::string(sort_text::GLOBALS_OR_KEYWORDS));
     }
     if (node->IsTSInterfaceDeclaration()) {
@@ -76,17 +76,19 @@ CompletionEntry GetDeclarationEntry(ir::AstNode *node)
             return CompletionEntry();
         }
         return CompletionEntry(std::string(node->AsTSInterfaceDeclaration()->Id()->Name()),
-                               CompletionEntryKind::INTERFACE, std::string(sort_text::GLOBALS_OR_KEYWORDS));
+                               ark::es2panda::lsp::CompletionEntryKind::INTERFACE,
+                               std::string(sort_text::GLOBALS_OR_KEYWORDS));
     }
     if (node->IsMethodDefinition()) {
         if (node->AsMethodDefinition()->Key() == nullptr && !node->AsMethodDefinition()->Key()->IsIdentifier()) {
             return CompletionEntry();
         }
         return CompletionEntry(std::string(node->AsMethodDefinition()->Key()->AsIdentifier()->Name()),
-                               CompletionEntryKind::METHOD, std::string(sort_text::GLOBALS_OR_KEYWORDS));
+                               ark::es2panda::lsp::CompletionEntryKind::METHOD,
+                               std::string(sort_text::GLOBALS_OR_KEYWORDS));
     }
     if (node->IsClassProperty()) {
-        return CompletionEntry(GetClassPropertyName(node), CompletionEntryKind::PROPERTY,
+        return CompletionEntry(GetClassPropertyName(node), ark::es2panda::lsp::CompletionEntryKind::PROPERTY,
                                std::string(sort_text::GLOBALS_OR_KEYWORDS));
     }
     if (node->IsETSStructDeclaration()) {
@@ -97,7 +99,8 @@ CompletionEntry GetDeclarationEntry(ir::AstNode *node)
             return CompletionEntry();
         }
         return CompletionEntry(std::string(node->AsETSStructDeclaration()->Definition()->Ident()->Name()),
-                               CompletionEntryKind::STRUCT, std::string(sort_text::GLOBALS_OR_KEYWORDS));
+                               ark::es2panda::lsp::CompletionEntryKind::STRUCT,
+                               std::string(sort_text::GLOBALS_OR_KEYWORDS));
     }
     return CompletionEntry();
 }
@@ -339,17 +342,19 @@ std::vector<CompletionEntry> GetEntriesForClassDeclaration(
     completions.reserve(propertyNodes.size());
     for (auto node : propertyNodes) {
         if (node->IsClassProperty()) {
-            completions.emplace_back(lsp::CompletionEntry(GetClassPropertyName(node), CompletionEntryKind::PROPERTY,
-                                                          std::string(sort_text::SUGGESTED_CLASS_MEMBERS)));
+            completions.emplace_back(CompletionEntry(GetClassPropertyName(node),
+                                                     ark::es2panda::lsp::CompletionEntryKind::PROPERTY,
+                                                     std::string(sort_text::SUGGESTED_CLASS_MEMBERS)));
         }
         if (node->IsClassDeclaration()) {
-            completions.emplace_back(
-                lsp::CompletionEntry(GetClassPropertyName(node), CompletionEntryKind::CLASS,
-                                     std::string(sort_text::MEMBER_DECLARED_BY_SPREAD_ASSIGNMENT)));
+            completions.emplace_back(CompletionEntry(GetClassPropertyName(node),
+                                                     ark::es2panda::lsp::CompletionEntryKind::CLASS,
+                                                     std::string(sort_text::MEMBER_DECLARED_BY_SPREAD_ASSIGNMENT)));
         }
         if (node->IsMethodDefinition()) {
-            completions.emplace_back(lsp::CompletionEntry(GetMethodDefinitionName(node), CompletionEntryKind::METHOD,
-                                                          std::string(sort_text::CLASS_MEMBER_SNIPPETS)));
+            completions.emplace_back(CompletionEntry(GetMethodDefinitionName(node),
+                                                     ark::es2panda::lsp::CompletionEntryKind::METHOD,
+                                                     std::string(sort_text::CLASS_MEMBER_SNIPPETS)));
         }
     }
     return completions;
@@ -365,8 +370,9 @@ std::vector<CompletionEntry> GetEntriesForTSInterfaceDeclaration(
     completions.reserve(propertyNodes.size());
     for (auto node : propertyNodes) {
         if (node->IsMethodDefinition()) {
-            completions.emplace_back(lsp::CompletionEntry(GetMethodDefinitionName(node), CompletionEntryKind::METHOD,
-                                                          std::string(sort_text::CLASS_MEMBER_SNIPPETS)));
+            completions.emplace_back(CompletionEntry(GetMethodDefinitionName(node),
+                                                     ark::es2panda::lsp::CompletionEntryKind::METHOD,
+                                                     std::string(sort_text::CLASS_MEMBER_SNIPPETS)));
         }
     }
     return completions;
@@ -381,8 +387,9 @@ std::vector<CompletionEntry> GetEntriesForEnumDeclaration(
     std::vector<CompletionEntry> completions;
     completions.reserve(qualifiedMembers.size());
     for (auto member : qualifiedMembers) {
-        completions.emplace_back(lsp::CompletionEntry(GetEnumMemberName(member), CompletionEntryKind::ENUM_MEMBER,
-                                                      std::string(sort_text::MEMBER_DECLARED_BY_SPREAD_ASSIGNMENT)));
+        completions.emplace_back(CompletionEntry(GetEnumMemberName(member),
+                                                 ark::es2panda::lsp::CompletionEntryKind::ENUM_MEMBER,
+                                                 std::string(sort_text::MEMBER_DECLARED_BY_SPREAD_ASSIGNMENT)));
     }
 
     return completions;
@@ -472,11 +479,11 @@ std::vector<CompletionEntry> GetCompletionFromMethodDefinition(ir::MethodDefinit
                                                                const std::string &triggerWord)
 {
     auto value = decl->AsMethodDefinition()->Value();
-    if (value == nullptr || !value->IsFunctionExpression()) {
+    if (value == nullptr && !value->IsFunctionExpression()) {
         return {};
     }
     auto func = value->AsFunctionExpression()->Function();
-    if (func == nullptr || func->ReturnTypeAnnotation() == nullptr) {
+    if (func == nullptr && func->ReturnTypeAnnotation() == nullptr) {
         return {};
     }
     auto returnType = func->ReturnTypeAnnotation();
@@ -679,11 +686,11 @@ CompletionEntry InitEntry(const ir::AstNode *decl)
 {
     auto name = GetDeclName(decl);
     auto sortText = sort_text::GLOBALS_OR_KEYWORDS;
-    auto kind = CompletionEntryKind::KEYWORD;
+    auto kind = ark::es2panda::lsp::CompletionEntryKind::KEYWORD;
     if (IsLetVar(decl)) {
-        kind = CompletionEntryKind::VARIABLE;
+        kind = ark::es2panda::lsp::CompletionEntryKind::VARIABLE;
     } else if (IsConstVar(decl)) {
-        kind = CompletionEntryKind::CONSTANT;
+        kind = ark::es2panda::lsp::CompletionEntryKind::CONSTANT;
     } else if (IsGlobalVar(decl)) {
         auto globalDefiniton = decl->Parent()->AsClassDefinition();
         auto initMethod = globalDefiniton->FindChild([](ir::AstNode *child) {
@@ -691,7 +698,7 @@ CompletionEntry InitEntry(const ir::AstNode *decl)
                    child->AsMethodDefinition()->Key()->AsIdentifier()->Name() == compiler::Signatures::INIT_METHOD;
         });
         if (initMethod == nullptr) {
-            return CompletionEntry(name, CompletionEntryKind::CONSTANT, std::string(sortText));
+            return CompletionEntry(name, ark::es2panda::lsp::CompletionEntryKind::CONSTANT, std::string(sortText));
         }
         auto found = initMethod->FindChild([&name](ir::AstNode *child) {
             return child->IsAssignmentExpression() && child->AsAssignmentExpression()->Left()->IsIdentifier() &&
@@ -699,12 +706,12 @@ CompletionEntry InitEntry(const ir::AstNode *decl)
         });
         if (found != nullptr) {
             // let variable in global definition need to be assigned in _$init$_ method
-            kind = CompletionEntryKind::VARIABLE;
+            kind = ark::es2panda::lsp::CompletionEntryKind::VARIABLE;
         } else {
-            kind = CompletionEntryKind::CONSTANT;
+            kind = ark::es2panda::lsp::CompletionEntryKind::CONSTANT;
         }
     } else if (decl->IsMethodDefinition()) {
-        kind = CompletionEntryKind::FUNCTION;
+        kind = ark::es2panda::lsp::CompletionEntryKind::FUNCTION;
     }
     return CompletionEntry(name, kind, std::string(sortText));
 }
@@ -855,7 +862,7 @@ std::vector<CompletionEntry> GetCompletionsAtPositionImpl(es2panda_Context *cont
     return GetGlobalCompletions(context, pos);
 }
 
-std::optional<CompletionEntryData> GetAutoImportCompletionEntry(ark::es2panda::lsp::CompletionEntryData *data,
+std::optional<CompletionEntryData> GetAutoImportCompletionEntry(CompletionEntryData *data,
                                                                 const std::shared_ptr<ArkTsConfig> &config,
                                                                 const std::string &name)
 {
@@ -869,7 +876,7 @@ std::optional<CompletionEntryData> GetAutoImportCompletionEntry(ark::es2panda::l
     return CompletionEntryDataToOriginInfo(data, config, name);
 }
 
-std::optional<CompletionEntryData> CompletionEntryDataToOriginInfo(ark::es2panda::lsp::CompletionEntryData *data,
+std::optional<CompletionEntryData> CompletionEntryDataToOriginInfo(CompletionEntryData *data,
                                                                    const std::shared_ptr<ArkTsConfig> &config,
                                                                    const std::string &name)
 {
@@ -889,8 +896,7 @@ bool StartsWith(const std::string &str, const std::string &prefix)
     return str.size() >= prefix.size() && str.compare(0, prefix.size(), prefix) == 0;
 }
 
-std::optional<bool> IsCompletionEntryDataResolved(ark::es2panda::lsp::CompletionEntryData *data,
-                                                  const std::shared_ptr<ArkTsConfig> &config)
+std::optional<bool> IsCompletionEntryDataResolved(CompletionEntryData *data, const std::shared_ptr<ArkTsConfig> &config)
 {
     auto importDecl = data->GetImportDeclaration();
     if (importDecl.length() == 0) {

@@ -20,6 +20,7 @@
 #include <string>
 #include <vector>
 #include "ir/astNode.h"
+#include "api.h"
 
 namespace ark::es2panda::lsp {
 ir::AstNode *GetDeclarationFromParent(ir::AstNode *node)
@@ -30,7 +31,7 @@ ir::AstNode *GetDeclarationFromParent(ir::AstNode *node)
     return nullptr;
 }
 
-void ControlTypeAndAddToEntry(std::string name, ir::AstNode *referencePart, std::vector<lsp::CompletionEntry> &entries,
+void ControlTypeAndAddToEntry(std::string name, ir::AstNode *referencePart, std::vector<CompletionEntry> &entries,
                               std::set<std::string> &keys)
 {
     if (referencePart == nullptr) {
@@ -39,12 +40,12 @@ void ControlTypeAndAddToEntry(std::string name, ir::AstNode *referencePart, std:
     auto type = std::string(referencePart->AsETSTypeReferencePart()->Name()->AsIdentifier()->Name());
 
     std::string insertText = name += std::string(": ") += type;
-    auto entry = lsp::CompletionEntry(name, CompletionEntryKind::TEXT, "", insertText);
+    auto entry = CompletionEntry(name, ark::es2panda::lsp::CompletionEntryKind::TEXT, "", insertText);
     keys.insert(name);
     entries.push_back(entry);
 }
 
-void GetCompletionsFromBody(ArenaVector<ir::AstNode *> const &body, std::vector<lsp::CompletionEntry> &entries)
+void GetCompletionsFromBody(ArenaVector<ir::AstNode *> const &body, std::vector<CompletionEntry> &entries)
 {
     std::set<std::string> keys = {};
     for (auto property : body) {
@@ -74,9 +75,9 @@ void GetCompletionsFromBody(ArenaVector<ir::AstNode *> const &body, std::vector<
     }
 }
 
-ark::es2panda::lsp::CompletionInfo GetCompletionInfo(ir::AstNode *node)
+CompletionInfo GetCompletionInfo(ir::AstNode *node)
 {
-    std::vector<lsp::CompletionEntry> entries;
+    std::vector<CompletionEntry> entries;
     switch (node->Type()) {
         case ir::AstNodeType::TS_INTERFACE_BODY: {
             GetCompletionsFromBody(node->AsTSInterfaceBody()->Body(), entries);
@@ -94,13 +95,12 @@ ark::es2panda::lsp::CompletionInfo GetCompletionInfo(ir::AstNode *node)
             break;
     }
 
-    return ark::es2panda::lsp::CompletionInfo(entries);
+    return CompletionInfo(entries);
 }
 
 // NOTE: The API that calls this function already know the location of the completion request, should just
 // pass the Node of the completion request position instead of send the location and we get the node from context
-std::optional<ark::es2panda::lsp::CompletionInfo> GetStringLiteralCompletions(ir::AstNode *cursor,
-                                                                              ir::AstNode *declarationNode)
+std::optional<CompletionInfo> GetStringLiteralCompletions(ir::AstNode *cursor, ir::AstNode *declarationNode)
 {
     if (cursor == nullptr || !cursor->IsStringLiteral() || declarationNode == nullptr) {
         return std::nullopt;

@@ -30,6 +30,10 @@
 #include "brace_matching.h"
 #include "line_column_offset.h"
 #include "services/services.h"
+#include "completions.h"
+#include "find_rename_locations.h"
+#include "find_references.h"
+#include "es2panda.h"
 
 extern "C" {
 namespace ark::es2panda::lsp {
@@ -152,7 +156,8 @@ DiagnosticReferences GetSyntacticDiagnostics(es2panda_Context *context)
     return result;
 }
 
-DiagnosticReferences GetCompilerOptionsDiagnostics(char const *fileName, CancellationToken cancellationToken)
+DiagnosticReferences GetCompilerOptionsDiagnostics(char const *fileName,
+                                                   ark::es2panda::lsp::CancellationToken cancellationToken)
 {
     Initializer initializer = Initializer();
     auto context = initializer.CreateContext(fileName, ES2PANDA_STATE_CHECKED);
@@ -186,12 +191,18 @@ DocumentHighlightsReferences GetDocumentHighlights(es2panda_Context *context, si
     return result;
 }
 
-std::vector<ark::es2panda::lsp::ReferencedNode> FindReferencesWrapper(
-    ark::es2panda::lsp::CancellationToken *tkn, const std::vector<ark::es2panda::SourceFile> &srcFiles,
-    const ark::es2panda::SourceFile &srcFile, size_t position)
+std::vector<ReferencedNode> FindReferencesWrapper(ark::es2panda::lsp::CancellationToken *tkn,
+                                                  const std::vector<es2panda_Context *> &sourceFiles,
+                                                  es2panda_Context *srcFile, size_t position)
 {
-    auto tmp = FindReferences(tkn, srcFiles, srcFile, position);
-    std::vector<ark::es2panda::lsp::ReferencedNode> res(tmp.size());
+    std::vector<SourceFile> srcFiles;
+    for (auto file : sourceFiles) {
+        auto ctx = reinterpret_cast<public_lib::Context *>(file);
+        srcFiles.emplace_back(*ctx->sourceFile);
+    }
+    auto fileCtx = reinterpret_cast<public_lib::Context *>(srcFile);
+    auto tmp = FindReferences(tkn, srcFiles, *fileCtx->sourceFile, position);
+    std::vector<ReferencedNode> res(tmp.size());
     for (const auto &entry : tmp) {
         res.emplace_back(entry);
     }
@@ -207,23 +218,35 @@ std::vector<TextSpan> GetBraceMatchingAtPositionWrapper(char const *fileName, si
     return result;
 }
 
-std::vector<ark::es2panda::lsp::RenameLocation> FindRenameLocationsWrapper(
-    const std::vector<ark::es2panda::SourceFile> &srcFiles, const ark::es2panda::SourceFile &srcFile, size_t position)
+std::vector<RenameLocation> FindRenameLocationsWrapper(const std::vector<es2panda_Context *> &sourceFiles,
+                                                       es2panda_Context *srcFile, size_t position)
 {
-    auto tmp = FindRenameLocations(srcFiles, srcFile, position);
-    std::vector<ark::es2panda::lsp::RenameLocation> res(tmp.size());
+    std::vector<SourceFile> srcFiles;
+    for (auto file : sourceFiles) {
+        auto ctx = reinterpret_cast<public_lib::Context *>(file);
+        srcFiles.emplace_back(*ctx->sourceFile);
+    }
+    auto fileCtx = reinterpret_cast<public_lib::Context *>(srcFile);
+    auto tmp = FindRenameLocations(srcFiles, *fileCtx->sourceFile, position);
+    std::vector<RenameLocation> res(tmp.size());
     for (const auto &entry : tmp) {
         res.emplace_back(entry);
     }
     return res;
 }
 
-std::vector<ark::es2panda::lsp::RenameLocation> FindRenameLocationsWithCancellationWrapper(
-    ark::es2panda::lsp::CancellationToken *tkn, const std::vector<ark::es2panda::SourceFile> &srcFiles,
-    const ark::es2panda::SourceFile &srcFile, size_t position)
+std::vector<RenameLocation> FindRenameLocationsWithCancellationWrapper(
+    ark::es2panda::lsp::CancellationToken *tkn, const std::vector<es2panda_Context *> &sourceFiles,
+    es2panda_Context *srcFile, size_t position)
 {
-    auto tmp = FindRenameLocations(tkn, srcFiles, srcFile, position);
-    std::vector<ark::es2panda::lsp::RenameLocation> res(tmp.size());
+    std::vector<SourceFile> srcFiles;
+    for (auto file : sourceFiles) {
+        auto ctx = reinterpret_cast<public_lib::Context *>(file);
+        srcFiles.emplace_back(*ctx->sourceFile);
+    }
+    auto fileCtx = reinterpret_cast<public_lib::Context *>(srcFile);
+    auto tmp = FindRenameLocations(tkn, srcFiles, *fileCtx->sourceFile, position);
+    std::vector<RenameLocation> res(tmp.size());
     for (const auto &entry : tmp) {
         res.emplace_back(entry);
     }
@@ -243,7 +266,7 @@ DiagnosticReferences GetSuggestionDiagnostics(es2panda_Context *context)
     return res;
 }
 
-ark::es2panda::lsp::CompletionInfo GetCompletionsAtPosition(es2panda_Context *context, size_t position)
+CompletionInfo GetCompletionsAtPosition(es2panda_Context *context, size_t position)
 {
     auto result = CompletionInfo(GetCompletionsAtPositionImpl(context, position));
     return result;

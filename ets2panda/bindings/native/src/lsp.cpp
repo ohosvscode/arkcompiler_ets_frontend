@@ -295,8 +295,8 @@ TS_INTEROP_3(getQuickInfoAtPosition, KNativePointer, KStringPtr, KNativePointer,
 KNativePointer impl_getCompletionAtPosition(KNativePointer context, KInt position)
 {
     LSPAPI const *ctx = GetImpl();
-    auto *ci = new ark::es2panda::lsp::CompletionInfo(
-        ctx->getCompletionsAtPosition(reinterpret_cast<es2panda_Context *>(context), position));
+    auto *ci =
+        new CompletionInfo(ctx->getCompletionsAtPosition(reinterpret_cast<es2panda_Context *>(context), position));
     return ci;
 }
 TS_INTEROP_2(getCompletionAtPosition, KNativePointer, KNativePointer, KInt)
@@ -496,67 +496,67 @@ TS_INTEROP_1(getDocumentHighlightsFromRef, KNativePointer, KNativePointer)
 
 KNativePointer impl_getFileNameFromEntryData(KNativePointer entryDataPtr)
 {
-    auto *entryData = reinterpret_cast<ark::es2panda::lsp::CompletionEntryData *>(entryDataPtr);
+    auto *entryData = reinterpret_cast<CompletionEntryData *>(entryDataPtr);
     return new std::string(entryData->GetFileName());
 }
 TS_INTEROP_1(getFileNameFromEntryData, KNativePointer, KNativePointer)
 
 KNativePointer impl_getNamedExportFromEntryData(KNativePointer entryDataPtr)
 {
-    auto *entryData = reinterpret_cast<ark::es2panda::lsp::CompletionEntryData *>(entryDataPtr);
+    auto *entryData = reinterpret_cast<CompletionEntryData *>(entryDataPtr);
     return new std::string(entryData->GetNamedExport());
 }
 TS_INTEROP_1(getNamedExportFromEntryData, KNativePointer, KNativePointer)
 
 KNativePointer impl_getImportDeclarationFromEntryData(KNativePointer entryDataPtr)
 {
-    auto *entryData = reinterpret_cast<ark::es2panda::lsp::CompletionEntryData *>(entryDataPtr);
+    auto *entryData = reinterpret_cast<CompletionEntryData *>(entryDataPtr);
     return new std::string(entryData->GetImportDeclaration());
 }
 TS_INTEROP_1(getImportDeclarationFromEntryData, KNativePointer, KNativePointer)
 
 KInt impl_getStatusFromEntryData(KNativePointer entryDataPtr)
 {
-    auto *entryData = reinterpret_cast<ark::es2panda::lsp::CompletionEntryData *>(entryDataPtr);
+    auto *entryData = reinterpret_cast<CompletionEntryData *>(entryDataPtr);
     return static_cast<size_t>(entryData->GetStatus());
 }
 TS_INTEROP_1(getStatusFromEntryData, KInt, KNativePointer)
 
 KNativePointer impl_getNameFromEntry(KNativePointer entryPtr)
 {
-    auto *entry = reinterpret_cast<ark::es2panda::lsp::CompletionEntry *>(entryPtr);
+    auto *entry = reinterpret_cast<CompletionEntry *>(entryPtr);
     return new std::string(entry->GetName());
 }
 TS_INTEROP_1(getNameFromEntry, KNativePointer, KNativePointer)
 
 KNativePointer impl_getSortTextFromEntry(KNativePointer entryPtr)
 {
-    auto *entry = reinterpret_cast<ark::es2panda::lsp::CompletionEntry *>(entryPtr);
+    auto *entry = reinterpret_cast<CompletionEntry *>(entryPtr);
     return new std::string(entry->GetSortText());
 }
 TS_INTEROP_1(getSortTextFromEntry, KNativePointer, KNativePointer)
 
 KNativePointer impl_getInsertTextFromEntry(KNativePointer entryPtr)
 {
-    auto *entry = reinterpret_cast<ark::es2panda::lsp::CompletionEntry *>(entryPtr);
+    auto *entry = reinterpret_cast<CompletionEntry *>(entryPtr);
     return new std::string(entry->GetInsertText());
 }
 TS_INTEROP_1(getInsertTextFromEntry, KNativePointer, KNativePointer)
 
 KInt impl_getKindFromEntry(KNativePointer entryPtr)
 {
-    auto *entry = reinterpret_cast<ark::es2panda::lsp::CompletionEntry *>(entryPtr);
+    auto *entry = reinterpret_cast<CompletionEntry *>(entryPtr);
     return static_cast<size_t>(entry->GetCompletionKind());
 }
 TS_INTEROP_1(getKindFromEntry, KInt, KNativePointer)
 
 KNativePointer impl_getDataFromEntry(KNativePointer entryPtr)
 {
-    auto *entry = reinterpret_cast<ark::es2panda::lsp::CompletionEntry *>(entryPtr);
+    auto *entry = reinterpret_cast<CompletionEntry *>(entryPtr);
     auto data = entry->GetCompletionEntryData();
 
     if (data.has_value()) {
-        return new ark::es2panda::lsp::CompletionEntryData(data.value());
+        return new CompletionEntryData(data.value());
     }
     return nullptr;
 }
@@ -564,10 +564,10 @@ TS_INTEROP_1(getDataFromEntry, KNativePointer, KNativePointer)
 
 KNativePointer impl_getEntriesFromCompletionInfo(KNativePointer completionInfoPtr)
 {
-    auto *completionInfo = reinterpret_cast<ark::es2panda::lsp::CompletionInfo *>(completionInfoPtr);
+    auto *completionInfo = reinterpret_cast<CompletionInfo *>(completionInfoPtr);
     std::vector<void *> ptrs;
     for (auto &el : completionInfo->GetEntries()) {
-        ptrs.push_back(new ark::es2panda::lsp::CompletionEntry(el));
+        ptrs.push_back(new CompletionEntry(el));
     }
     return new std::vector<void *>(ptrs);
 }

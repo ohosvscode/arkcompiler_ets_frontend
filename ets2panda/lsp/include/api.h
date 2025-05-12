@@ -25,12 +25,12 @@
 #include <string>
 #include <variant>
 #include <vector>
+#include <set>
+#include <tuple>
+#include <optional>
 #include "line_column_offset.h"
 #include "public/es2panda_lib.h"
 #include "cancellation_token.h"
-#include "find_references.h"
-#include "find_rename_locations.h"
-#include "completions.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -343,6 +343,182 @@ typedef struct DeclInfo {
     std::string fileText;
 } DeclInfo;
 
+// NOLINTBEGIN(misc-non-private-member-variables-in-classes)
+struct RenameLocation {
+    std::string filePath;
+    size_t start = 0;
+    size_t end = 0;
+    size_t line = 0;
+    std::string prefixText;
+    std::string suffixText;
+
+    bool operator<(const RenameLocation &other) const
+    {
+        return std::tie(filePath, start, end, line, prefixText, suffixText) <
+               std::tie(other.filePath, other.start, other.end, other.line, other.prefixText, other.suffixText);
+    }
+};
+// NOLINTEND(misc-non-private-member-variables-in-classes)
+
+// NOLINTBEGIN(misc-non-private-member-variables-in-classes)
+struct ReferencedNode {
+    std::string filePath;
+    size_t start = 0;
+    size_t end = 0;
+    size_t line = 0;
+    bool isDefinition = false;
+
+    bool operator<(const ReferencedNode &other) const
+    {
+        return std::tie(filePath, start, end, line, isDefinition) <
+               std::tie(other.filePath, other.start, other.end, other.line, other.isDefinition);
+    }
+};
+// NOLINTEND(misc-non-private-member-variables-in-classes)
+
+namespace ark::es2panda::lsp {
+
+enum class CompletionEntryKind {
+    TEXT = 1,
+    METHOD = 2,
+    FUNCTION = 3,
+    CONSTRUCTOR = 4,
+    FIELD = 5,
+    VARIABLE = 6,
+    CLASS = 7,
+    INTERFACE = 8,
+    MODULE = 9,
+    PROPERTY = 10,
+    UNIT = 11,
+    VALUE = 12,
+    ENUM = 13,
+    KEYWORD = 14,
+    SNIPPET = 15,
+    COLOR = 16,
+    FILE = 17,
+    REFERENCE = 18,
+    FOLDER = 19,
+    ENUM_MEMBER = 20,
+    CONSTANT = 21,
+    STRUCT = 22,
+    EVENT = 23,
+    OPERATOR = 24,
+    TYPE_PARAMETER = 25
+};
+
+}  // namespace ark::es2panda::lsp
+
+enum class ResolutionStatus { RESOLVED, UNRESOLVED };
+struct CompletionEntryData {
+private:
+    const char *fileName_;
+    std::string namedExport_;
+    std::string importDeclaration_;
+    std::string completionName_;
+    ResolutionStatus status_;
+
+public:
+    explicit CompletionEntryData(const char *fileName = "", std::string namedExport = "",
+                                 std::string importDeclaration = "", std::string completionName = "",
+                                 ResolutionStatus status = ResolutionStatus::UNRESOLVED)
+        : fileName_(fileName),
+          namedExport_(std::move(namedExport)),
+          importDeclaration_(std::move(importDeclaration)),
+          completionName_(std::move(completionName)),
+          status_(status)
+    {
+    }
+
+    const char *GetFileName()
+    {
+        return fileName_;
+    }
+
+    const std::string &GetNamedExport()
+    {
+        return namedExport_;
+    }
+
+    const std::string &GetImportDeclaration()
+    {
+        return importDeclaration_;
+    }
+
+    ResolutionStatus GetStatus()
+    {
+        return status_;
+    }
+};
+
+struct CompletionEntry {
+private:
+    std::string name_;
+    ark::es2panda::lsp::CompletionEntryKind kind_;
+    std::string sortText_;
+    // This is what the Client uses
+    std::string insertText_;
+    std::optional<CompletionEntryData> data_;
+
+public:
+    explicit CompletionEntry(
+        std::string name = "",
+        ark::es2panda::lsp::CompletionEntryKind kind = ark::es2panda::lsp::CompletionEntryKind::TEXT,
+        std::string sortText = "", std::string insertText = "", std::optional<CompletionEntryData> data = std::nullopt)
+        : name_(std::move(name)),
+          kind_(kind),
+          sortText_(std::move(sortText)),
+          insertText_(std::move(insertText)),
+          data_(std::move(data))
+    {
+    }
+    std::string GetSortText() const
+    {
+        return sortText_;
+    }
+    std::string GetInsertText() const
+    {
+        return insertText_;
+    }
+    ark::es2panda::lsp::CompletionEntryKind GetCompletionKind() const
+    {
+        return kind_;
+    }
+    std::string GetName() const
+    {
+        return name_;
+    }
+    bool operator==(const CompletionEntry &other) const
+    {
+        return name_ == other.name_ && kind_ == other.kind_ && sortText_ == other.sortText_ &&
+               insertText_ == other.insertText_;
+    }
+    bool operator!=(const CompletionEntry &other) const
+    {
+        return !(*this == other);
+    }
+    std::string GetSortText()
+    {
+        return sortText_;
+    }
+    std::optional<CompletionEntryData> GetCompletionEntryData()
+    {
+        return data_;
+    }
+};
+
+struct CompletionInfo {
+private:
+    std::vector<CompletionEntry> entries_;
+
+public:
+    explicit CompletionInfo(std::vector<CompletionEntry> entries = {}) : entries_(std::move(entries)) {}
+
+    std::vector<CompletionEntry> &GetEntries()
+    {
+        return entries_;
+    }
+};
+
 typedef struct LSPAPI {
     DefinitionInfo (*getDefinitionAtPosition)(es2panda_Context *context, size_t position);
     DefinitionInfo (*getImplementationAtPosition)(es2panda_Context *context, size_t position);
@@ -359,16 +535,16 @@ typedef struct LSPAPI {
     DiagnosticReferences (*getCompilerOptionsDiagnostics)(char const *fileName,
                                                           ark::es2panda::lsp::CancellationToken cancellationToken);
     DocumentHighlightsReferences (*getDocumentHighlights)(es2panda_Context *context, size_t position);
-    std::vector<ark::es2panda::lsp::RenameLocation> (*findRenameLocations)(
-        const std::vector<ark::es2panda::SourceFile> &files, const ark::es2panda::SourceFile &file, size_t position);
-    std::vector<ark::es2panda::lsp::RenameLocation> (*findRenameLocationsWithCancellationToken)(
-        ark::es2panda::lsp::CancellationToken *tkn, const std::vector<ark::es2panda::SourceFile> &files,
-        const ark::es2panda::SourceFile &file, size_t position);
-    std::vector<ark::es2panda::lsp::ReferencedNode> (*findReferences)(
-        ark::es2panda::lsp::CancellationToken *tkn, const std::vector<ark::es2panda::SourceFile> &srcFiles,
-        const ark::es2panda::SourceFile &srcFile, size_t position);
+    std::vector<RenameLocation> (*findRenameLocations)(const std::vector<es2panda_Context *> &files,
+                                                       es2panda_Context *file, size_t position);
+    std::vector<RenameLocation> (*findRenameLocationsWithCancellationToken)(
+        ark::es2panda::lsp::CancellationToken *tkn, const std::vector<es2panda_Context *> &files,
+        es2panda_Context *file, size_t position);
+    std::vector<ReferencedNode> (*findReferences)(ark::es2panda::lsp::CancellationToken *tkn,
+                                                  const std::vector<es2panda_Context *> &srcFiles,
+                                                  es2panda_Context *srcFile, size_t position);
     DiagnosticReferences (*getSuggestionDiagnostics)(es2panda_Context *context);
-    ark::es2panda::lsp::CompletionInfo (*getCompletionsAtPosition)(es2panda_Context *context, size_t position);
+    CompletionInfo (*getCompletionsAtPosition)(es2panda_Context *context, size_t position);
     std::vector<TextSpan> (*getBraceMatchingAtPosition)(char const *fileName, size_t position);
     std::vector<Location> (*getImplementationLocationAtPosition)(es2panda_Context *context, int position);
     ark::es2panda::lsp::LineAndCharacter (*toLineColumnOffset)(es2panda_Context *context, size_t position);

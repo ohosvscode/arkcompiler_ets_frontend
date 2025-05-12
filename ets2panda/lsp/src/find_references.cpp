@@ -91,8 +91,8 @@ LocationId GetLocationId(ark::es2panda::ir::AstNode *node, ark::es2panda::parser
     return id;
 }
 
-std::set<ark::es2panda::lsp::ReferencedNode> FindReferences(const ark::es2panda::SourceFile &srcFile,
-                                                            LocationId tokenLocationId, std::string tokenName)
+std::set<ReferencedNode> FindReferences(const ark::es2panda::SourceFile &srcFile, LocationId tokenLocationId,
+                                        std::string tokenName)
 {
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
     auto filePath = std::string {srcFile.filePath};
@@ -100,7 +100,7 @@ std::set<ark::es2panda::lsp::ReferencedNode> FindReferences(const ark::es2panda:
     auto context = initializer.CreateContext(filePath.c_str(), ES2PANDA_STATE_CHECKED, fileContent.c_str());
 
     // Clear before searching each file
-    std::set<ark::es2panda::lsp::ReferencedNode> res;
+    std::set<ReferencedNode> res;
     ark::es2panda::parser::Program *pprogram = nullptr;
     auto cb = [&tokenName, &pprogram, &filePath, &tokenLocationId, &res](ark::es2panda::ir::AstNode *node) {
         if (!node->IsIdentifier()) {
@@ -115,8 +115,8 @@ std::set<ark::es2panda::lsp::ReferencedNode> FindReferences(const ark::es2panda:
         auto nodeLocationId = GetLocationId(node, pprogram);
         bool isDefinition = nodeLocationId == nodeOwnerLocationId;
         if (nodeOwnerLocationId == tokenLocationId) {
-            res.insert(ark::es2panda::lsp::ReferencedNode {filePath, node->Start().index, node->End().index,
-                                                           node->Start().line, isDefinition});
+            res.insert(
+                ReferencedNode {filePath, node->Start().index, node->End().index, node->Start().line, isDefinition});
         }
         return false;
     };

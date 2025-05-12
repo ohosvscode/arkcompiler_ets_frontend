@@ -44,9 +44,9 @@ TEST_F(LSPAICTests, GetAutoImportCompletionEntryUnresolved1)
     auto config = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx)->config->options->ArkTSConfig();
     initializer.DestroyContext(ctx);
 
-    auto data = ark::es2panda::lsp::CompletionEntryData(fileName, importSpec, importDecl, "");
+    auto data = CompletionEntryData(fileName, importSpec, importDecl, "");
     auto result = ark::es2panda::lsp::GetAutoImportCompletionEntry(&data, config, "");
-    ASSERT_EQ(ark::es2panda::lsp::ResolutionStatus::UNRESOLVED, result->GetStatus());
+    ASSERT_EQ(ResolutionStatus::UNRESOLVED, result->GetStatus());
 }
 
 TEST_F(LSPAICTests, GetAutoImportCompletionEntryNotExistInConfigPath)
@@ -67,7 +67,7 @@ TEST_F(LSPAICTests, GetAutoImportCompletionEntryNotExistInConfigPath)
     auto config = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx)->config->options->ArkTSConfig();
     initializer.DestroyContext(ctx);
 
-    auto data = ark::es2panda::lsp::CompletionEntryData(fileName, importSpec, importDecl, "");
+    auto data = CompletionEntryData(fileName, importSpec, importDecl, "");
     auto result = ark::es2panda::lsp::GetAutoImportCompletionEntry(&data, config, "");
     ASSERT_EQ(std::nullopt, result);
 }
@@ -108,14 +108,14 @@ TEST_F(LSPAICTests, GetAutoImportCompletionEntryResolved)
     auto config = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx)->config->options->ArkTSConfig();
     initializer.DestroyContext(ctx);
 
-    auto data = ark::es2panda::lsp::CompletionEntryData(fileName, importSpec, importDecl, "");
+    auto data = CompletionEntryData(fileName, importSpec, importDecl, "");
     auto result = ark::es2panda::lsp::GetAutoImportCompletionEntry(&data, config, "");
-    ASSERT_EQ(ark::es2panda::lsp::ResolutionStatus::RESOLVED, result->GetStatus());
+    ASSERT_EQ(ResolutionStatus::RESOLVED, result->GetStatus());
 }
 
 TEST_F(LSPAICTests, GetAutoImportCompletionEntryEmptyFile)
 {
-    auto data = ark::es2panda::lsp::CompletionEntryData("", "", "", "");
+    auto data = CompletionEntryData("", "", "", "");
     auto result = ark::es2panda::lsp::GetAutoImportCompletionEntry(&data, nullptr, "");
     ASSERT_EQ(std::nullopt, result);
 }
@@ -137,7 +137,7 @@ TEST_F(LSPAICTests, GetAutoImportCompletionEntryNullConfigNonEmptyFile)
     auto importSpec = targetImportSpecifier->AsImportSpecifier()->Imported()->ToString();
     initializer.DestroyContext(ctx);
 
-    auto data = ark::es2panda::lsp::CompletionEntryData(fileName, importSpec, importDecl, "");
+    auto data = CompletionEntryData(fileName, importSpec, importDecl, "");
     auto result = ark::es2panda::lsp::GetAutoImportCompletionEntry(&data, nullptr, "");
     ASSERT_EQ(std::nullopt, result);
 }
@@ -151,7 +151,7 @@ TEST_F(LSPAICTests, GetAutoImportCompletionEntryEmptyImportDeclaration)
     auto config = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx)->config->options->ArkTSConfig();
     initializer.DestroyContext(ctx);
 
-    auto data = ark::es2panda::lsp::CompletionEntryData(fileName, "", "", "");
+    auto data = CompletionEntryData(fileName, "", "", "");
     auto result = ark::es2panda::lsp::GetAutoImportCompletionEntry(&data, config, "");
     ASSERT_EQ(std::nullopt, result);
 }
