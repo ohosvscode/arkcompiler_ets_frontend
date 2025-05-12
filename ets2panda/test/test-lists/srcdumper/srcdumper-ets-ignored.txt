@@ -175,6 +175,9 @@ ast/compiler/ets/namespace_tests/namespace.ets
 ast/compiler/ets/namespace_tests/namespace_ambient_export01.ets
 ast/compiler/ets/namespace_tests/namespace_ambient_export02.ets
 ast/compiler/ets/namespace_tests/namespace_ambient_export03.ets
+ast/compiler/ets/import_type_without_export.ets
+ast/compiler/ets/type_binding_01.ets
+ast/compiler/ets/type_binding_02.ets
 runtime/ets/namespace_tests/namespace_import_type_test/namespace_import.ets
 runtime/ets/namespace_tests/namespace_initializer.ets
 runtime/ets/interface_with_optional_property_cycle_import/class_file.ets
