@@ -141,7 +141,6 @@ static void DumpProgramInfos(const std::map<std::string, panda::es2panda::util::
                                                                 compilerOptions.isDebug);
                 dumper.Dump(std::cout, progInfo.second->program);
             }
-
             if (compilerOptions.dumpAsm) {
                 es2panda::Compiler::DumpAsm(&(progInfo.second->program));
             }
