@@ -17,6 +17,7 @@
 #include <cstddef>
 #include <string>
 #include <vector>
+#include "class_hierarchy.h"
 #include "compiler/lowering/util.h"
 #include "internal_api.h"
 #include "ir/astNode.h"
@@ -260,6 +261,12 @@ LineAndCharacter ToLineColumnOffsetWrapper(es2panda_Context *context, size_t pos
     return result;
 }
 
+TypeHierarchiesInfo GetTypeHierarchies(es2panda_Context *searchContext, es2panda_Context *context, const size_t pos)
+{
+    auto declaration = GetTargetDeclarationNodeByPosition(context, pos);
+    return GetTypeHierarchiesImpl(searchContext, pos, declaration);
+}
+
 LSPAPI g_lspImpl = {GetDefinitionAtPosition,
                     GetImplementationAtPosition,
                     IsPackageModule,
@@ -281,7 +288,8 @@ LSPAPI g_lspImpl = {GetDefinitionAtPosition,
                     GetCompletionsAtPosition,
                     GetBraceMatchingAtPositionWrapper,
                     GetImplementationLocationAtPositionWrapper,
-                    ToLineColumnOffsetWrapper};
+                    ToLineColumnOffsetWrapper,
+                    GetTypeHierarchies};
 }  // namespace ark::es2panda::lsp
 
 CAPI_EXPORT LSPAPI const *GetImpl()
