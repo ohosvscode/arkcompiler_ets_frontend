@@ -398,3 +398,23 @@ export class LspLineAndCharacter extends LspNode {
     this.character = global.es2panda._getChar(peer);
   }
 }
+
+export class CompletionEntryDetails extends LspNode {
+  readonly name: String;
+  readonly kind: String;
+  readonly kindModifier: String;
+  readonly fileName: String;
+  readonly displayParts: LspSymbolDisplayPart[];
+  constructor(peer: KNativePointer) {
+    super(peer);
+    this.name = unpackString(global.es2panda._getCompletionEntryDetailsEntryName(peer));
+    this.kind = unpackString(global.es2panda._getCompletionEntryDetailsKind(peer));
+    this.kindModifier = unpackString(global.es2panda._getCompletionEntryDetailsKindModifier(peer));
+    this.fileName = unpackString(global.es2panda._getCompletionEntryDetailsFileName(peer));
+    this.displayParts = new NativePtrDecoder()
+      .decode(global.es2panda._getCompletionEntryDetailsSymbolDisplayPart(peer))
+      .map((elPeer: KNativePointer) => {
+        return new LspSymbolDisplayPart(elPeer);
+      });
+  }  
+}

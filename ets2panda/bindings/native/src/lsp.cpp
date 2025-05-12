@@ -301,6 +301,56 @@ KNativePointer impl_getCompletionAtPosition(KNativePointer context, KInt positio
 }
 TS_INTEROP_2(getCompletionAtPosition, KNativePointer, KNativePointer, KInt)
 
+KNativePointer impl_getCompletionEntryDetails(KStringPtr &entrynamePtr, KStringPtr &filenamePtr, KNativePointer context,
+                                              KInt position)
+{
+    LSPAPI const *ctx = GetImpl();
+    auto *ci = new CompletionEntryDetails(
+        ctx->getCompletionEntryDetails(GetStringCopy(entrynamePtr), GetStringCopy(filenamePtr),
+                                       reinterpret_cast<es2panda_Context *>(context), position));
+    return ci;
+}
+TS_INTEROP_4(getCompletionEntryDetails, KNativePointer, KStringPtr, KStringPtr, KNativePointer, KInt)
+
+KNativePointer impl_getCompletionEntryDetailsSymbolDisplayPart(KNativePointer completionEntryDetailsPtr)
+{
+    auto *completionEntryDetails = reinterpret_cast<CompletionEntryDetails *>(completionEntryDetailsPtr);
+    std::vector<void *> ptrs;
+    for (auto &el : completionEntryDetails->GetDisplayParts()) {
+        ptrs.push_back(new SymbolDisplayPart(el));
+    }
+    return new std::vector<void *>(ptrs);
+}
+TS_INTEROP_1(getCompletionEntryDetailsSymbolDisplayPart, KNativePointer, KNativePointer)
+
+KNativePointer impl_getCompletionEntryDetailsKind(KNativePointer completionEntryDetailsPtr)
+{
+    auto *completionEntryDetails = reinterpret_cast<CompletionEntryDetails *>(completionEntryDetailsPtr);
+    return new std::string(completionEntryDetails->GetKind());
+}
+TS_INTEROP_1(getCompletionEntryDetailsKind, KNativePointer, KNativePointer)
+
+KNativePointer impl_getCompletionEntryDetailsKindModifier(KNativePointer ref)
+{
+    auto *refPtr = reinterpret_cast<CompletionEntryDetails *>(ref);
+    return new std::string(refPtr->GetKindModifiers());
+}
+TS_INTEROP_1(getCompletionEntryDetailsKindModifier, KNativePointer, KNativePointer)
+
+KNativePointer impl_getCompletionEntryDetailsFileName(KNativePointer ref)
+{
+    auto *refPtr = reinterpret_cast<CompletionEntryDetails *>(ref);
+    return new std::string(refPtr->GetFileName());
+}
+TS_INTEROP_1(getCompletionEntryDetailsFileName, KNativePointer, KNativePointer)
+
+KNativePointer impl_getCompletionEntryDetailsEntryName(KNativePointer ref)
+{
+    auto *refPtr = reinterpret_cast<CompletionEntryDetails *>(ref);
+    return new std::string(refPtr->GetName());
+}
+TS_INTEROP_1(getCompletionEntryDetailsEntryName, KNativePointer, KNativePointer)
+
 KNativePointer impl_getImplementationAtPosition(KNativePointer context, KInt position)
 {
     LSPAPI const *ctx = GetImpl();

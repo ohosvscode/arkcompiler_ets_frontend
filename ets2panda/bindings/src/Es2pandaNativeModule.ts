@@ -431,6 +431,30 @@ export class Es2pandaNativeModule {
   _toLineColumnOffset(context: KNativePointer, position: KInt): KPtr {
     throw new Error('Not implemented');
   }
+
+  _getCompletionEntryDetails(entryName:String, filename: String, context: KNativePointer, position: KInt): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _getCompletionEntryDetailsEntryName(ptr: KNativePointer): KPtr {
+    throw new Error('Not implemented');
+  }
+  
+  _getCompletionEntryDetailsKind(ptr: KNativePointer): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _getCompletionEntryDetailsKindModifier(ptr: KNativePointer): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _getCompletionEntryDetailsFileName(ptr: KNativePointer): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _getCompletionEntryDetailsSymbolDisplayPart(ptr: KNativePointer): KPtr {
+    throw new Error('Not implemented');
+  }
 }
 
 export function initEs2panda(): Es2pandaNativeModule {

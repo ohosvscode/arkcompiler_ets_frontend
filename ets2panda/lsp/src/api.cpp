@@ -30,6 +30,9 @@
 #include "brace_matching.h"
 #include "line_column_offset.h"
 #include "services/services.h"
+#include "completions_details.h"
+
+using ark::es2panda::lsp::details::GetCompletionEntryDetailsImpl;
 
 extern "C" {
 namespace ark::es2panda::lsp {
@@ -116,6 +119,13 @@ QuickInfo GetQuickInfoAtPosition(const char *fileName, es2panda_Context *context
 {
     auto res = GetQuickInfoAtPositionImpl(context, position, fileName);
     return res;
+}
+
+CompletionEntryDetails GetCompletionEntryDetails(const char *entryName, const char *fileName, es2panda_Context *context,
+                                                 size_t position)
+{
+    auto result = GetCompletionEntryDetailsImpl(context, position, fileName, entryName);
+    return result;
 }
 
 TextSpan GetSpanOfEnclosingComment(char const *fileName, size_t pos, bool onlyMultiLine)
@@ -281,7 +291,8 @@ LSPAPI g_lspImpl = {GetDefinitionAtPosition,
                     GetCompletionsAtPosition,
                     GetBraceMatchingAtPositionWrapper,
                     GetImplementationLocationAtPositionWrapper,
-                    ToLineColumnOffsetWrapper};
+                    ToLineColumnOffsetWrapper,
+                    GetCompletionEntryDetails};
 }  // namespace ark::es2panda::lsp
 
 CAPI_EXPORT LSPAPI const *GetImpl()
