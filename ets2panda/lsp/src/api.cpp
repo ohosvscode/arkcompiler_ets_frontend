@@ -260,28 +260,110 @@ LineAndCharacter ToLineColumnOffsetWrapper(es2panda_Context *context, size_t pos
     return result;
 }
 
-LSPAPI g_lspImpl = {GetDefinitionAtPosition,
-                    GetImplementationAtPosition,
-                    IsPackageModule,
-                    GetFileReferences,
-                    GetDeclInfo,
-                    GetReferencesAtPosition,
-                    GetPrecedingToken,
-                    GetCurrentTokenValue,
-                    GetQuickInfoAtPosition,
-                    GetSpanOfEnclosingComment,
-                    GetSemanticDiagnostics,
-                    GetSyntacticDiagnostics,
-                    GetCompilerOptionsDiagnostics,
-                    GetDocumentHighlights,
-                    FindRenameLocationsWrapper,
-                    FindRenameLocationsWithCancellationWrapper,
-                    FindReferencesWrapper,
-                    GetSuggestionDiagnostics,
-                    GetCompletionsAtPosition,
-                    GetBraceMatchingAtPositionWrapper,
-                    GetImplementationLocationAtPositionWrapper,
-                    ToLineColumnOffsetWrapper};
+bool NodeIsEligibleForSafeDelete(ir::AstNode *astNode)
+{
+    if (astNode == nullptr) {
+        return false;
+    }
+    switch (astNode->Type()) {
+        case ir::AstNodeType::THIS_EXPRESSION:
+        // case ir::AstNodeType::Constructor:
+        case ir::AstNodeType::TS_CONSTRUCTOR_TYPE:
+        case ir::AstNodeType::IDENTIFIER:
+            // case ir::AstNodeType::PRIVATE_IDENTIFIER:
+            return true;
+        default:
+            return false;
+    }
+}
+
+bool IsSdkLibrayFile(ir::AstNode *node, const std::string &path)
+{
+    if (node == nullptr || !node->IsIdentifier()) {
+        return false;
+    }
+    auto declNode = compiler::DeclarationFromIdentifier(node->AsIdentifier());
+    auto node2 = declNode;
+    while (node2 != nullptr) {
+        if (node2->IsETSModule()) {
+            auto name = std::string(node2->AsETSModule()->Program()->SourceFilePath());
+            if (name.find(path) != std::string::npos) {
+                return true;
+            }
+        }
+        node2 = node2->Parent();
+    }
+    return false;
+}
+
+bool IsAllowToDeleteDeclaration(ir::AstNode *node, const std::string &path)
+{
+    return (node->IsETSModule() && node->AsETSModule()->IsNamespace()) || node->IsTSTypeParameterDeclaration() ||
+           (node->Type() == ir::AstNodeType::IDENTIFIER && node->Parent()->IsTSModuleDeclaration()) ||
+           IsSdkLibrayFile(node, path) || node->IsArrowFunctionExpression() || node->IsETSStringLiteralType();
+}
+
+bool GetSafeDeleteInfoForNode(es2panda_Context *context, size_t position, const std::string &path)
+{
+    auto declInfoData = GetDeclInfo(context, position);
+    DeclInfoType declInfo = {declInfoData.fileName, declInfoData.fileText};
+    std::vector<ir::AstNode *> nodes;
+
+    auto ctx = reinterpret_cast<public_lib::Context *>(context);
+    if (ctx->parserProgram == nullptr || ctx->parserProgram->Ast() == nullptr) {
+        return false;
+    }
+    auto astNode = reinterpret_cast<ir::AstNode *>(ctx->parserProgram->Ast());
+    astNode->IterateRecursively([declInfo, &nodes](ir::AstNode *child) {
+        auto info = GetDeclInfoImpl(child);
+        if (info == declInfo) {
+            nodes.push_back(child);
+        }
+    });
+    std::vector<ir::AstNode *> filterNodes;
+    std::for_each(nodes.begin(), nodes.end(), [&filterNodes, path](ir::AstNode *node) {
+        if (IsAllowToDeleteDeclaration(node, path)) {
+            filterNodes.push_back(node);
+        }
+    });
+
+    return !filterNodes.empty();
+}
+
+bool GetSafeDeleteInfo(es2panda_Context *context, size_t position, const std::string &path)
+{
+    auto astNode = GetTouchingToken(context, position, false);
+    if (NodeIsEligibleForSafeDelete(astNode)) {
+        return GetSafeDeleteInfoForNode(context, position, path);
+    }
+    return false;
+}
+
+LSPAPI g_lspImpl = {
+    GetDefinitionAtPosition,
+    GetImplementationAtPosition,
+    IsPackageModule,
+    GetFileReferences,
+    GetDeclInfo,
+    GetReferencesAtPosition,
+    GetPrecedingToken,
+    GetCurrentTokenValue,
+    GetQuickInfoAtPosition,
+    GetSpanOfEnclosingComment,
+    GetSemanticDiagnostics,
+    GetSyntacticDiagnostics,
+    GetCompilerOptionsDiagnostics,
+    GetDocumentHighlights,
+    FindRenameLocationsWrapper,
+    FindRenameLocationsWithCancellationWrapper,
+    FindReferencesWrapper,
+    GetSuggestionDiagnostics,
+    GetCompletionsAtPosition,
+    GetBraceMatchingAtPositionWrapper,
+    GetImplementationLocationAtPositionWrapper,
+    ToLineColumnOffsetWrapper,
+    GetSafeDeleteInfo,
+};
 }  // namespace ark::es2panda::lsp
 
 CAPI_EXPORT LSPAPI const *GetImpl()

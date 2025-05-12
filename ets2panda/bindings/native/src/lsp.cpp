@@ -450,6 +450,13 @@ KNativePointer impl_getHighlightContextSpan(KNativePointer highlightPtr)
 }
 TS_INTEROP_1(getHighlightContextSpan, KNativePointer, KNativePointer)
 
+KBoolean impl_getSafeDeleteInfo(KNativePointer locPtr, KInt position)
+{
+    LSPAPI const *ctx = GetImpl();
+    return static_cast<KBoolean>(ctx->getSafeDeleteInfo(reinterpret_cast<es2panda_Context *>(context), position));
+}
+TS_INTEROP_2(getSafeDeleteInfo, KNativePointer, KNativePointer, KInt)
+
 KNativePointer impl_getHighlightFileName(KNativePointer highlightPtr)
 {
     auto *highlight = reinterpret_cast<HighlightSpan *>(highlightPtr);
