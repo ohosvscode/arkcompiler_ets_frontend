@@ -160,6 +160,7 @@ public:
 
     void Accept(ASTVisitorT *v) override
     {
+        ES2PANDA_ASSERT(v != nullptr);
         v->Accept(this);
     }
     static std::optional<checker::Type *> ExtractPossiblePreferredType(checker::Type *type);

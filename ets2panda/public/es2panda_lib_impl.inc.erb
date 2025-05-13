@@ -258,7 +258,7 @@ extern "C" <%= classData.constructor_type().lib_type_to_str()
     }
     auto oriOverloads = e2pOriginal->AsMethodDefinition()->Overloads();
     newE2pNode->AsMethodDefinition()->SetOverloads(std::move(oriOverloads));
-    
+
 % end
     return reinterpret_cast<<%= classData.constructor_type().lib_type_to_str()
     %>>(newE2pNode);
@@ -276,6 +276,19 @@ then ", " + classData.call_cast["call_var_str"] end %><%=
 method_info["args"]&.map { |arg| if arg.lib_args_to_str.strip() != "" then
 ", " + "[[maybe_unused]] " + arg.lib_args_to_str end}&.join("") %>/*return_args:*/<%= method_info["return_arg_to_str"] %>)
 {
+    ES2PANDA_ASSERT(context != nullptr);
+% if classData.call_cast["call_var"]
+    ES2PANDA_ASSERT(<%= classData.call_cast["call_var"]['name'] %> != nullptr);
+% end
+%
+% method_info["args"]&.each do |arg|
+% if arg.es2panda_arg['type']['nullability'] != 'nullish'
+<%= arg.lib_args.map do |lib_arg|
+    "\tCHECK_NULLPTR(#{lib_arg['name']});" if (lib_arg['type']['ptr_depth'] || 0) > 0
+end.compact.join("\n")
+%>
+% end
+% end
 % method_info["args"]&.each do |arg|
     <%= arg.lib_cast["expression"] %>
 % end

@@ -72,7 +72,7 @@ def parse_header(src_path: str, dest_path: str) -> None:
 if __name__ == "__main__":
     args = check_arguments(parse_arguments())
 
-    init_collections(args.lib_gen_dir)
+    init_collections(args.lib_gen_dir, args.es2panda_root)
     init_log(args.lib_gen_dir)
 
     result_dir = os.path.join(args.lib_gen_dir, "gen/headers")

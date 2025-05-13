@@ -49,6 +49,7 @@ public:
 
     void SetTest(Expression *expr) noexcept
     {
+        ES2PANDA_ASSERT(expr != nullptr);
         test_ = expr;
         test_->SetParent(this);
     }
@@ -65,6 +66,7 @@ public:
 
     void SetConsequent(Expression *expr) noexcept
     {
+        ES2PANDA_ASSERT(expr != nullptr);
         consequent_ = expr;
         consequent_->SetParent(this);
     }
@@ -81,6 +83,7 @@ public:
 
     void SetAlternate(Expression *expr) noexcept
     {
+        ES2PANDA_ASSERT(expr != nullptr);
         alternate_ = expr;
         alternate_->SetParent(this);
     }
@@ -99,6 +102,7 @@ public:
 
     void Accept(ASTVisitorT *v) override
     {
+        ES2PANDA_ASSERT(v != nullptr);
         v->Accept(this);
     }
 

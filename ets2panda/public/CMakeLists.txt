@@ -608,6 +608,7 @@ set(HEADERS_PARSER_SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/headers_parser/runtime_collections.py
     ${CMAKE_CURRENT_SOURCE_DIR}/headers_parser/supported_types.py
     ${CMAKE_CURRENT_SOURCE_DIR}/headers_parser/text_tools.py
+    ${CMAKE_CURRENT_SOURCE_DIR}/headers_parser/custom_nullish.yaml
 )
 
 add_custom_command(

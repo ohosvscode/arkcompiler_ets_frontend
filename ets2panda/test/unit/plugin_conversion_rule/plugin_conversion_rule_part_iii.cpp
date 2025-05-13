@@ -109,6 +109,8 @@ TEST_F(PluginConversionRuleUnitTest, FunctionSignaturePtrCall)
     extern "C" es2panda_AstNode **FunctionSignatureParamsConst([[maybe_unused]] es2panda_Context *context,
     es2panda_FunctionSignature *classInstance/*return_args:*/, size_t *returnTypeLen)
     {
+        ES2PANDA_ASSERT(context != nullptr);
+        ES2PANDA_ASSERT(classInstance != nullptr);
      	auto *ctx = reinterpret_cast<Context *>(context);
      	auto *ctxAllocator = ctx->allocator;
      	auto resultVector = ((reinterpret_cast<const ir::FunctionSignature *>(classInstance))->Params());
@@ -182,6 +184,8 @@ TEST_F(PluginConversionRuleUnitTest, ScriptionExtensionInputParameter)
     extern "C" bool IdentifierIsReferenceConst([[maybe_unused]] es2panda_Context *context,
     es2panda_AstNode *classInstance/*return_args:*/)
     {
+        ES2PANDA_ASSERT(context != nullptr);
+        ES2PANDA_ASSERT(classInstance != nullptr);
         ark::es2panda::ScriptExtension extE2p {ScriptExtension::ETS};
         auto apiRes = ((reinterpret_cast<const ir::Identifier *>(classInstance))->IsReference(extE2p));
     	return apiRes;
@@ -198,6 +202,9 @@ TEST_F(PluginConversionRuleUnitTest, SourcePositionInputParameter)
     extern "C" void AstNodeSetStart([[maybe_unused]] es2panda_Context *context, es2panda_AstNode *classInstance,
     [[maybe_unused]] es2panda_SourcePosition *start/*return_args:*/)
     {
+        ES2PANDA_ASSERT(context != nullptr);
+        ES2PANDA_ASSERT(classInstance != nullptr);
+        CHECK_NULLPTR(start);
         auto &startE2p = *reinterpret_cast<lexer::SourcePosition *>(start);
         ((reinterpret_cast< ir::AstNode *>(classInstance))->SetStart(startE2p));
     })"};
@@ -213,6 +220,8 @@ TEST_F(PluginConversionRuleUnitTest, SourcePositionPtrReturnValue)
     extern "C" const es2panda_SourcePosition *AstNodeStartConst([[maybe_unused]] es2panda_Context *context,
     es2panda_AstNode *classInstance/*return_args:*/)
     {
+        ES2PANDA_ASSERT(context != nullptr);
+        ES2PANDA_ASSERT(classInstance != nullptr);
         auto apiRes = reinterpret_cast<const es2panda_SourcePosition *>(reinterpret_cast<Context *>(context)->
         allocator->New<lexer::SourcePosition>(((reinterpret_cast<const ir::AstNode *>(classInstance))->Start())));
     	return apiRes;
@@ -229,6 +238,8 @@ TEST_F(PluginConversionRuleUnitTest, SourceRangePtrInputParameter)
     extern "C" const es2panda_SourceRange *AstNodeRangeConst([[maybe_unused]] es2panda_Context *context,
     es2panda_AstNode *classInstance/*return_args:*/)
     {
+        ES2PANDA_ASSERT(context != nullptr);
+        ES2PANDA_ASSERT(classInstance != nullptr);
         auto apiRes = reinterpret_cast<const es2panda_SourceRange *>(reinterpret_cast<Context *>(context)->allocator->
                    New<lexer::SourceRange>(((reinterpret_cast<const ir::AstNode *>(classInstance))->Range())));
     	return apiRes;
@@ -246,6 +257,10 @@ TEST_F(PluginConversionRuleUnitTest, VRegInputParameter)
     es2panda_AstNode *classInstance, [[maybe_unused]] es2panda_CodeGen *pg,
     [[maybe_unused]] es2panda_VReg *objReg/*return_args:*/)
     {
+        ES2PANDA_ASSERT(context != nullptr);
+        ES2PANDA_ASSERT(classInstance != nullptr);
+        CHECK_NULLPTR(pg);
+        CHECK_NULLPTR(objReg);
         auto *pgE2p = reinterpret_cast<compiler::PandaGen *>(pg);
         auto &objRegE2p = *reinterpret_cast<compiler::VReg *>(objReg);
         ((reinterpret_cast<const ir::MemberExpression *>(classInstance))->CompileToReg(pgE2p, objRegE2p));
@@ -262,6 +277,8 @@ TEST_F(PluginConversionRuleUnitTest, IRNodePtrInputParameter)
     extern "C" void ScopeSetScopeStart([[maybe_unused]] es2panda_Context *context, es2panda_Scope *classInstance,
     [[maybe_unused]] es2panda_IRNode *ins/*return_args:*/)
     {
+        ES2PANDA_ASSERT(context != nullptr);
+        ES2PANDA_ASSERT(classInstance != nullptr);
         auto *insE2p = reinterpret_cast<compiler::IRNode *>(ins);
         ((reinterpret_cast< varbinder::Scope *>(classInstance))->SetScopeStart(insE2p));
     })"};
@@ -277,6 +294,8 @@ TEST_F(PluginConversionRuleUnitTest, IRNodePtrReturnValue)
     extern "C" const es2panda_IRNode *ScopeScopeStartConst([[maybe_unused]] es2panda_Context *context,
     es2panda_Scope *classInstance/*return_args:*/)
     {
+        ES2PANDA_ASSERT(context != nullptr);
+        ES2PANDA_ASSERT(classInstance != nullptr);
         auto apiRes = reinterpret_cast<const es2panda_IRNode *>((reinterpret_cast<const varbinder::Scope *>
                    (classInstance))->ScopeStart());
     	return apiRes;
@@ -293,6 +312,9 @@ TEST_F(PluginConversionRuleUnitTest, SrcDumperPtrInputParameter)
     extern "C" void AstNodeDumpConst1([[maybe_unused]] es2panda_Context *context, es2panda_AstNode *classInstance,
     [[maybe_unused]] es2panda_SrcDumper *dumper/*return_args:*/)
     {
+        ES2PANDA_ASSERT(context != nullptr);
+        ES2PANDA_ASSERT(classInstance != nullptr);
+        CHECK_NULLPTR(dumper);
         auto *dumperE2p = reinterpret_cast<ir::SrcDumper *>(dumper);
         ((reinterpret_cast<const ir::AstNode *>(classInstance))->Dump(dumperE2p));
     })"};
@@ -325,6 +347,8 @@ TEST_F(PluginConversionRuleUnitTest, SrcDumperPtrCall)
     extern "C"  char *SrcDumperStrConst([[maybe_unused]] es2panda_Context *context,
     es2panda_SrcDumper *classInstance/*return_args:*/)
     {
+        ES2PANDA_ASSERT(context != nullptr);
+        ES2PANDA_ASSERT(classInstance != nullptr);
         auto apiRes = StdStringToCString(reinterpret_cast<Context *>(context)->allocator,
                    ((reinterpret_cast<const ir::SrcDumper *>(classInstance))->Str()));
     	return apiRes;
@@ -358,6 +382,9 @@ TEST_F(PluginConversionRuleUnitTest, AstDumperPtrInputParameter)
     extern "C" void AstNodeDumpConst([[maybe_unused]] es2panda_Context *context,
     es2panda_AstNode *classInstance, [[maybe_unused]] es2panda_AstDumper *dumper/*return_args:*/)
     {
+        ES2PANDA_ASSERT(context != nullptr);
+        ES2PANDA_ASSERT(classInstance != nullptr);
+        CHECK_NULLPTR(dumper);
         auto *dumperE2p = reinterpret_cast<ir::AstDumper *>(dumper);
         ((reinterpret_cast<const ir::AstNode *>(classInstance))->Dump(dumperE2p));
     })"};
@@ -391,6 +418,8 @@ TEST_F(PluginConversionRuleUnitTest, AstDumperPtrCall)
     extern "C"  char *AstDumperStrConst([[maybe_unused]] es2panda_Context *context,
     es2panda_AstDumper *classInstance/*return_args:*/)
     {
+        ES2PANDA_ASSERT(context != nullptr);
+        ES2PANDA_ASSERT(classInstance != nullptr);
         auto apiRes = StdStringToCString(reinterpret_cast<Context *>(context)->allocator, ((reinterpret_cast<
                    const ir::AstDumper *>(classInstance))->Str()));
     	return apiRes;
@@ -475,6 +504,9 @@ TEST_F(PluginConversionRuleUnitTest, LabelPairReturnValue)
     es2panda_AstNode *classInstance, [[maybe_unused]] es2panda_LabelPair *insertion,
     [[maybe_unused]] es2panda_AstNode *insertionStmt/*return_args:*/, const es2panda_AstNode **returnTypeSecond)
     {
+        ES2PANDA_ASSERT(context != nullptr);
+        ES2PANDA_ASSERT(classInstance != nullptr);
+        CHECK_NULLPTR(insertion);
         auto *insertionStmtE2p = reinterpret_cast<ir::Statement *>(insertionStmt);
 
      	auto *ctx = reinterpret_cast<Context *>(context);
@@ -501,6 +533,9 @@ TEST_F(PluginConversionRuleUnitTest, LabelPairPtrConstructor)
     es2panda_AstNode *classInstance, [[maybe_unused]] es2panda_LabelPair *insertion,
     [[maybe_unused]] es2panda_AstNode *insertionStmt/*return_args:*/, const es2panda_AstNode **returnTypeSecond)
     {
+        ES2PANDA_ASSERT(context != nullptr);
+        ES2PANDA_ASSERT(classInstance != nullptr);
+        CHECK_NULLPTR(insertion);
         auto *insertionStmtE2p = reinterpret_cast<ir::Statement *>(insertionStmt);
 
      	auto *ctx = reinterpret_cast<Context *>(context);
@@ -629,6 +664,8 @@ TEST_F(PluginConversionRuleUnitTest, ValidationInfoPtrCall)
     extern "C" bool ValidationInfoFailConst([[maybe_unused]] es2panda_Context *context,
     es2panda_ValidationInfo *classInstance/*return_args:*/)
     {
+        ES2PANDA_ASSERT(context != nullptr);
+        ES2PANDA_ASSERT(classInstance != nullptr);
         auto apiRes = ((reinterpret_cast<const ir::ValidationInfo *>(classInstance))->Fail());
     	return apiRes;
     })"};
@@ -659,6 +696,8 @@ TEST_F(PluginConversionRuleUnitTest, IRSignaturePtrInputParameter)
     extern "C" void ScriptFunctionSetSignature([[maybe_unused]] es2panda_Context *context,
     es2panda_AstNode *classInstance, [[maybe_unused]] es2panda_Signature *signature/*return_args:*/)
     {
+        ES2PANDA_ASSERT(context != nullptr);
+        ES2PANDA_ASSERT(classInstance != nullptr);
         auto *signatureE2p = reinterpret_cast<checker::Signature *>(signature);
         ((reinterpret_cast< ir::ScriptFunction *>(classInstance))->SetSignature(signatureE2p));
     })"};
@@ -674,6 +713,8 @@ TEST_F(PluginConversionRuleUnitTest, IRSignaturePtrReturnValue)
     extern "C" const es2panda_Signature *ScriptFunctionSignatureConst([[maybe_unused]] es2panda_Context *context,
     es2panda_AstNode *classInstance/*return_args:*/)
     {
+        ES2PANDA_ASSERT(context != nullptr);
+        ES2PANDA_ASSERT(classInstance != nullptr);
         auto apiRes = reinterpret_cast<const es2panda_Signature *>((reinterpret_cast<
                    const ir::ScriptFunction *>(classInstance))->Signature());
     	return apiRes;
@@ -690,6 +731,8 @@ TEST_F(PluginConversionRuleUnitTest, IRSignaturePtrCall)
     extern "C" const es2panda_SignatureInfo *SignatureGetSignatureInfoConst([[maybe_unused]] es2panda_Context *context,
     es2panda_Signature *classInstance/*return_args:*/)
     {
+        ES2PANDA_ASSERT(context != nullptr);
+        ES2PANDA_ASSERT(classInstance != nullptr);
         auto apiRes = reinterpret_cast<const es2panda_SignatureInfo *>((reinterpret_cast<
                    const checker::Signature *>(classInstance))->GetSignatureInfo());
     	return apiRes;

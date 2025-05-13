@@ -314,6 +314,7 @@ public:
     template <PropertyType TYPE>
     void AddProperty(varbinder::LocalVariable *prop) const
     {
+        ES2PANDA_ASSERT(prop != nullptr);
         properties_[static_cast<size_t>(TYPE)].emplace(prop->Name(), prop);
         propertiesInstantiated_ = true;
     }
@@ -321,6 +322,7 @@ public:
     template <PropertyType TYPE>
     void AddProperty(varbinder::LocalVariable *prop, util::StringView localName) const
     {
+        ES2PANDA_ASSERT(prop != nullptr);
         util::StringView nameToAccess = prop->Name();
 
         if (!localName.Empty()) {
@@ -334,6 +336,7 @@ public:
     template <PropertyType TYPE>
     void RemoveProperty(varbinder::LocalVariable *prop)
     {
+        ES2PANDA_ASSERT(prop != nullptr);
         properties_[static_cast<size_t>(TYPE)].erase(prop->Name());
         propertiesInstantiated_ = true;
     }

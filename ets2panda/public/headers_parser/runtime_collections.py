@@ -18,16 +18,17 @@
 """This module provides structures, to save some info while parsing headers."""
 
 import os
-from typing import Any, Dict
-from file_tools import print_to_yaml
+from typing import Any, Dict, List, Set
+from file_tools import print_to_yaml, read_custom_nullish
 
 statistics: Dict[str, Dict[str, Any]] = {}
 custom_yamls: Dict[str, Dict[str, Any]] = {}
+custom_nullish: Dict = {}
 LIB_GEN_FOLDER = ""
 
 
-def init_collections(lib_gen_folder: str) -> None:  # pylint: disable=C
-    global statistics, custom_yamls, LIB_GEN_FOLDER  # pylint: disable=W
+def init_collections(lib_gen_folder: str, es2panda_root: str) -> None:  # pylint: disable=C
+    global statistics, custom_yamls, custom_nullish, LIB_GEN_FOLDER  # pylint: disable=W
     LIB_GEN_FOLDER = lib_gen_folder
 
     statistics = {
@@ -55,6 +56,9 @@ def init_collections(lib_gen_folder: str) -> None:  # pylint: disable=C
             "collection": {"paths": []},
         },
     }
+
+    custom_nullish_yaml = os.path.join(es2panda_root, "public/headers_parser/custom_nullish.yaml")
+    custom_nullish = read_custom_nullish(custom_nullish_yaml)
 
 
 def add_to_statistics(key: str, data: Any) -> None:
@@ -93,3 +97,39 @@ def save_statistics() -> None:
         with os.fdopen(os.open(value.get("log_file"), os.O_WRONLY | os.O_CREAT, mode=511), "w", encoding="utf-8") as f:
             for item in value.get("collection"):
                 f.write(f"{item}\n")
+
+
+def _nullish_lists_match(nullish_types: List[str], arg_types: List[str]) -> bool:
+    arg_iter = iter(arg_types)
+    return all(any(nt == item for item in arg_iter) for nt in nullish_types)
+
+
+def apply_custom_nullish_for_method_args(method_name: str, args: List) -> None:
+    """
+    Applies custom nullish types from config to method arguments.
+    Preserves argument order and nullish sequence matching.
+
+    Args:
+        method_name: Method identifier in "namespace::class::method" format (e.g., "ir::AstNode::Method")
+        args: List of arguments. All args must be with ptr_depth > 0.
+    """
+    global custom_nullish
+    arg_type_names = [arg['type']['name'] for arg in args]
+
+    found_nullish_types = next(
+        (nullish_types for nullish_types in custom_nullish.get(method_name, [])
+         if _nullish_lists_match(nullish_types, arg_type_names)),
+        None
+    )
+
+    if not found_nullish_types:
+        return
+
+    nullish_iter = iter(found_nullish_types)
+    current_type = next(nullish_iter, None)
+    for arg in args:
+        if current_type is None:
+            break
+        if arg['type']['name'] == current_type:
+            arg['type']['nullability'] = 'nullish'
+            current_type = next(nullish_iter, None)

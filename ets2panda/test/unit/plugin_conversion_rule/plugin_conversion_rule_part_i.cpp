@@ -63,6 +63,8 @@ TEST_F(PluginConversionRuleUnitTest, ArenaVectorReturnValue)
     extern "C" es2panda_AstNode **AnnotationAllowedAnnotations([[maybe_unused]] es2panda_Context *context,
 es2panda_AstNode *classInstance/*return_args:*/, size_t *returnTypeLen)
     {
+        ES2PANDA_ASSERT(context != nullptr);
+        ES2PANDA_ASSERT(classInstance != nullptr);
  	    auto *ctx = reinterpret_cast<Context *>(context);
  	    auto *ctxAllocator = ctx->allocator;
  	    auto resultVector = ((reinterpret_cast< ir::AnnotationAllowed<ir::AstNode> *>(classInstance))->Annotations());
@@ -90,6 +92,11 @@ es2panda_Type *classInstance, [[maybe_unused]] es2panda_TypeRelation *relation,
 [[maybe_unused]] es2panda_Signature *sourceSignature, [[maybe_unused]] es2panda_Signature **targetSignatures,
 size_t targetSignaturesLen/*return_args:*/)
     {
+        ES2PANDA_ASSERT(context != nullptr);
+        ES2PANDA_ASSERT(classInstance != nullptr);
+        CHECK_NULLPTR(relation);
+        CHECK_NULLPTR(sourceSignature);
+        CHECK_NULLPTR(targetSignatures);
         auto *relationE2p = reinterpret_cast<checker::TypeRelation *>(relation);
         auto *sourceSignatureE2p = reinterpret_cast<checker::Signature *>(sourceSignature);
         auto *targetSignaturesArenaVector = reinterpret_cast<Context *>(context)->allocator->
@@ -116,6 +123,8 @@ TEST_F(PluginConversionRuleUnitTest, ArenaVectorPtrReturnValue)
     extern "C" es2panda_AstNode **BlockStatementStatementsConst([[maybe_unused]] es2panda_Context *context,
 es2panda_AstNode *classInstance/*return_args:*/, size_t *returnTypeLen)
     {
+        ES2PANDA_ASSERT(context != nullptr);
+        ES2PANDA_ASSERT(classInstance != nullptr);
  	    auto *ctx = reinterpret_cast<Context *>(context);
  	    auto *ctxAllocator = ctx->allocator;
  	    auto resultVector = ((reinterpret_cast<const ir::BlockStatement *>(classInstance))->Statements());
@@ -172,6 +181,8 @@ TEST_F(PluginConversionRuleUnitTest, VectorReturnValue)
     extern "C" es2panda_Variable **ETSObjectTypeFieldsConst([[maybe_unused]] es2panda_Context *context,
 es2panda_Type *classInstance/*return_args:*/, size_t *returnTypeLen)
     {
+        ES2PANDA_ASSERT(context != nullptr);
+        ES2PANDA_ASSERT(classInstance != nullptr);
         auto *ctx = reinterpret_cast<Context *>(context);
         auto *ctxAllocator = ctx->allocator;
         auto resultVector = ((reinterpret_cast<const checker::ETSObjectType *>(classInstance))->Fields());
@@ -199,6 +210,9 @@ TEST_F(PluginConversionRuleUnitTest, VectorPtrInputParameter)
 [[maybe_unused]] char *sourceCode, [[maybe_unused]] es2panda_AstNode **insertingNodes,
 size_t insertingNodesLen/*return_args:*/)
     {
+        ES2PANDA_ASSERT(context != nullptr);
+        CHECK_NULLPTR(sourceCode);
+        CHECK_NULLPTR(insertingNodes);
         std::string_view sourceCodeE2p {sourceCode};
         std::vector<ir::AstNode *> insertingNodesVector;
         for (size_t i = 0; i < insertingNodesLen; ++i) {
@@ -223,6 +237,8 @@ TEST_F(PluginConversionRuleUnitTest, VectorPtrReturnValue)
     extern "C" char **ETSReExportDeclarationGetUserPathsConst([[maybe_unused]] es2panda_Context *context,
 es2panda_AstNode *classInstance/*return_args:*/, size_t *returnTypeLen)
     {
+        ES2PANDA_ASSERT(context != nullptr);
+        ES2PANDA_ASSERT(classInstance != nullptr);
  	    auto *ctx = reinterpret_cast<Context *>(context);
  	    auto *ctxAllocator = ctx->allocator;
  	    auto resultVector = ((reinterpret_cast<const ir::ETSReExportDeclaration *>(classInstance))->GetUserPaths());
@@ -247,6 +263,9 @@ TEST_F(PluginConversionRuleUnitTest, ArenaSetInputParameter)
     extern "C"  es2panda_Type *ETSObjectTypeGetInstantiatedType([[maybe_unused]] es2panda_Context *context,
 es2panda_Type *classInstance, [[maybe_unused]] char *hash/*return_args:*/)
     {
+        ES2PANDA_ASSERT(context != nullptr);
+        ES2PANDA_ASSERT(classInstance != nullptr);
+        CHECK_NULLPTR(hash);
         util::StringView hashE2p{hash};
         auto apiRes = reinterpret_cast<es2panda_Type *>
     ((reinterpret_cast<checker::ETSObjectType *>(classInstance))->GetInstantiatedType(hashE2p));
@@ -265,6 +284,8 @@ TEST_F(PluginConversionRuleUnitTest, ArenaSetPtrReturnValue)
     extern "C" es2panda_AstNode **RecordTableClassDefinitionsConst([[maybe_unused]] es2panda_Context *context,
 es2panda_RecordTable *classInstance/*return_args:*/, size_t *returnTypeLen)
     {
+        ES2PANDA_ASSERT(context != nullptr);
+        ES2PANDA_ASSERT(classInstance != nullptr);
  	    auto *ctx = reinterpret_cast<Context *>(context);
  	    auto *ctxAllocator = ctx->allocator;
  	    auto resultSet = ((reinterpret_cast<const varbinder::RecordTable *>(classInstance))->ClassDefinitions());
@@ -290,6 +311,10 @@ TEST_F(PluginConversionRuleUnitTest, ArenaUnorderedMapPtrInputParameter)
     extern "C" void ScopeMergeBindings([[maybe_unused]] es2panda_Context *context, es2panda_Scope *classInstance,
 [[maybe_unused]] char **bindingsKeyArray, es2panda_Variable **bindingsValueArray, size_t bindingsLen/*return_args:*/)
     {
+        ES2PANDA_ASSERT(context != nullptr);
+        ES2PANDA_ASSERT(classInstance != nullptr);
+        CHECK_NULLPTR(bindingsKeyArray);
+        CHECK_NULLPTR(bindingsValueArray);
     	ArenaUnorderedMap<util::StringView, varbinder::Variable *> bindingsArenaMap
     {reinterpret_cast<Context *>(context)->allocator->Adapter()};
  	    for (size_t i = 0; i < bindingsLen; ++i) {
@@ -314,6 +339,8 @@ TEST_F(PluginConversionRuleUnitTest, ArenaUnorderedMapPtrReturnValue)
     extern "C" char **UnionTypeCachedSyntheticProperties([[maybe_unused]] es2panda_Context *context,
 es2panda_Type *classInstance/*return_args:*/, es2panda_Variable ***arenaMapValueArray, size_t *returnTypeLen)
     {
+        ES2PANDA_ASSERT(context != nullptr);
+        ES2PANDA_ASSERT(classInstance != nullptr);
  	    auto *ctx = reinterpret_cast<Context *>(context);
  	    auto *ctxAllocator = ctx->allocator;
  	    auto resultMap = ((reinterpret_cast<checker::UnionType *>(classInstance))->CachedSyntheticProperties());
@@ -343,6 +370,9 @@ TEST_F(PluginConversionRuleUnitTest, PairReturnValue)
 es2panda_Type *classInstance, [[maybe_unused]] es2panda_Type *sourceType/*return_args:*/,
 es2panda_Type **returnTypeSecond)
     {
+        ES2PANDA_ASSERT(context != nullptr);
+        ES2PANDA_ASSERT(classInstance != nullptr);
+        CHECK_NULLPTR(sourceType);
         auto *checkerE2p = reinterpret_cast<Context *>(context)->checker->AsETSChecker();
         auto *sourceTypeE2p = reinterpret_cast<checker::Type *>(sourceType);
  	    auto *ctx = reinterpret_cast<Context *>(context);
@@ -367,6 +397,8 @@ TEST_F(PluginConversionRuleUnitTest, ArenaMapReturnValue)
     extern "C" char **ScopeOrderedBindingsConst([[maybe_unused]] es2panda_Context *context,
 es2panda_Scope *classInstance/*return_args:*/, es2panda_Variable ***arenaMapValueArray, size_t *returnTypeLen)
     {
+        ES2PANDA_ASSERT(context != nullptr);
+        ES2PANDA_ASSERT(classInstance != nullptr);
         auto *allocatorE2p = reinterpret_cast<Context *>(context)->allocator;
 
  	    auto *ctx = reinterpret_cast<Context *>(context);
@@ -398,6 +430,11 @@ es2panda_Signature *classInstance, [[maybe_unused]] es2panda_TypeRelation *relat
 [[maybe_unused]] es2panda_Type **substitutionKeyArray, es2panda_Type **substitutionValueArray,
 size_t substitutionLen/*return_args:*/)
     {
+        ES2PANDA_ASSERT(context != nullptr);
+        ES2PANDA_ASSERT(classInstance != nullptr);
+        CHECK_NULLPTR(relation);
+        CHECK_NULLPTR(substitutionKeyArray);
+        CHECK_NULLPTR(substitutionValueArray);
         auto *relationE2p = reinterpret_cast<checker::TypeRelation *>(relation);
     	auto *substitutionArenaMap = reinterpret_cast<Context *>(context)->allocator->New<ArenaMap
     <checker::ETSTypeParameter *, checker::Type *>>(reinterpret_cast<Context *>(context)->allocator->Adapter());
@@ -425,6 +462,8 @@ TEST_F(PluginConversionRuleUnitTest, IrTypedPtrReturnValue)
     extern "C"  es2panda_AstNode *AstNodeAsTyped([[maybe_unused]] es2panda_Context *context,
 es2panda_AstNode *classInstance/*return_args:*/)
     {
+        ES2PANDA_ASSERT(context != nullptr);
+        ES2PANDA_ASSERT(classInstance != nullptr);
         auto apiRes = reinterpret_cast<es2panda_AstNode *>((reinterpret_cast<ir::AstNode *>(classInstance))
             ->AsTyped());
 	    return apiRes;
@@ -442,6 +481,8 @@ TEST_F(PluginConversionRuleUnitTest, IrTypedPtrMethodCall)
     extern "C" const es2panda_Type *TypedTsTypeConst([[maybe_unused]] es2panda_Context *context,
 es2panda_AstNode *classInstance/*return_args:*/)
     {
+        ES2PANDA_ASSERT(context != nullptr);
+        ES2PANDA_ASSERT(classInstance != nullptr);
         auto apiRes = reinterpret_cast<const es2panda_Type *>
     ((reinterpret_cast<const ir::Typed<ir::AstNode> *>(classInstance))->TsType());
 	    return apiRes;
@@ -459,6 +500,8 @@ TEST_F(PluginConversionRuleUnitTest, AstNodePtrInputParameterAndMethodCall)
     extern "C" void AstNodeSetParent([[maybe_unused]] es2panda_Context *context, es2panda_AstNode *classInstance,
 [[maybe_unused]] es2panda_AstNode *parent/*return_args:*/)
     {
+        ES2PANDA_ASSERT(context != nullptr);
+        ES2PANDA_ASSERT(classInstance != nullptr);
         auto *parentE2p = reinterpret_cast<ir::AstNode *>(parent);
         ((reinterpret_cast<ir::AstNode *>(classInstance))->SetParent(parentE2p));
     }
@@ -475,6 +518,8 @@ TEST_F(PluginConversionRuleUnitTest, AstNodePtrReturnValue)
     extern "C" const es2panda_AstNode *AstNodeParentConst([[maybe_unused]] es2panda_Context *context,
 es2panda_AstNode *classInstance/*return_args:*/)
     {
+        ES2PANDA_ASSERT(context != nullptr);
+        ES2PANDA_ASSERT(classInstance != nullptr);
         auto apiRes = reinterpret_cast<const es2panda_AstNode *>
 ((reinterpret_cast<const ir::AstNode *>(classInstance))->Parent());
 	    return apiRes;
@@ -492,6 +537,9 @@ TEST_F(PluginConversionRuleUnitTest, CodeGenPtrInputParameter)
     extern "C" void AstNodeCompileConst([[maybe_unused]] es2panda_Context *context, es2panda_AstNode *classInstance,
 [[maybe_unused]] es2panda_CodeGen *pg/*return_args:*/)
     {
+        ES2PANDA_ASSERT(context != nullptr);
+        ES2PANDA_ASSERT(classInstance != nullptr);
+        CHECK_NULLPTR(pg);
         auto *pgE2p = reinterpret_cast<compiler::PandaGen *>(pg);
         ((reinterpret_cast<const ir::AstNode *>(classInstance))->Compile(pgE2p));
     }

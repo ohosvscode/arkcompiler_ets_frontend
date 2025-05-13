@@ -201,3 +201,13 @@ def check_cpp_name(data: str) -> bool:
     data = data.lower()
     forbidden_chars = " ~!@#$%^&*()-+=[]\\{}|;:'\",./<>?"
     return find_first_of_characters(forbidden_chars, data) == len(data)
+
+
+def find_match_whole_word(pattern: str, data: str, start: int = 0, end: int = MAX_LEN) -> int:
+    surround_chars = " ~!@#$%^&*()-+=[]\\{}|;:'\",./<>?"
+    find = data.find(pattern, start, end)
+    while find != -1:
+        if (find == start or data[find - 1] in surround_chars) and (find + len(pattern) == len(data) or data[find + len(pattern)] in surround_chars):
+            return find
+        find = data.find(pattern, find + len(pattern), end)
+    return len(data)

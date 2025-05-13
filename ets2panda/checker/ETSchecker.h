@@ -105,11 +105,13 @@ public:
 
     [[nodiscard]] static inline TypeFlag ETSType(const Type *const type) noexcept
     {
+        ASSERT(type != nullptr);
         return static_cast<TypeFlag>(type->TypeFlags() & TypeFlag::ETS_TYPE);
     }
 
     [[nodiscard]] static inline TypeFlag TypeKind(const Type *const type) noexcept
     {
+        ASSERT(type != nullptr);
         return static_cast<checker::TypeFlag>(type->TypeFlags() & checker::TypeFlag::ETS_TYPE);
     }
 
@@ -414,6 +416,7 @@ public:
     }
     Substitution *CopySubstitution(const Substitution *src)
     {
+        ES2PANDA_ASSERT(src != nullptr);
         return Allocator()->New<Substitution>(*src);
     }
     bool ProcessUntypedParameter(ir::AstNode *declNode, size_t paramIndex, Signature *paramSig, Signature *argSig,
@@ -624,6 +627,7 @@ public:
     bool CheckFunctionContainsClashingSignature(const ETSFunctionType *funcType, Signature *signature);
     static bool IsReferenceType(const Type *type)
     {
+        ASSERT(type != nullptr);
         return type->IsETSReferenceType();
     }
     void ValidatePropertyAccess(varbinder::Variable *var, ETSObjectType *obj, const lexer::SourcePosition &pos);

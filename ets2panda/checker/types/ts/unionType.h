@@ -67,6 +67,8 @@ public:
 
     void AddConstituentType(Type *type, TypeRelation *relation)
     {
+        ES2PANDA_ASSERT(type != nullptr && relation != nullptr);
+
         if ((HasConstituentFlag(TypeFlag::NUMBER) && type->IsNumberLiteralType()) ||
             (HasConstituentFlag(TypeFlag::STRING) && type->IsStringLiteralType()) ||
             (HasConstituentFlag(TypeFlag::BIGINT) && type->IsBigintLiteralType()) ||

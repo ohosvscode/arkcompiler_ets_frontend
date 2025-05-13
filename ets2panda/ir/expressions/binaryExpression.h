@@ -112,6 +112,7 @@ public:
 
     void SetLeft(Expression *expr) noexcept
     {
+        ES2PANDA_ASSERT(expr != nullptr);
         left_ = expr;
         left_->SetParent(this);
         SetStart(left_->Start());
@@ -119,6 +120,7 @@ public:
 
     void SetRight(Expression *expr) noexcept
     {
+        ES2PANDA_ASSERT(expr != nullptr);
         right_ = expr;
         right_->SetParent(this);
         SetEnd(right_->End());
@@ -126,6 +128,7 @@ public:
 
     void SetResult(Expression *expr) noexcept
     {
+        ES2PANDA_ASSERT(expr != nullptr);
         result_ = expr;
         result_->SetParent(this);
         SetStart(result_->Start());
@@ -166,6 +169,7 @@ public:
 
     void Accept(ASTVisitorT *v) override
     {
+        ES2PANDA_ASSERT(v != nullptr);
         v->Accept(this);
     }
 

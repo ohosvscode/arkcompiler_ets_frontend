@@ -22,11 +22,13 @@ from text_tools import (
     smart_find_first_of_characters,
     find_scope_borders,
     find_first_not_restricted_character,
+    find_match_whole_word,
 )
 from parse_arguments import parse_arguments, parse_type
+from cpp_keywords import permanently_notnull_types
+from runtime_collections import apply_custom_nullish_for_method_args
 
-
-def parse_method_or_constructor(data: str, start: int = 0) -> Tuple[int, Dict]:
+def parse_method_or_constructor(data: str, start: int = 0, class_name: str = None, namespace: str = None) -> Tuple[int, Dict]:
     """
     Returns end-pos, dict-parsed method or constructor
     Note: 'function' in names of variables is alias for 'method or constructor'
@@ -84,12 +86,51 @@ def parse_method_or_constructor(data: str, start: int = 0) -> Tuple[int, Dict]:
     if len(function_declaration_postfix):
         res["postfix"] = function_declaration_postfix
 
-    if end_of_function < len(data) and data[end_of_function] != ';':
+    possible_nullish_args = [arg for arg in res["args"] if arg['type'].get('ptr_depth', 0) > 0]
+    if possible_nullish_args:
+        apply_custom_nullish_for_method_args(f"{namespace}::{class_name}::{res['name']}", possible_nullish_args)
+
+    if end_of_function < len(data) and data[end_of_function] == '}':
+        if possible_nullish_args:
+            extract_args_nullability(data[start_of_body : end_of_body], possible_nullish_args)
         first_body_token_pos = find_first_not_restricted_character(' \n\t', data, start_of_body + 1)
         if data[first_body_token_pos: first_body_token_pos + len('return')] == 'return':
             res["additional_attributes"] = "get"
 
     return end_of_function + 1, res
+
+
+def extract_args_nullability(method_body: str, args: List) -> None:
+    for arg in args:
+        if arg['type']['name'] in permanently_notnull_types:
+            arg['type']['nullability'] = 'notnull'
+        else:
+            arg['type']['nullability'] = 'nullish'
+
+    assert_keyword = 'ASSERT'
+    assert_pos = method_body.find(assert_keyword)
+    while assert_pos != -1:
+        assert_body_start, assert_body_end = find_scope_borders(method_body, assert_pos, '(')
+        extract_args_nullability_from_assert(method_body[assert_body_start + 1 : assert_body_end], args)
+        assert_pos = method_body.find(assert_keyword, assert_body_end)
+
+
+def extract_args_nullability_from_assert(assert_body: str, args: List) -> None:
+    for arg in args:
+        if arg['type'].get('ptr_depth', 0) > 0 and find_match_whole_word(arg['name'], assert_body) != len(assert_body):
+            arg_expression_start = find_match_whole_word(arg['name'], assert_body)
+            arg_expression_start = rfind_first_of_characters('|&', assert_body, arg_expression_start)
+            if arg_expression_start == len(assert_body):
+                arg_expression_start = 0
+            arg_expression_end = smart_find_first_of_characters('|&)', assert_body, arg_expression_start)
+            extract_arg_nullability_from_assert(assert_body[arg_expression_start : arg_expression_end], arg)
+
+
+def extract_arg_nullability_from_assert(arg_expression: str, arg: Dict) -> None:
+    if arg_expression.find('=') == -1 and arg_expression.find(f"!{arg['name']}") == -1:
+        arg['type']['nullability'] = 'notnull'
+    elif arg_expression.find('nullptr') != -1 and arg_expression.find('!=') != -1:
+        arg['type']['nullability'] = 'notnull'
 
 
 def parse_declaration_without_postfix(data: str, start: int, res: Dict[str, Any]) -> int:

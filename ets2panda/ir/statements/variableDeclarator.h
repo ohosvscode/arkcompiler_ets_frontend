@@ -58,6 +58,7 @@ public:
 
     void SetInit(Expression *init)
     {
+        ES2PANDA_ASSERT(init != nullptr);
         init_ = init;
         init_->SetParent(this);
     }
@@ -88,6 +89,7 @@ public:
 
     void Accept(ASTVisitorT *v) override
     {
+        ES2PANDA_ASSERT(v != nullptr);
         v->Accept(this);
     }
 

@@ -792,6 +792,7 @@ public:
     Variable *AddBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl,
                          [[maybe_unused]] ScriptExtension extension) override
     {
+        ES2PANDA_ASSERT(newDecl != nullptr);
         return AddLocal(allocator, currentVariable, newDecl, extension);
     }
 
@@ -830,6 +831,7 @@ public:
 
     void BindDecls(LoopDeclarationScope *declScope)
     {
+        ES2PANDA_ASSERT(declScope != nullptr);
         declScope_ = declScope;
         declScope_->loopScope_ = this;
     }
@@ -844,6 +846,7 @@ public:
     Variable *AddBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl,
                          [[maybe_unused]] ScriptExtension extension) override
     {
+        ES2PANDA_ASSERT(newDecl != nullptr);
         return AddLocal(allocator, currentVariable, newDecl, extension);
     }
 
