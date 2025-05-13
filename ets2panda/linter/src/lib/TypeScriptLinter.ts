@@ -87,7 +87,10 @@ import {
   skipImportDecoratorName,
   ENTRY_DECORATOR_NAME,
   PROVIDE_DECORATOR_NAME,
-  PROVIDE_ALLOW_OVERRIDE_PROPERTY_NAME
+  PROVIDE_ALLOW_OVERRIDE_PROPERTY_NAME,
+  ARKUI_PACKAGE_NAME,
+  MAKE_OBSERVED,
+  ARKUI_STATE_MANAGEMENT
 } from './utils/consts/ArkuiConstants';
 import { arkuiImportList } from './utils/consts/ArkuiImportList';
 import { InteropType, REFLECT_PROPERTIES, USE_STATIC } from './utils/consts/InteropAPI';
@@ -970,6 +973,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     this.handleDoubleDollar(node);
     this.handleQuotedHyphenPropsDeprecated(node as ts.PropertyAccessExpression);
     this.handleSdkTypeQuery(node as ts.PropertyAccessExpression);
+    this.handleMakeObserved(node as ts.PropertyAccessExpression);
     this.checkUnionTypes(node as ts.PropertyAccessExpression);
     this.handleSymbolIterator(node as ts.PropertyAccessExpression);
     this.handleLimitedVoidTypeFromSdkOnPropertyAccessExpression(node as ts.PropertyAccessExpression);
@@ -990,7 +994,6 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     if (this.isPrototypePropertyAccess(propertyAccessNode, exprSym, baseExprSym, baseExprType)) {
       this.incrementCounters(propertyAccessNode.name, FaultID.Prototype);
     }
-
     if (
       !this.options.arkts2 &&
       !!exprSym &&
@@ -7390,5 +7393,38 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     } else if (this.isObjectLiteralAssignedToArkts12Type(node.expression)) {
       this.incrementCounters(node.expression, FaultID.InteropStaticObjectLiterals);
     }
+  }
+
+  private handleMakeObserved(node: ts.PropertyAccessExpression): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+
+    const name = node.name;
+    if (name.getText() !== MAKE_OBSERVED) {
+      return;
+    }
+
+    const expr = node.expression;
+    const symbol = this.tsTypeChecker.getSymbolAtLocation(expr);
+    const importSpecifier = TsUtils.getDeclaration(symbol);
+    if (!importSpecifier || !ts.isImportSpecifier(importSpecifier)) {
+      return;
+    }
+
+    const importDecl = ts.findAncestor(importSpecifier, ts.isImportDeclaration);
+    if (!importDecl) {
+      return;
+    }
+
+    const moduleSpecifier = importDecl.moduleSpecifier;
+    if (!ts.isStringLiteral(moduleSpecifier)) {
+      return;
+    }
+    if (moduleSpecifier.text !== ARKUI_PACKAGE_NAME && moduleSpecifier.text !== ARKUI_STATE_MANAGEMENT) {
+      return;
+    }
+
+    this.incrementCounters(node, FaultID.MakeObservedHasChanged);
   }
 }
