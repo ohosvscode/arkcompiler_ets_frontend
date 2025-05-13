@@ -270,11 +270,11 @@ static void CompileJob(public_lib::Context *context, varbinder::FunctionScope *s
     funcEmitter.Generate();
 }
 
-static void GenerateStdLibCache(es2panda_Config *config, GlobalContext *globalContext);
+static void GenerateStdLibCache(es2panda_Config *config, GlobalContext *globalContext, bool LspUsage);
 
 extern "C" __attribute__((unused)) es2panda_GlobalContext *CreateGlobalContext(es2panda_Config *config,
                                                                                const char **externalFileList,
-                                                                               size_t fileNum)
+                                                                               size_t fileNum, bool LspUsage)
 {
     auto *globalContext = new GlobalContext;
     for (size_t i = 0; i < fileNum; i++) {
@@ -284,7 +284,7 @@ extern "C" __attribute__((unused)) es2panda_GlobalContext *CreateGlobalContext(e
         globalContext->externalProgramAllocators.emplace(fileName, globalAllocator);
     }
 
-    GenerateStdLibCache(config, globalContext);
+    GenerateStdLibCache(config, globalContext, LspUsage);
 
     return reinterpret_cast<es2panda_GlobalContext *>(globalContext);
 }
@@ -1138,15 +1138,17 @@ extern "C" void InsertETSImportDeclarationAndParse(es2panda_Context *context, es
     }
 }
 
-__attribute__((unused)) static void GenerateStdLibCache(es2panda_Config *config, GlobalContext *globalContext)
+__attribute__((unused)) static void GenerateStdLibCache(es2panda_Config *config, GlobalContext *globalContext, bool LspUsage)
 {
     auto cfg = reinterpret_cast<ConfigImpl *>(config);
     globalContext->stdLibAllocator = new ThreadSafeArenaAllocator(SpaceType::SPACE_TYPE_COMPILER, nullptr, true);
     auto ctx = CreateContext(config, std::move(""), cfg->options->SourceFileName().c_str(),
                              reinterpret_cast<es2panda_GlobalContext *>(globalContext), true, true);
     ProceedToState(ctx, es2panda_ContextState::ES2PANDA_STATE_CHECKED);
-    AstNodeRecheck(ctx, reinterpret_cast<es2panda_AstNode *>(reinterpret_cast<Context *>(ctx)->parserProgram->Ast()));
-    AstNodeRecheck(ctx, reinterpret_cast<es2panda_AstNode *>(reinterpret_cast<Context *>(ctx)->parserProgram->Ast()));
+    if (!LspUsage) {
+        AstNodeRecheck(ctx, reinterpret_cast<es2panda_AstNode *>(reinterpret_cast<Context *>(ctx)->parserProgram->Ast()));
+        AstNodeRecheck(ctx, reinterpret_cast<es2panda_AstNode *>(reinterpret_cast<Context *>(ctx)->parserProgram->Ast()));
+    }
     ProceedToState(ctx, es2panda_ContextState::ES2PANDA_STATE_LOWERED);
     globalContext->stdLibAstCache = &(reinterpret_cast<Context *>(ctx)->parserProgram->ExternalSources());
     DestroyContext(ctx);

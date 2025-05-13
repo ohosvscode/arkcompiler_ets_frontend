@@ -26,16 +26,13 @@ static void GeneratePartialDeclForExported(const public_lib::Context *const ctx,
     if (node->IsClassDeclaration()) {
         ctx->GetChecker()->AsETSChecker()->CreatePartialType(node->AsClassDeclaration()->Definition()->TsType());
     }
+    if (node->IsTSInterfaceDeclaration()) {
+        ctx->GetChecker()->AsETSChecker()->CreatePartialType(node->AsTSInterfaceDeclaration()->TsType());
+    }
 }
 
 bool PartialExportClassGen::PerformForModule(public_lib::Context *const ctx, parser::Program *const program)
 {
-    if (program->SourceFile().GetFileName()=="BaseEnum") {
-        std::cout<<"1";
-    }
-    if (program->SourceFile().GetFileName()=="test") {
-        std::cout<<"1";
-    }
 
     program->Ast()->TransformChildrenRecursively(
         [ctx, program](ir::AstNode *const ast) {

@@ -179,7 +179,7 @@ struct CAPI_EXPORT es2panda_Impl {
     void (*DestroyContext)(es2panda_Context *context);
 
     es2panda_GlobalContext *(*CreateGlobalContext)(es2panda_Config *config, const char **externalFileList,
-                                                   size_t fileNum);
+                                                   size_t fileNum, bool LspUsage);
     void (*DestroyGlobalContext)(es2panda_GlobalContext *globalContext);
 
     es2panda_ContextState (*ContextState)(es2panda_Context *context);
