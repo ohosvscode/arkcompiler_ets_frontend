@@ -492,7 +492,8 @@ public:
 
     Signature *ComposeSignature(ir::ScriptFunction *func, SignatureInfo *signatureInfo, Type *returnType,
                                 varbinder::Variable *nameVar);
-    Type *ComposeReturnType(ir::TypeNode *typeAnnotation, bool isAsync);
+    Type *ComposeReturnVoidOrNever(ir::ScriptFunction *func);
+    Type *ComposeReturnType(ir::TypeNode *typeAnnotation, bool isAsync, ir::ScriptFunction *func);
     SignatureInfo *ComposeSignatureInfo(ir::TSTypeParameterDeclaration *typeParams,
                                         ArenaVector<ir::Expression *> const &params);
     void ValidateMainSignature(ir::ScriptFunction *func);

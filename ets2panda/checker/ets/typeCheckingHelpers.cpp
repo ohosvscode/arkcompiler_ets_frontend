@@ -1546,11 +1546,12 @@ bool ETSChecker::TypeInference(Signature *signature, const ArenaVector<ir::Expre
         } else if ((lambda->Signature() != nullptr) && !lambda->HasReturnStatement()) {
             //  Need to check void return type here if there are no return statement(s) in the body.
             // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-            if (!AssignmentContext(Relation(), AllocNode<ir::Identifier>(Allocator()), GlobalVoidType(),
+            auto *returnType = ComposeReturnVoidOrNever(lambda);
+            if (!AssignmentContext(Relation(), AllocNode<ir::Identifier>(Allocator()), returnType,
                                    lambda->Signature()->ReturnType(), lambda->Start(), std::nullopt,
                                    checker::TypeRelationFlag::DIRECT_RETURN | checker::TypeRelationFlag::NO_THROW)
                      .IsAssignable()) {  // CC-OFF(G.FMT.02-CPP) project code style
-                LogError(diagnostic::ARROW_TYPE_MISMATCH, {GlobalVoidType(), lambda->Signature()->ReturnType()},
+                LogError(diagnostic::ARROW_TYPE_MISMATCH, {returnType, lambda->Signature()->ReturnType()},
                          lambda->Body()->Start());
                 rc = false;
             }
