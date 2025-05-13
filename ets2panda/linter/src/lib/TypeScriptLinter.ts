@@ -1761,6 +1761,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     }
     this.checkInterOpImportJsDataCompare(tsBinaryExpr);
     this.checkInteropEqualityJudgment(tsBinaryExpr);
+    this.handleNumericBigintCompare(tsBinaryExpr);
   }
 
   private checkInterOpImportJsDataCompare(expr: ts.BinaryExpression): void {
@@ -7841,5 +7842,21 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     }
 
     return targetTypes.includes(storageType.getText());
+  }
+  
+  private handleNumericBigintCompare(node: ts.BinaryExpression): void {
+    const leftType = this.tsTypeChecker.getTypeAtLocation(node.left);
+    const rightType = this.tsTypeChecker.getTypeAtLocation(node.right);
+
+    const isLeftNumber = (leftType.flags & ts.TypeFlags.Number) !== 0;
+    const isLeftBigInt = (leftType.flags & ts.TypeFlags.BigInt) !== 0;
+    
+    const isRightNumber = (rightType.flags & ts.TypeFlags.Number) !== 0;
+    const isRightBigInt = (rightType.flags & ts.TypeFlags.BigInt) !== 0;
+
+    const valid =  (isLeftNumber && isRightBigInt) || (isLeftBigInt && isRightNumber);
+    if (valid) {
+      this.incrementCounters(node, FaultID.NumericBigintCompare);
+    }
   }
 }
