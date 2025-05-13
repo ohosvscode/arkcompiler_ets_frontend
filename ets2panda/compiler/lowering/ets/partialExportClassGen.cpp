@@ -30,6 +30,13 @@ static void GeneratePartialDeclForExported(const public_lib::Context *const ctx,
 
 bool PartialExportClassGen::PerformForModule(public_lib::Context *const ctx, parser::Program *const program)
 {
+    if (program->SourceFile().GetFileName()=="BaseEnum") {
+        std::cout<<"1";
+    }
+    if (program->SourceFile().GetFileName()=="test") {
+        std::cout<<"1";
+    }
+
     program->Ast()->TransformChildrenRecursively(
         [ctx, program](ir::AstNode *const ast) {
             if ((ast->IsClassDeclaration() || ast->IsTSInterfaceDeclaration()) && ast->IsExported()) {

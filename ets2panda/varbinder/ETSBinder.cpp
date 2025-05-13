@@ -1213,7 +1213,7 @@ void ETSBinder::BuildProgram()
 
     ValidateReexports();
 
-    auto &stmts = Program()->Ast()->ForceGetStatements();
+    auto &stmts = Program()->Ast()->StatmentsForUpdates();
     const auto etsGlobal = std::find_if(stmts.begin(), stmts.end(), [](const ir::Statement *stmt) {
         if (stmt->IsClassDeclaration() &&
             !stmt->AsClassDeclaration()->Definition()->Ident()->Name().Is(compiler::Signatures::ETS_GLOBAL)) {

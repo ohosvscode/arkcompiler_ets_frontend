@@ -68,7 +68,7 @@ static void TransformFunction(public_lib::Context *ctx, ir::ScriptFunction *func
     auto const body = function->Body()->AsBlockStatement();
     auto const allocator = ctx->allocator;
     auto const parser = ctx->parser->AsETSParser();
-    auto &bodyStmt = body->ForceGetStatements();
+    auto &bodyStmt = body->StatmentsForUpdates();
 
     bodyStmt.insert(bodyStmt.begin(), defaultParams.size(), nullptr);
 

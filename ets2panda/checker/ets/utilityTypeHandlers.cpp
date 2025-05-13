@@ -139,6 +139,10 @@ Type *ETSChecker::CreatePartialTypeClass(ETSObjectType *typeToBePartial, ir::Ast
     auto const [partialName, partialQualifiedName] = GetPartialClassName(this, typeDeclNode);
     auto const [partialProgram, recordTable] = GetPartialClassProgram(this, typeDeclNode);
 
+    if (partialName == "BaseEnum$partial") {
+        std::cout<<"ekko";
+    }
+
     // Check if we've already generated the partial class, then don't do it again
     const auto classNameToFind =
         partialProgram == VarBinder()->Program() || VarBinder()->IsGenStdLib() ? partialName : partialQualifiedName;

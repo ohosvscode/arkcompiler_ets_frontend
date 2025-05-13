@@ -56,7 +56,7 @@ public:
         SetScope(nullptr);
     }
 
-    ArenaVector<Statement *> &ForceGetStatements()
+    ArenaVector<Statement *> &StatmentsForUpdates()
     {
         //ES2PANDA_ASSERT(!AstNode::CheckProgramLowered(this));
         return AstNode::GetOrCreateHistoryNodeAs<BlockStatement>()->statements_;
