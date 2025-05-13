@@ -947,31 +947,38 @@ ir::ModifierFlags ETSParser::ParseInterfaceMethodModifiers()
 
 ir::AstNode *ETSParser::ParseInterfaceField()
 {
-    ES2PANDA_ASSERT(Lexer()->GetToken().Type() == lexer::TokenType::LITERAL_IDENT ||
-                    Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_SQUARE_BRACKET ||
-                    Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS);
     ir::ModifierFlags fieldModifiers = ir::ModifierFlags::PUBLIC;
     auto startLoc = Lexer()->GetToken().Start();
-
-    auto *name = AllocNode<ir::Identifier>(Lexer()->GetToken().Ident(), Allocator());
-
-    auto parseClassMethod = [&fieldModifiers, &startLoc, this](ir::Identifier *methodName) {
-        auto *classMethod = ParseClassMethodDefinition(methodName, fieldModifiers, false);
-        classMethod->SetStart(startLoc);
-        return classMethod;
-    };
     if (InAmbientContext()) {
         fieldModifiers |= ir::ModifierFlags::DECLARE;
+        auto parseClassMethod = [&fieldModifiers, &startLoc, this](ir::Identifier *methodName) {
+            auto *classMethod = ParseClassMethodDefinition(methodName, fieldModifiers, false);
+            classMethod->SetStart(startLoc);
+            return classMethod;
+        };
         auto property = HandleAmbientDeclaration(fieldModifiers, parseClassMethod);
         if (property != nullptr) {
             return property;
         }
     }
 
-    name->SetRange(Lexer()->GetToken().Loc());
-    Lexer()->NextToken();
-    bool optionalField = false;
+    return ParseRegularInterfaceProperty(fieldModifiers, startLoc);
+}
 
+ir::AstNode *ETSParser::ParseRegularInterfaceProperty(ir::ModifierFlags modifiers,
+                                                      const lexer::SourcePosition &startLoc)
+{
+    auto save = Lexer()->Save();
+    ir::Identifier *name = nullptr;
+    if (Lexer()->TryEatTokenType(lexer::TokenType::LITERAL_IDENT)) {
+        Lexer()->Rewind(save);
+        name = ExpectIdentifier();
+    } else {
+        LogUnexpectedToken(lexer::TokenType::LITERAL_IDENT);
+        name = AllocBrokenExpression(startLoc);
+    }
+
+    bool optionalField = false;
     if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_QUESTION_MARK) {
         Lexer()->NextToken();  // eat '?'
         optionalField = true;
@@ -995,8 +1002,8 @@ ir::AstNode *ETSParser::ParseInterfaceField()
         LogError(diagnostic::INITIALIZERS_INTERFACE_PROPS);
         Lexer()->NextToken();  // Error processing: eat '='.
     }
-    auto *field = AllocNode<ir::ClassProperty>(name, nullptr, typeAnnotation->Clone(Allocator(), nullptr),
-                                               fieldModifiers, Allocator(), false);
+    auto *field = AllocNode<ir::ClassProperty>(name, nullptr, typeAnnotation->Clone(Allocator(), nullptr), modifiers,
+                                               Allocator(), false);
     if (optionalField) {
         field->AddModifier(ir::ModifierFlags::OPTIONAL);
     }

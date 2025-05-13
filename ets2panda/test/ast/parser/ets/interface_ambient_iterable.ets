@@ -16,4 +16,6 @@
 declare interface IterableInterface  {
   [Symbol.iterator]: Iterable
 }
+
+/* @@? 17:20 Error SyntaxError: Unexpected token 'identification literal'. */
 /* @@? 17:22 Error TypeError: Type 'Iterable<T>' is generic but type argument were not provided. */
