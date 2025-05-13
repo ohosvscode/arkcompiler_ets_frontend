@@ -580,6 +580,14 @@ KNativePointer impl_getUriFromLocation(KNativePointer locPtr)
 }
 TS_INTEROP_1(getUriFromLocation, KNativePointer, KNativePointer)
 
+KBoolean impl_getSafeDeleteInfo(KNativePointer context, KInt position, KStringPtr &path)
+{
+    LSPAPI const *ctx = GetImpl();
+    return static_cast<KBoolean>(ctx->getSafeDeleteInfo(reinterpret_cast<es2panda_Context *>(context),
+        position, GetStringCopy(path)));
+}
+TS_INTEROP_3(getSafeDeleteInfo, KBoolean, KNativePointer, KInt, KStringPtr)
+
 KInt impl_getStartFromLocation(KNativePointer locPtr)
 {
     auto *loc = reinterpret_cast<ReferenceLocation *>(locPtr);

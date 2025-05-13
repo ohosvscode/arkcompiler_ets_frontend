@@ -30,6 +30,7 @@
 #include "cancellation_token.h"
 #include "find_references.h"
 #include "find_rename_locations.h"
+#include "get_safe_delete_info.h"
 #include "completions.h"
 #include "todo_comments.h"
 
@@ -350,6 +351,7 @@ typedef struct LSPAPI {
     bool (*isPackageModule)(es2panda_Context *context);
     References (*getFileReferences)(char const *fileName, es2panda_Context *context, bool isPackageModule);
     DeclInfo (*getDeclInfo)(es2panda_Context *context, size_t position);
+    bool (*getSafeDeleteInfo)(es2panda_Context *context, size_t position, const char *path);
     References (*getReferencesAtPosition)(es2panda_Context *context, DeclInfo *declInfo);
     es2panda_AstNode *(*getPrecedingToken)(es2panda_Context *context, const size_t pos);
     std::string (*getCurrentTokenValue)(es2panda_Context *context, size_t position);
