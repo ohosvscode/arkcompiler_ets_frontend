@@ -1161,20 +1161,84 @@
                             "type": "ScriptFunction",
                             "id": null,
                             "generator": false,
-                            "async": false,
+                            "async": true,
                             "expression": false,
                             "params": [],
                             "returnType": {
-                              "type": "ETSPrimitiveType",
+                              "type": "ETSTypeReference",
+                              "part": {
+                                "type": "ETSTypeReferencePart",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "Promise",
+                                  "decorators": [],
+                                  "loc": {
+                                    "start": {
+                                      "line": 33,
+                                      "column": 45,
+                                      "program": "await_keyword.ets"
+                                    },
+                                    "end": {
+                                      "line": 33,
+                                      "column": 52,
+                                      "program": "await_keyword.ets"
+                                    }
+                                  }
+                                },
+                                "typeParams": {
+                                  "type": "TSTypeParameterInstantiation",
+                                  "params": [
+                                    {
+                                      "type": "ETSPrimitiveType",
+                                      "loc": {
+                                        "start": {
+                                          "line": 33,
+                                          "column": 53,
+                                          "program": "await_keyword.ets"
+                                        },
+                                        "end": {
+                                          "line": 33,
+                                          "column": 57,
+                                          "program": "await_keyword.ets"
+                                        }
+                                      }
+                                    }
+                                  ],
+                                  "loc": {
+                                    "start": {
+                                      "line": 33,
+                                      "column": 52,
+                                      "program": "await_keyword.ets"
+                                    },
+                                    "end": {
+                                      "line": 33,
+                                      "column": 58,
+                                      "program": "await_keyword.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 33,
+                                    "column": 45,
+                                    "program": "await_keyword.ets"
+                                  },
+                                  "end": {
+                                    "line": 33,
+                                    "column": 61,
+                                    "program": "await_keyword.ets"
+                                  }
+                                }
+                              },
                               "loc": {
                                 "start": {
                                   "line": 33,
-                                  "column": 30,
+                                  "column": 45,
                                   "program": "await_keyword.ets"
                                 },
                                 "end": {
                                   "line": 33,
-                                  "column": 34,
+                                  "column": 61,
                                   "program": "await_keyword.ets"
                                 }
                               }
@@ -1862,7 +1926,7 @@
                               "loc": {
                                 "start": {
                                   "line": 33,
-                                  "column": 38,
+                                  "column": 62,
                                   "program": "await_keyword.ets"
                                 },
                                 "end": {
@@ -1875,7 +1939,7 @@
                             "loc": {
                               "start": {
                                 "line": 33,
-                                "column": 26,
+                                "column": 41,
                                 "program": "await_keyword.ets"
                               },
                               "end": {
@@ -1888,7 +1952,7 @@
                           "loc": {
                             "start": {
                               "line": 33,
-                              "column": 26,
+                              "column": 41,
                               "program": "await_keyword.ets"
                             },
                             "end": {
@@ -2011,35 +2075,20 @@
                           }
                         },
                         "right": {
-                          "type": "AwaitExpression",
-                          "argument": {
-                            "type": "TSNonNullExpression",
-                            "expression": {
-                              "type": "Identifier",
-                              "name": "promise",
-                              "decorators": [],
-                              "loc": {
-                                "start": {
-                                  "line": 39,
-                                  "column": 32,
-                                  "program": "await_keyword.ets"
-                                },
-                                "end": {
-                                  "line": 39,
-                                  "column": 39,
-                                  "program": "await_keyword.ets"
-                                }
-                              }
-                            },
+                          "type": "TSNonNullExpression",
+                          "expression": {
+                            "type": "Identifier",
+                            "name": "promise",
+                            "decorators": [],
                             "loc": {
                               "start": {
                                 "line": 39,
-                                "column": 32,
+                                "column": 26,
                                 "program": "await_keyword.ets"
                               },
                               "end": {
                                 "line": 39,
-                                "column": 40,
+                                "column": 33,
                                 "program": "await_keyword.ets"
                               }
                             }
@@ -2052,7 +2101,7 @@
                             },
                             "end": {
                               "line": 39,
-                              "column": 41,
+                              "column": 34,
                               "program": "await_keyword.ets"
                             }
                           }
@@ -2065,7 +2114,7 @@
                           },
                           "end": {
                             "line": 39,
-                            "column": 41,
+                            "column": 34,
                             "program": "await_keyword.ets"
                           }
                         }
@@ -2078,7 +2127,7 @@
                         },
                         "end": {
                           "line": 39,
-                          "column": 41,
+                          "column": 34,
                           "program": "await_keyword.ets"
                         }
                       }
@@ -3304,12 +3353,12 @@
               "loc": {
                 "start": {
                   "line": 28,
-                  "column": 10,
+                  "column": 16,
                   "program": "await_keyword.ets"
                 },
                 "end": {
                   "line": 28,
-                  "column": 13,
+                  "column": 19,
                   "program": "await_keyword.ets"
                 }
               }
@@ -3330,31 +3379,95 @@
                   "loc": {
                     "start": {
                       "line": 28,
-                      "column": 10,
+                      "column": 16,
                       "program": "await_keyword.ets"
                     },
                     "end": {
                       "line": 28,
-                      "column": 13,
+                      "column": 19,
                       "program": "await_keyword.ets"
                     }
                   }
                 },
                 "generator": false,
-                "async": false,
+                "async": true,
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "ETSPrimitiveType",
+                  "type": "ETSTypeReference",
+                  "part": {
+                    "type": "ETSTypeReferencePart",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "Promise",
+                      "decorators": [],
+                      "loc": {
+                        "start": {
+                          "line": 28,
+                          "column": 23,
+                          "program": "await_keyword.ets"
+                        },
+                        "end": {
+                          "line": 28,
+                          "column": 30,
+                          "program": "await_keyword.ets"
+                        }
+                      }
+                    },
+                    "typeParams": {
+                      "type": "TSTypeParameterInstantiation",
+                      "params": [
+                        {
+                          "type": "ETSPrimitiveType",
+                          "loc": {
+                            "start": {
+                              "line": 28,
+                              "column": 31,
+                              "program": "await_keyword.ets"
+                            },
+                            "end": {
+                              "line": 28,
+                              "column": 35,
+                              "program": "await_keyword.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "loc": {
+                        "start": {
+                          "line": 28,
+                          "column": 30,
+                          "program": "await_keyword.ets"
+                        },
+                        "end": {
+                          "line": 28,
+                          "column": 36,
+                          "program": "await_keyword.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 28,
+                        "column": 23,
+                        "program": "await_keyword.ets"
+                      },
+                      "end": {
+                        "line": 28,
+                        "column": 38,
+                        "program": "await_keyword.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 28,
-                      "column": 17,
+                      "column": 23,
                       "program": "await_keyword.ets"
                     },
                     "end": {
                       "line": 28,
-                      "column": 21,
+                      "column": 38,
                       "program": "await_keyword.ets"
                     }
                   }
@@ -4042,7 +4155,7 @@
                   "loc": {
                     "start": {
                       "line": 28,
-                      "column": 22,
+                      "column": 37,
                       "program": "await_keyword.ets"
                     },
                     "end": {
@@ -4055,7 +4168,7 @@
                 "loc": {
                   "start": {
                     "line": 28,
-                    "column": 10,
+                    "column": 16,
                     "program": "await_keyword.ets"
                   },
                   "end": {
@@ -4068,7 +4181,7 @@
               "loc": {
                 "start": {
                   "line": 28,
-                  "column": 10,
+                  "column": 16,
                   "program": "await_keyword.ets"
                 },
                 "end": {
@@ -4122,7 +4235,71 @@
               "type": "ETSFunctionType",
               "params": [],
               "returnType": {
-                "type": "ETSPrimitiveType",
+                "type": "ETSTypeReference",
+                "part": {
+                  "type": "ETSTypeReferencePart",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "Promise",
+                    "decorators": [],
+                    "loc": {
+                      "start": {
+                        "line": 33,
+                        "column": 19,
+                        "program": "await_keyword.ets"
+                      },
+                      "end": {
+                        "line": 33,
+                        "column": 26,
+                        "program": "await_keyword.ets"
+                      }
+                    }
+                  },
+                  "typeParams": {
+                    "type": "TSTypeParameterInstantiation",
+                    "params": [
+                      {
+                        "type": "ETSPrimitiveType",
+                        "loc": {
+                          "start": {
+                            "line": 33,
+                            "column": 27,
+                            "program": "await_keyword.ets"
+                          },
+                          "end": {
+                            "line": 33,
+                            "column": 31,
+                            "program": "await_keyword.ets"
+                          }
+                        }
+                      }
+                    ],
+                    "loc": {
+                      "start": {
+                        "line": 33,
+                        "column": 26,
+                        "program": "await_keyword.ets"
+                      },
+                      "end": {
+                        "line": 33,
+                        "column": 32,
+                        "program": "await_keyword.ets"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 33,
+                      "column": 19,
+                      "program": "await_keyword.ets"
+                    },
+                    "end": {
+                      "line": 33,
+                      "column": 34,
+                      "program": "await_keyword.ets"
+                    }
+                  }
+                },
                 "loc": {
                   "start": {
                     "line": 33,
@@ -4131,7 +4308,7 @@
                   },
                   "end": {
                     "line": 33,
-                    "column": 23,
+                    "column": 34,
                     "program": "await_keyword.ets"
                   }
                 }
@@ -4144,7 +4321,7 @@
                 },
                 "end": {
                   "line": 33,
-                  "column": 23,
+                  "column": 34,
                   "program": "await_keyword.ets"
                 }
               }
@@ -4493,7 +4670,7 @@
               },
               "end": {
                 "line": 39,
-                "column": 41,
+                "column": 34,
                 "program": "await_keyword.ets"
               }
             }

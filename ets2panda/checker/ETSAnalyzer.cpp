@@ -1177,6 +1177,12 @@ checker::Type *ETSAnalyzer::Check(ir::AwaitExpression *expr) const
         return expr->TsType();
     }
 
+    if (checker->Context().ContainingSignature() != nullptr &&
+        !checker->Context().ContainingSignature()->Function()->IsAsync() &&
+        !checker->Context().ContainingSignature()->Function()->IsAsyncFunc()) {
+        return checker->TypeError(expr, diagnostic::AWAIT_NOT_ASYNC_FUN, expr->Argument()->Start());
+    }
+
     checker::Type *argType = checker->GetApparentType(expr->argument_->Check(checker));
     ArenaVector<Type *> awaitedTypes(checker->ProgramAllocator()->Adapter());
 

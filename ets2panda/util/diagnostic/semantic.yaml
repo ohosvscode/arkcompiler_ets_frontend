@@ -1346,3 +1346,7 @@ semantic:
 - name: READONLY_PROPERTY_REASSIGN
   id: 338
   message: "The 'Readonly' property cannot be reassigned."
+
+- name: AWAIT_NOT_ASYNC_FUN
+  id: 339
+  message: "'await' expressions are only allowed within async functions."

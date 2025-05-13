@@ -25,15 +25,15 @@ let asyncLambda: () => Promise<Object | null> = async (): Promise<Object | null>
     return promise;
 }
 
-function foo(): void {
+async function foo(): Promise<void> {
     let promise: Promise<Object | null> | null = (): Promise<Object | null> | null => { return null; }();
     let obj: Object | null = await promise!;
 }
 
-let lambda: () => void = (): void => {
+let lambda: () => Promise<void> = async (): Promise<void> => {
     let promise: Promise<Object | null> | null = (): Promise<Object | null> | null => { return null; }();
     let obj: Object | null = await promise!;
 }
 
 let promise: Promise<Object | null> | null = null;
-let obj: Object | null = await promise!;
+let obj: Object | null = promise!;

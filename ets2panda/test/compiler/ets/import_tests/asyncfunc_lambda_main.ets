@@ -19,7 +19,7 @@ import { CC } from "./asyncfun_lambda_lib"
 import { DC } from "./asyncfun_lambda_lib"
 
 
-function main(): void {
+async function test(): Promise<void> {
     let aClass: AC = new AC();
     await aClass.foo();
 
@@ -31,4 +31,8 @@ function main(): void {
 
     let dClass: DC = new DC();
     dClass.foz();
+}
+
+function main(){
+    test()
 }

@@ -22,9 +22,13 @@ class A {
     }
 }
 
-function main() {
+async function test(){
     let t : InputT = {name: "zztest"};
     let a : A = new A();
     let b = await a.update(t);
     assertEQ(b, "zztest")
+}
+
+function main(){
+    test()
 }
