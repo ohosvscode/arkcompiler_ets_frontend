@@ -635,6 +635,7 @@ set(ES2PANDA_LIB_SRC
   util/es2pandaMacros.cpp
   util/helpers.cpp
   util/importPathManager.cpp
+  util/nameMangler.cpp
   util/path.cpp
   util/ustring.cpp
   test/utils/panda_executable_path_getter.cpp

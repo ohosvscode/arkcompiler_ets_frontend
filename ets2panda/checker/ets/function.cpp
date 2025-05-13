@@ -54,6 +54,7 @@
 #include "ir/ts/tsTypeParameterInstantiation.h"
 #include "parser/program/program.h"
 #include "util/helpers.h"
+#include "util/nameMangler.h"
 
 #include <compiler/lowering/util.h>
 
@@ -1952,9 +1953,9 @@ bool ETSChecker::IsReturnTypeSubstitutable(Signature *const s1, Signature *const
 
 std::string ETSChecker::GetAsyncImplName(const util::StringView &name)
 {
-    std::string implName(name);
-    implName += "$asyncimpl";
-    return implName;
+    std::string newName =
+        util::NameMangler::GetInstance()->CreateMangledNameByTypeAndName(util::NameMangler::ASYNC, name);
+    return newName;
 }
 
 std::string ETSChecker::GetAsyncImplName(ir::MethodDefinition *asyncMethod)
@@ -1963,7 +1964,7 @@ std::string ETSChecker::GetAsyncImplName(ir::MethodDefinition *asyncMethod)
     ES2PANDA_ASSERT_POS(asyncName != nullptr, asyncMethod->Start());
     return GetAsyncImplName(asyncName->Name());
 }
-
+// Note (oeotvos) Do we even use this method anywhere?
 bool ETSChecker::IsAsyncImplMethod(ir::MethodDefinition const *method)
 {
     auto methodName = method->Key()->AsIdentifier()->Name().Utf8();

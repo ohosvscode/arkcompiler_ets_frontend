@@ -1294,7 +1294,7 @@ static const ir::AstNode *CheckInterfaceProp(const ark::es2panda::ir::AstNode *c
 {
     util::StringView methodName = node->AsMethodDefinition()->Key()->AsIdentifier()->Name();
     // the property from interface should start with <property> to distinguish from its getter/setter.
-    std::string interfaceProp = std::string("<property>") + std::string(methodName.Utf8());
+    std::string interfaceProp = std::string("%%property-") + std::string(methodName.Utf8());
     for (const auto it : classDef->Body()) {
         // Check if there is corresponding class property in the same class.
         if (it->IsClassProperty() && !it->IsStatic()) {
