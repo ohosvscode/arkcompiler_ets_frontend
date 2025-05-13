@@ -261,8 +261,8 @@ public:
                                                      ir::StringLiteral *pathToResolve, parser::Program *program,
                                                      util::ImportFlags importFlag);
 
-    void AddExternalSource(const std::vector<Program *> &programs);
-    std::vector<Program *> ParseSources(bool firstSource = false);
+    void AddExternalSource(const ArenaVector<Program *> &programs);
+    ArenaVector<Program *> ParseSources(bool firstSource = false);
 
 private:
     NodeFormatType GetFormatPlaceholderType();

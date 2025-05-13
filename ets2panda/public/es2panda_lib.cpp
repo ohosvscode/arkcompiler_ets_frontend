@@ -393,6 +393,12 @@ __attribute__((unused)) static Context *Check(Context *ctx)
     return ctx;
 }
 
+__attribute__((unused)) static Context *SaveCache(Context *ctx)
+{
+    auto sourceFileName = ctx->sourceFileName;
+    ctx->globalContext->cachedExternalPrograms.insert({sourceFileName, ctx->parserProgram->externalSource()});
+}
+
 __attribute__((unused)) static Context *Lower(Context *ctx)
 {
     if (ctx->state < ES2PANDA_STATE_CHECKED) {
@@ -408,6 +414,7 @@ __attribute__((unused)) static Context *Lower(Context *ctx)
         phase->Apply(ctx, ctx->parserProgram);
     }
     ctx->state = !ctx->diagnosticEngine->IsAnyError() ? ES2PANDA_STATE_LOWERED : ES2PANDA_STATE_ERROR;
+    SaveCache(ctx);
     return ctx;
 }
 

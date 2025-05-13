@@ -181,7 +181,7 @@ ir::ETSModule *ETSParser::ParseImportsOnly(lexer::SourcePosition startLoc, Arena
     return etsModule;
 }
 
-void ETSParser::AddExternalSource(const std::vector<Program *> &programs)
+void ETSParser::AddExternalSource(const ArenaVector<Program *> &programs)
 {
     auto &extSources = globalProgram_->ExternalSources();
 
@@ -191,7 +191,10 @@ void ETSParser::AddExternalSource(const std::vector<Program *> &programs)
             extSources.try_emplace(name, Allocator()->Adapter());
         }
 
-        extSources.at(name).emplace_back(newProg);
+        auto &progList = extSources.at(name);
+        if (std::find(progList.begin(), progList.end(), newProg) == progList.end()) {
+            progList.emplace_back(newProg);
+        }
     }
 }
 
@@ -208,7 +211,12 @@ ArenaVector<ir::ETSImportDeclaration *> ETSParser::ParseDefaultSources(std::stri
     auto statements = ParseImportDeclarations();
     GetContext().Status() &= ~ParserStatus::IN_DEFAULT_IMPORTS;
 
-    AddExternalSource(ParseSources());
+    auto *stdLibAstCache = Context()->globalContext->stdLibAstCache;
+    if (stdLibAstCache) {
+        globalProgram_->ExternalSources() = *stdLibAstCache;
+    } else {
+        AddExternalSource(ParseSources());
+    }
     return statements;
 }
 
@@ -243,9 +251,9 @@ void ETSParser::ParseParseListElement(const util::ImportPathManager::ParseInfo &
     }
 }
 
-std::vector<Program *> ETSParser::ParseSources(bool firstSource)
+ArenaVector<Program *> ETSParser::ParseSources(bool firstSource)
 {
-    std::vector<Program *> programs;
+    ArenaVector<Program *> programs(Allocator()->Adapter());
 
     auto &parseList = importPathManager_->ParseList();
 
@@ -279,6 +287,21 @@ std::vector<Program *> ETSParser::ParseSources(bool firstSource)
             if (parseList[idx].isParsed) {
                 continue;
             }
+
+            {
+                auto &importData = parseList[idx].importData;
+                auto src = importData.HasSpecifiedDeclPath() ? importData.declPath : importData.resolvedSource;
+                auto &absPath = util::Path{src, Allocator()}.GetAbsolutePath();
+                auto &cacheAstMap = Context()->globalContext->cachedExternalPrograms;
+                auto *externalSource = cacheAstMap[Context()->sourceFileName];
+                if (cacheAstMap[Context()->sourceFileName]) {
+                    auto it = externalSource->find(absPath);
+                    programs = it->Second;
+                    parseList[idx].isParsed = true;
+                    continue;
+                }
+            }
+
             const auto &data = parseList[idx].importData;
             if (data.declPath.empty()) {
                 importPathManager_->MarkAsParsed(data.resolvedSource);
