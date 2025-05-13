@@ -19,6 +19,7 @@
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "compiler/lowering/util.h"
 #include "util/options.h"
+#include "util/nameMangler.h"
 
 namespace ark::es2panda::compiler {
 
@@ -81,8 +82,9 @@ static void ResetCalleeCount()
 
 static util::StringView CreateCalleeName(ArenaAllocator *allocator)
 {
-    auto name = util::UString(util::StringView("lambda$invoke$"), allocator);
-    name.Append(std::to_string(g_calleeCount++));
+    auto name = util::UString(
+        util::StringView(util::NameMangler::GetInstance()->CreateMangledNameForLambdaInvoke(g_calleeCount++)),
+        allocator);
     return name.View();
 }
 
@@ -794,8 +796,8 @@ static ir::ClassDeclaration *CreateEmptyLambdaClassDeclaration(public_lib::Conte
     auto *checker = ctx->checker->AsETSChecker();
     auto *varBinder = ctx->checker->VarBinder()->AsETSBinder();
 
-    auto lambdaClassName = util::UString {std::string_view {"LambdaObject-"}, allocator};
-    lambdaClassName.Append(info->calleeClass->Definition()->Ident()->Name()).Append("$").Append(info->name);
+    auto lambdaClassName = util::UString {
+        std::string_view {util::NameMangler::GetInstance()->CreateMangledNameForLambdaObject(info->name)}, allocator};
 
     auto *providerTypeReference = checker->AllocNode<ir::ETSTypeReference>(
         checker->AllocNode<ir::ETSTypeReferencePart>(

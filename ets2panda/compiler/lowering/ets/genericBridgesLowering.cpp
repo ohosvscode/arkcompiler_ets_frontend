@@ -212,7 +212,7 @@ void GenericBridgesPhase::CreateGenericBridges(ir::ClassDefinition const *const 
             // Skip `static`, `final` and special methods...
             auto *const method = item->AsMethodDefinition();
             if (method->Kind() != ir::MethodDefinitionKind::METHOD || method->IsStatic() || method->IsFinal() ||
-                method->Id()->Name().Utf8().find("lambda$invoke$") != std::string_view::npos) {
+                method->Id()->Name().Utf8().find("lambda_invoke-") != std::string_view::npos) {
                 continue;
             }
 
