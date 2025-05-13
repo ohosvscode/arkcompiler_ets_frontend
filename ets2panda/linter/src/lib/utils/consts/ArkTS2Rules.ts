@@ -121,5 +121,6 @@ export const arkts2Rules: number[] = [
   356,
   357,
   358,
-  359
+  359,
+  370
 ];
