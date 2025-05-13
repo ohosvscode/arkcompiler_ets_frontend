@@ -62,6 +62,7 @@ export const arkts2Rules: number[] = [
   259,
   260,
   263,
+  269,
   271,
   272,
   273,

@@ -1,0 +1,167 @@
+{
+    "result": [
+        {
+            "line": 21,
+            "column": 7,
+            "endLine": 21,
+            "endColumn": 74,
+            "problem": "WrappedBuilderInterfaceChanged",
+            "autofix": [
+                {
+                    "start": 681,
+                    "end": 748,
+                    "replacementText": "wrappedBuilder1: WrappedBuilder<number> = wrapBuilder(MyBuilder1)"
+                }
+            ],
+            "suggest": "",
+            "rule": "The declaration of the WrappedBuilder interface has changed (arkui-wrappedbuilder-interface-changed)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 23,
+            "column": 7,
+            "endLine": 23,
+            "endColumn": 81,
+            "problem": "WrappedBuilderInterfaceChanged",
+            "autofix": [
+                {
+                    "start": 756,
+                    "end": 830,
+                    "replacementText": "wrappedBuilder2: WrappedBuilder<number> = wrapBuilder(MyBuilder2)"
+                }
+            ],
+            "suggest": "",
+            "rule": "The declaration of the WrappedBuilder interface has changed (arkui-wrappedbuilder-interface-changed)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 23,
+            "column": 55,
+            "endLine": 23,
+            "endColumn": 69,
+            "problem": "DynamicCtorCall",
+            "suggest": "",
+            "rule": "\"new\" expression with dynamic constructor type is not supported (arkts-no-dynamic-ctor-call)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 16,
+            "column": 2,
+            "endLine": 16,
+            "endColumn": 9,
+            "problem": "UIInterfaceImport",
+            "autofix": [
+                {
+                    "start": 603,
+                    "end": 603,
+                    "replacementText": "\n\nimport { Builder, Text, WrappedBuilder, Entry, Component } from '@kit.ArkUI';"
+                }
+            ],
+            "suggest": "",
+            "rule": "ArkUI interface should be imported before using (arkui-modular-interface)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 18,
+            "column": 5,
+            "endLine": 18,
+            "endColumn": 9,
+            "problem": "UIInterfaceImport",
+            "autofix": [
+                {
+                    "start": 603,
+                    "end": 603,
+                    "replacementText": "\n\nimport { Builder, Text, WrappedBuilder, Entry, Component } from '@kit.ArkUI';"
+                }
+            ],
+            "suggest": "",
+            "rule": "ArkUI interface should be imported before using (arkui-modular-interface)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 21,
+            "column": 24,
+            "endLine": 21,
+            "endColumn": 38,
+            "problem": "UIInterfaceImport",
+            "autofix": [
+                {
+                    "start": 603,
+                    "end": 603,
+                    "replacementText": "\n\nimport { Builder, Text, WrappedBuilder, Entry, Component } from '@kit.ArkUI';"
+                }
+            ],
+            "suggest": "",
+            "rule": "ArkUI interface should be imported before using (arkui-modular-interface)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 23,
+            "column": 24,
+            "endLine": 23,
+            "endColumn": 38,
+            "problem": "UIInterfaceImport",
+            "autofix": [
+                {
+                    "start": 603,
+                    "end": 603,
+                    "replacementText": "\n\nimport { Builder, Text, WrappedBuilder, Entry, Component } from '@kit.ArkUI';"
+                }
+            ],
+            "suggest": "",
+            "rule": "ArkUI interface should be imported before using (arkui-modular-interface)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 23,
+            "column": 55,
+            "endLine": 23,
+            "endColumn": 69,
+            "problem": "UIInterfaceImport",
+            "autofix": [
+                {
+                    "start": 603,
+                    "end": 603,
+                    "replacementText": "\n\nimport { Builder, Text, WrappedBuilder, Entry, Component } from '@kit.ArkUI';"
+                }
+            ],
+            "suggest": "",
+            "rule": "ArkUI interface should be imported before using (arkui-modular-interface)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 25,
+            "column": 2,
+            "endLine": 25,
+            "endColumn": 7,
+            "problem": "UIInterfaceImport",
+            "autofix": [
+                {
+                    "start": 603,
+                    "end": 603,
+                    "replacementText": "\n\nimport { Builder, Text, WrappedBuilder, Entry, Component } from '@kit.ArkUI';"
+                }
+            ],
+            "suggest": "",
+            "rule": "ArkUI interface should be imported before using (arkui-modular-interface)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 26,
+            "column": 2,
+            "endLine": 26,
+            "endColumn": 11,
+            "problem": "UIInterfaceImport",
+            "autofix": [
+                {
+                    "start": 603,
+                    "end": 603,
+                    "replacementText": "\n\nimport { Builder, Text, WrappedBuilder, Entry, Component } from '@kit.ArkUI';"
+                }
+            ],
+            "suggest": "",
+            "rule": "ArkUI interface should be imported before using (arkui-modular-interface)",
+            "severity": "ERROR"
+        }
+    ]
+}

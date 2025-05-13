@@ -23,6 +23,8 @@ export const STATE_STYLES = 'stateStyles';
 export const ARKUI_PACKAGE_NAME = '@kit.ArkUI';
 export const VALUE_IDENTIFIER = 'value';
 export const INDENT_STEP = 2;
+export const WRAPPED_BUILDER_INTERFACE_NAME = 'WrappedBuilder';
+export const WRAP_BUILDER_NAME = 'wrapBuilder';
 
 export enum CustomDecoratorName {
   Extend = 'Extend',
