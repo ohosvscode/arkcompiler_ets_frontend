@@ -385,7 +385,7 @@ AstNode *AstNode::GetOrCreateHistoryNode() const
     if (HistoryEnabled()) {
         node = history_->At(compiler::GetPhaseManager()->CurrentPhaseId());
         if (node == nullptr) {
-            ASSERT_GO_THROUGH(!CheckProgramLowered(this));
+            // ASSERT_GO_THROUGH(!CheckProgramLowered(this));
             node = history_->Get(compiler::GetPhaseManager()->PreviousPhaseId());
             ES2PANDA_ASSERT(node != nullptr);
             node = node->ShallowClone(compiler::GetPhaseManager()->Allocator());

@@ -270,7 +270,7 @@ static void CompileJob(public_lib::Context *context, varbinder::FunctionScope *s
     funcEmitter.Generate();
 }
 
-static void GenerateStdLibCache(es2panda_Config *config, GlobalContext *globalContext, bool LspUsage);
+static void GenerateStdLibCache(es2panda_Config *config, GlobalContext *globalContext, [[maybe_unused]]bool LspUsage);
 
 extern "C" __attribute__((unused)) es2panda_GlobalContext *CreateGlobalContext(es2panda_Config *config,
                                                                                const char **externalFileList,
@@ -940,7 +940,9 @@ extern "C" void AstNodeRecheck(es2panda_Context *ctx, es2panda_AstNode *node)
             E2pNode = E2pNode->Parent();
         }
     }
-    compiler::Recheck(phaseManager, varbinder, checker, E2pNode);
+    if (!context->parserProgram->IsStdLib()) {
+        compiler::Recheck(phaseManager, varbinder, checker, E2pNode);
+    }
     context->state = !context->diagnosticEngine->IsAnyError() ? ES2PANDA_STATE_CHECKED : ES2PANDA_STATE_ERROR;
     return;
 }
@@ -1138,17 +1140,38 @@ extern "C" void InsertETSImportDeclarationAndParse(es2panda_Context *context, es
     }
 }
 
-__attribute__((unused)) static void GenerateStdLibCache(es2panda_Config *config, GlobalContext *globalContext, bool LspUsage)
+__attribute__((unused)) static void PushCheckerAndVarBinder(parser::Program *prog)
+{
+    auto checker = prog->FirstChecker();
+    auto varbinder = prog->FirstVarBinder();
+
+    varbinder->GetContext()->PushChecker(checker);
+    prog->PushChecker(checker);
+    prog->PushVarBinder(1, varbinder);
+
+    varbinder->GetContext()->PushChecker(checker);
+    prog->PushChecker(checker);
+    prog->PushVarBinder(2, varbinder);
+}
+
+__attribute__((unused)) static void GenerateStdLibCache(es2panda_Config *config, GlobalContext *globalContext,
+                                                        [[maybe_unused]]bool LspUsage)
 {
     auto cfg = reinterpret_cast<ConfigImpl *>(config);
     globalContext->stdLibAllocator = new ThreadSafeArenaAllocator(SpaceType::SPACE_TYPE_COMPILER, nullptr, true);
     auto ctx = CreateContext(config, std::move(""), cfg->options->SourceFileName().c_str(),
                              reinterpret_cast<es2panda_GlobalContext *>(globalContext), true, true);
     ProceedToState(ctx, es2panda_ContextState::ES2PANDA_STATE_CHECKED);
-    if (!LspUsage) {
-        AstNodeRecheck(ctx, reinterpret_cast<es2panda_AstNode *>(reinterpret_cast<Context *>(ctx)->parserProgram->Ast()));
-        AstNodeRecheck(ctx, reinterpret_cast<es2panda_AstNode *>(reinterpret_cast<Context *>(ctx)->parserProgram->Ast()));
+    for (auto [_, program_list] : reinterpret_cast<Context *>(ctx)->parserProgram->ExternalSources()) {
+        for (auto &prog : program_list) {
+            PushCheckerAndVarBinder(prog);
+        }
     }
+
+    PushCheckerAndVarBinder(reinterpret_cast<Context *>(ctx)->parserProgram);
+    reinterpret_cast<Context *>(ctx)->phaseManager->SetCurrentPhaseId(0);
+    reinterpret_cast<Context *>(ctx)->phaseManager->SetCurrentPhaseId(1);
+    reinterpret_cast<Context *>(ctx)->phaseManager->SetCurrentPhaseId(0);
     ProceedToState(ctx, es2panda_ContextState::ES2PANDA_STATE_LOWERED);
     globalContext->stdLibAstCache = &(reinterpret_cast<Context *>(ctx)->parserProgram->ExternalSources());
     DestroyContext(ctx);

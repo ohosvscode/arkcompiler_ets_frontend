@@ -45,6 +45,11 @@ void Program::PushVarBinder(varbinder::VarBinder *varbinder)
     varbinders_.insert({compiler::GetPhaseManager()->GetCurrentMajor(), varbinder});
 }
 
+void Program::PushVarBinder(int32_t major, varbinder::VarBinder *varbinder)
+{
+    varbinders_.insert({major, varbinder});
+}
+
 const varbinder::VarBinder *Program::VarBinder() const
 {
     return varbinders_.at(compiler::GetPhaseManager()->GetCurrentMajor());
@@ -53,6 +58,16 @@ const varbinder::VarBinder *Program::VarBinder() const
 varbinder::VarBinder *Program::VarBinder()
 {
     return varbinders_.at(compiler::GetPhaseManager()->GetCurrentMajor());
+}
+
+varbinder::VarBinder *Program::FirstVarBinder()
+{
+    return varbinders_.at(0);
+}
+
+checker::Checker *Program::FirstChecker()
+{
+    return checkers_.front();
 }
 
 checker::Checker *Program::Checker()

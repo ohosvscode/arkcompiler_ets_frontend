@@ -81,9 +81,15 @@ public:
 
     void PushVarBinder(varbinder::VarBinder *varbinder);
 
+    void PushVarBinder(int32_t major, varbinder::VarBinder *varbinder);
+
     const varbinder::VarBinder *VarBinder() const;
 
     varbinder::VarBinder *VarBinder();
+
+    varbinder::VarBinder *FirstVarBinder();
+
+    checker::Checker *FirstChecker();
 
     checker::Checker *Checker();
     const checker::Checker *Checker() const;
