@@ -84,7 +84,11 @@ int main(int argc, char **argv)
     impl->DestroyContext(context);
     impl->DestroyConfig(config);
 
-    // Rerun es2panda on dumped source
+    // Note (oeotvos) This causes massive problems for name mangling, because it runs es2panda on the generated code,
+    // which contains mangled names. When we chose the special character for mangling, the point was for it to not be
+    // parsable, so the user cannot use it on their code.
+
+    //  Rerun es2panda on dumped source
     config = impl->CreateConfig(argc - 1, args);
     context = impl->CreateContextFromString(config, dump.data(), argv[argc - 1]);
     if (context != nullptr) {

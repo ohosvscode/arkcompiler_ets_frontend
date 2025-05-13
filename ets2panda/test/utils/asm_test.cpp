@@ -92,7 +92,13 @@ void AsmTest::CheckLiteralArrayTable(
     const auto &literalarrayTable = program->literalarrayTable;
     ASSERT_FALSE(literalarrayTable.empty()) << "literalarrayTable is empty!";
     for (const auto &literalArray : expectedLiteralArrayTable) {
+        std::cout << "literalArray.first: " << literalArray.first << std::endl;
         auto found = literalarrayTable.find(literalArray.first);
+
+        for (auto it = literalarrayTable.cbegin(); it != literalarrayTable.cend(); ++it) {
+            std::cout << it->first << " " << it->first << std::endl;
+        }
+
         ASSERT_NE(found, literalarrayTable.end());
         size_t i = 1;
         for (const auto &value : literalArray.second) {
