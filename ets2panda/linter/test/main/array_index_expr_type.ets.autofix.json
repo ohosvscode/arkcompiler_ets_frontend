@@ -564,16 +564,6 @@
             "severity": "ERROR"
         },
         {
-            "line": 64,
-            "column": 3,
-            "endLine": 64,
-            "endColumn": 12,
-            "problem": "EnumMemberNonConstInit",
-            "suggest": "",
-            "rule": "Enumeration members can be initialized only with compile time expressions of the same type (arkts-no-enum-mixed-types)",
-            "severity": "ERROR"
-        },
-        {
             "line": 67,
             "column": 6,
             "endLine": 67,

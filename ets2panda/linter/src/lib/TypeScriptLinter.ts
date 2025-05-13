@@ -3567,7 +3567,6 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     const firstEnumMember = enumDecl.members[0];
     const firstEnumMemberType = this.tsTypeChecker.getTypeAtLocation(firstEnumMember);
     const firstElewmVal = this.tsTypeChecker.getConstantValue(firstEnumMember);
-    this.handleEnumNotSupportFloat(tsEnumMember);
 
     /*
      * each string enum member has its own type
@@ -3601,29 +3600,6 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
   ): void {
     const autofix = this.autofixer?.fixLiteralAsPropertyNamePropertyName(tsEnumMemberName, tsEnumMember);
     this.incrementCounters(node, FaultID.LiteralAsPropertyName, autofix);
-  }
-
-  private handleEnumNotSupportFloat(enumMember: ts.EnumMember): void {
-    if (!this.options.arkts2) {
-      return;
-    }
-    const initializer = enumMember.initializer;
-    if (!initializer) {
-      return;
-    }
-    let value;
-    if (ts.isNumericLiteral(initializer)) {
-      value = parseFloat(initializer.text);
-    } else if (ts.isPrefixUnaryExpression(initializer)) {
-      const operand = initializer.operand;
-      value = ts.isNumericLiteral(operand) ? parseFloat(operand.text) : value;
-    } else {
-      return;
-    }
-
-    if (!Number.isInteger(value)) {
-      this.incrementCounters(enumMember, FaultID.EnumMemberNonConstInit);
-    }
   }
 
   private handleExportAssignment(node: ts.Node): void {
