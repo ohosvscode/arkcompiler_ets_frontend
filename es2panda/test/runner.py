@@ -26,6 +26,7 @@ import shutil
 import subprocess
 import sys
 from config import API_VERSION_MAP, MIN_SUPPORT_BC_VERSION, MIX_COMPILE_ENTRY_POINT
+import time
 
 
 def is_directory(parser, arg):
@@ -172,6 +173,8 @@ def get_args():
         help='run debug tests')
     parser.add_argument('--version-control', action='store_true', dest='version_control', default=False,
         help='run api version control tests')
+    parser.add_argument('--ark_standalone', action='store_true', dest='ark_standalone', default=False,
+        help='download the version control image when ark standalone build')
 
     return parser.parse_args()
 
@@ -2251,6 +2254,7 @@ class TestVersionControl(Test):
         return relative_path
 
     def generate_single_module_abc(self, runner, module_path, target_version):
+        start_time =  time.time()
         cmd = []
         cmd.append(runner.es2panda)
         cmd.append(module_path)
@@ -2270,10 +2274,13 @@ class TestVersionControl(Test):
         self.module_abc_path_set.add(module_abc_path)
         cmd.extend(["--output=%s" % (module_abc_path)])
 
-        self.process = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        # self.process = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         _, stderr = proc.communicate()
-        proc.wait()
+        # proc.wait()
+        end_time = time.time()
+        execution_time = end_time - start_time
+        print(f"generate_single_module_abc耗时: {execution_time:.2f} 秒")
         if stderr:
             print(stderr.decode("utf-8", errors="ignore"))
 
@@ -2392,8 +2399,8 @@ class TestVersionControl(Test):
         ark_js_vm_path = os.path.join(ark_js_vm_dir, "ark_js_vm")
         cmd.append(ark_js_vm_path)
         cmd.append(self.test_abc_path)
-        self.process = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-        stdout, stderr = self.process.communicate()
+        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        stdout, stderr = proc.communicate()
         self.output = stdout.decode("utf-8", errors="ignore") + stderr.decode("utf-8", errors="ignore").split("\n")[0]
         return stdout, stderr
 
@@ -2418,7 +2425,9 @@ class TestVersionControl(Test):
             self.passed = False
         if not self.passed or (stderr and self.passed):
             return stderr
+        print("compile_expected_path", compile_expected_path)
         for api_version in self.target_api_version_list:
+            start = time.time()
             # The interception capability of API9 version of ark_js_vm has not yet been launched.
             if api_version == "9":
                 continue
@@ -2446,10 +2455,16 @@ class TestVersionControl(Test):
                     self.passed = False
                 if not self.passed:
                     return stderr
+            end_= time.time()
+            execution = end_ - start
+            print(f"run_for_single_version耗时: {execution:.2f} 秒")
         return stderr
 
     def run(self, runner):
+        start = time.time()
         for target_api_version in self.target_api_version_list:
+            start_time = time.time()
+            print("target_api_version", target_api_version)
             stderr = None
             if target_api_version == "12":
                 for target_api_sub_version in self.target_api_sub_version_list:
@@ -2464,6 +2479,12 @@ class TestVersionControl(Test):
                 if not self.passed:
                     self.error = stderr.decode("utf-8", errors="ignore")
                     return self
+            end_time = time.time()
+            execution_time = end_time - start_time
+            print(f"每个测试总耗时: {execution_time:.2f} 秒")
+        end = time.time()
+        execution = end - start
+        print(f"测试套总耗时: {execution:.2f} 秒")
         return self
 
 
