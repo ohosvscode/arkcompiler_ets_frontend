@@ -15,6 +15,7 @@
 
 #include "expressionLambdaLowering.h"
 #include "checker/ETSchecker.h"
+#include "compiler/lowering/util.h"
 
 namespace ark::es2panda::compiler {
 static ir::AstNode *ConvertExpression(public_lib::Context *ctx, ir::ArrowFunctionExpression *const arrow)
@@ -41,6 +42,7 @@ static ir::AstNode *ConvertExpression(public_lib::Context *ctx, ir::ArrowFunctio
     block->SetParent(function);
 
     function->SetBody(block);
+    RefineSourceRanges(block);
 
     return arrow;
 }
