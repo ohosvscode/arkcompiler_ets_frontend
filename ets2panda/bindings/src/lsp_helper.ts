@@ -24,7 +24,8 @@ import {
   LspCompletionInfo,
   LspReferenceLocationList,
   LspLineAndCharacter,
-  LspReferenceData
+  LspReferenceData,
+  LspFileTextChanges
 } from './lspNode';
 import { unpackString } from './private';
 import { Es2pandaContextState } from './generated/Es2pandaEnums';
@@ -227,6 +228,25 @@ export class Lsp {
       result.push(...refs.referenceInfos);
     }
     return Array.from(new Set(result));
+  }
+
+  getOrganizeImports(filename: String): LspFileTextChanges {
+    let lspDriverHelper = new LspDriverHelper();
+    let filePath = path.resolve(filename.valueOf());
+    let arktsconfig = this.fileNameToArktsconfig[filePath];
+    let ets2pandaCmd = ['-', '--extension', 'ets', '--arktsconfig', arktsconfig];
+    let localCfg = lspDriverHelper.createCfg(ets2pandaCmd, filePath, this.pandaLibPath);
+    const source = this.getFileContent(filePath).replace(/\r\n/g, '\n');
+    let localCtx = lspDriverHelper.createCtx(source, filePath, localCfg);
+    PluginDriver.getInstance().getPluginContext().setContextPtr(localCtx);
+    lspDriverHelper.proceedToState(localCtx, Es2pandaContextState.ES2PANDA_STATE_PARSED);
+    PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
+    lspDriverHelper.proceedToState(localCtx, Es2pandaContextState.ES2PANDA_STATE_CHECKED);
+    let ptr = global.es2panda._organizeImports(localCtx, filename);
+    PluginDriver.getInstance().runPluginHook(PluginHook.CLEAN);
+    lspDriverHelper.destroyContext(localCtx);
+    lspDriverHelper.destroyConfig(localCfg);
+    return new LspFileTextChanges(ptr);
   }
 
   getSyntacticDiagnostics(filename: String): LspDiagsNode {

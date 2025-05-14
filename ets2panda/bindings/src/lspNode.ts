@@ -398,3 +398,39 @@ export class LspLineAndCharacter extends LspNode {
     this.character = global.es2panda._getChar(peer);
   }
 }
+
+export class TextChange extends LspNode {
+  constructor(peer: KNativePointer) {
+    super(peer);
+    this.span = new LspTextSpan(global.es2panda._getTextSpanFromTextChange(peer));
+    this.newText = unpackString(global.es2panda._getNewTextFromTextChange(peer));
+  }
+  readonly span: LspTextSpan;
+  readonly newText: String;
+}
+
+export class FileTextChanges extends LspNode {
+  constructor(peer: KNativePointer) {
+    super(peer);
+    this.fileName = unpackString(global.es2panda._getFileNameFromFileTextChanges(peer));
+    this.textChanges = new NativePtrDecoder()
+      .decode(global.es2panda._getTextChangesFromFileTextChanges(peer))
+      .map((elPeer: KNativePointer) => {
+        return new TextChange(elPeer);
+      });
+  }
+  readonly fileName: String;
+  readonly textChanges: TextChange[];
+}
+
+export class LspFileTextChanges extends LspNode {
+  constructor(peer: KNativePointer) {
+    super(peer);
+    this.fileTextChanges = new NativePtrDecoder()
+      .decode(global.es2panda._getFileTextChanges(peer))
+      .map((elPeer: KNativePointer) => {
+        return new FileTextChanges(elPeer);
+      });
+  }
+  readonly fileTextChanges: FileTextChanges[];
+}
