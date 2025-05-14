@@ -2896,12 +2896,16 @@ void ETSGen::LoadResizableArrayLength(const ir::AstNode *node)
     SetAccumulatorType(Checker()->GlobalIntType());
 }
 
-void ETSGen::LoadResizableArrayElement(const ir::AstNode *node, const VReg arrObj, const VReg arrIndex)
+void ETSGen::LoadResizableArrayElement(const ir::AstNode *node, const VReg arrObj, const VReg arrIndex,
+                                       const bool withStringTypeInUnion)
 {
     auto *vRegType = GetVRegType(arrObj);
     auto *elementType = vRegType->AsETSResizableArrayType()->ElementType();
     Ra().Emit<CallVirtShort>(node, Signatures::BUILTIN_ARRAY_GET_ELEMENT, arrObj, arrIndex);
     SetAccumulatorType(elementType);
+    if (withStringTypeInUnion && elementType->IsETSStringType()) {
+        InternalCheckCast(node, Checker()->GetGlobalTypesHolder()->GlobalETSStringBuiltinType());
+    }
 }
 
 void ETSGen::LoadArrayLength(const ir::AstNode *node, VReg arrayReg)
@@ -3081,14 +3085,10 @@ void ETSGen::DoubleIsNaN(const ir::AstNode *node)
     SetAccumulatorType(Checker()->GlobalETSBooleanType());
 }
 
-void ETSGen::LoadStringChar(const ir::AstNode *node, const VReg stringObj, const VReg charIndex, bool needBox)
+void ETSGen::LoadStringChar(const ir::AstNode *node, const VReg stringObj, const VReg charIndex)
 {
     Ra().Emit<CallShort>(node, Signatures::BUILTIN_STRING_CHAR_AT, stringObj, charIndex);
-    SetAccumulatorType(Checker()->GlobalCharType());
-    if (needBox) {
-        Ra().Emit<CallAccShort, 0>(node, Signatures::BUILTIN_CHAR_VALUE_OF, dummyReg_, 0);
-        SetAccumulatorType(Checker()->GlobalCharBuiltinType());
-    }
+    SetAccumulatorType(Checker()->GetGlobalTypesHolder()->GlobalETSStringBuiltinType());
 }
 
 void ETSGen::ThrowException(const ir::Expression *expr)

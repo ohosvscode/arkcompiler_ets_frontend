@@ -16,7 +16,7 @@
 let a: int[] = [1, 2, 3];
 
 function forins(): int {
-  for (let i: int of "abcdef") {
+  /* @@ label */for (let i: int of "abcdef") {
       return i;
   }
   return c'*';
@@ -27,9 +27,10 @@ function main(): void {
   for (let v: double of a) {
     res += v;
   }
-  /* @@ label */for (let v: float of [4.1, 5.4, 6.0]) {
+  /* @@ label2 */for (let v: float of [4.1, 5.4, 6.0]) {
     res += v;
   }
 }
 
-/* @@@ label Error TypeError: Source element type 'Double' is not assignable to the loop iterator type 'Float'.  */
+/* @@@ label Error TypeError: Source element type 'String' is not assignable to the loop iterator type 'int'. */
+/* @@@ label2 Error TypeError: Source element type 'Double' is not assignable to the loop iterator type 'float'. */

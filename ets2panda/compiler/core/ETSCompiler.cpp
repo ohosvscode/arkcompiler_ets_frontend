@@ -229,9 +229,13 @@ static void HandleUnionTypeInForOf(compiler::ETSGen *etsg, checker::Type const *
 
     labels.push_back(etsg->AllocLabel());
 
-    for (size_t i = 0; i < exprType->AsETSUnionType()->ConstituentTypes().size(); i++) {
+    auto types = exprType->AsETSUnionType()->ConstituentTypes();
+    bool withStringTypeInUnion = types.size() == 2 && std::find_if(types.begin(), types.end(), [](const auto t) {
+                                                          return t != nullptr && t->IsETSStringType();
+                                                      }) != types.end();
+    for (size_t i = 0; i < types.size(); i++) {
         compiler::VReg unionReg = etsg->AllocReg();
-        auto currentType = exprType->AsETSUnionType()->ConstituentTypes()[i];
+        auto currentType = types[i];
         etsg->SetLabel(st->Right(), labels[i]);
         etsg->LoadAccumulator(st, objReg);
         etsg->CastToReftype(st->Right(), currentType, false);
@@ -250,9 +254,9 @@ static void HandleUnionTypeInForOf(compiler::ETSGen *etsg, checker::Type const *
                 etsg->LoadAccumulator(st, *countReg);
                 etsg->LoadArrayElement(st, unionReg);
             } else if (currentType->IsETSResizableArrayType()) {
-                etsg->LoadResizableArrayElement(st, unionReg, *countReg);
+                etsg->LoadResizableArrayElement(st, unionReg, *countReg, withStringTypeInUnion);
             } else {
-                etsg->LoadStringChar(st, unionReg, *countReg, true);
+                etsg->LoadStringChar(st, unionReg, *countReg);
             }
         }
 

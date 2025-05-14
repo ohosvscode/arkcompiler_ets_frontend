@@ -3051,7 +3051,7 @@ checker::Type *ETSAnalyzer::Check(ir::ForOfStatement *const st) const
     checker::Type *elemType = nullptr;
 
     if (exprType->IsETSStringType()) {
-        elemType = checker->GlobalCharBuiltinType();
+        elemType = checker->GetGlobalTypesHolder()->GlobalETSStringBuiltinType();
     } else if (exprType->IsETSArrayType() || exprType->IsETSResizableArrayType()) {
         elemType = checker->GetElementTypeOfArray(exprType);
     } else if (exprType->IsETSObjectType() || exprType->IsETSUnionType() || exprType->IsETSTypeParameter()) {

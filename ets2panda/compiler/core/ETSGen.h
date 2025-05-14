@@ -235,7 +235,8 @@ public:
     VReg MoveAccToReg(const ir::AstNode *node);
 
     void LoadResizableArrayLength(const ir::AstNode *node);
-    void LoadResizableArrayElement(const ir::AstNode *node, const VReg arrObj, const VReg arrIndex);
+    void LoadResizableArrayElement(const ir::AstNode *node, const VReg arrObj, const VReg arrIndex,
+                                   bool withStringTypeInUnion);
     void LoadArrayLength(const ir::AstNode *node, VReg arrayReg);
     void LoadArrayElement(const ir::AstNode *node, VReg objectReg);
     void StoreArrayElement(const ir::AstNode *node, VReg objectReg, VReg index, const checker::Type *elementType);
@@ -259,7 +260,7 @@ public:
     }
 
     void LoadStringLength(const ir::AstNode *node);
-    void LoadStringChar(const ir::AstNode *node, VReg stringObj, VReg charIndex, bool needBox = false);
+    void LoadStringChar(const ir::AstNode *node, VReg stringObj, VReg charIndex);
 
     void FloatIsNaN(const ir::AstNode *node);
     void DoubleIsNaN(const ir::AstNode *node);
