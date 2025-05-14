@@ -87,7 +87,8 @@ import {
   skipImportDecoratorName,
   ENTRY_DECORATOR_NAME,
   PROVIDE_DECORATOR_NAME,
-  PROVIDE_ALLOW_OVERRIDE_PROPERTY_NAME
+  PROVIDE_ALLOW_OVERRIDE_PROPERTY_NAME,
+  WRAPPED_BUILDER_INTERFACE_NAME
 } from './utils/consts/ArkuiConstants';
 import { arkuiImportList } from './utils/consts/ArkuiImportList';
 import { InteropType, REFLECT_PROPERTIES, USE_STATIC } from './utils/consts/InteropAPI';
@@ -2113,6 +2114,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
 
   private handleVariableDeclaration(node: ts.Node): void {
     const tsVarDecl = node as ts.VariableDeclaration;
+    this.handleVariableDeclarationForWrappedBuilder(tsVarDecl);
     if (
       !this.options.useRtLogic ||
       ts.isVariableDeclarationList(tsVarDecl.parent) && ts.isVariableStatement(tsVarDecl.parent.parent)
@@ -7460,5 +7462,53 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     } else if (this.isObjectLiteralAssignedToArkts12Type(node.expression)) {
       this.incrementCounters(node.expression, FaultID.InteropStaticObjectLiterals);
     }
+  }
+
+  private handleVariableDeclarationForWrappedBuilder(node: ts.VariableDeclaration): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+
+    const type = node.type;
+    if (!type || !ts.isTypeReferenceNode(type)) {
+      return;
+    }
+
+    const typeName = type.typeName;
+    if (!ts.isIdentifier(typeName) || typeName.getText() !== WRAPPED_BUILDER_INTERFACE_NAME) {
+      return;
+    }
+
+    const decl = this.tsUtils.getDeclarationNode(typeName);
+    if (decl) {
+      return;
+    }
+
+    const typeArguments = type.typeArguments;
+    if (!typeArguments || typeArguments.length === 0) {
+      return;
+    }
+
+    const tupleType = typeArguments[0];
+    if (!ts.isTupleTypeNode(tupleType)) {
+      return;
+    }
+
+    const initalizer = node.initializer;
+    if (!initalizer) {
+      return;
+    }
+
+    let argumentsArray: ts.NodeArray<ts.Expression> | undefined;
+    if (ts.isCallExpression(initalizer) || ts.isNewExpression(initalizer)) {
+      argumentsArray = initalizer.arguments;
+    }
+
+    if (!argumentsArray) {
+      return;
+    }
+
+    const autofix = this.autofixer?.fixWrappedBuilder(node, typeName, tupleType, argumentsArray);
+    this.incrementCounters(node, FaultID.WrappedBuilderInterfaceChanged, autofix);
   }
 }

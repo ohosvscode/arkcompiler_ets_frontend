@@ -39,7 +39,8 @@ import {
   GET_LOCAL_STORAGE_FUNC_NAME,
   PROVIDE_DECORATOR_NAME,
   PROVIDE_ALIAS_PROPERTY_NAME,
-  PROVIDE_ALLOW_OVERRIDE_PROPERTY_NAME
+  PROVIDE_ALLOW_OVERRIDE_PROPERTY_NAME,
+  WRAP_BUILDER_NAME
 } from '../utils/consts/ArkuiConstants';
 import { ES_OBJECT } from '../utils/consts/ESObject';
 import {
@@ -4169,5 +4170,22 @@ export class Autofixer {
       return funcNode.type;
     }
     return undefined;
+  }
+
+  fixWrappedBuilder(
+    decl: ts.VariableDeclaration,
+    typeName: ts.Identifier,
+    tupleType: ts.TupleTypeNode,
+    argumentsArray: ts.NodeArray<ts.Expression>
+  ): Autofix[] {
+    const newDecl = ts.factory.createVariableDeclaration(
+      decl.name,
+      undefined,
+      ts.factory.createTypeReferenceNode(typeName, tupleType.elements),
+      ts.factory.createCallExpression(ts.factory.createIdentifier(WRAP_BUILDER_NAME), undefined, argumentsArray)
+    );
+    const text = this.printer.printNode(ts.EmitHint.Unspecified, newDecl, decl.getSourceFile());
+
+    return [{ start: decl.getStart(), end: decl.getEnd(), replacementText: text }];
   }
 }
