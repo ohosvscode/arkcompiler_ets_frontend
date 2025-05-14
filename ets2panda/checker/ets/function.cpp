@@ -1418,11 +1418,13 @@ SignatureInfo *ETSChecker::ComposeSignatureInfo(ir::TSTypeParameterDeclaration *
 
     if (!params.empty()) {
         if (auto param = params.back()->AsETSParameterExpression(); param->IsRestParameter()) {
-            if (param->TypeAnnotation() == nullptr) {  // #23134
+            Type *paramType =
+                param->TypeAnnotation() != nullptr ? param->TypeAnnotation()->GetType(this) : param->GetPreferredType();
+            if (paramType == nullptr) {  // #23134
                 ES2PANDA_ASSERT(IsAnyError());
                 return nullptr;
             }
-            signatureInfo->restVar = SetupSignatureParameter(param, param->TypeAnnotation()->GetType(this));
+            signatureInfo->restVar = SetupSignatureParameter(param, paramType);
             ES2PANDA_ASSERT(signatureInfo->restVar != nullptr);
         }
     }

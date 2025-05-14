@@ -101,6 +101,16 @@ public:
         extraValue_ = value;
     }
 
+    void SetPreferredType(checker::Type *const preferredType) noexcept
+    {
+        preferredType_ = preferredType;
+    }
+
+    [[nodiscard]] checker::Type *GetPreferredType() noexcept
+    {
+        return preferredType_;
+    }
+
     [[nodiscard]] ETSParameterExpression *Clone(ArenaAllocator *allocator, AstNode *parent) override;
 
     void Iterate(const NodeTraverser &cb) const override;
@@ -125,6 +135,7 @@ private:
     Identifier *ident_;
     Expression *initializer_ = nullptr;
     SpreadElement *spread_ = nullptr;
+    checker::Type *preferredType_ {};
     util::StringView savedLexer_ = "";
     std::size_t extraValue_ = 0U;
     bool isOptional_ = false;
