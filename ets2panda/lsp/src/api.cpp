@@ -84,6 +84,11 @@ DeclInfo GetDeclInfo(es2panda_Context *context, size_t position)
     return result;
 }
 
+bool GetSafeDeleteInfoWrapper(es2panda_Context *context, size_t position, const char *path)
+{
+    return GetSafeDeleteInfoImpl(context, position, path);
+}
+
 References GetReferencesAtPosition(es2panda_Context *context, DeclInfo *declInfo)
 {
     auto result = GetReferencesAtPositionImpl(context, {declInfo->fileName, declInfo->fileText});
@@ -278,30 +283,33 @@ std::vector<ark::es2panda::lsp::TodoComment> GetTodoComments(
     return result;
 }
 
-LSPAPI g_lspImpl = {GetDefinitionAtPosition,
-                    GetImplementationAtPosition,
-                    IsPackageModule,
-                    GetFileReferences,
-                    GetDeclInfo,
-                    GetReferencesAtPosition,
-                    GetPrecedingToken,
-                    GetCurrentTokenValue,
-                    OrganizeImportsImpl,
-                    GetQuickInfoAtPosition,
-                    GetSpanOfEnclosingComment,
-                    GetSemanticDiagnostics,
-                    GetSyntacticDiagnostics,
-                    GetCompilerOptionsDiagnostics,
-                    GetDocumentHighlights,
-                    FindRenameLocationsWrapper,
-                    FindRenameLocationsWithCancellationWrapper,
-                    FindReferencesWrapper,
-                    GetSuggestionDiagnostics,
-                    GetCompletionsAtPosition,
-                    GetBraceMatchingAtPositionWrapper,
-                    GetImplementationLocationAtPositionWrapper,
-                    ToLineColumnOffsetWrapper,
-                    GetTodoComments};
+LSPAPI g_lspImpl = {
+    GetDefinitionAtPosition,
+    GetImplementationAtPosition,
+    IsPackageModule,
+    GetFileReferences,
+    GetDeclInfo,
+    GetSafeDeleteInfoWrapper,
+    GetReferencesAtPosition,
+    GetPrecedingToken,
+    GetCurrentTokenValue,
+    OrganizeImportsImpl,
+    GetQuickInfoAtPosition,
+    GetSpanOfEnclosingComment,
+    GetSemanticDiagnostics,
+    GetSyntacticDiagnostics,
+    GetCompilerOptionsDiagnostics,
+    GetDocumentHighlights,
+    FindRenameLocationsWrapper,
+    FindRenameLocationsWithCancellationWrapper,
+    FindReferencesWrapper,
+    GetSuggestionDiagnostics,
+    GetCompletionsAtPosition,
+    GetBraceMatchingAtPositionWrapper,
+    GetImplementationLocationAtPositionWrapper,
+    ToLineColumnOffsetWrapper,
+    GetTodoComments,
+};
 }  // namespace ark::es2panda::lsp
 
 CAPI_EXPORT LSPAPI const *GetImpl()
