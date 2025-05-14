@@ -12,9 +12,16 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+
 class Base<T> {
-	foo (p : T) {}
-	foo (p : Base<T>) {}
-	foo (p : Derived) {}
+	foo(p : T) {}
+	foo(p : Base<T>) {}
+	/* @@ label1 */foo(p : Derived) {}
+
+	bar(...p: T[]) {}
+	/* @@ label2 */bar(...p: Number[]) {}
 }
 class Derived extends Base<number> {}
+
+/* @@@ label1 Error TypeError: Function foo is already declared.  */
+/* @@@ label2 Error TypeError: Function bar is already declared.  */

@@ -1300,11 +1300,12 @@ bool ETSChecker::CheckIdenticalOverloads(ETSFunctionType *func, ETSFunctionType 
         return false;
     }
 
-    SavedTypeRelationFlagsContext savedFlagsCtx(Relation(), TypeRelationFlag::NO_RETURN_TYPE_CHECK);
+    SavedTypeRelationFlagsContext savedFlagsCtx(Relation(), Relation()->GetTypeRelationFlags() |
+                                                                TypeRelationFlag::NO_RETURN_TYPE_CHECK);
 
     Relation()->SignatureIsIdenticalTo(func->CallSignatures()[0], overload->CallSignatures()[0]);
-    if (Relation()->IsTrue() && func->CallSignatures()[0]->GetSignatureInfo()->restVar ==
-                                    overload->CallSignatures()[0]->GetSignatureInfo()->restVar) {
+    if (Relation()->IsTrue() && ((func->CallSignatures()[0]->GetSignatureInfo()->restVar == nullptr) ==
+                                 (overload->CallSignatures()[0]->GetSignatureInfo()->restVar == nullptr))) {
         LogError(diagnostic::FUNCTION_REDECL_BY_TYPE_SIG, {func->Name().Mutf8()}, currentFunc->Start());
         return false;
     }
@@ -1593,8 +1594,13 @@ bool ETSChecker::IsMethodOverridesOther(Signature *base, Signature *derived)
             derived->Function()->SetOverride();
             return true;
         }
+        Relation()->SetFlags(TypeRelationFlag::NO_RETURN_TYPE_CHECK);
+        if (!derived->HasSignatureFlag(SignatureFlags::STATIC) && Relation()->SignatureIsIdenticalTo(base, derived) &&
+            ((derived->GetSignatureInfo()->restVar == nullptr) == (base->GetSignatureInfo()->restVar == nullptr))) {
+            LogError(diagnostic::FUNCTION_REDECL_BY_TYPE_SIG, {derived->Function()->Id()->Name().Mutf8()},
+                     derived->Function()->Start());
+        }
     }
-
     return false;
 }
 

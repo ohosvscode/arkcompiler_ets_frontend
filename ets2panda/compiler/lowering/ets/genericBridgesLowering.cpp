@@ -115,6 +115,8 @@ void GenericBridgesPhase::AddGenericBridge(ir::ClassDefinition const *const clas
 
     checker->BuildFunctionSignature(bridgeMethod->Function());
     auto *const bridgeMethodType = checker->BuildMethodType(bridgeMethod->Function());
+    checker->Relation()->SetFlags(checker->Relation()->GetTypeRelationFlags() |
+                                  checker::TypeRelationFlag::IGNORE_TYPE_PARAMETERS);
     checker->CheckIdenticalOverloads(methodType, bridgeMethodType, bridgeMethod);
     bridgeMethod->SetTsType(bridgeMethodType);
     methodType->AddCallSignature(bridgeMethod->Function()->Signature());
