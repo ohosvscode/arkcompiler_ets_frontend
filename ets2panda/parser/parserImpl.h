@@ -573,7 +573,6 @@ private:
 }  // namespace ark::es2panda::parser
 
 template <>
-struct enumbitops::IsAllowedType<ark::es2panda::parser::TypeAnnotationParsingOptions> : std::true_type {
-};
+struct enumbitops::IsAllowedType<ark::es2panda::parser::TypeAnnotationParsingOptions> : std::true_type {};
 
 #endif

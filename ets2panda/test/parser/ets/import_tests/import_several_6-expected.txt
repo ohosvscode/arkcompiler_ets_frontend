@@ -1013,3 +1013,4 @@
     }
   }
 }
+Warning: 'Foo' is explicitly used with alias several times [import_several_6.ets:16:9]

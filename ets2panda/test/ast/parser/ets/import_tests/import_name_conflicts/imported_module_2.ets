@@ -15,6 +15,8 @@
 
 export const flt: float = 2.345;
 
+export let b: int = 2;
+
 export let c: int = 3;
 
 export class C {

@@ -1304,8 +1304,6 @@ std::pair<ImportSpecifierVector, ImportDefaultSpecifierVector> ETSParser::ParseN
                 auto *specifier = AllocNode<ir::ImportSpecifier>(imported, local);
                 specifier->SetRange({imported->Start(), local->End()});
 
-                util::Helpers::CheckImportedName(result, specifier, fileName);
-
                 result.emplace_back(specifier);
             } else {
                 ParseNamedSpecifiesDefaultImport(&resultDefault, fileName);

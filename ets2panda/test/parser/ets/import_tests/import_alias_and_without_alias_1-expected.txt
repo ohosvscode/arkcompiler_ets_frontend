@@ -575,3 +575,4 @@
     }
   }
 }
+Warning: 'Sine' is explicitly used with alias several times [import_alias_and_without_alias_1.ets:16:9]

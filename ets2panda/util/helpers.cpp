@@ -448,32 +448,6 @@ std::vector<ir::Identifier *> Helpers::CollectBindingNames(ir::Expression *node)
     return bindings;
 }
 
-void Helpers::CheckImportedName(const ArenaVector<ir::ImportSpecifier *> &specifiers,
-                                const ir::ImportSpecifier *specifier, const std::string &fileName)
-{
-    auto newIdentName = specifier->Imported()->Name();
-    auto newAliasName = specifier->Local()->Name();
-    std::stringstream message {};
-
-    for (auto *it : specifiers) {
-        auto savedIdentName = it->Imported()->Name();
-        auto savedAliasName = it->Local()->Name();
-        if (savedIdentName == savedAliasName && savedAliasName == newIdentName) {
-            message << "Warning: '" << newIdentName << "' has already imported ";
-            break;
-        }
-        if (savedIdentName == newIdentName && newAliasName != savedAliasName) {
-            message << "Warning: '" << newIdentName << "' is explicitly used with alias several times ";
-            break;
-        }
-    }
-
-    if (message.rdbuf()->in_avail() > 0) {
-        std::cerr << message.str() << "[" << fileName.c_str() << ":" << specifier->Start().line << ":"
-                  << specifier->Start().index << "]" << std::endl;
-    }
-}
-
 void Helpers::CheckDefaultImportedName(const ArenaVector<ir::ImportDefaultSpecifier *> &specifiers,
                                        const ir::ImportDefaultSpecifier *specifier, const std::string &fileName)
 {

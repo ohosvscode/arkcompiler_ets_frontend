@@ -945,3 +945,4 @@
     }
   }
 }
+Warning: 'foo' has already imported [import_several_3.ets:16:9]
