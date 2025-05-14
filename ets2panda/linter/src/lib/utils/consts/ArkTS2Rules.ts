@@ -14,6 +14,7 @@
  */
 
 export const arkts2Rules: number[] = [
+  -1,
   1,
   25,
   30,
