@@ -1194,3 +1194,7 @@ syntax:
 - name: EXPORT_WITHOUT_DECLARE_IN_DECL_MODULE
   id: 296
   message: "Export keyword without declare shouldn't be used in declaration module."
+
+- name: INVALID_ENUM_DECLARATION
+  id: 297
+  message: "Unexpected token, expected '{' or ':'."

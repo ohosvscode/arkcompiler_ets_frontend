@@ -156,11 +156,13 @@ ir::TSEnumDeclaration *ETSParser::ParseEnumMembers(ir::Identifier *const key, co
 {
     if (Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_LEFT_BRACE &&
         Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_COLON) {
-        LogSyntaxError("Unexpected token, expected '{' or ':'");
+        LogError(diagnostic::INVALID_ENUM_DECLARATION);
     }
-
+    ir::TypeNode *typeAnnotation = nullptr;
     if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_COLON) {
         Lexer()->NextToken();  // eat ':'
+        TypeAnnotationParsingOptions options = TypeAnnotationParsingOptions::REPORT_ERROR;
+        typeAnnotation = ParseTypeAnnotation(&options);
     }
 
     Lexer()->NextToken(lexer::NextTokenFlags::KEYWORD_TO_IDENT);  // eat '{'
@@ -174,9 +176,18 @@ ir::TSEnumDeclaration *ETSParser::ParseEnumMembers(ir::Identifier *const key, co
 
     lexer::SourcePosition enumEnd = ParseEnumMember(members);
 
-    auto *const enumDeclaration = AllocNode<ir::TSEnumDeclaration>(
-        Allocator(), key, std::move(members),
-        ir::TSEnumDeclaration::ConstructorFlags {isConst, isStatic, InAmbientContext()});
+    ir::TSEnumDeclaration *enumDeclaration;
+
+    if (typeAnnotation == nullptr) {
+        enumDeclaration = AllocNode<ir::TSEnumDeclaration>(
+            Allocator(), key, std::move(members),
+            ir::TSEnumDeclaration::ConstructorFlags {isConst, isStatic, InAmbientContext()});
+    } else {
+        enumDeclaration = AllocNode<ir::TSEnumDeclaration>(
+            Allocator(), key, std::move(members),
+            ir::TSEnumDeclaration::ConstructorFlags {isConst, isStatic, InAmbientContext()}, typeAnnotation);
+    }
+
     if (InAmbientContext()) {
         enumDeclaration->AddModifier(ir::ModifierFlags::DECLARE);
     }

@@ -22,6 +22,6 @@ enum Date {
     Day = /* @@ label1 */Date.now()
 }
 
-/* @@@ label Error SyntaxError: Invalid enum initialization value  */
-/* @@@ label1 Error SyntaxError: Invalid enum initialization value  */
 /* @@@ label2 Error TypeError: Class 'Date' is already defined with different type.  */
+/* @@@ label1 Error SyntaxError: Invalid enum initialization value  */
+

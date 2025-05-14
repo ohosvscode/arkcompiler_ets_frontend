@@ -76,13 +76,13 @@ void EnumLoweringPhase::LogError(const diagnostic::DiagnosticKind &diagnostic,
     context_->diagnosticEngine->LogDiagnostic(diagnostic, diagnosticParams, pos);
 }
 
-template <EnumLoweringPhase::EnumType TypeNode>
+template <EnumLoweringPhase::EnumType TYPE_NODE>
 bool EnumLoweringPhase::CheckEnumMemberType(const ArenaVector<ir::AstNode *> &enumMembers, bool &hasLoggedError,
                                             bool &hasLongLiteral)
 {
     for (auto *member : enumMembers) {
         auto *init = member->AsTSEnumMember()->Init();
-        if constexpr (TypeNode == EnumLoweringPhase::EnumType::INT) {
+        if constexpr (TYPE_NODE == EnumLoweringPhase::EnumType::INT) {
             if (!init->IsNumberLiteral() || !init->AsNumberLiteral()->Number().IsInteger()) {
                 LogError(diagnostic::ENUM_INVALID_INIT, {}, init->Start());
                 hasLoggedError = true;
@@ -100,14 +100,14 @@ bool EnumLoweringPhase::CheckEnumMemberType(const ArenaVector<ir::AstNode *> &en
                 LogError(diagnostic::ENUM_INVALID_INIT, {}, init->Start());
                 hasLoggedError = true;
             }
-        } else if constexpr (TypeNode == EnumLoweringPhase::EnumType::DOUBLE) {
+        } else if constexpr (TYPE_NODE == EnumLoweringPhase::EnumType::DOUBLE) {
             if (!init->IsNumberLiteral() || !init->AsNumberLiteral()->Number().IsDouble()) {
                 LogError(diagnostic::ENUM_INVALID_INIT, {}, init->Start());
                 hasLoggedError = true;
 
                 continue;
             }
-        } else if constexpr (TypeNode == EnumLoweringPhase::EnumType::STRING) {
+        } else if constexpr (TYPE_NODE == EnumLoweringPhase::EnumType::STRING) {
             if (!init->IsStringLiteral()) {
                 LogError(diagnostic::ENUM_INVALID_INIT, {}, init->Start());
                 hasLoggedError = true;
@@ -117,7 +117,7 @@ bool EnumLoweringPhase::CheckEnumMemberType(const ArenaVector<ir::AstNode *> &en
                 hasLoggedError = true;
             }
         } else {
-            ES2PANDA_ASSERT(TypeNode ==
+            ES2PANDA_ASSERT(TYPE_NODE ==
                             EnumLoweringPhase::EnumType::VOID);  // Unsupported TypeNode in CheckEnumMemberType.
         }
     }
@@ -599,6 +599,56 @@ static EnumLoweringPhase::DeclarationFlags GetDeclFlags(ir::TSEnumDeclaration *c
                 enumDecl->Parent()->AsClassDefinition()->IsNamespaceTransformed()};
 }
 
+checker::AstNodePtr EnumLoweringPhase::TransformAnnotedEnumChildrenRecursively(checker::AstNodePtr &ast)
+{
+    auto *enumDecl = ast->AsTSEnumDeclaration();
+    auto const flags = GetDeclFlags(enumDecl);
+    if (!flags.IsValid() || enumDecl->Members().empty()) {
+        return ast;
+    }
+
+    bool hasLoggedError = false;
+    bool hasLongLiteral = false;
+    auto *const itemInit = enumDecl->Members().front()->AsTSEnumMember()->Init();
+    ir::TypeNode* typeAnnotation = enumDecl->TypeNodes();
+
+    if (!typeAnnotation->IsETSPrimitiveType() && !typeAnnotation->IsETSStringLiteralType()) {
+        // Error unsupported enum type. Supported enum types are: int, double or string.
+        LogError(diagnostic::ENUM_INVALID_INIT, {}, itemInit->Start());
+        return ast;
+    }
+
+    ir::PrimitiveType primitiveType = typeAnnotation->AsETSPrimitiveType()->GetPrimitiveType();
+
+    if (primitiveType != ir::PrimitiveType::INT && primitiveType != ir::PrimitiveType::LONG &&
+        primitiveType != ir::PrimitiveType::DOUBLE) {
+        LogError(diagnostic::ENUM_INVALID_INIT, {}, itemInit->Start());
+        return ast;
+    }
+
+    if ((primitiveType == ir::PrimitiveType::INT || primitiveType == ir::PrimitiveType::LONG) &&
+        CheckEnumMemberType<EnumType::INT>(enumDecl->Members(), hasLoggedError, hasLongLiteral)) {
+        auto res = hasLongLiteral ? CreateEnumIntClassFromEnumDeclaration<ir::PrimitiveType::LONG>(enumDecl, flags)
+        : CreateEnumIntClassFromEnumDeclaration<ir::PrimitiveType::INT>(enumDecl, flags);
+        return res;
+    }
+
+    if ((primitiveType == ir::PrimitiveType::DOUBLE) &&
+        CheckEnumMemberType<EnumType::DOUBLE>(enumDecl->Members(), hasLoggedError, hasLongLiteral)) {
+        return CreateEnumFloatClassFromEnumDeclaration<ir::PrimitiveType::DOUBLE>(enumDecl, flags);
+    }
+
+    if (typeAnnotation->IsStringLiteral()) {
+        return CreateEnumStringClassFromEnumDeclaration(enumDecl, flags);
+    }
+
+    if (!hasLoggedError) {
+        LogError(diagnostic::ENUM_INVALID_INIT, {}, itemInit->Start());
+    }
+
+    return ast;
+}
+
 checker::AstNodePtr EnumLoweringPhase::TransformEnumChildrenRecursively(checker::AstNodePtr &ast)
 {
     auto *enumDecl = ast->AsTSEnumDeclaration();
@@ -654,6 +704,13 @@ bool EnumLoweringPhase::PerformForModule(public_lib::Context *ctx, parser::Progr
     program->Ast()->TransformChildrenRecursively(
         [this](checker::AstNodePtr ast) -> checker::AstNodePtr {
             if (ast->IsTSEnumDeclaration()) {
+                ir::TSEnumDeclaration *enumDecl = ast->AsTSEnumDeclaration();
+
+                if(enumDecl->TypeNodes() != nullptr)
+                {
+                    return TransformAnnotedEnumChildrenRecursively(ast);
+                }
+
                 return TransformEnumChildrenRecursively(ast);
             }
             return ast;
@@ -704,7 +761,7 @@ ir::Identifier *EnumLoweringPhase::CreateEnumStringValuesArray(const ir::TSEnumD
                         if (init->IsStringLiteral()) {
                             stringValue = init->AsStringLiteral()->Str();
                         } else {
-                            std::string str = "";
+                            std::string str {};
                             if (init->AsNumberLiteral()->Number().IsInteger()) {
                                 std::int64_t res = init->AsNumberLiteral()->Number().GetValue<std::int64_t>();
                                 str = std::to_string(res);

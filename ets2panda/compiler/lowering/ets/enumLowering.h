@@ -81,7 +81,7 @@ private:
                   const lexer::SourcePosition &pos);
 
     // clang-format off
-    template <EnumLoweringPhase::EnumType TypeNode>
+    template <EnumLoweringPhase::EnumType TYPE_NODE>
     bool CheckEnumMemberType(const ArenaVector<ir::AstNode *> &enumMembers, bool &hasLoggedError,
                              bool &hasLongLiteral);
     // clang-format on
@@ -139,6 +139,7 @@ private:
                                                 ir::TSEnumDeclaration const *const enumDecl);
     ir::Expression *CheckEnumTypeForItemFields(EnumType enumType, ir::TSEnumMember *const member);
     checker::AstNodePtr TransformEnumChildrenRecursively(checker::AstNodePtr &ast);
+    checker::AstNodePtr TransformAnnotedEnumChildrenRecursively(checker::AstNodePtr &ast);
     ArenaAllocator *Allocator();
 
     template <typename T, typename... Args>
