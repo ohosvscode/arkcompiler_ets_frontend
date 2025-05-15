@@ -3108,7 +3108,7 @@ void ETSChecker::CheckTypeParameterVariance(ir::ClassDefinition *classDef)
     }
 
     for (auto *it : classDef->Body()) {
-        if (!it->IsMethodDefinition() || it->AsMethodDefinition()->IsConstructor()) {
+        if (!it->IsMethodDefinition()) {
             continue;
         }
         // Methods may have out type parameters as return types, and in type parameters as parameter types，(in)=>out
