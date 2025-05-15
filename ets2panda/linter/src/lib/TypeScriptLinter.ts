@@ -3656,17 +3656,25 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     if (!initializer) {
       return;
     }
-    let value;
-    if (ts.isNumericLiteral(initializer)) {
-      value = parseFloat(initializer.text);
-    } else if (ts.isPrefixUnaryExpression(initializer)) {
-      const operand = initializer.operand;
-      value = ts.isNumericLiteral(operand) ? parseFloat(operand.text) : value;
-    } else {
+
+    const extractNumericValue = (initializerExpr: ts.Expression): { value: number; originText: string } | undefined => {
+      if (ts.isNumericLiteral(initializerExpr)) {
+        return { value: parseFloat(initializerExpr.text), originText: initializerExpr.getText() };
+      }
+
+      if (ts.isPrefixUnaryExpression(initializerExpr) && ts.isNumericLiteral(initializerExpr.operand)) {
+        return { value: parseFloat(initializerExpr.operand.text), originText: initializerExpr.operand.getText() };
+      }
+      return undefined;
+    };
+
+    const result = extractNumericValue(enumMember.initializer);
+    if (!result) {
       return;
     }
 
-    if (!Number.isInteger(value)) {
+    const { value, originText } = result;
+    if (!Number.isInteger(value) || originText.includes('.') || originText.includes('e')) {
       this.incrementCounters(enumMember, FaultID.EnumMemberNonConstInit);
     }
   }

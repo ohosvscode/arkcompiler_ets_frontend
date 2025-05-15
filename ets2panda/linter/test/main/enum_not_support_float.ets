@@ -53,3 +53,41 @@ enum ExprInits {
   H = '123'.length,
   I = 1 && 2,
 }
+
+enum SpecialFloat1 {
+  S = 1.0 // Error
+}
+enum SpecialFloat2 {
+  S = 2.0 // Error
+}
+enum SpecialFloat3 {
+  S = 3e0 // Error
+}
+enum SpecialFloat4 {
+  S = 1e5 // Error
+}
+enum SpecialFloat5 {
+  S = 1_000_000.0 // Error
+}
+enum SpecialFloat6 {
+  S = .0 // Error
+}
+enum SpecialFloat7 {
+  S = 5. // Error
+}
+
+enum SpecialNotFloat {
+  S1 = 1,
+  S2 = 2,
+  S3 = 3,
+  S4 = 100000,
+  S5 = 1_000_000,
+  S6 = 0,
+  S7 = 5
+}
+
+enum SpecialNotFloat2{
+  S1 = 0b1010,
+  S2 = 0o11,
+  S3 = 0xFF
+}
