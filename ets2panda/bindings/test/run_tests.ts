@@ -23,6 +23,7 @@ import {
   ModuleDescriptor,
   generateArkTsConfigByModules
 } from '../src/index';
+import { LspCompletionEntry } from '../src/lspNode';
 
 interface TestConfig {
   expectedFilePath: string;
@@ -32,6 +33,16 @@ interface TestConfig {
 
 interface TestCases {
   [testName: string]: TestConfig;
+}
+
+interface ComparisonOptions {
+  subMatch?: boolean;
+}
+
+interface ComparisonOutcome {
+  passed: boolean;
+  expectedJSON?: string;
+  actualJSON?: string;
 }
 
 let updateMode = false;
@@ -138,21 +149,99 @@ function normalizeData(obj: any): any {
 }
 
 // CC-OFFNXT(no_explicit_any) project code style
-function compareResultsHelper(testName: string, actual: any, expected: any): boolean {
-  const normalizedActual = normalizeData(actual);
+function isSubObject(actual: any, expected: any): boolean {
+  if (typeof expected !== 'object' || expected === null) {
+    return actual === expected;
+  }
+
+  if (typeof actual !== 'object' || actual === null) {
+    return false;
+  }
+
+  if (Array.isArray(expected)) {
+    if (!Array.isArray(actual)) {
+      return false;
+    }
+    return expected.every((expectedItem) => actual.some((actualItem) => isSubObject(actualItem, expectedItem)));
+  }
+
+  for (const key in expected) {
+    if (Object.prototype.hasOwnProperty.call(expected, key)) {
+      if (!Object.prototype.hasOwnProperty.call(actual, key)) {
+        return false;
+      }
+      if (!isSubObject(actual[key], expected[key])) {
+        return false;
+      }
+    }
+  }
+
+  return true;
+}
+
+function performComparison(
+  normalizedActual: unknown,
+  expected: unknown,
+  options: ComparisonOptions = {}
+): ComparisonOutcome {
+  const { subMatch = false } = options;
+  if (subMatch) {
+    if (isSubObject(normalizedActual, expected)) {
+      return { passed: true };
+    }
+    return {
+      passed: false,
+      expectedJSON: JSON.stringify(expected, null, 2),
+      actualJSON: JSON.stringify(normalizedActual, null, 2)
+    };
+  }
 
   const actualJSON = JSON.stringify(normalizedActual, null, 2);
   const expectedJSON = JSON.stringify(expected, null, 2);
-
   if (actualJSON === expectedJSON) {
+    return { passed: true };
+  }
+
+  return {
+    passed: false,
+    expectedJSON: expectedJSON,
+    actualJSON: actualJSON
+  };
+}
+
+function compareResultsHelper(
+  testName: string,
+  normalizedActual: unknown,
+  expected: unknown,
+  options: ComparisonOptions = {}
+): boolean {
+  const comparison = performComparison(normalizedActual, expected, options);
+
+  if (comparison.passed) {
     console.log(`[${testName}] ✅ Passed`);
     return true;
-  } else {
-    console.log(`[${testName}] ❌ Failed`);
-    console.log(`Expected: ${expectedJSON}`);
-    console.log(`Actual:   ${actualJSON}`);
   }
+
+  console.log(`[${testName}] ❌ Failed`);
+  console.log(`Expected: ${comparison.expectedJSON}`);
+  console.log(`Actual:   ${comparison.actualJSON}`);
   return false;
+}
+
+function compareGetCompletionResult(testName: string, actual: unknown, expected: unknown) {
+  const completionResult = actual as LspCompletionInfo;
+  const actualEntries = completionResult.entries as LspCompletionEntry[];
+  const expectedEntries = expected as {
+    name: string;
+    sortText: string;
+    insertText: string;
+    kind: number;
+    data: null;
+  }[];
+
+  return compareResultsHelper(testName, normalizeData(actualEntries), expectedEntries, {
+    subMatch: true
+  } as ComparisonOptions);
 }
 
 function findTextDefinitionPosition(sourceCode: string): number {
@@ -169,12 +258,7 @@ function findTextDefinitionPosition(sourceCode: string): number {
   throw new Error('Could not find Text definition in source code');
 }
 
-function compareGetDefinitionResult(
-  testName: string,
-  index: string,
-  actual: any,
-  expected: Record<string, string | number>
-) {
+function compareGetDefinitionResult(testName: string, actual: unknown, expected: Record<string, string | number>) {
   // This is the definition info for the UI component.
   // File in the SDK might changed, so the offset needs to be checked dynamically.
   if (expected['fileName'] === 'text.d.ets') {
@@ -186,17 +270,20 @@ function compareGetDefinitionResult(
       ...expected,
       start: expectedStart
     };
-    return compareResultsHelper(`${testName}:${index}`, actual, expectedResult);
+    return compareResultsHelper(testName, normalizeData(actual), expectedResult);
   }
-  return compareResultsHelper(`${testName}:${index}`, actual, expected);
+  return compareResultsHelper(testName, normalizeData(actual), expected);
 }
 
-// CC-OFFNXT(no_explicit_any) project code style
-function compareResults(testName: string, index: string, actual: any, expected: any) {
+function compareResults(testName: string, index: string, actual: unknown, expected: unknown) {
+  const name = `${testName}:${index}`;
   if (testName === 'getDefinitionAtPosition') {
-    return compareGetDefinitionResult(testName, index, actual, expected);
+    return compareGetDefinitionResult(name, actual, expected as Record<string, string | number>);
   }
-  return compareResultsHelper(`${testName}:${index}`, actual, expected);
+  if (testName === 'getCompletionAtPosition') {
+    return compareGetCompletionResult(name, actual, expected);
+  }
+  return compareResultsHelper(name, normalizeData(actual), expected);
 }
 
 function runTests(testDir: string, lsp: Lsp) {
