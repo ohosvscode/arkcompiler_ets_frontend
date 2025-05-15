@@ -3896,9 +3896,60 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     sym: ts.Symbol | undefined,
     callSignature: ts.Signature | undefined
   ): void {
-    if (!callSignature) {
+    if (!callSignature || !sym) {
       return;
     }
+
+    const declaration = sym.declarations?.[0];
+    if (!declaration) {
+      return;
+    }
+
+    const functionBody = declaration.getText();
+    const isThrowOnly = (/{\s*throw\s+.+?\s*;?\s*}/).test(functionBody.replace(/\n/g, ' '));
+
+    const isThrowOnlyAST = TypeScriptLinter.isPureThrowFunction(declaration);
+
+    if (TypeScriptLinter.isInsideTryBlock(tsCallExpr) && (isThrowOnly || isThrowOnlyAST)) {
+      return;
+    }
+
+    this.checkNormalJSFunction(tsCallExpr, callSignature, sym);
+  }
+
+  static isPureThrowFunction(declaration: ts.Declaration): boolean {
+    if (!ts.isFunctionDeclaration(declaration) || !declaration.body) {
+      return false;
+    }
+
+    const body = declaration.body;
+    if (!ts.isBlock(body)) {
+      return false;
+    }
+
+    let throwCount = 0;
+    for (const stmt of body.statements) {
+      if (ts.isThrowStatement(stmt)) {
+        throwCount++;
+      } else if (!ts.isEmptyStatement(stmt)) {
+        return false;
+      }
+    }
+
+    return throwCount === 1;
+  }
+
+  static isInsideTryBlock(node: ts.Node): boolean {
+    while (node) {
+      if (ts.isTryStatement(node)) {
+        return true;
+      }
+      node = node.parent;
+    }
+    return false;
+  }
+
+  private checkNormalJSFunction(tsCallExpr: ts.CallExpression, callSignature: ts.Signature, sym: ts.Symbol): void {
     if (!TypeScriptLinter.isDeclaredInArkTs2(callSignature) && this.options.arkts2) {
       if (sym?.declarations?.[0]?.getSourceFile().fileName.endsWith(EXTNAME_JS)) {
         this.incrementCounters(tsCallExpr, FaultID.CallJSFunction);
@@ -5969,7 +6020,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
         } else if (ts.isIdentifier(expr)) {
           this.fixJsImportExtendsClass(node.parent, expr);
           this.handleSdkDuplicateDeclName(expr);
-        }      
+        }
       });
     }
   }
@@ -6770,7 +6821,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     if (!hasSameApiName) {
       return;
     }
-    
+
     if (ts.isTypeReferenceNode(errorNode)) {
       errorNode = errorNode.typeName;
     }
@@ -6785,13 +6836,13 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     if (matchedApi) {
       this.incrementCounters(errorNode, FaultID.DuplicateDeclNameFromSdk);
     }
-  };
+  }
 
   private handleSdkDuplicateDeclName(node: ts.TypeReferenceNode | ts.NewExpression | ts.ExpressionWithTypeArguments | ts.Identifier): void {
     if (!this.options.arkts2) {
       return;
     }
-    
+
     if (ts.isTypeReferenceNode(node)) {
       const typeName = node.typeName;
       if (ts.isIdentifier(typeName)) {
@@ -6807,7 +6858,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
 
     if (ts.isIdentifier(node)) {
       this.processApiNodeSdkDuplicateDeclName(node.text, node);
-    }   
+    }
   }
 
   private getOriginalSymbol(node: ts.Node): ts.Symbol | undefined {

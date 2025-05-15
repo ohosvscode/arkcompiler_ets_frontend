@@ -13,7 +13,13 @@
  * limitations under the License.
  */
 'use static'
-import {foo,bar} from "./call_function_js"
+import {foo,bar,foo1} from "./call_function_js"
 
 foo()
 bar(123)
+
+try{
+    foo1()
+}catch(e){
+    console.log(e as number) //123
+}
