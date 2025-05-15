@@ -145,6 +145,30 @@ export class Es2pandaNativeModule {
     throw new Error('Not implemented');
   }
 
+  _organizeImports(context: KNativePointer, filename: String): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _getFileTextChanges(ptr: KNativePointer): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _getTextChangesFromFileTextChanges(ptr: KNativePointer): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _getFileNameFromFileTextChanges(ptr: KNativePointer): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _getTextSpanFromTextChange(ptr: KNativePointer): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _getNewTextFromTextChange(ptr: KNativePointer): KPtr {
+    throw new Error('Not implemented');
+  }
+
   _getFileNameFromDef(ptr: KNativePointer): KPtr {
     throw new Error('Not implemented');
   }
