@@ -17,3 +17,24 @@
 let arkTsMod = await import('./test_files/dummy_arkts1_file');
 let tsModule  = await import('./test_files/dummy_ts_file');
 let jsModule = await import('./test_files/dummy_js_file');
+
+test_helper.test(() => {
+  import("./test_files/dummy_js_file").then((ns)=>{
+    console.log('import js file');
+  })
+  return true;
+}, "const import then");
+
+test_helper.test(() => {
+  import("./test_files/dummy_ts_file").then((ns)=>{
+    console.log('import ts file');
+  })
+  return true;
+}, "const import then");
+
+test_helper.test(() => {
+  import("./test_files/dummy_arkts1_file").then((ns) => {
+    console.log('import arkts1 file');
+  })
+  return true;
+}, "const import then");

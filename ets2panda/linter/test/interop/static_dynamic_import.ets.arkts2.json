@@ -16,16 +16,6 @@
     "result": [
         {
             "line": 17,
-            "column": 1,
-            "endLine": 17,
-            "endColumn": 62,
-            "problem": "InteropDynamicImport",
-            "suggest": "",
-            "rule": "No support for static dynamic import (arkts-interop-d2s-dynamic-import)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 17,
             "column": 22,
             "endLine": 17,
             "endColumn": 62,
@@ -35,13 +25,13 @@
             "severity": "ERROR"
         },
         {
-            "line": 18,
-            "column": 1,
-            "endLine": 18,
-            "endColumn": 59,
-            "problem": "InteropDynamicImportTs",
+            "line": 17,
+            "column": 22,
+            "endLine": 17,
+            "endColumn": 62,
+            "problem": "InteropDynamicImport",
             "suggest": "",
-            "rule": "No support for static dynamic import (arkts-interop-ts2s-dynamic-import-ts)",
+            "rule": "No support for static dynamic import (arkts-interop-d2s-dynamic-import)",
             "severity": "ERROR"
         },
         {
@@ -55,13 +45,13 @@
             "severity": "ERROR"
         },
         {
-            "line": 19,
-            "column": 1,
-            "endLine": 19,
-            "endColumn": 58,
-            "problem": "InteropDynamicImportJs",
+            "line": 18,
+            "column": 23,
+            "endLine": 18,
+            "endColumn": 59,
+            "problem": "InteropDynamicImportTs",
             "suggest": "",
-            "rule": "No support for static dynamic import (arkts-interop-js2s-dynamic-import-js)",
+            "rule": "No support for static dynamic import (arkts-interop-ts2s-dynamic-import-ts)",
             "severity": "ERROR"
         },
         {
@@ -72,6 +62,76 @@
             "problem": "DynamicImport",
             "suggest": "",
             "rule": "Dynamic import is not supported(arkts-no-dynamic-import)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 19,
+            "column": 22,
+            "endLine": 19,
+            "endColumn": 58,
+            "problem": "InteropDynamicImportJs",
+            "suggest": "",
+            "rule": "No support for static dynamic import (arkts-interop-js2s-dynamic-import-js)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 22,
+            "column": 3,
+            "endLine": 22,
+            "endColumn": 39,
+            "problem": "DynamicImport",
+            "suggest": "",
+            "rule": "Dynamic import is not supported(arkts-no-dynamic-import)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 22,
+            "column": 3,
+            "endLine": 22,
+            "endColumn": 39,
+            "problem": "InteropDynamicImportJs",
+            "suggest": "",
+            "rule": "No support for static dynamic import (arkts-interop-js2s-dynamic-import-js)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 29,
+            "column": 3,
+            "endLine": 29,
+            "endColumn": 39,
+            "problem": "DynamicImport",
+            "suggest": "",
+            "rule": "Dynamic import is not supported(arkts-no-dynamic-import)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 29,
+            "column": 3,
+            "endLine": 29,
+            "endColumn": 39,
+            "problem": "InteropDynamicImportTs",
+            "suggest": "",
+            "rule": "No support for static dynamic import (arkts-interop-ts2s-dynamic-import-ts)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 36,
+            "column": 3,
+            "endLine": 36,
+            "endColumn": 43,
+            "problem": "DynamicImport",
+            "suggest": "",
+            "rule": "Dynamic import is not supported(arkts-no-dynamic-import)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 36,
+            "column": 3,
+            "endLine": 36,
+            "endColumn": 43,
+            "problem": "InteropDynamicImport",
+            "suggest": "",
+            "rule": "No support for static dynamic import (arkts-interop-d2s-dynamic-import)",
             "severity": "ERROR"
         }
     ]
