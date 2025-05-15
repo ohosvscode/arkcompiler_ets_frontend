@@ -97,7 +97,12 @@ import type { ApiInfo, ApiListItem } from './utils/consts/SdkWhitelist';
 import { ApiList, SdkProblem, SdkNameInfo } from './utils/consts/SdkWhitelist';
 import * as apiWhiteList from './data/SdkWhitelist.json';
 import * as builtinWhiteList from './data/BuiltinList.json';
-import { BuiltinProblem, SYMBOL_ITERATOR, BUILTIN_DISABLE_CALLSIGNATURE } from './utils/consts/BuiltinWhiteList';
+import {
+  BuiltinProblem,
+  SYMBOL_ITERATOR,
+  BUILTIN_DISABLE_CALLSIGNATURE,
+  GET_OWN_PROPERTY_NAMES_TEXT
+} from './utils/consts/BuiltinWhiteList';
 import {
   USE_SHARED,
   USE_CONCURRENT,
@@ -105,6 +110,12 @@ import {
   ESLIB_SHAREDARRAYBUFFER,
   TASKPOOL_MODULES
 } from './utils/consts/ConcurrentAPI';
+import {
+  DEPRECATED_TASKPOOL_METHOD_SETCLONELIST,
+  DEPRECATED_TASKPOOL_METHOD_SETTRANSFERLIST,
+  STDLIB_TASK_CLASS_NAME,
+  STDLIB_TASKPOOL_OBJECT_NAME
+} from './utils/consts/TaskpoolAPI';
 import { BaseTypeScriptLinter } from './BaseTypeScriptLinter';
 
 interface InterfaceSymbolTypeResult {
@@ -136,6 +147,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
   static indexedTypeSet: Set<ApiListItem>;
   static globalApiInfo: Map<string, Set<ApiListItem>>;
   static symbotIterSet: Set<string>;
+  static missingAttributeSet: Set<string>;
   static literalAsPropertyNameTypeSet: Set<ApiListItem>;
   private localApiListItem: ApiListItem | undefined = undefined;
 
@@ -146,6 +158,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     TypeScriptLinter.globalApiInfo = new Map<string, Set<ApiListItem>>();
     TypeScriptLinter.funcMap = new Map<string, Map<string, Set<ApiInfo>>>();
     TypeScriptLinter.symbotIterSet = new Set<string>();
+    TypeScriptLinter.missingAttributeSet = new Set<string>();
     TypeScriptLinter.initSdkWhitelist();
     TypeScriptLinter.initSdkBuiltinInfo();
     TypeScriptLinter.initBuiltinlist();
@@ -160,6 +173,9 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     if (list?.api_list?.length > 0) {
       for (const item of list.api_list) {
         switch (item.api_info.problem) {
+          case BuiltinProblem.MissingAttributes:
+            TypeScriptLinter.missingAttributeSet.add(item.file_path);
+            break;
           case BuiltinProblem.SymbolIterator:
             TypeScriptLinter.symbotIterSet.add(item.file_path);
             break;
@@ -886,6 +902,25 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     this.handleInvalidIdentifier(importDeclNode);
     this.checkStdLibConcurrencyImport(importDeclNode);
     this.handleInterOpImportJs(importDeclNode);
+    this.checkForDeprecatedModules(node);
+  }
+
+  private checkForDeprecatedModules(node: ts.Node): void {
+    if (!ts.isImportDeclaration(node)) {
+      return;
+    }
+
+    const deprecatedModules = ['@ohos.file.sendablePhotoAccessHelper'];
+
+    const importDecl = node;
+    const moduleSpecifier = importDecl.moduleSpecifier;
+
+    if (ts.isStringLiteral(moduleSpecifier)) {
+      const moduleName = moduleSpecifier.text;
+      if (deprecatedModules.includes(moduleName)) {
+        this.incrementCounters(moduleSpecifier, FaultID.SdkTypeQuery);
+      }
+    }
   }
 
   private handleSdkSendable(tsStringLiteral: ts.StringLiteral): void {
@@ -971,9 +1006,9 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     this.handleQuotedHyphenPropsDeprecated(node as ts.PropertyAccessExpression);
     this.handleSdkTypeQuery(node as ts.PropertyAccessExpression);
     this.checkUnionTypes(node as ts.PropertyAccessExpression);
-    this.handleSymbolIterator(node as ts.PropertyAccessExpression);
     this.handleLimitedVoidTypeFromSdkOnPropertyAccessExpression(node as ts.PropertyAccessExpression);
     this.checkDepricatedIsConcurrent(node as ts.PropertyAccessExpression);
+    this.propertyAccessExpressionForBuiltin(node as ts.PropertyAccessExpression);
 
     if (ts.isCallExpression(node.parent) && node === node.parent.expression) {
       return;
@@ -1014,6 +1049,13 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     this.handleSdkForConstructorFuncs(propertyAccessNode);
     this.fixJsImportPropertyAccessExpression(node);
     this.handleArkTSPropertyAccess(propertyAccessNode);
+  }
+
+  propertyAccessExpressionForBuiltin(decl: ts.PropertyAccessExpression): void {
+    if (this.options.arkts2) {
+      this.handleSymbolIterator(decl);
+      this.handleGetOwnPropertyNames(decl);
+    }
   }
 
   propertyAccessExpressionForInterop(
@@ -3782,6 +3824,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     this.handleInteropForCallObjectMethods(tsCallExpr, calleeSym, callSignature);
     this.handleNoTsLikeFunctionCall(tsCallExpr);
     this.handleObjectLiteralInFunctionArgs(tsCallExpr);
+    this.handleTaskPoolDeprecatedUsages(tsCallExpr);
   }
 
   handleNoTsLikeFunctionCall(callExpr: ts.CallExpression): void {
@@ -4478,18 +4521,26 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     if (!this.options.arkts2) {
       return;
     }
-    const typeNameIdentifer = ts.isTypeReferenceNode(node) ? node.typeName : node.expression;
-    const isSameName = ts.isIdentifier(typeNameIdentifer) && typeNameIdentifer.getText() === ESLIB_SHAREDARRAYBUFFER;
-    if (!isSameName) {
+
+    const typeNameIdentifier = ts.isTypeReferenceNode(node) ? node.typeName : node.expression;
+    if (!ts.isIdentifier(typeNameIdentifier) || typeNameIdentifier.getText() !== ESLIB_SHAREDARRAYBUFFER) {
       return;
     }
-    const decls = this.tsUtils.trueSymbolAtLocation(typeNameIdentifer)?.getDeclarations();
+
+    const decls = this.tsUtils.trueSymbolAtLocation(typeNameIdentifier)?.getDeclarations();
     const isSharedMemoryEsLib = decls?.some((decl) => {
       const srcFileName = decl.getSourceFile().fileName;
       return srcFileName.endsWith(ESLIB_SHAREDMEMORY_FILENAME);
     });
-    if (isSharedMemoryEsLib) {
-      this.incrementCounters(typeNameIdentifer, FaultID.SharedArrayBufferDeprecated);
+    if (!isSharedMemoryEsLib) {
+      return;
+    }
+    if (ts.isNewExpression(node)) {
+      const autofix = this.autofixer?.fixSharedArrayBufferConstructor(node);
+      this.incrementCounters(node.expression, FaultID.SharedArrayBufferDeprecated, autofix);
+    } else {
+      const autofix = this.autofixer?.fixSharedArrayBufferTypeReference(node);
+      this.incrementCounters(node, FaultID.SharedArrayBufferDeprecated, autofix);
     }
   }
 
@@ -4607,6 +4658,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       const faultId = this.options.arkts2 ? FaultID.EsObjectTypeError : FaultID.EsObjectType;
       this.incrementCounters(tsTypeExpr, faultId);
     }
+    this.handleSdkDuplicateDeclName(tsTypeExpr);
   }
 
   private handleComputedPropertyName(node: ts.Node): void {
@@ -5916,7 +5968,8 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
           this.incrementCounters(expr, FaultID.ExtendsExpression);
         } else if (ts.isIdentifier(expr)) {
           this.fixJsImportExtendsClass(node.parent, expr);
-        }
+          this.handleSdkDuplicateDeclName(expr);
+        }      
       });
     }
   }
@@ -6705,49 +6758,56 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     return undefined;
   }
 
-  private handleSdkDuplicateDeclName(node: ts.TypeReferenceNode | ts.NewExpression): void {
+  private processApiNodeSdkDuplicateDeclName (apiName: string, errorNode: ts.Node): void  {
+    const setApiListItem = TypeScriptLinter.globalApiInfo.get(SdkProblem.DeclWithDuplicateName);
+    if (!setApiListItem) {
+      return;
+    }
+    const apiNamesArr = [...setApiListItem];
+    const hasSameApiName = apiNamesArr.some((apilistItem) => {
+      return apilistItem.api_info.api_name === errorNode.getText();
+    });
+    if (!hasSameApiName) {
+      return;
+    }
+    
+    if (ts.isTypeReferenceNode(errorNode)) {
+      errorNode = errorNode.typeName;
+    }
+    const matchedApi = apiNamesArr.some((sdkInfo) => {
+      const isSameName = sdkInfo.api_info.api_name === apiName;
+      const decl = this.tsUtils.getDeclarationNode(errorNode);
+      const sourceFileName = path.normalize(decl?.getSourceFile().fileName || '');
+      const isSameFile = sourceFileName.endsWith(path.normalize(sdkInfo.file_path));
+      return isSameName && isSameFile;
+    });
+
+    if (matchedApi) {
+      this.incrementCounters(errorNode, FaultID.DuplicateDeclNameFromSdk);
+    }
+  };
+
+  private handleSdkDuplicateDeclName(node: ts.TypeReferenceNode | ts.NewExpression | ts.ExpressionWithTypeArguments | ts.Identifier): void {
     if (!this.options.arkts2) {
       return;
     }
-    const processApiNode = (apiName: string, errorNode: ts.Node): void => {
-      const setApiListItem = TypeScriptLinter.globalApiInfo.get(SdkProblem.DeclWithDuplicateName);
-      if (!setApiListItem) {
-        return;
-      }
-      const apiNamesArr = [...setApiListItem];
-      const hasSameApiName = apiNamesArr.some((apilistItem) => {
-        return apilistItem.api_info.api_name === errorNode.getText();
-      });
-      if (!hasSameApiName) {
-        return;
-      }
-      if (ts.isTypeReferenceNode(errorNode)) {
-        errorNode = errorNode.typeName;
-      }
-      const matchedApi = apiNamesArr.some((sdkInfo) => {
-        const isSameName = sdkInfo.api_info.api_name === apiName;
-        const decl = this.tsUtils.getDeclarationNode(errorNode);
-        const sourceFileName = path.normalize(decl?.getSourceFile().fileName || '');
-        const isSameFile = sourceFileName.endsWith(path.normalize(sdkInfo.file_path));
-        return isSameName && isSameFile;
-      });
-
-      if (matchedApi) {
-        this.incrementCounters(errorNode, FaultID.DuplicateDeclNameFromSdk);
-      }
-    };
+    
     if (ts.isTypeReferenceNode(node)) {
       const typeName = node.typeName;
       if (ts.isIdentifier(typeName)) {
-        processApiNode(typeName.text, node);
+        this.processApiNodeSdkDuplicateDeclName(typeName.text, node);
       }
     }
     if (ts.isNewExpression(node)) {
       const expression = node.expression;
       if (ts.isIdentifier(expression)) {
-        processApiNode(expression.text, expression);
+        this.processApiNodeSdkDuplicateDeclName(expression.text, expression);
       }
     }
+
+    if (ts.isIdentifier(node)) {
+      this.processApiNodeSdkDuplicateDeclName(node.text, node);
+    }   
   }
 
   private getOriginalSymbol(node: ts.Node): ts.Symbol | undefined {
@@ -6823,37 +6883,91 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     if (!this.options.arkts2 || !ts.isPropertyAccessExpression(decl)) {
       return;
     }
-    if (ts.isPropertyAccessExpression(decl.expression)) {
-      const importApiName = ts.isIdentifier(decl.expression.expression) && decl.expression.expression.text || '';
-      const sdkInfos = importApiName && this.interfaceMap.get(importApiName);
-      if (!sdkInfos) {
+
+    if (this.handleSelfPropertyAccess(decl)) {
+      return;
+    }
+
+    if (ts.isPropertyAccessExpression(decl)) {
+      const deprecatedProperties = [
+        'position',
+        'subtype',
+        'movingPhotoEffectMode',
+        'dynamicRangeType',
+        'thumbnailVisible'
+      ];
+
+      const propertyName = ts.isIdentifier(decl.name) ? decl.name.text : '';
+      if (deprecatedProperties.includes(propertyName)) {
+        this.incrementCounters(decl.name, FaultID.SdkTypeQuery);
         return;
       }
-      const apiName = ts.isIdentifier(decl.name) && decl.name.text || '';
-      const matchedApi = [...sdkInfos].find((sdkInfo) => {
-        return sdkInfo.api_name === apiName;
-      });
-      if (matchedApi) {
-        this.incrementCounters(decl.name, FaultID.SdkTypeQuery);
-      }
+    }
+
+    this.handleImportApiPropertyAccess(decl);
+  }
+
+  private handleSelfPropertyAccess(decl: ts.PropertyAccessExpression): boolean {
+    if (!ts.isPropertyAccessExpression(decl.expression)) {
+      return false;
+    }
+
+    const propertyName = ts.isIdentifier(decl.expression.name) && decl.expression.name.text || '';
+    if (propertyName !== 'self') {
+      return false;
+    }
+
+    this.incrementCounters(decl.name, FaultID.SdkTypeQuery);
+    return true;
+  }
+
+  private handleImportApiPropertyAccess(decl: ts.PropertyAccessExpression): void {
+    if (!ts.isPropertyAccessExpression(decl.expression)) {
+      return;
+    }
+
+    const importApiName = ts.isIdentifier(decl.expression.expression) && decl.expression.expression.text || '';
+    const sdkInfos = importApiName && this.interfaceMap.get(importApiName);
+    if (!sdkInfos) {
+      return;
+    }
+
+    const apiName = ts.isIdentifier(decl.name) && decl.name.text || '';
+    const matchedApi = [...sdkInfos].find((sdkInfo) => {
+      return sdkInfo.api_name === apiName;
+    });
+
+    if (matchedApi) {
+      this.incrementCounters(decl.name, FaultID.SdkTypeQuery);
+    }
+  }
+
+  private handleGetOwnPropertyNames(decl: ts.PropertyAccessExpression): void {
+    if (this.checkPropertyAccessExpression(decl, GET_OWN_PROPERTY_NAMES_TEXT, TypeScriptLinter.missingAttributeSet)) {
+      const autofix = this.autofixer?.fixMissingAttribute(decl);
+      this.incrementCounters(decl, FaultID.BuiltinGetOwnPropertyNames, autofix);
     }
   }
 
   private handleSymbolIterator(decl: ts.PropertyAccessExpression): void {
-    if (!this.options.arkts2 || TypeScriptLinter.symbotIterSet.size === 0 || decl.getText() !== SYMBOL_ITERATOR) {
-      return;
+    if (this.checkPropertyAccessExpression(decl, SYMBOL_ITERATOR, TypeScriptLinter.symbotIterSet)) {
+      this.incrementCounters(decl, FaultID.BuiltinSymbolIterator);
+    }
+  }
+
+  private checkPropertyAccessExpression(decl: ts.PropertyAccessExpression, name: string, set: Set<string>): boolean {
+    if (set.size === 0 || decl.getText() !== name) {
+      return false;
     }
 
     const symbol = this.tsUtils.trueSymbolAtLocation(decl);
     const sourceFile = symbol?.declarations?.[0]?.getSourceFile();
     if (!sourceFile) {
-      return;
+      return false;
     }
 
     const fileName = path.basename(sourceFile.fileName);
-    if (TypeScriptLinter.symbotIterSet.has(fileName)) {
-      this.incrementCounters(decl, FaultID.BuiltinSymbolIterator);
-    }
+    return set.has(fileName);
   }
 
   private fixJsImportCallExpression(callExpr: ts.CallExpression): void {
@@ -6955,6 +7069,61 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     );
 
     this.incrementCounters(elementAccessExpr, FaultID.InteropJsObjectTraverseJsInstance, autofix);
+  }
+
+  private handleTaskPoolDeprecatedUsages(node: ts.CallExpression): void {
+    if (!this.options.arkts2 || !this.useStatic) {
+      return;
+    }
+
+    if (!ts.isPropertyAccessExpression(node.expression)) {
+      return;
+    }
+
+    const propertyAccess = node.expression;
+    const objectExpr = propertyAccess.expression;
+
+    // Step 1: Must be either setCloneList or setTransferList
+    if (!TypeScriptLinter.isDeprecatedTaskPoolMethodCall(propertyAccess)) {
+      return;
+    }
+
+    if (!ts.isIdentifier(objectExpr)) {
+      return;
+    }
+
+    // Step 2: Resolve declaration of task
+    const variableDecl = this.tsUtils.findVariableDeclaration(objectExpr);
+    if (!variableDecl?.initializer || !ts.isNewExpression(variableDecl.initializer)) {
+      return;
+    }
+
+    // Step 3: Check new taskpool.Task()
+    const taskpoolExpr = variableDecl.initializer.expression;
+    if (!TypeScriptLinter.isTaskPoolTaskCreation(taskpoolExpr)) {
+      return;
+    }
+
+    const faultId = propertyAccess.name.text === DEPRECATED_TASKPOOL_METHOD_SETCLONELIST ?
+      FaultID.SetCloneListDeprecated :
+      FaultID.SetTransferListDeprecated;
+    this.incrementCounters(node.parent, faultId);
+  }
+
+  private static isDeprecatedTaskPoolMethodCall(propertyAccess: ts.PropertyAccessExpression): boolean {
+    if (!ts.isIdentifier(propertyAccess.expression)) {
+      return false;
+    }
+    const methodName = propertyAccess.name.text;
+    return methodName === DEPRECATED_TASKPOOL_METHOD_SETCLONELIST ||
+      methodName === DEPRECATED_TASKPOOL_METHOD_SETTRANSFERLIST;
+  }
+
+  private static isTaskPoolTaskCreation(taskpoolExpr: ts.Expression): boolean {
+    return ts.isPropertyAccessExpression(taskpoolExpr) &&
+      ts.isIdentifier(taskpoolExpr.expression) &&
+      taskpoolExpr.expression.text === STDLIB_TASKPOOL_OBJECT_NAME &&
+      taskpoolExpr.name.text === STDLIB_TASK_CLASS_NAME;
   }
 
   private checkStdLibConcurrencyImport(importDeclaration: ts.ImportDeclaration): void {

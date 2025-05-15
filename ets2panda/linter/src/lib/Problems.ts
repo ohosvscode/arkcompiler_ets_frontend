@@ -222,9 +222,12 @@ export enum FaultID {
   NoPropertyDescriptor,
   BuiltinNoCtorFunc,
   SharedArrayBufferDeprecated,
+  SetCloneListDeprecated,
+  SetTransferListDeprecated,
   LimitedStdLibNoSendableDecorator,
   LimitedStdLibNoDoncurrentDecorator,
   NoNeedStdlibWorker,
+  BuiltinGetOwnPropertyNames,
   // this should always be last enum
   LAST_ID
 }

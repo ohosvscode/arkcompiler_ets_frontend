@@ -19,4 +19,4 @@ enum Fraction {
 }
 
 
-/* @@? 18:9 Error SyntaxError: Invalid enum initialization value */
+/* @@? 18:9 Error TypeError: Enumeration members can be initialized only by compile-time expressions and initializers must be of the same type. */

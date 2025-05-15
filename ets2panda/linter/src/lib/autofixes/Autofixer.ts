@@ -54,6 +54,7 @@ import {
   INSTANTIATE,
   TO_NUMBER
 } from '../utils/consts/InteropAPI';
+import { ESLIB_SHAREDARRAYBUFFER } from '../utils/consts/ConcurrentAPI';
 
 const UNDEFINED_NAME = 'undefined';
 
@@ -86,6 +87,8 @@ const GENERATED_IMPORT_VARIABLE_TRESHOLD = 1000;
 const SPECIAL_LIB_NAME = 'specialAutofixLib';
 
 const OBJECT_LITERAL_CLASS_CONSTRUCTOR_PARAM_NAME = 'init';
+
+const METHOD_KEYS = 'keys';
 
 interface CreateClassPropertyForObjectLiteralParams {
   prop: ts.PropertyAssignment | ts.ShorthandPropertyAssignment;
@@ -3501,6 +3504,32 @@ export class Autofixer {
     return [{ replacementText, start, end }];
   }
 
+  fixSharedArrayBufferConstructor(node: ts.NewExpression): Autofix[] | undefined {
+    void this;
+
+    // Ensure it's a constructor call to SharedArrayBuffer
+    if (!ts.isIdentifier(node.expression) || node.expression.text !== ESLIB_SHAREDARRAYBUFFER) {
+      return undefined;
+    }
+
+    // Construct replacement
+    const replacementText = 'ArrayBuffer';
+
+    return [{ replacementText, start: node.expression.getStart(), end: node.expression.getEnd() }];
+  }
+
+  fixSharedArrayBufferTypeReference(node: ts.TypeReferenceNode): Autofix[] | undefined {
+    void this;
+
+    if (!ts.isIdentifier(node.typeName) || node.typeName.text !== ESLIB_SHAREDARRAYBUFFER) {
+      return undefined;
+    }
+
+    const replacementText = 'ArrayBuffer';
+
+    return [{ replacementText, start: node.getStart(), end: node.getEnd() }];
+  }
+
   fixAppStorageCallExpression(callExpr: ts.CallExpression): Autofix[] | undefined {
     const varDecl = Autofixer.findParentVariableDeclaration(callExpr);
     if (!varDecl || varDecl.type) {
@@ -4142,5 +4171,15 @@ export class Autofixer {
       return funcNode.type;
     }
     return undefined;
+  }
+
+  fixMissingAttribute(node: ts.PropertyAccessExpression): Autofix[] {
+    const exprName = node.expression.getText();
+    const propertyAccessExpr = ts.factory.createPropertyAccessExpression(
+      ts.factory.createIdentifier(exprName),
+      ts.factory.createIdentifier(METHOD_KEYS)
+    );
+    const replacement = this.printer.printNode(ts.EmitHint.Unspecified, propertyAccessExpr, node.getSourceFile());
+    return [{ start: node.getStart(), end: node.getEnd(), replacementText: replacement }];
   }
 }

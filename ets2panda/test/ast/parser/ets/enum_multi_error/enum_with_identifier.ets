@@ -15,6 +15,6 @@
 
 enum a
 
-/* @@@ label Error SyntaxError: Unexpected token, expected '{'. */
+/* @@@ label Error SyntaxError: Unexpected token, expected '{' or ':'. */
 /* @@@ label Error SyntaxError: Expected '}', got 'eos'. */
 /* @@ label */

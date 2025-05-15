@@ -84,7 +84,7 @@ bool EnumLoweringPhase::CheckEnumMemberType(const ArenaVector<ir::AstNode *> &en
         auto *init = member->AsTSEnumMember()->Init();
         if constexpr (TYPE_NODE == EnumLoweringPhase::EnumType::INT) {
             if (!init->IsNumberLiteral() || !init->AsNumberLiteral()->Number().IsInteger()) {
-                LogError(diagnostic::ENUM_INVALID_INIT, {}, init->Start());
+                LogError(diagnostic::ERROR_ARKTS_NO_ENUM_MIXED_TYPES, {}, init->Start());
                 hasLoggedError = true;
                 continue;
             }
@@ -97,19 +97,19 @@ bool EnumLoweringPhase::CheckEnumMemberType(const ArenaVector<ir::AstNode *> &en
             // Invalid generated value.
             if (member->AsTSEnumMember()->IsGenerated() &&
                 init->AsNumberLiteral()->Number().GetLong() == std::numeric_limits<int64_t>::min()) {
-                LogError(diagnostic::ENUM_INVALID_INIT, {}, init->Start());
+                LogError(diagnostic::ERROR_ARKTS_NO_ENUM_MIXED_TYPES, {}, init->Start());
                 hasLoggedError = true;
             }
         } else if constexpr (TYPE_NODE == EnumLoweringPhase::EnumType::DOUBLE) {
             if (!init->IsNumberLiteral() || !init->AsNumberLiteral()->Number().IsDouble()) {
-                LogError(diagnostic::ENUM_INVALID_INIT, {}, init->Start());
+                LogError(diagnostic::ERROR_ARKTS_NO_ENUM_MIXED_TYPES, {}, init->Start());
                 hasLoggedError = true;
 
                 continue;
             }
         } else if constexpr (TYPE_NODE == EnumLoweringPhase::EnumType::STRING) {
             if (!init->IsStringLiteral()) {
-                LogError(diagnostic::ENUM_INVALID_INIT, {}, init->Start());
+                LogError(diagnostic::ERROR_ARKTS_NO_ENUM_MIXED_TYPES, {}, init->Start());
                 hasLoggedError = true;
             }
             if (member->AsTSEnumMember()->IsGenerated()) {
@@ -610,11 +610,12 @@ checker::AstNodePtr EnumLoweringPhase::TransformAnnotedEnumChildrenRecursively(c
     bool hasLoggedError = false;
     bool hasLongLiteral = false;
     auto *const itemInit = enumDecl->Members().front()->AsTSEnumMember()->Init();
-    ir::TypeNode* typeAnnotation = enumDecl->TypeNodes();
+    ir::TypeNode *typeAnnotation = enumDecl->TypeNodes();
 
-    if (!typeAnnotation->IsETSPrimitiveType() && !typeAnnotation->IsETSStringLiteralType()) {
-        // Error unsupported enum type. Supported enum types are: int, double or string.
-        LogError(diagnostic::ENUM_INVALID_INIT, {}, itemInit->Start());
+    // According to a comment on ETSparser.cpp:1598, compiler can't process ": string" correctly.
+    // ParseTypeAnnotation reads ": string" as literal so it's not supported here for now.
+    if (!typeAnnotation->IsETSPrimitiveType()) {
+        LogError(diagnostic::UNSUPPORTED_ENUM_TYPE, {}, itemInit->Start());
         return ast;
     }
 
@@ -622,14 +623,14 @@ checker::AstNodePtr EnumLoweringPhase::TransformAnnotedEnumChildrenRecursively(c
 
     if (primitiveType != ir::PrimitiveType::INT && primitiveType != ir::PrimitiveType::LONG &&
         primitiveType != ir::PrimitiveType::DOUBLE) {
-        LogError(diagnostic::ENUM_INVALID_INIT, {}, itemInit->Start());
+        LogError(diagnostic::UNSUPPORTED_ENUM_TYPE, {}, itemInit->Start());
         return ast;
     }
 
     if ((primitiveType == ir::PrimitiveType::INT || primitiveType == ir::PrimitiveType::LONG) &&
         CheckEnumMemberType<EnumType::INT>(enumDecl->Members(), hasLoggedError, hasLongLiteral)) {
         auto res = hasLongLiteral ? CreateEnumIntClassFromEnumDeclaration<ir::PrimitiveType::LONG>(enumDecl, flags)
-        : CreateEnumIntClassFromEnumDeclaration<ir::PrimitiveType::INT>(enumDecl, flags);
+                                  : CreateEnumIntClassFromEnumDeclaration<ir::PrimitiveType::INT>(enumDecl, flags);
         return res;
     }
 
@@ -638,12 +639,8 @@ checker::AstNodePtr EnumLoweringPhase::TransformAnnotedEnumChildrenRecursively(c
         return CreateEnumFloatClassFromEnumDeclaration<ir::PrimitiveType::DOUBLE>(enumDecl, flags);
     }
 
-    if (typeAnnotation->IsStringLiteral()) {
-        return CreateEnumStringClassFromEnumDeclaration(enumDecl, flags);
-    }
-
     if (!hasLoggedError) {
-        LogError(diagnostic::ENUM_INVALID_INIT, {}, itemInit->Start());
+        LogError(diagnostic::UNSUPPORTED_ENUM_TYPE, {}, itemInit->Start());
     }
 
     return ast;
@@ -680,7 +677,7 @@ checker::AstNodePtr EnumLoweringPhase::TransformEnumChildrenRecursively(checker:
     }
 
     if (!hasLoggedError) {
-        LogError(diagnostic::ENUM_INVALID_INIT, {}, itemInit->Start());
+        LogError(diagnostic::ERROR_ARKTS_NO_ENUM_MIXED_TYPES, {}, itemInit->Start());
     }
 
     return ast;
@@ -706,8 +703,7 @@ bool EnumLoweringPhase::PerformForModule(public_lib::Context *ctx, parser::Progr
             if (ast->IsTSEnumDeclaration()) {
                 ir::TSEnumDeclaration *enumDecl = ast->AsTSEnumDeclaration();
 
-                if(enumDecl->TypeNodes() != nullptr)
-                {
+                if (enumDecl->TypeNodes() != nullptr) {
                     return TransformAnnotedEnumChildrenRecursively(ast);
                 }
 

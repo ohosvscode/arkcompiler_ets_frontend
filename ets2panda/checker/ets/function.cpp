@@ -843,7 +843,7 @@ Signature *ETSChecker::FindMostSpecificSignature(const ArenaVector<Signature *> 
         }
 
         const auto candidateLength = candidate->Function()->Params().size();
-        if (candidateLength > currentMinLength) {
+        if (candidateLength > currentMinLength && !candidate->HasRestParameter()) {
             continue;
         }
 
@@ -854,7 +854,11 @@ Signature *ETSChecker::FindMostSpecificSignature(const ArenaVector<Signature *> 
         }
 
         const auto currentLength = result->Function()->Params().size();
-        if (candidateLength < currentLength) {
+        if (candidate->HasRestParameter() && result->HasRestParameter()) {
+            if (result->Owner() == candidate->Owner()) {
+                result = nullptr;
+            }
+        } else if (candidateLength < currentLength) {
             result = candidate;  // Shorter parameter count wins
             currentMinLength = result->Function()->Params().size();
         } else if (candidateLength == currentLength) {
@@ -1269,14 +1273,6 @@ checker::Type *ETSChecker::BuildMethodSignature(ir::MethodDefinition *method)
         LogDiagnostic(diagnostic::FUNCTION_ASM_SIG_COLLISION, {std::string(funcType->Name())}, method->Start());
     }
 
-    if (method->Function()->Signature()->HasRestParameter()) {
-        auto *restVar = method->Function()->Signature()->RestVar();
-        if (!restVar->TsType()->IsETSArrayType() && !(restVar->TsType()->IsETSResizableArrayType()) &&
-            !restVar->TsType()->IsETSTupleType()) {
-            LogError(diagnostic::ONLY_ARRAY_OR_TUPLE_FOR_REST, {}, restVar->Declaration()->Node()->Start());
-        }
-    }
-
     return method->Id()->Variable()->SetTsType(funcType);
 }
 
@@ -1420,6 +1416,12 @@ SignatureInfo *ETSChecker::ComposeSignatureInfo(ir::TSTypeParameterDeclaration *
         if (auto param = params.back()->AsETSParameterExpression(); param->IsRestParameter()) {
             if (param->TypeAnnotation() == nullptr) {  // #23134
                 ES2PANDA_ASSERT(IsAnyError());
+                return nullptr;
+            }
+            auto restParamType = param->RestParameter()->TypeAnnotation()->GetType(this);
+            if (!restParamType->IsETSTupleType() && !restParamType->IsETSArrayType() &&
+                !restParamType->IsETSResizableArrayType()) {
+                LogError(diagnostic::ONLY_ARRAY_OR_TUPLE_FOR_REST, {}, param->Start());
                 return nullptr;
             }
             signatureInfo->restVar = SetupSignatureParameter(param, param->TypeAnnotation()->GetType(this));
