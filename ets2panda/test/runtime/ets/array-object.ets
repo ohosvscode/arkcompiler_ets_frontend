@@ -16,7 +16,8 @@
 function main(): void {
   let arr1: FixedArray<Int> = [1,2,3,4,5];
   let arr2: FixedArray<int> = [1,2,3,4,5];
-  let object_array: FixedArray<Object> = arr1 as FixedArray<Object>;
+//  TypeError: Cannot cast type 'FixedArray<Int>' to 'FixedArray<Object>'
+//  let object_array: FixedArray<Object> = arr1 as FixedArray<Object>;
   let obj: Object = arr1 as Object;
 
 // TypeError: Cannot access property of non-object or non-enum type
@@ -34,7 +35,7 @@ function main(): void {
   obj.$_hashCode();
 
   assertEQ(arr1, arr1)
-  assertEQ(arr1, object_array)
+  // assertEQ(arr1, object_array)
   assertEQ(arr1, obj)
   assertNE(arr1, arr2)
 

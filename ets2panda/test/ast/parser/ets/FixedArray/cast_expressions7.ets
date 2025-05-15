@@ -18,13 +18,16 @@ class B extends A {}
 
 function main(): void {
   let b: FixedArray<B> = [new B()];
-  let a: FixedArray<A> = b as FixedArray<A>;
-  let b2: FixedArray<B> = a as FixedArray<B>;
+  let a: FixedArray<A> = /* @@ label1 */b as FixedArray<A>;
+  let b2: FixedArray<B> = /* @@ label2 */a as FixedArray<B>;
 
   let int_a: FixedArray<int> = [1,2,3];
   let int_a2 = int_a as FixedArray<int>;
 
-  let long_a: FixedArray<long> = /* @@ label */int_a as FixedArray<long>;
+  let long_a: FixedArray<long> = /* @@ label3 */int_a as FixedArray<long>;
 }
 
+/* @@@ label1 Error TypeError: Cannot cast type 'FixedArray<B>' to 'FixedArray<A>'  */
+/* @@@ label2 Error TypeError: Cannot cast type 'FixedArray<A>' to 'FixedArray<B>'  */
+/* @@@ label3 Error TypeError: Cannot cast type 'FixedArray<int>' to 'FixedArray<long>'  */
 

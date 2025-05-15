@@ -56,13 +56,7 @@ function reference_reference_test(): void {
 function array_test(): void {
   let Bs: FixedArray<B> = [new B(), new B(), new B()];
 
-  let B_As: FixedArray<A> = Bs as FixedArray<A>;
-  for (let i: int = 0; i < B_As.length; i++) {
-    assertEQ(B_As[i].name(), c'B')
-    assertEQ(B_As[i].a(), c'A')
-  }
-
-  let Object_: Object = B_As as Object;
+  let Object_: Object = Bs as Object;
 
   let Object_Bs: FixedArray<B> = Object_ as FixedArray<B>;
   for (let i: int = 0; i < Object_Bs.length; i++) {
@@ -74,15 +68,7 @@ function array_test(): void {
 function multi_array_test(): void {
   let Bs: FixedArray<FixedArray<B>> = [[new B()], [new B()], [new B()]];
 
-  let B_As: FixedArray<FixedArray<A>> = Bs as FixedArray<FixedArray<A>>;
-  for (let i: int = 0; i < B_As.length; i++) {
-    for (let j: int = 0; j < B_As[i].length; j++) {
-      assertEQ(B_As[i][j].name(), c'B')
-      assertEQ(B_As[i][j].a(), c'A')
-    }
-  }
-
-  let Object_: Object = B_As as Object;
+  let Object_: Object = Bs as Object;
 
   let Object_Bs: FixedArray<FixedArray<B>> = Object_ as FixedArray<FixedArray<B>>;
   for (let i: int = 0; i < Object_Bs.length; i++) {

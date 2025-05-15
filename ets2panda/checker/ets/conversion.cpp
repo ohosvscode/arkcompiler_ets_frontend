@@ -156,12 +156,10 @@ bool IsAllowedNarrowingReferenceConversion(TypeRelation *const relation, Type *c
         auto *sc = source->AsETSArrayType()->ElementType();
         auto *tc = target->AsETSArrayType()->ElementType();
 
-        if (sc->IsETSObjectType() && tc->IsETSObjectType()) {
-            relation->Result(false);
-            NarrowingReference(relation, sc->AsETSObjectType(), tc->AsETSObjectType());
-            if (relation->IsTrue()) {
-                return true;
-            }
+        relation->Result(false);
+        relation->IsIdenticalTo(sc, tc);
+        if (relation->IsTrue()) {
+            return true;
         }
     }
 

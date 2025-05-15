@@ -1377,3 +1377,5 @@
     }
   }
 }
+Warning: Cannot cast type 'Int[]' to 'Object[]' [cast_expressions4.ets:18:27]
+Warning: Cannot cast type 'Object[]' to 'Int[]' [cast_expressions4.ets:19:22]
