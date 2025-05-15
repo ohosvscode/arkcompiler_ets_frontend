@@ -67,7 +67,7 @@ TEST_F(LspClassHierarchyTests, GetTypeHierarchiesImpl_001)
     auto node = ark::es2panda::lsp::GetTouchingToken(context, position, false);
     auto tokenId = ark::es2panda::lsp::GetOwnerId(node);
     auto tokenName = ark::es2panda::lsp::GetIdentifierName(node);
-    auto res = ark::es2panda::lsp::GetTypeHierarchiesImpl(context, {position, "", ""});
+    auto res = ark::es2panda::lsp::GetTypeHierarchiesImpl(context, position);
     initializer.DestroyContext(context);
     const size_t parentNum1 = 3;
     const size_t parentNum2 = 1;
@@ -114,7 +114,7 @@ TEST_F(LspClassHierarchyTests, GetTypeHierarchiesImpl_002)
     auto node = ark::es2panda::lsp::GetTouchingToken(context, position, false);
     auto tokenId = ark::es2panda::lsp::GetOwnerId(node);
     auto tokenName = ark::es2panda::lsp::GetIdentifierName(node);
-    auto res = ark::es2panda::lsp::GetTypeHierarchiesImpl(context, {position, "", ""});
+    auto res = ark::es2panda::lsp::GetTypeHierarchiesImpl(context, position);
     initializer.DestroyContext(context);
     const size_t parentNum1 = 2;
     ASSERT_EQ(res.superHierarchies.subOrSuper.size(), parentNum1);
@@ -161,11 +161,45 @@ TEST_F(LspClassHierarchyTests, GetTypeHierarchiesImpl_003)
     auto tokenName = ark::es2panda::lsp::GetIdentifierName(node);
     const int fileIndex5 = 5;
     auto context5 = initializer.CreateContext(filePaths[fileIndex5].c_str(), ES2PANDA_STATE_CHECKED);
-    auto res = ark::es2panda::lsp::GetTypeHierarchiesImpl(context5, {position, "", ""}, node);
+    auto res = ark::es2panda::lsp::GetTypeHierarchiesImpl(context5, position, node);
     initializer.DestroyContext(context);
     const size_t childNum1 = 2;
     const size_t childNum2 = 2;
     ASSERT_EQ(res.subHierarchies.subOrSuper.size(), childNum1);
     ASSERT_EQ(res.subHierarchies.subOrSuper[1].subOrSuper.size(), childNum2);
+}
+
+TEST_F(LspClassHierarchyTests, GetTypeHierarchiesImpl_004)
+{
+    std::vector<std::string> fileNames = {"aa.ets", "bb.ets", "cc.ets", "dd.ets"};
+    std::vector<std::string> fileContents = {
+        R"(
+        export class AAA {}
+        )",
+        R"(
+        import { AAA } from "./aa"
+        export class BBB extends AAA {}
+    )",
+        R"(import { AAA } from "./aa"
+        class CCC extends AAA {}
+    )",
+        R"(import { BBB } from "./bb"
+        class DDD extends BBB {}
+    )"};
+    auto filePaths = CreateTempFile(fileNames, fileContents);
+    ASSERT_TRUE(filePaths.size() == fileContents.size());
+    ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
+    const int position = 26;
+    const int fileIndex = 0;
+    auto context = initializer.CreateContext(filePaths[fileIndex].c_str(), ES2PANDA_STATE_CHECKED);
+    auto node = ark::es2panda::lsp::GetTargetDeclarationNodeByPosition(context, position);
+    auto tokenId = ark::es2panda::lsp::GetOwnerId(node);
+    auto tokenName = ark::es2panda::lsp::GetIdentifierName(node);
+    const int fileIndex5 = 1;
+    auto context5 = initializer.CreateContext(filePaths[fileIndex5].c_str(), ES2PANDA_STATE_CHECKED);
+    auto res = ark::es2panda::lsp::GetTypeHierarchiesImpl(context5, position, node);
+    initializer.DestroyContext(context);
+    const size_t childNum1 = 1;
+    ASSERT_EQ(res.subHierarchies.subOrSuper.size(), childNum1);
 }
 }  // namespace
