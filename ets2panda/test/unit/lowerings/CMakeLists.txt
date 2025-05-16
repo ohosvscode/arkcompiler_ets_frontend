@@ -30,3 +30,6 @@ ets2panda_add_gtest(top_level_statements_test
 ets2panda_add_gtest(node_history_test
     CPP_SOURCES node_history.cpp
 )
+ets2panda_add_gtest(default_param_name_test
+    CPP_SOURCES default_parameters.cpp
+)

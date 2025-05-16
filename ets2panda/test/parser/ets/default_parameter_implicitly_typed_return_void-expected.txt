@@ -262,7 +262,7 @@
                     "type": "ETSParameterExpression",
                     "name": {
                       "type": "Identifier",
-                      "name": "gensym%%_1",
+                      "name": "__x__",
                       "typeAnnotation": {
                         "type": "ETSTypeReference",
                         "part": {
@@ -341,7 +341,7 @@
                     "type": "ETSParameterExpression",
                     "name": {
                       "type": "Identifier",
-                      "name": "gensym%%_2",
+                      "name": "__y__",
                       "typeAnnotation": {
                         "type": "ETSTypeReference",
                         "part": {
@@ -496,7 +496,7 @@
                               "operator": "!==",
                               "left": {
                                 "type": "Identifier",
-                                "name": "gensym%%_1",
+                                "name": "__x__",
                                 "decorators": [],
                                 "loc": {
                                   "start": {
@@ -542,7 +542,7 @@
                             },
                             "consequent": {
                               "type": "Identifier",
-                              "name": "gensym%%_1",
+                              "name": "__x__",
                               "decorators": [],
                               "loc": {
                                 "start": {
@@ -752,7 +752,7 @@
                               "operator": "!==",
                               "left": {
                                 "type": "Identifier",
-                                "name": "gensym%%_2",
+                                "name": "__y__",
                                 "decorators": [],
                                 "loc": {
                                   "start": {
@@ -798,7 +798,7 @@
                             },
                             "consequent": {
                               "type": "Identifier",
-                              "name": "gensym%%_2",
+                              "name": "__y__",
                               "decorators": [],
                               "loc": {
                                 "start": {

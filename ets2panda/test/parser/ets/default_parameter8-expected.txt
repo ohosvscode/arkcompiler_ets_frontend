@@ -556,7 +556,7 @@
                     "type": "ETSParameterExpression",
                     "name": {
                       "type": "Identifier",
-                      "name": "gensym%%_1",
+                      "name": "__param__",
                       "typeAnnotation": {
                         "type": "ETSPrimitiveType",
                         "loc": {
@@ -647,7 +647,7 @@
                               "operator": "!==",
                               "left": {
                                 "type": "Identifier",
-                                "name": "gensym%%_1",
+                                "name": "__param__",
                                 "decorators": [],
                                 "loc": {
                                   "start": {
@@ -693,7 +693,7 @@
                             },
                             "consequent": {
                               "type": "Identifier",
-                              "name": "gensym%%_1",
+                              "name": "__param__",
                               "decorators": [],
                               "loc": {
                                 "start": {
@@ -1445,7 +1445,7 @@
                     "type": "ETSParameterExpression",
                     "name": {
                       "type": "Identifier",
-                      "name": "gensym%%_2",
+                      "name": "__param__",
                       "typeAnnotation": {
                         "type": "ETSPrimitiveType",
                         "loc": {
@@ -1551,7 +1551,7 @@
                               "operator": "!==",
                               "left": {
                                 "type": "Identifier",
-                                "name": "gensym%%_2",
+                                "name": "__param__",
                                 "decorators": [],
                                 "loc": {
                                   "start": {
@@ -1597,7 +1597,7 @@
                             },
                             "consequent": {
                               "type": "Identifier",
-                              "name": "gensym%%_2",
+                              "name": "__param__",
                               "decorators": [],
                               "loc": {
                                 "start": {
@@ -2275,7 +2275,7 @@
                     "type": "ETSParameterExpression",
                     "name": {
                       "type": "Identifier",
-                      "name": "gensym%%_3",
+                      "name": "__param__",
                       "typeAnnotation": {
                         "type": "ETSPrimitiveType",
                         "loc": {
@@ -2381,7 +2381,7 @@
                               "operator": "!==",
                               "left": {
                                 "type": "Identifier",
-                                "name": "gensym%%_3",
+                                "name": "__param__",
                                 "decorators": [],
                                 "loc": {
                                   "start": {
@@ -2427,7 +2427,7 @@
                             },
                             "consequent": {
                               "type": "Identifier",
-                              "name": "gensym%%_3",
+                              "name": "__param__",
                               "decorators": [],
                               "loc": {
                                 "start": {

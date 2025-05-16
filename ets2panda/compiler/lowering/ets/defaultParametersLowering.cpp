@@ -18,6 +18,12 @@
 
 namespace ark::es2panda::compiler {
 
+static ir::Identifier *GenNewDefaultParamName(ArenaAllocator *const allocator, ir::Identifier *defaultParam)
+{
+    auto newNameStr = util::UString {"__" + std::string(defaultParam->Name()) + "__", allocator};
+    return allocator->New<ir::Identifier>(newNameStr.View(), allocator);
+}
+
 static ir::Statement *TransformInitializer(ArenaAllocator *allocator, parser::ETSParser *parser,
                                            ir::ETSParameterExpression *param)
 {
@@ -25,7 +31,7 @@ static ir::Statement *TransformInitializer(ArenaAllocator *allocator, parser::ET
     auto const init = param->Initializer();
     auto const typeAnnotation = param->TypeAnnotation();
 
-    param->SetIdent(Gensym(allocator));
+    param->SetIdent(GenNewDefaultParamName(allocator, ident));
 
     param->Ident()->SetTsTypeAnnotation(typeAnnotation);
     typeAnnotation->SetParent(param->Ident());

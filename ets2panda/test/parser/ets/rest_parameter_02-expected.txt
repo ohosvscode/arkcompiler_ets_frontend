@@ -696,7 +696,7 @@
                         "type": "ETSParameterExpression",
                         "name": {
                           "type": "Identifier",
-                          "name": "gensym%%_1",
+                          "name": "__z__",
                           "typeAnnotation": {
                             "type": "ETSPrimitiveType",
                             "loc": {
@@ -802,7 +802,7 @@
                                   "operator": "!==",
                                   "left": {
                                     "type": "Identifier",
-                                    "name": "gensym%%_1",
+                                    "name": "__z__",
                                     "decorators": [],
                                     "loc": {
                                       "start": {
@@ -848,7 +848,7 @@
                                 },
                                 "consequent": {
                                   "type": "Identifier",
-                                  "name": "gensym%%_1",
+                                  "name": "__z__",
                                   "decorators": [],
                                   "loc": {
                                     "start": {
