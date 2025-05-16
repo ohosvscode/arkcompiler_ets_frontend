@@ -54,6 +54,24 @@ public:
         }
     }
 
+
+    explicit TSEnumDeclaration(ArenaAllocator *allocator, Identifier *key, ArenaVector<AstNode *> &&members,
+                               ConstructorFlags &&flags, ir::TypeNode *typeNode)
+        : TypedStatement(AstNodeType::TS_ENUM_DECLARATION),
+          decorators_(allocator->Adapter()),
+          key_(key),
+          typeNode_(typeNode),
+          members_(std::move(members)),
+          isConst_(flags.isConst)
+    {
+        if (flags.isStatic) {
+            AddModifier(ModifierFlags::STATIC);
+        }
+        if (flags.isDeclare) {
+            AddModifier(ModifierFlags::DECLARE);
+        }
+    }
+
     [[nodiscard]] bool IsScopeBearer() const noexcept override
     {
         return true;
@@ -83,6 +101,11 @@ public:
     Identifier *Key()
     {
         return key_;
+    }
+
+    TypeNode* TypeNodes()
+    {
+        return typeNode_;
     }
 
     const ArenaVector<AstNode *> &Members() const
@@ -160,6 +183,7 @@ private:
     varbinder::LocalScope *scope_ {nullptr};
     ArenaVector<ir::Decorator *> decorators_;
     Identifier *key_;
+    ir::TypeNode *typeNode_ {nullptr};
     ArenaVector<AstNode *> members_;
     util::StringView internalName_;
     ir::ClassDefinition *boxedClass_ {nullptr};

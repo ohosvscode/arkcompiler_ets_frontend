@@ -1207,3 +1207,11 @@ syntax:
 - name: ERROR_ARKTS_NO_DEBUGGER_STATEMENT
   id: 299
   message: "Debugger statement is not supported!"
+
+- name: INVALID_ENUM_DECLARATION
+  id: 300
+  message: "Unexpected token, expected '{' or ':'."
+
+- name: UNSUPPORTED_ENUM_TYPE
+  id: 301
+  message: "Unsupported enum type annotation. Supported enum types are: int, long or double. String is allowed for literal types, not annotations."
