@@ -343,7 +343,7 @@ private:
     ir::ClassDefinition *ParseClassDefinition(bool isDeclaration, bool idRequired = true, bool isDeclare = false,
                                               bool isAbstract = false, bool isAnnotation = false);
     ir::Expression *ParseSuperClass(bool isDeclare, bool *hasSuperClass, bool *isExtendsFromNull);
-    ArenaVector<ir::TSClassImplements *> ParseTSClassImplements(bool isDeclare);
+    ArenaVector<ir::TSClassImplements *> ParseTSClassImplements(bool isDeclare, bool &isEtsImplementClass);
     void ValidateClassConstructor(const ir::MethodDefinition *ctor,
                                   const ArenaVector<ir::Statement *> &properties,
                                   bool isDeclare, bool hasConstructorFuncBody,

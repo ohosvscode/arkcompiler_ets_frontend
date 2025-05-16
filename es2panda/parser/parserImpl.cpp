@@ -120,6 +120,9 @@ Program ParserImpl::Parse(const SourceFile &sourceFile, const CompilerOptions &o
     if (util::Helpers::IsSupportAnnotationVersion(program_.TargetApiVersion())) {
         program_.SetEnableAnnotations(options.enableAnnotations);
     }
+    if (util::Helpers::IsSupportEtsInterfaceVersion(program_.TargetApiVersion())) {
+        program_.SetEnableEtsInterface(options.enableStaticInterface);
+    }
     program_.SetShared(sourceFile.isSharedModule);
     program_.SetModuleRecordFieldName(options.moduleRecordFieldName);
     program_.SetSourceLang(sourceFile.sourceLang);
@@ -3236,8 +3239,8 @@ ir::ClassDefinition *ParserImpl::ParseClassDefinition(bool isDeclaration, bool i
 
         superTypeParams = ParseTsTypeParameterInstantiation();
     }
-
-    ArenaVector<ir::TSClassImplements *> implements = ParseTSClassImplements(isDeclare);
+    bool isImplementFromEts = false;
+    ArenaVector<ir::TSClassImplements *> implements = ParseTSClassImplements(isDeclare, isImplementFromEts);
 
     if (lexer_->GetToken().Type() != lexer::TokenType::PUNCTUATOR_LEFT_BRACE) {
         ThrowSyntaxError("Unexpected token, expected '{'");
@@ -3311,7 +3314,7 @@ ir::ClassDefinition *ParserImpl::ParseClassDefinition(bool isDeclaration, bool i
 
     auto *classDefinition = AllocNode<ir::ClassDefinition>(
         classCtx.GetScope(), identNode, typeParamDecl, superTypeParams, std::move(implements), ctor, staticInitializer,
-        instanceInitializer, superClass, std::move(properties), std::move(indexSignatures), isDeclare, isAbstract);
+        instanceInitializer, superClass, std::move(properties), std::move(indexSignatures), isDeclare, isAbstract, isImplementFromEts);
 
     classDefinition->SetRange({classBodyStartLoc, classBodyEndLoc});
     if (decl != nullptr) {
@@ -3344,7 +3347,36 @@ ir::Expression *ParserImpl::ParseSuperClass(bool isDeclare, bool *hasSuperClass,
     return superClass;
 }
 
-ArenaVector<ir::TSClassImplements *> ParserImpl::ParseTSClassImplements(bool isDeclare)
+static bool CheckValidEtsImplementsName(const util::StringView &name)
+{
+    auto prefixLen = std::strlen(ir::TSClassImplements::etsImplementsPrefix);
+    if (name.Length() <= prefixLen || name.Substr(0, prefixLen) != ir::TSClassImplements::etsImplementsPrefix) {
+        return false;
+    }
+    auto posEnd = name.Utf8().find(ir::TSClassImplements::etsImplementsSuffix, prefixLen);
+    if (posEnd == std::string::npos) {
+        return false;
+    }
+    return true;
+}
+
+static void parseEtsInterfaceMessage(ir::Expression *expr, std::string &etsImplementsMsg, bool &isEtsImplements)
+{
+
+    ir::Identifier *ident =
+        expr->IsIdentifier() ? expr->AsIdentifier() : expr->AsTSQualifiedName()->Right()->AsIdentifier();
+
+    if (CheckValidEtsImplementsName(ident->Name())) {
+        auto prefixLen = std::strlen(ir::TSClassImplements::etsImplementsPrefix);
+        auto suffixLen = std::strlen(ir::TSClassImplements::etsImplementsSuffix);
+        auto posEnd = ident->Name().Utf8().find(ir::TSClassImplements::etsImplementsSuffix, prefixLen);
+        etsImplementsMsg = ident->Name().Utf8().substr(prefixLen, posEnd - prefixLen);
+        ident->SetName(ident->Name().Substr(posEnd + suffixLen, ident->Name().Length()));
+        isEtsImplements = true;
+    }
+}
+
+ArenaVector<ir::TSClassImplements *> ParserImpl::ParseTSClassImplements(bool isDeclare, bool &isEtsImplementClass)
 {
     ArenaVector<ir::TSClassImplements *> implements(Allocator()->Adapter());
 
@@ -3374,7 +3406,18 @@ ArenaVector<ir::TSClassImplements *> ParserImpl::ParseTSClassImplements(bool isD
             lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_SHIFT) {
             implTypeParams = ParseTsTypeParameterInstantiation();
         }
-        auto *impl = AllocNode<ir::TSClassImplements>(expr, implTypeParams);
+
+        std::string etsImplementsMsg = "";
+        bool isEtsImplement = false;
+        if (program_.IsEnableEtsInterface()) {
+            parseEtsInterfaceMessage(expr, etsImplementsMsg, isEtsImplement);
+        }
+
+        if (isEtsImplement) {
+            isEtsImplementClass = true;
+        }
+
+        auto *impl = AllocNode<ir::TSClassImplements>(expr, implTypeParams, etsImplementsMsg, isEtsImplement);
         impl->SetRange({implStart, lexer_->GetToken().End()});
         implements.push_back(impl);
         if (lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_COMMA) {

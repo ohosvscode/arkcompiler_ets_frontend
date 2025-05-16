@@ -65,7 +65,8 @@ public:
                              ArenaVector<TSClassImplements *> &&implements, MethodDefinition *ctor,
                              MethodDefinition *staticInitializer, MethodDefinition *instanceInitializer,
                              Expression *superClass, ArenaVector<Statement *> &&body,
-                             ArenaVector<TSIndexSignature *> &&indexSignatures, bool declare, bool abstract)
+                             ArenaVector<TSIndexSignature *> &&indexSignatures, bool declare, bool abstract,
+                             bool isImplementFromEts = false)
         : AstNode(AstNodeType::CLASS_DEFINITION),
           scope_(scope),
           ident_(ident),
@@ -81,7 +82,8 @@ public:
           declare_(declare),
           abstract_(abstract),
           exportDefault_(false),
-          isClassDecoratorPresent_(false)
+          isClassDecoratorPresent_(false),
+          isImplementFromEts_(isImplementFromEts)
     {
     }
 
@@ -231,6 +233,16 @@ public:
         return isSendable_;
     }
 
+    void SetImplementFromEts()
+    {
+        isImplementFromEts_ = true;
+    }
+
+    bool IsImplementFromEts() const
+    {
+        return isImplementFromEts_;
+    }
+
     void SetClassDecoratorPresent()
     {
         isClassDecoratorPresent_ = true;
@@ -309,6 +321,7 @@ private:
     bool hasPrivateElement_ {false};
     bool isSendable_ {false};
     bool isClassDecoratorPresent_ {false};
+    bool isImplementFromEts_ {false};
     size_t classExpectedPropertyCount_ {0};
 };
 

@@ -446,6 +446,7 @@ bool Options::Parse(int argc, const char **argv)
     panda::PandArg<std::string> dstPkgName("dst-package-name", "", "This is for modify pacakge name in input abc"\
         " file, and should always be used with srcPkgName. dstPkgName what targeting package name will be"\
         " modified to.");
+    panda::PandArg<bool> enableStaticInterface("enable-ets-interface", false, "Permits use 1.2 interface in es2abc");
 
     // aop transform
     panda::PandArg<std::string> transformLib("transform-lib", "", "aop transform lib file path");
@@ -518,6 +519,7 @@ bool Options::Parse(int argc, const char **argv)
 
     argparser_->Add(&srcPkgName);
     argparser_->Add(&dstPkgName);
+    argparser_->Add(&enableStaticInterface);
 
     argparser_->PushBackTail(&inputFile);
     argparser_->EnableTail();
@@ -745,6 +747,7 @@ bool Options::Parse(int argc, const char **argv)
     compilerOptions_.patchFixOptions.coldFix = coldFix;
 
     compilerOptions_.enableAnnotations = enableAnnotations.GetValue();
+    compilerOptions_.enableStaticInterface = enableStaticInterface.GetValue();
 
     bool transformLibIsEmpty = transformLib.GetValue().empty();
     if (!transformLibIsEmpty) {

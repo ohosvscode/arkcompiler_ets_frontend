@@ -184,6 +184,7 @@ public:
     static bool IsSupportLazyImportVersion(int apiVersion, std::string subApiVersion);
     static bool IsEnableExpectedPropertyCountApiVersion(int apiVersion);
     static bool IsSupportAnnotationVersion(int apiVersion);
+    static bool IsSupportEtsInterfaceVersion(int apiVersion);
 
     static const uint32_t MAX_DOUBLE_DIGIT = 310;
     static const uint32_t MAX_DOUBLE_PRECISION_DIGIT = 17;
@@ -224,6 +225,7 @@ public:
     static const int8_t SENDABLE_CLASS_USING_LOCAL_MODULE_VAR_MIN_SUPPORTED_API_VERSION = 18;
     static const int8_t ENABLE_EXPECTED_PROPERTY_COUNT_MIN_SUPPORTED_API_VERSION = 18;
     static const int8_t ANNOTATION_SUPPORTED_API_VERSION = 20;
+    static const int8_t ETS_INTERFACE_SUPPORTED_API_VERSION = 20;
     static constexpr std::string_view SUB_API_VERSION_1 = "beta1";
     static constexpr std::string_view SUB_API_VERSION_2 = "beta2";
     static constexpr std::string_view DEFAULT_SUB_API_VERSION = SUB_API_VERSION_1;
