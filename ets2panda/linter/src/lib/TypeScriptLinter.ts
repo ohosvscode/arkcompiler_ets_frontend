@@ -2143,7 +2143,6 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       this.handleDeclarationDestructuring(tsVarDecl);
     }
 
-    this.handleInteropAwaitImport(tsVarDecl);
     // Check variable declaration for duplicate name.
     this.checkVarDeclForDuplicateNames(tsVarDecl.name);
 
@@ -4044,6 +4043,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       return;
     } else if (this.options.arkts2) {
       this.incrementCounters(tsCallExpr, FaultID.DynamicImport);
+      this.checkInteropDynamicImport(tsCallExpr);
     }
 
     // relax rule#133 "arkts-no-runtime-import"
@@ -4060,6 +4060,33 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
         this.incrementCounters(tsProp, FaultID.ImportAssertion);
         break;
       }
+    }
+  }
+
+  private checkInteropDynamicImport(callExpr: ts.CallExpression): void {
+    if (!this.useStatic || callExpr.expression.kind !== ts.SyntaxKind.ImportKeyword) {
+      return;
+    }
+
+    const currentFile = callExpr.getSourceFile().fileName;
+    const interopType = TsUtils.resolveModuleAndCheckInterop(callExpr, currentFile);
+
+    if (!interopType) {
+      return;
+    }
+
+    switch (interopType) {
+      case InteropType.JS:
+        this.incrementCounters(callExpr, FaultID.InteropDynamicImportJs);
+        break;
+      case InteropType.TS:
+        this.incrementCounters(callExpr, FaultID.InteropDynamicImportTs);
+        break;
+      case InteropType.LEGACY:
+        this.incrementCounters(callExpr, FaultID.InteropDynamicImport);
+        break;
+      default:
+        break;
     }
   }
 
@@ -7386,63 +7413,6 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       return sourceFile.fileName.endsWith(EXTNAME_JS);
     }
     return false;
-  }
-
-  private handleInteropAwaitImport(variableDecl: ts.VariableDeclaration): void {
-    if (!this.options.arkts2 || !this.useStatic) {
-      return;
-    }
-    const initializer = variableDecl.initializer;
-
-    if (initializer === undefined) {
-      return;
-    }
-
-    if (!ts.isAwaitExpression(initializer)) {
-      return;
-    }
-    const identifier = variableDecl.name;
-
-    this.checkInteropForDynamicImport(identifier, initializer, variableDecl);
-  }
-
-  private checkInteropForDynamicImport(
-    targetNode: ts.Node,
-    initializer: ts.AwaitExpression,
-    variableDecl: ts.VariableDeclaration
-  ): void {
-    if (!ts.isIdentifier(targetNode)) {
-      return;
-    }
-
-    if (!ts.isCallExpression(initializer.expression)) {
-      return;
-    }
-    const callExpr = initializer.expression;
-    if (callExpr.expression.kind !== ts.SyntaxKind.ImportKeyword) {
-      return;
-    }
-
-    const currentFile = targetNode.getSourceFile().fileName;
-    const interopType = TsUtils.resolveModuleAndCheckInterop(callExpr, currentFile);
-
-    if (!interopType) {
-      return;
-    }
-
-    switch (interopType) {
-      case InteropType.JS:
-        this.incrementCounters(variableDecl.parent, FaultID.InteropDynamicImportJs);
-        break;
-      case InteropType.TS:
-        this.incrementCounters(variableDecl.parent, FaultID.InteropDynamicImportTs);
-        break;
-      case InteropType.LEGACY:
-        this.incrementCounters(variableDecl.parent, FaultID.InteropDynamicImport);
-        break;
-      default:
-        break;
-    }
   }
 
   handleInstanceOfExpression(node: ts.BinaryExpression): void {
