@@ -67,6 +67,28 @@ struct TypeHierarchiesInfo {
     TypeHierarchies superHierarchies;
     TypeHierarchies subHierarchies;
 };
+
+enum class ClassRelationKind { UNKNOWN, INTERFACE, CLASS, FIELD, METHOD, PROPERTY };
+
+struct ClassRelationDetails {
+    ClassRelationDetails() = default;
+    ClassRelationDetails(std::string f, size_t p, ClassRelationKind k) : fileName(std::move(f)), pos(p), kind(k) {}
+    std::string fileName;
+    size_t pos = 0;
+    ClassRelationKind kind = ClassRelationKind::UNKNOWN;
+};
+
+struct ClassHierarchyItemInfo {
+    ClassHierarchyItemInfo() = default;
+    ClassHierarchyItemInfo(std::string d, ClassRelationKind k, size_t p) : pos(p), kind(k), description(std::move(d)) {}
+    size_t pos = 0;
+    ClassRelationKind kind = ClassRelationKind::UNKNOWN;
+    std::vector<ClassRelationDetails> overridden;
+    std::vector<ClassRelationDetails> overriding;
+    std::vector<ClassRelationDetails> implemented;
+    std::vector<ClassRelationDetails> implementing;
+    std::string description;
+};
 // NOLINTEND(misc-non-private-member-variables-in-classes)
 
 ir::AstNode *GetTargetDeclarationNodeByPosition(es2panda_Context *context, size_t pos);
@@ -74,5 +96,15 @@ void GetSuperTypeHierarchies(const ir::AstNode *node, TypeHierarchies &typeHiera
                              std::set<TypeHierarchies> &superLists);
 TypeHierarchiesInfo GetTypeHierarchiesImpl(es2panda_Context *context, const ClassHierarchyInfoType &declInfo,
                                            const ir::AstNode *declaration = nullptr);
+
+/**
+ * @brief Returns class/interface hierarchys at a specific source position.
+ *
+ * @param context Parsing context for AST access.
+ * @param fileName Source file name.
+ * @param pos Character offset in source code.
+ */
+std::vector<ClassHierarchyItemInfo> GetClassHierarchies(es2panda_Context *context, const std::string &fileName,
+                                                        size_t pos);
 }  // namespace ark::es2panda::lsp
 #endif
