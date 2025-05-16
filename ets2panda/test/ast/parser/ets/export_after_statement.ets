@@ -17,3 +17,4 @@ while (false) export {
 }
 
 /* @@? 16:15 Error SyntaxError: Unexpected token 'export'. */
+/* @@? 16:15 Error SyntaxError: Missing body in while statement */
