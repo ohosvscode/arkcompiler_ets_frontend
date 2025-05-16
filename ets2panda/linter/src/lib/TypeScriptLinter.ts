@@ -4379,6 +4379,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
 
     this.handleSharedArrayBuffer(tsNewExpr);
     this.handleSdkDuplicateDeclName(tsNewExpr);
+    this.checkCreatingPrimitiveTypes(tsNewExpr);
 
     if (this.options.advancedClassChecks || this.options.arkts2) {
       const calleeExpr = tsNewExpr.expression;
@@ -4402,6 +4403,17 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     }
     this.handleSendableGenericTypes(tsNewExpr);
     this.handleInstantiatedJsObject(tsNewExpr, sym);
+  }
+
+  private checkCreatingPrimitiveTypes(tsNewExpr: ts.NewExpression): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+    const typeStr = this.tsTypeChecker.typeToString(this.tsTypeChecker.getTypeAtLocation(tsNewExpr));
+    const primitiveTypes = ['Number', 'String', 'Boolean'];
+    if (primitiveTypes.includes(typeStr)) {
+      this.incrementCounters(tsNewExpr, FaultID.CreatingPrimitiveTypes);
+    }
   }
 
   handleInstantiatedJsObject(tsNewExpr: ts.NewExpression, sym: ts.Symbol | undefined): void {
