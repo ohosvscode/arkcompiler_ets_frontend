@@ -40,6 +40,7 @@ import { compileLintOptions } from './ts-compiler/Compiler';
 import * as qEd from './autofixes/QuasiEditor';
 import { ProjectStatistics } from './statistics/ProjectStatistics';
 import type { BaseTypeScriptLinter } from './BaseTypeScriptLinter';
+import { processSyncErr } from './utils/functions/ProcessWrite';
 
 function prepareInputFilesList(cmdOptions: CommandLineOptions): string[] {
   let inputFiles = cmdOptions.inputFiles;
@@ -121,6 +122,7 @@ function lintFiles(
 
   TypeScriptLinter.initGlobals();
   InteropTypescriptLinter.initGlobals();
+  let filesCounts: number = 0;
 
   for (const srcFile of srcFiles) {
     const linter: BaseTypeScriptLinter = !options.interopCheckMode ?
@@ -130,6 +132,12 @@ function lintFiles(
     const problems = linter.problemsInfos;
     problemsInfos.set(path.normalize(srcFile.fileName), [...problems]);
     projectStats.fileStats.push(linter.fileStats);
+    filesCounts = filesCounts + 1;
+    if (options.ideInteractive) {
+      processSyncErr(
+        `{"content":"${srcFile.fileName}","messageType":1,"indicator":${filesCounts / srcFiles.length}}\n`
+      );
+    }
   }
 
   return {

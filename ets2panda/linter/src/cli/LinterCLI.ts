@@ -28,6 +28,7 @@ import { arkts2Rules } from '../lib/utils/consts/ArkTS2Rules';
 import type { ProblemInfo as HomeCheckProblemInfo } from 'homecheck';
 import { MigrationTool } from 'homecheck';
 import { getHomeCheckConfigInfo } from '../lib/HomeCheck';
+import { processSyncOut, processSyncErr } from '../lib/utils/functions/ProcessWrite';
 
 export function run(): void {
   const commandLineArgs = process.argv.slice(2);
@@ -54,7 +55,6 @@ async function runIdeInteractiveMode(cmdOptions: CommandLineOptions): Promise<vo
   cmdOptions.followSdkSettings = true;
   cmdOptions.disableStrictDiagnostics = true;
   const compileOptions = compileLintOptions(cmdOptions);
-  const result = lint(compileOptions, getEtsLoaderPath(compileOptions));
   const mergedProblems = new Map<string, HomeCheckProblemInfo[]>();
 
   if (cmdOptions.homecheck === true) {
@@ -70,6 +70,8 @@ async function runIdeInteractiveMode(cmdOptions: CommandLineOptions): Promise<vo
       mergedProblems.get(filePath)!.push(...problems);
     }
   }
+
+  const result = lint(compileOptions, getEtsLoaderPath(compileOptions));
 
   for (const [filePath, problems] of result.problemsInfos) {
     if (!mergedProblems.has(filePath)) {
@@ -90,7 +92,7 @@ async function runIdeInteractiveMode(cmdOptions: CommandLineOptions): Promise<vo
     const reportLine = JSON.stringify({ filePath, problems }) + '\n';
     await processSyncOut(reportLine);
   }
-  await processSyncErr('{"content":"report finish","messageType":1,"indictor":1}\n');
+  await processSyncErr('{"content":"report finish","messageType":1,"indicator":1}\n');
   process.exit(0);
 }
 
@@ -101,22 +103,6 @@ async function generateReportFile(reportData): Promise<void> {
   } catch (error) {
     console.error('Error generating report file:', error);
   }
-}
-
-async function processSyncOut(message: string): Promise<void> {
-  await new Promise((resolve) => {
-    process.stdout.write(message, () => {
-      resolve('success');
-    });
-  });
-}
-
-async function processSyncErr(message: string): Promise<void> {
-  await new Promise((resolve) => {
-    process.stderr.write(message, () => {
-      resolve('success');
-    });
-  });
 }
 
 function getTempFileName(): string {
