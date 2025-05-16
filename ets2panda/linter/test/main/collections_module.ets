@@ -21,8 +21,6 @@ import { collections as kitCollections } from './oh_modules/@kit.ArkTS';
 
 import { collections as definedCollections } from 'user_defined_worker'; //legal
 
-export { collections } from './oh_modules/@arkts.collections';
-
 function tesCollectionsUsage() {
 
   const collections1: collections.Array<number> = new collections.Array<number>();

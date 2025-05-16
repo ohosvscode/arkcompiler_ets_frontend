@@ -13,5 +13,6 @@
  * limitations under the License.
  */
 
-export const ARKTSUTILS_TEXT = 'ASON';
-export const ARKTSUTILS_MODULES = ['@arkts.utils', '@kit.ArkTS'];
+export const ASON_TEXT = 'ASON';
+export const ASON_MODULES = ['@arkts.utils', '@kit.ArkTS'];
+export const JSON_TEXT = 'JSON';

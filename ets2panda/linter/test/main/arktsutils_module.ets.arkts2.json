@@ -19,9 +19,9 @@
             "column": 32,
             "endLine": 28,
             "endColumn": 36,
-            "problem": "LimitedStdLibApi",
+            "problem": "LimitedStdLibNoASON",
             "suggest": "",
-            "rule": "Usage of standard library is restricted (arkts-limited-stdlib)",
+            "rule": "ASON is not supported. (arkts-no-need-stdlib-ason)",
             "severity": "ERROR"
         },
         {
@@ -29,9 +29,9 @@
             "column": 34,
             "endLine": 30,
             "endColumn": 38,
-            "problem": "LimitedStdLibApi",
+            "problem": "LimitedStdLibNoASON",
             "suggest": "",
-            "rule": "Usage of standard library is restricted (arkts-limited-stdlib)",
+            "rule": "ASON is not supported. (arkts-no-need-stdlib-ason)",
             "severity": "ERROR"
         },
         {
@@ -39,9 +39,9 @@
             "column": 32,
             "endLine": 32,
             "endColumn": 36,
-            "problem": "LimitedStdLibApi",
+            "problem": "LimitedStdLibNoASON",
             "suggest": "",
-            "rule": "Usage of standard library is restricted (arkts-limited-stdlib)",
+            "rule": "ASON is not supported. (arkts-no-need-stdlib-ason)",
             "severity": "ERROR"
         },
         {
@@ -49,9 +49,9 @@
             "column": 42,
             "endLine": 34,
             "endColumn": 46,
-            "problem": "LimitedStdLibApi",
+            "problem": "LimitedStdLibNoASON",
             "suggest": "",
-            "rule": "Usage of standard library is restricted (arkts-limited-stdlib)",
+            "rule": "ASON is not supported. (arkts-no-need-stdlib-ason)",
             "severity": "ERROR"
         }
     ]
