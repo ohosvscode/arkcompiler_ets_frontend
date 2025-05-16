@@ -83,16 +83,6 @@
             "column": 3,
             "endLine": 41,
             "endColumn": 8,
-            "problem": "CallJSFunction",
-            "suggest": "",
-            "rule": "ArkTS directly call JS functions or parameters is not supported (arkts-interop-js2s-call-js-func)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 41,
-            "column": 3,
-            "endLine": 41,
-            "endColumn": 8,
             "problem": "InteropCallObjectMethods",
             "suggest": "",
             "rule": "Calling methods of JS Object directly in interop is not allowed (arkts-interop-js2s-call-js-method)",
