@@ -333,7 +333,12 @@ void ETSFunctionType::CastTarget(TypeRelation *relation, Type *source)
         return;
     }
 
-    relation->Result(relation->InCastingContext());
+    if (source->IsETSPrimitiveType()) {
+        relation->Result(false);
+    }
+    else {
+        relation->Result(relation->InCastingContext());
+    }
 }
 
 void ETSFunctionType::IsSubtypeOf(TypeRelation *relation, Type *target)
