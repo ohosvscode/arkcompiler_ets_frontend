@@ -46,3 +46,7 @@ test262/data/test_es2021/language/statements/for-await-of/async-gen-decl-dstr-ob
 test262/data/test_es2021/built-ins/TypedArray/prototype/toLocaleString/return-result.js
 test262/data/test_es2021/language/expressions/template-literal/middle-list-many-expr-primitive.js
 # --- end of Issue #18360
+
+#28763
+test262/data/test_es2021/intl402/Segmenter/prototype/segment/segment-word-iterable.js
+# --- end of Issue #28763
