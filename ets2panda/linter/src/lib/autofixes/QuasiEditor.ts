@@ -45,7 +45,7 @@ export class QuasiEditor {
     });
   }
 
-  private generateReport(acceptedPatches: Autofix[]): void {
+  private generateReport(acceptedPatches: Autofix[], reportPath?: string): void {
     const report = {
       filePath: this.srcFileName,
       fixCount: acceptedPatches.length,
@@ -59,7 +59,9 @@ export class QuasiEditor {
       })
     };
 
-    const reportPath = './autofix-report.html';
+    if (reportPath === undefined) {
+      reportPath = './autofix-report.html';
+    }
 
     try {
       let existingReports: any[] = [];
@@ -79,12 +81,12 @@ export class QuasiEditor {
     }
   }
 
-  fix(problemInfos: ProblemInfo[]): string {
+  fix(problemInfos: ProblemInfo[], reportPath?: string): string {
     const acceptedPatches = QuasiEditor.sortAndRemoveIntersections(problemInfos);
     const result = this.applyFixes(acceptedPatches);
 
     if (this.linterOpts.migrationReport) {
-      this.generateReport(acceptedPatches);
+      this.generateReport(acceptedPatches, reportPath);
     }
 
     return result;

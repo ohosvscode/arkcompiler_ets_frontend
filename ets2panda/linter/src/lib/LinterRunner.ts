@@ -203,7 +203,7 @@ function fix(linterConfig: LinterConfig, lintResult: LintRunResult, updatedSourc
     }
 
     const qe: qEd.QuasiEditor = new qEd.QuasiEditor(fileName, srcFile.text, linterConfig.cmdOptions.linterOptions);
-    updatedSourceTexts.set(fileName, qe.fix(problemInfos));
+    updatedSourceTexts.set(fileName, qe.fix(problemInfos, linterConfig.cmdOptions.outputFilePath));
     appliedFix = true;
   });
 

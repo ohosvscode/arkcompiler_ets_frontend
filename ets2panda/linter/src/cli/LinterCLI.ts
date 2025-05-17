@@ -70,22 +70,25 @@ async function runIdeInteractiveMode(cmdOptions: CommandLineOptions): Promise<vo
       mergedProblems.get(filePath)!.push(...problems);
     }
   }
-  const result = lint(compileOptions, getEtsLoaderPath(compileOptions), homeCheckResult);
 
-  for (const [filePath, problems] of result.problemsInfos) {
-    if (!mergedProblems.has(filePath)) {
-      mergedProblems.set(filePath, []);
+  if (cmdOptions.skipLinter === undefined || !cmdOptions.skipLinter) {
+    const result = lint(compileOptions, getEtsLoaderPath(compileOptions), homeCheckResult);
+    for (const [filePath, problems] of result.problemsInfos) {
+      if (!mergedProblems.has(filePath)) {
+        mergedProblems.set(filePath, []);
+      }
+      let filteredProblems = problems;
+      if (cmdOptions.linterOptions.arkts2) {
+        filteredProblems = problems.filter((problem) => {
+          return arkts2Rules.includes(problem.ruleTag);
+        });
+      }
+      mergedProblems.get(filePath)!.push(...filteredProblems);
     }
-    let filteredProblems = problems;
-    if (cmdOptions.linterOptions.arkts2) {
-      filteredProblems = problems.filter((problem) => {
-        return arkts2Rules.includes(problem.ruleTag);
-      });
-    }
-    mergedProblems.get(filePath)!.push(...filteredProblems);
   }
+
   const reportData = Object.fromEntries(mergedProblems);
-  await generateReportFile(reportData);
+  await generateReportFile(reportData, cmdOptions.outputFilePath);
 
   for (const [filePath, problems] of mergedProblems) {
     const reportLine = JSON.stringify({ filePath, problems }) + '\n';
@@ -95,8 +98,10 @@ async function runIdeInteractiveMode(cmdOptions: CommandLineOptions): Promise<vo
   process.exit(0);
 }
 
-async function generateReportFile(reportData): Promise<void> {
-  const reportFilePath = path.join('scan-report.json');
+async function generateReportFile(reportData, reportFilePath?: string): Promise<void> {
+  if (reportFilePath === undefined) {
+    reportFilePath = path.join('scan-report.json');
+  }
   try {
     await fs.promises.writeFile(reportFilePath, JSON.stringify(reportData, null, 2));
   } catch (error) {
