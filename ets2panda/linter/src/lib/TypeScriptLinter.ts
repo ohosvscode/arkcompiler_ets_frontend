@@ -8779,6 +8779,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     this.incrementCounters(node.name, FaultID.CustomLayoutNeedAddDecorator, autofix);
   }
 
+  
   private handleArkTSPropertyAccess(expr: ts.BinaryExpression): void {
     if (!this.useStatic || !this.options.arkts2 || !TypeScriptLinter.isBinaryOperations(expr.operatorToken.kind)) {
       return;
