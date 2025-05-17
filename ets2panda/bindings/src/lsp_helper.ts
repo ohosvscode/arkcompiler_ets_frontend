@@ -73,81 +73,60 @@ export class Lsp {
     this.moduleToBuildConfig = JSON.parse(fs.readFileSync(buildConfigPath, 'utf-8'));
   }
 
-  getDefinitionAtPosition(filename: String, offset: number): LspDefinitionData {
-    let lspDriverHelper = new LspDriverHelper();
-    let filePath = path.resolve(filename.valueOf());
-    let arktsconfig = this.fileNameToArktsconfig[filePath];
-    let ets2pandaCmd = ['-', '--extension', 'ets', '--arktsconfig', arktsconfig];
-    let localCfg = lspDriverHelper.createCfg(ets2pandaCmd, filePath, this.pandaLibPath);
-    const source = this.getFileContent(filePath).replace(/\r\n/g, '\n');
-    let localCtx = lspDriverHelper.createCtx(source, filePath, localCfg);
-    PluginDriver.getInstance().getPluginContext().setContextPtr(localCtx);
-    lspDriverHelper.proceedToState(localCtx, Es2pandaContextState.ES2PANDA_STATE_PARSED);
-    PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
-    lspDriverHelper.proceedToState(localCtx, Es2pandaContextState.ES2PANDA_STATE_CHECKED);
-    let ptr = global.es2panda._getDefinitionAtPosition(localCtx, offset);
-    PluginDriver.getInstance().runPluginHook(PluginHook.CLEAN);
-    lspDriverHelper.destroyContext(localCtx);
-    lspDriverHelper.destroyConfig(localCfg);
-    return new LspDefinitionData(ptr);
+  private withContext<T>(filename: string, runner: (ctx: any) => T): T {
+    const filePath = path.resolve(filename)
+    const arktsconfig = this.fileNameToArktsconfig[filePath]
+    const lspDriverHelper = new LspDriverHelper()
+    let ets2pandaCmd = ['-', '--extension', 'ets', '--arktsconfig', arktsconfig]
+    let localCfg = lspDriverHelper.createCfg(ets2pandaCmd, filePath, this.pandaLibPath)
+    const source = fs.readFileSync(filePath, 'utf8').toString().replace(/\r\n/g, '\n');
+    const localCtx = lspDriverHelper.createCtx(source, filePath, localCfg)
+    PluginDriver.getInstance().getPluginContext().setContextPtr(localCtx)
+    lspDriverHelper.proceedToState(localCtx, Es2pandaContextState.ES2PANDA_STATE_PARSED)
+    PluginDriver.getInstance().runPluginHook(PluginHook.PARSED)
+    lspDriverHelper.proceedToState(localCtx, Es2pandaContextState.ES2PANDA_STATE_CHECKED)
+    const result = runner(localCtx)
+    PluginDriver.getInstance().runPluginHook(PluginHook.CLEAN)
+    lspDriverHelper.destroyContext(localCtx)
+    lspDriverHelper.destroyConfig(localCfg)
+    return result
   }
 
-  getSemanticDiagnostics(filename: String): LspDiagsNode {
-    let lspDriverHelper = new LspDriverHelper();
-    let filePath = path.resolve(filename.valueOf());
-    let arktsconfig = this.fileNameToArktsconfig[filePath];
-    let ets2pandaCmd = ['-', '--extension', 'ets', '--arktsconfig', arktsconfig];
-    let pandaLibPath: string = path.resolve(__dirname, '../../ets2panda/lib');
-    let localCfg = lspDriverHelper.createCfg(ets2pandaCmd, filePath, pandaLibPath);
-    const source = this.getFileContent(filePath).replace(/\r\n/g, '\n');
-    let localCtx = lspDriverHelper.createCtx(source, filePath, localCfg);
-    PluginDriver.getInstance().getPluginContext().setContextPtr(localCtx);
-    lspDriverHelper.proceedToState(localCtx, Es2pandaContextState.ES2PANDA_STATE_PARSED);
-    PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
-    lspDriverHelper.proceedToState(localCtx, Es2pandaContextState.ES2PANDA_STATE_CHECKED);
-    let ptr = global.es2panda._getSemanticDiagnostics(localCtx);
-    PluginDriver.getInstance().runPluginHook(PluginHook.CLEAN);
-    lspDriverHelper.destroyContext(localCtx);
-    lspDriverHelper.destroyConfig(localCfg);
-    return new LspDiagsNode(ptr);
+  getDefinitionAtPosition(filename: string, offset: number): LspDefinitionData {
+    return this.withContext(filename, ctx => new LspDefinitionData(global.es2panda._getDefinitionAtPosition(ctx, offset)))
   }
 
-  getCurrentTokenValue(filename: String, offset: number): string {
-    let lspDriverHelper = new LspDriverHelper();
-    let filePath = path.resolve(filename.valueOf());
-    let arktsconfig = this.fileNameToArktsconfig[filePath];
-    let ets2pandaCmd = ['-', '--extension', 'ets', '--arktsconfig', arktsconfig];
-    let localCfg = lspDriverHelper.createCfg(ets2pandaCmd, filePath, this.pandaLibPath);
-    const source = this.getFileContent(filePath).replace(/\r\n/g, '\n');
-    let localCtx = lspDriverHelper.createCtx(source, filePath, localCfg);
-    PluginDriver.getInstance().getPluginContext().setContextPtr(localCtx);
-    lspDriverHelper.proceedToState(localCtx, Es2pandaContextState.ES2PANDA_STATE_PARSED);
-    PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
-    lspDriverHelper.proceedToState(localCtx, Es2pandaContextState.ES2PANDA_STATE_CHECKED);
-    let ptr = global.es2panda._getCurrentTokenValue(localCtx, offset);
-    PluginDriver.getInstance().runPluginHook(PluginHook.CLEAN);
-    lspDriverHelper.destroyContext(localCtx);
-    lspDriverHelper.destroyConfig(localCfg);
-    return unpackString(ptr);
+  getSemanticDiagnostics(filename: string): LspDiagsNode {
+    return this.withContext(filename, ctx => new LspDiagsNode(global.es2panda._getSemanticDiagnostics(ctx)))
+
   }
 
-  getImplementationAtPosition(filename: String, offset: number): LspDefinitionData {
-    let lspDriverHelper = new LspDriverHelper();
-    let filePath = path.resolve(filename.valueOf());
-    let arktsconfig = this.fileNameToArktsconfig[filePath];
-    let ets2pandaCmd = ['-', '--extension', 'ets', '--arktsconfig', arktsconfig];
-    let localCfg = lspDriverHelper.createCfg(ets2pandaCmd, filePath, this.pandaLibPath);
-    const source = this.getFileContent(filePath).replace(/\r\n/g, '\n');
-    let localCtx = lspDriverHelper.createCtx(source, filePath, localCfg);
-    PluginDriver.getInstance().getPluginContext().setContextPtr(localCtx);
-    lspDriverHelper.proceedToState(localCtx, Es2pandaContextState.ES2PANDA_STATE_PARSED);
-    PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
-    lspDriverHelper.proceedToState(localCtx, Es2pandaContextState.ES2PANDA_STATE_CHECKED);
-    let ptr = global.es2panda._getImplementationAtPosition(localCtx, offset);
-    PluginDriver.getInstance().runPluginHook(PluginHook.CLEAN);
-    lspDriverHelper.destroyContext(localCtx);
-    lspDriverHelper.destroyConfig(localCfg);
-    return new LspDefinitionData(ptr);
+  getSyntacticDiagnostics(filename: string): LspDiagsNode {
+    return this.withContext(filename, ctx => new LspDiagsNode(global.es2panda._getSyntacticDiagnostics(ctx)))
+  }
+
+  getSuggestionDiagnostics(filename: string): LspDiagsNode {
+    return this.withContext(filename, ctx => new LspDiagsNode(global.es2panda._getSuggestionDiagnostics(ctx)))
+  }
+
+  getCurrentTokenValue(filename: string, offset: number): string {
+    return this.withContext(filename, ctx => unpackString(global.es2panda._getCurrentTokenValue(ctx, offset)))
+  }
+
+  getQuickInfoAtPosition(filename: string, offset: number): LspQuickInfo {
+    return this.withContext(filename, ctx => new LspQuickInfo(global.es2panda._getQuickInfoAtPosition(filename, ctx, offset)))
+  }
+
+  getDocumentHighlights(filename: string, offset: number): LspDocumentHighlightsReferences {
+    return this.withContext(filename, ctx => new LspDocumentHighlightsReferences(global.es2panda._getDocumentHighlights(ctx, offset)))
+  }
+
+  getCompletionAtPosition(filename: string, offset: number): LspCompletionInfo {
+    return this.withContext(filename, ctx => new LspCompletionInfo(global.es2panda._getCompletionAtPosition(ctx, offset)))
+  }
+
+  getImplementationAtPosition(filename: string, offset: number): LspDefinitionData {
+    return this.withContext(filename, ctx => new LspDefinitionData(global.es2panda._getImplementationAtPosition(ctx, offset)))
   }
 
   getFileReferences(filename: String): LspReferenceData[] {
@@ -234,128 +213,8 @@ export class Lsp {
     return Array.from(new Set(result));
   }
 
-  getSyntacticDiagnostics(filename: String): LspDiagsNode {
-    let lspDriverHelper = new LspDriverHelper();
-    let filePath = path.resolve(filename.valueOf());
-    let arktsconfig = this.fileNameToArktsconfig[filePath];
-    let ets2pandaCmd = ['-', '--extension', 'ets', '--arktsconfig', arktsconfig];
-    let localCfg = lspDriverHelper.createCfg(ets2pandaCmd, filePath, this.pandaLibPath);
-    const source = this.getFileContent(filePath).replace(/\r\n/g, '\n');
-    let localCtx = lspDriverHelper.createCtx(source, filePath, localCfg);
-    PluginDriver.getInstance().getPluginContext().setContextPtr(localCtx);
-    lspDriverHelper.proceedToState(localCtx, Es2pandaContextState.ES2PANDA_STATE_PARSED);
-    PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
-    lspDriverHelper.proceedToState(localCtx, Es2pandaContextState.ES2PANDA_STATE_CHECKED);
-    let ptr = global.es2panda._getSyntacticDiagnostics(localCtx);
-    PluginDriver.getInstance().runPluginHook(PluginHook.CLEAN);
-    lspDriverHelper.destroyContext(localCtx);
-    lspDriverHelper.destroyConfig(localCfg);
-    return new LspDiagsNode(ptr);
-  }
-
-  getSuggestionDiagnostics(filename: String): LspDiagsNode {
-    let lspDriverHelper = new LspDriverHelper();
-    let filePath = path.resolve(filename.valueOf());
-    let arktsconfig = this.fileNameToArktsconfig[filePath];
-    let ets2pandaCmd = ['-', '--extension', 'ets', '--arktsconfig', arktsconfig];
-    let localCfg = lspDriverHelper.createCfg(ets2pandaCmd, filePath, this.pandaLibPath);
-    const source = this.getFileContent(filePath).replace(/\r\n/g, '\n');
-    let localCtx = lspDriverHelper.createCtx(source, filePath, localCfg);
-    PluginDriver.getInstance().getPluginContext().setContextPtr(localCtx);
-    lspDriverHelper.proceedToState(localCtx, Es2pandaContextState.ES2PANDA_STATE_PARSED);
-    PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
-    lspDriverHelper.proceedToState(localCtx, Es2pandaContextState.ES2PANDA_STATE_CHECKED);
-    let ptr = global.es2panda._getSuggestionDiagnostics(localCtx);
-    PluginDriver.getInstance().runPluginHook(PluginHook.CLEAN);
-    lspDriverHelper.destroyContext(localCtx);
-    lspDriverHelper.destroyConfig(localCfg);
-    return new LspDiagsNode(ptr);
-  }
-
-  getQuickInfoAtPosition(filename: String, offset: number): LspQuickInfo {
-    let lspDriverHelper = new LspDriverHelper();
-    let filePath = path.resolve(filename.valueOf());
-    let arktsconfig = this.fileNameToArktsconfig[filePath];
-    let ets2pandaCmd = ['-', '--extension', 'ets', '--arktsconfig', arktsconfig];
-    let localCfg = lspDriverHelper.createCfg(ets2pandaCmd, filePath, this.pandaLibPath);
-    const source = this.getFileContent(filePath).replace(/\r\n/g, '\n');
-    let localCtx = lspDriverHelper.createCtx(source, filePath, localCfg);
-    PluginDriver.getInstance().getPluginContext().setContextPtr(localCtx);
-    lspDriverHelper.proceedToState(localCtx, Es2pandaContextState.ES2PANDA_STATE_PARSED);
-    PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
-    lspDriverHelper.proceedToState(localCtx, Es2pandaContextState.ES2PANDA_STATE_CHECKED);
-    let ptr = global.es2panda._getQuickInfoAtPosition(filename, localCtx, offset);
-    PluginDriver.getInstance().runPluginHook(PluginHook.CLEAN);
-    lspDriverHelper.destroyContext(localCtx);
-    lspDriverHelper.destroyConfig(localCfg);
-    return new LspQuickInfo(ptr);
-  }
-
-  getDocumentHighlights(filename: String, offset: number): LspDocumentHighlightsReferences {
-    let lspDriverHelper = new LspDriverHelper();
-    let filePath = path.resolve(filename.valueOf());
-    let arktsconfig = this.fileNameToArktsconfig[filePath];
-    let ets2pandaCmd = ['-', '--extension', 'ets', '--arktsconfig', arktsconfig];
-    let localCfg = lspDriverHelper.createCfg(ets2pandaCmd, filePath, this.pandaLibPath);
-    const source = this.getFileContent(filePath).replace(/\r\n/g, '\n');
-    let localCtx = lspDriverHelper.createCtx(source, filePath, localCfg);
-    PluginDriver.getInstance().getPluginContext().setContextPtr(localCtx);
-    lspDriverHelper.proceedToState(localCtx, Es2pandaContextState.ES2PANDA_STATE_PARSED);
-    PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
-    lspDriverHelper.proceedToState(localCtx, Es2pandaContextState.ES2PANDA_STATE_CHECKED);
-    let ptr = global.es2panda._getDocumentHighlights(localCtx, offset);
-    PluginDriver.getInstance().runPluginHook(PluginHook.CLEAN);
-    lspDriverHelper.destroyContext(localCtx);
-    lspDriverHelper.destroyConfig(localCfg);
-    return new LspDocumentHighlightsReferences(ptr);
-  }
-
-  getCompletionAtPosition(filename: String, offset: number): LspCompletionInfo {
-    let lspDriverHelper = new LspDriverHelper();
-    let filePath = path.resolve(filename.valueOf());
-    let arktsconfig = this.fileNameToArktsconfig[filePath];
-    let ets2pandaCmd = ['-', '--extension', 'ets', '--arktsconfig', arktsconfig];
-    let localCfg = lspDriverHelper.createCfg(ets2pandaCmd, filePath, this.pandaLibPath);
-    let source = this.getFileContent(filePath).replace(/\r\n/g, '\n');
-    // This is a temporary solution to support "obj." with wildcard for better solution in internal issue.
-    if (source[offset - 1] === '.') {
-      const wildcard = '_WILDCARD';
-      if (offset < source.length + 1) {
-        source = source.slice(0, offset) + wildcard + source.slice(offset);
-      } else {
-        source += wildcard;
-      }
-      offset += wildcard.length;
-    }
-    let localCtx = lspDriverHelper.createCtx(source, filePath, localCfg);
-    PluginDriver.getInstance().getPluginContext().setContextPtr(localCtx);
-    lspDriverHelper.proceedToState(localCtx, Es2pandaContextState.ES2PANDA_STATE_PARSED);
-    PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
-    lspDriverHelper.proceedToState(localCtx, Es2pandaContextState.ES2PANDA_STATE_CHECKED);
-    let ptr = global.es2panda._getCompletionAtPosition(localCtx, offset);
-    PluginDriver.getInstance().runPluginHook(PluginHook.CLEAN);
-    lspDriverHelper.destroyContext(localCtx);
-    lspDriverHelper.destroyConfig(localCfg);
-    return new LspCompletionInfo(ptr);
-  }
-
-  toLineColumnOffset(filename: String, offset: number): LspLineAndCharacter {
-    let lspDriverHelper = new LspDriverHelper();
-    let filePath = path.resolve(filename.valueOf());
-    let arktsconfig = this.fileNameToArktsconfig[filePath];
-    let ets2pandaCmd = ['-', '--extension', 'ets', '--arktsconfig', arktsconfig];
-    let localCfg = lspDriverHelper.createCfg(ets2pandaCmd, filePath, this.pandaLibPath);
-    const source = this.getFileContent(filePath).replace(/\r\n/g, '\n');
-    let localCtx = lspDriverHelper.createCtx(source, filePath, localCfg);
-    PluginDriver.getInstance().getPluginContext().setContextPtr(localCtx);
-    lspDriverHelper.proceedToState(localCtx, Es2pandaContextState.ES2PANDA_STATE_PARSED);
-    PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
-    lspDriverHelper.proceedToState(localCtx, Es2pandaContextState.ES2PANDA_STATE_CHECKED);
-    let ptr = global.es2panda._toLineColumnOffset(localCtx, offset);
-    PluginDriver.getInstance().runPluginHook(PluginHook.CLEAN);
-    lspDriverHelper.destroyContext(localCtx);
-    lspDriverHelper.destroyConfig(localCfg);
-    return new LspLineAndCharacter(ptr);
+  toLineColumnOffset(filename: string, offset: number): LspLineAndCharacter {
+    return this.withContext(filename, ctx => new LspLineAndCharacter(global.es2panda._toLineColumnOffset(ctx, offset)))
   }
 
   getSpanOfEnclosingComment(filename: String, offset: number, onlyMultiLine: boolean): LspTextSpan {
