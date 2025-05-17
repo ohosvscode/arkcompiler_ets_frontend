@@ -18,7 +18,7 @@
             "line": 17,
             "column": 1,
             "endLine": 17,
-            "endColumn": 59,
+            "endColumn": 51,
             "problem": "ImportAfterStatement",
             "suggest": "",
             "rule": "\"import\" statements after other statements are not allowed (arkts-no-misplaced-imports)",
@@ -28,26 +28,26 @@
             "line": 17,
             "column": 1,
             "endLine": 17,
-            "endColumn": 59,
+            "endColumn": 51,
             "problem": "InterOpImportJs",
             "autofix": [
                 {
                     "start": 619,
-                    "end": 677,
+                    "end": 669,
                     "replacementText": "",
                     "line": 17,
                     "column": 1,
                     "endLine": 17,
-                    "endColumn": 59
+                    "endColumn": 51
                 },
                 {
-                    "start": 1102,
-                    "end": 1102,
-                    "replacementText": "let GeneratedImportVar_1 = ESObject.load('./oh_modules/interop_import_js_rules');\nlet foo = GeneratedImportVar_1.getPropertyByName('foo');\n",
+                    "start": 1038,
+                    "end": 1038,
+                    "replacementText": "let GeneratedImportVar_1 = ESObject.load('./interop_import_js_rules_js');\nlet foo = GeneratedImportVar_1.getPropertyByName('foo');\n",
                     "line": 17,
                     "column": 1,
                     "endLine": 17,
-                    "endColumn": 59
+                    "endColumn": 51
                 }
             ],
             "suggest": "",
@@ -58,7 +58,7 @@
             "line": 18,
             "column": 1,
             "endLine": 18,
-            "endColumn": 64,
+            "endColumn": 56,
             "problem": "ImportAfterStatement",
             "suggest": "",
             "rule": "\"import\" statements after other statements are not allowed (arkts-no-misplaced-imports)",
@@ -68,26 +68,26 @@
             "line": 18,
             "column": 1,
             "endLine": 18,
-            "endColumn": 64,
+            "endColumn": 56,
             "problem": "InterOpImportJs",
             "autofix": [
                 {
-                    "start": 678,
-                    "end": 741,
+                    "start": 670,
+                    "end": 725,
                     "replacementText": "",
                     "line": 18,
                     "column": 1,
                     "endLine": 18,
-                    "endColumn": 64
+                    "endColumn": 56
                 },
                 {
-                    "start": 1102,
-                    "end": 1102,
-                    "replacementText": "let GeneratedImportVar_2 = ESObject.load('./oh_modules/interop_import_js_rules');\nlet ff1 = GeneratedImportVar_2.getPropertyByName('ff1');\nlet ff2 = GeneratedImportVar_2.getPropertyByName('ff2');\n",
+                    "start": 1038,
+                    "end": 1038,
+                    "replacementText": "let GeneratedImportVar_2 = ESObject.load('./interop_import_js_rules_js');\nlet ff1 = GeneratedImportVar_2.getPropertyByName('ff1');\nlet ff2 = GeneratedImportVar_2.getPropertyByName('ff2');\n",
                     "line": 18,
                     "column": 1,
                     "endLine": 18,
-                    "endColumn": 64
+                    "endColumn": 56
                 }
             ],
             "suggest": "",
@@ -98,7 +98,7 @@
             "line": 20,
             "column": 1,
             "endLine": 20,
-            "endColumn": 57,
+            "endColumn": 49,
             "problem": "ImportAfterStatement",
             "suggest": "",
             "rule": "\"import\" statements after other statements are not allowed (arkts-no-misplaced-imports)",
@@ -108,26 +108,26 @@
             "line": 20,
             "column": 1,
             "endLine": 20,
-            "endColumn": 57,
+            "endColumn": 49,
             "problem": "InterOpImportJs",
             "autofix": [
                 {
-                    "start": 743,
-                    "end": 799,
+                    "start": 727,
+                    "end": 775,
                     "replacementText": "",
                     "line": 20,
                     "column": 1,
                     "endLine": 20,
-                    "endColumn": 57
+                    "endColumn": 49
                 },
                 {
-                    "start": 1102,
-                    "end": 1102,
-                    "replacementText": "let GeneratedImportVar_3 = ESObject.load('./oh_modules/interop_import_js_rules');\nlet A = GeneratedImportVar_3.getPropertyByName('A');\n",
+                    "start": 1038,
+                    "end": 1038,
+                    "replacementText": "let GeneratedImportVar_3 = ESObject.load('./interop_import_js_rules_js');\nlet A = GeneratedImportVar_3.getPropertyByName('A');\n",
                     "line": 20,
                     "column": 1,
                     "endLine": 20,
-                    "endColumn": 57
+                    "endColumn": 49
                 }
             ],
             "suggest": "",
@@ -138,7 +138,7 @@
             "line": 21,
             "column": 1,
             "endLine": 21,
-            "endColumn": 57,
+            "endColumn": 49,
             "problem": "ImportAfterStatement",
             "suggest": "",
             "rule": "\"import\" statements after other statements are not allowed (arkts-no-misplaced-imports)",
@@ -148,26 +148,26 @@
             "line": 21,
             "column": 1,
             "endLine": 21,
-            "endColumn": 57,
+            "endColumn": 49,
             "problem": "InterOpImportJs",
             "autofix": [
                 {
-                    "start": 800,
-                    "end": 856,
+                    "start": 776,
+                    "end": 824,
                     "replacementText": "",
                     "line": 21,
                     "column": 1,
                     "endLine": 21,
-                    "endColumn": 57
+                    "endColumn": 49
                 },
                 {
-                    "start": 1102,
-                    "end": 1102,
-                    "replacementText": "let GeneratedImportVar_4 = ESObject.load('./oh_modules/interop_import_js_rules');\nlet C = GeneratedImportVar_4.getPropertyByName('C');\n",
+                    "start": 1038,
+                    "end": 1038,
+                    "replacementText": "let GeneratedImportVar_4 = ESObject.load('./interop_import_js_rules_js');\nlet C = GeneratedImportVar_4.getPropertyByName('C');\n",
                     "line": 21,
                     "column": 1,
                     "endLine": 21,
-                    "endColumn": 57
+                    "endColumn": 49
                 }
             ],
             "suggest": "",
@@ -178,7 +178,7 @@
             "line": 23,
             "column": 1,
             "endLine": 23,
-            "endColumn": 59,
+            "endColumn": 51,
             "problem": "ImportAfterStatement",
             "suggest": "",
             "rule": "\"import\" statements after other statements are not allowed (arkts-no-misplaced-imports)",
@@ -188,26 +188,26 @@
             "line": 23,
             "column": 1,
             "endLine": 23,
-            "endColumn": 59,
+            "endColumn": 51,
             "problem": "InterOpImportJs",
             "autofix": [
                 {
-                    "start": 858,
-                    "end": 916,
+                    "start": 826,
+                    "end": 876,
                     "replacementText": "",
                     "line": 23,
                     "column": 1,
                     "endLine": 23,
-                    "endColumn": 59
+                    "endColumn": 51
                 },
                 {
-                    "start": 1102,
-                    "end": 1102,
-                    "replacementText": "let GeneratedImportVar_5 = ESObject.load('./oh_modules/interop_import_js_rules');\nlet ff3 = GeneratedImportVar_5.getPropertyByName('ff3');\n",
+                    "start": 1038,
+                    "end": 1038,
+                    "replacementText": "let GeneratedImportVar_5 = ESObject.load('./interop_import_js_rules_js');\nlet ff3 = GeneratedImportVar_5.getPropertyByName('ff3');\n",
                     "line": 23,
                     "column": 1,
                     "endLine": 23,
-                    "endColumn": 59
+                    "endColumn": 51
                 }
             ],
             "suggest": "",
@@ -218,7 +218,7 @@
             "line": 25,
             "column": 1,
             "endLine": 25,
-            "endColumn": 59,
+            "endColumn": 51,
             "problem": "ImportAfterStatement",
             "suggest": "",
             "rule": "\"import\" statements after other statements are not allowed (arkts-no-misplaced-imports)",
@@ -228,26 +228,26 @@
             "line": 25,
             "column": 1,
             "endLine": 25,
-            "endColumn": 59,
+            "endColumn": 51,
             "problem": "InterOpImportJs",
             "autofix": [
                 {
-                    "start": 918,
-                    "end": 976,
+                    "start": 878,
+                    "end": 928,
                     "replacementText": "",
                     "line": 25,
                     "column": 1,
                     "endLine": 25,
-                    "endColumn": 59
+                    "endColumn": 51
                 },
                 {
-                    "start": 1102,
-                    "end": 1102,
-                    "replacementText": "let GeneratedImportVar_6 = ESObject.load('./oh_modules/interop_import_js_rules');\nlet ff4 = GeneratedImportVar_6.getPropertyByName('ff4');\n",
+                    "start": 1038,
+                    "end": 1038,
+                    "replacementText": "let GeneratedImportVar_6 = ESObject.load('./interop_import_js_rules_js');\nlet ff4 = GeneratedImportVar_6.getPropertyByName('ff4');\n",
                     "line": 25,
                     "column": 1,
                     "endLine": 25,
-                    "endColumn": 59
+                    "endColumn": 51
                 }
             ],
             "suggest": "",
@@ -258,7 +258,7 @@
             "line": 27,
             "column": 1,
             "endLine": 27,
-            "endColumn": 62,
+            "endColumn": 54,
             "problem": "ImportAfterStatement",
             "suggest": "",
             "rule": "\"import\" statements after other statements are not allowed (arkts-no-misplaced-imports)",
@@ -268,26 +268,26 @@
             "line": 27,
             "column": 1,
             "endLine": 27,
-            "endColumn": 62,
+            "endColumn": 54,
             "problem": "InterOpImportJs",
             "autofix": [
                 {
-                    "start": 978,
-                    "end": 1039,
+                    "start": 930,
+                    "end": 983,
                     "replacementText": "",
                     "line": 27,
                     "column": 1,
                     "endLine": 27,
-                    "endColumn": 62
+                    "endColumn": 54
                 },
                 {
-                    "start": 1102,
-                    "end": 1102,
-                    "replacementText": "let GeneratedImportVar_7 = ESObject.load('./oh_modules/interop_import_js_rules');\nlet handle = GeneratedImportVar_7.getPropertyByName('handle');\n",
+                    "start": 1038,
+                    "end": 1038,
+                    "replacementText": "let GeneratedImportVar_7 = ESObject.load('./interop_import_js_rules_js');\nlet handle = GeneratedImportVar_7.getPropertyByName('handle');\n",
                     "line": 27,
                     "column": 1,
                     "endLine": 27,
-                    "endColumn": 62
+                    "endColumn": 54
                 }
             ],
             "suggest": "",
@@ -298,7 +298,7 @@
             "line": 29,
             "column": 1,
             "endLine": 29,
-            "endColumn": 62,
+            "endColumn": 54,
             "problem": "ImportAfterStatement",
             "suggest": "",
             "rule": "\"import\" statements after other statements are not allowed (arkts-no-misplaced-imports)",
@@ -308,26 +308,26 @@
             "line": 29,
             "column": 1,
             "endLine": 29,
-            "endColumn": 62,
+            "endColumn": 54,
             "problem": "InterOpImportJs",
             "autofix": [
                 {
-                    "start": 1041,
-                    "end": 1102,
+                    "start": 985,
+                    "end": 1038,
                     "replacementText": "",
                     "line": 29,
                     "column": 1,
                     "endLine": 29,
-                    "endColumn": 62
+                    "endColumn": 54
                 },
                 {
-                    "start": 1102,
-                    "end": 1102,
-                    "replacementText": "let GeneratedImportVar_8 = ESObject.load('./oh_modules/interop_import_js_rules');\nlet expand = GeneratedImportVar_8.getPropertyByName('expand');\n",
+                    "start": 1038,
+                    "end": 1038,
+                    "replacementText": "let GeneratedImportVar_8 = ESObject.load('./interop_import_js_rules_js');\nlet expand = GeneratedImportVar_8.getPropertyByName('expand');\n",
                     "line": 29,
                     "column": 1,
                     "endLine": 29,
-                    "endColumn": 62
+                    "endColumn": 54
                 }
             ],
             "suggest": "",
@@ -342,8 +342,8 @@
             "problem": "InteropObjectProperty",
             "autofix": [
                 {
-                    "start": 1108,
-                    "end": 1118,
+                    "start": 1044,
+                    "end": 1054,
                     "replacementText": "foo.getPropertyByName(\"isGood\")",
                     "line": 31,
                     "column": 5,
@@ -364,8 +364,8 @@
             "autofix": [
                 {
                     "replacementText": "foo.getPropertyByName('isGood').toBoolean()",
-                    "start": 1108,
-                    "end": 1118,
+                    "start": 1044,
+                    "end": 1054,
                     "line": 31,
                     "column": 5,
                     "endLine": 31,
@@ -404,8 +404,8 @@
             "problem": "InteropObjectProperty",
             "autofix": [
                 {
-                    "start": 1128,
-                    "end": 1134,
+                    "start": 1064,
+                    "end": 1070,
                     "replacementText": "ff1.getPropertyByName(\"f1\")",
                     "line": 33,
                     "column": 5,
@@ -426,8 +426,8 @@
             "autofix": [
                 {
                     "replacementText": "ff1.getPropertyByName('f1').toNumber()",
-                    "start": 1128,
-                    "end": 1134,
+                    "start": 1064,
+                    "end": 1070,
                     "line": 33,
                     "column": 5,
                     "endLine": 33,
@@ -473,6 +473,16 @@
             "column": 3,
             "endLine": 44,
             "endColumn": 8,
+            "problem": "InteropJSFunctionInvoke",
+            "suggest": "",
+            "rule": "Trying to catch JS errors is not permitted (arkts-interop-js2s-js-exception)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 44,
+            "column": 3,
+            "endLine": 44,
+            "endColumn": 8,
             "problem": "InteropJsObjectCallStaticFunc",
             "suggest": "",
             "rule": "Direct usage of interop JS functions is not supported (arkts-interop-js2s-js-call-static-function)",
@@ -506,8 +516,8 @@
             "problem": "InteropObjectProperty",
             "autofix": [
                 {
-                    "start": 1354,
-                    "end": 1361,
+                    "start": 1290,
+                    "end": 1297,
                     "replacementText": "ff3.getPropertyByName(\"arr\")",
                     "line": 49,
                     "column": 11,
@@ -528,8 +538,8 @@
             "autofix": [
                 {
                     "replacementText": "ff3.getPropertyByName('arr')",
-                    "start": 1354,
-                    "end": 1361,
+                    "start": 1290,
+                    "end": 1297,
                     "line": 49,
                     "column": 11,
                     "endLine": 49,
@@ -559,8 +569,8 @@
             "autofix": [
                 {
                     "replacementText": "arr.getPropertyByName('length').toNumber()",
-                    "start": 1372,
-                    "end": 1392,
+                    "start": 1308,
+                    "end": 1328,
                     "line": 50,
                     "column": 11,
                     "endLine": 50,
@@ -589,8 +599,8 @@
             "problem": "NumericSemantics",
             "autofix": [
                 {
-                    "start": 1402,
-                    "end": 1407,
+                    "start": 1338,
+                    "end": 1343,
                     "replacementText": "i: number = 0",
                     "line": 51,
                     "column": 10,
@@ -621,8 +631,8 @@
             "autofix": [
                 {
                     "replacementText": "arr.getPropertyByIndex(i).toNumber()",
-                    "start": 1435,
-                    "end": 1441,
+                    "start": 1371,
+                    "end": 1377,
                     "line": 52,
                     "column": 11,
                     "endLine": 52,
@@ -641,8 +651,8 @@
             "problem": "InterOpImportJsIndex",
             "autofix": [
                 {
-                    "start": 1435,
-                    "end": 1441,
+                    "start": 1371,
+                    "end": 1377,
                     "replacementText": "arr.getPropertyByIndex(i)",
                     "line": 52,
                     "column": 11,
@@ -663,8 +673,8 @@
             "autofix": [
                 {
                     "replacementText": "arr.setPropertyByIndex(i, ESObject.wrap(0))",
-                    "start": 1444,
-                    "end": 1454,
+                    "start": 1380,
+                    "end": 1390,
                     "line": 53,
                     "column": 3,
                     "endLine": 53,
@@ -683,8 +693,8 @@
             "problem": "InterOpImportJsIndex",
             "autofix": [
                 {
-                    "start": 1444,
-                    "end": 1454,
+                    "start": 1380,
+                    "end": 1390,
                     "replacementText": "arr.setPropertyByIndex(i, ESObject.wrap(0))",
                     "line": 53,
                     "column": 3,
@@ -744,8 +754,8 @@
             "problem": "NumericSemantics",
             "autofix": [
                 {
-                    "start": 1592,
-                    "end": 1598,
+                    "start": 1528,
+                    "end": 1534,
                     "replacementText": "a: number = 1;",
                     "line": 66,
                     "column": 9,
@@ -765,8 +775,8 @@
             "problem": "NumericSemantics",
             "autofix": [
                 {
-                    "start": 1599,
-                    "end": 1604,
+                    "start": 1535,
+                    "end": 1540,
                     "replacementText": "b: number = 2;",
                     "line": 66,
                     "column": 16,
@@ -786,8 +796,8 @@
             "problem": "NumericSemantics",
             "autofix": [
                 {
-                    "start": 1605,
-                    "end": 1609,
+                    "start": 1541,
+                    "end": 1545,
                     "replacementText": "c: number = 3;",
                     "line": 66,
                     "column": 22,
