@@ -35,8 +35,8 @@ import {
 import {
   changeFileExtension,
   ensurePathExists,
-  isFileExistSync,
-  isMac
+  isMac,
+  getFileHash
 } from '../utils';
 import {
   PluginDriver,
@@ -81,6 +81,9 @@ export abstract class BaseMode {
   declgenBridgeCodePath: string | undefined;
   hasMainModule: boolean;
   abcFiles: Set<string>;
+  isBuildConfigModified?: boolean;
+  hashCache: Record<string, string>;
+  hashCacheFile: string;
 
   constructor(buildConfig: BuildConfig) {
     this.buildConfig = buildConfig;
@@ -97,6 +100,8 @@ export abstract class BaseMode {
     this.isDebug = buildConfig.buildMode as string === BUILD_MODE.DEBUG;
     this.hasMainModule = buildConfig.hasMainModule;
     this.abcFiles = new Set<string>();
+    this.hashCacheFile = path.join(this.cacheDir, 'hash_cache.json');
+    this.hashCache = this.loadHashCache();
 
     this.enableDeclgenEts2Ts = buildConfig.enableDeclgenEts2Ts as boolean;
     this.declgenV1OutPath = buildConfig.declgenV1OutPath as string | undefined;
@@ -106,6 +111,7 @@ export abstract class BaseMode {
     this.compileFiles = new Map<string, CompileFileInfo>();
     this.mergedAbcFile = path.resolve(this.outputDir, MERGED_ABC_FILE);
     this.abcLinkerCmd = ['"' + this.buildConfig.abcLinkerPath + '"'];
+    this.isBuildConfigModified = buildConfig.isBuildConfigModified;
 
     this.logger = Logger.getInstance();
   }
@@ -380,13 +386,41 @@ export abstract class BaseMode {
         declgenBridgeCodePath: this.declgenBridgeCodePath
     };
   }
+  
+  private loadHashCache(): Record<string, string> {
+    try {
+      if (fs.existsSync(this.hashCacheFile)) {
+        const cacheContent = fs.readFileSync(this.hashCacheFile, 'utf-8');
+        return JSON.parse(cacheContent);
+      }
+    } catch (error) {
+      if (error instanceof Error) {
+        const logData: LogData = LogDataFactory.newInstance(
+          ErrorCode.BUILDSYSTEM_LOAD_HASH_CACHE_FAIL,
+          'Failed to load hash cache.',
+          error.message
+        );
+        this.logger.printError(logData);
+      }
+    }
+    return {};
+  }
+
+  private saveHashCache(): void {
+    ensurePathExists(this.hashCacheFile);
+    fs.writeFileSync(this.hashCacheFile, JSON.stringify(this.hashCache, null, 2));
+  }
 
   private isFileChanged(etsFilePath: string, abcFilePath: string): boolean {
-    if (isFileExistSync(abcFilePath)) {
+    if (fs.existsSync(abcFilePath)) {
       const etsFileLastModified: number = fs.statSync(etsFilePath).mtimeMs;
       const abcFileLastModified: number = fs.statSync(abcFilePath).mtimeMs;
       if (etsFileLastModified < abcFileLastModified) {
-        return false;
+        const currentHash = getFileHash(etsFilePath);
+        const cachedHash = this.hashCache[etsFilePath];
+        if (cachedHash && currentHash === cachedHash) {
+          return false;
+        }
       }
     }
     return true;
@@ -402,9 +436,10 @@ export abstract class BaseMode {
         let filePathInCache: string = path.join(this.cacheDir, moduleInfo.packageName, filePathFromModuleRoot);
         let abcFilePath: string = path.resolve(changeFileExtension(filePathInCache, ABC_SUFFIX));
         this.abcFiles.add(abcFilePath);
-        if (!this.isFileChanged(file, abcFilePath)) {
+        if (!this.isBuildConfigModified && !this.isFileChanged(file, abcFilePath)) {
           return;
         }
+        this.hashCache[file] = getFileHash(file);
 
         let fileInfo: CompileFileInfo = {
           filePath: file,
@@ -430,6 +465,7 @@ export abstract class BaseMode {
   private generateModuleInfos(): void {
     this.collectModuleInfos();
     this.collectCompileFiles();
+    this.saveHashCache();
     console.log(this.moduleInfos);
   }
 

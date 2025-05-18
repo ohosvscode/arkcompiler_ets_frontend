@@ -25,7 +25,8 @@ import { PluginDriver } from '../plugins/plugins_driver';
 import {
   BUILD_MODE,
   KOALA_WRAPPER_PATH_FROM_SDK,
-  PANDA_SDK_PATH_FROM_SDK
+  PANDA_SDK_PATH_FROM_SDK,
+  PROJECT_BUILD_CONFIG_FILE
 } from '../pre_define';
 import {
   LogData,
@@ -36,7 +37,10 @@ import { ErrorCode } from '../error_code';
 import { BuildConfig } from '../types';
 
 export function processBuildConfig(projectConfig: BuildConfig): BuildConfig {
-  let buildConfig: BuildConfig = { ...projectConfig };
+  let buildConfig: BuildConfig = { 
+    ...projectConfig,
+    isBuildConfigModified: false 
+  };
   let buildSdkPath: string = buildConfig.buildSdkPath as string;
   buildConfig.pandaSdkPath = buildConfig.pandaSdkPath ?? path.resolve(buildSdkPath, PANDA_SDK_PATH_FROM_SDK);
   /**
@@ -44,12 +48,40 @@ export function processBuildConfig(projectConfig: BuildConfig): BuildConfig {
    * it contain some bugs.
    */
   buildConfig.buildMode = BUILD_MODE.RELEASE;
+  checkCacheProjectConfig(buildConfig);
   initPlatformSpecificConfig(buildConfig);
   initBuildEnv(buildConfig);
   initKoalaWrapper(buildConfig);
   PluginDriver.getInstance().initPlugins(buildConfig);
 
   return buildConfig;
+}
+
+function checkCacheProjectConfig(buildConfig: BuildConfig): void {
+  const cachePath = buildConfig.cachePath as string;
+  const projectionConfigPath = path.join(cachePath, PROJECT_BUILD_CONFIG_FILE);
+  const logger: Logger = Logger.getInstance();
+
+  if (!fs.existsSync(cachePath)) {
+    fs.mkdirSync(cachePath, { recursive: true });
+  }
+
+  if (!fs.existsSync(projectionConfigPath)) {
+    fs.writeFileSync(projectionConfigPath, JSON.stringify(buildConfig, null, '\t'));
+  } else {
+    const existingConfig = JSON.parse(fs.readFileSync(projectionConfigPath, 'utf8'));
+    if (!areConfigsEqual(existingConfig, buildConfig)) {
+      buildConfig.isBuildConfigModified = true;
+      fs.writeFileSync(projectionConfigPath, JSON.stringify(buildConfig, null, '\t'));
+    } else {
+      buildConfig.isBuildConfigModified = false;
+      logger.printInfo('projectionConfig.json is up to date.');
+    }
+  }
+}
+
+function areConfigsEqual(config1: BuildConfig, config2: BuildConfig): boolean {
+  return JSON.stringify(config1) === JSON.stringify(config2);
 }
 
 function initPlatformSpecificConfig(buildConfig: BuildConfig): void {
