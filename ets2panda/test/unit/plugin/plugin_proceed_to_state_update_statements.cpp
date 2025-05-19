@@ -31,7 +31,7 @@ void createClassDeclaration(es2panda_Context *context, char *className, es2panda
 {
     impl = GetImpl();
     size_t sizeOfStatements = 0;
-    auto *statements = impl->BlockStatementStatements(context, program, &sizeOfStatements);
+    auto *statements = impl->BlockStatementStatementsConst(context, program, &sizeOfStatements);
     es2panda_AstNode **newStatements =
         static_cast<es2panda_AstNode **>(impl->AllocMemory(context, sizeOfStatements + 1, sizeof(es2panda_AstNode *)));
     for (size_t i = 0; i < sizeOfStatements; i++) {

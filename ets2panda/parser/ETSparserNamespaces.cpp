@@ -82,7 +82,7 @@ ir::ETSModule *ETSParser::ParseNamespaceImp(ir::ModifierFlags flags)
         if ((flags & ir::ModifierFlags::DECLARE) != 0) {
             child->AddModifier(ir::ModifierFlags::DECLARE);
         }
-        parent->Statements().emplace_back(child);
+        parent->StatementsMutable().emplace_back(child);
         parent = child;
     }
     ExpectToken(lexer::TokenType::PUNCTUATOR_LEFT_BRACE);

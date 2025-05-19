@@ -29,24 +29,28 @@ public:
                                     const std::vector<std::string> &userPaths, util::StringView programPath,
                                     ArenaAllocator *allocator);
 
+    explicit ETSReExportDeclaration(ETSImportDeclaration *etsImportDeclarations,
+                                    const std::vector<std::string> &userPaths, util::StringView programPath,
+                                    ArenaAllocator *allocator, AstNodeHistory *history);
+
     ETSImportDeclaration *GetETSImportDeclarations() const
     {
-        return etsImportDeclarations_;
+        return HISTORY_GET(etsImportDeclarations_);
     }
 
     ETSImportDeclaration *GetETSImportDeclarations()
     {
-        return etsImportDeclarations_;
+        return HISTORY_GET(etsImportDeclarations_);
     }
 
     const ArenaVector<util::StringView> &GetUserPaths() const
     {
-        return userPaths_;
+        return HISTORY_GET(userPaths_);
     }
 
     util::StringView const &GetProgramPath() const
     {
-        return programPath_;
+        return HISTORY_GET(programPath_);
     }
 
     void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
@@ -78,6 +82,11 @@ protected:
 
 private:
     friend class SizeOfNodeTest;
+    void SetETSImportDeclarations(ETSImportDeclaration *etsImportDeclarations)
+    {
+        HISTORY_SET(etsImportDeclarations_, etsImportDeclarations);
+    }
+
     // NOTE(rsipka): this should use a singular name
     ETSImportDeclaration *etsImportDeclarations_;
     ArenaVector<util::StringView> userPaths_;

@@ -465,7 +465,7 @@ void ETSChecker::CreatePartialClassDeclaration(ir::ClassDefinition *const newCla
             auto *const newProp = CreateNullishProperty(prop->AsClassProperty(), newClassDefinition);
 
             // Put the new property into the class declaration
-            newClassDefinition->Body().emplace_back(newProp);
+            newClassDefinition->BodyMutable().emplace_back(newProp);
         }
 
         if (prop->IsMethodDefinition() && (prop->AsMethodDefinition()->Function()->IsGetter() ||
@@ -476,7 +476,10 @@ void ETSChecker::CreatePartialClassDeclaration(ir::ClassDefinition *const newCla
                 continue;
             }
             // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-            newClassDefinition->Body().emplace_back(CreateNullishPropertyFromAccessor(method, newClassDefinition));
+            auto *const newProp = CreateNullishPropertyFromAccessor(method, newClassDefinition);
+
+            // Put the new property into the class declaration
+            newClassDefinition->BodyMutable().emplace_back(newProp);
         }
     }
     if (classDef->IsDeclare()) {
@@ -599,7 +602,7 @@ ir::TSInterfaceDeclaration *ETSChecker::CreateInterfaceProto(util::StringView na
 
     // Put class declaration in global scope, and in program AST
     partialInterface->SetParent(interfaceDeclProgram->Ast());
-    interfaceDeclProgram->Ast()->Statements().push_back(partialInterface);
+    interfaceDeclProgram->Ast()->StatementsMutable().push_back(partialInterface);
     interfaceDeclProgram->GlobalScope()->InsertBinding(name, var);
 
     partialInterface->AddModifier(flags);
@@ -701,7 +704,7 @@ Type *ETSChecker::CreatePartialTypeInterfaceDecl(ir::TSInterfaceDeclaration *con
                 // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
                 BuildSuperPartialTypeReference(superPartialType, superPartialRefTypeParams);
             // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-            partialInterface->Extends().push_back(ProgramAllocNode<ir::TSInterfaceHeritage>(superPartialRef));
+            partialInterface->ExtendsMutable().push_back(ProgramAllocNode<ir::TSInterfaceHeritage>(superPartialRef));
             partialInterface->Extends().back()->SetParent(partialInterface);
         }
     }
@@ -739,7 +742,7 @@ void ETSChecker::CreateConstructorForPartialType(ir::ClassDefinition *const part
     ctor->Id()->SetVariable(ctorId->Variable());
 
     // Put ctor in partial class body
-    partialClassDef->Body().emplace_back(ctor);
+    partialClassDef->BodyMutable().emplace_back(ctor);
 }
 
 ir::ClassDefinition *ETSChecker::CreateClassPrototype(util::StringView name, parser::Program *const classDeclProgram)
@@ -772,7 +775,7 @@ ir::ClassDefinition *ETSChecker::CreateClassPrototype(util::StringView name, par
     decl->BindNode(classDef);
 
     // Put class declaration in global scope, and in program AST
-    classDeclProgram->Ast()->Statements().push_back(classDecl);
+    classDeclProgram->Ast()->StatementsMutable().push_back(classDecl);
     classDeclProgram->GlobalScope()->InsertBinding(name, var);
 
     return classDef;

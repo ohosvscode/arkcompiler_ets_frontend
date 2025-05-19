@@ -32,7 +32,7 @@ public:
     NodeHistoryTest()
     {
         allocator_ = std::make_unique<ArenaAllocator>(SpaceType::SPACE_TYPE_COMPILER);
-        phaseManager_ = std::make_unique<compiler::PhaseManager>(ScriptExtension::ETS, Allocator());
+        phaseManager_ = std::make_unique<compiler::PhaseManager>(ScriptExtension::ETS, Allocator(), true);
         compiler::SetPhaseManager(phaseManager_.get());
     }
 
@@ -168,7 +168,7 @@ TEST_F(NodeHistoryTest, HistoryGet)
     auto identifier = Allocator()->New<ir::Identifier>(Allocator())->AsIdentifier();
     auto history = Allocator()->New<ir::AstNodeHistory>(identifier, PhaseManager()->CurrentPhaseId(), Allocator());
 
-    ASSERT_EQ(history->Get(compiler::PARSER_PHASE_ID), nullptr);
+    ASSERT_EQ(history->Get(compiler::PARSER_PHASE_ID), identifier);
     ASSERT_EQ(history->Get(PHASE_ID_0), identifier);
     ASSERT_EQ(history->Get(PHASE_ID_1), identifier);
     ASSERT_EQ(history->Get(PHASE_ID_2), identifier);
@@ -196,7 +196,7 @@ TEST_F(NodeHistoryTest, HistorySet)
     history->Set(nullptr, PhaseManager()->CurrentPhaseId());
 
     // Search forward
-    ASSERT_EQ(history->Get(compiler::PARSER_PHASE_ID), nullptr);
+    ASSERT_EQ(history->Get(compiler::PARSER_PHASE_ID), identifier0);
     ASSERT_EQ(history->Get(PHASE_ID_0), identifier0);
     ASSERT_EQ(history->Get(PHASE_ID_1), identifier1);
     ASSERT_EQ(history->Get(PHASE_ID_2), identifier2);
@@ -211,7 +211,7 @@ TEST_F(NodeHistoryTest, HistorySet)
     ASSERT_EQ(history->Get(PHASE_ID_2), identifier2);
     ASSERT_EQ(history->Get(PHASE_ID_1), identifier1);
     ASSERT_EQ(history->Get(PHASE_ID_0), identifier0);
-    ASSERT_EQ(history->Get(compiler::PARSER_PHASE_ID), nullptr);
+    ASSERT_EQ(history->Get(compiler::PARSER_PHASE_ID), identifier0);
 
     // Search random
     ASSERT_EQ(history->Get(PHASE_ID_1), identifier1);
@@ -219,7 +219,7 @@ TEST_F(NodeHistoryTest, HistorySet)
     ASSERT_EQ(history->Get(PHASE_ID_2), identifier2);
     ASSERT_EQ(history->Get(PHASE_ID_4), nullptr);
     ASSERT_EQ(history->Get(PHASE_ID_0), identifier0);
-    ASSERT_EQ(history->Get(compiler::PARSER_PHASE_ID), nullptr);
+    ASSERT_EQ(history->Get(compiler::PARSER_PHASE_ID), identifier0);
     ASSERT_EQ(history->Get(PHASE_ID_3), nullptr);
 
     // Search precise
@@ -244,7 +244,7 @@ TEST_F(NodeHistoryTest, HistoryReplace)
     auto identifier1Orig = Allocator()->New<ir::Identifier>(Allocator())->AsIdentifier();
     history->Set(identifier1Orig, PhaseManager()->CurrentPhaseId());
 
-    ASSERT_EQ(history->Get(compiler::PARSER_PHASE_ID), nullptr);
+    ASSERT_EQ(history->Get(compiler::PARSER_PHASE_ID), identifier0Orig);
     ASSERT_EQ(history->Get(PHASE_ID_0), identifier0Orig);
     ASSERT_EQ(history->Get(PHASE_ID_1), identifier1Orig);
     ASSERT_EQ(history->Get(PHASE_ID_2), identifier1Orig);
@@ -266,7 +266,7 @@ TEST_F(NodeHistoryTest, HistoryReplace)
     PhaseManager()->SetCurrentPhaseId(PHASE_ID_2);
     history->Set(nullptr, PhaseManager()->CurrentPhaseId());
 
-    ASSERT_EQ(history->Get(compiler::PARSER_PHASE_ID), nullptr);
+    ASSERT_EQ(history->Get(compiler::PARSER_PHASE_ID), identifier0New);
     ASSERT_EQ(history->Get(PHASE_ID_0), identifier0New);
     ASSERT_EQ(history->Get(PHASE_ID_1), identifier1New);
     ASSERT_EQ(history->Get(PHASE_ID_2), nullptr);
@@ -287,8 +287,7 @@ ir::ClassDefinition *NewClassDefinition(ArenaAllocator *allocator)
         ->AsClassDefinition();
 }
 
-/// NOTE(mivanov): To be enabled after #24153/#24424 implemented
-TEST_F(NodeHistoryTest, DISABLED_UpdateField)
+TEST_F(NodeHistoryTest, UpdateField)
 {
     ASSERT_EQ(PhaseManager()->CurrentPhaseId(), compiler::PARSER_PHASE_ID);
 
@@ -332,8 +331,7 @@ TEST_F(NodeHistoryTest, DISABLED_UpdateField)
     ASSERT_FALSE(definition->IsFinal());
 }
 
-/// NOTE(mivanov): To be enabled after #24153/#24424 implemented
-TEST_F(NodeHistoryTest, DISABLED_UpdateChild)
+TEST_F(NodeHistoryTest, UpdateChild)
 {
     ASSERT_EQ(PhaseManager()->CurrentPhaseId(), compiler::PARSER_PHASE_ID);
 

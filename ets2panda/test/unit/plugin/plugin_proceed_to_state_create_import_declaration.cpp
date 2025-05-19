@@ -29,7 +29,7 @@
  * - AstNodeDumpJSONConst
  * - AstNodeSetParent
  * - BlockStatementSetStatements
- * - BlockStatementStatements
+ * - BlockStatementStatementsConst
  * - ContextProgram
  * - ContextState
  * - CreateConfig
@@ -61,7 +61,7 @@ function main() {
 void CreateImportDeclaration(es2panda_Context *context)
 {
     size_t sizeOfStatements = 0;
-    auto *statements = impl->BlockStatementStatements(context, program, &sizeOfStatements);
+    auto *statements = impl->BlockStatementStatementsConst(context, program, &sizeOfStatements);
 
     const char *sourceName = "std/math";
     auto *memForSource = static_cast<char *>(impl->AllocMemory(context, strlen(sourceName) + 1, 1));

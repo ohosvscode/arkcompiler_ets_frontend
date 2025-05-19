@@ -61,11 +61,11 @@ es2panda_AstNode *GetTargetFunc(es2panda_Context *context, es2panda_AstNode *ast
     static constexpr size_t BLK_STMT_IDX = 3;
     static constexpr size_t CLASS_DEF_IDX = 2;
     size_t blockStmtNum = 0;
-    auto **blockStmt = g_impl->BlockStatementStatements(context, ast, &blockStmtNum);
+    auto **blockStmt = g_impl->BlockStatementStatementsConst(context, ast, &blockStmtNum);
     auto *etsGlobal = blockStmt[BLK_STMT_IDX];
     auto *classDef = g_impl->ClassDeclarationDefinition(context, etsGlobal);
     size_t blockStmtNum2 = 0;
-    auto *classBody = g_impl->ClassDefinitionBody(context, classDef, &blockStmtNum2);
+    auto *classBody = g_impl->ClassDefinitionBodyConst(context, classDef, &blockStmtNum2);
     auto *fooMethod = classBody[CLASS_DEF_IDX];
     auto *fooFunc = g_impl->MethodDefinitionFunction(context, fooMethod);
 
@@ -133,7 +133,7 @@ bool Find(es2panda_AstNode *ast)
 {
     if (g_impl->IsETSImportDeclaration(ast)) {
         size_t len = 0;
-        auto specifiers = g_impl->ImportDeclarationSpecifiers(g_ctx, ast, &len);
+        auto specifiers = g_impl->ImportDeclarationSpecifiersConst(g_ctx, ast, &len);
         auto source = g_impl->ImportDeclarationSource(g_ctx, ast);
         auto importDeclaration =
             g_impl->UpdateETSImportDeclaration(g_ctx, ast, source, specifiers, len, IMPORT_KINDS_ALL);
@@ -149,7 +149,7 @@ bool Find(es2panda_AstNode *ast)
         auto parent = g_impl->AstNodeParent(g_ctx, ast);
         if (g_impl->AstNodeIsProgramConst(g_ctx, parent)) {
             size_t sizeOfStatements = 0;
-            auto *statements = g_impl->BlockStatementStatements(g_ctx, parent, &sizeOfStatements);
+            auto *statements = g_impl->BlockStatementStatementsConst(g_ctx, parent, &sizeOfStatements);
             statements[0] = importDeclaration;
             g_impl->BlockStatementSetStatements(g_ctx, parent, statements, sizeOfStatements);
             g_impl->AstNodeSetParent(g_ctx, importDeclaration, parent);

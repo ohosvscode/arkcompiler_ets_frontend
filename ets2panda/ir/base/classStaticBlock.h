@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -26,6 +26,17 @@ public:
     explicit ClassStaticBlock(Expression *value, ArenaAllocator *allocator)
         : ClassElement(AstNodeType::CLASS_STATIC_BLOCK, nullptr, value, ModifierFlags::NONE, allocator, false)
     {
+        EnableHistory();
+    }
+
+    explicit ClassStaticBlock(Expression *value, ArenaAllocator *allocator, AstNodeHistory *history)
+        : ClassElement(AstNodeType::CLASS_STATIC_BLOCK, nullptr, value, ModifierFlags::NONE, allocator, false)
+    {
+        if (history != nullptr) {
+            history_ = history;
+        } else {
+            EnableHistory();
+        }
     }
 
     PrivateFieldKind ToPrivateFieldKind([[maybe_unused]] bool isStatic) const override
@@ -50,6 +61,17 @@ public:
     {
         v->Accept(this);
     }
+
+protected:
+    ClassStaticBlock *Construct(ArenaAllocator *allocator) override
+    {
+        return allocator->New<ClassStaticBlock>(nullptr, allocator, history_);
+    }
+
+    void CopyTo(AstNode *other) const override
+    {
+        ClassElement::CopyTo(other);
+    };
 
 private:
 };

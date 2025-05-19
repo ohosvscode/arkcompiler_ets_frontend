@@ -278,7 +278,7 @@ static ir::MethodDefinition *SetUpCalleeMethod(public_lib::Context *ctx, LambdaI
     auto *funcExpr = util::NodeAllocator::ForceSetParent<ir::FunctionExpression>(allocator, func);
     auto *method = util::NodeAllocator::ForceSetParent<ir::MethodDefinition>(
         allocator, ir::MethodDefinitionKind::METHOD, calleeNameClone, funcExpr, modifierFlags, allocator, false);
-    calleeClass->Definition()->Body().push_back(method);
+    calleeClass->Definition()->BodyMutable().push_back(method);
     method->SetParent(calleeClass->Definition());
 
     auto *var =
@@ -491,7 +491,7 @@ static void CreateLambdaClassConstructor(public_lib::Context *ctx, ir::ClassDefi
         allocator, ir::MethodDefinitionKind::CONSTRUCTOR, constructorId->Clone(allocator, nullptr), funcExpr,
         ir::ModifierFlags::NONE, allocator, false);
 
-    classDefinition->Body().push_back(ctor);
+    classDefinition->BodyMutable().push_back(ctor);
     ctor->SetParent(classDefinition);
 }
 
@@ -560,7 +560,7 @@ static ArenaVector<ark::es2panda::ir::Statement *> CreateRestArgumentsArrayReall
             checker->MaybeBoxType(elementType), restParameterIndex, restParameterIndex);
     }
 
-    return ArenaVector<ir::Statement *>(std::move(args->AsBlockStatement()->Statements()));
+    return ArenaVector<ir::Statement *>(std::move(args->AsBlockStatement()->StatementsMutable()));
 }
 
 static void CreateInvokeMethodRestParameter(public_lib::Context *ctx, LambdaClassInvokeInfo *lciInfo,
@@ -738,7 +738,7 @@ static void CreateLambdaClassInvokeMethod(public_lib::Context *ctx, LambdaInfo c
         false);
     ES2PANDA_ASSERT(!invokeMethod->IsStatic());
 
-    lciInfo->classDefinition->Body().push_back(invokeMethod);
+    lciInfo->classDefinition->BodyMutable().push_back(invokeMethod);
     invokeMethod->SetParent(lciInfo->classDefinition);
 }
 
@@ -822,7 +822,7 @@ static ir::ClassDeclaration *CreateEmptyLambdaClassDeclaration(public_lib::Conte
     auto *classDefinition = classDeclaration->Definition();
 
     // Adjust the class definition compared to what the parser gives.
-    classDefinition->Body().clear();  // remove the default empty constructor
+    classDefinition->BodyMutable().clear();  // remove the default empty constructor
     classDefinition->AddModifier(ir::ModifierFlags::PUBLIC | ir::ModifierFlags::FUNCTIONAL);
     if (newTypeParams != nullptr) {
         classDefinition->SetTypeParams(newTypeParams);
@@ -830,7 +830,7 @@ static ir::ClassDeclaration *CreateEmptyLambdaClassDeclaration(public_lib::Conte
     }
 
     auto *program = varBinder->GetRecordTable()->Program();
-    program->Ast()->Statements().push_back(classDeclaration);
+    program->Ast()->StatementsMutable().push_back(classDeclaration);
     classDeclaration->SetParent(program->Ast());
 
     return classDeclaration;

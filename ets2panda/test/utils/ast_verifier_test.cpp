@@ -14,6 +14,7 @@
  */
 
 #include "ast_verifier_test.h"
+#include "compiler/lowering/phase.h"
 
 namespace test::utils {
 
@@ -24,11 +25,13 @@ AstVerifierTest::AstVerifierTest()
     std::array argv = {es2pandaPath};
     cfg_ = impl_->CreateConfig(argv.size(), argv.data());
     allocator_ = new ark::ArenaAllocator(ark::SpaceType::SPACE_TYPE_COMPILER);
+    phaseManager_ = new ark::es2panda::compiler::PhaseManager(ark::es2panda::ScriptExtension::ETS, allocator_);
 }
 
 AstVerifierTest::~AstVerifierTest()
 {
     ASSERT(ctx_ == nullptr);
+    delete phaseManager_;
     delete allocator_;
     impl_->DestroyConfig(cfg_);
 }

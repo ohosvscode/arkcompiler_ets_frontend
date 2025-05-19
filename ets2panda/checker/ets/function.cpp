@@ -229,7 +229,7 @@ static void ResetInferredNode(ETSChecker *checker)
     auto resetFuncState = [](ir::ArrowFunctionExpression *expr) {
         auto *func = expr->Function();
         func->SetSignature(nullptr);
-        func->ReturnStatements().clear();
+        func->ReturnStatementsMutable().clear();
         expr->SetTsType(nullptr);
     };
 
@@ -1099,7 +1099,7 @@ Signature *ETSChecker::ResolvePotentialTrailingLambdaWithReceiver(ir::CallExpres
         auto *candidateFunctionType =
             sig->Function()->Params().back()->AsETSParameterExpression()->TypeAnnotation()->AsETSFunctionType();
         auto *currentReceiver = candidateFunctionType->Params()[0];
-        trailingLambda->Function()->Params().emplace_back(currentReceiver);
+        trailingLambda->Function()->ParamsMutable().emplace_back(currentReceiver);
         sigContainLambdaWithReceiverAsParam.emplace_back(sig);
         // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         signature = ValidateSignatures(sigContainLambdaWithReceiverAsParam, callExpr->TypeParams(), arguments,
@@ -1109,7 +1109,7 @@ Signature *ETSChecker::ResolvePotentialTrailingLambdaWithReceiver(ir::CallExpres
             return signature;
         }
         sigContainLambdaWithReceiverAsParam.clear();
-        trailingLambda->Function()->Params().clear();
+        trailingLambda->Function()->ParamsMutable().clear();
     }
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     return ValidateSignatures(normalSig, callExpr->TypeParams(), arguments, callExpr->Start(), "call",

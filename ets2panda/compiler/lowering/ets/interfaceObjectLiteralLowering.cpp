@@ -204,7 +204,7 @@ static void AnnotateGeneratedAnonClass(checker::ETSChecker *checker, ir::ClassDe
     annoUsage->AddModifier(ir::ModifierFlags::ANNOTATION_USAGE);
     annoUsage->SetParent(classDef);
     annoId->SetParent(annoUsage);
-    classDef->Annotations().emplace_back(annoUsage);
+    classDef->AnnotationsMutable().emplace_back(annoUsage);
     RefineSourceRanges(annoUsage);
     CheckLoweredNode(checker->VarBinder()->AsETSBinder(), checker, annoUsage);
 }
@@ -255,7 +255,7 @@ static void GenerateAnonClassTypeFromInterface(public_lib::Context *ctx, ir::TSI
     auto *classImplements = ctx->AllocNode<ir::TSClassImplements>(
         ctx->AllocNode<ir::OpaqueTypeNode>(ifaceNode->TsType(), ctx->Allocator()));
     classImplements->SetParent(classDef);
-    classDef->Implements().emplace_back(classImplements);
+    classDef->ImplementsMutable().emplace_back(classImplements);
     classType->RemoveObjectFlag(checker::ETSObjectFlags::RESOLVED_INTERFACES);
     checker->GetInterfacesOfClass(classType);
 

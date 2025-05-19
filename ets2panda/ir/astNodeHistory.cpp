@@ -78,6 +78,12 @@ AstNode *AstNodeHistory::Get(int32_t phaseId)
         return item_->data.node;
     }
 
+    // Return head node (original), in case node was created later than a given phase ID
+    ES2PANDA_ASSERT(!list_.Empty());
+    if (list_.Head()->data.phaseId > phaseId) {
+        return list_.Head()->data.node;
+    }
+
     return nullptr;
 }
 
@@ -129,6 +135,9 @@ AstNodeHistory::HistoryList::Item *AstNodeHistory::FindLessOrEquals(int32_t phas
             }
             if (item->data.phaseId > phaseId && item->prev != nullptr) {
                 item = item->prev;
+                return item;
+            }
+            if (item->next->data.phaseId > phaseId) {
                 return item;
             }
             item = item->next;

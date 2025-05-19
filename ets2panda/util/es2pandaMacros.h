@@ -18,6 +18,29 @@
 
 #include "macros.h"
 #include "lexer/token/sourceLocation.h"
+
+// CC-OFFNXT(G.PRE.06, G.PRE.09) solid logic
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
+#define HISTORY_GET(field)                                                                                            \
+    AstNode::GetHistoryNodeAs<typename std::remove_const<typename std::remove_pointer<decltype(this)>::type>::type>() \
+        ->field
+
+// CC-OFFNXT(G.PRE.06, G.PRE.09) solid logic
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
+#define HISTORY_GET_OR_CREATE(field)                                                            \
+    AstNode::GetOrCreateHistoryNodeAs<                                                          \
+        typename std::remove_const<typename std::remove_pointer<decltype(this)>::type>::type>() \
+        ->field
+
+// CC-OFFNXT(G.PRE.06, G.PRE.09) solid logic
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
+#define HISTORY_SET(field, value)                   \
+    do {                                            \
+        if (HISTORY_GET(field) != (value)) {        \
+            HISTORY_GET_OR_CREATE(field) = (value); \
+        }                                           \
+    } while (0)
+
 namespace ark::es2panda::parser {
 class Program;
 }  // namespace ark::es2panda::parser

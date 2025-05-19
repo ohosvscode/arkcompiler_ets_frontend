@@ -267,7 +267,7 @@ void ETSAnalyzer::CheckMethodModifiers(ir::MethodDefinition *node) const
     auto const notValidInAbstract = ir::ModifierFlags::NATIVE | ir::ModifierFlags::PRIVATE |
                                     ir::ModifierFlags::OVERRIDE | ir::ModifierFlags::FINAL | ir::ModifierFlags::STATIC;
 
-    if (node->IsAbstract() && (node->flags_ & notValidInAbstract) != 0U) {
+    if (node->IsAbstract() && (node->Modifiers() & notValidInAbstract) != 0U) {
         checker->LogError(diagnostic::ABSTRACT_METHOD_INVALID_MODIFIER, {}, node->Start());
         node->SetTsType(checker->GlobalTypeError());
         return;
@@ -288,14 +288,14 @@ void ETSAnalyzer::CheckMethodModifiers(ir::MethodDefinition *node) const
 
     auto const notValidInFinal = ir::ModifierFlags::ABSTRACT | ir::ModifierFlags::STATIC;
 
-    if (node->IsFinal() && (node->flags_ & notValidInFinal) != 0U) {
+    if (node->IsFinal() && (node->Modifiers() & notValidInFinal) != 0U) {
         checker->LogError(diagnostic::FINAL_METHOD_INVALID_MODIFIER, {}, node->Start());
         node->SetTsType(checker->GlobalTypeError());
     }
 
     auto const notValidInStatic = ir::ModifierFlags::ABSTRACT | ir::ModifierFlags::FINAL | ir::ModifierFlags::OVERRIDE;
 
-    if (node->IsStatic() && (node->flags_ & notValidInStatic) != 0U) {
+    if (node->IsStatic() && (node->Modifiers() & notValidInStatic) != 0U) {
         checker->LogError(diagnostic::STATIC_METHOD_INVALID_MODIFIER, {}, node->Start());
         node->SetTsType(checker->GlobalTypeError());
     }
@@ -2385,10 +2385,10 @@ checker::Type *ETSAnalyzer::Check(ir::BlockStatement *st) const
         stmt->Check(checker);
 
         //  NOTE! Processing of trailing blocks was moved here so that smart casts could be applied correctly
-        if (auto const tb = st->trailingBlocks_.find(stmt); tb != st->trailingBlocks_.end()) {
+        if (auto const tb = st->TrailingBlocks().find(stmt); tb != st->TrailingBlocks().end()) {
             auto *const trailingBlock = tb->second;
             trailingBlock->Check(checker);
-            st->Statements().emplace(std::next(st->Statements().begin() + idx), trailingBlock);
+            st->StatementsMutable().emplace(std::next(st->StatementsMutable().begin() + idx), trailingBlock);
             ++idx;
         }
     }
@@ -2724,7 +2724,8 @@ static bool CheckIsValidReturnTypeAnnotation(ir::ReturnStatement *st, ir::Script
                                              ir::TypeNode *returnTypeAnnotation, ETSChecker *checker)
 {
     // check valid `this` type as return type
-    if (containingFunc->GetPreferredReturnType() != nullptr || !returnTypeAnnotation->IsTSThisType()) {
+    if (containingFunc->GetPreferredReturnType() != nullptr ||
+        !(returnTypeAnnotation != nullptr && returnTypeAnnotation->IsTSThisType())) {
         return true;
     }
 

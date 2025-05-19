@@ -126,7 +126,7 @@ void LocalClassConstructionPhase::ModifyConstructorParameters(
     for (auto *signature : classType->ConstructSignatures()) {
         LOG(DEBUG, ES2PANDA) << "  - Modifying Constructor: " << signature->InternalName();
         auto constructor = signature->Function();
-        auto &parameters = constructor->Params();
+        auto &parameters = constructor->ParamsMutable();
         auto &sigParams = signature->Params();
         signature->GetSignatureInfo()->minArgCount += capturedVars.size();
 
@@ -170,7 +170,7 @@ void LocalClassConstructionPhase::ModifyConstructorParameters(
             initStatements.push_back(initStatement);
         }
         if (body != nullptr && body->IsBlockStatement()) {
-            auto &statements = body->AsBlockStatement()->Statements();
+            auto &statements = body->AsBlockStatement()->StatementsMutable();
             statements.insert(statements.begin(), initStatements.begin(), initStatements.end());
         }
     }

@@ -15,57 +15,60 @@
 
 #include "astNode.h"
 #include "ir/astDump.h"
+#include "ir/astNodeHistory.h"
 #include "ir/srcDump.h"
 #include "ir/typed.h"
+#include "compiler/lowering/phase.h"
 
 namespace ark::es2panda::ir {
 
 AstNode::AstNode(AstNode const &other)
 {
-    range_ = other.range_;
-    type_ = other.type_;
-    if (other.variable_ != nullptr) {
-        variable_ = other.variable_;
+    auto otherHistoryNode = other.GetHistoryNode();
+    range_ = otherHistoryNode->range_;
+    type_ = otherHistoryNode->type_;
+    if (otherHistoryNode->variable_ != nullptr) {
+        variable_ = otherHistoryNode->variable_;
     }
-    flags_ = other.flags_;
-    astNodeFlags_ = other.astNodeFlags_;
+    flags_ = otherHistoryNode->flags_;
+    astNodeFlags_ = otherHistoryNode->astNodeFlags_;
     // boxing_unboxing_flags_ {};  leave default value!
 }
 
 [[nodiscard]] bool AstNode::IsExported() const noexcept
 {
     if (UNLIKELY(IsClassDefinition())) {
-        return parent_->IsExported();
+        return Parent()->IsExported();
     }
 
-    return (flags_ & ModifierFlags::EXPORT) != 0;
+    return (Modifiers() & ModifierFlags::EXPORT) != 0;
 }
 
 [[nodiscard]] bool AstNode::IsDefaultExported() const noexcept
 {
     if (UNLIKELY(IsClassDefinition())) {
-        return parent_->IsDefaultExported();
+        return Parent()->IsDefaultExported();
     }
 
-    return (flags_ & ModifierFlags::DEFAULT_EXPORT) != 0;
+    return (Modifiers() & ModifierFlags::DEFAULT_EXPORT) != 0;
 }
 
 [[nodiscard]] bool AstNode::IsExportedType() const noexcept
 {
     if (UNLIKELY(IsClassDefinition())) {
-        return this->parent_->IsExportedType();
+        return Parent()->IsExportedType();
     }
 
-    return (flags_ & ModifierFlags::EXPORT_TYPE) != 0;
+    return (Modifiers() & ModifierFlags::EXPORT_TYPE) != 0;
 }
 
 [[nodiscard]] bool AstNode::HasExportAlias() const noexcept
 {
     if (UNLIKELY(IsClassDefinition())) {
-        return parent_->HasExportAlias();
+        return Parent()->HasExportAlias();
     }
 
-    return (astNodeFlags_ & AstNodeFlags::HAS_EXPORT_ALIAS) != 0;
+    return (HISTORY_GET(astNodeFlags_) & AstNodeFlags::HAS_EXPORT_ALIAS) != 0;
 }
 
 bool AstNode::IsScopeBearer() const noexcept
@@ -247,18 +250,24 @@ std::string AstNode::IsolatedDumpDecl() const
 
 void AstNode::SetOriginalNode(AstNode *originalNode) noexcept
 {
-    originalNode_ = originalNode;
+    HISTORY_SET(originalNode_, originalNode);
 }
 
 AstNode *AstNode::OriginalNode() const noexcept
 {
-    return originalNode_;
+    return HISTORY_GET(originalNode_);
+}
+
+const std::optional<std::pair<std::string_view, AstNode *>> &AstNode::TransformedNode() const noexcept
+{
+    return HISTORY_GET(transformedNode_);
 }
 
 void AstNode::SetTransformedNode(std::string_view const transformationName, AstNode *transformedNode)
 {
     transformedNode->SetOriginalNode(this);
-    transformedNode_ = std::make_optional(std::make_pair(transformationName, transformedNode));
+
+    HISTORY_GET_OR_CREATE(transformedNode_) = std::make_optional(std::make_pair(transformationName, transformedNode));
 }
 
 void AstNode::CleanUp()
@@ -274,33 +283,33 @@ void AstNode::CleanUp()
 
 bool AstNode::IsReadonly() const noexcept
 {
-    return (flags_ & ModifierFlags::READONLY) != 0;
+    return (Modifiers() & ModifierFlags::READONLY) != 0;
 }
 
 // NOTE: For readonly parameter type
 bool AstNode::IsReadonlyType() const noexcept
 {
-    return (flags_ & ModifierFlags::READONLY_PARAMETER) != 0;
+    return (Modifiers() & ModifierFlags::READONLY_PARAMETER) != 0;
 }
 
 bool AstNode::IsOptionalDeclaration() const noexcept
 {
-    return (flags_ & ModifierFlags::OPTIONAL) != 0;
+    return (Modifiers() & ModifierFlags::OPTIONAL) != 0;
 }
 
 bool AstNode::IsDefinite() const noexcept
 {
-    return (flags_ & ModifierFlags::DEFINITE) != 0;
+    return (Modifiers() & ModifierFlags::DEFINITE) != 0;
 }
 
 bool AstNode::IsConstructor() const noexcept
 {
-    return (flags_ & ModifierFlags::CONSTRUCTOR) != 0;
+    return (Modifiers() & ModifierFlags::CONSTRUCTOR) != 0;
 }
 
 bool AstNode::IsOverride() const noexcept
 {
-    return (flags_ & ModifierFlags::OVERRIDE) != 0;
+    return (Modifiers() & ModifierFlags::OVERRIDE) != 0;
 }
 
 AstNode *AstNode::ShallowClone(ArenaAllocator *allocator)
@@ -319,6 +328,7 @@ void AstNode::CopyTo(AstNode *other) const
     other->flags_ = flags_;
     other->astNodeFlags_ = astNodeFlags_;
     other->boxingUnboxingFlags_ = boxingUnboxingFlags_;
+    other->history_ = history_;
     other->variable_ = variable_;
     other->originalNode_ = originalNode_;
     other->transformedNode_ = transformedNode_;
@@ -328,4 +338,57 @@ AstNode *AstNode::Construct([[maybe_unused]] ArenaAllocator *allocator)
 {
     ES2PANDA_UNREACHABLE();
 }
+
+AstNode *AstNode::GetHistoryNode() const
+{
+    AstNode *node = nullptr;
+
+    if (HistoryEnabled()) {
+        node = history_->Get(compiler::GetPhaseManager()->CurrentPhaseId());
+    } else {
+        node = const_cast<AstNode *>(this);
+    }
+
+    ES2PANDA_ASSERT(node != nullptr);
+    return node;
+}
+
+AstNode *AstNode::GetOrCreateHistoryNode() const
+{
+    AstNode *node = nullptr;
+
+    if (HistoryEnabled()) {
+        node = history_->At(compiler::GetPhaseManager()->CurrentPhaseId());
+        if (node == nullptr) {
+            node = history_->Get(compiler::GetPhaseManager()->PreviousPhaseId());
+            ES2PANDA_ASSERT(node != nullptr);
+            node = node->ShallowClone(compiler::GetPhaseManager()->Allocator());
+            history_->Set(node, compiler::GetPhaseManager()->CurrentPhaseId());
+        }
+    } else {
+        node = const_cast<AstNode *>(this);
+    }
+
+    return node;
+}
+
+void AstNode::EnableHistory()
+{
+    if (!compiler::GetPhaseManager()->HistoryEnabled()) {
+        return;
+    }
+
+    if (HistoryEnabled()) {
+        return;
+    }
+
+    history_ = compiler::GetPhaseManager()->Allocator()->New<AstNodeHistory>(
+        this, compiler::GetPhaseManager()->CurrentPhaseId(), compiler::GetPhaseManager()->Allocator());
+}
+
+bool AstNode::HistoryEnabled() const
+{
+    return history_ != nullptr;
+}
+
 }  // namespace ark::es2panda::ir
