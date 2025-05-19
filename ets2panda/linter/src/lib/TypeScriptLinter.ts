@@ -6843,6 +6843,15 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       return;
     }
 
+    const canvasTypesToCheck = ['ImageBitmap'];
+    const processApiNode = (apiName: string, errorNode: ts.Node): void => {
+      if (canvasTypesToCheck.includes(apiName)) {
+        if (apiName === 'ImageBitmap' && ts.isNewExpression(errorNode.parent)) {
+          this.incrementCounters(errorNode, FaultID.DuplicateDeclNameFromSdk);
+        }
+      }
+    };
+
     if (ts.isTypeReferenceNode(node)) {
       const typeName = node.typeName;
       if (ts.isIdentifier(typeName)) {
@@ -6853,6 +6862,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       const expression = node.expression;
       if (ts.isIdentifier(expression)) {
         this.processApiNodeSdkDuplicateDeclName(expression.text, expression);
+        processApiNode(expression.text, expression);
       }
     }
 
