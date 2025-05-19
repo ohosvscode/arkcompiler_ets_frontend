@@ -577,6 +577,10 @@ Signature *ETSChecker::ValidateSignature(
     auto const hasRestParameter = signature->RestVar() != nullptr;
     auto const reportError = (flags & TypeRelationFlag::NO_THROW) == 0;
 
+    if (((Relation()->GetTypeRelationFlags() & TypeRelationFlag::REST_ARGS_CONTEXT) != 0) && !hasRestParameter) {
+        return nullptr;
+    }
+
     if (argCount < signature->MinArgCount() || (argCount > signature->ArgCount() && !hasRestParameter)) {
         if (reportError) {
             LogError(diagnostic::PARAM_COUNT_MISMATCH, {signature->MinArgCount(), argCount}, pos);

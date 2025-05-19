@@ -142,6 +142,7 @@ static ir::CallExpression *RebuildCallExpression(public_lib::Context *context, i
 
     auto *scope = NearestScope(newCall->Parent());
     auto bscope = varbinder::LexicalScope<varbinder::Scope>::Enter(varbinder, scope);
+    context->checker->Relation()->SetFlags(checker::TypeRelationFlag::REST_ARGS_CONTEXT);
     CheckLoweredNode(context->checker->VarBinder()->AsETSBinder(), context->checker->AsETSChecker(), newCall);
     newCall->RemoveAstNodeFlags(ir::AstNodeFlags::RESIZABLE_REST);
     return newCall;
