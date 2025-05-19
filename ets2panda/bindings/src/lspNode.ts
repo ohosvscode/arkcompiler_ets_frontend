@@ -20,8 +20,6 @@ import { isNullPtr } from './Wrapper';
 import { global } from './global';
 import { NativePtrDecoder } from './Platform';
 
-enum HierarchyType { OTHERS, INTERFACE, CLASS };
-
 export abstract class LspNode {
   readonly peer: KNativePointer;
 
@@ -197,11 +195,6 @@ export class LspTextSpan extends LspNode {
   }
   readonly start: KInt;
   readonly length: KInt;
-}
-
-export interface TextSpan {
-  start: KInt;
-  length: KInt;
 }
 
 export class LspSymbolDisplayPart extends LspNode {
@@ -406,150 +399,48 @@ export class LspLineAndCharacter extends LspNode {
   }
 }
 
-export class LspTypeHierarchies extends LspNode {
+export class LspClassPropertyInfo extends LspNode {
   constructor(peer: KNativePointer) {
     super(peer);
-    this.fileName = unpackString(global.es2panda._getFileNameFromTypeHierarchies(peer));
-    this.name = unpackString(global.es2panda._getNameFromTypeHierarchies(peer));
-    this.type = global.es2panda._getTypeFromTypeHierarchies(peer);
-    this.pos = global.es2panda._getPosFromTypeHierarchies(peer);
-    this.subOrSuper = new NativePtrDecoder()
-      .decode(global.es2panda._getSubOrSuper(peer))
+    this.fieldsInfo = new NativePtrDecoder()
+      .decode(global.es2panda._getFieldsInfoFromPropertyInfo(peer))
       .map((elPeer: KNativePointer) => {
-        return new LspTypeHierarchies(elPeer);
+        return new FieldsInfo(elPeer);
       });
   }
-  readonly fileName: String;
+  readonly fieldsInfo: FieldsInfo[];
+}
+
+export class FieldsInfo extends LspNode {
+  constructor(peer: KNativePointer) {
+    super(peer);
+    this.name = unpackString(global.es2panda._getNameFromPropertyInfo(peer));
+    this.properties = new NativePtrDecoder()
+      .decode(global.es2panda._getFieldListPropertyFromPropertyInfo(peer))
+      .map((elPeer: KNativePointer) => {
+        return new FieldListProperty(elPeer);
+      });
+  }
   readonly name: String;
-  readonly type: HierarchyType;
-  readonly pos: KInt;
-  subOrSuper: LspTypeHierarchies[];
+  readonly properties: FieldListProperty[];
 }
 
-export class LspTypeHierarchiesInfo extends LspNode {
+export class FieldListProperty extends LspNode {
   constructor(peer: KNativePointer) {
     super(peer);
-    this.fileName = unpackString(global.es2panda._getFileNameFromTypeHierarchiesInfo(peer));
-    this.name = unpackString(global.es2panda._getNameFromTypeHierarchiesInfo(peer));
-    this.type = global.es2panda._getTypeFromTypeHierarchiesInfo(peer);
-    this.pos = global.es2panda._getPositionFromTypeHierarchiesInfo(peer);
-    this.superHierarchies = new LspTypeHierarchies(global.es2panda._getSuperFromTypeHierarchiesInfo(peer));
-    this.subHierarchies = new LspTypeHierarchies(global.es2panda._getSubFromTypeHierarchiesInfo(peer));
+    this.kind = unpackString(global.es2panda._getKindFromPropertyInfo(peer));
+    this.modifierKinds = new NativePtrDecoder()
+      .decode(global.es2panda._getModifierKindsFromPropertyInfo(peer))
+      .map((elPeer: KNativePointer) => {
+        return new String(elPeer);
+      });
+    this.displayName = unpackString(global.es2panda._getDisplayNameFromPropertyInfo(peer));
+    this.start = global.es2panda._getStartFromPropertyInfo(peer);
+    this.end = global.es2panda._getEndFromPropertyInfo(peer);
   }
-  readonly fileName: String;
-  readonly name: String;
-  readonly type: HierarchyType;
-  readonly pos: KInt;
-  readonly superHierarchies: LspTypeHierarchies;
-  readonly subHierarchies: LspTypeHierarchies;
-}
-
-enum LspInlayHintKind {
-  TYPE,
-  PARAMETER,
-  ENUM
-}
-
-export class LspInlayHint extends LspNode {
-  constructor(peer: KNativePointer) {
-    super(peer);
-    this.text = unpackString(global.es2panda._getInlayHintText(peer));
-    this.number = global.es2panda._getInlayHintNumber(peer);
-    this.kind = global.es2panda._getInlayHintKind(peer);
-    this.whitespaceBefore = global.es2panda._getInlayHintWhitespaceBefore(peer);
-    this.whitespaceAfter = global.es2panda._getInlayHintWhitespaceAfter(peer);
-  }
-  readonly text: string;
-  readonly number: number;
-  readonly kind: LspInlayHintKind;
-  readonly whitespaceBefore: KBoolean;
-  readonly whitespaceAfter: KBoolean;
-}
-
-export class LspInlayHintList extends LspNode {
-  constructor(peer: KNativePointer) {
-    super(peer);
-    this.inlayHints = new NativePtrDecoder()
-      .decode(global.es2panda._getInlayHints(peer))
-      .map((elPeer: KNativePointer) => {
-        return new LspInlayHint(elPeer);
-      });
-  }
-  readonly inlayHints: LspInlayHint[];
-}
-
-export class LspSignatureHelpParameter extends LspNode {
-  constructor(peer: KNativePointer) {
-    super(peer);
-    this.name = unpackString(global.es2panda._getSignatureHelpParameterName(peer));
-    this.documentation = new NativePtrDecoder()
-      .decode(global.es2panda._getSignatureHelpParameterDocumentation(peer))
-      .map((elPeer: KNativePointer) => {
-        return new LspSymbolDisplayPart(elPeer);
-      });
-    this.displayParts = new NativePtrDecoder()
-      .decode(global.es2panda._getSignatureHelpParameterDisplayParts(peer))
-      .map((elPeer: KNativePointer) => {
-        return new LspSymbolDisplayPart(elPeer);
-      });
-  }
-  readonly name: string;
-  readonly documentation: LspSymbolDisplayPart[];
-  readonly displayParts: LspSymbolDisplayPart[];
-}
-
-export class LspSignatureHelpItem extends LspNode {
-  constructor(peer: KNativePointer) {
-    super(peer);
-    this.prefixDisplayParts = new NativePtrDecoder()
-      .decode(global.es2panda._getSignatureHelpItemPrefix(peer))
-      .map((elPeer: KNativePointer) => {
-        return new LspSymbolDisplayPart(elPeer);
-      });
-    this.suffixDisplayParts = new NativePtrDecoder()
-      .decode(global.es2panda._getSignatureHelpItemSuffix(peer))
-      .map((elPeer: KNativePointer) => {
-        return new LspSymbolDisplayPart(elPeer);
-      });
-    this.separatorDisplayParts = new NativePtrDecoder()
-      .decode(global.es2panda._getSignatureHelpItemSeparator(peer))
-      .map((elPeer: KNativePointer) => {
-        return new LspSymbolDisplayPart(elPeer);
-      });
-    this.parameters = new NativePtrDecoder()
-      .decode(global.es2panda._getSignatureHelpItemParameter(peer))
-      .map((elPeer: KNativePointer) => {
-        return new LspSignatureHelpParameter(elPeer);
-      });
-    this.documentation = new NativePtrDecoder()
-      .decode(global.es2panda._getSignatureHelpItemDocumentation(peer))
-      .map((elPeer: KNativePointer) => {
-        return new LspSymbolDisplayPart(elPeer);
-      });
-  }
-  readonly prefixDisplayParts: LspSymbolDisplayPart[];
-  readonly suffixDisplayParts: LspSymbolDisplayPart[];
-  readonly separatorDisplayParts: LspSymbolDisplayPart[];
-  readonly parameters: LspSignatureHelpParameter[];
-  readonly documentation: LspSymbolDisplayPart[];
-}
-
-export class LspSignatureHelpItems extends LspNode {
-  constructor(peer: KNativePointer) {
-    super(peer);
-    this.items = new NativePtrDecoder()
-      .decode(global.es2panda._getSignatureHelpItem(peer))
-      .map((elPeer: KNativePointer) => {
-        return new LspSignatureHelpItem(elPeer);
-      });
-    this.applicableSpan = new LspTextSpan(global.es2panda._getApplicableSpan(peer));
-    this.selectedItemIndex = global.es2panda._getSelectedItemIndex(peer);
-    this.argumentIndex = global.es2panda._getArgumentIndex(peer);
-    this.argumentCount = global.es2panda._getArgumentCount(peer);
-  }
-  readonly items: LspSignatureHelpItem[];
-  readonly applicableSpan: LspTextSpan;
-  readonly selectedItemIndex: number;
-  readonly argumentIndex: number;
-  readonly argumentCount: number;
+  readonly kind: String;
+  readonly modifierKinds: String[];
+  readonly displayName: String;
+  readonly start: number;
+  readonly end: number;
 }

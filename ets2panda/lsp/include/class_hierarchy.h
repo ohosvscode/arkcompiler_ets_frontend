@@ -29,5 +29,6 @@ void GetSuperTypeHierarchies(const ir::AstNode *node, TypeHierarchies &typeHiera
                              std::set<TypeHierarchies> &superLists);
 TypeHierarchiesInfo GetTypeHierarchiesImpl(es2panda_Context *context, size_t pos,
                                            const ir::AstNode *declaration = nullptr);
+const ir::AstNode *GetEffectiveBaseTypeNode(const ir::AstNode *node);
 }  // namespace ark::es2panda::lsp
 #endif
