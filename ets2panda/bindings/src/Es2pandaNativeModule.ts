@@ -145,51 +145,39 @@ export class Es2pandaNativeModule {
     throw new Error('Not implemented');
   }
 
-  _getTypeHierarchies(searchContext: KNativePointer, context: KNativePointer, position: KInt): KPtr {
+  _getClassPropertyInfo(context: KNativePointer, position: KInt, shouldCollectInherited: boolean): KPtr {
     throw new Error('Not implemented');
   }
 
-  _getFileNameFromTypeHierarchiesInfo(ptr: KNativePointer): KPtr {
+  _getFieldsInfoFromPropertyInfo(ptr: KNativePointer): KPtr {
     throw new Error('Not implemented');
   }
 
-  _getNameFromTypeHierarchiesInfo(ptr: KNativePointer): KPtr {
+  _getNameFromPropertyInfo(ptr: KNativePointer): KPtr {
     throw new Error('Not implemented');
   }
 
-  _getTypeFromTypeHierarchiesInfo(ptr: KNativePointer): KInt {
+  _getFieldListPropertyFromPropertyInfo(ptr: KNativePointer): KPtr {
     throw new Error('Not implemented');
   }
 
-  _getPositionFromTypeHierarchiesInfo(ptr: KNativePointer): KInt {
+  _getModifierKindsFromPropertyInfo(ptr: KNativePointer): KPtr {
     throw new Error('Not implemented');
   }
 
-  _getSuperFromTypeHierarchiesInfo(ptr: KNativePointer): KPtr {
+  _getDisplayNameFromPropertyInfo(ptr: KNativePointer): KPtr {
     throw new Error('Not implemented');
   }
 
-  _getSubFromTypeHierarchiesInfo(ptr: KNativePointer): KPtr {
+  _getStartFromPropertyInfo(ptr: KNativePointer): KInt {
     throw new Error('Not implemented');
   }
 
-  _getFileNameFromTypeHierarchies(ptr: KNativePointer): KPtr {
+  _getEndFromPropertyInfo(ptr: KNativePointer): KInt {
     throw new Error('Not implemented');
   }
 
-  _getNameFromTypeHierarchies(ptr: KNativePointer): KPtr {
-    throw new Error('Not implemented');
-  }
-
-  _getTypeFromTypeHierarchies(ptr: KNativePointer): KInt {
-    throw new Error('Not implemented');
-  }
-
-  _getPosFromTypeHierarchies(ptr: KNativePointer): KInt {
-    throw new Error('Not implemented');
-  }
-
-  _getSubOrSuper(ptr: KNativePointer): KPtr {
+  _getKindFromPropertyInfo(ptr: KNativePointer): KInt {
     throw new Error('Not implemented');
   }
 
@@ -316,7 +304,7 @@ export class Es2pandaNativeModule {
     throw new Error('Not implemented');
   }
 
-  _getSpanOfEnclosingComment(context: KNativePointer, position: KInt, onlyMultiLine: boolean): KPtr {
+  _getSpanOfEnclosingComment(filename: String, position: KInt): KPtr {
     throw new Error('Not implemented');
   }
 
@@ -477,6 +465,10 @@ export class Es2pandaNativeModule {
   }
 
   _toLineColumnOffset(context: KNativePointer, position: KInt): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _getSafeDeleteInfo(context: KNativePointer, position: KInt, path: String): boolean {
     throw new Error('Not implemented');
   }
 
