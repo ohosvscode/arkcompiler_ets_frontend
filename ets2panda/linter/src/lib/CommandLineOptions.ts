@@ -25,6 +25,7 @@ export interface CommandLineOptions {
   sdkDefaultApiPath?: string;
   sdkExternalApiPath?: string[];
   arktsWholeProjectPath?: string;
+  arktsWholeProjectFiles?: string[];
   homecheck?: boolean;
   followSdkSettings?: boolean;
   devecoPluginModeDeprecated?: boolean;
