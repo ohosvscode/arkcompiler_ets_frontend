@@ -2554,6 +2554,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     this.processClassStaticBlocks(tsClassDecl);
     this.handleInvalidIdentifier(tsClassDecl);
     this.handleSdkMethod(tsClassDecl);
+    this.handleNotsLikeSmartType(tsClassDecl);
   }
 
   private static findFinalExpression(typeNode: ts.TypeNode): ts.Node {
@@ -7842,4 +7843,64 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
 
     return targetTypes.includes(storageType.getText());
   }
+  private handleNotsLikeSmartType(classDecl: ts.ClassDeclaration): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+    const className = classDecl.name?.getText();
+    classDecl.members.forEach(member => {
+        if (ts.isMethodDeclaration(member)) {
+          this.checkMethod(member, className);
+        }
+    })
+  }
+
+  private checkMethod(methodNode: ts.MethodDeclaration, className: string | undefined): void {
+    const variableDeclarations = new Map<string, ts.TypeNode | undefined>();   
+    const returnStatements: ts.ReturnStatement[] = []; 
+    if (methodNode.body) {
+      ts.forEachChild(methodNode.body, visitMethodBody);
+    }
+    function visitMethodBody(node: ts.Node): void {
+      if (ts.isVariableStatement(node)) {
+        node.declarationList.declarations.forEach(decl => {
+          if (ts.isIdentifier(decl.name)) {
+            variableDeclarations.set(decl.name.text, decl.type);
+          }
+        })
+      }
+
+      if (ts.isReturnStatement(node)) {
+        returnStatements.push(node);
+      }
+
+      ts.forEachChild(node, visitMethodBody);
+    }
+
+    const isStaticPropertyAccess=(node: ts.Expression, className: string): boolean => {
+      return ts.isPropertyAccessExpression(node) && 
+             ts.isIdentifier(node.expression) && 
+             node.expression.text === className;
+    }
+
+    const isInstancePropertyAccess=(node: ts.Expression): boolean=> {
+      return ts.isPropertyAccessExpression(node) && 
+             node.expression.kind === ts.SyntaxKind.ThisKeyword;
+    }
+
+    returnStatements.forEach(returnStmt => {
+      if (!returnStmt.expression) {
+        return;
+      }       
+
+      if (className && isStaticPropertyAccess(returnStmt.expression, className)) {
+        this.incrementCounters(returnStmt, FaultID.NoTsLikeSmartType);
+      }      
+
+      if (isInstancePropertyAccess(returnStmt.expression)) {
+        this.incrementCounters(returnStmt, FaultID.NoTsLikeSmartType);
+      }
+    })
+  }
+
 }
