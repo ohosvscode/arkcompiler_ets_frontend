@@ -31,6 +31,7 @@ public:
           constraint_(constraint),
           defaultType_(defaultType)
     {
+        EnableHistory();
     }
 
     explicit TSTypeParameter(Identifier *name, TypeNode *constraint, TypeNode *defaultType, ModifierFlags flags,
@@ -41,41 +42,56 @@ public:
           defaultType_(defaultType)
     {
         ES2PANDA_ASSERT(flags == ModifierFlags::NONE || flags == ModifierFlags::IN || flags == ModifierFlags::OUT);
+        EnableHistory();
+    }
+
+    explicit TSTypeParameter(Identifier *name, TypeNode *constraint, TypeNode *defaultType,
+                             ArenaAllocator *const allocator, AstNodeHistory *history)
+        : AnnotationAllowed<Expression>(AstNodeType::TS_TYPE_PARAMETER, allocator),
+          name_(name),
+          constraint_(constraint),
+          defaultType_(defaultType)
+    {
+        if (history != nullptr) {
+            history_ = history;
+        } else {
+            EnableHistory();
+        }
     }
 
     const Identifier *Name() const
     {
-        return name_;
+        return HISTORY_GET(name_);
     }
 
     Identifier *Name()
     {
-        return name_;
+        return HISTORY_GET(name_);
     }
 
     TypeNode *Constraint()
     {
-        return constraint_;
+        return HISTORY_GET(constraint_);
     }
 
     const TypeNode *Constraint() const
     {
-        return constraint_;
+        return HISTORY_GET(constraint_);
     }
 
     void SetConstraint(TypeNode *constraint)
     {
-        constraint_ = constraint;
+        HISTORY_SET(constraint_, constraint);
     }
 
     TypeNode *DefaultType() const
     {
-        return defaultType_;
+        return HISTORY_GET(defaultType_);
     }
 
     void SetDefaultType(TypeNode *defaultType)
     {
-        defaultType_ = defaultType;
+        HISTORY_SET(defaultType_, defaultType);
     }
 
     void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
@@ -97,6 +113,11 @@ public:
 
 private:
     friend class SizeOfNodeTest;
+    void SetName(Identifier *name)
+    {
+        HISTORY_SET(name_, name);
+    }
+
     Identifier *name_;
     TypeNode *constraint_;
     TypeNode *defaultType_;

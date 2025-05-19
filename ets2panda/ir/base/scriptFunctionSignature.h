@@ -93,6 +93,7 @@ private:
     bool hasReceiver_;
 
     friend class ScriptFunction;
+    friend class ETSFunctionType;
     void CopyFrom(const FunctionSignature &other)
     {
         typeParams_ = other.typeParams_;

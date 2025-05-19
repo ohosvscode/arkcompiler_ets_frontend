@@ -29,6 +29,20 @@ public:
           params_(std::move(params)),
           requiredParams_(requiredParams)
     {
+        EnableHistory();
+    }
+
+    explicit TSTypeParameterDeclaration(ArenaVector<TSTypeParameter *> &&params, size_t requiredParams,
+                                        AstNodeHistory *history)
+        : Expression(AstNodeType::TS_TYPE_PARAMETER_DECLARATION),
+          params_(std::move(params)),
+          requiredParams_(requiredParams)
+    {
+        if (history != nullptr) {
+            history_ = history;
+        } else {
+            EnableHistory();
+        }
     }
 
     [[nodiscard]] bool IsScopeBearer() const noexcept override
@@ -38,35 +52,40 @@ public:
 
     [[nodiscard]] varbinder::LocalScope *Scope() const noexcept override
     {
-        return scope_;
+        return HISTORY_GET(scope_);
     }
 
     void SetScope(varbinder::LocalScope *scope)
     {
-        scope_ = scope;
+        HISTORY_SET(scope_, scope);
     }
 
     void ClearScope() noexcept override
     {
-        scope_ = nullptr;
+        SetScope(nullptr);
     }
 
     const ArenaVector<TSTypeParameter *> &Params() const
     {
-        return params_;
+        return HISTORY_GET(params_);
+    }
+
+    ArenaVector<TSTypeParameter *> &ParamsMutable()
+    {
+        return HISTORY_GET_OR_CREATE(params_);
     }
 
     void AddParam(TSTypeParameter *param)
     {
-        if (requiredParams_ == params_.size() && param->DefaultType() == nullptr) {
-            requiredParams_++;
+        if (RequiredParams() == Params().size() && param->DefaultType() == nullptr) {
+            SetRequiredParams(RequiredParams() + 1);
         }
-        params_.push_back(param);
+        HISTORY_GET_OR_CREATE(params_).emplace_back(param);
     }
 
     size_t RequiredParams() const
     {
-        return requiredParams_;
+        return HISTORY_GET(requiredParams_);
     }
 
     void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
@@ -88,6 +107,11 @@ public:
 
 private:
     friend class SizeOfNodeTest;
+    void SetRequiredParams(size_t requiredParams)
+    {
+        HISTORY_SET(requiredParams_, requiredParams);
+    }
+
     ArenaVector<TSTypeParameter *> params_;
     varbinder::LocalScope *scope_ {nullptr};
     size_t requiredParams_;

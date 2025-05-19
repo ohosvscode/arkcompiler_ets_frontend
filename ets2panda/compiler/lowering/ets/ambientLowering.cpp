@@ -93,7 +93,7 @@ ir::AstNode *AmbientLowering::CreateIndexerMethodIfNeeded(ir::AstNode *ast, publ
     }
 
     ArenaVector<ir::AstNode *> &classBody =
-        ast->IsClassDefinition() ? ast->AsClassDefinition()->Body() : ast->AsTSInterfaceBody()->Body();
+        ast->IsClassDefinition() ? ast->AsClassDefinition()->BodyMutable() : ast->AsTSInterfaceBody()->Body();
 
     auto it = classBody.begin();
     // Only one DummyNode is allowed in classBody for now

@@ -1208,7 +1208,7 @@ void ETSBinder::BuildProgram()
 
     ValidateReexports();
 
-    auto &stmts = Program()->Ast()->Statements();
+    auto &stmts = Program()->Ast()->StatementsMutable();
     const auto etsGlobal = std::find_if(stmts.begin(), stmts.end(), [](const ir::Statement *stmt) {
         return stmt->IsClassDeclaration() && stmt->AsClassDeclaration()->Definition()->IsGlobal();
     });

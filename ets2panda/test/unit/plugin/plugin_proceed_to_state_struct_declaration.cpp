@@ -30,7 +30,7 @@ struct A { };
 void CreateStructDeclaration(es2panda_AstNode *program)
 {
     size_t sizeOfStatements = 0;
-    auto statements = g_impl->BlockStatementStatements(g_ctx, program, &sizeOfStatements);
+    auto statements = g_impl->BlockStatementStatementsConst(g_ctx, program, &sizeOfStatements);
     es2panda_AstNode **newStatements =
         static_cast<es2panda_AstNode **>(g_impl->AllocMemory(g_ctx, sizeOfStatements + 1, sizeof(es2panda_AstNode *)));
     for (size_t i = 0; i < sizeOfStatements; i++) {
@@ -51,7 +51,7 @@ void CreateStructDeclaration(es2panda_AstNode *program)
 bool UpdateStructDeclaration(es2panda_AstNode *program)
 {
     size_t sizeOfStatements = 0;
-    auto statements = g_impl->BlockStatementStatements(g_ctx, program, &sizeOfStatements);
+    auto statements = g_impl->BlockStatementStatementsConst(g_ctx, program, &sizeOfStatements);
     auto original = statements[sizeOfStatements - 1];
     auto *identifier = g_impl->CreateIdentifier1(g_ctx, const_cast<char *>("C"));
     auto *classDefinition = g_impl->CreateClassDefinition1(

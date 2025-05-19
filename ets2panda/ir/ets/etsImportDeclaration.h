@@ -32,6 +32,7 @@ public:
         : ImportDeclaration(importPath, std::move(specifiers), importKinds), importMetadata_(importMetadata)
     {
         SetType(AstNodeType::ETS_IMPORT_DECLARATION);
+        EnableHistory();
     }
 
     ETSImportDeclaration(ir::StringLiteral *importPath, ArenaVector<AstNode *> &&specifiers,
@@ -39,36 +40,44 @@ public:
         : ETSImportDeclaration(importPath, util::ImportPathManager::ImportMetadata {}, std::move(specifiers),
                                importKinds)
     {
+        EnableHistory();
+    }
+
+    ETSImportDeclaration(ir::StringLiteral *importPath, ArenaVector<AstNode *> &&specifiers, AstNodeHistory *history)
+        : ETSImportDeclaration(importPath, util::ImportPathManager::ImportMetadata {}, std::move(specifiers),
+                               ImportKinds::ALL)
+    {
+        if (history != nullptr) {
+            history_ = history;
+        } else {
+            EnableHistory();
+        }
     }
 
     void SetImportMetadata(util::ImportFlags importFlags, Language::Id lang, std::string_view resolvedSource,
                            std::string_view declPath, std::string_view ohmUrl)
     {
-        importMetadata_.importFlags = importFlags;
-        importMetadata_.lang = lang;
-        importMetadata_.resolvedSource = resolvedSource;
-        importMetadata_.declPath = declPath;
-        importMetadata_.ohmUrl = ohmUrl;
+        HISTORY_GET_OR_CREATE(importMetadata_) = {importFlags, lang, resolvedSource, declPath, ohmUrl};
     }
 
     es2panda::Language Language() const
     {
-        return es2panda::Language {importMetadata_.lang};
+        return es2panda::Language {ImportMetadata().lang};
     }
 
     std::string_view DeclPath() const
     {
-        return importMetadata_.declPath;
+        return ImportMetadata().declPath;
     }
 
     std::string_view OhmUrl() const
     {
-        return importMetadata_.ohmUrl;
+        return ImportMetadata().ohmUrl;
     }
 
     bool IsValid() const
     {
-        return (Source()->Str() != ERROR_LITERAL) && importMetadata_.IsValid();
+        return (Source()->Str() != ERROR_LITERAL) && ImportMetadata().IsValid();
     }
 
     bool IsPureDynamic() const
@@ -78,28 +87,44 @@ public:
 
     util::StringView &AssemblerName()
     {
-        return assemblerName_;
+        return HISTORY_GET_OR_CREATE(assemblerName_);
     }
 
     const util::StringView &AssemblerName() const
     {
-        return assemblerName_;
+        return HISTORY_GET(assemblerName_);
     }
 
     std::string_view ResolvedSource() const
     {
-        return importMetadata_.resolvedSource;
+        return ImportMetadata().resolvedSource;
     }
 
-    const auto &ImportMetadata() const
+    const util::ImportPathManager::ImportMetadata &ImportMetadata() const
     {
-        return importMetadata_;
+        return HISTORY_GET(importMetadata_);
     }
 
     void Accept(ASTVisitorT *v) override
     {
         v->Accept(this);
     }
+
+    ETSImportDeclaration *Construct(ArenaAllocator *allocator) override
+    {
+        ArenaVector<AstNode *> specifiers(allocator->Adapter());
+        return allocator->New<ETSImportDeclaration>(nullptr, std::move(specifiers), history_);
+    }
+
+    void CopyTo(AstNode *other) const override
+    {
+        auto otherImpl = other->AsETSImportDeclaration();
+
+        otherImpl->importMetadata_ = importMetadata_;
+        otherImpl->assemblerName_ = assemblerName_;
+
+        ImportDeclaration::CopyTo(other);
+    };
 
 private:
     util::ImportPathManager::ImportMetadata importMetadata_;

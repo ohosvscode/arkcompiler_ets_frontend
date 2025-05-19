@@ -111,7 +111,7 @@ static bool CheckMethodDecl(es2panda_Context *context, es2panda_AstNode *ident)
         std::cerr << "CANT FIND SCRIPT FUNC FROM DEF" << std::endl;
         return false;
     }
-    impl->ScriptFunctionParams(context, scriptFunc, &argsFuncSignature);
+    impl->ScriptFunctionParamsConst(context, scriptFunc, &argsFuncSignature);
 
     if (argsCallExpr != argsFuncSignature) {
         std::cerr << "FOUND INCORRECT METHOD DEFINITION" << std::endl;

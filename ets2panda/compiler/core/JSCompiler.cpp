@@ -395,7 +395,7 @@ void JSCompiler::Compile(const ir::ClassDefinition *node) const
     compiler::LocalRegScope lrs(pg, node->Scope());
 
     compiler::VReg baseReg = CompileHeritageClause(pg, node);
-    util::StringView ctorId = node->Ctor()->Function()->Scope()->InternalName();
+    util::StringView ctorId = node->CtorValue()->Function()->Scope()->InternalName();
     util::BitSet compiled(node->Body().size());
 
     auto [bufIdx, privateBuf] = CreateClassStaticProperties(pg, compiled, node->Body());

@@ -46,41 +46,41 @@ public:
 
     [[nodiscard]] Expression *Key() noexcept
     {
-        return key_;
+        return HISTORY_GET(key_);
     }
 
     [[nodiscard]] const Expression *Key() const noexcept
     {
-        return key_;
+        return HISTORY_GET(key_);
     }
 
     [[nodiscard]] Expression *Value() noexcept
     {
-        return value_;
+        return HISTORY_GET(value_);
     }
 
     void SetValue(Expression *value) noexcept;
 
     [[nodiscard]] const Expression *Value() const noexcept
     {
-        return value_;
+        return HISTORY_GET(value_);
     }
 
     [[nodiscard]] const TSEnumMember *OriginEnumMember() const noexcept
     {
-        return enumMember_;
+        return HISTORY_GET(enumMember_);
     }
 
     void SetOrigEnumMember(ir::TSEnumMember *enumMember)
     {
-        enumMember_ = enumMember;
+        HISTORY_SET(enumMember_, enumMember);
     }
 
     [[nodiscard]] bool IsPrivateElement() const noexcept;
 
     [[nodiscard]] const ArenaVector<Decorator *> &Decorators() const noexcept
     {
-        return decorators_;
+        return HISTORY_GET(decorators_);
     }
 
     const ArenaVector<Decorator *> *DecoratorsPtr() const override
@@ -90,18 +90,18 @@ public:
 
     [[nodiscard]] bool IsComputed() const noexcept
     {
-        return isComputed_;
+        return HISTORY_GET(isComputed_);
     }
 
     void AddDecorators([[maybe_unused]] ArenaVector<ir::Decorator *> &&decorators) override
     {
-        decorators_ = std::move(decorators);
+        HISTORY_GET_OR_CREATE(decorators_) = std::move(decorators);
     }
 
     void AddDecorator(ir::Decorator *const decorator)
     {
         if (decorator != nullptr) {
-            decorators_.emplace_back(decorator);
+            HISTORY_GET_OR_CREATE(decorators_).emplace_back(decorator);
         }
     }
 
@@ -116,6 +116,16 @@ public:
 
 protected:
     friend class SizeOfNodeTest;
+    void SetKey(Expression *key)
+    {
+        HISTORY_SET(key_, key);
+    }
+
+    ArenaVector<Decorator *> &DecoratorsMutable()
+    {
+        return HISTORY_GET_OR_CREATE(decorators_);
+    }
+
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
     Expression *key_;
     Expression *value_;

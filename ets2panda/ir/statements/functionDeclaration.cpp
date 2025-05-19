@@ -25,29 +25,27 @@
 namespace ark::es2panda::ir {
 void FunctionDeclaration::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
 {
-    for (auto *&it : VectorIterationGuard(decorators_)) {
-        if (auto *transformedNode = cb(it); it != transformedNode) {
-            it->SetTransformedNode(transformationName, transformedNode);
-            it = transformedNode->AsDecorator();
+    auto &decorators = Decorators();
+    // NOLINTNEXTLINE(modernize-loop-convert)
+    for (size_t ix = 0; ix < decorators.size(); ix++) {
+        if (auto *transformedNode = cb(decorators[ix]); decorators[ix] != transformedNode) {
+            decorators[ix]->SetTransformedNode(transformationName, transformedNode);
+            DecoratorsMutable()[ix] = transformedNode->AsDecorator();
         }
     }
 
-    for (auto *&it : VectorIterationGuard(Annotations())) {
-        if (auto *transformedNode = cb(it); it != transformedNode) {
-            it->SetTransformedNode(transformationName, transformedNode);
-            it = transformedNode->AsAnnotationUsage();
-        }
-    }
+    TransformAnnotations(cb, transformationName);
 
-    if (auto *transformedNode = cb(func_); func_ != transformedNode) {
-        func_->SetTransformedNode(transformationName, transformedNode);
-        func_ = transformedNode->AsScriptFunction();
+    auto func = Function();
+    if (auto *transformedNode = cb(func); func != transformedNode) {
+        func->SetTransformedNode(transformationName, transformedNode);
+        SetFunction(transformedNode->AsScriptFunction());
     }
 }
 
 void FunctionDeclaration::Iterate(const NodeTraverser &cb) const
 {
-    for (auto *it : VectorIterationGuard(decorators_)) {
+    for (auto *it : VectorIterationGuard(Decorators())) {
         cb(it);
     }
 
@@ -55,15 +53,16 @@ void FunctionDeclaration::Iterate(const NodeTraverser &cb) const
         cb(it);
     }
 
-    cb(func_);
+    auto func = HISTORY_GET(func_);
+    cb(func);
 }
 
 void FunctionDeclaration::Dump(ir::AstDumper *dumper) const
 {
-    dumper->Add({{"type", func_->IsOverload() ? "TSDeclareFunction" : "FunctionDeclaration"},
-                 {"decorators", AstDumper::Optional(decorators_)},
+    dumper->Add({{"type", Function()->IsOverload() ? "TSDeclareFunction" : "FunctionDeclaration"},
+                 {"decorators", AstDumper::Optional(Decorators())},
                  {"annotations", AstDumper::Optional(Annotations())},
-                 {"function", func_}});
+                 {"function", Function()}});
 }
 
 void FunctionDeclaration::Dump(ir::SrcDumper *dumper) const
@@ -71,19 +70,20 @@ void FunctionDeclaration::Dump(ir::SrcDumper *dumper) const
     for (auto *anno : Annotations()) {
         anno->Dump(dumper);
     }
-    if (func_->IsNative()) {
+    auto func = Function();
+    if (func->IsNative()) {
         dumper->Add("native ");
     }
-    if (func_->IsDeclare()) {
+    if (func->IsDeclare()) {
         dumper->Add("declare ");
     }
-    if (func_->IsAsyncFunc()) {
+    if (func->IsAsyncFunc()) {
         dumper->Add("async ");
     }
     dumper->Add("function ");
 
-    func_->Id()->Dump(dumper);
-    func_->Dump(dumper);
+    func->Id()->Dump(dumper);
+    func->Dump(dumper);
 }
 
 void FunctionDeclaration::Compile(compiler::PandaGen *pg) const
@@ -108,7 +108,7 @@ checker::VerifiedType FunctionDeclaration::Check(checker::ETSChecker *checker)
 
 FunctionDeclaration *FunctionDeclaration::Construct(ArenaAllocator *allocator)
 {
-    return allocator->New<FunctionDeclaration>(allocator, nullptr);
+    return allocator->New<FunctionDeclaration>(allocator, nullptr, history_);
 }
 
 void FunctionDeclaration::CopyTo(AstNode *other) const

@@ -32,6 +32,18 @@ public:
                              ArenaAllocator *const allocator) noexcept
         : TypeNode(AstNodeType::ETS_FUNCTION_TYPE, allocator), signature_(std::move(signature)), funcFlags_(funcFlags)
     {
+        EnableHistory();
+    }
+
+    explicit ETSFunctionType(FunctionSignature &&signature, ir::ScriptFunctionFlags const funcFlags,
+                             ArenaAllocator *const allocator, AstNodeHistory *history) noexcept
+        : TypeNode(AstNodeType::ETS_FUNCTION_TYPE, allocator), signature_(std::move(signature)), funcFlags_(funcFlags)
+    {
+        if (history != nullptr) {
+            history_ = history;
+        } else {
+            EnableHistory();
+        }
     }
 
     ETSFunctionType() = delete;
@@ -46,77 +58,77 @@ public:
 
     [[nodiscard]] varbinder::Scope *Scope() const noexcept override
     {
-        return scope_;
+        return HISTORY_GET(scope_);
     }
 
     void SetScope(varbinder::Scope *scope)
     {
-        scope_ = scope;
+        HISTORY_SET(scope_, scope);
     }
 
     void ClearScope() noexcept override
     {
-        scope_ = nullptr;
+        SetScope(nullptr);
     }
 
     const TSTypeParameterDeclaration *TypeParams() const
     {
-        return signature_.TypeParams();
+        return HISTORY_GET(signature_).TypeParams();
     }
 
     TSTypeParameterDeclaration *TypeParams()
     {
-        return signature_.TypeParams();
+        return HISTORY_GET(signature_).TypeParams();
     }
 
     const ArenaVector<ir::Expression *> &Params() const
     {
-        return signature_.Params();
+        return HISTORY_GET(signature_).Params();
     }
 
     const TypeNode *ReturnType() const
     {
-        return signature_.ReturnType();
+        return HISTORY_GET(signature_).ReturnType();
     }
 
     TypeNode *ReturnType()
     {
-        return signature_.ReturnType();
+        return HISTORY_GET(signature_).ReturnType();
     }
 
     ir::TSInterfaceDeclaration *FunctionalInterface()
     {
-        return functionalInterface_;
+        return HISTORY_GET(functionalInterface_);
     }
 
     const ir::TSInterfaceDeclaration *FunctionalInterface() const
     {
-        return functionalInterface_;
+        return HISTORY_GET(functionalInterface_);
     }
 
     void SetFunctionalInterface(ir::TSInterfaceDeclaration *functionalInterface)
     {
-        functionalInterface_ = functionalInterface;
+        HISTORY_SET(functionalInterface_, functionalInterface);
     }
 
-    ir::ScriptFunctionFlags Flags()
+    ir::ScriptFunctionFlags Flags() const
     {
-        return funcFlags_;
+        return HISTORY_GET(funcFlags_);
     }
 
     bool IsThrowing() const
     {
-        return (funcFlags_ & ir::ScriptFunctionFlags::THROWS) != 0;
+        return (Flags() & ir::ScriptFunctionFlags::THROWS) != 0;
     }
 
     bool IsRethrowing() const
     {
-        return (funcFlags_ & ir::ScriptFunctionFlags::RETHROWS) != 0;
+        return (Flags() & ir::ScriptFunctionFlags::RETHROWS) != 0;
     }
 
     bool IsExtensionFunction() const
     {
-        return signature_.HasReceiver();
+        return HISTORY_GET(signature_).HasReceiver();
     }
 
     void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
@@ -137,7 +149,14 @@ public:
 
     [[nodiscard]] ETSFunctionType *Clone(ArenaAllocator *allocator, AstNode *parent) override;
 
+protected:
+    AstNode *Construct(ArenaAllocator *allocator) override;
+
+    void CopyTo(AstNode *other) const override;
+
 private:
+    friend class SizeOfNodeTest;
+
     varbinder::Scope *scope_ {};
     FunctionSignature signature_;
     ir::TSInterfaceDeclaration *functionalInterface_ {};

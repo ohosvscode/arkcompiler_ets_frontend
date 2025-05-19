@@ -111,7 +111,7 @@ static bool CheckVerifierOnChangedAst(es2panda_Context *context, es2panda_AstNod
         return false;
     }
     auto mainFuncBody = impl->ScriptFunctionBody(context, mainScriptFunc);
-    auto mainStatements = impl->BlockStatementStatements(context, mainFuncBody, &n);
+    auto mainStatements = impl->BlockStatementStatementsConst(context, mainFuncBody, &n);
     auto assertStatementTest = AssertStatementTest(context, mainStatements[1]);
 
     std::string className = std::string("b");

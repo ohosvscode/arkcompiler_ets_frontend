@@ -303,8 +303,8 @@ const ir::ScriptFunction *Helpers::GetContainingConstructor(const ir::ClassPrope
 {
     for (const auto *parent = node->Parent(); parent != nullptr; parent = parent->Parent()) {
         if (parent->IsClassDefinition()) {
-            ES2PANDA_ASSERT(parent->AsClassDefinition()->Ctor() != nullptr);
-            return parent->AsClassDefinition()->Ctor()->Function();
+            ES2PANDA_ASSERT(parent->AsClassDefinition()->CtorValue() != nullptr);
+            return parent->AsClassDefinition()->CtorValue()->Function();
         }
     }
 

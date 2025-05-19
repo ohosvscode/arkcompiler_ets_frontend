@@ -66,6 +66,15 @@ static void TransformDefaultParameters(public_lib::Context *ctx, ir::ScriptFunct
         body->Statements()[dfltIdx] = stmt;
         stmt->SetParent(body);
     }
+    /*
+    body->StatementsMutable().insert(body->StatementsMutable().begin(), defaultParams.size(), nullptr);
+
+    for (size_t dfltIdx = 0; dfltIdx < defaultParams.size(); ++dfltIdx) {
+        auto const param = defaultParams.at(dfltIdx);
+        auto stmt = TransformInitializer(allocator, parser, param);
+        body->StatementsMutable()[dfltIdx] = stmt;
+        stmt->SetParent(body);
+    */
 }
 
 static void TransformFunction(public_lib::Context *ctx, ir::ScriptFunction *function)

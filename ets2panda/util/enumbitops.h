@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -27,7 +27,9 @@
     enumbitops::operator^,   \
     enumbitops::operator|=,  \
     enumbitops::operator&=,  \
-    enumbitops::operator^=
+    enumbitops::operator^=,  \
+    enumbitops::All,         \
+    enumbitops::Any
 // clang-format on
 
 namespace enumbitops {
@@ -96,6 +98,20 @@ inline constexpr T &operator^=(T &a, T b)
 {
     // NOLINTNEXTLINE(hicpp-signed-bitwise)
     return a = a ^ b;
+}
+
+template <class T, std::enable_if_t<IsAllowedType<T>::value, bool> = true>
+inline constexpr bool All(T flags, T test)
+{
+    using Utype = std::underlying_type_t<T>;
+    return (flags & test) == static_cast<Utype>(test);
+}
+
+template <class T, std::enable_if_t<IsAllowedType<T>::value, bool> = true>
+inline constexpr bool Any(T flags, T test)
+{
+    using Utype = std::underlying_type_t<T>;
+    return (flags & test) != static_cast<Utype>(0);
 }
 
 }  // namespace enumbitops

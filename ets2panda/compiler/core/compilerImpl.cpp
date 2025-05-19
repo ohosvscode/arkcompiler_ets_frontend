@@ -438,7 +438,8 @@ static pandasm::Program *Compile(const CompilationUnit &unit, CompilerImpl *comp
     auto checker = Checker(unit.diagnosticEngine, context->allocator);
     context->checker = &checker;
     auto analyzer = Analyzer(&checker);
-    auto phaseManager = compiler::PhaseManager(unit.ext, context->allocator);
+    auto phaseManager = compiler::PhaseManager(unit.ext, context->allocator,
+                                               unit.options.GetCompilationMode() == CompilationMode::PROJECT);
     checker.SetAnalyzer(&analyzer);
     context->analyzer = checker.GetAnalyzer();
     context->parserProgram = &program;

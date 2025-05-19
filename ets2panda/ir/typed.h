@@ -38,17 +38,18 @@ public:
 
     [[nodiscard]] checker::Type const *TsType() const
     {
-        return tsType_;
+        return HISTORY_GET(tsType_);
     }
 
     [[nodiscard]] checker::Type *TsType()
     {
-        return tsType_;
+        return HISTORY_GET(tsType_);
     }
 
     checker::Type *SetTsType(checker::Type *tsType) noexcept
     {
-        return (tsType_ = tsType);
+        HISTORY_SET(tsType_, tsType);
+        return tsType;
     }
 
     bool IsTyped() const override
@@ -129,13 +130,13 @@ public:
         Typed<Statement>::CopyTo(other);
     };
 
+    inline static checker::Type *const CHECKED = reinterpret_cast<checker::Type *>(0x01);
+
 protected:
     explicit TypedStatement(AstNodeType type) : Typed<Statement>(type) {};
     explicit TypedStatement(AstNodeType type, ModifierFlags flags) : Typed<Statement>(type, flags) {};
 
     TypedStatement(TypedStatement const &other) : Typed<Statement>(static_cast<Typed<Statement> const &>(other)) {}
-
-    inline static checker::Type *const CHECKED = reinterpret_cast<checker::Type *>(0x01);
 };
 
 class AnnotatedStatement : public Annotated<Statement> {
