@@ -2470,6 +2470,14 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       const autofix = this.autofixer?.dropTypeOnVarDecl(tsCatch.variableDeclaration);
       this.incrementCounters(node, FaultID.CatchWithUnsupportedType, autofix);
     }
+
+    if (
+      this.options.arkts2 &&
+      tsCatch.variableDeclaration &&
+      TsUtils.isAnyType(this.tsTypeChecker.getTypeAtLocation(tsCatch.variableDeclaration))
+    ) {
+      this.incrementCounters(node, FaultID.TsLikeCatchType);
+    }
   }
 
   private handleClassExtends(tsClassDecl: ts.ClassDeclaration): void {
