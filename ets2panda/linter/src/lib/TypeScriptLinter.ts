@@ -1756,6 +1756,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
         this.checkAssignmentMatching(tsBinaryExpr, leftOperandType, tsRhsExpr);
         this.checkFunctionTypeCompatible(typeNode, tsRhsExpr);
         this.handleEsObjectAssignment(tsBinaryExpr, typeNode, tsRhsExpr);
+        this.checkArrayTypeImmutable(tsBinaryExpr);
         break;
       default:
     }
@@ -2169,6 +2170,44 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     this.handleObjectLiteralAssignmentToClass(tsVarDecl);
     this.handleObjectLiteralAssignment(tsVarDecl);
     this.handlePropertyDescriptorInScenarios(tsVarDecl);
+    this.checkArrayTypeImmutable(tsVarDecl);
+  }
+
+  private checkArrayTypeImmutable(node: ts.VariableDeclaration | ts.BinaryExpression): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+    if (ts.isVariableDeclaration(node)) {
+      if (!node.initializer || ts.isArrayLiteralExpression(node.initializer)) {
+        return;
+      }
+      if (node.type && ts.isArrayTypeNode(node.type)) {
+        const varDeclType = this.tsTypeChecker.typeToString(this.tsTypeChecker.getTypeAtLocation(node.name));
+        const initializerType = this.tsTypeChecker.typeToString(this.tsTypeChecker.getTypeAtLocation(node.initializer));
+        if (varDeclType !== initializerType) {
+          this.incrementCounters(node, FaultID.ArrayTypeImmutable);
+        }
+      }
+    } else {
+      this.checkArrayTypeImmutableForBinaryExpression(node);
+    }
+  }
+
+  private checkArrayTypeImmutableForBinaryExpression(node: ts.BinaryExpression): void {
+    const sym = this.tsTypeChecker.getSymbolAtLocation(node.left);
+    const declaration = sym?.declarations?.[0];
+    if (
+      declaration &&
+      (ts.isVariableDeclaration(declaration) || ts.isParameter(declaration) || ts.isPropertyDeclaration(declaration))
+    ) {
+      if (declaration.type && ts.isArrayTypeNode(declaration.type) && !ts.isArrayLiteralExpression(node.right)) {
+        const leftType = this.tsTypeChecker.typeToString(this.tsTypeChecker.getTypeAtLocation(node.left));
+        const rightType = this.tsTypeChecker.typeToString(this.tsTypeChecker.getTypeAtLocation(node.right));
+        if (leftType !== rightType) {
+          this.incrementCounters(node, FaultID.ArrayTypeImmutable);
+        }
+      }
+    }
   }
 
   private checkTypeFromSdk(type: ts.TypeNode | undefined): void {
