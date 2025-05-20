@@ -468,8 +468,14 @@ void ETSParser::ParseClassFieldDefinition(ir::Identifier *fieldName, ir::Modifie
     TypeAnnotationParsingOptions options = TypeAnnotationParsingOptions::REPORT_ERROR;
     bool optionalField = false;
 
+    if (Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_EXCLAMATION_MARK)) {
+        modifiers |= ir::ModifierFlags::DEFINITE;
+    }
     if (Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_QUESTION_MARK)) {
         optionalField = true;
+    }
+    if (Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_EXCLAMATION_MARK)) {
+        modifiers |= ir::ModifierFlags::DEFINITE;
     }
     if (Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_COLON)) {
         typeAnnotation = ParseTypeAnnotation(&options);
@@ -491,9 +497,23 @@ void ETSParser::ParseClassFieldDefinition(ir::Identifier *fieldName, ir::Modifie
     }
 
     bool isDeclare = (modifiers & ir::ModifierFlags::DECLARE) != 0;
+    bool isDefinite = (modifiers & ir::ModifierFlags::DEFINITE) != 0;
+    bool isStatic = (modifiers & ir::ModifierFlags::STATIC) != 0;
 
     if (isDeclare && initializer != nullptr) {
         LogError(diagnostic::INITIALIZERS_IN_AMBIENT_CONTEXTS);
+    }
+
+    if (isDefinite && isStatic) {
+        LogError(diagnostic::STATIC_LATE_INITIALIZATION_FIELD_INVALID_MODIFIER);
+    }
+
+    if ((isDeclare || isDefinite) && initializer != nullptr) {
+        LogError(diagnostic::INITIALIZERS_IN_AMBIENT_CONTEXTS);
+    }
+
+    if (isDefinite && optionalField) {
+        LogError(diagnostic::CONFLICTING_FIELD_MODIFIERS);
     }
 
     auto *field = AllocNode<ir::ClassProperty>(fieldName, initializer, typeAnnotation, modifiers, Allocator(), false);
