@@ -632,6 +632,9 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       if (elementContextType) {
         this.checkAssignmentMatching(element, elementContextType, element, true);
       }
+      if (this.options.arkts2 && ts.isOmittedExpression(element)) {
+        this.incrementCounters(element, FaultID.NosparseArray);
+      }
     }
     if (emptyContextTypeForArrayLiteral) {
       this.incrementCounters(node, FaultID.ArrayLiteralNoContextType);
