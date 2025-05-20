@@ -110,7 +110,6 @@ static void RegularCommentStr(std::string &str)
 
 std::tuple<util::StringView, util::StringView> ETSParser::ParseJsDocInfoItemValue()
 {
-    ExcludeInvalidStart();
     util::UString jsDocInfoItemCommentStr(Allocator());
     std::string jsDocInfoParamStr {};
     if (Lexer()->GetToken().Type() == lexer::TokenType::JS_DOC_END) {

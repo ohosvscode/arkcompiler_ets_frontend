@@ -474,7 +474,7 @@ bool ETSParser::IsArrowFunctionExpressionStart()
 
 ir::ArrowFunctionExpression *ETSParser::ParseArrowFunctionExpression()
 {
-    auto newStatus = ParserStatus::ARROW_FUNCTION | ParserStatus::ALLOW_RECEIVER;
+    auto newStatus = ParserStatus::ARROW_FUNCTION | ParserStatus::ALLOW_RECEIVER | ParserStatus::ALLOW_JS_DOC_START;
     auto *func = ParseFunction(newStatus);
     auto *arrowFuncNode = AllocNode<ir::ArrowFunctionExpression>(func, Allocator());
     arrowFuncNode->SetRange(func->Range());

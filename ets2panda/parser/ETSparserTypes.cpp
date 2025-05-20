@@ -117,6 +117,11 @@ ir::TypeNode *ETSParser::ParseUnionType(ir::TypeNode *const firstType)
         if (!typeAnnotation->IsBrokenTypeNode()) {
             types.push_back(typeAnnotation);
         }
+        auto savedPos = HandleJsDocLikeComments();
+        if (Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_BITWISE_OR) {
+            Lexer()->Rewind(savedPos);
+            break;
+        }
     }
 
     auto const endLoc = types.back()->End();
@@ -514,11 +519,13 @@ ir::TypeNode *ETSParser::ParseTypeAnnotationNoPreferParam(TypeAnnotationParsingO
 
     typeAnnotation = ParseTsArrayType(typeAnnotation, options);
 
+    auto savedPos = HandleJsDocLikeComments();
     if (((*options) & TypeAnnotationParsingOptions::DISALLOW_UNION) == 0 &&
         Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_BITWISE_OR) {
         ApplyAnnotationsToNode(typeAnnotation, std::move(annotations), startPos);
         return ParseUnionType(typeAnnotation);
     }
+    Lexer()->Rewind(savedPos);
     ApplyAnnotationsToNode(typeAnnotation, std::move(annotations), startPos, *options);
     return typeAnnotation;
 }
