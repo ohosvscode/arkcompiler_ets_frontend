@@ -180,6 +180,10 @@ ets2panda_add_gtest(lsp_api_test_signature_help_items CPP_SOURCES
     signature_help_items_test.cpp
 )
 
+ets2panda_add_gtest(lsp_api_test_change_tracker CPP_SOURCES
+    change_tracker_test.cpp
+)
+
 ets2panda_add_gtest(lsp_api_test_get_def_and_bound_span CPP_SOURCES
     get_definition_and_bound_span_test.cpp
 )
@@ -187,7 +191,9 @@ ets2panda_add_gtest(lsp_api_test_get_def_and_bound_span CPP_SOURCES
 ets2panda_add_gtest(lsp_api_test_formatting_context CPP_SOURCES
     formatting_context_test.cpp
 )
-
+ets2panda_add_gtest(lsp_api_test_code_fix_registration CPP_SOURCES
+code_fix_registration_test.cpp
+)
 ets2panda_add_gtest(lsp_api_test_todo_comments CPP_SOURCES
     todo_comments_test.cpp
 )

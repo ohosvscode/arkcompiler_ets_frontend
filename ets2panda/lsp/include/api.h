@@ -67,18 +67,6 @@ typedef struct References {
     std::vector<ReferenceInfo> referenceInfos;
 } References;
 
-struct TextChange {
-    TextSpan span;
-    std::string newText;
-    TextChange(TextSpan s, const std::string &t) : span(s), newText(t) {}
-};
-
-struct FileTextChanges {
-    std::string fileName;
-    std::vector<TextChange> textChanges;
-    FileTextChanges(const std::string &f, const std::vector<TextChange> &t) : fileName(f), textChanges(t) {}
-};
-
 typedef struct Position {
     size_t line_;       // Line number
     size_t character_;  // Character position in the line

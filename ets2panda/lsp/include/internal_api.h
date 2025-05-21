@@ -79,7 +79,8 @@ void GetOptionDiagnostics(es2panda_Context *context, DiagnosticReferences &compi
 size_t GetTokenPosOfNode(const ir::AstNode *astNode);
 std::pair<ir::AstNode *, util::StringView> GetDefinitionAtPositionImpl(es2panda_Context *context, size_t pos);
 DocumentHighlights GetDocumentHighlightsImpl(es2panda_Context *context, size_t position);
-
+ArenaVector<ir::AstNode *> GetChildren(const ir::AstNode *node, ArenaAllocator *allocator);
+ir::AstNode *FindRightToken(const size_t pos, const ArenaVector<ir::AstNode *> &nodes);
 void GetReferenceLocationAtPositionImpl(FileNodeInfo fileNodeInfo, es2panda_Context *referenceFileContext,
                                         ReferenceLocationList *list);
 void RemoveFromFiles(std::vector<std::string> &files, const std::vector<std::string> &autoGenerateFolders);
