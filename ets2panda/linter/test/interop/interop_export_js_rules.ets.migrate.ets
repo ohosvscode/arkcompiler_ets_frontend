@@ -14,7 +14,7 @@
  */
 'use static'
 
-let GeneratedImportVar_1 = ESObject.load('./oh_modules/interop_import_js_rules');
+let GeneratedImportVar_1 = ESValue.load('./oh_modules/interop_import_js_rules');
 let ff1 = GeneratedImportVar_1.getPropertyByName('ff1');
 
 

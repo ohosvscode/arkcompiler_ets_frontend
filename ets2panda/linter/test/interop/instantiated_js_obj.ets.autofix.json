@@ -39,7 +39,7 @@
                 {
                     "start": 668,
                     "end": 668,
-                    "replacementText": "let GeneratedImportVar_1 = ESObject.load('./instantiated_js_obj_js');\nlet Foo = GeneratedImportVar_1.getPropertyByName('Foo');\nlet Foo1 = GeneratedImportVar_1.getPropertyByName('Foo1');\n"
+                    "replacementText": "let GeneratedImportVar_1 = ESValue.load('./instantiated_js_obj_js');\nlet Foo = GeneratedImportVar_1.getPropertyByName('Foo');\nlet Foo1 = GeneratedImportVar_1.getPropertyByName('Foo1');\n"
                 }
             ],
             "suggest": "",
@@ -56,7 +56,7 @@
                 {
                     "start": 728,
                     "end": 740,
-                    "replacementText": "Foo.instantiate(ESObject.wrap(123))"
+                    "replacementText": "Foo.instantiate(ESValue.wrap(123))"
                 }
             ],
             "suggest": "",
@@ -73,7 +73,7 @@
                 {
                     "start": 741,
                     "end": 757,
-                    "replacementText": "Foo.instantiate(ESObject.wrap('hello'))"
+                    "replacementText": "Foo.instantiate(ESValue.wrap('hello'))"
                 }
             ],
             "suggest": "",
@@ -90,7 +90,7 @@
                 {
                     "start": 758,
                     "end": 774,
-                    "replacementText": "Foo.instantiate(ESObject.wrap(new A()))"
+                    "replacementText": "Foo.instantiate(ESValue.wrap(new A()))"
                 }
             ],
             "suggest": "",
@@ -107,7 +107,7 @@
                 {
                     "start": 795,
                     "end": 809,
-                    "replacementText": "Foo.instantiate(ESObject.wrap(a.num))"
+                    "replacementText": "Foo.instantiate(ESValue.wrap(a.num))"
                 }
             ],
             "suggest": "",
@@ -124,7 +124,7 @@
                 {
                     "start": 810,
                     "end": 820,
-                    "replacementText": "Foo.instantiate(ESObject.wrap(a))"
+                    "replacementText": "Foo.instantiate(ESValue.wrap(a))"
                 }
             ],
             "suggest": "",
@@ -141,7 +141,7 @@
                 {
                     "start": 861,
                     "end": 876,
-                    "replacementText": "Foo.instantiate(ESObject.wrap(test()))"
+                    "replacementText": "Foo.instantiate(ESValue.wrap(test()))"
                 }
             ],
             "suggest": "",
@@ -158,7 +158,7 @@
                 {
                     "start": 877,
                     "end": 899,
-                    "replacementText": "Foo1.instantiate(ESObject.wrap(123), ESObject.wrap('hello'))"
+                    "replacementText": "Foo1.instantiate(ESValue.wrap(123), ESValue.wrap('hello'))"
                 }
             ],
             "suggest": "",
