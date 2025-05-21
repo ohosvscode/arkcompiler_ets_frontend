@@ -1474,3 +1474,7 @@ semantic:
 - name: MERGED_DECLS
   id: 370
   message: "Merging declarations is not supported, please keep all definitions of classes, interfaces and enums compact in the codebase!"
+
+- name: LAMBDA_POINT_UNIMPL_MOTHOD
+  id: 371
+  message: "Lambda cannot point to unimplemented method '{}'"
