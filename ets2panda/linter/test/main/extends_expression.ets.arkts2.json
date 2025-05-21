@@ -15,9 +15,9 @@
     ],
   "result": [
     {
-      "line": 21,
+      "line": 20,
       "column": 9,
-      "endLine": 21,
+      "endLine": 20,
       "endColumn": 10,
       "problem": "ClassAsObjectError",
       "suggest": "",
@@ -25,9 +25,9 @@
       "severity": "ERROR"
     },
     {
-      "line": 23,
+      "line": 22,
       "column": 17,
-      "endLine": 23,
+      "endLine": 22,
       "endColumn": 18,
       "problem": "ExtendsExpression",
       "suggest": "",
@@ -35,9 +35,9 @@
       "severity": "ERROR"
     },
     {
-      "line": 31,
+      "line": 30,
       "column": 37,
-      "endLine": 31,
+      "endLine": 30,
       "endColumn": 44,
       "problem": "InterfaceExtendsClass",
       "suggest": "",
@@ -45,9 +45,9 @@
       "severity": "ERROR"
     },
     {
-      "line": 47,
+      "line": 46,
       "column": 5,
-      "endLine": 47,
+      "endLine": 46,
       "endColumn": 10,
       "problem": "AnyType",
       "suggest": "",
@@ -55,9 +55,9 @@
       "severity": "ERROR"
     },
     {
-      "line": 58,
+      "line": 57,
       "column": 22,
-      "endLine": 58,
+      "endLine": 57,
       "endColumn": 23,
       "problem": "ObjectTypeLiteral",
       "suggest": "",
@@ -65,9 +65,9 @@
       "severity": "ERROR"
     },
     {
-      "line": 58,
+      "line": 57,
       "column": 24,
-      "endLine": 58,
+      "endLine": 57,
       "endColumn": 32,
       "problem": "ConstructorType",
       "suggest": "",
@@ -75,9 +75,9 @@
       "severity": "ERROR"
     },
     {
-      "line": 61,
+      "line": 60,
       "column": 10,
-      "endLine": 61,
+      "endLine": 60,
       "endColumn": 22,
       "problem": "LimitedReturnTypeInference",
       "suggest": "",
@@ -85,9 +85,9 @@
       "severity": "ERROR"
     },
     {
-      "line": 73,
+      "line": 72,
       "column": 12,
-      "endLine": 73,
+      "endLine": 72,
       "endColumn": 13,
       "problem": "ClassAsObjectError",
       "suggest": "",
@@ -95,9 +95,9 @@
       "severity": "ERROR"
     },
     {
-      "line": 75,
+      "line": 74,
       "column": 12,
-      "endLine": 75,
+      "endLine": 74,
       "endColumn": 13,
       "problem": "ClassAsObjectError",
       "suggest": "",
@@ -105,9 +105,9 @@
       "severity": "ERROR"
     },
     {
-      "line": 79,
+      "line": 78,
       "column": 20,
-      "endLine": 79,
+      "endLine": 78,
       "endColumn": 39,
       "problem": "ExtendsExpression",
       "suggest": "",
@@ -115,9 +115,9 @@
       "severity": "ERROR"
     },
     {
-      "line": 85,
+      "line": 84,
       "column": 21,
-      "endLine": 85,
+      "endLine": 84,
       "endColumn": 39,
       "problem": "ExtendsExpression",
       "suggest": "",

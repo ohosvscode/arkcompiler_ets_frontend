@@ -5949,7 +5949,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
   }
 
   private handleHeritageClause(node: ts.HeritageClause): void {
-    if (!this.options.arkts2 || !this.useStatic) {
+    if (!this.options.arkts2) {
       return;
     }
     if (node.token === ts.SyntaxKind.ExtendsKeyword || node.token === ts.SyntaxKind.ImplementsKeyword) {
