@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#include <algorithm>
+#include <cstddef>
 #include "checker/ETSchecker.h"
 #include "checker/ets/typeRelationContext.h"
 #include "checker/types/ets/etsDynamicType.h"
@@ -1277,6 +1279,43 @@ void ETSChecker::CheckInterfaceAnnotations(ir::TSInterfaceDeclaration *interface
     }
 }
 
+[[maybe_unused]] static bool CheckUninitializedMembers([[maybe_unused]] ETSChecker *checker,
+                                                       [[maybe_unused]] ir::ClassDefinition *classDef,
+                                                       [[maybe_unused]] ir::AstNode *body)
+{
+    auto block = body->AsBlockStatement();
+    for (auto it = block->Statements().begin(); it != block->Statements().end(); ++it) {
+        ir::AstNode *node = *it;
+        // Find if property is used as a value
+        [[maybe_unused]] ir::ClassProperty *prop = nullptr;
+        if (node->IsAssignmentExpression() && node->AsAssignmentExpression()->Right()->IsMemberExpression() &&
+            node->AsAssignmentExpression()->Right()->AsMemberExpression()->Property()->IsClassProperty()) {
+            prop = node->AsAssignmentExpression()->Right()->AsMemberExpression()->Property()->AsClassProperty();
+        } else {
+            continue;
+        }
+
+        // Find if property has default value set in the class body
+        if (prop->Value() != nullptr) {
+            continue;
+        }
+
+        // Find if property was assigned a value in preceding statements
+        auto found = std::find_if(block->Statements().begin(), it, [&prop](ir::AstNode *st) {
+            return st->FindChild([&prop](ir::AstNode *expr) -> bool {
+                return expr->IsAssignmentExpression() && expr->AsAssignmentExpression()->Left()->IsMemberExpression() &&
+                       expr->AsAssignmentExpression()->Left()->AsMemberExpression()->Property()->IsClassProperty() &&
+                       expr->AsAssignmentExpression()->Left()->AsMemberExpression()->Property()->AsClassProperty() ==
+                           prop;
+            }) != nullptr;
+        });
+        if (found == block->Statements().end()) {
+            checker->LogError(diagnostic::PROPERTY_MAYBE_MISSING_INIT, {prop->Id()->Name()}, node->Start());
+        }
+    }
+    return true;
+}
+
 void ETSChecker::CheckConstructors(ir::ClassDefinition *classDef, ETSObjectType *classType)
 {
     if (!classDef->IsDeclare()) {
@@ -1287,6 +1326,7 @@ void ETSChecker::CheckConstructors(ir::ClassDefinition *classDef, ETSObjectType 
             CheckCyclicConstructorCall(it);
             CheckImplicitSuper(classType, it);
             CheckThisOrSuperCallInConstructor(classType, it);
+            CheckUninitializedMembers(this, classDef, it->Function()->Body());
         }
     }
 }
