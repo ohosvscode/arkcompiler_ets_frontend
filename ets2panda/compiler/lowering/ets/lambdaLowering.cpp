@@ -1060,6 +1060,12 @@ static ir::AstNode *ConvertFunctionReference(public_lib::Context *ctx, ir::Expre
         return ConvertLambda(ctx, lam);
     }
 
+    if (!method->Parent()->Parent()->IsClassDeclaration()) {
+        ctx->checker->AsETSChecker()->LogError(diagnostic::LAMBDA_POINT_UNIMPL_MOTHOD, {method->Id()->Name()},
+                                               funcRef->Start());
+        return funcRef;
+    }
+
     LambdaInfo info;
     info.calleeClass = method->Parent()->Parent()->AsClassDeclaration();
     info.enclosingFunction = nullptr;

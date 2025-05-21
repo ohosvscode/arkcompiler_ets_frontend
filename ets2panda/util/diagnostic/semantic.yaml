@@ -1478,3 +1478,7 @@ semantic:
 - name: LATE_INITIALIZATION_FIELD_HAS_INVALID_TYPE
   id: 371
   message: "Late-initialized field cannot be nullish types or possibly nullish types."
+
+- name: LAMBDA_POINT_UNIMPL_MOTHOD
+  id: 372
+  message: "Lambda cannot point to unimplemented method '{}'"
