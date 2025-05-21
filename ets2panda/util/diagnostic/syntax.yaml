@@ -1191,3 +1191,47 @@ syntax:
 - name: PREDEFINED_TYPE_AS_IDENTIFIER
   id: 295
   message: "{} is a predefined type, cannot be used as an identifier"
+
+- name: EXPORT_WITHOUT_DECLARE_IN_DECL_MODULE
+  id: 296
+  message: "Export keyword without declare shouldn't be used in declaration module."
+
+- name: ERROR_ARKTS_NO_VAR
+  id: 297
+  message: "'var' keyword is not supported. Use 'let' instead."
+
+- name: ERROR_ARKTS_NO_PRIVATE_IDENTIFIERS
+  id: 298
+  message: "Use 'private' keyword to declare an identifier as private."
+
+- name: ERROR_ARKTS_NO_DEBUGGER_STATEMENT
+  id: 299
+  message: "Debugger statement is not supported!"
+
+- name: MISSING_LOOP_BODY
+  id: 300
+  message: "Missing body in {} statement"
+
+- name: MISSING_LOOP_CONDITION
+  id: 301
+  message: "Missing condition in {} statement"
+
+- name: PRIVATE_FIELD_MISMATCH
+  id: 302
+  message: "Private field '{}' must be declared in an enclosing class"
+
+- name: STATIC_LATE_INITIALIZATION_FIELD_INVALID_MODIFIER
+  id: 303
+  message: "Late-initialized field cannot be defined as static."
+
+- name: LATE_INITIALIZATION_FIELD_HAS_DEFAULT_VALUE
+  id: 304
+  message: "Late-initialized field cannot have default value."
+
+- name: CONFLICTING_FIELD_MODIFIERS
+  id: 305
+  message: "Conflicting modifiers '!' and '?' on field."
+
+- name: OPTIONAL_VARIABLE
+  id: 306
+  message: "Optional variable is deprecated and no longer supported."
