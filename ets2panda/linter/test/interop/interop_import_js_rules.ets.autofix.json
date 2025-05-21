@@ -1,19 +1,19 @@
 {
-  "copyright": [
-      "Copyright (c) 2025 Huawei Device Co., Ltd.",
-      "Licensed under the Apache License, Version 2.0 (the 'License');",
-      "you may not use this file except in compliance with the License.",
-      "You may obtain a copy of the License at",
-      "",
-      "http://www.apache.org/licenses/LICENSE-2.0",
-      "",
-      "Unless required by applicable law or agreed to in writing, software",
-      "distributed under the License is distributed on an 'AS IS' BASIS,",
-      "WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.",
-      "See the License for the specific language governing permissions and",
-      "limitations under the License."
-  ],
-  "result": [
+    "copyright": [
+        "Copyright (c) 2025 Huawei Device Co., Ltd.",
+        "Licensed under the Apache License, Version 2.0 (the 'License');",
+        "you may not use this file except in compliance with the License.",
+        "You may obtain a copy of the License at",
+        "",
+        "http://www.apache.org/licenses/LICENSE-2.0",
+        "",
+        "Unless required by applicable law or agreed to in writing, software",
+        "distributed under the License is distributed on an 'AS IS' BASIS,",
+        "WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.",
+        "See the License for the specific language governing permissions and",
+        "limitations under the License."
+    ],
+    "result": [
         {
             "line": 17,
             "column": 1,
@@ -449,6 +449,27 @@
             "severity": "ERROR"
         },
         {
+            "line": 33,
+            "column": 14,
+            "endLine": 33,
+            "endColumn": 16,
+            "problem": "NumericSemantics",
+            "autofix": [
+                {
+                    "start": 1137,
+                    "end": 1139,
+                    "replacementText": "18.0",
+                    "line": 33,
+                    "column": 14,
+                    "endLine": 33,
+                    "endColumn": 16
+                }
+            ],
+            "suggest": "",
+            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+            "severity": "ERROR"
+        },
+        {
             "line": 37,
             "column": 1,
             "endLine": 37,
@@ -603,6 +624,27 @@
             "severity": "ERROR"
         },
         {
+            "line": 51,
+            "column": 14,
+            "endLine": 51,
+            "endColumn": 15,
+            "problem": "NumericSemantics",
+            "autofix": [
+                {
+                    "start": 1406,
+                    "end": 1407,
+                    "replacementText": "0.0",
+                    "line": 51,
+                    "column": 14,
+                    "endLine": 51,
+                    "endColumn": 15
+                }
+            ],
+            "suggest": "",
+            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+            "severity": "ERROR"
+        },
+        {
             "line": 52,
             "column": 11,
             "endLine": 52,
@@ -687,6 +729,27 @@
             "severity": "ERROR"
         },
         {
+            "line": 53,
+            "column": 12,
+            "endLine": 53,
+            "endColumn": 13,
+            "problem": "NumericSemantics",
+            "autofix": [
+                {
+                    "start": 1453,
+                    "end": 1454,
+                    "replacementText": "0.0",
+                    "line": 53,
+                    "column": 12,
+                    "endLine": 53,
+                    "endColumn": 13
+                }
+            ],
+            "suggest": "",
+            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+            "severity": "ERROR"
+        },
+        {
             "line": 63,
             "column": 1,
             "endLine": 63,
@@ -749,6 +812,27 @@
         },
         {
             "line": 66,
+            "column": 13,
+            "endLine": 66,
+            "endColumn": 14,
+            "problem": "NumericSemantics",
+            "autofix": [
+                {
+                    "start": 1596,
+                    "end": 1597,
+                    "replacementText": "1.0",
+                    "line": 66,
+                    "column": 13,
+                    "endLine": 66,
+                    "endColumn": 14
+                }
+            ],
+            "suggest": "",
+            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 66,
             "column": 16,
             "endLine": 66,
             "endColumn": 21,
@@ -770,6 +854,27 @@
         },
         {
             "line": 66,
+            "column": 19,
+            "endLine": 66,
+            "endColumn": 20,
+            "problem": "NumericSemantics",
+            "autofix": [
+                {
+                    "start": 1602,
+                    "end": 1603,
+                    "replacementText": "2.0",
+                    "line": 66,
+                    "column": 19,
+                    "endLine": 66,
+                    "endColumn": 20
+                }
+            ],
+            "suggest": "",
+            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 66,
             "column": 22,
             "endLine": 66,
             "endColumn": 26,
@@ -781,6 +886,27 @@
                     "replacementText": "c: number = 3;",
                     "line": 66,
                     "column": 22,
+                    "endLine": 66,
+                    "endColumn": 26
+                }
+            ],
+            "suggest": "",
+            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 66,
+            "column": 25,
+            "endLine": 66,
+            "endColumn": 26,
+            "problem": "NumericSemantics",
+            "autofix": [
+                {
+                    "start": 1608,
+                    "end": 1609,
+                    "replacementText": "3.0",
+                    "line": 66,
+                    "column": 25,
                     "endLine": 66,
                     "endColumn": 26
                 }
