@@ -81,6 +81,7 @@ export abstract class BaseMode {
   declgenBridgeCodePath: string | undefined;
   hasMainModule: boolean;
   abcFiles: Set<string>;
+  isBuildConfigModified?: boolean;
 
   constructor(buildConfig: BuildConfig) {
     this.buildConfig = buildConfig;
@@ -106,6 +107,7 @@ export abstract class BaseMode {
     this.compileFiles = new Map<string, CompileFileInfo>();
     this.mergedAbcFile = path.resolve(this.outputDir, MERGED_ABC_FILE);
     this.abcLinkerCmd = ['"' + this.buildConfig.abcLinkerPath + '"'];
+    this.isBuildConfigModified = buildConfig.isBuildConfigModified;
 
     this.logger = Logger.getInstance();
   }
@@ -402,7 +404,7 @@ export abstract class BaseMode {
         let filePathInCache: string = path.join(this.cacheDir, moduleInfo.packageName, filePathFromModuleRoot);
         let abcFilePath: string = path.resolve(changeFileExtension(filePathInCache, ABC_SUFFIX));
         this.abcFiles.add(abcFilePath);
-        if (!this.isFileChanged(file, abcFilePath)) {
+        if (!this.isBuildConfigModified && !this.isFileChanged(file, abcFilePath)) {
           return;
         }
 
