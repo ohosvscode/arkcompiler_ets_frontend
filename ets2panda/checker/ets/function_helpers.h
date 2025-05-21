@@ -89,10 +89,6 @@ static void InferUntilFail(Signature const *const signature, const ArenaVector<i
                 continue;
             }
 
-            auto *const argType = arg->IsSpreadElement()
-                                      ? MaybeBoxedType(checker, arg->AsSpreadElement()->Argument()->Check(checker),
-                                                       arg->AsSpreadElement()->Argument())
-                                      : MaybeBoxedType(checker, arg->Check(checker), arg);
             auto *const paramType = (ix < signature->ArgCount())  ? sigInfo->params[ix]->TsType()
                                     : sigInfo->restVar != nullptr ? sigInfo->restVar->TsType()
                                                                   : nullptr;
@@ -103,6 +99,15 @@ static void InferUntilFail(Signature const *const signature, const ArenaVector<i
             if (arg->IsArrowFunctionExpression()) {
                 checker->Relation()->SetNode(arg);
             }
+
+            if (arg->IsArrowFunctionExpression()) {
+                arg->AsArrowFunctionExpression()->SetPreferredType(paramType);
+            }
+
+            auto *const argType = arg->IsSpreadElement()
+                                      ? MaybeBoxedType(checker, arg->AsSpreadElement()->Argument()->Check(checker),
+                                                       arg->AsSpreadElement()->Argument())
+                                      : MaybeBoxedType(checker, arg->Check(checker), arg);
 
             if (checker->EnhanceSubstitutionForType(sigInfo->typeParams, paramType, argType, substitution)) {
                 inferStatus[ix] = true;
