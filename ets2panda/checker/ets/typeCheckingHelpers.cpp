@@ -1347,7 +1347,18 @@ void ETSChecker::CheckBoxedSourceTypeAssignable(TypeRelation *relation, Type *so
     if (relation->IsTrue()) {
         MaybeAddBoxingFlagInRelation(relation, boxedSourceType);
     } else {
-        auto unboxedTargetType = MaybeUnboxInRelation(target);
+        auto *unboxedSourceType = relation->GetChecker()->AsETSChecker()->MaybeUnboxInRelation(boxedSourceType);
+        auto *unboxedTargetType = relation->GetChecker()->AsETSChecker()->MaybeUnboxInRelation(target);
+        if (unboxedSourceType && unboxedTargetType) {
+            if (unboxedSourceType->HasTypeFlag(TypeFlag::ETS_INTEGRAL) && unboxedTargetType->HasTypeFlag(TypeFlag::ETS_INTEGRAL)) {
+                relation->IsAssignableTo(unboxedTargetType,unboxedSourceType);
+                if (relation->IsTrue()) {
+                    MaybeAddBoxingFlagInRelation(relation, boxedSourceType);
+                    return;
+                }
+            }
+        }
+        unboxedTargetType = MaybeUnboxInRelation(target);
         if (unboxedTargetType == nullptr) {
             return;
         }
@@ -1513,7 +1524,6 @@ bool ETSChecker::TypeInference(Signature *signature, const ArenaVector<ir::Expre
     bool invocable = true;
     auto const argumentCount = arguments.size();
     auto const commonArity = std::min(signature->ArgCount(), argumentCount);
-
     for (size_t index = 0U; index < commonArity; ++index) {
         auto const &argument = arguments[index];
         if (!argument->IsArrowFunctionExpression()) {
