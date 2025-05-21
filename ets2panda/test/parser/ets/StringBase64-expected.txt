@@ -3179,43 +3179,8 @@
                                   "callee": {
                                     "type": "MemberExpression",
                                     "object": {
-                                      "type": "MemberExpression",
-                                      "object": {
-                                        "type": "Identifier",
-                                        "name": "StringBase64",
-                                        "decorators": [],
-                                        "loc": {
-                                          "start": {
-                                            "line": 25,
-                                            "column": 27,
-                                            "program": "StringBase64.ets"
-                                          },
-                                          "end": {
-                                            "line": 25,
-                                            "column": 39,
-                                            "program": "StringBase64.ets"
-                                          }
-                                        }
-                                      },
-                                      "property": {
-                                        "type": "Identifier",
-                                        "name": "TO_BASE64_TABLE",
-                                        "decorators": [],
-                                        "loc": {
-                                          "start": {
-                                            "line": 25,
-                                            "column": 40,
-                                            "program": "StringBase64.ets"
-                                          },
-                                          "end": {
-                                            "line": 25,
-                                            "column": 55,
-                                            "program": "StringBase64.ets"
-                                          }
-                                        }
-                                      },
-                                      "computed": false,
-                                      "optional": false,
+                                      "type": "StringLiteral",
+                                      "value": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/",
                                       "loc": {
                                         "start": {
                                           "line": 25,
@@ -3484,43 +3449,8 @@
                                   "callee": {
                                     "type": "MemberExpression",
                                     "object": {
-                                      "type": "MemberExpression",
-                                      "object": {
-                                        "type": "Identifier",
-                                        "name": "StringBase64",
-                                        "decorators": [],
-                                        "loc": {
-                                          "start": {
-                                            "line": 26,
-                                            "column": 27,
-                                            "program": "StringBase64.ets"
-                                          },
-                                          "end": {
-                                            "line": 26,
-                                            "column": 39,
-                                            "program": "StringBase64.ets"
-                                          }
-                                        }
-                                      },
-                                      "property": {
-                                        "type": "Identifier",
-                                        "name": "TO_BASE64_TABLE",
-                                        "decorators": [],
-                                        "loc": {
-                                          "start": {
-                                            "line": 26,
-                                            "column": 40,
-                                            "program": "StringBase64.ets"
-                                          },
-                                          "end": {
-                                            "line": 26,
-                                            "column": 55,
-                                            "program": "StringBase64.ets"
-                                          }
-                                        }
-                                      },
-                                      "computed": false,
-                                      "optional": false,
+                                      "type": "StringLiteral",
+                                      "value": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/",
                                       "loc": {
                                         "start": {
                                           "line": 26,
@@ -3987,43 +3917,8 @@
                                   "callee": {
                                     "type": "MemberExpression",
                                     "object": {
-                                      "type": "MemberExpression",
-                                      "object": {
-                                        "type": "Identifier",
-                                        "name": "StringBase64",
-                                        "decorators": [],
-                                        "loc": {
-                                          "start": {
-                                            "line": 27,
-                                            "column": 27,
-                                            "program": "StringBase64.ets"
-                                          },
-                                          "end": {
-                                            "line": 27,
-                                            "column": 39,
-                                            "program": "StringBase64.ets"
-                                          }
-                                        }
-                                      },
-                                      "property": {
-                                        "type": "Identifier",
-                                        "name": "TO_BASE64_TABLE",
-                                        "decorators": [],
-                                        "loc": {
-                                          "start": {
-                                            "line": 27,
-                                            "column": 40,
-                                            "program": "StringBase64.ets"
-                                          },
-                                          "end": {
-                                            "line": 27,
-                                            "column": 55,
-                                            "program": "StringBase64.ets"
-                                          }
-                                        }
-                                      },
-                                      "computed": false,
-                                      "optional": false,
+                                      "type": "StringLiteral",
+                                      "value": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/",
                                       "loc": {
                                         "start": {
                                           "line": 27,
@@ -4522,43 +4417,8 @@
                                   "callee": {
                                     "type": "MemberExpression",
                                     "object": {
-                                      "type": "MemberExpression",
-                                      "object": {
-                                        "type": "Identifier",
-                                        "name": "StringBase64",
-                                        "decorators": [],
-                                        "loc": {
-                                          "start": {
-                                            "line": 28,
-                                            "column": 27,
-                                            "program": "StringBase64.ets"
-                                          },
-                                          "end": {
-                                            "line": 28,
-                                            "column": 39,
-                                            "program": "StringBase64.ets"
-                                          }
-                                        }
-                                      },
-                                      "property": {
-                                        "type": "Identifier",
-                                        "name": "TO_BASE64_TABLE",
-                                        "decorators": [],
-                                        "loc": {
-                                          "start": {
-                                            "line": 28,
-                                            "column": 40,
-                                            "program": "StringBase64.ets"
-                                          },
-                                          "end": {
-                                            "line": 28,
-                                            "column": 55,
-                                            "program": "StringBase64.ets"
-                                          }
-                                        }
-                                      },
-                                      "computed": false,
-                                      "optional": false,
+                                      "type": "StringLiteral",
+                                      "value": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/",
                                       "loc": {
                                         "start": {
                                           "line": 28,
@@ -4898,7 +4758,7 @@
                         "loc": {
                           "start": {
                             "line": 30,
-                            "column": 13,
+                            "column": 22,
                             "program": "StringBase64.ets"
                           },
                           "end": {
@@ -5102,43 +4962,8 @@
                                   "callee": {
                                     "type": "MemberExpression",
                                     "object": {
-                                      "type": "MemberExpression",
-                                      "object": {
-                                        "type": "Identifier",
-                                        "name": "StringBase64",
-                                        "decorators": [],
-                                        "loc": {
-                                          "start": {
-                                            "line": 32,
-                                            "column": 27,
-                                            "program": "StringBase64.ets"
-                                          },
-                                          "end": {
-                                            "line": 32,
-                                            "column": 39,
-                                            "program": "StringBase64.ets"
-                                          }
-                                        }
-                                      },
-                                      "property": {
-                                        "type": "Identifier",
-                                        "name": "TO_BASE64_TABLE",
-                                        "decorators": [],
-                                        "loc": {
-                                          "start": {
-                                            "line": 32,
-                                            "column": 40,
-                                            "program": "StringBase64.ets"
-                                          },
-                                          "end": {
-                                            "line": 32,
-                                            "column": 55,
-                                            "program": "StringBase64.ets"
-                                          }
-                                        }
-                                      },
-                                      "computed": false,
-                                      "optional": false,
+                                      "type": "StringLiteral",
+                                      "value": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/",
                                       "loc": {
                                         "start": {
                                           "line": 32,
@@ -5493,43 +5318,8 @@
                                         "callee": {
                                           "type": "MemberExpression",
                                           "object": {
-                                            "type": "MemberExpression",
-                                            "object": {
-                                              "type": "Identifier",
-                                              "name": "StringBase64",
-                                              "decorators": [],
-                                              "loc": {
-                                                "start": {
-                                                  "line": 34,
-                                                  "column": 31,
-                                                  "program": "StringBase64.ets"
-                                                },
-                                                "end": {
-                                                  "line": 34,
-                                                  "column": 43,
-                                                  "program": "StringBase64.ets"
-                                                }
-                                              }
-                                            },
-                                            "property": {
-                                              "type": "Identifier",
-                                              "name": "TO_BASE64_TABLE",
-                                              "decorators": [],
-                                              "loc": {
-                                                "start": {
-                                                  "line": 34,
-                                                  "column": 44,
-                                                  "program": "StringBase64.ets"
-                                                },
-                                                "end": {
-                                                  "line": 34,
-                                                  "column": 59,
-                                                  "program": "StringBase64.ets"
-                                                }
-                                              }
-                                            },
-                                            "computed": false,
-                                            "optional": false,
+                                            "type": "StringLiteral",
+                                            "value": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/",
                                             "loc": {
                                               "start": {
                                                 "line": 34,
@@ -5996,43 +5786,8 @@
                                         "callee": {
                                           "type": "MemberExpression",
                                           "object": {
-                                            "type": "MemberExpression",
-                                            "object": {
-                                              "type": "Identifier",
-                                              "name": "StringBase64",
-                                              "decorators": [],
-                                              "loc": {
-                                                "start": {
-                                                  "line": 35,
-                                                  "column": 31,
-                                                  "program": "StringBase64.ets"
-                                                },
-                                                "end": {
-                                                  "line": 35,
-                                                  "column": 43,
-                                                  "program": "StringBase64.ets"
-                                                }
-                                              }
-                                            },
-                                            "property": {
-                                              "type": "Identifier",
-                                              "name": "TO_BASE64_TABLE",
-                                              "decorators": [],
-                                              "loc": {
-                                                "start": {
-                                                  "line": 35,
-                                                  "column": 44,
-                                                  "program": "StringBase64.ets"
-                                                },
-                                                "end": {
-                                                  "line": 35,
-                                                  "column": 59,
-                                                  "program": "StringBase64.ets"
-                                                }
-                                              }
-                                            },
-                                            "computed": false,
-                                            "optional": false,
+                                            "type": "StringLiteral",
+                                            "value": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/",
                                             "loc": {
                                               "start": {
                                                 "line": 35,
@@ -6361,43 +6116,8 @@
                                     },
                                     "arguments": [
                                       {
-                                        "type": "MemberExpression",
-                                        "object": {
-                                          "type": "Identifier",
-                                          "name": "StringBase64",
-                                          "decorators": [],
-                                          "loc": {
-                                            "start": {
-                                              "line": 36,
-                                              "column": 31,
-                                              "program": "StringBase64.ets"
-                                            },
-                                            "end": {
-                                              "line": 36,
-                                              "column": 43,
-                                              "program": "StringBase64.ets"
-                                            }
-                                          }
-                                        },
-                                        "property": {
-                                          "type": "Identifier",
-                                          "name": "BASE64PAD",
-                                          "decorators": [],
-                                          "loc": {
-                                            "start": {
-                                              "line": 36,
-                                              "column": 44,
-                                              "program": "StringBase64.ets"
-                                            },
-                                            "end": {
-                                              "line": 36,
-                                              "column": 53,
-                                              "program": "StringBase64.ets"
-                                            }
-                                          }
-                                        },
-                                        "computed": false,
-                                        "optional": false,
+                                        "type": "CharLiteral",
+                                        "value": "=",
                                         "loc": {
                                           "start": {
                                             "line": 36,
@@ -6517,43 +6237,8 @@
                                         "callee": {
                                           "type": "MemberExpression",
                                           "object": {
-                                            "type": "MemberExpression",
-                                            "object": {
-                                              "type": "Identifier",
-                                              "name": "StringBase64",
-                                              "decorators": [],
-                                              "loc": {
-                                                "start": {
-                                                  "line": 39,
-                                                  "column": 31,
-                                                  "program": "StringBase64.ets"
-                                                },
-                                                "end": {
-                                                  "line": 39,
-                                                  "column": 43,
-                                                  "program": "StringBase64.ets"
-                                                }
-                                              }
-                                            },
-                                            "property": {
-                                              "type": "Identifier",
-                                              "name": "TO_BASE64_TABLE",
-                                              "decorators": [],
-                                              "loc": {
-                                                "start": {
-                                                  "line": 39,
-                                                  "column": 44,
-                                                  "program": "StringBase64.ets"
-                                                },
-                                                "end": {
-                                                  "line": 39,
-                                                  "column": 59,
-                                                  "program": "StringBase64.ets"
-                                                }
-                                              }
-                                            },
-                                            "computed": false,
-                                            "optional": false,
+                                            "type": "StringLiteral",
+                                            "value": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/",
                                             "loc": {
                                               "start": {
                                                 "line": 39,
@@ -6850,43 +6535,8 @@
                                     },
                                     "arguments": [
                                       {
-                                        "type": "MemberExpression",
-                                        "object": {
-                                          "type": "Identifier",
-                                          "name": "StringBase64",
-                                          "decorators": [],
-                                          "loc": {
-                                            "start": {
-                                              "line": 40,
-                                              "column": 31,
-                                              "program": "StringBase64.ets"
-                                            },
-                                            "end": {
-                                              "line": 40,
-                                              "column": 43,
-                                              "program": "StringBase64.ets"
-                                            }
-                                          }
-                                        },
-                                        "property": {
-                                          "type": "Identifier",
-                                          "name": "BASE64PAD",
-                                          "decorators": [],
-                                          "loc": {
-                                            "start": {
-                                              "line": 40,
-                                              "column": 44,
-                                              "program": "StringBase64.ets"
-                                            },
-                                            "end": {
-                                              "line": 40,
-                                              "column": 53,
-                                              "program": "StringBase64.ets"
-                                            }
-                                          }
-                                        },
-                                        "computed": false,
-                                        "optional": false,
+                                        "type": "CharLiteral",
+                                        "value": "=",
                                         "loc": {
                                           "start": {
                                             "line": 40,
@@ -6985,43 +6635,8 @@
                                     },
                                     "arguments": [
                                       {
-                                        "type": "MemberExpression",
-                                        "object": {
-                                          "type": "Identifier",
-                                          "name": "StringBase64",
-                                          "decorators": [],
-                                          "loc": {
-                                            "start": {
-                                              "line": 41,
-                                              "column": 31,
-                                              "program": "StringBase64.ets"
-                                            },
-                                            "end": {
-                                              "line": 41,
-                                              "column": 43,
-                                              "program": "StringBase64.ets"
-                                            }
-                                          }
-                                        },
-                                        "property": {
-                                          "type": "Identifier",
-                                          "name": "BASE64PAD",
-                                          "decorators": [],
-                                          "loc": {
-                                            "start": {
-                                              "line": 41,
-                                              "column": 44,
-                                              "program": "StringBase64.ets"
-                                            },
-                                            "end": {
-                                              "line": 41,
-                                              "column": 53,
-                                              "program": "StringBase64.ets"
-                                            }
-                                          }
-                                        },
-                                        "computed": false,
-                                        "optional": false,
+                                        "type": "CharLiteral",
+                                        "value": "=",
                                         "loc": {
                                           "start": {
                                             "line": 41,
@@ -8339,43 +7954,8 @@
                                     }
                                   },
                                   "right": {
-                                    "type": "MemberExpression",
-                                    "object": {
-                                      "type": "Identifier",
-                                      "name": "StringBase64",
-                                      "decorators": [],
-                                      "loc": {
-                                        "start": {
-                                          "line": 52,
-                                          "column": 55,
-                                          "program": "StringBase64.ets"
-                                        },
-                                        "end": {
-                                          "line": 52,
-                                          "column": 67,
-                                          "program": "StringBase64.ets"
-                                        }
-                                      }
-                                    },
-                                    "property": {
-                                      "type": "Identifier",
-                                      "name": "BASE64PAD",
-                                      "decorators": [],
-                                      "loc": {
-                                        "start": {
-                                          "line": 52,
-                                          "column": 68,
-                                          "program": "StringBase64.ets"
-                                        },
-                                        "end": {
-                                          "line": 52,
-                                          "column": 77,
-                                          "program": "StringBase64.ets"
-                                        }
-                                      }
-                                    },
-                                    "computed": false,
-                                    "optional": false,
+                                    "type": "CharLiteral",
+                                    "value": "=",
                                     "loc": {
                                       "start": {
                                         "line": 52,

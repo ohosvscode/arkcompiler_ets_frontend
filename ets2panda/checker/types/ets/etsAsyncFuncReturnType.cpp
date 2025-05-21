@@ -39,6 +39,15 @@ void ETSAsyncFuncReturnType::Identical(TypeRelation *relation, Type *other)
     relation->Result(false);
 }
 
+void ETSAsyncFuncReturnType::IsSupertypeOf(TypeRelation *relation, Type *source)
+{
+    GetPromiseTypeArg()->IsSupertypeOf(relation, source);
+    if (relation->IsTrue()) {
+        return;
+    }
+    promiseType_->IsSupertypeOf(relation, source);
+}
+
 bool ETSAsyncFuncReturnType::AssignmentSource([[maybe_unused]] TypeRelation *relation, [[maybe_unused]] Type *target)
 {
     return false;

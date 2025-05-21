@@ -205,9 +205,8 @@
                           }
                         },
                         "right": {
-                          "type": "Identifier",
-                          "name": "n",
-                          "decorators": [],
+                          "type": "NullLiteral",
+                          "value": null,
                           "loc": {
                             "start": {
                               "line": 17,

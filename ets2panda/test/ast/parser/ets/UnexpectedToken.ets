@@ -20,7 +20,6 @@ function main(): void {
   }
 }
 
-/* @@? 18:19 Error TypeError: Bad operand type, the types of the operands must be numeric, same enumeration, or boolean type. */
 /* @@? 18:25 Error SyntaxError: Unexpected token 'let'. */
 /* @@? 18:25 Error SyntaxError: Unexpected token, expected ')'. */
 /* @@? 18:29 Error SyntaxError: Expected ';', got 'identification literal'. */

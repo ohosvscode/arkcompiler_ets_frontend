@@ -17,6 +17,6 @@ function sum(...numbers: [number, number, number]): number {
     return numbers[0] + numbers[1] + numbers[2]
 }
 
-/* @@ label1 */sum(10, 20, /* @@ label2 */"one")
+/* @@ label1 */sum(10, 20, "one")
 
-/* @@@ label1 Error TypeError: No matching call signature for sum(int, int, "one") */
+/* @@@ label1 Error TypeError: No matching call signature for sum(Int, Int, "one") */

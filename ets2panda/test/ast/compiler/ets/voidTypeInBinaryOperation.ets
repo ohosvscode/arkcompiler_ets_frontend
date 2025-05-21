@@ -22,4 +22,4 @@ function main(): void {
 
 /* @@? 20:3 Error TypeError: No matching call signature for assertTrue(void)   */
 /* @@? 20:23 Error TypeError: Cannot use type 'void' as value.   */
-/* @@? 20:23 Error TypeError: Type 'void' is not compatible with type 'boolean' at index 1   */
+/* @@? 20:23 Error TypeError: Type 'void' is not compatible with type 'Boolean' at index 1   */

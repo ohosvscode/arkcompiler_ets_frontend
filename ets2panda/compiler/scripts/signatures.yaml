@@ -1452,6 +1452,12 @@ signatures:
     ref: BUILTIN_JSRUNTIME_GET_UNDEFINED
 
   - callee: BUILTIN_JSRUNTIME
+    method_name: getNull
+    params: []
+    return_type: BUILTIN_JSVALUE
+    ref: BUILTIN_JSRUNTIME_GET_NULL
+
+  - callee: BUILTIN_JSRUNTIME
     method_name: strictEqual
     params: [BUILTIN_JSVALUE, BUILTIN_JSVALUE]
     return_type: PRIMITIVE_BOOLEAN
@@ -1778,3 +1784,4 @@ dynamiclangs:
         - type: dynamic
           builtin: BUILTIN_JSRUNTIME_SET_ELEMENT_JSVALUE
       get_undefined: BUILTIN_JSRUNTIME_GET_UNDEFINED
+      get_null: BUILTIN_JSRUNTIME_GET_NULL

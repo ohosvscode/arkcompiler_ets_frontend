@@ -24,4 +24,11 @@ ETSResizableArrayType *ETSResizableArrayType::Substitute(TypeRelation *relation,
     return copiedType;
 }
 
+void ETSResizableArrayType::ToString(std::stringstream &ss, [[maybe_unused]] bool precise) const
+{
+    if (element_ != nullptr) {
+        ss << element_->ToString() << "[]";
+    }
+}
+
 }  // namespace ark::es2panda::checker

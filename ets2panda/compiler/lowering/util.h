@@ -33,6 +33,7 @@ util::UString GenName(ArenaAllocator *allocator);
 void ClearTypesVariablesAndScopes(ir::AstNode *node) noexcept;
 ArenaSet<varbinder::Variable *> FindCaptured(ArenaAllocator *allocator, ir::AstNode *scopeBearer) noexcept;
 void SetSourceRangesRecursively(ir::AstNode *node, const lexer::SourceRange &range);
+ir::AstNode *RefineSourceRanges(ir::AstNode *node);
 
 // Rerun varbinder on the node.
 varbinder::Scope *Rebind(PhaseManager *phaseManager, varbinder::ETSBinder *varBinder, ir::AstNode *node);

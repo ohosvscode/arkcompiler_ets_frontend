@@ -2720,43 +2720,8 @@
                               "type": "BinaryExpression",
                               "operator": "*",
                               "left": {
-                                "type": "MemberExpression",
-                                "object": {
-                                  "type": "Identifier",
-                                  "name": "MathCordic",
-                                  "decorators": [],
-                                  "loc": {
-                                    "start": {
-                                      "line": 40,
-                                      "column": 32,
-                                      "program": "MathCordic.ets"
-                                    },
-                                    "end": {
-                                      "line": 40,
-                                      "column": 42,
-                                      "program": "MathCordic.ets"
-                                    }
-                                  }
-                                },
-                                "property": {
-                                  "type": "Identifier",
-                                  "name": "AG_CONST",
-                                  "decorators": [],
-                                  "loc": {
-                                    "start": {
-                                      "line": 40,
-                                      "column": 43,
-                                      "program": "MathCordic.ets"
-                                    },
-                                    "end": {
-                                      "line": 40,
-                                      "column": 51,
-                                      "program": "MathCordic.ets"
-                                    }
-                                  }
-                                },
-                                "computed": false,
-                                "optional": false,
+                                "type": "NumberLiteral",
+                                "value": 0.607253,
                                 "loc": {
                                   "start": {
                                     "line": 40,
@@ -5061,43 +5026,8 @@
                                 },
                                 "arguments": [
                                   {
-                                    "type": "MemberExpression",
-                                    "object": {
-                                      "type": "Identifier",
-                                      "name": "MathCordic",
-                                      "decorators": [],
-                                      "loc": {
-                                        "start": {
-                                          "line": 63,
-                                          "column": 46,
-                                          "program": "MathCordic.ets"
-                                        },
-                                        "end": {
-                                          "line": 63,
-                                          "column": 56,
-                                          "program": "MathCordic.ets"
-                                        }
-                                      }
-                                    },
-                                    "property": {
-                                      "type": "Identifier",
-                                      "name": "TARGET_ANGLE",
-                                      "decorators": [],
-                                      "loc": {
-                                        "start": {
-                                          "line": 63,
-                                          "column": 57,
-                                          "program": "MathCordic.ets"
-                                        },
-                                        "end": {
-                                          "line": 63,
-                                          "column": 69,
-                                          "program": "MathCordic.ets"
-                                        }
-                                      }
-                                    },
-                                    "computed": false,
-                                    "optional": false,
+                                    "type": "NumberLiteral",
+                                    "value": 28.027,
                                     "loc": {
                                       "start": {
                                         "line": 63,
@@ -5707,43 +5637,8 @@
                             }
                           },
                           {
-                            "type": "MemberExpression",
-                            "object": {
-                              "type": "Identifier",
-                              "name": "MathCordic",
-                              "decorators": [],
-                              "loc": {
-                                "start": {
-                                  "line": 74,
-                                  "column": 25,
-                                  "program": "MathCordic.ets"
-                                },
-                                "end": {
-                                  "line": 74,
-                                  "column": 35,
-                                  "program": "MathCordic.ets"
-                                }
-                              }
-                            },
-                            "property": {
-                              "type": "Identifier",
-                              "name": "expected",
-                              "decorators": [],
-                              "loc": {
-                                "start": {
-                                  "line": 74,
-                                  "column": 36,
-                                  "program": "MathCordic.ets"
-                                },
-                                "end": {
-                                  "line": 74,
-                                  "column": 44,
-                                  "program": "MathCordic.ets"
-                                }
-                              }
-                            },
-                            "computed": false,
-                            "optional": false,
+                            "type": "NumberLiteral",
+                            "value": 10362.6,
                             "loc": {
                               "start": {
                                 "line": 74,

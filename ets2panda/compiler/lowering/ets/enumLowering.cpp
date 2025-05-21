@@ -385,11 +385,13 @@ ir::ScriptFunction *EnumLoweringPhase::CreateFunctionForCtorOfEnumClass(ir::Clas
                                                          ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
     auto *rightHandSide = AllocNode<ir::Identifier>(PARAM_ORDINAL, Allocator());
     rightHandSide->SetVariable(inputOrdinalParam->Ident()->Variable());
-    auto *initializer =
-        AllocNode<ir::AssignmentExpression>(leftHandSide, rightHandSide, lexer::TokenType::PUNCTUATOR_SUBSTITUTION);
-    auto initStatement = AllocNode<ir::ExpressionStatement>(initializer);
-    initStatement->SetParent(body);
-    body->Statements().push_back(initStatement);
+    if (!enumClass->IsDeclare()) {
+        auto *initializer = checker_->AllocNode<ir::AssignmentExpression>(leftHandSide, rightHandSide,
+                                                                          lexer::TokenType::PUNCTUATOR_SUBSTITUTION);
+        auto initStatement = checker_->AllocNode<ir::ExpressionStatement>(initializer);
+        initStatement->SetParent(body);
+        body->Statements().push_back(initStatement);
+    }
 
     return func;
 }
@@ -596,8 +598,7 @@ ir::Identifier *EnumLoweringPhase::CreateEnumValuesArray(const ir::TSEnumDeclara
                             lexer::Number(member->AsTSEnumMember()
                                                 ->Init()
                                                 ->AsNumberLiteral()
-                                                ->Number()
-                                                .GetValue<std::int64_t>()));
+                                                ->Number()));
                         return enumValueLiteral;
                     });
     // clang-format on
