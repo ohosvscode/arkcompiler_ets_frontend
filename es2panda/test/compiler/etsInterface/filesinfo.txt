@@ -1,0 +1,2 @@
+./importInterface.ts;importInterface;esm;importInterface;importInterface
+./exportInterface.ts;exportInterface;esm;exportInterface;exportInterface

@@ -212,6 +212,19 @@ int32_t ClassDefinition::CreateClassPublicBuffer(compiler::PandaGen *pg, util::B
         util::UString fieldTypeLitId(fieldTypeIdxStr, pg->Allocator());
         buf->Add(pg->Allocator()->New<TaggedLiteral>(LiteralTag::LITERALARRAY, fieldTypeLitId.View()));
     }
+    uint32_t etsImplementsCount = 0;
+    if (IsImplementFromEts()) {
+        for (auto &impl : Implements()) {
+            if (impl->IsEtsImplements()) {
+                etsImplementsCount += 1;
+                buf->Add(pg->Allocator()->New<TaggedLiteral>(LiteralTag::ETS_IMPLEMENTS, impl->EtsImplementMessage()));
+            }
+        }
+        std::string fieldTypeIdxStr = "implCnt_" + std::to_string(etsImplementsCount);
+        util::UString etsImplementsCountLit(fieldTypeIdxStr, pg->Allocator());
+        buf->Add(pg->Allocator()->New<StringLiteral>(etsImplementsCountLit.View()));
+    }
+
     return pg->AddLiteralBuffer(buf);
 }
 

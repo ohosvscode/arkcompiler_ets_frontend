@@ -17,6 +17,8 @@
 #define ES2PANDA_IR_TS_CLASS_IMPLEMENTS_H
 
 #include <ir/expression.h>
+#include <ir/ts/tsQualifiedName.h>
+#include <ir/expressions/identifier.h>
 
 namespace panda::es2panda::compiler {
 class PandaGen;
@@ -33,8 +35,14 @@ class TSTypeParameterInstantiation;
 
 class TSClassImplements : public Expression {
 public:
-    explicit TSClassImplements(Expression *expression, TSTypeParameterInstantiation *typeParameters)
-        : Expression(AstNodeType::TS_CLASS_IMPLEMENTS), expression_(expression), typeParameters_(typeParameters)
+    explicit TSClassImplements(Expression *expression, TSTypeParameterInstantiation *typeParameters,
+                               std::string etsImplementMessage = "", bool isEtsImplement = false)
+        : Expression(AstNodeType::TS_CLASS_IMPLEMENTS),
+          expression_(expression),
+          typeParameters_(typeParameters),
+          etsImplementMessage_ {etsImplementMessage},
+          etsImplementMessageView_ {etsImplementMessage_},
+          isEtsImplement_(isEtsImplement)
     {
     }
 
@@ -43,9 +51,19 @@ public:
         return expression_;
     }
 
+    const util::StringView EtsImplementMessage() const
+    {
+        return etsImplementMessageView_;
+    }
+
     const TSTypeParameterInstantiation *TypeParameters() const
     {
         return typeParameters_;
+    }
+
+    bool IsEtsImplements() const
+    {
+        return isEtsImplement_;
     }
 
     void Iterate(const NodeTraverser &cb) const override;
@@ -54,9 +72,15 @@ public:
     checker::Type *Check([[maybe_unused]] checker::Checker *checker) const override;
     void UpdateSelf(const NodeUpdater &cb, [[maybe_unused]] binder::Binder *binder) override;
 
+    static constexpr char etsImplementsPrefix[] = "__$$ETS_INTERFACE_";
+    static constexpr char etsImplementsSuffix[] = "$$__";
+
 private:
     Expression *expression_;
     TSTypeParameterInstantiation *typeParameters_;
+    std::string etsImplementMessage_ {""};
+    util::StringView etsImplementMessageView_;
+    bool isEtsImplement_ {false};
 };
 }  // namespace panda::es2panda::ir
 

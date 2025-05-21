@@ -235,6 +235,16 @@ public:
         return enableAnnotations_;
     }
 
+    void SetEnableEtsInterface(bool enableEtsInterface)
+    {
+        enableEtsInterface_ = enableEtsInterface;
+    }
+
+    bool IsEnableEtsInterface() const
+    {
+        return enableEtsInterface_;
+    }
+
     void SetSourceLang(const std::string &sourceLang)
     {
         if (sourceLang == "ets") {
@@ -277,6 +287,7 @@ private:
     bool useDefineSemantic_ {true};
     bool isShared_ {false};
     bool enableAnnotations_ {false};
+    bool enableEtsInterface_ {false};
     std::string targetApiSubVersion_ { util::Helpers::DEFAULT_SUB_API_VERSION };
     std::string moduleRecordFieldName_;
     panda::pandasm::extensions::Language sourceLang_ {panda::pandasm::extensions::DEFAULT_LANGUAGE};
