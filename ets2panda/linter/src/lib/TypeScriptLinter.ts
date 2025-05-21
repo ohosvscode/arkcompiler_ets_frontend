@@ -376,7 +376,8 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     [ts.SyntaxKind.TaggedTemplateExpression, this.handleTaggedTemplatesExpression],
     [ts.SyntaxKind.StructDeclaration, this.handleStructDeclaration],
     [ts.SyntaxKind.TypeOfExpression, this.handleInterOpImportJsOnTypeOfNode],
-    [ts.SyntaxKind.PostfixUnaryExpression, this.handlePostfixUnaryExpression]
+    [ts.SyntaxKind.PostfixUnaryExpression, this.handlePostfixUnaryExpression],
+    [ts.SyntaxKind.BigIntLiteral, this.handleBigIntLiteral]
   ]);
 
   lint(): void {
@@ -8298,5 +8299,16 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     }
 
     return targetTypes.includes(storageType.getText());
+  }
+  
+  private handleBigIntLiteral(node: ts.BigIntLiteral): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+    const literalText = node.getText();
+
+    if ((/^0[box]/i).test(literalText)) {
+      this.incrementCounters(node, FaultID.NondecimalBigint);
+    }
   }
 }
