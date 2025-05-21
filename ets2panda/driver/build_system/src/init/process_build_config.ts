@@ -24,8 +24,7 @@ import {
 import { PluginDriver } from '../plugins/plugins_driver';
 import {
   BUILD_MODE,
-  KOALA_WRAPPER_PATH_FROM_SDK,
-  PANDA_SDK_PATH_FROM_SDK
+  PANDA_SDK_PATH_FROM_SDK,
 } from '../pre_define';
 import {
   LogData,
@@ -46,7 +45,6 @@ export function processBuildConfig(projectConfig: BuildConfig): BuildConfig {
   buildConfig.buildMode = BUILD_MODE.RELEASE;
   initPlatformSpecificConfig(buildConfig);
   initBuildEnv(buildConfig);
-  initKoalaWrapper(buildConfig);
   PluginDriver.getInstance().initPlugins(buildConfig);
 
   return buildConfig;
@@ -60,7 +58,11 @@ function initPlatformSpecificConfig(buildConfig: BuildConfig): void {
   }
 
   if (isMac() || isLinux()) {
-    buildConfig.abcLinkerPath = path.join(pandaSdkPath, 'bin', 'ark_link');
+    if (process.env.BUILD_DIR != undefined) {
+      buildConfig.abcLinkerPath = path.join(process.env.BUILD_DIR, 'bin', 'ark_link')
+    } else {
+      buildConfig.abcLinkerPath = path.join(pandaSdkPath, 'bin', 'ark_link');
+    }
   }
 
   if (!fs.existsSync(buildConfig.abcLinkerPath as string)) {
@@ -85,12 +87,9 @@ export function initBuildEnv(buildConfig: BuildConfig): void {
   if (isMac()) {
     process.env.DYLD_LIBRARY_PATH = `${currentPath}${path.delimiter}${pandaLibPath}`;
   }
+  if (isLinux()) {
+    process.env.LD_LIBRARY_PATH = `${currentPath}${path.delimiter}${pandaLibPath}`;
+  }
   logger.printInfo(`Updated PATH: ${process.env.PATH}`);
-}
-
-function initKoalaWrapper(buildConfig: BuildConfig): void {
-  let koalaWrapperPath: string = path.resolve(buildConfig.buildSdkPath as string, KOALA_WRAPPER_PATH_FROM_SDK);
-  const { arkts, arktsGlobal } = require(koalaWrapperPath);
-  buildConfig.arkts = arkts;
-  buildConfig.arktsGlobal = arktsGlobal;
+  console.log("env paths: ", process.env)
 }
