@@ -356,8 +356,8 @@ void ETSEmitter::GenExternalRecord(varbinder::RecordTable *recordTable, const pa
 }
 
 // Helper function to reduce EmitDefaultFieldValue size and pass code check
-// CC-OFFNXT(huge_method[C++], G.FUN.01-CPP) solid logic, big switch case
 // We assume that all the checks have been passes successfully and the value in number literal is valid.
+// CC-OFFNXT(huge_method[C++], G.FUN.01-CPP, G.FUD.05) solid logic, big switch case
 static pandasm::ScalarValue CreateScalarValue(ir::Literal const *literal, checker::TypeFlag typeKind)
 {
     switch (typeKind) {

@@ -332,54 +332,6 @@ checker::Type *ETSUnionType::GetAssignableType(checker::ETSChecker *checker, che
     return nullptr;
 }
 
-//  NOTE! When calling this method we assume that 'AssignmentTarget(...)' check was passes successfully,
-//  thus the required assignable type always exists.
-/*
-checker::Type *ETSUnionType::GetAssignableType(checker::ETSChecker *checker, checker::Type *sourceType) const noexcept
-{
-    if (IsAssignableType(sourceType)) {
-        return sourceType;
-    }
-
-    auto *objectType = sourceType->IsETSObjectType()  ? sourceType->AsETSObjectType()
-                       : sourceType->IsETSTupleType() ? sourceType->AsETSTupleType()->GetWrapperType()
-                                                      : nullptr;
-    std::map<std::uint32_t, checker::Type *> numericTypes {};
-    bool const isBool = objectType != nullptr ? objectType->HasObjectFlag(ETSObjectFlags::BUILTIN_BOOLEAN)
-                                              : sourceType->HasTypeFlag(TypeFlag::ETS_BOOLEAN);
-    bool const isChar = objectType != nullptr ? objectType->HasObjectFlag(ETSObjectFlags::BUILTIN_CHAR)
-                                              : sourceType->HasTypeFlag(TypeFlag::CHAR);
-
-    if (objectType != nullptr) {
-        if (objectType->IsETSResizableArrayType() || sourceType->IsETSTupleType()) {
-            // checker::Type *assignableType = GetAssignableBuiltinType(checker, objectType, isBool, isChar,
-numericTypes); checker::Type *assignableType = GetAssignableBuiltinType(checker, objectType, numericTypes);
-            //  NOTE: For array and tuple types, they may be readonly, so we cannot simply use the it
-            if (assignableType != nullptr && assignableType->HasTypeFlag(TypeFlag::READONLY)) {
-                return assignableType;
-            }
-        }
-        if ((!objectType->HasObjectFlag(ETSObjectFlags::BUILTIN_TYPE) ||
-             objectType->HasObjectFlag(ETSObjectFlags::BUILTIN_STRING))) {
-            //  NOTE: here wo don't cast the actual type to possible base type using in the union, but use it as is!
-            return sourceType;
-        }
-    }
-
-    // if (checker::Type *assignableType = GetAssignableBuiltinType(checker, objectType, isBool, isChar, numericTypes);
-    if (checker::Type *assignableType = GetAssignableBuiltinType(checker, objectType, numericTypes);
-        assignableType != nullptr) {
-        return assignableType;
-    }
-
-    if (auto *assignableType = HandleNumericPrecedence(checker, objectType, sourceType, numericTypes)) {
-        return assignableType;
-    }
-
-    return sourceType;
-}
-*/
-
 checker::Type *ETSUnionType::GetAssignableBuiltinType(
     checker::ETSChecker *checker, checker::ETSObjectType *sourceType,
     std::map<std::uint32_t, checker::ETSObjectType *> &numericTypes) const noexcept

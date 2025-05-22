@@ -422,7 +422,8 @@ bool EnumPostCheckLoweringPhase::PerformForModule(public_lib::Context *ctx, pars
                 }
                 return GenerateEnumCasting(node->AsTSAsExpression(), castFlag);
             }
-            if (node->IsSwitchStatement() &&  (node->AsSwitchStatement()->Discriminant()->TsType() != nullptr)  &&  node->AsSwitchStatement()->Discriminant()->TsType()->IsETSEnumType()) {
+            if (node->IsSwitchStatement() && (node->AsSwitchStatement()->Discriminant()->TsType() != nullptr) &&
+                node->AsSwitchStatement()->Discriminant()->TsType()->IsETSEnumType()) {
                 return GenerateGetOrdinalCallForSwitch(node->AsSwitchStatement());
             }
             return node;

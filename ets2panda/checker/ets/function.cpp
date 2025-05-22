@@ -407,7 +407,7 @@ static void ClearPreferredTypeForArray(checker::ETSChecker *checker, ir::Express
     }
 }
 
-// CC-OFFNXT(G.FUN.01, huge_method) solid logic
+// CC-OFFNXT(huge_method[C++], G.FUN.01-CPP, G.FUD.05) solid logic
 bool ETSChecker::ValidateSignatureRequiredParams(Signature *substitutedSig,
                                                  const ArenaVector<ir::Expression *> &arguments, TypeRelationFlag flags,
                                                  const std::vector<bool> &argTypeInferenceRequired, bool reportError)

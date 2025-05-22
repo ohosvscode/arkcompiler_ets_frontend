@@ -28,6 +28,7 @@ namespace ark::es2panda::checker {
 
 class ETSEnumType : public ETSObjectType {
 public:
+    // CC-OFFNXT(G.FUN.01-CPP) solid logic
     // NOLINTNEXTLINE(cppcoreguidelines-pro-type-member-init)
     explicit ETSEnumType(ArenaAllocator *allocator, util::StringView name, util::StringView internalName,
                          ir::AstNode *declNode, TypeRelation *relation, ETSObjectFlags const flag)

@@ -529,7 +529,7 @@ static ArenaVector<ark::es2panda::ir::Statement *> CreateRestArgumentsArrayReall
                    << "for (let @@I9: @@T10 of @@I11){"
                    // CC-OFFNXT(G.FMT.06) false positive
                    << "    @@I12[@@I13] = @@I14 as @@T15;"
-                   // CC-OFFNXT(G.FMT.06) false positive
+                   // CC-OFFNXT(G.FMT.06, G.FMT.06-CPP) false positive
                    << "    @@I16 = @@I17 + 1;"
                    << "}";
         args = parser->CreateFormattedStatement(

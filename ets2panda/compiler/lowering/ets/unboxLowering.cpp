@@ -111,7 +111,7 @@ static checker::Type *MaybeRecursivelyUnboxType(UnboxContext *uctx, checker::Typ
     return MaybeRecursivelyUnboxReferenceType(uctx, t);
 }
 
-// CC-OFFNXT(huge_method,G.FUN.01-CPP) solid logic
+// CC-OFFNXT(huge_method[C++], G.FUN.01-CPP, G.FUD.05) solid logic
 static checker::Type *MaybeRecursivelyUnboxReferenceType(UnboxContext *uctx, checker::Type *t)
 {
     auto *allocator = uctx->checker->Allocator();
@@ -197,8 +197,9 @@ static void NormalizeAllTypes(UnboxContext *uctx, ir::AstNode *ast)
     // Use preorder to avoid dealing with inner structure of type nodes: they are quickly replaced
     // by opaque nodes that have no children.
     ast->TransformChildrenRecursivelyPreorder(
+        // clang-format off
         // CC-OFFNXT(G.FMT.14-CPP) project code style
-        [uctx](ir::AstNode *child) -> ir::AstNode * {
+        [uctx](ir::AstNode *child) -> ir::AstNode* {
             if (child->IsExpression() && child->AsExpression()->IsTypeNode()) {
                 // Avoid dealing with annotation usages.
                 // ETSTypeReferenceParts only appear within ETSTypeReference, so the only way to get one is
@@ -224,6 +225,7 @@ static void NormalizeAllTypes(UnboxContext *uctx, ir::AstNode *ast)
             }
             return child;
         },
+        // clang-format on
         "unbox-normalize-types");
 }
 
@@ -412,7 +414,7 @@ static ir::Expression *CreateToIntrinsicCallExpression(UnboxContext *uctx, check
     return call;
 }
 
-// CC-OFFNXT(G.FUN.01, huge_method) solid logic
+// CC-OFFNXT(huge_method[C++], G.FUN.01-CPP, G.FUD.05) solid logic
 static ir::Expression *InsertBoxing(UnboxContext *uctx, ir::Expression *expr)
 {
     auto *unboxedType = expr->TsType();
@@ -424,6 +426,7 @@ static ir::Expression *InsertBoxing(UnboxContext *uctx, ir::Expression *expr)
         expr->AsCallExpression()->Callee()->IsMemberExpression() &&
         expr->AsCallExpression()->Callee()->AsMemberExpression()->Property()->IsIdentifier() &&
         expr->AsCallExpression()->Callee()->AsMemberExpression()->Property()->AsIdentifier()->Name() ==
+            // CC-OFFNXT(G.FMT.02) project code style
             UnboxerMethodName(unboxedType) &&
         uctx->checker->Relation()->IsIdenticalTo(
             expr->AsCallExpression()->Callee()->AsMemberExpression()->Object()->TsType(), boxedType)) {
@@ -489,7 +492,7 @@ static ir::Expression *InsertBoxing(UnboxContext *uctx, ir::Expression *expr)
 }
 
 /* NOTE(gogabr): conversions should be inserted at the checker stage. This function is temporary. */
-// CC-OFFNXT(G.FUN.01, huge_method) solid logic
+// CC-OFFNXT(huge_method[C++], G.FUN.01-CPP, G.FUD.05, huge_cyclomatic_complexity) solid logic
 static ir::Expression *InsertPrimitiveConversionIfNeeded(UnboxContext *uctx, ir::Expression *expr,
                                                          checker::Type *expectedType)
 {
@@ -569,7 +572,7 @@ static ir::Expression *InsertPrimitiveConversionIfNeeded(UnboxContext *uctx, ir:
     return res;
 }
 
-// CC-OFFNXT(huge_cyclomatic_complexity,G.FUN.01-CPP) solid logic
+// CC-OFFNXT(huge_cyclomatic_complexity, G.FUN.01-CPP) solid logic
 static ir::Expression *PerformLiteralConversion(UnboxContext *uctx, lexer::Number const &n, checker::Type *expectedType)
 {
     auto *allocator = uctx->checker->Allocator();
@@ -756,14 +759,16 @@ static checker::Type *EffectiveTypeOfNumericOrEqualsOp(checker::ETSChecker *chec
 
 static void ReplaceInParent(ir::AstNode *from, ir::AstNode *to)
 {
+    // clang-format off
     // CC-OFFNXT(G.FMT.14-CPP) project code style
-    auto const replaceNode = [=](ir::AstNode *child) -> ir::AstNode * {
+    auto const replaceNode = [=](ir::AstNode *child) -> ir::AstNode* {
         if (child == from) {
             to->SetParent(from->Parent());
             return to;
         }
         return child;
     };
+    // clang-format on
     from->Parent()->TransformChildren(replaceNode, "UnboxLoweringReplaceInParent");
 }
 
@@ -823,7 +828,7 @@ struct UnboxVisitor : public ir::visitor::EmptyAstVisitor {
         }
     }
 
-    // CC-OFFNXT(huge_method,G.FUN.01-CPP) solid logic
+    // CC-OFFNXT(huge_method[C++], G.FUN.01-CPP, G.FUD.05) solid logic
     void VisitCallExpression(ir::CallExpression *call) override
     {
         if (call->Callee()->TsType()->IsETSDynamicType()) {
@@ -1124,7 +1129,7 @@ struct UnboxVisitor : public ir::visitor::EmptyAstVisitor {
         ES2PANDA_UNREACHABLE();
     }
 
-    // CC-OFFNXT(huge_depth,huge_method,huge_cyclomatic_complexity,G.FUN.01-CPP) solid logic
+    // CC-OFFNXT(huge_depth, huge_method[C++], huge_cyclomatic_complexity, G.FUN.01-CPP, G.FUD.05) solid logic
     void VisitMemberExpression(ir::MemberExpression *mexpr) override
     {
         if (mexpr->Object()->TsType()->IsETSDynamicType()) {
@@ -1365,7 +1370,7 @@ struct UnboxVisitor : public ir::visitor::EmptyAstVisitor {
         nnexpr->SetOriginalType(nnexpr->TsType());
     }
 
-    // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes, readability-identifier-naming)
+    // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes, readability-identifier-naming, G.NAM.03-CPP)
     UnboxContext *uctx_;
 };
 }  // namespace

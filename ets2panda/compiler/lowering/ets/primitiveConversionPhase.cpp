@@ -95,12 +95,14 @@ static ir::Expression *ConvertCallIfNeeded(checker::ETSChecker *checker, ir::Cal
 bool PrimitiveConversionPhase::PerformForModule(public_lib::Context *ctx, parser::Program *program)
 {
     program->Ast()->TransformChildrenRecursively(
-        [&](ir::AstNode *ast) -> ir::AstNode * {
+        // clang-format off
+        [&](ir::AstNode *ast) -> ir::AstNode* {
             if (ast->IsCallExpression()) {
                 return ConvertCallIfNeeded(ctx->checker->AsETSChecker(), ast->AsCallExpression());
             }
             return ast;
         },
+        // clang-format on
         "PrimitiveConversion");
     return true;
 }

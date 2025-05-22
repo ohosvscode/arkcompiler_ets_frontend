@@ -463,7 +463,8 @@ TEST_F(PluginConversionRuleUnitTest, CheckerPtrInputParameter)
 {
     std::string targetCAPI {R"(
     static std::uint32_t GetPrecedence(checker::ETSChecker *checker, ETSObjectType const *type) noexcept */
-    extern "C" uint32_t ETSObjectTypeGetPrecedence([[maybe_unused]] es2panda_Context *context, es2panda_Type *classInstance, [[maybe_unused]] es2panda_Type *type/*return_args:*/)
+    extern "C" uint32_t ETSObjectTypeGetPrecedence([[maybe_unused]] es2panda_Context *context,
+    es2panda_Type *classInstance, [[maybe_unused]] es2panda_Type *type/*return_args:*/)
     {
     auto *checkerE2p = reinterpret_cast<Context *>(context)->checker->AsETSChecker();
     auto *typeE2p = reinterpret_cast<checker::ETSObjectType *>(type);

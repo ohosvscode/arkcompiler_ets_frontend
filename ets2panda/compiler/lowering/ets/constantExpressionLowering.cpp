@@ -24,6 +24,8 @@
 
 namespace ark::es2panda::compiler {
 
+constexpr static char32_t MAX_CHAR = 0xFFFF;
+
 static ir::BooleanLiteral *CreateBooleanLiteral(bool val, ir::AstNode *parent, const lexer::SourceRange &loc,
                                                 ArenaAllocator *allocator)
 {

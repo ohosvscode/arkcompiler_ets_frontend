@@ -172,6 +172,7 @@ static bool DoIsolatedDeclgenCheck(const util::Options &options, const std::stri
     return true;
 }
 
+// CC-OFFNXT(huge_method[C++], G.FUN.01-CPP, G.FUD.05) solid logic
 static bool RunVerifierAndPhases(public_lib::Context &context, parser::Program &program)
 {
     auto &options = const_cast<util::Options &>(*context.config->options);
@@ -185,10 +186,8 @@ static bool RunVerifierAndPhases(public_lib::Context &context, parser::Program &
 
     bool skipPhase = false;
     bool afterCheckerPhase = false;
-
     while (auto phase = context.phaseManager->NextPhase()) {
         const auto name = std::string {phase->Name()};
-
         if (name == compiler::CheckerPhase::NAME) {
             afterCheckerPhase = true;
         }

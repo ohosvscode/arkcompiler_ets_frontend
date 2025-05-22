@@ -26,6 +26,7 @@ namespace {
 
 using ark::es2panda::lsp::Initializer;
 
+// CC-OFF(G.NAM.03-CPP) project code style
 auto g_fileSource =
     "let a: number;\nlet b: byte;\nlet c: short;\nlet d: int;\nlet e: long;\nlet f: "
     "float;\nlet g: double;\nlet h: char;\nlet i: boolean;";

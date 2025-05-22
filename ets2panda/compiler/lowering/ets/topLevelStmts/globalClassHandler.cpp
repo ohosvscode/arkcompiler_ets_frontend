@@ -189,8 +189,9 @@ ArenaVector<ir::ClassDeclaration *> GlobalClassHandler::TransformNamespaces(Aren
 void GlobalClassHandler::TransformBrokenNamespace()
 {
     globalProgram_->Ast()->TransformChildrenRecursively(
+        // clang-format off
         // CC-OFFNXT(G.FMT.14-CPP) project code style
-        [this](ir::AstNode *node) -> ir::AstNode * {
+        [this](ir::AstNode *node) -> ir::AstNode* {
             if (node->IsETSModule() && node->AsETSModule()->IsNamespace()) {
                 auto res = TransformNamespace(node->AsETSModule());
                 res->SetParent(node->Parent());
@@ -198,6 +199,7 @@ void GlobalClassHandler::TransformBrokenNamespace()
             }
             return node;
         },
+        // clang-format on
         "TransformBrokenNamespace");
 }
 
