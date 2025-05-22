@@ -365,6 +365,20 @@ public:
         fileDependencies_[file].insert(depFile);
     }
 
+    void AddSelfDefinedFlag(const std::string &flag)
+    {
+        auto it = std::find(selfDefinedFlags_.begin(), selfDefinedFlags_.end(), flag);
+        if (it != selfDefinedFlags_.end()) {
+            return;
+        }
+        selfDefinedFlags_.push_back(flag);
+    }
+
+    const std::vector<std::string> &GetSelfDefinedFlags() const
+    {
+        return selfDefinedFlags_;
+    }
+
 private:
     void MaybeTransformToDeclarationModule();
 
@@ -388,6 +402,7 @@ private:
     std::vector<std::pair<std::string, ir::AstNode *>> declGenExportNodes_;
     ArenaVector<varbinder::FunctionScope *> functionScopes_;
     std::unordered_map<std::string, std::unordered_set<std::string>> fileDependencies_;
+    std::vector<std::string> selfDefinedFlags_ {};
 
 #ifndef NDEBUG
     uint32_t poisonValue_ {POISON_VALUE};
