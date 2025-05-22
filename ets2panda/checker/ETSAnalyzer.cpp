@@ -2318,7 +2318,6 @@ static bool CheckIfLiteralValueIsAppropriate(ETSChecker *checker, Type *type, ir
 {
     auto number = expr->Number();
     auto relation = checker->Relation();
-
     if (relation->IsSupertypeOf(checker->GetGlobalTypesHolder()->GlobalIntegralBuiltinType(), type)) {
         if (number.IsReal()) {
             return false;
@@ -3172,6 +3171,7 @@ checker::Type *ETSAnalyzer::Check(ir::TSAsExpression *expr) const
         checker->Relation(),
         sourceType->IsBuiltinNumeric() && targetType->IsBuiltinNumeric() ? diagnostic::IMPROPER_NUMERIC_CAST
                                                                          : diagnostic::INVALID_CAST,
+        // CC-OFFNXT(G.FMT.03-CPP) project code style
         {sourceType, targetType},
         checker::CastingContext::ConstructorData {expr->Expr(), sourceType, targetType, expr->Expr()->Start()});
 

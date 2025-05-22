@@ -412,6 +412,7 @@ static ir::Expression *CreateToIntrinsicCallExpression(UnboxContext *uctx, check
     return call;
 }
 
+// CC-OFFNXT(G.FUN.01, huge_method) solid logic
 static ir::Expression *InsertBoxing(UnboxContext *uctx, ir::Expression *expr)
 {
     auto *unboxedType = expr->TsType();
@@ -488,6 +489,7 @@ static ir::Expression *InsertBoxing(UnboxContext *uctx, ir::Expression *expr)
 }
 
 /* NOTE(gogabr): conversions should be inserted at the checker stage. This function is temporary. */
+// CC-OFFNXT(G.FUN.01, huge_method) solid logic
 static ir::Expression *InsertPrimitiveConversionIfNeeded(UnboxContext *uctx, ir::Expression *expr,
                                                          checker::Type *expectedType)
 {
@@ -1447,7 +1449,6 @@ static void VisitExternalPrograms(UnboxVisitor *visitor, parser::Program *progra
 
     program->Ast()->IterateRecursivelyPostorder([&annotationIterator](ir::AstNode *ast) {
         if (ast->IsAnnotationDeclaration() || ast->IsAnnotationUsage()) {
-            // visitAnnotation(ast);
             ast->Iterate(annotationIterator);
         }
     });

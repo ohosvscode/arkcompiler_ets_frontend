@@ -366,7 +366,6 @@ checker::Type *ETSChecker::CheckBinaryOperatorPlus(
         return GlobalTypeError();
     }
     auto const promotedType = BinaryGetPromotedType(this, leftType, rightType, !isEqualOp);
-
     if (promotedType == nullptr || !CheckIfNumeric(rightType) || !CheckIfNumeric(leftType)) {
         auto type = CheckBinaryOperatorPlusForEnums(leftType, rightType);
         if (type != nullptr) {

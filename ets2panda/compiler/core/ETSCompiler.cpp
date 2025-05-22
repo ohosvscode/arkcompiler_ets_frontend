@@ -133,8 +133,8 @@ void ETSCompiler::Compile(const ir::ETSNewArrayInstanceExpression *expr) const
 
         if (expr->Signature() != nullptr) {
             const compiler::TargetTypeContext ttctx2(etsg, elementType);
-            static const ArenaVector<ir::Expression *> arguments(GetCodeGen()->Allocator()->Adapter());
-            etsg->InitObject(expr, expr->Signature(), arguments);
+            static const ArenaVector<ir::Expression *> ARGUMENTS(GetCodeGen()->Allocator()->Adapter());
+            etsg->InitObject(expr, expr->Signature(), ARGUMENTS);
         } else {
             etsg->LoadAccumulatorPoison(expr, elementType);
         }

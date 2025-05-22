@@ -201,6 +201,7 @@ ETSFunctionType *ETSObjectType::CreateMethodTypeForProp(const util::StringView &
     return checker->CreateETSMethodType(name, {{}, Allocator()->Adapter()});
 }
 
+// CC-OFFNXT(huge_depth) solid logic
 static void AddSignatureToSignatureSet(std::multimap<size_t, Signature *> &signatureSet,
                                        varbinder::LocalVariable *found, TypeRelation *relation,
                                        PropertySearchFlags flags)

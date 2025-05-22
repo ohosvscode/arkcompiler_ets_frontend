@@ -659,13 +659,13 @@ const checker::Type *ETSGen::LoadDefaultValue(const ir::AstNode *node, const che
             LoadAccumulatorUndefined(node);
         } else if (type->IsETSObjectType() && type->AsETSObjectType()->IsBoxedPrimitive()) {
             //  Call default constructor for boxed primitive types.
-            static auto const dummyArgs = ArenaVector<ir::Expression *>(checker->Allocator()->Adapter());
+            static auto const DUMMY_ARGS = ArenaVector<ir::Expression *>(checker->Allocator()->Adapter());
             auto const &signatures = type->AsETSObjectType()->ConstructSignatures();
             auto const it = std::find_if(signatures.cbegin(), signatures.cend(), [](checker::Signature *signature) {
                 return signature->ArgCount() == 0U && !signature->HasRestParameter();
             });
             if (it != signatures.cend()) {
-                InitObject(node, *it, dummyArgs);
+                InitObject(node, *it, DUMMY_ARGS);
             } else {
                 LoadAccumulatorPoison(node, type);
             }
