@@ -62,6 +62,39 @@ export interface ArkTSGlobal {
   }
 }
 
+export interface AstNode {
+  kind: string;
+  statements: AstNode[];
+  source: LiteralNode;
+  specifiers: ImportSpecifierNode[];
+}
+
+export interface LiteralNode {
+  str: string;
+  clone: Function;
+}
+
+export interface IdentifierNode {
+  name: string;
+}
+
+export interface ImportSpecifierNode {
+  imported?: IdentifierNode;
+}
+
+export interface ETSImportDeclaration extends AstNode {
+  specifiers: ImportSpecifierNode[];
+  source: LiteralNode;
+}
+
+export enum Es2pandaImportKinds {
+  IMPORT_KINDS_VALUE = 0,
+}
+
+export enum Es2pandaImportFlags {
+  IMPORT_FLAGS_NONE,
+}
+
 export interface ArkTS {
   Config: {
     create: Function;
@@ -79,6 +112,23 @@ export interface ArkTS {
   Es2pandaContextState: typeof Es2pandaContextState;
   MemInitialize: Function;
   CreateGlobalContext: Function;
+  AstNode: AstNode;
+  ETSImportDeclaration: ETSImportDeclaration;
+  isEtsScript: Function;
+  isImportSpecifier: Function;
+  isETSImportDeclaration: Function;
+  factory: {
+    createEtsScript: Function;
+    createETSImportDeclaration: Function;
+    createImportSpecifier: Function;
+    createLiteral: Function;
+    createIdentifier: Function;
+    updateEtsScript: Function;
+    createStringLiteral: Function;
+  };
+  Es2pandaImportKinds: typeof Es2pandaImportKinds;
+  Es2pandaImportFlags: typeof Es2pandaImportFlags;
+  Program: object;
 }
 
 export enum Es2pandaContextState {
@@ -109,6 +159,7 @@ export interface PathConfig {
   externalApiPaths: string[];
   abcLinkerPath?: string;
   dependencyAnalyzerPath?: string;
+  sdkAliasConfigPaths?: string[];
 }
 
 /**

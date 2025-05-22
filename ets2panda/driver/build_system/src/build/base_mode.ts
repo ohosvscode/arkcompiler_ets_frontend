@@ -75,6 +75,7 @@ import { ArkTSConfigGenerator } from './generate_arktsconfig';
 import { SetupClusterOptions } from '../types';
 import { create } from 'domain';
 import { emitKeypressEvents } from 'readline';
+import { KitImportTransformer } from '../plugins/KitImportTransformer';
 export abstract class BaseMode {
   buildConfig: BuildConfig;
   entryFiles: Set<string>;
@@ -109,6 +110,7 @@ export abstract class BaseMode {
   isBuildConfigModified: boolean | undefined;
   hasCleanWorker: boolean;
   byteCodeHar: boolean;
+  sdkAliasConfigPaths?: string[];
 
   constructor(buildConfig: BuildConfig) {
     this.buildConfig = buildConfig;
@@ -131,6 +133,7 @@ export abstract class BaseMode {
     this.isCacheFileExists = fs.existsSync(this.hashCacheFile);
     this.dependencyFileMap = null;
     this.isBuildConfigModified = buildConfig.isBuildConfigModified as boolean | undefined;
+    this.sdkAliasConfigPaths = buildConfig.sdkAliasConfigPaths;
 
     this.enableDeclgenEts2Ts = buildConfig.enableDeclgenEts2Ts as boolean;
     this.declgenV1OutPath = buildConfig.declgenV1OutPath as string | undefined;
@@ -248,7 +251,8 @@ export abstract class BaseMode {
       arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_PARSED, arktsGlobal.compilerContext.peer);
       this.logger.printInfo('es2panda proceedToState parsed');
       let ast = arkts.EtsScript.fromContext();
-      PluginDriver.getInstance().getPluginContext().setArkTSAst(ast);
+      let transformAst = new KitImportTransformer(arkts, this.buildConfig.buildSdkPath, this.buildConfig.sdkAliasConfigPaths).transform(ast);
+      PluginDriver.getInstance().getPluginContext().setArkTSAst(transformAst);
       PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
       this.logger.printInfo('plugin parsed finished');
 

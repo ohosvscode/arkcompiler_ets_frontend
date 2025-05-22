@@ -15,7 +15,9 @@
 
     "demo_hap:gen_abc": "npm run build && node ./dist/entry.js test/demo_hap/build_config.json",
 
-    "ut_test": "jest test/ut"
+    "test:all": "npm run ut_test && npm run plugin_test",
+    "ut_test": "jest test/ut",
+    "plugin_test": "jest test/plugin"
   },
   "devDependencies": {
     "typescript": "^5.0.0",
