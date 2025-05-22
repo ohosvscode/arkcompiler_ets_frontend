@@ -69,7 +69,7 @@ let a = [1, 2, 3);
 /* @@? 30:13 Error SyntaxError: Import declarations can only be used on the top level and before any other declaration, top level statement or directive. */
 /* @@? 30:13 Error SyntaxError: Invalid Type. */
 /* @@? 32:10 Error TypeError: Variable 'f' has already been declared. */
-/* @@? 33:5 Error TypeError: Call to 'super' must be first statement in constructor */
+/* @@? 33:5 Error TypeError: 'super()' calls are not permitted outside constructors. */
 /* @@? 33:5 Error TypeError: Expected 0 arguments, got 1. */
 /* @@? 33:5 Error TypeError: No matching call signature for std.core.Object(int) */
 /* @@? 33:10 Error SyntaxError: Unexpected super keyword. */

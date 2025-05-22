@@ -1286,47 +1286,8 @@ void ETSChecker::CheckConstructors(ir::ClassDefinition *classDef, ETSObjectType 
                 continue;
             }
             CheckCyclicConstructorCall(it);
-            CheckImplicitSuper(classType, it);
             CheckThisOrSuperCallInConstructor(classType, it);
         }
-    }
-}
-
-void ETSChecker::CheckImplicitSuper(ETSObjectType *classType, Signature *ctorSig)
-{
-    if (classType == GlobalETSObjectType()) {
-        return;
-    }
-
-    if (ctorSig->Function()->IsNative() && ctorSig->Function()->IsConstructor()) {
-        return;
-    }
-
-    auto &stmts = ctorSig->Function()->Body()->AsBlockStatement()->Statements();
-    const auto thisCall = std::find_if(stmts.begin(), stmts.end(), [](const ir::Statement *stmt) {
-        return stmt->IsExpressionStatement() && stmt->AsExpressionStatement()->GetExpression()->IsCallExpression() &&
-               stmt->AsExpressionStatement()->GetExpression()->AsCallExpression()->Callee()->IsThisExpression();
-    });
-    // There is an alternate constructor invocation, no need for super constructor invocation
-    if (thisCall != stmts.end()) {
-        return;
-    }
-
-    const auto superExpr = std::find_if(stmts.begin(), stmts.end(), [](const ir::Statement *stmt) {
-        return stmt->IsExpressionStatement() && stmt->AsExpressionStatement()->GetExpression()->IsCallExpression() &&
-               stmt->AsExpressionStatement()->GetExpression()->AsCallExpression()->Callee()->IsSuperExpression();
-    });
-    // There is no super expression
-    if (superExpr == stmts.end()) {
-        const auto superTypeCtorSigs = classType->SuperType()->ConstructSignatures();
-        const auto superTypeCtorSig = std::find_if(superTypeCtorSigs.begin(), superTypeCtorSigs.end(),
-                                                   [](const Signature *sig) { return sig->MinArgCount() == 0; });
-        // Super type has no parameterless ctor
-        if (superTypeCtorSig == superTypeCtorSigs.end()) {
-            LogError(diagnostic::CTOR_MISSING_SUPER_CALL, {}, ctorSig->Function()->Start());
-        }
-
-        ctorSig->Function()->AddFlag(ir::ScriptFunctionFlags::IMPLICIT_SUPER_CALL_NEEDED);
     }
 }
 
@@ -1697,8 +1658,8 @@ ETSObjectType *ETSChecker::CheckThisOrSuperAccess(ir::Expression *node, ETSObjec
 
     if (node->Parent()->IsCallExpression() && (node->Parent()->AsCallExpression()->Callee() == node) &&
         !node->Parent()->HasAstNodeFlags(ir::AstNodeFlags::RESIZABLE_REST)) {
+        // like 'static constructor(){}' ,there is already an error:'INVALID_DECORATOR_CONSTRUCTOR' ,so return directly.
         if (Context().ContainingSignature() == nullptr) {
-            LogError(diagnostic::CTOR_CLASS_NOT_FIRST, {msg}, node->Start());
             return classType;
         }
 
@@ -1706,13 +1667,19 @@ ETSObjectType *ETSChecker::CheckThisOrSuperAccess(ir::Expression *node, ETSObjec
         ES2PANDA_ASSERT(sig->Function()->Body() && sig->Function()->Body()->IsBlockStatement());
 
         if (!sig->HasSignatureFlag(checker::SignatureFlags::CONSTRUCT)) {
-            LogError(diagnostic::CTOR_CLASS_NOT_FIRST, {msg}, node->Start());
+            LogError(diagnostic::SUPER_MUST_BE_IN_CONSTRUCTOR, {msg}, node->Start());
             return classType;
         }
 
-        if (sig->Function()->Body()->AsBlockStatement()->Statements().front() != node->Parent()->Parent()) {
-            LogError(diagnostic::CTOR_CLASS_NOT_FIRST, {msg}, node->Start());
-            return classType;
+        auto statements = sig->Function()->Body()->AsBlockStatement()->Statements();
+        if (statements.end() != std::find_if(statements.begin(), statements.end(), [node](ir::Statement *st) {
+                return st->IsExpressionStatement() && st->AsExpressionStatement()->GetExpression() == node->Parent();
+            })) {
+            if (HasStatus(CheckerStatus::CONSTRUCTOR_RECORDED)) {
+                LogError(diagnostic::SUPER_ONLY_ONCE, {}, node->Start());
+                return classType;
+            }
+            AddStatus(CheckerStatus::CONSTRUCTOR_RECORDED);
         }
     }
 

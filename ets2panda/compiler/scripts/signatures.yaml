@@ -218,6 +218,10 @@ defines:
   - name: 'InterfaceObjectLiteral'
     ref: INTERFACE_OBJ_LITERAL
     comment: ETS annotation type
+  - name: 'super'
+    ref: SUPER
+  - name: 'this'
+    ref: THIS
 
 packages:
   - name: 'std.core'
