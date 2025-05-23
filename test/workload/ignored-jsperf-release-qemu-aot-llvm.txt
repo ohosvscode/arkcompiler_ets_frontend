@@ -13,3 +13,8 @@ DisplayNames_supportedLocalesOf
 #21663
 Math_abs
 String_toLocaleUpperCase
+
+#26059
+Number_constructor
+Number_valueOfNumber
+Json_stringify
