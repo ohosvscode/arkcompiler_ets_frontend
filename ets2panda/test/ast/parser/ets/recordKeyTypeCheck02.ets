@@ -19,6 +19,6 @@ function main(){
     let a: Record/* @@ label */<A | double, number> = {
         1: 1,
         2: 2
-    } 
+    }
 }
-/* @@@ label Error TypeError: Type argument 'A|Double' should be a subtype of 'Numeric|String|BaseEnum<Int|Long|String>'-constraint */
+/* @@@ label Error TypeError: Type argument 'A|Double' should be a subtype of 'Numeric|String|BaseEnum<Int>|BaseEnum<Long>|BaseEnum<String>'-constraint */
