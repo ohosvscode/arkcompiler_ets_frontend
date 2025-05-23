@@ -21,3 +21,5 @@ let a = new A()
 PROCEED TO BOUND SUCCESS
 PROCEED TO CHECKED SUCCESS
 PROCEED TO BIN SUCCESS
+Warning: 'As' expression for cast is deprecated for numeric types. Use explicit conversion function Double.toLong(...) instead. [Date.ets:60:29]
+Warning: 'As' expression for cast is deprecated for numeric types. Use explicit conversion function Int.toByte(...) instead. [Type.ets:147:28]
