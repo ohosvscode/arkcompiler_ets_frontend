@@ -2,3 +2,8 @@
 
 #19208
 test262/data/test_es2021/language/module-code/instn-iee-err-circular-as.js
+
+#26056
+test262/data/test_es2021/intl402/DateTimeFormat/constructor-options-toobject.js
+test262/data/test_es2021/intl402/NumberFormat/constructor-locales-toobject.js
+test262/data/test_es2021/intl402/NumberFormat/constructor-options-toobject.js

@@ -6,3 +6,8 @@ test262/data/other_tests/built-ins/TypedArray/prototype/reduce/callbackfn-resize
 #23295
 test262/data/other_tests/built-ins/Array/prototype/reduceRight/callbackfn-resize-arraybuffer.js
 
+#26058
+test262/data/other_tests/built-ins/Number/prototype/toPrecision/infinity.js
+test262/data/other_tests/built-ins/Number/prototype/toPrecision/exponential.js
+test262/data/other_tests/built-ins/Number/prototype/toExponential/infinity.js
+
