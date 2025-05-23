@@ -496,21 +496,21 @@ bool ETSChecker::ValidateSignatureInvocationContext(Signature *substitutedSig, i
 bool ETSChecker::IsValidRestArgument(ir::Expression *const argument, Signature *const substitutedSig,
                                      const TypeRelationFlag flags, const std::size_t index)
 {
-    auto *restParam = substitutedSig->RestVar()->TsType();
+    auto *restParamType = substitutedSig->RestVar()->TsType();
     if (argument->IsObjectExpression()) {
-        argument->SetPreferredType(restParam->AsETSArrayType()->ElementType());
+        argument->SetPreferredType(GetElementTypeOfArray(restParamType));
         // Object literals should be checked separately afterwards after call resolution
         return true;
     }
     const auto argumentType = argument->Check(this);
-    if (restParam->IsETSTupleType()) {
+    if (restParamType->IsETSTupleType()) {
         return false;
     }
     if (argument->HasAstNodeFlags(ir::AstNodeFlags::RESIZABLE_REST)) {
         return true;
     }
 
-    auto targetType = GetElementTypeOfArray(restParam);
+    auto targetType = GetElementTypeOfArray(restParamType);
     if (substitutedSig->OwnerVar() == nullptr) {
         targetType = MaybeBoxType(targetType);
     }

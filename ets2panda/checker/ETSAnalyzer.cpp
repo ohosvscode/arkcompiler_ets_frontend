@@ -450,7 +450,8 @@ checker::Type *ETSAnalyzer::Check(ir::ETSNewArrayInstanceExpression *expr) const
     auto *preferredType = GetAppropriatePreferredType(
         expr->PreferredType(), [](Type *tp) -> bool { return tp->IsETSArrayType() || tp->IsETSResizableArrayType(); });
 
-    if (NeedCreateETSResizableArrayType(checker, expr->PreferredType()) || preferredType->IsETSResizableArrayType()) {
+    if (NeedCreateETSResizableArrayType(checker, expr->PreferredType()) || preferredType == nullptr ||
+        preferredType->IsETSResizableArrayType()) {
         expr->SetTsType(checker->CreateETSResizableArrayType(elementType));
     } else {
         expr->SetTsType(checker->CreateETSArrayType(elementType));
