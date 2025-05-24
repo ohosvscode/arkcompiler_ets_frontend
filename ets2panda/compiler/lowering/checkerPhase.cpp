@@ -45,6 +45,11 @@ bool CheckerPhase::Perform(public_lib::Context *ctx, [[maybe_unused]] parser::Pr
             }
         }
     }
+    for (auto prog : program->ProjectSources()) {
+        if (!prog->IsASTLowered()) {
+            MarkStatementsNoCleanup(prog);
+        }
+    }
     for (auto stmt : program->Ast()->Statements()) {
         stmt->AddAstNodeFlags(ir::AstNodeFlags::NOCLEANUP);
     }

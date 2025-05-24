@@ -552,7 +552,9 @@ void GlobalClassHandler::SetupGlobalMethods(ArenaVector<ir::Statement *> &&initS
     ir::ClassDefinition *const globalClass = globalProgram_->GlobalClass();
     SetupGlobalMethods(std::move(initStatements), globalClass, globalProgram_->IsDeclarationModule());
 
-    if (globalProgram_->IsSeparateModule() && !HasMethod(globalClass, compiler::Signatures::MAIN)) {
+    auto *ctx = globalProgram_->VarBinder()->GetContext();
+    if (globalProgram_->IsSeparateModule() && !HasMethod(globalClass, compiler::Signatures::MAIN) &&
+        ctx->compilingState != public_lib::CompilingState::MULTI_COMPILING) {
         ir::MethodDefinition *mainMethod =
             CreateGlobalMethod(compiler::Signatures::MAIN, ArenaVector<ir::Statement *>(allocator_->Adapter()));
         InsertInGlobal(globalClass, mainMethod);

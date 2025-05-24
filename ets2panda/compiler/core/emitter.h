@@ -117,6 +117,11 @@ public:
         return literalBufferIndex_;
     }
 
+    void SetProgram(pandasm::Program *prog)
+    {
+        prog_ = prog;
+    }
+
     virtual void GenAnnotation() = 0;
 
 protected:

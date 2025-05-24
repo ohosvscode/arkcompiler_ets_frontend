@@ -102,8 +102,14 @@ static std::pair<parser::Program *, varbinder::RecordTable *> GetPartialClassPro
                                                                                      ir::AstNode *typeNode)
 {
     auto classDefProgram = typeNode->GetTopStatement()->AsETSModule()->Program();
-    if (classDefProgram == checker->VarBinder()->AsETSBinder()->GetGlobalRecordTable()->Program()) {
+    auto *program = checker->VarBinder()->AsETSBinder()->GetGlobalRecordTable()->Program();
+    if (classDefProgram == program) {
         return {classDefProgram, checker->VarBinder()->AsETSBinder()->GetGlobalRecordTable()};
+    }
+    for (auto *projProg : program->ProjectSources()) {
+        if (classDefProgram == projProg) {
+            return {classDefProgram, checker->VarBinder()->AsETSBinder()->GetProjectRecordTable().at(classDefProgram)};
+        }
     }
     return {classDefProgram, checker->VarBinder()->AsETSBinder()->GetExternalRecordTable().at(classDefProgram)};
 }

@@ -33,6 +33,8 @@ Program::Program(ArenaAllocator *allocator, varbinder::VarBinder *varbinder)
     : allocator_(allocator),
       externalSources_(allocator_->Adapter()),
       directExternalSources_(allocator_->Adapter()),
+      projectSourceFiles_(allocator_->Adapter()),
+      projectSources_(allocator_->Adapter()),
       extension_(varbinder->Extension()),
       etsnolintCollection_(allocator_->Adapter()),
       cfg_(allocator_->New<compiler::CFG>(allocator_)),
@@ -101,12 +103,14 @@ const varbinder::ClassScope *Program::GlobalClassScope() const
 
 varbinder::GlobalScope *Program::GlobalScope()
 {
+    ES2PANDA_ASSERT(ast_->Scope() != nullptr);
     ES2PANDA_ASSERT(ast_->Scope()->IsGlobalScope() || ast_->Scope()->IsModuleScope());
     return static_cast<varbinder::GlobalScope *>(ast_->Scope());
 }
 
 const varbinder::GlobalScope *Program::GlobalScope() const
 {
+    ES2PANDA_ASSERT(ast_->Scope() != nullptr);
     ES2PANDA_ASSERT(ast_->Scope()->IsGlobalScope() || ast_->Scope()->IsModuleScope());
     return static_cast<const varbinder::GlobalScope *>(ast_->Scope());
 }
@@ -157,8 +161,7 @@ void Program::SetFlag(ProgramFlags flag)
 {
     ES2PANDA_ASSERT(VarBinder() != nullptr && VarBinder()->GetContext() != nullptr);
     auto compilingState = VarBinder()->GetContext()->compilingState;
-    if (compilingState == public_lib::CompilingState::MULTI_COMPILING_INIT ||
-        compilingState == public_lib::CompilingState::MULTI_COMPILING_FOLLOW) {
+    if (compilingState == public_lib::CompilingState::MULTI_COMPILING) {
         programFlags_ |= flag;
     }
 }

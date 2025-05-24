@@ -255,6 +255,12 @@ bool PhaseForDeclarations::Precondition(public_lib::Context *ctx, const parser::
         }
     }
 
+    for (auto *projProgram : program->ProjectSources()) {
+        if (!Precondition(ctx, projProgram)) {
+            return false;
+        };
+    }
+
     return PreconditionForModule(ctx, program);
 }
 
@@ -269,6 +275,10 @@ bool PhaseForDeclarations::Perform(public_lib::Context *ctx, parser::Program *pr
                 result &= Perform(ctx, extProg);
             }
         }
+    }
+
+    for (auto *projProgram : program->ProjectSources()) {
+        result &= Perform(ctx, projProgram);
     }
 
     result &= PerformForModule(ctx, program);
@@ -287,6 +297,12 @@ bool PhaseForDeclarations::Postcondition(public_lib::Context *ctx, const parser:
                 return false;
             }
         }
+    }
+
+    for (auto *projProgram : program->ProjectSources()) {
+        if (!Postcondition(ctx, projProgram)) {
+            return false;
+        };
     }
 
     return PostconditionForModule(ctx, program);
@@ -310,6 +326,12 @@ bool PhaseForBodies::Precondition(public_lib::Context *ctx, const parser::Progra
                 return false;
             };
         }
+    }
+
+    for (auto *projProgram : program->ProjectSources()) {
+        if (!Precondition(ctx, projProgram)) {
+            return false;
+        };
     }
 
     return PreconditionForModule(ctx, program);
@@ -337,6 +359,10 @@ bool PhaseForBodies::Perform(public_lib::Context *ctx, parser::Program *program)
         result &= ProcessExternalPrograms(ctx, program);
     }
 
+    for (auto *projProgram : program->ProjectSources()) {
+        result &= Perform(ctx, projProgram);
+    }
+
     result &= PerformForModule(ctx, program);
     return result;
 }
@@ -359,6 +385,12 @@ bool PhaseForBodies::Postcondition(public_lib::Context *ctx, const parser::Progr
                 return false;
             };
         }
+    }
+
+    for (auto *projProgram : program->ProjectSources()) {
+        if (!Postcondition(ctx, projProgram)) {
+            return false;
+        };
     }
 
     return PostconditionForModule(ctx, program);
