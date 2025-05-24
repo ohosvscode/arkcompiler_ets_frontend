@@ -22,6 +22,7 @@
 #include "util/ustring.h"
 #include "util/path.h"
 #include "util/importPathManager.h"
+#include "utils/arena_containers.h"
 #include "varbinder/varbinder.h"
 #include <lexer/token/sourceLocation.h>
 #include "util/enumbitops.h"
@@ -67,6 +68,7 @@ enum class ProgramFlags : uint32_t {
     AST_IDENTIFIER_ANALYZED = 1U << 7U,
     AST_HAS_SCOPES_INITIALIZED = 1U << 8U,
     AST_HAS_OPTIONAL_PARAMETER_ANNOTATION = 1U << 9U,
+    AST_FROM_PROJECT = 1U << 10U,
 };
 
 class Program {
@@ -215,6 +217,21 @@ public:
     const DirectExternalSource &DirectExternalSources() const
     {
         return directExternalSources_;
+    }
+
+    ArenaVector<parser::Program *> &ProjectSources()
+    {
+        return projectSources_;
+    }
+
+    ArenaVector<struct SourceFile> &ProjectSourceFiles()
+    {
+        return projectSourceFiles_;
+    }
+
+    const ArenaVector<parser::Program *> &ProjectSources() const
+    {
+        return projectSources_;
     }
 
     const lexer::SourcePosition &PackageStart() const
@@ -381,6 +398,8 @@ private:
     util::StringView relativeFilePath_ {};
     ExternalSource externalSources_;
     DirectExternalSource directExternalSources_;
+    ArenaVector<struct SourceFile> projectSourceFiles_;
+    ArenaVector<parser::Program *> projectSources_;
     ScriptKind kind_ {};
     ScriptExtension extension_ {};
     ETSNolintsCollectionMap etsnolintCollection_;

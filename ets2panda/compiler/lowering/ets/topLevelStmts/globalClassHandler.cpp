@@ -557,7 +557,9 @@ void GlobalClassHandler::SetupGlobalMethods(parser::Program *program, ArenaVecto
     ir::ClassDefinition *const globalClass = program->GlobalClass();
     SetupGlobalMethods(program, std::move(initStatements), globalClass, program->IsDeclarationModule());
 
-    if (program->IsSeparateModule() && !HasMethod(globalClass, compiler::Signatures::MAIN)) {
+    auto *ctx = program->VarBinder()->GetContext();
+    if (program->IsSeparateModule() && !HasMethod(globalClass, compiler::Signatures::MAIN) &&
+        ctx->compilingState != public_lib::CompilingState::MULTI_COMPILING) {
         ir::MethodDefinition *mainMethod = CreateGlobalMethod(
             compiler::Signatures::MAIN, ArenaVector<ir::Statement *>(allocator_->Adapter()), program);
         InsertInGlobal(globalClass, mainMethod);

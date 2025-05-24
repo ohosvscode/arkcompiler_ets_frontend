@@ -111,6 +111,14 @@ bool TopLevelStatements::Perform(public_lib::Context *ctx, parser::Program *prog
             }
         }
     }
+    if (!program->ProjectSources().empty()) {
+        for (auto *projProg : program->ProjectSources()) {
+            ArenaVector<parser::Program *> projModule(ctx->Allocator()->Adapter());
+            projModule.emplace_back(projProg);
+            auto moduleDependencies = imports.HandleGlobalStmts(projModule);
+            globalClass.SetupGlobalClass(projModule, &moduleDependencies);
+        }
+    }
 
     ArenaVector<parser::Program *> mainModule(ctx->Allocator()->Adapter());
     mainModule.emplace_back(program);

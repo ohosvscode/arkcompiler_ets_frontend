@@ -102,6 +102,7 @@ bool ETSParser::IsETSParser() const noexcept
 std::unique_ptr<lexer::Lexer> ETSParser::InitLexer(const SourceFile &sourceFile)
 {
     GetProgram()->SetSource(sourceFile);
+    GetContext().SetProgram(GetProgram());
     GetContext().Status() |= ParserStatus::ALLOW_JS_DOC_START;
     auto lexer = std::make_unique<lexer::ETSLexer>(&GetContext(), DiagnosticEngine());
     GetContext().Status() ^= ParserStatus::ALLOW_JS_DOC_START;
@@ -142,6 +143,11 @@ void ETSParser::ParseProgram(ScriptKind kind)
     }
 
     if (!GetOptions().IsGenerateDeclEnableIsolated()) {
+        if (!GetGlobalProgram()->VarBinder()->GetContext()->compilationUnits.empty()) {
+            ES2PANDA_ASSERT(GetProgram() == GetGlobalProgram());
+            AddProjectSource();
+            SetProgram(GetGlobalProgram());
+        }
         AddExternalSource(ParseSources(true));
     }
 
@@ -206,16 +212,44 @@ ir::ETSModule *ETSParser::ParseImportsAndReExportOnly(lexer::SourcePosition star
     return etsModule;
 }
 
+void ETSParser::AddProjectSource()
+{
+    std::vector<Program *> programs {};
+    auto &projSources = globalProgram_->ProjectSources();
+
+    for (auto &sf : globalProgram_->ProjectSourceFiles()) {
+        parser::Program *newProg = ParseSource(sf);
+        SetProgram(newProg);
+        auto lexer = InitLexer(sf);
+        Lexer()->NextToken();
+        GetContext().Status() |= ParserStatus::IN_PROJECT_IMPORTS;
+        auto statements = ParseImportDeclarations();
+        GetContext().Status() &= ~ParserStatus::IN_PROJECT_IMPORTS;
+        projSources.emplace_back(newProg);
+        importPathManager_->MarkAsParsed(sf.filePath);
+    }
+}
+
 void ETSParser::AddExternalSource(const std::vector<Program *> &programs)
 {
     auto &extSources = globalProgram_->ExternalSources();
+    auto &projSources = globalProgram_->ProjectSources();
 
     for (auto *newProg : programs) {
+        bool found = false;
+        for (auto *prog : projSources) {
+            if (prog->SourceFilePath() == newProg->SourceFilePath()) {
+                found = true;
+                break;
+            }
+        }
+        if (found) {
+            continue;
+        }
         const util::StringView name = newProg->ModuleName();
         if (extSources.count(name) == 0) {
             extSources.try_emplace(name, Allocator()->Adapter());
         }
-        bool found = false;
         for (auto *prog : extSources.at(name)) {
             if (prog->SourceFilePath() == newProg->SourceFilePath()) {
                 found = true;
@@ -242,10 +276,6 @@ ArenaVector<ir::ETSImportDeclaration *> ETSParser::ParseDefaultSources(std::stri
     GetContext().Status() &= ~ParserStatus::IN_DEFAULT_IMPORTS;
 
     std::vector<Program *> programs;
-    auto *ctx = GetProgram()->VarBinder()->GetContext();
-    if (ctx->compilingState == public_lib::CompilingState::MULTI_COMPILING_FOLLOW) {
-        return statements;
-    }
 
     if (!Context()->compiledByCapi) {
         AddExternalSource(ParseSources());
@@ -289,22 +319,6 @@ void ETSParser::ParseParseListElement(const util::ImportPathManager::ParseInfo &
         // don't insert the separate modules into the programs, when we collect implicit package imports
         programs->emplace_back(newProg);
     }
-}
-
-static bool SearchImportedExternalSources(ETSParser *parser, const std::string_view &path)
-{
-    auto *ctx = parser->GetGlobalProgram()->VarBinder()->GetContext();
-    if (ctx->compilingState != public_lib::CompilingState::MULTI_COMPILING_FOLLOW) {
-        return false;
-    }
-    for (const auto &[moduleName, extPrograms] : ctx->externalSources) {
-        for (auto *const extProg : extPrograms) {
-            if (extProg->SourceFilePath() == path) {
-                return true;
-            }
-        }
-    }
-    return false;
 }
 
 bool ETSParser::TryMergeFromCache(size_t idx, ArenaVector<util::ImportPathManager::ParseInfo> &parseList)
@@ -393,10 +407,6 @@ std::vector<Program *> ETSParser::ParseSources(bool firstSource)
         for (size_t idx = 0; idx < parseList.size(); idx++) {
             if (parseList[idx].isParsed) {
                 // Handle excluded files, which are already set to be parsed before parsing them
-                continue;
-            }
-            if (SearchImportedExternalSources(this, parseList[idx].importData.resolvedSource)) {
-                parseList[idx].isParsed = true;
                 continue;
             }
             directImportsFromMainSource.emplace_back(parseList[idx].importData.resolvedSource);

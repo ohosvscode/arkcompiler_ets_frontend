@@ -61,6 +61,7 @@ public:
           globalRecordTable_(allocator, Program(), RecordTableFlags::NONE),
           recordTable_(&globalRecordTable_),
           externalRecordTable_(Allocator()->Adapter()),
+          projectRecordTable_(Allocator()->Adapter()),
           defaultImports_(Allocator()->Adapter()),
           dynamicImports_(Allocator()->Adapter()),
           reExportImports_(Allocator()->Adapter()),
@@ -111,6 +112,14 @@ public:
         return &globalRecordTable_;
     }
 
+    void SetGlobalRecordTable(RecordTable &rt)
+    {
+        globalRecordTable_.SetClassDefinition(rt.ClassDefinition());
+        globalRecordTable_.SetAnnotationDeclaration(rt.AnnotationDeclaration());
+        globalRecordTable_.SetInterfaceDeclaration(rt.InterfaceDeclaration());
+        globalRecordTable_.SetProgram(rt.Program());
+    }
+
     [[nodiscard]] ArenaMap<parser::Program *, RecordTable *> &GetExternalRecordTable() noexcept
     {
         return externalRecordTable_;
@@ -119,6 +128,16 @@ public:
     [[nodiscard]] const ArenaMap<parser::Program *, RecordTable *> &GetExternalRecordTable() const noexcept
     {
         return externalRecordTable_;
+    }
+
+    [[nodiscard]] ArenaMap<parser::Program *, RecordTable *> &GetProjectRecordTable() noexcept
+    {
+        return projectRecordTable_;
+    }
+
+    [[nodiscard]] const ArenaMap<parser::Program *, RecordTable *> &GetProjectRecordTable() const noexcept
+    {
+        return projectRecordTable_;
     }
 
     void HandleCustomNodes(ir::AstNode *childNode) override;
@@ -179,7 +198,7 @@ public:
     LocalScope *ResolvePropertyReference(ir::ClassProperty *prop, ClassScope *scope);
     void ResolveEnumDeclaration(ir::TSEnumDeclaration *enumDecl);
     void InitializeInterfaceIdent(ir::TSInterfaceDeclaration *decl);
-    void BuildExternalProgram(parser::Program *extProgram);
+    void BuildExternalProgram(parser::Program *extProgram, bool isExternal);
     void BuildProgram();
 
     void BuildFunctionName(const ir::ScriptFunction *func) const;
@@ -269,6 +288,7 @@ public:
     {
         VarBinder::CleanUp();
         externalRecordTable_.clear();
+        projectRecordTable_.clear();
         InitImplicitThisParam();
         dynamicImports_.clear();
         reexportedNames_.clear();
@@ -310,7 +330,8 @@ private:
     RecordTable globalRecordTable_;
     RecordTable *recordTable_;
     ArenaMap<parser::Program *, RecordTable *> externalRecordTable_;
-    ArenaVector<ir::ETSImportDeclaration *> defaultImports_;  // 1
+    ArenaMap<parser::Program *, RecordTable *> projectRecordTable_;
+    ArenaVector<ir::ETSImportDeclaration *> defaultImports_;
     ArenaVector<ir::ETSImportDeclaration *> dynamicImports_;
     ArenaUnorderedSet<ir::ETSReExportDeclaration *> reExportImports_;
     ArenaSet<util::StringView> reexportedNames_;

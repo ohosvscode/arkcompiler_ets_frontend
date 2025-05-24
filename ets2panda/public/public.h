@@ -36,6 +36,7 @@ namespace ark::es2panda::compiler {
 class PhaseManager;
 void SetPhaseManager(PhaseManager *phaseManager);
 PhaseManager *GetPhaseManager();
+class CompilationUnit;
 }  // namespace ark::es2panda::compiler
 
 namespace ark::es2panda::public_lib {
@@ -43,8 +44,12 @@ namespace ark::es2panda::public_lib {
 enum class CompilingState : unsigned int {
     NONE_COMPILING = 0,
     SINGLE_COMPILING = 1,
-    MULTI_COMPILING_INIT = 2,
-    MULTI_COMPILING_FOLLOW = 3,
+    MULTI_COMPILING = 2,
+};
+
+enum class CompilingOutput : unsigned int {
+    SINGLE_OUTPUT = 0,
+    MULTI_OUTPUT = 1,
 };
 
 struct ConfigImpl {
@@ -58,92 +63,6 @@ using ExternalSource = ArenaUnorderedMap<util::StringView, ArenaVector<parser::P
 using ComputedAbstracts =
     ArenaUnorderedMap<checker::ETSObjectType *,
                       std::pair<ArenaVector<checker::ETSFunctionType *>, ArenaUnorderedSet<checker::ETSObjectType *>>>;
-
-class TransitionMemory {
-public:
-    explicit TransitionMemory(ThreadSafeArenaAllocator *allocator)
-        : permanentAllocator_(allocator), compiledPrograms_(allocator->Adapter())
-    {
-        compiledPrograms_ = {};
-    }
-
-    NO_COPY_SEMANTIC(TransitionMemory);
-    DEFAULT_MOVE_SEMANTIC(TransitionMemory);
-
-    ~TransitionMemory() = default;
-
-    ThreadSafeArenaAllocator *PermanentAllocator() const
-    {
-        return permanentAllocator_.get();
-    }
-
-    const varbinder::VarBinder *VarBinder() const
-    {
-        return varbinder_;
-    }
-
-    varbinder::VarBinder *VarBinder()
-    {
-        return varbinder_;
-    }
-
-    void SetVarBinder(varbinder::VarBinder *varbinder)
-    {
-        varbinder_ = varbinder;
-    }
-
-    const checker::GlobalTypesHolder *GlobalTypes() const
-    {
-        return globalTypes_;
-    }
-
-    checker::GlobalTypesHolder *GlobalTypes()
-    {
-        return globalTypes_;
-    }
-
-    void SetGlobalTypes(checker::GlobalTypesHolder *globalTypes)
-    {
-        globalTypes_ = globalTypes;
-    }
-
-    void AddCompiledProgram(parser::Program *program)
-    {
-        compiledPrograms_.push_back(program);
-    }
-
-    ArenaVector<parser::Program *> &CompiledSources()
-    {
-        return compiledPrograms_;
-    }
-
-    const ArenaVector<parser::Program *> &CompiledPrograms() const
-    {
-        return compiledPrograms_;
-    }
-
-    const ComputedAbstracts *CachedComputedAbstracts() const
-    {
-        return cachedComputedAbstracts_;
-    }
-
-    ComputedAbstracts *CachedComputedAbstracts()
-    {
-        return cachedComputedAbstracts_;
-    }
-
-    void SetCachechedComputedAbstracts(ComputedAbstracts *cachedComputedAbstracts)
-    {
-        cachedComputedAbstracts_ = cachedComputedAbstracts;
-    }
-
-private:
-    std::unique_ptr<ThreadSafeArenaAllocator> permanentAllocator_;
-    ArenaVector<parser::Program *> compiledPrograms_;
-    varbinder::VarBinder *varbinder_ {nullptr};
-    checker::GlobalTypesHolder *globalTypes_ {nullptr};
-    ComputedAbstracts *cachedComputedAbstracts_ {nullptr};
-};
 
 struct GlobalContext {
     std::unordered_map<std::string, ArenaAllocator *> externalProgramAllocators;
@@ -222,8 +141,10 @@ struct Context {
     lexer::SourcePosition errorPos;
 
     CompilingState compilingState {CompilingState::NONE_COMPILING};
+    CompilingOutput compilingOuput {CompilingOutput::SINGLE_OUTPUT};
     ExternalSources externalSources;
-    TransitionMemory *transitionMemory {nullptr};
+    std::vector<compiler::CompilationUnit *> compilationUnits {};
+    std::vector<pandasm::Program *> projectPrograms {};
     bool isExternal = false;
     bool compiledByCapi = false;
     checker::IsolatedDeclgenChecker *isolatedDeclgenChecker {nullptr};

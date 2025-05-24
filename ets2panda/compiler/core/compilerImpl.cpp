@@ -177,13 +177,11 @@ static bool RunVerifierAndPhases(public_lib::Context &context, parser::Program &
 {
     auto &options = const_cast<util::Options &>(*context.config->options);
     const auto verifierEachPhase = options.IsAstVerifierEachPhase();
-
     ast_verifier::ASTVerifier verifier(context, program);
     checker::IsolatedDeclgenChecker isolatedDeclgenChecker(*context.diagnosticEngine, program);
     if (options.IsGenerateDeclEnableIsolated()) {
         options.SetGenerateDeclEnabled(true);
     }
-
     bool skipPhase = false;
     while (auto phase = context.phaseManager->NextPhase()) {
         const auto name = std::string {phase->Name()};
@@ -193,32 +191,26 @@ static bool RunVerifierAndPhases(public_lib::Context &context, parser::Program &
         if (skipPhase) {
             continue;
         }
-
         if (options.IsGenerateDeclEnableIsolated() && name == "plugins-after-check") {
             return false;
         }
-
         if (CheckOptionsBeforePhase(options, program, name) || !phase->Apply(&context, &program) ||
             CheckOptionsAfterPhase(options, program, name)) {
             return false;
         }
-
         if (!DoIsolatedDeclgenCheck(options, name, isolatedDeclgenChecker, context)) {
             return false;
         }
-
         if (!options.IsGenerateDeclEnableIsolated()) {
             verifier.IntroduceNewInvariants(phase->Name());
         }
         if (verifierEachPhase || options.HasVerifierPhase(phase->Name())) {
             verifier.Verify(phase->Name());
         }
-
         // Stop lowerings processing after Checker phase if any error happened.
         if (phase->Name() == compiler::CheckerPhase::NAME && context.diagnosticEngine->IsAnyError()) {
             return false;
         }
-
         if (options.IsGenerateDeclEnabled() && name == compiler::CheckerPhase::NAME) {
             std::string path;
             if (!options.WasSetGenerateDeclPath()) {
@@ -229,7 +221,6 @@ static bool RunVerifierAndPhases(public_lib::Context &context, parser::Program &
             HandleGenerateDecl(program, *context.diagnosticEngine, path, options.IsGenerateDeclEnableIsolated());
         }
     }
-
     return true;
 }
 
@@ -273,39 +264,6 @@ static void CreateDebuggerEvaluationPlugin(checker::ETSChecker &checker, ArenaAl
 using EmitCb = std::function<pandasm::Program *(public_lib::Context *)>;
 using PhaseListGetter = std::function<std::vector<compiler::Phase *>(ScriptExtension)>;
 
-static void AddExternalPrograms(public_lib::Context *ctx, const CompilationUnit &unit, parser::Program *program)
-{
-    auto &extSources = program->ExternalSources();
-    for (const auto &[moduleName, extPrograms] : ctx->externalSources) {
-        for (auto *const extProg : extPrograms) {
-            if (extProg->SourceFilePath() == unit.input.filePath) {
-                continue;
-            }
-            if (extSources.count(moduleName) == 0) {
-                extSources.emplace(moduleName, program->Allocator()->Adapter());
-            }
-            extSources.at(moduleName).emplace_back(extProg);
-        }
-    }
-    auto varbinder = static_cast<varbinder::ETSBinder *>(ctx->transitionMemory->VarBinder());
-    auto externalRecordTable = varbinder->GetExternalRecordTable();
-    for (auto [extProg, recordTable] : externalRecordTable) {
-        if (program->SourceFilePath() == extProg->SourceFilePath()) {
-            externalRecordTable.erase(externalRecordTable.find(extProg));
-            break;
-        }
-    }
-    auto &prevGlobalTypes = ctx->transitionMemory->GlobalTypes()->GlobalTypes();
-    for (auto *gt : prevGlobalTypes) {
-        if (gt != nullptr && gt->IsETSObjectType()) {
-            auto *relation = gt->AsETSObjectType()->GetRelation();
-            if (relation != nullptr) {
-                relation->SetChecker(ctx->GetChecker());
-            }
-        }
-    }
-}
-
 [[maybe_unused]] static void MarkAsLowered(parser::Program &program)
 {
     for (auto &[name, extPrograms] : program.ExternalSources()) {
@@ -317,104 +275,144 @@ static void AddExternalPrograms(public_lib::Context *ctx, const CompilationUnit 
     }
 }
 
-static void EmplaceProgram(public_lib::Context *ctx, util::StringView moduleName, parser::Program *extProg)
+static bool IsFuncInProgram(varbinder::FunctionScope *function, parser::Program *program)
 {
-    auto &extSources = ctx->externalSources;
-    if (extSources.count(moduleName) == 0) {
-        extSources.emplace(moduleName, ctx->transitionMemory->PermanentAllocator()->Adapter());
+    auto *parent = function->Node();
+    for (; parent != nullptr && parent->Parent() != nullptr; parent = parent->Parent()) {
     }
-    bool found = false;
-    for (auto extSrc : extSources.at(moduleName)) {
-        if (extSrc->SourceFilePath() == extProg->SourceFilePath()) {
-            found = true;
-            break;
-        }
-    }
-    if (!found) {
-        extSources.at(moduleName).emplace_back(extProg);
-    }
+    return program->Ast() == parent;
 }
 
-static void SavePermanents(public_lib::Context *ctx, parser::Program *program)
+static ArenaMap<parser::Program *, ArenaSet<varbinder::FunctionScope *>> *InitSavedSignatures(
+    public_lib::Context *context)
 {
-    for (const auto &[moduleName, extPrograms] : program->ExternalSources()) {
-        for (auto *const extProg : extPrograms) {
-            EmplaceProgram(ctx, moduleName, extProg);
+    auto *parserProgram = context->parserProgram;
+    auto *varbinder = static_cast<varbinder::ETSBinder *>(parserProgram->VarBinder());
+    auto savedSignatures =
+        new ArenaMap<parser::Program *, ArenaSet<varbinder::FunctionScope *>>(context->Allocator()->Adapter());
+    for (auto *projProg : parserProgram->ProjectSources()) {
+        savedSignatures->emplace(projProg, context->Allocator()->Adapter());
+        for (auto *signature : varbinder->GetProjectRecordTable().at(projProg)->Signatures()) {
+            savedSignatures->at(projProg).insert(signature);
         }
     }
-    ctx->transitionMemory->SetVarBinder(program->VarBinder());
-    auto *topScope = ctx->transitionMemory->VarBinder()->TopScope();
-    ES2PANDA_ASSERT(topScope->IsGlobalScope());
-    auto decls = topScope->Decls();
-    auto path = program->SourceFilePath();
-    // clang-format off
-    decls.erase(std::remove_if(decls.begin(), decls.end(),
-        [path](varbinder::Decl *d) -> bool {
-            auto *n = d->Node();
-            if (n == nullptr || n->Start().Program() == nullptr) {
-                return true;
-            }
-            auto sourceFile = n->Start().Program()->SourceFilePath();
-            return sourceFile == "" || sourceFile == path;
-        }),
-        decls.end());
-    // clang-format on
+    return savedSignatures;
+}
 
-    auto res = topScope->Find(util::StringView("ETSGLOBAL"));
-    auto *var = res.variable;
-    var->SetTsType(nullptr);
-    auto moduleName = std::string(program->ModuleName());
-    auto globalClassName = moduleName.substr(moduleName.find_last_of('.') + 1);
-    topScope->EraseBinding(util::StringView(globalClassName));
-
-    std::vector<util::StringView> declaredKeys;
-    for (auto &&it : topScope->Bindings()) {
-        var = it.second;
-        if (var->Declaration() != nullptr && var->Declaration()->Node() != nullptr) {
-            auto *node = var->Declaration()->Node();
-            if (node->Range().start.Program() == program) {
-                declaredKeys.emplace_back(it.first);
+static void InitProjectProgramSignatures(public_lib::Context *context)
+{
+    auto *parserProgram = context->parserProgram;
+    auto *varbinder = static_cast<varbinder::ETSBinder *>(parserProgram->VarBinder());
+    auto &functions = varbinder->Functions();
+    for (auto function : functions) {
+        for (auto *projProg : parserProgram->ProjectSources()) {
+            if (IsFuncInProgram(function, projProg)) {
+                varbinder->GetProjectRecordTable().at(projProg)->Signatures().insert(function);
             }
         }
     }
-    for (auto &&key : declaredKeys) {
-        topScope->EraseBinding(key);
-    }
-
-    auto *varbinder = static_cast<varbinder::ETSBinder *>(program->VarBinder());
-    varbinder->GetGlobalRecordTable()->CleanUp();
-    varbinder->Functions().clear();
-
-    ctx->transitionMemory->SetGlobalTypes(ctx->GetChecker()->GetGlobalTypesHolder());
-    ctx->transitionMemory->SetCachechedComputedAbstracts(
-        ctx->GetChecker()->AsETSChecker()->GetCachedComputedAbstracts());
-    ctx->transitionMemory->AddCompiledProgram(ctx->parserProgram);
 }
 
-static pandasm::Program *EmitProgram(CompilerImpl *compilerImpl, public_lib::Context *context,
-                                     const CompilationUnit &unit)
+static void EmitMultiOutput(CompilerImpl *compilerImpl, public_lib::Context *context,
+                            ArenaMap<parser::Program *, ArenaSet<varbinder::FunctionScope *>> *savedSignatures,
+                            ArenaVector<varbinder::FunctionScope *> *savedFunctions)
 {
-    context->emitter->GenAnnotation();
-    auto result = compilerImpl->Emit(context);
-    if (unit.ext == ScriptExtension::ETS && context->compilingState != public_lib::CompilingState::SINGLE_COMPILING) {
-        SavePermanents(context, context->parserProgram);
+    auto *parserProgram = context->parserProgram;
+    auto *varbinder = static_cast<varbinder::ETSBinder *>(parserProgram->VarBinder());
+    auto *globalRecordTable = varbinder->GetGlobalRecordTable();
+    auto &functions = varbinder->Functions();
+    functions.clear();
+    for (auto *projProg : parserProgram->ProjectSources()) {
+        parserProgram->SetAst(projProg->Ast());
+        auto *projectRecordTable = varbinder->GetProjectRecordTable().at(projProg);
+        globalRecordTable->CleanUp();
+        globalRecordTable->CopyRecordTable(projectRecordTable);
+        globalRecordTable->SetRecord(projectRecordTable->GetRecord());
+        varbinder->GetRecordTable()->SetRecord(projectRecordTable->GetRecord());
+        globalRecordTable->SetFlags(projectRecordTable->Flags());
+        for (auto *func : *savedFunctions) {
+            if (IsFuncInProgram(func, projProg)) {
+                functions.emplace_back(func);
+            }
+        }
+        globalRecordTable->Signatures().clear();
+        for (auto *signature : savedSignatures->at(projProg)) {
+            globalRecordTable->Signatures().insert(signature);
+        }
+        auto externalRecordTable = varbinder->GetExternalRecordTable();
+        for (auto *extProjProg : parserProgram->ProjectSources()) {
+            if (extProjProg == projProg) {
+                continue;
+            }
+            auto *projExtRecordTable = varbinder->GetProjectRecordTable().at(extProjProg);
+            varbinder->GetExternalRecordTable().insert({extProjProg, projExtRecordTable});
+        }
+        context->emitter->GenAnnotation();
+        auto *program = compilerImpl->Emit(context);
+        context->projectPrograms.emplace_back(program);
+        context->emitter->SetProgram(new pandasm::Program());
+        functions.clear();
+        for (auto *extProjProg : parserProgram->ProjectSources()) {
+            varbinder->GetExternalRecordTable().erase(extProjProg);
+        }
     }
-    return result;
+}
+
+static pandasm::Program *EmitProgram(CompilerImpl *compilerImpl, public_lib::Context *context)
+{
+    if (context->compilingState != public_lib::CompilingState::MULTI_COMPILING) {
+        context->emitter->GenAnnotation();
+        return compilerImpl->Emit(context);
+    }
+    auto *parserProgram = context->parserProgram;
+    auto *varbinder = static_cast<varbinder::ETSBinder *>(parserProgram->VarBinder());
+    if (context->compilingOuput == public_lib::CompilingOutput::MULTI_OUTPUT) {
+        auto savedSignatures = InitSavedSignatures(context);
+        auto &functions = varbinder->Functions();
+        auto savedFunctions = new ArenaVector<varbinder::FunctionScope *>(context->Allocator()->Adapter());
+        for (auto function : functions) {
+            savedFunctions->emplace_back(function);
+        }
+        InitProjectProgramSignatures(context);
+        EmitMultiOutput(compilerImpl, context, savedSignatures, savedFunctions);
+        delete savedFunctions;
+        delete savedSignatures;
+    } else {
+        auto *globalRecordTable = varbinder->GetGlobalRecordTable();
+        globalRecordTable->CleanUp();
+        for (auto *projProg : parserProgram->ProjectSources()) {
+            auto *projectRecordTable = varbinder->GetProjectRecordTable().at(projProg);
+            globalRecordTable->CopyRecordTable(projectRecordTable);
+        }
+        context->emitter->GenAnnotation();
+        auto *program = compilerImpl->Emit(context);
+        context->projectPrograms.emplace_back(program);
+    }
+    return nullptr;
 }
 
 static bool ExecuteParsingAndCompiling(const CompilationUnit &unit, public_lib::Context *context)
 {
     parser::Program *program = context->parserProgram;
-    if (unit.ext == ScriptExtension::ETS &&
-        context->compilingState == public_lib::CompilingState::MULTI_COMPILING_FOLLOW) {
-        AddExternalPrograms(context, unit, program);
+
+    bool genStdLib = unit.options.GetCompilationMode() == CompilationMode::GEN_STD_LIB;
+    auto &projectSourceFiles = program->ProjectSourceFiles();
+    for (auto *cu : context->compilationUnits) {
+        projectSourceFiles.emplace_back(cu->input);
+    }
+    context->parser->ParseScript(unit.input, genStdLib);
+
+    if (!program->ProjectSources().empty()) {
+        auto extSources = program->ExternalSources();
+        for (auto *projProg : program->ProjectSources()) {
+            projProg->SetFlag(parser::ProgramFlags::AST_FROM_PROJECT);
+            ES2PANDA_ASSERT(projProg->ExternalSources().empty());
+        }
     }
 
-    context->parser->ParseScript(unit.input, unit.options.GetCompilationMode() == CompilationMode::GEN_STD_LIB);
-
-    //  We have to check the return status of 'RunVerifierAndPhase` and 'RunPhases` separately because there can be
-    //  some internal errors (say, in Post-Conditional check) or terminate options (say in 'CheckOptionsAfterPhase')
-    //  that were not reported to the log.
+    //  We have to check the return status of 'RunVerifierAndPhase` and 'RunPhases` separately because there can
+    //  be some internal errors (say, in Post-Conditional check) or terminate options (say in
+    //  'CheckOptionsAfterPhase') that were not reported to the log.
     if (unit.ext == ScriptExtension::ETS) {
         if (!RunVerifierAndPhases(*context, *program)) {
             return false;
@@ -443,10 +441,7 @@ static pandasm::Program *Compile(const CompilationUnit &unit, CompilerImpl *comp
     context->sourceFile = &unit.input;
     context->queue = compilerImpl->Queue();
     context->plugins = &compilerImpl->Plugins();
-    auto program = parser::Program::NewProgram<VarBinder>(
-        context->allocator, context->compilingState == public_lib::CompilingState::MULTI_COMPILING_FOLLOW
-                                ? context->transitionMemory->VarBinder()
-                                : nullptr);
+    auto program = parser::Program::NewProgram<VarBinder>(context->allocator, nullptr);
     auto parser =
         Parser(&program, unit.options, unit.diagnosticEngine, static_cast<parser::ParserStatus>(unit.rawParserStatus));
     context->parser = &parser;
@@ -463,13 +458,6 @@ static pandasm::Program *Compile(const CompilationUnit &unit, CompilerImpl *comp
 
     if constexpr (std::is_same_v<Checker, checker::ETSChecker>) {
         CreateDebuggerEvaluationPlugin(checker, *context->allocator, &program, unit.options);
-        if (context->compilingState == public_lib::CompilingState::MULTI_COMPILING_FOLLOW) {
-            checker.SetCachedComputedAbstracts(context->transitionMemory->CachedComputedAbstracts());
-            checker.SetGlobalTypesHolder(context->transitionMemory->GlobalTypes());
-            checker.AddStatus(ark::es2panda::checker::CheckerStatus::BUILTINS_INITIALIZED);
-        } else {
-            checker.InitCachedComputedAbstracts();
-        }
     }
     auto emitter = Emitter(context);
     context->emitter = &emitter;
@@ -481,9 +469,8 @@ static pandasm::Program *Compile(const CompilationUnit &unit, CompilerImpl *comp
     if (!ExecuteParsingAndCompiling(unit, context)) {
         return nullptr;
     }
-
     MarkAsLowered(program);
-    return EmitProgram(compilerImpl, context, unit);
+    return EmitProgram(compilerImpl, context);
 }
 
 pandasm::Program *CompilerImpl::Compile(const CompilationUnit &unit, public_lib::Context *context)

@@ -140,6 +140,7 @@ public:
                                                      ir::StringLiteral *pathToResolve, parser::Program *program,
                                                      util::ImportFlags importFlag);
 
+    void AddProjectSource();
     void AddExternalSource(const std::vector<Program *> &programs);
     std::vector<Program *> ParseSources(bool firstSource = false);
 

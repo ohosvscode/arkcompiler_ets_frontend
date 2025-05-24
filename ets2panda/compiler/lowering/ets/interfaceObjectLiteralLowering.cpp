@@ -449,6 +449,19 @@ bool InterfaceObjectLiteralLowering::Perform(public_lib::Context *ctx, parser::P
         }
     }
 
+    for (auto *projProg : program->ProjectSources()) {
+        auto *savedProgram = varbinder->Program();
+        auto *savedRecordTable = varbinder->GetRecordTable();
+        auto *savedTopScope = varbinder->TopScope();
+        varbinder->ResetTopScope(projProg->GlobalScope());
+        varbinder->SetRecordTable(varbinder->GetProjectRecordTable().at(projProg));
+        varbinder->SetProgram(projProg);
+        TransfromInterfaceDecl(ctx, projProg);
+        varbinder->SetProgram(savedProgram);
+        varbinder->SetRecordTable(savedRecordTable);
+        varbinder->ResetTopScope(savedTopScope);
+    }
+
     TransfromInterfaceDecl(ctx, program);
 
     for (auto &[_, extPrograms] : program->ExternalSources()) {
@@ -459,6 +472,10 @@ bool InterfaceObjectLiteralLowering::Perform(public_lib::Context *ctx, parser::P
             }
             TransfromInterfaceLiteral(ctx, extProg);
         }
+    }
+
+    for (auto *projProg : program->ProjectSources()) {
+        TransfromInterfaceLiteral(ctx, projProg);
     }
 
     TransfromInterfaceLiteral(ctx, program);

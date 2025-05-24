@@ -28,6 +28,15 @@ void ETSBinder::IdentifierAnalysis()
     ES2PANDA_ASSERT(GetScope() == TopScope());
     ES2PANDA_ASSERT(VarScope() == TopScope());
 
+    if (!Program()->ProjectSources().empty()) {
+        for (auto *projProg : Program()->ProjectSources()) {
+            auto *projRecordTable = Allocator()->New<RecordTable>(Allocator(), projProg, RecordTableFlags::NONE);
+            projectRecordTable_.insert({projProg, projRecordTable});
+            projectRecordTable_.at(projProg)->SetProgram(projProg);
+            projectRecordTable_.at(projProg)->SetClassDefinition(projProg->GlobalClass());
+        }
+    }
+
     recordTable_->SetProgram(Program());
     globalRecordTable_.SetClassDefinition(Program()->GlobalClass());
 
@@ -1204,7 +1213,17 @@ void ETSBinder::BuildProgram()
     for (auto &[_, extPrograms] : Program()->ExternalSources()) {
         (void)_;
         for (auto *extProg : extPrograms) {
-            BuildExternalProgram(extProg);
+            if (!extProg->GetFlag(parser::ProgramFlags::AST_IDENTIFIER_ANALYZED)) {
+                BuildExternalProgram(extProg, true);
+                extProg->SetFlag(parser::ProgramFlags::AST_IDENTIFIER_ANALYZED);
+            }
+        }
+    }
+
+    for (auto *projProg : Program()->ProjectSources()) {
+        if (!projProg->GetFlag(parser::ProgramFlags::AST_IDENTIFIER_ANALYZED)) {
+            BuildExternalProgram(projProg, false);
+            projProg->SetFlag(parser::ProgramFlags::AST_IDENTIFIER_ANALYZED);
         }
     }
 
@@ -1232,26 +1251,35 @@ void ETSBinder::BuildProgram()
     }
 }
 
-void ETSBinder::BuildExternalProgram(parser::Program *extProgram)
+void ETSBinder::BuildExternalProgram(parser::Program *extProgram, bool isExternal)
 {
     auto *savedProgram = Program();
     auto *savedRecordTable = recordTable_;
     auto *savedTopScope = TopScope();
 
     auto flags = Program()->VarBinder()->IsGenStdLib() ? RecordTableFlags::NONE : RecordTableFlags::EXTERNAL;
-    auto *extRecordTable = Allocator()->New<RecordTable>(Allocator(), extProgram, flags);
-    extRecordTable->SetClassDefinition(extProgram->GlobalClass());
 
-    externalRecordTable_.insert({extProgram, extRecordTable});
+    if (isExternal) {
+        auto *extRecordTable = Allocator()->New<RecordTable>(Allocator(), extProgram, flags);
+        extRecordTable->SetClassDefinition(extProgram->GlobalClass());
+        externalRecordTable_.insert({extProgram, extRecordTable});
+        recordTable_ = extRecordTable;
+    } else {
+        recordTable_ = projectRecordTable_.at(extProgram);
+    }
 
     ResetTopScope(extProgram->GlobalScope());
-    recordTable_ = extRecordTable;
+
     SetProgram(extProgram);
 
-    if (!extProgram->IsASTLowered()) {
-        BuildProgram();
+    if (isExternal) {
+        if (!extProgram->IsASTLowered()) {
+            BuildProgram();
+        } else {
+            recordTable_->Merge(extProgram->VarBinder()->AsETSBinder()->GetExternalRecordTable().at(extProgram));
+        }
     } else {
-        extRecordTable->Merge(extProgram->VarBinder()->AsETSBinder()->GetExternalRecordTable().at(extProgram));
+        BuildProgram();
     }
 
     SetProgram(savedProgram);
@@ -1453,6 +1481,15 @@ ArenaVector<parser::Program *> ETSBinder::GetProgramList(const util::StringView 
             if (program->IsPackage() && program->SourceFileFolder() == path) {
                 return extRecords.second;
             }
+        }
+    }
+
+    for (auto &projProg : globalProgram->ProjectSources()) {
+        if (projProg->SourceFilePath() == path) {
+            return ArenaVector<parser::Program *>({projProg}, Allocator()->Adapter());
+        }
+        if (projProg->IsPackage() && projProg->SourceFileFolder() == path) {
+            return ArenaVector<parser::Program *>({projProg}, Allocator()->Adapter());
         }
     }
 

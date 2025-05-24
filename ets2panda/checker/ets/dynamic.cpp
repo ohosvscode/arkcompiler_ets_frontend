@@ -369,9 +369,26 @@ ir::ClassDeclaration *ETSChecker::BuildClass(util::StringView name, const ClassB
     classDecl->SetParent(VarBinder()->Program()->Ast());
 
     auto varBinder = VarBinder()->AsETSBinder();
-    bool isExternal = VarBinder()->Program() != varBinder->GetGlobalRecordTable()->Program();
-    auto recordTable = isExternal ? varBinder->GetExternalRecordTable().at(varBinder->Program())
-                                  : VarBinder()->AsETSBinder()->GetGlobalRecordTable();
+    auto *globalProgram = varBinder->GetGlobalRecordTable()->Program();
+    auto *program = VarBinder()->Program();
+    bool isExternal = program != globalProgram;
+    bool isProject = false;
+    if (isExternal) {
+        for (auto *projProg : globalProgram->ProjectSources()) {
+            if (projProg == globalProgram) {
+                isProject = true;
+                break;
+            }
+        }
+    }
+    varbinder::RecordTable *recordTable;
+    if (isProject) {
+        recordTable = varBinder->GetProjectRecordTable().at(program);
+    } else if (isExternal) {
+        recordTable = varBinder->GetExternalRecordTable().at(program);
+    } else {
+        recordTable = VarBinder()->AsETSBinder()->GetGlobalRecordTable();
+    }
     varbinder::BoundContext boundCtx(recordTable, classDef);
 
     ArenaVector<ir::AstNode *> classBody(ProgramAllocator()->Adapter());

@@ -92,6 +92,7 @@ public:
           invokeToArrowSignatures_(Allocator()->Adapter()),
           arrowToFuncInterfaces_(Allocator()->Adapter()),
           globalArraySignatures_(Allocator()->Adapter()),
+          cachedComputedAbstracts_(Allocator()->Adapter()),
           dynamicIntrinsics_ {DynamicCallIntrinsicsMap {Allocator()->Adapter()},
                               DynamicCallIntrinsicsMap {Allocator()->Adapter()}},
           dynamicClasses_ {DynamicClassIntrinsicsMap(Allocator()->Adapter()),
@@ -954,24 +955,7 @@ public:
 
     ComputedAbstracts *GetCachedComputedAbstracts()
     {
-        if (cachedComputedAbstracts_ == nullptr) {
-            InitCachedComputedAbstracts();
-        }
-        return cachedComputedAbstracts_;
-    }
-
-    void SetCachedComputedAbstracts(ComputedAbstracts *cachedComputedAbstracts)
-    {
-        cachedComputedAbstracts_ = cachedComputedAbstracts;
-    }
-
-    void InitCachedComputedAbstracts()
-    {
-        // clang-format off
-        cachedComputedAbstracts_ = ProgramAllocator()->New<ArenaUnorderedMap<ETSObjectType *,
-            std::pair<ArenaVector<ETSFunctionType *>,
-            ArenaUnorderedSet<ETSObjectType *>>>>(ProgramAllocator()->Adapter());
-        // clang-format on
+        return &cachedComputedAbstracts_;
     }
 
 private:
@@ -1097,7 +1081,7 @@ private:
     FunctionInterfaceMap arrowToFuncInterfaces_;
     size_t constraintCheckScopesCount_ {0};
     GlobalArraySignatureMap globalArraySignatures_;
-    ComputedAbstracts *cachedComputedAbstracts_ {nullptr};
+    ComputedAbstracts cachedComputedAbstracts_;
     // NOTE(aleksisch): Extract dynamic from checker to separate class
     std::array<DynamicCallIntrinsicsMap, 2U> dynamicIntrinsics_;
     std::array<DynamicClassIntrinsicsMap, 2U> dynamicClasses_;

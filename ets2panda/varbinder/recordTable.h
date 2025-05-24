@@ -57,6 +57,9 @@ struct enumbitops::IsAllowedType<ark::es2panda::varbinder::RecordTableFlags> : s
 
 namespace ark::es2panda::varbinder {
 
+using RecordHolder =
+    std::variant<ir::ClassDefinition *, ir::TSInterfaceDeclaration *, ir::AnnotationDeclaration *, std::nullptr_t>;
+
 class RecordTable {
 public:
     explicit RecordTable(ArenaAllocator *allocator, parser::Program *program, RecordTableFlags flags)
@@ -216,6 +219,26 @@ public:
 
     util::StringView RecordName() const;
 
+    void SetFlags(RecordTableFlags flags)
+    {
+        flags_ = flags;
+    }
+
+    RecordTableFlags Flags()
+    {
+        return flags_;
+    }
+
+    RecordHolder GetRecord()
+    {
+        return record_;
+    }
+
+    void SetRecord(RecordHolder record)
+    {
+        record_ = record;
+    }
+
     void CleanUp()
     {
         classDefinitions_.clear();
@@ -227,10 +250,24 @@ public:
         flags_ = RecordTableFlags::NONE;
     }
 
+    void CopyRecordTable(RecordTable *rt)
+    {
+        for (auto &classDef : rt->classDefinitions_) {
+            classDefinitions_.insert(classDef);
+        }
+        for (auto &interfaceDecl : rt->interfaceDeclarations_) {
+            interfaceDeclarations_.insert(interfaceDecl);
+        }
+        for (auto &annoDecl : rt->annotationDeclarations_) {
+            annotationDeclarations_.insert(annoDecl);
+        }
+        for (auto &signature : rt->signatures_) {
+            signatures_.insert(signature);
+        }
+    }
+
 private:
     friend class BoundContext;
-    using RecordHolder =
-        std::variant<ir::ClassDefinition *, ir::TSInterfaceDeclaration *, ir::AnnotationDeclaration *, std::nullptr_t>;
 
     ArenaSet<ir::ClassDefinition *> classDefinitions_;
     ArenaSet<ir::TSInterfaceDeclaration *> interfaceDeclarations_;
@@ -260,8 +297,8 @@ public:
 private:
     BoundContext *prev_;
     RecordTable *recordTable_;
-    RecordTable::RecordHolder currentRecord_ {nullptr};
-    RecordTable::RecordHolder savedRecord_ {nullptr};
+    RecordHolder currentRecord_ {nullptr};
+    RecordHolder savedRecord_ {nullptr};
     ir::Identifier *recordIdent_ {nullptr};
 };
 

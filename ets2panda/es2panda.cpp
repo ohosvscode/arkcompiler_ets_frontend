@@ -104,27 +104,44 @@ unsigned int Compiler::CompileM(std::vector<SourceFile> &inputs, util::Options &
                                 util::DiagnosticEngine &diagnosticEngine, std::vector<pandasm::Program *> &result)
 {
     public_lib::Context context;
-    context.transitionMemory =
-        new public_lib::TransitionMemory(new ThreadSafeArenaAllocator(SpaceType::SPACE_TYPE_COMPILER, nullptr, true));
-    context.allocator = context.transitionMemory->PermanentAllocator();
-
-    context.compilingState = public_lib::CompilingState::MULTI_COMPILING_INIT;
-    unsigned int overallRes = 0;
-    for (auto &input : inputs) {
-        try {
-            options.SetOutput(std::string(input.dest));
-            LOG_IF(options.IsListFiles(), INFO, ES2PANDA)
-                << "> es2panda: compiling from '" << input.filePath << "' to '" << input.dest << "'";
-            auto program =
-                compiler_->Compile(compiler::CompilationUnit {input, options, 0, ext_, diagnosticEngine}, &context);
-            result.push_back(program);
-        } catch (const util::ThrowableDiagnostic &err) {
-            overallRes |= 1U;
-            diagnosticEngine.Log(err);
-        }
-        context.compilingState = public_lib::CompilingState::MULTI_COMPILING_FOLLOW;
+    ThreadSafeArenaAllocator allocator(SpaceType::SPACE_TYPE_COMPILER, nullptr, true);
+    context.allocator = &allocator;
+    context.compilingState = public_lib::CompilingState::MULTI_COMPILING;
+    std::string sourceFile = "__project__.ets";
+    std::string_view parserInput {};
+    auto output = options.GetOutput();
+    if (output == ".abc") {
+        output = "";
+        context.compilingOuput = public_lib::CompilingOutput::MULTI_OUTPUT;
     }
-    delete context.transitionMemory;
+
+    for (auto &input : inputs) {
+        if (context.compilingOuput == public_lib::CompilingOutput::MULTI_OUTPUT) {
+            options.SetOutput(std::string(input.dest));
+        } else {
+            options.SetOutput(output);
+        }
+        auto *compilationUnit = new compiler::CompilationUnit(input, options, 0, ext_, diagnosticEngine);
+        context.compilationUnits.push_back(compilationUnit);
+    }
+
+    unsigned int overallRes = 0;
+    es2panda::SourceFile input(sourceFile, parserInput, options.IsModule(), output);
+    try {
+        (void)compiler_->Compile(compiler::CompilationUnit {input, options, 0, ext_, diagnosticEngine}, &context);
+    } catch (const util::ThrowableDiagnostic &err) {
+        overallRes |= 1U;
+        diagnosticEngine.Log(err);
+    }
+
+    for (auto &projectProgram : context.projectPrograms) {
+        result.emplace_back(projectProgram);
+    }
+    context.projectPrograms.clear();
+    for (auto *cu : context.compilationUnits) {
+        delete cu;
+    }
+    context.compilationUnits.clear();
     return overallRes;
 }
 

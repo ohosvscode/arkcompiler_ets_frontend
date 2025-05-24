@@ -1276,7 +1276,14 @@ static ir::AstNode *LowerTypeNodeIfNeeded(public_lib::Context *ctx, ir::AstNode 
 bool LambdaConversionPhase::PerformForModule(public_lib::Context *ctx, parser::Program *program)
 {
     auto *varBinder = ctx->GetChecker()->VarBinder()->AsETSBinder();
-    varbinder::RecordTableContext bctx {varBinder, program == ctx->parserProgram ? nullptr : program};
+    parser::Program *recordProgram = nullptr;
+    auto projectSources = ctx->parserProgram->ProjectSources();
+    if (program != ctx->parserProgram &&
+        std::find(projectSources.begin(), projectSources.end(), program) == projectSources.end()) {
+        recordProgram = program;
+    }
+    varbinder::RecordTableContext bctx {varBinder, recordProgram};
+
     parser::SavedFormattingFileName savedFormattingName(ctx->parser->AsETSParser(), "lambda-conversion");
 
     // For reproducibility of results when several compilation sessions are executed during

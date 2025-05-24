@@ -386,6 +386,17 @@ void ETSChecker::CheckProgram(parser::Program *program, bool runAnalysis)
         }
     }
 
+    for (auto *projProg : program->ProjectSources()) {
+        if (projProg->IsASTChecked()) {
+            continue;
+        }
+        checker::SavedCheckerContext savedContext(this, Context().Status(), Context().ContainingClass());
+        AddStatus(checker::CheckerStatus::IN_EXTERNAL);
+        ES2PANDA_ASSERT(!IsAnyError());
+        CheckProgram(projProg, VarBinder()->IsGenStdLib());
+        projProg->SetFlag(parser::ProgramFlags::AST_CHECK_PROCESSED);
+    }
+
     ES2PANDA_ASSERT(Program()->Ast()->IsProgram());
 
     Program()->Ast()->Check(this);
@@ -395,7 +406,7 @@ void ETSChecker::CheckProgram(parser::Program *program, bool runAnalysis)
         AssignAnalyzer(this).Analyze(Program()->Ast());
     }
 
-    ES2PANDA_ASSERT(VarBinder()->AsETSBinder()->GetExternalRecordTable().find(program)->second);
+    ES2PANDA_ASSERT(VarBinder()->AsETSBinder()->GetExternalRecordTable().find(Program())->second);
 
     SetProgram(savedProgram);
 }
